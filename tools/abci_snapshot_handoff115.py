@@ -291,7 +291,7 @@ def file_range(secs, va, size):
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid address range')
     matches = [s for s in secs if _exact_field(s, 'type') != 8
-               and _exact_field(s, 'address') <= va
+               and (_exact_field(s, 'flags') & 2 if 'flags' in s else 2) and _exact_field(s, 'address') <= va
                and va + size <= _exact_field(s, 'address')
                + _exact_field(s, 'size')]
     if len(matches) != 1:
@@ -366,7 +366,21 @@ def dynamic_copy_anchor(data, secs, rows):
     index, kind = info >> 32, info & 0xffffffff
     if kind != 6 or addend != 0:
         raise ValueError('unexpected copy anchor relocation')
-    symbols, strings = unique_section(secs, '.dynsym'), unique_section(secs, '.dynstr')
+    symbols = unique_section(secs, '.dynsym')
+    if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(secs) if _s is symbols or (_s['name'] == '.dynsym' and _s['offset'] == symbols['offset'])), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', data, 40)[0]
+        _entsize = struct.unpack_from('<H', data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        strings = secs[_sh_link]
+    else:
+        strings = unique_section(secs, '.dynstr')
     if symbols['type'] != 11 or strings['type'] != 3 or symbols['size'] % 24:
         raise ValueError('unexpected dynamic symbol sections')
     if index >= symbols['size'] // 24:

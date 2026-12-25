@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-node115-book-links-exchange-copy-23cdb30",
+      "target": "node115",
+      "component": "orderbook",
+      "start": 37542704,
+      "end": 37543785,
+      "label": "Recursive order cancellation with inline index lookup and borrowed user (0x23cdb30)",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "d561d741b6f2c7f7caa935533925b623e36571e7ab4978d764e298755e4bf299",
+      "evidence": "research/work-items/RE-006-i3915-cancelcalls/records.json",
+      "boundary_basis": "Complete #115 .text FDE and Rust 1.95 STT_FUNC with verified RELA placement",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-cancelcalls/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1081,
+        "body_sha256": "d561d741b6f2c7f7caa935533925b623e36571e7ab4978d764e298755e4bf299"
+      },
+      "relocations": null
+    },
+    {
+      "id": "node115-node115-book-links-exchange-copy-23cdf70",
+      "target": "node115",
+      "component": "orderbook",
+      "start": 37543792,
+      "end": 37544918,
+      "label": "Recursive order cancellation with inline index lookup and copied user (0x23cdf70)",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "d7135add3c2487fadd51dc4e71f66d10a465d6258cd6a7443fcaa10842049f0b",
+      "evidence": "research/work-items/RE-006-i3915-cancelcalls/records.json",
+      "boundary_basis": "Complete #115 .text FDE and Rust 1.95 STT_FUNC with verified RELA placement",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-cancelcalls/bodies.bin",
+        "encoding": "binary",
+        "offset": 1081,
+        "length": 1126,
+        "body_sha256": "d7135add3c2487fadd51dc4e71f66d10a465d6258cd6a7443fcaa10842049f0b"
+      },
+      "relocations": null
+    }
+  ]
+}

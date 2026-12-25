@@ -18,8 +18,11 @@ pub fn factor_bits(index: usize) -> Option<u64> {
 /// environment settings.
 pub fn observer_value(initializer_bits: u64, index: usize) -> Option<u64> {
     let factor = f64::from_bits(factor_bits(index)?);
-    let product = f64::from_bits(initializer_bits) * factor;
-    Some(normalize_product(product.to_bits()))
+    Some(scaled_product(f64::from_bits(initializer_bits), factor))
+}
+
+fn scaled_product(initial: f64, factor: f64) -> u64 {
+    normalize_product((initial * factor).to_bits())
 }
 
 /// Model the selected bit-level normalizer after the binary64 multiplication.
@@ -194,3 +197,5 @@ mod tests {
         assert_eq!(checked, 16_384);
     }
 }
+
+pub mod scheduled;

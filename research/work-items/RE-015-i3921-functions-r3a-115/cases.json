@@ -1,0 +1,29 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "flags": [
+    "-Cllvm-args=-import-instr-limit=90"
+   ]
+  }
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_7sampler4user14owner_of_agent.*(\\.llvm\\.\\d+)?$": "0x4716b00",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque.*binary_search_by.*L1Map.*12contains_key0E.*(\\.llvm\\.\\d+)?$": "0x24cd450",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapNtNtCs[0-9A-Za-z]+_7sampler4user7AddressBO_E4hashBO_E.*(\\.llvm\\.\\d+)?$": "0x4717440",
+  "^_RINvMs_NtNtCs[0-9A-Za-z]+_8indexmap3map4core.*7AddressBZ_E12get_index_ofBZ_E.*(\\.llvm\\.\\d+)?$": "0x3ed25b0",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapNtNtCs[0-9A-Za-z]+_7sampler4user7AddressAyj8_E4hashBO_E.*(\\.llvm\\.\\d+)?$": "0x2b6e540",
+  "^_RINvMs6_NtCs[0-9A-Za-z]+_9hashbrown3rawINtB6_8RawTablejE4findN.*7AddressAyj8_.*(\\.llvm\\.\\d+)?$": "0x26fe6d0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^memcmp$": "memcmp"
+ },
+ "cases": [
+  {
+   "address": "0x2b7cdb0",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_12info_readers4user4role(\\.llvm\\.\\d+)?$",
+   "component": "info-api",
+   "label": "role of a user: agent, vault, sub-account, user or missing (0x2b7cdb0)",
+   "build": "main"
+  }
+ ]
+}

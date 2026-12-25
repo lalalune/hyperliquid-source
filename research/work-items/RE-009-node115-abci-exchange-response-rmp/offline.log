@@ -1,0 +1,49 @@
+$ rustc +1.95.0 -vV | head -2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+$ python3 research/work-items/RE-009-node115-abci-exchange-response-rmp/verify.py --build
+0x59229a0 547 B, non-relocation 475/475, 18 relocations: abci rmp_serde derived Serialize of the per-user action result field res: adjacently tagged {"status": "ok"|"err", "response": ..} (Ok(exchange reply payload) | Err(String)), rmp_serde::Serializer<FallibleWriter> (to_vec / to_vec_named, runtime struct-map flag +0xb) (0x59229a0)
+    +0x3a code _RINvNtCsahdREs5dDDn_3rmp6encode13write_map_lenQNtNtCshDU8ZGtGLNb_9rmp_serde6encode14FallibleWriterECsjDuHSBVg1Oh_11user_result -> 0x57ce100 (735 B)
+    +0x67 code _RINvNtCsahdREs5dDDn_3rmp6encode13write_map_lenQNtNtCshDU8ZGtGLNb_9rmp_serde6encode14FallibleWriterECsjDuHSBVg1Oh_11user_result -> 0x57ce100 (735 B)
+    +0x8d code _RINvNtCsahdREs5dDDn_3rmp6encode15write_array_lenQNtNtCshDU8ZGtGLNb_9rmp_serde6encode14FallibleWriterECsjDuHSBVg1Oh_11user_result -> 0x57ceba0 (735 B)
+    +0xaa data 'status', 6 B, 0 pointer fields not compared, at 0x93807d: equal
+    +0xb7 code _RINvNtNtCsahdREs5dDDn_3rmp6encode3str9write_strQNtNtCshDU8ZGtGLNb_9rmp_serde6encode14FallibleWriterECsjDuHSBVg1Oh_11user_result -> 0x57cf860 (1201 B)
+    +0xc8 data 'err', 3 B, 0 pointer fields not compared, at 0x938085: equal
+    +0xd5 code _RINvNtNtCsahdREs5dDDn_3rmp6encode3str9write_strQNtNtCshDU8ZGtGLNb_9rmp_serde6encode14FallibleWriterECsjDuHSBVg1Oh_11user_result -> 0x57cf860 (1201 B)
+    +0xf5 data 'response', 8 B, 0 pointer fields not compared, at 0x459540: equal
+    +0x102 code _RINvNtNtCsahdREs5dDDn_3rmp6encode3str9write_strQNtNtCshDU8ZGtGLNb_9rmp_serde6encode14FallibleWriterECsjDuHSBVg1Oh_11user_result -> 0x57cf860 (1201 B)
+    +0x11a code _RINvNtNtCsahdREs5dDDn_3rmp6encode3str9write_strQNtNtCshDU8ZGtGLNb_9rmp_serde6encode14FallibleWriterECsjDuHSBVg1Oh_11user_result -> 0x57cf860 (1201 B)
+    +0x13f code _RINvNtCsahdREs5dDDn_3rmp6encode15write_array_lenQNtNtCshDU8ZGtGLNb_9rmp_serde6encode14FallibleWriterECsjDuHSBVg1Oh_11user_result -> 0x57ceba0 (735 B)
+    +0x158 data 'status', 6 B, 0 pointer fields not compared, at 0x93807d: equal
+    +0x165 code _RINvNtNtCsahdREs5dDDn_3rmp6encode3str9write_strQNtNtCshDU8ZGtGLNb_9rmp_serde6encode14FallibleWriterECsjDuHSBVg1Oh_11user_result -> 0x57cf860 (1201 B)
+    +0x172 data 'ok', 2 B, 0 pointer fields not compared, at 0x938083: equal
+    +0x17f code _RINvNtNtCsahdREs5dDDn_3rmp6encode3str9write_strQNtNtCshDU8ZGtGLNb_9rmp_serde6encode14FallibleWriterECsjDuHSBVg1Oh_11user_result -> 0x57cf860 (1201 B)
+    +0x193 data 'response', 8 B, 0 pointer fields not compared, at 0x459540: equal
+    +0x1a0 code _RINvNtNtCsahdREs5dDDn_3rmp6encode3str9write_strQNtNtCshDU8ZGtGLNb_9rmp_serde6encode14FallibleWriterECsjDuHSBVg1Oh_11user_result -> 0x57cf860 (1201 B)
+    +0x1b6 code _RINvXNvNtCsjDuHSBVg1Oh_11user_result5replys2_1__NtB5_5InnerNtNtCs3eaQ922QOCz_10serde_core3ser9Serialize9serializeQINtNtCshDU8ZGtGLNb_9rmp_serde6encode10SerializerQNtB1R_14FallibleWriterEEB7_ -> 0x4d8fcd0 (2790 B)
+0x5922bd0 1267 B, non-relocation 1203/1203, 16 relocations: abci rmp_serde derived Serialize of the per-user action result field res: adjacently tagged {"status": "ok"|"err", "response": ..} (Ok(exchange reply payload) | Err(String)), rmp_serde::Serializer<Vec<u8>> (struct-map flag +0x1b) (0x5922bd0)
+    +0x12b code _RINvNtNtCsahdREs5dDDn_3rmp6encode3str9write_strINtNtCslNYArtu3iFV_5alloc3vec3VechEECsjDuHSBVg1Oh_11user_result -> 0x57cf5d0 (650 B)
+    +0x22a code _RINvXNvNtCsjDuHSBVg1Oh_11user_result5replys2_1__NtB5_5InnerNtNtCs3eaQ922QOCz_10serde_core3ser9Serialize9serializeQINtNtCshDU8ZGtGLNb_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB7_ -> 0x4d8ead0 (4600 B)
+    +0x275 code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x2a2 code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x2d2 code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x303 code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x330 code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x360 code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x391 code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x3c1 code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x3ef code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x41b code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x44b code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x47b code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x4ac code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+    +0x4dc code _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjDuHSBVg1Oh_11user_result -> 0x5963a10 (142 B)
+PASS 2 windows, 1814 B, 2 distinct bodies, 1678 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+$ python3 research/work-items/RE-009-node115-abci-exchange-response-rmp/verify.py
+0x59229a0 547 B, non-relocation 475/475, 18 relocations: abci rmp_serde derived Serialize of the per-user action result field res: adjacently tagged {"status": "ok"|"err", "response": ..} (Ok(exchange reply payload) | Err(String)), rmp_serde::Serializer<FallibleWriter> (to_vec / to_vec_named, runtime struct-map flag +0xb) (0x59229a0)
+0x5922bd0 1267 B, non-relocation 1203/1203, 16 relocations: abci rmp_serde derived Serialize of the per-user action result field res: adjacently tagged {"status": "ok"|"err", "response": ..} (Ok(exchange reply payload) | Err(String)), rmp_serde::Serializer<Vec<u8>> (struct-map flag +0x1b) (0x5922bd0)
+PASS 2 windows, 1814 B, 2 distinct bodies, 1678 non-relocation bytes equal, every relocation destination decoded
+$ python3 research/work-items/RE-009-node115-abci-exchange-response-rmp/verify.py   (after build.sh gained the empty DIAG_RUSTFLAGS hook)
+0x59229a0 547 B, non-relocation 475/475, 18 relocations: abci rmp_serde derived Serialize of the per-user action result field res: adjacently tagged {"status": "ok"|"err", "response": ..} (Ok(exchange reply payload) | Err(String)), rmp_serde::Serializer<FallibleWriter> (to_vec / to_vec_named, runtime struct-map flag +0xb) (0x59229a0)
+0x5922bd0 1267 B, non-relocation 1203/1203, 16 relocations: abci rmp_serde derived Serialize of the per-user action result field res: adjacently tagged {"status": "ok"|"err", "response": ..} (Ok(exchange reply payload) | Err(String)), rmp_serde::Serializer<Vec<u8>> (struct-map flag +0x1b) (0x5922bd0)
+PASS 2 windows, 1814 B, 2 distinct bodies, 1678 non-relocation bytes equal, every relocation destination decoded

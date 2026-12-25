@@ -1,0 +1,22 @@
+$ bash research/work-items/RE-001-node115-foundation-deployer-sets-hinted/build.sh $OUT
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 1m 25s
+verified 2 windows 2038 bytes 1906 raw-equal
+$ mkdir $SCRATCH && cp research/work-items/RE-001-node115-foundation-deployer-sets-hinted/plan.json $SCRATCH/ && python3 research/work-items/RE-008-alt-state-decoders/census.py --packet $SCRATCH --write $OUT/release/deps
+('foundation', '') 2 2038
+windows 2 bytes 2038 {'already registered': 42120}
+$ cmp $SCRATCH/bodies.bin research/work-items/RE-001-node115-foundation-deployer-sets-hinted/bodies.bin && echo bodies-identical
+bodies-identical
+(census.json in the packet = that output with both symbols replaced by the README labels)
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet $N --register
+registered {'research/byte-windows/fp-foundation.json': 2}
+
+== exploration: same harness built with -import-instr-limit=100 and =60, census.py --write into scratch packets (transcribed)
+limit 100: windows 0 bytes 0 {'already registered': 44055}
+limit 60: windows 2 bytes 2038 {'already registered': 42120}
+== instruction differences against registered neighbours (idiff.py)
+0x59a4bc0 vs 0x5993c40:
+0x104 cmp al, 0x17  |  cmp al, 5
+0x598b020 vs 0x3760a20:
+0x1b1 mov qword ptr [rsp + 8], r12  |  mov qword ptr [rsp + 8], 0

@@ -13,8 +13,9 @@
 
 `CARGO_TARGET_DIR=$TMPDIR/egt python3 compare.py` (rustc 1.95.0, offline registry). The script
 counts direct calls in the #115 `.text`, builds four variants and a codegen-unit sweep of `harness/` and compares the
-normalized instruction stream (branch targets and RIP displacements masked) with #115. The raw
-output is [offline.log](offline.log).
+normalized instruction stream (branch targets and RIP displacements masked) with #115. It also
+builds `harness2/` (below) at 4 and 16 codegen units and compares its drop-flag operations and
+three helper drops. The raw output is [offline.log](offline.log).
 
 | build | size | frame | normalized diff lines |
 |---|---|---|---|
@@ -23,6 +24,10 @@ output is [offline.log](offline.log).
 | `--features no_early_exit` | 2,873 | 0x6a8 | 734 |
 | `--features one_acquire_user` | 4,464 | 0x9c8 | 1,137 |
 | `--features consume_overrides` | 3,927 | 0x908 | 873 |
+| `harness2`, 4 codegen units | 3,392 | 0x8f8 | 366 |
+| `harness2`, 16 codegen units | 3,802 | 0x908 | 880 |
+| `harness2 --features question_tail`, 4 units | 3,419 | 0x8f8 | 439 |
+| `harness3` (`evmrpc` dependency crate at 4 units) | 3,477 | 0x8f8 | 146 |
 
 ## Observations (from #115, see offline.log)
 
@@ -50,7 +55,63 @@ output is [offline.log](offline.log).
    **unknown**. Inference: the eth_call poll 0x2a2a0e0 shows the same pattern, so it comes from
    shared code (a macro or wrapper), not from this one method.
 
+## harness2 (added in a later run)
+
+`harness2/` is the `consume_overrides` layout (modules `expensive_call_limiter` and `evm_rpc`;
+the eth_call job applies its overrides by consuming the map) with three changes:
+
+- `run_expensive` ends with `let out = blocking(name, move || job(state, name, permit)).await;
+  out.map_err(Into::into)` instead of a second `?`.
+- The handler builds `let args = (request, state_override);` and the job closure captures that
+  tuple.
+- The estimate job takes the tuple by value and drops it whole.
+
+What the committed output shows (offline.log):
+
+1. At 4 codegen units all 30 drop-flag stores and compares on the coroutine flags
+   (`[rbx+0x420..0x422]`, `[rbx+0x898..0x89c]`) are the same, in the same order, as in #115. With
+   the old `?` tail (`--features question_tail`) there are 33 (extra flag checks on the normal
+   return paths). At 16 units there are 29.
+2. At 4 units the poll calls the same kinds of drops in the same places as #115: the error path
+   after the permit wait calls the input drop out of line (#115 0x29ebee0), and both normal exits
+   inline the `RawTable<(Address, AccountOverride)>` loop and call the AccountOverride drop.
+3. Three helper drops of that build have 0 normalized diff lines against #115: the
+   AccountOverride drop 0x29ef890 (213 B), `drop_in_place::<(TransactionRequest,
+   Option<StateOverride>)>` 0x29ebee0 (288 B) and `drop_in_place::<Option<StateOverride>>`
+   0x29e9670 (224 B). All three are already registered on main; this packet registers nothing.
+   Normalized means branch targets and RIP displacements are masked, so this is not a byte match.
+4. This is the configuration the next-step note below asked for: the
+   `(Address, AccountOverride)` drop is inlined into the loop and the AccountOverride drop is
+   called on bucket+0x18, as in #115.
+
+The poll itself is still 3,392 B against 3,471 B (366 normalized diff lines): register and
+stack-slot assignment differ from the first instructions on. #115 also makes one more 0x210-byte
+copy of the arguments in state 0 (four memcpy calls against three). The 4-unit setting is a
+search result for this small model, not a claim about the #115 build, whose crate is much larger.
+
+## harness3 (added in a later run)
+
+`harness3/` is a cargo workspace: the `harness2` code moved into a dependency crate `evmrpc`
+(`[profile.release.package.evmrpc] codegen-units = 4`, rest of the profile as before), the bin
+only installs jemalloc and takes the entry points' addresses. One source change against
+`harness2`: the estimate job closure again captures `request` and `state_override` separately
+and builds the tuple inside the call (`estimate_job(state, (request, state_override), name,
+permit)`). With that, state 0 makes the same four argument copies as #115.
+
+Output (offline.log): 3,477 B against 3,471 B, 642 against 644 instructions, frame 0x8f8, 146
+normalized diff lines, all 30 drop-flag operations equal. The AccountOverride drop and the
+`Option<StateOverride>` drop again give 0 normalized diff lines. The input drop is now the
+closure's drop glue, so the tuple-drop pattern finds no symbol. The remaining diff lines are
+register and spill-slot choices (for example #115 spills the task context to `[rsp]` at entry,
+the model keeps it in r13). The same source in the bin crate at 4 units gives 3,477 B and 150
+lines (scratch run, not in offline.log). For the harness2 source in this
+dependency layout, a sweep of the `evmrpc` unit count 1..16 found only 4 close (362 lines; scratch
+run, not in offline.log).
+
 ## Unknowns and the next step
+
+- (harness3) The poll is 6 bytes longer and allocates registers differently. The real
+  early-exit construct is still unknown (see point 3 above); it is the first thing to vary. The notes below are about the first model (`harness/`).
 
 - Registers already differ after the frame setup (7 equal leading instructions).
 - In the model at 12, 16 or 24 codegen units, the AccountOverride drop is inlined into an

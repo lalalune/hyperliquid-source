@@ -19,6 +19,7 @@
 use crate::{
     orchestrator::Exchange,
     perp_batch::CancelledPerpOrder,
+    perp_fill_size::fill_builder,
     perp_order_ids::PerpInsertion,
     perp_pretrade::PerpPretrade,
     perp_remainder::{PerpDisposition, PerpExecution, PerpExecutionContext},
@@ -149,12 +150,19 @@ pub struct PerpModified {
     pub placed: ModifyPlaced,
 }
 
+/// The links of a removed order, which its replacement takes over.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ModifyLinks {
+    pub parent: Option<u64>,
+    pub peer: Option<u64>,
+    pub children: Vec<u64>,
+}
+
 impl Exchange {
     /// The old order that a modification replaces, and the time in force of
     /// the new order (`0x58f9900`). `Ok(None)`: no old order, and `always`
     /// places the new one without a removal. This lookup alone is used by
-    /// the node ledger that cannot maintain linked orders. The full exchange
-    /// path in `modify_perp_limit` also handles linked replacements.
+    /// the node ledger, which cannot keep the builder of an order.
     pub fn perp_modify_target(
         &self,
         user: &Address,
@@ -171,7 +179,7 @@ impl Exchange {
         target: ModifyTarget,
         order: &mut PerpOrder,
         always: bool,
-        handle_links: bool,
+        handle_builder: bool,
     ) -> Result<Option<ModifyOld>, PerpModifyError> {
         let book = self.perp_books.get(&order.asset);
         // An order ID, or the order the book's client-ID tracker names; the
@@ -183,25 +191,24 @@ impl Exchange {
         };
         let resting = oid.and_then(|oid| book?.get_order(oid).filter(|o| o.user == *user));
         let stored = oid.and_then(|oid| self.perp_stored_order(order.asset, user, oid));
-        let (old, parent, linked, builder, side, reduce_only) = match (resting, stored) {
+        let (old, parent, builder, side, reduce_only) = match (resting, stored) {
             (Some(o), _) => (
                 ModifyOld::Resting(o.oid),
                 o.parent_oid,
-                o.peer_oid.is_some() || !o.child_oids.is_empty(),
                 o.builder.is_some(),
                 o.side,
                 o.reduce_only,
             ),
             (None, Some(s)) => {
+                // 0x58f9baf: a stored order that is not a fixed trigger is
+                // refused before every other check, also with `always`
+                // (RE-006-i3915-trailing-modify).
                 if matches!(s.rule, PerpTriggerRule::Trailing { .. }) {
-                    return Err(PerpModifyError::Unsupported(
-                        "modifying a trailing order is not implemented",
-                    ));
+                    return Err(PerpModifyError::NotAllowed);
                 }
                 (
                     ModifyOld::Stored(s.order.oid),
                     s.parent_oid,
-                    s.peer_oid.is_some() || !s.child_oids.is_empty(),
                     s.order.builder.is_some(),
                     s.order.side,
                     s.order.reduce_only,
@@ -215,12 +222,7 @@ impl Exchange {
                 };
             }
         };
-        if !handle_links && (parent.is_some() || linked) {
-            return Err(PerpModifyError::Unsupported(
-                "modifying a linked order is not implemented",
-            ));
-        }
-        if builder {
+        if !handle_builder && builder {
             return Err(PerpModifyError::Unsupported(
                 "builder fees on orders are not implemented",
             ));
@@ -300,39 +302,32 @@ impl Exchange {
             )),
             None => None,
         };
-        // 0x58e2a80 removes only the old row. Keep the saved list and
-        // detach its links before the sweep can close the position and
-        // remove the corresponding triggers.
-        let (parent, peer, children): (_, _, &[u64]) = match &removed {
-            Some(ModifyRemoved::Resting(o)) => (o.parent_oid, o.peer_oid, &o.child_oids),
-            Some(ModifyRemoved::Stored(removal)) => {
-                let o = &removal.removed;
-                (o.parent_oid, o.peer_oid, &o.child_oids)
-            }
-            None => (None, None, &[]),
+        // 0x555dd3c..0x555ddea: the replacement carries a copy of the old
+        // order's builder (Core +0x58, clone 0x5b45a00). Without an old order
+        // it has none (RE-006-i3915-builder-orders).
+        let builder = match &removed {
+            Some(ModifyRemoved::Resting(o)) => o.builder.as_ref(),
+            Some(ModifyRemoved::Stored(removal)) => removal.removed.order.builder.as_ref(),
+            None => None,
+        }
+        .map(fill_builder);
+        let links = match &removed {
+            Some(row) => self.detach_modified_perp(asset, &user, row),
+            None => ModifyLinks::default(),
         };
-        for &child in children {
-            self.set_perp_parent(asset, &user, child, None);
-        }
-        if let Some(peer) = peer {
-            self.set_perp_peer(asset, &user, peer, None);
-        }
-        if let (Some(parent), Some(old)) = (parent, old) {
-            self.detach_perp_child(asset, &user, parent, old.oid());
-        }
 
         if let Some(row) = &removed {
             row.report(asset, &mut observe);
         }
         let result = if matches!(order.order_type, PreparedType::Trigger { .. }) {
-            self.store_perp_trigger(user, &order, inputs.context.now)
+            self.store_perp_trigger(user, &order, builder.as_ref(), inputs.context.now)
                 .map(ModifyPlaced::Stored)
         } else {
             let request = PlacementRequest {
                 index: 0,
                 user,
                 order: &order,
-                builder: None,
+                builder: builder.as_ref(),
                 bid: 0,
             };
             match self.execute_perp_limit(&request, inputs, execution, sink, &mut report) {
@@ -346,7 +341,7 @@ impl Exchange {
                 // 0x555e1f0 -> 0x58ed7a0 cancels children in saved order
                 // on a protocol failure. An internal error has no such reply.
                 if error.status().is_some() {
-                    for &child in children {
+                    for &child in &links.children {
                         let cancelled = self
                             .cancel_perp_order(asset, &user, child, sink, &mut report)
                             .map_err(PerpModifyError::Placement)?;
@@ -377,24 +372,71 @@ impl Exchange {
                 .then_some(exec.entry.pending.oid),
         };
         if let Some(oid) = replacement {
-            // 0x58f87f0 filters the old child list after placement, then
-            // appends to the parent, repairs a live peer and links children.
-            let children: Vec<_> = children
-                .iter()
-                .copied()
-                .filter(|&id| self.perp_link_exists(asset, &user, id))
-                .collect();
-            if let Some(parent) = parent {
-                self.link_perp_tpsl_children(asset, user, parent, &[oid]);
-            }
-            if let Some(peer) = peer.filter(|&id| self.perp_link_exists(asset, &user, id)) {
-                self.pair_perp_tpsl_orders(asset, user, oid, peer);
-            }
-            if !children.is_empty() {
-                self.link_perp_tpsl_children(asset, user, oid, &children);
-            }
+            self.relink_modified_perp(asset, user, &links, oid);
         }
         Ok(PerpModified { removed, placed })
+    }
+
+    /// 0x58e2a80 removes only the old row. Keep the saved list and detach its
+    /// links before the sweep can close the position and remove the
+    /// corresponding triggers.
+    pub fn detach_modified_perp(
+        &mut self,
+        asset: PerpAsset,
+        user: &Address,
+        removed: &ModifyRemoved,
+    ) -> ModifyLinks {
+        let (oid, parent, peer, children) = match removed {
+            ModifyRemoved::Resting(o) => (o.oid, o.parent_oid, o.peer_oid, &o.child_oids),
+            ModifyRemoved::Stored(removal) => {
+                let o = &removal.removed;
+                (o.order.oid, o.parent_oid, o.peer_oid, &o.child_oids)
+            }
+        };
+        for &child in children {
+            self.set_perp_parent(asset, user, child, None);
+        }
+        if let Some(peer) = peer {
+            self.set_perp_peer(asset, user, peer, None);
+        }
+        if let Some(parent) = parent {
+            self.detach_perp_child(asset, user, parent, oid);
+        }
+        ModifyLinks {
+            parent,
+            peer,
+            children: children.clone(),
+        }
+    }
+
+    /// 0x58f87f0 filters the old child list after placement, then appends to
+    /// the parent, repairs a live peer and links children. `oid` is the live
+    /// replacement.
+    pub fn relink_modified_perp(
+        &mut self,
+        asset: PerpAsset,
+        user: Address,
+        links: &ModifyLinks,
+        oid: u64,
+    ) {
+        let children: Vec<_> = links
+            .children
+            .iter()
+            .copied()
+            .filter(|&id| self.perp_link_exists(asset, &user, id))
+            .collect();
+        if let Some(parent) = links.parent {
+            self.link_perp_tpsl_children(asset, user, parent, &[oid]);
+        }
+        if let Some(peer) = links
+            .peer
+            .filter(|&id| self.perp_link_exists(asset, &user, id))
+        {
+            self.pair_perp_tpsl_orders(asset, user, oid, peer);
+        }
+        if !children.is_empty() {
+            self.link_perp_tpsl_children(asset, user, oid, &children);
+        }
     }
 
     fn perp_link_exists(&self, asset: PerpAsset, user: &Address, oid: u64) -> bool {

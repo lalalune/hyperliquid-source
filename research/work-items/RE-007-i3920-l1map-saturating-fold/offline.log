@@ -1,0 +1,61 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 research/work-items/RE-007-i3920-l1map-saturating-fold/callers.py artifacts/node/115/hl-node 294ab40 294b390 543d4c0 543d630 294b500
+0x294b500 0x2a8719a call
+0x294ab40 0x2d35c3c call
+0x294b390 0x2d36a1c call
+0x543d630 0x5a1dc3e call
+0x543d4c0 0x5a1e78e call
+
+$ python3 research/work-items/RE-007-i3920-l1map-saturating-fold/callers.py artifacts/node/115/hl-node 2d35a80 2d36860 5a1d7d0 5a1e320
+0x2d36860 0x22e82a9 call
+0x2d35a80 0x2753d3b call
+0x5a1e320 0x5aedabb call
+0x5a1e320 0x5aeddfb call
+0x5a1d7d0 0x5af1ecb call
+0x5a1d7d0 0x5af209b call
+
+$ python3 research/work-items/RE-007-i3920-l1map-saturating-fold/locations.py artifacts/node/115/hl-node 2a84e60 2a8829e
+0x2a8564d /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core.rs 59 35
+0x2a85c4e /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x2a85c62 l1/src/qtys/impl_ntl.rs 70 1
+0x2a8656e l1/src/qtys/impl_wei.rs 6 1
+0x2a87b95 /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 1886 29
+0x2a87bbf l1/src/dex_registry/clearinghouses.rs 11 29
+0x2a87c5a l1/src/qtys/mod.rs 847 1
+0x2a87c76 /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs 762 26
+0x2a87c9b /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 89 9
+0x2a87ca7 /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 88 9
+
+$ python3 research/work-items/RE-007-i3920-l1map-saturating-fold/locations.py artifacts/node/115/hl-node 2d35a80 2d3685c
+0x2d367ad base/src/l1_map/entry.rs 64 17
+
+$ python3 research/work-items/RE-007-i3920-l1map-saturating-fold/locations.py artifacts/node/115/hl-node 2d36860 2d3764c
+0x2d3759d base/src/l1_map/entry.rs 64 17
+
+$ python3 research/work-items/RE-007-i3920-l1map-saturating-fold/locations.py artifacts/node/115/hl-node 5a1d7d0 5a1e313
+
+$ python3 research/work-items/RE-007-i3920-l1map-saturating-fold/locations.py artifacts/node/115/hl-node 5a1e320 5a1ee5b
+
+$ python3 research/work-items/RE-007-i3920-l1map-saturating-fold/verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg plain_sat: 0x294ab40 lengths [347] against 354, further from the target than the probe
+control --cfg plain_sat: 0x294b390 lengths [347] against 354, further from the target than the probe
+control --cfg plain_sat: 0x543d4c0 lengths [347] against 354, further from the target than the probe
+control --cfg plain_sat: 0x543d630 lengths [347] against 354, further from the target than the probe
+control --cfg plain_sat: 0x294b500 lengths [347] against 354, further from the target than the probe
+control --cfg direct_iter: 0x294ab40 lengths [287] against 354, further from the target than the probe
+control --cfg direct_iter: 0x294b390 lengths [287] against 354, further from the target than the probe
+control --cfg direct_iter: 0x543d4c0 lengths [287] against 354, further from the target than the probe
+control --cfg direct_iter: 0x543d630 lengths [287] against 354, further from the target than the probe
+control --cfg direct_iter: 0x294b500 lengths [287] against 354, further from the target than the probe
+0x294ab40..0x294aca2 354 B: 350 raw equal, 4 relocation, 350 single-byte changes rejected
+0x294b390..0x294b4f2 354 B: 350 raw equal, 4 relocation, 350 single-byte changes rejected
+0x543d4c0..0x543d622 354 B: 350 raw equal, 4 relocation, 350 single-byte changes rejected
+0x543d630..0x543d792 354 B: 350 raw equal, 4 relocation, 350 single-byte changes rejected
+0x294b500..0x294b662 354 B: 350 raw equal, 4 relocation, 350 single-byte changes rejected
+PASS 5 windows, 1770 B, 1750 raw equal, 20 relocation
+
+$ (cd research/work-items/RE-007-i3920-l1map-saturating-fold/probe && CARGO_PROFILE_RELEASE_LTO=thin CARGO_TARGET_DIR=$T cargo +1.95.0 build --release --locked --quiet) && nm -S --size-sort $T/release/l1map_saturating_fold | grep sum_values | cut -d" " -f2 | sort | uniq -c
+      5 000000000000028e

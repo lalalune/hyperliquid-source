@@ -1,0 +1,135 @@
+{
+ "builds": {
+  "main-u8": {
+   "manifest": "harness/Cargo.toml",
+   "units": 8
+  }
+ },
+ "auto_readme": {
+  "title": "Pending state heights: the retain step that moves heights with a quorum to the ready rows",
+  "issues": "#3923",
+  "notes": "### What the functions do\n\nThe state keeps an ordered map from height to the time at which the height was added (`L1Map<u64, NaiveDateTime>`). Seven functions are the per-row step of one `retain` over that map: 0x24a7ef0, 0x24a8510 and 0x57d44d0 (1,562 bytes, map stored as a ring) and 0x239b320, 0x239c8a0, 0x51515f0 and 0x51520f0 (2,059 bytes, map stored as a tree: `ExtractIf::next` with the same closure).\n\nObserved for one row (offsets of 0x24a7ef0):\n\n* The configured delay in seconds (f64 behind the capture at +0x18) becomes a duration (0x15ed960) and is added to the row's time; a time outside the chrono range becomes the constant at 0x4679d0.\n* `now >= time + delay`: the quorum lookup for the height runs (0x28ae690, 0x28ae260, 0x53779c0 or 0x5377df0). Without a quorum the row is dropped. With one, the signers map is consumed, every signing key is translated to an address with the registry word at +0x58 as the epoch (vector collector 0x2357040 or 0x5b7a830), the rows become a map again (0x2dafd30 or 0x4dc0330), and a 104-byte row (height, 96-byte quorum) is pushed to the ready vector. The row leaves the pending map.\n* Otherwise, if `now >= time + 60 s` and the number of rows already dropped here is below a budget, the counter goes up and the row is dropped. All other rows stay.\n\nA `Once` at 0x64f01c0 (.data) is checked between the lookup and the translation; its value is not used.\n\n### Inferred\n\nThe names, the `1000` in the budget of the enclosing function (that function is not compared here), the names of the quorum fields and the identity of the two maps in it. The two digest types are inferred from the two quorum functions. The error type of the registry is a stand-in with the right size (0x80) and tag width.\n\n### Build devices\n\n* 8 codegen units. Callees that the node calls are `#[inline(never)]` stand-ins (quorum lookup, address lookup, `from_rows`, the `Once` user).\n* The large arm of `L1Map::into_iter` binds the tree, its iterator and the enum value to locals. These extra moves decide the order in which LLVM creates the PHI nodes of the 72-byte iterator, and with it one register choice (`cmove rsi, rcx` before `setne dil`). The plain spelling `Rows::Large(rows.into_iter())` differs only there. That the node's source has such moves is not shown, only that they give its bytes.\n* `l1::keep` is `#[inline(never)]`, so that the crate below owns `RawVec::grow_one` and the call goes through the GOT.\n\n### Open\n\n0x57d3eb0 (1,565 bytes) is the eighth copy; it drops the pair of maps at +8 of the row and is not equal yet. The collectors 0x2357040 and 0x5b7a830 are not equal yet.\n"
+ },
+ "bindings": {
+  "^_ZN4base21duration_from_seconds17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x15ed960",
+  "^_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x162a9a0",
+  "^_ZN6chrono5naive4date9NaiveDate8add_days17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x16290d0",
+  "^anon\\.[0-9a-f]+\\.0(\\.llvm\\.\\d+)?$": "0x4679d0",
+  "^_RNvNtCs[0-9A-Za-z]+_26node115_abci_pending_steps4args4ARGS(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc210",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x239b320",
+   "build": "main-u8",
+   "symbol": "^_RNvXsU_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_9ExtractIfyNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeNtNtNtCs[0-9A-Za-z]+_4core3ops5range9RangeFullNCINvMsi_B5_INtB5_8BTreeMapyB19_E6retainNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB3y_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain0E0ENtNtNtNtB2a_4iter6traits8iterator8Iterator4nextB3A_(\\.llvm\\.\\d+)?$",
+   "component": "abci",
+   "label": "Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (tree step, keys at 0x28ae690) (0x239b320)",
+   "bindings": {
+    "^_RNvMNtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB2_7HistoryINtCs[0-9A-Za-z]+_2l16DigestKj1_EE6quorumB4_(\\.llvm\\.\\d+)?$": "0x28ae690",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_Ayj9_EEINtB2_12SpecFromIterBU_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtCs[0-9A-Za-z]+_4base6l1_map8IntoIterAhj20_B11_ENCNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB3v_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain00EE9from_iterB3x_(\\.llvm\\.\\d+)?$": "0x2357040",
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_4base6l1_mapINtB5_5L1MapAhj14_Ayj9_E9from_rowsCs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x2dafd30",
+    "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutyNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3F_14ExtractIfInneryB1K_NtNtNtCs[0-9A-Za-z]+_4core3ops5range9RangeFullE4nextNCINvMsi_B3F_INtB3F_8BTreeMapyB1K_E6retainNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB5S_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain0E0NtNtB9_5alloc6GlobalE0B7D_EB5U_(\\.llvm\\.\\d+)?$": "0x1d63370",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTyINtCs[0-9A-Za-z]+_2l16QuorumAhj14_INtBL_6DigestKj1_EEEECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x24298f0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj14_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x242aa80",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj20_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x242a830"
+   }
+  },
+  {
+   "address": "0x239c8a0",
+   "build": "main-u8",
+   "symbol": "^_RNvXsU_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_9ExtractIfyNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeNtNtNtCs[0-9A-Za-z]+_4core3ops5range9RangeFullNCINvMsi_B5_INtB5_8BTreeMapyB19_E6retainNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB3y_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain0E0ENtNtNtNtB2a_4iter6traits8iterator8Iterator4nextB3A_(\\.llvm\\.\\d+)?$",
+   "component": "abci",
+   "label": "Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (tree step, keys at 0x28ae260) (0x239c8a0)",
+   "bindings": {
+    "^_RNvMNtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB2_7HistoryINtCs[0-9A-Za-z]+_2l16DigestKj1_EE6quorumB4_(\\.llvm\\.\\d+)?$": "0x28ae260",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_Ayj9_EEINtB2_12SpecFromIterBU_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtCs[0-9A-Za-z]+_4base6l1_map8IntoIterAhj20_B11_ENCNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB3v_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain00EE9from_iterB3x_(\\.llvm\\.\\d+)?$": "0x2357040",
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_4base6l1_mapINtB5_5L1MapAhj14_Ayj9_E9from_rowsCs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x2dafd30",
+    "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutyNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3F_14ExtractIfInneryB1K_NtNtNtCs[0-9A-Za-z]+_4core3ops5range9RangeFullE4nextNCINvMsi_B3F_INtB3F_8BTreeMapyB1K_E6retainNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB5S_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain0E0NtNtB9_5alloc6GlobalE0B7D_EB5U_(\\.llvm\\.\\d+)?$": "0x1d63370",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTyINtCs[0-9A-Za-z]+_2l16QuorumAhj14_INtBL_6DigestKj1_EEEECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x24298f0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj14_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x242aa80",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj20_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x242a830"
+   }
+  },
+  {
+   "address": "0x24a7ef0",
+   "build": "main-u8",
+   "symbol": "^_RNCINvMs1_NtCs[0-9A-Za-z]+_4base6l1_mapINtB8_5L1MapyNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeE6retainNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB1X_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain0E0B1Z_(\\.llvm\\.\\d+)?$",
+   "component": "abci",
+   "label": "Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (ring step, keys at 0x28ae690) (0x24a7ef0)",
+   "bindings": {
+    "^_RNvMNtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB2_7HistoryINtCs[0-9A-Za-z]+_2l16DigestKj1_EE6quorumB4_(\\.llvm\\.\\d+)?$": "0x28ae690",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_Ayj9_EEINtB2_12SpecFromIterBU_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtCs[0-9A-Za-z]+_4base6l1_map8IntoIterAhj20_B11_ENCNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB3v_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain00EE9from_iterB3x_(\\.llvm\\.\\d+)?$": "0x2357040",
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_4base6l1_mapINtB5_5L1MapAhj14_Ayj9_E9from_rowsCs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x2dafd30",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTyINtCs[0-9A-Za-z]+_2l16QuorumAhj14_INtBL_6DigestKj1_EEEECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x24aabb0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj14_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x24ab9b0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj20_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x24ab420"
+   }
+  },
+  {
+   "address": "0x24a8510",
+   "build": "main-u8",
+   "symbol": "^_RNCINvMs1_NtCs[0-9A-Za-z]+_4base6l1_mapINtB8_5L1MapyNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeE6retainNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB1X_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain0E0B1Z_(\\.llvm\\.\\d+)?$",
+   "component": "abci",
+   "label": "Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (ring step, keys at 0x28ae260) (0x24a8510)",
+   "bindings": {
+    "^_RNvMNtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB2_7HistoryINtCs[0-9A-Za-z]+_2l16DigestKj1_EE6quorumB4_(\\.llvm\\.\\d+)?$": "0x28ae260",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_Ayj9_EEINtB2_12SpecFromIterBU_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtCs[0-9A-Za-z]+_4base6l1_map8IntoIterAhj20_B11_ENCNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB3v_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain00EE9from_iterB3x_(\\.llvm\\.\\d+)?$": "0x2357040",
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_4base6l1_mapINtB5_5L1MapAhj14_Ayj9_E9from_rowsCs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x2dafd30",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTyINtCs[0-9A-Za-z]+_2l16QuorumAhj14_INtBL_6DigestKj1_EEEECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x24aabb0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj14_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x24ab9b0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj20_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x24ab420"
+   }
+  },
+  {
+   "address": "0x51515f0",
+   "build": "main-u8",
+   "symbol": "^_RNvXsU_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_9ExtractIfyNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeNtNtNtCs[0-9A-Za-z]+_4core3ops5range9RangeFullNCINvMsi_B5_INtB5_8BTreeMapyB19_E6retainNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB3y_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain0E0ENtNtNtNtB2a_4iter6traits8iterator8Iterator4nextB3A_(\\.llvm\\.\\d+)?$",
+   "component": "abci",
+   "label": "Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (tree step, second copy set) (0x51515f0)",
+   "bindings": {
+    "^_RNvMNtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB2_7HistoryINtCs[0-9A-Za-z]+_2l16DigestKj1_EE6quorumB4_(\\.llvm\\.\\d+)?$": "0x53779c0",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_Ayj9_EEINtB2_12SpecFromIterBU_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtCs[0-9A-Za-z]+_4base6l1_map8IntoIterAhj20_B11_ENCNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB3v_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain00EE9from_iterB3x_(\\.llvm\\.\\d+)?$": "0x5b7a830",
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_4base6l1_mapINtB5_5L1MapAhj14_Ayj9_E9from_rowsCs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x4dc0330",
+    "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutyNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3F_14ExtractIfInneryB1K_NtNtNtCs[0-9A-Za-z]+_4core3ops5range9RangeFullE4nextNCINvMsi_B3F_INtB3F_8BTreeMapyB1K_E6retainNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB5S_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain0E0NtNtB9_5alloc6GlobalE0B7D_EB5U_(\\.llvm\\.\\d+)?$": "0x4d31c60",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTyINtCs[0-9A-Za-z]+_2l16QuorumAhj14_INtBL_6DigestKj1_EEEECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x51b0710",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj14_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x51b2160",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj20_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x51b1a10"
+   }
+  },
+  {
+   "address": "0x51520f0",
+   "build": "main-u8",
+   "symbol": "^_RNvXsU_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_9ExtractIfyNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeNtNtNtCs[0-9A-Za-z]+_4core3ops5range9RangeFullNCINvMsi_B5_INtB5_8BTreeMapyB19_E6retainNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB3y_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain0E0ENtNtNtNtB2a_4iter6traits8iterator8Iterator4nextB3A_(\\.llvm\\.\\d+)?$",
+   "component": "abci",
+   "label": "Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (tree step, second copy set) (0x51520f0)",
+   "bindings": {
+    "^_RNvMNtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB2_7HistoryINtCs[0-9A-Za-z]+_2l16DigestKj1_EE6quorumB4_(\\.llvm\\.\\d+)?$": "0x5377df0",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_Ayj9_EEINtB2_12SpecFromIterBU_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtCs[0-9A-Za-z]+_4base6l1_map8IntoIterAhj20_B11_ENCNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB3v_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain00EE9from_iterB3x_(\\.llvm\\.\\d+)?$": "0x5b7a830",
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_4base6l1_mapINtB5_5L1MapAhj14_Ayj9_E9from_rowsCs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x4dc0330",
+    "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutyNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3F_14ExtractIfInneryB1K_NtNtNtCs[0-9A-Za-z]+_4core3ops5range9RangeFullE4nextNCINvMsi_B3F_INtB3F_8BTreeMapyB1K_E6retainNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB5S_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain0E0NtNtB9_5alloc6GlobalE0B7D_EB5U_(\\.llvm\\.\\d+)?$": "0x4d31c60",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTyINtCs[0-9A-Za-z]+_2l16QuorumAhj14_INtBL_6DigestKj1_EEEECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x51b0710",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj14_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x51b2160",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj20_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x51b1a10"
+   }
+  },
+  {
+   "address": "0x57d44d0",
+   "build": "main-u8",
+   "symbol": "^_RNCINvMs1_NtCs[0-9A-Za-z]+_4base6l1_mapINtB8_5L1MapyNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeE6retainNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB1X_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain0E0B1Z_(\\.llvm\\.\\d+)?$",
+   "component": "abci",
+   "label": "Pending state heights: move a height with a quorum to the ready rows, drop old ones over the budget (ring step, second copy set) (0x57d44d0)",
+   "bindings": {
+    "^_RNvMNtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB2_7HistoryINtCs[0-9A-Za-z]+_2l16DigestKj1_EE6quorumB4_(\\.llvm\\.\\d+)?$": "0x5377df0",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_Ayj9_EEINtB2_12SpecFromIterBU_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtCs[0-9A-Za-z]+_4base6l1_map8IntoIterAhj20_B11_ENCNCNvMs_NtCs[0-9A-Za-z]+_26node115_abci_pending_steps7trackerINtB3v_7TrackerINtCs[0-9A-Za-z]+_2l16DigestKj1_EE5drain00EE9from_iterB3x_(\\.llvm\\.\\d+)?$": "0x5b7a830",
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_4base6l1_mapINtB5_5L1MapAhj14_Ayj9_E9from_rowsCs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x4dc0330",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTyINtCs[0-9A-Za-z]+_2l16QuorumAhj14_INtBL_6DigestKj1_EEEECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x57d8f70",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj14_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x57d86d0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_4base6l1_map5L1MapAhj20_Ayj9_EECs[0-9A-Za-z]+_26node115_abci_pending_steps(\\.llvm\\.\\d+)?$": "0x57d8190"
+   }
+  }
+ ]
+}

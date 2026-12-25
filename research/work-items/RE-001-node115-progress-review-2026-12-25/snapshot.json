@@ -1,0 +1,1133 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-25T07:51:19Z",
+  "target": {
+    "release": 115,
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "text_bytes": 83719936,
+    "file_bytes": 105896032
+  },
+  "git": {
+    "head": "598580077a1e156df136e4258e8ba144325a01d2",
+    "head_short": "598580077",
+    "swarm_baseline": "c3d6659cd",
+    "commits_since_baseline": 37208,
+    "commits_last_hour": 266,
+    "recent_commits": [
+      "598580077a RE-001 #3929: shard data-coverage.json into 50k-row chunks and summarize data windows in PROGRESS.md",
+      "6c24e97130 Merge remote-tracking branch 'origin/main' into staking-3928-land-b",
+      "dc913731f9 hl-node #3929 RR-06: pass cum_ledger moves to vaults.run in CoreWriter action 2",
+      "1b725f1a66 Merge remote-tracking branch 'origin/main'",
+      "39ba5ad781 RE-011 #3922: eth_syncing and eth_maxPriorityFeePerGas are constant replies on #115",
+      "55b1ed95fb RE-001 #11362: binary audit of all 286 label-and-component-disagree windows (10 mislabels proved, Slice 2 w2)",
+      "aa199a7210 RE-001 #11362: resolve upper-VA (>=0x4000000) unowned and multi-owned FDEs (Slice 2 w2)",
+      "ade514c595 RE-012 Part of #11358 #3929: refresh reproducible Linux/amd64 Docker acceptance (3-shard RocksDB, thin-LTO/strip, 2 MiB EVM cap, visor_abci_state, HEALTHCHECK)",
+      "17b60f5043 RE-001 #3929: merge regenerated #115 catalogue",
+      "37b96aecb8 Merge remote-tracking branch 'origin/main'",
+      "5fe9c225c7 elf-layout-data w11: register 135 rebuilt exception tables of the evm and dex-registry unwind packets (+15,545 B raw-equal, #11364)",
+      "0adf80fe10 Merge pull request #20019 from maharanikeyylla/fix/rol-of-msgpack-number-struct-any-115-s805c"
+    ]
+  },
+  "milestones": {
+    "honest_supported": 64,
+    "honest_total": 102,
+    "honest_pct": 62.75,
+    "registry_accepted_gates": 71,
+    "registry_total_gates": 92,
+    "registry_pct": 77.17,
+    "complete_components": 2,
+    "total_components": 23,
+    "delivery_requirements_completed": 3,
+    "delivery_requirements_approved": [
+      "RR-05",
+      "RR-06",
+      "RR-07"
+    ],
+    "delivery_requirements_total": 9,
+    "whole_elf_reproduced": false
+  },
+  "coverage": {
+    "text_compared_bytes": 77486580,
+    "text_compared_pct": 92.55451,
+    "text_raw_equal_bytes": 74299018,
+    "text_raw_equal_pct": 88.7471,
+    "data_compared_bytes": 18475800,
+    "data_raw_equal_bytes": 18475800,
+    "data_windows": 176234,
+    "whole_elf_compared_bytes": 95962380,
+    "whole_elf_compared_pct": 90.61943,
+    "whole_elf_raw_equal_bytes": 92774818,
+    "whole_elf_raw_equal_pct": 87.60934,
+    "first_party_compared_bytes": 24480771,
+    "first_party_compared_pct": 29.24127,
+    "first_party_raw_equal_bytes": 23126711,
+    "first_party_raw_equal_pct": 27.6239,
+    "total_windows": 133703,
+    "raw_equal_windows": 71825,
+    "relocation_qualified_windows": 133657,
+    "first_party_windows": 25748,
+    "first_party_raw_equal_windows": 5429,
+    "unwind_starts_matched": 133685,
+    "unwind_starts_total": 135313,
+    "unwind_starts_pct": 98.79686,
+    "extent_mismatches": 53,
+    "progress_raw_equal_bodies": 4593,
+    "progress_normalized_only_bodies": 17272
+  },
+  "deltas_vs_swarm_baseline": {
+    "baseline_commit": "c3d6659cd",
+    "text_compared_bytes": 47284114,
+    "text_raw_equal_bytes": 44562385,
+    "first_party_compared_bytes": 22623162,
+    "first_party_raw_equal_bytes": 21380277,
+    "total_windows": 55231,
+    "raw_equal_windows": 12619,
+    "first_party_windows": 20421,
+    "first_party_raw_equal_windows": 4741,
+    "unwind_starts_matched": 55226,
+    "extent_mismatches": 21,
+    "progress_raw_equal_bodies": 4581,
+    "open_prs": 39
+  },
+  "github": {
+    "fetched_at": "2026-12-25T07:50:37Z",
+    "repo": "lalalune/hyperliquid-source",
+    "open_issues": 38,
+    "open_prs": 96,
+    "merged_last_hour": 87,
+    "merged_last_hour_prs": [
+      {
+        "mergedAt": "2026-12-25T07:29:30Z",
+        "number": 20066,
+        "title": "fix(staking-admission-gate,bridge-eth-event-wire): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:29:24Z",
+        "number": 20065,
+        "title": "fix(re004-action-dispatch,re19-json-number-tail): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:28:39Z",
+        "number": 20064,
+        "title": "fix(vault-base-conversion,ripemd160-precompile): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:28:34Z",
+        "number": 20063,
+        "title": "fix(vault-withdraw-gate,quantities-price-map): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:28:29Z",
+        "number": 20061,
+        "title": "fix(evm-blake2f-compress,transport-peer-json): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:28:23Z",
+        "number": 20058,
+        "title": "fix(re008-listener-chan,action-timed-router): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:25:58Z",
+        "number": 20056,
+        "title": "fix(vault-amount-helper,fees-credit-caller): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:25:38Z",
+        "number": 20053,
+        "title": "fix(risk-position-ratio,quantities-dispatch): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:24:48Z",
+        "number": 20050,
+        "title": "fix(evm-keccak-ripemd,order-price-shape): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:24:22Z",
+        "number": 20048,
+        "title": "fix(prune-user-states,staking-listed-set): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:24:14Z",
+        "number": 20046,
+        "title": "RE-001 thread_local_dtor_registration_115: match 0x26a0570 state!=1 early return and counter==0 underflow panic"
+      },
+      {
+        "mergedAt": "2026-12-25T07:23:47Z",
+        "number": 20045,
+        "title": "fix(quantity-pass-x86,re007-oracle-sum): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:23:42Z",
+        "number": 20043,
+        "title": "RE-001 optiontypeinfo_maps_115: resolve type-13 wal_compression through name registry 0x6507120"
+      },
+      {
+        "mergedAt": "2026-12-25T07:23:24Z",
+        "number": 20042,
+        "title": "RE-001 teardown_pair_115: skip obj+0x10 load on null begin per 0x5f78007/0x5f7800a"
+      },
+      {
+        "mergedAt": "2026-12-25T07:23:34Z",
+        "number": 20041,
+        "title": "fix(oi-cap-predicate,order-band-gates): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:23:18Z",
+        "number": 20040,
+        "title": "RE-001 table_entry_8ce30_115: wrap shl $0x4 byte offset at 64 bits per 0x5d8ce44"
+      },
+      {
+        "mergedAt": "2026-12-25T07:23:13Z",
+        "number": 20039,
+        "title": "RE-001 decimal_keyed_group_sum_115: skip group array read for non-positive count per 0x5eee370/0x5eee372"
+      },
+      {
+        "mergedAt": "2026-12-25T07:23:29Z",
+        "number": 20037,
+        "title": "fix(re8-quorum-count,book-peer-clear): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:22:40Z",
+        "number": 20035,
+        "title": "fix(book-slab-link,book-peer-links): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:22:29Z",
+        "number": 20034,
+        "title": "fix(qty-map-entry,oi-price-gate): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:22:23Z",
+        "number": 20033,
+        "title": "fix(twap-advance,oi-fold-scale): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:22:12Z",
+        "number": 20032,
+        "title": "fix(ci): handle raw-equal current owners in test_fork_reader_replay_115.py"
+      },
+      {
+        "mergedAt": "2026-12-25T07:22:17Z",
+        "number": 20031,
+        "title": "fix(funding-rate,twap-finish): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:21:18Z",
+        "number": 20030,
+        "title": "fix(bole-rate,twap-slice): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:19:58Z",
+        "number": 20029,
+        "title": "RE-001 instrumented_acquire_6ca40_115: snapshot object fields before prologue and reload type_code after begin"
+      },
+      {
+        "mergedAt": "2026-12-25T07:18:45Z",
+        "number": 20028,
+        "title": "fix(ci): use own_placements() in ser-encode-wave14 census (wave3-batch4)"
+      },
+      {
+        "mergedAt": "2026-12-25T07:18:15Z",
+        "number": 20027,
+        "title": "fix(x86-115): decode popcnt, bsf, xadd and byte xchg in the shared x86-64 emulator"
+      },
+      {
+        "mergedAt": "2026-12-25T07:17:22Z",
+        "number": 20026,
+        "title": "fix(ci): resolve 5 foundation-relocations-wave4 test regressions (wave3-batch1)"
+      },
+      {
+        "mergedAt": "2026-12-25T07:16:00Z",
+        "number": 20025,
+        "title": "fix(ci): resolve 30 foundation-wave4 supersession test failures on node #115 (wave3-batch3)"
+      },
+      {
+        "mergedAt": "2026-12-25T07:10:28Z",
+        "number": 20023,
+        "title": "fix(action-wire-nonce,action-wire-signing): shl/shr/sar set CF/OF in the x86-64 emulators (#115)"
+      },
+      {
+        "mergedAt": "2026-12-25T07:10:22Z",
+        "number": 20022,
+        "title": "fix(content-map,order-value): rol semantics and one-bit shift OF in the x86-64 emulators (#115)"
+      },
+      {
+        "mergedAt": "2026-12-25T07:05:47Z",
+        "number": 20021,
+        "title": "RE-003 #115: reviewed batch of x86-64 emulator fixes (conversion width, imm16, shift/rotate flags, bt/btr), pins and one test repair"
+      },
+      {
+        "mergedAt": "2026-12-25T07:08:54Z",
+        "number": 20020,
+        "title": "fix(evm-create,evm-l1-transfer-json): shl/shr/sar set CF/OF, count 0 preserves flags in the x86-64 emulators (#115)"
+      },
+      {
+        "mergedAt": "2026-12-25T07:39:56Z",
+        "number": 20019,
+        "title": "fix(msgpack-number-identifier,struct-any): rol sets OF for count 1 and preserves flags on masked count 0 (#115)"
+      },
+      {
+        "mergedAt": "2026-12-25T07:08:47Z",
+        "number": 20017,
+        "title": "fix(evm-tx-rmp,evm-wei-user): shl/shr/sar/rol set CF/OF, count 0 preserves flags in the x86-64 emulators (#115)"
+      },
+      {
+        "mergedAt": "2026-12-25T07:38:41Z",
+        "number": 20006,
+        "title": "fix(map-owner): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:37:43Z",
+        "number": 20004,
+        "title": "fix(flag-group-write): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:36:10Z",
+        "number": 20003,
+        "title": "fix(flag-group-format): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:34:36Z",
+        "number": 20001,
+        "title": "fix(flag-group-first-byte): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:33:18Z",
+        "number": 19999,
+        "title": "fix(field-adapter-table-shim): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:32:35Z",
+        "number": 19997,
+        "title": "fix(field-adapter-byte-arm): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:31:48Z",
+        "number": 19996,
+        "title": "fix(derived-byte-callee): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:28:06Z",
+        "number": 19993,
+        "title": "fix(cache-suffix): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T06:57:04Z",
+        "number": 19991,
+        "title": "RE-012 #11358: read eight more #115 Exchange values of a state file as map reader 0x2fd7260 does (29,136 interpreted reads)"
+      },
+      {
+        "mergedAt": "2026-12-25T06:58:48Z",
+        "number": 19990,
+        "title": "RE-010/RE-002 #11390: match the clones of the untriggered order, its row, the fee state and the consensus block of node #115 (5,049 B)"
+      },
+      {
+        "mergedAt": "2026-12-25T06:58:48Z",
+        "number": 19988,
+        "title": "RE-009 #3923: match the linked L1 hash function 0x457cf60 of abci"
+      },
+      {
+        "mergedAt": "2026-12-25T06:57:17Z",
+        "number": 19979,
+        "title": "fix(ci): resolve 10 test failures from shards 7, 15 (wave3-batch2)"
+      },
+      {
+        "mergedAt": "2026-12-25T06:56:32Z",
+        "number": 19976,
+        "title": "RE-001 downward_group_scan_115: stop leaf_sum on zero pointer qword per 0x5da4e11"
+      },
+      {
+        "mergedAt": "2026-12-25T07:10:19Z",
+        "number": 19973,
+        "title": "fix(vault-move): shifts set CF to last bit out in the x86-64 emulator (#115)"
+      },
+      {
+        "mergedAt": "2026-12-25T07:05:49Z",
+        "number": 19970,
+        "title": "fix(vault): decode 0f a3 as BT and 0f b3 as BTR in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T07:08:41Z",
+        "number": 19969,
+        "title": "fix(evm-block-header,evm-log): shl/shr/sar/rol set CF/OF, count 0 preserves flags in the x86-64 emulators (#115)"
+      },
+      {
+        "mergedAt": "2026-12-25T07:12:59Z",
+        "number": 19961,
+        "title": "fix(re010-enum-variant-matchers,re010-tagged-content-visitor): decode imm16 under the 66 prefix in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:05:49Z",
+        "number": 19960,
+        "title": "fix(re010-action-variant-bytes,re010-content-value-reader): decode imm16 under the 66 prefix in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:12:52Z",
+        "number": 19959,
+        "title": "fix(re010-action-type-matcher,re010-content-lifecycle): decode imm16 under the 66 prefix in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:05:20Z",
+        "number": 19947,
+        "title": "RE-015 #3921: hl-node keeps cumLedger as node #115 does (0x2a8a8e0) and answers webData2 and webData3"
+      },
+      {
+        "mergedAt": "2026-12-25T07:23:52Z",
+        "number": 19946,
+        "title": "fix(twin-caller-index-use): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:22:56Z",
+        "number": 19945,
+        "title": "fix(subvec-drain-callees): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:21:48Z",
+        "number": 19944,
+        "title": "fix(state-construction): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:20:52Z",
+        "number": 19943,
+        "title": "fix(sorted-set-read-side): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:05:49Z",
+        "number": 19942,
+        "title": "fix(twap-advance,twap-finish,twap-slice): cvttsd2si honours the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T07:18:36Z",
+        "number": 19941,
+        "title": "fix(sibling-hasher-panic): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:05:49Z",
+        "number": 19940,
+        "title": "fix(const-name-flow,oi-fold-scale): cvttsd2si honours the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T07:18:03Z",
+        "number": 19939,
+        "title": "fix(shared-insert-return): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:05:49Z",
+        "number": 19938,
+        "title": "fix(book-insert-ring,book-peer-links): cvttsd2si honours the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T07:16:42Z",
+        "number": 19937,
+        "title": "fix(set-initializer): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:16:21Z",
+        "number": 19936,
+        "title": "fix(second-structure-readers): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:13:06Z",
+        "number": 19935,
+        "title": "fix(vault-amount-helper,vault-withdraw-gate,vaults-transfer-wrappers): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T07:11:36Z",
+        "number": 19934,
+        "title": "fix(rmp-signable-tag-writers): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:10:30Z",
+        "number": 19933,
+        "title": "fix(transport-peer-json,transport-registry-map): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T07:07:14Z",
+        "number": 19931,
+        "title": "fix(transport-hpack-encode,transport-lz4-compress): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T07:04:14Z",
+        "number": 19926,
+        "title": "fix(staking-validator-nested-key,staking-validator-reference): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T07:03:55Z",
+        "number": 19925,
+        "title": "fix(staking-membership-request,staking-snapshot-members): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T07:03:28Z",
+        "number": 19924,
+        "title": "fix(staking-admission-gate,staking-listed-set): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T07:02:25Z",
+        "number": 19923,
+        "title": "fix(risk-position-ratio,risk-position-update): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T07:01:40Z",
+        "number": 19921,
+        "title": "fix(ripemd160-precompile,risk-position-family): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T06:55:45Z",
+        "number": 19919,
+        "title": "RE-009 #3910: compare the references of 97 storage windows with node #115 and fix the archive join error text"
+      },
+      {
+        "mergedAt": "2026-12-25T07:00:19Z",
+        "number": 19918,
+        "title": "fix(re19-json-number-tail,re8-quorum-count): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T06:58:54Z",
+        "number": 19917,
+        "title": "fix(re007-oracle-dispatch,re008-listener-chan): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T06:57:43Z",
+        "number": 19916,
+        "title": "fix(quantity-pass-x86,re004-action-dispatch): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T06:57:09Z",
+        "number": 19915,
+        "title": "fix(quantities-dispatch,quantities-price-map): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T06:55:53Z",
+        "number": 19914,
+        "title": "fix(action-wire-signing-digest,qty-map-entry): cvtsi2sd/cvttsd2si honour the 32-bit (no REX.W) operand width in the x86-64 emulators"
+      },
+      {
+        "mergedAt": "2026-12-25T06:50:53Z",
+        "number": 19906,
+        "title": "RE-001 record_write_caller: fix hashmap/map/produce flow and WriteBatch counter per 0x5fc6141, 0x5fc6960, 0x5fc64fb, 0x5fc6bbb, 0x5fc65c0, 0x5fbb008"
+      },
+      {
+        "mergedAt": "2026-12-25T06:54:45Z",
+        "number": 19902,
+        "title": "fix(cli-validators,order-value-gate): shl/shr CF/OF and masked shift counts in the x86-64 emulators (#115)"
+      },
+      {
+        "mergedAt": "2026-12-25T06:53:01Z",
+        "number": 19895,
+        "title": "fix(bridge-state,evm-tx-type): inc/dec set OF on signed overflow in the x86-64 emulators (#115)"
+      },
+      {
+        "mergedAt": "2026-12-25T07:09:43Z",
+        "number": 19894,
+        "title": "fix(assembled-record-readers): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "mergedAt": "2026-12-25T07:07:12Z",
+        "number": 19828,
+        "title": "fix(x86-115): decode pshufhw (F3 0F 70) and bt/btr/btc in the shared x86-64 emulator"
+      },
+      {
+        "mergedAt": "2026-12-25T07:04:26Z",
+        "number": 19824,
+        "title": "RE-010 #3919: node #115 begin_block with positions, the at-cap vote, and trades of linked orders; exchange and hl-node match"
+      }
+    ],
+    "recent_merged_prs": [
+      {
+        "mergedAt": "2026-12-25T07:29:30Z",
+        "number": 20066,
+        "title": "fix(staking-admission-gate,bridge-eth-event-wire): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:29:24Z",
+        "number": 20065,
+        "title": "fix(re004-action-dispatch,re19-json-number-tail): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:28:39Z",
+        "number": 20064,
+        "title": "fix(vault-base-conversion,ripemd160-precompile): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:28:34Z",
+        "number": 20063,
+        "title": "fix(vault-withdraw-gate,quantities-price-map): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:28:29Z",
+        "number": 20061,
+        "title": "fix(evm-blake2f-compress,transport-peer-json): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:28:23Z",
+        "number": 20058,
+        "title": "fix(re008-listener-chan,action-timed-router): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:25:58Z",
+        "number": 20056,
+        "title": "fix(vault-amount-helper,fees-credit-caller): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:25:38Z",
+        "number": 20053,
+        "title": "fix(risk-position-ratio,quantities-dispatch): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:24:48Z",
+        "number": 20050,
+        "title": "fix(evm-keccak-ripemd,order-price-shape): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      },
+      {
+        "mergedAt": "2026-12-25T07:24:22Z",
+        "number": 20048,
+        "title": "fix(prune-user-states,staking-listed-set): 16-bit TEST/IMUL immediates are two bytes in the x86-64 decoders"
+      }
+    ],
+    "open_pr_list": [
+      {
+        "isDraft": false,
+        "number": 20141,
+        "title": "fix(park-unpark-writer): --output report names aliased to the pinned binary refuse"
+      },
+      {
+        "isDraft": false,
+        "number": 20140,
+        "title": "fix(twap-advance,oi-fold-scale): movzx byte source must reject legacy high-byte registers in the x86-64 decoders"
+      },
+      {
+        "isDraft": false,
+        "number": 20139,
+        "title": "fix(x86-115): decode idiv, rcl/rcr, push imm32, ret imm16 and leave in the shared x86-64 emulator"
+      },
+      {
+        "isDraft": false,
+        "number": 20138,
+        "title": "fix(funding-rate,twap-finish): movzx byte source must reject legacy high-byte registers in the x86-64 decoders"
+      },
+      {
+        "isDraft": false,
+        "number": 20137,
+        "title": "fix(bole-rate,twap-slice): movzx byte source must reject legacy high-byte registers in the x86-64 decoders"
+      },
+      {
+        "isDraft": false,
+        "number": 20136,
+        "title": "fix(vaults-transfer-wrappers-115): set PF in x86-64 shld/shrd emulator step (#115)"
+      },
+      {
+        "isDraft": false,
+        "number": 20135,
+        "title": "fix(vault-withdraw-gate-115): set PF in x86-64 shld/shrd emulator step (#115)"
+      },
+      {
+        "isDraft": false,
+        "number": 20134,
+        "title": "fix(vault-base-conversion115): set PF in x86-64 shld/shrd emulator step (#115)"
+      },
+      {
+        "isDraft": false,
+        "number": 20133,
+        "title": "fix(vault-amount-helper115): set PF in x86-64 shld/shrd emulator step (#115)"
+      },
+      {
+        "isDraft": false,
+        "number": 20132,
+        "title": "fix(transport-registry-map-115): set PF in x86-64 shld/shrd emulator step (#115)"
+      },
+      {
+        "isDraft": false,
+        "number": 20131,
+        "title": "fix(transport-lz4-compress-115): set PF in x86-64 shld/shrd emulator step (#115)"
+      },
+      {
+        "isDraft": false,
+        "number": 20130,
+        "title": "fix(transport-hpack-encode-115): set PF in x86-64 shld/shrd emulator step (#115)"
+      },
+      {
+        "isDraft": false,
+        "number": 20129,
+        "title": "fix(transport-hpack-decode-115): set PF in x86-64 shld/shrd emulator step (#115)"
+      },
+      {
+        "isDraft": false,
+        "number": 20128,
+        "title": "fix(risk-position-ratio115): set PF in x86-64 shld/shrd emulator step (#115)"
+      },
+      {
+        "isDraft": false,
+        "number": 20127,
+        "title": "fix(re007-oracle-dispatch-115): set PF in x86-64 shld/shrd emulator step (#115)"
+      }
+    ]
+  },
+  "fleet": {
+    "active_workers": 32,
+    "boxes_32gb": 16,
+    "summary": "Dec 25 07:50 UTC: 16/16 32GB Boat boxes LIVE & health=ok (32/32 tmux claude workers LIVE across fleet-core, fleet-trading, fleet-chain, fleet-delivery 8/8 each; OAUTH_OK_DEC25 valid ~11:25Z, TTLs +24h, 23-104G free; wallet $-79.95 depleted/grace; data-coverage sharded 598580077a)"
+  },
+  "modules": [
+    {
+      "component": "foundation",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 4823490,
+      "fp_raw_bytes": 4556658,
+      "fp_raw_pct": 94.47,
+      "fp_windows": 6513,
+      "fp_raw_windows": 272,
+      "raw_equal_bodies": 281,
+      "normalized_only_bodies": 5454,
+      "extent_mismatches": 12
+    },
+    {
+      "component": "serialization",
+      "supported_gates": 4,
+      "supported_pct": 100.0,
+      "registered_gates": 4,
+      "registered_pct": 100.0,
+      "gate_flags": "MBBI",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": true,
+      "fp_compared_bytes": 101429,
+      "fp_raw_bytes": 101429,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 192,
+      "fp_raw_windows": 192,
+      "raw_equal_bodies": 192,
+      "normalized_only_bodies": 0,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "storage",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 115773,
+      "fp_raw_bytes": 115730,
+      "fp_raw_pct": 99.96,
+      "fp_windows": 145,
+      "fp_raw_windows": 143,
+      "raw_equal_bodies": 41,
+      "normalized_only_bodies": 85,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "transport",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 150098,
+      "fp_raw_bytes": 142884,
+      "fp_raw_pct": 95.19,
+      "fp_windows": 246,
+      "fp_raw_windows": 85,
+      "raw_equal_bodies": 85,
+      "normalized_only_bodies": 156,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "consensus",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 367654,
+      "fp_raw_bytes": 338407,
+      "fp_raw_pct": 92.04,
+      "fp_windows": 763,
+      "fp_raw_windows": 181,
+      "raw_equal_bodies": 180,
+      "normalized_only_bodies": 560,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "node-runtime",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 590400,
+      "fp_raw_bytes": 547885,
+      "fp_raw_pct": 92.8,
+      "fp_windows": 827,
+      "fp_raw_windows": 195,
+      "raw_equal_bodies": 194,
+      "normalized_only_bodies": 499,
+      "extent_mismatches": 3
+    },
+    {
+      "component": "abci",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1117365,
+      "fp_raw_bytes": 1054893,
+      "fp_raw_pct": 94.41,
+      "fp_windows": 2407,
+      "fp_raw_windows": 533,
+      "raw_equal_bodies": 502,
+      "normalized_only_bodies": 1566,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "action-wire",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 4739058,
+      "fp_raw_bytes": 4401240,
+      "fp_raw_pct": 92.87,
+      "fp_windows": 4639,
+      "fp_raw_windows": 1107,
+      "raw_equal_bodies": 999,
+      "normalized_only_bodies": 3598,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "action-dispatch",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 721314,
+      "fp_raw_bytes": 704975,
+      "fp_raw_pct": 97.73,
+      "fp_windows": 726,
+      "fp_raw_windows": 37,
+      "raw_equal_bodies": 37,
+      "normalized_only_bodies": 673,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "exchange",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 2243921,
+      "fp_raw_bytes": 2132179,
+      "fp_raw_pct": 95.02,
+      "fp_windows": 1189,
+      "fp_raw_windows": 283,
+      "raw_equal_bodies": 222,
+      "normalized_only_bodies": 354,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "orderbook",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 2087815,
+      "fp_raw_bytes": 2012571,
+      "fp_raw_pct": 96.4,
+      "fp_windows": 1662,
+      "fp_raw_windows": 727,
+      "raw_equal_bodies": 224,
+      "normalized_only_bodies": 663,
+      "extent_mismatches": 17
+    },
+    {
+      "component": "risk",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 786100,
+      "fp_raw_bytes": 738241,
+      "fp_raw_pct": 93.91,
+      "fp_windows": 994,
+      "fp_raw_windows": 358,
+      "raw_equal_bodies": 364,
+      "normalized_only_bodies": 404,
+      "extent_mismatches": 3
+    },
+    {
+      "component": "assets",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1045149,
+      "fp_raw_bytes": 976999,
+      "fp_raw_pct": 93.48,
+      "fp_windows": 1014,
+      "fp_raw_windows": 132,
+      "raw_equal_bodies": 112,
+      "normalized_only_bodies": 466,
+      "extent_mismatches": 8
+    },
+    {
+      "component": "fees",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 459570,
+      "fp_raw_bytes": 429258,
+      "fp_raw_pct": 93.4,
+      "fp_windows": 430,
+      "fp_raw_windows": 77,
+      "raw_equal_bodies": 77,
+      "normalized_only_bodies": 342,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "vaults",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 355138,
+      "fp_raw_bytes": 349191,
+      "fp_raw_pct": 98.33,
+      "fp_windows": 234,
+      "fp_raw_windows": 187,
+      "raw_equal_bodies": 187,
+      "normalized_only_bodies": 43,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "bridge",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 403816,
+      "fp_raw_bytes": 384404,
+      "fp_raw_pct": 95.19,
+      "fp_windows": 370,
+      "fp_raw_windows": 135,
+      "raw_equal_bodies": 135,
+      "normalized_only_bodies": 236,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "evm",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1039243,
+      "fp_raw_bytes": 979319,
+      "fp_raw_pct": 94.23,
+      "fp_windows": 619,
+      "fp_raw_windows": 167,
+      "raw_equal_bodies": 160,
+      "normalized_only_bodies": 215,
+      "extent_mismatches": 3
+    },
+    {
+      "component": "staking",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1106994,
+      "fp_raw_bytes": 1057747,
+      "fp_raw_pct": 95.55,
+      "fp_windows": 728,
+      "fp_raw_windows": 257,
+      "raw_equal_bodies": 252,
+      "normalized_only_bodies": 439,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "dex-registry",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 738682,
+      "fp_raw_bytes": 695420,
+      "fp_raw_pct": 94.14,
+      "fp_windows": 606,
+      "fp_raw_windows": 146,
+      "raw_equal_bodies": 146,
+      "normalized_only_bodies": 434,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "l1-shared",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 866709,
+      "fp_raw_bytes": 826972,
+      "fp_raw_pct": 95.42,
+      "fp_windows": 573,
+      "fp_raw_windows": 51,
+      "raw_equal_bodies": 43,
+      "normalized_only_bodies": 420,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "info-api",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 339725,
+      "fp_raw_bytes": 319251,
+      "fp_raw_pct": 93.97,
+      "fp_windows": 628,
+      "fp_raw_windows": 113,
+      "raw_equal_bodies": 109,
+      "normalized_only_bodies": 480,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "evm-rpc",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 234011,
+      "fp_raw_bytes": 214542,
+      "fp_raw_pct": 91.68,
+      "fp_windows": 185,
+      "fp_raw_windows": 13,
+      "raw_equal_bodies": 13,
+      "normalized_only_bodies": 165,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "constants",
+      "supported_gates": 4,
+      "supported_pct": 100.0,
+      "registered_gates": 4,
+      "registered_pct": 100.0,
+      "gate_flags": "MBBI",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": true,
+      "fp_compared_bytes": 47317,
+      "fp_raw_bytes": 46516,
+      "fp_raw_pct": 98.31,
+      "fp_windows": 58,
+      "fp_raw_windows": 38,
+      "raw_equal_bodies": 38,
+      "normalized_only_bodies": 20,
+      "extent_mismatches": 0
+    }
+  ]
+}

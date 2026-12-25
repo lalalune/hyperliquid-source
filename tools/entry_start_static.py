@@ -10,6 +10,7 @@ read. Boundaries come from the authenticated FDE index, not inferred sizes.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -98,7 +99,7 @@ def read(data, va, n):
     if va + n > 1 << 64:
         raise ValueError('va + n wraps the qword address space')
     matches = [s for s in sections(data)
-               if s['type'] != 8 and s['address'] <= va and va + n <= s['address'] + s['size']]
+               if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('expected unique file-backed mapping')
     s = matches[0]
@@ -155,17 +156,26 @@ def dynsym_name(data, index):
     # negative wrap-back and out-of-table indices name the wrong symbol.
     if type(index) is not int or not 0 <= index < 1 << 32:
         raise ValueError('dynsym index must be an exact dword')
-    syms = next(s for s in sections(data) if s['name'] == '.dynsym')
-    strs = next(s for s in sections(data) if s['name'] == '.dynstr')
-    if index * 24 + 4 > syms['size']:
+    secs = sections(data)
+    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    if ds_idx is None:
+        raise ValueError('missing .dynsym section')
+    syms = secs[ds_idx]
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    entsize = struct.unpack_from('<H', data, 58)[0]
+    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
+        raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+    strs = secs[sh_link]
+    if (index + 1) * 24 > syms['size']:
         raise ValueError('dynsym index is outside .dynsym')
     name_off = struct.unpack_from('<I', data, syms['offset'] + index * 24)[0]
     if name_off >= strs['size']:
-        raise ValueError('dynsym name offset is outside .dynstr')
+        raise ValueError('dynsym name offset is outside .dynsym string table')
     base = strs['offset'] + name_off
     end = data.find(b'\0', base, strs['offset'] + strs['size'])
     if end < 0:
-        raise ValueError('dynsym name is not NUL-terminated in .dynstr')
+        raise ValueError('dynsym name is not NUL-terminated in .dynsym string table')
     return bytes(data[base:end]).decode('ascii')
 
 
@@ -257,7 +267,43 @@ def analyze(data):
     }
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary, output):
+    _refuse_output_alias(binary, output, ('frames.txt', 'records.json', 'selected-relocations.txt'))
     data = binary.read_bytes()
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('expected pinned node115')

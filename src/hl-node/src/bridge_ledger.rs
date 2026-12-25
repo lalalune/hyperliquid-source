@@ -10,6 +10,7 @@ use bridge::{
     Bridge2State, BridgeRequest, BridgeRequestKey, BridgeTime, DepositVotePayload, EpochVotes,
     EthEventId, EthEventKey, FinishedDeposit, Node115BridgeEvent, PendingWithdrawal, SignatureRound,
     ValidatorKey, canonical_bridge2_address,
+    machine::DEFAULT_DVPD,
 };
 use global_constants::ChainName;
 
@@ -222,13 +223,38 @@ pub(crate) fn decode(chain: ChainName, input: &mut &[u8]) -> Result<Bridge2State
     Ok(state)
 }
 
+/// Stored for a `dvpd` of zero. A vote cannot set a negative number (`0x154`).
+const VOTED_ZERO: u64 = (-1.0f64).to_bits();
+
+/// The bits of `dvpd` as stored. A section without values must be zero bytes, and a new state has
+/// 10 seconds, so zero bits mean those.
+fn stored_dvpd(dvpd: f64) -> u64 {
+    const DEFAULT: u64 = DEFAULT_DVPD.to_bits();
+    match dvpd.to_bits() {
+        DEFAULT => 0,
+        0 => VOTED_ZERO,
+        other => other,
+    }
+}
+
+/// The `dvpd` of [`stored_dvpd`]. The default itself is never written. A file that has it comes
+/// from another version, in which zero bits need not have meant 10 seconds.
+fn read_dvpd(bits: u64) -> Result<f64, String> {
+    match bits {
+        0 => Ok(DEFAULT_DVPD),
+        VOTED_ZERO => Ok(0.0),
+        other if other == DEFAULT_DVPD.to_bits() => Err("bridge dvpd is stored by another version".into()),
+        other => Ok(f64::from_bits(other)),
+    }
+}
+
 /// The members of `Bridge2` for the statistics of deposit votes: `dvp`, `dvpd`, `hsc.i`, `dvs`
-/// and `lfd`. All zero bytes when none is set.
+/// and `lfd`. All zero bytes when none is set, see [`stored_dvpd`].
 pub(crate) fn encode_statistics(state: &Bridge2State) -> Vec<u8> {
     let mut out = Vec::new();
     let queue = state.dvp.iter().map(|(at, event)| (time(at), event_row(&EthEventKey::from(event))));
     put(&mut out, queue.collect::<Vec<QueueRow>>());
-    put(&mut out, (state.dvpd.to_bits(), state.eth_id_to_deposit_votes.hsc_i.to_bits()));
+    put(&mut out, (stored_dvpd(state.dvpd), state.eth_id_to_deposit_votes.hsc_i.to_bits()));
     let stats = state.dvs.iter().map(|(user, v)| (*user, ((v.nv, v.ne), v.ms.as_ref().map(time))));
     put(&mut out, stats.collect::<Vec<StatsRow>>());
     put(&mut out, state.lfd.as_ref().map(time));
@@ -242,7 +268,7 @@ pub(crate) fn decode_statistics(state: &mut Bridge2State, input: &mut &[u8]) -> 
         state.dvp.push_back((bridge_time(at), EthEventId { block_number, t, event_type, log_index, tx_hash }));
     }
     let (dvpd, hsc_i): (u64, u64) = take(input)?;
-    state.dvpd = f64::from_bits(dvpd);
+    state.dvpd = read_dvpd(dvpd)?;
     state.eth_id_to_deposit_votes.hsc_i = f64::from_bits(hsc_i);
     for (user, ((nv, ne), ms)) in take::<Vec<StatsRow>>(input)? {
         state.dvs.insert(user, DvsValue { nv, ne, ms: ms.map(bridge_time) });
@@ -255,6 +281,31 @@ pub(crate) fn decode_statistics(state: &mut Bridge2State, input: &mut &[u8]) -> 
 mod tests {
     use super::*;
     use bridge::dvp::encode_dvp_msgpack;
+
+    // RE-011-i3917-bridge-absent-members. A stored zero is a state from before the member, which
+    // gets the 10 seconds of #115. A voted zero is another value and must survive.
+    #[test]
+    fn stored_dvpd_keeps_every_value_and_reads_an_absent_one_as_ten_seconds() {
+        let new = empty(ChainName::Testnet);
+        let blank = vec![0; encode_statistics(&new).len()];
+        assert_eq!(encode_statistics(&new), blank);
+        for dvpd in [10.0, 0.0, -0.0, 1.5, 86_401.0, f64::INFINITY] {
+            let state = Bridge2State { dvpd, ..new.clone() };
+            let bytes = encode_statistics(&state);
+            assert_eq!(bytes == blank, dvpd == 10.0);
+            let mut read = Bridge2State { dvpd: 3.0, ..new.clone() };
+            decode_statistics(&mut read, &mut bytes.as_slice()).unwrap();
+            assert_eq!(read.dvpd.to_bits(), dvpd.to_bits());
+        }
+        // The earlier format wrote a voted 10 as it is. That
+        // file is refused, not read as zero.
+        let state = Bridge2State { dvpd: 1.5, ..new.clone() };
+        let mut old = encode_statistics(&state);
+        let at = old.windows(8).position(|bits| bits == 1.5f64.to_bits().to_le_bytes()).unwrap();
+        old[at..at + 8].copy_from_slice(&10.0f64.to_bits().to_le_bytes());
+        let mut read = new.clone();
+        assert_eq!(decode_statistics(&mut read, &mut old.as_slice()).unwrap_err(), "bridge dvpd is stored by another version");
+    }
 
     // RE-011-i3917-pair23-A-bridge-votes. The finished map is empty after pruning, but
     // the local statistics tail must retain the six pending events in completion order.

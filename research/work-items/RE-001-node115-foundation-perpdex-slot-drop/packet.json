@@ -1,0 +1,19 @@
+{
+ "id": "i3906-perpdex-slot-drop",
+ "configurations": [
+  {
+   "name": "units16",
+   "units": 16
+  }
+ ],
+ "rules": [
+  {
+   "symbol": "drop_in_place.*Slot",
+   "label": "core::ptr::drop_in_place of a two-word enum, variant 0 = Box<0x710-byte record (PerpDex at +0, 0x510-byte record at +0x200)>, by-value (tag, box) after ArgPromotion [layout stand-in types]",
+   "component": "foundation",
+   "dependency": "rust-core"
+  }
+ ],
+ "offset_data": true,
+ "shard": "research/byte-windows/foundation-perpdex-slot-drop.json"
+}

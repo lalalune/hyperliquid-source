@@ -20,7 +20,7 @@ use perp::PerpDeploy;
 mod reference;
 mod spot;
 pub use reference::{
-    CValidator, LiquidationRequest, LiquidatorAssets, PricePair, ScalarUpdates,
+    CValidator, GlobalPxs, LiquidationRequest, LiquidatorAssets, PricePair, ScalarUpdates,
     ValidatorRegistration,
 };
 pub use spot::{SpotDeploy, TokenAnnotation, TokenSpec};
@@ -368,7 +368,7 @@ pub enum NestedAction<'a> {
         scalar_updates: ScalarUpdates<'a>,
     },
     SetGlobal {
-        pxs: Vec<PricePair<'a>>,
+        pxs: Vec<GlobalPxs<'a>>,
         external_perp_pxs: Vec<PricePair<'a>>,
         scalar_updates: ScalarUpdates<'a>,
     },

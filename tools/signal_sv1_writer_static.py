@@ -95,11 +95,23 @@ class Elf:
         for i in range(shnum):
             raw.append(struct.unpack_from('<IIQQQQIIQQ', data,
                                           shoff + i * shes))
-        stroff = raw[shstrndx][4]
+        stroff, strsz = raw[shstrndx][4], raw[shstrndx][5]
+        if stroff + strsz > len(data):
+            raise ValueError('.shstrtab escapes ELF image')
+        strend = stroff + strsz
         self.sections = {}
-        for nm, ty, fl, addr, off, sz, *_ in raw:
-            end = data.index(b'\0', stroff + nm)
-            self.sections[data[stroff + nm:end].decode()] = (addr, off, sz)
+        self._raw_sections = raw
+        self._section_headers = {}
+        for row in raw:
+            nm, ty, fl, addr, off, sz, *_ = row
+            if nm >= strsz:
+                raise ValueError(f'section name offset {nm} outside .shstrtab')
+            end = data.find(b'\0', stroff + nm, strend)
+            if end < 0:
+                raise ValueError('unterminated section name in .shstrtab')
+            sname = data[stroff + nm:end].decode()
+            self.sections[sname] = (addr, off, sz)
+            self._section_headers[sname] = row
         self._fdes = None
 
     def va2off(self, va):
@@ -146,13 +158,26 @@ class Elf:
         return (s, e) if s <= va < e else None
 
     def syms(self):
-        dva, doff, dsz = self.sections['.dynsym']
-        sta, soff, ssz = self.sections['.dynstr']
+        ds = self._section_headers.get('.dynsym')
+        if ds is None:
+            raise ValueError('missing .dynsym section')
+        doff, dsz, sh_link = ds[4], ds[5], ds[6]
+        if sh_link >= len(self._raw_sections) or self._raw_sections[sh_link][1] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+        st = self._raw_sections[sh_link]
+        soff, ssz = st[4], st[5]
+        if soff + ssz > len(self.data):
+            raise ValueError('dynsym string table escapes ELF image')
+        send = soff + ssz
         out = []
         for i in range(dsz // 24):
             nm, *_rest, _val, _sz = struct.unpack_from(
                 '<IBBHQQ', self.data, doff + i * 24)
-            end = self.data.index(b'\0', soff + nm)
+            if nm >= ssz:
+                raise ValueError(f'dynsym name offset {nm} outside string table')
+            end = self.data.find(b'\0', soff + nm, send)
+            if end < 0:
+                raise ValueError('unterminated dynsym name in string table')
             out.append(self.data[soff + nm:end].decode())
         return out
 

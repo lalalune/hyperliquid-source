@@ -1,0 +1,22 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+control 2000:1 0x1c31270 1893 fixed differences and changed LSDA
+control 2000:1 0x4ae7bd0 1892 fixed differences and changed LSDA
+0x1c31270 redirect to 238-byte Option passes masking, fails destination check
+0x4ae7bd0 redirect to 238-byte Option passes masking, fails destination check
+helper fields {'RandomState TLS': 2, 'import': 38, 'native': 8, 'outer code': 121, 'outer data': 108, 'shared code': 296, 'shared data': 58}
+24-unit image also matches JSON 0x1e14ba0 8281 bytes and 40 helpers e9744312261a3b30cbabda641f6b66ac1900768e47069c601dba813c928549fc
+0x17b9270 +268 -> 0x1c31270 0x1c34292 raw 11647/12322 fixed 11622/11622 placed 12322/12322
+175 RELA fields, 70 PC32, 74 PLT32, 31 GOTPCREL, 19 constants, 5 tables, 504 entries
+FDE 0x10a40b0 CIE 0x103d604 LSDA 0x1be8f8 356 bytes, 57 regions, 29 pads
+visit_seq 0x1865570 2230 bytes, Option 0x22a3a80 241 bytes, direct to inner 0x193bac0
+45 reached helpers, raw/size/fixed/fields [47809, 51090, 47683, 847]
+helper references {'TLS': 3, 'import': 29, 'native': 8, 'outer code': 210, 'outer data': 133, 'shared code': 309, 'shared data': 155}
+0x4790bd0 +268 -> 0x4ae7bd0 0x4aeabf2 raw 11647/12322 fixed 11622/11622 placed 12322/12322
+175 RELA fields, 70 PC32, 74 PLT32, 31 GOTPCREL, 19 constants, 5 tables, 504 entries
+FDE 0x12e35a8 CIE 0x103d604 LSDA 0x365c0c 356 bytes, 57 regions, 29 pads
+visit_seq 0x48398b0 2202 bytes, Option 0x4d42b50 241 bytes, direct to inner 0x49545d0
+45 reached helpers, raw/size/fixed/fields [47833, 51062, 47655, 847]
+helper references {'TLS': 3, 'import': 29, 'native': 8, 'outer code': 210, 'outer data': 133, 'shared code': 309, 'shared data': 155}
+131 distinct base choices, 2229 instructions per copy, no reordered branches or landing pads
+controls passed: omitted fields, masked displacements, visitor swap, incoming call, pads, switches
+body 90c87092548a7a7efaf4a4b272e2ba20216f7991f479b0f7fdd45ad474cb2f47 census 923343a947d6d3cc82ff95a96987b4b183c059aa5b537e0e50fb938fada6b508

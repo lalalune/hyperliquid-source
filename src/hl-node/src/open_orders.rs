@@ -59,6 +59,14 @@ fn rows(engine: &NodeEngine, user: &[u8; 20], dex: &str) -> Result<Vec<Order>, S
     Ok(rows)
 }
 
+/// `openOrders` of `webData2`: the first `limit` rows of `frontendOpenOrders`
+/// (`0x231d880`; RE-015-i3921-web-data-state-115).
+pub(crate) fn latest_json(engine: &NodeEngine, user: &[u8; 20], limit: usize) -> Result<String, String> {
+    let mut rows = rows(engine, user, "")?;
+    rows.truncate(limit);
+    serde_json::to_string(&rows).map_err(|error| error.to_string())
+}
+
 /// The JSON array that answers `openOrders`, or `frontendOpenOrders` if `frontend`.
 pub fn json(
     engine: &NodeEngine,

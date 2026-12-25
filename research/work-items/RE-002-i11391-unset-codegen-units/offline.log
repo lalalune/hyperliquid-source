@@ -1,0 +1,50 @@
+$ python3 -B verify.py unset=... u16=... decimal-serde=...
+u12: misplaced in {'tokio': 81, 'chrono': 27, 'serde_json': 3, 'http': 9, 'bytes': 1, 'rust_decimal': 7, 'rayon_core': 3, 'parking_lot': 2}
+u15: misplaced in {'tokio': 74, 'chrono': 21, 'serde_json': 4, 'http': 8, 'bytes': 1, 'rust_decimal': 7, 'rayon_core': 5, 'parking_lot': 3}
+u16: misplaced in {'serde_json': 4, 'http': 8, 'bytes': 1, 'rust_decimal': 7, 'rayon_core': 5, 'parking_lot': 3}
+u17: misplaced in {'tokio': 96, 'chrono': 12, 'serde_json': 2, 'http': 8, 'bytes': 1, 'rust_decimal': 7, 'rayon_core': 4, 'parking_lot': 3}
+u8: misplaced in {'tokio': 71, 'chrono': 34, 'serde_json': 9, 'http': 5, 'bytes': 1, 'rust_decimal': 7, 'rayon_core': 5, 'parking_lot': 3}
+u9: misplaced in {'tokio': 72, 'chrono': 32, 'serde_json': 3, 'http': 8, 'bytes': 1, 'rust_decimal': 7, 'rayon_core': 5, 'parking_lot': 2}
+arbitrary-precision, count unset: misplaced in {'serde_json': 4, 'sha2': 1}
+decimal-both, count unset: misplaced in {'rust_decimal': 2, 'sha2': 1}
+decimal-serde, count unset: misplaced in {'rust_decimal': 2, 'sha2': 1}
+decimal-std, count unset: misplaced in {'sha2': 1}
+float-roundtrip, count unset: misplaced in {'serde_json': 1, 'sha2': 1}
+no-inline-more, count unset: misplaced in {'serde_json': 2, 'sha2': 1}
+no-preserve-order, count unset: misplaced in {'serde_json': 2, 'sha2': 1}
+no-raw-value, count unset: misplaced in {'serde_json': 5, 'sha2': 1}
+none, count unset: misplaced in {'serde_json': 6, 'sha2': 1}
+unbounded-depth, count unset: misplaced in {'sha2': 1}
+unset, count unset: misplaced in {'sha2': 1}
+control tokio: two units exchanged gives 1 to 37, best of 200 shuffles 121
+control chrono: two units exchanged gives 1 to 32, best of 200 shuffles 70
+control serde_json: two units exchanged gives 1 to 12, best of 200 shuffles 12
+control url: two units exchanged gives 1 to 6, best of 200 shuffles 10
+control http: two units exchanged gives 1 to 7, best of 200 shuffles 10
+control bytes: two units exchanged gives 1 to 5, best of 200 shuffles 7
+control rust_decimal: two units exchanged gives 2 to 12, best of 200 shuffles 15
+control rayon_core: two units exchanged gives 4 to 12, best of 200 shuffles 11
+requests harness, records of 250 and #115 FDEs: {'16': (229, 28993), 'unset': (229, 28994)} only unset 1 only 16 0
+rebuilt unset: same record
+rebuilt u16: same record
+rebuilt decimal-serde: same record
+
+$ python3 -B compare.py
+build                      all       tokio      chrono  serde_json         url        http       bytes rust_decima  rayon_core      memchr        idna parking_lot parking_lot rand_chacha        sha2   (misplaced/pairs:units)
+arbitrary-precision     5/391     0/147:16     0/91:16     4/21:16      0/19:8      0/20:9      0/15:4      0/26:8      0/21:8       0/8:2      0/1:10      0/10:5       0/3:1       0/6:2       1/3:3
+decimal-both            3/396     0/147:16     0/91:16     0/25:12      0/19:8      0/20:9      0/15:4      2/27:8      0/21:8       0/8:2      0/1:10      0/10:5       0/3:1       0/6:2       1/3:3
+decimal-serde           3/397     0/147:16     0/91:16     0/25:12      0/19:8      0/20:9      0/15:4      2/28:8      0/21:8       0/8:2      0/1:10      0/10:5       0/3:1       0/6:2       1/3:3
+decimal-std             1/397     0/147:16     0/91:16     0/25:12      0/19:8      0/20:9      0/15:4      0/28:8      0/21:8       0/8:2      0/1:10      0/10:5       0/3:1       0/6:2       1/3:3
+float-roundtrip         2/393     0/147:16     0/91:16     1/23:16      0/19:8      0/20:9      0/15:4      0/26:8      0/21:8       0/8:2      0/1:10      0/10:5       0/3:1       0/6:2       1/3:3
+no-inline-more          3/395     0/147:16     0/91:16     2/25:12      0/19:8      0/20:9      0/15:4      0/26:8      0/21:8       0/8:2      0/1:10      0/10:5       0/3:1       0/6:2       1/3:3
+no-preserve-order       3/392     0/147:16     0/91:16     2/22:11      0/19:8      0/20:9      0/15:4      0/26:8      0/21:8       0/8:2      0/1:10      0/10:5       0/3:1       0/6:2       1/3:3
+no-raw-value            6/393     0/147:16     0/91:16     5/23:12      0/19:8      0/20:9      0/15:4      0/26:8      0/21:8       0/8:2      0/1:10      0/10:5       0/3:1       0/6:2       1/3:3
+none                    7/391     0/147:16     0/91:16     6/21:10      0/19:8      0/20:9      0/15:4      0/26:8      0/21:8       0/8:2      0/1:10      0/10:5       0/3:1       0/6:2       1/3:3
+u12                   133/339    81/105:12    27/84:12     3/24:12     0/19:12     9/20:12     1/15:12     7/26:12     3/15:12       0/8:8      0/1:12     2/10:12       0/3:5       0/6:7      0/3:11
+u15                   123/348    74/108:15    21/89:15     4/24:15     0/19:15     8/20:15     1/15:14     7/24:15     5/18:15       0/8:8      0/1:15     3/10:14       0/3:5       0/6:7      0/3:11
+u16                    28/389     0/147:16     0/91:16     4/24:16     0/19:16     8/20:16     1/15:14     7/24:16     5/18:16       0/8:8      0/1:16     3/10:14       0/3:5       0/6:7      0/3:11
+u17                   133/368    96/129:17    12/90:17     2/24:17     0/19:17     8/19:17     1/15:14     7/24:17     4/17:17       0/8:8      0/1:17     3/10:14       0/3:5       0/6:7      0/3:11
+u8                    135/328      71/97:8     34/81:8      9/24:8      0/19:8      5/20:8      1/15:8      7/24:8      5/17:8       0/8:8       0/1:8      3/10:8       0/3:5       0/6:7       0/3:8
+u9                    130/331      72/98:9     32/83:9      3/24:9      0/19:9      8/19:9      1/15:9      7/25:9      5/17:9       0/8:8       0/1:9      2/10:9       0/3:5       0/6:7       0/3:9
+unbounded-depth         1/395     0/147:16     0/91:16     0/25:12      0/19:8      0/20:9      0/15:4      0/26:8      0/21:8       0/8:2      0/1:10      0/10:5       0/3:1       0/6:2       1/3:3
+unset                   1/395     0/147:16     0/91:16     0/25:12      0/19:8      0/20:9      0/15:4      0/26:8      0/21:8       0/8:2      0/1:10      0/10:5       0/3:1       0/6:2       1/3:3

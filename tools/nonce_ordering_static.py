@@ -38,7 +38,7 @@ def read(data,va,n):
     if type(va) is not int or type(n) is not int:raise ValueError('read va/length must be exact integers')
     if not 0<=va<=U64 or n<=0:raise ValueError('read outside raw u64/positive-length domain')
     data=bytes(data)
-    matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
+    matches=[s for s in sections(data) if s['type']!=8 and (s.get('flags', 2) & 2) and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:raise ValueError('expected unique file-backed mapping')
     s=matches[0];off=s['offset']+va-s['address'];return off,bytes(data[off:off+n])
 
@@ -115,7 +115,14 @@ def analyze(data):
             site=int(site);prefix=bytes.fromhex(row['prefix']);code=read(data,site,len(prefix)+4)[1]
             if code[:len(prefix)]!=prefix or site+len(code)+struct.unpack_from('<i',code,len(prefix))[0]!=row['target']:raise ValueError('nonce RIP binding changed')
     s=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']])}
+    rels={}
+    for a,i,v in struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']]):
+        # A second record for one slot silently shadowed the
+        # first in the dict comprehension: a conflicting earlier
+        # record beside the genuine later one still certified
+        # the slot's binding as unique.
+        if a in rels:raise ValueError('nonce duplicate relocation record')
+        rels[a]=(i,v)
     if any(rels.get(int(a))!=tuple(row) for a,row in spec['relocations'].items()):raise ValueError('nonce relocation changed')
     path=b'l1/src/nonce_set.rs'
     if read(data,0x4424eb,len(path))[1]!=path or read(data,0x6484000,16)[1]!=struct.pack('<QII',len(path),141,13):raise ValueError('nonce source Location changed')

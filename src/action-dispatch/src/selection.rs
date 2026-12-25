@@ -157,6 +157,9 @@ pub enum HandlerArgs<'a> {
     EpochPublished {
         latest: u64,
     },
+    /// The decided vote passed to 0x2913750 in arm 21. Success replies
+    /// tag 0x0a, 1 (`HandlerResult::DigestVote { selected: true }`).
+    ApplyL1Vote(crate::l1_vote::VoteKey),
     UserOutcome(crate::outcome::UserOutcome<'a>),
     /// Deployer selected by 0x3c09c90 and the operation at action +0x20.
     OutcomeDeploy {
@@ -1188,14 +1191,20 @@ impl Admission<'_> {
             // 0x285c300 checks the vote text or token name before 0x2bef7b0.
             // With a tracker context the handler records the vote under the
             // original user; a vote that does not fire replies tag 0x0a, 0.
+            // One that fires goes to 0x2913750, whose error is the reply.
             21 => {
                 crate::l1_vote::check_entry(&action)?;
-                if let Some(votes) = &context.l1_vote {
-                    if crate::l1_vote::record_action(&action, original, votes)? == Some(false) {
+                let recorded = match &context.l1_vote {
+                    Some(votes) => crate::l1_vote::record_action(&action, original, votes)?,
+                    None => None,
+                };
+                match recorded {
+                    Some(crate::l1_vote::Recorded::Pending) => {
                         return Ok(HandlerResult::DigestVote { selected: false });
                     }
+                    Some(crate::l1_vote::Recorded::Fired(vote)) => HandlerArgs::ApplyL1Vote(vote),
+                    None => action.arguments()?,
                 }
-                action.arguments()?
             }
             // Selection already checked the row count, stride and limit.
             // All three delegated actions read one more byte after the Vec.

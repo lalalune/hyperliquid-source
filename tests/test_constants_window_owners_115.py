@@ -1,4 +1,4 @@
-"""Owner evidence for six windows moved out of constants (issue 3909)."""
+"""Owner evidence for nine windows moved out of constants (issue 3909)."""
 
 from __future__ import annotations
 
@@ -37,6 +37,17 @@ class ConstantsWindowOwners115(unittest.TestCase):
         self.assertEqual(o["display_names"], sorted(owners.NAMES))
         self.assertEqual(o["source_paths_of_row_collector"], {"0x3db4e40": ["l1/src/clearinghouse/oracle/oracle_kind.rs"]})
 
+    def test_price_key_embeds_oracle_kind(self):
+        self.assertEqual([r["start"] for r in self.rec["price_key"]], [hex(a) for a in owners.PRICE_KEYS])
+        for r in self.rec["price_key"]:
+            self.assertTrue(r["called_directly"], r["start"])
+            self.assertEqual(r["names_written_by_kind_serializer"], sorted(owners.NAMES), r["start"])
+            self.assertEqual(r["referrers_of_kind_serializer"], [r["start"]])
+
+    def test_control_the_other_variant_serializer_does_not_write_oracle_kind_names(self):
+        self.assertIn(0x2751D30, self.node.scan(owners.PRICE_KEYS[0])[1])
+        self.assertEqual(self.node.written_names(0x2751D30), [])
+
     def test_base_helpers(self):
         rows = {r["start"]: r for r in self.rec["base_helpers"]}
         for r in rows.values():
@@ -53,7 +64,7 @@ class ConstantsWindowOwners115(unittest.TestCase):
         for w in load_registry(ROOT)["windows"]:
             if w.get("target") == "node115":
                 by.setdefault(w["start"], set()).add(w["component"])
-        for va in owners.VISITORS:
+        for va in owners.VISITORS + owners.PRICE_KEYS:
             self.assertEqual(by[va], {"risk"}, hex(va))
         for va in owners.BASE_HELPERS:
             self.assertEqual(by[va], {"foundation"}, hex(va))

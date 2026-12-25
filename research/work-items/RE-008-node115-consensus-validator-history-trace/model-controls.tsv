@@ -1,0 +1,15 @@
+edit	first_failure
+baseline	pass
+31_rows_stay	66 limits 100:0 execution: alerts
+last_row_of_a_round_stays	13 changes 100:0 execution: alerts
+jail_lookup_without_lag	35 changes 100:460000000 block: alerts
+lower_execution_round_taken	7 heartbeats 100:60000000 execution: execution_round
+released_validators_do_not_join	35 changes 100:460000000 block: alerts
+staked_validators_do_not_join	19 changes 100:120000000 block: alerts
+batches_not_sorted_again	81 policies 100:0 execution: first_map
+second_map_not_cleaned	81 policies 100:0 execution: second_map
+heartbeat_within_ten_rounds	1 heartbeats 100:0 execution: alerts
+heartbeat_without_stake	10 heartbeats 100:60000000 execution: alerts
+heartbeat_lag	7 heartbeats 100:60000000 execution: alerts
+joined_at_the_committed_round	19 changes 100:120000000 block: signer_rounds
+execution_state_sweeps	95 policies 200:120000000 execution: requests

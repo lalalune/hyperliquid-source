@@ -1,0 +1,39 @@
+$ python3 verify.py --rebuild --self-test --listing
+rebuild: 2 bodies identical
+control rejected: flipped body byte: differing bytes changed at 0x5187640
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x5187650
+control rejected: dropped relocation: differing bytes changed at 0x5187640
+control rejected: wrong callee size: callee at 0x5187980
+control rejected: wrong callee: destination at 0x5187980
+control rejected: duplicate window: duplicate window
+listing 0x5187640: 39 differing bytes
+  +0x375  node115: movups xmm0, xmmword ptr [rsp + 0xa0]    build: mov rax, qword ptr [rsp + 0xf0]
+  +0x37d  node115: movups xmmword ptr [r14], xmm0           build: mov qword ptr [r14 + 0x50], rax
+  +0x381  node115: movups xmm0, xmmword ptr [rsp + 0xc0]    build: movups xmm0, xmmword ptr [rsp + 0xe0]
+  +0x389  node115: movups xmmword ptr [r14 + 0x20], xmm0    build: movups xmmword ptr [r14 + 0x40], xmm0
+  +0x38e  node115: mov rax, qword ptr [rsp + 0xd0]          build: movups xmm0, xmmword ptr [rsp + 0xa0]
+  +0x396  node115: movups xmm0, xmmword ptr [rsp + 0xd8]    build: movups xmm1, xmmword ptr [rsp + 0xb0]
+  +0x39e  node115: movups xmm1, xmmword ptr [rsp + 0xe8]    build: movups xmm2, xmmword ptr [rsp + 0xc0]
+  +0x3a6  node115: movups xmmword ptr [r14 + 0x48], xmm1    build: movups xmm3, xmmword ptr [rsp + 0xd0]
+  +0x3ab  node115: movups xmmword ptr [r14 + 0x38], xmm0    build: no instruction boundary here
+  +0x3b0  node115: movups xmm0, xmmword ptr [rsp + 0xb0]    build: no instruction boundary here
+  +0x3b8  node115: movups xmmword ptr [r14 + 0x10], xmm0    build: movups xmmword ptr [r14 + 0x10], xmm1
+  +0x3bd  node115: mov qword ptr [r14 + 0x30], rax          build: movups xmmword ptr [r14], xmm0
+listing 0x5187ac0: 39 differing bytes
+  +0x375  node115: movups xmm0, xmmword ptr [rsp + 0xa0]    build: mov rax, qword ptr [rsp + 0xf0]
+  +0x37d  node115: movups xmmword ptr [r14], xmm0           build: mov qword ptr [r14 + 0x50], rax
+  +0x381  node115: movups xmm0, xmmword ptr [rsp + 0xc0]    build: movups xmm0, xmmword ptr [rsp + 0xe0]
+  +0x389  node115: movups xmmword ptr [r14 + 0x20], xmm0    build: movups xmmword ptr [r14 + 0x40], xmm0
+  +0x38e  node115: mov rax, qword ptr [rsp + 0xd0]          build: movups xmm0, xmmword ptr [rsp + 0xa0]
+  +0x396  node115: movups xmm0, xmmword ptr [rsp + 0xd8]    build: movups xmm1, xmmword ptr [rsp + 0xb0]
+  +0x39e  node115: movups xmm1, xmmword ptr [rsp + 0xe8]    build: movups xmm2, xmmword ptr [rsp + 0xc0]
+  +0x3a6  node115: movups xmmword ptr [r14 + 0x48], xmm1    build: movups xmm3, xmmword ptr [rsp + 0xd0]
+  +0x3ab  node115: movups xmmword ptr [r14 + 0x38], xmm0    build: no instruction boundary here
+  +0x3b0  node115: movups xmm0, xmmword ptr [rsp + 0xb0]    build: no instruction boundary here
+  +0x3b8  node115: movups xmmword ptr [r14 + 0x10], xmm0    build: movups xmmword ptr [r14 + 0x10], xmm1
+  +0x3bd  node115: mov qword ptr [r14 + 0x30], rax          build: movups xmmword ptr [r14], xmm0
+orderbook: 2 windows, 2288 bytes, 2098 raw-equal, 78 bytes differ outside relocation fields (same extent, not byte-identical)
+calls: 6, of which 4 reach a callee this build also reproduces
+callees not reproduced here: 0x5905cf0/15921 0x590da50/15921
+relocation fields on reordered bytes (not masked, counted as differing): 0 

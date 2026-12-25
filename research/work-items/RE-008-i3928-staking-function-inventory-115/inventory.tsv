@@ -80,12 +80,17 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2236e50	0x22379a8	2904	A	registered	node115-agent-rmp-sequences-2236e50	crate:rmp_serde	lead	library-location
 0x23c06c0	0x23c07b9	249	A	registered	node115-staking-fv-proposal-visit-str-rmp-23c06c0	component:staking	proved	registered-component
 0x23c07c0	0x23c08b9	249	A	registered	node115-staking-fv-proposal-visit-str-json-23c07c0	component:staking	proved	registered-component
+0x23c1930	0x23c1bb3	643	A	registered	node115-alt-action-deserialize-23c1930	component:action-wire	lead	registered-claim
+0x23c1bc0	0x23c1d56	406	A	registered	node115-i3929-hse2-23c1bc0	crate:ethabi	proved	registered-symbol
+0x23c1d60	0x23c1f95	565	A	registered	node115-alt-decode2-23c1d60	crate:rmp_serde	lead	callers-dependency
 0x23cb600	0x23cb71c	284	A	registered	node115-fp-ser2-staking-23cb600	component:staking	lead	registered-claim
 0x23cb860	0x23cba9d	573	A	registered	node115-fp-ser2-staking-23cb860	component:staking	lead	registered-claim
+0x241c5b0	0x241c85c	684	A	registered	node115-alt-action-deserialize-241c5b0	component:action-wire	lead	registered-claim
 0x241c8e0	0x241cb83	675	A	registered	node115-fp-ser3-staking-241c8e0	component:staking	lead	registered-claim
 0x241cb90	0x241cfa8	1048	A	registered	node115-staking-record-writers-241cb90	component:staking	lead	registered-claim
 0x241cfb0	0x241d123	371	A	registered	node115-staking-record-writers-241cfb0	component:staking	lead	registered-claim
 0x241d1b0	0x241d402	594	A	registered	node115-staking-json-state-241d1b0	crate:serde_json	lead	library-location
+0x241d410	0x241d7c8	952	A	registered	node115-node115-governance-proposal-rmp-241d410	component:action-wire	lead	inventory
 0x241d7d0	0x241da13	579	A	registered	node115-staking-rmp-proposal-241d7d0	component:staking	proved	registered-component
 0x241fce0	0x241fd27	71	A	registered	node115-fp-w6-staking-241fce0	component:staking	proved	registered-component
 0x2420080	0x2420099	25	A	registered	node115-fp-w4-2420080	component:staking	proved	own-type
@@ -114,6 +119,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x27541e0	0x2754579	921	A	registered	node115-staking-tracker-writer-27541e0	component:abci	lead	callers-first-party
 0x2754580	0x2754908	904	A	registered	node115-fp-i3908-p02g-2754580	component:abci	lead	callers-first-party
 0x275caf0	0x275cd96	678	A	registered	node115-xcopy-275caf0	crate:serde_json	lead	library-location
+0x275d1c0	0x275d3f1	561	A	registered	node115-fp-ser3-abci-275d1c0	component:abci	lead	registered-claim
 0x276bba0	0x276bdb2	530	A	registered	node115-fp-ser5-staking-276bba0	component:staking	lead	registered-claim
 0x276be50	0x276c105	693	A	registered	node115-p12-state-encode-276be50	crate:serde_json	lead	library-location
 0x276c110	0x276c32f	543	A	registered	node115-staking-rmp-epoch-276c110	component:staking	proved	registered-component
@@ -277,10 +283,11 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3671d40	0x3671ffd	701	A	registered	node115-dcopy-3671d40	crate:serde_json	lead	library-location
 0x3672000	0x367214c	332	A	registered	node115-dcopy-3672000	crate:rmp_serde	lead	callers-dependency
 0x3672150	0x367240d	701	A	registered	node115-dcopy-3672150	crate:serde_json	lead	library-location
-0x3676a30	0x3676c32	514	C	private-callee;call	3c3c260	component:staking	lead	inventory
-0x3689390	0x36898ab	1307	C	private-callee;call	3c35fe0	component:bridge	lead	inventory
+0x3676a30	0x3676c32	514	A	registered	node115-staking-take-votes-3676a30	component:staking	lead	inventory
 0x36908d0	0x3690b77	679	A	registered	node115-i3923-epoch-vote-36908d0	crate:rmp_serde	lead	callers-dependency
 0x3690b80	0x3690e26	678	A	registered	node115-dcopy-3690b80	crate:serde_json	lead	library-location
+0x3691250	0x3691481	561	A	registered	node115-fp-ser3-abci-3691250	component:abci	lead	registered-claim
+0x36c6290	0x36c6544	692	A	registered	node115-staking-epoch-tracker-pretty-36c6290	crate:serde_json	lead	library-location
 0x36c68e0	0x36c6b97	695	A	registered	node115-p12-state-encode-36c68e0	crate:rmp_serde	lead	callers-dependency
 0x36c6ba0	0x36c6db5	533	A	registered	node115-fp-i3908-p02g-36c6ba0		unknown	none
 0x36c6dc0	0x36c7075	693	A	registered	node115-p12-state-encode-36c6dc0	crate:serde_json	lead	library-location
@@ -290,8 +297,11 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x36c7b30	0x36c7f6d	1085	A	registered	node115-staking-epoch-profiles-36c7b30	component:staking	proved	own-location
 0x36c7f70	0x36c8424	1204	A	registered	node115-staking-has-quorum-36c7f70	component:staking	proved	own-location
 0x36c8430	0x36c8776	838	A	registered	node115-staking-is-active-validator-36c8430	component:staking	lead	registered-claim
+0x36c8780	0x36c8a05	645	A	registered	node115-i3928-staking-newest-epoch-36c8780	component:staking	lead	inventory
+0x36c8a10	0x36c93b5	2469	A	registered	node115-node115-register-validator-36c8a10		unknown	none
 0x36ca5b0	0x36ca93b	907	A	registered	node115-staking-signer-key-36ca5b0	component:staking	lead	registered-claim
 0x36ca940	0x36cab86	582	A	registered	node115-l1map-key-to-address-36ca940	component:staking	lead	registered-claim
+0x36cab90	0x36cb1ac	1564	A	registered	node115-i3928-staking-snapshot-step-36cab90	component:consensus	lead	inventory
 0x36cb530	0x36cb76d	573	A	registered	node115-fp-ser2-staking-36cb530	component:staking	lead	registered-claim
 0x36cb770	0x36cba51	737	A	registered	node115-staking-enqueue-36cb770	component:staking	lead	registered-claim
 0x36cba60	0x36cbb8f	303	A	registered	node115-staking-record-writers-36cba60	component:staking	lead	registered-claim
@@ -328,11 +338,15 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3bd5b00	0x3bd5ff4	1268	A	registered	node115-staking-fv-c-staking-visit-str-json-3bd5b00	component:staking	proved	registered-component
 0x3bd6350	0x3bd6449	249	A	registered	node115-staking-fv-proposal-visit-str-json-3bd6350	component:staking	proved	registered-component
 0x3bd6450	0x3bd6549	249	A	registered	node115-staking-fv-proposal-visit-str-rmp-3bd6450	component:staking	proved	registered-component
+0x3bd70a0	0x3bd7323	643	A	registered	node115-alt-action-deserialize-3bd70a0	component:action-wire	lead	registered-claim
+0x3bd7330	0x3bd74c6	406	A	registered	node115-i3929-hse2-3bd7330	crate:ethabi	proved	registered-symbol
+0x3bd74d0	0x3bd7705	565	A	registered	node115-alt-decode2-3bd74d0	crate:rmp_serde	lead	callers-dependency
 0x3be64e0	0x3be66d3	499	A	registered	node115-epoch-local-3be64e0	component:abci	lead	callers-first-party
 0x3be66e0	0x3be68e7	519	A	registered	node115-epoch-local-3be66e0	component:abci	lead	callers-first-party
 0x3be68f0	0x3be6b8d	669	A	registered	node115-p16-epochvalues-3be68f0	crate:serde_json	lead	library-location
 0x3be6b90	0x3be6e2d	669	A	registered	node115-p16-epochvalues-3be6b90	crate:serde_json	lead	library-location
-0x3be6f50	0x3be71fc	684	open	only-staking-callers;call	sysroot Locations only: generic library code or inlined; component:staking	component:staking	lead	inventory
+0x3be6f50	0x3be71fc	684	A	registered	node115-staking-history-row-3be6f50	component:staking	lead	inventory
+0x3c31740	0x3c319ec	684	A	registered	node115-alt-action-deserialize-3c31740	component:action-wire	lead	registered-claim
 0x3c31a70	0x3c31e88	1048	A	registered	node115-staking-record-writers-3c31a70	component:staking	lead	registered-claim
 0x3c31e90	0x3c32003	371	A	registered	node115-staking-record-writers-3c31e90	component:staking	lead	registered-claim
 0x3c32010	0x3c322b3	675	A	registered	node115-fp-ser3-staking-3c32010	component:staking	lead	registered-claim
@@ -344,10 +358,10 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3c34fd0	0x3c35a0e	2622	A	registered	node115-staking-change-delegation-3c34fd0	component:staking	lead	registered-claim
 0x3c35a10	0x3c35fdb	1483	A	registered	node115-staking-jail-signer-3c35a10	component:staking	lead	registered-claim
 0x3c35fe0	0x3c36b95	2997	A	registered	node115-staking-expire-3c35fe0	component:staking	proved	own-location
-0x3c36ba0	0x3c374dd	2365	M	mapped-closure	dec11_skeptic:c_staking_validator_lifecycle_helper_called_by_0x3c3d480	component:foundation	lead	inlined-location
+0x3c36ba0	0x3c374dd	2365	A	registered	node115-i3928-staking-retire-signer-3c36ba0	component:foundation	lead	inlined-location
 0x3c374e0	0x3c377a2	706	A	registered	node115-staking-restore-3c374e0	sysroot:std	lead	library-location
 0x3c377b0	0x3c37ad7	807	A	registered	node115-staking-protected-3c377b0	component:staking	lead	inventory
-0x3c37ae0	0x3c38360	2176	M	mapped-closure	dec11_skeptic:c_staking_rewards_distribute_helper_called_by_0x422abf0	component:assets	lead	inlined-location
+0x3c37ae0	0x3c38360	2176	A	registered	node115-i3928-staking-delegate-rewards-3c37ae0	component:assets	lead	inlined-location
 0x3c38360	0x3c3854e	494	A	registered	node115-staking-reward-rate-3c38360	component:staking	lead	registered-claim
 0x3c38550	0x3c389ff	1199	A	registered	node115-staking-state-json-3c38550	component:staking	lead	inventory
 0x3c38a80	0x3c38c81	513	A	registered	node115-staking-user-state-3c38a80	component:staking	lead	registered-claim
@@ -365,12 +379,12 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3c3a3f0	0x3c3a6f2	770	A	registered	node115-staking-is-foundation-signer-3c3a3f0	component:staking	lead	registered-claim
 0x3c3a700	0x3c3adf5	1781	A	registered	node115-staking-validate-profile-3c3a700	component:staking	lead	registered-claim
 0x3c3ae00	0x3c3b2ae	1198	A	registered	node115-i3928-delegator-summary-3c3ae00	component:staking	lead	inventory
-0x3c3b2b0	0x3c3b783	1235	M	mapped-closure	dec11_skeptic:c_staking_cgu_helper_0x3c3b2b0	component:staking	lead	inventory
+0x3c3b2b0	0x3c3b783	1235	A	registered	node115-staking-signer-gate-3c3b2b0	component:staking	lead	inventory
 0x3c3b790	0x3c3b8d5	325	A	registered	node115-fp-i3928-withdrawal-queue-drain-3c3b790	component:staking	proved	registered-component
 0x3c3b8e0	0x3c3bbc9	745	A	registered	node115-staking-balance-3c3b8e0	component:staking	lead	registered-claim
 0x3c3bbd0	0x3c3bf47	887	A	registered	node115-staking-request-withdrawal-3c3bbd0	component:staking	lead	registered-claim
 0x3c3bf50	0x3c3c252	770	A	registered	node115-staking-free-balance-3c3bf50	component:staking	lead	registered-claim
-0x3c3c260	0x3c3cfb1	3409	B	own-location		component:staking	proved	own-location
+0x3c3c260	0x3c3cfb1	3409	A	registered	node115-staking-jailing-actions-3c3c260	component:staking	proved	own-location
 0x3c3cfc0	0x3c3d235	629	A	registered	node115-staking-batch-gate-3c3cfc0	component:staking	lead	registered-claim
 0x3c3d240	0x3c3d47d	573	A	registered	node115-staking-owner-of-3c3d240	component:staking	lead	registered-claim
 0x3c3d480	0x3c3f412	8082	M	mapped-closure	validator_lifecycle	component:foundation	lead	inlined-location
@@ -392,14 +406,14 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3c6d320	0x3c6d3d0	176	A	registered	node115-upper-twin-3c6d320	component:staking	lead	registered-claim
 0x3c6d3d0	0x3c6d480	176	A	registered	node115-fp-i3928-staking-w3-3c6d3d0	component:staking	lead	registered-claim
 0x3cc5980	0x3cc5aa1	289	A	registered	node115-dcopy-3cc5980	component:consensus	lead	registered-claim
-0x3cec4e0	0x3cecbe7	1799	open	only-staking-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
+0x3cec4e0	0x3cecbe7	1799	A	registered	node115-node115-withdrawal-queue-split-off-3cec4e0	sysroot:alloc	lead	library-location
 0x3cedcd0	0x3cedd7b	171	A	registered	node115-fp-i3928-staking-w4-3cedcd0	sysroot:core	proved	copy
 0x3d05970	0x3d05aea	378	A	registered	node115-fp-i3928-staking-w4-3d05970	component:staking	lead	registered-claim
 0x3d1ea50	0x3d1ea6d	29	A	registered	node115-i3923-staking-user-state-default-3d1ea50		unknown	none
 0x3d3b020	0x3d3b22e	526	A	registered	node115-staking-protected-3d3b020	component:staking	lead	callers-first-party
 0x3d3bb60	0x3d3bbb0	80	A	registered	node115-fp-i3928-staking-w3-3d3bb60	component:staking	lead	registered-claim
 0x3d5c5d0	0x3d5c67a	170	A	registered	node115-staking-partition-point-moment-3d5c5d0	component:staking	lead	registered-claim
-0x3d5d540	0x3d5daa8	1384	C	private-callee;call	3bcc5b0	component:staking	lead	inventory
+0x3d5d540	0x3d5daa8	1384	A	registered	node115-staking-eligibility-3d5d540	component:staking	lead	inventory
 0x3d5dfb0	0x3d5e1f8	584	A	registered	node115-staking-withdrawal-debit-3d5dfb0	component:staking	lead	callers-first-party
 0x3d66500	0x3d66a5d	1373	A	registered	node115-staking-stage-reward-3d66500	component:staking	lead	registered-claim
 0x3d6e9d0	0x3d6edcd	1021	A	registered	node115-staking-expiry-collector-3d6e9d0	component:staking	lead	callers-first-party
@@ -425,8 +439,14 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4050b60	0x4052345	6117	A	registered	node115-json-newtype-4050b60	component:action-wire	lead	type-unsettled
 0x40766d0	0x407702a	2394	A	registered	node115-fp-elf-json-struct-reader-40766d0	component:staking	proved	own-type
 0x410d5f0	0x410dffc	2572	A	registered	node115-fp-elf-json-struct-reader-410d5f0	component:staking	proved	own-type
-0x41516c0	0x4151974	692	library	only-staking-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x4159450	0x4159f8c	2876	library	only-staking-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x41516c0	0x4151974	692	A	registered	node115-staking-write-set-owned-41516c0	crate:rmp_serde	lead	library-location
+0x4152580	0x4152834	692	A	registered	node115-xcopy-4152580	crate:rmp_serde	lead	library-location
+0x4159450	0x4159f8c	2876	A	registered	node115-staking-address-map-writer-4159450	crate:rmp_serde	lead	library-location
+0x4161ca0	0x4161f54	692	A	registered	node115-xcopy-4161ca0	crate:rmp_serde	lead	library-location
+0x4161f60	0x4162214	692	A	registered	node115-xcopy-4161f60	crate:rmp_serde	lead	library-location
+0x416bc40	0x416bef4	692	A	registered	node115-xcopy-416bc40	crate:rmp_serde	lead	library-location
+0x416d5b0	0x416d864	692	A	registered	node115-xcopy-416d5b0	crate:rmp_serde	lead	library-location
+0x41730d0	0x4173384	692	A	registered	node115-staking-write-set-borrowed-41730d0	crate:rmp_serde	lead	library-location
 0x420af50	0x420b19a	586	A	registered	node115-dcopy-420af50	crate:serde_json	lead	library-location
 0x420bba0	0x420bdc0	544	A	registered	node115-staking-jailed-history-420bba0	sysroot:alloc	lead	library-location
 0x4221510	0x4221a8e	1406	A	registered	node115-staking-undelegate-4221510	component:staking	lead	registered-claim
@@ -448,7 +468,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x42242b0	0x42244c7	535	A	registered	node115-staking-l1votestakes-writer-42242b0	component:staking	lead	inventory
 0x42244d0	0x42247d1	769	A	registered	node115-staking-record-writers-42244d0	component:staking	proved	registered-component
 0x42247e0	0x4224a1d	573	A	registered	node115-fp-ser2-staking-42247e0	component:staking	proved	registered-component
-0x4224b30	0x42258c8	3480	P	api;4/7-callers;3-callees	3691520 4dff980 5b2aa70		unknown	none
+0x4224b30	0x42258c8	3480	A	registered	node115-staking-weight-boost-4224b30		unknown	none
 0x42258d0	0x4225a2c	348	A	registered	node115-fp-w9-staking-42258d0	component:staking	proved	registered-component
 0x4225a30	0x4225b7f	335	A	registered	node115-fp-w9-staking-4225a30	component:staking	proved	registered-component
 0x4225b80	0x4225c74	244	A	registered	node115-staking-register-active-validator-4225b80	component:staking	lead	registered-claim
@@ -473,7 +493,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4229870	0x4229889	25	A	registered	node115-fp-w4-4229870	component:staking	proved	own-type
 0x4229890	0x42298a9	25	A	registered	node115-fp-w4-4229890	component:staking	proved	own-type
 0x422a630	0x422abe5	1461	A	registered	node115-staking-decay-staking-guard-422a630	component:staking	lead	registered-claim
-0x422abf0	0x422c320	5936	M	mapped-closure	rewards_distribute_staged	component:assets	lead	inlined-location
+0x422abf0	0x422c320	5936	A	registered	node115-staking-reward-distribution-422abf0	component:assets	lead	inlined-location
 0x422c320	0x422c95f	1599	A	registered	node115-staking-stage-reward-guard-422c320	component:staking	lead	registered-claim
 0x422e0f0	0x422e273	387	A	registered	node115-i3917-bridge-b24-422e0f0	component:bridge	lead	registered-claim
 0x422fb10	0x422fe36	806	A	registered	node115-xcopy-422fb10	crate:serde_json	lead	library-location
@@ -512,6 +532,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4699e80	0x4699fb2	306	A	registered	node115-fp-w3-field-treasury-staker-cfg-json-4699e80	component:staking	lead	registered-claim
 0x4699fc0	0x469a0da	282	A	registered	node115-fp-w3-field-treasury-staker-cfg-rmp-4699fc0	component:staking	lead	registered-claim
 0x469b540	0x469b725	485	A	registered	node115-fp-i3928-validator-profile-validate-469b540	component:staking	lead	registered-claim
+0x46a0530	0x46a08fc	972	A	registered	node115-p18-staking-link-46a0530	crate:rmp_serde	lead	callers-dependency
+0x46a0900	0x46a0b66	614	A	registered	node115-p18-staking-link-46a0900	crate:rmp_serde	lead	callers-dependency
 0x46a0bf0	0x46a0ea5	693	A	registered	node115-serialization-keyed-46a0bf0	crate:serde_json	lead	library-location
 0x46d4c00	0x46d4d6a	362	A	registered	node115-fp-ser-staking-46d4c00	component:staking	lead	registered-claim
 0x46ddc10	0x46ddc29	25	A	registered	node115-fp-w4-46ddc10	component:staking	proved	own-type
@@ -583,6 +605,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4bf13e0	0x4bf35d1	8689	A	registered	node115-alt-decode5-4bf13e0	component:staking	proved	own-type
 0x4bfce80	0x4bfe464	5604	A	registered	node115-alt-decode2-4bfce80	component:staking	proved	own-type
 0x4d699c0	0x4d69ab9	249	A	registered	node115-staking-fv-proposal-visit-str-rmp-4d699c0	component:staking	proved	registered-component
+0x4d69c50	0x4d69e85	565	A	registered	node115-alt-decode2-4d69c50	crate:rmp_serde	lead	callers-dependency
+0x4d69e90	0x4d6a113	643	A	registered	node115-alt-action-deserialize-4d69e90	component:action-wire	lead	registered-claim
 0x4d74af0	0x4d74d3a	586	A	registered	node115-dcopy-4d74af0	component:abci	lead	inventory
 0x4d907c0	0x4d909a3	483	A	registered	node115-fp-i3928-admission-signer-check-4d907c0	component:staking	lead	registered-claim
 0x4d909b0	0x4d90b93	483	A	registered	node115-staking-admit-wide-4d909b0	component:staking	lead	registered-claim
@@ -598,7 +622,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4d9c820	0x4d9c839	25	A	registered	node115-fp-w4-4d9c820	component:staking	proved	own-type
 0x4d9c840	0x4d9c859	25	A	registered	node115-fp-w4-4d9c840	component:staking	proved	own-type
 0x4d9c940	0x4d9c959	25	A	registered	node115-fp-w4-4d9c940	component:staking	proved	own-type
-0x50830b0	0x5083216	358	library	only-staking-callers;call	serde_json	crate:serde_json	lead	library-location
 0x50b7ef0	0x50b800c	284	A	registered	node115-fp-serde-50b7ef0	component:staking	lead	registered-claim
 0x50b8010	0x50b8072	98	A	registered	node115-fp-w3-enum-staker-role-kind-rmp-50b8010	component:staking	lead	registered-claim
 0x50ba3e0	0x50ba74c	876	A	registered	node115-fp-serde-50ba3e0	component:staking	lead	registered-claim
@@ -610,6 +633,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x518bd50	0x518bfff	687	A	registered	node115-action-tracker-518bd50	crate:rmp_serde	lead	callers-dependency
 0x518c000	0x518c2a6	678	A	registered	node115-action-tracker-518c000	crate:serde_json	lead	library-location
 0x518c2b0	0x518c5f9	841	A	registered	node115-action-tracker-518c2b0	crate:rmp_serde	lead	callers-dependency
+0x518c690	0x518c8c1	561	A	registered	node115-fp-ser3-abci-518c690	component:abci	lead	registered-claim
 0x51a75a0	0x51a77b2	530	A	registered	node115-fp-ser5-staking-51a75a0	component:staking	lead	registered-claim
 0x51a7ac0	0x51a7d77	695	A	registered	node115-p12-state-encode-51a7ac0	crate:rmp_serde	lead	callers-dependency
 0x51a7fa0	0x51a8255	693	A	registered	node115-p12-state-encode-51a7fa0	crate:serde_json	lead	library-location
@@ -635,6 +659,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x535e330	0x535e3ba	138	A	registered	node115-fp-w3-field-c-validator-register-rmp-535e330	component:staking	lead	registered-claim
 0x5363c20	0x5363e26	518	A	registered	node115-link-pretty-5363c20	crate:serde_json	lead	library-location
 0x5363ff0	0x5364338	840	A	registered	node115-staking-link-enum-pretty-5363ff0	crate:serde_json	lead	library-location
+0x5364340	0x53645a6	614	A	registered	node115-p18-staking-link-5364340	crate:rmp_serde	lead	callers-dependency
+0x53645b0	0x536497c	972	A	registered	node115-p18-staking-link-53645b0	crate:rmp_serde	lead	callers-dependency
 0x53d4ab0	0x53d4ac1	17	A	registered	node115-dcopy-53d4ab0	component:serialization	lead	registered-claim
 0x53d4e10	0x53d4e57	71	A	registered	node115-dcopy-53d4e10	component:staking	lead	registered-claim
 0x53d52c0	0x53d5307	71	A	registered	node115-fp-w6-staking-53d52c0	component:staking	proved	registered-component
@@ -648,8 +674,10 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x53d69d0	0x53d69e9	25	A	registered	node115-fp-w4-53d69d0	component:staking	proved	own-type
 0x5473530	0x5474563	4147	A	registered	node115-staking-fv-c-staking-visit-bytes-rmp-5473530	component:staking	proved	registered-component
 0x5474570	0x5474a64	1268	A	registered	node115-staking-fv-c-staking-visit-str-rmp-5474570	component:staking	proved	registered-component
+0x55f4020	0x55f439d	893	A	registered	node115-staking-token-delegate-event-55f4020		unknown	none
 0x55feb90	0x55feda4	532	A	registered	node115-staking-known-user-wide-55feb90	component:staking	lead	registered-claim
 0x55fedb0	0x55fefc4	532	A	registered	node115-staking-known-user-narrow-55fedb0	component:staking	lead	registered-claim
+0x5611d80	0x561222d	1197	A	registered	node115-node115-staking-state-json-copy-5611d80	crate:serde_json	lead	library-location
 0x5612230	0x56124fb	715	A	registered	node115-staking-record-writers-5612230	component:staking	lead	registered-claim
 0x5612500	0x561265a	346	A	registered	node115-dcopy-5612500	component:staking	lead	masked-twin
 0x5612660	0x5612861	513	A	registered	node115-dcopy-5612660	crate:rmp_serde	lead	callers-dependency
@@ -693,6 +721,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5aeb300	0x5aeb40f	271	A	registered	node115-epoch-pretty-5aeb300	crate:serde_json	lead	library-location
 0x5b068d0	0x5b06a29	345	A	registered	node115-staking-record-writers-5b068d0	component:staking	proved	registered-component
 0x5b06a30	0x5b06ca1	625	A	registered	node115-staking-record-writers-5b06a30	component:staking	proved	registered-component
+0x5b06d30	0x5b06eb6	390	A	registered	node115-node115-json-state-records-5b06d30	crate:serde_json	lead	library-location
 0x5b06ec0	0x5b070bb	507	A	registered	node115-dcopy-5b06ec0	crate:serde_core	lead	callers-dependency
 0x5b070c0	0x5b0720c	332	A	registered	node115-dcopy-5b070c0	crate:rmp_serde	lead	callers-dependency
 0x5b07530	0x5b07642	274	A	registered	node115-staking-pretty-json-5b07530	crate:serde_json	lead	library-location

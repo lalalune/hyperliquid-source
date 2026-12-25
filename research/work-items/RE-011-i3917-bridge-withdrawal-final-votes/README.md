@@ -5,6 +5,11 @@ Linux x86-64 hl-node #115, SHA-256
 One new bridge FDE, `0x368c5b0..0x368d379`. Addresses are ELF VAs. Static
 comparison only. No captured executable ran. No gate change.
 
+Owner (2026-12-24, l1-shared-lead): the window is registered as `l1-shared`, not `bridge`. The owner table proves
+the function l1-shared by its own Location (`raw_signature_tracker.rs:231`), and the five sibling tracker-step
+instances (`0x368acd0`, `0x368b9d0`, `0x368e2e0`, `0x368eeb0`, `0x368fa30`) are l1-shared windows. The bridge
+vote types only instantiate it. Check: `RE-001-node115-function-owners/l1_shared_moves.py` (check_instances).
+
 ## Observations
 
 The function records one vote. The key is a 20-byte address with a `u64`, the

@@ -1,0 +1,10 @@
+help bytes 1165 sha256 d90da5552a679163ff62c962b31721e57311e56bbcda8ee776d307ab0375aeeb
+[] exit 2 stdout 0 stderr 1165 help True
+['--chain=Local'] exit 2 stdout 0 stderr 1165 help True
+['--key'] exit 2 stdout 0 stderr 39 help False
+['--chain'] exit 2 stdout 0 stderr 41 help False
+['--key', '--'] exit 2 stdout 0 stderr 39 help False
+['--chain=Local', '--key'] exit 2 stdout 0 stderr 39 help False
+['--chain', '--key'] exit 2 stdout 0 stderr 39 help False
+['--key', '--chain', '--'] exit 2 stdout 0 stderr 41 help False
+mismatches 6 of 8

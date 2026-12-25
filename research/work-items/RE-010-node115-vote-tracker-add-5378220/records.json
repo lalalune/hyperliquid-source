@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "packet": "RE-010-node115-vote-tracker-add-5378220",
+ "rustc": "1.95.0",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "records": [
+  {
+   "id": "node115-l1-shared-vote-tracker-add-5378220",
+   "start": 87523872,
+   "end": 87534169,
+   "symbol": "_ZN20signature_pair_probe36Tracker$LT$K$C$D$C$A$C$B$C$V$C$R$GT$3addE",
+   "target_body_sha256": "a3e072cdf8256e7299b1460d0f3219ff914069abade755e93d05b16a354f364f",
+   "source_offset": 0,
+   "source_length": 10305,
+   "source_body_sha256": "6f6bf24e9409fa930614576c1df960600f508bed18a33abe5d2db79f692da872",
+   "comparison": {
+    "mode": "extent-mismatch",
+    "target_bytes": 10297,
+    "source_bytes": 10305,
+    "target_instructions": 2080,
+    "source_instructions": 2084,
+    "masked_equal_instructions": 1509,
+    "masked_ratio": 0.7248,
+    "mnemonic_ratio": 0.8967,
+    "register_masked_ratio": 0.865
+   }
+  }
+ ]
+}

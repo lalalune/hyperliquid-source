@@ -1,0 +1,123 @@
+{
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "start": 87328176,
+ "end": 87328586,
+ "flags": [
+  "-Csave-temps",
+  "-Cllvm-args=-import-instr-limit=60",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "source_body_sha256": "79dfa3c4cf56c47c9303c9db97bbd06ed9233b9bf76e690b0012923e0ac12d1f",
+ "target_sha256": "919b5f178a20f3327c8bf8cbbc816fdf0c5a7095f5cb20d0b2396a9995b97cac",
+ "relocations": [
+  {
+   "offset": 75,
+   "width": 4,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h<path-hash>E.llvm.7476754670752434609"
+  },
+  {
+   "offset": 120,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_malloc"
+  },
+  {
+   "offset": 224,
+   "width": 4,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h<path-hash>E"
+  },
+  {
+   "offset": 285,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx"
+  },
+  {
+   "offset": 317,
+   "width": 4,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h<path-hash>E"
+  },
+  {
+   "offset": 338,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+  },
+  {
+   "offset": 357,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h<path-hash>E"
+  },
+  {
+   "offset": 398,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx"
+  },
+  {
+   "offset": 406,
+   "width": 4,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_Unwind_Resume"
+  }
+ ],
+ "comparison": {
+  "bytes": 410,
+  "raw_equal_bytes": 376,
+  "relocation_bytes": 36,
+  "non_relocation_bytes": 374,
+  "equal_non_relocation_bytes": 374,
+  "raw_equal": false,
+  "relocation_qualified": true,
+  "raw_difference_offsets": [
+   75,
+   76,
+   77,
+   120,
+   121,
+   122,
+   123,
+   224,
+   225,
+   226,
+   227,
+   285,
+   286,
+   287,
+   288,
+   317,
+   318,
+   319,
+   338,
+   339,
+   340,
+   341,
+   357,
+   358,
+   359,
+   360,
+   398,
+   399,
+   400,
+   401,
+   406,
+   407,
+   408,
+   409
+  ],
+  "non_relocation_difference_offsets": []
+ }
+}

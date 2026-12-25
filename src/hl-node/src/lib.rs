@@ -1,6 +1,11 @@
 #![forbid(unsafe_code)]
 //! Unified node #115 workspace library exports and CLI frontend.
 
+// rustc passes the native libraries of the crate that it loads last to the linker first. #115 needs libstdc++ (RocksDB)
+// before libssl, so its TLS crate was loaded before its RocksDB crate (RE-002-i11387-needed-order).
+#[cfg(target_os = "linux")]
+extern crate native_tls as _;
+
 pub mod abci_state_file;
 pub mod agents;
 pub mod approve_agent;
@@ -12,6 +17,7 @@ pub mod checkpoint_root;
 pub mod clearinghouse_state;
 pub mod cli;
 pub mod client_block_sync;
+mod cum_ledger;
 mod delegation;
 pub mod engine;
 pub mod epochs;
@@ -22,8 +28,13 @@ pub mod funding;
 pub mod gossip;
 pub mod http_server;
 pub mod info_request;
-mod global_votes;
+pub mod global_prices;
+pub mod global_votes;
+pub mod hardfork;
+pub mod home_node;
 pub mod l1_validators;
+pub mod l1_to_evm;
+pub mod l1_votes;
 mod withdraw3;
 mod withdrawal_votes;
 mod validator_set_votes;
@@ -35,35 +46,47 @@ pub mod live_stream;
 pub mod loopback_sync;
 pub mod multi_sig_users;
 mod modify;
+pub mod node115_replay;
 pub mod nv_state;
 #[cfg(unix)]
 pub mod offline;
 pub mod open_orders;
 pub mod peer_loopback;
 pub mod quote_tokens;
+pub mod perp_deploy;
 pub mod perp_ledger;
 pub mod register_asset_fee;
 mod schedule_cancel;
 pub mod send_signed;
 pub mod send_slack_alert;
 mod signers;
+mod staking_rewards;
 pub mod spot_deploy;
+pub mod spot_deployment;
+mod spot_token_actions;
+pub mod spot_token_deployment;
 pub mod spot_pairs;
+mod spot_orders;
 mod spot_send;
 pub mod spot_state;
+pub mod state_start;
 pub mod sub_accounts;
 #[cfg(target_os = "linux")]
 pub mod http_client;
 pub mod tls_client;
+#[cfg(target_os = "linux")]
+pub mod time_lock;
 pub mod trades;
 pub mod user_fees;
 pub mod user_signed_cli;
 mod usd;
+mod usdc_check;
 pub mod user_vaults;
 mod user_rate_limit;
 mod vault_address;
 mod validators;
 pub mod validator_config;
+mod visor_state;
 pub mod wallet;
 pub mod wiring;
 

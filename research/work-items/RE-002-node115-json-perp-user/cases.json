@@ -1,0 +1,49 @@
+{
+ "builds": {
+  "perp": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "flags": [
+    "--cfg=j_signed",
+    "--cfg=j_users",
+    "--cfg=volmod",
+    "--cfg=o_cls"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Perpetual user state as indented JSON, third copy (0x274cf60)",
+  "issues": "#3916, #3929",
+  "notes": "\n`0x274cf60` (1,840 bytes) writes the state of one user of a perpetual clearinghouse through serde_json 1.0.154 with `PrettyFormatter`\ninto a `Vec<u8>`. Its one caller is the sequence writer 0x25431f0.\n\nObserved in the node code: six keys in this order, each left out when the field equals its default.\n\n| key | offset | default test | writer |\n| --- | --- | --- | --- |\n| `u` | 0x48 | zero | `SerializeMap::serialize_entry` 0x258f830, a decimal `i64` |\n| `p` | 0x00 | `L1Map::eq` 0x2e3a8a0 with an empty map | 0x23caef0 |\n| `D` | 0x28 | `L1Map::eq` 0x2e3aa40 with an empty map | 0x2d56d70 |\n| `l` | 0x68, 12 bytes | the date word is 0xf6401a (1970-01-01) and the time is zero | text through `collect_str` 0x2506190 |\n| `S` | 0x50 | two words are zero | 0x27586c0 |\n| `r` | 0x60 | zero | 0x25b4210 |\n\nThe empty maps of the two comparisons are built on the stack and dropped again, which gives the four landing pads at the end.\nThe other two registered copies (0x4d6fee0 and 0x3beac00, 1,790 bytes) write the same record with other functions inlined.\n\nInferred: the names of the types and fields. They follow the type library of RE-002-node115-trading-state-encoders and\nRE-002-node115-state-rmp-records; the field `l` is a plain time here, not an `Option`. The crate is a copy of the latter's state tree with\nJSON serializers in place of the MessagePack ones.\n\nBuild devices, not claims about the node: 16 codegen units for the crate; `j_signed` (a record with signed numbers under several keys) and\n`j_users` (a map of user states) as further users of the field writers; `o_cls` (the clearinghouses as compact JSON); `volmod` (the daily\nvolumes in a module of their own). With the user state alone the writer of `u` is inlined and the writer of `D` is an entry call.\nAll other `#[cfg]` parts of the crate are off in this build.\n"
+ },
+ "bindings": {
+  "^_RNvXs2_NtCs[0-9A-Za-z]+_14json_perp_user6l1_mapINtB5_5L1MapNtNtB7_4exch4PerpNtBW_8PositionENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB7_(\\.llvm\\.\\d+)?$": "0x2e3a8a0",
+  "^_RNvXs2_NtCs[0-9A-Za-z]+_14json_perp_user6l1_mapINtB5_5L1MapNtNtB7_4exch4DateNtNtB7_7volumes17AddCrossScaledVlmENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB7_(\\.llvm\\.\\d+)?$": "0x2e3aa40",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtCs[0-9A-Za-z]+_14json_perp_user4NtliEB2O_(\\.llvm\\.\\d+)?$": "0x258f830",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_14json_perp_user(\\.llvm\\.\\d+)?$": "0x26077c0",
+  "^_RINvXNvNtCs[0-9A-Za-z]+_14json_perp_user9positions1__NtB5_11PositionMapNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB22_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x23caef0",
+  "^_RINvXs3_NtCs[0-9A-Za-z]+_14json_perp_user6l1_mapINtB6_5L1MapNtNtB8_4exch4DateNtNtB8_7volumes17AddCrossScaledVlmENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2H_15PrettyFormatterEEB8_(\\.llvm\\.\\d+)?$": "0x2d56d70",
+  "^_RINvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB6_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_strINtNvXNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime5serdeNtB2X_13NaiveDateTimeNtB1U_9Serialize9serialize13FormatWrappedRB3H_EECs[0-9A-Za-z]+_14json_perp_user(\\.llvm\\.\\d+)?$": "0x2506190",
+  "^_RINvXNvNtCs[0-9A-Za-z]+_14json_perp_user4booksw_1__NtB5_15ScaledAndRawVlmNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB24_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x27586c0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtCs[0-9A-Za-z]+_14json_perp_user4exch9ScaledVlmEB2Q_(\\.llvm\\.\\d+)?$": "0x25b4210",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_14json_perp_user(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_ZN10serde_json5error5Error6syntax17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54800",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_14json_perp_user7volumes15DailyScaledVlmsEBK_(\\.llvm\\.\\d+)?$": "0x26b1d10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_14json_perp_user9positions11PositionMapEBK_(\\.llvm\\.\\d+)?$": "0x26b32d0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x274cf60",
+   "build": "perp",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_14json_perp_user4booksy_1__NtB5_13PerpUserStateNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB22_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "<json_perp_user::book::PerpUserState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatt [probe names]"
+  }
+ ]
+}

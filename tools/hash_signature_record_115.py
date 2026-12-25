@@ -42,7 +42,7 @@ MEMCMP = 0x5000_0000        # fake address planted in the memcmp GLOB_DAT slot
 OUT, TRACKER, MSG, BLOCK, CTX, VSET, ARG7 = (cpu.INPUT + i * 0x1000 for i in range(7))
 NODES = cpu.INPUT + 0x10000
 SIG = MSG + 0x30
-ENTRY_SP = cpu.STACK - 0x800
+ENTRY_SP = cpu.STACK - 0x7F8  # as after a call: RSP + 8 is 16-byte aligned
 STEP_LIMIT = 20000
 
 
@@ -146,12 +146,18 @@ def jcc_sites(image, start):
     for insn in body_insns(image, start)[2]:
         if isinstance(insn.key, int) and 0x70 <= insn.key <= 0x7F:
             rows.append((insn.va, insn.off + insn.size - 2))
-        elif isinstance(insn.key, tuple) and len(insn.key) == 2 and 0x80 <= insn.key[1] <= 0x8F:
+        elif isinstance(insn.key, tuple) and len(insn.key) == 2 and insn.key[0] == 0x0F and 0x80 <= insn.key[1] <= 0x8F:
             rows.append((insn.va, insn.off + insn.size - 5))
     return rows
 
 
 # ---------------------------------------------------------------- evaluator with stubs
+
+def _mandatory_prefix(insn):
+    """The mandatory SSE prefix. F2/F3 wins over 66 in either order,
+    so f2 66 0f 58 and 66 f2 0f 58 are both addsd."""
+    return insn.rep or (0x66 if insn.wide16 else 0)
+
 
 class Machine(cpu.Machine):
     def __init__(self, image, case, roles):
@@ -164,30 +170,58 @@ class Machine(cpu.Machine):
         here, data = self.pc, self.image.data
         key = insn.key
         self.seen.add(here)
-        if key == 0x98 and insn.rex & 8:          # cdqe
+        if key == 0x98:          # cbw / cwde / cdqe
             self.pc = here + insn.size
-            v = self.get(cpu.RAX, 32)
-            self.put(cpu.RAX, 64, None if v is None else (v - (1 << 32) if v >> 31 else v) & U64)
+            if insn.rex & 8:
+                v = self.get(cpu.RAX, 32)
+                self.put(cpu.RAX, 64, None if v is None else (v - (1 << 32) if v >> 31 else v) & U64)
+            elif insn.wide16:
+                v = self.get(cpu.RAX, 8)
+                self.put(cpu.RAX, 16, None if v is None else ((v | 0xff00) if v >> 7 else v))
+            else:
+                v = self.get(cpu.RAX, 16)
+                self.put(cpu.RAX, 32, None if v is None else ((v | 0xffff0000) if v >> 15 else v))
             return
-        if key == 0xFF and (data[insn.modrm] >> 3) & 7 == 6:   # push r/m64
+        if key == 0xFF and (data[insn.modrm] >> 3) & 7 == 6:   # push r/m
+            # 66 ff /6 is push r/m16: RSP moves 2 and only 2 bytes are
+            # stored (REX.W wins over 66h and keeps the 8-byte form).
+            size = 2 if insn.wide16 and not insn.rex & 8 else 8
             self.pc = here + insn.size
-            v = self.read(self.operand(insn), 64)
-            sp = self.get(cpu.RSP, 64) - 8
+            v = self.read(self.operand(insn), size * 8)
+            sp = self.get(cpu.RSP, 64) - size
             self.set_reg(cpu.RSP, sp)
-            self.store(sp, 8, v)
+            self.store(sp, size, v)
             return
-        if key == 0xFF and (data[insn.modrm] >> 3) & 7 == 2 and data[insn.modrm] >> 6 == 3:
-            self.pc = here + insn.size                   # call reg
-            target = self.get((data[insn.modrm] & 7) | ((insn.rex & 1) << 3), 64)
-            if target is None:
-                cpu.fail(f"call through unknown register at {here:#x}")
+        if key == 0xFF and (data[insn.modrm] >> 3) & 7 == 2:
+            if insn.wide16 and not insn.rex & 8:
+                # 66 ff /2 is CALL r/m16 (16-bit target and return
+                # address), not the 64-bit call modelled below.
+                cpu.fail(f"opsize16 indirect call at {here:#x}")
+            # FF /2 is CALL r/m64: memory forms (FF 10 call [rax],
+            # FF 50 08 call [rax+8]) are valid too; the shared
+            # evaluator only resolves the rip-relative slot form.
+            operand = self.operand(insn)
+            if operand[0] == "m" and operand[1] is None and operand[2] is None:
+                target = self.image.slots.get(operand[4])
+                if target is None:
+                    cpu.fail(f"call through unknown slot {operand[4]:#x} at {here:#x}")
+            else:
+                target = self.read(operand, 64)
+                if target is None:
+                    cpu.fail(f"indirect call through unknown target at {here:#x}")
+            self.pc = here + insn.size
             self.call(target, here)
             return
-        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7) and insn.wide16:
+        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7) and _mandatory_prefix(insn) == 0x66:
             self.pc = here + insn.size
             reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
             operand = self.operand(insn)
             if key[1] == 0xD7:
+                # 66 0F D7 PMOVMSKB r32, xmm is register-only: a
+                # memory ModRM (mod != 3) is #UD, and operand[1]
+                # there is a base register, not an xmm index.
+                if operand[0] != "r":
+                    cpu.fail(f"pmovmskb memory form at {here:#x}")
                 src = self.xmm[operand[1]]
                 self.put(reg, 32, None if src is None else sum(((b >> 7) & 1) << i for i, b in enumerate(src)))
                 return
@@ -195,6 +229,10 @@ class Machine(cpu.Machine):
                 other = self.xmm[operand[1]]
             else:
                 at = self.address(operand)
+                # Legacy SSE m128 sources (66 0F 74 PCMPEQB,
+                # 66 0F DB PAND) must be 16-byte aligned or #GP.
+                if at % 16:
+                    cpu.fail(f"unaligned m128 source at {here:#x}")
                 lo, hi = self.load(at, 8), self.load(at + 8, 8)
                 other = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
             mine = self.xmm[reg]
@@ -224,7 +262,7 @@ class Machine(cpu.Machine):
             self.put(reg, 64, None)
         if ret is not None:
             self.set_reg(cpu.RAX, ret)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         self.pc = where + self.image.fetch(where).size
 
     # Each stub records what the body passed and returns what the case chose.

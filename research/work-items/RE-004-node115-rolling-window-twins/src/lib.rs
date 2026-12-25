@@ -20,12 +20,12 @@ fn rolling<const PAD: usize>(state: &State<PAD>, date: NaiveDate, n_days: u32) -
 
 #[unsafe(no_mangle)]
 #[inline(never)]
-pub extern "Rust" fn rolling_perp_5b012a0(state: &State<154>, date: NaiveDate, n_days: u32) -> u64 {
+pub extern "Rust" fn rolling_spot_5b012a0(state: &State<154>, date: NaiveDate, n_days: u32) -> u64 {
     rolling(state, date, n_days)
 }
 
 #[unsafe(no_mangle)]
 #[inline(never)]
-pub extern "Rust" fn rolling_spot_5b015a0(state: &State<95>, date: NaiveDate, n_days: u32) -> u64 {
+pub extern "Rust" fn rolling_perp_5b015a0(state: &State<95>, date: NaiveDate, n_days: u32) -> u64 {
     rolling(state, date, n_days)
 }

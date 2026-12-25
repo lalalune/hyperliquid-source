@@ -274,6 +274,26 @@ def self_test(node, frames, texts, rows):
     print('self-test passed: 7 corruptions rejected, uncorrupted control accepted')
 
 
+def committed_owners(node, texts):
+    """texts with each committed function's owner as the committed shard gives it, and how many differ.
+
+    Owners are a copy of the .text window's owner taken at registration. Other packets move .text
+    windows between owners, as RE-002-node115-unwind-data-windows notes: --check reports those and
+    passes, and the next import takes the current owner.
+    """
+    owner = {}
+    for w in json.loads((ROOT / SHARD).read_text())['data_windows']:
+        for va in range(w['address'], w['address'] + w['size'], 8):
+            owner[(va - node.hdr - TABLE_AT) // 8] = (w['component'], w.get('dependency'))
+    out, stale = dict(texts), 0
+    for line in (HERE / 'entries.tsv').read_text().splitlines()[1:]:
+        slot, pc = line.split('\t')[:2]
+        pc, mine = int(pc, 16), owner.get(int(slot))
+        if pc in out and mine is not None and mine != out[pc]:
+            out[pc], stale = mine, stale + 1
+    return out, stale
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--check', action='store_true')
@@ -287,6 +307,7 @@ def main():
     taken = data_windows(SECTION)
     if args.check:
         rows = read_committed()
+        texts, stale = committed_owners(node, texts)
         files, shard = build(node, frames, texts, rows, taken)
         summary = json.loads(files['summary.json'])
         unwind.require(summary['entries'] == len(rows) and not summary['left_out'],
@@ -297,6 +318,9 @@ def main():
         unwind.require(json.loads(index_doc()) == json.loads(read('research/data-windows.json')),
                        'research/data-windows.json shard list or pins differ')
         print(f'{len(rows)} committed entries verified against the node; files, shard and pins reproduce')
+        if stale:
+            print(f'{stale} windows have an owner that the registry no longer gives their function (a copy taken at '
+                  'registration); the next import takes the current owner')
         return
     files, shard = build(node, frames, texts, read_inputs(), taken)
     for name, blob in files.items():

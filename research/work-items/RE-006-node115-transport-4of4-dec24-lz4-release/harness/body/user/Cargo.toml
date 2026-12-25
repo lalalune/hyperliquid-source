@@ -1,0 +1,13 @@
+[package]
+name = "user-body"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+[dependencies]
+anyhow = "=1.0.86"
+wire = { package = "wire-body", path = "../wire" }
+tikv-jemallocator = "=0.6.0"
+[lib]
+name = "user"
+path = "../../../../RE-012-node115-tcp-write-polls/body/user/src/lib.rs"

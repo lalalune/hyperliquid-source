@@ -60,23 +60,51 @@ impl Default for HttpConfig {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ConnectPlan {
     pub addrs: Vec<SocketAddr>,
+    /// Budget for each attempt, computed before applying an override.
+    pub attempt_timeout: Option<Duration>,
     pub override_notice: Option<String>,
 }
 
 /// `ConnectingTcpRemote` carrying an optional per-URL `SocketAddr` override.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct ConnectingTcpRemote {
     dst_url: String,
+    dns_addrs: std::vec::IntoIter<SocketAddr>,
+    attempt_timeout: Option<Duration>,
     override_addr: Option<SocketAddr>,
-    dns_addrs: Vec<SocketAddr>,
 }
+
+impl PartialEq for ConnectingTcpRemote {
+    fn eq(&self, other: &Self) -> bool {
+        self.dst_url == other.dst_url
+            && self.dns_addrs.as_slice() == other.dns_addrs.as_slice()
+            && self.attempt_timeout == other.attempt_timeout
+            && self.override_addr == other.override_addr
+    }
+}
+
+impl Eq for ConnectingTcpRemote {}
 
 impl ConnectingTcpRemote {
     pub fn new(dst_url: impl Into<String>, dns_addrs: Vec<SocketAddr>, override_addr: Option<SocketAddr>) -> Self {
+        Self::with_timeout(dst_url.into(), dns_addrs.into_iter(), None, override_addr)
+    }
+
+    // #115 0x2e7d9e0 divides by the remaining count in this remote,
+    // even when the poll will substitute a single address.
+    #[inline(never)]
+    fn with_timeout(
+        dst_url: String,
+        dns_addrs: std::vec::IntoIter<SocketAddr>,
+        timeout: Option<Duration>,
+        override_addr: Option<SocketAddr>,
+    ) -> Self {
+        let attempt_timeout = timeout.map(|budget| budget / dns_addrs.len() as u32);
         Self {
-            dst_url: dst_url.into(),
-            override_addr,
+            dst_url,
             dns_addrs,
+            attempt_timeout,
+            override_addr,
         }
     }
 
@@ -92,11 +120,13 @@ impl ConnectingTcpRemote {
             let notice = format!("hyper-fork only trying {} on {}\n", addr, self.dst_url);
             ConnectPlan {
                 addrs: vec![addr],
+                attempt_timeout: self.attempt_timeout,
                 override_notice: Some(notice),
             }
         } else {
             ConnectPlan {
-                addrs: self.dns_addrs.clone(),
+                addrs: self.dns_addrs.as_slice().to_vec(),
+                attempt_timeout: self.attempt_timeout,
                 override_notice: None,
             }
         }
@@ -147,7 +177,12 @@ impl ConnectingTcp {
             Err(err) => panic!("{err}"),
         };
         Self {
-            remote: ConnectingTcpRemote::new(dst_url, dns_addrs, override_addr),
+            remote: ConnectingTcpRemote::with_timeout(
+                dst_url.to_owned(),
+                dns_addrs.into_iter(),
+                config.connect_timeout,
+                override_addr,
+            ),
         }
     }
 
@@ -253,6 +288,45 @@ mod tests {
             plan.override_notice.as_deref(),
             Some("hyper-fork only trying 127.0.0.1:3001 on https://api.hyperliquid.xyz/info\n")
         );
+    }
+
+    #[test]
+    fn timeout_precedes_single_address_override() {
+        let mut conn = HttpConnector::new();
+        conn.set_connect_timeout(Some(Duration::new(7, 1)));
+        let dns = vec![v4(1), v4(2), v4(3)];
+        let expected = Some(Duration::new(2, 333_333_333));
+        assert_eq!(conn.connect_plan("api", dns.clone()).attempt_timeout, expected);
+        conn.set_url_to_socket_addr(Some(BTreeMap::from([("api".into(), v6(4))])));
+        let plan = conn.connect_plan("api", dns);
+        assert_eq!(plan.addrs, [v6(4)]);
+        assert_eq!(plan.attempt_timeout, expected);
+        conn.set_connect_timeout(None);
+        assert_eq!(conn.connect_plan("api", vec![]).attempt_timeout, None);
+    }
+
+    #[test]
+    fn timeout_uses_remaining_entries_and_wide_seconds() {
+        let mut addresses = vec![v4(1); 7].into_iter();
+        addresses.next();
+        let remote = ConnectingTcpRemote::with_timeout(
+            String::new(),
+            addresses,
+            Some(Duration::new(4_294_967_297, 9)),
+            None,
+        );
+        let plan = remote.plan_connect();
+        assert_eq!(plan.addrs.len(), 6);
+        assert_eq!(plan.attempt_timeout, Some(Duration::new(715_827_882, 833_333_334)));
+    }
+
+    #[test]
+    #[should_panic(expected = "divide by zero error when dividing duration by scalar")]
+    fn configured_zero_timeout_on_empty_remote_panics_even_with_override() {
+        let mut conn = HttpConnector::new();
+        conn.set_url_to_socket_addr(Some(BTreeMap::from([("api".into(), v4(1))])));
+        conn.set_connect_timeout(Some(Duration::ZERO));
+        conn.connect_plan("api", vec![]);
     }
 
     #[test]

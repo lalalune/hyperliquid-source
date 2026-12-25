@@ -1,0 +1,10 @@
+[workspace]
+members = ["l_idx", "b_idx", "b_lru"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+debug = 1
+panic = "unwind"
+lto = "thin"
+overflow-checks = true

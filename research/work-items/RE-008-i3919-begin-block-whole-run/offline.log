@@ -1,0 +1,7 @@
+$ python3 -B research/work-items/RE-008-i3919-begin-block-whole-run/verify.py
+16 whole runs match target.txt
+control 0x54b0fba detected: the guard of the stale oracle step; order -; returns
+control 0x54b24f8 detected: the guard of the liquidation step; order apply_bole_liquidations; returns
+control 0x54abdce detected: the guard of the prune step; order distribute_funding update_funding_rates cancel_aggressive_orders_at_oi_cap hyperliquidity_ensure_orders ; returns
+control 0x54b0cd2 detected: the stale oracle step needs its limit at +0x4478; order distribute_funding update_funding_rates cancel_aggressive_orders_at_oi_cap prune_book_empty_user_states ; returns
+control 0x54b3e88 detected: the key of the last duration; order distribute_funding update_funding_rates 0 1 cancel_aggressive_orders_at_oi_cap 2 prune_book_empty_user_s; returns

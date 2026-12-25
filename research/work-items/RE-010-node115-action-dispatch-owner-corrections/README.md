@@ -84,6 +84,24 @@ The insertion sort calls nothing. Ids, labels, bodies and evidence are unchanged
 Counts after all three corrections: `research/progress.json` for `action-dispatch` is 29 raw-equal and 578 other
 relocation-qualified windows, from the regenerated catalogue at this commit.
 
+## Fourth correction (2026-12-24): a copy of the Action drop glue
+
+`node115-dcopy-277eab0` (0x277eab0, 4,160 B, exact-copies-differing-callees.json) was registered for action-dispatch
+by the copy search's `callers` rule: of its five direct callers, the only first-party one is the central stream action
+caller 0x27048a0 (the other four are std drop glue of containers). The code is drop glue of the action type:
+- its label and the copy search name the twin `node115-aw-action-drop-units-26aede0` (0x26aede0, 4,160 B,
+  `drop_in_place<node115_alt_trading_action_deserialize::Action>`), registered for action-wire;
+- every first-party direct callee is action-wire drop glue (0x27811a0, 0x27814c0, 0x27826b0); the other 27 carry
+  rust-core or rust-alloc tags;
+- all twelve other registered `Action` destructors (0x189f8b0, 0x26aede0, 0x2df7e50, 0x4873c80, 0x4df4e50, 0x59520e0,
+  0x2309b80, 0x2c97a00, 0x3d8e910, 0x5632f20, 0x5b1d0f0, 0x51c1f00) are action-wire.
+
+The window moves to action-wire (component field only; id, label, body and evidence unchanged). The move is recorded
+in [RE-001 function owners moved-windows.tsv](../RE-001-node115-function-owners/moved-windows.tsv), so the copy
+search test replays it under its registered owner. `DROP_COPIES` in corrections.py rederives twin, callees and callers
+from the binary and the registry; `check_drops` fails when the window is not registered for the owner, the twin is not
+a same-size drop-glue window of that owner, or a first-party callee is registered elsewhere.
+
 ## Open leads found on the way (not registered)
 
 - 0x598b020 addresses the third table 0x64a9f20 and is unregistered: likely the JSON `visit_str` of the third codegen unit.

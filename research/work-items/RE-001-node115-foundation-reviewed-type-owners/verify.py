@@ -66,7 +66,10 @@ def main():
                     named.add(m[1])
         return named
 
-    owners = {r["type"]: r for r in csv.DictReader((tro.OWNERS / "type-owners.tsv").open(), delimiter="\t")}
+    sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves"))
+    from owner_moves import before, types_before  # the owners and types of the day of this review
+    table = types_before(csv.reader((tro.OWNERS / "type-owners.tsv").open(), delimiter="\t"))
+    owners = {v[0]: dict(zip(table[0], v)) for v in table[1:]}
     reg = json.loads((ROOT / "research/byte-windows.json").read_text())
     shards = {p: json.loads((ROOT / p).read_text()) for p in reg["shards"]}
     where = {}
@@ -93,7 +96,7 @@ def main():
         row = {"window_id": c["window_id"], "start_va": c["start_va"], "type": c["type"]}
         if not loc:
             rows.append({**row, "verdict": "not in registry"}); continue
-        w, = corrections.restore([shards[loc[0]]["windows"][loc[1]]])
+        w, = corrections.restore(before([shards[loc[0]]["windows"][loc[1]]]))
         t = owners.get(c["type"], {})
         row["owner"], row["basis"] = t.get("owner", ""), t.get("basis", "")
         row["registered"] = w["component"] + ("/" + w["dependency"] if w.get("dependency") else "")

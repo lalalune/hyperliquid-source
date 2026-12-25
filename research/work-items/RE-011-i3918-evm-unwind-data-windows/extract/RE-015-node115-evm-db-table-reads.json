@@ -1,0 +1,103 @@
+{
+ "build": "RE-015-node115-evm-db-table-reads",
+ "packet": "RE-015-node115-evm-db-table-reads",
+ "kind": "cargo",
+ "argument": "harness",
+ "env": {},
+ "note": "exit 101:  | warning: `evm_db_table_reads` (bin \"evm_db_table_reads\") generated 1 warning | error: could not compile `evm_db_table_reads` (bin \"evm_db_table_reads\") due to 1 previous error; 1 warning emitted",
+ "records": [
+  {
+   "start": 64259840,
+   "symbol": "_ZN18evm_db_table_reads18Table$LT$K$C$V$GT$3get17h369c6a71212fc02fE",
+   "record": "3dbec820ebef0756",
+   "fde": "38000000f0020000000000002d0100000400000000420e10420e18410e20440e800183048e038f0202f70e20410e18420e10420e08410e8001000000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN18evm_db_table_reads18Table$LT$K$C$V$GT$3get17h369c6a71212fc02fE",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table172",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff01190036000036129a0200485a0000a2010b860200ad0180010000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 64260144,
+   "symbol": "_ZN18evm_db_table_reads18Table$LT$K$C$V$GT$3get17h1b7a31be961a8731E",
+   "record": "b2c48645f20fb775",
+   "fde": "38000000b402000000000000390100000400000000420e10420e18410e20440e800183048e038f020303010e20410e18420e10420e08410e80010000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN18evm_db_table_reads18Table$LT$K$C$V$GT$3get17h1b7a31be961a8731E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table171",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff0119003600003612a60200485a0000a2010b920200ad018c010000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 64260464,
+   "symbol": "_ZN18evm_db_table_reads18Table$LT$K$C$V$GT$3get17h46dd985fc41a4922E",
+   "record": "04e3b4aeebd981f1",
+   "fde": "380000002c03000000000000720100000400000000420e10420e18410e20470ea00183048e038f020337010e20410e18420e10420e08410ea0010000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN18evm_db_table_reads18Table$LT$K$C$V$GT$3get17h46dd985fc41a4922E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table173",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff0119003b00003b12dd02004d5c0000a9010dc90200b601bc010000",
+   "lsda_relocations": []
+  }
+ ]
+}

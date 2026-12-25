@@ -3,11 +3,14 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-002-i3929-p12-vote-action-pretty-json'
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 spec = importlib.util.spec_from_file_location('vote_action_summary', PACKET / 'summary.py')
 summary = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(summary)
@@ -24,7 +27,7 @@ class VoteActionPrettyJson(unittest.TestCase):
         cls.image = base.Image(base.NODE.read_bytes())
         cls.records = json.loads((PACKET / 'records.json').read_text())['records']
         cls.data = (PACKET / 'bodies.bin').read_bytes()
-        shard = json.loads((ROOT / packet.SHARD).read_text())['windows']
+        shard = as_registered(json.loads((ROOT / packet.SHARD).read_text())['windows'], PACKET.name)
         cls.windows = {w['start']: w for w in shard if w['source']['path'].startswith(packet.REL + '/')}
 
     def test_records_replay(self):

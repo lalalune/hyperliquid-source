@@ -1,0 +1,134 @@
+RE-009 #3923 Linux x86-64 #115 spot_books named checkpoint, static only
+3ec973d625a1aced38545d4d46000651ed099323
+Linux 7.0.0-44-generic x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU ld (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+python3 -B research/work-items/RE-009-node115-abci-spot-checkpoint/verify.py
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x2f72ba0 0x2f73648 a8bf497868532ca3a9f2cd91b514f54dc6fca233e7b246ba5a24a5bf5029fdac
+FDE 0x38aa820 0x38aaabe 0ede3cb9eb290db97f185f1c110cc1c33b4fae92859e38172618de4b0c277509
+FDE 0x325b610 0x325ec7e a7dee98cfee714cbe6e96060195b81a506a96ef790fd468e6d6903880d890563
+FDE 0x52f2950 0x52f2cf7 c9a3db499fc43ec8c2ff2a4281640b3a9f5233e997d8b1c24a5c0facac18de96
+FDE 0x5914e80 0x59150fe 7fcf7071e5dd3e30e5440a4d76bd8bc262c4d6b37b3aca15ec6d2e20212895eb
+call 0x2fd864f e84ca5f9ff 0x2f72ba0
+call 0x2f72e28 e8f3799300 0x38aa820
+call 0x38aa8e6 e8250d9bff 0x325b610
+call 0x5480df2 e8591be7ff 0x52f2950
+call 0x5481da2 e8a90be7ff 0x52f2950
+call 0x52f2a79 e802246200 0x5914e80
+bytes 0x7c61ad 426f6f6b73
+bytes 0x938045 426f6f6b73
+bytes 0x2fd863f 488dbc24380b0000
+bytes 0x2fd8664 488d9424400b0000
+bytes 0x2fd8687 0f29842420020000
+bytes 0x2fd8693 4889842430020000
+bytes 0x38aa88f 4c8b25724cc302
+bytes 0x38aa8b4 ba20010000
+bytes 0x52f2a8c 4981c420010000
+populated 686 to 1171 d3018613db42c49486db6d7ec7ab6a459c25227bb7d0367ae06c282ad2c6cbc9
+alternate 188 to 521 df40bde88be6a5f0b9da6382db0f877cab52168e47c6bed8965d09e2421e6a3b
+variants 687 to 979 b2f0c8c929af172d6ec3a97989301828aa7704e0b62ac5c4b5d7a489f0ba36de
+signed 202 to 310 2e683d73fdc5d1282c6be916c5f70eb5a904445c2bdce7efc6a25652a50a0319
+empty 1 to 1 9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd
+conflicting legacy value 85 to 237 b97368f93603f10ac0472111f8d391f883ebe24335a9ae78b58d155ce23232d7
+refused bool returned tag 6 remaining 0
+refused nil returned tag 6 remaining 0
+refused missing returned tag 6 remaining 0
+refused truncated returned tag 0 remaining 0
+refused halfs-count returned tag 6 remaining 11
+refused zero-key returned tag 6 remaining 19
+refused wide-key returned tag 6 remaining 19
+refused zero-price returned tag 6 remaining 1
+refused negative-price returned tag 6 remaining 1
+refused negative-size returned tag 6 remaining 0
+refused duplicate-oid returned tag 6 remaining 10
+refused duplicate-priority returned tag 6 remaining 18
+refused long-vacancy-tag returned tag 6 remaining 7
+refused long-order-tag returned tag 6 remaining 7
+refused unknown-side returned tag 6 remaining 12
+refused unknown-tif returned tag 6 remaining 19
+refused unknown-description returned tag 6 remaining 16
+refused priority-overflow returned tag 6 remaining 46
+refused swapped-trigger-tag returned tag 6 remaining 15
+OK 5 value files + legacy projection, 19 target refusals
+Test staging includes shared named_checkpoint_typed and upstream-shlex.lock.
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
+7b34a85cb043bd83028b3f3580d4c809c88f5a4c37f6102f6f48a7b9d91b80c2  src/node115-abci/src/state/named_checkpoint_typed/spot.rs
+a444bb56ad265313a84d8cc4ab31609d86d672c5bd5d282809d4eeaea1e9b157  src/node115-abci/src/state/named_checkpoint_typed/exchange.rs
+4d29755346a1600788e6f9ed30b33b89a5d9ffcf52a5c94b4fe90eca74cd0a74  src/node115-abci/src/state/named_checkpoint_typed/wire.rs
+143b438acfa5717f95ea6f9a1a7c19e0af825736254f2acb957a8bd7edaedf0d  src/node115-abci/src/state/named_checkpoint_typed/locus.rs
+8b4e80d5eed5b36e7bc32d8403207b75cfc6e6d7f521239be274b78666602062  src/node115-abci/src/state/named_checkpoint_typed.rs
+rustfmt +1.95.0 --edition 2024 --check src/node115-abci/src/state/named_checkpoint_typed/spot.rs
+CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 RUST_TEST_THREADS=1
+cargo +1.95.0 test  --manifest-path src/node115-abci/Cargo.toml --lib --locked --offline -j1 state::named_checkpoint_typed::spot::tests
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 0.04s
+     Running unittests src/lib.rs (src/node115-abci/target/debug/deps/node115_abci-8ad55f2f7dff2a55)
+
+running 5 tests
+test state::named_checkpoint_typed::spot::tests::book_ordering_and_user_projection ... ok
+test state::named_checkpoint_typed::spot::tests::both_named_writers_and_reader_controls ... ok
+test state::named_checkpoint_typed::spot::tests::edits_recompute_client_and_legacy_data ... ok
+test state::named_checkpoint_typed::spot::tests::malformed_and_noncanonical_values_fail_closed ... ok
+test state::named_checkpoint_typed::spot::tests::order_descriptions_tif_and_integer_domains ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.03s
+
+cargo +1.95.0 test --release --manifest-path src/node115-abci/Cargo.toml --lib --locked --offline -j1 state::named_checkpoint_typed::spot::tests
+   Compiling node115-abci-blake3 v0.1.0 (src/node115-abci-blake3)
+   Compiling node115-storage-key-builder v0.1.0 (src/node115-storage-key-builder)
+   Compiling node115-abci v0.1.0 (src/node115-abci)
+    Finished `release` profile [optimized] target(s) in 20.66s
+     Running unittests src/lib.rs (src/node115-abci/target/release/deps/node115_abci-a97e0f57b4c87ffe)
+
+running 5 tests
+test state::named_checkpoint_typed::spot::tests::book_ordering_and_user_projection ... ok
+test state::named_checkpoint_typed::spot::tests::both_named_writers_and_reader_controls ... ok
+test state::named_checkpoint_typed::spot::tests::edits_recompute_client_and_legacy_data ... ok
+test state::named_checkpoint_typed::spot::tests::malformed_and_noncanonical_values_fail_closed ... ok
+test state::named_checkpoint_typed::spot::tests::order_descriptions_tif_and_integer_domains ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+cargo +1.95.0 clippy --lib --offline --locked --manifest-path src/node115-abci/Cargo.toml -j1 -- -D warnings
+Selected diagnostics, base warnings denied
+error: this `if` statement can be collapsed
+   --> src/apply_block_115.rs:132:9
+error: this `if` statement can be collapsed
+   --> src/state/restore.rs:779:9
+error: this `if` statement can be collapsed
+   --> src/state/restore.rs:966:9
+error: this `if` statement can be collapsed
+   --> src/state/restore.rs:967:13
+error: writing `&String` instead of `&str` involves a new object where a slice will do
+   --> src/state/restore.rs:985:29
+error: writing `&String` instead of `&str` involves a new object where a slice will do
+  --> src/state/save_link.rs:43:23
+error: writing `&String` instead of `&str` involves a new object where a slice will do
+  --> src/state/save_link.rs:48:51
+error: writing `&String` instead of `&str` involves a new object where a slice will do
+  --> src/state/save_link.rs:48:65
+error: the loop variable `index` is used to index `absent`
+   --> src/state/state_file.rs:534:30
+error: type parameter `T` goes unused in function definition
+  --> src/state/state_records.rs:50:26
+error: could not compile `node115-abci` (lib) due to 10 previous errors
+
+Second run with updated shared verifier
+c468a52a99e4ec9ed1ef774a3a3b937a51ceee86de116708da3f25bd2773838f  research/work-items/RE-009-node115-abci-typed-checkpoint/verify.py
+python3 -B research/work-items/RE-009-node115-abci-spot-checkpoint/verify.py
+OK 5 value files + legacy projection, 19 target refusals
+cmp = identical

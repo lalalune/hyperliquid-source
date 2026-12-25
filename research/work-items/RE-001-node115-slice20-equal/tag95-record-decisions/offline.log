@@ -1,0 +1,78 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+0e48831a8059b650feb3bb3c361f43b3bb91a964bbc6af4a6d8b6ec856d04050  src/node115-slice20-equal/tag95_native.rs
+dd5199d4d95a2ce52ab4a5431e5cee02e002ce8c06cf1759df26318b9110d94e  research/work-items/RE-001-node115-slice20-equal/tag95-record-decisions/../tag95-order-cursors/order.rs
+2862393adfc18a7fdd8f1d344854c7281d0c44eeabae70ab47388cf66502a4fa  research/work-items/RE-001-node115-slice20-equal/tag95-record-decisions/../tag95-initial-cursors/check.py
+a3caf2d6a92090ddb21a294cc580dea154b9275f3f0f7f4c7211caf9a76e518c  probe.rs
+cdb8866f3be156ca36842aff4f9075544212422f0102f0e451c10c7a890047ce  a.o
+cdb8866f3be156ca36842aff4f9075544212422f0102f0e451c10c7a890047ce  b.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+0065ec44 000000000000004c 002c851c FDE cie=0039672c pc=0000000004e55ff0..0000000004e56693 0x4e07b61 e88ae40400 0x4e55ff0 0000000000000000 l     F .text._ZN5probe4same17hc47afb2ceda7d9ffE	0000000000000653 _ZN5probe4same17hc47afb2ceda7d9ffE
+full 1699 22bbb159f83751638fdffe756ad0c9d73332c5ea6106f2024f88fee08bc4db2f 1619 8fe307527be67911968e236fed6e4b1ed20aaad2ddb3cddd0a08e5e66082960c
+mask obligations [[0, 16], [1, 17], [2, 18], [3, 19], [4], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14], [15]]
+mask obligations [[0, 16], [1, 17], [2, 18], [3, 19], [4], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14], [15]]
+loop 0x4e56040 0x50 4983fc02 r12, 2
+0x4e564d2 f30f6f00 movdqu xmm0, xmmword ptr [rax] 0x4b2 f30f6f00 movdqu xmm0, xmmword ptr [rax]
+0x4e564d6 f30f6f4d00 movdqu xmm1, xmmword ptr [rbp] 0x4b6 f30f6f4d00 movdqu xmm1, xmmword ptr [rbp]
+0x4e564db 660f74c8 pcmpeqb xmm1, xmm0 0x4bb 660f74c8 pcmpeqb xmm1, xmm0
+0x4e564df 660f6e4010 movd xmm0, dword ptr [rax + 0x10] 0x4bf 660f6e4010 movd xmm0, dword ptr [rax + 0x10]
+0x4e564e4 660f6e5510 movd xmm2, dword ptr [rbp + 0x10] 0x4c4 660f6e5510 movd xmm2, dword ptr [rbp + 0x10]
+0x4e564e9 660f74d0 pcmpeqb xmm2, xmm0 0x4c9 660f74d0 pcmpeqb xmm2, xmm0
+0x4e564ed 660fdbd1 pand xmm2, xmm1 0x4cd 660fdbd1 pand xmm2, xmm1
+0x4e564f1 660fd7d2 pmovmskb edx, xmm2 0x4d1 660fd7f2 pmovmskb esi, xmm2
+0x4e564f5 31c0 xor eax, eax 0x4d5 31c0 xor eax, eax
+0x4e564f7 81faffff0000 cmp edx, 0xffff 0x4d7 81feffff0000 cmp esi, 0xffff
+0x4e564fd 0f859e000000 jne 0x5b1 0x4dd 0f857e000000 jne 0x561
+0x4e56503 4d3b28 cmp r13, qword ptr [r8] 0x4e3 4d3b28 cmp r13, qword ptr [r8]
+0x4e56506 0f8434fbffff je 0x50 0x4e6 0f8464fbffff je 0x50
+0x4e5650c e990000000 jmp 0x5b1 0x4ec eb73 jmp 0x561
+0x4e565a1 4883c418 add rsp, 0x18 0x561 4883c418 add rsp, 0x18
+0x4e565a5 5b pop rbx 0x565 5b pop rbx
+0x4e565a6 415c pop r12 0x566 415c pop r12
+0x4e565a8 415d pop r13 0x568 415d pop r13
+0x4e565aa 415e pop r14 0x56a 415e pop r14
+0x4e565ac 415f pop r15 0x56c 415f pop r15
+0x4e565ae 5d pop rbp 0x56e 5d pop rbp
+0x4e565af c3 ret - 0x56f c3 ret -
+4same instructions 22 raw equal bytes 69 of 73 extents 78 75 controls 153
+0065f0f8 0000000000000050 002c89d0 FDE cie=0039672c pc=0000000004e5c5a0..0000000004e5cc94 0x4e02e2d e86e970500 0x4e5c5a0 0000000000000000 l     F .text._ZN5probe5order17h5087c157de4886e7E	00000000000006a3 _ZN5probe5order17h5087c157de4886e7E
+full 1780 92ecedfc49156deb16e88cda0f696e024ea11704084b7d97477e4d478b56b34b 1699 8c1c881d567795efe5ffd37c820d999a9d6c6845bd3b6ef4ca0802d78b293bf6
+RELOCATION RECORDS FOR [.text._ZN5probe5order17h5087c157de4886e7E]: 0000000000000502 R_X86_64_GOTPCREL  memcmp-0x0000000000000004 00000000064dfb50 R_X86_64_GLOB_DAT  memcmp@GLIBC_2.2.5
+loop 0x4e5c621 0x81 4883f902 rcx, 2
+0x4e5cad0 ff157a306801 call qword ptr [rip + 0x168307a] 0x500 ff1500000000 call qword ptr [rip]
+0x4e5cad6 85c0 test eax, eax 0x506 85c0 test eax, eax
+0x4e5cad8 0f8422fbffff je 0x60 0x508 0f8452fbffff je 0x60
+0x4e5cade 4898 cdqe - 0x50e 4898 cdqe -
+0x4e5cae0 4885c0 test rax, rax 0x510 4885c0 test rax, rax
+0x4e5cae3 0f98c1 sets cl 0x513 0f98c1 sets cl
+0x4e5cae6 0f9fc0 setg al 0x516 0f9fc0 setg al
+0x4e5cae9 28c8 sub al, cl 0x519 28c8 sub al, cl
+0x4e5caeb 488b4c2430 mov rcx, qword ptr [rsp + 0x30] 0x51b 488b4c2430 mov rcx, qword ptr [rsp + 0x30]
+0x4e5caf0 84c0 test al, al 0x520 84c0 test al, al
+0x4e5caf2 4c8b442428 mov r8, qword ptr [rsp + 0x28] 0x522 4c8b442428 mov r8, qword ptr [rsp + 0x28]
+0x4e5caf7 0f8424fbffff je 0x81 0x527 0f8454fbffff je 0x81
+0x4e5cafd e9a9000000 jmp 0x60b 0x52d e987000000 jmp 0x5b9
+0x4e5c600 488b442438 mov rax, qword ptr [rsp + 0x38] 0x60 488b442438 mov rax, qword ptr [rsp + 0x38]
+0x4e5c605 4839442440 cmp qword ptr [rsp + 0x40], rax 0x65 4839442440 cmp qword ptr [rsp + 0x40], rax
+0x4e5c60a 0f97c0 seta al 0x6a 0f97c0 seta al
+0x4e5c60d 1c00 sbb al, 0 0x6d 1c00 sbb al, 0
+0x4e5c60f 488b4c2430 mov rcx, qword ptr [rsp + 0x30] 0x6f 488b4c2430 mov rcx, qword ptr [rsp + 0x30]
+0x4e5c614 84c0 test al, al 0x74 84c0 test al, al
+0x4e5c616 4c8b442428 mov r8, qword ptr [rsp + 0x28] 0x76 4c8b442428 mov r8, qword ptr [rsp + 0x28]
+0x4e5c61b 0f858a050000 jne 0x60b 0x7b 0f8538050000 jne 0x5b9
+0x4e5cbab 4883c448 add rsp, 0x48 0x5b9 4883c448 add rsp, 0x48
+0x4e5cbaf 5b pop rbx 0x5bd 5b pop rbx
+0x4e5cbb0 415c pop r12 0x5be 415c pop r12
+0x4e5cbb2 415d pop r13 0x5c0 415d pop r13
+0x4e5cbb4 415e pop r14 0x5c2 415e pop r14
+0x4e5cbb6 415f pop r15 0x5c4 415f pop r15
+0x4e5cbb8 5d pop rbp 0x5c6 5d pop rbp
+0x4e5cbb9 c3 ret - 0x5c7 c3 ret -
+5order instructions 29 raw equal bytes 90 of 98 extents 98 98 controls 196

@@ -1,0 +1,36 @@
+$ python3 research/work-items/RE-004-i3908-spot-genesis/emulate.py --verify
+verify: ok
+$ python3 research/work-items/RE-004-i3908-spot-genesis/emulate.py --self-test
+cases.tsv: 622 rows re-derived
+patch 0x3bf5189=0x01 (100M lots minimum -> 100M + 1 (0x3bf5188)): changes 416 rows
+patch 0x3bf549c=0x94 (supply equality inverted (setne -> sete at 0x3bf549b)): changes 499 rows
+patch 0x3bf56d4=0x72 (Hyperliquidity share compared the other way (jae -> jb at 0x3bf56d4)): changes 8 rows
+patch 0x3bf56df=0x46 (the name HYPE -> HYPF (0x3bf56da)): changes 2 rows
+patch 0x3bf5901=0x90, 0x3bf5902=0x90, 0x3bf5903=0x90, 0x3bf5904=0x90, 0x3bf5905=0x90, 0x3bf5906=0x90 (blacklisted user paid (je -> nop at 0x3bf5901)): changes 8 rows
+patch 0x3bf5c35=0x01 (price numerator 10^12 -> 10^12 + 1 (0x3bf5c33)): changes 20 rows
+patch 0x3bf5ea0=0x45, 0x3bf5ea1=0x31, 0x3bf5ea2=0xc9 (credits at price 0 (mov r9,r14 -> xor r9d,r9d at 0x3bf5ea0)): changes 227 rows
+patch 0x38db074=0x74 (native token test inverted (jne -> je at 0x38db074)): changes 19 rows
+patch 0x38db1a1=0x3b (dust not taken off the weight (sub -> cmp at 0x38db1a0)): changes 69 rows
+patch 0x3bfbc5c=0x02 (smallest share 1 lot -> 2 lots (0x3bfbc5b)): changes 13 rows
+patch 0x2c52bc2=0x74 (price only for pairs not quoted in USDC (jne -> je at 0x2c52bc2)): changes 219 rows
+patch 0x2c525ab=0x31, 0x2c525ac=0xd2, 0x2c525ad=0x90 (chain not passed on (0x2c525ab: movzx edx,cl -> xor edx,edx)): changes 35 rows
+$ bash research/work-items/RE-004-i3908-spot-genesis/mutations.sh
+mutation: the staged total is not compared: detected (test fails)
+mutation: the minimum overflows to an error: detected (test fails)
+mutation: blacklisted users are paid: detected (test fails)
+mutation: stakers are weighted by balance: detected (test fails)
+mutation: shares have no minimum: detected (test fails)
+mutation: dust counts: detected (test fails)
+mutation: chain 0 needs Hyperliquidity too: detected (test fails)
+mutation: the price may be 0: detected (test fails)
+mutation: another starting notional: detected (test fails)
+mutation: every pair gets the price: detected (test fails)
+mutation: no entry notional: detected (test fails)
+mutation: the supply is not stored: detected (test fails)
+mutation: credits are not noted: detected (test fails)
+mutation: a too large supply is no digit: detected (test fails)
+$ cargo +1.95.0 test --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deploy::
+test spot_deploy::tests::genesis_runs_as_0x2948700 ... ok
+test spot_deploy::tests::user_genesis_runs_as_0x2948700 ... ok
+test spot_deploy::tests::handler_checks_and_registers_as_0x2948700 ... ok
+test spot_deploy::tests::token_switches_as_0x2948700 ... ok

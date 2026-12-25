@@ -121,14 +121,20 @@ requests! {
     UserStarState { user: User },
 }
 
-/// Why a body is not read. The reply is the plain text of `text` (`0x1465260`),
-/// with no detail of the error.
+/// Why a body is not read. The reply is the plain text of `text`. That of `/info`
+/// (`0x1465260`) has no detail of the error.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Rejection {
     /// JSON, but not a request.
     Data,
     Syntax,
     ContentType,
+    /// Longer than the server reads.
+    BodyTooLarge,
+    /// The same for `/evm`, which has its own text (`0x146b2b0`).
+    EvmBodyTooLarge,
+    /// `0x146b1b0`.
+    EvmBodyNotUtf8(std::str::Utf8Error),
 }
 
 impl Rejection {
@@ -136,17 +142,24 @@ impl Rejection {
     pub fn status(self) -> (u16, &'static str) {
         match self {
             Self::Data => (422, "Unprocessable Entity"),
-            Self::Syntax => (400, "Bad Request"),
+            Self::Syntax | Self::EvmBodyNotUtf8(_) => (400, "Bad Request"),
+            Self::BodyTooLarge | Self::EvmBodyTooLarge => (413, "Payload Too Large"),
             Self::ContentType => (415, "Unsupported Media Type"),
         }
     }
 
-    pub fn text(self) -> &'static str {
+    pub fn text(self) -> String {
         match self {
             Self::Data => "Failed to deserialize the JSON body into the target type",
             Self::Syntax => "Failed to parse the request body as JSON",
             Self::ContentType => "Expected request with `Content-Type: application/json`",
+            Self::BodyTooLarge => "Failed to buffer the request body",
+            Self::EvmBodyTooLarge => "Failed to buffer the request body: length limit exceeded",
+            Self::EvmBodyNotUtf8(error) => {
+                return format!("Request body didn't contain valid UTF-8: {error}");
+            }
         }
+        .to_owned()
     }
 }
 
@@ -156,6 +169,11 @@ fn is_json(content_type: &str) -> bool {
     essence
         .strip_prefix("application/")
         .is_some_and(|subtype| subtype == "json" || subtype.ends_with("+json"))
+}
+
+/// Why a body that is too long is not read.
+pub fn refuse_long(content_type: Option<&str>) -> Rejection {
+    if content_type.is_some_and(is_json) { Rejection::BodyTooLarge } else { Rejection::ContentType }
 }
 
 /// The type is checked before the body (`0x2e45a9f`). Text after the JSON value

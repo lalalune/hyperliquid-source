@@ -84,6 +84,11 @@ def destroy_node(node):
     return ops
 
 
+def _is_null_qword(value):
+    # 0x5d5a720 holder+0x00 begin pointer: a 64-bit zero qword aliases null.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def destroy_holder(nodes, begin, count):
     """Ordered ops for one holder teardown.
 
@@ -93,6 +98,8 @@ def destroy_holder(nodes, begin, count):
     freed). count: the element count at holder+0x08.
     """
     count = _qword("count", count)
+    if _is_null_qword(begin):
+        begin = None
     if begin is not None and type(begin) is not str:
         raise ValueError("invalid buffer representation")
     if begin not in (None, "inline", "heap"):

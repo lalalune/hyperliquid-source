@@ -1,0 +1,75 @@
+{
+ "builds": {
+  "key": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6,
+   "flags": [
+    "--cfg=n_abs",
+    "--cfg=n_abs2",
+    "--cfg=n_bridge",
+    "--cfg=n_cstk",
+    "--cfg=n_dex",
+    "--cfg=n_fee",
+    "--cfg=n_link",
+    "--cfg=n_locus",
+    "--cfg=n_pbook",
+    "--cfg=n_perp",
+    "--cfg=n_sbook",
+    "--cfg=n_stk",
+    "--cfg=n_tifs",
+    "--cfg=n_ust",
+    "--cfg=n_vault",
+    "--cfg=n_vtg",
+    "--cfg=o_agent",
+    "--cfg=o_bools",
+    "--cfg=o_cls",
+    "--cfg=o_dex",
+    "--cfg=o_fee",
+    "--cfg=o_fusers",
+    "--cfg=o_link",
+    "--cfg=o_locus",
+    "--cfg=o_msc",
+    "--cfg=o_props",
+    "--cfg=o_scales",
+    "--cfg=o_stk",
+    "--cfg=o_ust",
+    "--cfg=o_vtg",
+    "--cfg=tifmod",
+    "--cfg=timebook",
+    "--cfg=w_book",
+    "--cfg=w_positions",
+    "--cfg=w_side",
+    "--cfg=w_tif",
+    "--cfg=w_trackers",
+    "--cfg=n_kind"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "MessagePack writer of a resting book order, copy with a keyed field writer (0x25db6d0)",
+  "issues": "#3915, #3907",
+  "notes": "## What the function does\n\n0x25db6d0 (1,210 bytes) writes one resting order of a book through rmp-serde 1.3.0 in the named form, into the borrowed writer of `to_vec_named`. It is\nanother copy of 0x449a0b0 (RE-002-node115-state-rmp-book-orders, whose README has the table of keys, offsets and skip conditions): the keys\np n i r O P u t c o and their offsets are the same.\n\nObserved differences from 0x449a0b0:\n\n- `u` (20 bytes at 0xf8) goes through the `Address` newtype writer 0x2277b70; in 0x449a0b0 the hexadecimal text is written in place.\n- The writer of `t` (byte at 0x10d) is 0x260f420 and takes its key as an argument (length 1 in ecx); in 0x449a0b0 it has the key inside.\n\n## What decided the match\n\n- The crate is that of RE-002-node115-state-rmp-book-orders with one more record. A writer of a field gets its key as an argument when the same field type\n  is written under another key too. The part `n_kind` is such a record (`OrderKind`, key `tif`). It stands in the module of the book order and has the\n  field after several others. A first version in the module of the roots with the field in front (both at once; not tested apart) left the function at\n  1,198 bytes, as without the record.\n- 6 codegen units and a set of optional parts (flags in cases.json): other records of the saved state that use the same writers (`n_*` through `to_vec_named`,\n  `o_*` through a serializer that owns its vector), modules with plain statements as weight (`w_*`), and types declared in another module (`tifmod`,\n  `timebook`). `hlm search` found the set; it was not reduced, so not every part is known to be needed.\n\nInferred: all type and field names and the meaning of the fields. The record `OrderKind`, the unit count, weights, module placement and the choice of the\nwritten parts are build devices and not claims about the node.\n"
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode13write_map_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x25e7670",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x25e8750",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x25e7940",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x25e9c70",
+  "^_ZN3rmp6marker6Marker5to_u817h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x25eab50",
+  "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_newtype_structNtCs[0-9A-Za-z]+_15primitive_types4H160ECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x2277b70",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_9state_rmp3tif3TifEEB3u_(\\.llvm\\.\\d+)?$": "0x260f420",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_9state_rmp4book9OrderCoreNtB2R_10PerpMarketEEB2T_(\\.llvm\\.\\d+)?$": "0x260df80",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtCs[0-9A-Za-z]+_9state_rmp3OidEB2Q_(\\.llvm\\.\\d+)?$": "0x260e510",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x231dc90",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x231e050"
+ },
+ "cases": [
+  {
+   "address": "0x25db6d0",
+   "build": "key",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_9state_rmp4books4_1__INtB5_9BookOrderNtB5_10PerpMarketENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB2a_14FallibleWriterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "<state_rmp::book::BookOrder<state_rmp::book::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWr [probe names]"
+  }
+ ]
+}

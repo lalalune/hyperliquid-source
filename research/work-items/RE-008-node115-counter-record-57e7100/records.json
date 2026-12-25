@@ -1,0 +1,217 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Cembed-bitcode=yes",
+    "--out-dir=out",
+    "-Ccodegen-units=4",
+    "--crate-type=rlib",
+    "--crate-name=cc",
+    "cc.rs"
+   ],
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Cembed-bitcode=yes",
+    "--out-dir=out",
+    "-Ccodegen-units=4",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "-Lout",
+    "--extern",
+    "cc=out/libcc.rlib",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "cc.rs": "acc89a756d350c935d793e6a2c422ebe48590ee99157396bec9f508056b8def0",
+  "main.rs": "7c9246c996ff8598cb57a9bdc5512cda6f99e118f4759e896276d3ec7f7eba54"
+ },
+ "got": {
+  "0x64ebce8": "0x582ad40",
+  "0x64df6e8": "0x141e3a0",
+  "0x64e0f68": "0x1545900",
+  "0x64df4a0": "0x635de30"
+ },
+ "caller_slot": "0x64e5b78",
+ "callers_through_slot": [
+  "0x2424190",
+  "0x2e16d28",
+  "0x2e16d4a",
+  "0x2e16d67",
+  "0x2e18ad6",
+  "0x2e19b94",
+  "0x2e20927"
+ ],
+ "control": {
+  "edit": [
+   "main.rs",
+   "hist_new(&name)), x)",
+   "hist_new(&name)), x ^ 1)"
+  ],
+  "mutated_size": 177,
+  "target_size": 173
+ },
+ "records": [
+  {
+   "start": 92172544,
+   "end": 92172717,
+   "role": "consensus counter record: name = format!(\"consensus/{counter}\"); map.entry(counter).or_insert_with(|| new(&name)) then a cross-crate update(value, x); drop name",
+   "symbol": "_ZN4main4cons8Counters6record",
+   "source_body_sha256": "933bf0c744e3b6ce1ae25d7526d90cc362f40e2d6c4db33052e5faf8a6ee947d",
+   "target_body_sha256": "e0b08841cbc1efc87ae158ca270341fc0d72cf15b3744239a8d3e638e41a9fe7",
+   "prediction_sha256": "e0b08841cbc1efc87ae158ca270341fc0d72cf15b3744239a8d3e638e41a9fe7",
+   "comparison": {
+    "bytes": 173,
+    "raw_equal_bytes": 143,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 137,
+    "equal_non_relocation_bytes": 137,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     31,
+     32,
+     33,
+     43,
+     44,
+     45,
+     46,
+     59,
+     60,
+     61,
+     77,
+     78,
+     79,
+     80,
+     92,
+     93,
+     94,
+     95,
+     104,
+     105,
+     106,
+     127,
+     128,
+     129,
+     161,
+     162,
+     163,
+     169,
+     170,
+     171
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 31,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 43,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 59,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 77,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 92,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 104,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 127,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 161,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 169,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "cc..Counter$u20$as$u20$core..fmt..Display",
+     "destination": 105823464
+    },
+    {
+     "role": ".Lanon.",
+     "destination": 4402899
+    },
+    {
+     "role": "format_inner",
+     "destination": 105772776
+    },
+    {
+     "role": "fnd3Map5entry",
+     "destination": 81537488
+    },
+    {
+     "role": "fnd5Entry14or_insert_with",
+     "destination": 81412128
+    },
+    {
+     "role": "hist_record",
+     "destination": 105779048
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  }
+ ]
+}

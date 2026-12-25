@@ -1,0 +1,39 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x448cd50 obj=2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b text=a934de54bbc4ca69b49bbc3dfe0fde9bc5bb8c1b37c52e7bf53a35cc5203d47d raw=792/822 outside=790 diffs=[135, 136, 137, 138, 419, 420, 421, 422, 517, 518, 519, 546, 547, 548, 655, 656, 657, 658, 758, 759, 760, 761, 766, 767, 768, 769, 818, 819, 820, 821]
+0x448d1f0 obj=fbf75abc1e5b17665a007201aa1e2150db188186a308ade482177ff8133b5b96 text=3939474e71138e4c78346d62aac8741754233bf44765992ed2d5e256a2f7bcce raw=434/444 outside=432 diffs=[195, 196, 197, 198, 314, 315, 316, 406, 407, 408]
+0x448d3b0 obj=4061ae08bfaf55a40573a6ce6f448de6a2dc567c2fb375b6f7c8779e6d1ce34b text=8bc5c15876bb1dbc8b3e6011c18678f0543f2530824e2a2ef5834ce85801d054 raw=434/444 outside=432 diffs=[195, 196, 197, 198, 314, 315, 316, 406, 407, 408]
+0x64e6ad8 -> 0x446b3f0 unsigned bounds, stride=0x510
+0x448d38a mov byte ptr [r13], bpl
+0x448d54a mov byte ptr [r13 + 1], bpl
+0x2c4d2f0 registry=0x7c0 sha256=1c5185cee3ee88627b90d4335e7c2b0c806d84f2070b4b593967db0aed4bae29 branches=4d85ed74724983fd01743b4983fd020f85f4000000
+  +0 0x2c4d884 ff150ea48903 -> 0x64e7c98 -> 0x448cd50
+  +1 0x2c4d853 ff1537a48903 -> 0x64e7c90 -> 0x448d3b0
+  +2 0x2c4d822 ff1560a48903 -> 0x64e7c88 -> 0x448d1f0
+0x55b8420 registry=0x7c0 sha256=cc3570e7f0a6cb7e98ed4f02178eb02e36e2326c3f8bd20566ee6ee1e590393f branches=4d85ed74724983fd01743b4983fd020f85f4000000
+  +0 0x55b89b4 ff15def2f200 -> 0x64e7c98 -> 0x448cd50
+  +1 0x55b8983 ff1507f3f200 -> 0x64e7c90 -> 0x448d3b0
+  +2 0x55b8952 ff1530f3f200 -> 0x64e7c88 -> 0x448d1f0
+0x55b93f0 registry=0x1330 sha256=af724a0443dcb74691745299ed90b2c29eb137bd19d1fe007ac6b3c7d4b15b9b branches=4d85ed74724983fd01743b4983fd020f85f4000000
+  +0 0x55b9984 ff150ee3f200 -> 0x64e7c98 -> 0x448cd50
+  +1 0x55b9953 ff1537e3f200 -> 0x64e7c90 -> 0x448d3b0
+  +2 0x55b9922 ff1560e3f200 -> 0x64e7c88 -> 0x448d1f0
+key=+0x58..+0x6c bool=+8 result=0x1a2->0x0e else 0x0f copy=112
+15/15 local corruptions rejected
+test cap_counts_disabled_keys ... ok
+test every_bit_matters ... ok
+test first_match_routes_by_stored_index ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test precedence_and_boundaries ... ok
+test row_gates ... ok
+test selectors_and_isolation ... ok
+test switch::tests::cap_error_is_forwarded_but_reactivation_is_allowed ... ok
+test switch::tests::cap_error_is_forwarded_but_reactivation_is_allowed ... ok
+test switch::tests::dispatch_preserves_other_flag_and_retains_disabled_key ... ok
+test switch::tests::dispatch_preserves_other_flag_and_retains_disabled_key ... ok
+test switch::tests::other_actions_fall_through_and_invalid_rows_fail ... ok
+test switch::tests::other_actions_fall_through_and_invalid_rows_fail ... ok
+test tests::cap_error_is_forwarded_but_reactivation_is_allowed ... ok
+test tests::dispatch_preserves_other_flag_and_retains_disabled_key ... ok
+test tests::other_actions_fall_through_and_invalid_rows_fail ... ok

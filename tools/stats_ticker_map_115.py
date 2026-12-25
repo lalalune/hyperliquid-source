@@ -122,6 +122,10 @@ class LogicError(Exception):
     pass
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
+
+
 def _exact(value, name):
     # A native qword field: bool/float spellings never alias.
     if type(value) is not int:
@@ -195,7 +199,7 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
     is unlocked on that path too (the shared cleanup
     fragment). `trace` records the lock/unlock bracketing
     when supplied."""
-    if out is None:
+    if _is_null_qword(out):
         return False
     # The map, the ticker vector and the trace are the exact
     # containers the fill clears/appends/inserts through: a
@@ -212,7 +216,7 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
     for entry in tickers:
         if type(entry) is not tuple or len(entry) != 2:
             raise ValueError("ticker entry must be an exact pair")
-        if entry[1] is not None and type(entry[1]) is not str:
+        if not _is_null_qword(entry[1]) and type(entry[1]) is not str:
             raise ValueError("ticker name must be an exact string")
     if trace is None:
         trace = []
@@ -225,7 +229,7 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
     trace.append("lock:+0x38")
     try:
         for (_ticker_id, name), total in zip(tickers, sums):
-            if name is None:
+            if _is_null_qword(name):
                 raise LogicError(LOGIC_ERROR_MESSAGE)
             # 0x607615c..0x607615f constructs the std::string key via
             # strlen@plt, truncating at the first NUL byte.

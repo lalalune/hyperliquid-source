@@ -949,21 +949,31 @@ def _no_lsda(data):
     # .eh_frame section: file offset == VA 0xca6ed8.
     eh = subprocess.check_output(
         ["readelf", "-SW", str(_bin_path())]).decode()
+    eh_va = None
     off = None
+    size = None
     for line in eh.splitlines():
-        p = line.split()
-        if len(p) >= 6 and p[1] == ".eh_frame":
-            off = int(p[4], 16)
-    assert off is not None
+        if "]" not in line:
+            continue
+        p = line.split("]", 1)[1].split()
+        if len(p) >= 5 and p[0] == ".eh_frame":
+            eh_va = int(p[2], 16)
+            off = int(p[3], 16)
+            size = int(p[4], 16)
+            break
+    assert off is not None and eh_va is not None and size is not None
+    if FDE_EH_FRAME_OFF + 36 > size or off + FDE_EH_FRAME_OFF + 36 > len(data):
+        raise ValueError("truncated .eh_frame FDE record")
     rec = data[off + FDE_EH_FRAME_OFF: off + FDE_EH_FRAME_OFF + 36]
     length, cie = struct.unpack_from("<II", rec, 0)
     field = off + FDE_EH_FRAME_OFF + 8
+    field_va = eh_va + FDE_EH_FRAME_OFF + 8
     disp, = struct.unpack_from("<i", data, field)
     rng, = struct.unpack_from("<I", data, field + 4)
     aug_len = data[field + 8]
     legs.append(("FDE record length 0x20", length == 0x20, hex(length)))
     legs.append(("FDE initial_location 0x5e59cd0",
-                 field + disp == START, hex(field + disp)))
+                 field_va + disp == START, hex(field_va + disp)))
     legs.append(("FDE range 0x303 (771 B)", rng == 0x303, hex(rng)))
     legs.append(("FDE aug_len 0 -> NO LSDA pointer",
                  aug_len == FDE_AUG_LEN, aug_len))

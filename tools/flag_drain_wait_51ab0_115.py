@@ -183,7 +183,12 @@ class DrainWait:
             while not _watched_is_null(_field(holder, "watched")):
                 _field(self, "trace").append(("condvar_wait", CONDVAR_OFFSET))
                 _field(self, "on_wait")()
-        except Exception:
+        except BaseException:
+            # The wait landing pad unlocks the H+0x14e0 mutex
+            # and resumes unwinding for every unwind out of
+            # the wait, not only Exception subclasses: a
+            # KeyboardInterrupt/SystemExit from the wait hook
+            # skipped the unlock, leaving the mutex held.
             _field(self, "trace").append(("mutex_unlock", MUTEX_OFFSET))
             _field(self, "on_mutex_unlock")()
             raise

@@ -1,0 +1,33 @@
+{
+ "task": "RE-007",
+ "component": "dex-registry",
+ "crate": "src/node115-dex-registry-l1map-option-keys",
+ "locked": {
+  "serde": "1.0.229",
+  "serde_core": "1.0.229",
+  "serde_json": "1.0.154",
+  "rmp": "0.8.14",
+  "rmp-serde": "1.3.0",
+  "tikv-jemallocator": "0.6.0"
+ },
+ "windows": [
+  {
+   "id": "node115-dexreg-l1map-option-keys-22b2750",
+   "function": "<Vec<Option<u64>> as SpecFromIterNested<Option<u64>, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
+   "symbol": "_RNvXNtNtCs_5alloc3vec21spec_from_iter_nestedINtB4_3VecINtNtCs_4core6option6OptionyEEINtB2_18SpecFromIterNestedB11_INtNtNtNtB16_4iter8adapters3map3MapINtNtCs_24dex_registry_option_keys5l1map4RowsINtB2M_6EitherIB2b_INtNtNtNtB6_11collections9vec_deque4iter4IterTyNtNtB2O_4keys8Value176EENCNvMs0_B2M_INtB2M_5L1MapyB4H_E4iter0EINtNtNtB43_5btree3map4IteryB4H_EEENCNvB4J_4keys0EE9from_iterB2O_",
+   "start": "0x22b2750",
+   "component": "dex-registry",
+   "role": "Vec<Option<u64>> collected as Some(key) from the keys of an L1Map<u64, 176-byte value> (rows 184 bytes): VecDeque slices inline, BTreeMap Iter::next out of line",
+   "attribution": "No string or data in this body. Owner from the direct caller 0x2c37ee0, the dex-registry pdi lookup / name length <= 100 guard / submit functions (part lists, nearest compared label l1/dex_registry). The 176-byte value type is a size stand-in; only its size reaches this code. Option<u64> is inferred from the 16-byte element with the constant 1 in its first word; any 16-byte, 8-aligned element whose first word is the constant 1 would compile alike."
+  },
+  {
+   "id": "node115-dexreg-l1map-option-keys-5acab10",
+   "function": "<Vec<Option<u64>> as SpecFromIterNested<Option<u64>, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
+   "symbol": "_RNvXNtNtCs_5alloc3vec21spec_from_iter_nestedINtB4_3VecINtNtCs_4core6option6OptionyEEINtB2_18SpecFromIterNestedB11_INtNtNtNtB16_4iter8adapters3map3MapINtNtCs_24dex_registry_option_keys5l1map4RowsINtB2M_6EitherIB2b_INtNtNtNtB6_11collections9vec_deque4iter4IterTyNtNtB2O_4keys8Value176EENCNvMs0_B2M_INtB2M_5L1MapyB4H_E4iter0EINtNtNtB43_5btree3map4IteryB4H_EEENCNvB4J_4keys0EE9from_iterB2O_",
+   "start": "0x5acab10",
+   "component": "dex-registry",
+   "role": "Vec<Option<u64>> collected as Some(key) from the keys of an L1Map<u64, 176-byte value> (rows 184 bytes): VecDeque slices inline, BTreeMap Iter::next out of line (copy)",
+   "attribution": "No string or data in this body. Owner from the direct callers 0x5589950 and 0x558a600, the dex-registry pdi lookup / name length <= 100 guard / submit functions (part lists, nearest compared label l1/dex_registry). The 176-byte value type is a size stand-in; only its size reaches this code. Option<u64> is inferred from the 16-byte element with the constant 1 in its first word; any 16-byte, 8-aligned element whose first word is the constant 1 would compile alike."
+  }
+ ]
+}

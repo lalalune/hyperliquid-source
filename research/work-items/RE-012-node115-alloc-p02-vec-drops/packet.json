@@ -1,0 +1,19 @@
+{
+ "id_prefix": "node115-alloc-p02-vec-drop-",
+ "shard": "research/byte-windows/dep-rust-alloc-p02-vec-drops.json",
+ "component": "foundation",
+ "dependency": "rust-alloc",
+ "source_kind": "Rust <Vec<T> as Drop>::drop of a layout-equivalent probe element type",
+ "min_bytes": 10,
+ "symbol": "Drop$GT$4drop",
+ "label": "alloc (rustc 1.95.0) <Vec<T> as Drop>::drop for %(instance)s; built with -import-instr-limit=50 (%(start)s)",
+ "types": {
+  "m::E2324ec0": "a 0xe0-byte element: a 0xc0-byte owner at +0x20 dropped first by 0x23114c0, then an Option<BTreeSet<[u8; 20]>> at +0 (232-byte leaves); layout stand-ins"
+ },
+ "starts": [
+  "0x2324ec0"
+ ],
+ "by_start": {
+  "0x2324ec0": "m::E2324ec0"
+ }
+}

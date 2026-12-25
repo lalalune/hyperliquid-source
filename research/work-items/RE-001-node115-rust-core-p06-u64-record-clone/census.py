@@ -44,6 +44,8 @@ def attribution(symbol, plan, text):
     state clones, e.g. node115-orderbook-row-clone-39161e0)."""
     if symbol.startswith("<rec::UntriggeredOrder as core::clone::Clone>::clone"):
         return "orderbook", None
+    if symbol.startswith("core::ops::function::impls::<impl core::ops::function::FnMut<A> for &mut F>::call_mut"):
+        return "orderbook", None    # the filter_map closure of rec::project (only scope.tsv extents are compared)
     return None, None
 
 
@@ -54,6 +56,11 @@ def register():
     path = base.ROOT / plan["shard"]
     shard = json.loads(path.read_text())
     for w in shard["windows"]:
+        if w["start"] in (0x38de120, 0x5944c30):
+            w["label"] = ("book trigger-order filter_map closure |(oid, o)| Trigger(t) => Some((oid, t.clone())), called by the"
+                          " L1Map row208 collect (RE-002-node115-l1map-row208-collect); TriggerOrder model with some scalar types"
+                          " inferred from layout, see README (0x%x)" % w["start"])
+            continue
         w["label"] = ("<UntriggeredOrder as Clone>::clone, derived Clone of the book trigger / trailing-stop order"
                       " (BookUserState.u value; names from the state-JSON harness, some scalar types inferred from layout,"
                       " see README) (0x%x)" % w["start"])

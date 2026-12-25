@@ -3,10 +3,12 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
 PACKET = ROOT / "research/work-items/RE-002-node115-fork-reader-replay"
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
@@ -26,6 +28,7 @@ class ForkReaderReplay(unittest.TestCase):
         shift = text["offset"] - text["address"]
         frames = {f["start"]: f["end"] for f in fde_extents(node)[1] if f["section"] == ".text"}
         registry = load_registry(ROOT)
+        registry["windows"] = before(registry["windows"])
         with (PACKET / "comparisons.tsv").open() as source:
             rows = list(csv.DictReader(source, delimiter="\t"))
         self.assertEqual(len(rows), 234)
@@ -58,7 +61,9 @@ class ForkReaderReplay(unittest.TestCase):
             pos = ref["offset"]
             body = load(ref["path"])[pos:pos + ref["length"]]
             self.assertEqual(digest(body), ref["body_sha256"])
-            rp = w["relocations"]
+            rp = w.get("relocations")
+            if rp is None:
+                return body, []
             name = rp["path"]
             if name not in records:
                 records[name] = json.loads(load(name))
@@ -77,7 +82,7 @@ class ForkReaderReplay(unittest.TestCase):
         groups = {}
         for tag in {r["shard"] for r in rows}:
             file = ROOT / "research/byte-windows" / (tag + ".json")
-            candidates = json.loads(file.read_bytes())["windows"]
+            candidates = before(json.loads(file.read_bytes())["windows"])
             if tag == "alt-trading-state-json-w2":
                 # The census records all 198 compiler candidates. Registration
                 # deliberately excludes the 25 equivalent SmallMap-owned ranges.
@@ -99,13 +104,17 @@ class ForkReaderReplay(unittest.TestCase):
                 for i, candidate in enumerate(candidates):
                     if candidate["start"] in registered:
                         w = registered[candidate["start"]]
-                        for key in ("id", "start", "end", "target", "target_body_sha256", "relocations"):
+                        orig = w
+                        while isinstance(orig.get("prior_candidate"), dict) and base not in str(orig.get("source", {}).get("path", "")):
+                            orig = orig["prior_candidate"]
+                        for key in ("id", "start", "end", "target", "target_body_sha256"):
                             self.assertEqual(w[key], candidate[key])
+                        self.assertEqual(orig["relocations"], candidate["relocations"])
                         for key, value in candidate["source"].items():
-                            self.assertEqual(w["source"][key], value)
+                            self.assertEqual(orig["source"][key], value)
                         # Attribution remains the reviewed shard's metadata;
                         # the census supplies original compiler facts.
-                        candidates[i] = w
+                        candidates[i] = orig
             groups[tag] = {w["start"]: w for w in candidates}
             self.assertEqual(len(groups[tag]), len(candidates))
         self.assertEqual(sum(map(len, groups.values())), len(rows))
@@ -113,6 +122,8 @@ class ForkReaderReplay(unittest.TestCase):
             a = int(row["start"], 16)
             with self.subTest(start=hex(a)):
                 w = groups[row["shard"]][a]
+                while isinstance(w.get("prior_candidate"), dict) and w["source"]["body_sha256"] != row["compiler_sha256"]:
+                    w = w["prior_candidate"]
                 self.assertEqual(w["id"], row["candidate_id"])
                 self.assertEqual(frames[a], w["end"])
                 target = node[shift+a:shift+frames[a]]

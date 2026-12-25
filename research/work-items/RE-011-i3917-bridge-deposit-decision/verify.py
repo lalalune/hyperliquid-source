@@ -25,9 +25,17 @@ EDGES = {51: 0x368D380, 326: FREE, 375: VALIDATORS, 493: FREE, 551: MEMBERS,
          664: 0x3F1C650, 672: UNWIND, 678: PANIC}
 
 
+def remap_std():
+    """Keep std paths at /rustc/COMMIT/ (as in 115) when the toolchain has rust-src installed."""
+    sysroot = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
+    info = subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True)
+    commit = next(line.split()[1] for line in info.splitlines() if line.startswith("commit-hash:"))
+    return "--remap-path-prefix=%s/lib/rustlib/src/rust=/rustc/%s" % (sysroot, commit)
+
+
 def build(tmp):
     subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked",
-                    "--target-dir", tmp, "--", "-Csave-temps"], check=True, cwd=HERE)
+                    "--target-dir", tmp, "--", "-Csave-temps", remap_std()], check=True, cwd=HERE)
     objects = {}
     for path in (tmp / "release/deps").glob("deposit_decision-*.deposit_decision.*.rcgu.o"):
         elf = ELFFile(BytesIO(path.read_bytes()))

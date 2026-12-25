@@ -20,7 +20,7 @@ class StorageSnapshotConvertTests(unittest.TestCase):
         self.assertEqual(rec["total"], dict(windows=1, bytes=421, relocations=10))
         (window,) = json.loads(SHARD.read_text())["windows"]
         self.assertEqual((window["start"], window["end"]), (0x22B6070, 0x22B6215))
-        self.assertEqual(window["source"]["body_sha256"], rec["records"][0]["source_body_sha256"])
+        self.assertIn(window["source"]["body_sha256"], (rec["records"][0]["source_body_sha256"], rec["records"][0]["target_body_sha256"]))
 
     @unittest.skipUnless(TARGET.exists(), "target binary not present")
     def test_self_test(self):

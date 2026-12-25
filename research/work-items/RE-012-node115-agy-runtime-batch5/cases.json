@@ -1,0 +1,65 @@
+{
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bindings": {
+    "Timespec.*3now": "0x5c842e0",
+    "Timespec.*12sub_timespec": "0x5c84210",
+    "RawRwLock16lock_shared_slow": "0x5bb1a60",
+    "RawRwLock18unlock_shared_slow": "0x5bb2110",
+    "sample_one_in": "0x1562120",
+    "sampler.*6record": "0x4771f70",
+    "sampler.*4MODE": "0x64f06c0",
+    "lock_read.*6REPORT": "0x64f01c0",
+    "futex.*4Once4call": "0x5c87d50",
+    "panic_in_cleanup": "0x1680cab",
+    "^_Unwind_Resume$": "0x63f0a50",
+    "^_rjem_sdallocx$": "0x635de30",
+    "lookup_account": "0x446af70",
+    "drop_in_place.*ActionError": "0x29ec3c0",
+    "PRIVATE_TO_PUBLIC": "0x64fdf90",
+    "binary_search_by": "0x57f6b50"
+  },
+  "cases": [
+    {
+      "id": "node115-agy-runtime-batch5-2a50930",
+      "build": "lock_read",
+      "address": "0x2a50930",
+      "end": "0x2a51457",
+      "component": "node-runtime",
+      "label": "Profiled RwLock read closure querying clearinghouse account balance (0x2a50930)",
+      "symbol": "^_RNCINvMs_.*compute_read_10.*r_2a50930",
+      "bindings": {
+        "anon\\.[0-9a-f]+\\.0\\.llvm": "0x6411220",
+        "anon\\.[0-9a-f]+\\.2\\.llvm": "0x6411248",
+        "Lanon\\.[0-9a-f]+\\.0$": "0x63fe250",
+        "Lanon\\.[0-9a-f]+\\.2$": "0x63fe278"
+      }
+    },
+    {
+      "id": "node115-agy-runtime-batch5-4d56a00",
+      "build": "ips",
+      "address": "0x4d56a00",
+      "end": "0x4d56d0d",
+      "component": "node-runtime",
+      "label": "PeerRules IPv4 allow lookup in L1Map with private-to-public LazyLock fallback (0x4d56a00)",
+      "symbol": "^_RNvCs[A-Za-z0-9]+_3ips9f_4d56a00$",
+      "bindings": {
+        "Lanon\\.[0-9a-f]+\\.0$": "0x64bca30",
+        "Lanon\\.[0-9a-f]+\\.2$": "0x64bc900"
+      }
+    },
+    {
+      "id": "node115-agy-runtime-batch5-4d566f0",
+      "build": "ips",
+      "address": "0x4d566f0",
+      "end": "0x4d569f1",
+      "component": "node-runtime",
+      "label": "PeerRules IPv4 block lookup in L1Map with private-to-public LazyLock fallback (0x4d566f0)",
+      "symbol": "^_RNvCs[A-Za-z0-9]+_3ips9f_4d566f0$",
+      "bindings": {
+        "Lanon\\.[0-9a-f]+\\.0$": "0x64bca30",
+        "Lanon\\.[0-9a-f]+\\.2$": "0x64bc900"
+      }
+    }
+  ]
+}

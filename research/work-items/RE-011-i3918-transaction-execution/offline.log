@@ -1,0 +1,66 @@
+Rebased on origin/main ef2be59146. Rust 1.95.0, cargo --offline --locked, capstone 5.0.7. The target is never executed.
+
+$ python3 -B verify.py | diff - observations.txt
+(no output, 7 of 7 controls detected, cases.txt equal)
+
+$ cargo test --offline --locked --manifest-path src/evm/Cargo.toml
+253 tests passed, 0 failed
+
+$ cargo test --offline --no-fail-fast --manifest-path src/hl-node/Cargo.toml     # base e3a2847b8f, whose lock file was stale
+134 test targets ok, 0 failed
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test evm_call_and_estimate_gas --test evm_simulation_context
+    --test evm_block_seal --test evm_executor --test checkpoint_kill
+4 targets ok; checkpoint_kill failed: "the writer made too little progress: 0". It kills a writer after 15 to 67 ms and the
+machine was loaded. It passed in the full run above and tests no EVM code.
+
+Cases that are not stored, replayed through a temporary copy of the Rust test (seeds 400 to 3099; 400 to 1799 shortened,
+of which 400 to 699 are stored). (cases, transactions), all without a difference:
+  more0.txt  (900, 1576)
+  more1.txt  (900, 1551)
+  more2.txt  (900, 1572)
+  m0.txt  (350, 620)
+  m1.txt  (350, 598)
+  m2.txt  (350, 620)
+  m3.txt  (350, 615)
+
+Controls of packets that patch files changed here: RE-012-i11361-out-of-gas-kinds 4 of 4 rejected, RE-012-i11361-block-hash-miss 3 of 3,
+RE-012-i11361-precompile-failure-texts 5 of 5, RE-011-i3918-builder-nonce-prune 5 of 5, RE-011-i3918-executor-l1-wiring 4 of 5 (the
+fifth is the one that its README lists as not detected).
+
+$ make verify catalogue-check
+Both fail, with the same messages as unmodified origin/main in the same clone: artifacts/visor/captured/hl-visor is a Git LFS pointer
+there, and catalogue-check stops with "Overlapping target windows would double count bytes".
+
+==== MODEXP cases and the corrected commit hook ====
+Based on origin/main 782ff2e654. Rust 1.95.0, cargo --offline --locked, capstone 5.0.7. The target is never executed.
+
+$ python3 -B verify.py | diff - observations.txt
+(no output, cases.txt equal: 2,237 cases, 7 of 7 controls detected)
+
+The commit hook now deletes the slots of an emptied account (RE-011-i3918-state-commit). No line of cases.txt changed.
+
+Rust tests on that base (passed, failed), then the repository checks:
+evm: 255 passed 0 failed
+evm-rpc: 214 passed 0 failed
+hl-node: 461 passed 0 failed
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+make: *** [Makefile:17: verify] Error 1
+  File "/home/user/cl/i3918/tools/byte_progress.py", line 19, in require
+    raise ValueError(message)
+ValueError: Overlapping target windows would double count bytes
+make: *** [Makefile:37: catalogue-check] Error 1
+
+Before the last rebase, with the same code, all of src/hl-node (--no-fail-fast): 146 targets ok, 1,081 passed, 0 failed.
+
+Rebased on origin/main b2feeec38f, whose tools/x86_115.py decodes more instructions. All again:
+whole-blocks rc=0 same
+evm: 255 passed 0 failed
+evm-rpc: 216 passed 0 failed
+hl: 490 passed 0 failed
+system-transactions rc=0 same
+system-contract-gas rc=0 same
+state-commit rc=0 same
+transaction-execution rc=0 same

@@ -1,0 +1,160 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": [
+  "ser/bu3",
+  "de/bu5",
+  "de/bu3"
+ ],
+ "metrics": {
+  "bytes": 2072,
+  "sections": 7,
+  "consumers": 7,
+  "cells": 518,
+  "references": 8,
+  "bases": 8,
+  "wrong_with_first_base": 18,
+  "small": 3,
+  "distinct_code_hashes": 6,
+  "multiple_bases": 1
+ },
+ "sections": [
+  {
+   "va": "0x5cf9ec",
+   "size": 36,
+   "build": "de/bu5",
+   "consumer": "0x1df8ae0",
+   "length": 8561,
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN88_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h80400fa1179db06bE",
+   "input_sha256": "f7de6d3c321bbc101ea78f785bb9f66d303d7a8b5012137d636e3947e82e6346",
+   "refs": [
+    [
+     492,
+     0,
+     "488d0d196d7dfe"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x5cfa10",
+   "size": 20,
+   "build": "de/bu5",
+   "consumer": "0x1dfbbe0",
+   "length": 4192,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN88_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h0ee7144ccf4900b6E",
+   "input_sha256": "1463a42ecf526a5244ac0419a6055ba5d08a089f12d9928a383208cbbf1e2506",
+   "refs": [
+    [
+     711,
+     0,
+     "488d0d623b7dfe"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x5cfa24",
+   "size": 148,
+   "build": "de/bu5",
+   "consumer": "0x1e07e20",
+   "length": 3558,
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN88_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17hb88b9375b24973f0E",
+   "input_sha256": "d3dea3b5df4d4606cd1df8799ccdeb954169898c74f9de32529ed9b3a8c1ba65",
+   "refs": [
+    [
+     409,
+     0,
+     "488d15647a7cfe"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x5ecedc",
+   "size": 440,
+   "build": "de/bu3",
+   "consumer": "0x24385a0",
+   "length": 763,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "symbol": "_ZN4core3ptr90drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$17h113dfac11f26e0b9E",
+   "input_sha256": "3c988adc5673c3d731fa7c08de4b35cdd1f17cbe69e082136827b1882a6ec625",
+   "refs": [
+    [
+     30,
+     0,
+     "488d0d17491bfe"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x825bd4",
+   "size": 972,
+   "build": "de/bu5",
+   "consumer": "0x4911c80",
+   "length": 2169,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h8183921abcbbae18E",
+   "input_sha256": "43ff9c9c8eb887efeca19f6ebf285f3e0326df707bace06186093419bc584947",
+   "refs": [
+    [
+     134,
+     0,
+     "488d0dc73ef1fb"
+    ],
+    [
+     196,
+     900,
+     "488d150d42f1fb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x919bd0",
+   "size": 16,
+   "build": "ser/bu3",
+   "consumer": "0x4fedeb0",
+   "length": 500,
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN107_$LT$serde..private..ser..content..SerializeStruct$LT$E$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h4e31bf792b0d4b91E",
+   "input_sha256": "904ed1d62d9237f4c1b670885bb1fc78b3e1cf2f010be0bbb5436dbd8468ce50",
+   "refs": [
+    [
+     23,
+     0,
+     "488d0502bd92fb"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x91db34",
+   "size": 440,
+   "build": "de/bu3",
+   "consumer": "0x51c4790",
+   "length": 763,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "symbol": "_ZN4core3ptr90drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$17h113dfac11f26e0b9E",
+   "input_sha256": "3c988adc5673c3d731fa7c08de4b35cdd1f17cbe69e082136827b1882a6ec625",
+   "refs": [
+    [
+     30,
+     0,
+     "488d0d7f9375fb"
+    ]
+   ],
+   "secondary_cells": 0
+  }
+ ]
+}

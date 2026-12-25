@@ -49,6 +49,7 @@ PR #2969 and stays open here.
 import argparse
 import hashlib
 import json
+import os
 import struct
 import subprocess
 import tempfile
@@ -232,7 +233,7 @@ def require(cond, msg):
 
 def read(data, va, size):
     for s in sections(data):
-        if (s['type'] != 8 and s['address'] <= va
+        if (s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
                 and va + size <= s['address'] + s['size']):
             off = s['offset'] + va - s['address']
             return s['name'], data[off:off + size]
@@ -244,16 +245,33 @@ def word(data, va):
 
 
 def dynsym_name(data, index):
-    sym = next((s for s in sections(data) if s['name'] == '.dynsym'), None)
-    require(sym is not None, 'missing.dynsym section')
-    strs = next((s for s in sections(data) if s['name'] == '.dynstr'), None)
-    require(strs is not None, 'missing.dynstr section')
-    noff = struct.unpack_from('<I', data, sym['offset'] + index * 24)[0]
-    o = strs['offset'] + noff
+    secs = sections(data)
+    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    if ds_idx is None:
+        raise ValueError('missing.dynsym section')
+    if not any(s['name'] == '.dynstr' for s in secs):
+        raise ValueError('missing.dynstr section')
+    ds = secs[ds_idx]
+    if index < 0 or (index + 1) * 24 > ds['size']:
+        raise ValueError(f'dynsym index {index} out of range')
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    entsize, count = struct.unpack_from('<HH', data, 58)
+    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
+        raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+    st = secs[sh_link]
+    name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
+    if name_off >= st['size']:
+        raise ValueError(f'dynsym name offset {name_off} outside string table')
+    start = st['offset'] + name_off
+    limit = st['offset'] + st['size']
+    end = data.find(b'\0', start, limit)
+    if end < 0:
+        raise ValueError('unterminated dynamic symbol name in string table')
     try:
-        return data[o:data.index(b'\0', o)].decode()
-    except UnicodeDecodeError:
-        raise ValueError('dynamic symbol name is not valid UTF-8') from None
+        return data[start:end].decode('utf-8')
+    except UnicodeDecodeError as error:
+        raise ValueError('dynamic symbol name is not valid UTF-8') from error
 
 
 def relocations(data):
@@ -744,7 +762,43 @@ def exports(data):
     return out
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary, output):
+    _refuse_output_alias(binary, output, ('frames.txt', 'records.json'))
     data = binary.read_bytes()
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('pinned node115 distribution changed')

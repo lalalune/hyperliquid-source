@@ -75,3 +75,32 @@ exclusive non-jump-table objects 34 bytes 694 equal compiled bytes: 34 bytes 694
 all non-jump-table objects 82 bytes 1577 equal compiled bytes: 40 bytes 790
 kept but different: 0
 datacmp.py: OK
+
+$ python3 data.py --refresh   (2026-12-24, on main ad09483ebf)
+windows 699 addresses 147 outside objects 0
+objects 147 bytes 8153 equal 173
+action-dispatch exclusive objects 56 bytes 4386 equal 0
+   Rust vtable shared 3 104 0
+   binary data, referenced exclusive 2 24 0
+   binary data, referenced shared 5 209 0
+   constant loaded by code exclusive 25 400 0
+   constant loaded by code shared 28 380 64
+   jump table exclusive 22 3692 0
+   jump table shared 6 1900 0
+   panic location shared 13 312 96
+   relative string table exclusive 1 8 0
+   string slices shared 17 544 0
+   text, length from a slice shared 2 8 8
+   text, referenced exclusive 6 262 0
+   text, referenced shared 17 310 5
+data.py: OK
+$ python3 jumptables.py --refresh   (adds ROLES_SOURCES: line-serializer SUCCESS_TABLE)
+jump tables 28 bytes 5592
+compared with a compiled table, all cells equal: 28 bytes 5592
+compared but different: 0
+jumptables.py: OK
+$ python3 datacmp.py --refresh
+exclusive non-jump-table objects 34 bytes 694 equal compiled bytes: 34 bytes 694
+all non-jump-table objects 119 bytes 2561 equal compiled bytes: 40 bytes 790
+kept but different: 0
+datacmp.py: OK

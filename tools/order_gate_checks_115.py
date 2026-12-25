@@ -178,23 +178,122 @@ class Machine(cpu.Machine):
             result, rdx = result
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         if result is not None:
             self.set_reg(RAX, result & U64)
         if rdx is not None:
             self.set_reg(RDX, rdx & U64)
         return None
 
+    def shift(self, kind, value, count, bits):
+        if kind in (0, 1, 2, 3, 6) and value is not None and count is not None:
+            # rol/ror/rcl/rcr and sal (kind 6, the shl alias): the shared
+            # evaluator only models shl/shr/sar and refuses these group-2
+            # forms outright. Count is masked to 5 bits (6 for 64-bit);
+            # a masked count of 0 changes neither value nor flags.
+            # Rotates leave ZF/SF alone; rcl/rcr rotate through CF, so
+            # their period is bits+1. OF is defined only at count 1.
+            count &= 63 if bits == 64 else 31
+            mask = (1 << bits) - 1
+            value &= mask
+            if count == 0:
+                return value
+            if kind == 6:                                        # sal == shl
+                res = (value << count) & mask
+                carry = bool((value >> (bits - count)) & 1) if count <= bits else False
+                of = bool(res >> (bits - 1)) ^ carry if count == 1 else None
+                self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count('1') % 2 == 0]  # sal/shld/shrd define PF
+                return res
+            if kind in (2, 3) and self.flags[0] is None:
+                self.flags = [None, self.flags[1], self.flags[2], None, self.flags[4]]  # rcl/rcr leave PF unchanged
+                return None
+            res, carry = value, bool(self.flags[0])
+            for _ in range(count % (bits + 1) if kind in (2, 3) else count % bits):
+                if kind == 0:                                    # rol
+                    carry = bool(res >> (bits - 1))
+                    res = ((res << 1) | carry) & mask
+                elif kind == 1:                                  # ror
+                    carry = bool(res & 1)
+                    res = (res >> 1) | (carry << (bits - 1))
+                elif kind == 2:                                  # rcl
+                    res, carry = ((res << 1) | carry) & mask, bool(res >> (bits - 1))
+                else:                                            # rcr
+                    res, carry = (res >> 1) | (carry << (bits - 1)), bool(res & 1)
+            if kind in (0, 2):
+                carry = bool(res & 1) if kind == 0 else carry
+                of = bool(res >> (bits - 1)) ^ carry if count == 1 else None
+            else:
+                carry = bool(res >> (bits - 1)) if kind == 1 else carry
+                of = bool(res >> (bits - 1)) ^ bool((res >> (bits - 2)) & 1) if count == 1 else None
+            self.flags = [carry, self.flags[1], self.flags[2], of, self.flags[4]]  # rotates leave PF unchanged
+            return res
+        res = super().shift(kind, value, count, bits)
+        if res is not None and kind in (4, 5, 7) and (count & (63 if bits == 64 else 31)) == 1:
+            # OF is defined for a masked count of 1 (the shared evaluator
+            # leaves it unknown): shl MSB(result) xor CF, shr MSB of the
+            # original operand, sar 0. Other counts keep OF undefined and
+            # a masked count of 0 leaves every flag untouched.
+            if kind == 4:
+                self.flags[3] = bool(res >> (bits - 1)) ^ bool(self.flags[0])
+            elif kind == 5:
+                self.flags[3] = bool((value >> (bits - 1)) & 1)
+            else:
+                self.flags[3] = False
+        return res
+
+    def two_byte(self, insn, key, bits, rexr, here):
+        if not (isinstance(key, tuple) and len(key) == 2 and key[1] in (0xa4, 0xa5, 0xac, 0xad)):
+            return super().two_byte(insn, key, bits, rexr, here)
+        # shld/shrd: the shared evaluator leaves CF/OF unknown, so a following
+        # jb/jae/adc/sbb (or jo/jno/jl/jge after count 1) saw no flag. CF is
+        # the last bit shifted out of the destination and OF (count 1 only)
+        # is its sign change; a masked count of 0 touches nothing. The pair
+        # form also covers a 16-bit count past the operand width.
+        two, data = key[1], self.image.data
+        operand = self.operand(insn)
+        reg = ((data[insn.modrm] >> 3) & 7) | rexr
+        count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else self.get(RCX, 8)
+        value, fill = self.read(operand, bits), self.get(reg, bits)
+        if value is None or fill is None or count is None:
+            fail(f"double shift of an unknown value at {here:#x}")
+        count &= 63 if bits == 64 else 31
+        if not count:
+            self.write(operand, bits, value)  # flags stay; a 32-bit register's upper half clears
+            return
+        mask = (1 << bits) - 1
+        if two in (0xa4, 0xa5):
+            pair = (value << bits) | fill
+            res = (pair << count >> bits) & mask
+            carry = bool(pair >> (2 * bits - count) & 1)
+        else:
+            pair = (fill << bits) | value
+            res = (pair >> count) & mask
+            carry = bool(pair >> (count - 1) & 1)
+        self.write(operand, bits, res)
+        of = bool(value >> (bits - 1)) != bool(res >> (bits - 1)) if count == 1 else None
+        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count('1') % 2 == 0]  # sal/shld/shrd define PF
+
     def step(self):
         insn = self.image.fetch(self.pc)
         key, data, here = insn.key, self.image.data, self.pc
-        if key == 0x98 and insn.rex & 8:                      # cdqe / cltq
+        if key == 0x98:                                          # cbw / cwde / cdqe
             self.seen.add(here)
             self.pc = here + insn.size
-            low = self.get(RAX, 32)
-            if low is None:
-                fail(f"cltq of an unknown value at {here:#x}")
-            self.set_reg(RAX, low | (U64 ^ 0xffffffff) if low >> 31 else low)
+            if insn.rex & 8:
+                low = self.get(RAX, 32)
+                if low is None:
+                    fail(f"cltq of an unknown value at {here:#x}")
+                self.set_reg(RAX, low | (U64 ^ 0xffffffff) if low >> 31 else low)
+            elif insn.wide16:
+                low = self.get(RAX, 8)
+                if low is None:
+                    fail(f"cbw of an unknown value at {here:#x}")
+                self.put(RAX, 16, (low | 0xff00) if low >> 7 else low)
+            else:
+                low = self.get(RAX, 16)
+                if low is None:
+                    fail(f"cwde of an unknown value at {here:#x}")
+                self.put(RAX, 32, (low | 0xffff0000) if low >> 15 else low)
             return
         if key == 0xff and data[insn.modrm] >> 6 == 3 and (data[insn.modrm] >> 3) & 7 == 2:
             self.seen.add(here)
@@ -288,7 +387,8 @@ def movw_status_constants(image, body):
     lo, hi = body_extent(image, START[body])
     data, out = image.data, []
     for insn in sweep(image, lo, hi):
-        if insn.wide16 and insn.key in (0xc7, 0xb9, 0xba) and insn.size >= 4:
+        # REX.W overrides the 0x66 prefix: 66 48 b9 loads an imm64, not a 16-bit word.
+        if insn.wide16 and not insn.rex & 8 and insn.key in (0xc7, 0xb9, 0xba) and insn.size >= 4:
             out.append((insn.va, struct.unpack_from("<H", data, insn.off + insn.size - 2)[0]))
     return out
 

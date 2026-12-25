@@ -1,0 +1,62 @@
+$ python3 research/work-items/RE-010-i3912-action-wire-d-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 467,
+ "bytes": 871456,
+ "raw_equal_windows": 467,
+ "raw_equal_bytes": 871456,
+ "fields": 17938,
+ "placed": 17938,
+ "predicted_independently": 297,
+ "read_from_115": 17641,
+ "left_open": {},
+ "by_rule": {
+  "got-import": 7,
+  "got-peer-symbol": 5,
+  "got-window-symbol": 77,
+  "jump-table": 104,
+  "plt": 5,
+  "read": 17641,
+  "unique-constant": 93,
+  "window-symbol": 6
+ },
+ "read_fields_also_checked_by": {
+  "body": 10,
+  "constant": 343,
+  "constant of another release": 25,
+  "instance": 5,
+  "nothing else": 16321,
+  "peer": 726,
+  "table": 211
+ },
+ "by_type": {
+  "GOTPCREL": 3050,
+  "PC32": 6946,
+  "PLT32": 7942
+ },
+ "by_destination": {
+  ".data.rel.ro": 2174,
+  ".rodata": 3899,
+  "function": 8350,
+  "got function": 2695,
+  "got import": 355,
+  "jump table": 314,
+  "plt": 151
+ },
+ "fields_with_addend_other_than_-4": 188
+}
+$ python3 research/work-items/RE-010-i3912-action-wire-d-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 467,
+ "flipped code byte refused": 467,
+ "moved destination refused (function)": 46,
+ "moved destination refused (predicted)": 120,
+ "moved destination refused (jump table)": 20,
+ "moved jump table NOT noticed": 5,
+ "moved destination refused (.rodata)": 25,
+ "moved destination refused (.data.rel.ro)": 25,
+ "moved destination refused (plt)": 50,
+ "refuted window left unfilled": 71,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 28,
+ "moved witness refused": 31
+}

@@ -34,20 +34,30 @@ class PairedReports(unittest.TestCase):
         from byte_progress import load_registry
         data = load_registry(ROOT)
         path = (HERE / "records.json").relative_to(ROOT).as_posix()
-        selected = [w for w in data["windows"] if w.get("evidence") == path]
+        def _find_orig(w):
+            cur = w
+            while isinstance(cur, dict):
+                if cur.get("evidence") == path:
+                    return cur
+                cur = cur.get("prior_candidate")
+            return None
+        selected = {w["start"]: (w, orig) for w in data["windows"] if (orig := _find_orig(w)) is not None}
         self.assertEqual(len(selected), 4)
         size = 947
         for i, a in enumerate((0x25EC850, 0x25ED7F0, 0x50E3DC0, 0x50E9340)):
             w, = [w for w in data["windows"] if w["target"] == "node115" and
                   w["start"] < a+size and a < w["end"]]
-            self.assertIn(w, selected)
+            self.assertIn(a, selected)
+            _, orig = selected[a]
             self.assertEqual((w["start"], w["end"]), (a, a+size))
+            self.assertEqual((orig["start"], orig["end"], orig["target_body_sha256"]),
+                             (w["start"], w["end"], w["target_body_sha256"]))
             self.assertEqual((w["component"], w.get("dependency")), ("foundation", None))
-            self.assertEqual(w["source"]["offset"], self.rows[i]["source_offset"])
-            self.assertEqual(w["source"]["body_sha256"], ref.sha(self.body(self.rows[i])))
+            self.assertEqual(orig["source"]["offset"], self.rows[i]["source_offset"])
+            self.assertEqual(orig["source"]["body_sha256"], ref.sha(self.body(self.rows[i])))
             self.assertEqual(w["target_body_sha256"], ref.sha(ref.body(a)))
-            self.assertEqual(w["relocations"], dict(path=path, pointer=["records", i, "relocations"]))
-            for file in (w["source"]["path"], path):
+            self.assertEqual(orig["relocations"], dict(path=path, pointer=["records", i, "relocations"]))
+            for file in (orig["source"]["path"], path):
                 self.assertEqual(data["evidence_sha256"][file], ref.sha((ROOT / file).read_bytes()))
 
     def test_bounds_frames_and_placements(self):

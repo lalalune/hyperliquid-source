@@ -16,6 +16,7 @@ import struct
 from equiv import ROOT
 
 TABLE = ROOT / 'research/work-items/RE-001-node115-function-owners/owners.tsv.gz'
+MOVES = ROOT / 'research/work-items/RE-001-node115-function-owners/moved-windows.tsv'
 OWN = ('own-type', 'own-location', 'crate-location')
 AUDIT = ROOT / 'research/work-items/RE-009-i3910-storage-owner-audit/audit.tsv'
 # The derived Debug of a fieldless enum is the same 44 bytes for every enum; only its two name tables differ.
@@ -39,6 +40,13 @@ SYSROOT = {'sysroot:core': 'rust-core', 'sysroot:alloc': 'rust-alloc', 'sysroot:
 SHARED = ('foundation', 'serialization', 'l1-shared', 'constants')
 
 
+def recorded_moves():
+    """start -> (component, dependency or None) of the last reviewed owner move recorded for a copy of this packet."""
+    with MOVES.open() as f:
+        return {int(r['start_va'], 16): (r['new_component'], r['new_dependency'] or None)
+                for r in csv.DictReader(f, delimiter='\t') if r['window_id'].startswith(('node115-xcopy-', 'node115-dcopy-'))}
+
+
 # start: (component, key literals the copy loads, its caller chain up to a registered serializer)
 REVIEWED = {
     0x24019c0: ('orderbook', 'sn', (0x23ffcc0, 0x253c230, 0x25a08a0, 0x23f93d0)),
@@ -60,7 +68,9 @@ NEWTYPE = {
 H2 = ('foundation', 'vendored-crates')
 NAMED_DOC = '''start: (component, dependency or None, kind, name). newtype: the copy loads the type name it passes to
 deserialize_newtype_struct. variants: the copy indexes a .data.rel.ro table whose first entry is this variant name.
-twin-dependency: the source window now carries this dependency tag.'''
+twin-dependency: the source window now carries this dependency tag.
+decoded-variants: 'Type: names'; the name visitor of this unit-enum decoder, at most two calls away, loads the table
+that starts with these variant names (types: RE-001-node115-unit-enum-type-ties, RE-015-node115-chain-awsname-decoders).'''
 NAMED = {
     **{s: (NEWTYPE[n], None, 'newtype', n) for s, n in (
         (0x23f6e00, 'Oid'), (0x38ccc40, 'Oid'), (0x25d5db0, 'BridgeEpoch'), (0x4469d40, 'BridgeEpoch'),
@@ -78,6 +88,9 @@ NAMED = {
     0x51ad190: ('action-wire', None, 'variants', 'Alo'), 0x25eacf0: ('action-wire', None, 'variants', 'Alo'),
     **{s: ('foundation', 'rust-core', 'twin-dependency', 'rust-core') for s in (
         0x15ea8c0, 0x162a720, 0x1629a30, 0x16a0de0, 0x2c7bfa0)},
+    **{s: ('constants', None, 'decoded-variants', 'Chain: Local/Sandbox/Testnet/Mainnet') for s in (0x14bcbe0, 0x467f590)},
+    0x3d4f010: ('exchange', None, 'decoded-variants', 'BoleOperation: borrow/supply/repay/withdraw'),
+    **{s: ('action-wire', None, 'decoded-variants', 'SignatureTrackerName: d/v/l/a') for s in (0x28dca60, 0x46aefe0)},
 }
 
 
@@ -91,6 +104,7 @@ class Owners:
             self.audit = {int(r['start'], 16): r for r in csv.DictReader(f, delimiter='\t')
                           if r['state'] == 'registered' and r['owner']}
         self.registered = {w['start']: w for w in windows}
+        self.moves = recorded_moves()
         self.slots, self.callers = defaultdict(list), defaultdict(set)
         wanted = set(starts)
         relro = next(s for s in im.sec if s['name'] == '.data.rel.ro')
@@ -183,7 +197,14 @@ class Owners:
         return None
 
     def place(self, r):
-        """(component, dependency or None, rule, evidence) for record r."""
+        """(component, dependency or None, rule, evidence) for record r. A recorded move wins over the rules below it."""
+        found = self.placed_by_rule(r)
+        move = self.moves.get(r['start'])
+        if move is None or found[2] in ('own-name', 'reviewed') or found[:2] == move:
+            return found
+        return *move, 'recorded-move', f'{MOVES.relative_to(ROOT)}; without it: {found[0]}/{found[1] or "-"} by {found[2]}'
+
+    def placed_by_rule(self, r):
         s, inherited = r['start'], r['component']
         if s in NAMED:
             component, dependency, kind, name = NAMED[s]

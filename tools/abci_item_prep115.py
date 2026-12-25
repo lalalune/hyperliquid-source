@@ -414,7 +414,7 @@ def file_offset(data, sec_rows, va, size, executable=False):
         raise ValueError('invalid file-backed range')
     found = []
     for sec in sec_rows:
-        if sec['type'] == 8 or not sec['size'] or (executable and not sec['flags'] & 4):
+        if sec['type'] == 8 or not (sec.get('flags', 2) & 2) or not sec['size'] or (executable and not sec['flags'] & 4):
             continue
         if sec['address'] <= va and va + size <= sec['address'] + sec['size']:
             off = sec['offset'] + va - sec['address']
@@ -515,7 +515,20 @@ def read_relocations(data, secs, wanted):
 
 def dynamic_symbol(data, secs, index):
     sym = section_named(secs, '.dynsym')
-    strings = section_named(secs, '.dynstr')
+    if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(secs) if _s is sym), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', data, 40)[0]
+        _entsize = struct.unpack_from('<H', data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        strings = secs[_sh_link]
+    else:
+        strings = section_named(secs, '.dynstr')
     if index < 1 or (index + 1) * 24 > sym['size']:
         raise ValueError('invalid dynamic symbol index')
     nameoff = struct.unpack_from('<I', data, sym['offset'] + 24 * index)[0]

@@ -1,5 +1,10 @@
 # RE-007 #3920 · Vault lookup before first clearinghouse dispatch
 
+The [#115 receiver analysis](../RE-007-i3920-ownership-decisions/README.md) assigns
+this tag-52 operation to `vaults`. The selected vault is the receiver of
+`0x44ad030`. The original analysis below follows the inlined clearinghouse guard.
+The registered owner check now expects `vaults`. The measured code and relocations are unchanged.
+
 Component `dex-registry`, base `9ac7588692`, Linux x86-64 hl-node #115
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 All addresses are ELF VAs. This closes one previously uncompared lower

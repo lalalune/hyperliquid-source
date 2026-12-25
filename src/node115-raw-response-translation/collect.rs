@@ -25,6 +25,25 @@ pub enum Unexpected {
     Number,
 }
 
+impl Unexpected {
+    /// Reconstruct the message body before position attachment at 0x17009a1.
+    /// String and number payloads are already erased by the collection boundary.
+    pub fn type_message(&self) -> Option<String> {
+        use crate::expected::{Expected, ExpectedResponse};
+        let actual = match self {
+            Self::Sequence => "sequence",
+            Self::Null => "null",
+            Self::Bool(true) => "boolean `true`",
+            Self::Bool(false) => "boolean `false`",
+            Self::String | Self::Number => return None,
+        };
+        Some(format!(
+            "invalid type: {actual}, expected {}",
+            Expected(&ExpectedResponse)
+        ))
+    }
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum Halt {
     /// Non-object response at the native type diagnostic call.
@@ -309,6 +328,38 @@ fn array(input: &[u8], mut cursor: usize, remaining: u8) -> Result<(Content<'_>,
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn outer_type_messages() {
+        for (input, cursor, actual) in [
+            (" [", 1, "sequence"),
+            ("null!", 4, "null"),
+            ("true", 4, "boolean `true`"),
+            (" false", 6, "boolean `false`"),
+        ] {
+            let Err(Halt::BeforeTypeError { kind, cursor: end }) =
+                before_selection(input.as_bytes())
+            else {
+                panic!("expected a type diagnostic for {input}");
+            };
+            assert_eq!(end, cursor);
+            let body = kind.type_message().unwrap();
+            assert_eq!(
+                body,
+                format!("invalid type: {actual}, expected struct JsonRpcResponse")
+            );
+            println!("RPC {body}");
+        }
+        for input in ["tru", "nulx", "fals", ""] {
+            assert!(matches!(
+                before_selection(input.as_bytes()),
+                Err(Halt::Value(_))
+            ));
+        }
+        assert!(before_selection(b"{}").is_ok());
+        assert_eq!(Unexpected::String.type_message(), None);
+        assert_eq!(Unexpected::Number.type_message(), None);
+    }
 
     #[test]
     fn keep_repeated_keys_and_stop_on_outer_brace() {

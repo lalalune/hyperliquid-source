@@ -153,9 +153,21 @@ def build():
     return out
 
 
+def states():
+    """start -> window with raw_equal, from the registered bodies and #115 themselves; the committed catalogue can be older."""
+    sys.path.insert(0, str(PACKET.parents[2] / 'research/work-items/RE-001-node115-relocation-engine'))
+    import engine
+    image, files, out = engine.Image(), engine.Files(), {}
+    for w in registry().values():
+        if w['component'] == ME and w.get('comparison_mode') != 'extent-mismatch':
+            size = w['end'] - w['start']
+            body = files.body(w['source'], w['source'].get('length', size))
+            out[w['start']] = {'end': w['end'], 'raw_equal': body == image.read(w['start'], size)}
+    return out
+
+
 def summarize(out):
-    cov = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())
-    cmp = {w['start']: w for w in cov['windows'] if w['component'] == ME}
+    cmp = states()
     s = collections.defaultdict(lambda: [0, 0, 0, 0, 0])
     for va, end, set_, rule, *_ in out:
         k = s[set_ + ' ' + rule.split(';')[0]]

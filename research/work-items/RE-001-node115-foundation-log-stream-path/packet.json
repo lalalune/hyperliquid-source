@@ -1,0 +1,22 @@
+{
+ "id": "i3906-lsp",
+ "shard": "research/byte-windows/foundation-log-stream-path.json",
+ "configurations": [
+  {
+   "name": "units4",
+   "units": 4
+  }
+ ],
+ "rules": [
+  {
+   "symbol": "base8log_path11stream_path(17h|$)",
+   "label": "node115-base log_path::stream_path: <custom_dir>/<level>/<day>, else the configured filename; called four times by the base/src/log/handle.rs builder 0x15a3b90",
+   "component": "foundation"
+  },
+  {
+   "symbol": "log_path.*Display\\$u20\\$for\\$u20\\$base\\.\\.log_settings\\.\\.LogLevel",
+   "label": "node115-base <LogLevel as Display>::fmt over <&LogLevel as Debug> 0x15eadd0",
+   "component": "foundation"
+  }
+ ]
+}

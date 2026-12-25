@@ -1,0 +1,27 @@
+error[E0432]: unresolved import `evm::address_reads::vault_lending`
+ --> tests/vault_lending.rs:2:33
+  |
+2 |     vault_account::AccountRows, vault_lending::lending_user, vault_lockup::SnapshotError,
+  |                                 ^^^^^^^^^^^^^ could not find `vault_lending` in `address_reads`
+
+error[E0599]: no method named `from_books` found for struct `MarginBook<'a>` in the current scope
+  --> tests/vault_lending.rs:86:16
+   |
+86 |         margin.from_books(&key(7), &spot, &book, &reserves, |v| {
+   |         -------^^^^^^^^^^ method not found in `MarginBook<'_>`
+
+error[E0599]: no method named `from_books` found for struct `MarginBook<'a>` in the current scope
+  --> tests/vault_lending.rs:94:16
+   |
+94 |         margin.from_books(&key(7), &spot, &empty, &reserves, |_| panic!()),
+   |                ^^^^^^^^^^ method not found in `MarginBook<'_>`
+
+error[E0599]: no method named `from_books` found for struct `MarginBook<'a>` in the current scope
+  --> tests/vault_lending.rs:98:16
+   |
+98 |         margin.from_books(&key(7), &spot, &book, &reserves, |_| Err(
+   |         -------^^^^^^^^^^ method not found in `MarginBook<'_>`
+
+Some errors have detailed explanations: E0432, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `evm` (test "vault_lending") due to 4 previous errors

@@ -69,6 +69,7 @@ pub struct Dex {
     p2: [u8; 0x60],
 }
 pub type Bridge = [u64; 0x43];
+#[cfg(not(recording))]
 #[repr(C)]
 pub struct State {
     p0: [u8; 0x60],
@@ -84,11 +85,29 @@ pub struct State {
     p5: [u8; 4],
     pub bridge: Bridge,
 }
+/// The recording router: its log sits at +0x7c0 and moves what follows by 0xb70.
+#[cfg(recording)]
+#[repr(C)]
+pub struct State {
+    p0: [u8; 0x60],
+    pub now: Time,
+    p1: [u8; 0x384],
+    pub spot: IndexMap<User, SpotRow, RandomState>,
+    p2: [u8; 0x388],
+    pub log: Log,
+    pub dexes: Vec<Dex>,
+    p3: [u8; 0x190],
+    pub marks: IndexMap<Addr, Mark, RandomState>,
+    p4: [u8; 0x1f0],
+    pub bridge: Bridge,
+}
 
 const _: () = {
     use std::mem::offset_of as at;
-    assert!(at!(State, now) == 0x60 && at!(State, spot) == 0x3f0 && at!(State, dexes) == 0x7c0);
-    assert!(at!(State, marks) == 0x968 && at!(State, log) == 0xb9b && at!(State, bridge) == 0xba0);
+    let more = if cfg!(recording) { 0xb70 } else { 0 };
+    assert!(at!(State, now) == 0x60 && at!(State, spot) == 0x3f0 && at!(State, dexes) == 0x7c0 + more);
+    assert!(at!(State, marks) == 0x968 + more && at!(State, bridge) == 0xba0 + more);
+    assert!(at!(State, log) == if cfg!(recording) { 0x7c0 } else { 0xb9b });
     assert!(at!(Dex, users) == 0x60 && at!(Dex, total) == 0x4a8 && size_of::<Dex>() == 0x510);
     assert!(at!(Mark, deposited) == 0x10 && at!(Mark, fee_on_first_send) == 0x3e);
     assert!(size_of::<EthEvent>() == 64 && at!(EthEvent, hash) == 0x18 && size_of::<Error>() == 112);

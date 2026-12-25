@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import struct
@@ -24,6 +25,7 @@ TRIPLE = 'x86_64-unknown-linux-gnu'
 # Cargo hashes the absolute path of path dependencies into crate names, and rustc orders codegen units by name.
 # Every checkout therefore builds through this one path, a link to the repository.
 FIXED = Path('/tmp/node115-elf-data-core')
+PACKAGE = re.compile(r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"(?:\nsource = "([^"]+)")?')
 FLAGS = '-C save-temps --cap-lints allow -C linker=/usr/bin/true'
 
 
@@ -52,7 +54,8 @@ def digest(blob):
 
 
 def harnesses():
-    """(crate, codegen units or '-' for the units of its profile) per line."""
+    """(crate or .rs file, build) per line; a build is UNITS[@FEATURE,...]: '-' keeps the units of the profile, and the
+    feature no-default turns the default features off. PACKAGE=N in that list sets the units of one package."""
     return [tuple(line.split('\t')[1:]) for line in (HERE / 'harnesses.tsv').read_text().splitlines()[1:]]
 
 
@@ -67,19 +70,85 @@ def fixed():
     return FIXED
 
 
+def vendored():
+    """(name, version) -> directory, relative to the repository, of every crate vendored below src/."""
+    out = {}
+    for path in sorted(ROOT.glob('src/*/vendor/*/Cargo.toml')):
+        head = re.search(r'\[package\](.*?)(?=\n\[|\Z)', path.read_text(), re.S)
+        pair = [re.search(rf'^{key}\s*=\s*"([^"]+)"', head[1], re.M) for key in ('name', 'version')] if head else [None]
+        if all(pair):
+            out.setdefault((pair[0][1], pair[1][1]), path.parent.relative_to(ROOT))
+    return out
+
+
+def registry(crate):
+    """(name, version) of every crate that the committed lock file takes from the registry."""
+    text = (ROOT / crate / 'Cargo.lock').read_text()
+    return [(name, version) for name, version, source in PACKAGE.findall(text) if source.startswith('registry+')]
+
+
+def mirror(crate, index):
+    """A harness whose lock file names the registry, in a scratch tree that patches each of those crates to its vendored copy.
+
+    The tree links to the repository except for the work item, which is copied. The committed files stay as they are. The new
+    lock file must name no registry and only versions that the committed one names.
+    """
+    tree = WORK / 'mirror' / str(index)
+    shutil.rmtree(tree, ignore_errors=True)
+    items, item = tree / 'research' / 'work-items', Path(crate).parts[2]
+    items.mkdir(parents=True)
+    for source, place in ((ROOT, tree), (ROOT / 'research', tree / 'research'), (ROOT / 'research' / 'work-items', items)):
+        for path in source.iterdir():
+            if not (place / path.name).exists() and path.name not in (item, '.git', 'work'):
+                (place / path.name).symlink_to(path)
+    shutil.copytree(ROOT / 'research' / 'work-items' / item, items / item, ignore=shutil.ignore_patterns('target'))
+    old = PACKAGE.findall((ROOT / crate / 'Cargo.lock').read_text())
+    copies, lines = vendored(), ''
+    for name, version in registry(crate):
+        unwind.require((name, version) in copies, f'{crate}: {name} {version} is not vendored')
+        key = f'{name}-{re.sub("[^0-9A-Za-z]", "_", version)}'
+        lines += f'{key} = {{ package = "{name}", path = "{FIXED / copies[name, version]}" }}\n'
+    manifest, title = tree / crate / 'Cargo.toml', '[patch.crates-io]\n'
+    text = manifest.read_text()
+    manifest.write_text(text.replace(title, title + lines, 1) if title in text else f'{text}\n{title}{lines}')
+    (tree / crate / 'Cargo.lock').unlink()
+    home = tree / 'home'
+    home.mkdir()
+    run = subprocess.run(['cargo', '+1.95.0', 'generate-lockfile', '--offline', '--manifest-path', str(manifest)], cwd=tree / crate,
+                         env=dict(os.environ, CARGO_HOME=str(home)), capture_output=True, text=True, timeout=600)
+    unwind.require(run.returncode == 0, f'{crate}: {run.stderr[-600:]}')
+    new = PACKAGE.findall((tree / crate / 'Cargo.lock').read_text())
+    unwind.require(not any(source for _, _, source in new), f'{crate}: the new lock file names a source')
+    unwind.require({p[:2] for p in new} <= {p[:2] for p in old}, f'{crate}: other versions than in the committed lock file')
+    return str((tree / crate).relative_to(ROOT))
+
+
 def build(crate, units, slot):
     """Objects of one offline release build with an empty CARGO_HOME, by digest."""
+    if crate.endswith('.rs'):
+        return build_source(crate, units, slot)
     unwind.require('registry+' not in (ROOT / crate / 'Cargo.lock').read_text(), f'{crate}: registry dependency')
     base = WORK / 'build' / str(slot)
     shutil.rmtree(base, ignore_errors=True)
     (base / 'home').mkdir(parents=True)
     env = dict(os.environ, CARGO_HOME=str(base / 'home'), CARGO_TARGET_DIR=str(base / 't'), CARGO_INCREMENTAL='0',
                CARGO_BUILD_JOBS=os.environ.get('JOBS', '3'), RUSTFLAGS=FLAGS)
+    units, _, features = units.partition('@')
     if units != '-':
         env['CARGO_PROFILE_RELEASE_CODEGEN_UNITS'] = units
+    names = [f for f in features.split(',') if f and f != 'no-default' and '=' not in f]
+    packages = [f.split('=') for f in features.split(',') if '=' in f]
+    options = ['--no-default-features'] * ('no-default' in features.split(',')) + ['--features', ','.join(names)] * bool(names)
+    for name, count in packages:
+        options += ['--config', f'profile.release.package.{name}.codegen-units={int(count)}']
     run = subprocess.run(['nice', 'cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', TRIPLE,
-                          '--manifest-path', str(fixed() / crate / 'Cargo.toml')], cwd=ROOT / crate, env=env, capture_output=True, text=True, timeout=1800)
+                          '--manifest-path', str(fixed() / crate / 'Cargo.toml'), *options], cwd=ROOT / crate, env=env, capture_output=True, text=True, timeout=1800)
     unwind.require(run.returncode == 0, f'{crate}: {run.stderr[-600:]}')
+    return collected(base)
+
+
+def collected(base):
+    """Relocatable x86-64 objects below a build directory, by digest; the directory is removed."""
     blobs = {}
     for path in (base / 't').rglob('*.o'):
         blob = path.read_bytes()
@@ -89,8 +158,26 @@ def build(crate, units, slot):
     return blobs
 
 
+def build_source(source, units, slot):
+    """Objects of one source file that needs only the standard library: a program with ThinLTO, or a library."""
+    base = WORK / 'build' / str(slot)
+    shutil.rmtree(base, ignore_errors=True)
+    (base / 't').mkdir(parents=True)
+    text = (ROOT / source).read_text()
+    program = re.search(r'^\s*(?:pub )?fn main\s*\(', text, re.M) or '#![no_main]' in text
+    kind = ['--crate-type=bin', '-Clto=thin', '-Clinker=/usr/bin/true'] if program else ['--crate-type=lib', '--emit=obj']
+    run = subprocess.run(['nice', 'rustc', '+1.95.0', '--edition=2021', '--crate-name', 'probe', '--target', TRIPLE, '-Copt-level=3',
+                          '-Coverflow-checks=yes', f'-Ccodegen-units={int(units)}', '--cap-lints=allow', '-Csave-temps', *kind,
+                          '--out-dir', str(base / 't'), source], cwd=fixed(), capture_output=True, text=True, timeout=600)
+    unwind.require(run.returncode == 0, f'{source}: {run.stderr[-600:]}')
+    return collected(base)
+
+
 def job(index, node):
     crate, units = harnesses()[index]
+    fixed()
+    if not crate.endswith('.rs') and registry(crate):
+        crate = mirror(crate, index)
     with ThreadPoolExecutor(2) as pool:
         first, second = pool.map(lambda n: build(crate, units, f'{index}.{n}'), (1, 2))
     unwind.require(first.keys() == second.keys(), f'{crate}: the two builds differ')

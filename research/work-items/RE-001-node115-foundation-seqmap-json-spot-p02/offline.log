@@ -1,0 +1,46 @@
+$ bash research/work-items/RE-001-node115-foundation-seqmap-json-spot-p02/run.sh $TMPDIR/runp
+== target
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+== toolchain
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+== build A: harness as committed (16 codegen units)
+warning: struct `MarkerWriteError` is never constructed
+   --> /home/user/w/foundation-p02/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `AbstractionCounters` and `CumFunding`
+ --> l/src/book.rs:3:12
+  |
+3 | use exch::{AbstractionCounters, CloidTracker, CumFunding, Date, Position, RawVlm, ScaledVlm, SeqMap, FastSeqMap, UserBalance, UserFee...
+  |            ^^^^^^^^^^^^^^^^^^^                ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::num::NonZeroU64`
+ --> l/src/book.rs:5:5
+  |
+5 | use std::num::NonZeroU64;
+  |     ^^^^^^^^^^^^^^^^^^^^
+
+ea047caff4e2532250a4035723abbb92851d7351f52ca0570ae723da25eb155d
+== verify A
+RE-001-node115-foundation-seqmap-json-spot-p02 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+windows 1 bytes 1082 raw equal 968 ambiguous 0 controls rejected 6
+== build B: control without the three lookup users of the SpotUserState map
+control B: Pairs::visit_seq bodies 73 of 1082 bytes 0 windows matched []
+EXIT 0
+$ python3 ~/bin/overlaps.py
+200632 windows 0 overlaps
+overlaps exit 0
+
+== withdrawal (main registered node115-fa-dec24-seqmap-2b58580 first)
+$ python3 research/work-items/RE-001-node115-foundation-seqmap-json-spot-p02/verify.py --rebuild $TMPDIR/sj/objects --write --self-test   (build A objects; writes withdrawn.json)
+RE-001-node115-foundation-seqmap-json-spot-p02 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+windows 1 bytes 1082 raw equal 968 ambiguous 0 controls rejected 6
+$ python3 ~/bin/overlaps.py
+261501 windows 0 overlaps

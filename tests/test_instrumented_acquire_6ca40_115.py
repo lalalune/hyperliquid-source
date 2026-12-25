@@ -152,6 +152,27 @@ class InstrumentedAcquireTests(unittest.TestCase):
 
 
 
+class NullContextQwordTests(unittest.TestCase):
+    def test_zero_context_qword_is_null(self):
+        # 0x606ca76 test %r12,%r12: a zero ctx qword is ungated and
+        # falls back exactly like None (no observe call).
+        for null in (None, 0, 1 << 64):
+            hooks, _ = make_hooks(tls_byte=5, timer_values=(10, 25))
+            out = mod.acquire({"ctx": null, "flag_nonzero": True,
+                               "type_code": 0x34}, hooks)
+            self.assertEqual(out["events"], [
+                "prologue", "begin", "now", "lock", "now"])
+            self.assertEqual(out["counter"], 15)
+
+    def test_non_null_or_bool_context_still_refused(self):
+        for bad in (False, True, 0.0, 1, (1 << 64) + 1):
+            hooks, calls = make_hooks(tls_byte=5, timer_values=(10, 25))
+            with self.assertRaises(ValueError):
+                mod.acquire({"ctx": bad, "flag_nonzero": True,
+                             "type_code": 0x34}, hooks)
+            self.assertNotIn("lock", calls)
+
+
 class NativeWidthExactnessTests(unittest.TestCase):
     def test_bool_byte_dword_fields_refused_before_begin_lock(self):
         for kwargs, o in ((dict(tls_byte=True), obj(ctx_byte=5)),
@@ -175,6 +196,37 @@ class NativeWidthExactnessTests(unittest.TestCase):
                           hooks)
         self.assertIn("observe", out["events"])
         self.assertEqual(out["counter"], 15)
+
+class CounterMemoryAddTests(unittest.TestCase):
+    def test_counter_add_keeps_updates_made_by_callees(self):
+        # 0x606cc50 add %rbx,0x1b8(%rax) reads the TLS qword after
+        # the lock call, so a lock that adds 100 is not overwritten.
+        hooks, _ = make_hooks(tls_byte=5, timer_values=(10, 25))
+
+        def lock():
+            hooks["counter"][0] += 100
+
+        hooks["lock"] = lock
+        out = mod.acquire(obj(ctx_byte=9), hooks)
+        self.assertEqual(hooks["counter"], [115])
+        self.assertEqual(out["counter"], 115)
+
+    def test_counter_without_add_reports_live_value(self):
+        hooks, _ = make_hooks(tls_byte=0)
+
+        def lock():
+            hooks["counter"][0] += 100
+
+        hooks["lock"] = lock
+        out = mod.acquire(obj(ctx_byte=None, flag=False), hooks)
+        self.assertEqual(out["counter"], 100)
+
+    def test_counter_add_still_wraps(self):
+        hooks, _ = make_hooks(tls_byte=5, timer_values=(10, 25))
+        hooks["counter"][0] = (1 << 64) - 5
+        out = mod.acquire(obj(ctx_byte=9), hooks)
+        self.assertEqual((out["counter"], hooks["counter"]), (10, [10]))
+
 
 class ExactShapeTests(unittest.TestCase):
     def test_non_callable_hook_refused_not_silently_skipped(self):
@@ -314,6 +366,37 @@ class ExactShapeTests_pr13566(unittest.TestCase):
         self.assertNotIn("lock", calls)
         hooks, calls = make_hooks()
         self.assertIn("lock", mod.acquire(obj(ctx_byte=9, typ=1), hooks)["events"])
+
+
+class ObjectLoadOrderTests(unittest.TestCase):
+    def test_gate_fields_loaded_before_prologue(self):
+        # 0x606ca55/0x606ca6d/0x606ca85 precede the prologue call at
+        # 0x606ca93, so a prologue rewriting them changes nothing.
+        for rewrite in (lambda o: o.update(ctx=None),
+                        lambda o: o.update(flag_nonzero=False),
+                        lambda o: o["ctx"].update(byte=0)):
+            hooks, _ = make_hooks(tls_byte=0, timer_values=(3, 8))
+            o = obj(ctx_byte=5)
+            hooks["prologue"] = lambda: rewrite(o)
+            out = mod.acquire(o, hooks)
+            self.assertEqual(out["events"], [
+                "prologue", "begin", "now", "lock", "now", "observe"])
+
+    def test_timer_compare_reloads_type_code_after_begin(self):
+        # 0x606cafd cmpl $0x34,0x38(%rbx) follows the begin call,
+        # while observe is passed the entry load (0x606cc25 r15d).
+        hooks, calls = make_hooks(tls_byte=0, timer_values=(3, 8))
+        o = obj(ctx_byte=5, typ=0x33)
+        hooks["begin"] = lambda record: o.update(type_code=0x34)
+        out = mod.acquire(o, hooks)
+        self.assertEqual(out["events"], [
+            "prologue", "begin", "now", "lock", "now", "observe"])
+        self.assertEqual(calls[-1], ("observe", 0x33, 5))
+        hooks, _ = make_hooks(tls_byte=0, timer_values=())
+        o = obj(ctx_byte=5)
+        hooks["begin"] = lambda record: o.update(type_code=0x33)
+        out = mod.acquire(o, hooks)
+        self.assertEqual(out["events"], ["prologue", "begin", "lock"])
 
 
 if __name__ == "__main__":

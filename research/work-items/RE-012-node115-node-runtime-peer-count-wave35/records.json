@@ -1,0 +1,81 @@
+{
+ "work_item": "RE-012-node115-node-runtime-peer-count-wave35",
+ "target": "node115",
+ "rustc": "1.95.0",
+ "build": "cargo +1.95.0 rustc --release --offline --locked (harness/, thin LTO, cg16, jemalloc)",
+ "bodies_sha256": "e45191588e6555e04907d9638dcb92fa0771ef9b94121b32abb54b1ca49d56e6",
+ "sources": [
+  "harness/src/peers.rs",
+  "harness/sampler/src/l1map.rs",
+  "harness/src/main.rs"
+ ],
+ "records": [
+  {
+   "start": 83541856,
+   "end": 83542799,
+   "symbol": "_RNvNtCslYvJvBZbMZ_11peer_counts5peers13unknown_peers",
+   "source_offset": 0,
+   "target_sha256": "8fe2ec7b2ff254d29cbf59467af8bb268a1965e293b39b8ecac146ae6527d43c",
+   "source_body_sha256": "e45191588e6555e04907d9638dcb92fa0771ef9b94121b32abb54b1ca49d56e6",
+   "relocations": [
+    {
+     "offset": 59,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h39344dc605b1cf81E"
+    },
+    {
+     "offset": 404,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RINvNtCs95muF5VPwKC_7sampler5l1map10large_nextNtNtNtCsgEmfK2I1SDS_4core3net7ip_addr8Ipv4AddrAhj14_ECslYvJvBZbMZ_11peer_counts.llvm.15937805859260745425"
+    },
+    {
+     "offset": 804,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RINvNtCs95muF5VPwKC_7sampler5l1map10large_nextNtNtNtCsgEmfK2I1SDS_4core3net7ip_addr8Ipv4AddrAhj14_ECslYvJvBZbMZ_11peer_counts.llvm.15937805859260745425"
+    },
+    {
+     "offset": 885,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h3c76c55c322dc423E"
+    },
+    {
+     "offset": 922,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 931,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h3c76c55c322dc423E"
+    },
+    {
+     "offset": 939,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ],
+   "comparison": {
+    "raw_equal_bytes": 598,
+    "masked_differing_bytes": 322,
+    "equal_insns": 237,
+    "insns": 252,
+    "cfi_equal": true,
+    "lsda_equal": false
+   }
+  }
+ ]
+}

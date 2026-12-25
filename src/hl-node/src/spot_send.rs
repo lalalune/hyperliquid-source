@@ -7,13 +7,17 @@
 use std::collections::BTreeMap;
 
 use action_wire::Address;
-use clearinghouse::spot_clearinghouse::{HYPERLIQUIDITY_ADDRESS, SpotClearinghouse};
+use clearinghouse::spot_clearinghouse::{HYPERLIQUIDITY_ADDRESS, SpotClearinghouse, SpotTokenSpec};
 use exchange::action_dispatch::accounts::AccountState;
+use exchange::action_dispatch::checks::SpotState;
 use exchange::action_dispatch::selection::{ActionView, DispatchError, HandlerArgs, SelectorState};
 use exchange::action_dispatch::transfers::Transfer;
 use exchange::orchestrator::PerpDexClearinghouse;
-use exchange::token_scaling::{TokenDecimals, scale_div_rounded, scaled_mul_div};
+use exchange::token_scaling::{TokenDecimals, scale_div_rounded, scaled_mul_div, scaled_percent_div};
 
+use crate::spot_deployment::SpotMarketInputs;
+use crate::cum_ledger::{Move, Moves};
+use crate::l1_to_evm::{self, Route, ToEvm};
 use crate::usd::{self, NATIVE_SYSTEM, TAG_SEND_TO_SELF, TAG_SYSTEM_ADDRESS};
 use crate::sub_accounts::SubAccounts;
 use crate::user_vaults::Vaults;
@@ -23,18 +27,24 @@ const SPOT_SEND: u64 = 0x86 + 29;
 const SUB_ACCOUNT_SPOT_TRANSFER: u64 = 0x86 + 33;
 const TAG_BLOCKED_DESTINATION: u16 = 0x1c;
 const TAG_SPECIAL_DESTINATION: u16 = 0x171;
-const TAG_BALANCE: u16 = 0x106;
+/// `0x2bfd8a7`: the sender or the receiver is in the freeze set of the token.
+const TAG_FROZEN: u16 = 0x16e;
+pub(crate) const TAG_BALANCE: u16 = 0x106;
 const TAG_NOT_OWNED: u16 = 0xe9;
 /// `0x2bfc4e0`: no token can pay the fee for a new account (`0x2bfc8b8`).
-const TAG_FEE_UNPAID: u16 = 0x105;
+pub(crate) const TAG_FEE_UNPAID: u16 = 0x105;
 /// `0x2bfc4e0`: the fee in units of a token, or with the amount, overflows (`0x2bfccf4`, `0x2bfcdcc`).
-const TAG_FEE_OVERFLOW: u16 = 0x154;
+pub(crate) const TAG_FEE_OVERFLOW: u16 = 0x154;
 
 /// `quote_token_to_status` (+0x2e8 of the spot metadata, +0x378 of the exchange): the tokens
 /// that can pay the fee for a new account have status 0. The block actions pass it when the
 /// state gives it (`Ledgers::quote_tokens`), else `None`. RE-004-i3908-spot-send-fee-paid,
 /// RE-004-i3908-quote-token-status.
 pub(crate) type QuoteTokens = BTreeMap<usize, u8>;
+
+/// The native token, the tokens that pay fees and the state of the spot market. `None` is a
+/// state that hl-node does not know.
+pub(crate) type Tokens<'a> = (Option<usize>, Option<&'a QuoteTokens>, Option<&'a SpotMarketInputs>);
 
 /// Index of each token by its identifier, as at +0x268 of the spot metadata.
 pub(crate) type TokenIds = BTreeMap<[u8; 16], usize>;
@@ -48,12 +58,17 @@ pub(crate) struct Send {
     pub time: u64,
 }
 
-/// `0x46dbba0`. `None` is a text that names no token. There are no outcome
-/// tokens here, so `outcomeToken0` and the like name none.
+/// `0x3c07600`: an outcome token by itself or by its link to an outcome.
+fn is_outcome(market: Option<&SpotMarketInputs>, token: usize) -> bool {
+    market.is_some_and(|m| m.outcome_fixed.contains(&token) || m.outcome_links.contains_key(&token))
+}
+
+/// `0x46dbba0`. `None` is a text that names no token.
 fn token_index(
     text: &str,
     spot: &SpotClearinghouse,
     ids: &TokenIds,
+    market: Option<&SpotMarketInputs>,
 ) -> Result<Option<usize>, String> {
     let index = match text.split_once(':') {
         // A second colon is not a digit. #115 wants exactly two parts.
@@ -67,7 +82,8 @@ fn token_index(
                 Some(&index) if index >= spot.tokens.len() => {
                     return Err(format!("no token {index}"));
                 }
-                Some(&index) if spot.tokens[index].name == name => index,
+                // `0x46dbccd` leaves out the outcome tokens.
+                Some(&index) if spot.tokens[index].name == name && !is_outcome(market, index) => index,
                 // #115 knows the identifier of each token.
                 None if ids.len() < spot.tokens.len() => {
                     return Err("a token without an identifier".into());
@@ -77,7 +93,15 @@ fn token_index(
         }
         None if text == "USDC" => 0,
         None if text == "PURR" => 1,
-        None => return Ok(None),
+        None => {
+            // `0x3c06c10`: the outcome, then its side. Which token that is, is not stored.
+            let number = text.strip_prefix("outcomeToken").and_then(|n| n.parse::<u64>().ok().filter(|v| v.to_string() == n));
+            let outcome = number.filter(|n| n % 10 < 2).map(|n| (n / 10) as usize);
+            if outcome.is_some_and(|k| market.is_some_and(|m| m.outcome_links.values().any(|&link| link == k))) {
+                return Err("the side tokens of an outcome are not stored".into());
+            }
+            return Ok(None);
+        }
     };
     // #115 panics for `PURR` without a second token.
     if index < spot.tokens.len() { Ok(Some(index)) } else { Err(format!("no token {index}")) }
@@ -95,18 +119,40 @@ fn token_id(text: &str) -> Option<[u8; 16]> {
     Some(std::array::from_fn(|i| digits[2 * i] << 4 | digits[2 * i + 1]))
 }
 
+/// What the shared checks of the dispatcher read: the switch, the token of `text`, and the
+/// freeze sets.
+fn selected(
+    text: &str,
+    spot: &SpotClearinghouse,
+    ids: &TokenIds,
+    market: Option<&SpotMarketInputs>,
+) -> Result<(SelectorState, SpotState), String> {
+    // The switch comes before the name.
+    let sends_disabled = market.is_some_and(|m| m.switched_off);
+    let named = if sends_disabled { None } else { token_index(text, spot, ids, market)? };
+    let selector = SelectorState {
+        sends_disabled,
+        token_names: named.map(|index| (text.as_bytes().to_vec(), index)).into_iter().collect(),
+        ..Default::default()
+    };
+    let set = |token: usize| market.and_then(|m| m.frozen.get(&token)).cloned();
+    let frozen = (0..spot.tokens.len().max(1)).map(set).collect();
+    Ok((selector, SpotState { frozen, ..Default::default() }))
+}
+
 /// The outer error refuses the block, and the inner one is a #115 tag. `Ok(Ok(true))` is a
 /// send whose sender paid the fee for a new account, which clears the sender's mark.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn send(
     house: &PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
+    moves: &mut Moves,
     ids: &TokenIds,
     vaults: &Vaults,
-    native_token: Option<usize>,
-    quote: Option<&QuoteTokens>,
+    (native_token, quote, market): Tokens<'_>,
     (user, unpaid): (Address, bool),
     request: &Send,
+    route: &mut Route<'_>,
 ) -> Result<Result<bool, u16>, String> {
     let strings = [(8, &request.destination), (0x20, &request.token), (0x38, &request.amount)];
     let mut bytes = [0; 0x78];
@@ -117,14 +163,10 @@ pub(crate) fn send(
     bytes[0x70..].copy_from_slice(&request.time.to_le_bytes());
     let strings = strings.map(|(at, text)| (at, text.as_bytes()));
     let action = ActionView { strings: &strings, ..ActionView::inline(&bytes) };
-    let named = token_index(&request.token, spot, ids)?;
-    let selector = SelectorState {
-        token_names: named.map(|index| (request.token.clone().into_bytes(), index)).into_iter().collect(),
-        ..Default::default()
-    };
+    let (selector, frozen) = selected(&request.token, spot, ids, market)?;
     let decimals = spot.tokens.iter().map(|token| token.wei_decimals).enumerate().collect();
     let accounts = &mut AccountState::default();
-    let plan = usd::admitted(accounts, action, user, &selector, 0, decimals, |_, call, _| {
+    let plan = usd::admitted_naming(accounts, action, (user, user), &selector, 0, (decimals, frozen), |_, call, _| {
         match call.arguments {
             HandlerArgs::Transfer(Transfer::Spot { destination, token, amount, .. }) => {
                 Ok((destination, token, amount))
@@ -136,7 +178,7 @@ pub(crate) fn send(
         Ok(plan) => plan,
         Err(tag) => return Ok(Err(tag)),
     };
-    settle(house, spot, vaults, (native_token, quote), (user, unpaid), to, token, amount)
+    settle(house, spot, moves, vaults, (native_token, quote, market), (user, unpaid), to, token, amount, route)
 }
 
 /// The fields of a `subAccountSpotTransfer`.
@@ -156,11 +198,13 @@ pub(crate) struct SubAccountSend {
 pub(crate) fn sub_account_send(
     house: &PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
+    moves: &mut Moves,
     (ids, vaults, sub_accounts): (&TokenIds, &Vaults, &SubAccounts),
-    (native_token, quote): (Option<usize>, Option<&QuoteTokens>),
+    (native_token, quote, market): Tokens<'_>,
     unpaid: impl Fn(&Address) -> bool,
     user: Address,
     request: &SubAccountSend,
+    route: &mut Route<'_>,
 ) -> Result<Result<bool, u16>, String> {
     let strings = [(8, &request.token), (0x20, &request.amount)];
     let mut bytes = [0; 0x50];
@@ -172,14 +216,10 @@ pub(crate) fn sub_account_send(
     bytes[0x4c] = request.is_deposit.into();
     let strings = strings.map(|(at, text)| (at, text.as_bytes()));
     let action = ActionView { strings: &strings, ..ActionView::inline(&bytes) };
-    let named = token_index(&request.token, spot, ids)?;
-    let selector = SelectorState {
-        token_names: named.map(|index| (request.token.clone().into_bytes(), index)).into_iter().collect(),
-        ..Default::default()
-    };
+    let (selector, frozen) = selected(&request.token, spot, ids, market)?;
     let decimals = spot.tokens.iter().map(|token| token.wei_decimals).enumerate().collect();
     let accounts = &mut AccountState { sub_accounts: sub_accounts.lend(&[user]), ..Default::default() };
-    let plan = usd::admitted_naming(accounts, action, (user, request.account), &selector, 0, decimals, |_, call, _| {
+    let plan = usd::admitted_naming(accounts, action, (user, request.account), &selector, 0, (decimals, frozen), |_, call, _| {
         match call.arguments {
             HandlerArgs::Transfer(Transfer::SubAccountSpot { from, to, token, amount }) => Ok((from, to, token, amount)),
             _ => Err(DispatchError::InvalidRows),
@@ -194,18 +234,20 @@ pub(crate) fn sub_account_send(
         Ok(plan) => plan,
         Err(tag) => return Ok(Err(tag)),
     };
-    settle(house, spot, vaults, (native_token, quote), (from, unpaid(&from)), to, token, amount)
+    settle(house, spot, moves, vaults, (native_token, quote, market), (from, unpaid(&from)), to, token, amount, route)
 }
 
-/// `0x2bfd360`, from `user` to `to`.
-#[allow(clippy::too_many_arguments)]
-fn settle(
-    house: &PerpDexClearinghouse,
-    spot: &mut SpotClearinghouse,
+fn system_address(native_token: Option<usize>, token: usize) -> Address {
+    if native_token == Some(token) { NATIVE_SYSTEM } else { usd::prefixed(0x20, token as u64) }
+}
+
+/// The checks of `0x2bfd360`, from `user` to `to`. True if `to` is the system address of the token.
+fn check(
+    spot: &SpotClearinghouse,
     vaults: &Vaults,
-    (native_token, quote): (Option<usize>, Option<&QuoteTokens>),
-    (user, unpaid): (Address, bool),
-    to: Address,
+    (native_token, _, market): Tokens<'_>,
+    signed: bool,
+    (user, to): (Address, Address),
     token: usize,
     amount: u64,
 ) -> Result<Result<bool, u16>, String> {
@@ -216,45 +258,179 @@ fn settle(
     if to == HYPERLIQUIDITY_ADDRESS || vaults.get(&to).is_some() {
         return Ok(Err(TAG_BLOCKED_DESTINATION));
     }
-    // `0x421a740`, only for sends that a user signs.
-    if usd::exempt(&to) {
+    // `0x2bfd82c`, then `0x421a740`, only for sends that a user signs.
+    if signed && (is_outcome(market, token) || usd::exempt(&to)) {
         return Ok(Err(TAG_SPECIAL_DESTINATION));
     }
-    let system =
-        if native_token == Some(token) { NATIVE_SYSTEM } else { usd::prefixed(0x20, token as u64) };
-    if to == system {
-        return Err("a transfer to the EVM is not implemented".into());
+    // `0x2bfd6fe` and `0x3c49440`. The dispatcher has only asked for the sender of a `spotSend`.
+    let frozen = market.and_then(|m| m.frozen.get(&token));
+    if frozen.is_some_and(|users| users.contains(&user) || users.contains(&to)) {
+        return Ok(Err(TAG_FROZEN));
+    }
+    if to == system_address(native_token, token) {
+        return Ok(Ok(true));
     }
     if to == NATIVE_SYSTEM || usd::is_token_system(&to) {
         return Ok(Err(TAG_SYSTEM_ADDRESS));
     }
-    if !spot.spot_hold_fits_total(&user, token, amount) {
-        return Ok(Err(TAG_BALANCE));
+    Ok(if spot.spot_hold_fits_total(&user, token, amount) { Ok(false) } else { Err(TAG_BALANCE) })
+}
+
+/// `0x2bfd360` as `0x2c21ec0` calls it: from the system address of a new outcome token to a holder
+/// of the fallback. A holder has a spot account, so there is no fee, and the counter of
+/// `0x2a8a8e0` does not move. RE-010-node115-outcome-registration-ledger.
+pub(crate) fn to_holder(
+    spot: &mut SpotClearinghouse,
+    vaults: &Vaults,
+    tokens: Tokens<'_>,
+    price: Option<u64>,
+    (from, to): (Address, Address),
+    token: usize,
+    amount: u64,
+) -> Result<Result<(), u16>, String> {
+    match check(spot, vaults, tokens, false, (from, to), token, amount)? {
+        Ok(false) => {}
+        Ok(true) => return Err("a transfer to the EVM is not implemented".into()),
+        Err(tag) => return Ok(Err(tag)),
+    }
+    let row = |t: &SpotTokenSpec| TokenDecimals { sz_decimals: t.sz_decimals, wei_decimals: t.wei_decimals };
+    let decimals: Vec<_> = spot.tokens.iter().map(row).collect();
+    // `0x3bfa910` leaves both entry values as they are if the price is zero, which also stands for none.
+    let price = price.filter(|&price| price != 0);
+    for (user, debit) in [(from, true), (to, false)] {
+        let balance = spot.user_states.entry(user).or_default().entry(token).or_default();
+        if debit {
+            balance.hold += amount;
+        }
+        let entry = |wei| scaled_mul_div(wei, token, price?, &decimals).ok().flatten();
+        balance.apply_delta(token, debit, amount, price.is_some(), entry).map_err(|e| format!("{e:?}"))?;
+    }
+    Ok(Ok(()))
+}
+
+/// `0x2bfd360`, from `user` to `to`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn settle(
+    house: &PerpDexClearinghouse,
+    spot: &mut SpotClearinghouse,
+    moves: &mut Moves,
+    vaults: &Vaults,
+    (native_token, quote, market): Tokens<'_>,
+    (user, unpaid): (Address, bool),
+    to: Address,
+    token: usize,
+    amount: u64,
+    route: &mut Route<'_>,
+) -> Result<Result<bool, u16>, String> {
+    let system = system_address(native_token, token);
+    match check(spot, vaults, (native_token, quote, market), true, (user, to), token, amount)? {
+        Ok(false) => {}
+        Ok(true) => {
+            let request = ToEvm { user, unpaid, payer: None, system, token, amount, data: None };
+            return l1_to_evm::transfer(house, spot, moves, (native_token, quote), route, request);
+        }
+        Err(tag) => return Ok(Err(tag)),
     }
     let fee = usd::activation_fee(house, spot, (user, unpaid), to);
+    let mut counted = None;
+    if let Some(state) = route.state.as_deref() {
+        counted = match state.count(route.mainnet, (user, to, system), (token, amount)) {
+            Ok(counted) => counted,
+            Err(tag) => return Ok(Err(tag)),
+        };
+        // `0x2bfaffb`: the contract of token 0 makes accounts for free, but they are marked unpaid.
+        if fee != 0 && !unpaid && state.contracts.get(&0).is_some_and(|contract| contract.address == user) {
+            return Err("a new account from the contract of USDC is not implemented".into());
+        }
+    }
     if fee != 0 {
         // `0x2bfc4e0` looks for a token that can pay it among those of
         // `quote_token_to_status` (RE-010-i11358-spot-send-fee).
         let Some(quote) = quote else {
             return Err("the fee for a new account is not implemented".into());
         };
-        if let Err(tag) = pay_fee(house, spot, quote, user, (token, amount), fee)? {
-            return Ok(Err(tag));
+        match pay_fee(house, spot, quote, user, (token, amount), fee)? {
+            // `0x2bfc14d`
+            Ok((token, wei)) => moves.push(Move::Spot { user, token, wei, debit: true }),
+            Err(tag) => return Ok(Err(tag)),
         }
     }
-    // `0x3bf4b00` puts the amount on hold and `0x3bfa910` takes it from both. It
-    // makes the rows it does not find, also for an amount of 0. As for staking,
-    // there is no price.
+    if let Some(state) = route.state.as_deref_mut() {
+        state.remaining.extend(counted);
+    }
+    // As for staking, there is no price.
+    move_amount(spot, moves, (user, to), (token, amount), None)?;
+    Ok(Ok(fee != 0))
+}
+
+/// `0x3bf4b00` puts the amount on hold and `0x3bfa910` takes it from both. It
+/// makes the rows it does not find, also for an amount of 0.
+pub(crate) fn move_amount(
+    spot: &mut SpotClearinghouse,
+    moves: &mut Moves,
+    (user, to): (Address, Address),
+    (token, amount): (usize, u64),
+    price: Option<u64>,
+) -> Result<(), String> {
+    let decimals = decimals(spot);
+    let entry = |wei| price.and_then(|price| scaled_mul_div(wei, token, price, &decimals).ok().flatten());
     let mut change = |user, debit| {
         let balance = spot.user_states.entry(user).or_default().entry(token).or_default();
         if debit {
             balance.hold += amount;
         }
-        balance.apply_delta(token, debit, amount, false, |_| None).map_err(|e| format!("{e:?}"))
+        balance.apply_delta(token, debit, amount, price.is_some(), entry).map_err(|e| format!("{e:?}"))
     };
     change(user, true)?;
     change(to, false)?;
-    Ok(Ok(fee != 0))
+    // `0x2bfe649` and `0x2c01e64`.
+    moves.extend([(user, true), (to, false)].map(|(user, debit)| Move::Spot { user, token, wei: amount, debit }));
+    Ok(())
+}
+
+fn decimals(spot: &SpotClearinghouse) -> Vec<TokenDecimals> {
+    let row = |t: &SpotTokenSpec| TokenDecimals { sz_decimals: t.sz_decimals, wei_decimals: t.wei_decimals };
+    spot.tokens.iter().map(row).collect()
+}
+
+/// `0x3c49360`: the price of a quote token, one dollar. `spot_meta.rs:119:33` past the rows, an
+/// overflow panic when the sz decimals exceed the wei decimals of USDC.
+pub(crate) fn quote_price(spot: &SpotClearinghouse, token: usize) -> Result<u64, String> {
+    let row = spot.tokens.get(token).ok_or_else(|| format!("#115 panics: no token {token}"))?;
+    spot.tokens[0]
+        .wei_decimals
+        .checked_sub(row.sz_decimals)
+        .and_then(|d| 10u64.checked_pow(d.into()))
+        .ok_or_else(|| format!("#115 panics: sz decimals of token {token} above those of USDC"))
+}
+
+/// `0x4217e60`, rounded down: how much of `token` is worth `usdc`. `None` is an overflow.
+pub(crate) fn units_for(spot: &SpotClearinghouse, token: usize, usdc: u64, price: u64) -> Result<Option<u64>, String> {
+    let row = &spot.tokens[token];
+    let row = TokenDecimals { sz_decimals: row.sz_decimals, wei_decimals: row.wei_decimals };
+    let scale = row.checked_scale().ok_or_else(|| format!("#115 panics: decimals of token {token}"))?;
+    let price = std::num::NonZeroU64::new(price).ok_or("a zero price")?;
+    Ok(scale_div_rounded(usdc, scale, price, false))
+}
+
+/// `0x434f790`, rounded down: what `units` of `token` are worth, in 10^-6 USD.
+pub(crate) fn worth(spot: &SpotClearinghouse, token: usize, units: u64, price: u64) -> Result<Option<u64>, String> {
+    scaled_percent_div(units, token, price, false, &decimals(spot)).map_err(|e| format!("#115 panics: {e:?}"))
+}
+
+/// Kind 1 of `0x2bfbe20`: `units` of a token go on hold (`0x3bf4b00`), are debited (`0x3bfa910`; a
+/// token other than USDC gets an entry_ntl through `0x434f660` with the price of a quote token) and
+/// are added to `token_fees_collected` (`0x2dbaf90`, saturating).
+pub(crate) fn take_fee(spot: &mut SpotClearinghouse, user: Address, token: usize, units: u64) -> Result<(), String> {
+    let price = quote_price(spot, token)?;
+    let decimals = decimals(spot);
+    let balance = spot.user_states.entry(user).or_default().entry(token).or_default();
+    balance.hold += units;
+    let entry = |wei| scaled_mul_div(wei, token, price, &decimals).ok().flatten();
+    balance.apply_delta(token, true, units, token != 0, entry).map_err(|e| format!("{e:?}"))?;
+    let collected = spot.token_fees_collected.entry(token).or_default();
+    *collected = collected.saturating_add(units);
+    Ok(())
 }
 
 /// `0x2bfc4e0` chooses the token that pays the fee of `fee` (USD, 6 decimals) and
@@ -263,40 +439,24 @@ fn settle(
 /// If the token sent has status 0 only it is tried, else every token of status 0 in
 /// index order. The fee is one whole token per USD: `fee * 100 * 10^(wei - sz) /
 /// 10^(wei of USDC - sz)` (`0x3c49360`, `0x4217e60`, rounded down). The first token whose
-/// hold plus that (plus the amount, for the token sent) fits its total pays: the units go
-/// on hold (`0x3bf4b00`) and are debited (`0x3bfa910`; a token other than USDC gets an
-/// entry_ntl through `0x434f660` with the price `10^(wei of USDC - sz)`), and they are added
-/// to `token_fees_collected` (`0x2dbaf90`, saturating).
-fn pay_fee(
+/// hold plus that (plus the amount, for the token sent) fits its total pays ([`take_fee`]).
+/// Returns that token and its units.
+pub(crate) fn pay_fee(
     house: &PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
     quote: &QuoteTokens,
     user: Address,
     (token, amount): (usize, u64),
     fee: u64,
-) -> Result<Result<(), u16>, String> {
+) -> Result<Result<(usize, u64), u16>, String> {
     let tried: Vec<usize> = if quote.get(&token) == Some(&0) {
         vec![token]
     } else {
         quote.iter().filter(|&(_, &status)| status == 0).map(|(&t, _)| t).collect()
     };
-    let decimals: Vec<TokenDecimals> = spot
-        .tokens
-        .iter()
-        .map(|t| TokenDecimals { sz_decimals: t.sz_decimals, wei_decimals: t.wei_decimals })
-        .collect();
     for t in tried {
-        // `0x3c49360`: `spot_meta.rs:119:33` past the rows, an overflow panic when the sz
-        // decimals exceed the wei decimals of USDC.
-        let row = *decimals.get(t).ok_or_else(|| format!("#115 panics: no token {t}"))?;
-        let price = decimals[0]
-            .wei_decimals
-            .checked_sub(row.sz_decimals)
-            .and_then(|d| 10u64.checked_pow(d.into()))
-            .ok_or_else(|| format!("#115 panics: sz decimals of token {t} above those of USDC"))?;
-        let scale = row.checked_scale().ok_or_else(|| format!("#115 panics: decimals of token {t}"))?;
-        let price = std::num::NonZeroU64::new(price).ok_or("a zero price")?;
-        let Some(units) = scale_div_rounded(fee * 100, scale, price, false) else {
+        let price = quote_price(spot, t)?;
+        let Some(units) = units_for(spot, t, fee * 100, price)? else {
             return Ok(Err(TAG_FEE_OVERFLOW));
         };
         let need = if t == token { units.checked_add(amount) } else { Some(units) };
@@ -312,13 +472,8 @@ fn pay_fee(
             }
             continue;
         }
-        let balance = spot.user_states.entry(user).or_default().entry(t).or_default();
-        balance.hold += units;
-        let entry = |wei| scaled_mul_div(wei, t, price.get(), &decimals).ok().flatten();
-        balance.apply_delta(t, true, units, t != 0, entry).map_err(|e| format!("{e:?}"))?;
-        let collected = spot.token_fees_collected.entry(t).or_default();
-        *collected = collected.saturating_add(units);
-        return Ok(Ok(()));
+        take_fee(spot, user, t, units)?;
+        return Ok(Ok((t, units)));
     }
     Ok(Err(TAG_FEE_UNPAID))
 }
@@ -326,7 +481,8 @@ fn pay_fee(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use clearinghouse::spot_clearinghouse::{SpotBalance, SpotTokenSpec};
+    use crate::cum_ledger::Coverage;
+    use clearinghouse::spot_clearinghouse::SpotBalance;
 
     const USER: Address = [1; 20];
     const KNOWN: Address = [2; 20];
@@ -339,6 +495,7 @@ mod tests {
         spot: SpotClearinghouse,
         ids: TokenIds,
         vaults: Vaults,
+        market: Option<SpotMarketInputs>,
     }
 
     impl State {
@@ -350,12 +507,12 @@ mod tests {
             let mut house = PerpDexClearinghouse::default();
             house.funding.accounts.entry(KNOWN).or_default();
             let id = std::array::from_fn(|i| i as u8);
-            Self { house, spot, ids: [([0xff; 16], 0), (id, 1)].into(), vaults: Vaults::default() }
+            Self { house, spot, ids: [([0xff; 16], 0), (id, 1)].into(), vaults: Vaults::default(), market: None }
         }
 
         fn text(&mut self, to: &str, token: &str, amount: &str) -> Result<Result<(), u16>, String> {
             let request = Send { destination: to.into(), token: token.into(), amount: amount.into(), time: 0 };
-            send(&self.house, &mut self.spot, &self.ids, &self.vaults, Some(1), None, (USER, false), &request)
+            send(&self.house, &mut self.spot, &mut Vec::new(), &self.ids, &self.vaults, (Some(1), None, self.market.as_ref()), (USER, false), &request, &mut Route::default())
                 .map(|r| r.map(drop))
         }
 
@@ -367,6 +524,20 @@ mod tests {
             let balance = self.spot.user_states.get(&user)?.get(&token)?;
             Some((balance.total, balance.hold))
         }
+    }
+
+    #[test]
+    fn a_frozen_sender_is_refused_before_the_receiver_is_read() {
+        let mut s = State::new();
+        s.spot.user_states.entry(USER).or_default().insert(1, SpotBalance { total: 1_000_000, hold: 0, entry_ntl: 0 });
+        assert_eq!([USER, HYPERLIQUIDITY_ADDRESS].map(|to| s.send(to, ABC, "1")), [Ok(Err(0xed)), Ok(Err(0x1c))]);
+        s.market.get_or_insert_default().frozen.insert(1, [USER].into());
+        // `0x2c202b0` has the sender, and `0x2bfd360` the rest.
+        assert_eq!([USER, HYPERLIQUIDITY_ADDRESS].map(|to| s.send(to, ABC, "1")), [Ok(Err(0x16e)), Ok(Err(0x16e))]);
+        assert_eq!(s.send(KNOWN, "USDC", "1"), Ok(Ok(())));
+        s.market.get_or_insert_default().switched_off = true;
+        assert_eq!(s.send(KNOWN, "x", "x"), Ok(Err(0x108)));
+        assert_eq!(s.send(KNOWN, &"x".repeat(101), "x"), Ok(Err(0x158)));
     }
 
     #[test]
@@ -422,7 +593,7 @@ mod tests {
     #[test]
     fn a_token_is_named_with_its_identifier() {
         let mut s = State::new();
-        let index = |s: &State, text: &str| token_index(text, &s.spot, &s.ids);
+        let index = |s: &State, text: &str| token_index(text, &s.spot, &s.ids, None);
         for (text, want) in [
             ("USDC", Some(0)),
             ("PURR", Some(1)),
@@ -467,9 +638,9 @@ mod tests {
         String::from_utf8(unhex(text)).unwrap()
     }
 
-    /// The token rows and identifiers of one emulated configuration. hl-node stores
-    /// neither the excluded indices nor the outcome entries, so only configurations
-    /// without them are compared row by row.
+    /// The token rows, identifiers and outcome tokens of one emulated configuration.
+    /// hl-node does not store which side of its outcome a token is. The emulated state
+    /// has outcome 7 without a link to it, so here the links are of tokens without a row.
     fn packet_state(config: &str) -> State {
         let mut s = State::new();
         s.spot.tokens.clear();
@@ -488,7 +659,14 @@ mod tests {
                 "id" => {
                     s.ids.insert(unhex(f[2]).try_into().unwrap(), f[3].parse().unwrap());
                 }
-                _ => panic!("{config} has state hl-node does not store: {line}"),
+                "excluded" => {
+                    s.market.get_or_insert_default().outcome_fixed.insert(f[3].parse().unwrap());
+                }
+                "outcome" => {
+                    let sides = f[3].split(',').map(|side| (1_000 + side.parse::<usize>().unwrap(), f[2].parse::<usize>().unwrap()));
+                    s.market.get_or_insert_default().outcome_links.extend(sides);
+                }
+                _ => panic!("{line}"),
             }
         }
         s
@@ -499,10 +677,10 @@ mod tests {
         let (mut compared, mut differing) = (0, Vec::new());
         for line in PACKET_LOOKUP.lines().skip(1) {
             let f: Vec<&str> = line.split('\t').collect();
-            let config = if f[0] == "full" { "plain" } else { f[0] };
+            let config = f[0];
             let s = packet_state(config);
             let name = utf8(f[1]);
-            let got = token_index(&name, &s.spot, &s.ids);
+            let got = token_index(&name, &s.spot, &s.ids, s.market.as_ref());
             // A hit beyond the rows panics in 0x2c00460 at 0x2c00513 (spot_meta.rs:119:33).
             let want = match f[2].split_once(':') {
                 Some(("hit", i)) if i.parse::<usize>().unwrap() < s.spot.tokens.len() => {
@@ -515,17 +693,17 @@ mod tests {
             if got.map_err(|_| ()) == want {
                 compared += 1;
             } else if f[0] == "full" {
+                assert!(token_index(&name, &s.spot, &s.ids, s.market.as_ref()).is_err(), "{name}");
                 differing.push(name);
             } else {
-                panic!("{config} {name:?}: #115 {}, hl-node {:?}", f[2], token_index(&name, &s.spot, &s.ids));
+                panic!("{config} {name:?}: #115 {}, hl-node {:?}", f[2], token_index(&name, &s.spot, &s.ids, s.market.as_ref()));
             }
         }
-        assert_eq!(compared, 261);
-        // `full` adds the excluded index 9 (0x3c07600) and outcome 7 (sides 3 and 4),
-        // which hl-node does not store. These three names are the whole difference.
+        assert_eq!(compared, 262);
+        // `full` adds the excluded index 9 (0x3c07600) and outcome 7. hl-node refuses the
+        // block for the names of its sides. These two names are the whole difference.
         differing.sort();
-        let excluded = format!("EXCL:0x{}", "09191a1b1c1d1e1f2021222324252627");
-        assert_eq!(differing, [excluded.as_str(), "outcomeToken70", "outcomeToken71"]);
+        assert_eq!(differing, ["outcomeToken70", "outcomeToken71"]);
     }
 
     /// 0x2c00460 parses the amount before its row bound (0x2c00513), but in spotSend the
@@ -544,14 +722,17 @@ mod tests {
 
     #[test]
     fn spot_send_amounts_reach_the_body_as_in_0x2c00460() {
-        let (mut compared, mut earlier) = (0, 0);
+        let (mut compared, mut earlier, mut sides) = (0, 0, 0);
         for line in PACKET_HELPER.lines().skip(1) {
             let f: Vec<&str> = line.split('\t').collect();
-            // hl-node stores no spot-send switch (+0x42ac), and the body is a stand-in.
-            if f[0] == "full" || f[1] != "0" || f[4] != "ok0" {
+            // The body is a stand-in.
+            if f[4] != "ok0" {
                 continue;
             }
             let mut s = packet_state(f[0]);
+            if f[1] != "0" {
+                s.market.get_or_insert_default().switched_off = true;
+            }
             let full = SpotBalance { total: u64::MAX, hold: 0, entry_ntl: 0 };
             let rows = s.spot.user_states.entry(USER).or_default();
             rows.clear();
@@ -561,12 +742,18 @@ mod tests {
             let (name, amount) = (utf8(f[2]), utf8(f[3]));
             let got = s.send(KNOWN, &name, &amount);
             let context = format!("{} {name:?} {amount:?}: #115 {}", f[0], f[5]);
-            compared += 1;
-            if dispatcher_panics(f[0], f[2], s.spot.tokens.len()) {
+            if f[1] == "0" && dispatcher_panics(f[0], f[2], s.spot.tokens.len()) {
                 assert!(got.is_err(), "{context}: the dispatcher panics first, hl-node {got:?}");
+                compared += 1;
                 earlier += usize::from(!f[5].starts_with("panic"));
                 continue;
             }
+            if matches!(&got, Err(reason) if reason.contains("side tokens")) {
+                assert!(["outcomeToken70", "outcomeToken71"].contains(&name.as_str()), "{context}");
+                sides += 1;
+                continue;
+            }
+            compared += 1;
             match f[5].split(':').collect::<Vec<_>>()[..] {
                 ["ok", token, units] => {
                     assert_eq!(got, Ok(Ok(())), "{context}");
@@ -581,9 +768,10 @@ mod tests {
                 _ => panic!("{line}"),
             }
         }
-        // 741 rows; in 9 of them (`PURR` in `one`, `USDC`/`PURR` in `none`, with an amount
-        // 0x43099f0 refuses) the helper alone would answer 0xb0.
-        assert_eq!((compared, earlier), (741, 9));
+        // In 9 rows (`PURR` in `one`, `USDC`/`PURR` in `none`, with an amount 0x43099f0
+        // refuses) the helper alone would answer 0xb0.
+        // The 38 rows that name a side of outcome 7 refuse the block.
+        assert_eq!((compared, earlier, sides), (1_938, 9, 38));
     }
 
     /// Vectors emulated from #115 bytes: research/work-items/RE-004-i3908-spot-send-body-checks.
@@ -618,12 +806,33 @@ mod tests {
         for vault in f[3].split(',').filter(|_| f[3] != "-") {
             s.vaults.insert(address(vault), KNOWN, "", false);
         }
+        // `STATES` of the packet's emulate.py. The column names what the first comparison left out.
+        let user = |n: u8| -> Address { std::array::from_fn(|i| if n == 0 { i as u8 + 1 } else { n }) };
+        let mut market = SpotMarketInputs::default();
+        match f[0] {
+            "frozen_sender" => drop(market.frozen.insert(2, [user(0)].into())),
+            "frozen_dest" => drop(market.frozen.insert(2, [user(0xb2), user(0x0c)].into())),
+            "excluded" => drop(market.outcome_fixed.insert(2)),
+            "excluded_usdc" => drop(market.outcome_fixed.insert(0)),
+            "outcome_link" => drop(market.outcome_links.insert(2, 7)),
+            "outcome_link_usdc" => drop(market.outcome_links.insert(0, 7)),
+            "outcome_link_purr" => drop(market.outcome_links.insert(1, 7)),
+            "switch_off" => market.switched_off = true,
+            _ => {}
+        }
+        s.market = Some(market);
         (s, marks.collect(), (f[4] != "-").then(|| f[4].parse().unwrap()))
     }
 
+    /// Whether hl-node stores what the state sets: not the contract of token 0 and not the
+    /// limit of the USDC path to the EVM.
+    fn is_stored(state: &str) -> bool {
+        !state.starts_with("row0_") && !state.starts_with("evm_limit")
+    }
+
     /// 0x2bfd360 run from #115 bytes through 0x2c00460 until its balance check passed
-    /// (0x2bfdc01) or it returned a tag. States with fields hl-node does not store (freeze
-    /// sets, excluded or outcome tokens, the switch, the EVM limit) are counted, not compared.
+    /// (0x2bfdc01) or it returned a tag. States with fields hl-node does not store are
+    /// counted, not compared.
     #[test]
     fn spot_send_body_checks_follow_0x2bfd360() {
         let states: BTreeMap<&str, &str> =
@@ -632,7 +841,7 @@ mod tests {
         for line in BODY_CASES.lines().skip(1) {
             let f: Vec<&str> = line.split('\t').collect();
             let state = states[f[0]];
-            if !state.ends_with("\t-") {
+            if !is_stored(state) {
                 *counts.entry("not stored").or_default() += 1;
                 continue;
             }
@@ -645,7 +854,7 @@ mod tests {
             let request = Send { destination: crate::engine::format_hex_20(&to), token, amount, time: 0 };
             let row = |s: &State, user, token| s.row(user, token).unwrap_or((0, 0));
             let before = s.spot.user_states.clone();
-            let got = send(&s.house, &mut s.spot, &s.ids, &s.vaults, native, None, (sender, unpaid), &request)
+            let got = send(&s.house, &mut s.spot, &mut Vec::new(), &s.ids, &s.vaults, (native, None, s.market.as_ref()), (sender, unpaid), &request, &mut Route::default())
                 .map(|r| r.map(drop));
             let to_evm = matches!(&got, Err(e) if e.contains("to the EVM"));
             let value = |field: &str| field.split_once('=').unwrap().1.parse::<u64>().unwrap();
@@ -695,15 +904,15 @@ mod tests {
             *counts.entry(kind).or_default() += 1;
         }
         let want = [
-            ("EVM refused", 15),
-            ("EVM refused first", 41),
-            ("fee", 217),
+            ("EVM refused", 19),
+            ("EVM refused first", 55),
+            ("fee", 282),
             ("fee of a system sender", 2),
-            ("not stored", 546),
-            ("passed", 49),
-            ("tag", 784),
+            ("not stored", 210),
+            ("passed", 70),
+            ("tag", 1_016),
         ];
-        assert_eq!(counts, want.into_iter().collect(), "1,654 rows, 1,108 compared");
+        assert_eq!(counts, want.into_iter().collect(), "1,654 rows, 1,444 compared");
     }
     /// Vectors emulated from #115 bytes: research/work-items/RE-004-i3908-spot-send-settle.
     const SETTLE_STATES: &str =
@@ -732,7 +941,7 @@ mod tests {
         for line in SETTLE_CASES.lines().skip(1) {
             let f: Vec<&str> = line.split('\t').collect();
             let state = states[f[0]];
-            if !state.ends_with("\t-") {
+            if !is_stored(state) {
                 *counts.entry("not stored").or_default() += 1;
                 continue;
             }
@@ -746,7 +955,7 @@ mod tests {
                 f[6].split(':').map(|kv| kv.split_once('=').unwrap()).map(|(k, v)| (k, v.parse().unwrap())).collect();
             let token = passed["token"] as usize;
             let before = (settle_row(&s, sender, token), settle_row(&s, to, token));
-            let got = send(&s.house, &mut s.spot, &s.ids, &s.vaults, native, None, (sender, unpaid), &request)
+            let got = send(&s.house, &mut s.spot, &mut Vec::new(), &s.ids, &s.vaults, (native, None, s.market.as_ref()), (sender, unpaid), &request, &mut Route::default())
                 .map(|r| r.map(drop));
             let after = (settle_row(&s, sender, token), settle_row(&s, to, token));
             let kind = match (f[5], passed["fee"], passed["mode"]) {
@@ -786,14 +995,14 @@ mod tests {
             *counts.entry(kind).or_default() += 1;
         }
         let want = [
-            ("EVM refused", 19),
-            ("fee refused 0x105", 261),
-            ("not stored", 176),
-            ("settled", 69),
+            ("EVM refused", 23),
+            ("fee refused 0x105", 326),
+            ("not stored", 86),
+            ("settled", 90),
             ("system sender settled", 1),
             ("system sender with a fee", 1),
         ];
-        assert_eq!(counts, want.into_iter().collect(), "527 rows, 351 compared");
+        assert_eq!(counts, want.into_iter().collect(), "527 rows, 441 compared");
     }
 
     /// Vectors emulated from #115 bytes: research/work-items/RE-004-i3908-spot-send-fee-paid.
@@ -834,6 +1043,7 @@ mod tests {
             FEE_STATES.lines().skip(1).map(|line| (line.split('\t').next().unwrap(), line.split('\t').collect())).collect();
         let sender: Address = std::array::from_fn(|i| i as u8 + 1);
         let mut counts = BTreeMap::<&str, usize>::new();
+        let mut counted = 0;
         for line in FEE_CASES.lines().skip(1) {
             let f: Vec<&str> = line.split('\t').collect();
             let st = &states[f[0]];
@@ -865,7 +1075,8 @@ mod tests {
             let context = format!("{} {token:?} {amount:?} -> {}: #115 {}", f[0], f[3], f[4..].join(" "));
             let request = Send { destination: crate::engine::format_hex_20(&to), token, amount, time: 0 };
             let before = (fee_rows(&s, sender), fee_rows(&s, to), s.spot.token_fees_collected.clone());
-            let got = send(&s.house, &mut s.spot, &s.ids, &s.vaults, None, Some(&quote), (sender, unpaid), &request);
+            let mut moves = Vec::new();
+            let got = send(&s.house, &mut s.spot, &mut moves, &s.ids, &s.vaults, (None, Some(&quote), None), (sender, unpaid), &request, &mut Route::default());
             let after = (fee_rows(&s, sender), fee_rows(&s, to), s.spot.token_fees_collected.clone());
             let kind = match f[4] {
                 "tag:0x1a2" => {
@@ -895,9 +1106,19 @@ mod tests {
                 }
                 _ => panic!("{line}"),
             };
+            if f[4].starts_with("tag:") {
+                // Record +0x10, to which 0x2a8a8e0 adds. The packet has no spot pair.
+                let (mut claims, mut coverage) = (Default::default(), Coverage::genesis());
+                coverage.apply(&mut claims, &s.spot, |_| false, moves);
+                let cents = |field: &str| field.split_once('/').map_or(0, |(cents, _)| cents.parse().unwrap());
+                let got = [sender, to].map(|user| coverage.cents(&claims, &user));
+                assert_eq!(got, [Some(cents(f[10])), Some(cents(f[11]))], "{context}");
+                counted += usize::from(cents(f[10]) != 0);
+            }
             *counts.entry(kind).or_default() += 1;
         }
         let want = [("balance 0x106", 66), ("fee paid", 223), ("no fee", 159), ("no token pays 0x105", 104), ("panic", 18)];
         assert_eq!(counts, want.into_iter().collect(), "570 rows");
+        assert_eq!(counted, 228, "rows that change cumLedger");
     }
 }

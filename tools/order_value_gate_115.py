@@ -288,7 +288,7 @@ def const(value):
 
 COND = {0: lambda f: f[3], 1: lambda f: not f[3], 2: lambda f: f[0], 3: lambda f: not f[0],
         4: lambda f: f[1], 5: lambda f: not f[1], 6: lambda f: f[0] or f[1], 7: lambda f: not (f[0] or f[1]),
-        8: lambda f: f[2], 9: lambda f: not f[2], 12: lambda f: f[2] != f[3], 13: lambda f: f[2] == f[3],
+        8: lambda f: f[2], 9: lambda f: not f[2], 10: lambda f: f[4], 11: lambda f: not f[4], 12: lambda f: f[2] != f[3], 13: lambda f: f[2] == f[3],
         14: lambda f: f[1] or f[2] != f[3], 15: lambda f: not f[1] and f[2] == f[3]}
 
 
@@ -362,7 +362,15 @@ class Machine:
             return None
         return self.form(value.a, value.c - (block << 32))
 
-    def get(self, reg, bits):
+    def get(self, reg, bits, rex=1):
+        if bits == 8 and not rex and 4 <= reg <= 7:
+            # Without any REX byte, byte registers 4-7 are the high bytes
+            # ah/ch/dh/bh (bits 15:8 of rax/rcx/rdx/rbx), not spl/bpl/
+            # sil/dil. An affine or partly known source stays unknown.
+            source = self.regs[reg - 4]
+            if source is None or source.a:
+                return None
+            return const((source.v >> 8) & 0xFF)
         if bits == 8:
             if self.regs[reg] is None:
                 low = self.low8.get(reg)
@@ -474,9 +482,9 @@ class Machine:
     def poke(self, at, size, value):
         self.store(const(at), size, const(value))
 
-    def read(self, operand, bits):
+    def read(self, operand, bits, rex=1):
         if operand[0] == "r":
-            return self.get(operand[1], bits)
+            return self.get(operand[1], bits, rex)
         return self.load(self.address(operand), bits // 8)
 
     def write(self, operand, bits, value):
@@ -494,7 +502,7 @@ class Machine:
             over = bool((left ^ right) & (left ^ res) & sign)
         else:
             over = bool(~(left ^ right) & (left ^ res) & sign)
-        self.flags = [carry, res == 0, bool(res & sign), over]
+        self.flags = [carry, res == 0, bool(res & sign), over, bin(res & 0xFF).count('1') % 2 == 0]  # PF: even parity of low byte
 
     def compare(self, left, right, bits):
         """Flags of left-right, with cuts at every value that can change them."""
@@ -543,7 +551,7 @@ class Machine:
         if left.a or right.a:
             fail(f"logic on an input form at {self.pc:#x}")
         value = {"and": left.v & right.v, "or": left.v | right.v, "xor": left.v ^ right.v}[kind]
-        self.flags = [False, value == 0, bool(value >> (bits - 1)), False]
+        self.flags = [False, value == 0, bool(value >> (bits - 1)), False, bin(value & 0xFF).count('1') % 2 == 0]
         return const(value)
 
     def test(self, left, right, bits):
@@ -555,17 +563,20 @@ class Machine:
                 fail(f"test on an input form at {self.pc:#x}")
             self.cross(left, [1, 1 << (bits - 1)])
         value = left.v & right.v
-        self.flags = [False, value == 0, bool(value >> (bits - 1)), False]
+        self.flags = [False, value == 0, bool(value >> (bits - 1)), False, bin(value & 0xFF).count('1') % 2 == 0]
 
     def shift(self, value, kind, count, bits):
         if value is None:
             self.flags = None
             return None
+        count &= 63 if bits == 64 else 31
+        if count == 0:
+            return value
         if kind == 5 and bits == 64:
             if value.a:
                 result = self.form(value.a, value.c, value.k + count)
                 self.cross(result, [1])
-                self.flags = [None, result.v == 0, False, None]
+                self.flags = [None, result.v == 0, False, None, None]  # symbolic shr: PF unknown
                 return result
             result = value.v >> count
         elif kind == 4:
@@ -576,7 +587,15 @@ class Machine:
             result = (value.v << count) & ((1 << bits) - 1)
         else:
             fail(f"shift form {kind} width {bits} at {self.pc:#x}")
-        self.flags = [None, result == 0, bool(result >> (bits - 1)), None]
+        source = value.v & ((1 << bits) - 1)
+        if kind == 4:
+            cf = bool(source >> (bits - count) & 1) if count <= bits else False
+        else:
+            cf = bool(source >> (count - 1) & 1) if count <= bits else False
+        of = None
+        if count == 1:
+            of = bool(result >> (bits - 1)) != cf if kind == 4 else bool(source >> (bits - 1))
+        self.flags = [cf, result == 0, bool(result >> (bits - 1)), of, bin(result & 0xFF).count('1') % 2 == 0]
         return const(result)
 
     def multiply(self, left, right, bits):
@@ -599,24 +618,26 @@ class Machine:
             base = (form.a * self.lo + form.c) & U64
             if base * scale > U64:
                 self.regs[RAX], self.regs[RDX] = None, None
-                self.flags = [True, None, None, True]
+                self.flags = [True, None, None, True, None]  # PF undefined after mul
                 return
             top = (base + form.a * (self.hi - self.lo)) * scale
             if top > U64:
                 raise Split(self.lo + (U64 + 1 - base * scale + form.a * scale - 1) // (form.a * scale))
             self.regs[RAX] = self.form(form.a * scale, form.c * scale)
             self.regs[RDX] = const(0)
-            self.flags = [False, None, None, False]
+            self.flags = [False, None, None, False, None]
             return
         product = one.v * two.v
         self.regs[RAX], self.regs[RDX] = const(product & U64), const(product >> 64)
-        self.flags = [product >> 64 != 0, None, None, product >> 64 != 0]
+        self.flags = [product >> 64 != 0, None, None, product >> 64 != 0, None]
 
     def condition(self, code):
         if self.flags is None:
             return None
         if code not in COND:
             fail(f"condition {code} at {self.pc:#x} is not modelled")
+        if code in (10, 11) and self.flags[4] is None:
+            return None  # PF undefined (mul / symbolic shift): jp/jnp unknown
         return COND[code](self.flags)
 
     def immediate(self, insn, size):
@@ -650,20 +671,33 @@ class Machine:
         bits = 64 if insn.rex & 8 else 16 if insn.wide16 else 32
         rexr = (insn.rex & 4) << 1
         self.pc = following
+        if key == 0x90 and insn.rex & 1:  # REX.B 90 is XCHG r8, rAX, not NOP
+            left, right = self.get(RAX, bits), self.get(8, bits)
+            self.put(RAX, bits, right)
+            self.put(8, bits, left)
+            return
         if key == 0x90 or key == (0x0f, 0x1f):
             return
         if isinstance(key, tuple):
             self.two_byte(insn, key, bits, rexr, here)
             return
         if 0x50 <= key <= 0x57:
-            sp = (self.regs[RSP].v - 8) & U64
+            # Operand size is 16 with 66 and no REX.W, else 64 (never 32 in
+            # 64-bit mode); push rsp stores the value from before the decrement.
+            size = 2 if bits == 16 else 8
+            value = self.get((key & 7) | ((insn.rex & 1) << 3), size * 8)
+            sp = (self.regs[RSP].v - size) & U64
             self.regs[RSP] = const(sp)
-            self.store(const(sp), 8, self.regs[(key & 7) | ((insn.rex & 1) << 3)])
+            self.store(const(sp), size, value)
             return
         if 0x58 <= key <= 0x5f:
+            size = 2 if bits == 16 else 8
             sp = self.regs[RSP].v
-            self.regs[(key & 7) | ((insn.rex & 1) << 3)] = self.load(const(sp), 8)
-            self.regs[RSP] = const(sp + 8)
+            value = self.load(const(sp), size)
+            self.regs[RSP] = const((sp + size) & U64)
+            # pop rsp: the loaded value wins over the increment; pop r16
+            # preserves the upper 48 bits via put(..., 16, ...).
+            self.put((key & 7) | ((insn.rex & 1) << 3), size * 8, value)
             return
         if key in (0x89, 0x8b, 0x88, 0x8a):
             width = bits if key in (0x89, 0x8b) else 8
@@ -677,7 +711,11 @@ class Machine:
         if key in (0xc7, 0xc6):
             width = bits if key == 0xc7 else 8
             size = 2 if width == 16 else 1 if width == 8 else 4
-            self.write(self.operand(insn), width, const(self.immediate(insn, size)))
+            imm = self.immediate(insn, size)
+            # imm32 sign-extends only for a 64-bit destination; a 32-bit
+            # destination zero-extends (upper half cleared, not all ones).
+            self.write(self.operand(insn), width,
+                       const(imm) if width == 64 else const(imm & ((1 << width) - 1)))
             return
         if 0xb8 <= key <= 0xbf:
             reg = (key & 7) | ((insn.rex & 1) << 3)
@@ -686,7 +724,16 @@ class Machine:
             self.put(reg, 64 if size == 8 else 32 if size == 4 else 16, const(value))
             return
         if 0xb0 <= key <= 0xb7:
-            self.put((key & 7) | ((insn.rex & 1) << 3), 8, const(data[insn.off + insn.size - 1]))
+            imm8 = data[insn.off + insn.size - 1]
+            if not insn.rex and key >= 0xb4:
+                # Without any REX, b4-b7 are ah/ch/dh/bh (bits 15:8 of
+                # rax/rcx/rdx/rbx), not spl/bpl/sil/dil.
+                reg = key - 0xb4
+                old = self.regs[reg]
+                self.regs[reg] = (None if old is None or old.a else
+                                  const((old.v & ~0xff00) | (imm8 << 8)))
+                return
+            self.put((key & 7) | ((insn.rex & 1) << 3), 8, const(imm8))
             return
         if key == 0x8d:
             operand = self.operand(insn)
@@ -708,7 +755,7 @@ class Machine:
             self.group(("r", RAX), 8, key >> 3, imm, here)
             return
         if key in (0x05, 0x0d, 0x25, 0x2d, 0x35):
-            imm = self.trunc(const(self.immediate(insn, 4)), bits)
+            imm = self.trunc(const(self.immediate(insn, 2 if bits == 16 else 4)), bits)
             self.group(("r", RAX), bits, key >> 3, imm, here)
             return
         if key < 0x40 and key & 7 < 4:
@@ -718,12 +765,12 @@ class Machine:
             first, second = (operand, reg) if key & 7 < 2 else (reg, operand)
             if key >> 3 == 6 and first == second:
                 self.write(first, width, const(0))
-                self.flags = [False, True, False, False]
+                self.flags = [False, True, False, False, True]  # xor r,r: result 0, PF=1
                 return
             self.group(first, width, key >> 3, self.read(second, width), here)
             return
         if key == 0x3d:
-            imm = self.trunc(const(self.immediate(insn, 4)), bits)
+            imm = self.trunc(const(self.immediate(insn, 2 if bits == 16 else 4)), bits)
             self.group(("r", RAX), bits, 7, imm, here)
             return
         if key in (0x84, 0x85):
@@ -742,7 +789,7 @@ class Machine:
             return
         if key in (0x69, 0x6b):
             operand = self.operand(insn)
-            imm = const(self.immediate(insn, 4 if key == 0x69 else 1))
+            imm = const(self.immediate(insn, (2 if bits == 16 else 4) if key == 0x69 else 1))
             self.put(((data[insn.modrm] >> 3) & 7) | rexr, bits, self.multiply(self.read(operand, bits), imm, bits))
             self.flags = None
             return
@@ -796,7 +843,7 @@ class Machine:
             return
         if kind == 0:
             width = 8 if key == 0xf6 else bits
-            imm = self.image.data[insn.off + insn.size - 1] if key == 0xf6 else self.immediate(insn, 4)
+            imm = self.image.data[insn.off + insn.size - 1] if key == 0xf6 else self.immediate(insn, 2 if bits == 16 else 4)
             self.test(self.read(operand, width), const(imm), width)
             return
         fail(f"unary form {kind} at {here:#x}")
@@ -826,7 +873,7 @@ class Machine:
             self.write(self.operand(insn), 8, None if taken is None else const(int(taken)))
             return
         if two in (0xb6, 0xb7):
-            value = self.read(self.operand(insn), 8 if two == 0xb6 else 16)
+            value = self.read(self.operand(insn), 8 if two == 0xb6 else 16, insn.rex)
             self.put(((data[insn.modrm] >> 3) & 7) | rexr, bits, value)
             return
         if two == 0xaf:

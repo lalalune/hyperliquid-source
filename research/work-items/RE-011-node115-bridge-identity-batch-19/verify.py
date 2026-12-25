@@ -23,10 +23,18 @@ PC32, SLOT = 2, 9
 UNWRAP_SLOT, UNWRAP = 0x64df830, 0x1680c10
 
 
+def remap_std():
+    """Keep std paths at /rustc/COMMIT/ (as in 115) when the toolchain has rust-src installed."""
+    sysroot = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
+    info = subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True)
+    commit = next(line.split()[1] for line in info.splitlines() if line.startswith("commit-hash:"))
+    return "--remap-path-prefix=%s/lib/rustlib/src/rust=/rustc/%s" % (sysroot, commit)
+
+
 def build(tmp):
     """The comparison body, its RELA rows, and each panic location as (file, line, column)."""
     subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked",
-                    "--manifest-path", HERE / "Cargo.toml", "--target-dir", tmp, "--lib", "--", *FLAGS],
+                    "--manifest-path", HERE / "Cargo.toml", "--target-dir", tmp, "--lib", "--", *FLAGS, remap_std()],
                    cwd=ROOT, check=True)
     found = []
     for path in sorted((tmp / "release/deps").glob("member_equality_probe.*.rcgu.o")):

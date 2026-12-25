@@ -1,0 +1,32 @@
+{
+ "auto_readme": {
+  "title": "RE-010 #11389 #3929: functions of node #115 from the action-dispatch-hash32-parse-44daf80 harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "hash32_parse_44daf80-committed": {
+   "manifest": "../RE-010-node115-action-dispatch-hash32-parse-44daf80/harness/Cargo.toml",
+   "package": "hash32_parse_44daf80",
+   "target": "hash32_parse_44daf80",
+   "cargo": [
+    "--bin",
+    "hash32_parse_44daf80"
+   ],
+   "own_units": 0
+  }
+ },
+ "bindings": {
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core5slice5index16slice_index_fail(\\.llvm\\.\\d+)?$": "0x16817e0"
+ },
+ "cases": [
+  {
+   "address": "0x161b4d0",
+   "build": "hash32_parse_44daf80-committed",
+   "symbol": "^_ZN4bs586decode11decode_into17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "bs58::decode::decode_into",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

@@ -34,6 +34,9 @@ DEPTH = 3
 # and 0x4936050, from foundation to staking on caller chains the type table does not have.
 LATER = runpy.run_path(str(ROOT / "research/work-items/RE-008-i3928-staking-type-owner-chains-115/move.py"))["MOVES"]
 
+sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves"))
+from owner_moves import before, types_before  # noqa: E402  the owners and types of the day of this review
+
 
 def as_reviewed(w):
     """The registry row as this review saw it: undoes only that packet's two moves, matched by owner and label."""
@@ -99,13 +102,13 @@ def main():
             roles[r["start"]] = (pk, d["models"][r["model"]]["role"])
     owners = {}
     with (ROOT / "research/work-items/RE-001-node115-function-owners/type-owners.tsv").open() as fh:
-        for r in csv.DictReader(fh, delimiter="\t"):
-            owners[r["type"]] = (r["owner"], r["basis"])
+        for v in types_before(csv.reader(fh, delimiter="\t"))[1:]:
+            owners[v[0]] = (v[1], v[2])
     reg = json.loads((ROOT / "research/byte-windows.json").read_text())
     shards = {p: json.loads((ROOT / p).read_text()) for p in reg["shards"]}
     out, moves = [], []
     for p, d in shards.items():
-        for i, w in enumerate(d.get("windows", [])):
+        for i, w in enumerate(before(d.get("windows", []))):
             if w.get("target") != "node115" or w.get("dependency"):
                 continue
             w = as_reviewed(w)

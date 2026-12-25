@@ -27,8 +27,8 @@ class FlushInfoShape(unittest.TestCase):
             m.destroy_flush_job_info(
                 {"strings": ["s0"], "maps": ["+0x2d0"],
                  "vector_len": 2, "extra": object()}),
-            ["dispose_string:s0", "erase_map:+0x2d0",
-             "destroy_vector_element:0", "destroy_vector_element:1",
+            ["destroy_vector_element:0", "destroy_vector_element:1",
+             "erase_map:+0x2d0", "dispose_string:s0",
              "delete_0x340"])
         # Missing-field defaults and qword masking preserved.
         self.assertEqual(m.destroy_flush_job_info({}),

@@ -219,19 +219,7 @@ fn every_writer_of_the_unserved_stores_is_refused() {
     let l1 = |action: L1Action<'_>| action.encode(ContainerMode::Map).unwrap();
     let vote = |action: GlobalVote<'_>| action.encode(ContainerMode::Map).unwrap();
     let writers = [
-        ("agentEnableDexAbstraction", l1(L1Action::AgentEnableDexAbstraction {})),
-        ("agentSetAbstraction", l1(L1Action::AgentSetAbstraction { abstraction: AbstractionKind::UnifiedAccount })),
-        ("userDexAbstraction", user_signed(UserAction::UserDexAbstraction { user, enabled: true, nonce: NOW })),
-        ("userPortfolioMargin", user_signed(UserAction::UserPortfolioMargin { user, enabled: true, nonce: NOW })),
-        (
-            "userSetAbstraction",
-            user_signed(UserAction::UserSetAbstraction {
-                user,
-                abstraction: AbstractionKind::UnifiedAccount,
-                nonce: NOW,
-            }),
-        ),
-        ("borrowLend", l1(L1Action::Bole { operation: BorrowLendOperation::Supply, token: 0, amount: "1" })),
+        ("borrowLend", l1(L1Action::Bole { operation: BorrowLendOperation::Supply, token: 0, amount: Some("1") })),
         ("VoteGlobalAction", vote(GlobalVote::DD_dp(true))),
         ("VoteGlobalAction", vote(GlobalVote::DD_du(true))),
         ("validatorL1Vote", nested(NestedAction::ValidatorL1Vote(ValidatorL1Vote::D("BTC")))),
@@ -274,5 +262,59 @@ fn every_writer_of_the_unserved_stores_is_refused() {
         let error = engine.apply_block(block).unwrap_err().to_string();
         assert_eq!(error, format!("block refused: action 0: {name} is not implemented"));
         assert_eq!((engine.latest_height(), engine.abci_state_root()), (0, root));
+    }
+}
+
+/// The five callers of the class setter `0x2c767d0` stop where #115 writes no class
+/// (RE-012-i11358-account-class-setter-admission): another account than the
+/// signer's own is refused with `0xeb`, and every other case here refuses the block.
+#[test]
+fn the_class_setter_callers_write_no_class() {
+    use hl_node::block_actions::ActionResult;
+    let user = [7; 20];
+    let l1 = |action: L1Action<'_>| action.encode(ContainerMode::Map).unwrap();
+    let callers = [
+        (l1(L1Action::AgentEnableDexAbstraction {}), Err("the deployers of the account are not known")),
+        (
+            l1(L1Action::AgentSetAbstraction { abstraction: AbstractionKind::UnifiedAccount }),
+            Err("the deployers of the account are not known"),
+        ),
+        (l1(L1Action::AgentSetAbstraction { abstraction: AbstractionKind::Disabled }), Ok(0x181)),
+        (user_signed(UserAction::UserDexAbstraction { user, enabled: true, nonce: NOW }), Ok(0xeb)),
+        (user_signed(UserAction::UserPortfolioMargin { user, enabled: true, nonce: NOW }), Ok(0xeb)),
+        (
+            user_signed(UserAction::UserSetAbstraction { user, abstraction: AbstractionKind::UnifiedAccount, nonce: NOW }),
+            Ok(0xeb),
+        ),
+    ];
+    let mut signature = [1; 65];
+    signature[64] = 27;
+    for (index, (action, expected)) in callers.iter().enumerate() {
+        let dir = Dir::new(&format!("class-setter-{index}"));
+        let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
+        list_market(&mut engine, "BTC");
+        let record =
+            SignedAction { signature, vault_address: None, action, is_frontend: false, nonce: NOW, expires_after: None };
+        let signer = record.recover_named_signer(ChainSelector::Testnet, &verification_primitives().curve).unwrap();
+        engine.credit_spot_user_balance(signer, 0, 0).unwrap();
+        let root = engine.abci_state_root();
+        let block = NodeBlock {
+            height: 1,
+            round: 1,
+            proposer_id: 0,
+            tx_payload: encode_payload(NOW, &[record]).unwrap(),
+            evm_kvs_writes: vec![],
+        };
+        match expected {
+            Err(reason) => {
+                let error = engine.apply_block(block).unwrap_err().to_string();
+                assert_eq!(error, format!("block refused: action 0: {reason}"), "{index}");
+                assert_eq!((engine.latest_height(), engine.abci_state_root()), (0, root));
+            }
+            Ok(tag) => {
+                engine.apply_block(block).unwrap();
+                assert_eq!(engine.last_action_results(), [ActionResult::Rejected(*tag)], "{index}");
+            }
+        }
     }
 }

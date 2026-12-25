@@ -21,6 +21,8 @@ use exchange::action_dispatch::schedule_cancel::Volume;
 use exchange::action_dispatch::sub_accounts;
 use exchange::action_dispatch::vault::{self, FeeRoutes};
 use exchange::action_dispatch::withdraw::FeeShares;
+use exchange::clock::ExchangeTime;
+use exchange::halt_market::HaltedMarket;
 use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
 use exchange::perp_fill_margin::PerpFill;
 use exchange::perp_order_ids::PerpInsertion;
@@ -104,7 +106,7 @@ pub(crate) struct Due {
 
 type HeldRow = ((Address, u64), ((i64, i64), ((i64, (i64, i64)), u64)));
 
-fn advance(guard: &mut BucketGuard, time_ms: u64) -> bool {
+pub(crate) fn advance(guard: &mut BucketGuard, time_ms: u64) -> bool {
     match time_ms.checked_div(guard.bucket_millis) {
         Some(bucket) if bucket > guard.last_bucket => {
             guard.last_bucket = bucket;
@@ -138,6 +140,11 @@ impl Trading {
     /// What `user` holds in each market, also if the size is 0.
     pub(crate) fn positions_of(&self, user: &Address) -> impl Iterator<Item = (u64, Held)> {
         self.positions.range((*user, 0)..=(*user, u64::MAX)).map(|(key, held)| (key.1, *held))
+    }
+
+    #[cfg(test)]
+    pub(crate) fn recent_oi(&self, asset: u64) -> i64 {
+        self.recent_oi.get(&asset).copied().unwrap_or(0)
     }
 
     #[cfg(test)]
@@ -300,7 +307,7 @@ impl Trading {
 
     /// The reverse of `load`.
     pub(crate) fn store(&mut self, venue: &mut Venue) -> Result<(), String> {
-        let Venue { ex, live } = venue;
+        let Venue { ex, live, .. } = venue;
         if let Some(tiers) = &mut self.fee_tiers {
             for credit in live.credits.drain(..) {
                 tiers.add_volume(credit.user, credit.day, credit.side, credit.taker_side, credit.amount);
@@ -376,6 +383,8 @@ impl PlacementState for Live {
 pub(crate) struct Venue {
     pub ex: Exchange,
     pub live: Live,
+    /// Of the main DEX, for `setGlobal`.
+    pub prices: exchange::set_global::GlobalPrices,
 }
 
 impl Deref for Venue {
@@ -392,6 +401,24 @@ impl DerefMut for Venue {
 }
 
 impl Venue {
+    /// `0x2bee760` for a market of the main DEX: its orders are cancelled, and
+    /// its positions trade with the zero address at the mark price.
+    pub fn halt_market(&mut self, asset: u32, now: ExchangeTime) -> Result<(), String> {
+        let Self { ex, live, .. } = self;
+        let mut halted = Ok(HaltedMarket::default());
+        let close = |ex: &mut Exchange, asset| ex.close_halted_market(asset, now, &mut NoopOverflowSink, |_| {});
+        ex.halt_market(PerpAsset(asset.into()), now, close, |_, _, records| halted = records)
+            .map_err(|error| format!("halt: {error:?}"))?;
+        for (fill, applied) in &halted.map_err(|error| format!("halt: {error:?}"))?.fills {
+            ex.credit_perp_fill(&mut live.accounts, fill, applied, &mut NoopOverflowSink)
+                .map_err(|error| format!("perpetual fee credit: {error:?}"))?;
+            for side in 0..2 {
+                live.record(ex, fill, side)?;
+            }
+        }
+        Ok(())
+    }
+
     /// Share a fee that was debited (`0x4482950`).
     pub fn pay_fee(&mut self, fee: u64, epoch: Option<&EpochSnapshot>) -> Result<(), String> {
         self.share_fee(FeeShares::split(fee, epoch).ok_or("a fee out of range")?)
@@ -452,9 +479,10 @@ impl Live {
         inputs: PerpPretrade<'_>,
     ) -> Result<Result<Placement<PerpAsset>, OrderError>, String> {
         let asset = request.order.asset;
-        let orders = ex.perp_books.get(&asset).map_or(Vec::new(), |book| book.open_orders());
-        if orders.iter().any(|o| o.parent_oid.is_some() || o.peer_oid.is_some() || !o.child_oids.is_empty()) {
-            return Err("trading in a book with linked orders is not implemented".into());
+        let book = ex.perp_books.get(&asset);
+        let orders = book.map_or(Vec::new(), |book| book.open_orders());
+        if book.is_some_and(|book| orders.iter().any(|order| crate::perp_ledger::links_leave_the_book(book, order))) {
+            return Err("trading in a book with these linked orders is not implemented".into());
         }
         if orders.iter().any(|o| o.builder.is_some()) {
             return Err("builder fees on orders are not implemented".into());
@@ -476,7 +504,7 @@ impl Live {
         for (fill, settled) in &execution.sweep.fills {
             // 0x44896f0 updates both volumes and distributes the scaled
             // referral payment before the next order can quote a fee.
-            ex.credit_perp_fill(&mut self.accounts, fill, settled, &mut NoopOverflowSink)
+            ex.credit_perp_fill(&mut self.accounts, fill, &settled.applied, &mut NoopOverflowSink)
                 .map_err(|error| format!("perpetual fee credit: {error:?}"))?;
             for side in 0..2 {
                 self.record(ex, fill, side)?;
@@ -528,6 +556,10 @@ fn fill_context(fill: &PerpFill) -> [u8; 0x240] {
 
 #[cfg(test)]
 impl Trading {
+    pub(crate) fn aggregate_for_test(&self) -> i64 {
+        self.aggregate
+    }
+
     pub(crate) fn sample() -> Self {
         let guard = |bucket_millis, last_bucket| BucketGuard { bucket_millis, last_bucket };
         Self {
@@ -1103,7 +1135,7 @@ mod tests {
     #[test]
     fn orders_with_more_than_a_size_refuse_the_block() {
         let fee = OrderBuilder { recipient: C, fee: 1, shares: vec![] };
-        for (builder, reason) in [(Some(fee), "builder fees"), (None, "linked orders")] {
+        for (builder, reason) in [(Some(fee), "builder fees"), (None, "these linked orders")] {
             let mut s = State::new();
             for oid in [50, 51] {
                 let request = InsertOrderRequest {
@@ -1122,7 +1154,8 @@ mod tests {
                 s.books.insert_order(0, request, risk, sink).unwrap();
             }
             if builder.is_none() {
-                link_peers(s.books.get_mut(&0).unwrap(), &A, 50, 51);
+                // The peer is not in the book.
+                link_peers(s.books.get_mut(&0).unwrap(), &A, 50, 52);
             }
             assert!(s.place(B, order(true, 10_000, 1_000)).unwrap_err().contains(reason));
         }

@@ -1,3 +1,198 @@
+# RE-015-i3921-info-reply-bytes-115  webData2 (arm 1) and webData3 (arm 2)
+# 2026-12-25 UTC  Linux x86-64  rustc 1.95.0. Only the independently built Rust code ran natively.
+# The 142 controls ran on base 5057682f20 with tools/x86_115.py f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92.
+# The replies were interpreted again without the controls on base d4e3d21dbb00c2d0a2b336334554e5c5c5a98b4a
+# with tools/x86_115.py ca571da90522add9d53dd6fae977d077c2351c6e48be1e6df1096259c1670eca.
+$ python3 research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py --check
+OK: 293 replies over 55 selector arms interpreted from #115 (0 failed); replies.tsv sha256 b1ee5c98c5a8f2e1babc66527aacdf3e01ac6a10757e86cacabf826aa165f828
+  control selector discriminant bias subq $2 -> $3   changes 282/293 replies
+  control margin table key length 0xb -> 0xa         changes 13/293 replies
+  control f64 text trims "1" instead of "0"          changes 140/293 replies
+  control serde_json ESCAPE[0x08] b -> u             changes 37/293 replies
+  control coinToOiCap key length 0xb -> 0xa          changes  6/293 replies
+  control coin tree value slot 0x110 -> 0x118        changes  4/293 replies
+  control quorumReached key length 0xd -> 0xc        changes  5/293 replies
+  control action key letter Q -> X (0x6423e2)        changes  1/293 replies
+  control role "data" key d -> x (0x45a158)          changes  4/293 replies
+  control abstraction text portfolioMargin p -> q    changes  3/293 replies
+  control ntl row f64 slot +8 -> +0 (0x2eb1a17)      changes  1/293 replies
+  control shared key keywords k -> x (0x459368)      changes 16/293 replies
+  control reserve key totalBorrowed t -> x (0x643e37) changes  8/293 replies
+  control template id key length 2 -> 1              changes  5/293 replies
+  control questionOutcome parent key p -> x          changes  2/293 replies
+  control template shortString length 11 -> 10       changes  2/293 replies
+  control spots key length 5 -> 4                    changes  4/293 replies
+  control userGenesisBalances key length 19 -> 18    changes  4/293 replies
+  control existingTokenGenesisBalances length 28 -> 27 changes  4/293 replies
+  control blacklistUsers key length 14 -> 13         changes  4/293 replies
+  control spots vector offset 0x30 -> 0x78           changes  3/293 replies
+  control calendar date separator - -> /             changes 16/293 replies
+  control interest rate offset +8 -> +16             changes  5/293 replies
+  control gossipPriority null len 4 -> 3             changes  1/293 replies
+  control gossipPriority slot null n -> x            changes  2/293 replies
+  control ipv4 dot separator . -> :                  changes  2/293 replies
+  control ipv4 octet single-digit bound 9 -> 8       changes  1/293 replies
+  control gossipPriority auctions stride 0x38 -> 0   changes  1/293 replies
+  control settledOutcome null literal n -> x         changes  1/293 replies
+  control settledOutcome settleFraction len 14 -> 13 changes  7/293 replies
+  control settledOutcome question skip tag 2 -> 3    changes  2/293 replies
+  control settledOutcome sideSpecs[1] step 0x18 -> 0 changes 11/293 replies
+  control settledOutcome active key a -> x           changes  3/293 replies
+  control settledOutcome settled key s -> x          changes  2/293 replies
+  control settledQuestion null literal n -> x        changes  1/293 replies
+  control settledQuestion fallbackOutcome len 15->14 changes  6/293 replies
+  control settledQuestion namedOutcomes len 13 -> 12 changes  6/293 replies
+  control settledQuestion btree edge off 0x70 -> 0x68 changes  3/293 replies
+  control borrowLendUserState tokenToState len 12->11 changes  8/293 replies
+  control borrowLendUserState health null n -> x     changes  2/293 replies
+  control borrowLendUserState partialLiq p -> x      changes  1/293 replies
+  control borrowLendUserState amount null n -> x     changes  4/293 replies
+  control borrowLendUserState supply off 0x18 -> 0   changes  6/293 replies
+  control borrowLendUserState value off 0x08 -> 0    changes  6/293 replies
+  control borrowLendUserState btree edge 0x280->0x278 changes  2/293 replies
+  control allBorrowLendReserveStates null n -> x     changes  4/293 replies
+  control allBorrowLendReserveStates ring stride 0x68->0 changes  1/293 replies
+  control allBorrowLendReserveStates btree 0x490->0x488 changes  2/293 replies
+  control openOrders origSz len 6 -> 5               changes  6/293 replies
+  control openOrders reduceOnly off 0x41 -> 0x40     changes  3/293 replies
+  control openOrders cloid tag off 0x42 -> 0x41      changes  3/293 replies
+  control order side A -> X (0x6422f7)               changes 14/293 replies
+  control order cloid len 16 -> 15                   changes 11/293 replies
+  control frontendOpenOrders trigCond len 16 -> 15   changes  8/293 replies
+  control frontendOpenOrders children step 0xa8->0   changes  1/293 replies
+  control frontendOpenOrders tif null n -> x         changes  5/293 replies
+  control frontendOpenOrders LiqMarket L -> X        changes  2/293 replies
+  control frontendOpenOrders cloid null n -> x       changes  7/293 replies
+  control exchangeStatus specialStatuses len 15->14  changes  5/293 replies
+  control exchangeStatus specialStatuses null n->x   changes  1/293 replies
+  control exchangeStatus vec elem ptr +0x20->+0x08   changes 12/293 replies
+  control perpDexs outer null n -> x                 changes  3/293 replies
+  control perpDexs oracleUpdater len 13 -> 12        changes  7/293 replies
+  control perpDexs opt addr null n -> x              changes 15/293 replies
+  control perpDexs assetToFundingClamp len 19 -> 18  changes  7/293 replies
+  control perpDexs subDeployers hip3Star h -> x      changes  4/293 replies
+  control perpDexs subDeployers setFundingClamps s->x changes  2/293 replies
+  control perpDexs subDeployers btree edge 0x120->118 changes  1/293 replies
+  control outcomeMeta outcomes key len 8 -> 7        changes  6/293 replies
+  control outcomeMeta feeScale key len 8 -> 7        changes  4/293 replies
+  control outcomeMeta namedOutcomes len 13 -> 12     changes  5/293 replies
+  control outcomeMeta settledNamedOutcomes len 20->19 changes  5/293 replies
+  control outcomeMeta deactivated key len 11 -> 10   changes  3/293 replies
+  control outcomeMeta settleOutcome s -> x (0x642155) changes  2/293 replies
+  control userStarState dexToState len 10 -> 9       changes  5/293 replies
+  control userStarState null literal n -> x          changes  4/293 replies
+  control userStarState btree edge 0x130 -> 0x128    changes  1/293 replies
+  control leadingVaults address key len 7 -> 6       changes  5/293 replies
+  control extraAgents validUntil key len 10 -> 9     changes  3/293 replies
+  control extraAgents validUntil null n -> x         changes 12/293 replies
+  control meta universe key len 8 -> 7               changes 17/293 replies
+  control meta marginTables key len 12 -> 11         changes  8/293 replies
+  control meta collateralToken key len 15 -> 14      changes 17/293 replies
+  control meta marginMode noCross n -> x             changes  3/293 replies
+  control meta marginMode strictIsolated s -> x      changes  4/293 replies
+  control meta growthMode enabled e -> x             changes  5/293 replies
+  control meta growthMode blocked b -> x             changes  2/293 replies
+  control meta growthMode skip tag 1 -> 0            changes  8/293 replies
+  control meta deployerFeeScale key len 16 -> 15     changes  6/293 replies
+  control datetime T separator T -> _                changes  7/293 replies
+  control meta marginTables btree edge 0x250->0x248  changes  1/293 replies
+  control allPerpMetas stride 0x40 -> 0              changes  1/293 replies
+  control spotMeta market tokens key len 6 -> 5      changes  3/293 replies
+  control spotMeta evm_extra_wei_decimals 22 -> 21   changes  2/293 replies
+  control spotMeta deployerTradingFeeShare 23 -> 22  changes  5/293 replies
+  control spotMeta debugDetails niche 2 -> 3         changes  4/293 replies
+  control spotMeta deployTime key len 10 -> 9        changes  2/293 replies
+  control conciseAnnotation displayName len 11->10   changes  7/293 replies
+  control perpConcise btree edge 0x438 -> 0x430      changes  1/293 replies
+  control tokenConcise btree edge 0x388 -> 0x380     changes  1/293 replies
+  control clearinghouse marginSummary len 13 -> 12   changes 19/293 replies
+  control clearinghouse crossMaintMargin len 26->25  changes 19/293 replies
+  control clearinghouse position szi len 3 -> 2      changes  9/293 replies
+  control clearinghouse cumFunding sinceChange 11->10 changes  9/293 replies
+  control spotState portfolioMarginEnabled len 22->21 changes  8/293 replies
+  control spotState balance spotHold len 8 -> 7      changes  6/293 replies
+  control spotState evmEscrow token len 5 -> 4       changes  8/293 replies
+  control spotState availAfterMaint len 32 -> 31     changes  7/293 replies
+  control spotState u64_f64 btree edge 0xc8 -> 0xc0  changes  1/293 replies
+  control activeAssetData maxTradeSzs len 11 -> 10   changes  5/293 replies
+  control activeAssetData availableToTrade 16 -> 15  changes  5/293 replies
+  control leverage isolated rawUsd len 6 -> 5        changes 12/293 replies
+  control vaultSummaries vaultAddress len 12 -> 11   changes  4/293 replies
+  control vaultSummaries createTimeMillis 16 -> 15   changes  4/293 replies
+  control vaultSummaries parent data len 4 -> 3      changes  2/293 replies
+  control vaultSummaries childAddresses len 14 -> 13 changes  2/293 replies
+  control subAccounts null literal n -> x            changes  1/293 replies
+  control subAccounts subAccountUser len 14 -> 13    changes  3/293 replies
+  control subAccounts clearinghouseState 18 -> 17    changes  3/293 replies
+  control subAccounts2 null literal n -> x           changes  1/293 replies
+  control subAccounts2 dexToClearinghouse 23 -> 22   changes  4/293 replies
+  control subAccounts2 abstraction skip 0 -> 1       changes  2/293 replies
+  control subAccounts2 dex btree edge 0x5f0 -> 0x5e8 changes  1/293 replies
+  control selector userFees niche 0x15 -> 0x14       changes  5/293 replies
+  control userFees dailyUserVlm len 12 -> 11         changes  5/293 replies
+  control userFees nextTrialAvailTs len 27 -> 26     changes  5/293 replies
+  control userFees trial perpCrossBaseRate 17 -> 16  changes  3/293 replies
+  control userFees stakingUser/tradingUser 11 -> 10  changes  4/293 replies
+  control webData2 agentAddress off 0x22c -> 0x218   changes  3/293 replies
+  control webData2 spotState escrow len 0x48 -> 0x30 changes  1/293 replies
+  control webData2 isVault off 0x241 -> 0x242        changes  1/293 replies
+  control webData2 trigger None byte 2 -> 3          changes  3/293 replies
+  control webData2 TWAP tree value slot 0x60 -> 0x58 changes  2/293 replies
+  control webData2 TWAP reduceOnly off 0x75 -> 0x76  changes  3/293 replies
+  control webData2 perp markPx off 0x10 -> 0x20      changes  2/293 replies
+  control webData2 impactPxs off 0x30 -> 0x20        changes  2/293 replies
+  control webData2 circulatingSupply off 0x40 -> 0x48 changes  1/293 replies
+  control webData3 dexAbstraction None byte 2 -> 0   changes  4/293 replies
+  control webData3 abstraction off 0x4c -> 0x4a      changes  4/293 replies
+  control webData3 totalVaultEquity off 0x18 -> 0x30 changes  5/293 replies
+  control webData3 cap-set test off 0x30 -> 0x10     changes  4/293 replies
+  control webData optOutOfSpotDusting o -> x         changes  4/293 replies
+OK: 142/142 mutation controls rejected
+
+$ python3 research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py
+OK: 293 replies over 55 selector arms interpreted from #115 (0 failed); replies.tsv sha256 b1ee5c98c5a8f2e1babc66527aacdf3e01ac6a10757e86cacabf826aa165f828
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115
+running 9 tests
+test borrow_lend_user_and_reserve_edge_cases ... ok
+test meta_all_perp_metas_spot_meta_and_concise_annotations_edge_cases ... ok
+test clearinghouse_spot_active_vault_subaccounts_and_user_fees_edge_cases ... ok
+test exchange_status_and_perp_dexs_edge_cases ... ok
+test node115_escapes_backspace_and_form_feed_by_name ... ok
+test open_orders_and_frontend_open_orders_edge_cases ... ok
+test outcome_meta_star_vaults_agents_edge_cases ... ok
+test settled_outcome_and_question_edge_cases ... ok
+test node115_reply_bodies_match_the_writers ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+# Five source faults in src/info-api/src/response/web_data.rs, each restored after its run (lines cut at 200)
+== spotState written with neither balances nor escrows
+test node115_reply_bodies_match_the_writers ... FAILED
+assertion `left == right` failed: webData2 [[[f0000000000000000,f0000000000000000,f0000000000000000,f0000000000000000],[f0000000000000000,f00000000000
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--test reply_bytes_115`
+== spotState needs balances
+test node115_reply_bodies_match_the_writers ... FAILED
+assertion `left == right` failed: webData2 [[[f0000000000000000,f0000000000000000,f0000000000000000,f0000000000000000],[f0000000000000000,f00000000000
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--test reply_bytes_115`
+== absent dexAbstractionEnabled written as null
+test node115_reply_bodies_match_the_writers ... FAILED
+assertion `left == right` failed: webData3 [[-,-,f0000000000000000,0,0,a0000000000000000000000000000000000000000,0,-,0],[]]
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--test reply_bytes_115`
+== leadingVaults before perpsAtOpenInterestCap left out only when both empty
+test node115_reply_bodies_match_the_writers ... FAILED
+assertion `left == right` failed: webData3 [[affffffffffffffffffffffffffffffffffffffff,1750000000000,fc028800000000000,1710000000123,1,a000a1b2cff000a
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--test reply_bytes_115`
+== TWAP trigger left out when absent
+test node115_reply_bodies_match_the_writers ... FAILED
+assertion `left == right` failed: webData2 [[[f40e4c09800000000,f4101940500000000,fc0f8c7be00000000,f40c1238400000000],[f40c57c2000000000,f40fb774a000
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--test reply_bytes_115`
+restored
+
 # RE-015-i3921-info-reply-bytes-115  clearinghouseState (arm 8), spotClearinghouseState (arm 9), activeAssetData (arm 13), vaultSummaries (arm 15), subAccounts (arm 19), subAccounts2 (arm 20) and userFees (arm 21)
 # 2026-12-20 UTC  macOS arm64  Python 3.14.6  rustc 1.95.0 (59807616e 2026-04-14)
 # Base 0c92fbccbc3249b3ec854ad328a8f7c95b223d0a. Only the independently built Rust code ran natively.

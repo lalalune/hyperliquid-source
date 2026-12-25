@@ -133,9 +133,15 @@ def destroy(wrapper, dispatch_fn):
     release_38 = _non_null(field_38)
     sub.vptr = DERIVED_TABLE
     if release_48:
-        released.append(field_48)
+        # The released fields are qword pointers: a wide or
+        # negative spelling releases the same low-64-bit
+        # pointer the null test above read, not the raw
+        # Python integer. Opaque tokens pass through.
+        released.append(field_48 & MASK64
+                        if type(field_48) is int else field_48)
     sub.vptr = MIDDLE_TABLE
     if release_38:
-        released.append(field_38)
+        released.append(field_38 & MASK64
+                        if type(field_38) is int else field_38)
     wrapper.base_called_with = sub
     return "inlined"

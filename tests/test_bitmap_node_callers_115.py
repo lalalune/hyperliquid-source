@@ -246,7 +246,7 @@ def test_poll_copy():
     assert poll_copy(1, 0, 0) == "copy"
     assert poll_copy(0, 0x1000, 0) == "copy"
     assert poll_copy(0, 0, 5) == "copy"
-    assert poll_copy(0, 0, 0) == "report_then_copy"
+    assert poll_copy(0, 0, 0) == "report"
 
 
 def test_ctor_seeded_random_kind0():
@@ -330,8 +330,8 @@ def test_slot_release_and_poll_copy_read_native_width():
                          0x18: 1}) == "flag_delete"
     assert slot_release({0x10: 2 ** 64 + 5,
                          0x18: "bogus"}) == "chain"
-    assert poll_copy(0x100, 0, 0) == "report_then_copy"
-    assert poll_copy(0, 2 ** 64, 2 ** 64) == "report_then_copy"
+    assert poll_copy(0x100, 0, 0) == "report"
+    assert poll_copy(0, 2 ** 64, 2 ** 64) == "report"
     assert poll_copy(1, "bogus", "bogus") == "copy"
     for bad in (lambda: slot_release({0x10: True, 0x18: 0}),
                 lambda: poll_copy(True, 0, 0),
@@ -502,6 +502,24 @@ def test_reset_helper_args_native_width():
     arg1 = {0xCC: 2 ** 32 + 42, 0x08: 2 ** 64 + 0x7000}
     assert reset_helper_args("a", arg1, None) == (42, 0x7000)
     assert reset_helper_args("b", arg1, None) == (0, 0x7000)
+
+
+def test_dtor_zero_pointer_qwords():
+    # 0x60f4911 (node+0x38) and 0x60f491a (inner+0x08)
+    for z in (0, 1 << 64):
+        n = BitmapNode()
+        n.inner = z
+        assert dtor_actions(n) == []
+        n2 = BitmapNode()
+        n2.inner = InnerNode(4, 32, 0x100, 0, 1, z)
+        assert dtor_actions(n2) == [("delete_sized", "inner", 0x28)]
+    # bool False must not alias a null pointer qword
+    n_bool = BitmapNode()
+    n_bool.inner = InnerNode(4, 32, 0x100, 0, 1, False)
+    assert dtor_actions(n_bool) == [
+        ("delete_array", "inner+0x08"),
+        ("delete_sized", "inner", 0x28),
+    ]
 
 
 if __name__ == "__main__":

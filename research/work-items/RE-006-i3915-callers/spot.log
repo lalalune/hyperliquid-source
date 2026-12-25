@@ -1,0 +1,18 @@
+RE-006 #3915 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 7f21f18d2f99514a8d8d5c84635931ecb883bada rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2 Python 3.12.3 Capstone 5.0.7
+python3 -B research/work-items/RE-006-i3915-callers/spot.py (check mode)
+spot ['test tests::absent_empty_and_owned_error_storage ... ok', 'test tests::copies_and_moves_the_placement ... ok', 'test tests::projected_layout ... ok', 'test tests::propagates_engine_unwind - should panic ... ok']
+two clean ThinLTO builds agree 32 CGUs 1147 680fa9a41e0b2508f1c41d87e19526d7e031f95784a4f6730c9bea5a55272aaf
+two clean ThinLTO builds agree 1 CGUs 1027 9ccda3821c98d09723446a02f22659d596e3de3a9a9d89e76e69604f3b0bef32
+0x5187640 1147/1144 bytes, 240/240 instructions extent mismatch, no aligned credit, 15 ordered calls, 88 moved bytes, 38 controls
+  order drop 0x51c7af0 62 / 62 placed
+0x5187ac0 1147/1144 bytes, 240/240 instructions extent mismatch, no aligned credit, 15 ordered calls, 88 moved bytes, 38 controls
+  order drop 0x51c7af0 62 / 62 placed
+0x2d1ea60 1027/1013 bytes, 210/208 instructions extent mismatch, no aligned credit, 15 ordered calls, 88 moved bytes, 38 controls
+  order drop 0x2e02220 57 / 62 extent mismatch, other build places exactly
+3 complete extent mismatches, no registration

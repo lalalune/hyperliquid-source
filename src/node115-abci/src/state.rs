@@ -16,22 +16,32 @@ use std::path::Path;
 pub mod diagnostic;
 pub mod expected;
 pub mod named_checkpoint;
+pub mod named_checkpoint_typed;
 pub mod read;
 mod publication;
 pub use publication::{SnapshotPublisher, publish_snapshot};
 pub mod restore;
 pub mod save_link;
+pub mod state_accounts;
 pub mod state_file;
 pub mod state_file_inputs;
+mod state_file_inputs_books;
+mod state_file_inputs_delayer;
+mod state_file_inputs_exchange;
+mod state_file_inputs_locus;
+mod state_file_inputs_votes;
+mod state_file_inputs_vtg;
 pub mod state_gas_auctions;
 pub mod state_guards;
 pub mod state_maps;
+pub mod state_misc;
 pub mod state_records;
 pub mod state_scalars;
 pub mod state_times;
 pub mod state_trackers;
 pub mod state_ust;
 pub mod state_vaults;
+pub mod state_votes;
 
 use node115_db::db_home::find_checkpoint;
 
@@ -245,7 +255,8 @@ pub fn validate_hardfork_version(
     Ok(())
 }
 
-/// Snapshot-load hardfork compatibility error proven in `0x15a20a0..0x15a37fe`
+/// Error of `0x15a20a0..0x15a37fe`, which the time lock alerter `0x5a35f50` calls
+/// for a release on the server. #115 does not use it for its own state
 /// (`0x15a2219..0x15a221d` and `0x15a2ae9..0x15a2aed`: `cmp [r15+0x10], rax; ja`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct StateHardforkNewerError {

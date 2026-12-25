@@ -420,7 +420,7 @@ class RMachine(core.Machine):
                 raise core.Done("handle_error", where)
         for reg in core.CALLER_SAVED:
             self.put(reg, 64, None)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         self.set_reg(core.RAX, result)
 
     def shift(self, kind, value, count, bits):
@@ -430,11 +430,40 @@ class RMachine(core.Machine):
                 step = count % bits if kind == 0 else (bits - count % bits)
                 mask = (1 << bits) - 1
                 value = ((value << step) | (value >> (bits - step))) & mask
-            self.flags = [None, None, None, None]
+            self.flags = [None, None, None, None, None]
             return value
         return super().shift(kind, value, count, bits)
 
     def two_byte(self, insn, key, bits, rexr, here):
+        if len(key) == 2 and key[1] in (0xa4, 0xa5, 0xac, 0xad):
+            # shld/shrd: the shared evaluator leaves CF/OF unknown, so a following
+            # jb/jae/adc/sbb (or jo/jno/jl/jge after count 1) saw no flag. CF is
+            # the last bit shifted out of the destination and OF (count 1 only)
+            # is its sign change; a masked count of 0 touches nothing. The pair
+            # form also covers a 16-bit count past the operand width.
+            two, data = key[1], self.image.data
+            operand = self.operand(insn)
+            reg = ((data[insn.modrm] >> 3) & 7) | rexr
+            count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else self.get(core.RCX, 8)
+            value, fill = self.read(operand, bits), self.get(reg, bits)
+            if value is None or fill is None or count is None:
+                core.fail(f"double shift of an unknown value at {here:#x}")
+            count &= 63 if bits == 64 else 31
+            if not count:
+                return
+            mask = (1 << bits) - 1
+            if two in (0xa4, 0xa5):
+                pair = (value << bits) | fill
+                res = (pair << count >> bits) & mask
+                carry = bool(pair >> (2 * bits - count) & 1)
+            else:
+                pair = (fill << bits) | value
+                res = (pair >> count) & mask
+                carry = bool(pair >> (count - 1) & 1)
+            self.write(operand, bits, res)
+            of = bool(value >> (bits - 1)) != bool(res >> (bits - 1)) if count == 1 else None
+            self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count("1") % 2 == 0]  # shld/shrd PF: even parity of low byte
+            return
         if len(key) == 2 and 0xc8 <= key[1] <= 0xcf:
             reg = (key[1] & 7) | ((insn.rex & 1) << 3)
             value = self.get(reg, bits)

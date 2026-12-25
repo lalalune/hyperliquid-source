@@ -1,0 +1,71 @@
+{
+ "activations": 43,
+ "below_integer_floor": 2,
+ "changes": [
+  {
+   "at": "0x555dcc2",
+   "new": "eb21",
+   "old": "7421",
+   "result": "differs",
+   "scenario": "modify",
+   "what": "skip the removal of the old order"
+  },
+  {
+   "at": "0x555dd44",
+   "new": "9090",
+   "old": "7564",
+   "result": "differs",
+   "scenario": "modify",
+   "what": "never copy the old order's builder"
+  },
+  {
+   "at": "0x555dd44",
+   "new": "9090",
+   "old": "7564",
+   "result": "differs",
+   "scenario": "modify_shares",
+   "what": "never copy it, with a share list"
+  },
+  {
+   "at": "0x555dd44",
+   "new": "9090",
+   "old": "7564",
+   "result": "differs",
+   "scenario": "trigger_market",
+   "what": "never copy a stored order's builder"
+  },
+  {
+   "at": "0x58f21c2",
+   "new": "9090",
+   "old": "753b",
+   "result": "differs",
+   "scenario": "trigger_market",
+   "what": "activation: take a trigger's builder (Core +0x58) as absent"
+  },
+  {
+   "at": "0x58f21c2",
+   "new": "9090",
+   "old": "753b",
+   "result": "differs",
+   "scenario": "capacity_trigger_100",
+   "what": "activation: the same, in the margin test"
+  }
+ ],
+ "entries": [
+  "0x58fc770",
+  "0x555d440",
+  "0x58e0280",
+  "0x58f1c20"
+ ],
+ "fee_records_paid": 109,
+ "fills": 95,
+ "functions": 338,
+ "instructions": 6038476,
+ "modifies": 90,
+ "operations": 880,
+ "placements": 372,
+ "scenarios": 56,
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "sides_with_builder": 113,
+ "vectors": "f6386fd25a7cfaf623763e35b1ede1d230c183df98c4985f7189c9d6c5b48480"
+}

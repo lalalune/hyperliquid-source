@@ -1,0 +1,24 @@
+$ python3 -B research/work-items/RE-012-i3927-node-disabler-votes/verify.py
+532 votes, statuses {'418': 528, '149': 4} zero differences
+6 arms in 3 dispatchers
+13 functions use an offset
+5 byte patches each change the result
+$ python3 -B research/work-items/RE-010-node115-exchange-global-actions/verify.py
+14399 transitions in 423 sequences, zero differences
+29 selectors, submissions by mode {'0': 12652, '1': 1602, '4': 29, '2': 58, '3': 58}
+Returns incl. -1 for division fault {'418': 3808, '-1': 9, '341': 10036, '340': 385, '339': 32, '145': 58, '161': 4, '250': 12, '337': 26, '149': 29}
+27 single-byte controls detected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test home_node_disabled   (selected lines)
+test clearinghouse_state::tests::a_position_on_a_table_without_tiers_is_an_error ... ok
+test client_block_sync::tests::exact_reply_decoder_decodes_peer_errors_and_rejects_trailing_bytes ... ok
+test clearinghouse_state::tests::what_the_target_stops_at_is_an_error ... ok
+test global_votes::tests::a_node_is_disabled_by_the_stake_and_one_listed_address ... ok
+test home_node::tests::the_check_sees_a_node_that_is_disabled_later ... ok
+test spot_deployment::tests::book_and_pair_errors_straddle_the_quote_write ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 399 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.91s
+test other_nodes_go_on ... ok
+test a_disabled_validator_ends_the_node_that_signs_for_it ... ok
+test a_disabled_ip_ends_the_node ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.53s

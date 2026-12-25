@@ -133,6 +133,10 @@ six visitors of `Mode` match (0x286d3a0, 0x286d8d0, 0x2878aa0, 0x2878d90, 0x534e
 and withdraws none. [RE-001](../RE-001-node115-vote-mode-visitors/) reached the same type independently and holds the
 other copies (0x4683480, 0x4683770, 0x468d7c0); its exact-copy entries for these six extents are replaced by these windows. `register()` now applies the five owners reviewed in
 [RE-001](../RE-001-node115-chain-decoder-owners/README.md) (`REVIEWED_OWNERS`), which were hand edits of the shard before.
+Five more copies (`0x2674e40`, `0x467fc30`, `0x467fec0`, `0x57c23c0`, `0x57c2930`) read the names of Chain and follow
+[RE-015](../RE-015-node115-chain-awsname-decoders/README.md) to constants.
+Nine more (`0x23c1930`, `0x241c5b0`, `0x269baf0`, `0x3bd70a0`, `0x3c31740`, `0x3d43700`, `0x3d43ae0`, `0x4d69e90`, `0x57c2e00`) read the names of
+ProposalCategory or BoleOperation and follow [RE-001](../RE-001-node115-unit-enum-type-ties/README.md) to staking and exchange.
 
 ### Drop of `Box<Action>` (2026-12-19, fourth step)
 
@@ -210,6 +214,19 @@ records what they do to the build. With only the last two reverted, the rebuild 
 gained). With all four reverted, the rebuild reproduces comparison.json and bodies.bin byte for byte. The
 decoder crate therefore keeps the earlier readers; its tests now pin that behaviour. Which of the 8 windows each
 edit breaks was not separated.
+
+## Source edit of 2026-12-25
+
+`SetGlobalOracleKindMap` holds `[Option<DecimalString>; 2]`, no longer a tuple: the node's buffered readers say "an array
+of length 2" ([oracle-array](../RE-005-oracle-array-21d57a0/)) and its clones match only for the array
+([set-global-px-array](../RE-010-i3912-set-global-px-array/)). The five builds give the same functions and the same bodies
+with either type. Ten records differ, in the name of one 89 B drop only.
+
+Independently of this edit, the current crate no longer reproduces the stored result: it gives 9,618 functions, the stored
+9,568 and 50 more, all 50 registered by other packets. `rebuild.py --build` therefore stops. The stored result is kept,
+since a new comparison.json would exceed the repository's 8 MB limit for committed files.
+[source-edits-2026-12-25.log](source-edits-2026-12-25.log) lists both. Other packets that compile this crate were not all
+rebuilt; [direct-action-decoders](../RE-010-i3912-direct-action-decoders/) was, with 81 of 81 records equal.
 
 ## Build
 

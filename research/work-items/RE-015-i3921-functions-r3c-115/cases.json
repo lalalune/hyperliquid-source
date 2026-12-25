@@ -1,0 +1,51 @@
+{
+ "builds": {
+  "referrers": {
+   "manifest": "harness_referrers/Cargo.toml",
+   "units": 3,
+   "cargo": [
+    "--features",
+    "referrers"
+   ]
+  },
+  "tokens": {
+   "manifest": "harness_tokens/Cargo.toml",
+   "units": 4,
+   "cargo": [
+    "--features",
+    "tokens,votes"
+   ]
+  }
+ },
+ "bindings": {
+  "^_rjem_sdallocx$": "0x635de30",
+  "^_rjem_malloc$": "0x6355830",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^memmove$": "memmove",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINt.*7reserve21do_reserve_and_handle.*$": "0x231e050",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINt.*BTreeMapyAyj3_ENt.*4Drop4drop.*$": "0x2474870",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINt.*BTreeMapAhj14_Nt.*SetValZSTENt.*4Drop4drop.*$": "0x24722c0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_13info_rows_r3c9referrers8ReferredEB.*$": "0x230e5c0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_13info_rows_r3c6tokens8TokenOutEB.*$": "0x2310630",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_13info_rows_r3c6tokens8TokenOutEEB.*$": "0x2314b30",
+  "^_RNvXs0_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map.*6tokens5TokenENCNv.*6listed0E.*Iterator4next.*$": "0x229b520"
+ },
+ "cases": [
+  {
+   "address": "0x23180c0",
+   "symbol": "(?=.*8Referrer).*dedup_by",
+   "build": "referrers",
+   "component": "info-api",
+   "label": "Vec::dedup_by over 80-byte rows of a user address and its referrer state, the later row wins"
+  },
+  {
+   "address": "0x236e390",
+   "symbol": "spec_from_iter(?=.*6tokens).*9from_iterB",
+   "build": "tokens",
+   "component": "info-api",
+   "label": "Vec::from_iter that turns the rows of an index map of tokens into 0x70-byte token replies"
+  }
+ ]
+}

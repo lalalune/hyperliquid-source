@@ -11,6 +11,7 @@ PACKET = ROOT/'research/work-items/RE-001-node115-setbole-clone-rate-drop'
 BASE = ROOT/'research/work-items/RE-001-node115-alt-vote-clones'
 sys.path.insert(0, str(ROOT/'tools'))
 from byte_progress import load_registry  # noqa: E402
+from packet_files import as_registered  # noqa: E402
 spec = importlib.util.spec_from_file_location('setbole_clone_rate_drop', PACKET/'rebuild.py')
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
@@ -53,7 +54,7 @@ class SetBoleCloneRateDrop(unittest.TestCase):
         self.assertFalse({r['start'] for r in base['records']} & {r['start'] for r in self.report['records']})
 
     def test_registry_rows_use_the_packet(self):
-        rows = {w['start']: w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
+        rows = {w['start']: w for w in as_registered(load_registry(ROOT)['windows'], PACKET.name) if w['target'] == 'node115'}
         for i, record in enumerate(self.report['records']):
             row = rows[record['start']]
             self.assertEqual(row['end'], record['end'])

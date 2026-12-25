@@ -1,0 +1,48 @@
+{
+ "auto_readme": {
+  "title": "RE-002 node #115: clone_subtree of the validator L1 vote tracker map",
+  "issues": "#11390"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness",
+ "builds": {
+  "harness-u2": {
+   "manifest": "harness/Cargo.toml",
+   "package": "exchange-clone",
+   "target": "exchange_clone",
+   "cargo": [
+    "--bin",
+    "exchange-clone"
+   ],
+   "units": 2
+  }
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvXs2G_NtCs[0-9A-Za-z]+_14exchange_clone6actionNtB6_22OutcomeDeployOperationNtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone(\\.llvm\\.\\d+)?$": "0x52076d0",
+  "^_RNvXs6_NtCs[0-9A-Za-z]+_14exchange_clone8exchangeNtB5_13ActionTrackerNtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone(\\.llvm\\.\\d+)?$": "0x5205d50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_14exchange_clone6action21ValidatorL1VoteActionEBK_\\.llvm\\.10135680961747024781$": "0x51c6e80",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_14exchange_clone6action21ValidatorL1VoteActionEBK_\\.llvm\\.15485329546086319399$": "0x4c34ad0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_14exchange_clone8exchange13ActionTrackerEBK_\\.llvm\\.15485329546086319399$": "0x4c33b70",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_14exchange_clone8exchange13ActionTrackerEBK_$": "0x51c5470",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map8BTreeMapNtNtCs[0-9A-Za-z]+_14exchange_clone6action21ValidatorL1VoteActionNtNtB1J_8exchange13ActionTrackerEEB1J_(\\.llvm\\.\\d+)?$": "0x51b95a0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x520fa90",
+   "build": "harness-u2",
+   "symbol": "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtNtCs[0-9A-Za-z]+_14exchange_clone6action21ValidatorL1VoteActionNtNtB[0-9A-Za-z]+_8exchange13ActionTracker",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "alloc (rustc-1.95.0-sysroot) BTreeMap::clone::clone_subtree, key ValidatorL1VoteAction (176 B, clone inlined), value ActionTracker (128 B): validator L1 vote tracker map of the exchange state [probe names]",
+   "bindings": {}
+  }
+ ]
+}

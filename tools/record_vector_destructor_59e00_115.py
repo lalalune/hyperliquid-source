@@ -24,9 +24,9 @@ Record-vector destructor:
 
 Refcounted release contract (shared by the inlined releases, the
 shared-vector elements and helper 0x5d350c0): a null control
-pointer skips; a count equal to the sentinel 0x100000001 or a
-count of 1 destroys (virtual dispatch); any other count
-decrements. The plain-vs-atomic choice (flag byte at 0x64ed290)
+pointer skips; a count qword equal to the sentinel 0x100000001 or
+a low dword (use count) of 1 destroys (virtual dispatch); any other
+count decrements. The plain-vs-atomic choice (flag byte at 0x64ed290)
 does not change the observable op.
 
 Inputs are abstract: a control pointer is None or its count
@@ -39,6 +39,7 @@ RECORD_STRIDE = 0x300
 DELETE_PLT = 0x63F0D80
 
 MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
 
 
 def _qword(name, value):
@@ -58,7 +59,11 @@ def release(ctrl):
     if ctrl is None:
         return "skip"
     ctrl = _qword("count", ctrl)
-    if ctrl == SENTINEL or ctrl == 1:
+    # Only the sentinel compare is qword-wide. The decrement is
+    # 32-bit (`mov 0x8(%rbx),%eax` / `lock xadd %eax`) and destroys on
+    # `cmp $0x1,%eax` (0x5d59e6e, 0x5d59ead, 0x5d59f5b, 0x5d59fbb;
+    # helper 0x5d350ec), whatever the weak count at +0x0c holds.
+    if ctrl == SENTINEL or (ctrl & MASK32) == 1:
         return "destroy"
     return "decrement"
 

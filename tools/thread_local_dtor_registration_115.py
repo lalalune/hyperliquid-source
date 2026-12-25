@@ -8,7 +8,7 @@ upstream reconstruction.
 
 Layout (TLS slots, relative to %fs:0x0)
 ----------------------------------------
-  -0x1150 guard      0 = active, -1 = registering, 1 = drained
+  -0x1150 guard      0 = idle (also after a drain), -1 = borrowed
   -0x1148 capacity   fallback vector capacity
   -0x1140 vec_ptr    entry array pointer (8 = Vec::new() dangling pointer)
   -0x1138 count      entry count; entries are 16-byte (t, dtor) pairs
@@ -29,9 +29,12 @@ CAS-installs it (the race loser deletes its spare key), then
 pthread_setspecific(key, 1) on every call.
 
 dtor_runner 0x5ca53f0 (pthread-key destructor callback): panics if the
-guard is non-zero at entry; drains the vector LIFO (count -= 1; call
-vec[count].dtor(vec[count].t)); frees the array and resets
-(capacity, vec_ptr, count) to (0, 8, 0); guard += 1; then handles the
+guard is non-zero at entry or after any destructor call (0x5ca545c).
+Each pass sets guard = -1 (0x5ca5410), pops LIFO (count -= 1), then sets
+guard = 0 (0x5ca544d) before calling vec[count].dtor(vec[count].t).  With
+count 0 it frees the array only when capacity != 0 (0x5ca5477), resets
+(capacity, vec_ptr, count) to (0, 8, 0) and stores guard = 0 (-1 + 1 at
+0x5ca549b, or xor at 0x5ca54a0; store at 0x5ca54c9).  It then handles the
 guard object at %fs:-0x428 (guard dtor via GOT 0x64dfe58 -> 0x5c98b40
 when its refcount hits 0).
 
@@ -163,11 +166,12 @@ TLS_OBJECTS = {
 
 class RegistrationPanic(Exception):
     """Raised when register_dtor is called while the guard is non-zero
-    (re-entrant registration, or registration after the dtors drained)."""
+    (re-entrant registration)."""
 
 
 class RunnerPanic(Exception):
-    """Raised when the dtor runner is entered while the guard is non-zero."""
+    """Raised when the guard is non-zero at dtor runner entry or after a
+    destructor call."""
 
 
 def grow_capacity(old_cap):
@@ -262,8 +266,9 @@ class DtorRegistry:
         return ("slow-path", dtor, t, DSO_HANDLE_SLOT)
 
     def run_dtors(self):
-        """dtor_runner 0x5ca53f0: drain LIFO, free the array, reset the
-        slots. Returns the list of (dtor, t) calls in the order made."""
+        """dtor_runner 0x5ca53f0: drain LIFO, free the array if one was
+        allocated, reset the slots and leave the guard at 0. Returns the
+        list of (dtor, t) calls in the order made."""
         guard = _signed(_field(self, "guard", "registry"), "guard")
         if guard != 0:
             raise RunnerPanic(f"guard is {guard} at runner entry")
@@ -276,15 +281,24 @@ class DtorRegistry:
             if type(entry) is not tuple or len(entry) != 2 \
                     or not callable(entry[1]):
                 raise ValueError("entry must be a (t, dtor) pair")
+        _exact(_field(self, "capacity", "registry"), "capacity")
         calls = []
         while entries:
             t, dtor = entries.pop()
             calls.append((dtor, t))
             dtor(t)
-        self.freed = True
+            # 0x5ca545c re-checks the guard before the next pass.
+            guard = _signed(_field(self, "guard", "registry"), "guard")
+            if guard != 0:
+                raise RunnerPanic(f"guard is {guard} after a dtor call")
+        # 0x5ca5477: free only a non-zero capacity. A dtor may have
+        # registered (and grown the array), so read it after the drain.
+        if _exact(_field(self, "capacity", "registry"), "capacity") != 0:
+            self.freed = True
         self.capacity = 0
         self.vec_ptr = DANGLING_PTR
-        self.guard = _signed(guard + 1, "guard")
+        # The guard is -1 here (0x5ca5410); 0x5ca54c9 stores -1 + 1.
+        self.guard = 0
         return calls
 
 
@@ -305,9 +319,12 @@ class GuardObject:
     @classmethod
     def alloc(cls, epoch_counter):
         """guard_alloc 0x5c9d1f0: malloc(0x30), epoch from the global
-        counter, key::enable, guard+0x10 stored at %fs:-0x428."""
-        epoch_counter[0] = (_exact(epoch_counter[0], "epoch counter")
-                            + 1) & ((1 << 64) - 1)
+        counter (0x5c9d230/0x5c9d234 panics at UINT64_MAX instead of
+        wrapping to 0), key::enable, guard+0x10 stored at %fs:-0x428."""
+        cur = _exact(epoch_counter[0], "epoch counter")
+        if cur == (1 << 64) - 1:
+            raise RegistrationPanic("guard epoch counter overflow at UINT64_MAX")
+        epoch_counter[0] = (cur + 1) & ((1 << 64) - 1)
         return cls(epoch_counter[0])
 
     def use(self):
@@ -395,14 +412,18 @@ class TlsObject:
         return self.dropped_via
 
     def inner_counter_callback(self, inner_counter, callback):
-        """The +0x08 inner-counter shape: old state must be 1, else
-        panic; decrement the inner counter at +0x820 and invoke the
-        callback at +0x818 when it hits 0."""
+        """The +0x08 inner-counter shape (0x26a0570): always store 2 at
+        +0x08 (0x26a0575); if old state != 1 return cleanly (0x26a057b);
+        if the inner counter at +0x820 is already 0 panic on underflow
+        (0x26a0587/0x26a058a); otherwise decrement it and invoke the
+        callback when it hits 0."""
         state = _exact(self.state, "state byte", 0xFF)
-        counter = _exact(inner_counter[0], "inner counter")
-        if state != 1:
-            raise RegistrationPanic(f"inner-counter dtor with state {state}, want 1")
         self.mark_dropped()
+        if state != 1:
+            return False
+        counter = _exact(inner_counter[0], "inner counter")
+        if counter == 0:
+            raise RegistrationPanic("inner-counter underflow at 0")
         inner_counter[0] = (counter - 1) & ((1 << 64) - 1)
         if inner_counter[0] == 0 and callback is not None:
             callback()

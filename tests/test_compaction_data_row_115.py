@@ -333,6 +333,29 @@ def test_metrics_must_be_exact_dict():
     assert "1/1" in m.format_row("L0", metrics)
 
 
+def test_missing_keys_checked_in_binary_descending_order():
+    # main.txt 0x5eed719..0x5eedb61 performs all 21 map::at / lower_bound
+    # lookups in descending key order 21, 20, ..., 2, 1.
+    metrics = {k: 1.0 for k in range(1, 22)}
+    del metrics[1]
+    del metrics[21]
+    try:
+        m.format_row("L0", metrics)
+    except KeyError as exc:
+        assert "21" in str(exc), exc
+    else:
+        raise AssertionError("expected KeyError for missing key 21")
+    metrics2 = {k: 1.0 for k in range(1, 22)}
+    del metrics2[1]
+    del metrics2[2]
+    try:
+        m.format_row("L0", metrics2)
+    except KeyError as exc:
+        assert "2" in str(exc), exc
+    else:
+        raise AssertionError("expected KeyError for missing key 2")
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]

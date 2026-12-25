@@ -1,0 +1,46 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "flags": [
+    "--cfg",
+    "bids",
+    "--cfg",
+    "folds",
+    "--cfg",
+    "route",
+    "--cfg",
+    "wbids",
+    "--cfg",
+    "wfilter",
+    "--cfg",
+    "wroute"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "In-place collection of 648-byte rows",
+  "issues": "#11390, #3929",
+  "notes": "0x231be40 is `alloc::vec::in_place_collect::from_iter_in_place`: rows of 648 bytes are mapped by a fallible closure of two words and\ncollected into the buffer they came from. Its only caller is 0x2c22790.\n\nObserved: source and output rows both have 0x288 bytes; the write loop is the `try_fold` 0x27058e0, called with the buffer start twice, the buffer end,\nthe two captured words and the address of the residual (at +0x30 of the iterator); the remaining input rows are dropped twice (0x2776f90, once for the\ntaken-over iterator, once for the emptied one); landing pads through 0x2307c30 (output rows and buffer) and 0x2826700 (input iterator).\n\nThe exception table separates the two row types: the drop of the output rows (0x2307c30) has no landing pad of its own, the drop of the input rows and\nof the input iterator has. With one row type for both sides the code is equal and the exception table is not. So input and output are modelled as two types of\nequal size, and only the drop of the input row can unwind. That they are two types in the node is an inference; the same table\nwould follow if the glue of the input rows were merely compiled in another unit. Row contents, error type and closure body are stand-ins.\n\nBuild devices, no claim about the node: 4 codegen units, weights on `iter::FilterMap` and the calling modules, extra folds, a second collector (`bids`)\nthat only takes part in the unit merging and is not equal to a node function, `#[inline(never)]`, a drop that can panic."
+ },
+ "bindings": {
+  "^_RINvXs4_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB6_8IntoIterNtCs[0-9A-Za-z]+_26node115_bid_row_collectors3LegENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator8try_foldINtNtB8_13in_place_drop11InPlaceDropNtBZ_4BothENCINvNtNtB1Q_8adapters3map12map_try_foldBX_INtNtB1S_6result6ResultB3o_NtNtBa_6string6StringEB2O_INtNtNtB1S_3ops12control_flow11ControlFlowIB4h_B2O_zEB2O_ENCNvNtBZ_5route5first0NCINvXB3G_INtB3G_12GenericShuntINtB3E_3MapBI_B63_EIB4h_NtNtB1S_7convert10InfallibleB4H_EEB1K_8try_foldB2O_NCINvNtB8_16in_place_collect24write_in_place_with_dropB3o_E0B5N_E0E0B57_EBZ_(\\.llvm\\.\\d+)?$": "0x27058e0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSNtCs[0-9A-Za-z]+_26node115_bid_row_collectors3LegEBJ_(\\.llvm\\.\\d+)?$": "0x2776f90",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_5alloc3vec13in_place_drop24InPlaceDstDataSrcBufDropNtCs[0-9A-Za-z]+_26node115_bid_row_collectors3LegNtB1S_4BothEEB1S_(\\.llvm\\.\\d+)?$": "0x2307c30",
+  "^_RNvXse_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterNtCs[0-9A-Za-z]+_26node115_bid_row_collectors3LegENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropBY_(\\.llvm\\.\\d+)?$": "0x2826700",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x231be40",
+   "build": "main",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_5alloc3vec16in_place_collect18from_iter_in_placeINtNtNtCs[0-9A-Za-z]+_4core4iter8adapters12GenericShuntINtNtB19_3map3MapINtNtB4_9into_iter8IntoIterNtCs[0-9A-Za-z]+_26node115_bid_row_collectors3LegENCNvNtB2I_5route5first0EINtNtB1d_6result6ResultNtNtB1d_7convert10InfallibleNtNtB6_6string6StringEENtB2I_4BothEB2I_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloc::vec::in_place_collect::from_iter_in_place::<core::iter::adapters::GenericShunt<core::iter::adapters::map::Map<alloc::vec::into_iter::IntoIter<node115_bid_row_colle [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

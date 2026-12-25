@@ -73,7 +73,14 @@ SHARD_ALLOC_LIMIT = 0x9EE009EE009E
 OPTIONS_RECORD_OPAQUE = 0x6506200
 
 
-def _exact(value, name, mask=(1 << 64) - 1):
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
+def _exact(value, name, mask=MASK64):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
     if type(value) is not int:
@@ -183,6 +190,9 @@ class StatisticsImpl:
         self.shared_slot = None
         if isinstance(shared, CountedPtr):
             shared.release()
+        # 0x6070f87..0x6070fe3: every 0x30-byte record's string is freed,
+        # then the +0x8 vector storage itself.
+        self.options_records = []
 
 
 class CountedPtr:
@@ -194,7 +204,9 @@ class CountedPtr:
     """
 
     def __init__(self, obj, vptr):
-        if obj is not None and type(obj) is not StatisticsImpl:
+        if _is_null_qword(obj):
+            obj = None
+        elif type(obj) is not StatisticsImpl:
             raise ValueError("managed object must be an exact StatisticsImpl")
         self.vptr = _exact(vptr, "vtable")
         self.obj = obj
@@ -243,7 +255,9 @@ class CountedPtr:
         disposed = _slot(self, "disposed")
         if type(disposed) is not bool:
             raise ValueError("disposed flag must be an exact bool")
-        if obj is not None and type(obj) is not StatisticsImpl:
+        if _is_null_qword(obj):
+            obj = None
+        elif type(obj) is not StatisticsImpl:
             raise ValueError("managed object must be an exact StatisticsImpl")
         if obj is not None and not disposed:
             self.disposed = True
@@ -271,10 +285,14 @@ def submatch(mode, pattern, query, pos):
     (optional '-', digits with at most one '.'), any other
     mode accepts the token unchecked. The return value is the
     position just after the record text.
+
+    Positions and lengths are byte counts: the sizes compared at
+    0x61f828b..0x61f8294 are std::string sizes, so the text is
+    measured in UTF-8 bytes.
     """
     mode = _exact(mode, "sub-pattern mode", 0xFFFFFFFF)
-    pattern = _text(pattern, "pattern")
-    query = _text(query, "query")
+    pattern = _text(pattern, "pattern").encode("utf-8")
+    query = _text(query, "query").encode("utf-8")
     if type(pos) is not int or pos < 0:
         raise ValueError("pos must be an exact count")
     if pos + len(pattern) > len(query):
@@ -298,7 +316,7 @@ def submatch(mode, pattern, query, pos):
         # (0x61f8330 integer / 0x61f82d9 float): optional '-'
         # then at least one digit, every character consumed.
         i = pos
-        if i < len(query) and query[i] == "-":
+        if i < len(query) and query[i] == 0x2D:
             i += 1
         if i >= found or found > len(query):
             return -1
@@ -306,9 +324,9 @@ def submatch(mode, pattern, query, pos):
         seen_dot = False
         while i < found:
             ch = query[i]
-            if ch.isascii() and ch.isdigit():
+            if 0x30 <= ch <= 0x39:
                 digits += 1
-            elif mode == 4 and ch == "." and not seen_dot:
+            elif mode == 4 and ch == 0x2E and not seen_dot:
                 seen_dot = True
             else:
                 return -1
@@ -332,7 +350,8 @@ class PatternEntry:
                  sub_patterns=()):
         self.vptr = PATTERN_ENTRY_VPTR
         self.name = _text(name, "pattern name")
-        self.name_length = len(self.name)
+        # std::string size: UTF-8 bytes, not code points.
+        self.name_length = len(self.name.encode("utf-8"))
         # +0x48 is one byte (cmpb $0 at 0x61f8550): read the flag
         # at byte width so wide spellings wrap (0x100 reads as 0).
         self.flag = _exact(flag, "exact-match flag", 0xFF)
@@ -353,10 +372,14 @@ class PatternEntry:
             for mode, text in sub_patterns]
 
     def _helper(self, pattern, prefix_len, query):
-        pattern = _text(pattern, "pattern")
+        """Helper 0x61f8430 for one (pattern, prefix_len) pair.
+
+        prefix_len is compared with the query's std::string size
+        (0x61f868b, 0x61f845c, 0x61f8580), so both are byte counts."""
+        query_text = _text(query, "query")
+        pattern = _text(pattern, "pattern").encode("utf-8")
         prefix_len = _exact(prefix_len, "prefix length")
-        query = _text(query, "query")
-        """Helper 0x61f8430 for one (pattern, prefix_len) pair."""
+        query = query_text.encode("utf-8")
         sub_patterns = _slot(self, "sub_patterns")
         if type(sub_patterns) is not list:
             raise ValueError("sub-patterns must be the exact vector")
@@ -390,7 +413,7 @@ class PatternEntry:
             if type(entry) not in (list, tuple) or len(entry) != 2:
                 raise ValueError("sub-pattern entries must be exact pairs")
             record_mode, text = entry
-            pos = submatch(mode, text, query, pos)
+            pos = submatch(mode, text, query_text, pos)
             if pos == -1:
                 return False
             mode = _exact(record_mode, "sub-pattern mode", 0xFFFFFFFF)
@@ -405,7 +428,7 @@ class PatternEntry:
             # optional '-' then at least one digit, consuming
             # the rest of the query.
             i = pos
-            if i < len(query) and query[i] == "-":
+            if i < len(query) and query[i] == 0x2D:
                 i += 1
             if i >= len(query):
                 return False
@@ -413,9 +436,9 @@ class PatternEntry:
             seen_dot = False
             while i < len(query):
                 ch = query[i]
-                if ch.isascii() and ch.isdigit():
+                if 0x30 <= ch <= 0x39:
                     digits += 1
-                elif mode == 4 and ch == "." and not seen_dot:
+                elif mode == 4 and ch == 0x2E and not seen_dot:
                     seen_dot = True
                 else:
                     return False
@@ -460,18 +483,22 @@ class FactoryEntry:
         self.creator = CREATOR
         self.functor_slots_zero = True
 
-    def create(self, slot):
+    def create(self, slot, hardware_concurrency=8):
         """Creator 0x6071ba0: build a fresh StatisticsImpl, install
         it into the caller's Statistics* slot, deleting any old
         occupant through 0x6070ea0. The name/unique_ptr arguments
-        are ignored."""
+        are ignored. The ctor call at 0x6071bda reaches the shard
+        store (0x6071a85), which reads the machine's concurrency
+        itself (0x60716ed), exactly as on the host's direct path."""
         # Slot and old occupant validate before building/installing.
         if type(slot) is not _Slot:
             raise ValueError("slot must be a Statistics slot")
         old = slot.get()
-        if old is not None and type(old) is not StatisticsImpl:
+        if _is_null_qword(old):
+            old = None
+        elif type(old) is not StatisticsImpl:
             raise ValueError("old occupant must be an exact StatisticsImpl")
-        obj = StatisticsImpl()
+        obj = StatisticsImpl(hardware_concurrency=hardware_concurrency)
         slot.set(obj)
         if old is not None:
             old.destroy()
@@ -596,7 +623,7 @@ def create_by_name(name, hardware_concurrency=8):
             raise ValueError("registry entry must hold an exact PatternEntry")
         if entry.pattern.matches(name):
             slot = _Slot()
-            entry.create(slot)
+            entry.create(slot, hardware_concurrency)
             return "ok", CountedPtr(slot.get(), COUNTED_IMPL_VPTR)
     return "not_found", None
 

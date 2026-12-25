@@ -1,0 +1,90 @@
+RE-009 #3923. Linux x86-64 static node #115 typed descriptor cross-check
+Private base 3ec973d625a1aced38545d4d46000651ed099323, data registry and five descriptor inputs from 6ee2faf6a2b574824d7c5a9752e6321c7ac8287b
+Linux x86_64
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+e183f739f02cdc611b2e82120f579d9e081217e090da4cf16df32d2c983bf40c  research/data-windows.json
+9bb5144d14e5421ddeb61b33f62e5c996a10cbc52aa8af2bae4345e2975d6d49  research/data-windows/fp-abci-visit-descriptors.json
+af687c9ce5052a329f26cce571e99bec3a1798636227acdf2fbca17dbbac7bcb  research/work-items/RE-009-node115-abci-visit-descriptors/model.bin
+32f03aa2c7d5ad1418e42117350a3508553f24b17881ac3f7644a32deb2f8707  research/work-items/RE-009-node115-abci-visit-descriptors/model.json
+fe2558227423dbde1fb69839672aa1b0c0476a67790834ece48f379534de469d  research/work-items/RE-009-node115-abci-visit-descriptors/candidates.json
+1f5488ca101ff27aef3209174bd24439e5a8fcccda083b0714698d2fe766ba43  research/work-items/RE-009-node115-abci-visit-descriptors/crate/src/lib.rs
+dd5d1078d21737ab30a55ca337b1377fac18927727fd0b8ecadd5606c13a3d22  research/work-items/RE-009-node115-abci-inlined-root-rows/alloc.rs
+2d0ab15fbb71d851d4c284177f60e6e7c57922ff157f6f27802652a3f50f3a8c  research/work-items/RE-009-node115-abci-inlined-root-rows/group.rs
+c3e2309219ce931cd6fed1cd379b12060d31378a34644e9d6e4fd8021bb03e97  research/work-items/RE-009-node115-abci-inlined-root-rows/rows.rs
+8e69dd6a2bb24e280c355d94a71908d9ffaef5f5116b6fc4a7d3a82166488f18  research/work-items/RE-009-node115-abci-inlined-root-rows/tests.rs
+9fb0b5a2c45702c1ef8e10bce9e2b15596aa9d413addce125ec9759b415c719c  research/work-items/RE-009-node115-abci-inlined-root-rows/types.rs
+c9faf3ed4de32c06dd5ab4f3dfd38d52ef7052f2447ca9ba9b10a8d2c45959af  research/work-items/RE-009-node115-abci-inlined-root-rows/records.json
+aef4f24f014af1ab63ca8f2c60b0dd50c64c92a5aad691eb5bee22187a1ac866  research/work-items/RE-009-node115-abci-inlined-root-rows/tables.bin
+583f1f95938b0730f06eadc9a6c08f90d0e73f25aa78f6606d0b24737a580611  research/work-items/RE-009-node115-abci-inlined-root-rows/bodies.bin
+8a902cfe3f19ae1dd8293c2c059bb1d3baf8f444c3230c8cfc5e9199a6dd60c0  research/work-items/RE-009-node115-abci-inlined-root-rows/replay.py
+cd820ed8a3b5f23e2ef4a89806d533504db8601b3c7c84917679d5811ad04ecf  tests/test_abci_inlined_root_rows_115.py
+$ nice -n 19 taskset -c 3 python3 -B research/work-items/RE-009-node115-abci-inlined-root-rows/replay.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) --target=x86_64-unknown-linux-gnu -Coverflow-checks=true -L dependency=. -O -Clto=thin -Ccodegen-units=8 --emit=obj -Cllvm-args=-import-instr-limit=45 -Cllvm-args=-inline-threshold=225
+Rust -O0 seven passed
+Rust -O3 seven passed
+0x3d1d470 visitors bytes 1003 raw 944 outside 943 placed 1003 fields 15 unwind ['personality']
+0x3d1d3e0 visitors bytes 142 raw 134 outside 134 placed 142 fields 2 unwind []
+0x3d8e1f0 visitors bytes 458 raw 422 outside 418 placed 458 fields 10 unwind ['personality']
+0x4307310 visitors bytes 795 raw 759 outside 759 placed 795 fields 9 unwind ['personality']
+0x4307290 visitors bytes 121 raw 113 outside 113 placed 121 fields 2 unwind []
+0x4426b20 visitors bytes 875 raw 831 outside 831 placed 875 fields 11 unwind ['personality']
+0x4426aa0 visitors bytes 128 raw 120 outside 120 placed 128 fields 2 unwind []
+0x36e0a20 visitors bytes 113 raw 97 outside 97 placed 113 fields 4 unwind []
+0x44e6290 visitors bytes 971 raw 927 outside 927 placed 971 fields 11 unwind ['personality']
+0x44e6200 visitors bytes 142 raw 134 outside 134 placed 142 fields 2 unwind []
+0x3d09140 visitors bytes 367 raw 335 outside 335 placed 367 fields 8 unwind ['personality']
+0x44eb3e0 visitors bytes 827 raw 787 outside 787 placed 827 fields 10 unwind ['personality']
+0x44eb360 visitors bytes 121 raw 113 outside 113 placed 121 fields 2 unwind []
+0x4234100 visitors bytes 65 raw 57 outside 57 placed 65 fields 2 unwind []
+0x4504270 visitors bytes 1323 raw 1259 outside 1259 placed 1323 fields 16 unwind ['personality']
+0x43d1030 visitors bytes 188 raw 180 outside 180 placed 188 fields 2 unwind []
+0x3d93110 owned bytes 982 raw 869 outside 862 placed 982 fields 30 unwind ['personality']
+0x647a628 TokenInfo dyn Visit 40 raw equal, slots 3 visitor object / target sizes [[458, 458], [1003, 1003], [142, 142]]
+0x6493458 UserState dyn Visit 40 raw equal, slots 2 visitor object / target sizes [[795, 795], [121, 121]]
+0x6469d00 Action75 dyn Visit 40 raw equal, slots 3 visitor object / target sizes [[113, 113], [875, 875], [128, 128]]
+0x6477c00 Vault dyn Visit 40 raw equal, slots 3 visitor object / target sizes [[367, 367], [971, 971], [142, 142]]
+0x6484920 BookOrder dyn Visit 40 raw equal, slots 3 visitor object / target sizes [[65, 65], [827, 827], [121, 121]]
+0x647a010 Clearinghouse dyn Visit 40 raw equal, slots 3 visitor object / target sizes [[679, 982], [1323, 1323], [188, 188]]
+visitors matched 16 bytes 7639 raw 7212 outside 7207 relocations 108
+owned matched 1 bytes 982 raw 869 outside 862 relocations 30
+0x390d330 owned extra 615 834 different length
+0x390e190 owned extra 675 938 different length
+0x392e0b0 owned extra 139 139 qualified
+0x39340c0 owned extra 695 845 different length
+0x393dd50 owned extra 921 1005 different length
+0x3d83ba0 owned extra 171 171 qualified
+0x3d8d980 owned extra 603 1155 different length
+0x3d91d30 owned extra 901 1859 different length
+0x3d92660 owned extra 653 1005 different length
+0x3d95330 owned extra 39 39 qualified
+0x458ea60 owned extra 262 841 different length
+0x39094e0 visitors extra 671 938 different length
+0x3913600 visitors extra 675 938 different length
+0x3935f50 visitors extra 139 139 qualified
+0x3d8fa20 visitors extra 189 189 qualified
+0x3d93110 visitors extra 679 982 different length
+0x41c70d0 visitors extra 316 316 qualified
+Two matching builds. Six tables, 17 relative words, 56 child identities. Negative controls passed.
+Existing descriptor shard research/data-windows/fp-abci-visit-descriptors.json 9bb5144d14e5421ddeb61b33f62e5c996a10cbc52aa8af2bae4345e2975d6d49
+address type window_index candidate_index layout model_offset RELATIVE_count
+0x647a628 TokenInfo 828 853 d_344_8 1160 3
+0x6493458 UserState 1146 1251 n_64_8 3440 2
+0x6469d00 Action75 324 338 d_184_8 480 3
+0x6477c00 Vault 622 645 d_184_8 480 3
+0x6484920 BookOrder 873 907 d_272_8 840 3
+0x647a010 Clearinghouse 789 814 d_1296_8 160 3
+Six registered descriptors independently checked. No new registrations.
+$ nice -n 19 taskset -c 3 python3 -B -m unittest discover -s tests -p test_abci_inlined_root_rows_115.py -v
+test_child_identities_and_extra_models (test_abci_inlined_root_rows_115.InlinedRootRows.test_child_identities_and_extra_models) ... ok
+test_code_and_destination_mutations (test_abci_inlined_root_rows_115.InlinedRootRows.test_code_and_destination_mutations) ... ok
+test_complete_typed_tables_and_method_bindings (test_abci_inlined_root_rows_115.InlinedRootRows.test_complete_typed_tables_and_method_bindings) ... ok
+test_existing_descriptor_identities (test_abci_inlined_root_rows_115.InlinedRootRows.test_existing_descriptor_identities) ... ok
+test_layout_alias_and_source_controls (test_abci_inlined_root_rows_115.InlinedRootRows.test_layout_alias_and_source_controls) ... ok
+test_pinned_layout_inputs (test_abci_inlined_root_rows_115.InlinedRootRows.test_pinned_layout_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.513s
+
+OK
+Registry, descriptor evidence, typed Rust sources, retained records and binary excerpts unchanged. No local data shard.

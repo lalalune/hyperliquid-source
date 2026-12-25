@@ -1028,7 +1028,7 @@ fn invalid_vote_rejects_block_before_state_or_vote_mutation() {
 }
 
 #[test]
-fn daily_evm_archive_checks_final_tar_and_excludes_nested_markers() {
+fn daily_evm_archive_checks_final_tar_and_preserves_quoted_exclusion() {
     use std::ffi::OsStr;
 
     let dir = unique_tmp("daily-tar");
@@ -1051,7 +1051,7 @@ fn daily_evm_archive_checks_final_tar_and_excludes_nested_markers() {
     assert_eq!(
         cmd.get_args().collect::<Vec<_>>(),
         [
-            OsStr::new("--exclude=**/TAR_COMPLETE"),
+            OsStr::new("--exclude=\"**/TAR_COMPLETE\""),
             OsStr::new("-C"),
             checkpoint.as_os_str(),
             OsStr::new("-cf"),

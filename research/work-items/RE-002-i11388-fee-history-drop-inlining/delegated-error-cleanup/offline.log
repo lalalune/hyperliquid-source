@@ -1,0 +1,88 @@
+RE-002 #11388 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+FDE 0x13c8a0c 500000000cb438001c3581048f10000004e34203ff 0x5bdbf30 4239 2176d2f6645d3c52b814ada37a40cad002b1682fd7f51b3122f1ec29fd27119e
+FDE 0x13c8b70 6000000070b53800284d81048401000004134303ff 0x5bdd8a0 388 bbbcc385bce5db2b9ceebc1901bf52f74b4f501fccaa2f365b90a4a9abdf633b
+FDE 0x1166968 6000000068931200c0898801840100000483680eff 0x29ef330 388 42339a772e179d04fc388cc3081b1323db607c0f3a5db7c75d4c60163a4d5f9a
+5bdc8e1 0fb603               movzx eax, byte ptr [rbx]
+5bdc8e4 4883f824             cmp rax, 0x24
+5bdc8e8 7710                 ja 0x5bdc8fa
+5bdc8ea 48b90880200814000000 movabs rcx, 0x1408208008
+5bdc8f4 480fa3c1             bt rcx, rax
+5bdc8f8 7208                 jb 0x5bdc902
+5bdc8fa 4889df               mov rdi, rbx
+5bdc8fd e89e0f0000           call 0x5bdd8a0
+5bdc902 4c89f0               mov rax, r14
+5bdd8a0 4157                 push r15
+5bdd8a2 4156                 push r14
+5bdd8a4 53                   push rbx
+5bdd8a5 0fb607               movzx eax, byte ptr [rdi]
+5bdd8a8 4883f823             cmp rax, 0x23
+5bdd8ac 0f87e6000000         ja 0x5bdd998
+5bdd8b2 488d0d4b43d6fa       lea rcx, [rip - 0x529bcb5]
+5bdd8b9 48630481             movsxd rax, dword ptr [rcx + rax*4]
+5bdd8bd 4801c8               add rax, rcx
+5bdd8c0 ffe0                 jmp rax
+5bdd8c2 5b                   pop rbx
+5bdd8c3 415e                 pop r14
+5bdd8c5 415f                 pop r15
+5bdd8c7 c3                   ret
+5bdd8c8 488b7708             mov rsi, qword ptr [rdi + 8]
+5bdd8cc 4885f6               test rsi, rsi
+5bdd8cf 74f1                 je 0x5bdd8c2
+5bdd8d1 488b7f10             mov rdi, qword ptr [rdi + 0x10]
+5bdd8d5 31d2                 xor edx, edx
+5bdd8d7 5b                   pop rbx
+5bdd8d8 415e                 pop r14
+5bdd8da 415f                 pop r15
+5bdd8dc ff25be1b9000         jmp qword ptr [rip + 0x901bbe]
+5bdd982 488b7710             mov rsi, qword ptr [rdi + 0x10]
+5bdd986 4885f6               test rsi, rsi
+5bdd989 0f8433ffffff         je 0x5bdd8c2
+5bdd98f 488b7f18             mov rdi, qword ptr [rdi + 0x18]
+5bdd993 e93dffffff           jmp 0x5bdd8d5
+0x941c04 bebc2905bebc2905bebc2905ecbc2905bebc2905bebc2905bebc2905bebc2905bebc2905bebc2905bebc2905bebc2905bebc2905bebc2905bebc2905debc2905bebc2905bebc2905bebc2905bebc2905bebc2905c4bc2905bebc2905bebc2905bebc2905bebc2905bebc2905c4bc2905bebc2905c4bc2905c4bc29057ebd2905bebc2905bebc29052ebd2905bebc2905 [34, 34, 34, 80, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 66, 34, 34, 34, 34, 34, 40, 34, 34, 34, 34, 34, 40, 34, 40, 40, 226, 34, 34, 146, 34]
+0x600f64 eee33e02eee33e02eee33e021ce43e02eee33e02eee33e02eee33e02eee33e02eee33e02eee33e02eee33e02eee33e02eee33e02eee33e02eee33e020ee43e02eee33e02eee33e02eee33e02eee33e02eee33e02f4e33e02eee33e02eee33e02eee33e02eee33e02eee33e02f4e33e02eee33e02f4e33e02f4e33e02aee43e02eee33e02eee33e025ee43e02eee33e02 [34, 34, 34, 80, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 66, 34, 34, 34, 34, 34, 40, 34, 34, 34, 34, 34, 40, 34, 40, 40, 226, 34, 34, 146, 34]
+0x64df4a0 Container({'r_offset': 105772192, 'r_info': 8, 'r_info_sym': 0, 'r_info_type': 8, 'r_addend': 104193584})
+rustc 1.95.0 (59807616e 2026-04-14)
+0 return
+1 return
+2 return
+3 skip
+4 return
+5 return
+6 return
+7 return
+8 return
+9 return
+10 return
+11 return
+12 return
+13 return
+14 return
+15 skip
+16 return
+17 return
+18 return
+19 return
+20 return
+21 skip
+22 return
+23 return
+24 return
+25 return
+26 return
+27 skip
+28 return
+29 release 9223372036854775808 1 0
+30 release 9223372036854775808 1 0
+31 release 555 9223372036854775808 0
+32 return
+33 return
+34 skip
+35 return
+36 skip
+matched 592
+rejected bits (9, 0, 0)
+rejected entries (9, 1, 0)
+rejected 0x5bdd982 488b7708
+rejected 0x5bdd98f 488b7f10
+rejected 0x5bdd8cf 75f1

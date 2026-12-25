@@ -1,0 +1,219 @@
+{
+  "builds": {
+    "joins": {
+      "manifest": "harness/Cargo.toml",
+      "units": 4,
+      "flags": [
+        "--cfg=d0",
+        "--cfg=d1",
+        "--cfg=d3",
+        "--cfg=d5",
+        "--cfg=d6",
+        "--cfg=d8",
+        "--cfg=d9",
+        "--cfg=d11",
+        "--cfg=d12",
+        "--cfg=d15",
+        "--cfg=d16",
+        "--cfg=f0",
+        "--cfg=f4",
+        "--cfg=f5",
+        "--cfg=f6",
+        "--cfg=heavy",
+        "--cfg=w0",
+        "--cfg=w1",
+        "--cfg=w2",
+        "--cfg=w3",
+        "--cfg=w5",
+        "--cfg=w6",
+        "--cfg=w7"
+      ]
+    },
+    "fold": {
+      "manifest": "harness/Cargo.toml",
+      "units": 12,
+      "flags": [
+        "--cfg=d0",
+        "--cfg=d1",
+        "--cfg=d3",
+        "--cfg=d6",
+        "--cfg=d7",
+        "--cfg=d9",
+        "--cfg=d10",
+        "--cfg=d11",
+        "--cfg=d12",
+        "--cfg=d13",
+        "--cfg=d15",
+        "--cfg=d16",
+        "--cfg=f0",
+        "--cfg=f1",
+        "--cfg=f2",
+        "--cfg=f3",
+        "--cfg=f4",
+        "--cfg=f5",
+        "--cfg=f6",
+        "--cfg=f7",
+        "--cfg=g0",
+        "--cfg=g1",
+        "--cfg=g2",
+        "--cfg=heavy",
+        "--cfg=w0",
+        "--cfg=w1",
+        "--cfg=w3",
+        "--cfg=w4",
+        "--cfg=w7"
+      ]
+    },
+    "helpers": {
+      "manifest": "harness/Cargo.toml",
+      "units": 5,
+      "flags": [
+        "--cfg=d0",
+        "--cfg=d3",
+        "--cfg=d7",
+        "--cfg=d8",
+        "--cfg=d11",
+        "--cfg=d12",
+        "--cfg=d15",
+        "--cfg=d16",
+        "--cfg=d17",
+        "--cfg=f0",
+        "--cfg=f1",
+        "--cfg=f2",
+        "--cfg=f3",
+        "--cfg=f4",
+        "--cfg=f5",
+        "--cfg=f6",
+        "--cfg=f7",
+        "--cfg=g1",
+        "--cfg=g2",
+        "--cfg=w2",
+        "--cfg=w6",
+        "--cfg=w7"
+      ]
+    }
+  },
+  "auto_readme": {
+    "title": "rayon collects of 80-byte rows over registered users: joins, helpers and folder",
+    "issues": [
+      "#11389",
+      "#3929"
+    ],
+    "notes": "**What the node does here.** Two parallel collects (0x231e880 and 0x231ef30 take the lists) walk the 96-byte buckets of one `IndexMap<[u8; 20], _>`\n(key at +0x48) and keep the users that are in a map of the state. The two collects read states of different layout, the rest is the same source. Every collect has its own copy of three bodies, so there are three pairs: the\njoin closures 0x2956450 and 0x2959330, the bridge helpers 0x29fa060 and 0x29fb190, and the folders 0x24e59e0 and 0x24e63c0.\n\n**The folder.** For each bucket it reads the state through two references, looks the user up in the hybrid map at state +0x1440 (+0x8d0 in the second folder; first word i64::MIN: a B-tree\nwith 80-byte values; otherwise a sorted ring searched through 0x24c7950), and skips users that are missing. For the others it calls\n0x2f10640(out, state +0x1348 or +0x7d8, user, state +0x90, false), skips `None` (tag i64::MIN+2 at +0) and pushes an 80-byte row: the 20-byte user and the\n56-byte value at +0x18. The value owns heap data (drop 0x2312e20): two variants without data (tags i64::MIN and i64::MIN+1) and one with a string, a vector of\n88-byte parts and a word.\n\n**The helpers.** `bridge_producer_consumer::helper` over `IterProducer<Bucket<_, _>>`; the lists of the halves are joined in place and the empty\nrest is dropped through 0x2e4bdc0. The three-way test of `in_worker` (own registry, no worker, other registry) is inlined.\n\nObserved: offsets, strides, sizes, tags, call targets. Inferred: the names, the variant names and the meaning of the map.\n\n**Build devices, not claims about the node.** `user_rows.rs` holds six spellings of the same filter (`rows_a` to `rows_f`), of which some compile to equal code.\nOnly the split into codegen units decides the rest: `w*`, `f*`, `d*` are weights, fillers and extra users as in RE-002-node115-rayon-collect-joins, where most\nof the harness comes from. New is `glue.rs`: a long `#[inline]` filler that compiles to nothing, called from `rayon::iter::FilterMap` and from `rayon::iter::extend`.\nrustc merges the small units that share the most inlined items, so both modules end in one unit, away from `rayon::iter::plumbing`. The helper then calls\nthe `complete` of its folder with the whole folder in memory (0x229b990), as in the node. The stand-ins `view` and `views` exist to be called from another crate.\n"
+  },
+  "bindings": {
+    "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB[0-9A-Za-z]*_8VecDequeTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_6RecordEE16binary_search_byNCNvMs_B[0-9A-Za-z]*_INtB[0-9A-Za-z]*_5L1MapB[0-9A-Za-z]*_B[0-9A-Za-z]*_E5has_a0ECs[0-9A-Za-z]+_15rayon_user_rows(\\.llvm\\.\\d+)?$": "0x24c7950",
+    "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+    "^_ZN10user_state4view17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2f10640",
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5963030",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEECs[0-9A-Za-z]+_15rayon_user_rows(\\.llvm\\.\\d+)?$": "0x2312e20",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+    "^_RNvMs4_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB[0-9A-Za-z]*_6WorkerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE6resizeCs[0-9A-Za-z]+_15rayon_user_rows(\\.llvm\\.\\d+)?$": "0x2d0ecc0",
+    "^_RNvMs4_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB[0-9A-Za-z]*_6WorkerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE3popCs[0-9A-Za-z]+_15rayon_user_rows(\\.llvm\\.\\d+)?$": "0x2d0eb60",
+    "^_RNvMs8_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB[0-9A-Za-z]*_7StealerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE5stealCs[0-9A-Za-z]+_15rayon_user_rows(\\.llvm\\.\\d+)?$": "0x2d0eef0",
+    "^_ZN10rayon_core6unwind16resume_unwinding17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbebc0",
+    "^_RNvXs7_NtNtCs[0-9A-Za-z]+_5alloc11collections11linked_listINtB[0-9A-Za-z]*_10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_15rayon_user_rows(\\.llvm\\.\\d+)?$": "0x2e4bdc0",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_ZN10rayon_core5sleep5Sleep16wake_any_threads17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bc0d90",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+    "^_ZN10rayon_core8registry12WorkerThread15wait_until_cold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbbb60",
+    "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+    "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+    "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_mul_overflow(\\.llvm\\.\\d+)?$": "0x1681dc0",
+    "^_RNvCs[0-9A-Za-z]+_7___rustc20___rust_panic_cleanup(\\.llvm\\.\\d+)?$": "0x5bb19f0",
+    "^_RNvNtNtCs[0-9A-Za-z]+_3std9panicking11panic_count18GLOB[0-9A-Za-z]*_PANIC_COUNT(\\.llvm\\.\\d+)?$": "0x6500090",
+    "^_RNvNCNKNvNtNtCs[0-9A-Za-z]+_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL(\\.llvm\\.\\d+)?$": "tls:-1120",
+    "^_ZN10rayon_core4join23join_recover_from_panic17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bc0aa0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB[0-9A-Za-z]*_4cell10UnsafeCellINtNtCs[0-9A-Za-z]+_10rayon_core3job9JobResultINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEEEEEECs[0-9A-Za-z]+_15rayon_user_rows(\\.llvm\\.\\d+)?$": "0x29e9070",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10rayon_core3job8StackJobNtNtB[0-9A-Za-z]*_5latch9SpinLatchNCINvNvNtB[0-9A-Za-z]*_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEEENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketB[0-9A-Za-z]*_NtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEEs_0E0B[0-9A-Za-z]*_EEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x29e22d0",
+    "^_RNvXs0_NtNtCs[0-9A-Za-z]+_5rayon4iter6extendINtB[0-9A-Za-z]*_13ListVecFolderTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEEINtNtB[0-9A-Za-z]*_8plumbing6FolderB[0-9A-Za-z]*_E8completeCs[0-9A-Za-z]+_15rayon_user_rows(\\.llvm\\.\\d+)?$": "0x229b990",
+    "^_ZN4core3ops8function6FnOnce9call_once17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbd780",
+    "^_ZN10rayon_core8registry15global_registry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbc210",
+    "^_ZN10rayon_core8registry19WORKER_THREAD_STATE29_\\$u7b\\$\\$u7b\\$constant\\$u7d\\$\\$u7d\\$28_\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$23__RUST_STD_INTERNAL_VAL17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "tls:-1160",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEEEECs[0-9A-Za-z]+_15rayon_user_rows(\\.llvm\\.\\d+)?$": "0x2e4bdc0",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80"
+  },
+  "cases": [
+    {
+      "address": "0x24e59e0",
+      "build": "fold",
+      "symbol": "^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter10filter_map15FilterMapFolderINtNtB[0-9A-Za-z]*_6extend13ListVecFolderTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEENCNvNtCs[0-9A-Za-z]+_15rayon_user_rows9user_rows6rows_a0EINtNtB[0-9A-Za-z]*_8plumbing6FolderTRB[0-9A-Za-z]*_RNtNtB[0-9A-Za-z]*_4rows9UserStateEE12consume_iterINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtB[0-9A-Za-z]*_5slice4iter4IterINtCs[0-9A-Za-z]+_8indexmap6BucketB[0-9A-Za-z]*_B[0-9A-Za-z]*_EERNvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$",
+      "component": "foundation",
+      "label": "<rayon::iter::filter_map::FilterMapFolder<rayon::iter::extend::ListVecFolder<(user_state::User, user_state::View)>, rayon_user_rows::user_rows::rows_a::{closure#0}> as ra [stand-in type arguments]",
+      "dependency": "vendored-crates",
+      "bindings": {
+        "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_5rayon4iter6extend13ListVecFolderTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEEECs[0-9A-Za-z]+_15rayon_user_rows(\\.llvm\\.\\d+)?$": [
+          "0x22ff4c0",
+          "0x24abe30"
+        ]
+      }
+    },
+    {
+      "address": "0x24e63c0",
+      "build": "fold",
+      "symbol": "^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter10filter_map15FilterMapFolderINtNtB[0-9A-Za-z]*_6extend13ListVecFolderTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEENCNvNtCs[0-9A-Za-z]+_15rayon_user_rows9user_rows6rows_b0EINtNtB[0-9A-Za-z]*_8plumbing6FolderTRB[0-9A-Za-z]*_RNtNtB[0-9A-Za-z]*_4rows9UserStateEE12consume_iterINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtB[0-9A-Za-z]*_5slice4iter4IterINtCs[0-9A-Za-z]+_8indexmap6BucketB[0-9A-Za-z]*_B[0-9A-Za-z]*_EERNvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$",
+      "component": "foundation",
+      "label": "<rayon::iter::filter_map::FilterMapFolder<rayon::iter::extend::ListVecFolder<(user_state::User, user_state::View)>, rayon_user_rows::user_rows::rows_b::{closure#0}> as ra [stand-in type arguments]",
+      "dependency": "vendored-crates",
+      "bindings": {
+        "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_5rayon4iter6extend13ListVecFolderTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEEECs[0-9A-Za-z]+_15rayon_user_rows(\\.llvm\\.\\d+)?$": [
+          "0x22ff4c0",
+          "0x24abe30"
+        ]
+      }
+    },
+    {
+      "address": "0x2956450",
+      "build": "joins",
+      "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_10user_state4UserNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEE0NCB[0-9A-Za-z]*_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTB[0-9A-Za-z]*_NtB[0-9A-Za-z]*_4ViewEEEB[0-9A-Za-z]*_E0B[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$",
+      "component": "foundation",
+      "label": "rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<indexmap::Bucket<user_state::User, rayon_user_rows::ro [stand-in type arguments]",
+      "dependency": "vendored-crates",
+      "bindings": {
+        "^_RNvXs2_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB[0-9A-Za-z]*_8StackJobNtNtB[0-9A-Za-z]*_5latch9SpinLatchNCINvNvNtB[0-9A-Za-z]*_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEEENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketB[0-9A-Za-z]*_NtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEEs_0E0B[0-9A-Za-z]*_ENtB[0-9A-Za-z]*_3Job7executeB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x2a129f0",
+        "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_10user_state4UserNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x29fb190"
+      }
+    },
+    {
+      "address": "0x2959330",
+      "build": "joins",
+      "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_10user_state4UserNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEE0NCB[0-9A-Za-z]*_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTB[0-9A-Za-z]*_NtB[0-9A-Za-z]*_4ViewEEEB[0-9A-Za-z]*_E0B[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$",
+      "component": "foundation",
+      "label": "rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<indexmap::Bucket<user_state::User, rayon_user_rows::ro [stand-in type arguments]",
+      "dependency": "vendored-crates",
+      "bindings": {
+        "^_RNvXs2_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB[0-9A-Za-z]*_8StackJobNtNtB[0-9A-Za-z]*_5latch9SpinLatchNCINvNvNtB[0-9A-Za-z]*_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEEENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketB[0-9A-Za-z]*_NtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEEs_0E0B[0-9A-Za-z]*_ENtB[0-9A-Za-z]*_3Job7executeB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x2a13dc0",
+        "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_10user_state4UserNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x29fa060"
+      }
+    },
+    {
+      "address": "0x29fa060",
+      "build": "helpers",
+      "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_10user_state4UserNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$",
+      "component": "foundation",
+      "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<indexmap::Bucket<user_state::User, rayon_user_rows::rows::UserState>>, rayon::iter::m [stand-in type arguments]",
+      "dependency": "vendored-crates",
+      "bindings": {
+        "^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter10filter_map15FilterMapFolderINtNtB[0-9A-Za-z]*_6extend13ListVecFolderTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEENCNvNtCs[0-9A-Za-z]+_15rayon_user_rows9user_rows6rows_a0EINtNtB[0-9A-Za-z]*_8plumbing6FolderTRB[0-9A-Za-z]*_RNtNtB[0-9A-Za-z]*_4rows9UserStateEE12consume_iterINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtB[0-9A-Za-z]*_5slice4iter4IterINtCs[0-9A-Za-z]+_8indexmap6BucketB[0-9A-Za-z]*_B[0-9A-Za-z]*_EERNvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x24e59e0",
+        "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_10user_state4UserNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEE0NCB[0-9A-Za-z]*_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTB[0-9A-Za-z]*_NtB[0-9A-Za-z]*_4ViewEEEB[0-9A-Za-z]*_E0B[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x2959330",
+        "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB[0-9A-Za-z]*_8Registry14in_worker_coldNCINvNtB[0-9A-Za-z]*_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_10user_state4UserNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEE0NCB[0-9A-Za-z]*_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTB[0-9A-Za-z]*_NtB[0-9A-Za-z]*_4ViewEEEB[0-9A-Za-z]*_E0TB[0-9A-Za-z]*_B[0-9A-Za-z]*_EEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x295a660",
+        "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB[0-9A-Za-z]*_8Registry15in_worker_crossNCINvNtB[0-9A-Za-z]*_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_10user_state4UserNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEE0NCB[0-9A-Za-z]*_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTB[0-9A-Za-z]*_NtB[0-9A-Za-z]*_4ViewEEEB[0-9A-Za-z]*_E0TB[0-9A-Za-z]*_B[0-9A-Za-z]*_EEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x295db00"
+      }
+    },
+    {
+      "address": "0x29fb190",
+      "build": "helpers",
+      "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_10user_state4UserNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$",
+      "component": "foundation",
+      "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<indexmap::Bucket<user_state::User, rayon_user_rows::rows::UserState>>, rayon::iter::m [stand-in type arguments]",
+      "dependency": "vendored-crates",
+      "bindings": {
+        "^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter10filter_map15FilterMapFolderINtNtB[0-9A-Za-z]*_6extend13ListVecFolderTNtCs[0-9A-Za-z]+_10user_state4UserNtB[0-9A-Za-z]*_4ViewEENCNvNtCs[0-9A-Za-z]+_15rayon_user_rows9user_rows6rows_a0EINtNtB[0-9A-Za-z]*_8plumbing6FolderTRB[0-9A-Za-z]*_RNtNtB[0-9A-Za-z]*_4rows9UserStateEE12consume_iterINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtB[0-9A-Za-z]*_5slice4iter4IterINtCs[0-9A-Za-z]+_8indexmap6BucketB[0-9A-Za-z]*_B[0-9A-Za-z]*_EERNvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x24e63c0",
+        "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_10user_state4UserNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEE0NCB[0-9A-Za-z]*_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTB[0-9A-Za-z]*_NtB[0-9A-Za-z]*_4ViewEEEB[0-9A-Za-z]*_E0B[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x2956450",
+        "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB[0-9A-Za-z]*_8Registry14in_worker_coldNCINvNtB[0-9A-Za-z]*_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_10user_state4UserNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEE0NCB[0-9A-Za-z]*_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTB[0-9A-Za-z]*_NtB[0-9A-Za-z]*_4ViewEEEB[0-9A-Za-z]*_E0TB[0-9A-Za-z]*_B[0-9A-Za-z]*_EEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x295bde0",
+        "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB[0-9A-Za-z]*_8Registry15in_worker_crossNCINvNtB[0-9A-Za-z]*_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB[0-9A-Za-z]*_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_10user_state4UserNtNtCs[0-9A-Za-z]+_15rayon_user_rows4rows9UserStateEEINtNtB[0-9A-Za-z]*_3map11MapConsumerINtNtB[0-9A-Za-z]*_10filter_map17FilterMapConsumerNtNtB[0-9A-Za-z]*_6extend15ListVecConsumerNCNvNtB[0-9A-Za-z]*_9user_rows6rows_a0ENvMs0_B[0-9A-Za-z]*_B[0-9A-Za-z]*_4refsEE0NCB[0-9A-Za-z]*_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB[0-9A-Za-z]*_3vec3VecTB[0-9A-Za-z]*_NtB[0-9A-Za-z]*_4ViewEEEB[0-9A-Za-z]*_E0TB[0-9A-Za-z]*_B[0-9A-Za-z]*_EEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x295cb40"
+      }
+    }
+  ]
+}

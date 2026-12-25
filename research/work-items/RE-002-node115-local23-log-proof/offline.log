@@ -1,0 +1,46 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+literal b'z_vendor/log/' 0
+literal b'z_vendor/log4rs/' 7
+literal b'z_forks/log/' 0
+literal b'add_cert error: ' 0
+vendor 24 52e77aaa79349940a92b9f85b068e7eafdbaa54a046b8f459bdc5633d2e4363c
+native-tls 0.2.12 -> log 0.4.35 default
+rustc 1.95.0 (59807616e 2026-04-14)
+alloc True set_boxed_logger True
+alloc False set_boxed_logger False
+R_X86_64_64 0 addend 0 OFF
+R_X86_64_64 16 addend 0 ERROR
+R_X86_64_64 32 addend 0 WARN
+R_X86_64_64 48 addend 4 INFO
+R_X86_64_64 64 addend 0 DEBUG
+R_X86_64_64 80 addend 0 TRACE
+Display raw 4889f0488b0f48c1e104488b1500000000488b340a488b540a084889c7ff2500000000 2077ebf6a7f8bf81bc957d43b5eff78d1337858d8893267f65444b6dae805475
+LOG_LEVEL_NAMES raw 000000000000000003000000000000000000000000000000050000000000000000000000000000000400000000000000000000000000000004000000000000000000000000000000050000000000000000000000000000000500000000000000
+FDE 0xefc43c 0x4735b00 35
+FDE 0x12c3724 0x47385a0 2543
+FDE 0x12c34d0 0x47359e0 233
+registered set_boxed_logger 567233ef292544494bc7473c616ed3e0d531c45560f98a860ab6d9115e3163aa
+0x4735b00 source 2077ebf6a7f8bf81bc957d43b5eff78d1337858d8893267f65444b6dae805475 target b61a8ccd3edb6eeb90315fc4af2730f4d9fab0e24397bf2189ebb1870d7eeef5 diff count 8
+formatter offsets [13, 14, 15, 16, 31, 32, 33, 34]
+0x47385a0 source f12c2bae040ed41c76e907bc6c0fd9a000a2418db18238ab02fab1766b88efa1 target 664381319716407a0bb6ba5112c3e48495752fd9e923ffa21af002c3adfe6e45 diff count 248
+caller diff offsets sha256(u16le) 101de53fb5651b83b5ebe9a1f91be61517af1d910557f81dd62af4edbadd10f2
+relro 0x64944c0 string VAs 0x7dede0 0x7dede3 0x45a208 0x45a09c 0x7dede8 0x7deded
+FDE 0xcc2ec0 0x167fa70 1065
+Formatter::pad 6e5c443fec1c623515213c1faa9263a6b69cec8245df984221aceffd3bd7376a
+R_X86_64_GOTPCREL 13 -4 0x64eaf00 -> 0x64944c0
+R_X86_64_GOTPCREL 31 -4 0x64df720 -> 0x167fa70
+Display linked 4889f0488b0f48c1e104488b15ef53db01488b340a488b540a084889c7ff25fd9bda01 35/35
+case 1 0x7defa0 -> 0x4738936 callback GOT 0x64eaef8 join 0x4738979
+0x4738936 mov rax, qword ptr [r12 + 0x30]
+0x473893b mov qword ptr [rsp + 8], rax
+0x4738940 lea rax, [rsp + 8]
+0x4738945 mov qword ptr [rsp + 0x20], rax
+0x473894a mov rax, qword ptr [rip + 0x1db25a7]
+0x4738951 jmp 0x4738979
+0x4738979 mov qword ptr [rsp + 0x28], rax
+0x473897e lea rsi, [rip - 0x42fd12e]
+0x4738985 lea rdx, [rsp + 0x20]
+0x473898a mov rdi, r14
+0x473898d call qword ptr [rbx + 0x48]
+caller field a725db01 4/4
+rejected ERROR->DEBUG and callback bit flip -> 0x64944c0

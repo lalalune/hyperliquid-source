@@ -1,0 +1,36 @@
+{
+ "builds": {
+  "main-u6": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6
+  }
+ },
+ "auto_readme": {
+  "title": "Split of signed balance changes into two maps (0x3f10c10)",
+  "issues": "#3916",
+  "notes": "`0x3f10c10` (703 bytes) takes a map of signed changes and a second map by value and returns a pair of maps.\n\nObserved in the node code:\n\n* result pointer in rdi, two maps of 0x20 bytes in rsi and rdx, the result is 0x40 bytes: a new map at +0x00, the second argument moved to +0x20. The first argument is dropped at the end;\n* both forms of the map are read: ring (capacity word, pointer, head, length; rows of 0x10 bytes) and tree (tag i64::MIN);\n* a change of zero is skipped. A negative change x is inserted into the new map with the same key and the value -x, where i64::MIN gives i64::MAX (`cmove`);\n* a positive change is multiplied by 100 without sign; an overflow skips the row. The product is added to the value of the key in the second map (entry 0x3cd0da0, or_default 0x3f14f20). An overflowing sum is reported through 0x4524e40 with location l1/src/qtys/mod.rs:835:1 and gives u64::MAX.\n\nInferred: all names, that the keys are tokens and the values amounts, and that the factor 100 converts between two units. The value types of the maps are 8-byte stand-ins.\n\nWhat decided the match: the rows are visited with `iter().for_each(closure)` with early returns in the closure. A `for` loop with the same body compiles to a second and third copy of the loop head (`cmp rdi, 2`), because its common latch block stands elsewhere. The product uses `overflowing_mul` and an `if`; `checked_mul` marks the overflow as unlikely and changes the register of the factor.\n\nBuild devices (not claims about the node): 6 codegen units; the `Filler` functions that give four units weight; the functions `rows`, `last_key`, `total`, `tree_rows`, `tree_pairs`, `drops` and `keep` as further users of the maps, so that the tree iterator, the lookup and the drop glue stay out of line; `inline(never)` on the map methods that the node calls; the crate `base` with a stand-in for the overflow report."
+ },
+ "bindings": {
+  "^_RNvMs_NtCs[0-9A-Za-z]+_20balance_change_split6l1_mapINtB4_5L1MapyNtB6_5TakenE6insertB6_(\\.llvm\\.\\d+)?$": "0x3cde300",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IteryxENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_20balance_change_split(\\.llvm\\.\\d+)?$": "0x37c3750",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_20balance_change_split6l1_mapINtB4_5L1MapyNtB6_3WeiE5entryB6_(\\.llvm\\.\\d+)?$": "0x3cd0da0",
+  "^_RNvMs2_NtCs[0-9A-Za-z]+_20balance_change_split6l1_mapINtB5_5EntryyNtB7_3WeiE10or_defaultB7_(\\.llvm\\.\\d+)?$": "0x3f14f20",
+  "^_ZN4base14overflow_event17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapyxENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_20balance_change_split(\\.llvm\\.\\d+)?$": "0x39340c0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_20balance_change_split6l1_map5L1MapyNtBL_5TakenEEBL_(\\.llvm\\.\\d+)?$": "0x3f25ec0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_20balance_change_split6l1_map5L1MapyNtBL_3WeiEEBL_(\\.llvm\\.\\d+)?$": "0x3f461b0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_20balance_change_split6l1_map5L1MapyxEEBL_(\\.llvm\\.\\d+)?$": "0x3f267c0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x3f10c10",
+   "build": "main-u6",
+   "symbol": "^_RNvMs0_Cs[0-9A-Za-z]+_20balance_change_splitNtB5_7Changes5split(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "Split of signed balance changes into two maps (0x3f10c10) [probe names]"
+  }
+ ]
+}

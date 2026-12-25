@@ -5,19 +5,20 @@
   "target_artifact": "artifacts/node/115/hl-node",
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "offline_build": {
-    "source_commit": "cb67a97b623df277f9126af5a05d02b759f52aa9",
+    "source_commit": "0b5f178f3a7ba3b4f90f0099476e81cb0bdd766a",
     "manifest": "src/hl-node/Cargo.toml",
     "lockfile": "src/hl-node/Cargo.lock",
     "empty_cargo_home": true,
-    "locked_packages": 442,
+    "locked_packages": 443,
     "remote_sources": 0,
-    "build_seconds": 451,
-    "test_build_seconds": 119,
-    "test_seconds": 41,
-    "test_binaries": 121,
-    "tests_passed": 881,
+    "build_seconds": 898,
+    "test_build_seconds": null,
+    "test_seconds": 80,
+    "test_binaries": 146,
+    "tests_passed": 1093,
     "tests_failed": 0,
-    "tests_ignored": 0
+    "tests_ignored": 0,
+    "test_build_note": "stopped by a one-hour job limit, then resumed in the same target directory; the resumed part took 558 s"
   },
   "elf_provenance": {
     "target": {
@@ -49,8 +50,8 @@
       ]
     },
     "rebuilt": {
-      "sha256": "0cd951fe3dd2a531313bd2e2558815e39d4c54f4ab5467bc8e216352e033ce27",
-      "size_bytes": 26052216,
+      "sha256": "c2d4cb5275a1e2e8ca391017dc0b9d04bd7d1c536e3bd2193d84464745d268a7",
+      "size_bytes": 22750120,
       "pie_et_dyn": true,
       "em_x86_64": true,
       "pt_interp": true,
@@ -68,7 +69,7 @@
         "libc.so.6",
         "ld-linux-x86-64.so.2"
       ],
-      "text_bytes": 16129554,
+      "text_bytes": 17804032,
       "comments": [
         "rustc version 1.95.0 (59807616e 2026-04-14)",
         "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",

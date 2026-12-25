@@ -187,7 +187,8 @@ class ShardAllocator:
 
     arena_allocate(member_offset, size, quantum, logger) models
     0x605d7b0; refresh_shard(obj) models 0x605e170; post_direct(obj)
-    models 0x5f07200. Snapshot/member fields are plain integers.
+    models 0x5f07200 and defaults to its body, the snapshot refresh
+    (0x5f07204..0x5f07227). Snapshot/member fields are plain integers.
     """
 
     def __init__(self, field40=0, shards=None, arena_allocate=None,
@@ -202,7 +203,7 @@ class ShardAllocator:
         self.refresh_shard = refresh_shard if refresh_shard \
             is not None else (lambda obj: 0)
         self.post_direct = post_direct if post_direct \
-            is not None else (lambda obj: None)
+            is not None else ShardAllocator._refresh_snapshots
         # Member-arena fields (this + 0x930 / + 0x940 / + 0x918).
         self.member_remaining = 0
         self.member_940 = 0
@@ -252,7 +253,13 @@ class ShardAllocator:
                 "allocated block")
             self.calls.append(("arena", 0x60, rounded, quantum, logger))
             self._refresh_snapshots()
-        except Exception:
+        except Terminate:
+            raise
+        except BaseException:
+            # The global-lock cleanup pad runs on every unwind,
+            # not only Exception subclasses: a KeyboardInterrupt
+            # or SystemExit from the arena callee left the global
+            # lock held for good. Terminate still bypasses it.
             self.global_locked = False
             raise
         self.global_locked = False
@@ -278,7 +285,12 @@ class ShardAllocator:
             raise ValueError("shard lock must be held on entry")
         try:
             return self._allocate_shard_locked(shard, size, logger)
-        except Exception:
+        except Terminate:
+            # 0x5f11b70 has no call-site entry: no cleanup runs,
+            # so both locks stay exactly as the terminate left
+            # them (pinned by the post-direct test below).
+            raise
+        except BaseException:
             shard.locked = False
             raise
 
@@ -319,12 +331,17 @@ class ShardAllocator:
                         0x60, size, 0, logger),
                     "allocated block")
                 self.calls.append(("arena", 0x60, size, 0, logger))
-                self.snap_remaining = snap_remaining
                 # The window never stores the gate fields; the arena
                 # callee does (+0x8a8 at 0x605d40f), so its values stay.
+                # Nor does this arm store +0x958 (0x5f11b55..0x5f11b81):
+                # only the post-direct callee writes it.
                 try:
                     self.post_direct(self)
-                except Exception as error:
+                except BaseException as error:
+                    # No call-site entry at 0x5f11b70: an exception
+                    # leaving this callee terminates instead of
+                    # unwinding, BaseException included, so the
+                    # cleanup pads below never run for it.
                     raise Terminate("0x5f11b70") from error
                 self.calls.append(("post_direct",))
                 self.global_locked = False
@@ -339,7 +356,9 @@ class ShardAllocator:
             # rewrote a member field to a bad spelling refuses
             # with the shard and snapshots untouched.
             self._refresh_snapshots()
-        except Exception:
+        except Terminate:
+            raise
+        except BaseException:
             self.global_locked = False
             raise
         shard.cursor = block

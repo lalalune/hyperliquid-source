@@ -7,7 +7,7 @@
 use std::net::{IpAddr, Ipv4Addr};
 
 use global_constants::ChainName;
-use info_api::handler::{InfoApiServer, InfoStateSnapshot};
+use info_api::handler::{InfoApiServer, InfoStateSnapshot, PerpMetaEntry};
 use info_api::response::extended::{ActiveAssetDataSnapshot, ActiveLeverage};
 use info_api::response::wire_amount;
 
@@ -89,6 +89,21 @@ fn post(snap: InfoStateSnapshot, user: &[u8; 20], coin_json: &str) -> String {
     out.body
 }
 
+/// #115 resolves the coin before it writes a reply (`0x2b7ca30`: DEX lookup `0x446af70`, coin
+/// lookup `0x421a8b0`), so its DEX must list it.
+fn list_coin(snap: &mut InfoStateSnapshot, coin: &str) {
+    if let Some((dex, _)) = coin.split_once(':') {
+        snap.perp_dexs.push(dex.to_string());
+        snap.perp_dex_coins
+            .insert(dex.to_string(), vec![coin.to_string()]);
+        return;
+    }
+    snap.perp_universe.push(PerpMetaEntry {
+        name: coin.to_string(),
+        ..PerpMetaEntry::default()
+    });
+}
+
 /// Every arm-13 reply equals the info-api writer and the handler, byte for byte.
 #[test]
 fn node115_active_asset_data_matches_writer_and_handler() {
@@ -102,6 +117,7 @@ fn node115_active_asset_data_matches_writer_and_handler() {
             case.label
         );
         let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+        list_coin(&mut snap, &case.coin);
         snap.active_asset_data
             .insert((case.user, case.coin.clone()), case.data.clone());
         assert_eq!(
@@ -120,6 +136,7 @@ fn node115_default_payload_is_the_handler_default() {
     let cases = cases();
     let default = cases.iter().find(|c| c.label == "default").unwrap();
     assert_eq!(default.data, ActiveAssetDataSnapshot::default());
-    let snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+    let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+    list_coin(&mut snap, "BTC");
     assert_eq!(post(snap, &default.user, "BTC"), default.node);
 }

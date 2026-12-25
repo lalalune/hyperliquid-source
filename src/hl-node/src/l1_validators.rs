@@ -20,6 +20,7 @@ use global_constants::ChainName;
 use node115_staking::{EpochSnapshot, ValidatorEntry};
 use node115_staking::snapshot_publication::{Member, Members, Moment, Snapshot, Store};
 
+use crate::cum_ledger::{Move, Moves};
 use crate::ledgers::{put, take};
 
 const TAG_MISSING_EPOCH: u16 = 0x9b;
@@ -91,6 +92,20 @@ fn moment((packed_date, (seconds, nanos)): MomentRow) -> Moment {
 }
 
 impl L1Validators {
+    /// Whether `address` is or was a validator, a signer or a delegator of a snapshot, or votes on deposits.
+    pub(crate) fn mentions(&self, address: &Address) -> bool {
+        let named = |members: &Members<Profile>| {
+            members.values().any(|member| {
+                let Profile { cold, stakes } = &member.other;
+                member.signer == *address || cold == address || stakes.contains_key(address)
+            })
+        };
+        self.members.contains(address)
+            || self.store.as_ref().is_some_and(|store| {
+                named(&store.active) || store.history.values().any(|snapshot| named(&snapshot.members))
+            })
+    }
+
     /// All zero bytes for the default.
     pub(crate) fn encode(&self) -> Vec<u8> {
         let mut out = Vec::new();
@@ -244,6 +259,7 @@ pub(crate) fn vote(
     bridge: &mut Bridge2State,
     house: &mut PerpDexClearinghouse,
     spot: &SpotClearinghouse,
+    moves: &mut Moves,
     now: BlockClock,
     signer: Address,
     Request { vote, by_member }: Request,
@@ -283,6 +299,8 @@ pub(crate) fn vote(
     let usd = i64::try_from(usd).expect("a deposit fits");
     let balance = &mut accounts.entry(user).or_default().cross_balance;
     *balance = balance.saturating_add(usd);
+    // `0x2c0129b`
+    moves.push(Move::Usd(user, usd));
     Ok(())
 }
 

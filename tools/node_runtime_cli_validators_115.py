@@ -55,7 +55,7 @@ class Image:
 
     def __init__(self, data):
         self.data = data
-        self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['flags'] & 2 and s['size']]
+        self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s.get('flags', 2) & 2 and s['size']]
         self.relative = {}
         for s in elf_index.sections(data):
             if s['name'] == '.rela.dyn':
@@ -453,6 +453,10 @@ class Emu:
                 self.setr(reg, size, rex, v)
             return
         if op == 0x90:
+            if rex & 1:
+                a, b_val = self.getr(0, w, rex), self.getr(8, w, rex)
+                self.setr(0, w, rex, b_val)
+                self.setr(8, w, rex, a)
             self.ip = p
             return
         if 0xb0 <= op <= 0xb7:
@@ -490,14 +494,15 @@ class Emu:
             if cnt:
                 if kind == 4:
                     res = (cur << cnt) & m
-                    self.cf = (cur >> (8 * w - cnt)) & 1
+                    self.cf = (cur >> (8 * w - cnt)) & 1 if cnt <= 8 * w else 0
                 elif kind == 5:
                     res = cur >> cnt
-                    self.cf = (cur >> (cnt - 1)) & 1
+                    self.cf = (cur >> (cnt - 1)) & 1 if cnt <= 8 * w else 0
                 else:
                     raise Unsupported('shift kind %d' % kind)
                 self.szp(res, w)
-                self.of = 0
+                if cnt == 1:
+                    self.of = ((res >> (8 * w - 1)) & 1) ^ self.cf if kind == 4 else (cur >> (8 * w - 1)) & 1
                 if rm[0] == 'r':
                     self.setr(rm[1], w, rex, res)
                 else:

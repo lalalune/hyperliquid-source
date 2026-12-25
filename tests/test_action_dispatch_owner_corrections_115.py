@@ -75,5 +75,20 @@ class ActionDispatchOwnerCorrections(unittest.TestCase):
             corrections.check_std(self.found, records)
 
 
+    def test_drop_copy_records_match_the_target(self):
+        corrections.check_drops(self.found, self.records)
+
+    def test_drop_copy_old_owner_is_rejected(self):
+        found = copy.deepcopy(self.found)
+        found["drop_copies"][0]["registered"] = "action-dispatch"
+        with self.assertRaisesRegex(ValueError, "registered for action-dispatch"):
+            corrections.check_drops(found, self.records)
+
+    def test_drop_copy_foreign_callee_is_rejected(self):
+        found = copy.deepcopy(self.found)
+        found["drop_copies"][0]["callees"][-1]["registered"] = "exchange"
+        with self.assertRaisesRegex(ValueError, "first-party callees registered"):
+            corrections.check_drops(found, self.records)
+
 if __name__ == "__main__":
     unittest.main()

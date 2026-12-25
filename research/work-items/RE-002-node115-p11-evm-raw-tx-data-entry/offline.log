@@ -1,0 +1,28 @@
+$ python3 -B research/work-items/RE-002-node115-p11-evm-raw-tx-data-entry/verify.py --write
+RE-002-node115-p11-evm-raw-tx-data-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+rejected opcode +0 - difference outside relocation fields at [0]
+rejected target +100 - difference outside relocation fields at [100]
+rejected target +3 - difference outside relocation fields at [3]
+rejected short - extent
+rejected body against the caller prefix - difference outside relocation fields at [0, 1, 2, 3]
+rejected missing relocations - difference outside relocation fields at [106, 107, 108, 109]
+rejected wrong addend - relocation kind at +106
+0x25aeb00 595 B: 542 raw equal, 535/535 outside 15 relocation fields equal
+   +106 type 4 serde_json::ser::format_escaped_str_contents::<&mut alloc::vec::Vec<u8>, serde_json::ser::CompactFormatter> -> 0x25bf330
+   +184 type 4 const_hex::encode_inner::<false, true> -> 0x2a315b0
+   +236 type 4 serde_json::ser::format_escaped_str_contents::<&mut alloc::vec::Vec<u8>, serde_json::ser::CompactFormatter> -> 0x25bf330
+   +284 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +308 type 2 anon.e66c1927a991a83c53791bd700b5899f.21.llvm.2472423290764665115 -> 0x5f2167 (.rodata)
+   +315 type 2 anon.e66c1927a991a83c53791bd700b5899f.32.llvm.2472423290764665115 -> 0x6433b98 (.data.rel.ro)
+   +326 type 9 core::panicking::panic -> GOT 0x64df730 -> 0x1680e60
+   +359 type 4 <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global> -> 0x231e050
+   +398 type 4 <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global> -> 0x231e050
+   +431 type 4 <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global> -> 0x231e050
+   +464 type 4 <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global> -> 0x231e050
+   +497 type 4 <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global> -> 0x231e050
+   +542 type 4 <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global> -> 0x231e050
+   +583 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +591 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+ok 1 windows 595 bytes

@@ -1,0 +1,9 @@
+[workspace]
+members = ["deps", "nrl_rec", "nrl_timed", "inlined_rec", "inlined_timed"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+overflow-checks = true

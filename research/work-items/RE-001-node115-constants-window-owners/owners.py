@@ -1,4 +1,4 @@
-"""Owner evidence for six windows that were registered as constants (issue 3909).
+"""Owner evidence for nine windows that were registered as constants (issue 3909).
 
 Static only: node 115 is read as data and never executed.
 
@@ -27,6 +27,8 @@ POOLS = (0x642D150, 0x6479BE0, 0x64A7C68)
 VISITORS = (0x22E20D0, 0x3D47CB0, 0x535BEE0)
 ORACLE_DISPLAY = 0x3D66320
 ORACLE_ROWS = 0x3DB4E40
+PRICE_KEYS = (0x25D67B0, 0x3671210, 0x50BC2B0)  # MessagePack Serialize of ReferenceOracleKey
+KIND_SERIALIZERS = (0x22E3810, 0x3D4D420, 0x5361090)
 BASE_HELPERS = (0x15474D0, 0x154AA00, 0x1568D80)
 
 
@@ -88,6 +90,15 @@ class Node:
                     branch.append(i.operands[0].imm)
             self.cache[start] = (rip, branch)
         return self.cache[start]
+
+    def written_names(self, start):
+        """Which of NAMES one FDE stores as immediate operands (MessagePack writers hold short names inline)."""
+        s, e = self.fde(start)
+        text = b""
+        for i in self.md.disasm(self.d[self.off(s):self.off(e)], s):
+            if i.mnemonic in ("mov", "movabs") and i.imm_size >= 4:
+                text += (i.operands[1].imm & (1 << 8 * i.imm_size) - 1).to_bytes(i.imm_size, "little")
+        return sorted(x for x in NAMES if x.encode() in text)
 
     def paths(self, start):
         """First-party source paths of the panic Locations one FDE references."""
@@ -151,6 +162,10 @@ def compute(n):
         "source_paths_of_row_collector": {hex(ORACLE_ROWS): n.paths(ORACLE_ROWS)},
         "visitor_paths_into_global_constants": sorted({p for a in VISITORS for p in n.paths(a)}),
     }
+    out["price_key"] = [
+        {"start": hex(a), "kind_serializer": hex(k), "called_directly": k in n.scan(a)[1], "names_written_by_kind_serializer": n.written_names(k),
+         "referrers_of_kind_serializer": [hex(x) for x in n.referrers(k)], "paths": n.paths(a)}
+        for a, k in zip(PRICE_KEYS, KIND_SERIALIZERS)]
     rows = []
     for a in BASE_HELPERS:
         rows.append({"start": hex(a), "pointer_cells": {hex(c): n.section(c) for c in n.cells(a)},

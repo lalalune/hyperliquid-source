@@ -11,6 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-001-i3922-fees-referral-pretty-ser"
 DEPENDENCY_STARTS = set()
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from replaced_rows import unfilled  # noqa: E402
+
 
 class TestFeesReferralPrettySer115(unittest.TestCase):
     def test_manifest(self):
@@ -30,7 +33,8 @@ class TestFeesReferralPrettySer115(unittest.TestCase):
     def test_registry_entries(self):
         records = json.loads((PACKET / "records.json").read_text())["records"]
         shard = json.loads((ROOT / "research/byte-windows/fp-fees.json").read_text())
-        by_start = {w["start"]: w for w in shard["windows"]
+        starts = {rec["start"] for rec in records}
+        by_start = {w["start"]: w for w in (unfilled(x) for x in shard["windows"] if x["start"] in starts)
                     if w["source"]["path"].startswith("research/work-items/" + PACKET.name)}
         self.assertEqual(len(by_start), 2)
         for i, rec in enumerate(records):

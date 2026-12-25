@@ -1,0 +1,14 @@
+Negative control. Test built from new source, run against previous executable. Failure expected.
+4ac05ea6cfd841ae86b281f50873aa563e4f2be16b2c9b9788e396bb8dc7330f  work/observe/hl-node-handoff-darwin-arm64
+4ac05ea6cfd841ae86b281f50873aa563e4f2be16b2c9b9788e396bb8dc7330f  <RAM>/target/debug/hl-node
+27c49c9671abd0a3909f0dbd9911bb5db8327beddc64b26801a1e4abf610d4b7  <RAM>/target/debug/deps/bootstrap_gossip-41ca1b8f784c3cf0
+running 1 test
+thread 'state_redials_after_short_read_and_decode_error_but_stops_at_peer_refusal' (174118524) panicked at tests/bootstrap_gossip.rs:161:17:
+node stopped before state greeting
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test state_redials_after_short_read_and_decode_error_but_stops_at_peer_refusal ... FAILED
+failures:
+failures:
+    state_redials_after_short_read_and_decode_error_but_stops_at_peer_refusal
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.91s
+expected_failure_exit=101

@@ -200,22 +200,45 @@ class Emu(Machine):
     def step(self):
         insn = self.image.fetch(self.pc)
         if insn.key == 0xff and (self.image.data[insn.modrm] >> 3) & 7 == 2:
+            # Prefixes the shared decoder does not model for this form:
+            # 66h without REX.W is call r/m16 (not the 64-bit call
+            # below), F0 lock is #UD, and 67h truncates the effective
+            # address to 32 bits.  Refuse all three instead of running
+            # them as a plain call r/m64.
+            p = insn.off
+            while self.image.data[p] in core.PREFIXES:
+                prefix = self.image.data[p]
+                if prefix == 0x66 and not insn.rex & 8:
+                    core.fail(f"call r/m16 at {self.pc:#x} is not modelled")
+                if prefix in (0xF0, 0x67):
+                    core.fail(f"lock/address-size prefix on indirect call at {self.pc:#x}")
+                p += 1
+            # FF /2 is CALL r/m64: the memory forms (FF 10 call [rax],
+            # FF 50 08 call [rax+8], SIB/disp forms) are as valid as the
+            # register form, but the shared evaluator only resolves the
+            # rip-relative slot form and fails every other indirect
+            # call. Resolve the qword target here, keeping the slot
+            # lookup for the rip-relative form.
             operand = self.operand(insn)
-            if operand[0] == "r":
-                target = self.get(operand[1], 64)
+            if operand[0] == "m" and operand[1] is None and operand[2] is None:
+                target = self.image.slots.get(operand[4])
                 if target is None:
-                    core.fail(f"indirect call through unknown register at {self.pc:#x}")
-                here = self.pc
-                self.pc = here + insn.size
-                self.call(target, here)
-                return
+                    core.fail(f"call through unknown slot {operand[4]:#x} at {self.pc:#x}")
+            else:
+                target = self.read(operand, 64)
+                if target is None:
+                    core.fail(f"indirect call through unknown target at {self.pc:#x}")
+            here = self.pc
+            self.pc = here + insn.size
+            self.call(target, here)
+            return
         super().step()
 
     def clobber(self, rax):
         for reg in core.CALLER_SAVED:
             self.put(reg, 64, None)
         self.set_reg(core.RAX, rax)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
 
     def push_marker(self, writer, text):
         cap, ptr, length = (self.load(writer + 8 * i, 8) for i in range(3))

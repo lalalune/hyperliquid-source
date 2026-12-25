@@ -1,0 +1,12 @@
+$ python3 -B research/work-items/RE-011-i3917-address-text/verify.py
+RE-011-i3917-address-text node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Registry check passed after registration
+rustc 1.95.0 (59807616e 2026-04-14) two clean offline locked builds agree
+0x150d640 713/769 raw 713/713 outside RELA, rejected 769 flips, 14 omissions, 14 redirects, 1 truncation
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path research/work-items/RE-011-i3917-address-text/Cargo.toml
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test tests::padding_prefix_and_case_are_accepted ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test tests::refusals_have_the_texts_of_the_target_in_its_order ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

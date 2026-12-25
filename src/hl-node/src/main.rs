@@ -1,5 +1,9 @@
 #![forbid(unsafe_code)]
 
+// INFERRED #115 RE-012-peer-ingress. Explicit modes outside the captured CLI.
+#[cfg(unix)]
+mod observe;
+
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -19,6 +23,12 @@ use node_runtime::{
     GossipConfigReloader, NodeError,
     gossip_config::{GossipStartup, StartupReport},
 };
+
+/// Node #115 reaches exactly the six `_rjem_` functions that this allocator calls through `.got` slots, such as
+/// `_rjem_malloc` at `0x6355830` through `0x64df480`.
+#[cfg(target_os = "linux")]
+#[global_allocator]
+static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -40,18 +50,27 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Ok(CliAction::Command(cmd)) => {
+            let mut wallet = None;
             if cmd.subcommand == Subcommand::RunValidator {
                 // The validator-only block of the #115 startup pollers runs
                 // before the startup future loads the gossip configuration
                 // (hl_node.rs:444..453, RE-012-i3927-poller-mode-partition).
                 let settings = cmd.output_settings.as_ref().expect("run output settings");
-                hl_node::validator_config::validator_startup(
+                let (address, _) = hl_node::validator_config::validator_startup(
                     cmd.chain,
                     hl_node::validator_config::WriteFlags::from_settings(settings),
                     &global_constants::STATIC_CONFIG.cham_dir,
                 );
+                wallet = Some(address);
             }
             let health = workspace_health(cmd.chain);
+            // INFERRED #115 RE-012-peer-ingress. Only the explicit sync mode
+            // can publish batches verified against a local checkpoint.
+            #[cfg(unix)]
+            if ["observe-gossip", "sync-gossip", "verify-gossip", "bootstrap-gossip"]
+                .iter().any(|key| cmd.values.contains_key(*key)) {
+                return observe::run(&cmd);
+            }
             if cmd.subcommand.uses_common_run_options() && cmd.flags.contains("dry-run") {
                 let settings = cmd.output_settings.as_ref().expect("run output settings");
                 #[cfg(unix)]
@@ -102,7 +121,7 @@ fn main() -> ExitCode {
             if cmd.subcommand.uses_common_run_options()
                 && let Some(bind) = cmd.values.get("http-bind")
             {
-                return run_offline(&cmd, bind);
+                return run_offline(&cmd, bind, wallet);
             }
             match cmd.subcommand {
                 Subcommand::RunNonValidator | Subcommand::RunValidator => {
@@ -142,16 +161,43 @@ fn main() -> ExitCode {
                         .expect("required abci-state-fln");
                     if Path::new(path).is_file() {
                         // A #115 state file rather than a local data directory.
-                        match hl_node::abci_state_file::frame(Path::new(path)) {
-                            Ok(line) => {
-                                println!("hl-node {} check-reachability: {line}", hl_node::cli::VERSION);
+                        use hl_node::abci_state_file::ReachabilityReport;
+                        return match hl_node::abci_state_file::check_reachability(Path::new(path)) {
+                            Ok(ReachabilityReport::Complete {
+                                chain,
+                                height,
+                                round,
+                                abci_root_hex,
+                                evm_source,
+                                ..
+                            }) => {
+                                println!(
+                                    // INFERRED #115 RE-012-peer-ingress. A local reduction supplies no network attestation.
+                                    "hl-node {} check-reachability ok: chain={chain} height={height} round={round} extended_inputs=59/59 locus_inputs=16/16 evm_lt_hashes={} abci_root={abci_root_hex} network_root_verified=false",
+                                    hl_node::cli::VERSION,
+                                    evm_source.as_str(),
+                                );
+                                ExitCode::SUCCESS
+                            }
+                            Ok(ReachabilityReport::MissingEvmLtHashes { summary, .. }) => {
+                                println!("hl-node {} check-reachability: {summary}", hl_node::cli::VERSION);
+                                eprintln!(
+                                    "error: check-reachability: slot 31 (hyper_evm) requires paired lt_hashes.json or EvmState RocksDB; reachability was not checked"
+                                );
+                                ExitCode::from(4)
+                            }
+                            Ok(ReachabilityReport::Incomplete { summary }) => {
+                                println!("hl-node {} check-reachability: {summary}", hl_node::cli::VERSION);
                                 eprintln!(
                                     "error: check-reachability: the #115 Exchange value codecs are not reconstructed; reachability was not checked"
                                 );
+                                ExitCode::from(4)
                             }
-                            Err(err) => eprintln!("error: check-reachability failed: {err}"),
-                        }
-                        return ExitCode::from(4);
+                            Err(err) => {
+                                eprintln!("error: check-reachability failed: {err}");
+                                ExitCode::from(4)
+                            }
+                        };
                     }
                     if !Path::new(path).is_dir() {
                         // inspect() builds a genesis engine when no checkpoint
@@ -162,7 +208,15 @@ fn main() -> ExitCode {
                         );
                         return ExitCode::from(4);
                     }
-                    match NodeEngine::inspect(cmd.chain, Path::new(path)) {
+                    // INFERRED #115 RE-012-peer-ingress. Check saved sync state
+                    // against the same signed version, without opening a writer.
+                    #[cfg(unix)]
+                    let inspection = hl_node::loopback_sync::ingress::CheckpointSync::inspect(
+                        cmd.chain, Path::new(path),
+                    );
+                    #[cfg(not(unix))]
+                    let inspection = NodeEngine::inspect(cmd.chain, Path::new(path));
+                    match inspection {
                         Ok(eng) => {
                             println!(
                                 "hl-node {} check-reachability ok: chain={} height={} round={} committed_round={} evm_kvs={} abci_root={}",
@@ -185,10 +239,32 @@ fn main() -> ExitCode {
                 Subcommand::TranslateAbciState => {
                     let in_fln = cmd.values.get("in-fln").expect("required in-fln");
                     let out_fln = cmd.values.get("out-fln").expect("required out-fln");
+                    if Path::new(in_fln).is_file() {
+                        // Complete canonical #115 `.rmp` state file translation;
+                        // invalid/incomplete/non-rmp files fail closed without writing output.
+                        return match hl_node::abci_state_file::translate(Path::new(in_fln)) {
+                            Ok((meta, summary)) => {
+                                if let Err(err) = std::fs::write(out_fln, summary) {
+                                    eprintln!("error: failed writing {out_fln}: {err}");
+                                    return ExitCode::from(4);
+                                }
+                                println!(
+                                    "hl-node {} translate-abci-state ok: chain={} height={} out={out_fln}",
+                                    hl_node::cli::VERSION,
+                                    meta.chain,
+                                    meta.height,
+                                );
+                                ExitCode::SUCCESS
+                            }
+                            Err(err) => {
+                                eprintln!("error: translate-abci-state failed: {err}");
+                                ExitCode::from(4)
+                            }
+                        };
+                    }
                     if !Path::new(in_fln).is_dir() {
-                        // A missing path or a state file is not a local data
-                        // directory; inspect() would silently substitute a
-                        // genesis engine and write its summary instead.
+                        // A missing path is not a local data directory;
+                        // inspect() would silently substitute a genesis engine.
                         eprintln!(
                             "error: translate-abci-state failed: {in_fln}: not a local data directory"
                         );
@@ -196,7 +272,17 @@ fn main() -> ExitCode {
                     }
                     match NodeEngine::inspect(cmd.chain, Path::new(in_fln)) {
                         Ok(eng) => {
-                            let summary = eng.state_summary_json();
+                            let summary = if eng.is_from_state_file() && out_fln.ends_with(".rmp") {
+                                match hl_node::state_start::write_state(&eng, Path::new(in_fln)) {
+                                    Ok(bytes) => bytes,
+                                    Err(err) => {
+                                        eprintln!("error: translate-abci-state failed: {err}");
+                                        return ExitCode::from(4);
+                                    }
+                                }
+                            } else {
+                                eng.state_summary_json().into_bytes()
+                            };
                             if let Err(err) = std::fs::write(out_fln, summary) {
                                 eprintln!("error: failed writing {out_fln}: {err}");
                                 return ExitCode::from(4);
@@ -446,7 +532,7 @@ fn load_gossip(cmd: &ParsedCommand) -> Result<Option<GossipConfigReloader>, Exit
 }
 
 #[cfg(unix)]
-fn run_offline(cmd: &ParsedCommand, bind: &str) -> ExitCode {
+fn run_offline(cmd: &ParsedCommand, bind: &str, signer: Option<[u8; 20]>) -> ExitCode {
     let bind_addr = match bind.parse() {
         Ok(addr) => addr,
         Err(error) => {
@@ -474,7 +560,9 @@ fn run_offline(cmd: &ParsedCommand, bind: &str) -> ExitCode {
     let node = OfflineNode {
         chain: cmd.chain,
         subcommand: cmd.subcommand.as_str(),
+        signer,
         data_dir: cmd.values.get("data-dir").map_or("hl/data", String::as_str).into(),
+        abci_state: cmd.values.get("abci-state").map(Into::into),
         bind_addr,
         serve_info: settings.serve_info,
         serve_evm_rpc: settings.serve_evm_rpc,

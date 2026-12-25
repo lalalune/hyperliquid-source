@@ -291,5 +291,47 @@ class SectionsHxExactTests(_ut.TestCase):
         self.assertEqual(ns["fde_of"]([(0, 10)], 1), (0, 10))
 
 
+
+class ImulScanDecodeTests(unittest.TestCase):
+    """Unit tests for ModRM/SIB/disp decoding in imul_scan (issue #19645)."""
+
+    def _scan(self, blob: bytes, base: int = 0x1000) -> list[str]:
+        secs = {'.text': {'addr': base, 'offset': 0, 'size': len(blob)}}
+        return TOOL_MOD.imul_scan(blob, secs)
+
+    def test_register_form_imm8_at_plus_2(self):
+        # 48 6b c8 1c = imul rcx, rax, 28; 6b c8 1c = imul eax, ecx, 28
+        self.assertEqual(self._scan(bytes.fromhex('486bc81c')), ['0x1001'])
+        self.assertEqual(self._scan(bytes.fromhex('6bc81c')), ['0x1000'])
+
+    def test_false_positive_stray_0x1c_at_plus_3_rejected(self):
+        # 6b c8 05 1c = imul eax, ecx, 5 followed by stray 0x1c byte
+        self.assertEqual(self._scan(bytes.fromhex('6bc8051c')), [])
+
+    def test_mod0_forms_and_rip_relative_disp32(self):
+        # mod=0 rm=0: 6b 00 1c (imul eax, [rax], 28) -> imm8 at +2
+        self.assertEqual(self._scan(bytes.fromhex('6b001c')), ['0x1000'])
+        # mod=0 rm=5 (RIP-rel disp32): 48 6b 05 44332211 1c -> imm8 at +6
+        self.assertEqual(self._scan(bytes.fromhex('486b05443322111c')), ['0x1001'])
+        # mod=0 rm=4 SIB base!=5: 6b 04 20 1c -> imm8 at +3
+        self.assertEqual(self._scan(bytes.fromhex('6b04201c')), ['0x1000'])
+        # mod=0 rm=4 SIB base==5 (disp32): 6b 04 25 44332211 1c -> imm8 at +7
+        self.assertEqual(self._scan(bytes.fromhex('6b0425443322111c')), ['0x1000'])
+
+    def test_mod1_and_mod2_with_and_without_sib(self):
+        # mod=1 rm=0 (disp8): 6b 40 08 1c -> imm8 at +3
+        self.assertEqual(self._scan(bytes.fromhex('6b40081c')), ['0x1000'])
+        # mod=1 rm=4 (SIB + disp8): 6b 44 24 08 1c -> imm8 at +4
+        self.assertEqual(self._scan(bytes.fromhex('6b4424081c')), ['0x1000'])
+        # mod=2 rm=0 (disp32): 6b 80 44332211 1c -> imm8 at +6
+        self.assertEqual(self._scan(bytes.fromhex('6b80443322111c')), ['0x1000'])
+        # mod=2 rm=4 (SIB + disp32): 6b 84 24 44332211 1c -> imm8 at +7
+        self.assertEqual(self._scan(bytes.fromhex('6b8424443322111c')), ['0x1000'])
+
+    def test_truncated_instructions_do_not_crash_or_match(self):
+        for raw_hex in ('6b', '6bc8', '6b0544332211', '6b04', '6b0425443322', '6b442408'):
+            self.assertEqual(self._scan(bytes.fromhex(raw_hex)), [])
+
+
 if __name__ == '__main__':
     unittest.main()

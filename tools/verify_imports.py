@@ -136,11 +136,27 @@ def verify(root):
     sources = validate_sources(_load(root, 'sources.json'))
     resolved_files = []
     seen_files = set()
+    seen_inodes = set()
     for item in manifest['files']:
         target = _contained_path(root, item['path'])
         if target in seen_files:
             raise ValueError('Duplicate path in imports manifest')
         seen_files.add(target)
+        # Resolved paths compare spellings, not files: a hardlink
+        # alias is a different path to the same inode, so one
+        # imported file listed under two hardlinked names verified
+        # twice and inflated the pinned count. Identity is the
+        # inode for files that exist; a missing file still fails
+        # in check() below as itself.
+        try:
+            stat = target.stat()
+        except OSError:
+            stat = None
+        if stat is not None:
+            inode = (stat.st_dev, stat.st_ino)
+            if inode in seen_inodes:
+                raise ValueError('Duplicate path in imports manifest')
+            seen_inodes.add(inode)
         resolved_files.append((target, item))
     resolved_sources = []
     seen_sources = set()

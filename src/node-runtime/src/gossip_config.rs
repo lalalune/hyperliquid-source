@@ -320,7 +320,7 @@ impl GossipConfigReloader {
         stamp: [u32; 3],
         candidate: GossipConfigInner,
     ) -> Result<bool, NodeError> {
-        self.try_reload_with(stamp, || Ok(candidate))
+        self.try_reload_with(stamp, true, || Ok(candidate))
     }
 
     /// Check the file's modification time before reading its configuration.
@@ -334,7 +334,10 @@ impl GossipConfigReloader {
         let metadata = fs::metadata(path)
             .map_err(|err| NodeError::Config(format!("metadata for {}: {err}", path.display())))?;
         let stamp = metadata_stamp(path, &metadata)?;
-        self.try_reload_with(stamp, || load(path))
+        // Mirror the error store below: only the watched file's own
+        // successful parse clears its recorded load error.
+        let watched = self.file.as_ref().is_some_and(|file| file.path == path);
+        self.try_reload_with(stamp, watched, || load(path))
             .inspect_err(|error| {
                 // Only a failed decode of the watched file writes +0x78
                 // (0x57d3104). Stat errors and stale stamps bypass that store.
@@ -358,6 +361,7 @@ impl GossipConfigReloader {
     fn try_reload_with(
         &mut self,
         stamp: [u32; 3],
+        clear_last_error: bool,
         load: impl FnOnce() -> Result<GossipConfigInner, NodeError>,
     ) -> Result<bool, NodeError> {
         if !metadata_gate_opens(stamp, self.cached_stamp) {
@@ -366,9 +370,11 @@ impl GossipConfigReloader {
         self.current = load()?;
         self.cached_stamp = stamp;
         #[cfg(unix)]
-        if let Some(file) = &mut self.file {
+        if clear_last_error && let Some(file) = &mut self.file {
             file.last_error = None;
         }
+        #[cfg(not(unix))]
+        let _ = clear_last_error;
         Ok(true)
     }
 }

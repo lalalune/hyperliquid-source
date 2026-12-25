@@ -1,0 +1,42 @@
+two builds agree with bodies.bin and records.json
+0x23fea20..0x23ff508 2792 bytes, 2676 raw-equal, 0 differences outside 120 operand bytes
+  +125 kind 2 const:0000000000408f40 -> 0x459a60: the node has the same constant b'\x00\x00\x00\x00\x00@\x8f@' there
+  +131 kind 9 round -> 0x63efe40: compiled callee equals the 113-byte destination outside its operands
+  +217 kind 2 const:000000000000f043 -> 0x459090: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xf0C' there
+  +403 kind 2 const:000000000000e043 -> 0x459360: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xe0C' there
+  +430 kind 2 const:ffffffffffffef43 -> 0x458d58: the node has the same constant b'\xff\xff\xff\xff\xff\xff\xefC' there
+  +854 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$6remove -> 0x2dcd040: compiled callee equals the 613-byte destination outside its operands
+  +1027 kind 4 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp -> 0x23525b0: compiled callee equals the 641-byte destination outside its operands
+  +1386 kind 4 _ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..c -> 0x1d64ed0: compiled callee equals the 644-byte destination outside its operands
+  +1467 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1562 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap -> 0x24dfc10: compiled callee equals the 725-byte destination outside its operands
+  +1751 kind 2 const:0000000000408f40 -> 0x459a60: the node has the same constant b'\x00\x00\x00\x00\x00@\x8f@' there
+  +1763 kind 9 round -> 0x63efe40: compiled callee equals the 113-byte destination outside its operands
+  +1822 kind 2 const:000000000000f043 -> 0x459090: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xf0C' there
+  +1840 kind 2 const:000000000000f043 -> 0x459090: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xf0C' there
+  +1989 kind 2 const:000000000000e043 -> 0x459360: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xe0C' there
+  +2016 kind 2 const:ffffffffffffef43 -> 0x458d58: the node has the same constant b'\xff\xff\xff\xff\xff\xff\xefC' there
+  +2157 kind 2 const:000000000000f043 -> 0x459090: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xf0C' there
+  +2332 kind 2 const:000000000000e043 -> 0x459360: the node has the same constant b'\x00\x00\x00\x00\x00\x00\xe0C' there
+  +2359 kind 2 const:ffffffffffffef43 -> 0x458d58: the node has the same constant b'\xff\xff\xff\xff\xff\xff\xefC' there
+  +2579 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2631 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x2447830: compiled callee equals the 938-byte destination outside its operands
+  +2699 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x64376d0: the node has the same panic location there
+  +2705 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 0x1680c10: compiled callee equals the 25-byte destination outside its operands
+  +2712 kind 2 const:617373657274696f6e206661696c65643a2073656c662e68656967 -> 0x5cd788: the node has the same constant b'assertion failed: self.height > 0' there
+  +2719 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x641fb30: the node has the same panic location there
+  +2730 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 0x1680e60: compiled callee equals the 18-byte destination outside its operands
+  +2737 kind 2 const:6f6363757069656420656e74727920696e646578 -> 0x5ee173: the node has the same constant b'occupied entry index' there
+  +2744 kind 2 location:base/src/l1_map/entry.rs:210:39 -> 0x642fb08: the node has the same panic location there
+  +2755 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x1680bd0: compiled callee equals the 52-byte destination outside its operands
+  +2788 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+rejected: calls moved one byte off an FDE start (23)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (30)
+rejected: one-bit code changes (2672)
+rejected: starts inside an FDE (1)
+rejected: truncated bodies (1)

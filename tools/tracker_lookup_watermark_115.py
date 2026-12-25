@@ -127,7 +127,7 @@ def jcc_sites(image, start):
     for insn in body_insns(image, start)[2]:
         if isinstance(insn.key, int) and 0x70 <= insn.key <= 0x7F:
             rows.append((insn.va, insn.off + insn.size - 2))
-        elif isinstance(insn.key, tuple) and len(insn.key) == 2 and 0x80 <= insn.key[1] <= 0x8F:
+        elif isinstance(insn.key, tuple) and len(insn.key) == 2 and insn.key[0] == 0x0F and 0x80 <= insn.key[1] <= 0x8F:
             rows.append((insn.va, insn.off + insn.size - 5))
     return rows
 
@@ -168,10 +168,17 @@ class Machine(cpu.Machine):
         here, data = self.pc, self.image.data
         key = insn.key
         self.seen.add(here)
-        if key == 0x98 and insn.rex & 8:          # cdqe
+        if key == 0x98:          # cbw / cwde / cdqe
             self.pc = here + insn.size
-            v = self.get(cpu.RAX, 32)
-            self.put(cpu.RAX, 64, None if v is None else (v - (1 << 32) if v >> 31 else v) & U64)
+            if insn.rex & 8:
+                v = self.get(cpu.RAX, 32)
+                self.put(cpu.RAX, 64, None if v is None else (v - (1 << 32) if v >> 31 else v) & U64)
+            elif insn.wide16:
+                v = self.get(cpu.RAX, 8)
+                self.put(cpu.RAX, 16, None if v is None else ((v | 0xff00) if v >> 7 else v))
+            else:
+                v = self.get(cpu.RAX, 16)
+                self.put(cpu.RAX, 32, None if v is None else ((v | 0xffff0000) if v >> 15 else v))
             return
         if key == 0xFF and (data[insn.modrm] >> 3) & 7 == 6:   # push r/m64
             self.pc = here + insn.size
@@ -207,7 +214,7 @@ class Machine(cpu.Machine):
             self.put(reg, 64, None)
         for reg, value in (ret or {}).items():
             self.set_reg(reg, value)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         self.pc = where + self.image.fetch(where).size
 
     # lookup callees

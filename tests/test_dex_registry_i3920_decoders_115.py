@@ -1,4 +1,5 @@
 """Saved comparisons, attribution and registration of the HIP-3 MessagePack and JSON readers."""
+import csv
 import hashlib
 import importlib.util
 import json
@@ -59,6 +60,8 @@ class Packet(unittest.TestCase):
         rows = {w['start']: w for w in json.loads((ROOT / 'research/byte-windows/fp-dex-registry.json').read_text())['windows']
                 if w['id'].startswith(f'node115-dex-decode{self.batch}-')}
         self.assertTrue(rows)
+        with (ROOT / 'research/work-items/RE-001-node115-function-owners/moved-windows.tsv').open() as f:
+            recorded = {r['window_id']: (r['new_component'], r['new_dependency']) for r in csv.DictReader(f, delimiter='\t')}
         moved = set()
         if self.batch == 9:
             att = ROOT / 'research/work-items/RE-007-node115-dex-registry-decode9-attribution/attribution.json'
@@ -66,11 +69,18 @@ class Packet(unittest.TestCase):
         for w in self.doc['windows']:
             if w['start'] in rows:
                 row = rows[w['start']]
-                self.assertEqual((row['end'], row['source']['body_sha256']), (w['end'], w['body_sha256']))
+                orig = row
+                while isinstance(orig, dict) and orig['source']['body_sha256'] != w['body_sha256'] and 'prior_candidate' in orig:
+                    orig = orig['prior_candidate']
+                    self.assertEqual((orig['start'], orig['end'], orig['target_body_sha256']),
+                                     (row['start'], row['end'], row['target_body_sha256']))
+                self.assertEqual((row['end'], orig['source']['body_sha256']), (w['end'], w['body_sha256']))
                 if w['start'] in moved:
                     self.assertEqual((row['component'], row.get('dependency')), ('dex-registry', None), hex(w['start']))
                 elif w['dependency']:
-                    self.assertTrue(row.get('dependency'), hex(w['start']))
+                    # A reader of a first-party type may lose the tag, but only by a recorded move.
+                    if not row.get('dependency'):
+                        self.assertEqual(recorded.get(row['id']), (row['component'], ''), hex(w['start']))
                 else:
                     self.assertEqual((row['component'], row.get('dependency')), (w['component'], None), hex(w['start']))
 

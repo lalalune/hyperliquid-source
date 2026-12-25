@@ -1,0 +1,187 @@
+artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x1014c40 0x60e40e0 1608
+FDE 0x102a7c4 0x62e5cd0 182
+src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/Cargo.toml 1acf81d8bef849aa6c9b814dba8063465f945ac600d32f31d56685ea90678be6
+src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/build.rs 1592aae45eff1403059337a9e81eedd5e7d48114b4e296936db011441cf90382
+src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/lib/lz4.c 9396f7de527bc8435de9c7569fb7998e56545a84b4f3c2d808c0235c01774539
+src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/lib/lz4.h 26b82efc53d1570f3b54eef02e9c4764c1ad374ff03cac04e2ced5ea4d4c552f
+src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/table/block_based/block_based_table_builder.cc b28daf1f8451ec186a77bd4cb28ccb2e1a1ebc14c8d2e1e0e792b11e0797669e
+src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/util/compression.h c0f49950161c93c0ba7ffa937812ff0520629fdfbf3818eed9acd478fb2b4184
+default graph hl-node v0.1.0
+default graph node115-rocksdb-checkpoint v0.1.0
+default graph rocksdb feature "lz4"
+default graph librocksdb-sys feature "lz4"
+default graph librocksdb-sys feature "lz4-sys"
+default graph lz4-sys v1.11.1+lz4-1.10.0
+native gcc-13 -O3 -fPIC -ffunction-sections -fdata-sections -c src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/lib/lz4.c
+.text.LZ4_loadDict f30f1efa31c9e900000000 [(7, 4, 'LZ4_loadDict_internal', -4)]
+target prefix f30f1efa41544189d45548 raw common-span differences [4, 5, 6, 7, 8, 9, 10] extra target bytes 171
+.text.LZ4_loadDict_internal f30f1efa41554189d541544189cc554889f5534889fb4883ec08e8000000008bb31040000031c08d96000001008993104000004183fd077e754d63cd4901e94181fd000001007f7889d64489e84429ee498d79f88983184000004889ab00400000c78314400000020000004839ef723e4889e84189ea29ee49b8000000bbdcbc1bcf660f1f440000488b108d0c064883c003490fafd048c1ea34890c934839c773e68b83184000004183fc0174224883c4085b5d415c415dc30f1f8000000000498da90000ffffb800000100eb8266908b8b104000004983e90748ba000000bbdcbc1bcf89ce29c64429d6eb090f1f008b8b10400000488b450081e900000100480fafc248c1e834488d04833b0872058d0c2e89084883c5014c39cd75d28b83184000004883c4085b5d415c415dc3 [(27, 4, 'LZ4_resetStream', -4)]
+E8 candidates 0x5e224ef 0x60e46a7
+on g++-13 -O3 -fPIC -ffunction-sections -fdata-sections -std=c++17 -msse2 -Isrc/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/include -Isrc/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb -Isrc/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/snappy -Isrc/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/lib -Isrc/node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0/zstd/lib -Isrc/node115-db/vendor/libz-sys-1.1.33/src/zlib -Isrc/node115-db/vendor/bzip2-sys-0.1.13+1.0.8/bzip2-1.0.8 -Isrc/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1 -DSNAPPY=1 -DZSTD=1 -DZLIB=1 -DBZIP2=1 -DNDEBUG=1 -DOS_LINUX -DROCKSDB_PLATFORM_POSIX -DROCKSDB_LIB_IO_POSIX -DROCKSDB_SUPPORT_THREAD_LOCAL -DLZ4=1 -c src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/table/block_based/block_based_table_builder.cc
+off g++-13 -O3 -fPIC -ffunction-sections -fdata-sections -std=c++17 -msse2 -Isrc/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/include -Isrc/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb -Isrc/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/snappy -Isrc/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/lib -Isrc/node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0/zstd/lib -Isrc/node115-db/vendor/libz-sys-1.1.33/src/zlib -Isrc/node115-db/vendor/bzip2-sys-0.1.13+1.0.8/bzip2-1.0.8 -Isrc/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1 -DSNAPPY=1 -DZSTD=1 -DZLIB=1 -DBZIP2=1 -DNDEBUG=1 -DOS_LINUX -DROCKSDB_PLATFORM_POSIX -DROCKSDB_LIB_IO_POSIX -DROCKSDB_SUPPORT_THREAD_LOCAL -c src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/table/block_based/block_based_table_builder.cc
+on 1608 d088cd16b370e500bcee1fced669d27752a26cd1dcc9ab672efdee0ed591dd3f 4157415641554989fd41544989d4554c89c5534889f34881eca800000064488b042528000000488984249800000031c00fb642183c07772084c074243c077720488d1500000000486304824801d03effe00f1f80000000003c4074340f1f400031db488b84249800000064482b0425280000000f85ab0500004881c4a800000089d85b5d415c415d415e415fc30f1f004889d848c1e82075c74c8db4249300000089de4c89f7e8000000004c29f04889c248b8ffffffffffffff3f482b45084839d00f82610500004c89f64889efe8000000004c8b75084889dfe80000000031d24889ef498d34064989c7e800000000498b0424488b7500448b5004b8030000004181faff7f0000440f44d0498b442408488b38498b4424104c8b084d85c974314c01f64989d84c89e94c89fa448954240c48893c24e8000000004885c07537498b442410488b7500448b54240c488b3c244c8b480841524c89e94c89faff70104c01f64989d8e8000000005a594885c00f84e9feffff498d340631d24889efe800000000eb41660f1f8400000000004889f7e80000000031d24889ef4889c6e800000000488b55004889de4c89ef488d4c2410e800000000488b74241031d24889efe800000000bb01000000e990feffff660f1f4400004889f048c1e8200f857bfeffff4531f683f9020f84e7030000498b14244c8d7c2410b8ffffffffb90e0000004c89ff41b8080000008b720481feff7f00000f44f031c0f348ab488d05000000004c89ff448b4a088b0a6a70ba0800000050e8000000005e5f85c00f851bfeffff498b442410488b5010488b70084885d20f84450200004c89ffe80000000085c00f84350200004c89ffe800000000e9e8fdffff0f1f8400000000004889f048c1e8200f85d3fdffff4531e483f9020f845703000031d24889ef4c8d7c2410e800000000660fefc031d2b91e000000be010000004c89ff0f294424100f294424200f294424300f294424400f29442450e80000000085c00f857ffdffff4c036500be020000004c89ff895c2418895c243031db4c896c24104c89642428e80000000083f8040f84f60200004c89ffe800000000e946fdffff0f1f40004889f048c1e8200f8533fdffff83f9020f84fa01000031d2be080000004c89c741be08000000e800000000488b450048891889df891c24e80000000031d24889ef4863f04889f34c01f6e800000000e8000000008b0c244989c7498b442410488b50104885d20f8534020000488b55004189d84c89ff41b9010000004c89ee4c01f2e8000000004c89ff89c3e80000000085db0f84a7fcffff4863f331d24889efbb010000004c01f6e800000000e98ffcffff0f1f4400004889f048c1e8200f857bfcffff83f9020f848a01000031d2be080000004c89c741be08000000e800000000488b450048891889df895c240ce80000000031d24889ef4863f04889f34c01f6e800000000498b04248b700431c081feff7f00000f44f0893424e8000000008b34244889c74989c7e800000000498b4424108b4c240c488b5010488b70084885d274094885f60f8589000000488b55004189d84c89ff4c89ee4c01f2e8000000004c89ff89c3e80000000085db0f84cafbffffe91effffff0f1f4400004889de4c89ffe80000000031d24889ef4a8d34304989c4e8000000004c0375004c89ff895c2418be040000004c896c241031db44896424304c89742428e80000000083f80174294c89ffe800000000e96efbffff0f1f40004c89ff890c24e8000000008b0c24e964ffffff0f1f4400008b442430488b750831d24889efbb010000004829c6e800000000ebbb0f1f40004c8db424890000004c89f7e8000000004c29f04889c248b8ffffffffffffff3f482b45084839d00f82cc0000004c89f64889efe8000000004c8b7508e9e1fdffff0f1f80000000004c8db4248e0000004c89f7e8000000004c29f04889c248b8ffffffffffffff3f482b45084839d00f82840000004c89f64889efe8000000004c8b7508e951feffff0f1f8000000000488b70084c89ffe8000000008b0c24e9b8fdffff0f1f40004c89c7e8000000004c8b7508e908fcffff0f1f80000000004c89c7e8000000004c8b65084a8d3423e994fcffff8b442430488b750831d24889efbb010000004829c6e800000000e9ebfcffffe800000000488b84249800000064482b04252800000075e8488d3d00000000e800000000
+off 1091 6ec659558f4f602841aa7d791abef9d9ab0c1d8eb48c272acca3770470bcb564 41574156415541544989fc554c89c5534889f34881eca800000064488b042528000000488984249800000031c00fb642183c030f842f0200004989d50f87de0000003c010f84d60100003c020f859e0000004889f048c1e8200f85910000004531f683f9020f843d030000498b55004c8d7c2410b8ffffffffb90e0000004c89ff41b8080000008b720481feff7f00000f44f031c0f348ab488d05000000004c89ff448b4a088b0a6a70ba0800000050e8000000005e5f85c07535498b4510488b5010488b70084885d20f84380200004c89ffe80000000085c00f84280200004c89ffe8000000000f1f84000000000031db488b84249800000064482b0425280000000f85160300004881c4a800000089d85b5d415c415d415e415fc30f1f003c0774043c4075c84889d848c1e82075bf4c8db4249300000089de4c89f7e8000000004c29f04889c248b8ffffffffffffff3f482b45084839d00f82c40200004c89f64889efe8000000004c8b75084889dfe80000000031d24889ef498d34064989c7e800000000498b4500488b7500448b5004b8030000004181faff7f0000440f44d0498b4508488b38498b45104c8b084d85c974304c01f64989d84c89e14c89fa448954240c48893c24e8000000004885c07536498b4510488b7500448b54240c488b3c244c8b480841524c89e14c89faff70104c01f64989d8e8000000005a594885c00f84e4feffff498d340631d24889efe800000000eb3c0f1f40004889f7e80000000031d24889ef4889c6e800000000488b55004889de4c89e7488d4c2410e800000000488b74241031d24889efe800000000bb01000000e990feffff660f1f4400004889f048c1e8200f857bfeffff4531ed83f9020f84df00000031d24889ef4c8d7c2410e800000000660fefc031d2b91e000000be010000004c89ff0f294424100f294424200f294424300f294424400f29442450e80000000085c00f8527feffff4c036d00be020000004c89ff895c2418895c243031db4c896424104c896c2428e80000000083f8040f84090100004c89ffe800000000e9eefdffff0f1f40004889de4c89ffe80000000031d24889ef4a8d34304989c5e8000000004c0375004c89ff895c2418be040000004c8964241031db44896c24304c89742428e80000000083f8010f84850000004c89ffe800000000e992fdffff4c8dac248e0000004c89efe8000000004c29e84889c248b8ffffffffffffff3f482b45084839d00f82970000004c89ee4889efe8000000004c8b6d084a8d342be9dcfeffff0f1f004c8db424930000004c89f7e8000000004c89f64889ef4c29f04889c2e8000000004c8b7508e999fcffff660f1f4400008b442430488b750831d24889efbb010000004829c6e800000000e95cffffff660f1f8400000000008b442430488b750831d24889efbb010000004829c6e800000000e9d8feffffe800000000488b84249800000064482b04252800000075e8488d3d00000000e800000000
+off RELA 155 2 .LC5 -4
+off RELA 177 4 deflateInit2_ -4
+off RELA 212 4 deflateSetDictionary -4
+off RELA 228 4 deflateEnd -4
+off RELA 319 4 _ZN7rocksdb14EncodeVarint32EPcj -4
+off RELA 359 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm -4
+off RELA 371 4 ZSTD_compressBound -4
+off RELA 388 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+off RELA 461 4 ZSTD_compress_usingCDict -4
+off RELA 509 4 ZSTD_compress_usingDict -4
+off RELA 534 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+off RELA 548 4 _ZN6snappy19MaxCompressedLengthEm -4
+off RELA 561 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+off RELA 581 4 _ZN6snappy11RawCompressEPKcmPcPm -4
+off RELA 596 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+off RELA 652 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+off RELA 701 4 BZ2_bzCompressInit -4
+off RELA 746 4 BZ2_bzCompress -4
+off RELA 763 4 BZ2_bzCompressEnd -4
+off RELA 783 4 deflateBound -4
+off RELA 800 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+off RELA 838 4 deflate -4
+off RELA 855 4 deflateEnd -4
+off RELA 876 4 _ZN7rocksdb14EncodeVarint32EPcj -4
+off RELA 916 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm -4
+off RELA 948 4 _ZN7rocksdb14EncodeVarint32EPcj -4
+off RELA 965 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6appendEPKcm -4
+off RELA 1006 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+off RELA 1046 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+off RELA 1056 4 __stack_chk_fail -4
+off RELA 1082 2 .LC6 -4
+off RELA 1087 4 _ZSt20__throw_length_errorPKc -4
+off 4 0x2d movzx eax, byte ptr [rdx + 0x18]
+off 4 0x31 cmp al, 3
+off 4 0x33 je 0x268
+off 4 0x39 mov r13, rdx
+off 4 0x3c ja 0x120
+off 4 0x120 cmp al, 7
+off 4 0x122 je 0x128
+off 4 0x124 cmp al, 0x40
+off 4 0x126 jne 0xf0
+off 4 0xf0 xor ebx, ebx
+off 5 0x2d movzx eax, byte ptr [rdx + 0x18]
+off 5 0x31 cmp al, 3
+off 5 0x33 je 0x268
+off 5 0x39 mov r13, rdx
+off 5 0x3c ja 0x120
+off 5 0x120 cmp al, 7
+off 5 0x122 je 0x128
+off 5 0x124 cmp al, 0x40
+off 5 0x126 jne 0xf0
+off 5 0xf0 xor ebx, ebx
+off common-span raw differences 1039 target suffix 517
+research/work-items/RE-002-node115-lz4-source-link/linked-comparison.json daf9083edfc3f4b586df1930335d92e0dec6accb4d0f51dc50fbf3376a5a1bdf
+unique compressBound f30f1efa31c081ff0000007e771e4863c789fa4869c081808080c1fa1f48c1e82001f8c1f80729d08d440710c3 0x62e5bf0
+raw differences 158 67 68 69 70 167 168 169 207 208 209 219 220 221 236 237 238 311 312 313 360 361 362 385 386 387 404 405 406 417 418 419 437 438 439 452 453 454 545 546 547 548 567 568 569 607 608 609 623 624 625 676 677 678 725 726 727 770 771 772 787 788 789 839 840 841 856 857 858 875 876 877 880 881 882 931 932 933 941 942 943 970 971 972 1023 1024 1025 1041 1042 1043 1060 1061 1062 1086 1087 1088 1100 1101 1102 1152 1153 1154 1162 1163 1164 1191 1192 1193 1208 1209 1210 1246 1247 1248 1259 1260 1261 1279 1280 1281 1318 1319 1320 1340 1341 1342 1380 1381 1382 1412 1413 1414 1452 1453 1454 1480 1481 1482 1500 1501 1502 1503 1524 1525 1526 1527 1563 1564 1565 1573 1574 1575 1599 1600 1601 1602 1604 1605 1606
+on RELA 67 2 .rodata._ZN7rocksdb12CompressDataERKNS_5SliceERKNS_15CompressionInfoEjPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE.isra.0 -4
+placed 0x60e4123 0x979c00 -91661607
+on RELA 167 4 _ZN7rocksdb14EncodeVarint32EPcj -4
+on RELA 207 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm -4
+on RELA 219 4 ZSTD_compressBound -4
+on RELA 236 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 311 4 ZSTD_compress_usingCDict -4
+on RELA 360 4 ZSTD_compress_usingDict -4
+on RELA 385 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 404 4 _ZN6snappy19MaxCompressedLengthEm -4
+on RELA 417 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 437 4 _ZN6snappy11RawCompressEPKcmPcPm -4
+on RELA 452 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 545 2 .LC24 -4
+on RELA 567 4 deflateInit2_ -4
+on RELA 607 4 deflateSetDictionary -4
+on RELA 623 4 deflateEnd -4
+on RELA 676 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 725 4 BZ2_bzCompressInit -4
+on RELA 770 4 BZ2_bzCompress -4
+on RELA 787 4 BZ2_bzCompressEnd -4
+on RELA 839 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 856 4 LZ4_compressBound -4
+placed 0x60e4438 0x62e5bf0 2103220
+on RELA 875 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 880 4 LZ4_createStream -4
+placed 0x60e4450 0x62e5c60 2103308
+on RELA 931 4 LZ4_compress_fast_continue -4
+placed 0x60e4483 0x62e5d90 2103561
+on RELA 941 4 LZ4_freeStream -4
+placed 0x60e448d 0x62e5ca0 2103311
+on RELA 970 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 1023 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 1041 4 LZ4_compressBound -4
+placed 0x60e44f1 0x62e5bf0 2103035
+on RELA 1060 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 1086 4 LZ4_createStreamHC -4
+placed 0x60e451e 0x6300690 2212206
+on RELA 1100 4 LZ4_resetStreamHC -4
+placed 0x60e452c 0x6300710 2212320
+on RELA 1152 4 LZ4_compress_HC_continue -4
+placed 0x60e4560 0x6300bb0 2213452
+on RELA 1162 4 LZ4_freeStreamHC -4
+placed 0x60e456a 0x6300640 2212050
+on RELA 1191 4 deflateBound -4
+on RELA 1208 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 1246 4 deflate -4
+on RELA 1259 4 deflateEnd -4
+on RELA 1279 4 LZ4_loadDictHC -4
+placed 0x60e45df 0x6300740 2212189
+on RELA 1318 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 1340 4 _ZN7rocksdb14EncodeVarint32EPcj -4
+on RELA 1380 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm -4
+on RELA 1412 4 _ZN7rocksdb14EncodeVarint32EPcj -4
+on RELA 1452 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm -4
+on RELA 1480 4 LZ4_loadDict -4
+placed 0x60e46a8 0x62e5cd0 2102820
+on RELA 1500 4 _ZN7rocksdb11PutVarint32EPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEj -4
+on RELA 1524 4 _ZN7rocksdb11PutVarint32EPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEj -4
+on RELA 1563 4 _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6resizeEmc -4
+on RELA 1573 4 __stack_chk_fail -4
+on RELA 1599 2 .LC23 -4
+on RELA 1604 4 _ZSt20__throw_length_errorPKc -4
+verified field differences 37 other relocation differences 121
+table raw 0000000000000000000000000000000000000000000000000000000000000000
+table RELA 0 2 .text._ZN7rocksdb12CompressDataERKNS_5SliceERKNS_15CompressionInfoEjPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE.isra.0 96 0x60e4140
+table RELA 4 2 .text._ZN7rocksdb12CompressDataERKNS_5SliceERKNS_15CompressionInfoEjPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE.isra.0 404 0x60e4270
+table RELA 8 2 .text._ZN7rocksdb12CompressDataERKNS_5SliceERKNS_15CompressionInfoEjPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE.isra.0 480 0x60e42b8
+table RELA 12 2 .text._ZN7rocksdb12CompressDataERKNS_5SliceERKNS_15CompressionInfoEjPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE.isra.0 652 0x60e4360
+table RELA 16 2 .text._ZN7rocksdb12CompressDataERKNS_5SliceERKNS_15CompressionInfoEjPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE.isra.0 816 0x60e4400
+table RELA 20 2 .text._ZN7rocksdb12CompressDataERKNS_5SliceERKNS_15CompressionInfoEjPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE.isra.0 1004 0x60e44b8
+table RELA 24 2 .text._ZN7rocksdb12CompressDataERKNS_5SliceERKNS_15CompressionInfoEjPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE.isra.0 120 0x60e4140
+table RELA 28 2 .text._ZN7rocksdb12CompressDataERKNS_5SliceERKNS_15CompressionInfoEjPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE.isra.0 172 0x60e4170
+0x60e4110 movzx eax, byte ptr [rdx + 0x18]
+0x60e4114 cmp al, 7
+0x60e4127 movsxd rax, dword ptr [rdx + rax*4]
+0x60e412b add rax, rdx
+0x60e412e notrack jmp rax
+0x60e4403 shr rax, 0x20
+0x60e4407 jne 0x60e4140
+0x60e440d cmp ecx, 2
+0x60e4410 je 0x60e4610
+0x60e445a mov rax, qword ptr [r12 + 0x10]
+0x60e445f mov rdx, qword ptr [rax + 0x10]
+0x60e4463 test rdx, rdx
+0x60e4466 jne 0x60e46a0
+0x60e46a0 mov rsi, qword ptr [rax + 8]
+0x60e4476 mov r9d, 1
+0x60e447f add rdx, r14
+0x60e448a mov ebx, eax
+0x60e4491 test ebx, ebx
+0x60e4493 je 0x60e4140
+0x60e44a1 mov ebx, 1
+0x60e44a6 add rsi, r14
+0x60e4140 xor ebx, ebx
+0x60e4160 mov eax, ebx
+length above u32: no calls
+format dict nonzero 1 0 0 0x63f0ff0 0x62e5bf0 0x63f0ff0 0x62e5c60 0x62e5d90 0x62e5ca0
+format dict nonzero 1 0 1 0x63f0ff0 0x62e5bf0 0x63f0ff0 0x62e5c60 0x62e5d90 0x62e5ca0 0x63f0ff0
+format dict nonzero 1 1 0 0x63f0ff0 0x62e5bf0 0x63f0ff0 0x62e5c60 0x62e5cd0 0x62e5d90 0x62e5ca0
+format dict nonzero 1 1 1 0x63f0ff0 0x62e5bf0 0x63f0ff0 0x62e5c60 0x62e5cd0 0x62e5d90 0x62e5ca0 0x63f0ff0
+format dict nonzero 2 0 0 0x61bd410 0x63f0f40 0x62e5bf0 0x63f0ff0 0x62e5c60 0x62e5d90 0x62e5ca0
+format dict nonzero 2 0 1 0x61bd410 0x63f0f40 0x62e5bf0 0x63f0ff0 0x62e5c60 0x62e5d90 0x62e5ca0 0x63f0ff0
+format dict nonzero 2 1 0 0x61bd410 0x63f0f40 0x62e5bf0 0x63f0ff0 0x62e5c60 0x62e5cd0 0x62e5d90 0x62e5ca0
+format dict nonzero 2 1 1 0x61bd410 0x63f0f40 0x62e5bf0 0x63f0ff0 0x62e5c60 0x62e5cd0 0x62e5d90 0x62e5ca0 0x63f0ff0
+rejected 0x60e4478 acceleration
+rejected 0x60e46a8 call trace

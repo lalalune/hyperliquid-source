@@ -1,21 +1,24 @@
 $ git rev-parse HEAD
-2bcb8cb9001e4f5cfea52860f5d14341c9bb8465
+95419456eb5388db371ceab8bd76a790fe00ec55
 Python 3.12.3
 Capstone 5.0.7
-GNU readelf (GNU Binutils for Ubuntu) 2.42
 GNU objdump (GNU Binutils for Ubuntu) 2.42
-$ sha256sum artifacts/node/115/hl-node research/work-items/RE-009-node115-abci-function-inventory/inventory.tsv research/work-items/RE-001-node115-function-owners/owners.tsv.gz
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
-d2e7fc80e9f11fa7840a7629b8cf1eaf951304c9a7898fcfd5bb1c83813b2e02  research/work-items/RE-009-node115-abci-function-inventory/inventory.tsv
+6413d27886e0dd014334d1eb1f75f120cf676ade8c44aaa9b666efaf5b5e0aa5  research/work-items/RE-009-node115-abci-call-target-closure/current/inventory.tsv
 37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798  research/work-items/RE-001-node115-function-owners/owners.tsv.gz
-$ python3 -B research/work-items/RE-009-node115-abci-call-target-closure/calltargets.py
-{"counted_functions": 2423, "distinct_targets": 2190, "by_class": {"counted": {"targets": 676, "bytes": 350864}, "registered": {"targets": 1443, "bytes": 1018874}, "unregistered": {"targets": 71, "bytes": 277373}}, "unregistered_by_inventory_set": {"library": {"targets": 35, "bytes": 166401}, "not listed": {"targets": 22, "bytes": 63742}, "open": {"targets": 14, "bytes": 47230}}, "unregistered_called_from_a_compared_window": {"targets": 63, "bytes": 235745}}
+$ cmp research/work-items/RE-009-node115-abci-call-target-closure/current/inventory.tsv research/work-items/RE-009-node115-abci-function-inventory/inventory.tsv
+identical
+$ python3 -B research/work-items/RE-009-node115-abci-call-target-closure/calltargets.py --inventory research/work-items/RE-009-node115-abci-call-target-closure/current/inventory.tsv --out work/check
+{"counted_functions": 2410, "distinct_targets": 2350, "by_class": {"counted": {"targets": 673, "bytes": 431663}, "registered": {"targets": 1652, "bytes": 1224306}, "unregistered": {"targets": 25, "bytes": 84887}}, "unregistered_by_inventory_set": {"library": {"targets": 12, "bytes": 24963}, "not listed": {"targets": 10, "bytes": 45557}, "open": {"targets": 3, "bytes": 14367}}, "unregistered_called_from_a_compared_window": {"targets": 22, "bytes": 57738}}
+6413d27886e0dd014334d1eb1f75f120cf676ade8c44aaa9b666efaf5b5e0aa5  research/work-items/RE-009-node115-abci-call-target-closure/current/inventory.tsv
+1348c4b6ed59b2a922a7f571262498a8e81e38315ce385fa0193675fd910e491  research/work-items/RE-009-node115-abci-call-target-closure/current/summary.json
+353361ed8ec298a0d5525cae64441093debac21772fb15d4b96e6d0aa6feec1b  research/work-items/RE-009-node115-abci-call-target-closure/current/targets.tsv
 $ python3 -B research/work-items/RE-009-node115-abci-call-target-closure/verify.py
-functions decoded 2423, call/jump/lea sites 7661, targets 2190, disagreements 0, class drift since written 0
+functions decoded 2410, call/jump/lea sites 8310, targets 2350, disagreements 0, class drift since written 0
 control drop caller of 0x14c3950: detected
 control drop caller of 0x141aa00: detected
 control move 0x141a8c0 by 1: detected
-$ python3 -B tools/run_tests.py --only tests/test_abci_call_target_closure_115.py
+$ python3 -B tools/run_tests.py tests --only test_abci_call_target_closure_115.py
 
 [1/1] test_abci_call_target_closure_115.py
 test_binary_columns_reproduce (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_binary_columns_reproduce) ... ok
@@ -26,7 +29,7 @@ test_objdump_decode_agrees (test_abci_call_target_closure_115.AbciCallTargetClos
 test_registered_extents_survive_inventory_changes (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_registered_extents_survive_inventory_changes) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 90.894s
+Ran 6 tests in 211.161s
 
 OK
 

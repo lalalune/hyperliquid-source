@@ -15,8 +15,6 @@ fn fee_history_requests_reach_empty_invalid_and_historical_branches() {
         shutdown: Arc::new(AtomicBool::new(false)),
         evm_router: router,
         evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-        info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-        started_at: Instant::now(),
     };
     let cases = [
         (
@@ -41,7 +39,7 @@ fn fee_history_requests_reach_empty_invalid_and_historical_branches() {
         ),
         (
             r#"[0,"latest",["no"]]"#,
-            r#""error":{"code":-32602,"message":"Invalid params"}"#,
+            r#""error":{"code":-32602,"message":"Invalid params","data":"invalid type: string \"no\", expected f64 at line 1 column 5"}"#,
         ),
         (
             r#"[5,"latest",[]]"#,

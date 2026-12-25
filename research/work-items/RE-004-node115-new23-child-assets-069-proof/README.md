@@ -41,6 +41,10 @@ back through 0x2d5610b and 0x22e6a13 identifies the field and the dispatch.
   The relevant build edge is serde 1.0.229 Serialize through rmp-serde
   1.3.0 with rmp 0.8.14 writers. No serde_json edge is established here.
 
+Owners of the two outer bodies: risk, not abci as first recorded here. 0x22e6790 writes the fields
+of SpotClearinghouse (meta, user_states, token_to_genesis at +0x4f0, token_to_max_supply at +0x510),
+a type of l1/src/spot_clearinghouse/, and 0x22e6a13 is the only call of 0x2d56030.
+
 ## Comparison and limits
 
 [Raw replay](offline.log) checks 11 catalogue entries against actual .eh_frame

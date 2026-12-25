@@ -11,6 +11,7 @@ import copy
 import hashlib
 import json
 import os
+import platform
 import struct
 import subprocess
 import sys
@@ -47,6 +48,11 @@ TEXT_OFF = 0x1418300
 RODATA_VA = 0x430400
 RODATA_OFF = 0x430400
 RODATA_SZ = 0x76E640
+
+# The compared objects are Linux x86-64. A compiler on another host has to be told so and has no linker for that target; only the
+# compiler objects (*.rcgu.o) are read, never the linked file.
+CROSS_FLAGS = ([] if (sys.platform, platform.machine()) == ("linux", "x86_64")
+               else ["--target=x86_64-unknown-linux-gnu", "-Clinker=true"])
 
 SIBLING_PACKET_TAGS = (
     "byte-match",
@@ -7437,7 +7443,7 @@ def compile_source(rebuild: bool = False) -> tuple[list[tuple[str, bytes, list[d
     build_dir.mkdir(parents=True, exist_ok=True)
     bin_out = build_dir / "fp_debug_w1"
     src_hash_file = build_dir / "main.rs.sha256"
-    src_sha = hashlib.sha256(SRC_PATH.read_bytes()).hexdigest()
+    src_sha = hashlib.sha256(SRC_PATH.read_bytes() + "".join(CROSS_FLAGS).encode()).hexdigest()
 
     need_build = (
         rebuild
@@ -7465,6 +7471,7 @@ def compile_source(rebuild: bool = False) -> tuple[list[tuple[str, bytes, list[d
                 "lto=thin",
                 "-C",
                 "save-temps",
+                *CROSS_FLAGS,
                 "-o",
                 str(bin_out),
                 str(SRC_PATH),

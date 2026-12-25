@@ -105,7 +105,7 @@ class PostblockKeysEvidenceTests(unittest.TestCase):
 
     def test_executable_mapping_rejects_missing_ambiguous_and_nobits(self):
         data = bytes(range(16))
-        sec = {'type': 1, 'flags': 4, 'address': 0x1000, 'offset': 0, 'size': len(data)}
+        sec = {'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0, 'size': len(data)}
         self.assertEqual(packet.read_va(data, [sec], 0x100f, 1, True), b'\x0f')
         for va, size in ((0x0fff, 1), (0x100f, 2), (0x1000, 0), (-1, 1), ((1 << 64) - 1, 2)):
             with self.subTest(va=va, size=size), self.assertRaises(ValueError):
@@ -356,7 +356,7 @@ class ExactKeyModelValuesTest(unittest.TestCase):
 class ExactOffsetTest(unittest.TestCase):
     def test_file_offset_requires_exact_int_va_and_size(self):
         data = bytes(range(16))
-        sec = {'type': 1, 'flags': 4, 'address': 0x1000, 'offset': 0,
+        sec = {'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0,
                'size': len(data)}
         class Va(int):
             pass

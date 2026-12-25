@@ -248,7 +248,7 @@ def fixtures():
 
 
 def va_offset(secs, va, size):
-    choices = [s for s in secs if s['type'] != 8 and s['address'] <= va
+    choices = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
                and va + size <= s['address'] + s['size']]
     require(len(choices) == 1, 'Ambiguous or unmapped VA')
     s = choices[0]

@@ -343,7 +343,7 @@ class Rig(cpu.Machine):
     def ret(self, rax=None, rdx=None):
         for r in cpu.CALLER_SAVED:
             self.known[r] = 0
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         if rax is not None:
             self.set_reg(cpu.RAX, rax)
         if rdx is not None:

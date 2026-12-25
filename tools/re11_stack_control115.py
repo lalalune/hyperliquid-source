@@ -103,11 +103,28 @@ class Image:
 
     def import_name(self, slot):
         _require_fields(self, "data", "secs", "imports")
-        dynsym = next(s for s in self.secs if s["name"] == ".dynsym")
-        dynstr = next(s for s in self.secs if s["name"] == ".dynstr")
-        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * self.imports[slot])[0]
-        end = self.data.index(b"\0", dynstr["offset"] + name_off)
-        return self.data[dynstr["offset"] + name_off:end].decode("ascii")
+        ds_idx = next((i for i, s in enumerate(self.secs) if s["name"] == ".dynsym"), None)
+        if ds_idx is None:
+            raise ValueError("missing .dynsym section")
+        dynsym = self.secs[ds_idx]
+        sym_idx = self.imports[slot]
+        if sym_idx < 0 or (sym_idx + 1) * 24 > dynsym["size"]:
+            raise ValueError(f"dynsym index {sym_idx} out of range")
+        shoff = struct.unpack_from("<Q", self.data, 40)[0]
+        entsize = struct.unpack_from("<H", self.data, 58)[0]
+        sh_link = struct.unpack_from("<I", self.data, shoff + ds_idx * entsize + 40)[0]
+        if sh_link >= len(self.secs) or self.secs[sh_link]["type"] != 3:
+            raise ValueError(f"invalid .dynsym sh_link {sh_link}")
+        st = self.secs[sh_link]
+        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * sym_idx)[0]
+        if name_off >= st["size"]:
+            raise ValueError(f"dynsym name offset {name_off} outside string table")
+        start = st["offset"] + name_off
+        limit = st["offset"] + st["size"]
+        end = self.data.find(b"\0", start, limit)
+        if end < 0:
+            raise ValueError("unterminated dynamic symbol name in string table")
+        return self.data[start:end].decode("ascii")
 
     def section_of(self, va):
         _require_fields(self, "mapped")
@@ -225,15 +242,23 @@ def decode(code, va):
         p += 1
     elif op == 0x69:
         p = modrm(p)
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     elif op == 0x6b:
         p = modrm(p)
         form["imm"] = struct.unpack_from("<b", code, p)[0]
         p += 1
     elif op in (0x3d, 0x05):
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     elif op in (0x04, 0x0c, 0x1c, 0x3c, 0x24):
         form["imm"] = code[p]
         p += 1
@@ -258,19 +283,27 @@ def decode(code, va):
         p += 1
     elif op in (0x81, 0xc7):
         p = modrm(p)
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     elif op == 0xf7:
         p = modrm(p)
         if form["reg"] & 7 in (0, 1):
-            form["imm"] = struct.unpack_from("<i", code, p)[0]
-            p += 4
+            if opsize == 16:
+                form["imm"] = struct.unpack_from("<h", code, p)[0]
+                p += 2
+            else:
+                form["imm"] = struct.unpack_from("<i", code, p)[0]
+                p += 4
     elif op == 0xa8:
         form["imm"] = code[p]
         p += 1
     elif 0xb8 <= op <= 0xbf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-        n = 8 if rex & 8 else 4
+        n = 8 if rex & 8 else 2 if opsize == 16 else 4
         form["imm"] = int.from_bytes(code[p:p + n], "little")
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
@@ -313,7 +346,7 @@ class Machine:
     def reset(self):
         self.regs = [0] * 16
         self.xmm = [0] * 16
-        self.zf = self.sf = self.cf = False
+        self.zf = self.sf = self.cf = self.pf = False
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -406,7 +439,8 @@ class Machine:
 
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
-        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
+        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def flags_add(self, a, b, size):
@@ -416,20 +450,27 @@ class Machine:
         hb = size - 1
         self.of = (a >> hb) == (b >> hb) and (res >> hb) != (a >> hb)
         self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def flags_adc(self, a, b, size):
         res = a + b + (1 if self.cf else 0)
-        self.cf, self.of = res >> size != 0, None
+        self.cf = res >> size != 0
         res &= (1 << size) - 1
-        self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        hb = size - 1
+        self.of = ((a >> hb) & 1) == ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
+        self.zf, self.sf = res == 0, bool(res >> hb)
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def flags_sbb(self, a, b, size):
         cin = 1 if self.cf else 0
-        self.cf, self.of = a < b + cin, None
+        self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
-        self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        hb = size - 1
+        self.of = ((a >> hb) & 1) != ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
+        self.zf, self.sf = res == 0, bool(res >> hb)
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def flags_sub(self, a, b, size):
@@ -438,6 +479,7 @@ class Machine:
         hb = size - 1
         self.of = (a >> hb) != (b >> hb) and (res >> hb) != (a >> hb)
         self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def cond(self, code, va):
@@ -461,6 +503,10 @@ class Machine:
             return self.sf
         if code == 9:
             return not self.sf
+        if code in (10, 11):
+            if getattr(self, "pf", None) is None:
+                fail(f"parity flag read without a defining instruction at {va:#x}")
+            return self.pf if code == 10 else not self.pf
         if code in (12, 13, 14, 15):
             if getattr(self, "of", None) is None:
                 fail(f"signed condition without a defined overflow flag at {va:#x}")
@@ -474,13 +520,13 @@ class Machine:
             return not (less or self.zf)
         fail(f"unsupported condition {code} at {va:#x}")
 
-    def push(self, value):
-        self.regs[4] = (self.regs[4] - 8) & M64
-        self.store(self.regs[4], 8, value)
+    def push(self, value, size=8):
+        self.regs[4] = (self.regs[4] - size) & M64
+        self.store(self.regs[4], size, value)
 
-    def pop(self):
-        value = self.load(self.regs[4], 8)
-        self.regs[4] = (self.regs[4] + 8) & M64
+    def pop(self, size=8):
+        value = self.load(self.regs[4], size)
+        self.regs[4] = (self.regs[4] + size) & M64
         return value
 
     def transfer(self, target, call, va):
@@ -510,12 +556,24 @@ class Machine:
         f = self.fetch(va)
         op, size, nxt = f["op"], f["size"], (va + f["len"]) & M64
         if 0x50 <= op <= 0x57:
-            self.push(self.regs[f["r"]])
+            if size == 16:
+                self.push(self.regs[f["r"]] & 0xFFFF, 2)
+            else:
+                self.push(self.regs[f["r"]])
         elif 0x58 <= op <= 0x5f:
-            self.regs[f["r"]] = self.pop()
+            if size == 16:
+                self.set_reg(f["r"], 16, self.pop(2), f)
+            else:
+                self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
             return self.pop()
-        elif op == 0x90 or op == 0x0f1f:
+        elif op == 0x90:
+            if f["rex"] & 1:
+                a = self.reg(0, size, f)
+                b = self.reg(8, size, f)
+                self.set_reg(0, size, b, f)
+                self.set_reg(8, size, a, f)
+        elif op == 0x0f1f:
             pass
         elif op in (0x01, 0x09, 0x21, 0x29, 0x31, 0x39, 0x85, 0x89):
             a, b = self.get(f["rm"], size, f, va), self.reg(f["reg"], size, f)
@@ -585,10 +643,11 @@ class Machine:
             a, b = self.reg(f["reg"], size, f), self.get(f["rm"], size, f, va)
             self.set_reg(f["reg"], size, self.flags_sbb(a, b, size), f)
         elif op == 0x63:
-            if size != 64:
-                fail("movsxd without REX.W")
-            v = self.get(f["rm"], 32, f, va)
-            self.set_reg(f["reg"], 64, v - (1 << 32) if v >> 31 else v, f)
+            if size == 64:
+                v = self.get(f["rm"], 32, f, va)
+                self.set_reg(f["reg"], 64, v - (1 << 32) if v >> 31 else v, f)
+            else:
+                self.set_reg(f["reg"], size, self.get(f["rm"], size, f, va), f)
         elif 0x0f90 <= op <= 0x0f9f:
             self.put(f["rm"], 8, 1 if self.cond(op & 15, va) else 0, f, va)
         elif op == 0xc6:
@@ -611,7 +670,7 @@ class Machine:
         elif op == 0xa8:
             self.flags_logic(self.regs[0] & f["imm"], 8)
         elif 0xb8 <= op <= 0xbf:
-            self.set_reg(f["r"], 64 if f["rex"] & 8 else 32, f["imm"], f)
+            self.set_reg(f["r"], 64 if f["rex"] & 8 else size, f["imm"], f)
         elif op == 0xc7:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
@@ -619,17 +678,28 @@ class Machine:
         elif op in (0xc1, 0xd1):
             count = (f["imm"] if op == 0xc1 else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 0:
-                res = ((a << count) | (a >> (size - count))) & mask if count else a
-            elif kind == 7:
-                res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-                self.flags_logic(res, size)
-            elif kind == 4:
-                res = (a << count) & mask
-                self.flags_logic(res, size)
-            elif kind == 5:
-                res = a >> count
-                self.flags_logic(res, size)
+            if kind == 0:  # rol: rotate modulo the width; only CF and OF change
+                rot = count % size
+                res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
+                if count:
+                    self.cf = bool(res & 1)
+                    self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
+            elif kind in (4, 5, 7):
+                if kind == 7:
+                    res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
+                else:
+                    res = (a << count) & mask if kind == 4 else a >> count
+                if count:  # a zero count leaves every flag unchanged
+                    self.flags_logic(res, size)
+                    if kind == 4:
+                        self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                    else:
+                        self.cf = bool((a - (1 << size) if kind == 7 and a >> (size - 1) else a) >> (count - 1) & 1)
+                    self.of = (
+                        (bool(res >> (size - 1)) != self.cf if kind == 4
+                         else bool(a >> (size - 1)) if kind == 5 else False)
+                        if count == 1 else None  # undefined above count 1
+                    )
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
@@ -733,8 +803,11 @@ class Machine:
             a = self.get(f["rm"], size, f, va)
             a = a - (1 << size) if a >> (size - 1) else a
             prod = a * f["imm"]
-            self.set_reg(f["reg"], size, prod & mask, f)
-            self.of = None  # flags of imul are not modelled; reading them fails
+            res = prod & mask
+            self.set_reg(f["reg"], size, res, f)
+            # CF/OF are set when the product does not fit the truncated
+            # sign-extended result (SF/ZF/PF are undefined for imul).
+            self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
@@ -772,6 +845,17 @@ class Machine:
                 self.xmm[f["reg"]] = (self.xmm[f["reg"]] & ~0xffffffff) | (self.xmm[rm[1]] & 0xffffffff)
             else:
                 self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
+        elif op in (0x0f10, 0x0f11) and (f["f2"] or f["rep"]):
+            # movsd/movss move 8/4 bytes: a load clears the rest, a register form keeps it
+            rm, count = f["rm"], 8 if f["f2"] else 4
+            low = (1 << (8 * count)) - 1
+            if rm[0] == "r":
+                dst, src = (f["reg"], rm[1]) if op == 0x0f10 else (rm[1], f["reg"])
+                self.xmm[dst] = (self.xmm[dst] & ~low) | (self.xmm[src] & low)
+            elif op == 0x0f10:
+                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), count)
+            else:
+                self.store(self.ea(rm, f, va), count, self.xmm[f["reg"]] & low)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
             value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
@@ -803,6 +887,17 @@ class Machine:
                 fail(f"unsupported d3 form at {va:#x}")
             if count:
                 self.flags_logic(res, size)
+                if kind == 4:
+                    self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                elif kind == 5:
+                    self.cf = bool(a >> (count - 1) & 1) if count <= size else False
+                else:
+                    self.cf = bool(a >> (count - 1) & 1) if count < size else bool(a >> (size - 1))
+                self.of = (
+                    (bool(res >> (size - 1)) != self.cf if kind == 4
+                     else bool(a >> (size - 1)) if kind == 5 else False)
+                    if count == 1 else None
+                )
             self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)
@@ -847,11 +942,16 @@ class Machine:
             if not f["p66"]:
                 fail(f"unsupported 0f6e form at {va:#x}")
             self.xmm[f["reg"]] = self.get(f["rm"], 64 if f["rex"] & 8 else 32, f, va)
-        elif op == 0x0faf:  # imul r, r/m: low half only; its flags are not modelled
+        elif op == 0x0faf:  # imul r, r/m: CF=OF set iff the signed product overflows the width
             if f["p66"] or f["rep"]:
                 fail(f"unsupported 0faf form at {va:#x}")
-            self.set_reg(f["reg"], size, self.reg(f["reg"], size, f) * self.get(f["rm"], size, f, va), f)
-            self.of = self.cf = None
+            a, b = self.reg(f["reg"], size, f), self.get(f["rm"], size, f, va)
+            sa = a - (1 << size) if a >> (size - 1) else a
+            sb = b - (1 << size) if b >> (size - 1) else b
+            prod = sa * sb
+            res = prod & ((1 << size) - 1)
+            self.set_reg(f["reg"], size, res, f)
+            self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op == 0x0f6c:  # punpcklqdq
             if not f["p66"] or f["rm"][0] != "r":
                 fail(f"unsupported 0f6c form at {va:#x}")
@@ -899,6 +999,8 @@ class Machine:
             res = ((a << count) | (b >> (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.cf = bool((a >> (64 - count)) & 1)
+                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op in (0x0fa4, 0x0fac, 0x0fad):  # shld imm / shrd imm / shrd cl
             if size != 64:
@@ -911,6 +1013,8 @@ class Machine:
                 res = ((a >> count) | (b << (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
+                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op == 0x0fbd:  # bsr: a zero source sets ZF and leaves the destination unchanged
             if f["rep"]:

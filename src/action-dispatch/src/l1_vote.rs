@@ -7,9 +7,11 @@
 //! 0x800000000000000c (or the unused niche 0x8000000000000012); the others
 //! carry the niche word 0x800000000000000d + variant. Evidence:
 //! research/work-items/RE-010-node115-validator-l1-vote-behaviour.
+use crate::l1_vote_recheck::expired;
 use crate::selection::{load, ActionView, DispatchError};
 use action_wire::Address;
 use node115_staking::{ActiveValidatorStake, DelegationState, ValidatorLifecycleState};
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Tag word of variant 0 (`D`); 0x285c314 + 0x1a.
@@ -204,12 +206,28 @@ pub const TRACKER_TIME_MAX: TrackerTime = TrackerTime {
 /// `TRACKER_EXPIRY_SECS`, or `TRACKER_TIME_MAX` when the sum is not a valid
 /// date. Leap-second times (nanos above 999,999,999) are not covered.
 pub fn tracker_expiry(time: TrackerTime) -> TrackerTime {
-    let days = time.days + TRACKER_EXPIRY_SECS / 86_400;
+    later(time, TRACKER_EXPIRY_SECS)
+}
+
+/// `time` plus whole days given in seconds, saturating at `TRACKER_TIME_MAX`.
+fn later(time: TrackerTime, secs: i64) -> TrackerTime {
+    let days = time.days + secs / 86_400;
     if days > TRACKER_TIME_MAX.days {
         TRACKER_TIME_MAX
     } else {
         TrackerTime { days, ..time }
     }
+}
+
+/// An undecided vote stays this long after its expiry (f64 at 0x459ac0).
+pub const TRACKER_PRUNE_SECS: i64 = 86_400;
+
+/// Whether the tracker drops `vote` at `now` (0x4550620 / 0x3877970): a
+/// finished one after its expiry, and another one from `TRACKER_PRUNE_SECS`
+/// after that. Evidence: research/work-items/RE-010-node115-l1-vote-block.
+pub fn prunable(vote: &TrackedVote, now: TrackerTime) -> bool {
+    expired(now, vote.expires)
+        && (vote.finished || !expired(later(vote.expires, TRACKER_PRUNE_SECS), now))
 }
 
 /// One tracked vote: the 0x80-byte value of the tracker map. Of the raw
@@ -628,6 +646,12 @@ impl<K: Ord> Default for VoteTracker<K> {
 }
 
 impl<K: Ord> VoteTracker<K> {
+    /// `validator_l1_vote_tracker_prune_expired` (0x3cea030), which the first
+    /// block of each period of the guard at +0x20 runs.
+    pub fn prune(&mut self, now: TrackerTime) {
+        self.tracked.retain(|_, vote| !prunable(vote, now));
+    }
+
     /// The whole tracker 0x3691520: `tracker_admission` with
     /// `entries_with_voter` (0x3691520..0x369189f), then `tracker_vote_live`
     /// (from 0x369189f). An admission error leaves the map unchanged.
@@ -707,24 +731,37 @@ pub fn vote_key(action: &ActionView<'_>) -> Result<Option<VoteKey>, DispatchErro
 
 /// Arm 21 after `check_entry`, through the tracker: the handler 0x2bef7b0
 /// records the vote under `voter(word, user, ..)` with the whole tracker.
-/// `Ok(Some(false))` is the reply tag 0x0a with byte 0 (nothing applied);
-/// `Ok(Some(true))` means the vote fired and the apply step 0x2913750 (not
-/// modelled) runs next; `Ok(None)` is an O vote, not recorded here.
+/// `Pending` is the reply tag 0x0a with byte 0 (nothing applied). `Fired`
+/// carries the vote for the apply step 0x2913750, which runs next (exchange
+/// `apply_l1_vote`). `Ok(None)` is an O vote, not recorded here.
 pub(crate) fn record_action(
     action: &ActionView<'_>,
     user: Address,
     context: &VoteContext,
-) -> Result<Option<bool>, DispatchError> {
+) -> Result<Option<Recorded>, DispatchError> {
     let Some(key) = vote_key(action)? else {
         return Ok(None);
     };
     let word = load(action.bytes, 8, 8)?;
     let voter = voter(word, user, &context.staking.validator_signers());
-    context
-        .tracker
-        .borrow_mut()
-        .vote(key, word, &voter, context.time, &context.staking)
-        .map(Some)
+    let fired = context.tracker.borrow_mut().vote(
+        key.clone(),
+        word,
+        &voter,
+        context.time,
+        &context.staking,
+    )?;
+    Ok(Some(if fired {
+        Recorded::Fired(key)
+    } else {
+        Recorded::Pending
+    }))
+}
+
+/// Result of `record_action`.
+pub(crate) enum Recorded {
+    Pending,
+    Fired(VoteKey),
 }
 
 /// A text field of a vote (Rust `String` in node #115; compared bytewise, then
@@ -762,8 +799,38 @@ pub enum VoteKey {
     },
 }
 
+impl VoteKey {
+    /// First word of the vote, which selects its [`quorum_fraction`].
+    pub fn word(&self) -> u64 {
+        let index = match self {
+            Self::D(_) => 0,
+            Self::Q(..) => 1,
+            Self::C(..) => 2,
+            Self::P(..) => 3,
+            Self::G(..) => 4,
+            Self::E { .. } => 6,
+            Self::O(vote) => return vote.word(),
+        };
+        NICHE_BASE + index
+    }
+
+    /// `check_entry` for a vote that is not read from the action bytes.
+    pub fn check_entry(&self) -> Result<(), DispatchError> {
+        let tag = match self {
+            Self::D(text) | Self::P(text, _) | Self::G(text, _) => match text.len() as u64 {
+                ..=TEXT_LIMIT => return Ok(()),
+                ..=LONG_TEXT_LIMIT => 0x155,
+                _ => 0x158,
+            },
+            Self::C(name, _) if !token_name_valid(name) => TOKEN_NAME_ERROR,
+            _ => return Ok(()),
+        };
+        Err(DispatchError::Rejected(tag))
+    }
+}
+
 /// `OutcomeArgs` (0x458b180): quote token at +0x60, then the four texts.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct OutcomeArgsKey {
     pub quote_token: u64,
     pub name_and_description: (VoteText, VoteText),
@@ -771,7 +838,7 @@ pub struct OutcomeArgsKey {
 }
 
 /// `OutcomeSettlement`: outcome at vote +0x98, then six texts.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct SettlementKey {
     pub outcome: u64,
     pub settle_fraction: VoteText,
@@ -782,7 +849,7 @@ pub struct SettlementKey {
 
 /// One `SetSubDeployerInput` (0x16 bytes: allowed +0, variant +1, user +2),
 /// compared variant, user, allowed.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct SubDeployerKey {
     pub variant: u8,
     pub user: Address,
@@ -794,7 +861,7 @@ pub struct SubDeployerKey {
 pub type VoteTextMap = Vec<(VoteText, VoteText)>;
 
 /// `TemplateInstance`: id, then the keyword map (0x4505080).
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct InstanceKey {
     pub id: VoteText,
     pub keyword_to_value: VoteTextMap,
@@ -802,25 +869,62 @@ pub struct InstanceKey {
 
 /// `PricedTemplateInstance`: id (+0x10), keyword map (+0x38, 0x3d1af20), fee
 /// scale (+0x28).
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct PricedInstanceKey {
     pub id: VoteText,
     pub keyword_to_value: VoteTextMap,
     pub deployer_fee_scale: VoteText,
 }
 
-/// A `Template`, compared by 0x457d640, which is not interpreted: the bytes
-/// stand in for its fields and their order is not derived.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct TemplateKey(pub Vec<u8>);
+impl OutcomeKey {
+    /// Kind 8 has the capacity of its first text there. Zero stands for it.
+    fn word(&self) -> u64 {
+        let kind = match self {
+            Self::RegisterTokensAndStandaloneOutcome(_) => 0,
+            Self::RegisterTokensAndQuestion { .. } => 1,
+            Self::SettleOutcome(_) => 2,
+            Self::SettleQuestion2 { .. } => 3,
+            Self::ChangeOutcomeDescription { .. } => 4,
+            Self::RegisterAndAssociateNamedOutcome { .. } => 5,
+            Self::ChangeQuestionDescription { .. } => 6,
+            Self::RegisterTemplate(_) => 7,
+            Self::RegisterTemplateGroup { .. } => return 0,
+            Self::RegisterStandaloneOutcomeFromTemplate(_) => 9,
+            Self::RegisterQuestionFromTemplate { .. } => 10,
+            Self::RegisterAndAssociateNamedOutcomeFromTemplate { .. } => 11,
+            Self::SetSubDeployers(_) => 12,
+        };
+        1 << 63 | kind
+    }
+}
+
+/// Role of a template (+0x68): the names of the two sides, a niche word for a
+/// question, or another one with the id of the question's template.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum TemplateRole {
+    StandaloneOutcome([VoteText; 2]),
+    Question,
+    QuestionOutcome(VoteText),
+}
+
+/// A `Template` (0x98 bytes) in the order of its compare 0x457d640, which is
+/// interpreted (`RE-010-node115-l1-vote-outcome/order.jsonl`).
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct TemplateKey {
+    pub id: VoteText,
+    pub role: TemplateRole,
+    pub name_and_description: (VoteText, VoteText),
+    /// In key order, with the hint as its number among the wire names.
+    pub keyword_to_hint: Vec<(VoteText, u8)>,
+}
 
 /// The O payload (`OutcomeDeployOperation`), kinds in declaration order
 /// 0..=12. Kind k has the word i64::MIN + k, except kind 8, which is dataful
 /// (its first word is the template id's capacity) and is ranked as 8 (`mov
-/// $0x8` / `cmovns` at 0x452b200). Kinds 3, 7, 8, 9, 10 and 11 reach compares
+/// $0x8` / `cmovns` at 0x452b200). Kinds 3, 9, 10 and 11 reach compares
 /// that are not interpreted once their leading fields are equal (see the
 /// types above); every other field order is interpreted.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum OutcomeKey {
     RegisterTokensAndStandaloneOutcome(OutcomeArgsKey),
     /// Quote token at +0x80, four texts, then the named outcomes (0x30 B each).

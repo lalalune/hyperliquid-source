@@ -1,0 +1,33 @@
+$ git rev-parse HEAD
+094b568c5bef2108e9023ec4404817bcd19fcde1
+Python 3.12.3
+Capstone 5.0.7
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+ba2a04efe7b582eed3e69275cc5376e31a256ed42d303b5f35ecd6448954ef18  research/work-items/RE-009-node115-abci-function-inventory/inventory.tsv
+37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798  research/work-items/RE-001-node115-function-owners/owners.tsv.gz
+$ python3 -B research/work-items/RE-009-node115-abci-call-target-closure/calltargets.py --out work/check
+{"counted_functions": 2392, "distinct_targets": 2286, "by_class": {"counted": {"targets": 651, "bytes": 407218}, "registered": {"targets": 1597, "bytes": 1185849}, "unregistered": {"targets": 38, "bytes": 111058}}, "unregistered_by_inventory_set": {"library": {"targets": 14, "bytes": 30316}, "not listed": {"targets": 14, "bytes": 53768}, "open": {"targets": 10, "bytes": 26974}}, "unregistered_called_from_a_compared_window": {"targets": 32, "bytes": 79387}}
+478588a8c78ed636f6e18d845f8029616633f8ee0d5d56093f23331764aad81b  research/work-items/RE-009-node115-abci-call-target-closure/current/targets.tsv
+cf56da71d1942ab573a8e2b5dc812741b3c92530884c002695494c2fdf7fdef5  research/work-items/RE-009-node115-abci-call-target-closure/current/summary.json
+$ python3 -B research/work-items/RE-009-node115-abci-call-target-closure/verify.py
+functions decoded 2392, call/jump/lea sites 8111, targets 2286, disagreements 0, class drift since written 0
+control drop caller of 0x14c3950: detected
+control drop caller of 0x141aa00: detected
+control move 0x141a8c0 by 1: detected
+$ python3 -B tools/run_tests.py --only tests/test_abci_call_target_closure_115.py
+
+[1/1] test_abci_call_target_closure_115.py
+test_binary_columns_reproduce (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_binary_columns_reproduce) ... ok
+test_classes_only_move_towards_registered (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_classes_only_move_towards_registered) ... ok
+test_committed_summary_matches_committed_table (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_committed_summary_matches_committed_table) ... ok
+test_evm_writers_survive_reader_registration (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_evm_writers_survive_reader_registration) ... ok
+test_objdump_decode_agrees (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_objdump_decode_agrees) ... ok
+test_registered_extents_survive_inventory_changes (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_registered_extents_survive_inventory_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 154.994s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

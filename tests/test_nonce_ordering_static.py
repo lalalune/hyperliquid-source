@@ -123,6 +123,23 @@ class NonceOrderingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'FDE changed'):subject.analyze(self.mutate(fde+12))
             with self.assertRaisesRegex(ValueError,'dataflow changed'):subject.analyze(self.mutate(int(o['start'],16)+5))
 
+    def test_duplicate_relocation_record_is_not_shadowed(self):
+        # Rewrite an earlier .rela.dyn record onto a checked
+        # slot with a bogus addend: the genuine later record
+        # shadowed it in the rels dict, so the slot still
+        # certified as uniquely bound.
+        sec=next(s for s in self.secs if s['name']=='.rela.dyn')
+        records=[(struct.unpack_from('<Q',self.data,p)[0],p) for p in range(sec['offset'],sec['offset']+sec['size'],24)]
+        slot=int(next(iter(self.spec['relocations'])))
+        slot_pos=next(p for a,p in records if a==slot)
+        checked={int(x) for x in self.spec['relocations']}
+        earlier=next(p for a,p in records if p<slot_pos and a not in checked)
+        changed=bytearray(self.data)
+        struct.pack_into('<Q',changed,earlier,slot)
+        struct.pack_into('<q',changed,earlier+16,-1)
+        with self.assertRaisesRegex(ValueError,'duplicate relocation'):
+            subject.analyze(changed)
+
     def test_public_identity_gate_precedes_outputs(self):
         with tempfile.TemporaryDirectory() as directory:
             p=Path(directory)/'bad';out=Path(directory)/'out';p.write_bytes(self.mutate(0x2923d30))

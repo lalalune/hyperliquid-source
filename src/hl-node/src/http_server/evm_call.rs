@@ -2,30 +2,28 @@
 //! interpreter over `NodeEngine`'s read-only EVM state.
 //!
 //! Node #115 anchors:
-//! - Parameter shape and 30,000,000 gas cap (`RE-011-eth-call-path-115` `0x2a09b53`,
-//!   `RE-011-i3922-eth-call-visitor` `[0x1f82690, 0x1f83eaf)`): up to 4 parameters
-//!   for `eth_call` (`request`, `block_id`, `state_overrides`, `block_overrides`),
-//!   up to 3 for `eth_estimateGas`; duplicate fields rejected (`0x1e28583`);
-//!   absent/`null` or `> 30_000_000` gas normalized to `30_000_000`
-//!   (`evm::BIG_BLOCK_GAS_LIMIT`); caller balance allowance cap when gas is omitted
-//!   and fee price is nonzero (`0x2a2fd10`).
+//! - The parameters are read by `call_params` (`RE-012-i11361-evm-simulation-params`). An absent gas
+//!   limit or one above 30,000,000 becomes 30,000,000 (`0x2a09b53`, `evm::BIG_BLOCK_GAS_LIMIT`);
+//!   without one and with a price, the balance of the caller limits it (`0x2a2fd10`).
 //! - The block argument is decoded and then ignored, and the block environment is that of the
 //!   next big block with the `eth_call` block overrides applied (`0x433dc40`, `0x2a098b0`,
 //!   `RE-012-i11361-simulation-context`).
 //! - The state overrides are applied to that state before anything reads it (`0x2a2ffe0`,
 //!   `RE-012-i11361-state-overrides`).
-//! - Mode-13 intrinsic gas and EIP-7623 calldata floor (`evm::gas::{compute_mode13_gas,
-//!   admit_mode13_gas}`).
+//! - Mode-13 intrinsic gas (`evm::gas::{compute_mode13_gas, admit_mode13_gas}`). The EIP-7623 calldata
+//!   floor starts with Prague, and #115 runs Cancun (`RE-011-i3918-transaction-execution`).
 //! - The HyperEVM read precompiles read the state of the node (`engine::read_precompiles`,
 //!   `RE-012-i11361-simulation-reads`). A simulation that needs one without an answer here ends
 //!   with an error instead of a wrong result.
+//! - A blob transaction runs with its hashes and pays for them; no simulation runs longer than the
+//!   time limit (`0x2962aa0`, `RE-012-i11361-simulation-run`).
 //! - Execution runs against an ephemeral `evm::journal::Journal` over `&NodeEngine`
 //!   and is never committed back to persistent state.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
-use std::fmt;
 use std::rc::Rc;
+use std::time::{Duration, Instant};
 
 use evm::block_receipts::ResultGas;
 use evm::db_adapter::{AccountInfo, EvmDatabase, KECCAK_EMPTY};
@@ -33,7 +31,7 @@ use evm::fork_state::HyperEvmSpecId;
 use evm::gas::{Mode13GasAdmission, Mode13GasInput, admit_mode13_gas, compute_mode13_gas};
 use evm::interpreter::{
     BlockContext, CallInputs, CallKind, CreateInputs, CreateScheme, ExecContext, ExitKind, Fatal,
-    Halt, MAX_INITCODE_SIZE, Machine,
+    Halt, MAX_INITCODE_SIZE, Machine, TimeLimit,
 };
 use evm::journal::Journal;
 use evm::result_hex::format_result_bytes;
@@ -42,24 +40,30 @@ use evm::{
     AccessListItem, Address, B256, HyperEvmPrecompiles, TxKind, U256, keccak256,
 };
 use evm_rpc::gas_price::gas_price_quote;
-use evm_rpc::parse_block_id_text;
-use node115_base::address_text::parse_address20;
-use serde::de::{self, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
-use serde::Deserialize;
 
 use crate::engine::read_precompiles::ReadPrecompiles;
-use crate::engine::{NodeEngine, format_hex_20, parse_hex_32};
+use crate::engine::{NodeEngine, format_hex_20};
 
 use super::block_overrides::BlockOverrides;
+use super::call_params::{self, Simulation};
 use super::gas_search::{self, Trial};
-use super::rpc_params::{self, RpcError};
+use super::rpc_params::RpcError;
 use super::state_overrides::{OverrideError, StateOverlay, StateOverrides};
+use super::state_params::Quantity;
 
 /// `#115` `eth_call` / `eth_estimateGas` upper gas cap (`0x2a09b53` = `30_000_000`).
 const CALL_GAS_CAP: u64 = BIG_BLOCK_GAS_LIMIT;
 
 /// Gas limit of the first run for a call without data to an account without code (`0x2a078e5`).
 const TRANSFER_GAS: u64 = 21_000;
+
+/// Gas of one blob, and the most blobs that a transaction can have (EIP-4844).
+const BLOB_GAS: u128 = 131_072;
+const MAX_BLOBS: usize = 6;
+
+/// `expensive_call_time_limit` of #115 without a configuration file
+/// (`RE-001-node115-foundation-tracker-load-or-default`). The runs of an estimate share it.
+const TIME_LIMIT: Duration = Duration::from_millis(150);
 
 /// Read-only `EvmDatabase` view over `&NodeEngine`.
 ///
@@ -155,350 +159,39 @@ impl EvmDatabase for EngineEvmDb<'_> {
     }
 }
 
-/// Typed `TransactionRequest` fields accepted by `eth_call` and `eth_estimateGas`.
-/// Direct struct deserialization rejects duplicate fields (`#115` `0x1e28583`).
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct RawCallRequest {
-    from: Option<String>,
-    to: Option<String>,
-    gas: Option<String>,
-    gas_price: Option<String>,
-    max_fee_per_gas: Option<String>,
-    max_priority_fee_per_gas: Option<String>,
-    value: Option<String>,
-    data: Option<String>,
-    input: Option<String>,
-    nonce: Option<String>,
-    chain_id: Option<String>,
-    #[serde(rename = "type")]
-    tx_type: Option<String>,
-    access_list: Option<Vec<RawAccessListItem>>,
+/// The fee fields of a request.
+struct Fees {
+    gas_price: Option<U256>,
+    max_fee: Option<U256>,
+    tip: Option<U256>,
+    max_blob_fee: Option<U256>,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct RawAccessListItem {
-    address: String,
-    #[serde(default)]
-    storage_keys: Vec<String>,
-}
-
-#[derive(Deserialize)]
-#[serde(untagged)]
-enum RawBlockParam {
-    Tag(String),
-    Object(RawBlockObject),
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct RawBlockObject {
-    block_number: Option<String>,
-    block_hash: Option<String>,
-    require_canonical: Option<bool>,
-}
-
-struct RawSimFields {
-    request: RawCallRequest,
-    block_id: Option<RawBlockParam>,
-    state_overrides: Option<StateOverrides>,
-    block_overrides: Option<BlockOverrides>,
-}
-
-enum RawSimParams {
-    EmptySeq,
-    Present(Box<RawSimFields>),
-}
-
-struct SimParamsSeed<const MAX_ARGS: usize>;
-
-impl<'de, const MAX_ARGS: usize> de::DeserializeSeed<'de> for SimParamsSeed<MAX_ARGS> {
-    type Value = RawSimParams;
-
-    fn deserialize<D: Deserializer<'de>>(self, deserializer: D) -> Result<Self::Value, D::Error> {
-        struct ParamsVisitor<const MAX_ARGS: usize>;
-
-        impl<'de, const MAX_ARGS: usize> Visitor<'de> for ParamsVisitor<MAX_ARGS> {
-            type Value = RawSimParams;
-
-            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                f.write_str("positional array or named parameter object")
-            }
-
-            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
-                let Some(first) = seq.next_element::<Option<RawCallRequest>>()? else {
-                    return Ok(RawSimParams::EmptySeq);
-                };
-                let request = first.ok_or_else(|| de::Error::custom("null request"))?;
-                let block_id = seq.next_element::<Option<RawBlockParam>>()?.flatten();
-                let state_overrides = seq.next_element::<Option<StateOverrides>>()?.flatten();
-                let block_overrides = if MAX_ARGS >= 4 {
-                    seq.next_element::<Option<BlockOverrides>>()?.flatten()
-                } else {
-                    None
-                };
-                if seq.next_element::<IgnoredAny>()?.is_some() {
-                    return Err(de::Error::custom("too many parameters"));
-                }
-                Ok(RawSimParams::Present(Box::new(RawSimFields {
-                    request,
-                    block_id,
-                    state_overrides,
-                    block_overrides,
-                })))
-            }
-
-            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
-                let mut request: Option<RawCallRequest> = None;
-                let mut block_id: Option<Option<RawBlockParam>> = None;
-                let mut state_overrides: Option<Option<StateOverrides>> = None;
-                let mut block_overrides: Option<Option<BlockOverrides>> = None;
-
-                while let Some(key) = map.next_key::<String>()? {
-                    match key.as_str() {
-                        "request" => {
-                            if request.is_some() {
-                                return Err(de::Error::duplicate_field("request"));
-                            }
-                            request = Some(map.next_value()?);
-                        }
-                        "block_id" | "blockId" => {
-                            if block_id.is_some() {
-                                return Err(de::Error::duplicate_field("block_id"));
-                            }
-                            block_id = Some(map.next_value()?);
-                        }
-                        "state_overrides" | "stateOverrides" if MAX_ARGS >= 4 => {
-                            if state_overrides.is_some() {
-                                return Err(de::Error::duplicate_field("state_overrides"));
-                            }
-                            state_overrides = Some(map.next_value()?);
-                        }
-                        "state_override" | "stateOverride" if MAX_ARGS < 4 => {
-                            if state_overrides.is_some() {
-                                return Err(de::Error::duplicate_field("state_override"));
-                            }
-                            state_overrides = Some(map.next_value()?);
-                        }
-                        "block_overrides" | "blockOverrides" if MAX_ARGS >= 4 => {
-                            if block_overrides.is_some() {
-                                return Err(de::Error::duplicate_field("block_overrides"));
-                            }
-                            block_overrides = Some(map.next_value()?);
-                        }
-                        _ => {
-                            let _ = map.next_value::<IgnoredAny>()?;
-                        }
-                    }
-                }
-                let request = request.ok_or_else(|| de::Error::missing_field("request"))?;
-                Ok(RawSimParams::Present(Box::new(RawSimFields {
-                    request,
-                    block_id: block_id.flatten(),
-                    state_overrides: state_overrides.flatten(),
-                    block_overrides: block_overrides.flatten(),
-                })))
-            }
-        }
-
-        deserializer.deserialize_any(ParamsVisitor::<MAX_ARGS>)
-    }
-}
-
-/// Validated, parsed simulation request ready for `src/evm` execution.
+/// A request ready to run.
 pub(super) struct ParsedSimulation {
     method: &'static str,
     caller: Address,
     kind: TxKind,
     requested_gas: Option<u64>,
-    max_fee_per_gas: Option<U256>,
-    max_priority_fee_per_gas: Option<U256>,
-    explicit_gas_price: Option<U256>,
+    fees: Fees,
     value: U256,
     data: Vec<u8>,
+    /// `data` and `input` are given and differ.
+    two_data: bool,
     chain_id: Option<u64>,
     access_list: Vec<AccessListItem>,
+    blob_hashes: Option<Vec<B256>>,
+    has_authorizations: bool,
     block_overrides: BlockOverrides,
     state_overrides: StateOverrides,
 }
 
 pub(super) fn parse_call_params(raw: Option<&[u8]>) -> Result<ParsedSimulation, RpcError> {
-    parse_sim_params::<4>("eth_call", raw)
+    call_params::call(raw).map(|simulation| ParsedSimulation::new("eth_call", simulation))
 }
 
 pub(super) fn parse_estimate_params(raw: Option<&[u8]>) -> Result<ParsedSimulation, RpcError> {
-    parse_sim_params::<3>("eth_estimateGas", raw)
-}
-
-fn parse_sim_params<const MAX_ARGS: usize>(
-    method: &'static str,
-    raw: Option<&[u8]>,
-) -> Result<ParsedSimulation, RpcError> {
-    let raw = raw.ok_or(RpcError::MissingParams)?;
-    let mut de = serde_json::Deserializer::from_slice(raw);
-    let parsed = de::DeserializeSeed::deserialize(SimParamsSeed::<MAX_ARGS>, &mut de)
-        .map_err(|_| RpcError::InvalidParams)?;
-    de.end().map_err(|_| RpcError::InvalidParams)?;
-
-    let RawSimParams::Present(fields) = parsed else {
-        return Err(RpcError::MissingParams);
-    };
-    let RawSimFields { request, block_id, state_overrides, block_overrides } = *fields;
-
-    let caller = match request.from {
-        Some(text) => parse_address20(&text).map_err(|_| RpcError::InvalidParams)?,
-        None => [0u8; 20],
-    };
-    let kind = match request.to {
-        Some(text) => TxKind::Call(parse_address20(&text).map_err(|_| RpcError::InvalidParams)?),
-        None => TxKind::Create,
-    };
-    let requested_gas = request.gas.as_deref().map(parse_hex_u64).transpose()?;
-    let explicit_gas_price = request.gas_price.as_deref().map(parse_hex_u256).transpose()?;
-    let max_fee_per_gas = request.max_fee_per_gas.as_deref().map(parse_hex_u256).transpose()?;
-    let max_priority_fee_per_gas = request
-        .max_priority_fee_per_gas
-        .as_deref()
-        .map(parse_hex_u256)
-        .transpose()?;
-
-    if explicit_gas_price.is_some()
-        && (max_fee_per_gas.is_some() || max_priority_fee_per_gas.is_some())
-    {
-        return Err(RpcError::InvalidParams);
-    }
-    if let (Some(max_fee), Some(tip)) = (max_fee_per_gas, max_priority_fee_per_gas)
-        && tip > max_fee
-    {
-        return Err(RpcError::InvalidParams);
-    }
-
-    let value = match request.value.as_deref() {
-        Some(text) => parse_hex_u256(text)?,
-        None => U256::ZERO,
-    };
-    let data = match (request.data.as_deref(), request.input.as_deref()) {
-        (Some(d), Some(i)) => {
-            let d_bytes = parse_hex_bytes(d)?;
-            let i_bytes = parse_hex_bytes(i)?;
-            if d_bytes != i_bytes {
-                return Err(RpcError::InvalidParams);
-            }
-            d_bytes
-        }
-        (Some(d), None) => parse_hex_bytes(d)?,
-        (None, Some(i)) => parse_hex_bytes(i)?,
-        (None, None) => Vec::new(),
-    };
-    if let Some(nonce) = request.nonce.as_deref() {
-        let _ = parse_hex_u64(nonce)?;
-    }
-    let chain_id = request.chain_id.as_deref().map(parse_hex_u64).transpose()?;
-    if let Some(tx_type) = request.tx_type.as_deref() {
-        let ty = parse_hex_u64(tx_type)?;
-        if ty > u64::from(u8::MAX) {
-            return Err(RpcError::InvalidParams);
-        }
-    }
-
-    let mut access_list = Vec::new();
-    if let Some(items) = request.access_list {
-        for item in items {
-            let address = parse_address20(&item.address).map_err(|_| RpcError::InvalidParams)?;
-            let mut slots = Vec::with_capacity(item.storage_keys.len());
-            for key in &item.storage_keys {
-                let slot = parse_exact_hash32(key)?;
-                slots.push(slot);
-            }
-            access_list.push(AccessListItem { address, slots });
-        }
-    }
-
-    // #115 decodes the block argument and then never reads it: every simulation runs on the
-    // current state (0x2a2a0e0, 0x2a225c0; RE-012-i11361-simulation-context).
-    match block_id {
-        None => {}
-        Some(RawBlockParam::Tag(text)) => {
-            parse_block_id_text(&text).map_err(|_| RpcError::InvalidParams)?;
-        }
-        Some(RawBlockParam::Object(obj)) => {
-            match (obj.block_number, obj.block_hash, obj.require_canonical) {
-                (Some(text), None, None) => {
-                    rpc_params::block_number(&text)?;
-                }
-                (None, Some(hash_text), _) => {
-                    parse_exact_hash32(&hash_text)?;
-                }
-                _ => return Err(RpcError::InvalidParams),
-            }
-        }
-    }
-
-    Ok(ParsedSimulation {
-        method,
-        caller,
-        kind,
-        requested_gas,
-        max_fee_per_gas,
-        max_priority_fee_per_gas,
-        explicit_gas_price,
-        value,
-        data,
-        chain_id,
-        access_list,
-        block_overrides: block_overrides.unwrap_or_default(),
-        state_overrides: state_overrides.unwrap_or_default(),
-    })
-}
-
-fn parse_hex_u64(text: &str) -> Result<u64, RpcError> {
-    let digits = text.strip_prefix("0x").ok_or(RpcError::InvalidParams)?;
-    if digits.is_empty() || digits.len() > 16 || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err(RpcError::InvalidParams);
-    }
-    u64::from_str_radix(digits, 16).map_err(|_| RpcError::InvalidParams)
-}
-
-fn parse_hex_u256(text: &str) -> Result<U256, RpcError> {
-    let digits = text.strip_prefix("0x").ok_or(RpcError::InvalidParams)?;
-    if digits.is_empty() || digits.len() > 64 || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err(RpcError::InvalidParams);
-    }
-    let padded = format!("{digits:0>64}");
-    let bytes = parse_hex_32(&padded).ok_or(RpcError::InvalidParams)?;
-    Ok(U256::from_be_bytes(bytes))
-}
-
-fn parse_exact_hash32(text: &str) -> Result<B256, RpcError> {
-    let digits = text.strip_prefix("0x").ok_or(RpcError::InvalidParams)?;
-    if digits.len() != 64 || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err(RpcError::InvalidParams);
-    }
-    parse_hex_32(digits).ok_or(RpcError::InvalidParams)
-}
-
-fn parse_hex_bytes(text: &str) -> Result<Vec<u8>, RpcError> {
-    let digits = text.strip_prefix("0x").ok_or(RpcError::InvalidParams)?;
-    if !digits.len().is_multiple_of(2) || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err(RpcError::InvalidParams);
-    }
-    let mut out = Vec::with_capacity(digits.len() / 2);
-    for chunk in digits.as_bytes().chunks_exact(2) {
-        let hi = hex_nibble(chunk[0]).ok_or(RpcError::InvalidParams)?;
-        let lo = hex_nibble(chunk[1]).ok_or(RpcError::InvalidParams)?;
-        out.push((hi << 4) | lo);
-    }
-    Ok(out)
-}
-
-fn hex_nibble(byte: u8) -> Option<u8> {
-    match byte {
-        b'0'..=b'9' => Some(byte - b'0'),
-        b'a'..=b'f' => Some(byte - b'a' + 10),
-        b'A'..=b'F' => Some(byte - b'A' + 10),
-        _ => None,
-    }
+    call_params::estimate(raw).map(|simulation| ParsedSimulation::new("eth_estimateGas", simulation))
 }
 
 struct PreparedExecution<'a> {
@@ -507,39 +200,116 @@ struct PreparedExecution<'a> {
     ctx: ExecContext,
     breakdown: evm::Mode13GasBreakdown,
     gas_cap: u64,
-    effective_price: U256,
-    max_fee: U256,
     /// Gas limit of the simulated block.
     block_gas: u64,
 }
 
+impl Fees {
+    /// The price that the transaction gets (`ensure_fees` in `0x2a04660`). Without any fee it is
+    /// zero, and a cap of zero without a tip skips the comparison with the base fee.
+    fn price(&self, base_fee: U256, blob_hashes: Option<usize>) -> Result<U256, RpcError> {
+        let no_hashes = || Err(RpcError::Rejected("blob transaction missing blob hashes".into()));
+        if blob_hashes == Some(0) {
+            return no_hashes();
+        }
+        if self.max_fee.is_none() && self.tip.is_none() && self.max_blob_fee.is_none() {
+            return Ok(self.gas_price.unwrap_or(U256::ZERO));
+        }
+        if self.gas_price.is_some() {
+            let text = "both gasPrice and (maxFeePerGas or maxPriorityFeePerGas) specified";
+            return Err(RpcError::Invalid(text.into()));
+        }
+        let tip = self.tip.unwrap_or(U256::ZERO);
+        // Neither has more than 128 bits, and nor has the price in the transaction.
+        let wanted = base_fee.wrapping_add(tip).min(U256::from_u128(u128::MAX));
+        let price = match self.max_fee {
+            Some(cap) if cap < base_fee && !(cap.is_zero() && tip.is_zero()) => {
+                return Err(RpcError::Execution("max fee per gas less than block base fee".into()));
+            }
+            Some(cap) if cap < tip => {
+                return Err(RpcError::Rejected("max priority fee per gas higher than max fee per gas".into()));
+            }
+            Some(cap) => cap.min(wanted),
+            None => wanted,
+        };
+        if self.max_blob_fee.is_some() && blob_hashes.is_none() {
+            return no_hashes();
+        }
+        Ok(price)
+    }
+}
+
 impl ParsedSimulation {
+    fn new(method: &'static str, simulation: Simulation) -> Self {
+        let Simulation { request, state_overrides, block_overrides, .. } = simulation;
+        let fee = |fee: Option<Quantity<16>>| fee.map(|fee| fee.0);
+        let (input, data) = (request.input.input, request.input.data);
+        let access_list = request.access_list.unwrap_or_default().into_iter().map(|item| AccessListItem {
+            address: item.address.0,
+            slots: item.storage_keys.into_iter().map(|key| key.0).collect(),
+        });
+        Self {
+            method,
+            caller: request.from.map_or([0; 20], |from| from.0),
+            kind: request.to.map_or(TxKind::Create, |to| TxKind::Call(to.0)),
+            requested_gas: request.gas.map(|gas| gas.get()),
+            fees: Fees {
+                gas_price: fee(request.gas_price),
+                max_fee: fee(request.max_fee_per_gas),
+                tip: fee(request.max_priority_fee_per_gas),
+                max_blob_fee: fee(request.max_fee_per_blob_gas),
+            },
+            value: request.value.map_or(U256::ZERO, |value| value.0),
+            two_data: matches!((&input, &data), (Some(input), Some(data)) if input.0 != data.0),
+            data: input.or(data).map(|data| data.0).unwrap_or_default(),
+            chain_id: request.chain_id.map(|id| id.get()),
+            access_list: access_list.collect(),
+            blob_hashes: request.blob_versioned_hashes.map(|hashes| hashes.into_iter().map(|hash| hash.0).collect()),
+            has_authorizations: request.authorization_list.is_some(),
+            block_overrides,
+            state_overrides,
+        }
+    }
+
+    /// What the executor checks before it reads the state (`0x2b92c10`). The adapters switch the
+    /// comparisons with the base fee and with the gas limit of the block off.
+    fn check(&self, block: &BlockContext) -> Result<(), RpcError> {
+        let rejected = |text: &str| Err(RpcError::Rejected(text.into()));
+        if self.chain_id.is_some_and(|id| id != block.chain_id) {
+            return Err(RpcError::Execution("invalid chain ID".into()));
+        }
+        // Set-code transactions start with Prague. An empty list is one too.
+        if self.has_authorizations {
+            return rejected("transaction type not supported");
+        }
+        if let Some(hashes) = &self.blob_hashes {
+            if self.fees.max_blob_fee.is_some_and(|fee| fee < block.blob_base_fee) {
+                return rejected("max fee per blob gas less than block blob gas fee");
+            }
+            if hashes.iter().any(|hash| hash[0] != 1) {
+                return rejected("blob hash version mismatch");
+            }
+            if hashes.len() > MAX_BLOBS {
+                return rejected(&format!("blob transaction exceeds max blobs per block; got {}", hashes.len()));
+            }
+        }
+        if self.kind == TxKind::Create && self.data.len() > MAX_INITCODE_SIZE {
+            return rejected("max initcode size exceeded");
+        }
+        Ok(())
+    }
+
     fn prepare<'a>(
         &self,
         engine: &'a NodeEngine,
         chain_id: u64,
     ) -> Result<PreparedExecution<'a>, RpcError> {
-        if let Some(req_chain_id) = self.chain_id
-            && req_chain_id != chain_id
-        {
-            return Err(RpcError::InvalidParams);
-        }
+        let start = Instant::now();
         let mut db = EngineEvmDb::new(engine);
         db.overlay = self.state_overrides.apply(&db).map_err(|error| match error {
-            OverrideError::Invalid(text) => RpcError::InvalidOverride(text),
+            OverrideError::Invalid(text) => RpcError::Invalid(text),
             OverrideError::Delegation => RpcError::Unavailable(self.method),
         })?;
-
-        let is_create = self.kind == TxKind::Create;
-        if is_create && self.data.len() > MAX_INITCODE_SIZE {
-            return Err(RpcError::Rejected("max initcode size exceeded".to_string()));
-        }
-
-        let mut gas_input = Mode13GasInput::from_calldata(&self.data, is_create);
-        gas_input.access_addresses = self.access_list.len() as u64;
-        gas_input.access_slots = self.access_list.iter().map(|i| i.slots.len() as u64).sum();
-        let breakdown = compute_mode13_gas(gas_input)
-            .ok_or_else(|| RpcError::Execution("intrinsic gas overflow".to_string()))?;
 
         // #115 `0x433dc40`, called with flag 1 by both adapters (0x2a099d6, 0x2a0715e): the
         // environment is that of the next big block, whatever the caller asked for.
@@ -554,64 +324,41 @@ impl ParsedSimulation {
             prevrandao: [0u8; 32],
             chain_id,
             blob_base_fee: U256::ONE,
-            spec: HyperEvmSpecId::Prague,
+            spec: HyperEvmSpecId::NODE_115,
         };
         db.block_hashes =
             self.block_overrides.apply(&mut block).ok_or(RpcError::Unavailable(self.method))?;
-        let (base_fee, block_gas) = (block.base_fee, block.gas_limit);
-        let (max_fee, effective_price) = if let Some(price) = self.explicit_gas_price {
-            (price, price)
-        } else if let Some(max_fee) = self.max_fee_per_gas {
-            let tip = self.max_priority_fee_per_gas.unwrap_or(U256::ZERO);
-            let eff = core::cmp::min(max_fee, base_fee.checked_add(tip).unwrap_or(U256::MAX));
-            (max_fee, eff)
-        } else if let Some(tip) = self.max_priority_fee_per_gas {
-            let eff = base_fee.checked_add(tip).unwrap_or(U256::MAX);
-            (eff, eff)
-        } else {
-            (U256::ZERO, U256::ZERO)
+        let block_gas = block.gas_limit;
+        let price = self.fees.price(block.base_fee, self.blob_hashes.as_ref().map(Vec::len))?;
+        if self.two_data {
+            let text = r#"both "data" and "input" are set and not equal. Please use "input" to pass transaction call data"#;
+            return Err(RpcError::Invalid(text.into()));
+        }
+
+        // An absent gas limit or one above 30,000,000 becomes 30,000,000 (0x2a09b53). With a price,
+        // the balance also limits it (0x2a2fd10): in eth_call only an absent one (0x2a0a59e), in
+        // eth_estimateGas any (0x2a076fd..0x2a078c3).
+        let mut gas_cap = self.requested_gas.unwrap_or(CALL_GAS_CAP).min(CALL_GAS_CAP);
+        if !price.is_zero() && (self.requested_gas.is_none() || self.method == "eth_estimateGas") {
+            let balance = db.basic(&self.caller).map_or(U256::ZERO, |info| info.balance);
+            let left = balance.checked_sub(self.value).ok_or_else(|| insufficient_funds(balance, self.value))?;
+            gas_cap = gas_cap.min(left.div_rem(price).0.to_u64().unwrap_or(u64::MAX));
+        }
+        self.check(&block)?;
+
+        let mut gas_input = Mode13GasInput::from_calldata(&self.data, self.kind == TxKind::Create);
+        gas_input.access_addresses = self.access_list.len() as u64;
+        gas_input.access_slots = self.access_list.iter().map(|i| i.slots.len() as u64).sum();
+        let breakdown = compute_mode13_gas(gas_input)
+            .ok_or_else(|| RpcError::Execution("intrinsic gas overflow".to_string()))?;
+
+        let ctx = ExecContext {
+            block,
+            origin: self.caller,
+            gas_price: price,
+            blob_hashes: self.blob_hashes.clone().unwrap_or_default(),
+            time_limit: Some(TimeLimit { start, limit: TIME_LIMIT }),
         };
-
-        let caller_balance = db
-            .basic(&self.caller)
-            .map(|info| info.balance)
-            .unwrap_or(U256::ZERO);
-
-        // #115 `0x2a09b53`: normalize omitted or >30M gas to `30_000_000`.
-        // #115 `0x2a0a59e` vs `0x2a076fd..0x2a078c3`:
-        // - `eth_call` gates `0x2a2fd10` (caller balance allowance) on `gas == None`,
-        //   rejecting explicit `gas` when `caller_balance < gas * max_fee + value`.
-        // - `eth_estimateGas` applies `0x2a2fd10` whenever `max_fee > 0` and caps
-        //   `hi = min(requested_gas.min(30_000_000), allowance)`.
-        let gas_cap = if self.method == "eth_estimateGas" {
-            let cap = self.requested_gas.unwrap_or(CALL_GAS_CAP).min(CALL_GAS_CAP);
-            if !max_fee.is_zero() {
-                let remaining = caller_balance
-                    .checked_sub(self.value)
-                    .ok_or_else(|| insufficient_funds(caller_balance, self.value))?;
-                let (allowance, _) = remaining.div_rem(max_fee);
-                cap.min(allowance.to_u64().unwrap_or(u64::MAX))
-            } else {
-                cap
-            }
-        } else {
-            match self.requested_gas {
-                Some(gas) => gas.min(CALL_GAS_CAP),
-                None => {
-                    if !max_fee.is_zero() {
-                        let remaining = caller_balance
-                            .checked_sub(self.value)
-                            .ok_or_else(|| insufficient_funds(caller_balance, self.value))?;
-                        let (allowance, _) = remaining.div_rem(max_fee);
-                        allowance.to_u64().unwrap_or(u64::MAX).min(CALL_GAS_CAP)
-                    } else {
-                        CALL_GAS_CAP
-                    }
-                }
-            }
-        };
-
-        let ctx = ExecContext { block, origin: self.caller, gas_price: effective_price };
 
         Ok(PreparedExecution {
             db,
@@ -619,8 +366,6 @@ impl ParsedSimulation {
             ctx,
             breakdown,
             gas_cap,
-            effective_price,
-            max_fee,
             block_gas,
         })
     }
@@ -630,7 +375,8 @@ impl ParsedSimulation {
         prep: &PreparedExecution<'_>,
         gas_limit: u64,
     ) -> Result<SimResult, RpcError> {
-        match admit_mode13_gas(prep.breakdown, gas_limit, false) {
+        let no_floor = prep.ctx.block.spec < HyperEvmSpecId::Prague;
+        match admit_mode13_gas(prep.breakdown, gas_limit, no_floor) {
             Mode13GasAdmission::Admitted => {}
             Mode13GasAdmission::InitialExceedsLimit | Mode13GasAdmission::FloorExceedsLimit => {
                 return Ok(SimResult::IntrinsicGasTooLow);
@@ -638,14 +384,18 @@ impl ParsedSimulation {
         }
 
         let mut journal = Journal::new(&prep.db);
-        // The executor wants the whole gas limit at the highest price and the value up front.
-        let want = U256::from_u64(gas_limit)
-            .checked_mul(prep.max_fee)
-            .and_then(|fee| fee.checked_add(self.value))
-            .unwrap_or(U256::MAX);
+        // The executor wants the price of the whole gas limit, which has 128 bits, the value, and the
+        // most that the blobs may cost. It takes what they do cost.
+        let blob_gas = BLOB_GAS * prep.ctx.blob_hashes.len() as u128;
+        let blob_fee = |price: U256| U256::from_u128(price.to_u128().unwrap_or(u128::MAX).saturating_mul(blob_gas));
+        let blob_base_fee = prep.ctx.block.blob_base_fee;
+        let blob_cap = blob_fee(self.fees.max_blob_fee.unwrap_or(blob_base_fee));
+        let fee = prep.ctx.gas_price.to_u128().and_then(|price| price.checked_mul(gas_limit.into())).map(U256::from_u128);
+        let Some((fee, want)) = fee.and_then(|fee| Some((fee, fee.checked_add(self.value)?.checked_add(blob_cap)?))) else {
+            return Err(RpcError::Rejected("gas uint64 overflow".into()));
+        };
         let have = journal.balance(&self.caller);
-        let upfront_charge = U256::from_u64(gas_limit).wrapping_mul(prep.effective_price);
-        if have < want || journal.sub_balance(&self.caller, upfront_charge).is_err() {
+        if have < want || journal.sub_balance(&self.caller, fee.wrapping_add(blob_fee(blob_base_fee))).is_err() {
             return Err(insufficient_funds(have, want));
         }
 
@@ -702,19 +452,22 @@ impl ParsedSimulation {
                     format_hex_20(&addr)
                 )));
             }
+            Err(Fatal::TimeLimit(limit)) => {
+                return Err(RpcError::Execution(format!("execution aborted (timeout = {limit:?})")));
+            }
         };
 
         if prep.read_provider.missing() {
             return Err(RpcError::Unavailable(self.method));
         }
 
-        // As the block executor accounts it: EIP-3529 refund cap and EIP-7623 floor.
+        // As the block executor accounts it: EIP-3529 refund cap and, from Prague on, EIP-7623 floor.
         let spent = gas_limit - outcome.gas_left;
         let gas = ResultGas {
             spent,
             state_spent: 0,
             refunded: (machine.journal.refund().max(0) as u64).min(spent / 5),
-            floor: prep.breakdown.floor,
+            floor: if no_floor { 0 } else { prep.breakdown.floor },
         };
 
         // For contract creation (`to: null`), `Machine::create` stores deployed bytecode
@@ -783,7 +536,7 @@ pub(super) fn execute_eth_estimate_gas(
         // 0x2a0800a: with a gas limit or a price in the request, #115 runs a reverted transaction
         // once more at the block gas limit (0x2a05ac0) to see whether the limit was the cause.
         SimResult::Outcome { exit: ExitKind::Revert, .. }
-            if parsed.requested_gas.is_some() || parsed.explicit_gas_price.is_some() =>
+            if parsed.requested_gas.is_some() || parsed.fees.gas_price.is_some() =>
         {
             return Err(match parsed.simulate(&prep, prep.block_gas)? {
                 SimResult::Outcome { exit: ExitKind::Success, .. } => out_of_gas(highest),
@@ -940,6 +693,31 @@ mod tests {
             count += 1;
         }
         assert_eq!(count, 34);
+    }
+
+    /// The texts are those of `RE-012-i11361-simulation-run/observations.txt`.
+    #[test]
+    fn a_simulation_ends_at_the_time_limit() {
+        let dir = std::env::temp_dir().join(format!("hl-simulation-time-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let engine = NodeEngine::open_or_restore(global_constants::ChainName::Local, &dir).unwrap();
+        let request = br#"[{"to":"0x00000000000000000000000000000000000000b2"},null,
+            {"0x00000000000000000000000000000000000000b2":{"code":"0x5b600056"}}]"#;
+        let parsed = parse_call_params(Some(request)).unwrap();
+        let mut prep = parsed.prepare(&engine, 996).unwrap();
+        assert_eq!(prep.ctx.time_limit.unwrap().limit, Duration::from_millis(150));
+        for (limit, text) in [(0, "0ns"), (1, "1µs"), (2_100, "2.1ms"), (150_000, "150ms")] {
+            let limit = Duration::from_micros(limit);
+            prep.ctx.time_limit = Some(TimeLimit { start: Instant::now() - limit, limit });
+            let Err(refused) = parsed.simulate(&prep, 50_000) else { panic!("no limit of {text}") };
+            assert_eq!(error(&refused)["code"], -32000);
+            assert_eq!(error(&refused)["message"], format!("execution aborted (timeout = {text})"));
+        }
+        // With time left the loop ends without gas.
+        prep.ctx.time_limit = Some(TimeLimit { start: Instant::now(), limit: Duration::from_secs(3_600) });
+        let result = parsed.simulate(&prep, 50_000).unwrap();
+        assert!(matches!(result, SimResult::Outcome { exit: ExitKind::Halt(Halt::OutOfGas), .. }));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -1,0 +1,159 @@
+RE-012 i3927 Linux node 115
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+29d42bcd0a5a07930f04dc94c2fd65ee9f88ecfb0f0c043c57899e78ab8f178a  src/node115-restart-delay/comparison/task.rs
+293fcf17a76ec4f59e00630c458ce7f308c2741c3367fd356863256136de73de  src/node115-restart-delay/src/child.rs
+0aa33cc738d1970f85570f09af2ec2adc01bf8e6e9e25f2d5ea13eecfb112217  src/node115-restart-delay/Cargo.lock
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+004cef9c 0000000000000054 00138874 FDE cie=0039672c pc=0000000002aae1b0..0000000002aae280
+  Augmentation data:     93 39 0e ff
+--
+004cf420 0000000000000038 00138cf8 FDE cie=0039672c pc=0000000002aaf700..0000000002aaf7c2
+  Augmentation data:     5f 38 0e ff
+--
+004d1324 0000000000000038 0013abfc FDE cie=0039672c pc=0000000002ab8fe0..0000000002ab904f
+  Augmentation data:     c7 2b 0e ff
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064df4c0  0000000000000008 R_X86_64_RELATIVE                         1680cab
+00000000064dfdc0  0000000000000008 R_X86_64_RELATIVE                         5ce8580
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002b346c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3213d6a>:
+ 2b346c6:	e8 35 b0 f7 ff       	call   2aaf700 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3298d30>
+ 2b346cb:	be 00 01 00 00       	mov    esi,0x100
+ 2b346d0:	48 89 df             	mov    rdi,rbx
+ 2b346d3:	ba 07 00 00 00       	mov    edx,0x7
+ 2b346d8:	48 83 c4 60          	add    rsp,0x60
+ 2b346dc:	5b                   	pop    rbx
+ 2b346dd:	41 5c                	pop    r12
+ 2b346df:	41 5d                	pop    r13
+ 2b346e1:	41 5e                	pop    r14
+ 2b346e3:	41 5f                	pop    r15
+ 2b346e5:	ff 25 b5 ad 9a 03    	jmp    QWORD PTR [rip+0x39aadb5]        # 64df4a0 <__register_atfork@plt+0xed910>
+Default cold-callsite threshold, complete sections
+  2 .text._ZN4core3ptr31drop_in_place$LT$task..Task$GT$17h75921b01708ee349E 000000c2  0000000000000000  0000000000000000  00000060  2**4
+  4 .text._ZN4core3ptr32drop_in_place$LT$task..Stage$GT$17h93c07ded44c12b2dE 000000b1  0000000000000000  0000000000000000  00000160  2**4
+  6 .text._ZN4core3ptr34drop_in_place$LT$task..Trailer$GT$17hfed62d46b3687819E 0000006f  0000000000000000  0000000000000000  00000230  2**4
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005ce8580 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5feb0>:
+ 5ce8580:	41 57                	push   r15
+ 5ce8582:	41 56                	push   r14
+ 5ce8584:	53                   	push   rbx
+ 5ce8585:	48 8b 1f             	mov    rbx,QWORD PTR [rdi]
+ 5ce8588:	4c 8b 77 08          	mov    r14,QWORD PTR [rdi+0x8]
+ 5ce858c:	49 8b 06             	mov    rax,QWORD PTR [r14]
+ 5ce858f:	4d 8b 7e 10          	mov    r15,QWORD PTR [r14+0x10]
+ 5ce8593:	48 85 c0             	test   rax,rax
+ 5ce8596:	74 12                	je     5ce85aa <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5fe86>
+ 5ce8598:	49 8d 4f ff          	lea    rcx,[r15-0x1]
+ 5ce859c:	48 83 e1 f0          	and    rcx,0xfffffffffffffff0
+ 5ce85a0:	48 8d 3c 0b          	lea    rdi,[rbx+rcx*1]
+ 5ce85a4:	48 83 c7 10          	add    rdi,0x10
+ 5ce85a8:	ff d0                	call   rax
+ 5ce85aa:	48 83 fb ff          	cmp    rbx,0xffffffffffffffff
+ 5ce85ae:	74 4c                	je     5ce85fc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5fe34>
+ 5ce85b0:	f0 48 ff 4b 08       	lock dec QWORD PTR [rbx+0x8]
+ 5ce85b5:	75 45                	jne    5ce85fc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5fe34>
+ 5ce85b7:	49 8b 4e 08          	mov    rcx,QWORD PTR [r14+0x8]
+ 5ce85bb:	49 83 ff 09          	cmp    r15,0x9
+ 5ce85bf:	b8 08 00 00 00       	mov    eax,0x8
+ 5ce85c4:	49 0f 43 c7          	cmovae rax,r15
+ 5ce85c8:	48 01 c1             	add    rcx,rax
+ 5ce85cb:	48 83 c1 0f          	add    rcx,0xf
+ 5ce85cf:	48 89 c6             	mov    rsi,rax
+ 5ce85d2:	48 f7 de             	neg    rsi
+ 5ce85d5:	48 21 ce             	and    rsi,rcx
+ 5ce85d8:	74 22                	je     5ce85fc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5fe34>
+ 5ce85da:	f3 48 0f bc c8       	tzcnt  rcx,rax
+ 5ce85df:	31 d2                	xor    edx,edx
+ 5ce85e1:	48 39 f0             	cmp    rax,rsi
+ 5ce85e4:	0f 47 d1             	cmova  edx,ecx
+ 5ce85e7:	41 83 ff 11          	cmp    r15d,0x11
+ 5ce85eb:	0f 43 d1             	cmovae edx,ecx
+ 5ce85ee:	48 89 df             	mov    rdi,rbx
+ 5ce85f1:	5b                   	pop    rbx
+ 5ce85f2:	41 5e                	pop    r14
+ 5ce85f4:	41 5f                	pop    r15
+ 5ce85f6:	ff 25 a4 6e 7f 00    	jmp    QWORD PTR [rip+0x7f6ea4]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5ce85fc:	5b                   	pop    rbx
+ 5ce85fd:	41 5e                	pop    r14
+ 5ce85ff:	41 5f                	pop    r15
+ 5ce8601:	c3                   	ret
+ 5ce8602:	49 89 c7             	mov    r15,rax
+ 5ce8605:	48 89 df             	mov    rdi,rbx
+ 5ce8608:	4c 89 f6             	mov    rsi,r14
+ 5ce860b:	e8 f0 f7 ff ff       	call   5ce7e00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x60630>
+ 5ce8610:	4c 89 ff             	mov    rdi,r15
+ 5ce8613:	e8 38 84 70 00       	call   63f0a50 <_Unwind_Resume@plt>
+7747a507a9744885a58e7b9ae915786f9bb32ce0588474e7b69a2ee9160728e9  work/i3927dec/destruction/a/Task
+6c1b08398cfc01802b331b38aeffd040a53587bc3c8cd786a1a739d2cc03fa7e  work/i3927dec/destruction/a/Task.eh
+00db0f64a20d9aadea376f8e6cef189b1dbc710036d5a8cffde7a4bfd4d4d093  work/i3927dec/destruction/a/Task.rel
+ad5e88cbe0434f4d4f72904aab19f3eea84294ef06b09429ad50f07047dade32  work/i3927dec/destruction/a/Stage
+ab54e6e2044abe52885d307c5066cd6a3ed8d8024a962273a902fc19b99d0df3  work/i3927dec/destruction/a/Stage.eh
+56d8d4e81722d7e79cfff71ba16bf4c029ca932bd1c3feebb0c029551fb1e41f  work/i3927dec/destruction/a/Stage.rel
+e05f6e153c3e65e2e64d68b40395a6a8563e5a4bd1737243afde9d95a77526c1  work/i3927dec/destruction/a/Trailer
+fe5e23c3c5187d715dc5596f8f28169ab999eddeeba9519b5be4ed25a8e6c84a  work/i3927dec/destruction/a/Trailer.eh
+c062dea2ddd6690493b98ebc80fce0a9f5cf2cc269abf21c5eeccf895e82f622  work/i3927dec/destruction/a/Trailer.rel
+7747a507a9744885a58e7b9ae915786f9bb32ce0588474e7b69a2ee9160728e9  work/i3927dec/destruction/b/Task
+6c1b08398cfc01802b331b38aeffd040a53587bc3c8cd786a1a739d2cc03fa7e  work/i3927dec/destruction/b/Task.eh
+00db0f64a20d9aadea376f8e6cef189b1dbc710036d5a8cffde7a4bfd4d4d093  work/i3927dec/destruction/b/Task.rel
+ad5e88cbe0434f4d4f72904aab19f3eea84294ef06b09429ad50f07047dade32  work/i3927dec/destruction/b/Stage
+ab54e6e2044abe52885d307c5066cd6a3ed8d8024a962273a902fc19b99d0df3  work/i3927dec/destruction/b/Stage.eh
+56d8d4e81722d7e79cfff71ba16bf4c029ca932bd1c3feebb0c029551fb1e41f  work/i3927dec/destruction/b/Stage.rel
+e05f6e153c3e65e2e64d68b40395a6a8563e5a4bd1737243afde9d95a77526c1  work/i3927dec/destruction/b/Trailer
+fe5e23c3c5187d715dc5596f8f28169ab999eddeeba9519b5be4ed25a8e6c84a  work/i3927dec/destruction/b/Trailer.eh
+c062dea2ddd6690493b98ebc80fce0a9f5cf2cc269abf21c5eeccf895e82f622  work/i3927dec/destruction/b/Trailer.rel
+Task 0x2aaf700 0x2aaf7c2 LSDA including padding 0x259b68 ff9b2d01261a0667002405a5010036037b00393500006e0575019401099f0101ac0108bc0101b4010e00007f0000000000000000
+7747a507a9744885a58e7b9ae915786f9bb32ce0588474e7b69a2ee9160728e9 415653504889fb488b47204885c07410f048ff08750a488d7b20ff1500000000488d7b38e800000000488b43704885c07407488b7b78ff5018488b83800000004885c0741af048ff0875144883eb804889df4883c4085b415eff25000000004883c4085b415ec34989c6488d7b38e800000000eb33ff15000000004989c6488b83800000004885c0742af048ff0875244883eb804889dfff1500000000eb15ff15000000004989c64883c3604889dfe8000000004c89f7e800000000ff1500000000
+b698ccd5bc456e386eafc7c3f0d5aa2929c1e28dcc0dad6c65cc0417e404f666 415653504889fb488b47204885c07410f048ff08750a488d7b20ff15a006a303488d7b38e887eaffff488b43704885c07407488b7b78ff5018488b83800000004885c0741af048ff0875144883eb804889df4883c4085b415eff256106a3034883c4085b415ec34989c6488d7b38e83deaffffeb33ff1545fda2034989c6488b83800000004885c0742af048ff0875244883eb804889dfff152306a303eb15ff151bfda2034989c64883c3604889dfe82c9800004c89f7e894129403ff15fefca203
+000000000000001c R_X86_64_GOTPCREL release_last-0x0000000000000004 0x64dfdc0 => 0x5ce8580
+0000000000000025 R_X86_64_PLT32 .text._ZN4core3ptr32drop_in_place$LT$task..Stage$GT$17h93c07ded44c12b2dE-0x0000000000000004 0x2aae1b0 => 0x2aae1b0
+000000000000005b R_X86_64_GOTPCREL release_last-0x0000000000000004 0x64dfdc0 => 0x5ce8580
+000000000000006f R_X86_64_PLT32 .text._ZN4core3ptr32drop_in_place$LT$task..Stage$GT$17h93c07ded44c12b2dE-0x0000000000000004 0x2aae1b0 => 0x2aae1b0
+0000000000000077 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004 0x64df4c0 => 0x1680cab
+0000000000000099 R_X86_64_GOTPCREL release_last-0x0000000000000004 0x64dfdc0 => 0x5ce8580
+00000000000000a1 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004 0x64df4c0 => 0x1680cab
+00000000000000b0 R_X86_64_PLT32 .text._ZN4core3ptr34drop_in_place$LT$task..Trailer$GT$17hfed62d46b3687819E-0x0000000000000004 0x2ab8fe0 => 0x2ab8fe0
+00000000000000b8 R_X86_64_PLT32 _Unwind_Resume-0x0000000000000004 0x63f0a50 => 0x63f0a50
+00000000000000be R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004 0x64df4c0 => 0x1680cab
+raw equal 156 / 194 diffs [28, 29, 30, 31, 37, 38, 39, 40, 91, 92, 93, 94, 111, 112, 113, 114, 119, 120, 121, 122, 153, 154, 155, 156, 161, 162, 163, 164, 176, 177, 184, 185, 186, 187, 190, 191, 192, 193] relocation bytes 40 outside differences 0
+rejected bit flip at 0
+rejected bit flip at 28
+Stage 0x2aae1b0 0x2aae280 LSDA including padding 0x259818 ffff010a30059b0100359b0100000000
+ad5e88cbe0434f4d4f72904aab19f3eea84294ef06b09429ad50f07047dade32 41574156538b0785c0745983f8010f858100000048837f0800488b5f1074644885db74714c8b7f18498b074885c074054889dfffd0498b77084885f67457498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff2500000000488b77084889f048f7d870257323488b7f1031d25b415e415fff25000000004885db740d488b034889df5b415e415fff205b415e415fc34989c6498b77084885f67421498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889dfff15000000004c89f7e800000000
+2c8759fb9bbdafa25118af754c2d31f4c65837ffc25bc63e34dfb9cb974a46c4 41574156538b0785c0745983f8010f858100000048837f0800488b5f1074644885db74714c8b7f18498b074885c074054889dfffd0498b77084885f67457498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff258c12a303488b77084889f048f7d870257323488b7f1031d25b415e415fff256d12a3034885db740d488b034889df5b415e415fff205b415e415fc34989c6498b77084885f67421498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889dfff152812a3034c89f7e8d0279403
+0000000000000060 R_X86_64_GOTPCREL _rjem_sdallocx-0x0000000000000004 0x64df4a0 => 0x635de30
+000000000000007f R_X86_64_GOTPCREL _rjem_sdallocx-0x0000000000000004 0x64df4a0 => 0x635de30
+00000000000000c4 R_X86_64_GOTPCREL _rjem_sdallocx-0x0000000000000004 0x64df4a0 => 0x635de30
+00000000000000cc R_X86_64_PLT32 _Unwind_Resume-0x0000000000000004 0x63f0a50 => 0x63f0a50
+raw equal 192 / 208 diffs [96, 97, 98, 99, 127, 128, 129, 130, 196, 197, 198, 199, 204, 205, 206, 207] relocation bytes 16 outside differences 0
+rejected bit flip at 0
+rejected bit flip at 96
+Trailer 0x2ab8fe0 0x2ab904f LSDA including padding 0x25add4 ff9b150110140342001741000058096901610e00007f000000000000
+e05f6e153c3e65e2e64d68b40395a6a8563e5a4bd1737243afde9d95a77526c1 415653504889fb488b47104885c07407488b7b18ff5018488b43204885c0741af048ff0875144883c3204889df4883c4085b415eff25000000004883c4085b415ec34989c6488b43204885c07413f048ff08750d4883c3204889dfff15000000004c89f7e800000000ff1500000000
+59c29e01bc9c4d9daf6d22993ce77707f9db3a1cc613695ddf8575c90005bd56 415653504889fb488b47104885c07407488b7b18ff5018488b43204885c0741af048ff0875144883c3204889df4883c4085b415eff25a66da2034883c4085b415ec34989c6488b43204885c07413f048ff08750d4883c3204889dfff157f6da2034c89f7e8077a9303ff157164a203
+0000000000000036 R_X86_64_GOTPCREL release_last-0x0000000000000004 0x64dfdc0 => 0x5ce8580
+000000000000005d R_X86_64_GOTPCREL release_last-0x0000000000000004 0x64dfdc0 => 0x5ce8580
+0000000000000065 R_X86_64_PLT32 _Unwind_Resume-0x0000000000000004 0x63f0a50 => 0x63f0a50
+000000000000006b R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004 0x64df4c0 => 0x1680cab
+raw equal 95 / 111 diffs [54, 55, 56, 57, 93, 94, 95, 96, 101, 102, 103, 104, 107, 108, 109, 110] relocation bytes 16 outside differences 0
+rejected bit flip at 0
+rejected bit flip at 54

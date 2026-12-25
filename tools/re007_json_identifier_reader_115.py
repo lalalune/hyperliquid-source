@@ -220,13 +220,18 @@ class Machine(base.Machine):
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), max(size, 4))
+                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
-                self.put(('reg', ins.reg), self.get(ins.rm, 2), max(size, 4))
+                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
             elif op in ('inc', 'dec'):
-                r = (self.get(ins.rm, size) + (1 if op == 'inc' else -1)) & m
+                a = self.get(ins.rm, size)
+                r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
+                # inc/dec set OF on signed overflow (INT_MAX+1 / INT_MIN-1)
+                # and leave CF unchanged.
+                self.of = a == ((1 << (8 * size - 1)) - 1 if op == 'inc'
+                                else 1 << (8 * size - 1))
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
                 le = self.zf or (self.sf != self.of)
@@ -238,8 +243,9 @@ class Machine(base.Machine):
             elif op == 'jmp':
                 nxt = ins.target
             elif op == 'push':
+                value = regs[ins.reg]  # PUSH RSP stores RSP as it was before the decrement
                 regs[4] -= 8
-                self.store(regs[4], regs[ins.reg], 8)
+                self.store(regs[4], value, 8)
             elif op == 'pop':
                 regs[ins.reg] = self.load(regs[4], 8)
                 regs[4] += 8

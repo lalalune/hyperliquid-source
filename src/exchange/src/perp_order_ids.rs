@@ -8,6 +8,7 @@ use crate::{
     trading::OrderError,
     Address,
 };
+use action_wire::user::orders::Builder;
 use dex_registry::registry::Pdi;
 use node115_assets::{PerpAsset, Px, Side, Sz};
 use node115_orderbook::{
@@ -70,6 +71,8 @@ pub enum PerpInsertion<T = PerpBookOrder> {
         /// rejection (RE-006-node115-whole-match-call).
         removals: Vec<crate::perp_removal::PerpRemoval>,
         statuses: Vec<crate::perp_status::PerpOrderStatus>,
+        /// Linked stored orders that went with those makers.
+        stored: Vec<crate::perp_links::PerpStoredClosing>,
     },
 }
 
@@ -93,6 +96,15 @@ pub(crate) fn rejection_status(error: OrderError) -> Result<u8, OrderError> {
     })
 }
 
+/// The builder an order keeps (Core +0x58), copied from its request.
+pub(crate) fn order_builder(b: &Builder) -> OrderBuilder {
+    OrderBuilder {
+        recipient: b.builder,
+        fee: b.fee,
+        shares: b.shares.iter().map(|s| (s.builder, s.share)).collect(),
+    }
+}
+
 impl Exchange {
     /// Both accepted orders and exchange rejections consume the previous ID.
     /// A missing input or unsupported layout leaves the counter untouched.
@@ -114,11 +126,7 @@ impl Exchange {
         let checked = self.check_perp_limit(request, inputs).and_then(|order| {
             self.check_perp_caps(&order, inputs.context, |_| {})?;
             // 0x23ea7b6 owns the placement shares independently of the batch.
-            let builder = request.builder.map(|b| OrderBuilder {
-                recipient: b.builder,
-                fee: b.fee,
-                shares: b.shares.iter().map(|s| (s.builder, s.share)).collect(),
-            });
+            let builder = request.builder.map(order_builder);
             let result = proceed(
                 self,
                 PerpBookOrder {
@@ -179,6 +187,7 @@ impl Exchange {
                     event,
                     removals: vec![],
                     statuses: vec![],
+                    stored: vec![],
                 }
             }
         };

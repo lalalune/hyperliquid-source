@@ -1,0 +1,76 @@
+120f0989056f10690d71bf72f5fde8537d040ba5
+rustc 1.95.0 (59807616e 2026-04-14)
+Withdrawn lib.rs attempt:
+verify_packets: Packet file digest mismatch: src/node115-claim-rewards/lib.rs
+make: *** [Makefile:14: verify] Error 1
+Final standalone module:
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10062 evidence-packet manifests and 72971 entries (2651 grandfathered rows reference no committed file).
+   Compiling node115-claim-rewards v0.1.0 (/var/tmp/hl115/part-action-dispatch-04/tree/src/node115-claim-rewards)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.05s
+     Running unittests lib.rs (work/build04/debug/deps/node115_claim_rewards-5da466c948849de5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (work/build04/debug/deps/contract-bddcd56433cdc207)
+
+running 4 tests
+test status_and_mutation_order ... ok
+test fault_keeps_earlier_writes ... ok
+test wide_quotient_and_boundaries ... ok
+test independent_integer_cases ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/ring.rs (work/build04/debug/deps/ring-c88f85ef8be4da88)
+
+running 3 tests
+test reject_bad_ranges_before_writes ... ok
+test fault_across_wrap_retains_only_earlier_payments ... ok
+test physical_order_and_write_set ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_claim_rewards
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-claim-rewards v0.1.0 (/var/tmp/hl115/part-action-dispatch-04/tree/src/node115-claim-rewards)
+    Finished `release` profile [optimized] target(s) in 7.18s
+     Running unittests lib.rs (work/build04/release/deps/node115_claim_rewards-80f0f304f074e154)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (work/build04/release/deps/contract-6717ed6749f2ef64)
+
+running 4 tests
+test fault_keeps_earlier_writes ... ok
+test wide_quotient_and_boundaries ... ok
+test status_and_mutation_order ... ok
+test independent_integer_cases ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/ring.rs (work/build04/release/deps/ring-93f0e03360b003aa)
+
+running 3 tests
+test fault_across_wrap_retains_only_earlier_payments ... ok
+test reject_bad_ranges_before_writes ... ok
+test physical_order_and_write_set ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_claim_rewards
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

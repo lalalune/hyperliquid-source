@@ -1,0 +1,30 @@
+RE-006 #3915 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python 3.12.3 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14) LLVM version: 22.1.2
+rustc +1.95.0 --edition=2021 --crate-name inlined --crate-type=staticlib -Copt-level=3 -Coverflow-checks=yes -Cembed-bitcode=yes -Crelocation-model=pie -Clto=thin -Ccodegen-units=16 -Csave-temps -Cpanic=unwind research/work-items/RE-006-i3915-inlinedmaker/model.rs --out-dir <temporary-directory>
+reference 601 {'fill': 298, 'no-fill': 202, 'unwind': 101} 2fcf6dc877a78fa42e686cbac10f73d09f4956860d28ba51bf467f9a709a55af
+0x23f5460 joined cases 601 machine steps 459434 LSDA transfers 101 synthetic 34
+0x23f5460 673/696 instructions, 25/32 jcc both outcomes, incl. synthetic 696/696 and 31/32
+remaining instruction addresses none
+0x22efec0 191/194 instructions, 7/9 jcc both outcomes, incl. synthetic 194/194 and 9/9
+remaining instruction addresses none
+invert each central condition {'AssertionError': 22, 'different': 16, 'synthetic-leak': 1, 'Halt': 2}
+corrupt active fields 10 detected
+0x5911dd0 joined cases 601 machine steps 389029 LSDA transfers 101 synthetic 36
+0x5911dd0 438/445 instructions, 22/26 jcc both outcomes, incl. synthetic 445/445 and 25/26
+remaining instruction addresses none
+0x50bdcd0 228/234 instructions, 7/15 jcc both outcomes, incl. synthetic 234/234 and 11/15
+remaining instruction addresses none
+0x5912740 joined cases 601 machine steps 389029 LSDA transfers 101 synthetic 36
+0x5912740 438/445 instructions, 22/26 jcc both outcomes, incl. synthetic 445/445 and 25/26
+remaining instruction addresses none
+0x50be0f0 228/234 instructions, 7/15 jcc both outcomes, incl. synthetic 234/234 and 11/15
+remaining instruction addresses none
+priority 0x2bc0050 448 485320 {'0x6d': 42, '0xb6': 48, '0x10a': 98, '0x154': 84, '0x1a2': 120}
+priority 0x57ccb40 448 422460 {'0x6d': 42, '0xb6': 48, '0x10a': 98, '0x154': 84, '0x1a2': 120}
+priority 0x57ccf00 448 422460 {'0x6d': 42, '0xb6': 48, '0x10a': 98, '0x154': 84, '0x1a2': 120}
+instructions.tsv 8d00e6888f55faa43d39087476774c4861f06061fed399180b5b6e033fa0db18
+rust step 4287 bytes 703 instructions 37 calls 48 relocations 03a1ef78e38cd0b30d0eb675124f435d2099e86e70bc3be7ab2545641b6b2fda
+rust build_leg 949 bytes 194 instructions 8 calls 8 relocations 1446a4870c2c7c4dee06301e641092327251b42c90f219c744b3c6dfca5ce016
+constructor raw equality 884 / 949, 8 call relocations, 18 differing stack operands, object controls 4/4
+records.json c70d5d6fccd84cd0d4598299d65d0784768b418785e87e1dbf9f50de8de58c9f

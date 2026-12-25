@@ -1,5 +1,9 @@
 # RE-010: caller- and data-backed function inventory of action-wire in node #115
 
+> **Superseded count (2026-12-25).** `total_function_windows` of action-wire in `research/progress.json` now comes from
+> [RE-010-node115-action-wire-binary-inventory](../RE-010-node115-action-wire-binary-inventory/README.md), which decides the list from the binary. The numbers below are
+> derived from the registry; a refresh of this packet must not write its total to `research/progress.json`.
+
 - Component: `action-wire` (issue #3912). The identity gate stays false.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual
@@ -32,16 +36,28 @@ addend is the function (rule of [RE-010 action-dispatch inventory](../RE-010-nod
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 4,600 | 4,691,449 | 4,599: 999 raw-equal, 3,598 equal outside relocations, 2 differ |
+| A registered | 4,649 | 4,780,491 | 4,649 (1,126 raw-equal), 4,780,491 B |
 | B own-location | 0 | 0 | 0 |
-| M owner-inventory | 6 | 21,838 | 0 |
-| C private callee | 10 | 9,852 | 0 |
-| **Counted** | **4,616** | **4,723,139** | **4,599** |
-| library, only action-wire callers | 9 | 19,374 | not counted |
+| M owner-inventory | 1 | 4,570 | 0 |
+| C private callee | 0 | 0 | 0 |
+| **Counted** | **4,650** | **4,785,061** | **4,649** |
+| library, only action-wire callers | 4 | 14,598 | not counted |
 | open, location minority | 3 | 135,006 | not counted |
-| open, sysroot Locations only | 1 | 6,219 | not counted |
+| open, sysroot Locations only | 0 | 0 | not counted |
 
-`total_function_windows` for action-wire is 4,616 (999 raw-equal, 3,598 equal only outside relocations, 2 differing:
+`total_function_windows` for action-wire is 4,650: 1,126 raw-equal, 3,522 equal only outside relocation
+fields, 1 differing and 0 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
+the previous count was 4,645. New counted rows: `0x22e7060`, `0x36ac200`, `0x36c3180`, `0x44bd910`, `0x46b9320`, `0x4d90ee0`, `0x4d915c0`, `0x5b58140`. No longer counted: `0x241d410`, `0x4ed9090`, `0x4edcf20`,
+because they are now registered to another component or as a dependency, or are no longer reached only from counted rows.
+Registered since the last run, already counted or listed before: `0x18138b0`, `0x36c5720`, `0x46d1dd0`, `0x47eafa0`, `0x5b58140`.
+The rows that `verify.py` used for its controls are registered now. Registered rows that satisfy the same rule stand in for them,
+and a new control checks that the relabelled table passes before it is perturbed.
+
+The earlier runs, newest first. The previous count was 4,645, rerun on main 0b5f178f3a (2026-12-25): 54 A rows join (10 C, 5 library and 2 M rows of the
+previous count, and 37 new ones) and 14 leave. The 14 are unit-enum decoders that RE-001-node115-unit-enum-type-ties and
+RE-015-node115-chain-awsname-decoders gave to the owner of the enum. One C row is left, `0x36c5720` (851 B), and the lists of M and C rows below describe the previous count.
+
+Previous count: 4,616 (999 raw-equal, 3,598 equal only outside relocations, 2 differing:
 `0x46d4190` and `0x3be5030`, 17 not compared). `research/progress.json` stores these inventory values (999 and 3,598); an earlier sync used the rule of 450df4700d (catalogue windows without
 a dependency tag: raw-equal, and relocation-qualified but not raw-equal).
 

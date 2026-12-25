@@ -740,3 +740,11 @@ control from_iter: 466 B, 9 RELA fields, 717 non-relocation differences, first a
 control contract_addresses: 5612 B, 91 RELA fields, 118 non-relocation differences, first at 0x154e88c
 $ python3 verify.py   (a copy of the packet at another absolute path under work/, tools and the node linked in)
 (the same 9 lines), exit 0, records.json byte-identical to this clone
+
+Rerun 2026-12-24T23:55Z (bridge-lead, checkout 12b1b0ee80): the box toolchain 1.95.0 now has rust-src, so std
+panic Locations held the local sysroot path and check_location failed (AssertionError on /usr/local/rustup/.../rustlib/src/rust).
+verify.py now passes --remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit> to both builds (remap_std).
+$ python3 verify.py
+exit 0; records.json byte-identical (git status: only verify.py changed); last lines:
+  from_iter +0x0327 t4 0x63f0a50 -> plt:_Unwind_Resume  _Unwind_Resume
+  from_iter +0x032d t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup

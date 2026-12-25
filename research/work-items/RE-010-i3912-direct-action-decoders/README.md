@@ -31,3 +31,22 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_action_wire_i3912_direc
 **Ownership correction (#3906):** the windows compiled from `L1Map<K, V>`'s own serde code are now registered under
 `foundation`, because `L1Map` is a `base` type. Counts above that call them action-wire predate this. The byte
 comparisons did not change.
+
+## Rebuild status (2026-12-25)
+
+`harness/Cargo.lock` lacked `bytes` 1.11.1, which the source crate has used since `8d79c9230d`, so `--locked` refused to
+build. The entry is added; it is the copy under `src/node115-l1-block-number-precompile/vendor`. No other version changed.
+
+| Source of `node115-alt-trading-action-deserialize` | Recorded bodies rebuilt, all bytes equal |
+| --- | ---: |
+| commit `64667fec4e` (this packet), with the lockfile of that commit | 82 / 82 |
+| main on 2026-12-25, with the corrected lockfile | 81 / 82 |
+
+The one that is not rebuilt from current source is `0x485a190` (177 B). It was recorded as the drop of
+`Result<Vec<(PerpCoin, MarginTableId)>, rmp_serde Error>`, a type the crate lost when `8d79c9230d` changed
+`SetMarginTableIds` from a list of pairs to a map. In the node it is the drop of `Result<Vec<PerpAssetInfo>, rmp_serde
+Error>`, whose rows have the same layout: its only caller is the reader of the `universe` rows of `PerpMeta`.
+[RE-004-i3912-perp-asset-rows-drop](../RE-004-i3912-perp-asset-rows-drop/) compiles it from that type, and the window now
+belongs to `assets` and uses that source. The record stays here; `rebuild.py --build` requires the other 81 to be rebuilt
+equal. It compares the bodies and relocations of the recorded functions, whoever has registered them since. Symbol names are
+not compared: several instances compile to one body, and which of them is recorded depends on symbol hashes.

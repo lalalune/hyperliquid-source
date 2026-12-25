@@ -267,8 +267,6 @@ def decode(image, va):
             kw['size'] = 1
             if not rex and (reg & 7) >= 4:
                 raise Reject('legacy high-byte register at 0x%x' % va)
-        if op == 0x63 and not w:
-            raise Reject('movsxd without REX.W at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
@@ -289,8 +287,11 @@ def decode(image, va):
         kw.update(op=names[op], rm=('reg', 0), imm=v, ext='imm')
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
-        v = imm(8) if w else imm(4)
-        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 4)
+        # 66 b8+rw is mov r16, imm16: the operand-size prefix shrinks the
+        # immediate to 2 bytes (REX.W still takes imm64); reading imm32
+        # consumed the next instruction and zero-extended over the high bits.
+        v = imm(8) if w else imm(2) if opsize16 else imm(4)
+        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 2 if opsize16 else 4)
     elif not two and 0xb0 <= op <= 0xb7:
         if not rex and op >= 0xb4:
             raise Reject('legacy high-byte register at 0x%x' % va)
@@ -318,7 +319,7 @@ def decode(image, va):
         kw.update(op='movups_load', reg=reg, rm=rm, size=16)
     elif two and op == 0x0f6e and opsize16:
         reg, rm, _ = modrm()
-        kw.update(op='movd', reg=reg, rm=rm, size=4)
+        kw.update(op='movd', reg=reg, rm=rm, size=8 if w else 4)
     elif two and op in (0x0f74, 0x0fdb) and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='pcmpeqb' if op == 0x0f74 else 'pand', reg=reg, rm=rm, size=16)
@@ -354,9 +355,9 @@ def decode(image, va):
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
     elif not two and 0x50 <= op <= 0x57:
-        kw.update(op='push', reg=(op - 0x50) | (rex_b << 3))
+        kw.update(op='push', size=2 if (opsize16 and not w) else 8, reg=(op - 0x50) | (rex_b << 3))
     elif not two and 0x58 <= op <= 0x5f:
-        kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3))
+        kw.update(op='pop', size=2 if (opsize16 and not w) else 8, reg=(op - 0x58) | (rex_b << 3))
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -504,11 +505,14 @@ class Machine:
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
-                self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                if size == 8:
+                    self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                else:
+                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), max(size, 4))
+                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
-                self.put(('reg', ins.reg), self.get(ins.rm, 2), max(size, 4))
+                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
             elif op == 'movups_load':
                 self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movups_store':
@@ -517,7 +521,7 @@ class Machine:
                 else:
                     self.store(self.ea(ins.rm), self.xmm[ins.reg], 16)
             elif op == 'movd':
-                self.xmm[ins.reg] = self.get(ins.rm, 4)
+                self.xmm[ins.reg] = self.get(ins.rm, ins.size)
             elif op == 'pcmpeqb':
                 a, b = self.xmm[ins.reg], self.xget(ins.rm)
                 r = 0
@@ -531,9 +535,14 @@ class Machine:
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
             elif op in ('inc', 'dec'):
-                r = (self.get(ins.rm, size) + (1 if op == 'inc' else -1)) & m
+                a = self.get(ins.rm, size)
+                r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
+                # inc/dec set OF on signed overflow (INT_MAX+1 / INT_MIN-1)
+                # and leave CF unchanged.
+                self.of = a == ((1 << (8 * size - 1)) - 1 if op == 'inc'
+                                else 1 << (8 * size - 1))
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
                 le = self.zf or (self.sf != self.of)
@@ -547,11 +556,13 @@ class Machine:
             elif op == 'jmpind':
                 nxt = self.get(ins.rm, 8)
             elif op == 'push':
-                self.regs[4] -= 8
-                self.store(self.regs[4], self.regs[ins.reg], 8)
+                value = self.regs[ins.reg] & ((1 << (8 * size)) - 1)
+                self.regs[4] -= size
+                self.store(self.regs[4], value, size)
             elif op == 'pop':
-                self.regs[ins.reg] = self.load(self.regs[4], 8)
-                self.regs[4] += 8
+                value = self.load(self.regs[4], size)
+                self.regs[4] = u64(self.regs[4] + size)
+                self.put(('reg', ins.reg), value, size)
             elif op in ('call', 'callslot'):
                 key = ins.target if op == 'call' else ('slot', ins.rm[4])
                 if key not in self.stubs:

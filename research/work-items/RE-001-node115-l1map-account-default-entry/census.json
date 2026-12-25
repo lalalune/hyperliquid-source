@@ -1,0 +1,347 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "entry": {
+   "codegen_units": 16,
+   "driver": "account_entry"
+  }
+ },
+ "rustflags": "-Clinker=/usr/bin/true -Csave-temps -Csymbol-mangling-version=v0 -Awarnings",
+ "records": [
+  {
+   "role": "by-address",
+   "start": 66164960,
+   "end": 66165540,
+   "frame": {
+    "start": 66164960,
+    "end": 66165540,
+    "fde": 15153888,
+    "cie": 13266648,
+    "lsda": null
+   },
+   "build": "entry",
+   "symbol": "_RINvMs0_NtC13account_entry5entryINtB6_5EntryAhj14_NtNtB8_7account7AccountE14or_insert_withNCNvNtB8_5users10by_address0EB8_",
+   "source_offset": 0,
+   "source_body_sha256": "d06a16c76240c4aa0c7c1d470287d9fbe1d7036fd3f5dd417fe93d783019a5db",
+   "target_body_sha256": "74c335794e0ca0e66d0cfd442b000df5fc395400dda8db308d065b05cc7e2cb9",
+   "lsda_bytes": 0,
+   "lsda_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "relocations": [
+    {
+     "offset": 92,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs1_NtC13account_entry7accountNtB5_5Users3get",
+     "target_destination": 74542048,
+     "callee": {
+      "compiled_bytes": 150,
+      "target_bytes": 214,
+      "equal_outside_fields": false
+     }
+    },
+    {
+     "offset": 98,
+     "kind": 2,
+     "addend": 116,
+     "width": 4,
+     "symbol": "_RNvNtC13account_entry7account5EMPTY",
+     "target_destination": 105896576,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 120,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtC13account_entry7account5EMPTY",
+     "target_destination": 105896576,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 137,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvXs_NtC13account_entry7accountNtB4_7AccountNtNtC4core5clone5Clone5clone",
+     "target_destination": 66351504,
+     "callee": {
+      "compiled_bytes": 154,
+      "target_bytes": 456,
+      "equal_outside_fields": false
+     }
+    },
+    {
+     "offset": 215,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs6_NtNtNtNtC5alloc11collections5btree3map5entryINtB5_11VacantEntryAhj14_NtNtC13account_entry7account7AccountE12insert_entryB1t_",
+     "target_destination": 57718128,
+     "callee": {
+      "compiled_bytes": 538,
+      "target_bytes": 532,
+      "equal_outside_fields": false
+     }
+    },
+    {
+     "offset": 403,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs3_NtNtC5alloc11collections9vec_dequeINtB5_8VecDequeTAhj14_NtNtC13account_entry7account7AccountEE10insert_mutB1g_",
+     "target_destination": 72648208,
+     "callee": {
+      "compiled_bytes": 282,
+      "target_bytes": 283,
+      "equal_outside_fields": false
+     }
+    },
+    {
+     "offset": 482,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 8151629,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 489,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 105372808,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 500,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtC4core6option13expect_failed",
+     "target_destination": 105772912,
+     "check": "GOT slot, RELATIVE 0x1680bd0"
+    },
+    {
+     "offset": 507,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtC13account_entry7account5EMPTY",
+     "target_destination": 105896576,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 532,
+     "kind": 2,
+     "addend": 116,
+     "width": 4,
+     "symbol": "_RNvNtC13account_entry7account5EMPTY",
+     "target_destination": 105896576,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 539,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 105432216,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 546,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 105432256,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 568,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs0_NtNtNtNtC3std3sys4sync4once5futexNtB5_4Once4call",
+     "target_destination": 105773552,
+     "check": "GOT slot, RELATIVE 0x5c87d50"
+    }
+   ]
+  },
+  {
+   "role": "by-request",
+   "start": 66163312,
+   "end": 66163893,
+   "frame": {
+    "start": 66163312,
+    "end": 66163893,
+    "fde": 15153612,
+    "cie": 13266648,
+    "lsda": null
+   },
+   "build": "entry",
+   "symbol": "_RINvMs0_NtC13account_entry5entryINtB6_5EntryAhj14_NtNtB8_7account7AccountE14or_insert_withNCNvNtB8_5users10by_request0EB8_",
+   "source_offset": 580,
+   "source_body_sha256": "9025b5b78e6cef12e47ddc521052249f33f988e6b74ed4bc4d4200dc0fa8825a",
+   "target_body_sha256": "b87710439825ed9c3a7bc6a74f33ce70d257f3e98a6bf0537c256d9c0c6f04a0",
+   "lsda_bytes": 0,
+   "lsda_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "relocations": [
+    {
+     "offset": 93,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs1_NtC13account_entry7accountNtB5_5Users3get",
+     "target_destination": 74542048,
+     "callee": {
+      "compiled_bytes": 150,
+      "target_bytes": 214,
+      "equal_outside_fields": false
+     }
+    },
+    {
+     "offset": 99,
+     "kind": 2,
+     "addend": 116,
+     "width": 4,
+     "symbol": "_RNvNtC13account_entry7account5EMPTY",
+     "target_destination": 105896576,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 121,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtC13account_entry7account5EMPTY",
+     "target_destination": 105896576,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 138,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvXs_NtC13account_entry7accountNtB4_7AccountNtNtC4core5clone5Clone5clone",
+     "target_destination": 66351504,
+     "callee": {
+      "compiled_bytes": 154,
+      "target_bytes": 456,
+      "equal_outside_fields": false
+     }
+    },
+    {
+     "offset": 216,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs6_NtNtNtNtC5alloc11collections5btree3map5entryINtB5_11VacantEntryAhj14_NtNtC13account_entry7account7AccountE12insert_entryB1t_",
+     "target_destination": 57718128,
+     "callee": {
+      "compiled_bytes": 538,
+      "target_bytes": 532,
+      "equal_outside_fields": false
+     }
+    },
+    {
+     "offset": 404,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs3_NtNtC5alloc11collections9vec_dequeINtB5_8VecDequeTAhj14_NtNtC13account_entry7account7AccountEE10insert_mutB1g_",
+     "target_destination": 72648208,
+     "callee": {
+      "compiled_bytes": 282,
+      "target_bytes": 283,
+      "equal_outside_fields": false
+     }
+    },
+    {
+     "offset": 483,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 8151629,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 490,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 105372808,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 501,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtC4core6option13expect_failed",
+     "target_destination": 105772912,
+     "check": "GOT slot, RELATIVE 0x1680bd0"
+    },
+    {
+     "offset": 508,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtC13account_entry7account5EMPTY",
+     "target_destination": 105896576,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 533,
+     "kind": 2,
+     "addend": 116,
+     "width": 4,
+     "symbol": "_RNvNtC13account_entry7account5EMPTY",
+     "target_destination": 105896576,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 540,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 105432216,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 547,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 105432256,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 569,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs0_NtNtNtNtC3std3sys4sync4once5futexNtB5_4Once4call",
+     "target_destination": 105773552,
+     "check": "GOT slot, RELATIVE 0x5c87d50"
+    }
+   ]
+  }
+ ],
+ "inputs": {
+  "harness/Cargo.lock": "2134894e2dac9d11d8efff8fb6a4e0df01bab1d87808eeb3a2622309a069b993",
+  "harness/Cargo.toml": "8aa6f79d43f5791c3e950ff7abd670a2bab8075fe0ae27bbcaa8bb5abbffcec6",
+  "harness/src/account.rs": "70166a726435b53a1a66de39d49131093ec63bff511f16a3ad403e2e0d700f8b",
+  "harness/src/entry.rs": "0c0f8f1bd6718f2d9058d2386129b1bf824cb15123c6c51a9efafe2638772156",
+  "harness/src/jem.rs": "df0972ab6d7d48d19b96a43f4941e472826c8e22345b5bf2244afe0f737e792d",
+  "harness/src/main.rs": "7f0243d59d3271b1bf00639bf26b057e556b9340a1e2fa8eaf3b244ae9fc4995",
+  "harness/src/users.rs": "12ad141c027595447dc2a54d0359371e41026accff5b0283145f6285c5290788"
+ }
+}

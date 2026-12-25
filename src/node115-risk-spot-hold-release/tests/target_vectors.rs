@@ -13,6 +13,17 @@ use std::collections::{BTreeMap, VecDeque};
 use std::mem::{offset_of, size_of};
 use std::process::Command;
 
+fn token_balance(map: &SmallMap<usize, TokenBalance>, token: usize) -> TokenBalance {
+    match map {
+        SmallMap::Small(rows) => rows
+            .iter()
+            .find(|(key, _)| *key == token)
+            .map(|(_, bal)| *bal)
+            .unwrap(),
+        SmallMap::Large(tree) => *tree.get(&token).unwrap(),
+    }
+}
+
 fn empty_clearinghouse() -> SpotClearinghouse {
     SpotClearinghouse {
         head: [0u8; 0x10],
@@ -85,27 +96,57 @@ fn spot_hold_release_large_map_exact_deduction_and_underflow_clamp() {
     );
 
     // Exact deduction: sz=12 * px=25 = 300 -> hold_wei becomes 200; total_wei & entry_ntl untouched.
+    // A one-row tree is below the L1Map demotion threshold (32), so entry
+    // converts the map back to the ring while still selecting token 7.
     sc.spot_hold_release(&user, 7, true, 12, 25);
     match &sc.user_states.get(&user).unwrap().balances {
-        SmallMap::Large(m) => {
-            let bal = m.get(&7).unwrap();
-            assert_eq!(bal.total_wei.0, 10_000);
-            assert_eq!(bal.hold_wei.0, 200);
-            assert_eq!(bal.entry_ntl, 999);
+        SmallMap::Small(rows) => {
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].0, 7);
+            assert_eq!(rows[0].1.total_wei.0, 10_000);
+            assert_eq!(rows[0].1.hold_wei.0, 200);
+            assert_eq!(rows[0].1.entry_ntl, 999);
         }
-        SmallMap::Small(_) => panic!("expected Large map"),
+        SmallMap::Large(_) => panic!("one-row tree must demote to the ring"),
     }
 
     // Underflow deduction: 200 - (21 * 10) -> clamps to 0; total_wei & entry_ntl still untouched.
     sc.spot_hold_release(&user, 7, false, 21, 10);
+    let bal = token_balance(&sc.user_states.get(&user).unwrap().balances, 7);
+    assert_eq!(bal.total_wei.0, 10_000);
+    assert_eq!(bal.hold_wei.0, 0);
+    assert_eq!(bal.entry_ntl, 999);
+
+    // A tree at the demotion floor stays Large and still deducts the requested token.
+    let mut large = BTreeMap::new();
+    for token in 0..32 {
+        large.insert(
+            token,
+            TokenBalance {
+                total_wei: Wei(10_000),
+                hold_wei: Wei(if token == 7 { 500 } else { 1 }),
+                entry_ntl: if token == 7 { 999 } else { 0 },
+            },
+        );
+    }
+    sc.user_states.insert(
+        user,
+        SpotUserState {
+            balances: SmallMap::Large(large),
+            rest: [1, 2, 3, 4, 5, 6],
+        },
+    );
+    sc.spot_hold_release(&user, 7, true, 12, 25);
     match &sc.user_states.get(&user).unwrap().balances {
         SmallMap::Large(m) => {
+            assert_eq!(m.len(), 32);
             let bal = m.get(&7).unwrap();
             assert_eq!(bal.total_wei.0, 10_000);
-            assert_eq!(bal.hold_wei.0, 0);
+            assert_eq!(bal.hold_wei.0, 200);
             assert_eq!(bal.entry_ntl, 999);
+            assert_eq!(m.get(&0).unwrap().hold_wei.0, 1);
         }
-        SmallMap::Small(_) => panic!("expected Large map"),
+        SmallMap::Small(_) => panic!("32-row tree must stay Large"),
     }
 }
 
@@ -170,4 +211,48 @@ fn user_state_accessors_and_binary_smoke() {
         .output()
         .expect("run spot_release binary");
     assert!(out.status.success(), "spot_release exited non-zero");
+}
+
+#[test]
+fn spot_hold_release_small_map_selects_requested_token() {
+    // Regression: the small-map entry must select by token key, not the
+    // front row, and must insert a default row for an absent token
+    // (including a brand-new user with an empty balance map) instead of
+    // deducting from another token or panicking on an empty ring.
+    let mut sc = empty_clearinghouse();
+    let user = [0x22u8; 20];
+    let balance = |hold: u64| TokenBalance {
+        total_wei: Wei(1_000),
+        hold_wei: Wei(hold),
+        entry_ntl: 0,
+    };
+    sc.user_states.insert(
+        user,
+        SpotUserState {
+            balances: SmallMap::Small(VecDeque::from([(3usize, balance(40)), (7, balance(90))])),
+            rest: [0; 6],
+        },
+    );
+    // Release token 7: 90 - 5 * 6 = 60; token 3 untouched.
+    sc.spot_hold_release(&user, 7, false, 5, 6);
+    // Release absent token 5: default row inserted in key order, hold
+    // underflows to zero; existing rows untouched.
+    sc.spot_hold_release(&user, 5, false, 2, 3);
+    match &sc.user_states.get(&user).unwrap().balances {
+        SmallMap::Small(q) => {
+            let rows: Vec<_> = q.iter().map(|(k, v)| (*k, v.hold_wei.0)).collect();
+            assert_eq!(rows, [(3, 40), (5, 0), (7, 60)]);
+        }
+        SmallMap::Large(_) => panic!("expected Small map"),
+    }
+    // Brand-new user: empty balance map gains the default row.
+    let fresh = [0x33u8; 20];
+    sc.spot_hold_release(&fresh, 9, true, 4, 4);
+    match &sc.user_states.get(&fresh).unwrap().balances {
+        SmallMap::Small(q) => {
+            assert_eq!(q.len(), 1);
+            assert_eq!((q[0].0, q[0].1.hold_wei.0), (9, 0));
+        }
+        SmallMap::Large(_) => panic!("expected Small map"),
+    }
 }

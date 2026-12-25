@@ -1,0 +1,231 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "one": {
+   "driver": "request_entry",
+   "codegen_units": 1
+  }
+ },
+ "rustflags": "-Clinker=/usr/bin/true -Csave-temps -Csymbol-mangling-version=v0 -Awarnings",
+ "records": [
+  {
+   "role": "request registration entry",
+   "start": 37896368,
+   "end": 37897208,
+   "frame": {
+    "start": 37896368,
+    "end": 37897208,
+    "fde": 17862432,
+    "cie": 17028612,
+    "lsda": 2203076
+   },
+   "build": "one",
+   "symbol": "_RINvMs0_C5entryINtB6_5EntryAhj20_NtC13request_entry7PendingE14or_insert_withNCNvBK_8register0EBK_",
+   "source_offset": 0,
+   "source_body_sha256": "9f69cbb2ae77035573bbe95ceaf43525f46d4c94d7bf3d8784bb923ee7ab1843",
+   "target_body_sha256": "7a1ac5585a32804a388e338d276b6708744b14f37550cfc20bc65d5868dabd30",
+   "lsda_bytes": 48,
+   "lsda_sha256": "7d08391eb695211d3a6a6e58517e13d52135d58550a541a1a5776da0017d6ebb",
+   "relocations": [
+    {
+     "offset": 130,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 6218402,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 167,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._RINvMC4hostNtB3_6Writer3putTReRNtC13request_entry5QueryEEBI_",
+     "target_destination": 47506720,
+     "check": "external callee, not compared"
+    },
+    {
+     "offset": 226,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs_C4hostNtB4_8Counters6record",
+     "target_destination": 105798520,
+     "check": "GOT slot, RELATIVE 0x57e7100",
+     "callee": {
+      "compiled_bytes": 50,
+      "target_bytes": 173,
+      "equal_outside_fields": false
+     }
+    },
+    {
+     "offset": 399,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._RNvMs6_NtNtNtNtC5alloc11collections5btree3map5entryINtB5_11VacantEntryAhj20_NtC13request_entry7PendingE12insert_entryB1r_",
+     "target_destination": 40750480,
+     "check": "external callee, not compared"
+    },
+    {
+     "offset": 576,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._RNvMs3_NtNtC5alloc11collections9vec_dequeINtB5_8VecDequeTAhj20_NtC13request_entry7PendingEE10insert_mutB1e_",
+     "target_destination": 38512944,
+     "check": "external callee, not compared"
+    },
+    {
+     "offset": 660,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 6218079,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 667,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 105052912,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 678,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtC4core6option13expect_failed",
+     "target_destination": 105772912,
+     "check": "GOT slot, RELATIVE 0x1680bd0",
+     "callee": {
+      "compiled_bytes": 52,
+      "target_bytes": 52,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 697,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs1_NtC11parking_lot9raw_mutexNtB5_8RawMutex9lock_slow",
+     "target_destination": 105775608,
+     "check": "GOT slot, RELATIVE 0x5bb59d0",
+     "callee": {
+      "compiled_bytes": 1730,
+      "target_bytes": 1693,
+      "equal_outside_fields": false
+     }
+    },
+    {
+     "offset": 718,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs1_NtC11parking_lot9raw_mutexNtB5_8RawMutex11unlock_slow",
+     "target_destination": 105779000,
+     "check": "GOT slot, RELATIVE 0x5bb5650",
+     "callee": {
+      "compiled_bytes": 885,
+      "target_bytes": 885,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 742,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs1_NtC11parking_lot9raw_mutexNtB5_8RawMutex9lock_slow",
+     "target_destination": 105775608,
+     "check": "GOT slot, RELATIVE 0x5bb59d0",
+     "callee": {
+      "compiled_bytes": 1730,
+      "target_bytes": 1693,
+      "equal_outside_fields": false
+     }
+    },
+    {
+     "offset": 761,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs1_NtC11parking_lot9raw_mutexNtB5_8RawMutex11unlock_slow",
+     "target_destination": 105779000,
+     "check": "GOT slot, RELATIVE 0x5bb5650",
+     "callee": {
+      "compiled_bytes": 885,
+      "target_bytes": 885,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 792,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs1_NtC11parking_lot9raw_mutexNtB5_8RawMutex11unlock_slow",
+     "target_destination": 105779000,
+     "check": "GOT slot, RELATIVE 0x5bb5650",
+     "callee": {
+      "compiled_bytes": 885,
+      "target_bytes": 885,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 817,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": 104794704,
+     "check": "external callee, not compared"
+    },
+    {
+     "offset": 828,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvMs1_NtC11parking_lot9raw_mutexNtB5_8RawMutex11unlock_slow",
+     "target_destination": 105779000,
+     "check": "GOT slot, RELATIVE 0x5bb5650",
+     "callee": {
+      "compiled_bytes": 885,
+      "target_bytes": 885,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 836,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtC4core9panicking16panic_in_cleanup",
+     "target_destination": 105772224,
+     "check": "GOT slot, RELATIVE 0x1680cab",
+     "callee": {
+      "compiled_bytes": 20,
+      "target_bytes": 20,
+      "equal_outside_fields": true
+     }
+    }
+   ]
+  }
+ ],
+ "inputs": {
+  "harness/Cargo.lock": "53964e758394feecdda022f04021a53886e48d2a464d0dd7ffb11a1aa263a027",
+  "harness/Cargo.toml": "f11958258d8441f12ca0961dd4f25e36fecee2d014729c4a596d40627e0ac3dd",
+  "harness/entry/Cargo.toml": "593b7ee566b222cdf165aeea84b86f78eae83d127111842190f8e6ce8d131fa3",
+  "harness/entry/src/lib.rs": "3a8f6c7c07996a9fdbedefd16580537a781a71b2aa1be677e2f73d76b6747dc7",
+  "harness/host/Cargo.toml": "2bf9c242ae221ba4ce3d20e6d0e9baba45441e11450503fc2dfa6c19434ebb5e",
+  "harness/host/src/lib.rs": "8e08d90b6c16a471b321b720a3707ff157deb46129800cbf6697f8d670eddb7d",
+  "harness/src/main.rs": "a8a6f8792a4c18aab968e44bd2810be526766776c4afa1899c2f2d944811e8b2"
+ }
+}

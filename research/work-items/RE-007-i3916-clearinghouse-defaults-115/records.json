@@ -1,0 +1,151 @@
+{
+  "callee_bytes": 212534,
+  "callees": 268,
+  "callees_sha256": "7610641968271941fb1f8ca66fe32f584cfb9f0d4450e9c2f4e507021073eaf0",
+  "inputs": 252,
+  "mutations": [
+    {
+      "at": "0x1beca57",
+      "changed": [
+        "whole needed fields only",
+        "whole every field",
+        "without meta",
+        "without moh",
+        "without usdc_ntl_scale"
+      ],
+      "found_with": "without meta",
+      "function": "0x1beb080",
+      "original": 132,
+      "replacement": 133,
+      "then": "error kind 165"
+    },
+    {
+      "at": "0x1bee271",
+      "changed": [
+        "whole needed fields only",
+        "whole every field",
+        "without moh"
+      ],
+      "found_with": "without moh",
+      "function": "0x1beb080",
+      "original": 133,
+      "replacement": 132,
+      "then": "stopped: call of a function outside the listed ones"
+    },
+    {
+      "at": "0x1bedd0a",
+      "changed": [
+        "whole needed fields only",
+        "whole every field",
+        "without moh",
+        "without usdc_ntl_scale"
+      ],
+      "found_with": "without usdc_ntl_scale",
+      "function": "0x1beb080",
+      "original": 133,
+      "replacement": 132,
+      "then": "read"
+    },
+    {
+      "at": "0x1c3bbb7",
+      "changed": [
+        "whole needed fields only",
+        "whole every field",
+        "without moh",
+        "without usdc_ntl_scale",
+        "without meta/pdi",
+        "without oracle/ror/roc/d/n",
+        "without moh/Main/reset_recent_oi_bucket_guard/bucket_millis",
+        "twice znfn"
+      ],
+      "found_with": "without meta/pdi",
+      "function": "0x1c3a7f0",
+      "original": 117,
+      "replacement": 116,
+      "then": "read"
+    },
+    {
+      "at": "0x1a89529",
+      "changed": [
+        "whole needed fields only",
+        "whole every field",
+        "without meta",
+        "without moh",
+        "without usdc_ntl_scale",
+        "without oracle/ror/roc/d/n",
+        "without moh/Main/reset_recent_oi_bucket_guard/bucket_millis",
+        "twice znfn"
+      ],
+      "found_with": "without oracle/ror/roc/d/n",
+      "function": "0x1a88450",
+      "original": 133,
+      "replacement": 132,
+      "then": "read"
+    },
+    {
+      "at": "0x17edfec",
+      "changed": [
+        "whole needed fields only",
+        "whole every field",
+        "without meta",
+        "without usdc_ntl_scale",
+        "without moh/Main/reset_recent_oi_bucket_guard/bucket_millis",
+        "twice znfn"
+      ],
+      "found_with": "without moh/Main/reset_recent_oi_bucket_guard/bucket_millis",
+      "function": "0x17ecec0",
+      "original": 132,
+      "replacement": 133,
+      "then": "missing field `reset_recent_oi_bucket_guard`"
+    },
+    {
+      "at": "0x1bec31a",
+      "changed": [
+        "twice znfn"
+      ],
+      "found_with": "twice znfn",
+      "function": "0x1beb080",
+      "original": 1,
+      "replacement": 2,
+      "then": "read"
+    }
+  ],
+  "outcomes": {
+    "ask": {
+      "read": 0,
+      "refused": 38
+    },
+    "nil": {
+      "read": 4,
+      "refused": 58
+    },
+    "other": {
+      "read": 18,
+      "refused": 0
+    },
+    "short": {
+      "read": 1,
+      "refused": 3
+    },
+    "twice": {
+      "read": 0,
+      "refused": 62
+    },
+    "whole": {
+      "read": 6,
+      "refused": 0
+    },
+    "without": {
+      "read": 19,
+      "refused": 43
+    }
+  },
+  "reader": [
+    "0x1beb080",
+    "0x1bf03eb"
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "steps": 4555907,
+  "vectors_sha256": "8805d211d0485ff81925b733c20e1cb32fd471b93380636a9bc24f2ed0a96379",
+  "writer": "0x4481380"
+}

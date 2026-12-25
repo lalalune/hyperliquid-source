@@ -47,6 +47,27 @@ class RangeExactTests(unittest.TestCase):
             out = []
             collect_ranges({'exhibits': [entry]}, out)
             self.assertEqual(out, [expected])
+    def test_cited_only_and_nested_exhibit_ranges(self):
+        collect_ranges = load_helpers()['collect_ranges']
+        # Cited-only metadata is not a prior claim, while ranges nested
+        # inside an exhibit item (nested windows / nested dicts) and
+        # top-level list records are real prior claims. Before the fix
+        # the cited range was collected and the nested ones were missed,
+        # so disjointness could both false-fail and false-pass.
+        out = []
+        collect_ranges({
+            'cited_only_not_claimed': {
+                'exhibits': [{'range': ['0x1000', '0x2000']}]},
+            'exhibits': [{'name': 'outer', 'range': ['0x3000', '0x4000'],
+                          'windows': [{'start': '0x5000', 'end': '0x6000'}],
+                          'detail': {'start': '0x7000', 'end': '0x8000'}}],
+        }, out)
+        self.assertEqual(sorted(out), [(0x3000, 0x4000), (0x5000, 0x6000),
+                                       (0x7000, 0x8000)])
+        out = []
+        collect_ranges([{'name': 'top', 'range': ['0x9000', '0xa000']}],
+                       out)
+        self.assertEqual(out, [(0x9000, 0xa000)])
 
 
 if __name__ == '__main__':

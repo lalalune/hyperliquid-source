@@ -30,6 +30,6 @@ def build_delta(records, bodies_sha, census_sha):
             source=dict(path=code, encoding='binary', offset=row['source_offset'], length=size,
                         body_sha256=row['source_body_sha256']),
             evidence=report, relocations=dict(path=report, pointer=['records', i, 'relocations']))
-        window['dependency'] = 'rust-core' if start == 0x4c2b900 else 'rust-alloc'
+        window['dependency'] = 'rust-core' if start == 0x4c2b900 else 'rust-core' if ('drop_in_place' in row['symbol'] and (row['symbol'].startswith('_ZN4core3ptr') or '_4core3ptr13drop_in_place' in row['symbol'][:64])) else 'rust-alloc'
         windows.append(window)
     return dict(windows=windows, evidence_sha256={report: census_sha, code: bodies_sha})

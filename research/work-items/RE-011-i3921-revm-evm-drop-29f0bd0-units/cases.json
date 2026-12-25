@@ -1,0 +1,38 @@
+{
+ "auto_readme": {
+  "title": "RE-011 #11389 #3929: functions of node #115 from the i3921-revm-evm-drop-29f0bd0 harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "re11_host_sstore_115-u2": {
+   "manifest": "../RE-011-i3921-revm-evm-drop-29f0bd0/harness/Cargo.toml",
+   "package": "re11_host_sstore_115",
+   "target": "re11_host_sstore_115",
+   "cargo": [
+    "--bin",
+    "re11_host_sstore_115",
+    "--config",
+    "profile.release.package.re11_host_sstore_115.codegen-units=2",
+    "--config",
+    "profile.release.package.up.codegen-units=2"
+   ],
+   "own_units": 2
+  }
+ },
+ "bindings": {
+  "^_RINvMs1_NtCs[0-9A-Za-z]+_9hashbrown3mapINtB6_7HashMapNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits7address7AddressNtCs[0-9A-Za-z]+_10revm_state7AccountINtNtNtBU_3map5fixed13FbBuildHasherKj14_EE7get_mutBO_ECs[0-9A-Za-z]+_20re11_host_sstore_115(\\.llvm\\.\\d+)?$": "0x4ef9240",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc980",
+  "^_ZN22revm_context_interface15journaled_state7account34JournaledAccount\\$LT\\$DB\\$C\\$ENTRY\\$GT\\$20sload_concrete_error17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x433bcf0"
+ },
+ "cases": [
+  {
+   "address": "0x4f00c30",
+   "build": "re11_host_sstore_115-u2",
+   "symbol": "^_RNvXs2_NtCs[0-9A-Za-z]+_12revm_context7contextINtB5_7ContextNtNtB7_5block8BlockEnvNtNtB7_2tx5TxEnvNtNtB7_3cfg6CfgEnvINtNtCs[0-9A-Za-z]+_23revm_database_interface8empty_db12EmptyDBTypedNtCs[0-9A-Za-z]+_2up5NeverEINtNtB7_7journal7JournalB1P_EuNtCs[0-9A-Za-z]+_20re11_host_sstore_1159LazyLocalENtNtCs[0-9A-Za-z]+_22revm_context_interface4host4Host21sstore_skip_cold_loadB3Q_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<revm_context::context::Context<revm_context::block::BlockEnv, revm_context::tx::TxEnv, revm_context::cfg [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

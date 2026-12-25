@@ -1,0 +1,116 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "<FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _> as Iterator>::next",
+   "section": ".text._ZN114_$LT$core..iter..adapters..flatten..FlatMap$LT$I$C$U$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next",
+   "start": 95221344,
+   "end": 95221809,
+   "bytes": 465,
+   "source_offset": 0,
+   "source_body_sha256": "2b6ad315dfd3b099be89e002692f720f1573299e58bb0e434044d9d5be97c1ed",
+   "target_body_sha256": "c47a03ddfcf88393fbb7561b9e470f9ff5737440c2793bdb8351850c52f1646f",
+   "raw_equal_bytes": 434,
+   "masked_bytes": 40,
+   "unmasked_equal": true,
+   "relocations_bound": 9,
+   "relocations": [
+    {
+     "offset": 31,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core4iter8adapters7flatten17and_then_or_clear17h5344d8a50945d9aaE",
+     "destination": "0x5b293d0",
+     "bound": true,
+     "resolution": "registered window node115-p01-user-side-flatmap-and-then-or-clear-5b293d0"
+    },
+    {
+     "offset": 92,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": "0x64df508",
+     "bound": true,
+     "resolution": ".rela.dyn GLOB_DAT memcpy"
+    },
+    {
+     "offset": 142,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core4iter8adapters7flatten17and_then_or_clear17h5344d8a50945d9aaE",
+     "destination": "0x5b293d0",
+     "bound": true,
+     "resolution": "registered window node115-p01-user-side-flatmap-and-then-or-clear-5b293d0"
+    },
+    {
+     "offset": 280,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN17user_side_flatmap5sided6lookup17h41451e3776c08a69E",
+     "destination": "0x58ef290",
+     "bound": true,
+     "resolution": "registered window node115-i3915-book-user-iterator-58ef290"
+    },
+    {
+     "offset": 362,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr342drop_in_place$LT$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..sided..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$GT$17h19582ff00830361bE",
+     "destination": "0x5b1b100",
+     "bound": true,
+     "resolution": "registered window node115-p01-user-side-flatmap-inner-drop-5b1b100"
+    },
+    {
+     "offset": 387,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core4iter8adapters7flatten17and_then_or_clear17h5344d8a50945d9aaE",
+     "destination": "0x5b293d0",
+     "bound": true,
+     "resolution": "registered window node115-p01-user-side-flatmap-and-then-or-clear-5b293d0"
+    },
+    {
+     "offset": 412,
+     "type": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.d2bfbfa3bd6576e1429a737d0744ed20.1",
+     "location": {
+      "file": "src/lib.rs",
+      "line": 67,
+      "col": 28
+     },
+     "destination": "0x64bc590",
+     "bound": false,
+     "resolution": "Location src/lib.rs:590:25 (file pointer .rela.dyn RELATIVE)"
+    },
+    {
+     "offset": 421,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "destination": "0x64df620",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cbf"
+    },
+    {
+     "offset": 453,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": "0x64df508",
+     "bound": true,
+     "resolution": ".rela.dyn GLOB_DAT memcpy"
+    },
+    {
+     "offset": 461,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    }
+   ]
+  }
+ ]
+}

@@ -43,3 +43,9 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-owner-corrections/c
 0x53482d0 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b77870 (dep:rust-alloc)
 0x53e8770 627 B insertion_sort_shift_left for 16-byte enum key with offset 1; first-party Locations: 0; callees: 
 wrote research/work-items/RE-010-node115-action-dispatch-owner-corrections/records.json
+
+$ python3 research/work-items/RE-010-node115-action-dispatch-owner-corrections/corrections.py --write   (2026-12-24, adds DROP_COPIES)
+0x277eab0 4160 B drop copy; twin 0x26aede0 4160 B (action-wire); callees: 0x2325f50 (dep:rust-alloc), 0x2326f40 (dep:rust-alloc), 0x2327060 (dep:rust-alloc), 0x23270b0 (dep:rust-alloc), 0x24415c0 (dep:rust-alloc), 0x2447f90 (dep:rust-alloc), 0x246e9c0 (dep:rust-alloc), 0x246ec30 (dep:rust-alloc), 0x24719a0 (dep:rust-alloc), 0x2471a30 (dep:rust-core), 0x2471fd0 (dep:rust-alloc), 0x24721c0 (dep:rust-alloc), 0x2473ec0 (dep:rust-core), 0x24759f0 (dep:rust-alloc), 0x2477460 (dep:rust-alloc), 0x24f8dc0 (dep:rust-alloc), 0x24f94c0 (dep:rust-alloc), 0x24f9d50 (dep:rust-alloc), 0x24fa670 (dep:rust-alloc), 0x24fbda0 (dep:rust-alloc), 0x25008b0 (dep:rust-alloc), 0x277a590 (dep:rust-core), 0x277d4e0 (dep:rust-core), 0x277e330 (dep:rust-core), 0x27811a0 (action-wire), 0x27814c0 (action-wire), 0x27826b0 (action-wire), 0x2782d10 (dep:rust-core), 0x2783150 (dep:rust-core), 0x2783a70 (dep:rust-core); callers: 0x27048a0 (action-dispatch), 0x2780110 (dep:rust-core), 0x2825090 (dep:rust-core), 0x2825da0 (dep:rust-alloc), 0x28291e0 (dep:rust-alloc)
+wrote research/work-items/RE-010-node115-action-dispatch-owner-corrections/records.json
+$ python3 research/work-items/RE-010-node115-action-dispatch-owner-corrections/corrections.py
+records.json matches the target

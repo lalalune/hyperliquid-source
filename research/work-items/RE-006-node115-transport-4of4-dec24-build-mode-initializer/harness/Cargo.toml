@@ -1,0 +1,17 @@
+# The base crate with the build mode text of #115, from this repository only. Built, never linked or run.
+[workspace]
+members = ["base", "app"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.base]
+codegen-units = 5
+
+[patch.crates-io]
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+tikv-jemalloc-sys = { path = "../../../../research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }

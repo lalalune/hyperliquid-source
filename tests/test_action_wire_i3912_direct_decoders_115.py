@@ -35,8 +35,17 @@ class ActionWireDirectDecoders115Test(unittest.TestCase):
             check=True,
         )
         self.assertIn("PASS: 82 Rule-H-strict #115 FDEs (54,702 B", proc.stdout)
-        shard = json.loads((ROOT / "research/byte-windows/fp-action-wire.json").read_text())
-        ours = [w for w in shard["windows"] if w["source"]["path"].startswith("research/work-items/RE-010-i3912-direct-action-decoders/")]
+        # 0x485a190 has moved to the assets shard (RE-004-i3912-perp-asset-rows-drop).
+        rows = [w for name in ("fp-action-wire", "fp-assets")
+                for w in json.loads((ROOT / f"research/byte-windows/{name}.json").read_text())["windows"]]
+        def _is_ours(w: dict) -> bool:
+            cur = w
+            while isinstance(cur, dict):
+                if cur["source"]["path"].startswith("research/work-items/RE-010-i3912-direct-action-decoders/"):
+                    return True
+                cur = cur.get("prior_candidate")
+            return False
+        ours = [w for w in rows if _is_ours(w)]
         self.assertGreaterEqual(len(ours), 75)
         self.assertGreaterEqual(sum(w["end"] - w["start"] for w in ours), 50000)
 

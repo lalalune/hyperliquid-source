@@ -1,0 +1,236 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-settled-rows-retain",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "fc1129b6f183a4629ac53e259b507873ee959734084b6143d5c52abffc26cd2e",
+ "windows": [
+  {
+   "id": "node115-i3908-settled-rows-retain-2317810",
+   "label": "Vec::retain that adds the amount of every row with a zero word +0x20 to a total per user and drops the row; saturating with an overflow alert, touches the lazy static 0x64f01c0 (0x2317810)",
+   "component": "assets",
+   "target": "node115",
+   "start": 36796432,
+   "end": 36797188,
+   "target_body_sha256": "1e1ce2c044fba809dd9ccb4ee906fadcc225318cda5b70dc1281f979d0a674d7",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-settled-rows-retain/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 756,
+    "body_sha256": "fc1129b6f183a4629ac53e259b507873ee959734084b6143d5c52abffc26cd2e"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-settled-rows-retain-5b2c080",
+   "label": "Vec::retain that adds the amount of every row with a zero word +0x20 to a total per user and drops the row; saturating with an overflow alert, touches the lazy static 0x64f01c0 (0x5b2c080)",
+   "component": "assets",
+   "target": "node115",
+   "start": 95600768,
+   "end": 95601524,
+   "target_body_sha256": "81d6b798aeb1d16e66eb5e4942877953b183065b156ab9b7668482fd3229f1cc",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-settled-rows-retain/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 756,
+    "body_sha256": "fc1129b6f183a4629ac53e259b507873ee959734084b6143d5c52abffc26cd2e"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 149,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4main6l1_map18L1Map$LT$K$C$V$GT$5entry17h395173c56a7a181bE"
+   },
+   {
+    "offset": 157,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4main6l1_map18Entry$LT$K$C$V$GT$10or_default17hd20a1af382de2cabE"
+   },
+   {
+    "offset": 181,
+    "kind": 2,
+    "addend": 20,
+    "width": 4,
+    "symbol": "_ZN4base6SHARED17h0b726b2baea38ca5E"
+   },
+   {
+    "offset": 381,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4main6l1_map18L1Map$LT$K$C$V$GT$5entry17h395173c56a7a181bE"
+   },
+   {
+    "offset": 389,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4main6l1_map18Entry$LT$K$C$V$GT$10or_default17hd20a1af382de2cabE"
+   },
+   {
+    "offset": 412,
+    "kind": 2,
+    "addend": 20,
+    "width": 4,
+    "symbol": "_ZN4base6SHARED17h0b726b2baea38ca5E"
+   },
+   {
+    "offset": 423,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4base6SHARED17h0b726b2baea38ca5E"
+   },
+   {
+    "offset": 445,
+    "kind": 2,
+    "addend": 20,
+    "width": 4,
+    "symbol": "_ZN4base6SHARED17h0b726b2baea38ca5E"
+   },
+   {
+    "offset": 460,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.ee1e0a7609132f105c4294161913625c.0"
+   },
+   {
+    "offset": 467,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.ee1e0a7609132f105c4294161913625c.2"
+   },
+   {
+    "offset": 473,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+   },
+   {
+    "offset": 492,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.ef8c4675c4f672a85f0dd0a44d18d381.8"
+   },
+   {
+    "offset": 498,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4base5alert17hb00fe12c6baceed2E"
+   },
+   {
+    "offset": 529,
+    "kind": 2,
+    "addend": 20,
+    "width": 4,
+    "symbol": "_ZN4base6SHARED17h0b726b2baea38ca5E"
+   },
+   {
+    "offset": 577,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.ef8c4675c4f672a85f0dd0a44d18d381.8"
+   },
+   {
+    "offset": 590,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4base5alert17hb00fe12c6baceed2E"
+   },
+   {
+    "offset": 618,
+    "kind": 2,
+    "addend": 20,
+    "width": 4,
+    "symbol": "_ZN4base6SHARED17h0b726b2baea38ca5E"
+   },
+   {
+    "offset": 633,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4base6SHARED17h0b726b2baea38ca5E"
+   },
+   {
+    "offset": 655,
+    "kind": 2,
+    "addend": 20,
+    "width": 4,
+    "symbol": "_ZN4base6SHARED17h0b726b2baea38ca5E"
+   },
+   {
+    "offset": 662,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.ee1e0a7609132f105c4294161913625c.0"
+   },
+   {
+    "offset": 669,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.ee1e0a7609132f105c4294161913625c.2"
+   },
+   {
+    "offset": 685,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+   },
+   {
+    "offset": 730,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "memmove"
+   },
+   {
+    "offset": 752,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   }
+  ]
+ ],
+ "raw_equal_bytes": [
+  664,
+  681
+ ]
+}

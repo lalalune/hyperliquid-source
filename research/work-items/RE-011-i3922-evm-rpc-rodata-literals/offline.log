@@ -1,0 +1,43 @@
+$ git rev-parse --short HEAD  (working tree: HEAD plus this commit)
+ff11645bf7
+$ python3 research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/extract.py --build-root $TMPDIR/rb   (same builds as RE-011-i3922-evm-rpc-relro; see its offline.log)
+$ python3 research/work-items/RE-011-i3922-evm-rpc-rodata-literals/replay.py $TMPDIR/rb --discover --register
+RE-011-i3922-evm-rpc-batch4-objects RE-011-i3922-evm-rpc-batch4-objects/src cumulative 0 0
+RE-011-i3922-evm-rpc-server-macro RE-011-i3922-evm-rpc-server-macro/target/release/deps cumulative 8 182
+RE-011-i3922-evm-rpc-register-error-debug RE-011-i3922-evm-rpc-register-error-debug/target/release/deps cumulative 8 182
+RE-011-i3922-evm-rpc-log-bloom-filters RE-011-i3922-evm-rpc-log-bloom-filters/target/release/deps cumulative 8 182
+RE-011-i3922-evm-rpc-json-from-str RE-011-i3922-evm-rpc-json-from-str/target/release/deps cumulative 8 182
+RE-011-i3922-evm-rpc-method-map-insert RE-011-i3922-evm-rpc-method-map-insert/target/release/deps cumulative 8 182
+RE-011-i3922-evm-rpc-tokio-timeouts RE-011-i3922-evm-rpc-tokio-timeouts/target/release/deps cumulative 8 182
+RE-011-i3922-evm-rpc-url-query-drop RE-011-i3922-evm-rpc-url-query-drop/target/release/deps cumulative 13 445
+RE-011-i3922-evm-rpc-tcp-connect-drop RE-011-i3922-evm-rpc-tcp-connect-drop/target/release/deps cumulative 17 543
+RE-011-i3922-evm-rpc-fxhash-str RE-011-i3922-evm-rpc-fxhash-str/target/release/deps cumulative 17 543
+RE-011-i3922-forwarder-response-drops RE-011-i3922-forwarder-response-drops/release/deps cumulative 17 543
+RE-011-i3922-jsonrpsee-server-glue RE-011-i3922-jsonrpsee-server-glue/x86_64-unknown-linux-gnu/release/deps cumulative 23 638
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"builds": {"RE-011-i3922-evm-rpc-server-macro": 8, "RE-011-i3922-evm-rpc-tcp-connect-drop": 4, "RE-011-i3922-evm-rpc-url-query-drop": 5, "RE-011-i3922-jsonrpsee-server-glue": 6}, "bytes": 638, "components": {"evm-rpc": 7, "foundation": 16}, "consumers": 18, "distinct_payloads": 20, "instructions": {"lea": 23}, "sections": 23} 0e01ebfd31f91b3455ce6e08b745583cbaab8167d012fa28cb8d998246a811cd
+All input bytes equal without masks. Both shifts and three bit flips per section rejected.
+$ python3: records.json sections (va size consumer component dependency build payload)
+0x459dbc 35 0x26a1d30 foundation vendored-crates RE-011-i3922-evm-rpc-server-macro b'Block identifier following EIP-1898'
+0x45a838 21 0x29b0430 foundation vendored-crates RE-011-i3922-evm-rpc-server-macro b'struct BlockOverrides'
+0x45a86f 22 0x2773b70 foundation vendored-crates RE-011-i3922-evm-rpc-server-macro b'struct AccountOverride'
+0x45a885 28 0x26a1cd0 foundation vendored-crates RE-011-i3922-evm-rpc-server-macro b'hex-encoded or decimal index'
+0x464cb0 80 0x14cace0 foundation vendored-crates RE-011-i3922-evm-rpc-url-query-drop b'\t\x00\x00\x00\x00\x00\x00\x00\t\x00\x00\x00\x00\x00\x00\x00\x0b\x00\x00\x00\x00\x00\x00\x00\x12\x00\x00\x00\x00\x00\x00\x00\x12\x00\x00\x00\x00\x00\x00\x00\x16\x00\x00\x00\x00\x00\x00\x00\x16\x00\x00\x00\x00\x00\x00\x00 \x00\x00\x00\x00\x00\x00\x00\x19\x00\x00\x00\x00\x00\x00\x00\x08\x00\x00\x00\x00\x00\x00\x00'
+0x4678a6 23 0x156cfb0 foundation vendored-crates RE-011-i3922-evm-rpc-tcp-connect-drop b'size overflows MAX_SIZE'
+0x47cef0 80 0x16d4180 foundation vendored-crates RE-011-i3922-evm-rpc-url-query-drop b'\t\x00\x00\x00\x00\x00\x00\x00\t\x00\x00\x00\x00\x00\x00\x00\x0b\x00\x00\x00\x00\x00\x00\x00\x12\x00\x00\x00\x00\x00\x00\x00\x12\x00\x00\x00\x00\x00\x00\x00\x16\x00\x00\x00\x00\x00\x00\x00\x16\x00\x00\x00\x00\x00\x00\x00 \x00\x00\x00\x00\x00\x00\x00\x19\x00\x00\x00\x00\x00\x00\x00\x08\x00\x00\x00\x00\x00\x00\x00'
+0x47efe4 23 0x1727eb0 foundation vendored-crates RE-011-i3922-evm-rpc-tcp-connect-drop b'size overflows MAX_SIZE'
+0x47f144 22 0x1727220 foundation vendored-crates RE-011-i3922-evm-rpc-tcp-connect-drop b'authority implies host'
+0x47f15a 30 0x1727220 foundation vendored-crates RE-011-i3922-evm-rpc-tcp-connect-drop b'uri host is valid header value'
+0x5d29ea 11 0x1f99770 foundation vendored-crates RE-011-i3922-evm-rpc-server-macro b'storageKeys'
+0x602db0 80 0x2a00bb0 foundation vendored-crates RE-011-i3922-evm-rpc-url-query-drop b'\t\x00\x00\x00\x00\x00\x00\x00\t\x00\x00\x00\x00\x00\x00\x00\x0b\x00\x00\x00\x00\x00\x00\x00\x12\x00\x00\x00\x00\x00\x00\x00\x12\x00\x00\x00\x00\x00\x00\x00\x16\x00\x00\x00\x00\x00\x00\x00\x16\x00\x00\x00\x00\x00\x00\x00 \x00\x00\x00\x00\x00\x00\x00\x19\x00\x00\x00\x00\x00\x00\x00\x08\x00\x00\x00\x00\x00\x00\x00'
+0x6167a1 14 0x2d10f30 evm-rpc vendored-crates RE-011-i3922-evm-rpc-server-macro b'Invalid params'
+0x617e94 18 0x2d018b0 evm-rpc None RE-011-i3922-jsonrpsee-server-glue b'Option < BlockId >'
+0x617eab 14 0x2d018b0 evm-rpc None RE-011-i3922-jsonrpsee-server-glue b'JsonStorageKey'
+0x617f2f 18 0x2d0bee0 evm-rpc None RE-011-i3922-jsonrpsee-server-glue b'reward_percentiles'
+0x617f41 22 0x2d0bee0 evm-rpc None RE-011-i3922-jsonrpsee-server-glue b'Option < Vec < f64 > >'
+0x617f57 12 0x2d0bee0 evm-rpc None RE-011-i3922-jsonrpsee-server-glue b'newest_block'
+0x617f63 11 0x2d0bee0 evm-rpc None RE-011-i3922-jsonrpsee-server-glue b'block_count'
+0x6248dc 9 0x2e9e490 foundation rust-core RE-011-i3922-evm-rpc-url-query-drop b'mid > len'
+0x62495e 14 0x2ea34d0 foundation vendored-crates RE-011-i3922-evm-rpc-url-query-drop b'explicit panic'
+0x644c26 11 0x2f1ea20 foundation vendored-crates RE-011-i3922-evm-rpc-server-macro b'ErrorObject'
+0x945530 40 0x5c51d70 foundation vendored-crates RE-011-i3922-evm-rpc-server-macro b'internal error: entered unreachable code'

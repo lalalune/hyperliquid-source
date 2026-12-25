@@ -1,16 +1,16 @@
 //! Parameter and failure handling for `eth_sendRawTransaction` and
 //! `eth_getLogs`. Raw transactions follow `RE-011-evm-raw-forward-115`; the
 //! filter admission follows the interpreted poll `0x2a2cb70`
-//! (`RE-011-i3922-get-logs-limits`, shared with `evm_rpc::admit_log_filter`).
+//! (`RE-011-i3922-get-logs-limits`, shared with `evm_rpc::admit_log_query`).
 
 use std::fmt;
 
 use evm_rpc::{
     ForwardError, ForwardErrorKind, JSONRPC_INVALID_PARAMS, JSONRPC_SERVER_ERROR, LogAdmission,
-    RATE_LIMITED_CODE, decode_raw_tx_hex, forward_url_for_selector, parse_number_text,
+    LogBounds, RATE_LIMITED_CODE, forward_url_for_selector,
 };
-use serde::de::{self, DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
-use serde_json::Value;
+
+use super::call_params::{self, LogFilter};
 
 /// Standard EIP-1474 / Ethereum JSON-RPC error code for EVM execution revert.
 const JSONRPC_EXECUTION_REVERTED: i32 = 3;
@@ -22,9 +22,10 @@ const JSONRPC_TRANSACTION_REJECTED: i32 = -32003;
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum RpcError {
     MissingParams,
-    InvalidParams,
-    /// State overrides that #115 reads and then refuses to apply, with its text.
-    InvalidOverride(String),
+    /// Parameters that a decoder refuses, with its text, which #115 sends as `data`.
+    RefusedParams(String),
+    /// Parameters that #115 reads and then refuses, with its text.
+    Invalid(String),
     /// An `eth_getLogs` admission error with the code and message of #115.
     Log(evm_rpc::RpcError),
     Forward(ForwardError),
@@ -44,7 +45,11 @@ impl RpcError {
     pub(super) fn response(&self, id: &str) -> String {
         let (code, data) = match self {
             Self::MissingParams => (JSONRPC_INVALID_PARAMS, r#","data":"No more params""#.to_string()),
-            Self::InvalidParams | Self::InvalidOverride(_) => (JSONRPC_INVALID_PARAMS, String::new()),
+            Self::Invalid(_) => (JSONRPC_INVALID_PARAMS, String::new()),
+            Self::RefusedParams(text) => {
+                let text = serde_json::to_string(text).expect("string serializes to JSON");
+                (JSONRPC_INVALID_PARAMS, format!(r#","data":{text}"#))
+            }
             Self::Log(error) => (
                 error.code,
                 error
@@ -76,10 +81,10 @@ impl RpcError {
 impl fmt::Display for RpcError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::MissingParams | Self::InvalidParams => f.write_str("Invalid params"),
+            Self::MissingParams | Self::RefusedParams(_) => f.write_str("Invalid params"),
             Self::Log(error) => f.write_str(&error.message),
             Self::Forward(error) => f.write_str(error.message()),
-            Self::InvalidOverride(message)
+            Self::Invalid(message)
             | Self::ExecutionReverted { message, .. }
             | Self::Execution(message)
             | Self::Rejected(message) => f.write_str(message),
@@ -91,92 +96,11 @@ impl fmt::Display for RpcError {
     }
 }
 
-/// Select the first positional value or the named member, as the outer poll
-/// does before both paths meet at `0x1702c60`. Rejects duplicate named members
-/// (`#115` rejects repeated object keys rather than keeping the last).
-fn first_param(raw: Option<&[u8]>, name: &'static str) -> Result<Value, RpcError> {
-    enum Extracted {
-        Missing,
-        Present(Value),
-    }
-    struct Seed(&'static str);
-    impl<'de> DeserializeSeed<'de> for Seed {
-        type Value = Extracted;
-        fn deserialize<D: Deserializer<'de>>(self, deserializer: D) -> Result<Self::Value, D::Error> {
-            struct V(&'static str);
-            impl<'de> Visitor<'de> for V {
-                type Value = Extracted;
-                fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                    f.write_str("positional array or named parameter object")
-                }
-                fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
-                    let Some(first) = seq.next_element::<Value>()? else {
-                        return Ok(Extracted::Missing);
-                    };
-                    while seq.next_element::<IgnoredAny>()?.is_some() {}
-                    Ok(Extracted::Present(first))
-                }
-                fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
-                    let mut found: Option<Value> = None;
-                    while let Some(key) = map.next_key::<String>()? {
-                        if key == self.0 {
-                            if found.is_some() {
-                                return Err(de::Error::duplicate_field(self.0));
-                            }
-                            found = Some(map.next_value()?);
-                        } else {
-                            let _ = map.next_value::<IgnoredAny>()?;
-                        }
-                    }
-                    found
-                        .map(Extracted::Present)
-                        .ok_or_else(|| de::Error::missing_field(self.0))
-                }
-            }
-            deserializer.deserialize_any(V(self.0))
-        }
-    }
-
-    let raw = raw.ok_or(RpcError::MissingParams)?;
-    let mut de = serde_json::Deserializer::from_slice(raw);
-    let extracted = Seed(name).deserialize(&mut de).map_err(|_| RpcError::InvalidParams)?;
-    de.end().map_err(|_| RpcError::InvalidParams)?;
-    match extracted {
-        Extracted::Missing => Err(RpcError::MissingParams),
-        Extracted::Present(value) => Ok(value),
-    }
-}
-
-/// The height named by a block tag, or `None` for the latest block.
-pub(super) fn block_number(text: &str) -> Result<Option<u64>, RpcError> {
-    parse_number_text(text)
-        .map(|selector| match selector.raw_mode {
-            3 => Some(0),
-            _ => selector.number,
-        })
-        .map_err(|_| RpcError::InvalidParams)
-}
-
-fn raw_transaction(raw: Option<&[u8]>) -> Result<Vec<u8>, RpcError> {
-    let value = first_param(raw, "bytes")?;
-    match value {
-        Value::String(text) => {
-            decode_raw_tx_hex(text.as_bytes()).map_err(|_| RpcError::InvalidParams)
-        }
-        Value::Array(items) => items
-            .iter()
-            .map(|item| item.as_u64().and_then(|n| u8::try_from(n).ok()))
-            .collect::<Option<_>>()
-            .ok_or(RpcError::InvalidParams),
-        _ => Err(RpcError::InvalidParams),
-    }
-}
-
 /// #115 never executes a raw transaction locally: it posts the bytes to the
 /// chain's public RPC. That transport is disabled here, so an admitted
 /// transaction ends in the target's send failure and never in a hash.
 pub(super) fn send_raw_transaction(raw: Option<&[u8]>, selector: u8) -> RpcError {
-    if let Err(error) = raw_transaction(raw) {
+    if let Err(error) = call_params::raw_transaction(raw) {
         return error;
     }
     RpcError::Forward(match forward_url_for_selector(selector) {
@@ -185,22 +109,20 @@ pub(super) fn send_raw_transaction(raw: Option<&[u8]>, selector: u8) -> RpcError
     })
 }
 
-/// Admit the `eth_getLogs` filter against the local head and executed EVM block hash index.
-pub(super) fn log_admission_with_hash_lookup(
+/// The query of `eth_getLogs`, against the local head and the hashes of the executed blocks.
+pub(super) fn log_query(
     raw: Option<&[u8]>,
     head: u64,
     block_by_hash: impl Fn(&[u8; 32]) -> Option<u64>,
-) -> Result<(evm_rpc::JsonVal, LogAdmission), RpcError> {
-    let filter = first_param(raw, "filter")?;
-    let text = serde_json::to_string(&filter).map_err(|_| RpcError::InvalidParams)?;
-    let filter = evm_rpc::parse_json(&text).map_err(|_| RpcError::InvalidParams)?;
-    let query = evm_rpc::admit_log_filter(&filter, head, block_by_hash).map_err(RpcError::Log)?;
-    Ok((filter, query))
+) -> Result<(LogBounds, LogAdmission), RpcError> {
+    let LogFilter { bounds, addresses, topics } = call_params::log_filter(raw)?;
+    let query = evm_rpc::admit_log_query(addresses, topics, bounds, head, block_by_hash).map_err(RpcError::Log)?;
+    Ok((bounds, query))
 }
 
 #[cfg(test)]
 pub(super) fn log_admission(raw: Option<&[u8]>, head: u64) -> Result<LogAdmission, RpcError> {
-    log_admission_with_hash_lookup(raw, head, |_| None).map(|(_, query)| query)
+    log_query(raw, head, |_| None).map(|(_, query)| query)
 }
 
 #[cfg(test)]
@@ -247,7 +169,7 @@ mod tests {
             r#"{"bytes":"0x00","bytes":"0x01"}"#,
             "\"0x00\"",
         ] {
-            assert_eq!(send(raw, 0), RpcError::InvalidParams, "{raw}");
+            assert!(matches!(send(raw, 0), RpcError::RefusedParams(_)), "{raw}");
         }
     }
 
@@ -276,18 +198,15 @@ mod tests {
             assert_eq!(check(filter(1000)), Ok(7));
             assert_eq!(check(filter(1001)), limit);
         }
-        assert!(matches!(
+        let refused = |text: &str| Err(RpcError::RefusedParams(text.into()));
+        assert_eq!(
             check(r#"[{"topics":[[],[],[],[],[]]}]"#.into()),
-            Err(RpcError::Log(evm_rpc::RpcError { code: JSONRPC_INVALID_PARAMS, .. }))
-        ));
-        assert_eq!(check(r#"[{"address":["0x00"]}]"#.into()), Err(RpcError::Log(evm_rpc::RpcError::new(
-            JSONRPC_INVALID_PARAMS,
-            "Invalid params",
-        ))));
+            refused("exceeded maximum topics len at line 1 column 27")
+        );
         assert_eq!(check("[]".into()), Err(RpcError::MissingParams));
         assert_eq!(check(r#"{"other":1,"filter":{}}"#.into()), Ok(7));
-        assert_eq!(check(r#"{"filter":{},"filter":{}}"#.into()), Err(RpcError::InvalidParams));
-        assert_eq!(check(r#" {"filter":{},"filter":{}}"#.into()), Err(RpcError::InvalidParams));
+        assert_eq!(check(r#"{"filter":{},"filter":{}}"#.into()), refused("duplicate field `filter` at line 1 column 21"));
+        assert_eq!(check(r#" {"filter":{},"filter":{}}"#.into()), refused("duplicate field `filter` at line 1 column 21"));
     }
 
     #[test]

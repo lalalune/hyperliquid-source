@@ -1,5 +1,6 @@
 """RE-009 abci call-target closure (issue 3923): targets.tsv lists every function that a counted abci
-function calls, jumps to or takes the address of, and an independent objdump decode agrees with it."""
+function calls, jumps to or takes the address of, and an independent objdump decode agrees with it.
+The counted functions are those of the inventory copy kept with the table, so an inventory rerun leaves it valid."""
 import csv
 import hashlib
 import json
@@ -13,7 +14,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-009-node115-abci-call-target-closure"
 CURRENT = PACKET / "current"
-INVENTORY = PACKET.parent / "RE-009-node115-abci-function-inventory/inventory.tsv"
+INVENTORY = CURRENT / "inventory.tsv"
+# The tables that a refresh of current/ replaced: counted callers, targets and inventory digest of each. A window that
+# was registered between two refreshes may be recorded in the replaced table only.
+REPLACED = {
+    "inventory-d2e7fc80": (2423, 2190, "d2e7fc80e9f11fa7840a7629b8cf1eaf951304c9a7898fcfd5bb1c83813b2e02"),
+    "inventory-ba2a04ef": (2392, 2286, "ba2a04efe7b582eed3e69275cc5376e31a256ed42d303b5f35ecd6448954ef18"),
+}
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 COLS = ("target_va", "size", "counted_callers", "inventory_set", "how")
 sys.path.insert(0, str(ROOT / "tools"))
@@ -30,12 +37,13 @@ class AbciCallTargetClosureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        subprocess.run([sys.executable, str(PACKET / "calltargets.py"), "--out", cls.tmp.name], check=True, cwd=ROOT,
-                       capture_output=True)
+        subprocess.run([sys.executable, str(PACKET / "calltargets.py"), "--inventory", str(INVENTORY),
+                        "--out", cls.tmp.name], check=True, cwd=ROOT, capture_output=True)
         cls.out = Path(cls.tmp.name)
         cls.rows = read_targets(cls.out)
-        cls.committed = read_targets(CURRENT)
-        cls.original = read_targets(PACKET)
+        cls.snapshots = {folder: read_targets(folder)
+                         for folder in (PACKET, *(PACKET / name for name in REPLACED), CURRENT)}
+        cls.committed = cls.snapshots[CURRENT]
 
     @classmethod
     def tearDownClass(cls):
@@ -44,10 +52,14 @@ class AbciCallTargetClosureTests(unittest.TestCase):
     def test_binary_columns_reproduce(self):
         self.assertEqual([tuple(r[c] for c in COLS) for r in self.rows],
                          [tuple(r[c] for c in COLS) for r in self.committed])
-        self.assertEqual(len(self.committed), 2190)
+        self.assertEqual(len(self.committed), 2350)
         summary = json.loads((CURRENT / "summary.json").read_text())
         self.assertEqual(summary["inventory_sha256"], hashlib.sha256(INVENTORY.read_bytes()).hexdigest())
-        self.assertEqual(summary["counted_functions"], 2423)
+        with INVENTORY.open() as stream:
+            counted = [r["start_va"] for r in csv.DictReader(stream, delimiter="\t") if r["set"] in ("A", "B", "C", "M")]
+        self.assertEqual(len(set(counted)), len(counted))
+        self.assertEqual(summary["counted_functions"], len(counted))
+        self.assertEqual(len(counted), 2410)
 
     def test_classes_only_move_towards_registered(self):
         self.assertEqual([r["target_va"] for r in self.rows],
@@ -64,14 +76,14 @@ class AbciCallTargetClosureTests(unittest.TestCase):
         image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         self.assertEqual(hashlib.sha256(image).hexdigest(), TARGET)
         text, = (s for s in sections(image) if s["name"] == ".text")
-        required = {int(r["target_va"], 16) for r in self.original + self.committed if r["window_id"]}
+        required = {int(r["target_va"], 16) for table in self.snapshots.values() for r in table if r["window_id"]}
         owners = {}
         for w in load_registry(ROOT)["windows"]:
             if w["target"] == "node115" and w["start"] in required:
                 self.assertNotIn(w["start"], owners)
                 owners[w["start"]] = w
-        for snapshot in (self.original, self.committed):
-            for r in snapshot:
+        for table in self.snapshots.values():
+            for r in table:
                 if not r["window_id"]:
                     continue
                 start, size = int(r["target_va"], 16), int(r["size"])
@@ -90,8 +102,13 @@ class AbciCallTargetClosureTests(unittest.TestCase):
         self.assertEqual(result.stdout, (packet / "current-replay.log").read_bytes())
 
     def test_committed_summary_matches_committed_table(self):
-        self.assertEqual(len(self.original), 2096)
-        for folder, table in ((PACKET, self.original), (CURRENT, self.committed)):
+        self.assertEqual(len(self.snapshots[PACKET]), 2096)
+        # A kept table that is missing from REPLACED would be read by no test.
+        self.assertEqual({p.name for p in PACKET.glob("inventory-*")}, set(REPLACED))
+        for name, recorded in REPLACED.items():
+            s = json.loads((PACKET / name / "summary.json").read_text())
+            self.assertEqual((s["counted_functions"], s["distinct_targets"], s["inventory_sha256"]), recorded)
+        for folder, table in self.snapshots.items():
             s = json.loads((folder / "summary.json").read_text())
             self.assertEqual(s["target_sha256"], TARGET)
             self.assertEqual(s["distinct_targets"], len(table))

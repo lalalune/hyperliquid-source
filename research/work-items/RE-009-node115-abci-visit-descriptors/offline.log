@@ -1,0 +1,42 @@
+$ git rev-parse HEAD
+a08940f99fd604ba1f15d40a1ec6bf5fbe671186
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 research/work-items/RE-009-node115-abci-visit-descriptors/visitdesc.py --scan
+1502 descriptor objects with both method slots at abci window starts; {'covered': 117, 'kept': 1378, 'misframed': 7}
+misframed 0x643ba40 n_32_1 owners [('abci', None)] inner references ['0x643ba60']
+misframed 0x6451280 d_56_8 owners [('abci', 'rust-std')] inner references ['0x64512a0']
+misframed 0x64512a0 d_64_8 owners [('abci', 'rust-std')] inner references ['0x64512c0']
+misframed 0x64aa768 d_64_8 owners [('abci', 'rust-std')] inner references ['0x64aa788']
+misframed 0x64ab190 n_8_8 owners [('node-runtime', None)] inner references ['0x64ab1b0']
+misframed 0x64b9408 n_8_8 owners [('node-runtime', None)] inner references ['0x64b9428']
+misframed 0x64bcc20 n_32_1 owners [('abci', None)] inner references ['0x64bcc40']
+1378 kept, 55120 B, in 93 layouts
+$ python3 research/work-items/RE-009-node115-abci-visit-descriptors/visitdesc.py --build $TMPDIR/vd
+rustc 1.95.0 (59807616e 2026-04-14)
+built model.o e984f7ca27b43ae80843bb3de402ca3e79cb89bb8e1197ae6c5f74431cab2391
+$ python3 research/work-items/RE-009-node115-abci-visit-descriptors/visitdesc.py --objects $TMPDIR/vd
+93 model vtables, 3720 B
+$ python3 research/work-items/RE-009-node115-abci-visit-descriptors/visitdesc.py --verify
+1378 kept descriptors raw-equal to the model vtable of their layout, 55120 B, in 93 layouts; all 1502 records match #115
+$ python3 research/work-items/RE-009-node115-abci-visit-descriptors/visitdesc.py --register
+1378 kept descriptors raw-equal to the model vtable of their layout, 55120 B, in 93 layouts; all 1502 records match #115
+registered 1378 data windows 55120 B
+$ overlaps.py (stdout must be empty; summary on stderr)
+263414 windows 0 overlaps
+$ summary of candidates.json
+kept 1378 with drop_in_place 694 without 684
+code references of kept 2158 distinct referrer windows 727
+kept with data references 0
+layouts by count [('d_32_8', 220), ('n_8_8', 186), ('d_24_8', 161), ('n_16_8', 102), ('n_1_1', 86), ('d_72_8', 55), ('n_32_8', 45), ('n_20_1', 41), ('d_56_8', 30), ('n_32_1', 24)]
+covered by [('node115-abci-root-descriptor', 74), ('node115-abci-root-leaf-u64-copy', 24), ('node115-abci-locus', 7), ('node115-abci-locus-parallel-table', 3), ('node115-transport-4of4-data', 2), ('node115-checkpoint-upload-thread-vtable', 2), ('node115-lib-vtable', 1), ('node115-abci-expected-vtable', 1)]
+$ python3 research/work-items/RE-009-node115-abci-visit-descriptors/visitdesc.py --build $TMPDIR/vd2 && cmp $TMPDIR/vd/model.o $TMPDIR/vd2/model.o
+rustc 1.95.0 (59807616e 2026-04-14)
+built model.o e984f7ca27b43ae80843bb3de402ca3e79cb89bb8e1197ae6c5f74431cab2391
+identical objects

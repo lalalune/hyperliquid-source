@@ -35,8 +35,8 @@ fn settings_are_per_user_and_survive_a_restart() {
     let _ = std::fs::remove_dir_all(&dir);
     let open = || NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
     let mode = ContainerMode::Map;
-    let big = L1Action::EvmUserModify { using_big_blocks: true }.encode(mode).unwrap();
-    let small = L1Action::EvmUserModify { using_big_blocks: false }.encode(mode).unwrap();
+    let big = L1Action::EvmUserModify { using_big_blocks: Some(true) }.encode(mode).unwrap();
+    let small = L1Action::EvmUserModify { using_big_blocks: Some(false) }.encode(mode).unwrap();
     let name = L1Action::SetDisplayName { display_name: "somebody" }.encode(mode).unwrap();
     let dust = NestedAction::SpotUserToggleDusting { opt_out: true }.encode(mode).unwrap();
     let bodies = [&big, &small, &name, &dust];

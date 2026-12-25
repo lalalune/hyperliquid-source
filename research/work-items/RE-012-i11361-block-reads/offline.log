@@ -1,0 +1,20 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3, Capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B research/work-items/RE-012-i11361-block-reads/verify.py | diff -u research/work-items/RE-012-i11361-block-reads/observations.txt - && echo same
+same
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test evm_block_seal
+test executed_blocks_have_the_hash_and_the_replies_of_node115 ... ok
+
+The same test before the correction of evm_blocks.rs: eth_feeHistory differs, baseFeePerBlobGas
+0x0 in hl-node and 0x1 in #115; every other reply is equal.
+
+$ bash research/work-items/RE-012-i11361-block-reads/controls.sh
+control a header without blob gas: rejected
+control a header without excess blob gas: rejected
+control the gas of one transaction as that of the block: rejected
+control no logs for a block hash: rejected
+control every log with index 0: rejected
+control a log without the time of its block: rejected
+control the gas of the block so far as that of a transaction: rejected

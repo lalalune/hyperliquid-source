@@ -1,0 +1,29 @@
+"""RE-006 #3911: the in-message forwarder thread body equals #115 outside bound relocations, and changes are rejected."""
+import importlib.util
+from pathlib import Path
+import unittest
+
+PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-006-i3911-transport-dec24-forward-loop"
+SPEC = importlib.util.spec_from_file_location("transport_i3911_dec24_forward_loop", PACKET / "verify.py")
+mod = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(mod)
+
+
+class ForwardLoop(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.native = mod.Native()
+        cls.body, cls.refs, cls.constants = mod.load()
+
+    def test_body_matches_with_bound_edges(self):
+        self.native.facts()
+        result = mod.verify_body(self.native.body, self.body, self.refs)
+        self.assertEqual(result["non_relocation_difference_offsets"], [])
+        mod.verify_constants(self.constants)
+
+    def test_corruption_is_rejected(self):
+        self.assertGreater(mod.self_test(self.native, self.body, self.refs, self.constants), 2760)
+
+
+if __name__ == "__main__":
+    unittest.main()

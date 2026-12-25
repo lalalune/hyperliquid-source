@@ -47,6 +47,15 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _is_null_qword(value):
+    """Null test for the node pointer qwords (list heads, +0x18
+    child, +0x10 next): `test %rbp,%rbp` at 0x5d50182/0x5d501e7 on
+    the heads, `test %r12,%r12` at 0x5d501d5/0x5d5023a on +0x10,
+    and `test %rdi,%rdi` at 0x5d4cfd0 on the +0x18 child.
+    """
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 class StringField:
     """A std::string-shaped field: 'inline' or 'heap' with capacity."""
 
@@ -96,7 +105,7 @@ def _check_list(head, seen):
             _check_string(item[1].str_a)
             continue
         node = item
-        if node is None:
+        if _is_null_qword(node):
             continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
@@ -127,7 +136,7 @@ def _destroy_list(head, deletes, seen):
             deletes.append(("delete-node", node.label, NODE_SIZE))
             continue
         node = item
-        if node is None:
+        if _is_null_qword(node):
             continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
@@ -143,7 +152,7 @@ def destroy_object(obj):
     """Return the ordered delete list for one destructor run.
 
     obj is a dict with keys "trees" (dict offset -> head Node or
-    None, required for 0x288 and 0x258) and "strings" (dict offset
+    None/zero qword, required for 0x288 and 0x258) and "strings" (dict offset
     -> StringField, required for all twelve offsets). The input
     is not mutated. Shapes are read exactly and validated before any delete is emitted.
     """

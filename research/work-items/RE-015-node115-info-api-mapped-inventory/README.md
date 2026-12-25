@@ -180,6 +180,17 @@ bodies of RE-001-node115-info-server-bodies; 0x2cfe100 was the vtable-slot row),
 Result: 712 owned (484,682 B) + 15 callee-only (14,255 B) + 0 vtable-slot = **727 FDEs (498,937 B)**, 664 registered
 windows. progress.json total_function_windows changes from 736 to 727. Command and output are in offline.log.
 
+Refresh at bab2f31f59 (2026-12-24, third run): 16 more windows are registered under info-api. Six were callee-only rows and
+are now owned: 0x236be20, 0x2371da0, 0x2380f50 (row collectors), 0x29f09e0 and 0x2ddfa00 (reply drops) and the already owned
+0x234e4a0/0x2cfa630 (subAccounts rows) and 0x2666fe0 (validatorL1Votes reader) gain their window ids. New rows: 0x2f055b0
+(spot-deploy gas reply builder, called by the info read closures 0x2a56b40/0x2a57250), 0x2f07400 (JsonRejection response),
+six 20-byte differing-callee drops (0x29e1890, 0x29e4e60, 0x29e6680, 0x29e74a0, 0x29e9c60, 0x29ea660; they call the info
+error cleanup 0x29ec3c0) and the exact copy 0x24a5b60. Owner doubt, not changed here because the hourly copy job sets the
+component from the source window: all 10 direct callers of 0x24a5b60 are outside info-api (fees 0x2739570 and 0x273b200,
+node-runtime 0x25dd560, serde_json 0x260ca70 and 0x2745bb0). 0x2437740 leaves (its copy entry is now node-runtime) and
+0x2b7ca30 (893 B) joins as src-cited. Result: 726 owned (489,281 B) + 10 callee-only (12,387 B) + 0 vtable-slot =
+**736 FDEs**, 680 registered windows. progress.json total_function_windows changes from 727 to 736.
+
 ## Reproduce & Verify
 
 ```sh

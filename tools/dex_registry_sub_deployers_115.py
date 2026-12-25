@@ -157,7 +157,9 @@ def decode(image, va):
         elif low == 4:
             kw.update(mn=name, size=1, a=('r', 0), b=('i', imm(1)))
         else:
-            kw.update(mn=name, size=osz, a=('r', 0), b=('i', sx(imm(4), 32) if w else imm(4)))
+            # 66-prefixed accumulator forms take an imm16, not an imm32.
+            kw.update(mn=name, size=osz, a=('r', 0),
+                      b=('i', sx(imm(4), 32) if w else imm(2 if osz == 2 else 4)))
     elif not two and op in (0x80, 0x81, 0x83):
         _, rm, sub = modrm()
         if sub == 2 or sub == 1 and False:
@@ -166,8 +168,10 @@ def decode(image, va):
             byte_reg_ok(rm)
             kw.update(mn=ALU[sub], size=1, a=rm, b=('i', imm(1)))
         else:
-            v = sx(imm(1), 8) if op == 0x83 else (sx(imm(4), 32) if w else imm(4))
-            kw.update(mn=ALU[sub], a=rm, b=('i', v & MASK if w else v & 0xffffffff))
+            # 66 81 takes an imm16; the immediate is masked to operand size
+            # (so 66 83 sign-extends into 16 bits, not 32).
+            v = sx(imm(1), 8) if op == 0x83 else (sx(imm(4), 32) if w else imm(2 if osz == 2 else 4))
+            kw.update(mn=ALU[sub], a=rm, b=('i', v & ((1 << (8 * osz)) - 1)))
     elif not two and op in (0x84, 0x85):
         reg, rm, _ = modrm()
         if op == 0x84:
@@ -187,7 +191,7 @@ def decode(image, va):
         if rm[0] != 'm':
             raise Reject('lea of a register at 0x%x' % va)
         kw.update(mn='lea', a=('r', reg), b=rm)
-    elif not two and op == 0x63 and w:
+    elif not two and op == 0x63:
         reg, rm, _ = modrm()
         kw.update(mn='movsxd', a=('r', reg), b=rm)
     elif not two and 0xb0 <= op <= 0xb7:
@@ -196,7 +200,8 @@ def decode(image, va):
         kw.update(mn='mov', size=1, a=('r', r), b=('i', imm(1)))
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rb << 3)
-        kw.update(mn='mov', a=('r', r), b=('i', imm(8) if w else imm(4)))
+        # 66 b8+rd is mov r16, imm16 (two immediate bytes).
+        kw.update(mn='mov', a=('r', r), b=('i', imm(8 if w else 2 if osz == 2 else 4)))
     elif not two and op in (0xc6, 0xc7):
         _, rm, sub = modrm()
         if sub != 0:
@@ -205,7 +210,8 @@ def decode(image, va):
             byte_reg_ok(rm)
             kw.update(mn='mov', size=1, a=rm, b=('i', imm(1)))
         else:
-            v = imm(2 if p66 else 4)
+            # REX.W overrides the 66 prefix: 66 48 c7 still takes an imm32.
+            v = imm(2 if osz == 2 else 4)
             kw.update(mn='mov', a=rm, b=('i', (sx(v, 32) & MASK) if w else v))
     elif not two and op == 0xc1:
         _, rm, sub = modrm()
@@ -232,9 +238,9 @@ def decode(image, va):
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
     elif not two and 0x50 <= op <= 0x57:
-        kw.update(mn='push', a=('r', (op - 0x50) | (rb << 3)))
+        kw.update(mn='push', size=2 if (p66 and not w) else 8, a=('r', (op - 0x50) | (rb << 3)))
     elif not two and 0x58 <= op <= 0x5f:
-        kw.update(mn='pop', a=('r', (op - 0x58) | (rb << 3)))
+        kw.update(mn='pop', size=2 if (p66 and not w) else 8, a=('r', (op - 0x58) | (rb << 3)))
     elif not two and 0x70 <= op <= 0x7f:
         rel = sx(imm(1), 8)
         kw.update(mn='j' + CC[op - 0x70], target=va + i + rel)
@@ -255,7 +261,10 @@ def decode(image, va):
     elif not two and op == 0xc3:
         kw.update(mn='ret')
     elif not two and op == 0x90:
-        kw.update(mn='nop')
+        if rb:
+            kw.update(mn='xchg', a=('r', 0), b=('r', 8))
+        else:
+            kw.update(mn='nop')
     elif two and op == 0x0f1f:
         modrm()
         kw.update(mn='nop')
@@ -337,7 +346,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.mem = {}
-        self.zf = self.cf = self.sf = self.of = False
+        self.zf = self.cf = self.sf = self.of = self.pf = False
         self.log = []
         self.steps = 0
         self.heap = HEAP_BASE
@@ -427,18 +436,21 @@ class Machine:
         m = mask(size)
         self.zf = (r & m) == 0
         self.sf = bool((r >> (8 * size - 1)) & 1)
+        self.pf = bin(r & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         self.cf, self.of = cf, of
 
     def cond(self, c):
         _require_fields('Reject')
-        z, cf, sf, of = self.zf, self.cf, self.sf, self.of
+        z, cf, sf, of, pf = self.zf, self.cf, self.sf, self.of, self.pf
+        if pf is None and c in (10, 11):
+            raise Reject('use of undefined parity flag')
         if None in (z, cf, sf, of) and c in (0, 1, 12, 13, 14, 15):
             if of is None:
                 raise Reject('use of undefined overflow flag')
         if z is None or sf is None:
             if c in (4, 5, 6, 7, 8, 9, 12, 13, 14, 15):
                 raise Reject('use of undefined zero/sign flag')
-        return [of, not of, cf, not cf, z, not z, cf or z, not (cf or z), sf, not sf, False, True,
+        return [of, not of, cf, not cf, z, not z, cf or z, not (cf or z), sf, not sf, pf, not pf,
                 sf != of, sf == of, z or sf != of, (not z) and sf == of][c]
 
     def alu(self, mn, a, b, size):
@@ -500,7 +512,10 @@ class Machine:
             elif mn == 'movzx':
                 self.put(ins.a, self.get(ins.b, ins.imm), size)
             elif mn == 'movsxd':
-                self.put(ins.a, sx(self.get(ins.b, 4), 32), 8)
+                if size == 8:
+                    self.put(ins.a, sx(self.get(ins.b, 4), 32), 8)
+                else:
+                    self.put(ins.a, self.get(ins.b, size), size)
             elif mn in ('movups', 'movaps'):
                 if mn == 'movaps':
                     o = ins.a if ins.a[0] == 'm' else ins.b
@@ -510,19 +525,27 @@ class Machine:
             elif mn == 'xorps':
                 self.xmm[ins.a[1]] = 0
             elif mn == 'push':
-                self.push(self.regs[ins.a[1]])
+                val = self.regs[ins.a[1]]
+                self.regs[4] = (self.regs[4] - size) & MASK
+                self.store(self.regs[4], val, size)
             elif mn == 'pop':
-                self.regs[ins.a[1]] = self.pop()
+                val = self.load(self.regs[4], size)
+                self.regs[4] = (self.regs[4] + size) & MASK
+                self.put(ins.a, val, size)
             elif mn == 'neg':
                 a = self.get(ins.a, size)
                 r = (-a) & mask(size)
                 self.flags(r, size, a != 0, a == 1 << (8 * size - 1))
                 self.put(ins.a, r, size)
             elif mn == 'mul':
-                r = self.regs[0] * self.get(ins.a, 8)
-                self.regs[0], self.regs[2] = r & MASK, r >> 64
-                self.cf = self.of = bool(r >> 64)
-                self.zf = self.sf = None
+                # Operand size governs: 66 f7 is DX:AX = AX * r/m16 (upper
+                # bits preserved), plain f7 is EDX:EAX (upper halves zeroed),
+                # REX.W f7 is RDX:RAX.  put() applies exactly those rules.
+                r = (self.regs[0] & mask(size)) * self.get(ins.a, size)
+                self.put(('r', 0), r, size)
+                self.put(('r', 2), r >> (8 * size), size)
+                self.cf = self.of = bool(r >> (8 * size))
+                self.zf = self.sf = self.pf = None
             elif mn in ('inc', 'dec'):
                 a = self.get(ins.a, size)
                 r = (a + (1 if mn == 'inc' else -1)) & mask(size)
@@ -535,15 +558,15 @@ class Machine:
                 cnt = self.get(ins.b, 1) & (63 if size == 8 else 31)
                 a = self.get(ins.a, size)
                 if mn == 'rol':
-                    cnt %= bits
-                    r = ((a << cnt) | (a >> (bits - cnt))) & mask(size) if cnt else a
+                    rot = cnt % bits
+                    r = ((a << rot) | (a >> (bits - rot))) & mask(size) if rot else a
                     if cnt:
                         self.cf = bool(r & 1)
                         self.of = bool(((r >> (bits - 1)) & 1) ^ (r & 1)) if cnt == 1 else None
                 elif cnt:
                     if mn == 'shl':
                         r = (a << cnt) & mask(size)
-                        cf = bool((a >> (bits - cnt)) & 1)
+                        cf = bool((a >> (bits - cnt)) & 1) if cnt <= bits else False
                         of = bool(((r >> (bits - 1)) & 1) ^ cf) if cnt == 1 else None
                     else:
                         r = a >> cnt
@@ -559,6 +582,7 @@ class Machine:
                 v = self.get(ins.b, size)
                 r = (v & -v).bit_length() - 1 if v else 8 * size
                 self.flags(r, size, v == 0, None)
+                self.pf = None  # PF is undefined after tzcnt
                 self.put(ins.a, r, size)
             elif mn.startswith('set'):
                 self.put(ins.a, int(self.cond(CC.index(mn[3:]))), 1)
@@ -609,6 +633,10 @@ class Machine:
                     return
             elif mn == 'ud2':
                 raise Reject('reached ud2 at 0x%x' % pc)
+            elif mn == 'xchg':
+                va_a, va_b = self.get(ins.a, size), self.get(ins.b, size)
+                self.put(ins.a, va_b, size)
+                self.put(ins.b, va_a, size)
             elif mn == 'nop':
                 pass
             else:

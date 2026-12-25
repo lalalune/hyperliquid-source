@@ -1,0 +1,279 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "dex-registry",
+  "issue": 3920,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+    "--release",
+    "--offline",
+    "--locked",
+    "opt-level=3",
+    "lto=thin",
+    "codegen-units=16",
+    "overflow-checks=true",
+    "-Csave-temps",
+    "-Cllvm-args=-import-instr-limit=50"
+  ],
+  "vendored_allocator": "tikv-jemallocator-0.6.0",
+  "total_windows": 3,
+  "total_bytes": 1218,
+  "total_raw_equal_bytes": 1140,
+  "total_relocations": 21,
+  "deterministic_double_build": true,
+  "rust_unit_tests": [
+    "tests::l1map_contains_key_small_and_large"
+  ],
+  "negative_controls": [
+    {
+      "name": "begin_collateral_offset_6c8_to_6d0",
+      "target_id": "node115-dex-registry-abs-w2-begin-direct-2a88af0",
+      "rejected": true,
+      "reason": "3 non-reloc byte diffs"
+    },
+    {
+      "name": "begin_unified_args_2_3_to_2_4",
+      "target_id": "node115-dex-registry-abs-w2-begin-timed-5588d90",
+      "rejected": true,
+      "reason": "1 non-reloc byte diffs"
+    }
+  ],
+  "records": [
+    {
+      "id": "node115-dex-registry-abs-w2-begin-direct-2a88af0",
+      "label": "Exchange::begin_user_abstraction Direct (0x2a88af0, 406 B)",
+      "component": "dex-registry",
+      "target": "node115",
+      "variant": "begin_direct",
+      "start": 44600048,
+      "end": 44600454,
+      "size": 406,
+      "target_body_sha256": "2f5873c8fe528a97e867fe94f17712e87751081c2e5d1542dc1744eed214e8d4",
+      "source_body_sha256": "6bce058d24d8ade2413331a94bcf13d9ec6c0def182b24cdc42c1a2b814d6950",
+      "source_offset": 0,
+      "source_length": 406,
+      "source": {
+        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 406,
+        "body_sha256": "6bce058d24d8ade2413331a94bcf13d9ec6c0def182b24cdc42c1a2b814d6950"
+      },
+      "source_kind": "rust-reconstructed",
+      "boundary_basis": "eh_frame_fde",
+      "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
+      "harness_symbol": "begin_wrap::begin_fn",
+      "raw_equal_bytes": 380,
+      "relocation_count": 7,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 384,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        }
+      ]
+    },
+    {
+      "id": "node115-dex-registry-abs-w2-begin-timed-5588d90",
+      "label": "TimedExchange::begin_user_abstraction (0x5588d90, 406 B)",
+      "component": "dex-registry",
+      "target": "node115",
+      "variant": "begin_timed",
+      "start": 89689488,
+      "end": 89689894,
+      "size": 406,
+      "target_body_sha256": "a4a2fc820665cd0f22bb316c80f293f916df39bf6cf3ce78b88ab8cd7f955394",
+      "source_body_sha256": "6bce058d24d8ade2413331a94bcf13d9ec6c0def182b24cdc42c1a2b814d6950",
+      "source_offset": 406,
+      "source_length": 406,
+      "source": {
+        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 406,
+        "length": 406,
+        "body_sha256": "6bce058d24d8ade2413331a94bcf13d9ec6c0def182b24cdc42c1a2b814d6950"
+      },
+      "source_kind": "rust-reconstructed",
+      "boundary_basis": "eh_frame_fde",
+      "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
+      "harness_symbol": "begin_wrap::begin_fn",
+      "raw_equal_bytes": 380,
+      "relocation_count": 7,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 384,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        }
+      ]
+    },
+    {
+      "id": "node115-dex-registry-abs-w2-begin-rec-5588f30",
+      "label": "RecordingExchange::begin_user_abstraction (0x5588f30, 406 B)",
+      "component": "dex-registry",
+      "target": "node115",
+      "variant": "begin_rec",
+      "start": 89689904,
+      "end": 89690310,
+      "size": 406,
+      "target_body_sha256": "e87be4febe78f09b3bb04b4d9957f496ee75eb0ece386c3fe0a127ba0054f89f",
+      "source_body_sha256": "6bce058d24d8ade2413331a94bcf13d9ec6c0def182b24cdc42c1a2b814d6950",
+      "source_offset": 812,
+      "source_length": 406,
+      "source": {
+        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 812,
+        "length": 406,
+        "body_sha256": "6bce058d24d8ade2413331a94bcf13d9ec6c0def182b24cdc42c1a2b814d6950"
+      },
+      "source_kind": "rust-reconstructed",
+      "boundary_basis": "eh_frame_fde",
+      "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
+      "harness_symbol": "begin_wrap::begin_fn",
+      "raw_equal_bytes": 380,
+      "relocation_count": 7,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "type": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 384,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "type": "R_X86_64_PLT32"
+        }
+      ]
+    }
+  ]
+}

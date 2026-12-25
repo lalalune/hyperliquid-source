@@ -108,7 +108,7 @@ def read_va(data, va, size):
             or va + size > 0x10000000000000000:
         raise ValueError('read va/size out of qword range')
     hits = [s for s in sections(data)
-            if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
+            if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = hits[0]['offset'] + va - hits[0]['address']

@@ -149,6 +149,11 @@ class FragmentedTombstoneIterator:
         return self.fragment.key_entries[self.seq_index]
 
 
+def _is_null_qword(value):
+    # 0x5f3d51b / 0x5f3d5cd / 0x5f4016d / 0x5f40180 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
+
+
 class CachedTombstoneState:
     """The per-record cached tombstone state both consumers update:
     a pointer cell holding the cached max covering seqnum (+0x1b0),
@@ -156,10 +161,10 @@ class CachedTombstoneState:
     null) and the has-covering-key flag byte (+0x198)."""
 
     def __init__(self, max_seqnum=0, covering_key=None):
-        if covering_key is not None and type(covering_key) is not bytes:
+        if not _is_null_qword(covering_key) and type(covering_key) is not bytes:
             raise ValueError("covering_key must be bytes or None")
         self.max_seqnum = _qword(max_seqnum, "max_seqnum")
-        self.covering_key = covering_key  # None models a null string slot
+        self.covering_key = None if _is_null_qword(covering_key) else covering_key  # None models a null string slot
         self.has_covering_key = False
 
     def raise_max(self, new_max, covering_entry):
@@ -175,7 +180,7 @@ class CachedTombstoneState:
         if covering_entry is not None \
                 and type(covering_entry) is not bytes:
             raise ValueError("covering_entry must be bytes or None")
-        if self.covering_key is not None \
+        if not _is_null_qword(self.covering_key) \
                 and type(self.covering_key) is not bytes:
             raise ValueError("covering_key must be bytes or None")
         if type(self.has_covering_key) is not bool:
@@ -186,7 +191,7 @@ class CachedTombstoneState:
         # test the +0x190 covering-key string pointer for NULL and branch
         # past BOTH std::string::_M_replace and `movb $0x1, 0x198(...)`
         # when it is NULL, so has_covering_key stays False on a null slot.
-        if self.covering_key is not None:
+        if not _is_null_qword(self.covering_key):
             if covering_entry is not None:
                 self.covering_key = covering_entry
             self.has_covering_key = True
@@ -202,8 +207,9 @@ def build_iterator(slot_0x18, receiver, options):
     if not callable(slot_0x18):
         raise ValueError("slot 0x18 must be the null stub or a builder")
     iterator = slot_0x18(receiver, options)
-    if iterator is not None \
-            and type(iterator) is not FragmentedTombstoneIterator:
+    if _is_null_qword(iterator):
+        return None
+    if type(iterator) is not FragmentedTombstoneIterator:
         raise ValueError("builder must return an exact iterator or None")
     return iterator
 
@@ -268,7 +274,7 @@ def table_cache_get_tombstone_gate(state, user_key, skip_tombstones,
     Returns (consulted, raised) where consulted says whether the
     iterator was built and MaxCoveringTombstoneSeqnum ran.
     """
-    if state is None:
+    if _is_null_qword(state):
         return (False, False)
     if type(state) is not CachedTombstoneState:
         raise ValueError("state must be exact cached state or None")

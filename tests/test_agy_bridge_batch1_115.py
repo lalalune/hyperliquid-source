@@ -14,8 +14,9 @@ PACKET = ROOT / "research" / "work-items" / "RE-011-node115-agy-bridge-batch1"
 SHARD = ROOT / "research" / "byte-windows" / "agy-bridge-batch1.json"
 NODE_PATH = ROOT / "artifacts" / "node" / "115" / "hl-node"
 
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 import byte_progress  # noqa: E402
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 class TestAgyBridgeBatch1(unittest.TestCase):
@@ -69,7 +70,11 @@ class TestAgyBridgeBatch1(unittest.TestCase):
         bodies = (PACKET / "bodies.bin").read_bytes()
         records = json.loads((PACKET / "records.json").read_text())
 
+        # A later packet may have filled the fields; the row it replaced must be the one of this packet.
+        chain = ReplacedRows(ROOT, reg)
+        ours = "research/work-items/RE-011-node115-agy-bridge-batch1/bodies.bin"
         for w in shard_data["windows"]:
+            w = chain.pinned(w, lambda old: old["source"]["path"] == ours)
             src = w["source"]
             body = bodies[src["offset"] : src["offset"] + src["length"]]
             t_off = text[4] + (w["start"] - text[3])

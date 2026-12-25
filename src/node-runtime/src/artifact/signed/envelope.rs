@@ -2,13 +2,14 @@
 //! accepted in declaration order as a sequence (0x5264713).
 use net_utils::WireSignature;
 use node115_nested_certificate_decision::recover::{Secp256k1, recover_address};
-use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error};
+use serde::de::{DeserializeOwned, Error};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use super::{OrderedJson, authenticate, hex_bytes, json_error};
+use super::{Indexed, OrderedJson, authenticate, authenticated, hex_bytes, json_error};
 use crate::{Chain, GossipArtifact, NodeError};
 
 #[derive(Deserialize, Serialize)]
-pub(in crate::artifact) struct Upload {
+pub(crate) struct Upload {
     hvs: OrderedJson,
     #[serde(deserialize_with = "signatures", serialize_with = "write_signatures")]
     a: Vec<WireSignature>,
@@ -52,6 +53,39 @@ fn signatures<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<WireSignature>, D::
             WireSignature::from_bytes(bytes)
         })
         .collect())
+}
+
+// INFERRED #115 RE-012-peer-ingress. Authenticate the same input consumed by
+// the typed reader. The signed version is distinct from the artifact index.
+impl crate::artifact::IndexedNodeMetadata {
+    pub fn from_signed_json(
+        bytes: &[u8],
+        chain: Chain,
+        expected_index: u64,
+        curve: &impl Secp256k1,
+    ) -> Result<Self, NodeError> {
+        if !matches!(chain, Chain::Testnet | Chain::Mainnet) {
+            return Err(NodeError::Config("metadata requires a public chain".into()));
+        }
+        if bytes.len() > 64 * 1024 {
+            return Err(NodeError::Config("node metadata exceeds 64 KiB".into()));
+        }
+        let upload: Upload = serde_json::from_slice(bytes).map_err(json_error)?;
+        #[derive(Deserialize)]
+        enum Content {
+            NodeMetadata(crate::artifact::NodeMetadata),
+        }
+        let (index, Content::NodeMetadata(metadata)) = upload.indexed(chain, |sig, digest| {
+            recover_address(curve, &sig.to_bytes(), digest).ok()
+        })?;
+        let doc = Self { index, metadata };
+        if doc.index != expected_index {
+            return Err(NodeError::Config(format!(
+                "invalid index: {} != {expected_index}", doc.index
+            )));
+        }
+        Ok(doc)
+    }
 }
 
 impl GossipArtifact {
@@ -114,7 +148,7 @@ fn write_signatures<S: Serializer>(rows: &[WireSignature], s: S) -> Result<S::Ok
 }
 
 impl Upload {
-    pub(in crate::artifact) fn parse(text: &str) -> Result<Self, NodeError> {
+    pub(crate) fn parse(text: &str) -> Result<Self, NodeError> {
         serde_json::from_str(text).map_err(json_error)
     }
 
@@ -125,6 +159,18 @@ impl Upload {
         recover: impl FnMut(&WireSignature, &[u8; 32]) -> Option<[u8; 20]>,
     ) -> Result<GossipArtifact, NodeError> {
         authenticate(&self.hvs, &self.a, &self.b, chain, expected, recover)
+    }
+
+    /// The index and the content of any other signed upload. The caller compares
+    /// the index, after the typed read as #115 does.
+    pub(crate) fn indexed<C: DeserializeOwned>(
+        &self,
+        chain: Chain,
+        recover: impl FnMut(&WireSignature, &[u8; 32]) -> Option<[u8; 20]>,
+    ) -> Result<(u64, C), NodeError> {
+        let Indexed { hyperliquid_index, c } =
+            authenticated(&self.hvs, &self.a, &self.b, chain, recover)?;
+        Ok((hyperliquid_index, c))
     }
 
     /// The JSON cache uses the two-space formatter at 0x50de6a6. The

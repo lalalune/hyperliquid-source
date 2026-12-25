@@ -37,16 +37,39 @@ Locations of other crates and would otherwise not be counted at all.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 690 | 1,070,017 | 683 (252 raw-equal), 955,402 B |
-| B own-location | 1 | 3,409 | 0 |
-| M mapped-closure | 5 | 19,794 | 0 |
-| C private callee | 3 | 3,205 | 0 |
-| P api | 1 | 3,480 | 0 |
-| **Counted** | **700** | **1,099,905** | **683** |
-| library, only staking callers | 3 | 3,926 | not counted |
-| open | 2 | 2,483 | not counted |
+| A registered | 733 | 1,120,180 | 733 (372 raw-equal), 1,120,180 B |
+| B own-location | 0 | 0 | 0 |
+| M mapped-closure | 1 | 8,082 | 0 |
+| C private callee | 0 | 0 | 0 |
+| P api | 0 | 0 | 0 |
+| **Counted** | **734** | **1,128,262** | **733** |
+| library, only staking callers | 0 | 0 | not counted |
+| open | 0 | 0 | not counted |
 
-`total_function_windows` for staking is 700. Rerun of 2026-12-23 on main 7d0fbefb80 (`inventory.py --write`,
+`total_function_windows` for staking is 734: 372 raw-equal, 361 equal only outside relocation
+fields, 0 differing and 1 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
+the previous count was 731. New counted rows: `0x241d410`, `0x36c8a10`, `0x4159450`. No counted row left.
+Registered since the last run, already counted or listed before: `0x3c3c260`, `0x4159450`, `0x4224b30`, `0x422abf0`.
+The rows that `verify.py` used for its controls are registered now. Registered rows that satisfy the same rule stand in for them,
+and a new control checks that the relabelled table passes before it is perturbed.
+
+The earlier runs, newest first. The previous count was 731 (257 raw-equal, 460 equal only outside relocations). Rerun of 2026-12-25 on main 0b5f178f3a: 27 A
+rows join, and the C row `0x3689390` leaves because it is registered as bridge now. Four of the 27 were counted before (two C, two M), two
+were open and one was a library row; the other 20 are new, among them ten decoders of the unit enum `accelerated/constitutional/ecosystem/electoral`. With no C row left, `verify.py` tests its C controls on
+an A row that the B seed calls and that satisfies the C rule. `owner_review.py` was not rerun, so the new rows have no owner review yet.
+
+Earlier: `total_function_windows` for staking was 709. Rerun of 2026-12-24 on main 89b2ef0d75 (`inventory.py --write`,
+`owner_review.py`, `verify.py`, log at the end of `offline.log`): 9 rows added, 1 removed, 1 moved set. Joined A because
+they are now registered as staking: the retire_signer body `0x3c36ba0` (was M; its shard was listed in the registry by
+08d93da2be), the snapshot step `0x36cab90`, the four `StakingLink` serializers `0x46a0530`, `0x46a0900`, `0x5364340`,
+`0x53645b0`, the delegation-row value writer `0x5b06d30` (fields t and w; the harness calls the type `json_state::risk::Since`)
+and three `ValidatorL1VoteTracker` serializers `0x275d1c0`, `0x3691250`, `0x518c690`. Left: the serde_json library row
+`0x50830b0`. Compared counts come from the catalogue of that main commit, which lags the registry: 9 A rows are not yet
+compared there. Owner review: 135 rows, 130 keep, 5 open. New open rows: the three `ValidatorL1VoteTracker` serializers
+(owners table `component:abci`, registered-claim; the ids still say abci). They stay counted because they are registered
+as staking: the abci lead moved them from abci to staking by type in ad58f70776 (#3923), after the owners table was built. Raw-equal stays 252; normalized-only grows from 431 to 439. M now has 4 rows.
+
+Earlier: `total_function_windows` for staking was 700. Rerun of 2026-12-23 on main 7d0fbefb80 (`inventory.py --write`,
 `owner_review.py`, log in `offline.log`): 17 rows added, 16 removed (some are the same start moving set). Joined A because others registered them as staking:
 the two T derive-twins `0x3ef45b0` and `0x48045b0` (now registered CStaking visitor callees; set T is empty, so verify.py reports its wrong-twin control as not applicable), the EpochValues
 serializers `0x274c9c0` and `0x274cc00` (moved from consensus by 6c70d752dd), the former C row `0x4351520`, three 361-B

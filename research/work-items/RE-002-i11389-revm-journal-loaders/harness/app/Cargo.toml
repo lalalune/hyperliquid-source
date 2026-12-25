@@ -1,0 +1,40 @@
+[package]
+name = "opcode_app"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+cb-tab0 = ["opcode_cb/tab0"]
+cb-tab1 = ["opcode_cb/tab1"]
+cb-plain0 = ["opcode_cb/plain0"]
+cb-plain1 = ["opcode_cb/plain1"]
+cb-inspect0 = ["opcode_cb/inspect0"]
+cb-inspect1 = ["opcode_cb/inspect1"]
+cb-many0 = ["opcode_cb/many0"]
+cb-many1 = ["opcode_cb/many1"]
+cd-tab0 = ["opcode_cd/tab0"]
+cd-tab1 = ["opcode_cd/tab1"]
+cd-plain0 = ["opcode_cd/plain0"]
+cd-plain1 = ["opcode_cd/plain1"]
+cd-inspect0 = ["opcode_cd/inspect0"]
+cd-inspect1 = ["opcode_cd/inspect1"]
+cd-many0 = ["opcode_cd/many0"]
+cd-many1 = ["opcode_cd/many1"]
+cd-commit1 = ["opcode_cd/commit1"]
+ca-tab0 = ["opcode_ca/tab0"]
+ca-tab1 = ["opcode_ca/tab1"]
+ca-plain0 = ["opcode_ca/plain0"]
+ca-plain1 = ["opcode_ca/plain1"]
+ca-inspect0 = ["opcode_ca/inspect0"]
+ca-inspect1 = ["opcode_ca/inspect1"]
+ca-many0 = ["opcode_ca/many0"]
+ca-many1 = ["opcode_ca/many1"]
+ca-commit1 = ["opcode_ca/commit1"]
+
+[dependencies]
+opcode_base = { path = "../base" }
+opcode_cb = { path = "../cb" }
+opcode_cd = { path = "../cd" }
+opcode_ca = { path = "../ca" }
+opcode_hosts = { path = "../hosts" }
+tikv-jemallocator = "=0.6.0"

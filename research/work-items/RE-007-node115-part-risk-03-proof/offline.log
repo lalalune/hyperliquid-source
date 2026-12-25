@@ -1,0 +1,86 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x10d008c 0x2021f80..0x2022c4b instructions=671
+node115-deps-wave-content-2021f80 raw differences 301 inside 328 relocation bytes
+2b83cab e8d0e249ff call 0x2021f80
+2021fab 4183ff15 cmp r15d, 0x15
+2022081 0fb640c0 movzx eax, byte ptr [rax - 0x40]
+20220aa 888424c0000000 mov byte ptr [rsp + 0xc0], al
+20220da ffc8 dec eax
+20220dc 83f80e cmp eax, 0xe
+20220e5 488bb424c8000000 mov rsi, qword ptr [rsp + 0xc8]
+20220fc 48630481 movsxd rax, dword ptr [rcx + rax*4]
+2022100 4801c8 add rax, rcx
+2022103 ffe0 jmp rax
+20220df 0f874d040000 ja 0x2022532
+2022546 e8f5cb1b00 call 0x21df140
+20220f5 488d0d749f5bfe lea rcx, [rip - 0x1a4608c]
+switch 0x5dc070 ['0x2022105', '0x2022532', '0x2022532', '0x20221d1', '0x2022532', '0x2022532', '0x2022532', '0x2022532', '0x2022532', '0x2022532', '0x2022532', '0x2022216', '0x2022150', '0x2022198', '0x2022189']
+2022105 0fb68424c1000000 movzx eax, byte ptr [rsp + 0xc1]
+20220e5 488bb424c8000000 mov rsi, qword ptr [rsp + 0xc8]
+2022145 ff15c5e74b04 call qword ptr [rip + 0x44be7c5]
+202220b ff15ffe64b04 call qword ptr [rip + 0x44be6ff]
+202214b e966010000 jmp 0x20222b6
+2022211 e9a0000000 jmp 0x20222b6
+2022128 4889442438 mov qword ptr [rsp + 0x38], rax
+20221ee 4889742438 mov qword ptr [rsp + 0x38], rsi
+20222bb b001 mov al, 1
+202233b 31c0 xor eax, eax
+202233d 88442408 mov byte ptr [rsp + 8], al
+20223a6 807c240800 cmp byte ptr [rsp + 8], 0
+20223b1 0fb6442409 movzx eax, byte ptr [rsp + 9]
+20223b6 85c0 test eax, eax
+20223ba 83f801 cmp eax, 1
+20222bd eb7e jmp 0x202233d
+2022349 e8626b1b00 call 0x21d8eb0
+202234e eb56 jmp 0x20223a6
+20223ab 0f85af010000 jne 0x2022560
+20223b8 7476 je 0x2022430
+20223bd 0f85dd000000 jne 0x20224a0
+2022439 0f859c050000 jne 0x20229db
+20229db b809000000 mov eax, 9
+20229e0 488d0d37295cfe lea rcx, [rip - 0x1a3d6c9]
+2022477 e8442afdff call 0x1ff4ec0
+20223d0 0f8413060000 je 0x20229e9
+20229e9 b805000000 mov eax, 5
+20229ee 488d0d32295cfe lea rcx, [rip - 0x1a3d6ce]
+2022409 e812eb0f00 call 0x2120f20
+20224b1 0f8540050000 jne 0x20229f7
+20229f7 b806000000 mov eax, 6
+20229fc 488d0d29295cfe lea rcx, [rip - 0x1a3d6d7]
+20224f9 e82277feff call 0x2009c20
+duplicate literals in decoder order ['operation', 'token', 'amount']
+202210d 4885c0 test rax, rax
+2022110 0f8466010000 je 0x202227c
+202227c c644240900 mov byte ptr [rsp + 9], 0
+2022281 e9b5000000 jmp 0x202233b
+2022116 83f801 cmp eax, 1
+2022119 0f84a0010000 je 0x20222bf
+20222bf c644240901 mov byte ptr [rsp + 9], 1
+20222c4 eb75 jmp 0x202233b
+202211f 83f802 cmp eax, 2
+2022122 0f840e020000 je 0x2022336
+2022336 c644240902 mov byte ptr [rsp + 9], 2
+20221d1 4885f6 test rsi, rsi
+20221d4 0f84a2000000 je 0x202227c
+202227c c644240900 mov byte ptr [rsp + 9], 0
+2022281 e9b5000000 jmp 0x202233b
+20221da 4883fe01 cmp rsi, 1
+20221de 0f84db000000 je 0x20222bf
+20222bf c644240901 mov byte ptr [rsp + 9], 1
+20222c4 eb75 jmp 0x202233b
+20221e4 4883fe02 cmp rsi, 2
+20221e8 0f8448010000 je 0x2022336
+2022336 c644240902 mov byte ptr [rsp + 9], 2
+rustc 1.95.0 (59807616e 2026-04-14)
+['debug'] test result: ok. 3 passed test result: ok. 4 passed test result: ok. 2 passed test result: ok. 0 passed
+['--release'] test result: ok. 3 passed test result: ok. 4 passed test result: ok. 2 passed test result: ok. 0 passed
+.text._ZN36node115_borrow_lend_content_assembly6MapKey5field17h9b21d12d4a5022f0E 4889f80fb60e488d150000000048630c8a4801d1ffe1c60002c3488b4e084885c974544883f90174544883f902755466c7000702c3488b4e08488b56104883fa0574674883fa0674424883fa09756d48ba6f7065726174696f4833110fb671084883f66e31c94809d674588808c30fb64e014885c975ac66c7000700c366c7000701c3c6000148894808c3ba616d6f7533110fb7490481f16e74000009d1751cb102884801b1078808c3ba746f6b6533110fb6490483f16e09d1740531c98808c3b101884801b1078808c3
+9 R_X86_64_PC32 .rodata._ZN36node115_borrow_lend_content_assembly6MapKey5field17h9b21d12d4a5022f0E -4
+.rodata._ZN36node115_borrow_lend_content_assembly6MapKey5field17h9b21d12d4a5022f0E 0000000000000000000000000000000000000000
+0 R_X86_64_PC32 .text._ZN36node115_borrow_lend_content_assembly6MapKey5field17h9b21d12d4a5022f0E 53
+4 R_X86_64_PC32 .text._ZN36node115_borrow_lend_content_assembly6MapKey5field17h9b21d12d4a5022f0E 114
+8 R_X86_64_PC32 .text._ZN36node115_borrow_lend_content_assembly6MapKey5field17h9b21d12d4a5022f0E 30
+12 R_X86_64_PC32 .text._ZN36node115_borrow_lend_content_assembly6MapKey5field17h9b21d12d4a5022f0E 34
+16 R_X86_64_PC32 .text._ZN36node115_borrow_lend_content_assembly6MapKey5field17h9b21d12d4a5022f0E 42
+Rust vs static field outcomes 1031 matched
+corrupt tag 2 redirected to tag 1 detected 257 mismatches

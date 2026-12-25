@@ -161,10 +161,9 @@ impl GossipListener<'_> {
                 })
             });
         if (result.is_err() || *close_after)
-            && let Self::WithRegistry { connections, .. } = self
             && let IpAddr::V4(ip) = stream.peer_addr().ip()
         {
-            connections.disconnect(ip);
+            self.registry(|connections, _| connections.disconnect(ip));
         }
         result?;
         session.next = if *close_after {

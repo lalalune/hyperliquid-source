@@ -1,0 +1,312 @@
+$ git rev-parse --short=10 HEAD
+ff11645bf7
+$ sha256sum hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B probe.py
+crate	feature	state	witness
+serde_json	raw_value	on	string $serde_json::private::RawValue x2 (raw.rs TOKEN, module gated by lib.rs cfg(feature=raw_value))
+serde_json	arbitrary_precision	off (inference)	string $serde_json::private::Number x0 (number.rs TOKEN, cfg(feature=arbitrary_precision))
+serde_json	preserve_order	on	Map::deserialize_any 0x4e28680 imul rcx,rbx,0x68 and drop Value 0x148a610 lea r15,[rdi+0x48] / add r15,0x68: Value 72 B, indexmap Bucket<String,Value> 104 B (BTreeMap-backed Value is 32 B)
+serde_json	unbounded_depth	on	deserialize_seq 0x1e37490: cmp byte [r14+0x48],0 (disable_recursion_limit) guards dec/inc of remaining_depth [r14+0x49] (de.rs if_checking_recursion_limit, cfg(feature=unbounded_depth))
+clap 2.34.0	suggestions	off	suggestion-only messages x0 (suggestions.rs Did you mean, errors.rs invalid_subcommand); sibling errors.rs messages x13
+clap 2.34.0	color	off	ansi_term RESET ESC[0m x0 (fmt.rs paints with ansi_term only under cfg(feature=color))
+$ python3 -B probe.py --check
+features.tsv reproduces
+$ objdump -d -M intel --start-address=0x4e28680 --stop-address=0x4e28760 hl-node
+ 4e28680:	push   rbp
+ 4e28681:	push   r15
+ 4e28683:	push   r14
+ 4e28685:	push   r13
+ 4e28687:	push   r12
+ 4e28689:	push   rbx
+ 4e2868a:	sub    rsp,0x158
+ 4e28691:	mov    rax,rsi
+ 4e28694:	mov    r14,rdi
+ 4e28697:	mov    r13,QWORD PTR [rsi+0x30]
+ 4e2869b:	mov    r12,QWORD PTR [rsi]
+ 4e2869e:	mov    r15,QWORD PTR [rsi+0x8]
+ 4e286a2:	mov    rbx,QWORD PTR [rsi+0x10]
+ 4e286a6:	mov    rsi,QWORD PTR [rsi+0x20]
+ 4e286aa:	test   rsi,rsi
+ 4e286ad:	je     4e286f1
+ 4e286af:	cmp    rsi,0xffffffffffffffff
+ 4e286b3:	je     4e28b6e
+ 4e286b9:	cmp    rsi,0xffffffffffffffee
+ 4e286bd:	ja     4e28b7b
+ 4e286c3:	lea    rcx,[rsi*8+0x17]
+ 4e286cb:	and    rcx,0xfffffffffffffff0
+ 4e286cf:	add    rsi,rcx
+ 4e286d2:	add    rsi,0x11
+ 4e286d6:	je     4e286f1
+ 4e286d8:	mov    rdi,QWORD PTR [rax+0x18]
+ 4e286dc:	sub    rdi,rcx
+ 4e286df:	xor    edx,edx
+ 4e286e1:	cmp    rsi,0x10
+ 4e286e5:	setb   dl
+ 4e286e8:	shl    edx,0x2
+ 4e286eb:	call   QWORD PTR [rip+0x16b6daf]        # 64df4a0
+ 4e286f1:	mov    QWORD PTR [rsp+0xb0],r13
+ 4e286f9:	movabs rax,0x8000000000000005
+ 4e28703:	imul   rcx,rbx,0x68
+ 4e28707:	add    rcx,r15
+ 4e2870a:	lea    r13,[rsp+0x88]
+ 4e28712:	mov    QWORD PTR [rsp+0x88],r15
+ 4e2871a:	mov    QWORD PTR [rsp+0x90],r15
+ 4e28722:	mov    QWORD PTR [rsp+0x98],r12
+ 4e2872a:	mov    QWORD PTR [rsp+0x18],rcx
+ 4e2872f:	mov    QWORD PTR [rsp+0xa0],rcx
+ 4e28737:	mov    QWORD PTR [rsp+0x40],rax
+ 4e2873c:	test   rbx,rbx
+ 4e2873f:	je     4e289f3
+ 4e28745:	mov    QWORD PTR [rsp+0x8],r14
+ 4e2874a:	lea    r13,[rsp+0x48]
+ 4e2874f:	lea    rbx,[rsp+0xe8]
+ 4e28757:	add    r15,0x68
+ 4e2875b:	.byte 0xc7
+ 4e2875c:	rex.R and al,0x4
+$ objdump -d -M intel --start-address=0x148a670 --stop-address=0x148a720 hl-node
+ 148a670:	cmp    r13,0x1
+ 148a674:	je     148a738
+ 148a67a:	lea    r15,[rdi+0x48]
+ 148a67e:	dec    r13
+ 148a681:	call   1538720
+ 148a686:	mov    rdi,r15
+ 148a689:	jmp    148a670
+ 148a68b:	mov    rsi,QWORD PTR [rdi+0x8]
+ 148a68f:	test   rsi,rsi
+ 148a692:	je     148a641
+ 148a694:	mov    rdi,QWORD PTR [rdi+0x10]
+ 148a698:	jmp    148a760
+ 148a69d:	mov    rsi,QWORD PTR [rdi+0x20]
+ 148a6a1:	test   rsi,rsi
+ 148a6a4:	je     148a6f1
+ 148a6a6:	cmp    rsi,0xffffffffffffffff
+ 148a6aa:	je     148a776
+ 148a6b0:	cmp    rsi,0xffffffffffffffee
+ 148a6b4:	ja     148a782
+ 148a6ba:	lea    rcx,[rsi*8+0x17]
+ 148a6c2:	and    rcx,0xfffffffffffffff0
+ 148a6c6:	add    rsi,rcx
+ 148a6c9:	add    rsi,0x11
+ 148a6cd:	je     148a6f1
+ 148a6cf:	mov    rax,QWORD PTR [rdi+0x18]
+ 148a6d3:	sub    rax,rcx
+ 148a6d6:	xor    edx,edx
+ 148a6d8:	cmp    rsi,0x10
+ 148a6dc:	setb   dl
+ 148a6df:	shl    edx,0x2
+ 148a6e2:	mov    rbx,rdi
+ 148a6e5:	mov    rdi,rax
+ 148a6e8:	call   QWORD PTR [rip+0x5054db2]        # 64df4a0
+ 148a6ee:	mov    rdi,rbx
+ 148a6f1:	mov    r14,QWORD PTR [rdi+0x8]
+ 148a6f5:	mov    r13,QWORD PTR [rdi+0x10]
+ 148a6f9:	inc    r13
+ 148a6fc:	mov    rbx,QWORD PTR [rip+0x5054d9d]        # 64df4a0
+ 148a703:	mov    r15,r14
+ 148a706:	jmp    148a720
+ 148a708:	nop    DWORD PTR [rax+rax*1+0x0]
+ 148a710:	lea    rdi,[r15+0x18]
+ 148a714:	add    r15,0x68
+ 148a718:	dec    r13
+ 148a71b:	call   1538720
+$ objdump -d -M intel --start-address=0x1e37510 --stop-address=0x1e37536 hl-node
+ 1e37510:	jne    1e3774c
+ 1e37516:	cmp    BYTE PTR [r14+0x48],0x0
+ 1e3751b:	jne    1e37536
+ 1e3751d:	movzx  ecx,BYTE PTR [r14+0x49]
+ 1e37522:	test   cl,cl
+ 1e37524:	je     1e3778f
+ 1e3752a:	dec    cl
+ 1e3752c:	mov    BYTE PTR [r14+0x49],cl
+ 1e37530:	je     1e37774
+$ objdump -d -M intel --start-address=0x1e376a2 --stop-address=0x1e376bc hl-node
+ 1e376a2:	cmp    BYTE PTR [r14+0x48],0x0
+ 1e376a7:	jne    1e376bc
+ 1e376a9:	movzx  eax,BYTE PTR [r14+0x49]
+ 1e376ae:	cmp    al,0xff
+ 1e376b0:	je     1e3779c
+ 1e376b6:	inc    al
+ 1e376b8:	mov    BYTE PTR [r14+0x49],al
+$ serde_json-1.0.151 gates (crates.io source)
+440:#[cfg(feature = "raw_value")]
+#[cfg(feature = "arbitrary_precision")]
+pub(crate) const TOKEN: &str = "$serde_json::private::Number";
+pub const TOKEN: &str = "$serde_json::private::RawValue";
+#[cfg(feature = "preserve_order")]
+use alloc::vec::Vec;
+use core::borrow::Borrow;
+use core::fmt::{self, Debug};
+use core::hash::{Hash, Hasher};
+use core::iter::FusedIterator;
+#[cfg(feature = "preserve_order")]
+use core::mem;
+use core::ops;
+use serde::de;
+
+#[cfg(not(feature = "preserve_order"))]
+use alloc::collections::{btree_map, BTreeMap};
+#[cfg(feature = "preserve_order")]
+use indexmap::IndexMap;
+    single_precision: bool,
+    #[cfg(feature = "unbounded_depth")]
+    disable_recursion_limit: bool,
+#[cfg(not(feature = "unbounded_depth"))]
+macro_rules! if_checking_recursion_limit {
+    ($($body:tt)*) => {
+        $($body)*
+    };
+}
+
+#[cfg(feature = "unbounded_depth")]
+macro_rules! if_checking_recursion_limit {
+    ($this:ident $($body:tt)*) => {
+        if !$this.disable_recursion_limit {
+            $this $($body)*
+        }
+    };
+}
+$ clap-2.34.0 gates
+[features]
+color = ["ansi_term", "atty"]
+debug = []
+default = ["suggestions", "color", "vec_map"]
+doc = ["yaml"]
+nightly = []
+no_cargo = []
+suggestions = ["strsim"]
+unstable = []
+wrap_help = ["term_size", "textwrap/term_size"]
+yaml = ["yaml-rust"]
+#[cfg(feature = "suggestions")]
+#[cfg_attr(feature = "cargo-clippy", allow(clippy::needless_lifetimes))]
+pub fn did_you_mean<'a, T: ?Sized, I>(v: &str, possible_values: I) -> Option<&'a str>
+#[cfg(not(feature = "suggestions"))]
+pub fn did_you_mean<'a, T: ?Sized, I>(_: &str, _: I) -> Option<&'a str>
+where
+    if let Some(candidate) = did_you_mean(arg, longs) {
+        let suffix = format!(
+            "\n\tDid you mean {}{}?",
+            Format::Good("--"),
+1025:                    suggestions::did_you_mean(&*arg_os.to_string_lossy(), sc_names!(self))
+1065:                        || suggestions::did_you_mean(&n.to_string_lossy(), sc_names!(self))
+1171:                    suggestions::did_you_mean(&*arg_os.to_string_lossy(), sc_names!(self))
+        Error {
+            message: format!(
+                "{} The subcommand '{}' wasn't recognized\n\t\
+                 Did you mean '{}'?\n\n\
+                 If you believe you received this message in error, try \
+#[cfg(all(feature = "color", not(target_os = "windows")))]
+use ansi_term::ANSIString;
+
+#[cfg(all(feature = "color", not(target_os = "windows")))]
+use ansi_term::Colour::{Green, Red, Yellow};
+78:pub static RESET: &str = "\x1B[0m";
+$ python3 -B probe.py   (rerun with the tokio check)
+crate	feature	state	witness
+serde_json	raw_value	on	string $serde_json::private::RawValue x2 (raw.rs TOKEN, module gated by lib.rs cfg(feature=raw_value))
+serde_json	arbitrary_precision	off (inference)	string $serde_json::private::Number x0 (number.rs TOKEN, cfg(feature=arbitrary_precision))
+serde_json	preserve_order	on	Map::deserialize_any 0x4e28680 imul rcx,rbx,0x68 and drop Value 0x148a610 lea r15,[rdi+0x48] / add r15,0x68: Value 72 B, indexmap Bucket<String,Value> 104 B (BTreeMap-backed Value is 32 B)
+serde_json	unbounded_depth	on	deserialize_seq 0x1e37490: cmp byte [r14+0x48],0 (disable_recursion_limit) guards dec/inc of remaining_depth [r14+0x49] (de.rs if_checking_recursion_limit, cfg(feature=unbounded_depth))
+clap 2.34.0	suggestions	off	suggestion-only messages x0 (suggestions.rs Did you mean, errors.rs invalid_subcommand); sibling errors.rs messages x13
+clap 2.34.0	color	off	ansi_term RESET ESC[0m x0 (fmt.rs paints with ansi_term only under cfg(feature=color))
+tokio 1.53.1	parking_lot	on	GOT 0x64e0f38 RELATIVE -> 0x5bb5650 (registered parking_lot RawMutex::unlock_slow); 0x5cfdb90 (Location tokio/src/runtime/park.rs) calls it x3; tokio loom/std/mod.rs takes Mutex/Condvar from parking_lot only under cfg(feature=parking_lot)
+$ python3 -B probe.py --check
+features.tsv reproduces
+$ LIST=1 python3 -B got_callers.py 0x64e0f38
+0x64e0f38 sites 642 functions 215
+  86 <first-party> 
+  76 tokio 0x156ef90
+  47 <no location> 
+  10 chrono 0x2ad7140
+  3 hashbrown-0.15.2 0x2bdf8f0
+  1 log4rs 0x156f680
+  1 rocksdb 0x2ad7140
+  1 axum 0x2e3cb60
+  1 futures-util 0x5a79730
+  1 parking_lot 0x5bb4670
+  1 parking_lot_core 0x5bb4670
+  1 mio 0x5ceed20
+0x156ef90 384 ['AWAVATSP:8', 'tokio/src/runtime/io/driver.rs:272']
+0x16005e0 581 ['tokio/src/runtime/task/state.rs:502', 'tokio/src/util/linked_list.rs:125', 'tokio/src/util/sharded_list.rs:137']
+0x1600830 581 ['tokio/src/runtime/task/state.rs:502', 'tokio/src/util/linked_list.rs:125', 'tokio/src/util/sharded_list.rs:137']
+0x16e81e0 340 ['tokio/src/runtime/task/state.rs:502']
+0x16e8340 340 ['tokio/src/runtime/task/state.rs:502']
+0x172cd60 291 ['tokio/src/util/linked_list.rs:125', 'tokio/src/util/sharded_list.rs:137']
+0x172ce90 291 ['tokio/src/util/linked_list.rs:125', 'tokio/src/util/sharded_list.rs:137']
+0x172cfc0 384 ['AWAVATSP:8', 'tokio/src/runtime/io/driver.rs:272']
+0x2a00a30 384 ['AWAVATSP:8', 'tokio/src/runtime/io/driver.rs:272']
+0x2cd06c0 581 ['tokio/src/runtime/task/state.rs:502', 'tokio/src/util/linked_list.rs:125', 'tokio/src/util/sharded_list.rs:137']
+0x2cd0910 581 ['tokio/src/runtime/task/state.rs:502', 'tokio/src/util/linked_list.rs:125', 'tokio/src/util/sharded_list.rs:137']
+0x2e74160 385 ['AWAVATSP:8', 'tokio/src/runtime/io/driver.rs:272']
+0x4770c90 675 ['tokio/src/runtime/context/current.rs:41']
+0x4781080 571 ['AWAVATSP:8', 'tokio/src/runtime/io/driver.rs:272', 'tokio/src/runtime/io/registration.rs:237']
+0x59479a0 213 ['tokio/src/util/linked_list.rs:385', 'tokio/src/util/linked_list.rs:403']
+0x5963aa0 462 ['tokio/src/sync/broadcast.rs:677']
+0x5963c70 1121 ['tokio/src/sync/broadcast.rs:1054', 'tokio/src/util/linked_list.rs:367', 'tokio/src/util/linked_list.rs:385', 'tokio/src/util/linked_list.rs:403']
+0x59640e0 1190 ['tokio/src/sync/broadcast.rs:1264', 'tokio/src/sync/broadcast.rs:1281', 'tokio/src/util/linked_list.rs:125']
+0x5964710 385 ['AWAVATSP:8', 'tokio/src/runtime/io/driver.rs:272']
+0x59648a0 581 ['tokio/src/runtime/task/state.rs:502', 'tokio/src/util/linked_list.rs:125', 'tokio/src/util/sharded_list.rs:137']
+0x5964af0 581 ['tokio/src/runtime/task/state.rs:502', 'tokio/src/util/linked_list.rs:125', 'tokio/src/util/sharded_list.rs:137']
+0x5969290 463 ['tokio/src/sync/broadcast.rs:1590', 'tokio/src/sync/broadcast.rs:1609']
+0x5a35480 2760 ['net_utils/src/channel.rs:117', 'tokio/src/runtime/park.rs:107', 'tokio/src/runtime/park.rs:258', 'tokio/src/runtime/scheduler/multi_thread/worker.rs:922']
+0x5cde8b0 346 ['tokio/src/runtime/task/list.rs:172', 'tokio/src/util/sharded_list.rs:123']
+0x5ce09a0 258 ['AWAVATSP:8', 'tokio/src/runtime/io/driver.rs:272', 'tokio/src/runtime/park.rs:187']
+0x5ce3580 226 ['tokio/src/runtime/scheduler/multi_thread/park.rs:288']
+0x5ce3670 685 ['tokio/src/runtime/scheduler/inject/rt_multi_thread.rs:120', 'tokio/src/runtime/scheduler/multi_thread/queue.rs:267', 'tokio/src/runtime/task/state.rs:502']
+0x5ce3d00 708 ['tokio/src/runtime/task/state.rs:502']
+0x5ce3fd0 796 ['tokio/src/runtime/scheduler/multi_thread/worker.rs:1469', 'tokio/src/runtime/task/state.rs:502']
+0x5ce42f0 316 ['tokio/src/runtime/scheduler/inject/shared.rs:89', 'tokio/src/runtime/task/state.rs:502']
+0x5ce4430 377 ['tokio/src/runtime/scheduler/multi_thread/worker.rs:1469']
+0x5ce45b0 368 ['tokio/src/runtime/scheduler/multi_thread/worker.rs:1478']
+0x5ce4720 622 ['tokio/src/runtime/scheduler/multi_thread/worker.rs:1469']
+0x5ce4990 409 ['tokio/src/runtime/scheduler/multi_thread/worker.rs:1469']
+0x5ce4b30 271 ['tokio/src/runtime/scheduler/inject/shared.rs:89', 'tokio/src/runtime/task/state.rs:502']
+0x5ce5310 988 ['tokio/src/sync/batch_semaphore.rs:327', 'tokio/src/sync/batch_semaphore.rs:337', 'tokio/src/sync/batch_semaphore.rs:344', 'tokio/src/sync/batch_semaphore.rs:558']
+0x5ce57c0 1086 ['tokio/src/sync/notify.rs:463', 'tokio/src/util/linked_list.rs:367', 'tokio/src/util/linked_list.rs:385', 'tokio/src/util/linked_list.rs:403']
+0x5ce5db0 497 ['tokio/src/sync/notify.rs:296', 'tokio/src/util/linked_list.rs:188']
+0x5ce5fb0 1491 ['tokio/src/sync/notify.rs:1171', 'tokio/src/sync/notify.rs:1194', 'tokio/src/sync/notify.rs:1199', 'tokio/src/sync/notify.rs:296']
+0x5ce6750 270 ['tokio/src/sync/batch_semaphore.rs:704']
+0x5ce6860 214 ['tokio/src/util/linked_list.rs:385', 'tokio/src/util/linked_list.rs:403']
+0x5ce6940 1185 ['tokio/src/task/coop/mod.rs:397', 'tokio/src/util/linked_list.rs:125']
+0x5cea7c0 599 ['tokio/src/runtime/time/wheel/mod.rs:130']
+0x5ceaa20 791 ['tokio/src/util/wake_list.rs:35', 'tokio/src/util/wake_list.rs:36']
+0x5ceafd0 468 ['tokio/src/runtime/time/entry.rs:549', 'tokio/src/runtime/time/wheel/mod.rs:130']
+0x5cecc60 4274 ['tokio/src/runtime/metrics/batch.rs:186', 'tokio/src/runtime/metrics/batch.rs:187', 'tokio/src/runtime/metrics/batch.rs:208', 'tokio/src/runtime/scheduler/defer.rs:29']
+0x5cee900 465 ['tokio/src/process/unix/orphan.rs:118']
+0x5cef000 390 ['tokio/src/runtime/io/driver.rs:170']
+0x5cf47f0 2306 ['tokio/src/runtime/blocking/pool.rs:584', 'tokio/src/runtime/task/state.rs:502']
+0x5cf5100 1239 ['tokio/src/runtime/blocking/pool.rs:415', 'tokio/src/runtime/blocking/pool.rs:424', 'tokio/src/runtime/blocking/pool.rs:450', 'tokio/src/runtime/task/state.rs:502']
+0x5cfadf0 271 ['tokio/src/runtime/scheduler/multi_thread/mod.rs:99']
+0x5cfb370 668 ['tokio/src/runtime/scheduler/current_thread/mod.rs:338']
+0x5cfbfd0 718 ['tokio/src/runtime/scheduler/current_thread/mod.rs:310', 'tokio/src/runtime/task/state.rs:502']
+0x5cfd1d0 1037 ['tokio/src/util/wake_list.rs:35', 'tokio/src/util/wake_list.rs:36']
+0x5cfd600 160 ['tokio/src/runtime/park.rs:187']
+0x5cfd8c0 209 ['tokio/src/runtime/park.rs:187']
+0x5cfd9a0 493 ['tokio/src/runtime/park.rs:153', 'tokio/src/runtime/park.rs:173']
+0x5cfdb90 321 ['tokio/src/runtime/park.rs:107']
+0x5cfdd00 1001 ['tokio/src/runtime/io/driver.rs:160', 'tokio/src/runtime/io/driver.rs:165', 'tokio/src/runtime/time/mod.rs:214', 'tokio/src/runtime/time/mod.rs:217']
+0x5cfe520 834 ['tokio/src/runtime/io/scheduled_io.rs:524', 'tokio/src/util/linked_list.rs:125']
+tokio-only 60
+$ tokio-1.53.1 gates
+#[cfg(all(feature = "parking_lot", not(miri)))]
+mod parking_lot;
+    // Not using parking_lot in Miri due to <https://github.com/Amanieu/parking_lot/issues/477>.
+    #[cfg(all(feature = "parking_lot", not(miri)))]
+    #[allow(unused_imports)]
+    pub(crate) use crate::loom::std::parking_lot::{
+        Condvar, Mutex, MutexGuard, RwLock, RwLockReadGuard, WaitTimeoutResult,
+    };
+
+    #[cfg(not(all(feature = "parking_lot", not(miri))))]
+    #[allow(unused_imports)]
+    pub(crate) use std::sync::{Condvar, MutexGuard, RwLockReadGuard, WaitTimeoutResult};
+
+    #[cfg(not(all(feature = "parking_lot", not(miri))))]
+    pub(crate) use crate::loom::std::mutex::Mutex;
+
+    #[cfg(not(all(feature = "parking_lot", not(miri))))]
+    pub(crate) use crate::loom::std::rwlock::RwLock;
+
+use crate::loom::sync::atomic::AtomicUsize;
+use crate::loom::sync::{Arc, Condvar, Mutex};

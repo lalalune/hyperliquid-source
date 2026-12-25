@@ -68,7 +68,10 @@ def load_rebuild():
 
 def check_focus(registry=None, blob=None):
     mod = load_rebuild()
+    sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves'))
+    from owner_moves import before  # the owners of the day these records were made
     registry = registry if registry is not None else bp.load_registry(ROOT)
+    registry = dict(registry, windows=before(registry['windows']))
     blob = blob if blob is not None else (ROOT / mod.TARGET_REL).read_bytes()
     require(len(blob) == mod.TARGET_SIZE and digest(blob) == mod.TARGET_SHA256,
             'Target node #115 identity changed')

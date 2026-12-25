@@ -10,7 +10,7 @@ from unittest import mock
 from tools import abci_keyed_result115 as packet
 
 
-def synthetic_section(va, data, *, typ=1, flags=4, name='.text'):
+def synthetic_section(va, data, *, typ=1, flags=6, name='.text'):
     return [{'name': name, 'type': typ, 'flags': flags, 'address': va,
              'offset': 0, 'size': len(data)}]
 

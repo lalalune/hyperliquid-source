@@ -45,7 +45,10 @@ class TestUserOrderCountDec115(unittest.TestCase):
         for rec, win in zip(recs, shard["windows"]):
             self.assertTrue(rec["unmasked_equal"])
             self.assertNotIn("unmatched", win["label"])
-            self.assertEqual(win["source"]["body_sha256"], rec["source_body_sha256"])
+            orig = win
+            while isinstance(orig, dict) and orig["source"]["body_sha256"] != rec["source_body_sha256"] and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["source"]["body_sha256"], rec["source_body_sha256"])
             self.assertEqual((win["start"], win["end"], win["target_body_sha256"], win["component"]),
                              (rec["start"], rec["end"], rec["target_body_sha256"], "orderbook"))
 

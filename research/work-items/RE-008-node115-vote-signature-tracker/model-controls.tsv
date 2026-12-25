@@ -1,0 +1,20 @@
+edit	first_failure
+baseline	pass
+retention	P10: floor
+limit	O05: rounds
+floor_strict	P16: rounds
+floor_falls	P23: floor
+no_prune	P14: rounds
+conflict	Q12: rounds
+second_qc	C08: QC
+decision	Q09: rounds
+count_strict	W05: QC
+zero_fraction	W16: QC
+one_map	Q03: rounds
+staker_gate	Q20: rounds
+limit_counts_decided	O03: rounds
+limit_known_item	O06: rounds
+ring_rows	FAILED
+last_voted	Q18: rounds
+qc_parent	Q09: QC
+qc_time	Q09: QC times

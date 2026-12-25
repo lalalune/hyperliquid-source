@@ -8,7 +8,7 @@
 //! Binary-backed anchors:
 //! - `0x433dc40..0x433e79c` (`2,908 B`): dual-block gas limits (`3,000,000` / `30,000,000`),
 //!   `revm::SpecId` hardfork table (`0x45a5af`: `"ParisCancunPragueOsakaAmsterdam"`),
-//!   Cancun/EIP-4844 threshold (`cmp $0xe, %r15b` at `0x433df33`), Osaka EIP-7825 max tx gas cap
+//!   the `SpecId` byte of the context (`+0x148`, 11 = Cancun on every chain), Osaka EIP-7825 max tx gas cap
 //!   `Some(0x1000000)` (`16,777,216` at `0x433e0e1..0x433e0ed`), and base-fee floor
 //!   `100_000_000` wei (`0.1 gwei` at `0x433e599` / `0x433e5d0`).
 //! - `0x38c2690..0x38c2a3e` (`942 B`): `EvmDb` loader reading `/lt_hashes.json` (`0x44f3cb`)
@@ -19,6 +19,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::db_adapter::KECCAK_EMPTY;
 use crate::lt_hash::{EvmDbKeyspace, EvmLtHashes};
 use crate::precompiles::{
     is_scaled_precompile_active, read_precompile_fixed_output_len, read_precompile_preflight_gas,
@@ -80,18 +81,23 @@ pub const CORE_WRITER_JUMP_TABLE_TARGETS: [(u32, u64); 17] = [
     (17, 0x38bfc35),
 ];
 
-/// HyperEVM `revm::SpecId` subset observed at `0x433df33`, `0x433e00f`, and `0x433e1cd`.
+/// Forks of the interpreter, with the numbers of `revm::SpecId`. #115 stores the byte at `+0x148` of the
+/// context that `0x433dc40` builds.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 #[repr(u8)]
 pub enum HyperEvmSpecId {
-    Paris = 0x0c,
-    Cancun = 0x0e,
-    Prague = 0x0f,
-    Osaka = 0x10,
-    Amsterdam = 0x11,
+    Paris = 9,
+    Cancun = 11,
+    Prague = 12,
+    Osaka = 13,
+    Amsterdam = 14,
 }
 
 impl HyperEvmSpecId {
+    /// The fork #115 runs. `0x433dc40` gives byte 11 for all four chains, both lanes and every tested
+    /// block number and time, from 0 to the year 2096 (`RE-011-i3918-transaction-execution`).
+    pub const NODE_115: Self = Self::Cancun;
+
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Paris => "Paris",
@@ -102,12 +108,12 @@ impl HyperEvmSpecId {
         }
     }
 
-    /// Mirrors `0x433df33` (`cmp $0xe, %r15b; setae 0x125(%rsp)`): Cancun+ feature flag.
+    /// Shanghai and Cancun rules.
     pub const fn has_cancun_features(self) -> bool {
         (self as u8) >= (Self::Cancun as u8)
     }
 
-    /// Mirrors `0x433e0e1..0x433e0ed`: Osaka+ EIP-7825 per-transaction gas cap `Some(16_777_216)`.
+    /// `0x433e0e1..0x433e0ed`, reached when the chain has an "Osaka" entry whose time has come: Osaka+ EIP-7825 per-transaction gas cap `Some(16_777_216)`.
     pub const fn tx_gas_limit_cap(self) -> Option<u64> {
         if (self as u8) >= (Self::Osaka as u8) {
             Some(OSAKA_TX_GAS_LIMIT_CAP)
@@ -227,6 +233,26 @@ pub struct EvmStateCheckpoint {
     storage: BTreeMap<([u8; 20], [u8; 32]), [u8; 32]>,
     transient: BTreeMap<([u8; 20], [u8; 32]), [u8; 32]>,
     warm_slots: BTreeSet<([u8; 20], [u8; 32])>,
+    lt_hashes: EvmLtHashes,
+}
+
+/// The bytes of an account that its hash takes (`0x3c29090`): address, balance, nonce, code hash.
+fn account_element(addr: &[u8; 20], rec: &EvmAccountRecord) -> [u8; 92] {
+    let mut out = [0; 92];
+    out[..20].copy_from_slice(addr);
+    out[36..52].copy_from_slice(&rec.balance.to_be_bytes());
+    out[52..60].copy_from_slice(&rec.nonce.to_be_bytes());
+    out[60..].copy_from_slice(if rec.code_hash == [0; 32] { &KECCAK_EMPTY } else { &rec.code_hash });
+    out
+}
+
+/// Those of a slot (`0x3c29370`): address, slot, value.
+fn slot_element((addr, slot): &([u8; 20], [u8; 32]), value: &[u8; 32]) -> [u8; 84] {
+    let mut out = [0; 84];
+    out[..20].copy_from_slice(addr);
+    out[20..52].copy_from_slice(slot);
+    out[52..].copy_from_slice(value);
+    out
 }
 
 /// Three-keyspace (`Ea`/`Ec`/`Es`) HyperEVM state adapter ready for `evm-rpc` and `hl-node`.
@@ -238,7 +264,8 @@ pub struct EvmStateAdapter {
     transient: BTreeMap<([u8; 20], [u8; 32]), [u8; 32]>,
     warm_slots: BTreeSet<([u8; 20], [u8; 32])>,
     block_hashes: BTreeMap<u64, [u8; 32]>,
-    pub lt_hashes: EvmLtHashes,
+    /// The hashes of all accounts, codes and slots, kept up to date by every change as `0x38c3240` does.
+    lt_hashes: EvmLtHashes,
 }
 
 impl EvmStateAdapter {
@@ -256,14 +283,7 @@ impl EvmStateAdapter {
                 let lo = hex_nibble(chunk[1]).unwrap_or(0);
                 code_hash[idx] = (hi << 4) | lo;
             }
-            self.accounts.insert(
-                spec.address,
-                EvmAccountRecord {
-                    nonce: 1,
-                    balance: 0,
-                    code_hash,
-                },
-            );
+            self.set_account(spec.address, EvmAccountRecord { nonce: 0, balance: 0, code_hash });
         }
     }
 
@@ -272,7 +292,20 @@ impl EvmStateAdapter {
     }
 
     pub fn set_account(&mut self, addr: [u8; 20], rec: EvmAccountRecord) {
-        self.accounts.insert(addr, rec);
+        let old = self.accounts.insert(addr, rec).map(|old| account_element(&addr, &old));
+        let new = account_element(&addr, &rec);
+        self.lt_hashes.accounts_hash.replace(old.as_ref().map(|old| &old[..]), Some(&new));
+    }
+
+    pub fn lt_hashes(&self) -> &EvmLtHashes {
+        &self.lt_hashes
+    }
+
+    fn put_slot(&mut self, key: ([u8; 20], [u8; 32]), value: [u8; 32]) {
+        let set = value != [0; 32];
+        let old = if set { self.storage.insert(key, value) } else { self.storage.remove(&key) };
+        let (old, new) = (old.map(|old| slot_element(&key, &old)), slot_element(&key, &value));
+        self.lt_hashes.storage_hash.replace(old.as_ref().map(|old| &old[..]), set.then_some(&new[..]));
     }
 
     /// Accounts, code and nonzero storage in key order: the state that outlives
@@ -291,7 +324,11 @@ impl EvmStateAdapter {
 
     /// Add code without assigning it to an account.
     pub fn insert_code(&mut self, code_hash: [u8; 32], bytecode: Vec<u8>) {
-        self.contracts.insert(code_hash, bytecode);
+        if !self.contracts.contains_key(&code_hash) {
+            // 0x3c29210: the code hash, then the code.
+            self.lt_hashes.contracts_hash.replace(None, Some(&[&code_hash[..], &bytecode].concat()));
+            self.contracts.insert(code_hash, bytecode);
+        }
     }
 
     pub fn code_by_hash(&self, code_hash: &[u8; 32]) -> Option<&[u8]> {
@@ -304,9 +341,9 @@ impl EvmStateAdapter {
     }
 
     pub fn set_contract(&mut self, addr: [u8; 20], code_hash: [u8; 32], bytecode: Vec<u8>) {
-        self.contracts.insert(code_hash, bytecode);
-        let entry = self.accounts.entry(addr).or_default();
-        entry.code_hash = code_hash;
+        self.insert_code(code_hash, bytecode);
+        let account = self.accounts.get(&addr).copied().unwrap_or_default();
+        self.set_account(addr, EvmAccountRecord { code_hash, ..account });
     }
 
     /// Read persistent storage slot, returning `(value, was_warm)`.
@@ -326,11 +363,7 @@ impl EvmStateAdapter {
     pub fn sstore(&mut self, addr: [u8; 20], slot: [u8; 32], value: [u8; 32]) {
         let key = (addr, slot);
         self.warm_slots.insert(key);
-        if value == [0u8; 32] {
-            self.storage.remove(&key);
-        } else {
-            self.storage.insert(key, value);
-        }
+        self.put_slot(key, value);
     }
 
     pub fn tload(&self, addr: &[u8; 20], slot: &[u8; 32]) -> [u8; 32] {
@@ -362,6 +395,7 @@ impl EvmStateAdapter {
             storage: self.storage.clone(),
             transient: self.transient.clone(),
             warm_slots: self.warm_slots.clone(),
+            lt_hashes: self.lt_hashes.clone(),
         }
     }
 
@@ -371,6 +405,7 @@ impl EvmStateAdapter {
         self.storage = cp.storage;
         self.transient = cp.transient;
         self.warm_slots = cp.warm_slots;
+        self.lt_hashes = cp.lt_hashes;
     }
 
     /// Encode a canonical node #115 `EvmDb` key for any of the 3 keyspaces (`Ea`/`Ec`/`Es`).
@@ -400,7 +435,9 @@ impl EvmStateAdapter {
 
     /// Delete an account together with all of its storage slots.
     pub fn remove_account_and_storage(&mut self, addr: &[u8; 20]) {
-        self.accounts.remove(addr);
+        if let Some(old) = self.accounts.remove(addr) {
+            self.lt_hashes.accounts_hash.replace(Some(&account_element(addr, &old)), None);
+        }
         self.clear_account_storage(addr);
     }
 
@@ -412,7 +449,7 @@ impl EvmStateAdapter {
             .map(|(k, _)| *k)
             .collect();
         for k in keys {
-            self.storage.remove(&k);
+            self.put_slot(k, [0; 32]);
         }
     }
 

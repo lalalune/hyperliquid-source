@@ -33,11 +33,13 @@ pub struct PerpDexClearinghouse {
     pub margin: crate::margin_acceptance::MarginState,
     pub match_bands: BTreeMap<PerpAsset, crate::perp_match_entry::MatchBands>,
     /// Named DEX +0x408 and +0x3c0. None selects the fixed reduced schedule.
-    pub fee_scales: Option<BTreeMap<PerpAsset, (f64, u8)>>,
+    pub fee_scales: Option<BTreeMap<PerpAsset, crate::l1_vote_apply::FeeScale>>,
     pub fill_fee_counters: crate::perp_fill_fees::FillFeeCounters,
     /// Named DEX +0x4e0. The main price is AccountState::vaults.price.
     pub hip3_fee_price: Option<f64>,
     pub order_caps: crate::perp_caps::OrderCapState,
+    pub prices: crate::perp_prices::PerpPriceState,
+    pub risk: crate::dex_risk::DexRisk,
 }
 
 /// Rust summary of rates distributed at the start of the current block.
@@ -64,7 +66,11 @@ pub struct Exchange {
     pub spot_orders: crate::spot_orders::SpotOrderState,
     /// Raw prices keyed by token at exchange +0x318.
     pub token_prices: BTreeMap<node115_assets::Token, u64>,
+    /// `token_name_to_canonical_deployer` at exchange +0x338.
+    pub canonical_deployers: BTreeMap<String, Address>,
     pub aqav2_roles: crate::aqav2::Aqav2Roles,
+    /// `ta2` at exchange +0x398, by token.
+    pub aqav2_tokens: BTreeMap<u64, crate::l1_vote_apply::Aqav2Token>,
     pub dex_registry: DexRegistry<PerpDexClearinghouse>,
     pub perp_books: Books<PerpAsset>,
     pub fee_ledger: FeeLedger,
@@ -78,6 +84,7 @@ pub struct Exchange {
     /// Exchange +0x38. Seed from the input state before replay.
     pub next_order_id: u64,
     pub open_orders: crate::perp_match_entry::OpenOrderState,
+    pub risk: crate::dex_risk::ExchangeRisk,
     pub end_state: crate::end_block::EndBlockState,
     pub global_settings: crate::global_actions::GlobalSettings,
     pub global_votes: crate::global_vote::GlobalVotes,
@@ -104,7 +111,9 @@ impl Exchange {
             spot_meta: SpotMeta::default(),
             spot_orders: Default::default(),
             token_prices: BTreeMap::new(),
+            canonical_deployers: BTreeMap::new(),
             aqav2_roles: Default::default(),
+            aqav2_tokens: BTreeMap::new(),
             dex_registry: DexRegistry::new(),
             perp_books: Books::new(),
             fee_ledger: FeeLedger::default(),
@@ -115,6 +124,7 @@ impl Exchange {
             placement_counters: Default::default(),
             next_order_id: 0,
             open_orders: Default::default(),
+            risk: Default::default(),
             end_state: Default::default(),
             global_settings: Default::default(),
             global_votes: Default::default(),

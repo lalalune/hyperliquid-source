@@ -1,0 +1,57 @@
+# 2026-12-25T07:14:38Z base 8a5e2f12bbd, Linux x86-64, python 3.12.3
+# input: committed records.tsv/fde.bin/lsda.bin of the SOURCE_PACKETS and the registered .text windows; no build
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/register.py && python3 research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/hdr.py  # import run 1, from scratch
+18344adfbdcc41ee88b1f77c1bca31d3c92e43aa6b46bf0894fbadbe3e256a2e  research/data-windows/elf-layout-data-w10-eh-frame-hdr.json
+3d39f8499e33e0b930c2d96f54259588443f9746d426649b0bf837bba90f819a  research/data-windows/elf-layout-data-w10-eh-frame.json
+bce174e06c00f9d9d56322cea39ba42e80f86ac7f8d0d818a083b131310e5641  research/data-windows/elf-layout-data-w10-gcc-except-table.json
+447c1fcb58cbc45dfa42db40576b38e888c7ac6cc77cb330c63a70a1d59b3156  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/fde.bin
+35e82e7ecddcdfa1777d15c65e528fb35733d5d220c9387ad8fbd9caa84ab893  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/lsda.bin
+3681449f463e41b0290f2a63e019e1da65b19fc15391926796143e6a2baaef25  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/records.tsv
+2f668033ca98136fa24feeeb427429d712f515f36f1c6e8dc39ecdf69e5f9e27  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/twins.tsv
+324505973abc850304c6bfb6fa8ae498cc66cf772c38a4155881c7650b5fd234  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/summary.json
+dfec69230768ca212ce120c9b9a62c7455e3882dafaf182047e55e3cda441935  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/hdr/entries.tsv
+2a6b1f858c3b854217a2efd6692bcafe47051dfad62ca7778e22cb1bcc194d95  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/hdr/hdr.bin
+26ba2a723d7cf50dcb5850877f2df50df7b7fae82381d2b6bace985f70080683  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/hdr/summary.json
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/register.py && python3 research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/hdr.py  # import run 2, from scratch
+18344adfbdcc41ee88b1f77c1bca31d3c92e43aa6b46bf0894fbadbe3e256a2e  research/data-windows/elf-layout-data-w10-eh-frame-hdr.json
+3d39f8499e33e0b930c2d96f54259588443f9746d426649b0bf837bba90f819a  research/data-windows/elf-layout-data-w10-eh-frame.json
+bce174e06c00f9d9d56322cea39ba42e80f86ac7f8d0d818a083b131310e5641  research/data-windows/elf-layout-data-w10-gcc-except-table.json
+447c1fcb58cbc45dfa42db40576b38e888c7ac6cc77cb330c63a70a1d59b3156  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/fde.bin
+35e82e7ecddcdfa1777d15c65e528fb35733d5d220c9387ad8fbd9caa84ab893  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/lsda.bin
+3681449f463e41b0290f2a63e019e1da65b19fc15391926796143e6a2baaef25  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/records.tsv
+2f668033ca98136fa24feeeb427429d712f515f36f1c6e8dc39ecdf69e5f9e27  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/twins.tsv
+324505973abc850304c6bfb6fa8ae498cc66cf772c38a4155881c7650b5fd234  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/summary.json
+dfec69230768ca212ce120c9b9a62c7455e3882dafaf182047e55e3cda441935  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/hdr/entries.tsv
+2a6b1f858c3b854217a2efd6692bcafe47051dfad62ca7778e22cb1bcc194d95  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/hdr/hdr.bin
+26ba2a723d7cf50dcb5850877f2df50df7b7fae82381d2b6bace985f70080683  research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/hdr/summary.json
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/register.py --check
+340 twin pairs: each record is its source compiled record over a shared body
+360 committed records recomputed against the node (0 stale owners); files, shards and pins reproduce
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/hdr.py --check
+340 committed entries verified against the node; files, shard and pins reproduce
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/register.py --self-test
+rejected: flipped CFA program byte: FDE differs after filling
+rejected: flipped exception table byte: table differs after filling
+rejected: record bound to another function: FDE differs after filling
+rejected: another node CIE: FDE differs after filling
+rejected: function .text window gone: function no longer registered with this extent
+rejected: function .text window one byte longer: function no longer registered with this extent
+rejected: twin bound to a source with another compiled record: ValueError: 15892f0: windows do not share the compiled body
+rejected: twin bound to another source packet: ValueError: 15892f0: source record gone
+rejected: twin with another body digest: ValueError: 15892f0: windows do not share the compiled body
+self-test passed: 9 corruptions rejected, uncorrupted controls accepted
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w10-twin-unwinds/hdr.py --self-test
+rejected: pc_begin byte flipped in the rebuilt FDE: initial location is not a registered .text window start
+rejected: pc_begin flipped, window raw-equal check kept: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE window not registered: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE placed 4 bytes later: window bytes are not this FDE
+rejected: FDE size one byte longer: window bytes are not this FDE
+rejected: function .text window gone: initial location is not a registered .text window start
+rejected: entry placed in the next slot: entry differs from the node
+self-test passed: 7 corruptions rejected, uncorrupted control accepted
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ python3 -m unittest tests.test_elf_layout_data_w10_twin_unwinds
+Ran 3 tests in 32.292s
+
+OK

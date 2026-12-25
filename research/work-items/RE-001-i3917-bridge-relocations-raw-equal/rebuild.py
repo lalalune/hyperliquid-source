@@ -260,6 +260,9 @@ def build_or_check(check_only: bool = False):
         wid = w['id']
         if wid not in packet_ids:
             continue
+        # A later packet rebuilt the text of the placeholder harness and keeps the row it replaced
+        while w.get('evidence') == 'research/work-items/RE-001-node115-operand-content-audit/comparison.json':
+            w = w['prior_candidate']
         # If already upgraded by us, use prior_candidate as base
         base = w['prior_candidate'] if w.get('evidence') == f'{PACKET_REL}/comparison.json' else w
         if base['end'] - base['start'] == 25 and extract_label_from_window(base) is not None:

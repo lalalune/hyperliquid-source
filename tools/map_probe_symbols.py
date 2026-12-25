@@ -264,7 +264,7 @@ class _Reader:
             if self.peek() == "L":
                 self.lifetime()
             self.type()
-        elif kind == "P":
+        elif kind in ("P", "O"):  # *const T / *mut T
             self.copy(self.pos + 1)
             self.type()
         elif kind == "F":

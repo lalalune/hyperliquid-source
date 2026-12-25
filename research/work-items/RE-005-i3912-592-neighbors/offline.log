@@ -1,0 +1,107 @@
+$ git rev-parse HEAD
+0d6d79b979106d7816ce712872cc40f390eaa5cd
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 --version and Capstone version
+Python 3.12.3
+Capstone 5.0.7
+$ sha256sum of relevant repository inputs
+58b0a77b87d5cbdcbfb3f8f8412b5c1dbb7eebf6d69278c8fc775e26cd9a41e4  src/node115-base/src/l1_map.rs
+b0ea84894ac54d94a7ab05f9eddf1540443be91607d9d16195878b4bfa52ccbc  src/node115-abci/src/actions/prepare.rs
+2d283495efee29ccbb27f467a6b57002b5e5dae21ddae8d3f06a3e57e4472add  src/hl-node/src/vault_address.rs
+$ rustfmt +1.95.0 --edition=2024 --check --config skip_children=true "$p"/{action,cases,outer}.rs
+$ bash research/work-items/RE-005-i3912-592-neighbors/build.sh work/precheck592-a
+
+running 9 tests
+test cases::groups_and_leader ... ok
+test cases::nonmainnet_probe_discards_error ... ok
+test cases::previous_error_skips_check ... ok
+test cases::protected_addresses ... ok
+test cases::subaccount_sizes_and_owner ... ok
+test cases::tracker_and_early_exits ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ bash research/work-items/RE-005-i3912-592-neighbors/build.sh work/precheck592-b
+
+running 9 tests
+test cases::groups_and_leader ... ok
+test cases::nonmainnet_probe_discards_error ... ok
+test cases::previous_error_skips_check ... ok
+test cases::protected_addresses ... ok
+test cases::subaccount_sizes_and_owner ... ok
+test cases::tracker_and_early_exits ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ sha256sum work/precheck592-{a,b}/{pair,swap}.o
+2d17489edc2ce19c7c2e57f53d152759517af44ae934496713939848fdc28427  work/precheck592-a/pair.o
+fddda3eec3498172ab224bd7e9e146e56131fb8960a392dddffed443993eeb10  work/precheck592-a/swap.o
+2d17489edc2ce19c7c2e57f53d152759517af44ae934496713939848fdc28427  work/precheck592-b/pair.o
+fddda3eec3498172ab224bd7e9e146e56131fb8960a392dddffed443993eeb10  work/precheck592-b/swap.o
+$ python3 -B research/work-items/RE-005-i3912-592-neighbors/check.py --build work/precheck592-a work/precheck592-b --write --candidate work/candidate-helper.json
+Two independent builds agree on both complete compiler objects and pass nine tests each
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Unplaced compiler object 2d17489edc2ce19c7c2e57f53d152759517af44ae934496713939848fdc28427
+Reversed singleton equality fddda3eec3498172ab224bd7e9e146e56131fb8960a392dddffed443993eeb10
+0x5921480 0x5921e12 recording caller 0x5b361e0 2450 bytes, 2355 raw equal, 2346 fixed equal, 26 RELAs, 465 instructions, 53 local jumps, full CFI and LSDA equal
+Rejected {'fixed_byte_flips_rejected': 2346, 'masked_flips_rejected_by_binding': 104, 'removed_relocations': 26, 'shifted_destinations': 26, 'truncated_inputs': 2, 'unwind_flips_rejected': 233, 'unwind_metadata_rejections': 2}
+Swapped mismatches [2154, 2155, 2156, 2157, 2158, 2159, 2160, 2161, 2162, 2163, 2164]
+0x5921e20 0x59227b2 timed caller 0x5b3c490 2450 bytes, 2355 raw equal, 2346 fixed equal, 26 RELAs, 465 instructions, 53 local jumps, full CFI and LSDA equal
+Rejected {'fixed_byte_flips_rejected': 2346, 'masked_flips_rejected_by_binding': 104, 'removed_relocations': 26, 'shifted_destinations': 26, 'truncated_inputs': 2, 'unwind_flips_rejected': 233, 'unwind_metadata_rejections': 2}
+Swapped mismatches [2154, 2155, 2156, 2157, 2158, 2159, 2160, 2161, 2162, 2163, 2164]
+14 state offsets shift by 0xb70, five call sites change destination
+Isolated registry {'bytes': 4900, 'raw_equal_bytes': 4710, 'relocation_bytes': 208, 'non_relocation_bytes': 4692, 'equal_non_relocation_bytes': 4692, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Proposal a2ad5061180322123f3cc3be8835911dc19d6a942dccdfeff92582662b4664f6
+$ python3 -B research/work-items/RE-005-i3912-592-neighbors/check.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Unplaced compiler object 2d17489edc2ce19c7c2e57f53d152759517af44ae934496713939848fdc28427
+Reversed singleton equality fddda3eec3498172ab224bd7e9e146e56131fb8960a392dddffed443993eeb10
+0x5921480 0x5921e12 recording caller 0x5b361e0 2450 bytes, 2355 raw equal, 2346 fixed equal, 26 RELAs, 465 instructions, 53 local jumps, full CFI and LSDA equal
+Rejected {'fixed_byte_flips_rejected': 2346, 'masked_flips_rejected_by_binding': 104, 'removed_relocations': 26, 'shifted_destinations': 26, 'truncated_inputs': 2, 'unwind_flips_rejected': 233, 'unwind_metadata_rejections': 2}
+Swapped mismatches [2154, 2155, 2156, 2157, 2158, 2159, 2160, 2161, 2162, 2163, 2164]
+0x5921e20 0x59227b2 timed caller 0x5b3c490 2450 bytes, 2355 raw equal, 2346 fixed equal, 26 RELAs, 465 instructions, 53 local jumps, full CFI and LSDA equal
+Rejected {'fixed_byte_flips_rejected': 2346, 'masked_flips_rejected_by_binding': 104, 'removed_relocations': 26, 'shifted_destinations': 26, 'truncated_inputs': 2, 'unwind_flips_rejected': 233, 'unwind_metadata_rejections': 2}
+Swapped mismatches [2154, 2155, 2156, 2157, 2158, 2159, 2160, 2161, 2162, 2163, 2164]
+14 state offsets shift by 0xb70, five call sites change destination
+$ python3 -B -m unittest -v tests.test_action_wire_592_neighbors_115
+test_unlinked_objects_and_rela_sections (tests.test_action_wire_592_neighbors_115.CompilerEvidence.test_unlinked_objects_and_rela_sections) ... ok
+test_callee_data_and_external_slot_redirection (tests.test_action_wire_592_neighbors_115.TargetEvidence.test_callee_data_and_external_slot_redirection) ... ok
+test_object_addend_and_field_corruption (tests.test_action_wire_592_neighbors_115.TargetEvidence.test_object_addend_and_field_corruption) ... ok
+test_replay_and_registry_pointers (tests.test_action_wire_592_neighbors_115.TargetEvidence.test_replay_and_registry_pointers) ... ok
+test_unwind_and_landing_pad_corruption (tests.test_action_wire_592_neighbors_115.TargetEvidence.test_unwind_and_landing_pad_corruption) ... ok
+test_worker_guard_and_call_corruption (tests.test_action_wire_592_neighbors_115.TargetEvidence.test_worker_guard_and_call_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.889s
+
+OK
+$ make -j1 verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 17406 evidence-packet manifests and 138030 entries (11 grandfathered rows reference no committed file).

@@ -1,0 +1,15 @@
+constructor built twice, registry-free, empty CARGO_HOME: records identical
+rebuilt record equals records.json
+0x4783530: 3 bytes, no relocation field, equal #115; FDE, CIE and .eh_frame_hdr entry equal; its address is stored by 0x4784130+846 in the build and in #115
+control rejected: body bit, opcode (body)
+control rejected: body bit, operand (body)
+control rejected: body bit, return (body)
+control rejected: CFA bit (cfa)
+control rejected: CIE bit (cie)
+control rejected: range (range)
+control rejected: start (not an FDE start of #115)
+control rejected: relocation field (the body has a relocation field)
+control rejected: personality (personality or LSDA)
+control rejected: placed.bin bit (body)
+control rejected: .eh_frame_hdr entry bit (.eh_frame_hdr entry)
+control rejected: field one byte early (no lea before the field)

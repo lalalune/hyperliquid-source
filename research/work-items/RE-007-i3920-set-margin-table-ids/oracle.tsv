@@ -1,0 +1,84 @@
+# user	A	1010101010101010101010101010101010101010
+# user	B	2020202020202020202020202020202020202020
+# user	Z	7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f
+# deployer of every row	Z
+# vector	rows (name,kind,disabled byte,coin:ID records,sub-deployers,custom tables)	caller	coin=ID entries	map	result (ID before a missing one)	IDs after, per row
+10-to-0	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=0	ring	panic	3,5 0,60,0
+10-to-1	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=1	ring	0xe	3,5 1,60,0
+10-to-9	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=9	ring	0xe	3,5 9,60,0
+10-to-10	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=10	ring	0xe	3,5 10,60,0
+10-to-11	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=11	ring	0xe	3,5 11,60,0
+10-to-20	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=20	ring	0xe	3,5 20,60,0
+10-to-49	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=49	ring	0xe	3,5 49,60,0
+10-to-50	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=50	ring	0xe	3,5 50,60,0
+10-to-51	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=51	ring	0xf:0x16a -	3,5 10,60,0
+10-to-59	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=59	ring	0xf:0x16a -	3,5 10,60,0
+10-to-60	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=60	ring	0xe	3,5 60,60,0
+10-to-61	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=61	ring	0xf:0x16a -	3,5 10,60,0
+10-to-4294967294	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=4294967294	ring	0xf:0x16a -	3,5 10,60,0
+10-to-4294967295	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:A=4294967295	ring	0xe	3,5 4294967295,60,0
+60-to-0	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=0	ring	panic	3,5 10,0,0
+60-to-1	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=1	ring	0xe	3,5 10,1,0
+60-to-9	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=9	ring	0xe	3,5 10,9,0
+60-to-10	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=10	ring	0xe	3,5 10,10,0
+60-to-11	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=11	ring	0xe	3,5 10,11,0
+60-to-20	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=20	ring	0xe	3,5 10,20,0
+60-to-49	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=49	ring	0xe	3,5 10,49,0
+60-to-50	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=50	ring	0xe	3,5 10,50,0
+60-to-51	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=51	ring	0xf:0x16a -	3,5 10,60,0
+60-to-59	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=59	ring	0xf:0x16a -	3,5 10,60,0
+60-to-60	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=60	ring	0xe	3,5 10,60,0
+60-to-61	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=61	ring	0xf:0x16a -	3,5 10,60,0
+60-to-4294967294	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=4294967294	ring	0xf:0x16a -	3,5 10,60,0
+60-to-4294967295	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:B=4294967295	ring	0xe	3,5 10,4294967295,0
+0-to-0	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=0	ring	0xe	3,5 10,60,0
+0-to-1	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=1	ring	panic	3,5 10,60,1
+0-to-9	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=9	ring	panic	3,5 10,60,9
+0-to-10	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=10	ring	panic	3,5 10,60,10
+0-to-11	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=11	ring	panic	3,5 10,60,11
+0-to-20	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=20	ring	panic	3,5 10,60,20
+0-to-49	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=49	ring	panic	3,5 10,60,49
+0-to-50	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=50	ring	panic	3,5 10,60,50
+0-to-51	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=51	ring	0xf:0x16a -	3,5 10,60,0
+0-to-59	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=59	ring	0xf:0x16a -	3,5 10,60,0
+0-to-60	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=60	ring	panic	3,5 10,60,60
+0-to-61	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=61	ring	0xf:0x16a -	3,5 10,60,0
+0-to-4294967294	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=4294967294	ring	0xf:0x16a -	3,5 10,60,0
+0-to-4294967295	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:60+abc:Z:0,-,50=0:10+60=0:20/1000:10+4294967295=0:3	Z	abc:Z=4294967295	ring	panic	3,5 10,60,4294967295
+two	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:A=50 abc:C=49	ring	0xe	3,5 50,50,49,10 3,50
+all	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:A=1 abc:B=2 abc:C=3 abc:D=4	ring	0xe	3,5 1,2,3,4 3,50
+last-missing	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:A=50 abc:B=7 abc:C=51	ring	0xf:0x16a 7	3,5 10,50,3,10 3,50
+second-missing	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:A=5 abc:B=51 abc:C=0	ring	0xf:0x16a 5	3,5 10,50,3,10 3,50
+first-missing	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:A=51 abc:B=7	ring	0xf:0x16a -	3,5 10,50,3,10 3,50
+missing-before-zero	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:A=0 abc:B=51	ring	0xf:0x16a 0	3,5 10,50,3,10 3,50
+zero-second	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:A=5 abc:B=0	ring	panic	3,5 5,0,3,10 3,50
+table-of-other-dex	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3,-,70=0:5	Z	abc:A=70	ring	0xf:0x16a -	3,5 10,50,3,10 3
+no-custom-tables	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10,-,-	Z	abc:A=50	ring	0xf:0x16a -	3,5 10
+no-custom-tables-built-in	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10,-,-	Z	abc:A=49	ring	0xe	3,5 49
+no-entries	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	-	ring	0xf:0xf8	3,5 10,50,3,10 3,50
+two-dexes	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:A=2 xyz:A=2	ring	0xf:0xf8	3,5 10,50,3,10 3,50
+main-then-dex	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	BTC=1 abc:A=2	ring	0xf:0xf8	3,5 10,50,3,10 3,50
+second-dex	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	xyz:A=50 xyz:B=4	ring	0xe	3,5 10,50,3,10 50,4
+main	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	BTC=1	ring	0xf:0xf4	3,5 10,50,3,10 3,50
+main-stranger	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	B	BTC=1	ring	0xf:0xf4	3,5 10,50,3,10 3,50
+unknown-dex	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	qqq:A=2	ring	0xf:0x156	3,5 10,50,3,10 3,50
+unknown-coin	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:Q=2	ring	0xf:0x68	3,5 10,50,3,10 3,50
+unknown-coin-stranger	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	B	abc:Q=2	ring	0xf:0x68	3,5 10,50,3,10 3,50
+unknown-second-coin-missing-id	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:A=51 abc:Q=2	ring	0xf:0x68	3,5 10,50,3,10 3,50
+coin-100	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:Y*96:1,-,50=0:10	Z	abc:Y*96=2	ring	0xe	3,5 2
+coin-101	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:Y*97:1,-,50=0:10	Z	abc:Y*97=2	ring	0xf:0x158	3,5 1
+stranger	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	B	abc:A=2	ring	0xf:0xf4	3,5 10,50,3,10 3,50
+stranger-missing-id	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	B	abc:A=51	ring	0xf:0xf4	3,5 10,50,3,10 3,50
+granted-13	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10,13:A,50=0:10	A	abc:A=2	ring	0xe	3,5 2
+granted-others	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10,6:A+12:A+14:A+16:A,50=0:10	A	abc:A=2	ring	0xf:0xf4	3,5 10
+granted-other-dex	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10,-,50=0:10; xyz,hip3,0,xyz:A:3,13:A,50=0:10	A	abc:A=2	ring	0xf:0xf4	3,5 10 3
+disabled-1	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,1,abc:A:10,-,50=0:10	Z	abc:A=2	ring	0xf:0x178	3,5 10
+disabled-2	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,2,abc:A:10,-,50=0:10	Z	abc:A=2	ring	0xf:0x178	3,5 10
+disabled-3	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,3,abc:A:10,-,50=0:10	Z	abc:A=2	ring	0xf:0x178	3,5 10
+disabled-stranger	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,1,abc:A:10,-,50=0:10	B	abc:A=2	ring	0xf:0x178	3,5 10
+reverse-records	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:C:1+abc:B:2+abc:A:3,-,50=0:10	Z	abc:A=4 abc:B=5 abc:C=6	ring	0xe	3,5 6,5,4
+tree-two	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:A=50 abc:C=49	tree	0xe	3,5 50,50,49,10 3,50
+tree-missing	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:A=5 abc:B=51	tree	0xf:0x16a 5	3,5 10,50,3,10 3,50
+tree-group	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	abc:A=5 xyz:A=5	tree	0xf:0xf8	3,5 10,50,3,10 3,50
+tree-none	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:A:10+abc:B:50+abc:C:3+abc:D:10,-,50=0:10; xyz,hip3,0,xyz:A:3+xyz:B:50,-,50=0:10	Z	-	tree	0xf:0xf8	3,5 10,50,3,10 3,50
+entries-70	"",main,0,BTC:3+ETH:5,-,-; abc,hip3,0,abc:0000:3+abc:0001:3+abc:0002:3+abc:0003:3+abc:0004:3+abc:0005:3+abc:0006:3+abc:0007:3+abc:0008:3+abc:0009:3+abc:0010:3+abc:0011:3+abc:0012:3+abc:0013:3+abc:0014:3+abc:0015:3+abc:0016:3+abc:0017:3+abc:0018:3+abc:0019:3+abc:0020:3+abc:0021:3+abc:0022:3+abc:0023:3+abc:0024:3+abc:0025:3+abc:0026:3+abc:0027:3+abc:0028:3+abc:0029:3+abc:0030:3+abc:0031:3+abc:0032:3+abc:0033:3+abc:0034:3+abc:0035:3+abc:0036:3+abc:0037:3+abc:0038:3+abc:0039:3+abc:0040:3+abc:0041:3+abc:0042:3+abc:0043:3+abc:0044:3+abc:0045:3+abc:0046:3+abc:0047:3+abc:0048:3+abc:0049:3+abc:0050:3+abc:0051:3+abc:0052:3+abc:0053:3+abc:0054:3+abc:0055:3+abc:0056:3+abc:0057:3+abc:0058:3+abc:0059:3+abc:0060:3+abc:0061:3+abc:0062:3+abc:0063:3+abc:0064:3+abc:0065:3+abc:0066:3+abc:0067:3+abc:0068:3+abc:0069:3+abc:0070:3+abc:0071:3,-,50=0:10	Z	abc:0000=50 abc:0001=50 abc:0002=50 abc:0003=50 abc:0004=50 abc:0005=50 abc:0006=50 abc:0007=50 abc:0008=50 abc:0009=50 abc:0010=50 abc:0011=50 abc:0012=50 abc:0013=50 abc:0014=50 abc:0015=50 abc:0016=50 abc:0017=50 abc:0018=50 abc:0019=50 abc:0020=50 abc:0021=50 abc:0022=50 abc:0023=50 abc:0024=50 abc:0025=50 abc:0026=50 abc:0027=50 abc:0028=50 abc:0029=50 abc:0030=50 abc:0031=50 abc:0032=50 abc:0033=50 abc:0034=50 abc:0035=50 abc:0036=50 abc:0037=50 abc:0038=50 abc:0039=50 abc:0040=50 abc:0041=50 abc:0042=50 abc:0043=50 abc:0044=50 abc:0045=50 abc:0046=50 abc:0047=50 abc:0048=50 abc:0049=50 abc:0050=50 abc:0051=50 abc:0052=50 abc:0053=50 abc:0054=50 abc:0055=50 abc:0056=50 abc:0057=50 abc:0058=50 abc:0059=50 abc:0060=50 abc:0061=50 abc:0062=50 abc:0063=50 abc:0064=50 abc:0065=50 abc:0066=50 abc:0067=50 abc:0068=50 abc:0069=50	ring	0xe	3,5 50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,3,3

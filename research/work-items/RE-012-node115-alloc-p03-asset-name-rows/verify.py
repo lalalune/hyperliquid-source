@@ -195,7 +195,7 @@ def compare(objdir, write):
         census = {"target_sha256": NODE_SHA, "windows": [rec]}
         (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n")
         win = {
-            "id": WID, "label": LABEL, "component": "dex-registry", "target": "node115",
+            "id": WID, "label": LABEL, "component": "dex-registry", "dependency": "rust-alloc", "target": "node115",
             "start": START, "end": START + SIZE, "target_body_sha256": sha(target),
             "source": {"path": REL + "/bodies.bin", "encoding": "binary", "offset": 0,
                        "length": SIZE, "body_sha256": sha(mine)},

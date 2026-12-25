@@ -414,15 +414,14 @@ impl<'db, D: EvmDatabase + ?Sized> Journal<'db, D> {
         for (addr, acc) in &accounts {
             let delete = acc.selfdestructed || (acc.touched && acc.info.is_empty());
             if delete {
-                if acc.orig.is_some() || acc.created {
-                    out.push(AccountChange {
-                        address: *addr,
-                        info: None,
-                        clear_storage: true,
-                        storage: Vec::new(),
-                        new_code: None,
-                    });
-                }
+                // Also without a record: 0x38c2a40 looks for slots under the address all the same.
+                out.push(AccountChange {
+                    address: *addr,
+                    info: None,
+                    clear_storage: true,
+                    storage: Vec::new(),
+                    new_code: None,
+                });
                 continue;
             }
             let slots: Vec<(U256, U256)> = storage
@@ -459,6 +458,7 @@ impl<'db, D: EvmDatabase + ?Sized> Journal<'db, D> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::db_adapter::EvmDatabaseCommit;
     use crate::fork_state::EvmStateAdapter;
 
     fn a(b: u8) -> Address {
@@ -509,12 +509,18 @@ mod tests {
     }
 
     #[test]
-    fn touched_empty_accounts_vanish_and_ghosts_are_not_created() {
-        let st = EvmStateAdapter::new();
+    fn touched_ghosts_are_not_created_and_lose_their_slots() {
+        let mut st = EvmStateAdapter::new();
+        st.sstore(a(7), U256::ONE.to_be_bytes(), U256::from_u64(3).to_be_bytes());
         let mut j = Journal::new(&st);
+        j.balance(&a(6));
         j.touch(&a(7));
         let (changes, _) = j.finish();
-        assert!(changes.accounts.is_empty());
+        assert_eq!(changes.accounts.len(), 1, "an account that is only read does not change");
+        st.commit(changes).unwrap();
+        assert!(st.account(&a(7)).is_none());
+        assert_eq!(st.storage_peek(&a(7), &U256::ONE.to_be_bytes()), [0; 32]);
+        assert_eq!(st.lt_hashes(), EvmStateAdapter::new().lt_hashes());
     }
 
     #[test]

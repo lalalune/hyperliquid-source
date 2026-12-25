@@ -219,7 +219,7 @@ fn a_send_is_in_the_checkpoint_with_its_time() {
 
     let root = engine.abci_state_root();
     let file = fs::read(engine.persist_checkpoint().unwrap().join("ledgers.bin")).unwrap();
-    assert!(file.ends_with(&(NOW * 1_000).to_le_bytes()));
+    assert!(file.windows(8).any(|bytes| bytes == (NOW * 1_000).to_le_bytes()));
     drop(engine);
     let mut engine = dir.open();
     assert_eq!(engine.abci_state_root(), root);
@@ -342,4 +342,230 @@ fn a_spot_send_to_a_new_account_pays_its_fee_from_a_known_quote_token() {
     assert_eq!(engine.enable_quote_token(1, (&[0], 0), &[0, 1], [3; 12], false), Ok(Err(QuoteRefusal::Text("quote token not allowed"))));
     assert_eq!(engine.enable_quote_token(1, (&[0], 0), &[0, 1], [3; 12], true), Ok(Ok(())));
     assert_eq!(engine.quote_tokens().unwrap().first_enabled, [(1, [2; 12])].into());
+}
+
+/// RE-011-i3918-l1-to-evm-queues: a `spotSend` to the system address of a token leaves a row, also
+/// across a restart, and the next EVM block runs it.
+#[test]
+fn a_spot_send_to_the_evm_arrives_with_the_next_block() {
+    use hl_node::l1_to_evm::{EvmContract, L1ToEvm};
+    const NATIVE: Address = [0x22; 20];
+    const USDC: Address = {
+        let mut address = [0; 20];
+        address[0] = 0x20;
+        address
+    };
+    const CONTRACT: Address = [0xc0; 20];
+    let dir = Dir::new("to-evm");
+    let mut engine = dir.start();
+    engine.register_spot_token(SpotTokenSpec { name: "HYPE".into(), sz_decimals: 2, wei_decimals: 8 });
+    engine.set_spot_token_id(1, [0x11; 16]);
+    let hype = format!("HYPE:0x{}", "11".repeat(16));
+    let to_evm = |to: &Address, token: &str, amount: &str, time: u64| {
+        encode(UserAction::SpotSend { destination: &format_hex_20(to), token, amount, time })
+    };
+    let bodies = [to_evm(&NATIVE, &hype, "1.5", NOW), to_evm(&USDC, "USDC", "2", NOW + 1)];
+    let [first, second] = [0, 1].map(|i| signer(&signed(&bodies[i], NOW + i as u64)));
+    for user in [first, second] {
+        engine.credit_spot_user_balance(user, 0, 500_000_000).unwrap();
+        engine.credit_spot_user_balance(user, 1, 500_000_000).unwrap();
+    }
+    let error = run(&mut engine, &bodies[0], NOW).unwrap_err().to_string();
+    assert_eq!(error, "block refused: action 0: a transfer to the EVM is not implemented");
+
+    let off = L1ToEvm {
+        usdc_limit: 200_000_000,
+        contracts: [(0, EvmContract { address: CONTRACT, extra_decimals: -2 })].into(),
+        ..Default::default()
+    };
+    engine.set_l1_to_evm(Some(off.clone()));
+    assert_eq!(run(&mut engine, &bodies[0], NOW).unwrap(), rejected(0x15f));
+    engine.set_l1_to_evm(Some(L1ToEvm { enabled: true, ..off }));
+    // The refused one has used its nonce, so its user sends again.
+    let again = to_evm(&NATIVE, &hype, "1.5", NOW + 2);
+    let user = signer(&signed(&again, NOW + 2));
+    engine.credit_spot_user_balance(user, 1, 500_000_000).unwrap();
+    assert_eq!(run(&mut engine, &again, NOW + 2).unwrap(), APPLIED);
+    assert_eq!(run(&mut engine, &bodies[1], NOW + 1).unwrap(), APPLIED);
+    let spot = |engine: &NodeEngine, user: &Address, token: usize| {
+        engine.spot_user_balances(user).iter().find(|(t, _)| *t == token).map(|(_, b)| b.total)
+    };
+    assert_eq!([spot(&engine, &user, 1), spot(&engine, &NATIVE, 1)], [Some(350_000_000), Some(150_000_000)]);
+    // 200,000 gas at 0.1 gwei is 0.00002 HYPE.
+    assert_eq!([spot(&engine, &second, 0), spot(&engine, &second, 1)], [Some(300_000_000), Some(499_998_000)]);
+
+    let (root, rows) = (engine.abci_state_root(), engine.l1_to_evm().cloned().unwrap());
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    let mut engine = dir.open();
+    assert_eq!((engine.abci_state_root(), engine.l1_to_evm()), (root, Some(&rows)));
+    assert_eq!((rows.native.len(), rows.erc20.len(), rows.remaining.get(&second)), (1, 1, Some(&200_000_000)));
+
+    engine.install_evm_system_contracts();
+    // The genesis of the EVM gives the supply to the system address.
+    let mut supply = engine.evm_state_mut().account(&NATIVE).cloned().unwrap_or_default();
+    supply.balance = 10u128.pow(27);
+    engine.evm_state_mut().set_account(NATIVE, supply);
+    let build = |engine: &mut NodeEngine| {
+        let (output, _) = engine
+            .build_evm_block_from_pools(
+                evm::system::EvmBlockKind::Small,
+                NOW / 1_000,
+                evm::ExecutorConfig::default(),
+                &Default::default(),
+                &mut evm::block_nonces::EvmPools::default(),
+                None,
+                &|_, _| false,
+                &mut Vec::new(),
+            )
+            .unwrap();
+        output.system.transactions
+    };
+    let ran = build(&mut engine);
+    let to: Vec<_> = ran.iter().map(|row| (row.tx.caller, row.tx.kind, row.receipt.is_some())).collect();
+    assert_eq!(to, [(NATIVE, evm::TxKind::Call(user), true), (USDC, evm::TxKind::Call(CONTRACT), true)]);
+    assert_eq!(engine.evm_state_mut().account(&user).unwrap().balance, 1_500_000_000_000_000_000);
+    let state = engine.l1_to_evm().unwrap();
+    assert!(state.native.is_empty() && state.erc20.is_empty());
+    let parent = state.last_small_block.unwrap();
+    assert_eq!((parent.gas_used, parent.base_fee_wei), (0, evm::MIN_BASE_FEE_WEI));
+    assert!(build(&mut engine).is_empty());
+}
+
+/// RE-011-i3918-evm-block-cadence: the end of an L1 block builds the EVM blocks that are due, and
+/// they run what the block itself has queued.
+#[test]
+fn the_end_of_a_block_builds_the_due_evm_blocks() {
+    use evm::u256::U256;
+    use hl_node::l1_to_evm::{EvmContract, L1ToEvm};
+    use node115_base::bucket_guard::BucketGuard;
+    const NATIVE: Address = [0x22; 20];
+    let bytes = |hex: &str| -> Vec<u8> {
+        (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap()).collect()
+    };
+    let dir = Dir::new("evm-cadence");
+    let mut engine = dir.start();
+    engine.register_spot_token(SpotTokenSpec { name: "HYPE".into(), sz_decimals: 2, wei_decimals: 8 });
+    engine.set_spot_token_id(1, [0x11; 16]);
+    engine.install_evm_system_contracts();
+    let mut supply = engine.evm_state_mut().account(&NATIVE).cloned().unwrap_or_default();
+    supply.balance = 10u128.pow(27);
+    engine.evm_state_mut().set_account(NATIVE, supply);
+    let guard = |bucket_millis, back| BucketGuard { bucket_millis, last_bucket: NOW / bucket_millis - back };
+    let state = L1ToEvm { enabled: true, small_guard: guard(1_000, 1), big_guard: guard(60_000, 0), ..Default::default() };
+    engine.set_l1_to_evm(Some(state.clone()));
+
+    let hype = format!("HYPE:0x{}", "11".repeat(16));
+    let bodies = [NOW, NOW + 1, NOW + 2].map(|time| {
+        encode(UserAction::SpotSend { destination: &format_hex_20(&NATIVE), token: &hype, amount: "1.5", time })
+    });
+    let users: Vec<_> = (0..3).map(|i| signer(&signed(&bodies[i], NOW + i as u64))).collect();
+    for &user in &users {
+        engine.credit_spot_user_balance(user, 1, 500_000_000).unwrap();
+    }
+    let on_evm = |engine: &mut NodeEngine, user| engine.evm_state_mut().account(&user).map_or(0, |a| a.balance);
+    let head = engine.evm_head();
+    assert_eq!(run(&mut engine, &bodies[0], NOW).unwrap(), APPLIED);
+    assert_eq!((engine.evm_head(), on_evm(&mut engine, users[0])), (head + 1, 15 * 10u128.pow(17)));
+    let block = engine.evm_block_at(head + 1).unwrap();
+    assert_eq!((block.timestamp, block.system_transactions.len()), (NOW / 1_000, 1));
+    // The same second: the row waits.
+    assert_eq!(run(&mut engine, &bodies[1], NOW + 1).unwrap(), APPLIED);
+    assert_eq!((engine.evm_head(), on_evm(&mut engine, users[1])), (head + 1, 0));
+    assert_eq!(engine.l1_to_evm().unwrap().native.len(), 1);
+
+    // Both lanes are due. The small block comes first and takes both rows.
+    let rows = engine.l1_to_evm().unwrap().native.clone();
+    // RE-011-i3918-usdc-check: 100 units of the L1 for each that the wallet holds of the token, and the L1 owes 999,999,500.
+    let wallet: Address = bytes("0b80659a4076e9e93c7dbe0f10675a16a3e5c206").try_into().unwrap();
+    let token: Address = bytes("2b3370ee501b4a559b57d449569354196457d8ab").try_into().unwrap();
+    // `token()`, and `balanceOf(address)` from the mapping in slot 9.
+    let names_token = ["7f000000000000000000000000", "2b3370ee501b4a559b57d449569354196457d8ab", "5f5260205ff3"].concat();
+    let mut key = [0; 64];
+    key[12..32].copy_from_slice(&wallet);
+    key[63] = 9;
+    let mut balance = [0; 32];
+    balance[24..].copy_from_slice(&10_000_000u64.to_be_bytes());
+    let mut evm = engine.evm_state_mut();
+    for (address, code) in [(wallet, bytes(&names_token)), (token, bytes("6004355f52600960205260405f20545f5260205ff3"))] {
+        evm.set_contract(address, evm::keccak256(&code), code);
+    }
+    evm.sstore(token, evm::keccak256(&key), balance);
+    evm.end_transaction();
+    drop(evm);
+    let contracts = [(0, EvmContract { address: wallet, extra_decimals: -2 })].into();
+    engine.set_l1_to_evm(Some(L1ToEvm { big_guard: guard(60_000, 1), native: rows, contracts, usdc_limit: 999_999_500, ..state }));
+    assert_eq!(run(&mut engine, &bodies[2], NOW + 2).unwrap(), APPLIED);
+    assert_eq!(engine.evm_head(), head + 3);
+    let count = |n| engine.evm_block_at(head + n).unwrap().system_transactions.len();
+    assert_eq!([count(2), count(3)], [2, 0]);
+    let after = engine.l1_to_evm().cloned().unwrap();
+    assert_eq!((after.usdc_stopped, after.highest_rest), (false, U256::from_u64(500)));
+
+    let root = engine.abci_state_root();
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    let mut engine = dir.open();
+    assert_eq!((engine.abci_state_root(), engine.l1_to_evm()), (root, Some(&after)));
+    // One unit short: this stops USDC and leaves the highest rest.
+    engine.set_l1_to_evm(Some(L1ToEvm { small_guard: guard(1_000, 1), usdc_limit: 1_000_000_001, ..after }));
+    let body = encode(UserAction::SpotSend { destination: &format_hex_20(&NATIVE), token: &hype, amount: "1", time: NOW + 3 });
+    engine.credit_spot_user_balance(signer(&signed(&body, NOW + 3)), 1, 500_000_000).unwrap();
+    assert_eq!(run(&mut engine, &body, NOW + 3).unwrap(), APPLIED);
+    let after = engine.l1_to_evm().unwrap();
+    assert_eq!((engine.evm_head(), after.usdc_stopped, after.highest_rest), (head + 4, true, U256::from_u64(500)));
+}
+
+/// `webData2` and `webData3` report what each user moved in and out, also after a restart:
+/// RE-015-i3921-cum-ledger-writers-115 and RE-015-i3921-web-data-state-115.
+#[test]
+fn web_data_reports_the_moves_of_a_user() {
+    use std::sync::{Arc, RwLock};
+
+    use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
+
+    const TO: Address = [0x42; 20];
+    let dir = Dir::new("web-data-3");
+    let mut engine = dir.start();
+    {
+        // `meta` needs a built-in margin table.
+        let mut perps = engine.perps_mut();
+        perps.margin_tables.clear();
+        perps.markets[0].margin_table = 5;
+    }
+    let body = send(&TO, "12.345678", NOW);
+    let user = signer(&signed(&body, NOW));
+    engine.perps_mut().balances.extend([(user, 20_000_000), (TO, 0)]);
+    assert_eq!(run(&mut engine, &body, NOW).unwrap(), APPLIED);
+    assert_eq!([user, TO, [9; 20]].map(|user| engine.cum_ledger_cents(&user)), [Some(-1_234), Some(1_234), Some(0)]);
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+
+    let server = LocalHttpServer::start(
+        Arc::new(RwLock::new(dir.open())),
+        HttpServerConfig { bind_addr: ([127, 0, 0, 1], 0).into(), serve_info: true, serve_evm_rpc: false },
+    )
+    .unwrap();
+    let ask = |body: String| {
+        let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+        assert_eq!(reply.status_code, 200, "{body}: {}", reply.body);
+        reply.body
+    };
+    for (user, cum_ledger, cash) in [(user, "-12.34", "7.654322"), (TO, "12.34", "12.345678"), ([9; 20], "0.0", "0.0")] {
+        let user = format_hex_20(&user);
+        let expected = format!(
+            r#"{{"userState":{{"agentAddress":null,"agentValidUntil":null,"cumLedger":"{cum_ledger}","serverTime":{NOW},"isVault":false,"user":"{user}"}},"perpDexStates":[{{"totalVaultEquity":"0.0"}}]}}"#
+        );
+        assert_eq!(ask(format!(r#"{{"type":"webData3","user":"{user}"}}"#)), expected);
+
+        // The two nested values are the replies to their own requests.
+        let state = ask(format!(r#"{{"type":"clearinghouseState","user":"{user}"}}"#));
+        assert!(state.contains(&format!(r#""withdrawable":"{cash}","assetPositions":[]"#)), "{state}");
+        let meta = ask(r#"{"type":"meta"}"#.into());
+        let expected = format!(
+            r#"{{"clearinghouseState":{state},"leadingVaults":[],"totalVaultEquity":"0.0","openOrders":[],"agentAddress":null,"agentValidUntil":null,"cumLedger":"{cum_ledger}","meta":{meta},"assetCtxs":[],"serverTime":{NOW},"isVault":false,"user":"{user}","twapStates":[]}}"#
+        );
+        assert_eq!(ask(format!(r#"{{"type":"webData2","user":"{user}"}}"#)), expected);
+    }
+    server.stop();
 }

@@ -239,6 +239,12 @@ pub enum OutboundMessageKind {
     /// Tag `0x8000000000000000`: a block the commit `0x2e157c0` committed, queued by `0x2317460`
     /// (the Arc built by `0x4faffd0`), oldest first.
     CommittedBlock([u8; 32]),
+    /// Tag `0x8000000000000007`: ask the peers for the blocks above `after_round` up to
+    /// `until_hash` (`0x2e20050`).
+    BlockRequest {
+        until_hash: [u8; 32],
+        after_round: u64,
+    },
 }
 
 /// Reconstructs the flag transition and outbound message sequence of `0x2e154e0`.
@@ -278,6 +284,12 @@ pub enum AdvanceTransitionKind {
 /// Provider boundary for slot `0x64e86f0` (`0x595cb30` proposer selection).
 pub trait ProposerProvider {
     fn proposer_for_round(&self, round: u64) -> Option<Address>;
+
+    /// The same question with the round at which the target reads the histories, state `+0x760`.
+    /// A provider that keeps histories must answer it.
+    fn proposer_from_histories(&self, round: u64, _history_round: u64) -> Option<Address> {
+        self.proposer_for_round(round)
+    }
 }
 
 /// Bind the schedule to the full QC retained at state+0x720 for one advance.
@@ -521,6 +533,8 @@ pub struct RoundState<Q = u64> {
     pub round: u64,
     /// `state+0xae8`
     pub last_voted_round: u64,
+    /// `state+0x760`, the validator-set round of the highest QC.
+    pub history_round: u64,
     /// `state+0x818`
     pub timeouts: Vec<TimeoutEntry<Q>>,
     /// `state+0x838` (`0x90`-byte `Option<TimeoutCertificate>`)
@@ -581,6 +595,7 @@ impl<Q> RoundState<Q> {
             self_address,
             round,
             last_voted_round: 0,
+            history_round: 0,
             timeouts: Vec::new(),
             last_tc: None,
             timeout_counter: 0,
@@ -638,8 +653,8 @@ pub fn advance_round<Q, P: ProposerProvider>(
     let has_tc = opt_tc.is_some();
     let transition_kind = if has_tc {
         // Native code queries proposers for cur_round and cur_round.saturating_add(1) for logging.
-        let _ = proposers.proposer_for_round(cur_round);
-        let _ = proposers.proposer_for_round(cur_round.saturating_add(1));
+        let _ = proposers.proposer_from_histories(cur_round, state.history_round);
+        let _ = proposers.proposer_from_histories(cur_round.saturating_add(1), state.history_round);
         Some(if cert_round != cur_round {
             AdvanceTransitionKind::SkippedRound
         } else if state.last_voted_round == cur_round {
@@ -682,7 +697,7 @@ pub fn advance_round<Q, P: ProposerProvider>(
 
     // Leader timer enabled iff proposer(new_round) == self_address (`0x2e19e6b..0x2e19f4d`).
     let is_next_proposer = proposers
-        .proposer_for_round(new_round)
+        .proposer_from_histories(new_round, state.history_round)
         .map(|p| p == state.self_address)
         .unwrap_or(false);
     if is_next_proposer {

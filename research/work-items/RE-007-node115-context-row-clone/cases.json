@@ -1,0 +1,34 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "Clone of a vector of 96-byte rows of three averages, both copies",
+  "issues": "#3920 #11390 #3929",
+  "notes": "**What the function does.** `<Vec<[T; 3]> as Clone>::clone` for an element of 96 bytes: allocate the exact capacity, then clone row by row. A row is an array of three\n32-byte parts; each part is cloned as 16 bytes and a 12-byte value that goes through a temporary on the stack. 0x3da0660 is called by the three copies of the 300-second history recorder\n(0x2bfa920, 0x54df000, 0x54df490) with the row vector at +0x148 of a context. 0x5b45200 is called by two folds that clone a deque of such vectors (0x4fd3220, 0x4fdf070) and by 0x565b440.\n\n**Observed**: sizes, offsets, the order of the copies, call targets. **Inferred**: the type. Two `f64` and a chrono time fit the 16 and 12 bytes; two `u64` give the same code.\n\n**What the source shape shows.**\n- The part is `Clone` but not `Copy`, otherwise the rows would be copied with one `memcpy`.\n- Its type is generic (here with a `PhantomData` marker). With a type that is not generic, rustc 1.95 folds the derived clone into one copy of the value: 341 bytes instead of 318.\n- The three parts are an array. A struct with three fields gives 240 bytes.\n\n**Build devices**: the marker type `Px`; a function pointer to the clone keeps it in the program."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830"
+ },
+ "cases": [
+  {
+   "address": "0x3da0660",
+   "build": "main",
+   "symbol": "^_RNvXsa_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecAINtCs[0-9A-Za-z]+_25node115_context_row_clone7AverageNtBJ_2PxEj3_ENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneBJ_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloc (rustc 1.95.0) <Vec<[T; 3]> as Clone>::clone, 96-byte rows of three {f64, f64, NaiveDateTime} parts; first copy, called by the history recorders (0x3da0660)",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x5b45200",
+   "build": "main",
+   "symbol": "^_RNvXsa_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecAINtCs[0-9A-Za-z]+_25node115_context_row_clone7AverageNtBJ_2PxEj3_ENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneBJ_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloc (rustc 1.95.0) <Vec<[T; 3]> as Clone>::clone, 96-byte rows of three {f64, f64, NaiveDateTime} parts; second copy, called by deque clones (0x5b45200)",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

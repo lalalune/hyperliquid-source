@@ -1,0 +1,39 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #3929: functions of node #115 from the i3929-p12-vote-action-pretty-json harness at other codegen-unit counts",
+  "issues": "#3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "vote-action-json-u4": {
+   "manifest": "../RE-002-i3929-p12-vote-action-pretty-json/harness/Cargo.toml",
+   "package": "vote-action-json",
+   "target": "vote-action-json",
+   "cargo": [
+    "--bin",
+    "vote-action-json",
+    "--config",
+    "profile.release.package.node115-alt-trading-action-serialize.codegen-units=4",
+    "--config",
+    "profile.release.package.vote-action-json.codegen-units=4"
+   ],
+   "own_units": 4
+  }
+ },
+ "bindings": {
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNtCs[0-9A-Za-z]+_10serde_json3ser27format_escaped_str_contentsQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2_15PrettyFormatterECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x25bf330",
+  "^_RNvXs3_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x2331920",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0"
+ },
+ "cases": [
+  {
+   "address": "0x22f8c70",
+   "build": "vote-action-json-u4",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_36node115_alt_trading_action_serialize7outcome1__NtB5_7SideMapNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2h_15PrettyFormatterEECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<node115_alt_trading_action_serialize::outcome::SideMap as serde_core::ser::Serialize>::serialize::<&mut  [probe names]"
+  }
+ ]
+}

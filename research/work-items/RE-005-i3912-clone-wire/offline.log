@@ -1,0 +1,56 @@
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3 Capstone 5.0.7
+hip315b initial clean build and assembled typed iterator
+patching file action_traits_crate/src/deploy.rs
+patching file action_traits_crate/src/types.rs
+patching file action_traits_crate/src/vote_global.rs
+patching file src/main.rs
+    Finished `release` profile [optimized] target(s) in 2m 27s
+0x5b58140: 5840/6219 raw, 5755 fixed, 116 RELA, 6219/6219 after placement
+0x5954ed0: 253/277 raw, 249 fixed, 7 RELA, 277/277 after placement
+0x3d98140: 862/901 raw, 861 fixed, 10 RELA, 901/901 after placement
+19 direct local callee bodies agree outside RELA. 4 remain different. 245 table entries verified.
+Separate VecDeque clone at 0x5842570: 1210 bytes from RE-002-node115-hashbrown-residual-containers-link
+Separate VecDeque clone at 0x58310c0: 921 bytes from RE-002-node115-rust-vendor-wave7-census
+Separate VecDeque clone at 0x5831460: 1162 bytes from RE-001-node115-alt-l1map-wrapped-copies
+Mutation controls rejected 6 changed opcodes, 331 redirects, 245 switch edits.
+Fresh source bodies and evidence reproduced.
+hip315c clean build with synthetic checks
+patching file action_traits_crate/src/deploy.rs
+patching file action_traits_crate/src/types.rs
+patching file action_traits_crate/src/vote_global.rs
+patching file src/main.rs
+    Finished `release` profile [optimized] target(s) in 2m 45s
+patching file main.rs
+running 3 tests
+test tests::empty_then_many_rows ... ok
+test tests::flags_and_big_endian ... ok
+test tests::triggered_rows_and_id ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test cancel_all_distinguishes_absent_empty_and_nonempty ... ok
+test map_clone_owns_ring_and_preserves_empty_tree ... ok
+test split_copy_retains_distinct_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+0x5b58140: 5840/6219 raw, 5755 fixed, 116 RELA, 6219/6219 after placement
+0x5954ed0: 253/277 raw, 249 fixed, 7 RELA, 277/277 after placement
+0x3d98140: 862/901 raw, 861 fixed, 10 RELA, 901/901 after placement
+19 direct local callee bodies agree outside RELA. 4 remain different. 245 table entries verified.
+Separate VecDeque clone at 0x5842570: 1210 bytes from RE-002-node115-hashbrown-residual-containers-link
+Separate VecDeque clone at 0x58310c0: 921 bytes from RE-002-node115-rust-vendor-wave7-census
+Separate VecDeque clone at 0x5831460: 1162 bytes from RE-001-node115-alt-l1map-wrapped-copies
+Mutation controls rejected 6 changed opcodes, 331 redirects, 245 switch edits.
+Fresh source bodies and evidence reproduced.
+Isolated source controls
+change_allowed Hip3DeployAction::clone lengths [6209, 6216]
+remove_copy Hip3DeployAction::clone lengths [6226, 6372]

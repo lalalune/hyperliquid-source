@@ -1,11 +1,20 @@
 """Rebuild only the licensed signature tracker probe in a scratch directory."""
 from pathlib import Path
+import os
 import shutil
 import subprocess
 
 HERE = Path(__file__).resolve().parent
 PARENT = HERE.parent / 'RE-011-i3917-bridge-signature-trackers'
 PREVIOUS = HERE.parent / 'RE-011-i3917-bridge-withdrawal-count'
+
+
+def remap_std():
+    """Keep std panic Locations at /rustc/COMMIT/ when the toolchain has rust-src installed."""
+    sysroot = subprocess.run(['rustc', '+1.95.0', '--print', 'sysroot'], check=True, capture_output=True, text=True).stdout.strip()
+    info = subprocess.run(['rustc', '+1.95.0', '-vV'], check=True, capture_output=True, text=True).stdout
+    commit = next(line.split()[1] for line in info.splitlines() if line.startswith('commit-hash:'))
+    return '--remap-path-prefix=%s/lib/rustlib/src/rust=/rustc/%s' % (sysroot, commit)
 
 
 def build(directory):
@@ -25,8 +34,9 @@ def build(directory):
     main.write_text(source[:start] + (HERE / 'tally.rs').read_text() + source[end:])
     args = ['--offline', '--locked', '-j', '4', '--manifest-path', str(probe / 'Cargo.toml'),
             '--target-dir', str(directory / 'target')]
+    env = dict(os.environ, RUSTFLAGS='--remap-path-prefix=%s=/build' % directory)
     subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', *args, '--',
-                    '-C', 'link-arg=-Wl,--emit-relocs'], check=True)
+                    '-C', 'link-arg=-Wl,--emit-relocs', remap_std()], check=True, env=env)
     shutil.copyfile(PREVIOUS / 'count_tests.rs', probe / 'src/count_tests.rs')
     shutil.copyfile(HERE / 'deposit.rs', probe / 'src/deposit.rs')
     main.write_text(main.read_text() + '\n#[cfg(test)] mod count_tests;\n#[cfg(test)] mod deposit;\n')

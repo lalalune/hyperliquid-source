@@ -443,7 +443,7 @@ def _leb(data, p, signed):
         if p >= len(data):
             raise ValueError("LEB128 value is truncated")
     if signed:
-        if shift < 64 and byte & 0x40:
+        if byte & 0x40:
             result -= 1 << shift
         if not -(1 << 63) <= result < (1 << 63):
             raise ValueError("signed LEB128 value escapes i64")
@@ -624,10 +624,12 @@ def parse_eh_frame(eh, base_off):
                             raise ValueError("CIE FDE encoding is truncated")
                         fde_enc = adata[pos]
                         pos += 1
-                    elif ch in "LBG":
+                    elif ch == "L":
                         if pos >= auglen:
                             raise ValueError("CIE augmentation is truncated")
                         pos += 1
+                    elif ch in "BG":
+                        pass
                     elif ch == "P":
                         if pos >= auglen:
                             raise ValueError("CIE personality is truncated")

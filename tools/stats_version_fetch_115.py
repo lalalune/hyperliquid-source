@@ -75,6 +75,10 @@ _SUFFIX_SHIFT = MappingProxyType({
 })
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MAX_U64) == 0)
+
+
 def _exact(value, name, mask=MAX_U64):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -108,7 +112,7 @@ class Status:
         # Code/subcode are the bytes at +0x00/+0x01.
         self.code = _exact(code, "status code", 0xFF)
         self.subcode = _exact(subcode, "status subcode", 0xFF)
-        self.message = (None if message is None
+        self.message = (None if _is_null_qword(message)
                         else _bytes(message, "status message"))
 
     def is_ok(self):
@@ -236,10 +240,17 @@ class ProduceResult:
         self.replacement = _bytes(replacement, "replacement")
 
 
-def apply_produce_result(result):
+def apply_produce_result(result, allow_aux=True):
     """The fetch's result protocol. Returns (Status, out_u64 or
     None). A parse failure raises, as in the binary (no handler
-    is pinned in the fetch)."""
+    is pinned in the fetch).
+
+    allow_aux models the default-produce vs custom-slot_e8 split in
+    0x606e3a0: the default path runs 0x606e521..0x606e530 (aux_flag
+    test and replacement at 0x606e830), whereas a custom slot 0xe8
+    (0x606e8f0..0x606e919) jumps straight to 0x606e55c and never
+    consults aux_flag or replacement.
+    """
     # The result is the modelled produce out-struct: a duck or
     # subclass result spells flag/aux/value through properties
     # that can answer differently per read.
@@ -250,7 +261,7 @@ def apply_produce_result(result):
     # plain value unread (and vice versa).
     if _exact(result.flag, "produce flag", 0xFF) != 0:
         return Status(NOT_FOUND, 0, None), None
-    if _exact(result.aux_flag, "aux flag", 0xFF) != 0:
+    if allow_aux and _exact(result.aux_flag, "aux flag", 0xFF) != 0:
         value = _bytes(result.replacement, "replacement")
     else:
         value = _bytes(result.value, "produce value")
@@ -259,10 +270,10 @@ def apply_produce_result(result):
     return Status(OK, 0, None), parse_u64(value)
 
 
-def apply_produce_result_with_message(result, key):
+def apply_produce_result_with_message(result, key, allow_aux=True):
     """apply_produce_result with the NotFound message composed
     for the fetched key."""
-    status, out = apply_produce_result(result)
+    status, out = apply_produce_result(result, allow_aux=allow_aux)
     if status.code == NOT_FOUND:
         status = Status(NOT_FOUND, 0, not_found_message(key))
     return status, out
@@ -274,9 +285,13 @@ class ChainNode:
 
     def __init__(self, callback=None, arg1=None, arg2=None,
                  next_node=None):
-        if callback is not None and not callable(callback):
+        if _is_null_qword(callback):
+            callback = None
+        elif not callable(callback):
             raise ValueError("chain callback must be callable or None")
-        if next_node is not None and type(next_node) is not ChainNode:
+        if _is_null_qword(next_node):
+            next_node = None
+        elif type(next_node) is not ChainNode:
             raise ValueError("chain next must be a ChainNode or None")
         self.callback = callback
         self.arg1 = arg1
@@ -296,14 +311,14 @@ def chain_destroy(head):
     freeing each node."""
     if type(head) is not ChainNode:
         raise ValueError("chain head must be a ChainNode")
-    if head.callback is None:
+    if _is_null_qword(head.callback):
         return
     # Walk and validate the whole chain before any callback
     # runs: a cycle or malformed node refuses atomically.
     nodes = []
     seen = set()
     node = head
-    while node is not None:
+    while not _is_null_qword(node):
         if type(node) is not ChainNode or id(node) in seen:
             raise ValueError("cyclic or malformed cleanup chain")
         # chain_dtor.txt 0x61bd0e4..0x61bd0ea only null-checks head->callback;
@@ -347,7 +362,7 @@ def call_slot_f0(source):
         if _exact(slot, "slot 0xf0") != CANONICAL_PRODUCE_F0:
             raise ValueError("slot 0xf0 must be callable or canonical")
         next_source = _source_field(source, "next_source")
-        if next_source is None:
+        if _is_null_qword(next_source):
             raise ValueError("canonical forwarder has no next source")
         source = next_source
 
@@ -362,7 +377,7 @@ def default_produce(source):
     view (applied by the caller through apply_produce_result)."""
     hop = source
     for _ in range(3):
-        if hop is None:
+        if _is_null_qword(hop):
             raise ValueError("produce chain ends before a custom slot")
         slot = _source_field(hop, "slot_f0")
         if callable(slot):
@@ -370,7 +385,7 @@ def default_produce(source):
         if _exact(slot, "slot 0xf0") != CANONICAL_PRODUCE_F0:
             raise ValueError("slot 0xf0 must be callable or canonical")
         hop = _source_field(hop, "next_source")
-    if hop is None:
+    if _is_null_qword(hop):
         raise ValueError("produce chain ends before the fourth hop")
     return call_slot_f0(hop)
 
@@ -385,13 +400,15 @@ def fetch(mode, source):
     if error is not None:
         return error, None
     slot_e8 = _source_field(source, "slot_e8")
-    if produce_path(slot_e8) == "custom":
+    is_custom = produce_path(slot_e8) == "custom"
+    if is_custom:
         result = slot_e8()
     else:
         result = default_produce(source)
     if type(result) is not ProduceResult:
         raise ValueError("produce must return a ProduceResult")
-    return apply_produce_result_with_message(result, key)
+    return apply_produce_result_with_message(
+        result, key, allow_aux=not is_custom)
 
 
 def caller_gate(status1, status2):
@@ -418,20 +435,28 @@ def status_to_string(status):
         raise ValueError("unmapped status code %d" % code)
     if code == OK:
         return names[code]
-    message = (b"" if status.message is None
+    message = (b"" if _is_null_qword(status.message)
                else _bytes(status.message, "status message"))
     return names[code] + b": " + message
+
+
+def _c_bytes(value, name):
+    raw = _bytes(value, name)
+    nul = raw.find(b"\x00")
+    return raw if nul == -1 else raw[:nul]
 
 
 def caller_log_message(format_status_text, compatible_status_text):
     """The caller's error-log line: the format at 0x95e370 with
     the file at 0x960600 and the two Statuses' ToString results
     (built with 0x61cfed0)."""
+    # 0x5e61c16..0x5e61c3f passes c_str() (%r8, %r9) to %s formatting,
+    # which stops at the first NUL byte.
     return (CALLER_LOG_FORMAT
             % (CALLER_LOG_FILE,
-               _bytes(format_status_text, "format status text"),
-               _bytes(compatible_status_text,
-                      "compatible status text")))
+               _c_bytes(format_status_text, "format status text"),
+               _c_bytes(compatible_status_text,
+                        "compatible status text")))
 
 
 def caller_fetch_both(source):

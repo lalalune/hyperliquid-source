@@ -116,6 +116,11 @@ input object, and the split does not use them. 33 of them lie in the four window
 The other four are 9, 12, 46 and 47 named functions away (`0x4730610`, `0x3ee5970`,
 `0x4d2ec40`, `0x1d5c200`); names are sparse or doubtful there.
 
+**Correction.** A padded FDE is the last record of its object, not always its last function:
+functions without a personality can follow it (`RE-002-i11391-dependency-unit-order`,
+"Correction"). With that reading 30 of the 33 marks have a pass start exactly where the object
+must end, and the four misses above are among them. The numbers here are kept as recorded.
+
 The limit of 7 was chosen after the distances were seen, so it is not a blind test. The
 result does not hang on it: 17 of 33 have distance 0 and 25 of 33 at most 2.
 

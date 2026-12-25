@@ -9,8 +9,17 @@ start	size	kind	owners	compared_in	equal
 0x453800	16	constant loaded by code	(uncompared function)+action-dispatch+rust-std+vendored-crates	RE-010-node115-special-addresses	1
 0x4543c0	16	constant loaded by code	(uncompared function)+action-dispatch+fees	RE-010-node115-special-addresses	1
 0x458ca8	8	relative string table	action-dispatch	RE-010-node115-trailing-stop-handler	1
+0x459058	8	constant loaded by code	(uncompared function)+staking	-	0
+0x4592f0	8	constant loaded by code	(uncompared function)	-	0
+0x4593e0	8	constant loaded by code	(uncompared function)+fees+native-libraries+vaults	-	0
+0x459540	8	text, referenced	(uncompared function)+consensus	-	0
 0x4599a0	8	constant loaded by code	8 owners	-	0
 0x459fa4	4	text, length from a slice	15 owners	-	0
+0x45a144	4	text, referenced	5 owners	-	0
+0x45a158	4	text, length from a slice	7 owners	-	0
+0x4679d0	4	binary data, referenced	11 owners	-	0
+0x4679d4	4	binary data, referenced	8 owners	-	0
+0x4679d8	4	binary data, referenced	8 owners	-	0
 0x5f3d49	50	text, referenced	action-dispatch	RE-010-node115-venue-name-handlers	1
 0x5f3d7b	36	text, referenced	action-dispatch	RE-010-node115-venue-name-handlers	1
 0x5f3d9f	45	text, referenced	action-dispatch	RE-010-node115-venue-name-handlers	1
@@ -19,6 +28,8 @@ start	size	kind	owners	compared_in	equal
 0x60e8f0	16	constant loaded by code	(uncompared function)	-	0
 0x60e900	4	constant loaded by code	(uncompared function)	-	0
 0x60e904	19	text, referenced	(uncompared function)	-	0
+0x60e917	28	text, referenced	(uncompared function)	-	0
+0x60e933	28	text, referenced	(uncompared function)	-	0
 0x60ea56	15	text, referenced	(uncompared function)	-	0
 0x60ea65	16	constant loaded by code	(uncompared function)	-	0
 0x6167d7	16	constant loaded by code	(uncompared function)	-	0
@@ -48,6 +59,8 @@ start	size	kind	owners	compared_in	equal
 0x7c897f	16	constant loaded by code	action-dispatch	RE-010-node115-special-addresses	1
 0x7c8993	16	constant loaded by code	action-dispatch	RE-010-node115-special-addresses	1
 0x7c89a7	16	constant loaded by code	action-dispatch	RE-010-node115-special-addresses	1
+0x7d310d	11	binary data, referenced	(uncompared function)	-	0
+0x7d3118	186	binary data, referenced	(uncompared function)	-	0
 0x7d3212	43	text, referenced	11 owners	-	0
 0x7db3f4	16	constant loaded by code	(uncompared function)	-	0
 0x7db404	16	constant loaded by code	(uncompared function)	-	0
@@ -57,6 +70,7 @@ start	size	kind	owners	compared_in	equal
 0x7db443	16	constant loaded by code	(uncompared function)	-	0
 0x7db453	11	text, referenced	(uncompared function)	-	0
 0x7db45e	16	constant loaded by code	(uncompared function)	-	0
+0x915f99	1	text, referenced	(uncompared function)+action-wire+consensus+risk	-	0
 0x924f14	12	binary data, referenced	action-dispatch	RE-010-node115-dispatch-switches	1
 0x928d27	16	constant loaded by code	(uncompared function)	-	0
 0x928d37	4	constant loaded by code	(uncompared function)	-	0
@@ -67,6 +81,7 @@ start	size	kind	owners	compared_in	equal
 0x92a630	16	constant loaded by code	(uncompared function)	-	0
 0x937c0d	16	constant loaded by code	action-dispatch	RE-010-node115-batch-and-link-handlers	1
 0x937c1d	16	constant loaded by code	action-dispatch	RE-010-node115-batch-and-link-handlers	1
+0x93807d	6	text, referenced	(uncompared function)	-	0
 0x93a17d	50	text, referenced	action-dispatch	RE-010-node115-venue-name-handlers	1
 0x93a1af	36	text, referenced	action-dispatch	RE-010-node115-venue-name-handlers	1
 0x93a1d3	45	text, referenced	action-dispatch	RE-010-node115-venue-name-handlers	1
@@ -75,9 +90,31 @@ start	size	kind	owners	compared_in	equal
 0x6476678	24	panic location	7 owners	-	0
 0x64768d8	24	panic location	7 owners	-	0
 0x648b990	24	panic location	8 owners	-	0
+0x648b9a8	24	panic location	(uncompared function)+dex-registry+orderbook	-	0
+0x648b9c0	24	panic location	(uncompared function)+vaults	-	0
+0x648ba38	24	panic location	5 owners	-	0
+0x648c598	32	Rust vtable	5 owners	-	0
 0x648c5f8	32	Rust vtable	9 owners	-	0
+0x6493a00	24	panic location	(uncompared function)+assets	-	0
 0x6493b30	24	panic location	9 owners	-	0
+0x649c4f8	32	string slices	(uncompared function)	-	0
+0x649c520	32	string slices	(uncompared function)	-	0
+0x649c548	32	string slices	(uncompared function)	-	0
+0x649c570	32	string slices	(uncompared function)	-	0
+0x649c598	32	string slices	(uncompared function)	-	0
+0x649c5c0	32	string slices	(uncompared function)	-	0
+0x649c5e8	32	string slices	(uncompared function)	-	0
+0x649c610	32	string slices	(uncompared function)	-	0
+0x649c638	32	string slices	(uncompared function)	-	0
+0x649c660	32	string slices	(uncompared function)	-	0
+0x649c688	32	string slices	(uncompared function)	-	0
+0x649c6b0	32	string slices	(uncompared function)	-	0
+0x649c6d8	32	string slices	(uncompared function)	-	0
+0x649c700	32	string slices	(uncompared function)	-	0
+0x649c728	32	string slices	(uncompared function)	-	0
 0x64a3718	24	panic location	7 owners	-	0
 0x64a3eb8	24	panic location	8 owners	-	0
 0x64aa698	40	Rust vtable	(uncompared function)+action-dispatch+fees	-	0
 0x64aa6c0	24	panic location	6 owners	-	0
+0x64b6678	32	string slices	(uncompared function)	-	0
+0x64b66a0	32	string slices	(uncompared function)	-	0

@@ -242,6 +242,7 @@ def flags_arith(cpu, kind, a, b, bits):
         r = {'and': a & b, 'or': a | b, 'xor': a ^ b}[kind] & mask
         cpu.cf = cpu.of = False
     cpu.zf, cpu.sf = r == 0, bool(r >> top & 1)
+    cpu.pf = bin(r & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
     return r
 
 
@@ -257,6 +258,8 @@ def condition(cpu, cc):
     if c == 'a': return not (cpu.cf or cpu.zf)
     if c == 's': return cpu.sf
     if c == 'ns': return not cpu.sf
+    if c == 'p': return cpu.pf
+    if c == 'np': return not cpu.pf
     if c == 'l': return cpu.sf != cpu.of
     if c == 'ge': return cpu.sf == cpu.of
     if c == 'le': return cpu.zf or cpu.sf != cpu.of
@@ -350,6 +353,12 @@ def decode(image, va):
         _, reg, rm = read_modrm(cur, rex)
         return mk('mov' if b != 0x8d else 'lea', lambda nxt: mov_fn(b, reg, operand(rm, nxt), w))
     if b == 0x90:
+        if rexb:
+            def f(cpu, w=w):
+                mask = (1 << w) - 1
+                a, b_val = cpu.r[0] & mask, cpu.r[8] & mask
+                cpu.r[0], cpu.r[8] = b_val, a
+            return fin('xchg r8, rax' if w == 64 else 'xchg r8d, eax', f)
         return fin('nop', lambda cpu: None)
     if 0xb8 <= b <= 0xbf:
         n = (b & 7) | rexb
@@ -497,6 +506,7 @@ def shift_fn(sub, opnd, imm, bits):
         v = get(cpu, bits)
         r = (v << imm) & ((1 << bits) - 1) if sub == 4 else v >> imm
         cpu.zf, cpu.sf = r == 0, bool(r >> (bits - 1) & 1)
+        cpu.pf = bin(r & 0xFF).count("1") % 2 == 0
         put(cpu, r, bits)
     return f
 
@@ -586,7 +596,7 @@ class Cpu:
     def __init__(self, image, alloc_fail=(), lock_initial=None):
         self.image, self.mem = image, Memory(image)
         self.r, self.x = [0] * 16, [0] * 16
-        self.cf = self.zf = self.sf = self.of = False
+        self.cf = self.zf = self.sf = self.of = self.pf = False
         self.pc = 0
         self.heap = HEAP_BASE
         self.alloc_count, self.alloc_fail = 0, set(alloc_fail)

@@ -1,0 +1,81 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11390 #3929: functions of node #115 from the sysroot-residual-census harness at other codegen-unit counts",
+  "issues": "#11390, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "hl_dql_bin-u10": {
+   "manifest": "../RE-002-node115-sysroot-residual-census/harnesses/rsc5_dequemap_l/Cargo.toml",
+   "package": "hl_dql_bin",
+   "target": "hl_dql_bin",
+   "cargo": [
+    "--bin",
+    "hl_dql_bin",
+    "--config",
+    "profile.release.package.hl_dql_bin.codegen-units=10",
+    "--config",
+    "profile.release.package.hl_dql_lib.codegen-units=10"
+   ],
+   "own_units": 10
+  },
+  "hl_v1_bin-u2": {
+   "manifest": "../RE-002-node115-sysroot-residual-census/harnesses/rsc5_nearfix_rv1/Cargo.toml",
+   "package": "hl_v1_bin",
+   "target": "hl_v1_bin",
+   "cargo": [
+    "--bin",
+    "hl_v1_bin",
+    "--config",
+    "profile.release.package.hl_v1_bin.codegen-units=2",
+    "--config",
+    "profile.release.package.hl_v1a_lib.codegen-units=2",
+    "--config",
+    "profile.release.package.hl_v1s_lib.codegen-units=2"
+   ],
+   "own_units": 2
+  }
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN91_\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24f1e20",
+  "^_ZN96_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone13clone_subtree17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x245bab0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_ZN4core3ptr294drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$core\\.\\.cmp\\.\\.Reverse\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.VecDeque\\$LT\\$\\$LP\\$alloc\\.\\.string\\.\\.String\\$C\\$alloc\\.\\.string\\.\\.String\\$RP\\$\\$GT\\$\\$C\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$alloc\\.\\.string\\.\\.String\\$C\\$alloc\\.\\.string\\.\\.String\\$GT\\$\\$GT\\$\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23078b0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_ZN5alloc7raw_vec20RawVecInner\\$LT\\$A\\$GT\\$7reserve21do_reserve_and_handle17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^memmove(\\.llvm\\.\\d+)?$": "memmove",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN4core4iter6traits8iterator8Iterator8try_fold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x50f2fd0",
+  "^_ZN4core3ops8function5impls79_\\$LT\\$impl\\$u20\\$core\\.\\.ops\\.\\.function\\.\\.FnMut\\$LT\\$A\\$GT\\$\\$u20\\$for\\$u20\\$\\$RF\\$mut\\$u20\\$F\\$GT\\$8call_mut17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x561ad60",
+  "^_ZN4core3ptr636drop_in_place\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.VecDeque\\$LT\\$\\$LP\\$u64\\$C\\$core\\.\\.result\\.\\.Result\\$LT\\$\\$LP\\$\\$LP\\$core\\.\\.option\\.\\.Option\\$LT\\$u64\\$GT\\$\\$C\\$\\$LP\\$\\$u5b\\$u64\\$u3b\\$\\$u20\\$4\\$u5d\\$\\$C\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$u64\\$GT\\$\\$RP\\$\\$C\\$\\$LP\\$\\$u5b\\$u64\\$u3b\\$\\$u20\\$2\\$u5d\\$\\$C\\$core\\.\\.option\\.\\.Option\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$u5b\\$u8\\$u3b\\$\\$u20\\$32\\$u5d\\$\\$GT\\$\\$GT\\$\\$RP\\$\\$C\\$\\$u5b\\$u64\\$u3b\\$\\$u20\\$11\\$u5d\\$\\$RP\\$\\$C\\$\\$u5b\\$u64\\$u3b\\$\\$u20\\$2\\$u5d\\$\\$RP\\$\\$C\\$\\$LP\\$core\\.\\.option\\.\\.Option\\$LT\\$u64\\$GT\\$\\$C\\$\\$LP\\$\\$u5b\\$u64\\$u3b\\$\\$u20\\$4\\$u5d\\$\\$C\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$u64\\$GT\\$\\$RP\\$\\$C\\$\\$LP\\$\\$u5b\\$u64\\$u3b\\$\\$u20\\$2\\$u5d\\$\\$C\\$core\\.\\.option\\.\\.Option\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$u5b\\$u8\\$u3b\\$\\$u20\\$32\\$u5d\\$\\$GT\\$\\$GT\\$\\$RP\\$\\$C\\$\\$u5b\\$u64\\$u3b\\$\\$u20\\$11\\$u5d\\$\\$RP\\$\\$GT\\$\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57daf60"
+ },
+ "cases": [
+  {
+   "address": "0x2321f50",
+   "build": "hl_v1_bin-u2",
+   "symbol": "^_ZN67_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<T,A> as core::clone::Clone>::clone",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x58473f0",
+   "build": "hl_dql_bin-u10",
+   "symbol": "^_ZN91_\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::collections::vec_deque::VecDeque<T,A> as core::clone::Clone>::clone",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x584c4c0",
+   "build": "hl_dql_bin-u10",
+   "symbol": "^_ZN91_\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::collections::vec_deque::VecDeque<T,A> as core::clone::Clone>::clone",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

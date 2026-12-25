@@ -1,0 +1,66 @@
++ p=research/work-items/RE-007-node115-risk-deficit-scan
++ for f in "$p" "$p"/{linked-fold,linked-extension,cleanup-paths}
++ tail -1
++ sha256sum -c research/work-items/RE-007-node115-risk-deficit-scan/MANIFEST.sha256
+tests/test_risk_deficit_scan_115.py: OK
++ for f in "$p" "$p"/{linked-fold,linked-extension,cleanup-paths}
++ tail -1
++ sha256sum -c research/work-items/RE-007-node115-risk-deficit-scan/linked-fold/MANIFEST.sha256
+research/work-items/RE-007-node115-risk-deficit-scan/linked-fold/tests.log: OK
++ for f in "$p" "$p"/{linked-fold,linked-extension,cleanup-paths}
++ sha256sum -c research/work-items/RE-007-node115-risk-deficit-scan/linked-extension/MANIFEST.sha256
++ tail -1
+research/work-items/RE-007-node115-risk-deficit-scan/linked-extension/tests.log: OK
++ for f in "$p" "$p"/{linked-fold,linked-extension,cleanup-paths}
++ sha256sum -c research/work-items/RE-007-node115-risk-deficit-scan/cleanup-paths/MANIFEST.sha256
++ tail -1
+research/work-items/RE-007-node115-risk-deficit-scan/cleanup-paths/result.json: OK
++ sha256sum artifacts/node/115/hl-node work/mrscan1/release/recon work/mrscan2/release/recon
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+98dc823fe04fce5da5798233d6f62f3acb4277ee8c194c27f57db7e352dc01fc  work/mrscan1/release/recon
+98dc823fe04fce5da5798233d6f62f3acb4277ee8c194c27f57db7e352dc01fc  work/mrscan2/release/recon
++ sha256sum work/mr25a/release/recon work/mr25b/release/recon
+864d4ea4ffc1f5355f9f4d1236d1d5e7f61c22a60d392ef4c577cf17a2d21c69  work/mr25a/release/recon
+864d4ea4ffc1f5355f9f4d1236d1d5e7f61c22a60d392ef4c577cf17a2d21c69  work/mr25b/release/recon
++ for x in linked-fold/scan linked-extension/extend
++ python3 -B research/work-items/RE-007-node115-risk-deficit-scan/linked-fold/scan.py work/mrscan1/release/recon work/mrscan2/release/recon
++ cmp - research/work-items/RE-007-node115-risk-deficit-scan/linked-fold/result.json
++ for x in linked-fold/scan linked-extension/extend
++ python3 -B research/work-items/RE-007-node115-risk-deficit-scan/linked-extension/extend.py work/mrscan1/release/recon work/mrscan2/release/recon
++ cmp - research/work-items/RE-007-node115-risk-deficit-scan/linked-extension/result.json
++ for x in 'mrscan1 original' 'mr25a current'
++ set -- mrscan1 original
++ python3 -B research/work-items/RE-007-node115-risk-deficit-scan/linked-extension/metadata.py work/mrscan1/release/recon
++ cmp - research/work-items/RE-007-node115-risk-deficit-scan/linked-extension/original.json
++ for x in 'mrscan1 original' 'mr25a current'
++ set -- mr25a current
++ cmp - research/work-items/RE-007-node115-risk-deficit-scan/linked-extension/current.json
++ python3 -B research/work-items/RE-007-node115-risk-deficit-scan/linked-extension/metadata.py work/mr25a/release/recon
++ python3 -B research/work-items/RE-007-node115-risk-deficit-scan/linked-extension/layout.py work/mr25a/release/recon work/mr25b/release/recon
++ cmp - research/work-items/RE-007-node115-risk-deficit-scan/linked-extension/layout.json
++ cmp - research/work-items/RE-007-node115-risk-deficit-scan/cleanup-paths/result.json
++ python3 -B research/work-items/RE-007-node115-risk-deficit-scan/cleanup-paths/paths.py work/mr25a/release/recon work/mr25b/release/recon
+passed
++ p=research/work-items/RE-007-node115-risk-deficit-scan
++ python3 -B research/work-items/RE-007-node115-risk-deficit-scan/sized-drop/drop.py work/mr25a/release/recon work/mr25b/release/recon
++ cmp - research/work-items/RE-007-node115-risk-deficit-scan/sized-drop/result.json
++ CARGO_NET_OFFLINE=true
++ python3 -B -m unittest -v -k committed -k records -k corrupted -k threshold -k target tests/test_risk_deficit_rows_115.py tests/test_risk_deficit_scan_115.py
+test_committed_bodies_compare_with_target (tests.test_risk_deficit_rows_115.DeficitRows115Test.test_committed_bodies_compare_with_target) ... ok
+test_corrupted_body_is_rejected (tests.test_risk_deficit_rows_115.DeficitRows115Test.test_corrupted_body_is_rejected)
+Flipping the last unmasked byte (verify.py flips the first) stops each window qualifying. ... ok
+test_records_bind_target_windows_and_owners (tests.test_risk_deficit_rows_115.DeficitRows115Test.test_records_bind_target_windows_and_owners) ... ok
+test_threshold_and_tag_in_target (tests.test_risk_deficit_rows_115.DeficitRows115Test.test_threshold_and_tag_in_target)
+The 64-row threshold and the i64::MIN tag the model tests rely on are in the target bytes. ... ok
+test_committed_bodies_compare_with_target (tests.test_risk_deficit_scan_115.DeficitScan115Test.test_committed_bodies_compare_with_target) ... ok
+test_corrupted_body_is_rejected (tests.test_risk_deficit_scan_115.DeficitScan115Test.test_corrupted_body_is_rejected)
+Flipping the last unmasked byte (verify.py flips the first) stops each window qualifying. ... ok
+test_records_bind_target_and_windows (tests.test_risk_deficit_scan_115.DeficitScan115Test.test_records_bind_target_and_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.370s
+
+OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+864d4ea4ffc1f5355f9f4d1236d1d5e7f61c22a60d392ef4c577cf17a2d21c69  work/mr25a/release/recon
+864d4ea4ffc1f5355f9f4d1236d1d5e7f61c22a60d392ef4c577cf17a2d21c69  work/mr25b/release/recon

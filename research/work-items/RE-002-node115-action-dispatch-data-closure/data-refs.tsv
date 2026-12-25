@@ -1,16 +1,25 @@
 start	size	kind	equal	owners	users
-0x450170	16	constant loaded by code	16	19 owners	5
+0x450170	16	constant loaded by code	16	19 owners	6
 0x450d20	16	constant loaded by code	16	(uncompared function)+action-dispatch+rust-std	1
 0x450f10	16	constant loaded by code	0	(uncompared function)+action-dispatch+assets+orderbook	1
 0x450f20	16	constant loaded by code	0	(uncompared function)+action-dispatch	1
 0x451050	16	constant loaded by code	0	action-dispatch	1
-0x451210	16	constant loaded by code	16	19 owners	5
+0x451210	16	constant loaded by code	16	19 owners	6
 0x4518f0	16	constant loaded by code	0	(uncompared function)+action-dispatch+assets+exchange	1
 0x453800	16	constant loaded by code	16	(uncompared function)+action-dispatch+rust-std+vendored-crates	1
 0x4543c0	16	constant loaded by code	0	(uncompared function)+action-dispatch+fees	1
 0x458ca8	8	relative string table	0	action-dispatch	1
-0x4599a0	8	constant loaded by code	0	8 owners	5
+0x459058	8	constant loaded by code	0	(uncompared function)+staking	1
+0x4592f0	8	constant loaded by code	0	(uncompared function)	3
+0x4593e0	8	constant loaded by code	0	(uncompared function)+fees+native-libraries+vaults	1
+0x459540	8	text, referenced	0	(uncompared function)+consensus	1
+0x4599a0	8	constant loaded by code	0	8 owners	6
 0x459fa4	4	text, length from a slice	4	15 owners	1
+0x45a144	4	text, referenced	4	5 owners	1
+0x45a158	4	text, length from a slice	4	7 owners	1
+0x4679d0	4	binary data, referenced	0	11 owners	5
+0x4679d4	4	binary data, referenced	0	8 owners	1
+0x4679d8	4	binary data, referenced	0	8 owners	1
 0x5f270c	16	jump table	0	action-dispatch	1
 0x5f3d49	50	text, referenced	0	action-dispatch	1
 0x5f3d7b	36	text, referenced	0	action-dispatch	1
@@ -27,6 +36,8 @@ start	size	kind	equal	owners	users
 0x60e8f0	16	constant loaded by code	0	(uncompared function)	1
 0x60e900	4	constant loaded by code	0	(uncompared function)	1
 0x60e904	19	text, referenced	0	(uncompared function)	1
+0x60e917	28	text, referenced	0	(uncompared function)	1
+0x60e933	28	text, referenced	0	(uncompared function)	1
 0x60ea56	15	text, referenced	0	(uncompared function)	1
 0x60ea65	16	constant loaded by code	0	(uncompared function)	1
 0x6167d7	16	constant loaded by code	0	(uncompared function)	1
@@ -59,7 +70,9 @@ start	size	kind	equal	owners	users
 0x7c897f	16	constant loaded by code	0	action-dispatch	1
 0x7c8993	16	constant loaded by code	0	action-dispatch	1
 0x7c89a7	16	constant loaded by code	0	action-dispatch	1
-0x7d3212	43	text, referenced	0	11 owners	2
+0x7d310d	11	binary data, referenced	0	(uncompared function)	1
+0x7d3118	186	binary data, referenced	0	(uncompared function)	1
+0x7d3212	43	text, referenced	0	11 owners	3
 0x7db3f4	16	constant loaded by code	0	(uncompared function)	1
 0x7db404	16	constant loaded by code	0	(uncompared function)	1
 0x7db418	16	constant loaded by code	0	(uncompared function)	1
@@ -68,10 +81,12 @@ start	size	kind	equal	owners	users
 0x7db443	16	constant loaded by code	0	(uncompared function)	1
 0x7db453	11	text, referenced	0	(uncompared function)	1
 0x7db45e	16	constant loaded by code	0	(uncompared function)	1
+0x914de4	60	jump table	0	(uncompared function)	1
 0x914eb8	368	jump table	0	(uncompared function)	1
 0x915028	368	jump table	0	(uncompared function)	1
 0x915b34	368	jump table	0	(uncompared function)	1
 0x915ca4	368	jump table	0	(uncompared function)	1
+0x915f99	1	text, referenced	1	(uncompared function)+action-wire+consensus+risk	1
 0x91d8dc	96	jump table	0	action-dispatch	1
 0x924f14	12	binary data, referenced	0	action-dispatch	4
 0x92671c	368	jump table	0	action-dispatch	1
@@ -91,6 +106,7 @@ start	size	kind	equal	owners	users
 0x92a630	16	constant loaded by code	0	(uncompared function)	2
 0x937c0d	16	constant loaded by code	0	action-dispatch	2
 0x937c1d	16	constant loaded by code	0	action-dispatch	2
+0x93807d	6	text, referenced	0	(uncompared function)	1
 0x9386b8	16	jump table	0	action-dispatch	1
 0x9386c8	16	jump table	0	action-dispatch	1
 0x93a17d	50	text, referenced	0	action-dispatch	2
@@ -102,9 +118,31 @@ start	size	kind	equal	owners	users
 0x6476678	24	panic location	0	7 owners	1
 0x64768d8	24	panic location	0	7 owners	3
 0x648b990	24	panic location	0	8 owners	2
-0x648c5f8	32	Rust vtable	0	9 owners	2
-0x6493b30	24	panic location	0	9 owners	285
+0x648b9a8	24	panic location	0	(uncompared function)+dex-registry+orderbook	1
+0x648b9c0	24	panic location	0	(uncompared function)+vaults	1
+0x648ba38	24	panic location	0	5 owners	1
+0x648c598	32	Rust vtable	0	5 owners	1
+0x648c5f8	32	Rust vtable	0	9 owners	3
+0x6493a00	24	panic location	0	(uncompared function)+assets	1
+0x6493b30	24	panic location	0	9 owners	288
+0x649c4f8	32	string slices	0	(uncompared function)	1
+0x649c520	32	string slices	0	(uncompared function)	1
+0x649c548	32	string slices	0	(uncompared function)	1
+0x649c570	32	string slices	0	(uncompared function)	1
+0x649c598	32	string slices	0	(uncompared function)	1
+0x649c5c0	32	string slices	0	(uncompared function)	1
+0x649c5e8	32	string slices	0	(uncompared function)	1
+0x649c610	32	string slices	0	(uncompared function)	1
+0x649c638	32	string slices	0	(uncompared function)	1
+0x649c660	32	string slices	0	(uncompared function)	1
+0x649c688	32	string slices	0	(uncompared function)	1
+0x649c6b0	32	string slices	0	(uncompared function)	1
+0x649c6d8	32	string slices	0	(uncompared function)	1
+0x649c700	32	string slices	0	(uncompared function)	1
+0x649c728	32	string slices	0	(uncompared function)	1
 0x64a3718	24	panic location	24	7 owners	1
 0x64a3eb8	24	panic location	24	8 owners	10
-0x64aa698	40	Rust vtable	0	(uncompared function)+action-dispatch+fees	18
-0x64aa6c0	24	panic location	0	6 owners	18
+0x64aa698	40	Rust vtable	0	(uncompared function)+action-dispatch+fees	20
+0x64aa6c0	24	panic location	0	6 owners	20
+0x64b6678	32	string slices	0	(uncompared function)	1
+0x64b66a0	32	string slices	0	(uncompared function)	1

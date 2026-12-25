@@ -7,12 +7,12 @@
 5. Every B closure-body row is listed in closure-bodies.tsv and its caller chain holds:
    the body's only caller is the shim, the shim's only caller the helper, the helper's only caller the
    origin, and the origin is a counted row.
-6. Negative controls: dropping one B seed or shifting a C row must fail checks 1 or 3; a wrong shim
+6. Negative controls: dropping the B row named as the caller of a C private-callee row, or shifting a C row must fail checks 1 or 3; a wrong shim
    or origin must fail the closure chain.
 7. Every C typed-callee row is listed in typed-callees.tsv: its only caller is the listed counted row, its panic
    Locations are all /rustc/ ones, and GNU objdump plus readelf show it calling the listed callee directly or
-   through a .got slot; the callee is a registered window with a component and no dependency tag. Controls: a
-   callee moved by 0x10 and an unlisted function are rejected.
+   through a .got slot; the callee is a registered window with a component and no dependency tag. Controls, on the
+   first listed function whether or not it is registered by now: it is accepted as listed, and a callee moved by 0x10 and an unlisted function are rejected.
 """
 import collections, csv, json, re, subprocess, sys
 from pathlib import Path
@@ -102,7 +102,8 @@ def main():
     if {k: summary[k] for k in recount} != recount:
         bad.append(('summary differs', recount))
     controls = {}
-    seed = next(r for r in rows if r['set'] == 'B' and r['rule'] == 'own-location')
+    held = {int(r['note'], 16) for r in rows if r['set'] == 'C' and r['rule'].startswith('private-callee')}
+    seed = next(r for r in rows if r['set'] == 'B' and int(r['start_va'], 16) in held)
     dropped = [r for r in rows if r is not seed]
     controls['drop_one_B_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
     c = next(r for r in rows if r['set'] == 'C')
@@ -111,8 +112,9 @@ def main():
     body, shim, helper, origin = closures()[0]
     controls['closure_wrong_shim_rejected'] = not chain_ok(callers, body, shim + 0x10, helper, origin)
     controls['closure_wrong_origin_rejected'] = not chain_ok(callers, body, shim, helper, origin + 0x10)
-    t = next(r for r in rows if r['rule'].startswith('typed-callee'))
-    tva, tend = int(t['start_va'], 16), int(t['end_va'], 16)
+    tva = min(TYPED)   # a listed function stays usable here after it is registered and becomes an A row
+    tend = F.by[tva][1]
+    controls['typed_listed_accepted'] = typed_ok(tva, tend, callers, F, TYPED, REG)
     controls['typed_wrong_callee_rejected'] = not typed_ok(tva, tend, callers, F, TYPED, REG, wrong=0x10)
     controls['typed_unlisted_rejected'] = not typed_ok(tva, tend, callers, F, {}, REG)
     out = {'rows': len(rows), 'counted': recount, 'failures': bad[:20], 'failure_count': len(bad), 'negative_controls': controls}

@@ -152,6 +152,21 @@ mod tests {
         read(text).err().expect("must be rejected")
     }
 
+    /// 0x21d57a0 and 0x21d5a80 of #115 name an array of length 2 for a price row that is too short.
+    #[test]
+    fn global_prices_are_arrays_of_two() {
+        let action = |row: &str| {
+            format!(r#"{{"type":"SetGlobalAction","pxs":[{row}],"externalPerpPxs":[],"usdtUsdcPx":null,"nativePx":null}}"#)
+        };
+        let Ok(Action::SetGlobal(set)) = read(&action(r#"["1.5",null]"#)) else {
+            panic!("a price and a missing price")
+        };
+        let [first, second] = &set.pxs.0[0].0;
+        assert_eq!((first.as_ref().map(|p| p.0.as_str()), second.is_none()), (Some("1.5"), true));
+        assert_eq!(error(&action(r#"["1.5"]"#)), "invalid length 1, expected an array of length 2");
+        assert!(error(&action(r#"["1.5",null,null]"#)).starts_with("invalid length 3"));
+    }
+
     #[test]
     fn cancels_take_short_and_long_keys_and_no_others() {
         for row in [r#"{"a":7,"o":9}"#, r#"{"asset":7,"oid":9}"#] {
@@ -190,6 +205,28 @@ mod tests {
         };
         assert!(matches!(&action.modifies.0[0].oid, OidOrCloid::Cloid(id) if id.0 .0 == [0xab; 16]));
         assert!(error(&order("5", "0.000000001")).contains("too many decimals"));
+    }
+
+    #[test]
+    fn order_builder_without_sub_builder_shares_decodes() {
+        // The signed builder body omits `s` when shares are empty
+        // (action-wire Builder), so the JSON form with only `b`/`f`
+        // must decode the same as an explicit empty `s`.
+        let user = format!("0x{}", "11".repeat(20));
+        for builder in [
+            format!(r#"{{"b":"{user}","f":10}}"#),
+            format!(r#"{{"b":"{user}","f":10,"s":[]}}"#),
+        ] {
+            let text = format!(
+                r#"{{"type":"order","orders":[{{"a":1,"b":true,"p":"2.5","s":"1","r":true,"t":{{"trigger":{{"isMarket":true,"triggerPx":"2.4","tpsl":"sl"}}}}}}],"grouping":"normalTpsl","builder":{builder}}}"#
+            );
+            let Ok(Action::Order(action)) = read(&text) else {
+                panic!("{text}")
+            };
+            let info = action.builder.expect("builder present");
+            assert_eq!(info.f.0, 10);
+            assert!(info.s.is_empty());
+        }
     }
 
     #[test]

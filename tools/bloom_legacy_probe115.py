@@ -113,8 +113,10 @@ class Machine(base.Machine):
         return res
 
     def cond(self, code, va):
-        if code == 10 or code == 11:
-            fail(f"parity condition at {va:#x}")
+        if code in (10, 11):
+            if getattr(self, "pf", None) is None:
+                fail(f"parity flag read without a defining instruction at {va:#x}")
+            return self.pf if code == 10 else not self.pf
         if code >= 12:
             lt = self.sf != self.of
             return {12: lt, 13: not lt, 14: lt or self.zf, 15: not (lt or self.zf)}[code]
@@ -147,13 +149,22 @@ class Machine(base.Machine):
                 fail(f"unsupported shift-by-cl form at {va:#x}")
             if count:
                 self.flags_logic(res, size)
+                if kind == 4:
+                    self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                else:
+                    self.cf = bool(a >> (count - 1) & 1) if count <= size else False
+                if count == 1:
+                    self.of = bool(res >> (size - 1)) != self.cf if kind == 4 else bool(a >> (size - 1))
+                else:
+                    self.of = None
             self.put(f["rm"], size, res, f, va)
             return nxt
         if op == 0x69:
             mask = (1 << size) - 1
             b = self.get(f["rm"], size, f, va)
             self.set_reg(f["reg"], size, (b * (f["imm"] & mask)) & mask, f)
-            self.of = None
+            full = (b - (1 << size) if b >> (size - 1) else b) * f["imm"]
+            self.cf = self.of = not -(1 << (size - 1)) <= full < 1 << (size - 1)
             return nxt
         if op == 0x88:
             self.put(f["rm"], 8, self.reg(f["reg"], 8, f), f, va)

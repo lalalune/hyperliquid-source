@@ -392,9 +392,9 @@ def va_offset(secs, va, size, executable=False):
     # (size=True reads one byte) the caller never named as ints.
     require(type(va) is int and type(size) is int and va >= 0 and size > 0,
             'invalid address or size')
-    matches = [s for s in secs if s['type'] != 8 and s['flags'] & 2
+    matches = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2
                and s['address'] <= va and va + size <= s['address'] + s['size']
-               and (not executable or s['flags'] & 4)]
+               and (not executable or s.get('flags', 2) & 4)]
     require(len(matches) == 1, 'address lacks one file-backed section')
     s = matches[0]
     return s['offset'] + va - s['address']

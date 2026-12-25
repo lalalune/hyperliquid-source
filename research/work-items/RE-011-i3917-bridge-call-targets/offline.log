@@ -1,0 +1,7 @@
+$ python3 -B research/work-items/RE-011-i3917-bridge-call-targets/verify.py
+370 counted functions; the decoder and objdump agree on the code targets of each
+functions by number of constants that only objdump shows: {1: 3, 2: 3, 10: 5, 15: 5}
+code: 1014 targets, {'counted': 101, 'no FDE': 1, 'window': 912}, 2 imported symbols
+data: .data 7 addresses inside a registered window
+data: .data.rel.ro 163 addresses inside a registered window
+data: .rodata 439 addresses inside a registered window

@@ -34,15 +34,18 @@ Consumers (all in the same binary, bound to the same artifact digest):
 The model implements apply/serialize for the built-in scalar and enum
 types.  Nested-struct (types 21/22) and shared-ptr (type 26) entries
 carry a custom parse std::function; the model reports them as such
-instead of guessing a scalar write.  Type 13 (wal_compression) parses
-through the runtime-built .bss name registry 0x6507120, whose names are
-not recoverable from the static file, so the model accepts its integer
-value only.
+instead of guessing a scalar write.  Type 13 (wal_compression) is a
+name lookup in the .bss registry 0x6507120, whose names are pinned by
+RE-001-enum-registries-115: parse helper 0x60be400 compares size then
+memcmp and stores one byte on a hit, with no integer fallback, and the
+serialize case 0x60bb1c0 looks the stored byte up in reverse.
 """
 
 if __package__:
+    from . import enum_registries_115 as enum_registries
     from . import find_family_merge_115 as parsers, serializer_115
 else:
+    import enum_registries_115 as enum_registries
     import find_family_merge_115 as parsers
     import serializer_115
 
@@ -326,14 +329,18 @@ def apply(options, name, value):
                     "enum value out of range")
         _store_offset(_map_fields(options, map_name), offset, v)
         return ("OK", True, f"enum value {v}")
-    if type_ == 13:  # wal_compression: .bss registry, names not static
-        try:
-            v = int(value, 0)
-        except ValueError:
+    if type_ == 13:  # wal_compression: .bss registry 0x6507120
+        # 0x60bf2ea calls 0x60be400, a name lookup only. A miss
+        # returns 0 (0x60be53e), so 0x60bf070 falls through to the
+        # "Error parsing:" status at 0x60bf460 with nothing stored:
+        # an integer spelling such as "2" is a miss like any other.
+        v = (enum_registries.parse(type_, value)
+             if type(value) is str else None)
+        if v is None:
             return (f"Error parsing: {name}={value}", False,
-                    "type-13 names live in the runtime-built registry")
+                    "name not in the type-13 registry")
         _store_offset(_map_fields(options, map_name), offset, v)
-        return ("OK", True, "type-13 integer value")
+        return ("OK", True, f"enum {value}={v}")
     if type_ in _STRUCT_TYPES or type_ in _CUSTOM_TYPES:
         return ("OK", False,
                 f"type {type_}: custom parse std::function; "
@@ -362,9 +369,28 @@ def serialize(options, name):
     if type_ in INTEGER_PARSERS:
         return emit_integer(type_, value)
     if type_ == 9:
+        # Kind 9 of 0x60ba600 is the backslash-escaped copy
+        # (escape_copy 0x61d0f30, modelled in serializer_115):
+        # newline, carriage return, '#', ':' and '\\' are
+        # escaped, every other byte is copied raw. Returning
+        # the stored string unchanged left e.g. a db_log_dir
+        # of "C:\\logs" or a wal_dir containing '#' unescaped,
+        # which the OPTIONS-file writer never emits.
+        if type(value) is bytes:
+            return serializer_115.escape_copy(value).decode("latin-1")
+        if type(value) is str:
+            return "".join(
+                {"\n": "\\n", "\r": "\\r", "#": "\\#",
+                 ":": "\\:", "\\": "\\\\"}.get(ch, ch)
+                for ch in value)
         return value
     if type_ == 10:
         return repr(value)
+    if type_ == 13:
+        # 0x60bb1c7 loads the stored byte (movzbl) and 0x60bb1ec
+        # scans the registry for it; no match returns false at
+        # 0x60ba648 without writing a value.
+        return enum_registries.serialize(type_, value)
     if type_ == 18:
         names = {v: k for k, v in ENUM_MAPS[enum_map].items()}
         return names.get(value, str(value))

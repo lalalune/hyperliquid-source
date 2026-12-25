@@ -100,15 +100,42 @@ def main():
     n += check("capacity reset to 0", reg.capacity == 0)
     n += check("vec_ptr reset to the dangling pointer 8", reg.vec_ptr == DANGLING_PTR)
     n += check("count reset to 0", reg.count == 0)
-    n += check("guard incremented to 1 after drain", reg.guard == 1)
+    # 0x5ca5410 sets the guard to -1 before the empty-count exit, so the
+    # inc at 0x5ca549b stores 0 at 0x5ca54c9.
+    n += check("guard back to 0 after drain", reg.guard == 0)
     n += check("array freed", reg.freed is True)
 
-    # --- guard panics: registration after drain, and re-entrant registration.
+    # --- a drained registry accepts registrations and drains again.
+    n += check("registration after drain succeeds",
+               reg.register_dtor("D", lambda t: seen.append(("D", t)))[0]
+               == "slow-path" and reg.capacity == 4 and reg.freed is False)
+    n += check("second drain runs the new entry",
+               [t for _, t in reg.run_dtors()] == ["D"]
+               and seen[-1] == ("D", "D") and reg.guard == 0)
+
+    # --- capacity 0: 0x5ca5477/0x5ca5481 skip the free, guard = 0.
+    empty = DtorRegistry()
+    n += check("empty drain makes no calls", empty.run_dtors() == [])
+    n += check("empty drain frees nothing", empty.freed is False)
+    n += check("empty drain leaves guard 0", empty.guard == 0)
+
+    # --- a dtor may register: the guard is 0 across the call (0x5ca544d).
+    nested = DtorRegistry()
+    nested.register_dtor("outer", lambda t: nested.register_dtor(
+        "inner", lambda u: None))
+    n += check("dtor-registered entry drains in the same run",
+               [t for _, t in nested.run_dtors()] == ["outer", "inner"])
+
+    # --- 0x5ca545c re-checks the guard after every dtor call.
+    dirty = DtorRegistry()
+    dirty.register_dtor("G", lambda t: setattr(dirty, "guard", 1))
     try:
-        reg.register_dtor("D", lambda t: None)
-        n += check("registration after drain panics", False)
-    except RegistrationPanic:
-        n += check("registration after drain panics", True)
+        dirty.run_dtors()
+        n += check("non-zero guard after a dtor panics", False)
+    except RunnerPanic:
+        n += check("non-zero guard after a dtor panics", True)
+
+    # --- guard panics: re-entrant registration, runner entry.
     reg2 = DtorRegistry()
     reg2.guard = -1  # registration in progress
     try:
@@ -116,7 +143,7 @@ def main():
         n += check("re-entrant registration panics", False)
     except RegistrationPanic:
         n += check("re-entrant registration panics", True)
-    reg2.guard = 1  # runner already ran
+    reg2.guard = 1  # any non-zero guard
     try:
         reg2.run_dtors()
         n += check("runner with guard != 0 panics", False)
@@ -129,6 +156,14 @@ def main():
     n += check("guard alloc refcount 1", g.refcount == 1)
     n += check("guard alloc second field 1", g.second == 1)
     n += check("guard alloc epoch from the global counter", g.epoch == 1)
+    # 0x5c9d230/0x5c9d234: cmp $0xffffffffffffffff,%rax; je 5c9d2aa panics on UINT64_MAX.
+    max_epoch = [(1 << 64) - 1]
+    try:
+        GuardObject.alloc(max_epoch)
+        n += check("guard alloc panics on UINT64_MAX epoch overflow", False)
+    except RegistrationPanic:
+        n += check("guard alloc panics on UINT64_MAX epoch overflow",
+                   max_epoch == [(1 << 64) - 1])
     n += check("guard alloc string empty", g.string_first_byte == 0)
     g.use()
     n += check("guard use bumps the refcount", g.refcount == 2)
@@ -174,11 +209,18 @@ def main():
                icb.inner_counter_callback(counter, lambda: fired2.append(True)) is True
                and fired2 == [True])
     ic2 = TlsObject(0x08)  # state 0, not 1
+    # 0x26a0575/0x26a057b: always sets state=2 and returns cleanly without reading counter.
+    ic2_counter = [1]
+    n += check("inner-counter with old state != 1 marks dropped and returns False",
+               ic2.inner_counter_callback(ic2_counter, lambda: None) is False
+               and ic2.state == 2 and ic2_counter == [1])
+    ic3 = TlsObject(0x08)
+    ic3.state = 1
     try:
-        ic2.inner_counter_callback([1], lambda: None)
-        n += check("inner-counter with old state != 1 panics", False)
+        ic3.inner_counter_callback([0], lambda: None)
+        n += check("inner-counter underflow at 0 panics", False)
     except RegistrationPanic:
-        n += check("inner-counter with old state != 1 panics", True)
+        n += check("inner-counter underflow at 0 panics", ic3.state == 2)
 
     # --- census constants match the evidence packet.
     here = os.path.dirname(__file__)

@@ -2,17 +2,33 @@
 
 A better body may replace a packet's row. The replacement counts only when it
 keeps the replaced row as prior_candidate, over the same complete extent, target
-body and owner, and its own stored body passes the registry comparison: every
+body and owner (or the owner from which
+RE-001-node115-four-list-owner-moves moved this window), and its own stored body passes the registry comparison: every
 byte without a relocation mask, every byte outside it with one.
 """
 import hashlib
 import json
+import re
+import runpy
 import sys
 from pathlib import Path
 
 NODE = "artifacts/node/115/hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SAME = ("id", "target", "start", "end", "target_body_sha256", "component", "dependency")
+
+
+OWNER = ("component", "dependency")
+MOVES = Path(__file__).absolute().parents[1] / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"
+_before = []
+
+
+def owner_moved(prior, row):
+    """Whether that packet moved this window, from the owner of `prior` to the owner of `row`."""
+    if not _before:
+        _before.append(runpy.run_path(str(MOVES))["before"])
+    old, = _before[0]([row])
+    return old is not row and all(prior.get(key) == old.get(key) for key in OWNER)
 
 
 def require(ok, message):
@@ -41,8 +57,10 @@ class ReplacedRows:
             value = value[key]
         return value
 
-    def chain(self, row):
-        """The row, then each row it replaced, newest first. Reads no target bytes."""
+    def chain(self, row, same=SAME):
+        """The row, then each row it replaced, newest first. Reads no target bytes.
+
+        `same` names the fields every replacement must keep."""
         while True:
             yield row
             prior = row.get("prior_candidate")
@@ -51,9 +69,13 @@ class ReplacedRows:
             if set(prior) == {"path", "pointer"}:
                 prior = self.record(prior)
             # Some packets keep only the fields that changed.
-            prior = {**{k: v for k, v in row.items() if k != "prior_candidate"}, **prior}
-            for key in SAME:
-                require(prior.get(key) == row.get(key), f"{row['id']}: replaced row has another {key}")
+            kept = {k: v for k, v in row.items() if k != "prior_candidate"}
+            if prior.get("component", row["component"]) != row["component"]:
+                kept.pop("dependency", None)  # the tag belongs to the new owner
+            prior = {**kept, **prior}
+            moved = owner_moved(prior, row)
+            for key in same:
+                require(prior.get(key) == row.get(key) or moved and key in OWNER, f"{row['id']}: replaced row has another {key}")
             row = prior
 
     def compare(self, row):
@@ -89,10 +111,25 @@ class ReplacedRows:
         require(result["relocation_qualified"], name + ": body differs from the target")
         return result
 
-    def pinned(self, row, matches):
+    def pinned(self, row, matches, same=SAME):
         """The first row in the chain that matches; every row above it must pass the comparison."""
-        for old in self.chain(row):
+        for old in self.chain(row, same):
             if matches(old):
                 return old
             self.compare(old)
         raise AssertionError(row["id"] + ": the pinned row is neither registered nor kept as a prior candidate")
+
+
+def unfilled(row):
+    """The row as it was before relocation packets filled its fields from node #115, or the row itself.
+
+    A `-relocations-final` or `-relocations-waveN` packet changes nothing but the relocation fields of the registered body and keeps
+    the row it replaced, over the same window, target body and owner. The packet's own test recomputes the filled body.
+    """
+    while re.search(r"-relocations-(final|wave\d+)/comparison\.json$", row.get("evidence", "")) and "prior_candidate" in row:
+        prior = row["prior_candidate"]
+        moved = owner_moved(prior, row)
+        for key in SAME:
+            require(prior.get(key) == row.get(key) or moved and key in OWNER, f"{row['id']}: replaced row has another {key}")
+        row = prior
+    return row

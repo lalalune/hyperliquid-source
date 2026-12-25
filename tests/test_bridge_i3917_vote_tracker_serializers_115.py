@@ -7,10 +7,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3917-bridge-vote-tracker-serializers"
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 
 from byte_progress import compare, load_registry
 from elf_index import sections
+from replaced_rows import ReplacedRows
 from verify_packets import parse_manifest, resolved
 
 TRACKERS = {"withdrawal_row104_a", "withdrawal_row104_b", "validator_set_row48_a", "validator_set_row48_b", "deposit_row136"}
@@ -139,7 +140,8 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
             self.assertNotEqual(c["bytes"], end - start, name)
 
     def test_registered_windows(self):
-        reg = dict((w["id"], w) for w in load_registry(ROOT)["windows"])
+        registry = load_registry(ROOT)
+        reg, chain = dict((w["id"], w) for w in registry["windows"]), ReplacedRows(ROOT, registry)
         # RE-011 relocations wave 1 re-points some of these windows at its own placed.bin; it
         # snapshots the replaced source in previous.json, which must be this packet build.
         wave1 = ROOT / "research/work-items/RE-011-i3917-bridge-relocations-wave1"
@@ -150,7 +152,9 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
             # The tracker writers moved to l1-shared: RE-001-node115-raw-signature-tracker-owner.
             self.assertEqual((w["start"], w["end"], w["component"]), (start, end, "l1-shared" if name in TRACKERS else "bridge"))
             self.assertNotIn("dependency", w)
-            if w["relocations"]["path"] == rel + "/records.json":
+            # RE-011-i3917-bridge-relocations-final filled the rows that this packet or wave 1 had left with open fields.
+            w = chain.pinned(w, lambda old: (old.get("relocations") or {}).get("path") == rel + "/records.json" or old["source"]["path"].startswith(wave1.relative_to(ROOT).as_posix()))
+            if (w.get("relocations") or {}).get("path") == rel + "/records.json":
                 self.assertEqual(w["relocations"]["pointer"], ["probe", name, "relocations"])
                 continue
             p = prev[wid]

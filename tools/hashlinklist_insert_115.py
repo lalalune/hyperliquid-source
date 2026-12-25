@@ -54,6 +54,11 @@ _K4 = 0x1F67B3B7A4A44072
 _EMPTY_HASH = 0x5342C3010FE1DD04
 
 
+def _is_null_qword(value):
+    # 0x605fa19 / 0x605fa97 / 0x605fac1 / 0x605fbb0 / 0x5fceff8: test %reg,%reg; je.
+    return value is None or (type(value) is int and (value & MASK) == 0)
+
+
 def _exact(value, name, mask=MASK):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
@@ -448,16 +453,16 @@ class HashLinkListRep(object):
         The record's .next is set exactly as the binary sets
         *(arg2): the following chain node, or None for a fresh head.
         """
-        _require_fields('CountNode', 'IndexNode', 'M32', 'Record', '_exact', '_field', 'compare_records', 'hex_encode')
+        _require_fields('CountNode', 'IndexNode', 'M32', 'Record', '_exact', '_field', '_is_null_qword', 'compare_records', 'hex_encode')
         key = _field(record, "key")
         bucket, _tkey = self._bucket_index(key)
         buckets = _field(self, "buckets")
         head = buckets[bucket]
-        if head is None:
+        if _is_null_qword(head):
             record.next = None
             buckets[bucket] = record
             return ("empty-bucket", bucket)
-        if isinstance(head, Record) and _field(head, "next") is None:
+        if isinstance(head, Record) and _is_null_qword(_field(head, "next")):
             # Second insert into a bare-head bucket: wrap it in a
             # 0x10-byte count node (count 1), then fall through.
             head = CountNode(head, 1)
@@ -480,14 +485,14 @@ class HashLinkListRep(object):
                          if log_wrapped >= (1 << 31) else log_wrapped)
         if log_threshold > 0 and head_count == log_threshold:
             log_sink = _field(self, "log_sink")
-            if log_sink is not None:
+            if not _is_null_qword(log_sink):
                 log_sink(bucket, head_count,
                               hex_encode(key, uppercase=True))
         if head_count == convert_threshold:
             # 0x605fb8d..0x605fba8: 32-bit dword increment into IndexNode+0x08.
             index = IndexNode((head_count + 1) & M32)
             node = _field(head, "next")
-            while node is not None:
+            while not _is_null_qword(node):
                 index.insert(node)
                 node = _field(node, "next")
             index.insert(record)
@@ -500,7 +505,7 @@ class HashLinkListRep(object):
         # the end when the chain runs out.
         prev = None
         cur = _field(head, "next")
-        while cur is not None:
+        while not _is_null_qword(cur):
             if compare_records(_field(cur, "key"), key) >= 0:
                 break
             prev = cur

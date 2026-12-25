@@ -15,6 +15,7 @@ use bridge::Bridge2State;
 use clearinghouse::spot_clearinghouse::{
     SpotBalance, SpotClearinghouse, SpotTokenSpec, TokenGenesis,
 };
+use bridge::state_rmp::StateR;
 use evm::{EvmAccountRecord, EvmStateAdapter};
 use global_constants::ChainName;
 use node115_base::bucket_guard::BucketGuard;
@@ -29,6 +30,7 @@ use node115_orderbook::twap_advance::{Moment, Order as TwapOrder, QueueEntry};
 use node115_orderbook::Books;
 use node115_orderbook::trigger::{Tpsl, TriggerBook, TriggerCondition, TriggerOrder};
 use node115_staking::delegation::DelegationState;
+use node115_staking::end_block::RewardCycle;
 use node115_staking::jailing::JailingTime;
 use node115_staking::link_staking_state::Link;
 use node115_staking::validator_lifecycle::ValidatorLifecycleState;
@@ -39,16 +41,23 @@ use node115_staking::withdrawal_queue::{
 use crate::block_actions::ReplayLedger;
 use crate::agents::Agents;
 use crate::bridge_ledger;
+use crate::cum_ledger::Coverage;
 use crate::delegation;
 use crate::epochs::EpochTracker;
-use crate::global_votes::Freeze;
+use crate::global_votes::{DisabledNodes, Freeze};
+use crate::hardfork::HardforkStart;
 use crate::l1_validators::L1Validators;
-use crate::perp_ledger::PerpLedger;
+use crate::l1_to_evm::L1ToEvm;
+use crate::global_prices::PriceLedger;
+use crate::l1_votes::{L1Votes, Outcomes};
+use crate::perp_ledger::{OiCaps, PerpLedger};
 use crate::fee_tiers::FeeTiers;
 use crate::funding::Funding;
 use crate::schedule_cancel::{self, Tracker};
 use crate::trades::{ReferralLinks, Trading};
 use crate::spot_send::TokenIds;
+use crate::staking_rewards;
+use crate::state_start::Started;
 use crate::sub_accounts::SubAccounts;
 use crate::user_vaults::Vaults;
 use crate::multi_sig_users::MultiSigUsers;
@@ -101,7 +110,7 @@ pub(crate) struct Ledgers {
     /// Liquidation orders built so far. Their local oids count up from one.
     pub bole_orders: u64,
     pub bridge: Bridge2State,
-    /// Its `lt_hashes` is not maintained by the adapter and is not stored.
+    /// Its hashes are not stored; decoding computes them again.
     pub evm: EvmStateAdapter,
     pub replay: ReplayLedger,
     pub perps: PerpLedger,
@@ -118,6 +127,7 @@ pub(crate) struct Ledgers {
     pub referrals: referral_code::State,
     pub referral_links: ReferralLinks,
     pub claims: crate::block_actions::Claims,
+    pub coverage: Coverage,
     pub staking_links: BTreeMap<Address, Link>,
     /// Exchange +0xb78. Disabling trading leaves the relationship intact.
     pub restricted: BTreeSet<Address>,
@@ -142,6 +152,20 @@ pub(crate) struct Ledgers {
     pub quote_tokens: Option<QuoteTokenState>,
     /// The last height of the chain, and the votes on it.
     pub freeze: Freeze,
+    pub hardfork: HardforkStart,
+    /// The validators and node IPs that a vote disabled.
+    pub disabled_nodes: DisabledNodes,
+    pub deployment: Option<crate::perp_deploy::Deployment>,
+    /// `validator_l1_vote_tracker`. `None` until a state gives it.
+    pub l1_votes: Option<L1Votes>,
+    /// `None` until a state gives them.
+    pub outcomes: Option<Outcomes>,
+    /// When stakers get rewards, and what is left to pay them.
+    pub rewards: RewardCycle,
+    /// What fills the queues of the EVM. `None` until a state gives it.
+    pub l1_to_evm: Option<L1ToEvm>,
+    /// Set if the state came from a #115 state file, of which this has a part.
+    pub started: Option<Started>,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -449,6 +473,7 @@ impl Ledgers {
             referrals: referral_code::State::default(),
             referral_links: ReferralLinks::default(),
             claims: Default::default(),
+            coverage: Coverage::genesis(),
             staking_links: BTreeMap::new(),
             restricted: BTreeSet::new(),
             agents: Agents::new(),
@@ -462,6 +487,14 @@ impl Ledgers {
             multi_sig: MultiSigUsers::default(),
             quote_tokens: None,
             freeze: Freeze::default(),
+            hardfork: HardforkStart::default(),
+            disabled_nodes: DisabledNodes::default(),
+            deployment: None,
+            l1_votes: None,
+            outcomes: None,
+            rewards: RewardCycle::default(),
+            l1_to_evm: None,
+            started: None,
         }
     }
 
@@ -601,8 +634,37 @@ impl Ledgers {
                 keys
             },
             self.freeze.encode(),
+            crate::perp_deploy::Deployment::encode(self.deployment.as_ref()),
+            self.disabled_nodes.encode(),
+            L1Votes::encode(self.l1_votes.as_ref()),
+            crate::perp_deploy::Deployment::encode_tokens(self.deployment.as_ref()),
+            {
+                let mut out = Vec::new();
+                put(&mut out, (self.freeze.withdrawals_stopped, crate::global_votes::pair(&self.bridge.r)));
+                out
+            },
+            self.hardfork.encode(),
+            self.perps.oi_caps.encode(),
         ];
-        while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
+        let zeros = |bytes: &Vec<u8>| bytes.iter().all(|&byte| byte == 0);
+        let halted = self.perps.encode_halted();
+        // No file at all is the state before the first block, which counts every move.
+        let last = [
+            Outcomes::encode(self.outcomes.as_ref()),
+            staking_rewards::encode(&self.rewards),
+            L1ToEvm::encode(self.l1_to_evm.as_ref()),
+            self.perps.prices.encode(),
+            Started::encode(self.started.as_ref()),
+        ];
+        if !sections.iter().chain(&last).chain([&halted]).all(zeros) {
+            sections.push(self.coverage.encode());
+            sections.extend(last);
+            // Whether rows are recorded has two bytes, so that a file cut by one is refused. It is set in
+            // the state before the first block, so it is no reason to write a file.
+            sections.push(u16::from(self.coverage.rows).to_le_bytes().into());
+            sections.push(halted);
+        }
+        while sections.last().is_some_and(zeros) {
             sections.pop();
         }
         sections.concat()
@@ -613,7 +675,7 @@ impl Ledgers {
             return Ok(Self::new(chain));
         }
         let mut input = bytes;
-        let mut out = Self::new(chain);
+        let mut out = Self { coverage: Coverage::default(), ..Self::new(chain) };
         let input = &mut input;
         let queue = &mut out.withdrawals;
         queue.user_balances = take::<Amounts>(input)?.into_iter().collect();
@@ -812,6 +874,53 @@ impl Ledgers {
         if !input.is_empty() {
             out.freeze = Freeze::decode(input)?;
         }
+        if !input.is_empty() {
+            out.deployment = crate::perp_deploy::Deployment::decode(input, chain, &out.perps, &out.spot)?;
+        }
+        if !input.is_empty() {
+            out.disabled_nodes = DisabledNodes::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.l1_votes = L1Votes::decode(input)?;
+        }
+        if !input.is_empty() {
+            crate::perp_deploy::Deployment::decode_tokens(out.deployment.as_mut(), input, &out.spot)?;
+        }
+        if !input.is_empty() {
+            let (stopped, reserve): (bool, Option<(u64, u64)>) = take(input)?;
+            out.freeze.withdrawals_stopped = stopped;
+            out.bridge.r = reserve.map_or(StateR::B, |(i, a)| StateR::C { i, a });
+        }
+        if !input.is_empty() {
+            out.hardfork = HardforkStart::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.oi_caps = OiCaps::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.coverage = Coverage::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.outcomes = Outcomes::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.rewards = staking_rewards::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.l1_to_evm = L1ToEvm::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.prices = PriceLedger::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.started = Started::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.coverage.rows = take::<[u8; 2]>(input)? == [1, 0];
+        }
+        if !input.is_empty() {
+            out.perps.decode_halted(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -961,6 +1070,15 @@ mod tests {
             first_enabled: [(2, [0x40; 12]), (3, [0x41; 12])].into(),
         });
         l.freeze = Freeze::sample();
+        l.hardfork = HardforkStart { freezes: 172, height: 173 };
+        l.coverage.unpriced = [[98; 20]].into();
+        l.disabled_nodes.validators = [[93; 20]].into();
+        l.disabled_nodes.ips = [[94, 95, 96, 97].into(), [94, 95, 96, 98].into()].into();
+        l.l1_votes = Some(L1Votes::sample());
+        l.l1_to_evm = Some(L1ToEvm::sample());
+        l.bridge.r = StateR::C { i: 95, a: 96 };
+        l.outcomes = Some(Outcomes::sample());
+        l.rewards = staking_rewards::sample();
         l
     }
 
@@ -1087,9 +1205,80 @@ mod tests {
         Ledgers { quote_tokens: None, ..without_bridge_statistics() }
     }
 
+    /// The state before the start of a hardfork was stored.
+    fn without_hardforks() -> Ledgers {
+        Ledgers { hardfork: HardforkStart::default(), ..without_oi_caps() }
+    }
+
+    /// The state before it was stored for whom `cumLedger` is right.
+    fn without_coverage() -> Ledgers {
+        Ledgers { coverage: Coverage::default(), ..without_outcomes() }
+    }
+
+    /// The state before outcomes were stored.
+    fn without_outcomes() -> Ledgers {
+        Ledgers { outcomes: None, ..without_rewards() }
+    }
+
+    /// The state before rewards of stakers were stored.
+    fn without_rewards() -> Ledgers {
+        Ledgers { rewards: RewardCycle::default(), ..without_l1_to_evm() }
+    }
+
+    /// The state before the queues of the EVM were stored.
+    fn without_l1_to_evm() -> Ledgers {
+        Ledgers { l1_to_evm: None, ..without_prices() }
+    }
+
+    /// The state before moves of 0 cents were recorded.
+    fn without_rows() -> Ledgers {
+        let mut ledgers = without_halts();
+        ledgers.coverage.rows = false;
+        ledgers
+    }
+
+    /// The state before halted markets of the main DEX were stored.
+    fn without_halts() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.perps.halted.clear();
+        ledgers
+    }
+
+    /// The state before votes of the L1 were stored.
+    fn without_l1_votes() -> Ledgers {
+        Ledgers { l1_votes: None, ..without_withdrawal_votes() }
+    }
+
+    /// The state before the times of prices were stored.
+    fn without_prices() -> Ledgers {
+        let mut ledgers = without_rows();
+        ledgers.perps.prices = PriceLedger::default();
+        ledgers
+    }
+
+    /// The state before markets at their open interest cap were stored.
+    fn without_oi_caps() -> Ledgers {
+        let mut ledgers = without_coverage();
+        ledgers.perps.oi_caps = OiCaps::default();
+        ledgers
+    }
+
+    /// The state before disabled nodes were stored.
+    fn without_disabled_nodes() -> Ledgers {
+        Ledgers { disabled_nodes: DisabledNodes::default(), ..without_l1_votes() }
+    }
+
     /// The state before votes on the freeze height were stored.
     fn without_freeze() -> Ledgers {
-        Ledgers { freeze: Freeze::default(), ..full() }
+        Ledgers { freeze: Freeze::default(), ..without_disabled_nodes() }
+    }
+
+    /// The state before votes on `withdraw3` were stored.
+    fn without_withdrawal_votes() -> Ledgers {
+        let mut ledgers = without_hardforks();
+        ledgers.freeze.withdrawals_stopped = false;
+        ledgers.bridge.r = StateR::B;
+        ledgers
     }
 
     /// The state before the statistics of deposit votes were stored.
@@ -1097,7 +1286,7 @@ mod tests {
         let mut ledgers = without_freeze();
         let (bridge, empty) = (&mut ledgers.bridge, bridge_ledger::empty(CHAIN));
         (bridge.dvp, bridge.dvs, bridge.lfd) = (empty.dvp, empty.dvs, empty.lfd);
-        (bridge.dvpd, bridge.eth_id_to_deposit_votes.hsc_i) = (0.0, 0.0);
+        (bridge.dvpd, bridge.eth_id_to_deposit_votes.hsc_i) = (empty.dvpd, 0.0);
         ledgers
     }
 
@@ -1187,7 +1376,7 @@ mod tests {
             Book::from_open_orders(BookKind::Perp, None, rows, &mut NoopOverflowSink).unwrap()
         };
         let entry = |l: &Ledgers| l.books.get(&0).unwrap().get_order_by_cloid(&user, [7; 16]).map(|o| o.oid);
-        let mut l = Ledgers::new(CHAIN);
+        let mut l = Ledgers { coverage: Coverage::default(), ..Ledgers::new(CHAIN) };
         *l.books.entry_or_default(0) = placed();
         assert_eq!(entry(&l), Some(101));
         // Rows are stored best bid first (101, 100), so they alone imply 100.
@@ -1285,6 +1474,7 @@ mod tests {
         assert_eq!(after.begin_block, before.begin_block);
         assert_eq!((&after.delegations, &after.validators), (&before.delegations, &before.validators));
         assert_eq!(after.epochs.encode(), before.epochs.encode());
+        assert_eq!(after.rewards, before.rewards);
         assert_eq!(after.scheduled_cancels, before.scheduled_cancels);
         assert_eq!(after.l1_validators, before.l1_validators);
         assert_eq!(after.withdraw_fee, before.withdraw_fee);
@@ -1296,6 +1486,8 @@ mod tests {
         assert_eq!(after.token_ids, before.token_ids);
         assert_eq!(after.settings, before.settings);
         assert_eq!(after.agents, before.agents);
+        assert_eq!(after.coverage, before.coverage);
+        assert_eq!(after.l1_to_evm, before.l1_to_evm);
         assert_eq!(after.evm.account_count(), 5);
         assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
@@ -1342,6 +1534,18 @@ mod tests {
             without_quote_tokens(),
             without_bridge_statistics(),
             without_freeze(),
+            without_disabled_nodes(),
+            without_l1_votes(),
+            without_withdrawal_votes(),
+            without_hardforks(),
+            without_oi_caps(),
+            without_coverage(),
+            without_outcomes(),
+            without_rewards(),
+            without_l1_to_evm(),
+            without_prices(),
+            without_rows(),
+            without_halts(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

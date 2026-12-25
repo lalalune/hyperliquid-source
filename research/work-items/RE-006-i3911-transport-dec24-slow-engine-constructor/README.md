@@ -1,5 +1,7 @@
 # RE-006 #3911 · Slow ABCI engine constructor, 0x5649680 (1,899 B)
 
+Owner: `abci`, not transport. The transport function inventory ([reassigned.tsv](../RE-012-node115-transport-function-inventory/reassigned.tsv)) assigns `0x5649680` to abci: it is the slow ABCI engine builder reached through slot `0x64ebc98` and references `SlowAbciThreadPool::new` and `compute_write/spawn_slow_abci_driver_apply_block`; the `net_utils` lock code is inlined. Reassigned by the transport lead on 2026-12-24.
+
 Transport, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
 Static comparison only. Neither the capture nor the probe is run. No gate change.

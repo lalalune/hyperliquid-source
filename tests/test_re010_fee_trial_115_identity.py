@@ -54,7 +54,7 @@ def synthetic_elf(rela_entries=None):
     struct.pack_into('<HHH', header, 58, 64, len(sections), len(sections) - 1)
     table = b''.join(
         struct.pack('<IIQQQQIIQQ', noff, typ, flags, addr, off, size,
-                    0, 0, 1, 0)
+                    4 if typ == 11 else 0, 0, 1, 0)  # .dynsym links to .dynstr
         for noff, typ, flags, addr, off, size in sections)
     return bytes(header) + body + table
 
@@ -137,7 +137,7 @@ class PacketIdentity(unittest.TestCase):
 
 class SectionAndDigestIdentity(unittest.TestCase):
     SEC = {'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0x200,
-           'flags': 4}
+           'flags': 6}
 
     def test_file_offset_positive_and_aliases(self):
         self.assertEqual(subject.file_offset([self.SEC], 0x10ff, 1, True),

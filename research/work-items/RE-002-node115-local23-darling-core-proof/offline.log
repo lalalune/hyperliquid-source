@@ -1,0 +1,11 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+body 2543 aef7a6c09320b3c7efe1f40c4069c6ae4b1e48565210657330e37ef4ff09124a
+lsda-prefix 220 3d17c199bda19455b8e76f5b606f7de97af2456b966e8de153910858c4db3220
+299df3c -> 22d9da0 clone=22b32a0 FDE=10ef0f8 LSDA=20bb00 rows=36
+0x0 Legacy arm=22da045 call=22da0c9->2988400 [22da0c1,22da0ce) pad=22da771 first-call=23013d0 nested=22da789
+0x1 Eip2930 arm=22da414 call=22da4e5->298a150 [22da4df,22da4ea) pad=22da707 first-call=2303760 nested=22da719 offsets=68,70,78
+0x2 Eip1559 arm=22da1d2 call=22da2a3->2989880 [22da29d,22da2a8) pad=22da737 first-call=23036b0 nested=22da749 offsets=78,80,88
+0x3 Eip4844 arm=22da314 call=22da3df->2989ad0 [22da3d9,22da3e4) pad=22da71f first-call=23042a0 nested=22da731
+0x4 Eip7702 arm=22da0d6 call=22da1aa->2989610 [22da1a4,22da1af) pad=22da74f first-call=230fec0 nested=22da76b
+common 22da774 rsp+2d0 -> 23013d0 resume=63f0a50
+REJECT swapped LSDA pads Eip2930 normal=[104, 112, 120] unwind=[120, 128, 136]

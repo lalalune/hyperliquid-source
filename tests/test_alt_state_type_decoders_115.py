@@ -1,12 +1,19 @@
 """Recheck the RE-008 state type decoder windows against node #115."""
 import json
 import re
+import runpy
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
+sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry
+from replaced_rows import ReplacedRows
+
 PACKET = ROOT / "research/work-items/RE-008-alt-state-type-decoders"
 SHARD = ROOT / "research/byte-windows/alt-state-type-decoders.json"
 EXTRAS = ROOT / "research/byte-windows/alt-state-type-extras.json"
@@ -46,7 +53,7 @@ class StateTypeDecoders(unittest.TestCase):
         for va, prefix in moved.items():
             self.assertEqual(original[va]["dependency"], "vendored-crates")
             self.assertTrue(original[va]["symbol"].startswith(prefix))
-        self.assertEqual([(w["start"], w["end"], w["component"], w.get("dependency")) for w in shard["windows"]],
+        self.assertEqual([(w["start"], w["end"], w["component"], w.get("dependency")) for w in before(shard["windows"])],
                          [(w["start"], w["end"], w["component"], w["dependency"]) for w in doc["windows"]])
         named = {w["start"] for w in json.loads((PACKET / "census.json").read_text(encoding="utf-8"))["windows"]}
         self.assertFalse(named & {w["start"] for w in doc["windows"]})
@@ -57,11 +64,20 @@ class StateTypeDecoders(unittest.TestCase):
                              cwd=ROOT, capture_output=True, text=True, check=False)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn(f"verified {doc['windows_total']} windows {doc['bytes_total']} bytes", run.stdout)
-        shard = json.loads(CALLEES.read_text(encoding="utf-8"))
-        self.assertEqual([(w["start"], w["end"], w["component"], w.get("dependency"), w.get("comparison_mode"))
-                          for w in shard["windows"]],
-                         [(w["start"], w["end"], w["component"], w["dependency"],
-                           None if "relocations" in w else "extent-mismatch") for w in doc["windows"]])
+        windows = {w["start"]: w for w in json.loads(CALLEES.read_text(encoding="utf-8"))["windows"]}
+        self.assertFalse(windows.keys() - {w["start"] for w in doc["windows"]})
+        registry = load_registry(ROOT)
+        registered = {w["start"]: w for w in registry["windows"]}
+        rows = ReplacedRows(ROOT, registry)
+        for w in doc["windows"]:
+            expected = (w["start"], w["end"], w["component"], w["dependency"],
+                        None if "relocations" in w else "extent-mismatch")
+            # A later packet may own a window with a better body. It keeps this row.
+            row = windows.get(w["start"]) or registered[w["start"]]
+            pred = lambda r: (r["start"], r["end"], r["component"], r.get("dependency"),
+                              r.get("comparison_mode")) == expected
+            # The newer packet may also have its own row id and owner; `pred` pins this row's.
+            rows.pinned(row, pred, same=("target", "start", "end", "target_body_sha256"))
         named = {w["start"] for name in ("census.json", "extras.json")
                  for w in json.loads((PACKET / name).read_text(encoding="utf-8"))["windows"]}
         self.assertFalse(named & {w["start"] for w in doc["windows"]})

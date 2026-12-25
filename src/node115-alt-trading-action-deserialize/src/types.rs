@@ -220,6 +220,9 @@ pub struct SubBuilder {
 pub struct OrderBuilderInfo {
     pub b: User,
     pub f: Decibps,
+    // action-wire Builder omits `s` when there are no sub-builder shares
+    // and its decoder accepts the two-field form, so `s` is optional here.
+    #[serde(default)]
     pub s: Vec<SubBuilder>,
 }
 

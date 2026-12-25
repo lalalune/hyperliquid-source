@@ -1,0 +1,22 @@
+[package]
+name = "node115_l1map_rate_payload"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+row_rate = { path = "rate" }
+row_payload = { path = "payload" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[profile.release.package.row_payload]
+codegen-units = 20
+
+[workspace]

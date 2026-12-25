@@ -1,0 +1,89 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "linker": "LLD 22.1.2, rust-lld of rustc 1.95.0",
+ "sections": {
+  ".gcc_except_table": {
+   "address_equal": true,
+   "bytes": 2900276,
+   "linked_bytes": 2900276,
+   "equal_bytes": 2900276
+  },
+  ".eh_frame_hdr": {
+   "address_equal": true,
+   "bytes": 1082516,
+   "linked_bytes": 1082516,
+   "equal_bytes": 1082516
+  },
+  ".eh_frame": {
+   "address_equal": true,
+   "bytes": 7803772,
+   "linked_bytes": 7803772,
+   "equal_bytes": 7803772
+  }
+ },
+ "input": {
+  "objects": 16,
+  "cies": 3,
+  "fdes": 135313,
+  "tables": 52682,
+  "unreferenced_tables": {
+   "rust": 3777,
+   "cpp": 1492
+  },
+  "cold_parts": 1931
+ },
+ "controls": {
+  "FDEs in plain .text order": {
+   ".gcc_except_table": {
+    "linked_bytes": 2900276,
+    "different_bytes": 0
+   },
+   ".eh_frame_hdr": {
+    "linked_bytes": 1082516,
+    "different_bytes": 4726
+   },
+   ".eh_frame": {
+    "linked_bytes": 7803772,
+    "different_bytes": 174269
+   }
+  },
+  "unreferenced tables left out": {
+   ".gcc_except_table": {
+    "linked_bytes": 2776492,
+    "different_bytes": 2670851
+   },
+   ".eh_frame_hdr": {
+    "linked_bytes": 1082516,
+    "different_bytes": 0
+   },
+   ".eh_frame": {
+    "linked_bytes": 7803772,
+    "different_bytes": 137324
+   }
+  },
+  "Rust tables without their last zero bytes": {
+   ".gcc_except_table": {
+    "linked_bytes": 2900273,
+    "different_bytes": 3
+   },
+   ".eh_frame_hdr": {
+    "linked_bytes": 1082516,
+    "different_bytes": 0
+   },
+   ".eh_frame": {
+    "linked_bytes": 7803772,
+    "different_bytes": 0
+   }
+  }
+ },
+ "bytes_by_origin_when_written": {
+  "FDE bytes compiled": 5959392,
+  "FDE bytes placeholder": 551056,
+  "FDE link fields": 1293232,
+  "table bytes: compiled": 2187877,
+  "table bytes: placeholder": 479453,
+  "table bytes: type entries, linked": 20,
+  "table bytes: unreferenced, placeholder": 116840,
+  "table bytes: zero after a Rust table": 115669
+ }
+}

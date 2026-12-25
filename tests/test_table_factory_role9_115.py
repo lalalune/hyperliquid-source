@@ -473,5 +473,28 @@ def main():
     print("all %d checks passed" % CHECKS[0])
 
 
+# 0x5db882e / 0x60db771 / 0x60db7c5 / 0x60db7eb test 64-bit pointers against 0.
+def _test_zero_pointer_qwords():
+    for zero_ptr in (0, 1 << 64):
+        sp = SharedPtr(zero_ptr, zero_ptr)
+        check(sp.is_null(), f"SharedPtr({zero_ptr:#x}) is null")
+        cp = sp.copy()
+        check(cp.is_null() and cp.ptr == 0 and cp.control == 0,
+              f"SharedPtr.copy preserves 0 null for {zero_ptr:#x}")
+        sp.release()
+        wp = WeakPtr(zero_ptr, zero_ptr)
+        check(wp.ptr == 0 and wp.control == 0,
+              f"WeakPtr({zero_ptr:#x}) treated as null")
+        src = BlockBasedTableFactory()
+        src.role_map = RoleMap({9: 0})
+        src.cache_shared = SharedPtr(zero_ptr, zero_ptr)
+        dst = copy_factory(src)
+        check(dst.holder is None, f"copy_factory skips build on {zero_ptr:#x} shared_ptr")
+        src.cache_shared = zero_ptr
+        dst2 = copy_factory(src)
+        check(dst2.holder is None, f"copy_factory skips build on {zero_ptr:#x} cache_shared")
+
+
 if __name__ == "__main__":
+    _test_zero_pointer_qwords()
     sys.exit(main())

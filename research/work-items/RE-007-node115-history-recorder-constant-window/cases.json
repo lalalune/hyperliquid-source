@@ -1,0 +1,35 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/l1/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "The 300-second history recorder, third copy: the window is a constant",
+  "issues": "#3920 #3908",
+  "notes": "**What the function does.** 0x2bfa920 is the third copy of the recorder of RE-004-i3908-p02n-history-window (0x54df000 and 0x54df490). It runs the check\n0x2bf2ed0 with a constant `false` and returns its error unchanged. Otherwise it takes the first context of the `Vec` at state +0x7c0 (`unwrap` of\n`ok_or(error 0x156)`, `l1/src/dex_registry/clearinghouses.rs:11:29`), pushes the block time (state +0x60) and a clone of the context's row `Vec` (+0x148) on the deque at +0x3d78, and pops\nentries from the front while more than 100 remain and the front time plus 300 s lies before the block time. It returns the list of the check. Callers: 0x2830710 and 0x2bdf8f0.\n\n**How it differs from the other two copies.** They call the conversion of an `f64` number of seconds (0x15ed960) and cap the result. This copy adds a constant: 300 s and 0 ns go\nstraight into chrono's addition. The other instructions, the saturating fallback at 0x4679d0 included, are those of 0x54df000. The state is the short layout.\n\n**Harness.** The harness of RE-004-i3908-p02n-history-window with one change: the sum takes whole seconds (`after(time, 300)` in the crate `harness/base`) instead of an `f64`,\nso that LLVM can fold the conversion. That shows only that the conversion was folded in this copy. Whether the node's source has a number of seconds as `f64` here too, as is likely\nfor the same function, cannot be seen.\n\n**Inferred**: all names. **Stand-ins**: the check, the context and state padding, the leg fields and the error enum (sizes and offsets observed), as in the first packet.\nThe row clone 0x3da0660 is called but not matched here.\n\n**Build devices**: `#[inline(never)]` on the recorder and the check; a second caller of the check with another flag; the deque type and its `push` in an upstream crate; 256 requested\ncodegen units for the recorder's crate, as in the first packet."
+ },
+ "bindings": {
+  "^_RNvMNtCs[0-9A-Za-z]+_17hl_i3908_p02n_bin6eventsINtB2_5StateNtB2_2A1E5checkB4_(\\.llvm\\.\\d+)?$": "0x2bf2ed0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_17hl_i3908_p02n_bin6events5L1ErrEBK_(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvXsa_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecNtCs[0-9A-Za-z]+_16hl_i3908_p02n_l14SnapENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneCs[0-9A-Za-z]+_17hl_i3908_p02n_bin(\\.llvm\\.\\d+)?$": "0x3da0660",
+  "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$4grow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x455d100",
+  "^_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x162a9a0",
+  "^_ZN6chrono5naive4date9NaiveDate8add_days17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x16290d0",
+  "^anon\\.[0-9a-f]+\\.0(\\.llvm\\.\\d+)?$": "0x4679d0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtBL_6string6StringEECs[0-9A-Za-z]+_17hl_i3908_p02n_bin(\\.llvm\\.\\d+)?$": "0x2c9f010",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x2bfa920",
+   "build": "main",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_17hl_i3908_p02n_bin6eventsINtB2_5StateNtB2_2A1E6recordB4_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "dex-registry: after the 0x2bf2ed0 check, append the block time and a clone of the first context row list (+0x148) to a history deque and drop entries older than 300 s while more than 100 remain, constant window (0x2bfa920)"
+  }
+ ]
+}

@@ -87,7 +87,11 @@ def main():
     dropped = [r for r in rows if r is not seed]
     controls['drop_one_B_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
     wrong = {va: ('VisorKind',) + x[1:] for va, x in OWN_TYPE_SERDE.items()}
-    controls['own_type_serde_wrong_type_rejected'] = any(k[0].startswith('C own-type') for k in check(rows, F, callers, wrong))
+    # The OWN_TYPE_SERDE rows may since be registered (set A); probe them as C own-type-serde rows so the control is never vacuous.
+    probe = [dict(r, set='C', rule='own-type-serde;call') if int(r['start_va'], 16) in OWN_TYPE_SERDE else r for r in rows]
+    own = lambda table: [k for k in check(probe, F, callers, table) if k[0].startswith('C own-type')]
+    controls['own_type_serde_right_type_holds'] = not own(OWN_TYPE_SERDE)
+    controls['own_type_serde_wrong_type_rejected'] = bool(own(wrong))
     c = next(r for r in rows if r['set'] == 'C')
     shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is c else r for r in rows]
     controls['shift_C_start_rejected'] = bool(check(shifted, F, callers))

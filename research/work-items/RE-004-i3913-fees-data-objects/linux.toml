@@ -1,0 +1,8 @@
+# Cross build on a host without a Linux linker or C compiler. Objects come from -Csave-temps, before any link.
+[build]
+target = "x86_64-unknown-linux-gnu"
+[target.x86_64-unknown-linux-gnu]
+linker = "/usr/bin/true"
+# Replaces the build script of tikv-jemalloc-sys (the C library is not needed); `prefixed` is the cfg that script sets.
+[target.x86_64-unknown-linux-gnu.jemalloc]
+rustc-cfg = ["prefixed"]

@@ -336,9 +336,20 @@ def test_deleted_slots_refuse():
     assert scan([KeyRecord(9, 1), KeyRecord(4, 2)], None) == 4
 
 
+def test_zero_pointer_qwords():
+    # 0x5f134dc / 0x5f13503 / 0x5f1353c / 0x5f13550 test 64-bit pointers against 0.
+    n1 = KeyRecord(7, 1)
+    n2 = KeyRecord(4, 2)
+    for zero_ptr in (0, 1 << 64):
+        assert scan([n1, n2], zero_ptr) == 4
+        assert scan([n1], LinearQuery(zero_ptr)) == 7
+        assert scan([n1], LinearQuery(ChainEntry(n2, zero_ptr))) == 7
+        assert scan([n1], HashQuery(3, [zero_ptr, zero_ptr, zero_ptr])) == 7
+        assert scan([n1], HashQuery(3, [None, HashBucket(ChainEntry(n2, zero_ptr)), None])) == 7
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
-
 if __name__ == "__main__":
     for fn in TESTS:
         fn()

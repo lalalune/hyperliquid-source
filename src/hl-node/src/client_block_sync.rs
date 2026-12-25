@@ -26,7 +26,7 @@ use std::sync::{Arc, Mutex};
 
 use bincode_fork::{ByteVec, Decode, DecoderImpl, SliceReader, standard};
 use net_utils::ClientBlocksError;
-use action_wire::user::{NamedAction, SignedAction as WireSignedAction};
+use action_wire::user::{NamedAction, SignedAction as WireSignedAction, SignedBody};
 use node_runtime::{
     error::NodeError,
     gossip_rpc::decode_client_blocks,
@@ -758,10 +758,21 @@ pub const MIN_SIGNED_ACTION_BUNDLE_BYTES: usize = 135;
 /// Decoded `#115` `SignedActionBundle` (`0x36abb10` / `0x38d8420` / `0x38d96c0`)
 /// recovered from a `Client.attachments` entry.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct DecodedClientBundle<'a> {
+pub struct DecodedClientBundle {
     pub broadcaster: [u8; 20],
     pub broadcaster_nonce: u64,
-    pub actions: Vec<WireSignedAction<'a>>,
+    /// Each action in the named MessagePack form that is signed, and its record.
+    /// The record's own `action` is empty.
+    signed: Vec<(Vec<u8>, WireSignedAction<'static>)>,
+}
+
+impl DecodedClientBundle {
+    pub fn actions(&self) -> impl Iterator<Item = WireSignedAction<'_>> {
+        self.signed.iter().map(|(action, record)| WireSignedAction {
+            action,
+            ..*record
+        })
+    }
 }
 
 /// Decoded `VERIFIED_CLIENT_PAYLOAD_TAG` (`HL115CB1`) payload view for `block_actions::plan`.
@@ -896,37 +907,41 @@ pub fn encode_signed_action_bundle(
 
 /// Decode a single `#115` `Client.attachments` payload as a `SignedActionBundle`
 /// (`0x36abb10` -> `0x1536a90` broadcaster recovery -> `0x38d8420` -> `0x38d96c0`
-/// kind 0 MessagePack action). Returns `None` on any invalid bundle, matching
-/// `#115` `0x4fad390` (`0x4fad4a6` drops non-`0x1a2` attachments).
-pub fn decode_signed_action_bundle<'a>(
-    bytes: &'a [u8],
+/// body: MessagePack, the compact order form or the packed MultiSig record). Returns
+/// `None` on any invalid bundle, matching `#115` `0x4fad390` (`0x4fad4a6` drops
+/// non-`0x1a2` attachments).
+pub fn decode_signed_action_bundle(
+    bytes: &[u8],
     curve: &node115_consensus::RecoveryContext,
-) -> Option<DecodedClientBundle<'a>> {
-    let bundle = SignedActionBundle::decode(bytes, curve, |kind, body| {
-        if kind != 0 {
-            return None;
-        }
-        NamedAction::parse(body)?;
-        Some(body)
+) -> Option<DecodedClientBundle> {
+    let bundle = SignedActionBundle::decode(bytes, curve, |form, body| {
+        // 0x38d8634 passes 1: a MultiSig is permitted here.
+        // A node writes most MessagePack bodies as arrays (0x36c5720). Signers hash the map.
+        let named = SignedBody::decode_form(form, body, true).ok()?.named()?;
+        NamedAction::parse(&named)?;
+        Some(named)
     })?;
     let broadcaster = *bundle.broadcaster();
     let broadcaster_nonce = bundle.broadcaster_nonce;
-    let actions = bundle
+    let signed = bundle
         .signed_actions
         .into_iter()
-        .map(|sa| WireSignedAction {
-            signature: sa.signature_le(),
-            vault_address: sa.vault_address(),
-            action: sa.action,
-            is_frontend: sa.is_frontend,
-            nonce: sa.nonce,
-            expires_after: sa.expires_after,
+        .map(|sa| {
+            let record = WireSignedAction {
+                signature: sa.signature_le(),
+                vault_address: sa.vault_address(),
+                action: &[],
+                is_frontend: sa.is_frontend,
+                nonce: sa.nonce,
+                expires_after: sa.expires_after,
+            };
+            (sa.action, record)
         })
         .collect();
     Some(DecodedClientBundle {
         broadcaster,
         broadcaster_nonce,
-        actions,
+        signed,
     })
 }
 

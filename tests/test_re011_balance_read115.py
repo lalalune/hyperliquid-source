@@ -115,8 +115,8 @@ class BalanceEvidenceTests(unittest.TestCase):
                 subject.selected_relocations(raw, section, wanted)
 
     def test_address_mapping_excludes_nobits_and_ambiguity(self):
-        sec = {'type': 1, 'flags': 4, 'address': 100, 'size': 10, 'offset': 200, 'name': 'text'}
-        bss = {'type': 8, 'flags': 4, 'address': 100, 'size': 10, 'offset': 0, 'name': 'bss'}
+        sec = {'type': 1, 'flags': 6, 'address': 100, 'size': 10, 'offset': 200, 'name': 'text'}
+        bss = {'type': 8, 'flags': 6, 'address': 100, 'size': 10, 'offset': 0, 'name': 'bss'}
         self.assertEqual(subject.map_offset([sec, bss], 100, 10, executable=True), (200, 'text'))
         for sections, va, size in (([bss], 100, 1), ([sec, dict(sec)], 100, 1),
                                    ([sec], 99, 1), ([sec], 109, 2), ([sec], 100, 0),

@@ -50,6 +50,11 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
         registry = byte_progress.load_registry(ROOT)
         text = next(s for s in self.mod.sections(self.target) if s["name"] == ".text")
 
+        def unwrap(w):
+            while "relocations-wave" in w.get("evidence", "") and "prior_candidate" in w:
+                w = w["prior_candidate"]
+            return w
+
         def replay():
             return self.mod.reviewed_peers(registry, self.doc, self.bodies, self.target, text)
 
@@ -59,7 +64,7 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
         changed = {0x24297A0, 0x2775CA0, 0x2DD9F30, 0x2DDEB00, 0x3016040,
                    0x18A86D0, 0x2310540, 0x26B5BA0, 0x27839F0, 0x29F2DC0, 0x2AC26C0,
                    0x2DE7590, 0x2DF04A0, 0x2DF1BD0, 0x2E02260, 0x36D25D0, 0x38EFCA0}
-        for owner in (w for w in registry["windows"] if w["start"] in changed):
+        for owner in (unwrap(w) for w in registry["windows"] if w["start"] in changed):
             for record in (owner, owner["prior_candidate"]):
                 record["source"]["offset"] += 1
                 with self.assertRaises(AssertionError):
@@ -74,7 +79,7 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
             pointer[1] = slot
 
         for address, slot in ((0x2689D40, 0), (0x38A8670, 1)):
-            owner, = [w for w in registry["windows"] if w["start"] == address]
+            owner, = [unwrap(w) for w in registry["windows"] if w["start"] == address]
             previous = owner["prior_candidate"]
             self.assertNotEqual(previous["source"]["body_sha256"], owner["source"]["body_sha256"])
             for record in (owner, previous):
@@ -94,7 +99,7 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
         self.assertEqual(len(checked), 31 + len(maint))
         self.assertEqual(sum(r["prior_sha256"] != r["compiler_sha256"] for r in comparisons), 19)
         first = comparisons[0]
-        active = next(w for w in registry["windows"] if w["id"] == first["id"])
+        active = unwrap(next(w for w in registry["windows"] if w["id"] == first["id"]))
         active["source"]["body_sha256"] = first["linked_sha256"]
         with self.assertRaises(AssertionError):
             replay()
@@ -105,7 +110,7 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
             self.assertEqual(row["comparison"]["equal_non_relocation_bytes"], 98)
             self.assertEqual(row["comparison"]["raw_equal_bytes"], 102)
             self.assertFalse(row["comparison"]["raw_equal"])
-        owner, = [w for w in registry["windows"] if w["id"] == "node115-i3929-hse-2deff30"]
+        owner, = [unwrap(w) for w in registry["windows"] if w["id"] == "node115-i3929-hse-2deff30"]
         if maint:
             owner["source"]["offset"] += 1
             with self.assertRaises(AssertionError):
@@ -121,7 +126,7 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
         changed = [r for r in checked.values() if r["source_body_sha256"] != original[r["start"]]["source_body_sha256"]]
         self.assertEqual((len(changed), len({r["start"] for r in changed})), (23, 20))
         self.assertTrue(all(not original[r["start"]]["relocation_qualified"] for r in changed))
-        owner, = [w for w in registry["windows"] if w["id"] == "node115-i3929-hse-176bce0"]
+        owner, = [unwrap(w) for w in registry["windows"] if w["id"] == "node115-i3929-hse-176bce0"]
         owner["source"]["body_sha256"] = "0" * 64
         with self.assertRaises(AssertionError):
             replay()
@@ -181,7 +186,7 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
 
     def test_staged_load_coverage(self):
         delta = self.mod.build_delta(self.doc["records"], _sha(self.bodies), _sha((PACKET / "census.json").read_bytes()))
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        bw = byte_progress.load_registry(ROOT)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         prefix = self.mod.WINDOW_PREFIX
         bw["windows"] = [w for w in bw["windows"] if not w["id"].startswith(prefix)] + delta["windows"]

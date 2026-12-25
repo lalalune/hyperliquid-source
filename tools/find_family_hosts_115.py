@@ -235,6 +235,12 @@ class OptionsMap:
     SENTINEL = object()
 
     def __init__(self, bucket_count=1):
+        # A zero/negative/non-int bucket count built a table
+        # whose first hash walk divided by it (or indexed a
+        # short bucket list); the binary's bucket array always
+        # holds at least the inline bucket.
+        if type(bucket_count) is not int or bucket_count < 1:
+            raise ValueError('bucket_count must be a positive exact int')
         self.bucket_count = bucket_count
         self.buckets = [None] * bucket_count
         self.first = None
@@ -293,7 +299,19 @@ class OptionsMap:
         nodes stay contiguous (in old-list order within a
         bucket), and re-derive every bucket's before-begin node
         from the new list order."""
-        target = self.element_count + 1
+        # _Prime_rehash_policy growth: the new bucket count is
+        # the smallest prime >= max(ceil((count + 1) /
+        # max_load_factor), bucket_count * growth_factor 2);
+        # sizing only to count + 1 shrank the table below the
+        # binary's bucket sequence (2 -> 3 instead of 2 -> 5).
+        mlf = self.max_load_factor
+        if type(mlf) not in (int, float) or not mlf > 0:
+            raise ValueError('max_load_factor must be positive')
+        need = self.element_count + 1
+        target = int(need / mlf)
+        if target * mlf < need:
+            target += 1
+        target = max(target, 2 * self.bucket_count)
         new_count = next(p for p in self.PRIMES if p >= target)
         nodes = list(self._nodes())
         groups = {}
@@ -406,6 +424,12 @@ class OptionsMap:
         sized-delete the 0x50-byte node, fixing any bucket
         pointer that pointed at it and clearing its bucket
         when it held the last node. Returns the next node."""
+        # A node that is not in this map (or None) made
+        # _predecessor return the list tail, truncating the
+        # list and decrementing the count for a node the map
+        # never held; refuse before mutating anything.
+        if not any(n is node for n in self._nodes()):
+            raise ValueError('erase_node node is not in this map')
         bucket = node.hash % self.bucket_count
         prev = self._predecessor(node)
         nxt = node.next
@@ -429,7 +453,11 @@ class OptionsMap:
         """0x5d5b300: destroy both strings of every node,
         sized-delete each 0x50-byte node, zero the buckets,
         the first node and the element count."""
-        for node in self._nodes():
+        # list(): _nodes() advances through node.next, so
+        # clearing next inside the loop stopped the walk after
+        # the first node and left every later node's strings
+        # (and link) intact.
+        for node in list(self._nodes()):
             node.key = None
             node.value = None
             node.next = None
@@ -974,7 +1002,7 @@ def kind_dispatch(out, value, node, found, str_a, str_b,
         # flags and its +0xb1 flag is the node's +0xd9 byte.
         desc = Desc(found.sub_first, found.flags,
                     found.flag_b1)
-        return entry(out, value, node, desc, str_b, str_b,
+        return entry(out, value, node, desc, str_a, str_b,
                      arg7, extra)
     if str_a == str_b:
         return node.slot_0x50(out, node, value, found, str_b,
@@ -1612,6 +1640,12 @@ class NameSet:
     SENTINEL = OptionsMap.SENTINEL
 
     def __init__(self, bucket_count=1):
+        # A zero/negative/non-int bucket count built a table
+        # whose first hash walk divided by it (or indexed a
+        # short bucket list); the binary's bucket array always
+        # holds at least the inline bucket.
+        if type(bucket_count) is not int or bucket_count < 1:
+            raise ValueError('bucket_count must be a positive exact int')
         self.bucket_count = bucket_count
         self.buckets = [None] * bucket_count
         self.first = None
@@ -1659,7 +1693,19 @@ class NameSet:
             self.bucket_count * self.max_load_factor
 
     def _rehash(self):
-        target = self.element_count + 1
+        # _Prime_rehash_policy growth: the new bucket count is
+        # the smallest prime >= max(ceil((count + 1) /
+        # max_load_factor), bucket_count * growth_factor 2);
+        # sizing only to count + 1 shrank the table below the
+        # binary's bucket sequence (2 -> 3 instead of 2 -> 5).
+        mlf = self.max_load_factor
+        if type(mlf) not in (int, float) or not mlf > 0:
+            raise ValueError('max_load_factor must be positive')
+        need = self.element_count + 1
+        target = int(need / mlf)
+        if target * mlf < need:
+            target += 1
+        target = max(target, 2 * self.bucket_count)
         new_count = next(p for p in self.PRIMES if p >= target)
         nodes = list(self._nodes())
         groups = {}
@@ -1693,9 +1739,15 @@ class NameSet:
         the bucket's before-begin node (at the list head for
         an empty bucket, the sentinel = &map.first), the
         count incremented."""
+        if type(h) is not int or not 0 <= h <= MASK64:
+            raise ValueError('hash must be an exact uint64')
         if self._need_rehash():
             self._rehash()
-            bucket = h % self.bucket_count
+        # The bucket is derived from the hash, never trusted
+        # from the caller: a stale bucket linked the node into
+        # a chain the hash walk never visits, so find_name
+        # missed a node that was in the set.
+        bucket = h % self.bucket_count
         node.hash = h
         before = self.buckets[bucket]
         if before is None:

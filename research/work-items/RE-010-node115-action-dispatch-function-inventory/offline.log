@@ -1,39 +1,32 @@
-$ git rev-parse --short HEAD
-f0f08db722
-$ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/inventory.py --write
+$ git rev-parse HEAD  (working tree: this commit plus the packet; catalogue regenerated first)
+10aff042f75a2c24e366a69ada44e4cae45e6e16
+$ python3 -B inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 704,
-   "bytes": 703209,
-   "compared": 703,
-   "raw_equal": 37,
-   "compared_bytes": 701880
+   "functions": 731,
+   "bytes": 728921,
+   "compared": 730,
+   "raw_equal": 38,
+   "compared_bytes": 727592
   },
   "C private-callee": {
-   "functions": 37,
-   "bytes": 37969,
+   "functions": 7,
+   "bytes": 11961,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "M owner-inventory": {
-   "functions": 37,
-   "bytes": 99255,
-   "compared": 0,
-   "raw_equal": 0,
-   "compared_bytes": 0
-  },
-  "library only-action-dispatch-callers": {
-   "functions": 2,
-   "bytes": 1544,
+   "functions": 25,
+   "bytes": 74736,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open only-action-dispatch-callers": {
-   "functions": 16,
-   "bytes": 38223,
+   "functions": 11,
+   "bytes": 33247,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -47,21 +40,22 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
   }
  },
  "total_function_windows": {
-  "functions": 778,
-  "bytes": 840433,
-  "compared": 703,
-  "raw_equal": 37,
-  "normalized_only": 666,
+  "functions": 763,
+  "bytes": 815618,
+  "compared": 730,
+  "raw_equal": 38,
+  "normalized_only": 692,
   "differs_outside_relocations": 0,
-  "compared_bytes": 701880
+  "compared_bytes": 727592
  }
 }
-$ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/verify.py
+[rc 0]
+$ python3 -B verify.py
 {
- "rows": 798,
+ "rows": 776,
  "counted": {
-  "functions": 778,
-  "bytes": 840433
+  "functions": 763,
+  "bytes": 815618
  },
  "failures": [],
  "failure_count": 0,
@@ -70,11 +64,12 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
   "shift_C_start_rejected": true
  }
 }
-$ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/checks.py
+[rc 0]
+$ python3 -B checks.py
 issue 3924 items
-  0x2484830 M owner-inventory | unregistered
-  0x59daa80 M owner-inventory | unregistered
-  0x59daf10 M owner-inventory | unregistered
+  0x2484830 A registered | registered action-dispatch
+  0x59daa80 A registered | registered action-dispatch
+  0x59daf10 A registered | registered action-dispatch
   0x2cf0c40 A registered | registered action-dispatch
   0x532f3a0 A registered | registered action-dispatch
   0x532ef40 A registered | registered action-dispatch
@@ -102,9 +97,9 @@ issue 3924 items
   0x2c697a0 A registered | registered action-dispatch
   0x55f52d0 A registered | registered action-dispatch
   0x55f56a0 A registered | registered action-dispatch
-  0x2bfb830 M owner-inventory | unregistered
-  0x54e2920 M owner-inventory | unregistered
-  0x54e3030 M owner-inventory | unregistered
+  0x2bfb830 A registered | registered action-dispatch
+  0x54e2920 not in inventory | registered assets
+  0x54e3030 not in inventory | registered assets
   0x273f660 M owner-inventory | unregistered
   0x534a630 M owner-inventory | unregistered
   0x5349ff0 M owner-inventory | unregistered
@@ -115,11 +110,11 @@ issue 3924 items
   0x514a080 M owner-inventory | unregistered
   0x514ac50 M owner-inventory | unregistered
   0x2bed270 M owner-inventory | unregistered
-  0x54c7b10 M owner-inventory | unregistered
-  0x54c6f10 M owner-inventory | unregistered
+  0x54c7b10 not in inventory | registered fees
+  0x54c6f10 not in inventory | registered fees
   0x2948700 M owner-inventory | unregistered
-  0x5439d70 M owner-inventory | unregistered
-  0x5439240 M owner-inventory | unregistered
+  0x5439d70 A registered | registered action-dispatch
+  0x5439240 A registered | registered action-dispatch
   0x2c33880 M owner-inventory | unregistered
   0x5577ed0 M owner-inventory | unregistered
   0x55774c0 M owner-inventory | unregistered
@@ -139,28 +134,33 @@ issue 3924 items
   0x2962aa0 not in inventory | unregistered
   0x296e2b0 not in inventory | unregistered
   0x2a2ffe0 not in inventory | unregistered
-A windows whose owners.tsv owner is not action-dispatch 56 36708
-  14 12031 ('unknown', '')
+A windows whose owners.tsv owner is not action-dispatch 67 45092
+  14 8305 ('unknown', '')
   14 5292 ('lead', 'component:abci')
-  10 6321 ('lead', 'component:exchange')
-  5 3628 ('lead', 'component:assets')
-  3 1303 ('lead', 'component:action-wire')
+  11 7110 ('lead', 'component:exchange')
+  6 4237 ('lead', 'component:action-wire')
+  6 5142 ('lead', 'component:assets')
+  5 5581 ('lead', 'component:dex-registry')
   3 1848 ('lead', 'crate:indexmap')
+  2 2115 ('lead', 'component:foundation')
   2 3072 ('lead', 'crate:serde_core')
   2 686 ('lead', 'component:orderbook')
   1 249 ('lead', 'component:node-runtime')
-  1 823 ('lead', 'component:foundation')
   1 1455 ('proved', 'sysroot:alloc')
-router-entry functions registered under another owner 23 21148
+router-entry functions registered under another owner 29 34963
   9 8727 action-wire
   5 8069 exchange
   4 2154 foundation:rust-alloc
-  1 377 staking
+  2 3596 assets
+  2 2846 staking
+  2 6134 fees
+  1 1616 bridge
   1 363 action-dispatch:rust-std
   1 290 foundation:vendored-crates
   1 691 dex-registry
   1 477 action-wire:rust-alloc
-$ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/leads.py
+[rc 0]
+$ python3 -B leads.py
 target 0x4d8e0a0
   jmp 0x50869ea ('0x5086930', 'foundation', 'vendored-crates', 'serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry')
   lea 0x45a144 b'typeMain is Uid:' 15 sites, first 0x4d8e0ea
@@ -180,11 +180,12 @@ target 0x507ac50
 target 0x2d55bf0
   call 0x2bed5bb unregistered
 target 0x44b6f90
-  call 0x44b74bf unregistered
+  call 0x44b74bf ('0x44b7020', 'action-dispatch', None, 'ApproveAgent explicit nonempty name and expiry parser (0x44b7020)')
 target 0x4dbfd70
-  call 0x54c727c unregistered
-  call 0x54c7e7c unregistered
+  call 0x54c727c ('0x54c6f10', 'fees', None, '<fees_reassess::reassess::Exchange<fees_reassess::reassess::Extended>>')
+  call 0x54c7e7c ('0x54c7b10', 'fees', None, '<fees_reassess::reassess::Exchange<fees_reassess::reassess::Plain>>::r')
 target 0x556f2c0
   call 0x51331da ('0x5133120', 'action-dispatch', None, 'Action dispatch cancel_by_cloid request wrapper (recording copy) at 0x')
 target 0x556f420
   call 0x513303a ('0x5132f80', 'action-dispatch', None, 'Action dispatch cancel_by_cloid request wrapper (timed copy) at 0x5132')
+[rc 0]

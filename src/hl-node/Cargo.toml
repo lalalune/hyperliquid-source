@@ -37,6 +37,8 @@ node115-abci = { path = "../node115-abci" }
 node115-abci-checkpoint-replay-fixture = { path = "../node115-abci-checkpoint-replay-fixture" }
 node115-locus-scalar-root = { path = "../node115-locus-scalar-root" }
 node115-assets = { path = "../node115-assets" }
+node115-token-id = { path = "../node115-token-id" }
+node115-token-name-gate = { path = "../node115-token-id/name-gate" }
 # Long-lived tasks end through the #115 supervision path (RE-012-worker-completion-115).
 node115-base = { path = "../node115-base", features = ["tokio-supervision"] }
 tokio = { version = "=1.53.1", default-features = false, features = ["rt", "rt-multi-thread", "sync", "time"] }
@@ -151,6 +153,9 @@ socket2 = "=0.6.5"
 ntl_share_l1 = { path = "../node115-risk-ntl-share/l1" }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+# Global allocator of the hl-node program (RE-002 #3929). Node #115 routes __rust_alloc to the _rjem_ copy of
+# jemalloc 5.3.0 that this version builds with these two features.
+tikv-jemallocator = { version = "=0.6.0", features = ["profiling", "stats"] }
 # Outgoing HTTPS/TLS client via OpenSSL (RE-002 #11387: adds libssl.so.3 and libcrypto.so.3).
 native-tls = "=0.2.12"
 tokio = { version = "=1.53.1", default-features = false, features = ["net", "io-util", "rt"] }
@@ -172,9 +177,9 @@ required-features = ["fault-injection"]
 [profile.release]
 opt-level = 3
 overflow-checks = true
-codegen-units = 16
-lto = false
+lto = "thin"
 panic = "unwind"
+strip = "symbols"
 
 # Keep the locked gossip config codecs buildable with an empty Cargo registry.
 [patch.crates-io]
@@ -204,19 +209,19 @@ shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
 # Offline resolution for the action dispatcher and overflow-event recorder in the node build.
 arrayvec = { path = "vendor/arrayvec-0.7.9" }
 rust_decimal = { path = "vendor/rust_decimal-1.36.0" }
-cfg-if = { path = "../net-utils/vendor/cfg-if-1.0.5" }
+cfg-if = { path = "vendor/cfg-if-1.0.4" }
 cpufeatures = { path = "../node115-db/vendor/cpufeatures-0.3.1" }
 libc = { path = "../net-utils/vendor/libc-0.2.191" }
 lock_api = { path = "../net-utils/vendor/lock_api-0.4.14" }
 parking_lot = { path = "../net-utils/vendor/parking_lot-0.12.3" }
 parking_lot_core = { path = "../net-utils/vendor/parking_lot_core-0.9.12" }
 scopeguard = { path = "../net-utils/vendor/scopeguard-1.2.0" }
-smallvec = { path = "../net-utils/vendor/smallvec-1.16.6" }
+smallvec = { path = "vendor/smallvec-1.13.2" }
 
 # Offline resolution for net-utils async transport features (async-tcp, channels, peer-stream).
 anyhow = { path = "../node115-base/vendor/anyhow-1.0.86" }
 bytes = { path = "../node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
-futures-core = { path = "../net-utils/vendor/futures-core-0.3.34" }
+futures-core = { path = "vendor/futures-core-0.3.31" }
 futures-task = { path = "../net-utils/vendor/futures-task-0.3.34" }
 futures-util = { path = "../net-utils/vendor/futures-util-0.3.31" }
 mio = { path = "../net-utils/vendor/mio-1.2.5" }
@@ -232,10 +237,14 @@ rand_core = { path = "../net-utils/vendor/rand_core-0.6.4" }
 tokio-macros = { path = "../net-utils/vendor/tokio-macros-2.7.2" }
 zerocopy = { path = "../net-utils/vendor/zerocopy-0.8.66" }
 
+# Global allocator (RE-002 #3929).
+tikv-jemallocator = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tikv-jemalloc-sys = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+
 # Native RocksDB recovery (RE-009), vendored for empty-registry offline builds.
 bindgen = { path = "../node115-db/vendor/bindgen-0.65.1" }
 bitflags = { path = "../node115-db/vendor/bitflags-1.3.2" }
-bzip2-sys = { path = "../node115-db/vendor/bzip2-sys-0.1.13+1.0.8" }
+bzip2-sys = { path = "vendor/bzip2-sys-0.1.12+1.0.8" }
 cexpr = { path = "../node115-db/vendor/cexpr-0.6.0" }
 clang-sys = { path = "../node115-db/vendor/clang-sys-1.9.1" }
 glob = { path = "../node115-db/vendor/glob-0.3.4" }
@@ -259,7 +268,7 @@ rustc-hash = { path = "../node115-db/vendor/rustc-hash-1.1.0" }
 # node115-base tokio-supervision (rustc-hash 2.1.1 beside bindgen's 1.1.0).
 rustc-hash-2-1-1 = { package = "rustc-hash", path = "../node115-base/vendor/rustc-hash-2.1.1" }
 tracing = { path = "../node115-base/vendor/tracing-0.1.41" }
-tracing-core = { path = "../node115-db/vendor/tracing-core-0.1.36" }
+tracing-core = { path = "vendor/tracing-core-0.1.34" }
 shlex-1-3-0 = { package = "shlex", path = "../node115-db/vendor/shlex-1.3.0" }
 syn-2-0-119 = { package = "syn", path = "../node115-l1-block-number-precompile/vendor/syn-2.0.119" }
 vcpkg = { path = "../node115-db/vendor/vcpkg-0.2.15" }

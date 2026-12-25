@@ -361,6 +361,33 @@ class PatternEntry:
         return _field(self, "name")
 
 
+def _shard_bits_for(hardware_concurrency):
+    """Shard-bit count chosen by 0x60716d0 (0x60716fc..0x6071713).
+
+    hardware_concurrency() returns an unsigned 32-bit dword in %eax, which
+    0x60716fc..0x6071713 compares as signed int32:
+    - int32(%eax) <= 8 (including 0x80000000..0xffffffff) -> 3 bits (8 shards).
+    - 9..0x40000000 -> smallest bits in 4..30 with (1 << bits) >= int32.
+    - 0x40000001..0x7fffffff -> 32-bit shl/jl loop never terminates;
+      raises ValueError.
+    """
+    if type(hardware_concurrency) is not int or hardware_concurrency < 0:
+        raise ValueError("hardware_concurrency must be a non-negative exact int")
+    hw32 = hardware_concurrency & 0xFFFFFFFF
+    signed = hw32 - (1 << 32) if hw32 >= 0x80000000 else hw32
+    if signed <= 8:
+        return 3
+    if signed > 0x40000000:
+        raise ValueError(
+            "hardware_concurrency %#x does not terminate in 0x6071708..0x6071713"
+            % hw32
+        )
+    bits = 4
+    while (1 << bits) < signed:
+        bits += 1
+    return bits
+
+
 class StatisticsImpl:
     """The 0x70-byte object built by ctor 0x6071a00 (from #3386)."""
 
@@ -372,7 +399,7 @@ class StatisticsImpl:
         self.name = name
         self.shared_slot = None
         self.mutex_locked = False
-        self.shard_bits = 3 if hardware_concurrency <= 8 else 4
+        self.shard_bits = _shard_bits_for(hardware_concurrency)
         self.shard_count = 1 << self.shard_bits
         self.destroyed = False
         self.deleted_size = None
@@ -387,13 +414,18 @@ class StatisticsImpl:
         self.shared_slot = None
 
 
+def _is_null_qword(value):
+    # 0x60778f4 / 0x60779e0 / 0x6077a38 / 0x6077adb: test %reg,%reg; je.
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
+
+
 def delete_object(obj):
     """The translator tail (0x6076cfb) / creator (0x6071bec) disposal:
     when the object's vtable slot 1 (deleting destructor) is
     0x6071040, call dtor 0x6070ea0 then sized delete 0x70; else
     call the virtual deleting destructor. Either way the object
     is destroyed; the size is recorded for the fast path."""
-    if obj is None:
+    if _is_null_qword(obj):
         return
     if _field(obj, "vptr") == STATISTICS_IMPL_VPTR:
         obj.destroy()
@@ -447,7 +479,7 @@ class CountedPtr:
                 self.destroyed = True
 
     def dispose(self):
-        if _field(self, "obj") is not None \
+        if not _is_null_qword(_field(self, "obj")) \
                 and not _field(self, "disposed"):
             self.disposed = True
             delete_object(_field(self, "obj"))
@@ -557,7 +589,7 @@ class RegistryMap:
         hash-bucket walk (hash, length, memcmp)."""
         if self.element_count <= LINEAR_WALK_LIMIT:
             node = self.before_begin
-            while node is not None:
+            while not _is_null_qword(node):
                 if node["key_len"] == len(key) and node["key"] == key:
                     return node
                 node = node["next_list"]
@@ -565,7 +597,7 @@ class RegistryMap:
         h = hash_bytes(key)
         bucket = h % self.bucket_count
         node = self.buckets[bucket]
-        while node is not None:
+        while not _is_null_qword(node):
             if node["hash"] == h and node["key_len"] == len(key) \
                     and node["key"] == key:
                 return node
@@ -728,7 +760,11 @@ def create_by_name(registry, name, shared_slot):
     try:
         returned = _field(found, "creator")(
             _field(found, "functor"), name, slot, err_string)
-    except Exception:
+    except BaseException:
+        # A creator that raises after installing an object has
+        # it disposed on every unwind, not only Exception
+        # subclasses: a KeyboardInterrupt/SystemExit leaked
+        # the installed object.
         left = slot.get()
         if left is not None:
             delete_object(left)

@@ -35,7 +35,7 @@ def build_delta(records, bodies_sha, census_sha):
                              body_sha256=row['source_body_sha256']),
                  evidence=evidence, relocations=dict(path=evidence, pointer=['records', index, 'relocations']))
         if va != SCHEDULE:
-            w['dependency'] = 'rust-alloc'
+            w['dependency'] = 'rust-core' if ('drop_in_place' in row['symbol'] and (row['symbol'].startswith('_ZN4core3ptr') or '_4core3ptr13drop_in_place' in row['symbol'][:64])) else 'rust-alloc'
         windows.append(w)
     return dict(windows=windows, evidence_sha256={data: bodies_sha, evidence: census_sha})
 

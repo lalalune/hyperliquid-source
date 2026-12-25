@@ -1,0 +1,59 @@
+$ python3 -B research/work-items/RE-004-i3912-perp-asset-rows-drop/rebuild.py --check
+CALLER OK: 0x4be2cc0 calls 0x4a34f10 as _RINvMsi_NtCs27gKhGdrt7L_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerINtNvXsh_NtNtCsf0s0JU0J50l_10serde_core2de5implsINtNtCslNYArtu3iFV_5alloc3vec3VecpENtB1H_11Deserialize11deserialize10VecVisitorNtNtCs738r0dF1g6E_16alt_state_decode8trackers13PerpAssetInfoEEB3D_
+OK 0x485a190 177 B, 161/161 non-relocation bytes equal, 162 raw-equal, 4 relocations
+    offset=40 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=88 destination=0x7f3b38 jump_table_entries=7
+    offset=115 destination=0x48722a0 registered=node115-w20-unattributed-b-48722a0
+    offset=163 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+OK 0x4a34f10 1969 B, 1821/1821 non-relocation bytes equal, 1828 raw-equal, 37 relocations
+    offset=134 destination=0x878850 jump_table_entries=243
+    offset=166 destination=0x64e4888 got=0x348e400 registered=node115-rmp-anynum-348e400
+    offset=200 destination=0x878bd4 jump_table_entries=18
+    offset=303 destination=0x58a8c80 registered=node115-serde-core-vis-58a8c80
+    offset=362 destination=0x487cbd0 registered=node115-w20-unattributed-b-487cbd0
+    offset=438 destination=0x58d0410 registered=node115-rmp-stdv-w15-58d0410
+    offset=508 destination=0x487cbd0 registered=node115-w20-unattributed-b-487cbd0
+    offset=898 destination=0x6497718 unchecked_data=True
+    offset=1085 destination=0x6497718 unchecked_data=True
+    offset=1201 destination=0x58cc6e0 registered=node115-rmp-stdv-w15-58cc6e0
+    offset=1447 destination=0x587e8b0 registered=node115-serde-core-vis-587e8b0
+    offset=1528 destination=0x64dfca8 got=0x16815e0 registered=node115-std-16815e0
+    offset=1550 destination=0x5879750 registered=node115-serde-core-vis-5879750
+    offset=1606 destination=0x58b13d0 registered=node115-serde-core-vis-58b13d0
+    offset=1628 destination=0x5879750 registered=node115-serde-core-vis-5879750
+    offset=1679 destination=0x48736b0 registered=node115-rmp-error-48736b0
+    offset=1799 destination=0x649a3a8 unchecked_data=True
+    offset=1805 destination=0x64df848 got=0x1681e40 registered=node115-crypto-overflow-1681e40
+    offset=1812 destination=0x649a3f0 unchecked_data=True
+    offset=1818 destination=0x64df848 got=0x1681e40 registered=node115-crypto-overflow-1681e40
+    offset=1825 destination=0x649a3c0 unchecked_data=True
+    offset=1831 destination=0x64df848 got=0x1681e40 registered=node115-crypto-overflow-1681e40
+    offset=1838 destination=0x649a3c0 unchecked_data=True
+    offset=1844 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+    offset=1853 destination=0x649a3d8 unchecked_data=True
+    offset=1859 destination=0x64df848 got=0x1681e40 registered=node115-crypto-overflow-1681e40
+    offset=1868 destination=0x649a3a8 unchecked_data=True
+    offset=1874 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+    offset=1883 destination=0x649a3f0 unchecked_data=True
+    offset=1889 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+    offset=1902 destination=0x485a190 registered=node115-i3912-direct-action-de-485a190
+    offset=1917 destination=0x485a190 registered=node115-i3912-direct-action-de-485a190
+    offset=1932 destination=0x487cbd0 registered=node115-w20-unattributed-b-487cbd0
+    offset=1940 destination=0x63f0a50 registered=None
+    offset=1951 destination=0x485a190 registered=node115-i3912-direct-action-de-485a190
+    offset=1959 destination=0x63f0a50 registered=None
+    offset=1965 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 2, "bytes": 2146, "relocations": 41}
+$ python3 -B research/work-items/RE-004-i3912-perp-asset-rows-drop/rebuild.py --negatives
+CALLER OK: 0x4be2cc0 calls 0x4a34f10 as _RINvMsi_NtCs27gKhGdrt7L_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerINtNvXsh_NtNtCsf0s0JU0J50l_10serde_core2de5implsINtNtCslNYArtu3iFV_5alloc3vec3VecpENtB1H_11Deserialize11deserialize10VecVisitorNtNtCs738r0dF1g6E_16alt_state_decode8trackers13PerpAssetInfoEEB3D_
+NEGATIVE drop for rows of SubAccount vs 0x485a190: 177 B (target 177 B), 2 non-relocation bytes differ
+NEGATIVE drop for rows of ExtraAgent vs 0x485a190: 177 B (target 177 B), 6 non-relocation bytes differ
+NEGATIVE corrupted body rejected: FAIL: 0x485a190: non-relocation differences at [0]
+$ python3 -B research/work-items/RE-004-i3912-perp-asset-rows-drop/rebuild.py --rebuild   (offset lines omitted)
+CALLER OK: 0x4be2cc0 calls 0x4a34f10 as _RINvMsi_NtCs27gKhGdrt7L_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerINtNvXsh_NtNtCsf0s0JU0J50l_10serde_core2de5implsINtNtCslNYArtu3iFV_5alloc3vec3VecpENtB1H_11Deserialize11deserialize10VecVisitorNtNtCs738r0dF1g6E_16alt_state_decode8trackers13PerpAssetInfoEEB3D_
+OK 0x485a190 177 B, 161/161 non-relocation bytes equal, 162 raw-equal, 4 relocations
+OK 0x4a34f10 1969 B, 1821/1821 non-relocation bytes equal, 1828 raw-equal, 37 relocations
+REBUILD OK: {"windows": 2, "bytes": 2146, "relocations": 41}
+$ python3 research/work-items/RE-010-i3912-direct-action-decoders/rebuild.py --build DIR
+BUILD: 81 of 82 records rebuilt equal; superseded: ['0x485a190']
+PASS: 82 Rule-H-strict #115 FDEs (54,702 B, raw-equal=51,111 B, first-party=50w/39,993 B, rule_h_withheld=64w/33,672 B)

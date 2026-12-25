@@ -21,6 +21,7 @@ use exchange::action_dispatch::set_referrer::Moment;
 use exchange::action_dispatch::sub_accounts::{self as tracker, derive_address};
 use vaults::sub_account::ExistingSubAccount;
 
+use crate::cum_ledger::{Move, Moves};
 use crate::ledgers::{Ledgers, put, take};
 use crate::trades::{Venue, main_dex};
 use crate::usd;
@@ -47,7 +48,7 @@ pub struct SubAccount {
 
 /// The rows of each owner, in the order of their creation.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct SubAccounts(BTreeMap<Address, Vec<SubAccount>>);
+pub struct SubAccounts(pub(crate) BTreeMap<Address, Vec<SubAccount>>);
 
 /// What the actions change. An error of one is a #115 tag.
 #[derive(Debug, PartialEq)]
@@ -106,6 +107,7 @@ impl SubAccounts {
         &mut self,
         venue: &mut Venue,
         spot: &mut SpotClearinghouse,
+        moves: &mut Moves,
         user: Address,
         now_ms: u64,
         request: &Request,
@@ -169,9 +171,13 @@ impl SubAccounts {
         context.cancel_volumes = std::mem::take(&mut venue.ex.open_orders.volumes);
 
         let selector = SelectorState::default();
-        let result = usd::handled(&mut accounts, state, action, user, &selector, &context, |_, result| match result {
+        let result = usd::handled(&mut accounts, state, action, user, &selector, &context, |gate, result| match result {
             HandlerResult::SubAccountCreated(address) => Ok(Some(address)),
-            HandlerResult::Success => Ok(None),
+            HandlerResult::Success => {
+                // `0x2c00c44` and `0x2c00c54`.
+                moves.extend(gate.state.user_value.iter().map(|(&who, &cents)| Move::Cents(who, cents)));
+                Ok(None)
+            }
             _ => Err(DispatchError::InvalidRows),
         });
 
@@ -269,6 +275,14 @@ pub(crate) fn info_reply(ledgers: &Ledgers, owner: &Address, dex: &str, time_ms:
         let perp = crate::clearinghouse_state::json(&ledgers.perps, account, dex, time_ms)?;
         let spot = crate::spot_state::json(&ledgers.spot.tokens, ledgers.spot.user_balances(account))?;
         Ok((perp, spot))
+    })
+}
+
+/// `info_reply` on a created DEX, which has no accounts: every sub-account has the empty clearinghouseState.
+pub(crate) fn info_reply_on_empty_dex(ledgers: &Ledgers, owner: &Address, time_ms: u64) -> Result<String, String> {
+    info_json(ledgers.sub_accounts.rows(owner), owner, "", |account| {
+        let spot = crate::spot_state::json(&ledgers.spot.tokens, ledgers.spot.user_balances(account))?;
+        Ok((crate::clearinghouse_state::empty_json(time_ms)?, spot))
     })
 }
 
@@ -427,7 +441,7 @@ mod tests {
     ) -> Result<Option<Address>, u16> {
         let ran = perps.with_exchange(&mut Books::new(), |venue, _, _| {
             venue.ex.open_orders.volumes.perpetual = vec![[(OWNER, Volume { scaled: volume, raw: 0 })].into()];
-            let result = subs.run(venue, &mut SpotClearinghouse::default(), OWNER, NOW, request);
+            let result = subs.run(venue, &mut SpotClearinghouse::default(), &mut Vec::new(), OWNER, NOW, request);
             assert_eq!(venue.ex.open_orders.volumes.aggregate(OWNER).scaled, volume);
             result
         });

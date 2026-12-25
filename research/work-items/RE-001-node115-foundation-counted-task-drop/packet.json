@@ -1,0 +1,18 @@
+{
+ "id": "i3906-counted-task-drop",
+ "configurations": [
+  {
+   "name": "units16",
+   "units": 16
+  }
+ ],
+ "rules": [
+  {
+   "symbol": "counted_task_drop.*discard",
+   "label": "by-value drop of a task value (Pin<Box<dyn Future>> at +0, Arc handle at +0x10) whose Drop first increments the counter at handle data+0x20 -> +0x50; Arc::drop_slow through the GOT [layout stand-in types]",
+   "component": "foundation"
+  }
+ ],
+ "offset_data": true,
+ "shard": "research/byte-windows/foundation-counted-task-drop.json"
+}

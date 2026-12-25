@@ -5,8 +5,11 @@
 //! (`RE-012-i11358-state-file-guards`) and its gas auctions
 //! (`RE-012-i11358-state-file-gas-auctions`) and seven more records and
 //! addresses (`RE-012-i11358-state-file-small-records`) and five
-//! address-keyed maps (`RE-012-i11358-state-file-address-maps`) and four
-//! trackers (`RE-012-i11358-state-file-trackers`).
+//! address-keyed maps (`RE-012-i11358-state-file-address-maps`), four
+//! trackers (`RE-012-i11358-state-file-trackers`), four account fields
+//! (`RE-012-i11358-state-file-accounts`), the priority and signature
+//! trackers (`RE-012-i11358-state-file-votes`) and `msc`
+//! (`RE-012-i11358-state-file-misc`).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -38,9 +41,12 @@ impl Drop for Dir {
 
 fn check(dir: &Path, name: &str, bytes: &[u8]) -> (Option<i32>, String, String) {
     fs::write(dir.join(name), bytes).unwrap();
+    // INFERRED #115 RE-012-peer-ingress. Keep the emulator's HOME cache
+    // separate so the assertion on every sibling of the input stays exact.
+    let home = Dir::new(&format!("home-{}", dir.file_name().unwrap().to_string_lossy()));
     let out = Command::new(env!("CARGO_BIN_EXE_hl-node"))
         .current_dir(dir)
-        .env("HOME", dir)
+        .env("HOME", &home.0)
         .args(["--chain", "Mainnet", "check-reachability", name])
         .output()
         .unwrap();
@@ -457,6 +463,108 @@ fn locus_ust_rows_are_read_as_115_does() {
     let (_, stdout, _) = check(&dir.0, "repeat.rmp", &state(&rows(&[first.clone(), first])));
     assert!(
         stdout.contains(" locus_ust=refused:ust:custom:duplicate key"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn account_fields_are_read_as_115_does() {
+    let dir = Dir::new("accounts");
+    // one address with the given two nonces
+    let state = |nonces: [u8; 2]| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange { slot: 3, .. } => {
+                    out.extend_from_slice(&[0x94, 0x90, 0x90, 0x90, 0x91, 0x92, 0xc4, 20]);
+                    out.extend_from_slice(&[7; 20]);
+                    out.push(0x92);
+                    out.extend_from_slice(&nonces);
+                }
+                CheckpointField::Exchange { slot: 6, .. } => {
+                    out.extend_from_slice(&[0x92, 0x90, 0x90]);
+                }
+                CheckpointField::Exchange { slot: 18, .. } => {
+                    out.extend_from_slice(&[0x93, 0x90, 0x80, 0x80]);
+                }
+                CheckpointField::Exchange { slot: 48, .. } => {
+                    out.extend_from_slice(&[0x91, 0x93, 0x80, 0xc0, 0x92, 5, 6]);
+                }
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state([5, 6]));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" accounts=4/4"), "{stdout}");
+    // #115 panics on a repeated nonce; the node reports it and goes on
+    let (code, stdout, _) = check(&dir.0, "twice.rmp", &state([6, 6]));
+    assert_eq!(code, Some(4));
+    assert!(
+        stdout.contains(" accounts=refused:agent_tracker:panic:nonce invariant"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn priority_and_signature_trackers_are_read_as_115_does() {
+    let dir = Dir::new("votes");
+    // [[name, [q, i], heights], quorums, highest height, times, adu]
+    let tracker = |name: &[u8], q: u8| {
+        let mut out = vec![0x95, 0x93, 0xa0 | name.len() as u8];
+        out.extend_from_slice(name);
+        out.extend_from_slice(&[0x92, q, 2, 0x90, 0x90, 9, 0x90, 1]);
+        out
+    };
+    let state = |q: u8| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange { slot: 53, .. } => out.push(0x80),
+                CheckpointField::Exchange { slot: 56, .. } => {
+                    out.extend_from_slice(&tracker(b"l1", 1));
+                }
+                CheckpointField::Exchange { slot: 57, .. } => {
+                    out.extend_from_slice(&tracker(b"app", q));
+                }
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(1));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" votes=3/3"), "{stdout}");
+    let (_, stdout, _) = check(&dir.0, "bad.rmp", &state(0xc0));
+    assert!(
+        stdout.contains(" votes=refused:advt:invalid_type:unit"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn msc_is_read_as_115_does() {
+    let dir = Dir::new("misc");
+    // [accounts, [[prices; 3], source]]; the ten other fields have defaults
+    let state = |source: u8| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange { slot: 58, .. } => {
+                    out.extend_from_slice(&[0x92, 0x90, 0x92, 0x93, 0x90, 0x90, 0x90, source]);
+                }
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(1));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" misc=1/1"), "{stdout}");
+    let (_, stdout, _) = check(&dir.0, "bad.rmp", &state(2));
+    assert!(
+        stdout.contains(" misc=refused:msc:invalid_value:unsigned:2"),
         "{stdout}"
     );
 }

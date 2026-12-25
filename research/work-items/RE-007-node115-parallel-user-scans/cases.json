@@ -1,0 +1,54 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 10
+  }
+ },
+ "auto_readme": {
+  "title": "Parallel scans over all users: the leaf fold of the perp rows (0x3914040) and the bridge helper of the token holders (0x3ec09f0)",
+  "issues": "#11389, #3912",
+  "notes": "rayon 1.10.0 (rayon-core 1.12.1) code for `IndexMap::par_iter().filter_map(..).collect::<Vec<_>>()` of indexmap 2.7.1, in two scans over all users.\n\nObserved in the node code:\n\n- **0x3914040**, `IterProducer<Bucket<User, V>>::fold_with`: buckets of 0x98 bytes (value at +0, 20-byte key at +0x80). The closure object holds five references: a tree set of addresses, a flag byte, a 12-byte value, and two references that are handed on. A user is read if the flag is set or the set contains the address. The reader 0x4205370 gets the value, a copy of the 12-byte value, a copy of the address, a reference to the value at +0x48 and the two references. Its 0x50-byte result has the \"none\" tag 2 at +0x20 and starts with a vector of 72-byte elements. (address, result) rows of 0x68 bytes go into the vector.\n- The address is read again from the bucket after the call and is copied to a stack slot before `RawVec::grow_one`. The compiler does that only when the bucket is not known to be unchanged, so the value type has interior mutability. The harness models this with an `AtomicU64`; which kind of cell the node uses, and where, is not known. Without it the function has 948 bytes instead of 980.\n- **0x3ec09f0**, `bridge_producer_consumer::helper`: buckets of 0x70 bytes (key at +0x58). For each user it calls the row closure 0x38daf80 with the address and the value and collects 32-byte rows (address, u64).\n- In 0x3914040 the two landing pads call two copies of the same vector drop (0x36da130 and 0x38f4f10). The build also has two copies there, from two codegen units; the symbols differ only in the `.llvm.` suffix, therefore one binding lists both addresses.\n\nNot part of the packet: 0x38daf80. The closure in `scans.rs` has its meaning (skip excluded users; staked amount for the native token, else the balance of the token; subtract a floor; skip zero and the all-ones address), but its body does not match yet. 0x4205370 is a stand-in.\n\nBuild devices: 10 codegen units; two small functions in the lower crate `ledger` that push rows, so that `RawVec::grow_one` is an instance of that crate. The names of types and fields are descriptive, the type arguments are examples with the observed sizes and offsets."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_18genesis_user_scans6reader8perp_row(\\.llvm\\.\\d+)?$": "0x4205370",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNCNvNtCs[0-9A-Za-z]+_18genesis_user_scans5scans7holderss_0B5_(\\.llvm\\.\\d+)?$": "0x38daf80",
+  "^_ZN4core3ops8function6FnOnce9call_once17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbd780",
+  "^_RNvXs0_NtNtCs[0-9A-Za-z]+_5rayon4iter6extendINtB5_13ListVecFolderTNtCs[0-9A-Za-z]+_6ledger4UseryEEINtNtB7_8plumbing6FolderBZ_E8completeCs[0-9A-Za-z]+_18genesis_user_scans(\\.llvm\\.\\d+)?$": "0x35c3c40",
+  "^_ZN10rayon_core8registry15global_registry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbc210",
+  "^_RINvNtCs[0-9A-Za-z]+_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_6ledger4UserNtB3x_9SpotStateEEINtNtB1p_3map11MapConsumerINtNtB1p_10filter_map17FilterMapConsumerNtNtB1p_6extend15ListVecConsumerNCNvNtCs[0-9A-Za-z]+_18genesis_user_scans5scans7holderss_0ENvMs0_B31_B2Y_4refsEE0NCB1i_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB7n_3vec3VecTB3v_yEEEB7g_E0TB7g_B7g_EEB5V_(\\.llvm\\.\\d+)?$": "0x3b91e60",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80"
+ },
+ "cases": [
+  {
+   "address": "0x3914040",
+   "build": "main",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_5rayon5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_6ledger4UserNtB1k_9PerpStateEENtNtNtB8_4iter8plumbing8Producer9fold_withINtNtB26_3map9MapFolderINtNtB26_10filter_map15FilterMapFolderINtNtB26_6extend13ListVecFolderTB1i_NtB1k_3RowEENCINvNtCs[0-9A-Za-z]+_18genesis_user_scans5scans4scanB1K_B4h_NCNvB4y_9perp_rows0E0ENvMs0_BO_BL_4refsEEB4A_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon 1.10.0 IterProducer<Bucket<User, V>>::fold_with, filter_map leaf of the perp row scan",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc210",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_5rayon4iter6extend13ListVecFolderTNtCs[0-9A-Za-z]+_6ledger4UserNtB1A_3RowEEECs[0-9A-Za-z]+_18genesis_user_scans(\\.llvm\\.\\d+)?$": [
+     "0x36da130",
+     "0x38f4f10"
+    ]
+   }
+  },
+  {
+   "address": "0x3ec09f0",
+   "build": "main",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtCs[0-9A-Za-z]+_6ledger4UserNtB2d_9SpotStateEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvNtCs[0-9A-Za-z]+_18genesis_user_scans5scans7holderss_0ENvMs0_B1H_B1E_4refsEEB4y_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon 1.10.0 bridge_producer_consumer::helper, IndexMap filter_map scan into 32-byte (address, amount) rows",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bbe20"
+   }
+  }
+ ]
+}

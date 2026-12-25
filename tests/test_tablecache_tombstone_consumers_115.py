@@ -362,6 +362,18 @@ except ValueError:
           _builder.calls["n"] == 0)
 
 
+# 0x5f3d51b / 0x5f3d5cd / 0x5f4016d / 0x5f40180: zero 64-bit pointer qwords act as null.
+for _np in (0, 1 << 64):
+    _st = CachedTombstoneState(max_seqnum=5, covering_key=_np)
+    _st.covering_key = _np
+    check("zero qword covering_key raises max without setting has_covering_key",
+          _st.raise_max(10, b"k") is True and _st.max_seqnum == 10 and _st.has_covering_key is False)
+    check("zero qword iterator from builder returns None",
+          build_iterator(lambda r, o, _v=_np: _v, None, None) is None)
+    check("zero qword state short-circuits table_cache_get_tombstone_gate",
+          table_cache_get_tombstone_gate(_np, 1, 0, lambda r, o: None, None, None) == (False, False))
+
+
 def main():
     failed = [name for name, ok in CHECKS if not ok]
     print("%d checks, %d passed, %d failed"

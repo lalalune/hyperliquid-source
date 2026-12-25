@@ -1,4 +1,4 @@
-"""RE-012 packet: node #115 profiled RwLock users 0x4fcac10, 0x4fc4e60, 0x4fc62e0, 0x4fc6ad0, 0x4fc3dc0, 0x4fc92c0, 0x4fc4770, 0x4fc99a0."""
+"""RE-012 packet: node #115 profiled RwLock users 0x4fcac10, 0x4fc4e60, 0x4fc62e0, 0x4fc6ad0, 0x4fc3dc0, 0x4fc92c0, 0x4fc4770, 0x4fc99a0, 0x4fcb590."""
 import hashlib
 import importlib.util
 import json
@@ -72,6 +72,11 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
         self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (36, 36, 0))
         self.assertTrue(r["cfi_equal"] and r["lsda_equal"] and r["augmentation_equal"])
         self.assertEqual(r["insn_blocks"], [])
+        r = self.stored[8]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["equal_insns"], r["target_insns"], r["model_insns"]), (2248, 2261, 355, 443, 443))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], len(r["bound_fields_disagree"])), (70, 66, 3))
+        self.assertEqual([f["offset"] for f in r["fields"] if f["node_offset"] is None], [1474])
+        self.assertFalse(r["cfi_equal"] or r["lsda_equal"])
 
     def test_changed_model_rejected(self):
         for m, c, want in zip(self.models, COMPARE.CASES["cases"], self.stored):
@@ -80,22 +85,36 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
 
     def test_registered_as_candidate(self):
         shard = json.loads((ROOT / "research/byte-windows/node-runtime-profiled-locks-wave34.json").read_text())
-        w, v, x, y, z, q, k, m = shard["windows"]
+        v, x, z, m, f = shard["windows"]
+        self.assertIn("unmatched extent-mismatch candidate", f["label"])
+        self.assertEqual(f["comparison_mode"], "extent-mismatch")
+        self.assertNotIn("relocations", f)
+        self.assertEqual((f["start"], f["end"], f["source"]["offset"], f["source"]["length"]),
+                         (0x4fcb590, 0x4fcbe58, 1283 + 2335 + 2017 + 1985 + 2470 + 1759 + 1770 + 2075, 2261))
         self.assertNotIn("unmatched", m["label"])
         self.assertEqual((m["start"], m["end"], m["source"]["offset"], m["relocations"]["pointer"]),
                          (0x4fc99a0, 0x4fca1bb, 1283 + 2335 + 2017 + 1985 + 2470 + 1759 + 1770, ["records", 7, "relocations"]))
-        self.assertIn("unmatched extent-mismatch candidate", k["label"])
-        self.assertEqual(k["comparison_mode"], "extent-mismatch")
-        self.assertEqual((k["start"], k["end"], k["source"]["offset"], k["source"]["length"]),
-                         (0x4fc4770, 0x4fc4e56, 1283 + 2335 + 2017 + 1985 + 2470 + 1759, 1770))
-        self.assertIn("unmatched same-extent candidate", q["label"])
-        self.assertEqual((q["start"], q["end"], q["source"]["offset"]), (0x4fc92c0, 0x4fc999f, 1283 + 2335 + 2017 + 1985 + 2470))
+        # 0x4fc4770 (k) was upgraded to matched in re-012-node115-counted-pool-read.json
+        cpr = json.loads((ROOT / "research/byte-windows/re-012-node115-counted-pool-read.json").read_text())["windows"]
+        k = next(r for r in cpr if r["start"] == 0x4fc4770)
+        self.assertNotIn("unmatched", k["label"])
+        self.assertEqual((k["start"], k["end"]), (0x4fc4770, 0x4fc4e56))
+        # 0x4fc92c0 (q) was upgraded to matched in re-012-node115-state-value-reads.json
+        svr = json.loads((ROOT / "research/byte-windows/re-012-node115-state-value-reads.json").read_text())["windows"]
+        q = next(r for r in svr if r["start"] == 0x4fc92c0)
+        self.assertNotIn("unmatched", q["label"])
+        self.assertEqual((q["start"], q["end"]), (0x4fc92c0, 0x4fc999f))
         self.assertNotIn("unmatched", z["label"])
         self.assertEqual((z["start"], z["end"], z["source"]["offset"]), (0x4fc3dc0, 0x4fc4766, 1283 + 2335 + 2017 + 1985))
         self.assertNotIn("unmatched", x["label"])
-        self.assertIn("unmatched same-extent candidate", y["label"])
-        self.assertEqual([(z["start"], z["source"]["offset"]) for z in (x, y)], [(0x4fc62e0, 1283 + 2335), (0x4fc6ad0, 1283 + 2335 + 2017)])
-        self.assertIn("unmatched same-extent candidate", w["label"])
+        self.assertEqual((x["start"], x["source"]["offset"]), (0x4fc62e0, 1283 + 2335))
+        # 0x4fc6ad0 (y) and 0x4fcac10 (w) were upgraded to matched in re-012-node115-counted-write-map-collect.json
+        cwmc = json.loads((ROOT / "research/byte-windows/re-012-node115-counted-write-map-collect.json").read_text())["windows"]
+        y = next(r for r in cwmc if r["start"] == 0x4fc6ad0)
+        w = next(r for r in cwmc if r["start"] == 0x4fcac10)
+        self.assertNotIn("unmatched", y["label"])
+        self.assertEqual((y["start"], y["end"]), (0x4fc6ad0, 0x4fc7291))
+        self.assertNotIn("unmatched", w["label"])
         self.assertEqual((w["start"], w["end"]), (0x4fcac10, 0x4fcb113))
         self.assertNotIn("unmatched", v["label"])
         self.assertEqual((v["start"], v["end"], v["source"]["offset"]), (0x4fc4e60, 0x4fc577f, 1283))

@@ -110,5 +110,35 @@ class StartupEndHeightTests(unittest.TestCase):
                 subject.reduce_values(bad_p, [1, 2])
 
 
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_target_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # target (or the target filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before identity reading or any output write,
+        # and the target bytes stay untouched.
+        import os
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / 'hl-node'
+            target.write_bytes(b'pinned-target')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(target, output / 'records.json')
+                else:
+                    os.symlink(target, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned target'):
+                    subject.generate(target, output)
+                self.assertEqual(target.read_bytes(),
+                                 b'pinned-target')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                target, plain, ('records.json',))
+            self.assertFalse(plain.exists())
+
+
 if __name__ == '__main__':
     unittest.main()

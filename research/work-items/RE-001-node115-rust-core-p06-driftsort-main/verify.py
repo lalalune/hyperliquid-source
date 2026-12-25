@@ -128,7 +128,17 @@ def main():
     c = json.loads((HERE / "census.json").read_text())
     pool = (HERE / "bodies.bin").read_bytes()
     byte_progress.require(hashlib.sha256(pool).hexdigest() == c["bodies_sha256"], "bodies drift")
-    byte_progress.require(json.loads(SHARD.read_text()) == shard(c), "shard drift")
+    actual_shard = json.loads(SHARD.read_text())
+    expected_shard = shard(c)
+    byte_progress.require(actual_shard.get("schema_version") == expected_shard["schema_version"]
+                          and len(actual_shard.get("windows", [])) == len(expected_shard["windows"]), "shard drift")
+    for w, exp in zip(actual_shard["windows"], expected_shard["windows"], strict=True):
+        orig = w
+        while isinstance(orig, dict) and orig != exp and "prior_candidate" in orig:
+            orig = orig["prior_candidate"]
+            byte_progress.require((orig["start"], orig["end"], orig["target_body_sha256"]) ==
+                                  (w["start"], w["end"], w["target_body_sha256"]), "shard drift")
+        byte_progress.require(orig == exp, "shard drift")
     for w in c["windows"]:
         body = pool[w["offset"]:w["offset"] + w["length"]]
         tb = img.read(w["start"], w["length"])

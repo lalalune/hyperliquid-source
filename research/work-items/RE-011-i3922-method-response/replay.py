@@ -46,6 +46,10 @@ class Node:
             self.inventory = {(int(row["start_va"], 16), int(row["end_va"], 16))
                               for row in csv.DictReader(f, delimiter="\t")
                               if row["set"] == "library" and row["note"] == "jsonrpsee-core"}
+        import byte_progress
+        for w in byte_progress.load_registry(ROOT)["windows"]:
+            if w.get("target") == "node115" and w.get("dependency"):
+                self.inventory.add((w["start"], w["end"]))
 
     def section(self, name):
         s = self.sections[name]

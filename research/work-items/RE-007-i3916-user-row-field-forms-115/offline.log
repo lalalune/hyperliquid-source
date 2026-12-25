@@ -1,0 +1,147 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reader 0x1929ae0..0x192cc37, list writer 0x416a630, 49 more functions entered (7724 bytes)
+786 inputs: 367 read and written back as the model says, 419 refused as the model says
+u (NtliPriv): 30 read, 15 refused
+p.n (usize): 17 read, 28 refused
+asset (usize): 17 read, 28 refused
+s (SziPriv): 30 read, 15 refused
+e (NtlPriv): 24 read, 21 refused
+l.I.l (nonzero): 11 read, 34 refused
+l.I.u (NtliPriv): 30 read, 15 refused
+l.C (nonzero): 11 read, 34 refused
+f.a (NtliPriv): 30 read, 15 refused
+f.o (NtliPriv): 30 read, 15 refused
+f.c (NtliPriv): 30 read, 15 refused
+M (nonzero): 11 read, 34 refused
+D.a (u64): 17 read, 28 refused
+D.c (u64): 17 read, 28 refused
+S.s (u64): 17 read, 28 refused
+S.r (u64): 17 read, 28 refused
+r (u64): 17 read, 28 refused
+names (-): 11 read, 10 refused
+NtliPriv: every field gives the same outcome for each of the 45 forms
+  refused: invalid length 0, expected i64 for NtliPriv: []
+  refused: invalid type: boolean `false`, expected i64 for NtliPriv: false
+  refused: invalid type: boolean `true`, expected i64: [true]
+  refused: invalid type: boolean `true`, expected i64 for NtliPriv: true
+  refused: invalid type: map, expected i64 for NtliPriv: {a:1}, {}
+  refused: invalid type: string "", expected i64 for NtliPriv: empty text
+  refused: invalid type: string "zz", expected i64 for NtliPriv: text
+  refused: invalid type: unit value, expected i64: [nil]
+  refused: invalid type: unit value, expected i64 for NtliPriv: nil
+  refused: invalid value 18446744073709551615 for NtliPriv when visiting u64: 18446744073709551615
+  refused: invalid value 9223372036854775808 for NtliPriv when visiting u64: 9223372036854775808
+  refused: invalid value: integer `9223372036854775808`, expected i64: [2^63]
+  refused: marker 0x90 1: [[5]]
+  refused: marker 0xa0 2: [text]
+SziPriv: every field gives the same outcome for each of the 45 forms
+  refused: invalid length 0, expected i64 for SziPriv: []
+  refused: invalid type: boolean `false`, expected i64 for SziPriv: false
+  refused: invalid type: boolean `true`, expected i64: [true]
+  refused: invalid type: boolean `true`, expected i64 for SziPriv: true
+  refused: invalid type: map, expected i64 for SziPriv: {a:1}, {}
+  refused: invalid type: string "", expected i64 for SziPriv: empty text
+  refused: invalid type: string "zz", expected i64 for SziPriv: text
+  refused: invalid type: unit value, expected i64: [nil]
+  refused: invalid type: unit value, expected i64 for SziPriv: nil
+  refused: invalid value 18446744073709551615 for SziPriv when visiting u64: 18446744073709551615
+  refused: invalid value 9223372036854775808 for SziPriv when visiting u64: 9223372036854775808
+  refused: invalid value: integer `9223372036854775808`, expected i64: [2^63]
+  refused: marker 0x90 1: [[5]]
+  refused: marker 0xa0 2: [text]
+NtlPriv: every field gives the same outcome for each of the 45 forms
+  refused: invalid length 0, expected u64 for NtlPriv: []
+  refused: invalid type: boolean `false`, expected u64 for NtlPriv: false
+  refused: invalid type: boolean `true`, expected u64: [true]
+  refused: invalid type: boolean `true`, expected u64 for NtlPriv: true
+  refused: invalid type: map, expected u64 for NtlPriv: {a:1}, {}
+  refused: invalid type: string "", expected u64 for NtlPriv: empty text
+  refused: invalid type: string "zz", expected u64 for NtlPriv: text
+  refused: invalid type: unit value, expected u64: [nil]
+  refused: invalid type: unit value, expected u64 for NtlPriv: nil
+  refused: invalid value -1 for NtlPriv when visiting i64: -1
+  refused: invalid value -128 for NtlPriv when visiting i64: -128
+  refused: invalid value -129 for NtlPriv when visiting i64: -129
+  refused: invalid value -2147483649 for NtlPriv when visiting i64: -2147483649
+  refused: invalid value -32 for NtlPriv when visiting i64: -32
+  refused: invalid value -32769 for NtlPriv when visiting i64: -32769
+  refused: invalid value -33 for NtlPriv when visiting i64: -33
+  refused: invalid value -9223372036854775808 for NtlPriv when visiting i64: -9223372036854775808
+  refused: invalid value: integer `-5`, expected u64: [-5]
+  refused: marker 0x90 1: [[5]]
+  refused: marker 0xa0 2: [text]
+usize: every field gives the same outcome for each of the 45 forms
+  refused: invalid type: boolean `false`, expected usize: false
+  refused: invalid type: boolean `true`, expected usize: true
+  refused: invalid type: unit value, expected usize: nil
+  refused: invalid value: integer `-128`, expected usize: -128
+  refused: invalid value: integer `-129`, expected usize: -129
+  refused: invalid value: integer `-1`, expected usize: -1
+  refused: invalid value: integer `-2147483649`, expected usize: -2147483649
+  refused: invalid value: integer `-32769`, expected usize: -32769
+  refused: invalid value: integer `-32`, expected usize: -32
+  refused: invalid value: integer `-33`, expected usize: -33
+  refused: invalid value: integer `-9223372036854775808`, expected usize: -9223372036854775808
+  refused: marker 0x80 0: {}
+  refused: marker 0x80 1: {a:1}
+  refused: marker 0x90 0: []
+  refused: marker 0x90 1: [-5], [0], [2^32], [2^63], [5], [[5]], [nil], [text], [true]
+  refused: marker 0x90 2: [5,6], [5,[6]], [5,text]
+  refused: marker 0xa0 0: empty text
+  refused: marker 0xa0 2: text
+u64: every field gives the same outcome for each of the 45 forms
+  refused: invalid type: boolean `false`, expected u64: false
+  refused: invalid type: boolean `true`, expected u64: true
+  refused: invalid type: unit value, expected u64: nil
+  refused: invalid value: integer `-128`, expected u64: -128
+  refused: invalid value: integer `-129`, expected u64: -129
+  refused: invalid value: integer `-1`, expected u64: -1
+  refused: invalid value: integer `-2147483649`, expected u64: -2147483649
+  refused: invalid value: integer `-32769`, expected u64: -32769
+  refused: invalid value: integer `-32`, expected u64: -32
+  refused: invalid value: integer `-33`, expected u64: -33
+  refused: invalid value: integer `-9223372036854775808`, expected u64: -9223372036854775808
+  refused: marker 0x80 0: {}
+  refused: marker 0x80 1: {a:1}
+  refused: marker 0x90 0: []
+  refused: marker 0x90 1: [-5], [0], [2^32], [2^63], [5], [[5]], [nil], [text], [true]
+  refused: marker 0x90 2: [5,6], [5,[6]], [5,text]
+  refused: marker 0xa0 0: empty text
+  refused: marker 0xa0 2: text
+nonzero: every field gives the same outcome for each of the 45 forms
+  refused: invalid type: boolean `false`, expected a nonzero u32: false
+  refused: invalid type: boolean `true`, expected a nonzero u32: true
+  refused: invalid type: unit value, expected a nonzero u32: nil
+  refused: invalid value: integer `-128`, expected a nonzero u32: -128
+  refused: invalid value: integer `-129`, expected a nonzero u32: -129
+  refused: invalid value: integer `-1`, expected a nonzero u32: -1
+  refused: invalid value: integer `-2147483649`, expected a nonzero u32: -2147483649
+  refused: invalid value: integer `-32769`, expected a nonzero u32: -32769
+  refused: invalid value: integer `-32`, expected a nonzero u32: -32
+  refused: invalid value: integer `-33`, expected a nonzero u32: -33
+  refused: invalid value: integer `-9223372036854775808`, expected a nonzero u32: -9223372036854775808
+  refused: invalid value: integer `0`, expected a nonzero u32: 0, u64 0
+  refused: invalid value: integer `18446744073709551615`, expected a nonzero u32: 18446744073709551615
+  refused: invalid value: integer `4294967296`, expected a nonzero u32: 4294967296
+  refused: invalid value: integer `9223372036854775807`, expected a nonzero u32: 9223372036854775807
+  refused: invalid value: integer `9223372036854775808`, expected a nonzero u32: 9223372036854775808
+  refused: marker 0x80 0: {}
+  refused: marker 0x80 1: {a:1}
+  refused: marker 0x90 0: []
+  refused: marker 0x90 1: [-5], [0], [2^32], [2^63], [5], [[5]], [nil], [text], [true]
+  refused: marker 0x90 2: [5,6], [5,[6]], [5,text]
+  refused: marker 0xa0 0: empty text
+  refused: marker 0xa0 2: text
+control: other hasher keys, same bytes; other fill of record words +0 and +8, same bytes
+mutation 0x33f77dc 0x33f75a0: js -> jns: the sign test on an unsigned number for NtliPriv: changed: u 9223372036854775807; u 9223372036854775808
+mutation 0x33e9a2c 0x33e97f0: js -> jns: the sign test on an unsigned number for SziPriv: changed: s u64 5; s 18446744073709551615
+mutation 0x33ee5cf 0x33ee380: js -> jns: the sign test on a signed number for NtlPriv: changed: e i64 5; e -9223372036854775808
+mutation 0x348eb94 0x348e980: jns -> js: the sign test on a signed number for a u64: changed: r i64 5; r -9223372036854775808
+mutation 0x14b7cb4 0x14b7aa0: jns -> js: the sign test on a signed number for a usize: changed: p.n i64 5; p.n -9223372036854775808
+mutation 0x348645d 0x34861d0: jb -> jae: the test that a number fits 32 bits: changed: M u64 5; M 4294967296; M u64 0
+mutation 0x3486238 0x34861d0: jne -> je after `test cl,cl` at 0x3486235: the branch a one-byte number takes when it is not zero: changed: u 1; u 9223372036854775807; u [5]; s u64 5; s [5]; e i64 5; e -9223372036854775808; e [5]; e []; r i64 5; r -9223372036854775808; p.n i64 5; p.n -9223372036854775808; M 1; M u64 5; M 4294967296; names unknown name in the row; names u twice
+mutation 0x23bb7b8 0x23bb7a0: je -> jne after `test r12d,r12d`: the empty-list test for NtliPriv: changed: u [5]; u []
+mutation 0x25cdb98 0x25cdb80: je -> jne: the empty-list test for SziPriv: changed: s [5]; s []
+mutation 0x2d114b8 0x2d114a0: je -> jne: the empty-list test for NtlPriv: changed: e [5]; e []
+mutation 0x1a219d5 0x1a212f0: `cmp qword [rsp+0x1c0],1` -> 2 before `je`: the test that `u` was already read: changed: names u twice
+ok

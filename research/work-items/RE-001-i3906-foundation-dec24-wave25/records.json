@@ -1,0 +1,635 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "case": "twap-slice-spot",
+   "start": 47382960,
+   "end": 47384622,
+   "symbol": "_ZN2up5slice10slice_spot",
+   "source_offset": 0,
+   "source_body_sha256": "37ab7a20d430a9c19ab76dda29e5c62e0b31a184d34a88e642573a297c155a5a",
+   "target_body_sha256": "bcefb0ff1bf5675ab968775abc7c4b58da0ac7e8bb48607ec577ef3ac1723396",
+   "raw_equal_bytes": 1546,
+   "relocation_bytes": 120,
+   "relocations": [
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up6l1_map18L1Map$LT$K$C$V$GT$4find",
+     "target": "0x2dba200",
+     "check": "compiled callee equals the 984-byte destination outside its operands"
+    },
+    {
+     "offset": 71,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$10or_default",
+     "target": "0x2423d30",
+     "check": "NOT PROVEN: compiled callee has [315] bytes, destination 332 (foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h0b1f59733e1ccd38E (RE-)"
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by",
+     "target": "0x24cd630",
+     "check": "compiled callee equals the 283-byte destination outside its operands"
+    },
+    {
+     "offset": 384,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:&_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$ 24 8 &_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str &_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char &_ZN4core3fmt5Write9write_fmt",
+     "target": "0x64512e0",
+     "check": "the node has the same vtable words there, and 4 of 4 functions are equal outside their operands"
+    },
+    {
+     "offset": 409,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN51_$LT$base..Reject$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x41c9b70",
+     "check": "NOT PROVEN: compiled callee has [144] bytes, destination 1003 (Order error formatter via action tags 61, 200, 392 (0x41c9b70))"
+    },
+    {
+     "offset": 637,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up7tracker12advance_spot",
+     "target": "0x2d30eb0",
+     "check": "compiled callee equals the 1662-byte destination outside its operands"
+    },
+    {
+     "offset": 660,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up5slice8describe",
+     "target": "0x25f77a0",
+     "check": "NOT PROVEN: compiled callee has [174] bytes, destination 586 (exact copy of node115-action-wire-reply-describe-46de430 (0x46de430); every callee and dat)"
+    },
+    {
+     "offset": 714,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up7tracker12running_spot",
+     "target": "0x2a81550",
+     "check": "NOT PROVEN: compiled callee has [207] bytes, destination 1304 (Spot TWAP running view, key and quantity scaling (0x2a81550))"
+    },
+    {
+     "offset": 957,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one",
+     "target": "0x5962310",
+     "check": "compiled callee equals the 100-byte destination outside its operands"
+    },
+    {
+     "offset": 988,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": 1020,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up5slice11remove_spot",
+     "target": "0x2d2d020",
+     "check": "NOT PROVEN: compiled callee has [503] bytes, destination 2361 (Spot TWAP two-store removal and running-account cleanup (0x2d2d020))"
+    },
+    {
+     "offset": 1146,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$",
+     "target": "0x2df6730",
+     "check": "NOT PROVEN: compiled callee has [605] bytes, destination 488 (exact copy of node115-info-error-cleanup-29ec3c0 (0x29ec3c0); every callee and data refere)"
+    },
+    {
+     "offset": 1194,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6report",
+     "target": "0x4524e40",
+     "check": "NOT PROVEN: compiled callee has [41] bytes, destination 369 (foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity))"
+    },
+    {
+     "offset": 1282,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:l1/src/qtys/mod.rs:831:1",
+     "target": "0x642d228",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1375,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:l1/src/qtys/mod.rs:833:1",
+     "target": "0x642d3e0",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1457,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:l1/src/qtys/mod.rs:831:1",
+     "target": "0x64374f8",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1465,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6report",
+     "target": "0x4524e40",
+     "check": "NOT PROVEN: compiled callee has [41] bytes, destination 369 (foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity))"
+    },
+    {
+     "offset": 1491,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:l1/src/qtys/mod.rs:833:1",
+     "target": "0x6432f40",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1499,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6report",
+     "target": "0x4524e40",
+     "check": "NOT PROVEN: compiled callee has [41] bytes, destination 369 (foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity))"
+    },
+    {
+     "offset": 1525,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79",
+     "target": "0x616dd3",
+     "check": "the node has the same constant b'a Display implementation returned an error unexpectedly' there"
+    },
+    {
+     "offset": 1532,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 0 1 &_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt",
+     "target": "0x6451a00",
+     "check": "the node has the same vtable words there, and 1 of 1 functions are equal outside their operands"
+    },
+    {
+     "offset": 1539,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs:2916:14",
+     "target": "0x6451310",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1555,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+     "target": "0x1680c30",
+     "check": "compiled callee equals the 82-byte destination outside its operands"
+    },
+    {
+     "offset": 1573,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr55drop_in_place$LT$up..tracker..Event$LT$88_usize$GT$$GT$",
+     "target": "0x242b530",
+     "check": "NOT PROVEN: compiled callee has [213] bytes, destination 1197 (Exchange record drop in place, 8 table entries, 648 B element)"
+    },
+    {
+     "offset": 1581,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 1608,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1616,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    },
+    {
+     "offset": 1637,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    },
+    {
+     "offset": 1650,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1658,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  },
+  {
+   "case": "twap-slice-perp",
+   "start": 47381120,
+   "end": 47382956,
+   "symbol": "_ZN2up5slice10slice_perp",
+   "source_offset": 1662,
+   "source_body_sha256": "22924040773396254dc8a7547b211f2f787c682b2ff111ac40cad04502d7a07e",
+   "target_body_sha256": "3cdda00ffb6298505698e4b4ef1e871e3c6c781f7ba984f8f589e7a5e528d911",
+   "raw_equal_bytes": 1692,
+   "relocation_bytes": 148,
+   "relocations": [
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up6l1_map18L1Map$LT$K$C$V$GT$4find",
+     "target": "0x2db9660",
+     "check": "compiled callee equals the 984-byte destination outside its operands"
+    },
+    {
+     "offset": 71,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$10or_default",
+     "target": "0x2423540",
+     "check": "NOT PROVEN: compiled callee has [315] bytes, destination 332 (foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h0b1f59733e1ccd38E (RE-)"
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by",
+     "target": "0x24cd630",
+     "check": "compiled callee equals the 283-byte destination outside its operands"
+    },
+    {
+     "offset": 387,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:&_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$ 24 8 &_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str &_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char &_ZN4core3fmt5Write9write_fmt",
+     "target": "0x64512e0",
+     "check": "the node has the same vtable words there, and 4 of 4 functions are equal outside their operands"
+    },
+    {
+     "offset": 412,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN51_$LT$base..Reject$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x41c9b70",
+     "check": "NOT PROVEN: compiled callee has [144] bytes, destination 1003 (Order error formatter via action tags 61, 200, 392 (0x41c9b70))"
+    },
+    {
+     "offset": 639,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up7tracker12advance_perp",
+     "target": "0x2d30830",
+     "check": "compiled callee equals the 1662-byte destination outside its operands"
+    },
+    {
+     "offset": 662,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up5slice8describe",
+     "target": "0x25f77a0",
+     "check": "NOT PROVEN: compiled callee has [174] bytes, destination 586 (exact copy of node115-action-wire-reply-describe-46de430 (0x46de430); every callee and dat)"
+    },
+    {
+     "offset": 770,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$",
+     "target": "0x44e0810",
+     "check": "NOT PROVEN: compiled callee has [605] bytes, destination 842 (Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810)"
+    },
+    {
+     "offset": 796,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up7tracker14running_record",
+     "target": "0x2a81a70",
+     "check": "NOT PROVEN: compiled callee has [207] bytes, destination 1202 (node115_perp_running_twap_record::twap::running_record [probe names] (0x2a81a70))"
+    },
+    {
+     "offset": 1050,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one",
+     "target": "0x59630a0",
+     "check": "compiled callee equals the 100-byte destination outside its operands"
+    },
+    {
+     "offset": 1080,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": 1111,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up5slice11remove_perp",
+     "target": "0x2d2c6e0",
+     "check": "NOT PROVEN: compiled callee has [503] bytes, destination 2361 (exact copy of node115-re004-spot-trigger-removal-2d2d020 (0x2d2d020); every callee and dat)"
+    },
+    {
+     "offset": 1237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$",
+     "target": "0x2df6730",
+     "check": "NOT PROVEN: compiled callee has [605] bytes, destination 488 (exact copy of node115-info-error-cleanup-29ec3c0 (0x29ec3c0); every callee and data refere)"
+    },
+    {
+     "offset": 1285,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6report",
+     "target": "0x4524e40",
+     "check": "NOT PROVEN: compiled callee has [41] bytes, destination 369 (foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity))"
+    },
+    {
+     "offset": 1378,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:l1/src/qtys/mod.rs:831:1",
+     "target": "0x642d228",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1471,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:l1/src/qtys/mod.rs:833:1",
+     "target": "0x642d3e0",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1553,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:l1/src/qtys/mod.rs:831:1",
+     "target": "0x64374f8",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1561,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6report",
+     "target": "0x4524e40",
+     "check": "NOT PROVEN: compiled callee has [41] bytes, destination 369 (foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity))"
+    },
+    {
+     "offset": 1587,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:l1/src/qtys/mod.rs:833:1",
+     "target": "0x6432f40",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1595,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6report",
+     "target": "0x4524e40",
+     "check": "NOT PROVEN: compiled callee has [41] bytes, destination 369 (foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity))"
+    },
+    {
+     "offset": 1621,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79",
+     "target": "0x616dd3",
+     "check": "the node has the same constant b'a Display implementation returned an error unexpectedly' there"
+    },
+    {
+     "offset": 1628,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 0 1 &_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt",
+     "target": "0x6451a00",
+     "check": "the node has the same vtable words there, and 1 of 1 functions are equal outside their operands"
+    },
+    {
+     "offset": 1635,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs:2916:14",
+     "target": "0x6451310",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1651,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+     "target": "0x1680c30",
+     "check": "compiled callee equals the 82-byte destination outside its operands"
+    },
+    {
+     "offset": 1670,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565",
+     "target": "0x7d3212",
+     "check": "the node has the same constant b'called `Result::unwrap()` on an `Err` value' there"
+    },
+    {
+     "offset": 1677,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:&_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ 112 16 &_ZN53_$LT$up..slice..Fault$u20$as$u20$core..fmt..Debug$GT$3fmt",
+     "target": "0x648c5f8",
+     "check": "NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 1684,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:l1/src/dex_registry/clearinghouses.rs:11:29",
+     "target": "0x648b990",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1703,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+     "target": "0x1680c30",
+     "check": "compiled callee equals the 82-byte destination outside its operands"
+    },
+    {
+     "offset": 1721,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr55drop_in_place$LT$up..tracker..Event$LT$86_usize$GT$$GT$",
+     "target": "0x2429fd0",
+     "check": "NOT PROVEN: compiled callee has [213] bytes, destination 1197 (Exchange record drop in place, 8 table entries, 632 B element)"
+    },
+    {
+     "offset": 1729,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 1745,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$",
+     "target": "0x44e0810",
+     "check": "NOT PROVEN: compiled callee has [605] bytes, destination 842 (Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810)"
+    },
+    {
+     "offset": 1753,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 1782,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1790,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    },
+    {
+     "offset": 1811,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    },
+    {
+     "offset": 1824,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1832,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  }
+ ]
+}

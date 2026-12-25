@@ -1,6 +1,11 @@
 """Check original #3914 windows and the eight exact Wave 1 promotions."""
 import hashlib
 import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+from packet_files import as_registered  # noqa: E402
 
 WAVE = 'research/work-items/RE-010-i3914-l1-shared-relocations-wave1'
 # Indices in Wave 1 comparison.json. Index 5 is a separate nonce-check packet.
@@ -50,7 +55,9 @@ def original_rows(case, root, base, records, registry):
               or w.get('prior_candidate', {}).get('evidence') == evidence]
     case.assertCountEqual([w['start'] for w in active], starts)
     case.assertCountEqual([w['id'] for w in active], ids)
-    by_start = {w['start']: w for w in active}
+    # A later wave may own a row now. Step back to Wave 1 where it placed the row, else to this packet.
+    by_start = {w['start']: as_registered([w], (WAVE if w['start'] in PLACED else base).rsplit('/', 1)[1])[0]
+                for w in active}
 
     def pinned(path):
         data = (root / path).read_bytes()

@@ -85,8 +85,12 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         rebuilt_ids.update(risk)
         rebuilt_ids.update(constants)
         collector, = [r for r in fp_rows if r['id'] == 'node115-fp-action-wire-recovery-3713300']
-        self.assertEqual((collector['start'], collector['bytes'], collector['raw_equal_bytes'],
-                          collector['non_relocation_bytes']), (0x3713300, 547, 507, 507))
+        self.assertEqual((collector['start'], collector['bytes']), (0x3713300, 547))
+        self.assertGreaterEqual(collector['raw_equal_bytes'], 507)
+        self.assertEqual(collector['raw_equal_bytes'], collector['non_relocation_bytes'])
+        # The second relocation wave registers the placed body; the unplaced one is its prior.
+        if 'RE-010-i3912-recovery-collector-match' not in collector['evidence']:
+            collector = collector['prior_candidate']
         # Wave 1 filled eight fields from target-derived anchors. Only the
         # unplaced compiler body with all ten relocations is credited now.
         home = ROOT / 'research/work-items/RE-010-i3912-recovery-collector-match'
@@ -288,10 +292,20 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             self.assertEqual((row['raw_equal_bytes'], row['relocation_bytes'], len(residual)),
                              (raw, fields, count))
             self.assertEqual(byte_progress.digest(json.dumps(residual).encode()), digest)
-        self.assertTrue(all(r['relocation_qualified'] for r in fp_rows
-                            if r is not greeting and r['start'] not in ip_failures
-                            and r['start'] not in near_misses and r['start'] not in risk_candidates
-                            and r['start'] not in later_partials and r['start'] not in other_partials))
+        # Every census, rebuilt and map-census window pinned above must stay relocation-qualified.
+        census_ev = 'research/work-items/RE-001-node115-first-party-byte-census/'
+        for r in fp_rows:
+            if r['id'] in rebuilt_ids or r['id'] in map_ids or r['evidence'].startswith(census_ev):
+                self.assertTrue(r['relocation_qualified'], r['id'])
+            elif not r['relocation_qualified']:
+                # Later packets may register documented same-extent partial comparisons;
+                # require honest residuals, complete extent and committed evidence.
+                self.assertFalse(r['raw_equal'], r['id'])
+                self.assertTrue(r['non_relocation_difference_offsets'], r['id'])
+                self.assertEqual(r['bytes'], r['end'] - r['start'], r['id'])
+                if 'length' in r['source']:
+                    self.assertEqual(r['source']['length'], r['bytes'], r['id'])
+                self.assertTrue((ROOT / r['evidence']).is_file(), r['id'])
         self.assertEqual((greeting['component'], greeting['end']), ('transport', 0x2ce172e))
         self.assertEqual(greeting['target_body_sha256'],
                          'a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb')

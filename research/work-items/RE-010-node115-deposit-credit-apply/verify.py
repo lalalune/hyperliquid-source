@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the bridge deposit credit of node #115 (timed copy 0x54ee070) with rebuilt Rust."""
+"""Compare the bridge deposit credit of node #115 (timed copy 0x54ee070, recording copy 0x54ee690) with rebuilt Rust."""
 import importlib.util
 import os
 from pathlib import Path
@@ -18,7 +18,7 @@ d, u, require = base.d, base.u, base.require
 PLT, GOT, DATA = base.PLT, base.GOT, base.DATA
 SOURCES = ("credit.rs", "events.rs", "main.rs")
 COMMON = ["-Copt-level=3", "-Coverflow-checks=yes", "-Awarnings"]
-LIBRARY = ["--crate-type", "rlib", "--edition", "2021", "--crate-name", "probe", *COMMON, f"-Ccodegen-units={os.environ.get('DEPOSIT_CREDIT_CGU', '2')}", "-Clto=thin"]
+LIBRARY = ["--crate-type", "rlib", "--edition", "2021", "--crate-name", "probe", *COMMON, f"-Ccodegen-units={os.environ.get('DEPOSIT_CREDIT_CGU', '6')}", "-Clto=thin"]
 BINARY = ["--crate-type", "bin", "--edition", "2021", "--crate-name", "app", "--emit=link", "-Clinker=true", *COMMON,
           "-Ccodegen-units=16", "-Clto=thin", "-Csave-temps"]
 FLAGS = ["credit.rs:", *LIBRARY, "main.rs:", *BINARY]
@@ -48,8 +48,14 @@ PLAN = [("finish_deposit", GOT, (0x64e7a50, 0x44d6680)),
         UNWRAP, ("", DATA, ("vtable", 0x648c5f8)), ("", DATA, ("location", 0x648b9a8)), UNWRAP_FAILED,
         UNWRAP, ("", DATA, ("unit_vtable", 0x648c598)), ("", DATA, ("location", 0x648ba38)), UNWRAP_FAILED,
         ("drop_in_place", PLT, ERROR_DROP), base.CLEANUP, ("drop_in_place", PLT, EVENT_DROP), base.RESUME]
-TARGETS = {0x54ee070: ("credit", "5probe14credit_deposit", PLAN)}
-COPIES = {}
+# The recording copy pays waiting transfers through its own copy of the helper, logs through the real log function
+# and hands the users vector over without a memcpy call.
+RECORDING = [("release_pending", PLT, 0x54ef7b0) if o == ("release_pending", PLT, 0x54ef2c0) else
+             ("6events6record", GOT, (0x64ebc18, 0x51fb310)) if o[0] == "6events6record" else o
+             for o in PLAN if o != vote.MEMCPY]
+TARGETS = {0x54ee070: ("credit", "5probe14credit_deposit", PLAN),
+           0x54ee690: ("credit", "5probe14credit_deposit", RECORDING)}
+COPIES = {0x54ee690: "recording"}
 
 
 def compile_sources():
@@ -63,23 +69,25 @@ def compile_sources():
         deps = tmp / "deps/release/deps"
         alloc, = deps.glob("libtikv_jemallocator-*.rlib")
         imap, = deps.glob("libindexmap-*.rlib")
-        out = tmp / "timed"
-        (out / "lib").mkdir(parents=True)
-        for name in SOURCES:
-            (out / name).write_bytes((HERE / name).read_bytes())
-        rustc = ["rustc", "+1.95.0"]
-        subprocess.run([*rustc, "--crate-type", "rlib", "--edition", "2021", "--crate-name", "events", *COMMON,
-                        "-Ccodegen-units=16", "events.rs"], cwd=out, check=True)
-        subprocess.run([*rustc, *LIBRARY, "--out-dir", "lib", "-L", f"dependency={deps}", "--extern",
-                        f"tikv_jemallocator={alloc}", "--extern", f"indexmap={imap}", "--extern", "events=libevents.rlib",
-                        "credit.rs"], cwd=out, check=True)
-        subprocess.run([*rustc, *BINARY, "-L", f"dependency={deps}", "-L", "lib", "-L", ".", "--extern",
-                        "probe=lib/libprobe.rlib", "--extern", "events=libevents.rlib", "--extern",
-                        f"tikv_jemallocator={alloc}", "main.rs"], cwd=out, check=True)
-        for path in sorted(out.glob("*.rcgu.o")):
-            blob = path.read_bytes()
-            if blob[:4] == b"\x7fELF":
-                rows += [dict(row, copy="timed") for row in functions(vote.Object(blob))]
+        for copy in sorted(set(map(base.copy_of, TARGETS))):
+            out = tmp / copy
+            (out / "lib").mkdir(parents=True)
+            for name in SOURCES:
+                (out / name).write_bytes((HERE / name).read_bytes())
+            rustc = ["rustc", "+1.95.0"]
+            cfg = ["--cfg", copy]
+            subprocess.run([*rustc, "--crate-type", "rlib", "--edition", "2021", "--crate-name", "events", *COMMON, *cfg,
+                            "-Ccodegen-units=16", "events.rs"], cwd=out, check=True)
+            subprocess.run([*rustc, *LIBRARY, *cfg, "--out-dir", "lib", "-L", f"dependency={deps}", "--extern",
+                            f"tikv_jemallocator={alloc}", "--extern", f"indexmap={imap}", "--extern", "events=libevents.rlib",
+                            "credit.rs"], cwd=out, check=True)
+            subprocess.run([*rustc, *BINARY, *cfg, "-L", f"dependency={deps}", "-L", "lib", "-L", ".", "--extern",
+                            "probe=lib/libprobe.rlib", "--extern", "events=libevents.rlib", "--extern",
+                            f"tikv_jemallocator={alloc}", "main.rs"], cwd=out, check=True)
+            for path in sorted(out.glob("*.rcgu.o")):
+                blob = path.read_bytes()
+                if blob[:4] == b"\x7fELF":
+                    rows += [dict(row, copy=copy) for row in functions(vote.Object(blob))]
     return rows
 
 

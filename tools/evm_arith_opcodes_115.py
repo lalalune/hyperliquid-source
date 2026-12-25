@@ -73,6 +73,26 @@ def decode(code, va):
         form["reg"] |= 3
         return form
     real = code[q] if code[q] in (0x30, 0x04) else (0x0f00 | code[q + 1] if code[q] == 0x0f else None)
+    if real in (0x0f50, 0x0feb, 0x0f54, 0x0f55, 0x0f56, 0x0f57, 0x0f28,
+                0x0f29, 0x0f6c, 0x0fef):
+        # F2 or F3 is the mandatory prefix even with a 66 after it:
+        # movmskps (none) / movmskpd (66) reject F2/F3, and por is
+        # only the 128-bit SSE2 form with 66 (plain 0F EB is the
+        # 64-bit MMX form, which this evaluator does not model).
+        # Likewise andps/andnps/orps/xorps and movaps (none) and
+        # their pd forms (66) reject F2/F3, while punpcklqdq and
+        # pxor are only the 128-bit SSE2 forms with 66 (the plain
+        # encodings are the 64-bit MMX forms).
+        mandatory = next((b for b in code[:p] if b in (0xf2, 0xf3)), 0x66 if 0x66 in code[:p] else None)
+        if real == 0x0f50 and mandatory in (0xf2, 0xf3):
+            fail(f"movmskps/pd with F2/F3 mandatory prefix at {va:#x}")
+        if real == 0x0feb and mandatory != 0x66:
+            fail(f"por without 66 mandatory prefix at {va:#x}")
+        if real in (0x0f54, 0x0f55, 0x0f56, 0x0f57, 0x0f28, 0x0f29) \
+                and mandatory in (0xf2, 0xf3):
+            fail(f"sse logical/movaps with F2/F3 mandatory prefix at {va:#x}")
+        if real in (0x0f6c, 0x0fef) and mandatory != 0x66:
+            fail(f"punpcklqdq/pxor without 66 mandatory prefix at {va:#x}")
     if real in SWAP:
         c = bytearray(code)
         if real > 0xff:
@@ -123,15 +143,24 @@ class XMachine(base.TraceMachine):
             self.set_reg(f["reg"], size, res, f)
         elif op == 0x0fbd:
             a = self.get(f["rm"], size, f, va)
-            self.zf = a == 0
-            if f["rep"]:
+            if f["rep"]:  # lzcnt: CF = source is zero, ZF = result is zero
+                res = size - a.bit_length()
                 self.cf = a == 0
-                self.set_reg(f["reg"], size, size - a.bit_length(), f)
-            elif a:
-                self.set_reg(f["reg"], size, a.bit_length() - 1, f)
+                self.zf = res == 0
+                self.set_reg(f["reg"], size, res, f)
+            else:  # bsr: ZF = source is zero
+                self.zf = a == 0
+                if a:
+                    self.set_reg(f["reg"], size, a.bit_length() - 1, f)
         elif op == 0x0f50:
+            if f["rm"][0] != "r":
+                fail(f"movmskps/pd memory source at {va:#x}")
             v = self.xmm[f["rm"][1]]
-            self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
+            if f["p66"]:  # movmskpd: sign bits of the two doubles
+                bits = ((v >> 63) & 1) | (((v >> 127) & 1) << 1)
+            else:  # movmskps: sign bits of the four floats
+                bits = sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1)
+            self.set_reg(f["reg"], 32, bits, f)
         elif op == 0x0f6e and f["p66"] and f["rex"] & 8:
             self.xmm[f["reg"]] = self.get(f["rm"], 64, f, va)
         elif op in (0x0f56, 0x0f54, 0x0f55):
@@ -143,6 +172,22 @@ class XMachine(base.TraceMachine):
             self.xmm[f["reg"]] = (self.xmm[f["reg"]] & M64) | (src & M64) << 64
         elif op == 0x0feb:
             self.xmm[f["reg"]] |= self.xmm_operand(f, va)
+        elif op in (0x0f57, 0x0f28) and f["rm"][0] == "m":
+            # xorps/xorpd and movaps/movapd fault on a misaligned
+            # m128; the base evaluator loads it unaligned.
+            at = self.ea(f["rm"], f, va)
+            if at % 16:
+                fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+            if op == 0x0f57:
+                self.xmm[f["reg"]] ^= self.load(at, 16)
+            else:
+                self.xmm[f["reg"]] = self.load(at, 16)
+        elif op == 0x0f29 and f["rm"][0] == "m":
+            # movaps/movapd store faults on a misaligned m128 too.
+            at = self.ea(f["rm"], f, va)
+            if at % 16:
+                fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+            self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0x0fef and f["rm"][0] == "m":
             self.xmm[f["reg"]] ^= self.xmm_operand(f, va)
         elif op in (0x0fad, 0x0fac, 0x0fa4):
@@ -156,6 +201,8 @@ class XMachine(base.TraceMachine):
                 res = ((a >> count) | (c << (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
+                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xf6 and f["reg"] & 7 == 3:
             a = self.get(f["rm"], 8, f, va)

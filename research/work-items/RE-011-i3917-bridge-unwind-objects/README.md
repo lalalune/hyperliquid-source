@@ -1,4 +1,4 @@
-# RE-011 #3917: unwind and exception records of 376 bridge windows against compiled objects
+# RE-011 #3917: unwind and exception records of 396 bridge windows against compiled objects
 
 - Component: bridge. Issue: #3917 (non-code records of the bridge windows: unwind and exception tables).
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -28,8 +28,8 @@ for the same start (`re002_bulk`, `null` where that packet has no row).
 
 | | Windows | Bytes | Exception tables | Call sites | Equal |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| all pairs | 376 | 397,105 | 179 | 1,687 | 376 of 376 |
-| not reported by RE-002-node115-unwind-comparison | 144 | 230,326 | 89 | 1,240 | 144 of 144 |
+| all pairs | 396 | 411,668 | 183 | 1,700 | 396 of 396 |
+| not reported by RE-002-node115-unwind-comparison | 158 | 239,576 | 90 | 1,244 | 158 of 158 |
 
 `0x3f0e670` (682 B, RE-011-i3917-bridge-deposit-decision) is equal only with the recipe
 [unwinding_callee.py](unwinding_callee.py). With the deposit-decision packet own objects its CIE, CFA instructions and
@@ -43,10 +43,13 @@ Waves 1 and 2 (216 pairs) include the four rmp Bridge2 readers `0x19c7de0`, `0x4
 `0x47d7580`, the two from the third reader `0x30f5f90`, `0x2f84690`, both JSON Bridge2 readers `0x1e75780` and
 `0x40b5b20`, the block-event drain `0x51fd0d0` and the event writer `0x51cbc40`. Wave 3 adds 160 pairs from the 34
 keep.py recipes (95 of them not in the bulk packet), among them the deposit report, deposit records, withdrawal JSON and
-FDE-wave 4 windows; [records.json](records.json) lists all. Every pair that repeats a window of the bulk packet agrees with it.
+FDE-wave 4 windows. Wave 4 adds 20 pairs (14 not in the bulk packet) from three recipes: two packets whose `verify.py`
+builds only with a flag (RE-001-i3917-bridge-eth-event-id-visitor `--build`, RE-011-node115-agy-bridge-batch1 `--rebuild`)
+and [sweep_objects.py](sweep_objects.py), which builds the RE-001-node115-unit-sweep recipe that holds its bridge rows.
+[records.json](records.json) lists all. Every pair that repeats a window of the bulk packet agrees with it.
 
-Bridge windows on main at this commit: 470. With the bulk packet (279 bridge windows: 276 equal, 3 equal except for
-end-of-object padding) and the 144 here, 423 bridge windows now have their unwind records compared. The other 47 come
+Bridge windows on main at this commit: 471. With the bulk packet (279 bridge windows: 276 equal, 3 equal except for
+end-of-object padding) and the 158 here, 437 bridge windows now have their unwind records compared. The other 34 come
 from packets whose objects do not pair (mostly placed-operand relocation packets and exact-copy registrations).
 
 [offline.log](offline.log) holds the per-directory object digests, fresh reruns of the writer recipe and of one keep.py recipe

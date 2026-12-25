@@ -1,0 +1,18 @@
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "symbol": "_ZN99_$LT$node115_action_traits..deploy..hip3_deploy..Hip3DeployAction$u20$as$u20$core..clone..Clone$GT$5clone17h041434d1049864d7E",
+ "unit": "0",
+ "length": 6296,
+ "body_sha256": "6377684efbc66b3474b3926f096584b6e9883b6b35e57c40abb58136f5c2e6fc",
+ "instances": [
+  {
+   "unit": "0",
+   "length": 6296
+  },
+  {
+   "unit": "1",
+   "length": 6372
+  }
+ ],
+ "recipe": "harness of RE-005-node115-action-clone-local + harness.patch; cargo +1.95.0 build --release --offline --locked (bin, tikv-jemallocator, thin LTO, overflow checks, opt-level 3, codegen-units 2), RUSTFLAGS -C save-temps; post-ThinLTO object of the bin crate"
+}

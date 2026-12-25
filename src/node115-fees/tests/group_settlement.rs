@@ -117,3 +117,42 @@ fn unsupported_sort_has_no_partial_effects() {
         assert!(users.is_empty() && collected.is_empty() && sink.0 == 0);
     }
 }
+
+#[test]
+fn worker_list_order_controls_duplicate_replacement() {
+    let cases = include_str!(
+        "../../../research/work-items/RE-004-node115-fee-tier-selection-115/worker-list-reduction/cases.txt"
+    );
+    let mut checked = 0;
+    for line in cases.lines().filter(|l| !l.starts_with('#')) {
+        let mut fields = line.split_whitespace();
+        let spec = fields.next().unwrap();
+        let capacity: usize = fields.next().unwrap().parse().unwrap();
+        let mut index = 0;
+        let workers = spec
+            .split('/')
+            .filter(|part| *part != "-")
+            .map(|part| {
+                part.chars()
+                    .map(|owner| {
+                        let row = group(index, &format!("{owner}0:0"));
+                        index += 1;
+                        row
+                    })
+                    .collect()
+            })
+            .collect();
+        let reduced = RefreshGroup::reduce_workers(workers);
+        assert_eq!(reduced.capacity(), capacity, "{spec}");
+        let owners: Vec<_> = spec.chars().filter(|&c| c != '/').collect();
+        let expected: Vec<_> = fields
+            .map(|field| {
+                let i: usize = field.parse().unwrap();
+                group(i, &format!("{}0:0", owners[i]))
+            })
+            .collect();
+        assert_eq!(reduced, expected, "{spec}");
+        checked += 1;
+    }
+    assert_eq!(checked, 15);
+}

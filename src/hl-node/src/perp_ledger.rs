@@ -5,7 +5,7 @@
 //! converts it to and from [`Exchange`]. Trades also need the state in
 //! [`crate::trades`]. Without it, an order that would trade stops the block.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use action_wire::Address;
 use action_wire::user::orders::{Grouping, Order, OrderId, OrderType, TimeInForce};
@@ -22,20 +22,21 @@ use exchange::clock::ExchangeTime;
 use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
 use exchange::perp_order_ids::PerpInsertion;
 use exchange::perp_pretrade::PerpPretrade;
-use exchange::perp_rest_risk::RestCancelError;
 use exchange::perp_trade_limits::{TradeKind, TradeRequest, TradeTier};
 use exchange::placement::{Placement, PlacementRequest};
 use exchange::placement_gate::PlacementCounters;
 use exchange::trading::{OrderContext, OrderError, OrderRisk};
 use node115_assets::qtys::NoopOverflowSink;
 use node115_assets::{PerpAsset, PerpAssetMeta, PerpMeta, Px, Side};
-use node115_orderbook::{Books, would_cross};
+use node115_base::bucket_guard::BucketGuard;
+use node115_orderbook::{Book, Books, OrderRecord, would_cross};
 use node115_orderbook::matching::CancelError;
 use vaults::deposit::PROTECTED_VAULT_SET_B;
 
+use crate::global_prices::PriceLedger;
 use crate::ledgers::{put, take};
 use crate::leverage::Choice;
-use crate::trades::{Live, Trading, Venue};
+use crate::trades::{Live, Trading, Venue, main_dex};
 
 mod builder;
 pub use builder::builder_from_json_core;
@@ -51,6 +52,54 @@ pub struct PerpMarket {
     pub oracle_px: u64,
     /// At +0x20: margins, trade sizes and the band of limit prices.
     pub mark_px: u64,
+}
+
+/// The markets that are at their open interest cap. Orders that would open a
+/// position there are refused, and at times #115 cancels those far from the
+/// price. See `RE-010-i3919-cap-markets-vote`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OiCaps {
+    /// `assets_at_oi_cap` of the main DEX, `+0x3d0`. Only a `VoteGlobalAction`
+    /// writes it.
+    pub markets: BTreeSet<u64>,
+    /// `cancel_aggressive_orders_at_open_interest_cap_guard`. #115 reads its
+    /// period from the state file. With 0 nothing is cancelled.
+    pub cancel_guard: BucketGuard,
+}
+
+impl Default for OiCaps {
+    fn default() -> Self {
+        Self { markets: BTreeSet::new(), cancel_guard: BucketGuard::new(0) }
+    }
+}
+
+impl OiCaps {
+    /// All zero bytes for the default.
+    pub(crate) fn encode(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        put(&mut out, self.markets.iter().copied().collect::<Vec<_>>());
+        put(&mut out, (self.cancel_guard.bucket_millis, self.cancel_guard.last_bucket));
+        out
+    }
+
+    pub(crate) fn decode(input: &mut &[u8]) -> Result<Self, String> {
+        let markets = take::<Vec<u64>>(input)?.into_iter().collect();
+        let (bucket_millis, last_bucket) = take(input)?;
+        Ok(Self { markets, cancel_guard: BucketGuard { bucket_millis, last_bucket } })
+    }
+}
+
+/// Cancel the orders far from the oracle price in the markets at their cap
+/// (`0x54ab437`). Trigger orders stay.
+pub(crate) fn cancel_at_cap(ex: &mut Exchange) -> Result<(), String> {
+    let caps = &main_dex(ex)?.order_caps;
+    let price = |asset| caps.reference_prices.get(asset).map(|&price| (*asset, price));
+    let markets: Option<Vec<_>> = caps.at_cap.iter().map(price).collect();
+    for (asset, price) in markets.ok_or("no price for a market at its cap")? {
+        ex.cancel_aggressive_perp_orders(asset, price, &mut NoopOverflowSink, |_| {})
+            .map_err(|error| format!("order not removed: {error:?}"))?;
+    }
+    Ok(())
 }
 
 /// State of the perpetual order path. The default has no market.
@@ -72,6 +121,12 @@ pub struct PerpLedger {
     pub(crate) leverages: BTreeMap<(Address, u64), Choice>,
     /// Stored in a section of its own.
     pub trading: Option<Trading>,
+    /// Stored in a section of its own.
+    pub oi_caps: OiCaps,
+    /// Stored in a section of its own.
+    pub prices: PriceLedger,
+    /// Halted markets, `+0x4c8` of the main DEX. Stored in a section of its own.
+    pub halted: BTreeSet<u64>,
 }
 
 type MarketRow = ((String, u8), (u32, (u64, u64)));
@@ -141,6 +196,20 @@ impl PerpLedger {
         Ok(out)
     }
 
+    pub(crate) fn encode_halted(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        put(&mut out, self.halted.iter().copied().collect::<Vec<_>>());
+        out
+    }
+
+    pub(crate) fn decode_halted(&mut self, input: &mut &[u8]) -> Result<(), String> {
+        self.halted = take::<Vec<u64>>(input)?.into_iter().collect();
+        if self.halted.last().is_some_and(|&asset| asset >= self.markets.len() as u64) {
+            return Err("a halt of an unknown market".into());
+        }
+        Ok(())
+    }
+
     pub(crate) fn encode_leverages(&self) -> Vec<u8> {
         let mut out = Vec::new();
         let row = |(key, c): (&_, &Choice)| (*key, (c.is_cross, (c.leverage, c.margin_table)));
@@ -198,6 +267,8 @@ impl PerpLedger {
             }
         }
         house.margin.trade_tiers = self.margin_tables.clone();
+        house.order_caps.at_cap = self.oi_caps.markets.iter().copied().map(PerpAsset).collect();
+        house.halted_perps = self.halted.iter().copied().map(PerpAsset).collect();
         house.margin.leverage_index = std::mem::take(&mut self.margin);
         for (user, balance) in &self.balances {
             house.funding.accounts.entry(*user).or_default().cross_balance = *balance;
@@ -210,6 +281,7 @@ impl PerpLedger {
         // #115 divides by it also for a position of size 0, whose result it
         // does not change. `load` sets the one for other positions.
         house.margin.max_cross_leverage = u8::MAX;
+        let prices = self.prices.load(&mut house);
         let live = match &self.trading {
             Some(trading) => trading.load(&mut ex, &mut house)?,
             None => Live::default(),
@@ -225,23 +297,36 @@ impl PerpLedger {
         ex.placement_counters = self.counters;
         ex.open_orders.counts = std::mem::take(&mut self.open_orders);
 
-        let mut venue = Venue { ex, live };
-        let result = operation(&mut venue, self, books)?;
-        if let Some(trading) = &mut self.trading {
-            trading.store(&mut venue)?;
-        }
-        let mut ex = venue.ex;
+        let mut venue = Venue { ex, live, prices };
+        let result = operation(&mut venue, self, books);
+        let store_result = if result.is_ok() {
+            self.trading.as_mut().map_or(Ok(()), |trading| trading.store(&mut venue))
+        } else {
+            Ok(())
+        };
+        let Venue { mut ex, prices, .. } = venue;
 
         for index in 0..self.markets.len() as u64 {
             if let Some(book) = ex.perp_books.get_mut(&PerpAsset(index)) {
                 *books.entry_or_default(index as u32) = std::mem::take(book);
             }
         }
+        self.open_orders = ex.open_orders.counts;
+        if let Ok(dex) = ex.dex_registry.get_mut(Pdi(0)) {
+            self.margin = std::mem::take(&mut dex.clearinghouse.margin.leverage_index);
+        }
+        let result = result?;
+        store_result?;
         self.next_order_id = ex.next_order_id;
         self.counters = ex.placement_counters;
-        self.open_orders = ex.open_orders.counts;
         let house = &mut ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?.clearinghouse;
-        self.margin = std::mem::take(&mut house.margin.leverage_index);
+        for (index, market) in (0..).zip(&mut self.markets).filter(|_| !prices.history.is_empty()) {
+            market.oracle_px = house.order_caps.reference_prices[&PerpAsset(index)];
+            market.mark_px = house.oracle_prices[index as usize] as u64;
+        }
+        self.prices.store(house, prices);
+        self.oi_caps.markets = house.order_caps.at_cap.iter().map(|asset| asset.0).collect();
+        self.halted = house.halted_perps.iter().map(|asset| asset.0).collect();
         self.balances =
             house.funding.accounts.iter().map(|(user, a)| (*user, a.cross_balance)).collect();
         for (user, account) in &house.funding.accounts {
@@ -265,6 +350,11 @@ impl PerpLedger {
     /// Margin held by the resting orders of `user`, in units of 10^-6 USD.
     pub fn reserved_margin(&self, user: &Address) -> u64 {
         self.margin.get(user).map_or(0, |state| state.aggregate)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn order_margin(&mut self) -> &mut Users {
+        &mut self.margin
     }
 
     #[cfg(test)]
@@ -447,6 +537,13 @@ pub(crate) fn execute(
     }))
 }
 
+/// Does the order name a parent, peer or child that its book does not have for
+/// this account? Trigger orders are kept elsewhere, without their links.
+pub(crate) fn links_leave_the_book(book: &Book, order: &OrderRecord) -> bool {
+    let mut links = order.parent_oid.iter().chain(&order.peer_oid).chain(&order.child_oids);
+    links.any(|&oid| book.get_order(oid).is_none_or(|other| other.user != order.user))
+}
+
 /// Cancel one order and release its margin. The outer error refuses the block.
 pub(crate) fn cancel(
     ex: &mut Exchange,
@@ -455,24 +552,29 @@ pub(crate) fn cancel(
     id: OrderId,
 ) -> Result<Result<u64, CancelError>, String> {
     let asset = PerpAsset(asset.into());
-    let oid = match id {
-        OrderId::Numeric(oid) => oid,
-        OrderId::Client(cloid) => {
-            match ex.perp_books.get(&asset).and_then(|book| book.get_order_by_cloid(user, cloid)) {
-                Some(order) => order.oid,
-                None => return Ok(Err(CancelError::NotFound)),
-            }
-        }
+    let order = ex.perp_books.get(&asset).and_then(|book| match id {
+        OrderId::Numeric(oid) => book.get_order(oid),
+        OrderId::Client(cloid) => book.get_order_by_cloid(user, cloid),
+    });
+    let oid = match order {
+        Some(order) if &order.user == user => order.oid,
+        Some(_) => return Ok(Err(CancelError::WrongOwner)),
+        None => return Ok(Err(CancelError::NotFound)),
     };
-    match ex.cancel_perp_rest(asset, user, oid, &mut NoopOverflowSink, |_| {}) {
-        Ok(order) => Ok(Ok(order.oid)),
-        Err(RestCancelError::Book(error)) => Ok(Err(error)),
-        Err(RestCancelError::AfterUnlink(error)) => Err(format!("margin not released: {error:?}")),
+    // `0x23cdb30` takes the children of the order too and clears the links to it.
+    match ex.cancel_perp_order(asset, user, oid, &mut NoopOverflowSink, |_| {}) {
+        Ok(Some(_)) => Ok(Ok(oid)),
+        Ok(None) => Err("an order in the book was not removed".into()),
+        Err(error) => Err(format!("order not removed: {error:?}")),
     }
 }
 
 #[cfg(test)]
 impl PerpLedger {
+    pub(crate) fn open_orders(&self) -> &BTreeMap<Address, u64> {
+        &self.open_orders
+    }
+
     pub(crate) fn open_orders_mut(&mut self) -> &mut BTreeMap<Address, u64> {
         &mut self.open_orders
     }
@@ -510,6 +612,12 @@ impl PerpLedger {
             ]
             .into(),
             trading: Some(Trading::sample()),
+            halted: [0].into(),
+            oi_caps: OiCaps {
+                markets: [0].into(),
+                cancel_guard: BucketGuard { bucket_millis: 104, last_bucket: 105 },
+            },
+            prices: PriceLedger::sample(),
         }
     }
 }
@@ -551,6 +659,7 @@ mod tests {
         perps.margin_tables = [(50, vec![TradeTier { margin, cap: None }])].into();
         perps.balances = [(USER, 1_500_000)].into();
         (perps.open_orders, perps.margin, perps.leverages) = Default::default();
+        perps.halted.clear();
         perps.trading = None;
         perps
     }

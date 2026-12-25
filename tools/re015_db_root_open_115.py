@@ -396,7 +396,7 @@ class Image:
         # Exact ints only: bool/int subclasses spell an address/size
         # (size=True reads one byte) the caller never named as ints.
         need(type(address) is int and type(size) is int and address >= 0 and size > 0, 'invalid address or size')
-        selected = [s for s in self.sections if s['type'] != 8 and s['flags'] & 2 and s['size'] and
+        selected = [s for s in self.sections if s['type'] != 8 and s.get('flags', 2) & 2 and s['size'] and
                     (not executable or s['flags'] & 4) and s['address'] <= address and
                     address + size <= s['address'] + s['size']]
         need(len(selected) == 1, 'address is not uniquely file-backed')
@@ -439,7 +439,21 @@ class Image:
         return raw,slot,record,index
 
     def symbol_name(self, index):
-        sym, strings = self.section('.dynsym'), self.section('.dynstr')
+        sym = self.section('.dynsym')
+        if len(self.data) >= 64 and bytes(self.data[:4]) == b'\x7fELF':
+            _ds_idx = next((_i for _i, _s in enumerate(self.sections) if _s is sym or (_s['name'] == '.dynsym' and _s['offset'] == sym['offset'])), None)
+            if _ds_idx is None:
+                raise ValueError('missing .dynsym section index')
+            _shoff = struct.unpack_from('<Q', self.data, 40)[0]
+            _entsize = struct.unpack_from('<H', self.data, 58)[0]
+            if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(self.data):
+                raise ValueError('invalid ELF section header table')
+            _sh_link = struct.unpack_from('<I', self.data, _shoff + _ds_idx * _entsize + 40)[0]
+            if _sh_link >= len(self.sections) or self.sections[_sh_link]['type'] != 3:
+                raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+            strings = self.sections[_sh_link]
+        else:
+            strings = self.section('.dynstr')
         need(index >= 0 and (index + 1)*24 <= sym['size'], 'symbol index out of bounds')
         name_off = struct.unpack_from('<I',self.data,sym['offset']+24*index)[0]
         need(name_off < strings['size'], 'symbol name out of bounds')

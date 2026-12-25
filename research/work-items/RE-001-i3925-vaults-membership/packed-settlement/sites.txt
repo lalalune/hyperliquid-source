@@ -1,0 +1,30 @@
+0x44ae810	0x44af2e1	2769	.text	0x12a651c	0x103d604	0x33bacc	81598
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044af13c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18992f4>:
+ 44af13c:	0f 99 c0             	setns  al
+ 44af13f:	0f b6 c0             	movzx  eax,al
+ 44af142:	48 b9 ff ff ff ff ff ff ff 7f 	movabs rcx,0x7fffffffffffffff
+ 44af14c:	48 01 c1             	add    rcx,rax
+ 44af14f:	4c 29 eb             	sub    rbx,r13
+ 44af152:	48 8d 35 f7 c8 fd 01 	lea    rsi,[rip+0x1fdc8f7]        # 648ba50 <__register_atfork@plt+0x99ec0>
+ 44af159:	48 0f 40 d9          	cmovo  rbx,rcx
+ 44af15d:	31 ff                	xor    edi,edi
+ 44af15f:	ff 15 43 5d 03 02    	call   QWORD PTR [rip+0x2035d43]        # 64e4ea8 <__register_atfork@plt+0xf3318>
+ 44af165:	48 89 d8             	mov    rax,rbx
+ 44af168:	e9 3f fc ff ff       	jmp    44aedac <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1899684>
+ 44af16d:	48 c1 f8 3f          	sar    rax,0x3f
+ 44af171:	48 b9 00 00 00 00 00 00 00 80 	movabs rcx,0x8000000000000000
+ 44af17b:	48 31 c1             	xor    rcx,rax
+ 44af17e:	4c 01 eb             	add    rbx,r13
+ 44af181:	48 8d 35 38 c8 fd 01 	lea    rsi,[rip+0x1fdc838]        # 648b9c0 <__register_atfork@plt+0x99e30>
+ 44af188:	48 0f 40 d9          	cmovo  rbx,rcx
+ 44af18c:	31 ff                	xor    edi,edi
+ 44af18e:	ff 15 14 5d 03 02    	call   QWORD PTR [rip+0x2035d14]        # 64e4ea8 <__register_atfork@plt+0xf3318>
+ 44af194:	48 89 d8             	mov    rax,rbx
+ 44af197:	e9 59 fc ff ff       	jmp    44aedf5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x189963b>
+00000000064e4ea8  0000000000000008 R_X86_64_RELATIVE                         4524e40

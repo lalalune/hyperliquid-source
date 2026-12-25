@@ -3,6 +3,7 @@
 use crate::{
     orchestrator::Exchange,
     perp_fill_size::PerpMatchProgress,
+    perp_links::{describe_children, PerpClosings, PerpStoredClosing},
     perp_match_entry::PerpMatchEntry,
     perp_order_ids::PerpInsertion,
     perp_pretrade::PerpPretrade,
@@ -11,7 +12,7 @@ use crate::{
     perp_status::PerpOrderStatus,
     perp_sweep::{PerpSweep, SweepContext},
     perp_trade_limits::TradeRequest,
-    perp_trigger_cleanup::PerpStoredRemoval,
+    perp_trigger_cleanup::{reductions, PerpStoredOrder},
     placement::PlacementRequest,
     placement_accounts::AccountMarket,
     trading::{OrderContext, OrderError},
@@ -19,7 +20,7 @@ use crate::{
 use action_dispatch::accounts::AccountState;
 use action_wire::user::orders::Builder;
 use node115_assets::{qtys::OverflowSink, PerpAsset, Px, Sz};
-use node115_orderbook::{level_change_record::Record, tif_name_codec::Tif};
+use node115_orderbook::{level_change_record::Record, OrderDescription, OrderRelations};
 use std::collections::BTreeMap;
 
 /// Live fee and builder inputs for a single prepared order.
@@ -67,9 +68,11 @@ pub struct PerpExecution {
     pub disposition: PerpDisposition,
     /// Size replacements after disposition, in affected-owner order.
     pub reduce_changes: Vec<Record>,
-    /// Secondary-map cancellations after the ordinary level changes.
-    pub stored_removals: Vec<PerpStoredRemoval>,
-    pub stored_statuses: Vec<crate::perp_stored_status::PerpStoredStatus>,
+    /// Stored orders closed, at their places among `statuses`: peers and
+    /// children of the makers, then those with nothing left to reduce.
+    pub stored: Vec<PerpStoredClosing>,
+    /// Lengths of `removals` and `stored` when the order rested or closed.
+    pub before_disposition: (usize, usize),
     /// Maker finalizations, any closed taker, then reduce-only cancellations.
     pub statuses: Vec<PerpOrderStatus>,
 }
@@ -83,9 +86,36 @@ impl Exchange {
             .map_err(|_| OrderError::InvalidLayout)
     }
 
+    pub(crate) fn perp_position(&self, asset: PerpAsset, user: &crate::Address) -> Result<i64, OrderError> {
+        let pdi = dex_registry::registry::Pdi(asset.pdi().0 as usize);
+        let dex = self
+            .dex_registry
+            .get(pdi)
+            .map_err(|_| OrderError::InvalidLayout)?;
+        let account = dex.clearinghouse.funding.accounts.get(user);
+        Ok(account
+            .and_then(|a| a.positions.get(&asset.0))
+            .map_or(0, |p| p.size))
+    }
+
     /// Consume the post-sweep flags after maker removal, before secondary
     /// reduce-only reconciliation. The reservation uses the original size.
     pub fn finish_perp_remainder(
+        &mut self,
+        entry: PerpMatchEntry,
+        after: PerpRemainder,
+        context: &OrderContext,
+        capacity: impl FnOnce(&Self, &PerpMatchEntry) -> Result<TradeLimits, OrderError>,
+        sink: &mut impl OverflowSink,
+        report: impl FnMut(RestOverflow),
+    ) -> Result<PerpDisposition, OrderError> {
+        self.finish_remainder(entry, after, context, capacity, sink, report, false, &mut false)
+    }
+
+    /// `preset`: an activated order, whose place in the open-order count is
+    /// taken. `unreserved` is set when the resting margin was refused.
+    #[allow(clippy::too_many_arguments)]
+    fn finish_remainder(
         &mut self,
         mut entry: PerpMatchEntry,
         after: PerpRemainder,
@@ -93,6 +123,8 @@ impl Exchange {
         capacity: impl FnOnce(&Self, &PerpMatchEntry) -> Result<TradeLimits, OrderError>,
         sink: &mut impl OverflowSink,
         report: impl FnMut(RestOverflow),
+        preset: bool,
+        unreserved: &mut bool,
     ) -> Result<PerpDisposition, OrderError> {
         let order = entry.pending.order;
         let asset = order.asset;
@@ -106,13 +138,15 @@ impl Exchange {
             entry.price = Px(order.price);
             entry.pending.order.lots = after.remaining.0;
             entry.pending.order.crosses = false;
-            let admission = if !self.open_orders.allows_rest(order.user, order.reduce_only) {
+            let admission = if !preset && !self.open_orders.allows_rest(order.user, order.reduce_only) {
                 Err(reject(24))
             } else if !self.perp_price_allowed(asset, order.side, entry.price, context)? {
                 Err(reject(19))
             } else {
                 let limits = capacity(self, &entry)?;
-                self.reserve_perp_rest(&entry, context, limits, report)
+                let reserved = self.reserve_perp_rest(&entry, context, limits, report);
+                *unreserved = matches!(reserved, Err(OrderError::Market { .. }));
+                reserved
             };
             match admission {
                 Ok(()) => {
@@ -129,41 +163,6 @@ impl Exchange {
         Ok(PerpDisposition::Closed {
             unfilled: Sz(order.lots).sat_sub(after.traded, sink),
         })
-    }
-
-    fn finalize_perp_removals(
-        &mut self,
-        rows: Vec<(PerpRemoval, Tif, bool)>,
-        time: crate::clock::ExchangeTime,
-        removals: &mut Vec<PerpRemoval>,
-        statuses: &mut Vec<PerpOrderStatus>,
-        accounts: &mut impl crate::perp_retry::MatchAccounts,
-        mut report: impl FnMut(RestOverflow),
-    ) -> Result<(), OrderError> {
-        for (removed, tif, unspecified) in rows {
-            let mut status = PerpOrderStatus::removed(
-                self.perp_order_meta(removed.asset)?,
-                &removed,
-                tif,
-                unspecified,
-                time,
-            )?;
-            // An activated trigger order keeps its description.
-            let key = (removed.asset, removed.order.oid);
-            if let Some(description) = self.open_orders.perp_triggered.remove(&key) {
-                status.description = description;
-                // 0x5913430: an order of kind 10 leaving takes one off the
-                // trailing counts (RE-006-i3915-trailing-scan, `rest_then_fill`).
-                if description == node115_orderbook::OrderDescription::TrailingStopMarket {
-                    self.open_orders.perp_trailing.release(removed.order.user);
-                }
-            }
-            statuses.push(status);
-            self.release_removed_perp_rest(&removed, true, &mut report)?;
-            accounts.publish(self, removed.asset, removed.order.user)?;
-            removals.push(removed);
-        }
-        Ok(())
     }
 
     /// Execute a prepared ordinary limit against the live DEX and book.
@@ -188,16 +187,20 @@ impl Exchange {
                 sink,
                 &mut report,
                 &mut unlinked,
+                None,
             )
         });
         if let (
             Ok(PerpInsertion::Rejected {
-                removals, statuses, ..
+                removals,
+                statuses,
+                stored,
+                ..
             }),
             Some(rows),
         ) = (&mut result, unlinked)
         {
-            (*removals, *statuses) = rows;
+            (*removals, *statuses, *stored) = (rows.removals, rows.statuses, rows.stored);
         }
         result
     }
@@ -206,7 +209,9 @@ impl Exchange {
     /// remainder, then reconcile reduce-only and stored orders. `lots` is
     /// the size of the original request (zero for an unspecified size).
     /// When the remainder is refused, the removals already made are left in
-    /// `unlinked`.
+    /// `unlinked`. `prior` is the stored order being activated, as it was
+    /// before the call. The live one stays in its owner's map throughout, so
+    /// a cancellation of its parent takes it along; the caller removes it.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn run_perp_entry(
         &mut self,
@@ -217,7 +222,8 @@ impl Exchange {
         execution: &mut PerpExecutionContext<'_, impl crate::perp_retry::MatchAccounts>,
         sink: &mut impl OverflowSink,
         mut report: impl FnMut(RestOverflow),
-        unlinked: &mut Option<(Vec<PerpRemoval>, Vec<PerpOrderStatus>)>,
+        unlinked: &mut Option<PerpClosings>,
+        prior: Option<&PerpStoredOrder>,
     ) -> Result<PerpExecution, OrderError> {
         let ex = self;
         let order = entry.pending.order;
@@ -243,35 +249,60 @@ impl Exchange {
                 rest: true,
             }
         };
-        let finalized = if order.crosses {
-            ex.remove_perp_makers_at(order.asset, &sweep.progress, order.timestamp, sink)?
-        } else {
-            vec![]
-        };
-        let mut removals = Vec::with_capacity(finalized.len());
-        let mut statuses = Vec::new();
-        ex.finalize_perp_removals(
-            finalized,
-            context.now,
-            &mut removals,
-            &mut statuses,
-            &mut *execution.accounts,
-            &mut report,
-        )?;
-        let disposition = match ex.finish_perp_remainder(
+        let mut closings = PerpClosings::default();
+        if order.crosses {
+            // An activated order that filled is the last maker to finish.
+            let filled = prior
+                .filter(|_| sweep.progress.remaining.is_zero())
+                .map(|_| (order.user, entry.pending.oid));
+            let rows =
+                ex.unlink_perp_makers(order.asset, &sweep.progress, filled, order.timestamp, sink)?;
+            ex.close_perp_orders(
+                order.asset,
+                rows,
+                context.now,
+                &mut closings,
+                |ex, user| execution.accounts.publish(ex, order.asset, user),
+                &mut report,
+            )?;
+        }
+        let mut unreserved = false;
+        let finished = ex.finish_remainder(
             entry.clone(),
             (&sweep).into(),
             context,
             |ex, candidate| ex.perp_trade_limits(TradeRequest::resting(candidate)),
             sink,
             &mut report,
-        ) {
+            prior.is_some(),
+            &mut unreserved,
+        );
+        if unreserved && prior.is_some() {
+            // Without the margin to rest, the peer goes as after a fill.
+            let rows = ex.unlink_perp_peer(
+                order.asset,
+                &order.user,
+                entry.pending.oid,
+                order.timestamp,
+                sink,
+            )?;
+            ex.close_perp_orders(
+                order.asset,
+                rows,
+                context.now,
+                &mut closings,
+                |ex, user| execution.accounts.publish(ex, order.asset, user),
+                &mut report,
+            )?;
+        }
+        let disposition = match finished {
             Ok(disposition) => disposition,
             Err(error) => {
-                *unlinked = Some((removals, statuses));
+                *unlinked = Some(closings);
                 return Err(error);
             }
         };
+        let before_disposition = (closings.removals.len(), closings.stored.len());
         let unspecified = lots == 0;
         match &disposition {
             PerpDisposition::Resting(_) => {
@@ -285,11 +316,30 @@ impl Exchange {
                         .and_then(|book| book.mark_size_unspecified(entry.pending.oid))
                         .ok_or(OrderError::InvalidLayout)?;
                 }
+                if let Some(prior) = prior {
+                    // The resting order takes the links as they were before
+                    // the call, also to orders that are gone since.
+                    let row = ex
+                        .perp_books
+                        .get_mut(&order.asset)
+                        .and_then(|book| book.find_order_mut(&order.user, prior.order.oid))
+                        .ok_or(OrderError::InvalidLayout)?;
+                    row.parent_oid = prior.parent_oid;
+                    row.peer_oid = prior.peer_oid;
+                    row.child_oids = prior.child_oids.clone();
+                    let description = prior.rule.description();
+                    ex.open_orders
+                        .perp_triggered
+                        .insert((order.asset, prior.order.oid), description);
+                    if description == OrderDescription::TrailingStopMarket {
+                        ex.open_orders.perp_trailing.hold(order.user);
+                    }
+                }
             }
             PerpDisposition::Closed { unfilled } => {
                 let mut original = entry.pending.as_book_request();
                 original.sz = Sz(entry.requested_lots);
-                statuses.push(PerpOrderStatus::describe(
+                let mut closed = PerpOrderStatus::describe(
                     ex.perp_order_meta(order.asset)?,
                     order.asset,
                     &original,
@@ -297,22 +347,27 @@ impl Exchange {
                     unspecified,
                     context.now,
                     1,
-                )?);
+                )?;
+                if let Some(prior) = prior {
+                    // An activated order keeps its trigger description.
+                    closed.description = prior.rule.description();
+                    let meta = ex.perp_order_meta(order.asset)?;
+                    let book = ex.perp_books.get(&order.asset).ok_or(OrderError::InvalidLayout)?;
+                    let children = ex.open_orders.linked_children(
+                        book,
+                        order.asset,
+                        &order.user,
+                        &prior.child_oids,
+                    )?;
+                    closed.children =
+                        describe_children(&children, meta, order.asset, 1, context.now)?;
+                }
+                closings.statuses.push(closed);
             }
         }
         let mut reduce_changes = vec![];
         for &user in &sweep.progress.users.affected {
-            let pdi = dex_registry::registry::Pdi(order.asset.pdi().0 as usize);
-            let position = ex
-                .dex_registry
-                .get(pdi)
-                .map_err(|_| OrderError::InvalidLayout)?
-                .clearinghouse
-                .funding
-                .accounts
-                .get(&user)
-                .and_then(|a| a.positions.get(&order.asset.0))
-                .map_or(0, |p| p.size);
+            let position = ex.perp_position(order.asset, &user)?;
             let book = ex
                 .perp_books
                 .get_mut(&order.asset)
@@ -327,50 +382,44 @@ impl Exchange {
             reduce_changes.append(&mut pass.changes);
             if !pass.cancellations.is_empty() {
                 let rows =
-                    ex.remove_perp_makers_at(order.asset, &pass, order.timestamp, sink)?;
-                ex.finalize_perp_removals(
+                    ex.unlink_perp_makers(order.asset, &pass, None, order.timestamp, sink)?;
+                ex.close_perp_orders(
+                    order.asset,
                     rows,
                     context.now,
-                    &mut removals,
-                    &mut statuses,
-                    &mut *execution.accounts,
+                    &mut closings,
+                    |ex, user| execution.accounts.publish(ex, order.asset, user),
                     &mut report,
                 )?;
             }
         }
-        let pdi = dex_registry::registry::Pdi(order.asset.pdi().0 as usize);
-        let accounts = &ex
-            .dex_registry
-            .get(pdi)
-            .map_err(|_| OrderError::InvalidLayout)?
-            .clearinghouse
-            .funding
-            .accounts;
-        let stored_removals = ex.open_orders.reconcile_stored_orders(
-            order.asset,
-            &sweep.progress.users.closed_or_flipped,
-            None,
-            ex.perp_books.get_mut(&order.asset),
-            |user| {
-                accounts
-                    .get(&user)
-                    .and_then(|a| a.positions.get(&order.asset.0))
-                    .map_or(0, |p| p.size)
-            },
-        )?;
-        let stored_statuses = stored_removals
-            .iter()
-            .map(|row| {
-                row.describe(
-                    ex.perp_order_meta(order.asset)?,
-                    order.asset,
-                    context.now,
-                )
-            })
-            .collect::<Result<_, _>>()?;
+        // 0x23efa2b..0x23f011a, in address order of the closed or flipped.
+        for user in sweep.progress.users.closed_or_flipped.clone() {
+            let size = ex.perp_position(order.asset, &user)?;
+            let cancel = match ex.open_orders.perp_stored.get(&(order.asset, user)) {
+                Some(orders) => reductions(orders, user, prior.map(|p| p.order.oid), size)?,
+                None => continue,
+            };
+            let rows = ex.unlink_perp_orders(order.asset, order.timestamp, sink, |pass| {
+                cancel.iter().try_for_each(|&oid| pass.cancel(&user, oid, 10))
+            })?;
+            ex.close_perp_orders(
+                order.asset,
+                rows,
+                context.now,
+                &mut closings,
+                |ex, user| execution.accounts.publish(ex, order.asset, user),
+                &mut report,
+            )?;
+        }
+        let PerpClosings {
+            removals,
+            statuses,
+            stored,
+        } = closings;
         Ok(PerpExecution {
-            stored_statuses,
-            stored_removals,
+            stored,
+            before_disposition,
             reduce_changes,
             entry,
             sweep,

@@ -7,8 +7,9 @@ Verifies:
   2. `src/info-api/src/handler.rs` has ZERO placeholder `{type, chain, height}` fallback arms
      and explicitly handles all 55 `InfoRequestKind` variants via typed ABCI state reads.
   3. `src/info-api/src/router.rs` provides `INFO_REQUEST_WEIGHTS` (55 entries), `UserIp`,
-     `InfoRequestRateLimiter` (`handle_request_rate_limiter`), and `InfoHttpRouter`, and
-     `src/hl-node/src/http_server.rs` wires `UserIp` + `InfoRequestRateLimiter` into `/info`.
+     and `InfoHttpRouter`, and `src/hl-node/src/http_server.rs` wires `UserIp` into `/info`.
+     Neither has a per-IP request budget: #115 never reads the weight of a request back
+     (`RE-015-i3921-info-weight-unread-115`).
   4. Verbatim Linux x86-64 empty-`CARGO_HOME` offline test log (`offline-linux-check.log`)
      records 0 failures across all 8 crates and `CLIPPY_OK`.
   5. `--self-test` rejects 4 negative corruption controls.
@@ -53,13 +54,17 @@ def _check_all(handler_src: str, router_src: str, http_src: str, lock_texts: dic
     if "InfoRequestKind::OutcomeMeta =>" not in handler_src or "InfoRequestKind::UserStarState =>" not in handler_src:
         raise AssertionError("extended InfoRequestKind arms missing in handler.rs")
 
-    # 3. Router + UserIp + InfoRequestRateLimiter wired in router.rs and http_server.rs
-    for sym in ("pub const INFO_REQUEST_WEIGHTS: [u64; 55]", "pub struct UserIp", "pub struct InfoRequestRateLimiter", "pub struct InfoHttpRouter"):
+    # 3. Router + UserIp wired in router.rs and http_server.rs
+    for sym in ("pub const INFO_REQUEST_WEIGHTS: [u64; 55]", "pub struct UserIp", "pub struct InfoHttpRouter"):
         if sym not in router_src:
             raise AssertionError(f"missing {sym} in src/info-api/src/router.rs")
-    for sym in ("InfoRequestRateLimiter", "UserIp::from_peer", "HANDLE_REQUEST_RATE_LIMITER"):
+    for sym in ("UserIp::from_peer",):
         if sym not in http_src:
             raise AssertionError(f"missing {sym} wiring in src/hl-node/src/http_server.rs")
+
+    for name, src in (("router.rs", router_src), ("http_server.rs", http_src)):
+        if "InfoRequestRateLimiter" in src:
+            raise AssertionError(f"per-IP request budget, absent in #115, in {name}")
 
     # 4. Verbatim offline log check
     if "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301" not in log_text:

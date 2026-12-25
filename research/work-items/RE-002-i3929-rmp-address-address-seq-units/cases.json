@@ -1,0 +1,56 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: functions of node #115 from the i3929-rmp-address-address-seq harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "hx-u3": {
+   "manifest": "../RE-002-i3929-rmp-address-address-seq/harness/Cargo.toml",
+   "package": "hx",
+   "target": "hx",
+   "cargo": [
+    "--bin",
+    "hx",
+    "--config",
+    "profile.release.package.base.codegen-units=3",
+    "--config",
+    "profile.release.package.hx.codegen-units=3",
+    "--config",
+    "profile.release.package.s10.codegen-units=3",
+    "--config",
+    "profile.release.package.vals.codegen-units=3"
+   ],
+   "own_units": 3
+  }
+ },
+ "bindings": {
+  "^_ZN3rmp6encode15write_array_len17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57ceba0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN10serde_core3ser5impls72_\\$LT\\$impl\\$u20\\$serde_core\\.\\.ser\\.\\.Serialize\\$u20\\$for\\$u20\\$\\$LP\\$T0\\$C\\$T1\\$RP\\$\\$GT\\$9serialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5310810",
+  "^_ZN89_\\$LT\\$rmp_serde\\.\\.encode\\.\\.Tuple\\$LT\\$W\\$C\\$C\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeTuple\\$GT\\$3end17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5324f50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN5alloc7raw_vec20RawVecInner\\$LT\\$A\\$GT\\$11finish_grow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5963650",
+  "^_ZN5alloc7raw_vec20RawVecInner\\$LT\\$A\\$GT\\$7reserve21do_reserve_and_handle17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^_ZN108_\\$LT\\$rmp_serde\\.\\.encode\\.\\.MaybeUnknownLengthCompound\\$LT\\$W\\$C\\$C\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeSeq\\$GT\\$3end17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5306e90",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x5297a60",
+   "build": "hx-u3",
+   "symbol": "^_ZN102_\\$LT\\$\\$RF\\$mut\\$u20\\$rmp_serde\\.\\.encode\\.\\.Serializer\\$LT\\$W\\$C\\$C\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$11collect_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut rmp_serde::encode::Serializer<W,C> as serde_core::ser::Serializer>::collect_seq",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN89_\\$LT\\$rmp_serde\\.\\.encode\\.\\.Tuple\\$LT\\$W\\$C\\$C\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeTuple\\$GT\\$17serialize_element17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x531fe80",
+     "0x5321b60"
+    ]
+   }
+  }
+ ]
+}

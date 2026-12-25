@@ -1,0 +1,29 @@
+$ python3 research/work-items/RE-001-i3926-str-u64-dedup-by/verify.py 
+rebuilt twice with identical bodies: 1 distinct functions
+packet: RE-001-i3926-str-u64-dedup-by
+functions: 1
+bytes: 343
+relocation_fields: 2
+compared_bytes: 335
+fields_reaching_a_function: 0
+destinations_inside_packet: 0
+rebuilt_callee_equals_destination: 0
+rebuilt_callee_differs: 0
+rejected_byte_flips: 335
+rejected_shifts: 1
+PASS
+
+$ python3 research/work-items/RE-001-i3926-str-u64-dedup-by/verify.py --static
+packet: RE-001-i3926-str-u64-dedup-by
+functions: 1
+bytes: 343
+relocation_fields: 2
+compared_bytes: 335
+fields_reaching_a_function: 0
+destinations_inside_packet: 0
+rebuilt_callee_equals_destination: 0
+rebuilt_callee_differs: 0
+rejected_byte_flips: 335
+rejected_shifts: 1
+PASS
+

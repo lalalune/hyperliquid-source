@@ -40,6 +40,49 @@
     "base",
     "many"
    ]
+  },
+  {
+   "name": "s5up",
+   "source": "s5up.rs",
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=rlib",
+    "-Ccodegen-units=1"
+   ]
+  },
+  {
+   "name": "s5",
+   "source": "s5.rs",
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=rlib",
+    "-Ccodegen-units=1"
+   ],
+   "extern": [
+    "s5up"
+   ]
+  },
+  {
+   "name": "hl_s5",
+   "source": "hl_s5.rs",
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=bin",
+    "-Clto=thin",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+   ],
+   "extern": [
+    "base",
+    "s5up",
+    "s5"
+   ]
   }
  ],
  "functions": [
@@ -49,6 +92,13 @@
    "targets": [
     "0x2aa2510",
     "0x2c8e280"
+   ]
+  },
+  {
+   "name": "drop_in_place of S5<P5> (S<P> record with a 16-byte head; P = handle, Arc of an 8-byte payload, opaque 0x450-byte value)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$s5\\.\\.S5\\$LT\\$s5\\.\\.P5\\$LT\\$u64\\$GT\\$\\$GT\\$\\$GT\\$17h",
+   "targets": [
+    "0x5a3ded0"
    ]
   }
  ]

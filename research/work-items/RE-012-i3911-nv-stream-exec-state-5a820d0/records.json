@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_size": 105896032,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "component": "transport",
+  "bodies_bin_sha256": "36e52308e255df9349b59b37042cbd2ef81bf3ed0445951e38dd058c2965268a",
+  "bodies_bin_bytes": 1430,
+  "source_controls": {
+    "ctl_question_mark_recv": {
+      "rejected": true,
+      "size": 1284,
+      "non_reloc_diffs": null
+    },
+    "ctl_cmov_max": {
+      "rejected": true,
+      "size": 1290,
+      "non_reloc_diffs": null
+    }
+  },
+  "byte_mutation_control_offsets": [
+    0,
+    212,
+    380,
+    544,
+    712,
+    876,
+    1052,
+    1228
+  ],
+  "records": [
+    {
+      "id": "node115-fp-transport-nv-stream-exec-state-5a820d0",
+      "label": "nv_stream_apply_execution_state async task future (Receiver<PeerView>::recv, 0x5a820d0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 94904528,
+      "end": 94905958,
+      "target_start": "0x5a820d0",
+      "target_end": "0x5a82666",
+      "size": 1430,
+      "source_offset": 0,
+      "source_length": 1430,
+      "source_body_sha256": "36e52308e255df9349b59b37042cbd2ef81bf3ed0445951e38dd058c2965268a",
+      "target_body_sha256": "7fe69da950d181a63cdac96da8ae5f71a55c3504ac2ce155b4a239e28ef04387",
+      "symbol": "_ZN28nv_stream_exec_state_5a820d06launch28_$u7b$$u7b$closure$u7d$$u7d$17h<HASH>E",
+      "raw_equal_bytes": 1256,
+      "relocation_bytes": 217,
+      "non_relocation_bytes": 1213,
+      "equal_non_relocation_bytes": 1213,
+      "non_relocation_difference_count": 0,
+      "relocation_qualified": true,
+      "unwind_verdict": "equal",
+      "lsda_call_sites": 22,
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 2,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 2,
+          "type": 2,
+          "addend": 12
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 2,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 2,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 2,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 155,
+          "width": 4,
+          "kind": 2,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 161,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 2,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 2,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 2,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 249,
+          "width": 4,
+          "kind": 22,
+          "type": 22,
+          "addend": -4,
+          "relaxation": "gottpoff-ie-le"
+        },
+        {
+          "offset": 296,
+          "width": 4,
+          "kind": 2,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 312,
+          "width": 4,
+          "kind": 22,
+          "type": 22,
+          "addend": -4,
+          "relaxation": "gottpoff-ie-le"
+        },
+        {
+          "offset": 396,
+          "width": 4,
+          "kind": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 450,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 471,
+          "width": 4,
+          "kind": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 548,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 590,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 630,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 678,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 779,
+          "width": 4,
+          "kind": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 841,
+          "width": 4,
+          "kind": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 882,
+          "width": 4,
+          "kind": 2,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 893,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 962,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 985,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1026,
+          "width": 4,
+          "kind": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1048,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1069,
+          "width": 4,
+          "kind": 22,
+          "type": 22,
+          "addend": -4,
+          "relaxation": "gottpoff-ie-le"
+        },
+        {
+          "offset": 1091,
+          "width": 4,
+          "kind": 2,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1105,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1173,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1189,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1200,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1231,
+          "width": 4,
+          "kind": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1259,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1282,
+          "width": 4,
+          "kind": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1301,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1325,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1349,
+          "width": 4,
+          "kind": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1362,
+          "width": 4,
+          "kind": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1387,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1407,
+          "width": 4,
+          "kind": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1418,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1426,
+          "width": 4,
+          "kind": 9,
+          "type": 9,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

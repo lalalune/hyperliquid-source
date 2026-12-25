@@ -1,0 +1,41 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w20-",
+ "data": {},
+ "thread_local": {},
+ "held_by": [
+  {
+   "shard": "research/byte-windows/foundation-paired-tag-loops.json",
+   "id": "node115-paired-tag-loops-3da5ac0",
+   "comparison_mode": "extent-mismatch"
+  },
+  {
+   "shard": "research/byte-windows/foundation-paired-tag-loops.json",
+   "id": "node115-paired-tag-loops-3da6cd0",
+   "comparison_mode": "extent-mismatch"
+  }
+ ],
+ "cases": [
+  {
+   "name": "wide",
+   "symbol": "Vec.*T.*as.*Drop.*4drop",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "alloc Vec<group>::drop, groups of 40 bytes with rows of 648 bytes",
+   "starts": [
+    "0x3da5ac0"
+   ]
+  },
+  {
+   "name": "narrow",
+   "symbol": "Vec.*T.*as.*Drop.*4drop",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "alloc Vec<group>::drop, groups of 32 bytes with rows of 632 bytes",
+   "starts": [
+    "0x3da6cd0"
+   ]
+  }
+ ]
+}

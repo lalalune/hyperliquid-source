@@ -73,9 +73,9 @@ pub trait EvmDatabase {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AccountChange {
     pub address: Address,
-    /// `None` deletes the account (and all of its storage).
+    /// `None` deletes the account, and all of its storage if `clear_storage` is set.
     pub info: Option<AccountInfo>,
-    /// Drop every existing storage slot before applying `storage` (account re-created).
+    /// Drop every existing storage slot before applying `storage` (account re-created or destroyed).
     pub clear_storage: bool,
     /// Final values; zero deletes the slot.
     pub storage: Vec<(U256, U256)>,
@@ -135,6 +135,7 @@ impl EvmDatabaseCommit for EvmStateAdapter {
         }
         for change in changes.accounts {
             let Some(info) = change.info else {
+                // 0x38c2a40 and 0x38c3240 both delete everything under the address.
                 self.remove_account_and_storage(&change.address);
                 continue;
             };

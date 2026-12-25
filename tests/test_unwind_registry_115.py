@@ -17,12 +17,13 @@ class TestUnwindRegistry115(unittest.TestCase):
         summary = ur.summarize_registry_unwind(self.target, ROOT)
         self.assertEqual(summary["all_fdes"], 135313)
         self.assertEqual(summary["all_lsdas"], 52682)
-        self.assertGreaterEqual(summary["compared_with_unwind_result"], 111000)
-        self.assertGreaterEqual(summary["by_verdict"]["equal"], 110680)
+        self.assertGreaterEqual(summary["compared_with_unwind_result"], 125000)
+        self.assertGreaterEqual(summary["by_verdict"]["equal"], 125000)
         # All 7 settled callsite windows + 7 native7 windows must be imported as equal
         merged = ur.import_ledgers(self.target, ROOT)
         for va in (0x1419300, 0x161dcf0, 0x606d9f0, 0x606dd10, 0x61c4080, 0x63f09d0, 0x63f09f0,
-                   0x3bfa110, 0x3f0e920, 0x3f0eb10, 0x564a410, 0x232be90, 0x232c5f0, 0x232d270):
+                   0x3bfa110, 0x3f0e920, 0x3f0eb10, 0x564a410, 0x232be90, 0x232c5f0, 0x232d270,
+                   0x18de720, 0x3f303b0, 0x5a4e770, 0x1826cd0, 0x2fab5b0, 0x47fea80):
             self.assertEqual(merged[va]["result"], "equal", f"{va:#x} must be equal")
 
     def test_sweep_cfa_and_table_verdict_is_imported(self):
@@ -66,6 +67,50 @@ class TestUnwindRegistry115(unittest.TestCase):
         # 7. Non-FDE VA rejected
         with self.assertRaises(ValueError):
             ur.validate_unwind_record(base, va + 1, self.target)
+
+
+    def test_exclude_respellings_still_exclude_the_sweep(self):
+        # exclude names the file, not one spelling of it: a sweep
+        # computing its own prior excludes its results.tsv by a
+        # ./, ../, absolute or symlinked spelling and must still
+        # be left out, or it imports its own verdicts as evidence.
+        import tempfile
+
+        frame = {"range": (0, 16), "cfa": b"\x00\x00", "cie": None,
+                 "personality": None, "lsda": None, "types": ()}
+
+        class FakeTarget:
+            fdes = {0x1000: object()}
+
+            def frame(self, va):
+                return frame
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            sweep_dir = (root / "research/work-items"
+                         / "RE-002-i11364-unwind-sweep-w9")
+            sweep_dir.mkdir(parents=True)
+            results = sweep_dir / "results.tsv"
+            results.write_text(
+                "start\tresult\trecord\n1000\tpadding\t"
+                + "0" * 16 + "\n")
+            rel = ("research/work-items/"
+                   "RE-002-i11364-unwind-sweep-w9/results.tsv")
+            # Control: unexcluded, the sweep row is imported.
+            self.assertIn(0x1000, ur.import_ledgers(FakeTarget(), root))
+            (root / "link").symlink_to(sweep_dir)
+            for spelling in (
+                    rel,
+                    "./" + rel,
+                    "research/work-items/../work-items/"
+                    "RE-002-i11364-unwind-sweep-w9/results.tsv",
+                    str(results),
+                    "link/results.tsv"):
+                with self.subTest(spelling=spelling):
+                    self.assertEqual(
+                        ur.import_ledgers(FakeTarget(), root,
+                                          exclude=[spelling]),
+                        {})
 
 
 if __name__ == "__main__":

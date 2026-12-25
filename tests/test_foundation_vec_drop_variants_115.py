@@ -111,11 +111,18 @@ class VecDropVariants(unittest.TestCase):
             self.assertEqual(w["target"], "node115")
             self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
             placement = placements.pop(r["id"], None)
-            self.assertEqual("prior_candidate" in w, placement is not None)
-            prior = w.get("prior_candidate", w)
+            def _find_by_ev(node, ev_rel):
+                cur = node
+                while isinstance(cur, dict):
+                    if cur.get("evidence") == ev_rel:
+                        return cur
+                    cur = cur.get("prior_candidate")
+                return None
+            evidence = str(HERE.relative_to(ROOT) / "windows.json")
+            prior = _find_by_ev(w, evidence)
+            self.assertIsNotNone(prior, r["id"])
             for key in ("id", "start", "end", "component", "dependency", "target", "target_body_sha256"):
                 self.assertEqual(prior[key], w[key])
-            evidence = str(HERE.relative_to(ROOT) / "windows.json")
             self.assertEqual(prior["evidence"], evidence)
             self.assertEqual(prior["relocations"], dict(path=evidence, pointer=["records", i, "relocations"]))
             b = by_layout[(r["kind"], r["field_offset"], r["element_size"])]
@@ -128,7 +135,9 @@ class VecDropVariants(unittest.TestCase):
             target = self.rd(r["start"], r["end"] - r["start"])
             self.assertEqual(sha256(target).hexdigest(), w["target_body_sha256"])
             if placement:
-                self.check_placement(w, *placement, r, src, target)
+                w3 = _find_by_ev(w, str(WAVE.relative_to(ROOT) / "comparison.json"))
+                self.assertIsNotNone(w3, r["id"])
+                self.check_placement(w3, *placement, r, src, target)
             res = compare(src, target, r["relocations"])
             self.assertTrue(res["relocation_qualified"], r["id"])
             self.assertEqual(res["raw_equal_bytes"], r["comparison"]["raw_equal_bytes"])

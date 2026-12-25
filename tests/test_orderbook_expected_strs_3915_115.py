@@ -47,11 +47,8 @@ class OrderbookExpectedStrs115(unittest.TestCase):
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-ob-expected-str-")]
         self.assertEqual(len(mine), 103)
         self.assertEqual(sum(r["bytes"] for r in mine), 1648)
-        moved = {"node115-ob-expected-str-6421da8", "node115-ob-expected-str-6422148"}
         self.assertTrue(all(r["raw_equal"] and r["relocation_bytes"] == 8 and r["section"] == ".data.rel.ro" for r in mine))
-        self.assertTrue(all(r["component"] == "orderbook" and not r.get("dependency") for r in mine if r["id"] not in moved))
-        self.assertEqual({(r["component"], r.get("dependency")) for r in mine if r["id"] in moved},
-                         {("foundation", "vendored-crates")})
+        self.assertTrue(all(r["component"] == "orderbook" and not r.get("dependency") for r in mine))
 
 
 if __name__ == "__main__":

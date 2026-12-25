@@ -1,11 +1,15 @@
 from hashlib import sha256
 import json
+import sys
 import struct
 from pathlib import Path
 import runpy
 import unittest
 
 from elftools.elf.elffile import ELFFile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from replaced_rows import unfilled  # noqa: E402
 
 
 class RateErrorTests(unittest.TestCase):
@@ -25,7 +29,7 @@ class RateErrorTests(unittest.TestCase):
 
     def test_registered_primary_only(self):
         shard = self.root / 'research/byte-windows/fp-fees.json'
-        window, = [w for w in json.loads(shard.read_text())['windows']
+        window, = [unfilled(w) for w in json.loads(shard.read_text())['windows']
                    if w['start'] == self.api['START']]
         self.assertEqual(window['component'], 'fees')
         for key in ['start', 'end', 'target_body_sha256']:

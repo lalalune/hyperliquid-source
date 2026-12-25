@@ -85,6 +85,18 @@ trace3 = cfg3.destroy()
 check(trace3[-1] == "dispose delimiter: heap buffer freed",
       "long delimiter heap-freed by the dtor")
 
+# libstdc++ SSO capacity is 15 UTF-8 bytes (0x5e33fc6..0x5e33fdc): an
+# 8-character 2-byte UTF-8 delimiter is 16 bytes -> heap-allocated/freed,
+# whereas 15 UTF-8 bytes stays in the inline SSO buffer.
+cfg_utf8_heap = m.ConfigOptions.default()
+cfg_utf8_heap.delimiter = "\u00e9" * 8  # 8 chars, 16 UTF-8 bytes
+check(cfg_utf8_heap.destroy()[-1] == "dispose delimiter: heap buffer freed",
+      "16-byte UTF-8 delimiter heap-freed despite len <= 15")
+cfg_utf8_sso = m.ConfigOptions.default()
+cfg_utf8_sso.delimiter = "\u00e9" * 7 + "a"  # 8 chars, 15 UTF-8 bytes
+check(cfg_utf8_sso.destroy()[-1] == "dispose delimiter: SSO, no free",
+      "15-byte UTF-8 delimiter stays SSO")
+
 # --- _M_release paths ----------------------------------------------------
 cb = m.ControlBlock(object(), vtable=0x64D8F00)
 cb.use_count = 3
@@ -451,5 +463,23 @@ check(cfg.flags() == (0, 1, 1, 1, 0),
 cfg.destroy()
 check(cfg.registry.cb.disposed and cfg.registry.cb.destroyed,
       "exact ConfigOptions still destroys cleanly")
+
+# 0x60d28db / 0x5ffad3f / 0x60bb85a test 64-bit control/ptr qwords against 0.
+for _zero_ptr in (0, 1 << 64):
+    _t = []
+    m.SharedPtr(_zero_ptr, _zero_ptr).release(_t)
+    check(_t == ["release: null control block, return"],
+          f"SharedPtr.release treats {_zero_ptr:#x} cb as NULL")
+    _cfg_z = m.ConfigOptions.default()
+    _cfg_z.registry = m.SharedPtr(_zero_ptr, _zero_ptr)
+    _t_cp = []
+    _cp_z = _cfg_z.copy(_t_cp)
+    check(_cp_z.registry.ptr == 0 and _cp_z.registry.cb == 0,
+          f"ConfigOptions.copy treats {_zero_ptr:#x} null shared_ptr as NULL")
+    check("copy registry: use-count bump" not in _t_cp,
+          f"ConfigOptions.copy skips bump for {_zero_ptr:#x} cb")
+    _t_dt = _cfg_z.destroy()
+    check("release: null control block, return" in _t_dt,
+          f"ConfigOptions.destroy treats {_zero_ptr:#x} cb as NULL")
 
 print("%d tests passed" % N)

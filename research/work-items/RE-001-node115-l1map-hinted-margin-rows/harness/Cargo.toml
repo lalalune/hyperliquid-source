@@ -1,0 +1,21 @@
+[package]
+name = "l1map_margin_rows"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[dependencies]
+margin_rows = { path = "t" }
+family_b = { path = "family_b", features = ["rmp"] }
+state_map_b = { path = "state_map_b" }
+rmp-serde = "=1.3.0"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

@@ -223,6 +223,7 @@ const COMMON_VALUES: &[&str] = &[
     "http-bind",
     "loopback-listen",
     "loopback-peers",
+    "abci-state",
 ];
 
 fn flags_for(sub: Subcommand) -> &'static [&'static str] {
@@ -299,7 +300,9 @@ where
     let mut idx = 0;
     let mut chains = Vec::new();
     let mut key: Option<String> = None;
-    let mut repeated_pending_chain = false;
+    let mut repeated_key = false;
+    let mut bare_chain = false;
+    let mut bare_key = false;
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
@@ -322,50 +325,30 @@ where
             return Ok(action);
         }
         // The recursive command parser owns a separate option table (0x1633e56).
-        if subcommand.is_none() && tok == "--chain" {
+        if subcommand.is_none() && matches!(tok.as_str(), "--chain" | "--key") {
             idx += 1;
-            // A final marker leaves the pending value check intact.
-            let Some(raw) = items.get(idx).filter(|s| *s != "--" || idx + 1 < items.len()) else {
-                if repeated_pending_chain {
-                    break;
-                }
-                return Err(CliError::MissingOptionValue("chain".to_string()));
+            // Pending tag 1 returns to the scanner at 0x1632945. EOF
+            // selects root help before either option's value check.
+            let Some(next) = items.get(idx) else {
+                break;
             };
-            if node_runtime::cli::starts_option_token(raw) {
-                repeated_pending_chain |= raw == "--chain" || raw.starts_with("--chain=");
+            if node_runtime::cli::starts_option_token(next) {
+                bare_chain |= tok == "--chain";
+                bare_key |= tok == "--key";
                 continue;
             }
-            chains.push(raw.as_str());
+            if tok == "--chain" {
+                chains.push(next.as_str());
+            } else {
+                repeated_key |= key.replace(next.clone()).is_some();
+            }
             idx += 1;
             continue;
         }
-        if subcommand.is_none() && (tok == "--key" || tok.starts_with("--key=")) {
-            let value = match tok.strip_prefix("--key=") {
-                Some(value) => value.to_string(),
-                None => {
-                    idx += 1;
-                    let Some(next) = items.get(idx) else {
-                        return Err(CliError::MissingOptionValue("key".into()));
-                    };
-                    // The root owns display actions while this value is pending.
-                    if let Some(action) = display_action(next, None) {
-                        return Ok(action);
-                    }
-                    if next == "--" && idx + 1 < items.len() {
-                        continue;
-                    }
-                    if next.starts_with("--") {
-                        return Err(CliError::MissingOptionValue("key".into()));
-                    }
-                    if node_runtime::cli::starts_option_token(next) {
-                        continue;
-                    }
-                    next.clone()
-                }
-            };
-            if key.replace(value).is_some() {
-                return Err(CliError::RepeatedOption("key".to_string()));
-            }
+        if subcommand.is_none()
+            && let Some(value) = tok.strip_prefix("--key=")
+        {
+            repeated_key |= key.replace(value.to_owned()).is_some();
             idx += 1;
             continue;
         }
@@ -435,12 +418,19 @@ where
         } else {
             raw_name
         };
-        if flags_for(sub).contains(&name) {
+        if flags_for(sub).contains(&name)
+            // INFERRED #115 RE-012-peer-ingress. Local network opt-ins.
+            || (cfg!(unix) && sub == Subcommand::RunNonValidator
+                && matches!(name, "discover-gossip" | "verify-first-batch") && inline_val.is_none())
+        {
             if !flags.insert(name.to_string()) {
                 repeated_flag.get_or_insert(name);
             }
             idx += 1;
-        } else if optional_values_for(sub).contains(&name) {
+        } else if optional_values_for(sub).contains(&name)
+            // INFERRED #115 RE-012-peer-ingress: local non-validator extension.
+            || (cfg!(unix) && sub == Subcommand::RunNonValidator && matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "verify-batches" | "replay-root" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release" | "bootstrap-evm-bytes" | "gossip-state-bytes"))
+        {
             let val = match inline_val {
                 Some(v) => v,
                 None => {
@@ -485,7 +475,9 @@ where
     // The pending EOF check at 0x164eefb reads this key's entire
     // value vector. Bare occurrences still count at 0x1651a06.
     for &name in &interrupted {
-        let local = matches!(name, "data-dir" | "http-bind" | "loopback-listen" | "loopback-peers");
+        let local = matches!(name, "data-dir" | "http-bind" | "loopback-listen" | "loopback-peers" | "abci-state")
+            // INFERRED #115 RE-012-peer-ingress. Require a value every time.
+            || matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "verify-batches" | "replay-root" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release" | "bootstrap-evm-bytes" | "gossip-state-bytes");
         if local || !values.contains_key(name) {
             return Err(CliError::MissingOptionValue(name.to_string()));
         }
@@ -559,6 +551,33 @@ where
         return Err(CliError::RepeatedOption(name.to_string()));
     }
 
+    // INFERRED #115 RE-012-peer-ingress. No implicit listener on other launches.
+    if values.contains_key("gossip-state-bytes") && !values.contains_key("bootstrap-gossip") && !values.contains_key("verify-gossip") {
+        return Err(CliError::MissingRequiredOption("bootstrap-gossip"));
+    }
+    if values.contains_key("bootstrap-evm-bytes") && !values.contains_key("bootstrap-gossip") {
+        return Err(CliError::MissingRequiredOption("bootstrap-gossip"));
+    }
+    if values.contains_key("verify-batches") && !values.contains_key("verify-gossip") && !values.contains_key("bootstrap-gossip") {
+        return Err(CliError::MissingRequiredOption("verify-gossip"));
+    }
+    if flags.contains("verify-first-batch") || (values.contains_key("verify-batches") && values.contains_key("bootstrap-gossip")) {
+        for required in ["bootstrap-gossip", "gossip-release"] {
+            if !values.contains_key(required) {
+                return Err(CliError::MissingRequiredOption(required));
+            }
+        }
+    }
+    if (values.contains_key("gossip-bind") || values.contains_key("gossip-release") || flags.contains("discover-gossip"))
+        && !values.contains_key("observe-gossip") && !values.contains_key("sync-gossip") && !values.contains_key("verify-gossip")
+        && !values.contains_key("bootstrap-gossip") {
+        return Err(CliError::MissingRequiredOption("observe-gossip"));
+    }
+
+    if (values.contains_key("tip-digest") || values.contains_key("checkpoint-root") || values.contains_key("replay-root")) && !values.contains_key("verify-gossip") {
+        return Err(CliError::MissingRequiredOption("verify-gossip"));
+    }
+
     let output_settings = if sub.uses_common_run_options() {
         let style_default = values
             .get("replica-cmds-style")
@@ -584,6 +603,11 @@ where
     };
 
     use node_runtime::cli::{ChainError, validate_chains};
+    // A bare occurrence is present but has no value (0x1650c72).
+    // A later supply fills the same bucket before the occurrence check.
+    if bare_chain && chains.is_empty() {
+        return Err(CliError::MissingOptionValue("chain".into()));
+    }
     let chain = validate_chains(&chains).map_err(|error| match error {
         ChainError::Missing => CliError::MissingRequiredOption("chain"),
         ChainError::Invalid(value) => CliError::InvalidChain(value.to_string()),
@@ -591,8 +615,15 @@ where
     })?;
 
     // Value callbacks and child results precede the count test at 0x1651a06.
-    if repeated_pending_chain {
+    if bare_chain {
         return Err(CliError::RepeatedOption("chain".into()));
+    }
+
+    if bare_key && key.is_none() {
+        return Err(CliError::MissingOptionValue("key".into()));
+    }
+    if repeated_key || bare_key {
+        return Err(CliError::RepeatedOption("key".into()));
     }
 
     let aux_config = output_settings.as_ref().map(AuxStreamConfig::from);
@@ -641,10 +672,18 @@ pub fn help_text() -> String {
          \x20   --serve-info, --replica-cmds-style <actions|recent-actions|actions-and-responses>, --dry-run\n\
          \nLOCAL OPTIONS (not part of node #115):\n\
          \x20   --http-bind <IP:PORT> (serve local state, no live peers), --data-dir <DIR>,\n\
-         \x20   --loopback-listen <127.x.x.x>, --loopback-peers <127.x.x.x,...>\n",
+         \x20   --loopback-listen <127.x.x.x>, --loopback-peers <127.x.x.x,...>,\n\
+         \x20   --abci-state <FILE.rmp> (start from a #115 state file)\n",
     );
+    // INFERRED #115 RE-012-peer-ingress.
+    #[cfg(unix)]
+    out.push_str(OBSERVE_HELP);
     out
 }
+
+// INFERRED #115 RE-012-peer-ingress. This switch is outside the recovered CLI.
+#[cfg(unix)]
+const OBSERVE_HELP: &str = "    --observe-gossip <status|watch|latest|COUNT|follow> (run-non-validator only, read-only, uses override_gossip_config.json or Testnet defaults)\n    --sync-gossip <BATCHES|follow> --data-dir <DIR> (run-non-validator only, advances a trusted checkpoint after verification)\n    --bootstrap-gossip <NEW_DIR> (request a signed startup checkpoint from Testnet or Mainnet roots)\n    --gossip-state-bytes <N> (bound in-memory greeting bytes for bootstrap or signed directory verification, default 268435456, maximum 4000000000)\n    --bootstrap-evm-bytes <N> (limit charged EVM bytes with --bootstrap-gossip, default 268435456, maximum 99999999999)\n    --verify-first-batch (after --bootstrap-gossip with --gossip-release, check the first live batch without executing it)\n    --replay-root <HEX> (compare the supported in-memory execution subset at the final --verify-gossip batch)\n    --verify-batches <COUNT> (read-only verification from --verify-gossip or after --bootstrap-gossip with --gossip-release)\n    --verify-gossip <FILE.rmp|VERIFIED_DIR> [--tip-digest <HEX>] [--checkpoint-root <HEX>] (verify from a trusted named checkpoint, one batch by default, read-only)\n    --gossip-release <active|INDEX> (check signed release for status, watch or bootstrap, numeric local pin for read-only verification)\n    --discover-gossip (opt in to at most four new peers from configured roots after a failed stream greeting or startup transfer)\n    --gossip-bind <IPv4> (optional return connections from the selected stream peer on 4001 and 4002)\n";
 
 /// Show the option scope that the reconstructed parser accepts for this command.
 pub fn command_help_text(sub: Subcommand) -> String {
@@ -665,6 +704,11 @@ pub fn command_help_text(sub: Subcommand) -> String {
     }
     for arg in optional_values_for(sub) {
         writeln!(out, "    --{arg} <VALUE>").unwrap();
+    }
+    // INFERRED #115 RE-012-peer-ingress.
+    #[cfg(unix)]
+    if sub == Subcommand::RunNonValidator {
+        out.push_str(OBSERVE_HELP);
     }
     if !required_options_for(sub).is_empty() {
         out.push_str("\nARGS:\n");
@@ -936,6 +980,23 @@ impl CheckpointHandoff {
 
 #[cfg(unix)]
 impl CatchUpPeers<'_> {
+    /// INFERRED #115 RE-012-peer-ingress. On the catch-up failure
+    /// branch 0x2adba07 selects flagged rows and 0x2adba40 appends
+    /// them to the remaining deque. The saved roots stay unchanged.
+    /// The caller bounds referral scope before passing decoded rows.
+    pub fn append_state_peers(&mut self, entries: Vec<net_utils::PeerEntry>) -> usize {
+        if !self.config.try_new_peers {
+            return 0;
+        }
+        let flags: std::collections::BTreeMap<_, _> = entries
+            .into_iter()
+            .map(|row| (row.ip, row.is_validator))
+            .collect();
+        let before = self.queue.len();
+        self.queue.extend(flags.into_iter().filter_map(|(ip, flag)| flag.then_some(ip)));
+        self.queue.len() - before
+    }
+
     /// One selection at 0x2ad7790. Call again only on a retry edge.
     /// Surface an empty snapshot instead of looping on invalid input.
     pub fn select_peer(

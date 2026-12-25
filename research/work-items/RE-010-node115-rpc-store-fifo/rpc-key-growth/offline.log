@@ -1,0 +1,75 @@
+RE-011 #3922 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33
+{
+  "issue": null,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 14,
+  "selected_bytes": 6552,
+  "selected_instructions": 1592,
+  "semantic_facts": 1606,
+  "semantic_corruptions_rejected": [
+    "wrong helper 0x4fbbe64",
+    "wrong helper 0x4fbb3b6",
+    "wrong helper 0x57e69f1",
+    "wrong helper 0x57e6d82",
+    "wrong helper 0x57e6b5f",
+    "wrong helper 0x57e6c9b",
+    "wrong helper 0x57e7048",
+    "wrong helper 0x4ddd5a1",
+    "wrong helper 0x4ddf10e",
+    "tx occupied branch reversed",
+    "block occupied branch reversed",
+    "tx wrong bound field",
+    "block wrong bound field",
+    "tx bound exclusive",
+    "block bound exclusive",
+    "tx wrong queue length store",
+    "block wrong queue length store",
+    "tx append wrong length",
+    "block append wrong length",
+    "tx front key stride16",
+    "block front key stride16",
+    "tx compares only half key",
+    "block compares only half key",
+    "tx tree compares half key",
+    "block tree compares half key",
+    "tx removal compares half key",
+    "block removal compares half key",
+    "tx replacement wrong value",
+    "block replacement short copy",
+    "tx initialized limit100001",
+    "block initialized limit100001"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+0x64df568 8 memmove
+0x64df508 7 memcpy
+FDE 0x5962b60 0x5962bc4 4156534883ec184889fb488b37488d04364883f80541be040000004c0f43f0488b57084889e741b80100000041b9200000004c89f1e8b60a0000833c24017414488b442408488943084c89334883c4185b415ec3488b7c2408488b742410ff15d4c8b700
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+identical builds [] 4baa794f959a089e9777103d5e17bd7f0a15f28027a67486187c7d460ff83b44
+call 0x57e6bd3 ff156ff3cf00 0x64e5f48 0x57fed30 0x64e4fe8 -> 0x5962b60
+FDE 0x57fed30 0x57fedc8 41574156534889fb4c8b37ff15a762ce00488b7310488b53184c89f04829d04839c676514c8b3b4c89f04829f04829c24839d00f96c14c89ff4c29f74839d7400f92c74008cf4080ff01752f4929c7488b4b0848c1e6054801ce4c89ff48c1e7054801cf48c1e0054889c2ff15c707ce004c897b105b415e415fc3488b730849c1e6054901f648c1e2054c89f75b415e415fff254007ce00
+_ZN5store6update17h8a31ffec8f977ee4E 4381 (1729, 9, '_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17h098607602ecd5528E', -4) grow_one object size 38
+object 41574156534889fb4c8b37ff1500000000488b7310488b53184c89f04829d04839c676514c8b3b4c89f04829f04829c24839d00f96c14c89ff4c29f74839d7400f92c74008cf4080ff01752f4929c7488b4b0848c1e6054801ce4c89ff48c1e7054801cf48c1e0054889c2ff15000000004c897b105b415e415fc3488b730849c1e6054901f648c1e2054c89f75b415e415fff2500000000 [(13, 9, '_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h32e7b3433ee087bdE', -4), (109, 9, 'memmove', -4), (148, 9, 'memcpy', -4)]
+placed 41574156534889fb4c8b37ff15a762ce00488b7310488b53184c89f04829d04839c676514c8b3b4c89f04829f04829c24839d00f96c14c89ff4c29f74839d7400f92c74008cf4080ff01752f4929c7488b4b0848c1e6054801ce4c89ff48c1e7054801cf48c1e0054889c2ff15c707ce004c897b105b415e415fc3488b730849c1e6054901f648c1e2054c89f75b415e415fff254007ce00 raw equal 143
+152/152 placed. Rejected swapped alias and strict split test.
+identical builds ['--cfg', 'block'] 22c5f688e677246414d2709672a14f7ce6401f654799537619afba76413f1dc6
+call 0x57e6f5d ff157d4dd000 0x64ebce0 0x5800210 0x64e5108 -> 0x5962b60
+FDE 0x5800210 0x58002a8 41574156534889fb4c8b37ff15e74ece00488b7310488b53184c89f04829d04839c676514c8b3b4c89f04829f04829c24839d00f96c14c89ff4c29f74839d7400f92c74008cf4080ff01752f4929c7488b4b0848c1e6054801ce4c89ff48c1e7054801cf48c1e0054889c2ff15e7f2cd004c897b105b415e415fc3488b730849c1e6054901f648c1e2054c89f75b415e415fff2560f2cd00
+_ZN5store6update17h5ac1aa3e45724a87E 4528 (1811, 9, '_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17h098607602ecd5528E', -4) grow_one object size 38
+object 41574156534889fb4c8b37ff1500000000488b7310488b53184c89f04829d04839c676514c8b3b4c89f04829f04829c24839d00f96c14c89ff4c29f74839d7400f92c74008cf4080ff01752f4929c7488b4b0848c1e6054801ce4c89ff48c1e7054801cf48c1e0054889c2ff15000000004c897b105b415e415fc3488b730849c1e6054901f648c1e2054c89f75b415e415fff2500000000 [(13, 9, '_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h32e7b3433ee087bdE', -4), (109, 9, 'memmove', -4), (148, 9, 'memcpy', -4)]
+placed 41574156534889fb4c8b37ff15e74ece00488b7310488b53184c89f04829d04839c676514c8b3b4c89f04829f04829c24839d00f96c14c89ff4c29f74839d7400f92c74008cf4080ff01752f4929c7488b4b0848c1e6054801ce4c89ff48c1e7054801cf48c1e0054889c2ff15e7f2cd004c897b105b415e415fc3488b730849c1e6054901f648c1e2054c89f75b415e415fff2560f2cd00 raw equal 143
+152/152 placed. Rejected swapped alias and strict split test.
+
+running 2 tests
+test retained_order ... ok
+test wrapped_key_growth ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Both RPC queue growth checks passed.

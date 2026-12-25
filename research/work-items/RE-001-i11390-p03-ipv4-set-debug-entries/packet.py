@@ -243,6 +243,14 @@ def strip(name):
     return re.sub(r"17h[0-9a-f]{16}E.*$|\.llvm\.\d+$", "", re.sub(r"anon\.[0-9a-f]+", "anon", name))
 
 
+def wrong_addends(plan, start, relocations):
+    """Relocations whose addend is not the expected one: -4, or the value listed as "addends" {"0xfield": n} in plan.json.
+
+    #115 has no relocation records for these fields, so without a build the saved addends are compared with this rule."""
+    want = dict((int(a, 16), n) for a, n in plan.get("addends", dict()).items())
+    return [r for r in relocations if r["addend"] != want.get(start + r["offset"], -4)]
+
+
 def write(pkt, objdir):
     t, build, plan = Target(), Build(objdir), json.loads((pkt / "plan.json").read_text())
     pool, windows, where, ok = bytearray(), [], dict(), True
@@ -259,6 +267,7 @@ def write(pkt, objdir):
             pool += body
         target = t.read(a, len(body))
         rel = [dict(offset=r[0], type=r[1], addend=r[2]) for r in rows]
+        assert not wrong_addends(plan, a, rel), ("list these addends in plan.json", hex(a), wrong_addends(plan, a, rel))
         result = byte_progress.compare(body, target, rel)
         assert result["relocation_qualified"]
         one = collections.defaultdict(set)
@@ -292,6 +301,7 @@ def verify(pkt, objdir=None):
     for w in doc["windows"]:
         size = w["end"] - w["start"]
         assert t.fde[w["start"]] == w["end"], "not a complete unwind range"
+        assert not wrong_addends(plan, w["start"], w["relocations"]), ("addend", hex(w["start"]), wrong_addends(plan, w["start"], w["relocations"]))
         body, target = pool[w["offset"]:w["offset"] + size], t.read(w["start"], size)
         assert sha(body) == w["body_sha256"] and sha(target) == w["target_body_sha256"]
         result = byte_progress.compare(body, target, w["relocations"])
@@ -318,6 +328,7 @@ def verify(pkt, objdir=None):
         for item, w in zip(plan["windows"], doc["windows"]):
             a, best = pick(t, build, item)
             assert best and not best[0][0] and sha(best[1][1]) == w["body_sha256"], ("rebuild differs", hex(a))
+            assert [(r["offset"], r["type"], r["addend"]) for r in w["relocations"]] == [tuple(r[:3]) for r in best[2]], ("relocations differ", hex(a))
         print("rebuild gives the same", len(doc["windows"]), "bodies")
 
 

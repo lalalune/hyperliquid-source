@@ -1,0 +1,31 @@
+{
+ "builds": {
+  "main-u5": {
+   "manifest": "harness/Cargo.toml",
+   "flags": [],
+   "units": 5
+  }
+ },
+ "auto_readme": {
+  "title": "Reply of an action to its public form (0x36aec00)",
+  "issues": "#3912 #3929",
+  "notes": "What the node code shows. The function takes a 16-aligned enum by pointer and a flag, and writes a smaller enum with the same tag byte. Its jump table has 15 entries:\n\n| Tag | Work | Payload |\n| --- | --- | --- |\n| 0 | collect 0x3d72170 with the flag | vector of 112-byte rows at +8 |\n| 1 | collect 0x3d72990 with the flag | vector of 112-byte rows at +8 |\n| 2, 7 | copy | 20 bytes at +1 |\n| 3, 12 | copy | 24 bytes at +8 |\n| 4 | success copies one word, an error becomes a text | error at +0x10, success tag 0x1a2 |\n| 5 | the same without a success value | error at +0x10, success tag 0x1a2 |\n| 6, 8, 9 | copy | 8 bytes at +8 |\n| 10 | copy | 1 byte at +1 |\n| 11 | copy | 32 bytes at +1 |\n| 13 | copy 16 bytes, then a chrono date becomes milliseconds since 1970, at least 0 | 16 bytes at +8, date at +0x18 |\n| 14 | nothing | none |\n\nAn error is moved to the stack, turned into a text by 0x46de430 and dropped by 0x3d57b80.\n\nObserved: offsets, sizes, tags, the success value 0x1a2, constants and call targets. Inferred: all names, that the copied 20 and 32 bytes are an address and a hash, and the split into helper functions. The error record is a stand-in with the right size, alignment and niche; its drop, its text and the order payload are stand-ins as well.\n\nWhat decides the body: the helpers that convert a result or a vector are in another codegen unit than this function. They are inlined only when the units are linked, so the payload is read in place and an error is copied whole. The same holds for the conversion of tag 13: because its helper is inlined only at the link step, it writes into the reply directly, the word at +0x18 first and the 16-byte pair at +8 last. That last store is then shared with tags 3 and 12 (label at 0x36aed0b). The helper reads the pair before it converts the time. With the conversion written in the match itself, LLVM stores the pair first and nothing is shared.\n\nBuild devices: unit count; `#[inline(never)]` on the error drop and the error text; an empty guard (`Quiet`) around the calls for tags 4 and 5. Its drop calls an exported empty function in the other unit, so that the call has a landing pad until the units are linked; without it LLVM lets the helper write into the reply directly. The guard is not a claim about the node: something in the original gives that call a landing pad, and it is not known what."
+ },
+ "bindings": {
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtB8_6string6StringEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB18_4iter8adapters3map3MapINtNtB6_9into_iter8IntoIterINtNtB18_6result6ResultuNtNtCs[0-9A-Za-z]+_19action_reply_answer5error5ErrorEENCNvB3W_8failures0EE9from_iterB3Y_(\\.llvm\\.\\d+)?$": "0x3d72990",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtNtCs[0-9A-Za-z]+_19action_reply_answer5error6StatusEINtB4_18SpecFromIterNestedB13_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtB6_9into_iter8IntoIterINtNtB2x_6result6ResultNtB15_6PlacedNtB15_5ErrorEENCNvB15_8statuses0EE9from_iterB17_(\\.llvm\\.\\d+)?$": "0x3d72170",
+  "^_RNvNtCs[0-9A-Za-z]+_19action_reply_answer5error10error_text(\\.llvm\\.\\d+)?$": "0x46de430",
+  "^_RNvXNtCs[0-9A-Za-z]+_19action_reply_answer5errorNtB2_5ErrorNtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4drop(\\.llvm\\.\\d+)?$": "0x3d57b80",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x36aec00",
+   "build": "main-u5",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_19action_reply_answer5replyNtB2_5Reply6answer(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "<action_reply_answer::reply::Reply>::answer [probe names]"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+self_trade: code-9 records 1, decisions 2:1; status codes 9@0x58e27a8:1
+random_8: code-9 records 3, decisions 2:3 3:5; status codes 1@0x58e27a8:4 1@0x5908919:1 9@0x58e27a8:3
+random_13: code-9 records 2, decisions 2:2 3:5; status codes 1@0x58e27a8:4 1@0x5908919:2 9@0x58e27a8:2
+random_15: code-9 records 1, decisions 2:1 3:1; status codes 1@0x5908919:1 9@0x58e27a8:1
+random_19: code-9 records 2, decisions 2:2 3:1; status codes 1@0x58e27a8:1 9@0x58e27a8:2
+exempt_pair: code-9 records 1, decisions 2:1 3:1; status codes 1@0x5908919:1 9@0x58e27a8:1
+exempt_one: code-9 records 1, decisions 2:1 3:1; status codes 1@0x58e27a8:1 1@0x5908919:1 9@0x58e27a8:1
+exempt_ioc: code-9 records 2, decisions 2:2; status codes 9@0x58e27a8:2
+exempt_and_user: code-9 records 1, decisions 2:1 3:1; status codes 1@0x58e27a8:1 9@0x58e27a8:1
+totals:
+  code 1 0x58e27a8 11
+  code 1 0x5908919 6
+  code 9 0x58e27a8 14
+  decision 2 14
+  decision 3 15
+  remove 0x5907e09 9 14
+  status 0x58e0af1 9 14
+  status 0x5907d29 1 11
+code-9 records 14 in 9 sequences; exempt vectors 218 lines sha256 3ac3c6c5a5eaee739a015af6edc9ebf4b95d235dc281626f82e09459e7b547db
+control code 9 immediate 9 -> 42: self_trade differs (1 lines lost, 1 new, only code 9 -> 42); exempt_pair differs (1 lines lost, 1 new, only code 9 -> 42); exempt_one differs (1 lines lost, 1 new, only code 9 -> 42); exempt_ioc differs (2 lines lost, 2 new, only code 9 -> 42)
+control code 10 immediate 10 -> 43: self_trade same; exempt_pair same; exempt_one same; exempt_ioc same
+control invert 0x5906b62 (same user): self_trade differs (10 lines lost, 14 new); exempt_pair differs (13 lines lost, 9 new); exempt_one differs (25 lines lost, 18 new); exempt_ioc same
+control invert 0x5906ba1 (maker exempt): self_trade same; exempt_pair differs (14 lines lost, 24 new); exempt_one differs (24 lines lost, 24 new); exempt_ioc differs (8 lines lost, 22 new)

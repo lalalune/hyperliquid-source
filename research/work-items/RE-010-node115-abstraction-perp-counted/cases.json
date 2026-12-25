@@ -1,0 +1,45 @@
+{
+ "builds": {
+  "main-u7": {
+   "manifest": "harness/Cargo.toml",
+   "units": 7
+  }
+ },
+ "auto_readme": {
+  "title": "Exchange::with_abstraction_counted, the account wrapper of a perp order that is counted but not limited (0x2c3c2b0)",
+  "issues": "#3919, #3929",
+  "notes": "The function is a sibling of 0x2c3a010 (packet RE-010-node115-abstraction-perp-order) and of 0x2c39ab0 and 0x2c3bd50 (packet RE-010-node115-abstraction-wrappers): it runs an action of an account and, depending on the account class, brings collateral to the right DEX before the action and takes the rest back afterwards. The conditions, the order of the calls and the moves are the same as there. The harness contains 0x2c3a010 and 0x2c39ab0 as controls (equal at 8 units, not cases here).\n\nWhat is different in the node code of this instance:\n\n1. In the branch of the classes 3 and 4 there is no rate check (0x239e390 in 0x2c3a010) and no early return of its error. In its place the word +0xaa8 of the state is incremented with saturation, the user is looked up in the map at +0x9b0 (hash 0x2b6e540, `IndexMap::entry` 0x26f7eb0, `or_default` 0x26f6ff0) and the word +0x30 of the entry is incremented with saturation. The out-of-line function 0x239e4b0 (packet RE-010-node115-exchange-user-action-count) does the same.\n2. The result of the closure (112 bytes) is returned as it is, not inside a second `Result`.\n3. The action is the closure 0x2c3cf30, which gets the result place, its environment and the state. Its body is not modelled; the harness has an opaque stand-in with the same signature.\n\nInferred: all names, that the word +0x30 counts actions of the user, and that the counting step is a function of its own that is inlined here. The value type of the map (200 bytes, two periods with the chrono date word 0xf6401a) is a stand-in of the right size.\n\nBuild devices: 7 codegen units; five functions named `weight` with `black_box` fillers and a module of other `IndexMap` tables, which keep the modules in units of their own; `inline(never)` stand-ins for the callees; a second user of the hash function (`reset`). At 16 units the same source gives 1,383 bytes: the user key is copied to the stack before the hash call and the map pointer is not kept across it."
+ },
+ "bindings": {
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11abstraction5locusNtB4_5Locus3row(\\.llvm\\.\\d+)?$": "0x2a8a770",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapNtCs[0-9A-Za-z]+_7base_l14UserNtNtCs[0-9A-Za-z]+_11abstraction5locus5UsageE4hashBO_EB1l_(\\.llvm\\.\\d+)?$": "0x2b6e540",
+  "^_RNvMNtNtNtCs[0-9A-Za-z]+_8indexmap3map4core5entryINtB4_12IndexMapCoreNtCs[0-9A-Za-z]+_7base_l14UserNtNtCs[0-9A-Za-z]+_11abstraction5locus5UsageE5entryB1B_(\\.llvm\\.\\d+)?$": "0x26f7eb0",
+  "^_RNvMs_NtNtNtCs[0-9A-Za-z]+_8indexmap3map4core5entryINtB4_5EntryNtCs[0-9A-Za-z]+_7base_l14UserNtNtCs[0-9A-Za-z]+_11abstraction5locus5UsageE10or_defaultB1v_(\\.llvm\\.\\d+)?$": "0x26f6ff0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrEBK_(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11abstraction5locusNtB4_5Locus7prepare(\\.llvm\\.\\d+)?$": "0x2a88af0",
+  "^_RNCNvMNtCs[0-9A-Za-z]+_11abstraction11abstractionNtNtB6_5state8Exchange18place_perp_counted0B6_(\\.llvm\\.\\d+)?$": "0x2c3cf30",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11abstraction5locusNtB4_5Locus7refresh(\\.llvm\\.\\d+)?$": "0x2a88380",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11abstraction5locusNtB4_5Locus6update(\\.llvm\\.\\d+)?$": "0x2a83ef0",
+  "^_RNvMs0_Cs[0-9A-Za-z]+_7base_l1NtB5_4Dexs2at(\\.llvm\\.\\d+)?$": "0x446b370",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_11abstraction5state6PlacedNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrEEB16_(\\.llvm\\.\\d+)?$": "0x2c92440",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_11abstraction5state10OrderExtraEBK_(\\.llvm\\.\\d+)?$": "0x2c83470",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2c3c2b0",
+   "build": "main-u7",
+   "symbol": "^_RINvMNtCs[0-9A-Za-z]+_11abstraction11abstractionNtNtB5_5state8Exchange24with_abstraction_countedINtNtCs[0-9A-Za-z]+_4core6result6ResultNtBL_6PlacedNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrENCNvB2_18place_perp_counted0EB5_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Exchange::with_abstraction, counted form, for a perp order: account class, flag gates, action counter, DEX collateral moves around the closure 0x2c3cf30",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrECs[0-9A-Za-z]+_11abstraction(\\.llvm\\.\\d+)?$": [
+     "0x2aae850",
+     "0x2c94f00"
+    ]
+   }
+  }
+ ]
+}

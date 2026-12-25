@@ -1,0 +1,62 @@
+diff -ruN -x target p0/action_traits_crate/src/deploy.rs h2/action_traits_crate/src/deploy.rs
+--- p0/action_traits_crate/src/deploy.rs
++++ h2/action_traits_crate/src/deploy.rs
+@@ -96,9 +96,8 @@
+ 
+     #[derive(Serialize, Clone, Debug, PartialEq)]
+     pub struct SetSubDeployerInput {
+-        pub variant: Hip3SubDeployerActionVariant,
++        pub key: (bool, Hip3SubDeployerActionVariant),
+         pub user: User,
+-        pub allowed: bool,
+     }
+ 
+     #[derive(Serialize, Clone, Debug, PartialEq)]
+@@ -109,7 +108,7 @@
+         SetReduceOnly(bool),
+         Cancel(CancelAction),
+         CancelAll {
+-            assets: UnvalidatedVec<AssetWire>,
++            assets: Option<UnvalidatedVec<AssetWire>>,
+         },
+         Order(OrderAction),
+         SendAsset {
+@@ -158,17 +157,17 @@
+             dex: UnvalidatedString,
+             fee_recipient: User,
+         },
+-        SetMarginTableIds(UnvalidatedVec<(Coin, Unvalidated<MarginTableId>)>),
+-        SetOpenInterestCaps(UnvalidatedVec<(Coin, u64)>),
+-        SetFundingMultipliers(UnvalidatedVec<(Coin, Decimal)>),
+-        SetFundingInterestRates(UnvalidatedVec<(Coin, Decimal)>),
+-        SetFundingClamps(UnvalidatedVec<(Coin, Decimal)>),
++        SetMarginTableIds(UnvalidatedMap<PerpCoin, Unvalidated<MarginTableId>>),
++        SetOpenInterestCaps(UnvalidatedMap<PerpCoin, u64>),
++        SetFundingMultipliers(UnvalidatedMap<PerpCoin, Decimal>),
++        SetFundingInterestRates(UnvalidatedMap<PerpCoin, Decimal>),
++        SetFundingClamps(UnvalidatedMap<PerpCoin, Decimal>),
+         SetSubDeployers {
+             dex: UnvalidatedString,
+             sub_deployers: UnvalidatedVec<SetSubDeployerInput>,
+         },
+-        SetMarginModes(UnvalidatedVec<(Coin, MarginMode)>),
+-        SetDeployerFees(UnvalidatedVec<(Coin, Hip3DeployerFee)>),
++        SetMarginModes(UnvalidatedMap<PerpCoin, MarginMode>),
++        SetDeployerFees(UnvalidatedMap<PerpCoin, Hip3DeployerFee>),
+         DisableDex(UnvalidatedString),
+         SetPerpAnnotation {
+             coin: Coin,
+diff -ruN -x target p0/src/main.rs h2/src/main.rs
+--- p0/src/main.rs
++++ h2/src/main.rs
+@@ -34,9 +34,7 @@
+     traits::<A::deploy::hip3_deploy::Hip3StarSubDeployerVariant>();
+     traits::<A::deploy::hip3_deploy::Hip3SubDeployerActionVariant>();
+     traits::<A::deploy::hip3_deploy::SetSubDeployerInput>();
+-    traits::<A::deploy::hip3_deploy::Hip3StarProxyOperation>();
+-    traits::<A::deploy::hip3_deploy::Hip3StarOperation>();
+-    traits::<A::deploy::hip3_deploy::Hip3DeployAction>();
++    traits_direct::<A::deploy::hip3_deploy::Hip3DeployAction>();
+     traits::<A::deploy::spot_deploy::TokenSpec>();
+     traits::<A::deploy::spot_deploy::SpotDeployAction>();
+     traits::<A::deploy::finalize_evm_contract::FinalizeEvmContractInput>();

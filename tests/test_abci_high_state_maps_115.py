@@ -1,5 +1,6 @@
 """Offline checks for #3923 upper state map and value writers."""
 import copy
+import sys
 import importlib.util
 import json
 from pathlib import Path
@@ -10,6 +11,9 @@ PACKET = ROOT / 'research/work-items/RE-009-node115-abci-high-state-maps'
 spec = importlib.util.spec_from_file_location('state_maps', PACKET / 'verify.py')
 v = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(v)
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from replaced_rows import unfilled  # noqa: E402
 
 
 class StateMaps(unittest.TestCase):
@@ -29,7 +33,7 @@ class StateMaps(unittest.TestCase):
         self.assertEqual(set(self.rows), set(v.SIZES))
         self.assertEqual(v.sha(self.blob), self.data['bodies_sha256'])
         shard = json.loads((ROOT / 'research/byte-windows/fp-abci.json').read_bytes())
-        windows = {w['start']: w for w in shard['windows']}
+        windows = {w['start']: unfilled(w) for w in shard['windows'] if w['start'] in self.rows}
         for a, row in self.rows.items():
             src, dst = self.pair(row)
             self.assertEqual(self.node.fdes[a], row['fde'])

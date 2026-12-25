@@ -1,0 +1,118 @@
+RE-012 / info-api, offline only, Linux x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+201652ad96edd8d570b6217859117827ab0fb83a6bc844b1e1c3a4021f59de44  src/info-api/src/request.rs
+da78274693b125384671505156b697cc892fae8403b4541ccdaf7b44b7eb52fb  src/hl-node/src/info_request.rs
+$ python3 research/work-items/RE-012-i3921-info-json-depth-115/check.py
+POW10 0x64e1330 -> 0x945558: 309/309 binary64 entries
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+74 sites verified, 74 individual mutations detected
+$ cargo +1.95.0 run --offline --locked --manifest-path research/work-items/RE-012-i3921-info-json-depth-115/Cargo.toml --target-dir work/info-depth/oracle/target
+Base with the packet only
+nested=0 cases=12 cumulative_mismatches=0
+nested=1 cases=24 cumulative_mismatches=0
+nested=124 cases=36 cumulative_mismatches=0
+nested=125 cases=48 cumulative_mismatches=0
+nested=126 cases=60 cumulative_mismatches=0
+nested=127 cases=72 cumulative_mismatches=12
+nested=128 cases=84 cumulative_mismatches=21
+nested=129 cases=96 cumulative_mismatches=21
+number 1e309: expected 400, got 200
+number 1e309: expected 400, got 200
+number -1.8e308: expected 400, got 200
+number -1.8e308: expected 400, got 200
+numeric cases=468 mismatches=106
+
+thread 'main' (12374) panicked at probe.rs:47:5:
+assertion `left == right` failed
+  left: 127
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+With the parser correction
+nested=0 cases=12 cumulative_mismatches=0
+nested=1 cases=24 cumulative_mismatches=0
+nested=124 cases=36 cumulative_mismatches=0
+nested=125 cases=48 cumulative_mismatches=0
+nested=126 cases=60 cumulative_mismatches=0
+nested=127 cases=72 cumulative_mismatches=0
+nested=128 cases=84 cumulative_mismatches=0
+nested=129 cases=96 cumulative_mismatches=0
+numeric cases=468 mismatches=0
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml -j 3
+     Running unittests src/lib.rs (src/info-api/target/debug/deps/info_api-f9599275d9910306)
+test request::tests::skipped_numbers_must_fit_the_content_reader ... ok
+test request::tests::deeply_nested_skipped_fields_are_syntax_errors_not_stack_overflows ... ok
+test result: ok. 99 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/active_asset_data_115.rs (src/info-api/target/debug/deps/active_asset_data_115-aa165d7c7e55e468)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/aqav2_interest_days_115.rs (src/info-api/target/debug/deps/aqav2_interest_days_115-b1ad032d5477cac6)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/asset_positions_115.rs (src/info-api/target/debug/deps/asset_positions_115-cb11aba573fb90f0)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_emulation_115.rs (src/info-api/target/debug/deps/behavior_emulation_115-4c499b955fbe0953)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/builder_approvals.rs (src/info-api/target/debug/deps/builder_approvals-73a996aae49868fb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/clearinghouse_positions.rs (src/info-api/target/debug/deps/clearinghouse_positions-c2036aa120571acc)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/dex_refusal_115.rs (src/info-api/target/debug/deps/dex_refusal_115-6a2c373edf6c701c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/exchange_status_clocks.rs (src/info-api/target/debug/deps/exchange_status_clocks-c543bee34484f2fd)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/extended_variants_and_router.rs (src/info-api/target/debug/deps/extended_variants_and_router-2538eae063184f7c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handler_and_variants.rs (src/info-api/target/debug/deps/handler_and_variants-d31356086656a3b2)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/hl1_approved_builders_zero_fee.rs (src/info-api/target/debug/deps/hl1_approved_builders_zero_fee-47c9c8d5c3faf8e6)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/info2_clearinghouse_dex_115.rs (src/info-api/target/debug/deps/info2_clearinghouse_dex_115-80c7f2dce75dc310)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (src/info-api/target/debug/deps/integration-edd2e1e5a97e7916)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/leading_vaults_cache_115.rs (src/info-api/target/debug/deps/leading_vaults_cache_115-860b0a628ba96b5f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_table_refusal_115.rs (src/info-api/target/debug/deps/margin_table_refusal_115-8dbc5909982ac109)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/meta_dex_selection_115.rs (src/info-api/target/debug/deps/meta_dex_selection_115-cde3cfddf4672b5f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/open_orders_dex_115.rs (src/info-api/target/debug/deps/open_orders_dex_115-9d1c2c0e10c6410b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_fees.rs (src/info-api/target/debug/deps/outcome_fees-ede848d07564022f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_annotation_115.rs (src/info-api/target/debug/deps/perp_annotation_115-f92fee383b5987b1)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_categories_115.rs (src/info-api/target/debug/deps/perp_categories_115-cc1898ab08bc0185)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_dex_required_dex_115.rs (src/info-api/target/debug/deps/perp_dex_required_dex_115-9cc6ab75cfe77482)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perps_at_oi_cap_dex_115.rs (src/info-api/target/debug/deps/perps_at_oi_cap_dex_115-802a2ab961907035)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reply_bytes_115.rs (src/info-api/target/debug/deps/reply_bytes_115-fb998dc2fe31aac7)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/spot_margin_115.rs (src/info-api/target/debug/deps/spot_margin_115-57ca01ff5eb06600)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_state.rs (src/info-api/target/debug/deps/spot_state-ee9e4ba02db89e11)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sub_accounts_115.rs (src/info-api/target/debug/deps/sub_accounts_115-e2c5ddf90015ff9b)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/token_annotation_115.rs (src/info-api/target/debug/deps/token_annotation_115-a1d7c2232d8531f5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/token_concise_annotations_115.rs (src/info-api/target/debug/deps/token_concise_annotations_115-983345220ba21dd6)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/user_fees_115.rs (src/info-api/target/debug/deps/user_fees_115-9084b19b3d803ccc)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/validator_l1_vote_outcome_115.rs (src/info-api/target/debug/deps/validator_l1_vote_outcome_115-2edddedb7cf073cc)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_summaries.rs (src/info-api/target/debug/deps/vault_summaries-3e4a0e84672bd4f5)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/web_data_user_115.rs (src/info-api/target/debug/deps/web_data_user_115-848fe0eebca862ae)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests info_api
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -m unittest discover -s tests -p 'test_info_api_crate_115.py'
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.914s
+
+OK

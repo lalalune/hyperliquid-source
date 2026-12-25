@@ -31,18 +31,41 @@ function (rule `got`).
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 704 | 703,209 | 703: 37 raw-equal, 666 equal outside relocations |
+| A registered | 731 | 728,921 | 730 (38 raw-equal), 727,592 B |
 | B own-location | 0 | 0 | 0 |
-| M owner-inventory | 37 | 99,255 | 0 |
-| C private callee | 37 | 37,969 | 0 |
-| **Counted** | **778** | **840,433** | **703** |
-| library, only action-dispatch callers | 2 | 1,544 | not counted |
-| open, sysroot Locations only | 16 | 38,223 | not counted |
+| M owner-inventory | 25 | 74,736 | 0 |
+| C private callee | 7 | 11,961 | 0 |
+| **Counted** | **763** | **815,618** | **730** |
+| library, only action-dispatch callers | 0 | 0 | not counted |
+| open, sysroot Locations only | 11 | 33,247 | not counted |
 | open, router caller elsewhere | 2 | 32,654 | not counted |
 
-`total_function_windows` for action-dispatch is 778: 37 raw-equal, 666 equal only outside relocations, 0 differing
-outside relocations, 75 not compared in the committed catalogue (1 A extent-mismatch row 0x4210fa0, 37 M, 37 C).
-`research/progress.json` stores 37 and 666, the compared A counts of this table.
+`total_function_windows` for action-dispatch is 763: 38 raw-equal, 692 equal only outside relocation
+fields, 0 differing and 33 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
+the previous count was 767. New counted rows: `0x2c00e90`, `0x2cf9c20`, `0x3c122f0`, `0x4d52900`, `0x54ee690`. No longer counted: `0x2c2cb40`, `0x2c57b00`, `0x2c75620`, `0x36c8a10`, `0x3d29510`, `0x54c6f10`, `0x54c7b10`, `0x55cd180`, `0x55cd510`,
+because they are now registered to another component or as a dependency, or are no longer reached only from counted rows.
+Registered since the last run, already counted or listed before: `0x2484830`, `0x2befe20`, `0x2bfb830`, `0x2c5f370`, `0x420e150`, `0x44b7020`, `0x469dfb0`, `0x51a5e50`, `0x51a60b0`, `0x5439240`, `0x5439d70`, `0x54cc950`, `0x54ccc20`, `0x59daa80`, `0x59daf10`.
+
+The earlier runs, newest first. The previous count was 767: 37 raw-equal, 673 equal only outside relocations, 0 differing
+outside relocations, 57 not compared in the committed catalogue (1 A extent-mismatch row 0x4210fa0, 34 M, 22 C).
+`research/progress.json` stores 37 and 673, the compared A counts of this table.
+
+Eleventh refresh of 2026-12-24 (offline.log), on main `ff11645bf7`: 769 + 0 - 2 = 767. Joined A from C (registered as
+action-dispatch by others): 0x231aec0, 0x231cae0, 0x231d1c0 (cancel and batch collectors), 0x2c36330, 0x557cfa0,
+0x557d3e0 (send-asset prepare triplet), 0x2c5f650 (venue deactivate). Left, registered elsewhere: C 0x44d6400, M
+0x44d7210 and open 0x44d69f0 (bridge GOT callees).
+
+Tenth refresh of 2026-12-24 (offline.log), after rebasing the ninth onto main `49fefe179f`: 775 + 1 - 7 = 769.
+Joined A from C: 0x54ee070 (timed deposit credit, registered as action-dispatch). Left C, registered elsewhere:
+0x2c56a80, 0x2c6e7e0, 0x55cb0a0, 0x55cb3d0, 0x55fefd0, 0x55ff2f0 (exchange, spot-freeze-and-links) and 0x44e67b0
+(foundation, vendored ABI encoder). Left the library set: 0x3d9e6a0 (bs58 decode, now registered with a
+vendored-crates tag).
+
+Ninth refresh of 2026-12-24 (offline.log): 778 - 3 = 775. Left A: 0x277eab0 (Action drop-glue copy, moved to
+action-wire by RE-010-node115-action-dispatch-owner-corrections). Left M: claim_rewards timed and recording handlers
+0x54e2920 / 0x54e3030 (registered under assets by RE-004-node115-spot-claim-and-moves, abb30dec11, as the spot reward
+claim; the owner table already gave an assets lead from inlined Locations). The central claim_rewards handler
+0x2bfb830 (1,514 B) stays in M until its owner is settled with the same evidence.
 
 Eighth refresh of 2026-12-24, on main `f0f08db722` (offline.log): 779 + 0 - 1 = 778. Joined A from C: 0x421e240
 (ApproveBuilderFee maxFeeRate reader, registered by foundation-p07 as action-dispatch). Left C: 0x51c1f00 (Action

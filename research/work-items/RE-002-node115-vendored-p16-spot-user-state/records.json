@@ -1,0 +1,485 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "harness": "research/work-items/RE-002-node115-outcome-spec-pretty/harness",
+ "build": "cargo +1.95.0 rustc --release --offline --locked -p trading_state_encoders --bin trading_state_encoders_one -- -Ccodegen-units=8 (RUSTFLAGS=-C save-temps)",
+ "records": [
+  {
+   "start": 62909824,
+   "end": 62910917,
+   "source_offset": 0,
+   "source_body_sha256": "456bd0f264cfc0156ffcb7ad3a6ce8c4e7106be3009d485bf39d7b86fbac21ed",
+   "target_body_sha256": "74bf8176976659c8f3b84a14cbbf9f5580b90e153e673bd7043ca02f830144af",
+   "comparison": {
+    "bytes": 1093,
+    "relocation_field_bytes": 96,
+    "raw_equal_bytes": 995,
+    "differing_bytes": 2,
+    "differing_runs": [
+     [
+      "0x11f",
+      2
+     ]
+    ],
+    "relocations": 24,
+    "equal_outside_relocations": false
+   },
+   "relocations": [
+    {
+     "offset": 58,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN95_$LT$trading_state_encoders_one..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h8d5cfb2b84506354E.llvm.17815041880431286543",
+     "target_destination": "0x3d23830",
+     "opcode_equal": true
+    },
+    {
+     "offset": 103,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN95_$LT$trading_state_encoders_one..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h3f555c31269a822eE.llvm.17815041880431286543",
+     "target_destination": "0x3d22800",
+     "opcode_equal": true
+    },
+    {
+     "offset": 156,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN3rmp6encode13write_map_len17h630317df600c61c8E",
+     "target_destination": "0x3d4f6d0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 211,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN3rmp6encode15write_array_len17h594c85846fac029aE",
+     "target_destination": "0x3d50270",
+     "opcode_equal": true
+    },
+    {
+     "offset": 261,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN95_$LT$trading_state_encoders_one..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h8d5cfb2b84506354E.llvm.17815041880431286543",
+     "target_destination": "0x3d23830",
+     "opcode_equal": true
+    },
+    {
+     "offset": 293,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "anon.62a643249f2ace67e8ba6ff8ce2b47b1.39.llvm.3650096226465411535",
+     "target_destination": "0x7b9b3b",
+     "opcode_equal": true
+    },
+    {
+     "offset": 306,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h4a317c36c1e19229E",
+     "target_destination": "0x41c6110",
+     "opcode_equal": true
+    },
+    {
+     "offset": 511,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h0e859648e6f39816E",
+     "target_destination": "0x41534e0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 565,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN95_$LT$trading_state_encoders_one..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h3f555c31269a822eE.llvm.17815041880431286543",
+     "target_destination": "0x3d22800",
+     "opcode_equal": true
+    },
+    {
+     "offset": 587,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".rodata..Lanon.62a643249f2ace67e8ba6ff8ce2b47b1.32",
+     "target_destination": "0x7bad69",
+     "opcode_equal": true
+    },
+    {
+     "offset": 600,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h4a317c36c1e19229E",
+     "target_destination": "0x41c6110",
+     "opcode_equal": true
+    },
+    {
+     "offset": 827,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h7d4cd3578fb7f923E",
+     "target_destination": "0x4145d80",
+     "opcode_equal": true
+    },
+    {
+     "offset": 857,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "anon.62a643249f2ace67e8ba6ff8ce2b47b1.33.llvm.3650096226465411535",
+     "target_destination": "0x7bad6a",
+     "opcode_equal": true
+    },
+    {
+     "offset": 870,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h4a317c36c1e19229E",
+     "target_destination": "0x41c6110",
+     "opcode_equal": true
+    },
+    {
+     "offset": 896,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN26trading_state_encoders_one4book1_106_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders_one..book..ScaledAndRawVlm$GT$9serialize17hb7f86d9a8ba7092cE",
+     "target_destination": "0x3675190",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1012,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr70drop_in_place$LT$trading_state_encoders_one..book..DailyScaledVlms$GT$17hacfa7f8975be7fe8E.llvm.17815041880431286543",
+     "target_destination": "0x45345b0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1020,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target_destination": "0x64df4c0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1033,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr151drop_in_place$LT$trading_state_encoders_one..l1_map..L1Map$LT$trading_state_encoders_one..Token$C$trading_state_encoders_one..exch..UserBalance$GT$$GT$17hafecd7d012eeeae1E.llvm.17815041880431286543",
+     "target_destination": "0x452caf0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1041,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target_destination": "0x64df4c0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1054,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr70drop_in_place$LT$trading_state_encoders_one..book..DailyScaledVlms$GT$17hacfa7f8975be7fe8E.llvm.17815041880431286543",
+     "target_destination": "0x45345b0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1062,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target_destination": "0x64df4c0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1075,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr151drop_in_place$LT$trading_state_encoders_one..l1_map..L1Map$LT$trading_state_encoders_one..Token$C$trading_state_encoders_one..exch..UserBalance$GT$$GT$17hafecd7d012eeeae1E.llvm.17815041880431286543",
+     "target_destination": "0x452caf0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1083,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": "0x63f0a50",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1089,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target_destination": "0x64df4c0",
+     "opcode_equal": true
+    }
+   ]
+  },
+  {
+   "start": 81234960,
+   "end": 81236053,
+   "source_offset": 0,
+   "source_body_sha256": "456bd0f264cfc0156ffcb7ad3a6ce8c4e7106be3009d485bf39d7b86fbac21ed",
+   "target_body_sha256": "20243b3f19dba1771a8e3de11273a30b1ffd97c16e175ce53ccc628ec49e40b1",
+   "comparison": {
+    "bytes": 1093,
+    "relocation_field_bytes": 96,
+    "raw_equal_bytes": 995,
+    "differing_bytes": 2,
+    "differing_runs": [
+     [
+      "0x11f",
+      2
+     ]
+    ],
+    "relocations": 24,
+    "equal_outside_relocations": false
+   },
+   "relocations": [
+    {
+     "offset": 58,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN95_$LT$trading_state_encoders_one..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h8d5cfb2b84506354E.llvm.17815041880431286543",
+     "target_destination": "0x4e06ce0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 103,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN95_$LT$trading_state_encoders_one..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h3f555c31269a822eE.llvm.17815041880431286543",
+     "target_destination": "0x4e076b0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 156,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN3rmp6encode13write_map_len17h630317df600c61c8E",
+     "target_destination": "0x57ce100",
+     "opcode_equal": true
+    },
+    {
+     "offset": 211,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN3rmp6encode15write_array_len17h594c85846fac029aE",
+     "target_destination": "0x57ceba0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 261,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN95_$LT$trading_state_encoders_one..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h8d5cfb2b84506354E.llvm.17815041880431286543",
+     "target_destination": "0x4e06ce0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 293,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "anon.62a643249f2ace67e8ba6ff8ce2b47b1.39.llvm.3650096226465411535",
+     "target_destination": "0x916817",
+     "opcode_equal": true
+    },
+    {
+     "offset": 306,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h4a317c36c1e19229E",
+     "target_destination": "0x57cf860",
+     "opcode_equal": true
+    },
+    {
+     "offset": 511,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h0e859648e6f39816E",
+     "target_destination": "0x5291580",
+     "opcode_equal": true
+    },
+    {
+     "offset": 565,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN95_$LT$trading_state_encoders_one..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h3f555c31269a822eE.llvm.17815041880431286543",
+     "target_destination": "0x4e076b0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 587,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".rodata..Lanon.62a643249f2ace67e8ba6ff8ce2b47b1.32",
+     "target_destination": "0x91614a",
+     "opcode_equal": true
+    },
+    {
+     "offset": 600,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h4a317c36c1e19229E",
+     "target_destination": "0x57cf860",
+     "opcode_equal": true
+    },
+    {
+     "offset": 827,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h7d4cd3578fb7f923E",
+     "target_destination": "0x5295c90",
+     "opcode_equal": true
+    },
+    {
+     "offset": 857,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "anon.62a643249f2ace67e8ba6ff8ce2b47b1.33.llvm.3650096226465411535",
+     "target_destination": "0x9169d5",
+     "opcode_equal": true
+    },
+    {
+     "offset": 870,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h4a317c36c1e19229E",
+     "target_destination": "0x57cf860",
+     "opcode_equal": true
+    },
+    {
+     "offset": 896,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN26trading_state_encoders_one4book1_106_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders_one..book..ScaledAndRawVlm$GT$9serialize17hb7f86d9a8ba7092cE",
+     "target_destination": "0x4d77470",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1012,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr70drop_in_place$LT$trading_state_encoders_one..book..DailyScaledVlms$GT$17hacfa7f8975be7fe8E.llvm.17815041880431286543",
+     "target_destination": "0x4e514f0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1020,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target_destination": "0x64df4c0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1033,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr151drop_in_place$LT$trading_state_encoders_one..l1_map..L1Map$LT$trading_state_encoders_one..Token$C$trading_state_encoders_one..exch..UserBalance$GT$$GT$17hafecd7d012eeeae1E.llvm.17815041880431286543",
+     "target_destination": "0x4e4e640",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1041,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target_destination": "0x64df4c0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1054,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr70drop_in_place$LT$trading_state_encoders_one..book..DailyScaledVlms$GT$17hacfa7f8975be7fe8E.llvm.17815041880431286543",
+     "target_destination": "0x4e514f0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1062,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target_destination": "0x64df4c0",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1075,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr151drop_in_place$LT$trading_state_encoders_one..l1_map..L1Map$LT$trading_state_encoders_one..Token$C$trading_state_encoders_one..exch..UserBalance$GT$$GT$17hafecd7d012eeeae1E.llvm.17815041880431286543",
+     "target_destination": "0x4e4e640",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1083,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": "0x63f0a50",
+     "opcode_equal": true
+    },
+    {
+     "offset": 1089,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target_destination": "0x64df4c0",
+     "opcode_equal": true
+    }
+   ]
+  }
+ ]
+}

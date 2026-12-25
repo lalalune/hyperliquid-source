@@ -112,3 +112,13 @@ exit 0
 $ python3 -m pytest -q tests/test_risk_average_samples_115.py
 5 passed in 13.12s
 exit 0
+
+$ python3 $p/verify.py --rebuild --report   (2026-12-24, stand-ins entry/update may panic)
+RE-007-node115-risk-average-samples: 1/1 complete FDEs relocation-qualified (0 raw-equal), 360 target bytes, 337 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 8 negative controls rejected, rebuild identical
+exit 0
+$ python3 $p/unwind.py
+LSDA pointer bytes (target, built): [4] [4]
+trailing DW_CFA_nop padding (target, built): 2 6
+CFI programs equal outside the LSDA pointer value and trailing nop padding: True
+$ python3 -m pytest -q tests/test_risk_average_samples_115.py
+5 passed in 27.41s

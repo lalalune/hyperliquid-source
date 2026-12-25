@@ -1,0 +1,23 @@
+$ python3 research/work-items/RE-007-node115-i3916-account-check/verify.py --controls
+ok   SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ok   FDE 0x2c38bc0..0x2c3907a (1210 B)
+ok   1173 calls equal vectors.txt
+278 of 290 instructions reached
+ok   null control: unmodified bytes, no effect
+22 inverted branches are noticed, 2 are not: ['0x2c38d8a', '0x2c38ea2']
+
+$ cargo test --offline --locked --manifest-path src/exchange/Cargo.toml --test account_check_115
+running 1 test
+test every_interpreted_check_is_reproduced ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+Single edits of src/exchange/src/account_check.rs, and how many of the 1173 calls then differ:
+first counter left out: 1173
+perps ignored in the first look: 399
+debt looked at again after a status: 288
+status not reported: 456
+0xbb.. account not excepted: 144
+flag ignored: 21
+counters wrap: 2
+orders not removed: 975
+debt ignored after the removal: 216

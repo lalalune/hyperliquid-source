@@ -142,6 +142,21 @@ impl RefreshGroup {
         Ok(Self::reduce(groups))
     }
 
+    /// Drain worker vectors in linked-list order (0x5b33e30..0x5b33fc6).
+    /// A single stable reduction across the concatenation lets the last
+    /// occurrence win even when duplicates span different workers.
+    pub fn reduce_workers(workers: Vec<Vec<Self>>) -> Vec<Self> {
+        let count: usize = workers.iter().map(Vec::len).sum();
+        if count == 0 {
+            return Vec::new();
+        }
+        let mut groups = Vec::with_capacity(count.max(4));
+        for mut worker in workers {
+            groups.append(&mut worker);
+        }
+        Self::reduce(groups)
+    }
+
     /// Both insertion sort and the driftsort call at 0x4dbfe50 preserve
     /// equal-owner order before the shared replacement pass at 0x4dbfd9c.
     pub fn reduce(mut groups: Vec<Self>) -> Vec<Self> {

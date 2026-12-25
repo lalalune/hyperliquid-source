@@ -1,0 +1,15 @@
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+vendored_allocator: tikv-jemallocator-0.6.0
+deterministic_double_build: True
+rust_unit_tests: 1 passed (tests::l1map_contains_key_small_and_large)
+total_windows: 3
+total_bytes: 1218
+total_raw_equal_bytes: 1140
+total_relocations: 21
+bodies_sha256: b863affd96f40787860041d5f0f5f8e83e4976e3bae5bf444d88f6b7ff155690
+  OK node115-dex-registry-abs-w2-begin-direct-2a88af0 0x2a88af0..0x2a88c86 (406 B, raw_eq=380, relocs=7, diffs=0)
+  OK node115-dex-registry-abs-w2-begin-timed-5588d90 0x5588d90..0x5588f26 (406 B, raw_eq=380, relocs=7, diffs=0)
+  OK node115-dex-registry-abs-w2-begin-rec-5588f30 0x5588f30..0x55890c6 (406 B, raw_eq=380, relocs=7, diffs=0)
+  NEG_CTL_REJECTED begin_collateral_offset_6c8_to_6d0 (node115-dex-registry-abs-w2-begin-direct-2a88af0): 3 non-reloc byte diffs
+  NEG_CTL_REJECTED begin_unified_args_2_3_to_2_4 (node115-dex-registry-abs-w2-begin-timed-5588d90): 1 non-reloc byte diffs

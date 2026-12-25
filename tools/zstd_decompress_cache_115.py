@@ -60,6 +60,13 @@ def _qword(value, name):
     return value & ((1 << 64) - 1)
 
 
+def _is_null_pointer(value):
+    # 0x61c1e6d (test %rax,%rax) and 0x61c1d9d (test %rdi,%rdi) treat any
+    # pointer qword whose low 64 bits are zero as NULL.
+    return value is None or (type(value) is int
+                             and (value & 0xFFFFFFFFFFFFFFFF) == 0)
+
+
 def _s32(value):
     value = _dword(value)
     if isinstance(value, int) and value >= 1 << 31:
@@ -243,10 +250,11 @@ def claim(table, cpu, seed_state, create):
     entry = table.entries[index]
     if entry.claim is entry:
         # lock cmpxchg(entry+0x10, expect=entry, new=0) succeeded.
-        if entry.obj is None and not callable(create):
+        # 0x61c1e69..0x61c1e70: mov 0x0(%rbp),%rax; test %rax,%rax; je 0x61c1e90
+        if _is_null_pointer(entry.obj) and not callable(create):
             raise ValueError("create must be callable")
         entry.claim = None
-        if entry.obj is None:
+        if _is_null_pointer(entry.obj):
             entry.obj = create()
             entry.marker = MARKER_OWNED
         out_obj, out_index = entry.obj, index
@@ -305,15 +313,16 @@ def teardown(table, free):
     _validate_table(table, allow_dead=True)
     if not table.alive:
         return freed
-    # teardown-61c1d60.objdump.txt 0x61c1da2 (and table-ctor 0x61c200f /
-    # claim-landing 0x61c1df5): cmpq $0xffffffffffffffff, 0x8(%rbx) tests the
-    # full 64-bit qword marker rather than Python signed equality to -1.
-    if any(entry.obj is not None
+    # teardown-61c1d60.objdump.txt 0x61c1d9d (test %rdi,%rdi) skips null
+    # pointer qwords (None, 0, 2**64); 0x61c1da2 (cmpq $0xffffffffffffffff,
+    # 0x8(%rbx)) tests the full 64-bit qword marker rather than Python signed
+    # equality to -1.
+    if any(not _is_null_pointer(entry.obj)
            and _qword(entry.marker, "entry marker") == MARKER_OWNED_QWORD
            for entry in table.entries) and not callable(free):
         raise ValueError("free must be callable")
     for entry in reversed(table.entries):
-        if (entry.obj is not None
+        if (not _is_null_pointer(entry.obj)
                 and _qword(entry.marker, "entry marker") == MARKER_OWNED_QWORD):
             free(entry.obj)
             freed.append(entry.obj)

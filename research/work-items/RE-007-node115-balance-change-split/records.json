@@ -1,0 +1,194 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x3f10c10",
+   "end": "0x3f10ecf",
+   "label": "Split of signed balance changes into two maps (0x3f10c10) [probe names]",
+   "symbol": "^_RNvMs0_Cs[0-9A-Za-z]+_20balance_change_splitNtB5_7Changes5split(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "bytes": 703,
+   "raw_equal": 656,
+   "fields": [
+    {
+     "offset": 322,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs_NtCscCgSAXXBveA_20balance_change_split6l1_mapINtB4_5L1MapyNtB6_5TakenE6insertB6_",
+     "target": "0x3cde300"
+    },
+    {
+     "offset": 420,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryxENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextCscCgSAXXBveA_20balance_change_split",
+     "target": "0x37c3750"
+    },
+    {
+     "offset": 468,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs_NtCscCgSAXXBveA_20balance_change_split6l1_mapINtB4_5L1MapyNtB6_3WeiE5entryB6_",
+     "target": "0x3cd0da0"
+    },
+    {
+     "offset": 476,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs2_NtCscCgSAXXBveA_20balance_change_split6l1_mapINtB5_5EntryyNtB7_3WeiE10or_defaultB7_",
+     "target": "0x3f14f20"
+    },
+    {
+     "offset": 511,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.24fc7c53ddca93bc5604569710f1254d.1",
+     "place": true,
+     "target": "0x6487460",
+     "object": {
+      "kind": "location",
+      "file": "src/main.rs",
+      "line": 17,
+      "column": 38
+     },
+     "node_object": {
+      "kind": "location",
+      "file": "l1/src/qtys/mod.rs",
+      "line": 835,
+      "column": 1
+     }
+    },
+    {
+     "offset": 517,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base14overflow_event17h6492835448e3718aE",
+     "target": "0x4524e40",
+     "slot": "0x64e4ea8"
+    },
+    {
+     "offset": 609,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyxENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCscCgSAXXBveA_20balance_change_split",
+     "target": "0x39340c0"
+    },
+    {
+     "offset": 632,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 666,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCscCgSAXXBveA_20balance_change_split6l1_map5L1MapyNtBL_5TakenEEBL_",
+     "place": true,
+     "target": "0x3f25ec0"
+    },
+    {
+     "offset": 675,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCscCgSAXXBveA_20balance_change_split6l1_map5L1MapyNtBL_3WeiEEBL_",
+     "place": true,
+     "target": "0x3f461b0"
+    },
+    {
+     "offset": 685,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCscCgSAXXBveA_20balance_change_split6l1_map5L1MapyxEEBL_",
+     "place": true,
+     "target": "0x3f267c0"
+    },
+    {
+     "offset": 693,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    },
+    {
+     "offset": 699,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f0386020375020e38410e30420e28420e20420e18420e10410e08410ef001",
+   "lsda": "ff9b1d0118b902d00191050089048b01000094051db90501b1050e00007f000000000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "b6eb012954e864b512c25403d9819babd66d07293501781cb359027210d83c22",
+   "body_sha256": "f65bdad6bbe93ba6a852198e28a1169065bdad337fd00a724fe5df5b9e5692af",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCscCgSAXXBveA_20balance_change_split6l1_map5L1MapyNtBL_3WeiEEBL_",
+   "target": "0x3f461b0",
+   "basis": "different body: 39 bytes built, 155 in the node"
+  },
+  {
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCscCgSAXXBveA_20balance_change_split6l1_map5L1MapyNtBL_5TakenEEBL_",
+   "target": "0x3f25ec0",
+   "basis": "different body: 39 bytes built, 155 in the node"
+  },
+  {
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCscCgSAXXBveA_20balance_change_split6l1_map5L1MapyxEEBL_",
+   "target": "0x3f267c0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvMs2_NtCscCgSAXXBveA_20balance_change_split6l1_mapINtB5_5EntryyNtB7_3WeiE10or_defaultB7_",
+   "target": "0x3f14f20",
+   "basis": "different body: 168 bytes built, 206 in the node"
+  },
+  {
+   "symbol": "_RNvMs_NtCscCgSAXXBveA_20balance_change_split6l1_mapINtB4_5L1MapyNtB6_3WeiE5entryB6_",
+   "target": "0x3cd0da0",
+   "basis": "different body: 504 bytes built, 995 in the node"
+  },
+  {
+   "symbol": "_RNvMs_NtCscCgSAXXBveA_20balance_change_split6l1_mapINtB4_5L1MapyNtB6_5TakenE6insertB6_",
+   "target": "0x3cde300",
+   "basis": "different body: 89 bytes built, 1085 in the node"
+  },
+  {
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyxENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCscCgSAXXBveA_20balance_change_split",
+   "target": "0x39340c0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryxENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextCscCgSAXXBveA_20balance_change_split",
+   "target": "0x37c3750",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_ZN4base14overflow_event17h6492835448e3718aE",
+   "target": "0x4524e40",
+   "basis": "different body: 60 bytes built, 369 in the node"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  }
+ ]
+}

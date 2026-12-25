@@ -32,6 +32,16 @@ check, controls = sweep.check, sweep.controls
 PACKETS = [
     'RE-001-node115-residual-stream-channels',
     'RE-012-node115-channel-forwarder-workers',
+    'RE-012-i3911-gossip-request-polls',
+    'RE-012-i3911-gossip-exchange-poll',
+    'RE-012-i3911-gossip-request-inlined',
+    'RE-001-node115-bytes-1111-b',
+    'RE-002-node115-tcp-traffic-order-link',
+    'RE-012-node115-ip-semaphore-constructor',
+    'RE-012-i3911-forward-capture',
+    'RE-012-i3911-alert-decoder',
+    'RE-012-i3911-lz4-decoder',
+    'RE-002-node115-config-median-user-state-readers',
 ]
 
 
@@ -41,12 +51,16 @@ def run_scripts(ledger, packets, keep=False):
         shutil.rmtree(out, ignore_errors=True)
         out.mkdir(parents=True)
         began = time.time()
-        r = subprocess.run(['bash', str(ROOT / 'research/work-items' / name / 'build.sh'), str(out / 'a'), str(out / 'b')],
+        r = subprocess.run(['bash', str(ROOT / 'research/work-items' / name / 'build.sh')] + [os.path.relpath(out / d, ROOT) for d in 'ab'],
                            cwd=ROOT, capture_output=True, text=True)
         tail = (r.stderr.strip().splitlines() or [''])[-1][:200]
         note = 'build.sh ok' if r.returncode == 0 else f'build.sh exit {r.returncode}: {tail}'
         objs = list(compare.objects(out))
-        res = ledger.add_objects('research/work-items/' + name, objs, note, time.time() - began)
+        same, compare.SAME = compare.SAME, ('equal',)
+        try:
+            res = ledger.add_objects('research/work-items/' + name, objs, note, time.time() - began)
+        finally:
+            compare.SAME = same
         print(name, len(objs), 'objects', json.dumps(res), flush=True)
         if not keep:
             shutil.rmtree(out, ignore_errors=True)

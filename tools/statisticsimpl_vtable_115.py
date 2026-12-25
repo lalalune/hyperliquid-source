@@ -88,6 +88,10 @@ Algorithms reused here (faithful to the sibling models):
 import math
 
 MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 U64_CEILING = 13000000000000000000  # last histogram boundary
 TICKER_COUNT = 178                 # valid ticker ids 0..0xb1
 TICKER_CAPACITY = 179             # physical ticker slots per shard
@@ -358,6 +362,15 @@ def cpu_shard_pick(cpuid_max_leaf, ebx_leaf1):
     return (ebx_leaf1 >> 24) & 0xFF
 
 
+def _c_string(name):
+    """The bytes a NUL-terminated read (strlen, %s) sees of a name.
+
+    The name tables hold char pointers (0x8(%rbx) at 0x60708a3,
+    0x607092f and 0x6076138), so a name ends at its first NUL.
+    """
+    return name.encode("utf-8", "surrogateescape").split(b"\0", 1)[0]
+
+
 class LengthError(Exception):
     """std::length_error from basic_string::_M_replace_aux."""
 
@@ -586,7 +599,7 @@ class StatisticsImpl:
         self.enabled = enabled & 0xFF  # +0x20 byte; ctor writes 3
         self.shard_bits = shard_bits  # +0x68 u8
         self.shards = [Shard() for _ in range(1 << shard_bits)]
-        self.delegate = delegate     # +0x28 shared_ptr, None if null
+        self.delegate = None if _is_null_qword(delegate) else delegate  # +0x28 shared_ptr, None if null
         self.lock_depth = 0          # model lock accounting only
         self.lock_acquisitions = 0
         self.destroyed = False
@@ -605,16 +618,32 @@ class StatisticsImpl:
         return self.name()
 
     def is_instance_of(self, candidate):
-        """Slot 0x80 (0x5d2e770): Name() or NickName() by length
-        then memcmp; else 0."""
-        if len(candidate) != len(self.name()) and \
-                len(candidate) != len(self.nickname()):
+        """Slot 0x80 (0x5d2e770): 0 for an empty candidate, before
+        any virtual call; then Name() (slot 0x70) and, on mismatch,
+        NickName() (slot 0x90, returning False if NULL) by strlen +
+        memcmp; else 0."""
+        # isinstanceof-5d2e770.objdump.txt 0x5d2e774..0x5d2e779:
+        # cmpq $0x0,0x8(%rsi) / je 0x5d2e810 (xor %eax,%eax; ret), so
+        # the empty NickName() can never match.
+        cand_bytes = candidate.encode("utf-8", "surrogateescape")
+        if len(cand_bytes) == 0:
             return False
-        return candidate == self.name() or candidate == self.nickname()
+        # 0x5d2e792..0x5d2e7f5: call *0x70(%rax), strlen@plt, memcmp@plt;
+        # return True immediately on match without calling NickName().
+        name_bytes = _c_string(self.name())
+        if len(cand_bytes) == len(name_bytes) and cand_bytes == name_bytes:
+            return True
+        # 0x5d2e7b0..0x5d2e82d: call *0x90(%rax); test %rax,%rax; je 0;
+        # strlen@plt, memcmp@plt.
+        nick = self.nickname()
+        if _is_null_qword(nick):
+            return False
+        nick_bytes = _c_string(nick)
+        return len(cand_bytes) == len(nick_bytes) and cand_bytes == nick_bytes
 
     def delegate_ptr(self):
         """Slot 0x88 (0x606fa30): the delegate pointer, or None."""
-        return self.delegate
+        return None if _is_null_qword(self.delegate) else self.delegate
 
     @staticmethod
     def hist_id_valid(hist_id):
@@ -712,7 +741,7 @@ class StatisticsImpl:
         self.shards[shard].tickers[tid] = (
             self.shards[shard].tickers[tid] + (value & MASK64)
         ) & MASK64
-        if self.delegate is not None:
+        if not _is_null_qword(self.delegate):
             self.delegate.record_tick(tid, value, cpu, seed)
 
     # -- unlocked set core 0x6070ac0 ---------------------------------
@@ -739,7 +768,7 @@ class StatisticsImpl:
             self._set_core(tid, value)
         finally:
             self._unlock()
-        if self.delegate is not None and tid <= 0xB1:
+        if not _is_null_qword(self.delegate) and tid <= 0xB1:
             self.delegate.set_ticker(tid, value)
 
     # -- slot 0xc0: get-and-reset ticker ----------------------------
@@ -755,7 +784,7 @@ class StatisticsImpl:
                 shard.tickers[tid] = 0
         finally:
             self._unlock()
-        if self.delegate is not None and tid <= 0xB1:
+        if not _is_null_qword(self.delegate) and tid <= 0xB1:
             self.delegate.set_ticker(tid, 0)
         return total
 
@@ -778,7 +807,7 @@ class StatisticsImpl:
         hid = hist_id & 0xFFFFFFFF
         shard = self._pick_shard(cpu, seed)
         self.shards[shard].histograms[hid].record(value)
-        if hid <= 0x33 and self.delegate is not None:
+        if hid <= 0x33 and not _is_null_qword(self.delegate):
             self.delegate.record_histogram(hid, value, cpu, seed)
 
     def record_histogram_devirt(self, hist_id, value, cpu=None,
@@ -824,16 +853,21 @@ class StatisticsImpl:
                 total = 0
                 for shard in self.shards:
                     total = (total + shard.tickers[ticker_id]) & MASK64
-                line = TICKER_LINE_FORMAT % (name, total)
-                out += line[:TOSTRING_BUF_SIZE - 1]
+                # 0x60708ad/0x60708c3: snprintf into 0xc8 bytes, so the
+                # cut is at 199 bytes, not 199 characters.
+                line = TICKER_LINE_FORMAT.replace("%lu", "%d").encode() % (
+                    _c_string(name), total)
+                out += line[:TOSTRING_BUF_SIZE - 1].decode(
+                    "utf-8", "surrogateescape")
             for hist_id, name in enumerate(hist_names):
                 data = self.get_histogram_data_unlocked(hist_id)
-                line = HISTOGRAM_LINE_FORMAT % (
-                    name, data["p50"], data["p95"], data["p99"],
+                line = HISTOGRAM_LINE_FORMAT.replace(
+                    "%lu", "%d").encode() % (
+                    _c_string(name), data["p50"], data["p95"], data["p99"],
                     data["p100"], data["count"], data["sum"])
                 # 0x6070978: cmp $0xc7,%eax; ja 0x60709ac omits lines >= 200 bytes.
                 if len(line) < TOSTRING_BUF_SIZE:
-                    out += line
+                    out += line.decode("utf-8", "surrogateescape")
         finally:
             self._unlock()
         return out
@@ -858,7 +892,9 @@ class StatisticsImpl:
                 total = 0
                 for shard in self.shards:
                     total = (total + shard.tickers[ticker_id]) & MASK64
-                out[name] = total
+                # 0x607615f: the key is built from strlen(name) bytes.
+                out[_c_string(name).decode(
+                    "utf-8", "surrogateescape")] = total
         finally:
             self._unlock()
         return out

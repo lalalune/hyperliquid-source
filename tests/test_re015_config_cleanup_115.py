@@ -334,7 +334,7 @@ if __name__ == '__main__':
 
 class ExactOffsetTest(unittest.TestCase):
     def test_file_offset_requires_exact_int_va_and_size(self):
-        sec = {'name': '.text', 'type': 1, 'flags': 4, 'address': 0x1000,
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000,
                'offset': 0, 'size': 16}
         class Va(int):
             pass

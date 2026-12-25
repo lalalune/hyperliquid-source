@@ -4,6 +4,7 @@
 pub mod abci_hash;
 pub mod actions;
 pub mod apply_block_115;
+pub mod catchup_apply_115;
 pub mod checkpoint_compression;
 pub mod engine;
 pub mod hash_signature_tracker;

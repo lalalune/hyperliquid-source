@@ -1,0 +1,520 @@
+{
+ "copies_agree": true,
+ "coverage": {
+  "0x1628f50": {
+   "copy": "shared",
+   "end": "0x16290ca",
+   "instructions": 92,
+   "interpreted": 81,
+   "role": "NaiveDate::from_num_days_from_ce_opt"
+  },
+  "0x232b370": {
+   "copy": "lower",
+   "end": "0x232b4d2",
+   "instructions": 90,
+   "interpreted": 90,
+   "role": "Option<QC>"
+  },
+  "0x232c3c0": {
+   "copy": "lower",
+   "end": "0x232c5eb",
+   "instructions": 141,
+   "interpreted": 123,
+   "role": "Vec<[u8; 32]>"
+  },
+  "0x232c8a0": {
+   "copy": "lower",
+   "end": "0x232cb55",
+   "instructions": 158,
+   "interpreted": 140,
+   "role": "Vec of timeout votes"
+  },
+  "0x232d270": {
+   "copy": "lower",
+   "end": "0x232d51f",
+   "instructions": 160,
+   "interpreted": 141,
+   "role": "Vec of QC votes"
+  },
+  "0x26e2c30": {
+   "copy": "lower",
+   "end": "0x26e2e73",
+   "instructions": 139,
+   "interpreted": 139,
+   "role": "timestamp"
+  },
+  "0x29357b0": {
+   "copy": "lower",
+   "end": "0x293595c",
+   "instructions": 93,
+   "interpreted": 93,
+   "role": "QC vote"
+  },
+  "0x2935960": {
+   "copy": "lower",
+   "end": "0x2935ad7",
+   "instructions": 95,
+   "interpreted": 95,
+   "role": "timeout vote"
+  },
+  "0x2935ae0": {
+   "copy": "lower",
+   "end": "0x2935c45",
+   "instructions": 99,
+   "interpreted": 91,
+   "role": "i64 varint"
+  },
+  "0x2cd7830": {
+   "copy": "lower",
+   "end": "0x2cd7953",
+   "instructions": 77,
+   "interpreted": 77,
+   "role": "signature"
+  },
+  "0x2cd79c0": {
+   "copy": "lower",
+   "end": "0x2cd7ab3",
+   "instructions": 73,
+   "interpreted": 73,
+   "role": "u32 varint"
+  },
+  "0x2cd7ac0": {
+   "copy": "lower",
+   "end": "0x2cd7ba5",
+   "instructions": 69,
+   "interpreted": 69,
+   "role": "u64 varint"
+  },
+  "0x2cd7ca0": {
+   "copy": "lower",
+   "end": "0x2cd7d13",
+   "instructions": 37,
+   "interpreted": 37,
+   "role": "[u8; 32]"
+  },
+  "0x2cd7d20": {
+   "copy": "lower",
+   "end": "0x2cd7d86",
+   "instructions": 32,
+   "interpreted": 30,
+   "role": "[u8; 20]"
+  },
+  "0x2cd7d90": {
+   "copy": "lower",
+   "end": "0x2cd7fac",
+   "instructions": 144,
+   "interpreted": 137,
+   "role": "[u64; 4]"
+  },
+  "0x2cdc130": {
+   "copy": "lower",
+   "end": "0x2cdc7d1",
+   "instructions": 337,
+   "interpreted": 315,
+   "role": "block header"
+  },
+  "0x2e3c2e0": {
+   "copy": "lower",
+   "end": "0x2e3c6b9",
+   "instructions": 216,
+   "interpreted": 199,
+   "role": "QC"
+  },
+  "0x2e3c6c0": {
+   "copy": "lower",
+   "end": "0x2e3cb5f",
+   "instructions": 230,
+   "interpreted": 206,
+   "role": "timeout certificate"
+  },
+  "0x2e4c0d0": {
+   "copy": "lower",
+   "end": "0x2e4c143",
+   "instructions": 31,
+   "interpreted": 31,
+   "role": "[u8; 32] element"
+  },
+  "0x4de6470": {
+   "copy": "upper",
+   "end": "0x4de6635",
+   "instructions": 104,
+   "interpreted": 87,
+   "role": "vote map"
+  },
+  "0x4e05180": {
+   "copy": "upper",
+   "end": "0x4e052e2",
+   "instructions": 90,
+   "interpreted": 90,
+   "role": "Option<QC>"
+  },
+  "0x4e182e0": {
+   "copy": "upper",
+   "end": "0x4e18353",
+   "instructions": 31,
+   "interpreted": 31,
+   "role": "[u8; 32] element"
+  },
+  "0x4ece880": {
+   "copy": "upper",
+   "end": "0x4eceac3",
+   "instructions": 139,
+   "interpreted": 139,
+   "role": "timestamp"
+  },
+  "0x542c290": {
+   "copy": "upper",
+   "end": "0x542c4f9",
+   "instructions": 156,
+   "interpreted": 156,
+   "role": "timeout vote tail"
+  },
+  "0x542efe0": {
+   "copy": "upper",
+   "end": "0x542f1c2",
+   "instructions": 125,
+   "interpreted": 125,
+   "role": "QC vote tail"
+  },
+  "0x5659e00": {
+   "copy": "upper",
+   "end": "0x5659f65",
+   "instructions": 99,
+   "interpreted": 91,
+   "role": "i64 varint"
+  },
+  "0x581fec0": {
+   "copy": "upper",
+   "end": "0x581ff4d",
+   "instructions": 43,
+   "interpreted": 40,
+   "role": "[u8; 20]"
+  },
+  "0x5820c70": {
+   "copy": "upper",
+   "end": "0x5820e45",
+   "instructions": 110,
+   "interpreted": 106,
+   "role": "timeout vote"
+  },
+  "0x5820e50": {
+   "copy": "upper",
+   "end": "0x582101f",
+   "instructions": 110,
+   "interpreted": 106,
+   "role": "QC vote"
+  },
+  "0x5821150": {
+   "copy": "upper",
+   "end": "0x5821243",
+   "instructions": 73,
+   "interpreted": 73,
+   "role": "u32 varint"
+  },
+  "0x5821250": {
+   "copy": "upper",
+   "end": "0x5821335",
+   "instructions": 69,
+   "interpreted": 69,
+   "role": "u64 varint"
+  },
+  "0x5821430": {
+   "copy": "upper",
+   "end": "0x58214a3",
+   "instructions": 37,
+   "interpreted": 37,
+   "role": "[u8; 32]"
+  },
+  "0x5821540": {
+   "copy": "upper",
+   "end": "0x582171f",
+   "instructions": 130,
+   "interpreted": 123,
+   "role": "[u64; 4]"
+  },
+  "0x5822490": {
+   "copy": "shared",
+   "end": "0x58225b5",
+   "instructions": 88,
+   "interpreted": 59,
+   "role": "slow u32 varint"
+  },
+  "0x58225c0": {
+   "copy": "shared",
+   "end": "0x58226fc",
+   "instructions": 95,
+   "interpreted": 85,
+   "role": "slow u64 varint"
+  },
+  "0x5822700": {
+   "copy": "shared",
+   "end": "0x582270e",
+   "instructions": 5,
+   "interpreted": 5,
+   "role": "invalid integer"
+  },
+  "0x5824340": {
+   "copy": "upper",
+   "end": "0x582456b",
+   "instructions": 141,
+   "interpreted": 123,
+   "role": "Vec<[u8; 32]>"
+  },
+  "0x58258f0": {
+   "copy": "upper",
+   "end": "0x5825ba5",
+   "instructions": 158,
+   "interpreted": 140,
+   "role": "Vec of timeout votes"
+  },
+  "0x5825e60": {
+   "copy": "upper",
+   "end": "0x582610f",
+   "instructions": 160,
+   "interpreted": 141,
+   "role": "Vec of QC votes"
+  },
+  "0x5968d20": {
+   "copy": "upper",
+   "end": "0x5968f0e",
+   "instructions": 122,
+   "interpreted": 122,
+   "role": "QC"
+  },
+  "0x5968f10": {
+   "copy": "upper",
+   "end": "0x5969286",
+   "instructions": 166,
+   "interpreted": 158,
+   "role": "timeout certificate"
+  },
+  "0x59d5ea0": {
+   "copy": "upper",
+   "end": "0x59d6516",
+   "instructions": 318,
+   "interpreted": 297,
+   "role": "block header"
+  }
+ },
+ "mutants": [
+  {
+   "changed_rows": 21,
+   "copy": "lower",
+   "from": "0x14",
+   "label": "address claim 20 -> 21",
+   "rows": 21,
+   "to": "0x15",
+   "va": "0x2cdc165"
+  },
+  {
+   "changed_rows": 21,
+   "copy": "lower",
+   "from": "0x08",
+   "label": "seconds claim 8 -> 4",
+   "rows": 81,
+   "to": "0x04",
+   "va": "0x26e2c58"
+  },
+  {
+   "changed_rows": 54,
+   "copy": "lower",
+   "from": "0x80",
+   "label": "seconds per day 86400 -> 86401",
+   "rows": 216,
+   "to": "0x81",
+   "va": "0x26e2ccd"
+  },
+  {
+   "changed_rows": 100,
+   "copy": "lower",
+   "from": "0x3b",
+   "label": "days from year 1 to 1970 719163 -> 719164",
+   "rows": 216,
+   "to": "0x3c",
+   "va": "0x26e2d16"
+  },
+  {
+   "changed_rows": 9,
+   "copy": "lower",
+   "from": "0xff",
+   "label": "nanoseconds bound 1999999999 -> 1999999998",
+   "rows": 216,
+   "to": "0xfe",
+   "va": "0x26e2d2a"
+  },
+  {
+   "changed_rows": 10,
+   "copy": "lower",
+   "from": "0x00",
+   "label": "leap-second threshold 10^9 -> 10^9 + 1",
+   "rows": 216,
+   "to": "0x01",
+   "va": "0x26e2d36"
+  },
+  {
+   "changed_rows": 18,
+   "copy": "lower",
+   "from": "0xeb",
+   "label": "leap-second residue 59 -> other",
+   "rows": 216,
+   "to": "0xec",
+   "va": "0x26e2d46"
+  },
+  {
+   "changed_rows": 23,
+   "copy": "lower",
+   "from": "0x01",
+   "label": "parent tag of a timeout 1 -> 2",
+   "rows": 33,
+   "to": "0x02",
+   "va": "0x2cdc253"
+  },
+  {
+   "changed_rows": 2,
+   "copy": "lower",
+   "from": "0x40",
+   "label": "QC votes: ring up to 64 -> up to 63",
+   "rows": 14,
+   "to": "0x3f",
+   "va": "0x2e3c4c7"
+  },
+  {
+   "changed_rows": 1,
+   "copy": "lower",
+   "from": "0x40",
+   "label": "timeout votes: ring up to 64 -> up to 65",
+   "rows": 14,
+   "to": "0x41",
+   "va": "0x2e3c859"
+  },
+  {
+   "changed_rows": 12,
+   "copy": "lower",
+   "from": "0x01",
+   "label": "optional QC: Some tag 1 -> 2",
+   "rows": 24,
+   "to": "0x02",
+   "va": "0x232b3d1"
+  },
+  {
+   "changed_rows": 21,
+   "copy": "upper",
+   "from": "0x14",
+   "label": "address claim 20 -> 21",
+   "rows": 21,
+   "to": "0x15",
+   "va": "0x581fedb"
+  },
+  {
+   "changed_rows": 21,
+   "copy": "upper",
+   "from": "0x08",
+   "label": "seconds claim 8 -> 4",
+   "rows": 81,
+   "to": "0x04",
+   "va": "0x4ece8a8"
+  },
+  {
+   "changed_rows": 54,
+   "copy": "upper",
+   "from": "0x80",
+   "label": "seconds per day 86400 -> 86401",
+   "rows": 216,
+   "to": "0x81",
+   "va": "0x4ece91d"
+  },
+  {
+   "changed_rows": 100,
+   "copy": "upper",
+   "from": "0x3b",
+   "label": "days from year 1 to 1970 719163 -> 719164",
+   "rows": 216,
+   "to": "0x3c",
+   "va": "0x4ece966"
+  },
+  {
+   "changed_rows": 9,
+   "copy": "upper",
+   "from": "0xff",
+   "label": "nanoseconds bound 1999999999 -> 1999999998",
+   "rows": 216,
+   "to": "0xfe",
+   "va": "0x4ece97a"
+  },
+  {
+   "changed_rows": 10,
+   "copy": "upper",
+   "from": "0x00",
+   "label": "leap-second threshold 10^9 -> 10^9 + 1",
+   "rows": 216,
+   "to": "0x01",
+   "va": "0x4ece986"
+  },
+  {
+   "changed_rows": 18,
+   "copy": "upper",
+   "from": "0xeb",
+   "label": "leap-second residue 59 -> other",
+   "rows": 216,
+   "to": "0xec",
+   "va": "0x4ece996"
+  },
+  {
+   "changed_rows": 23,
+   "copy": "upper",
+   "from": "0x01",
+   "label": "parent tag of a timeout 1 -> 2",
+   "rows": 33,
+   "to": "0x02",
+   "va": "0x59d5fa0"
+  },
+  {
+   "changed_rows": 2,
+   "copy": "upper",
+   "from": "0x40",
+   "label": "QC votes: ring up to 64 -> up to 63",
+   "rows": 14,
+   "to": "0x3f",
+   "va": "0x4de64f1"
+  },
+  {
+   "changed_rows": 12,
+   "copy": "upper",
+   "from": "0x01",
+   "label": "optional QC: Some tag 1 -> 2",
+   "rows": 24,
+   "to": "0x02",
+   "va": "0x4e051e1"
+  }
+ ],
+ "outcomes_per_copy": {
+  "InvalidIntegerType": 42,
+  "LimitExceeded": 1266,
+  "OtherString": 122,
+  "UnexpectedEnd": 425,
+  "UnexpectedVariant": 13,
+  "noreturn": 36,
+  "ok": 163
+ },
+ "rows_per_copy_by_kind": {
+  "cut": 408,
+  "extra_votes": 12,
+  "fit64": 2,
+  "full": 1,
+  "late": 9,
+  "limit": 921,
+  "limit_qc": 351,
+  "marker": 54,
+  "qc_votes": 12,
+  "refuse": 5,
+  "refuse_big": 31,
+  "shape": 24,
+  "tag": 9,
+  "tc_votes": 12,
+  "time": 216
+ },
+ "rows_run": 4134,
+ "rows_written": 2067,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors_sha256": "b35138c87b460b566f5ee24bd53bd87aff28eb15f1f1d8cc35e4132ec64b5306"
+}

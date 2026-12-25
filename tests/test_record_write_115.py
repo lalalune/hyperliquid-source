@@ -141,5 +141,30 @@ ck("arm-1 null-direct resolve hashes the stored value",
 _s = arm1_slices(None, 3, value=b"q" * 200)
 ck("arm-1 resolve follows the moved value",
    _s["hash"][1] == (b"qqq", m.SEED_VALUE))
+# 0x5eab0e2 (second), 0x5f0fb0e (find_a50), 0x5f0fcc9/0x5f0ff43 (stats): zero qwords are null
+for _z in (0, 1 << 64):
+    ck(f"build_internal_key zero second qword {_z!r} == b''",
+       m.build_internal_key(b"ab", 5, second=_z) == m.build_internal_key(b"ab", 5, second=b""))
+    _out_nf = bytearray(16)
+    _st_nf, _ev_nf = m.record_write(
+        _out_nf, {"width": 8, "a10_capacity": 0}, b"ab", 5, b"opt", None,
+        {"find_a50": lambda s, _z=_z: _z, "check_a10": lambda a, b: True,
+         "bucket_for": lambda k: {"rc": 0, "locked": False},
+         "dispatch": lambda v, l, o, d: (0, 0, b""),
+         "insert": lambda a: bytes(16), "once": lambda: None, "stats": _z})
+    ck(f"find_a50 zero qword {_z!r} -> not_found",
+       _st_nf == "not_found" and _out_nf[0] == m.STATUS_NOT_FOUND)
+    _rec_raw = (m.encode_varint32(10) + b"ab" + ((7 << 8) | m.TYPE_VALUE).to_bytes(8, "little")
+                + m.encode_varint32(2) + b"xy")
+    _out_s2 = bytearray(16)
+    _st_s2, _ev_s2 = m.record_write(
+        _out_s2, {"width": 8, "a10_capacity": 0}, b"ab", 5, b"opt", None,
+        {"find_a50": lambda s: _rec_raw, "check_a10": lambda a, b: True,
+         "bucket_for": lambda k: {"rc": 0, "locked": False},
+         "dispatch": lambda v, l, o, d: (2, 2, b"xy"),
+         "insert": lambda a: bytes(16), "once": lambda: None, "stats": _z})
+    ck(f"stats zero qword {_z!r} skipped on arm 2",
+       _st_s2 == "ok" and "stats:0x25" not in _ev_s2)
+ck("bool False is not a null pointer qword", not m._is_null_qword(False))
 assert ok == n, f"{ok}/{n} checks pass"
 print(f"{ok} checks pass")

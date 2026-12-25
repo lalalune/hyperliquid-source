@@ -72,6 +72,15 @@ def _addr(value, name="address"):
     return _exact(value, name)
 
 
+def _is_null_qword(value):
+    # Node links and std::function managers are tested as whole
+    # qwords (test %rbx,%rbx at 0x61f923f/0x620a50f, test %rbp,%rbp
+    # at 0x620a564, test %rax,%rax at 0x620a52a): address 0 is
+    # null, like None.
+    return value is None or (type(value) is int
+                             and value & ((1 << 64) - 1) == 0)
+
+
 def _size(value, name="size"):
     if type(value) is not int or value < 0:
         raise ValueError("%s must be an exact count" % name)
@@ -217,10 +226,13 @@ def string_assign(mem, obj_addr, cstr):
         raise ValueError("cstr must be exact text or None")
     obj_addr = _addr(obj_addr, "string address")
     s = StdString(mem, obj_addr)
-    # The helper writes the SSO-buffer address into the data pointer first.
-    s._set_fields(s.sso_buffer, 0, 0)
+    # The helper writes the SSO-buffer address into the data pointer first
+    # (0x5f20502); a null input throws with length and capacity unwritten.
+    mem.put(s.addr, STR_PTR, s.sso_buffer)
     if cstr is None:
         raise LogicError(NULL_CTOR_MESSAGE)
+    # The length is strlen's (0x5f20517): the text ends at its first NUL.
+    cstr = cstr.split("\0", 1)[0]
     n = len(cstr)
     if n <= SSO_LIMIT:
         # SSO path: copy into the inline buffer, NUL-terminate.
@@ -335,13 +347,13 @@ class RegistrarMap:
             self.buckets == self.single_bucket
             and type(self.bucket_count) is int
             and self.bucket_count == 1
-            and self.before_begin is None
+            and _is_null_qword(self.before_begin)
             and type(self.element_count) is int
             and self.element_count == 0
             and self.max_load_factor == MAX_LOAD_FACTOR
             and type(self.next_resize) is int
             and self.next_resize == 0
-            and self._get(MAP_SINGLE_BUCKET) is None
+            and _is_null_qword(self._get(MAP_SINGLE_BUCKET))
         )
 
     def chain(self):
@@ -349,7 +361,7 @@ class RegistrarMap:
         out = []
         seen = set()
         node = self.before_begin
-        while node is not None:
+        while not _is_null_qword(node):
             node = _addr(node, "node address")
             if node in seen:
                 raise ValueError("cyclic registrar chain")
@@ -398,7 +410,7 @@ def ctor_replay(reg, add_library):
     """
     visited = []
     node = reg.before_begin
-    while node is not None:
+    while not _is_null_qword(node):
         name = StdString(reg.mem, node + NODE_KEY).value()
         creator = reg.mem.get(node + NODE_VALUE, FN_MANAGER)
         visited.append((name, creator))
@@ -412,6 +424,10 @@ def map_destroy(mem, reg):
 
     Destroys every node in chain order (manager op 3, key-string
     dispose, sized free 0x50), then tears down the bucket array.
+    A manager runs in the middle of the walk, so its writes are seen:
+    only the current node's manager and successor are loaded before the
+    call (0x620a523, 0x620a527); the key string (0x620a53d), later nodes, and the
+    bucket fields (0x620a569, 0x620a56e) are loaded after it.
     Returns the list of (name, manager_called) pairs in destroy order.
     """
     # Validate bucket fields and walk the whole chain before
@@ -420,35 +436,46 @@ def map_destroy(mem, reg):
     # manager called and nothing freed.
     count = _size(reg.bucket_count, "bucket count")
     buckets = _addr(reg.buckets, "buckets")
-    plan = []
     for node in reg.chain():
         manager = mem.get(node + NODE_VALUE, FN_MANAGER)
-        if manager is not None and not callable(manager):
+        if not _is_null_qword(manager) and not callable(manager):
             raise ValueError("node manager must be callable or None")
         key = StdString(mem, node + NODE_KEY)
-        name = key.value()
         if not key.is_local():
             if key.ptr is None or key.capacity is None \
                     or mem.cells.get(key.ptr) != key.capacity + 1:
                 raise ValueError("key string heap cell is inconsistent")
         if mem.cells.get(node) != NODE_SIZE:
             raise ValueError("node cell is inconsistent")
-        plan.append((node, manager, name))
     if buckets != reg.single_bucket \
             and mem.cells.get(buckets) != count * 8:
         raise ValueError("bucket array cell is inconsistent")
     destroyed = []
-    for node, manager, name in plan:
+    node = reg.before_begin
+    while not _is_null_qword(node):
+        node = _addr(node, "node address")
+        manager = mem.get(node + NODE_VALUE, FN_MANAGER)
+        nxt = mem.get(node, NODE_NXT)
+        name = StdString(mem, node + NODE_KEY).value()
         called = False
-        if manager is not None:
+        if not _is_null_qword(manager):
+            if not callable(manager):
+                raise ValueError("node manager must be callable or None")
             manager(node + NODE_VALUE, node + NODE_VALUE, 3)
             called = True
         string_dispose(mem, node + NODE_KEY)
         mem.free(node, NODE_SIZE)
         destroyed.append((name, called))
+        node = nxt
     # Bucket teardown: memset(buckets, 0, count * 8), zero the counters,
     # and free the bucket array unless it is the inline single bucket.
+    count = _size(reg.bucket_count, "bucket count")
+    buckets = _addr(reg.buckets, "buckets")
     mem.ops.append(("memset", buckets, count * 8))
+    for addr in mem.fields:
+        # The memset at 0x620a580 nulls every stored bucket slot.
+        if (addr - buckets) & ((1 << 64) - 1) < count * 8:
+            mem.fields[addr] = None
     reg._set(MAP_ELEMENT_COUNT, 0)
     reg._set(MAP_BEFORE_BEGIN, None)
     if buckets != reg.single_bucket:

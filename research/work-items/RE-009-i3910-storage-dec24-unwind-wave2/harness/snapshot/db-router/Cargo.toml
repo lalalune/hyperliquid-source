@@ -1,0 +1,16 @@
+[package]
+name = "db-router"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "../../../../../../research/work-items/RE-009-node115-db-router-construction/writer.rs"
+
+[dependencies]
+chrono = { version = "=0.4.38", default-features = false, features = ["std"] }
+dir-lifetime = { path = "../dir-lifetime" }
+global-constants = { path = "../../../../../../src/global-constants" }
+node115-db = { path = "../../../../../../src/node115-db" }
+tikv-jemallocator = "=0.6.0"

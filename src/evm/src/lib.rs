@@ -32,6 +32,8 @@ pub mod precompiles;
 pub mod result_hex;
 pub mod result_human;
 pub mod system;
+pub mod system_transactions;
+pub mod usdc_holdings;
 pub mod core_writer_action;
 pub mod core_writer_gate;
 pub mod block_log_scan;
@@ -91,7 +93,7 @@ pub use db_adapter::{
 };
 pub use executor::{
     build_big_evm_block_and_apply_l1_effects, build_evm_block_and_apply_l1_effects,
-    build_small_evm_block_and_apply_l1_effects, extract_l1_effects, AccessListItem, BlockExecutor, TxEnvelope,
+    build_evm_block_from_pools, build_small_evm_block_and_apply_l1_effects, extract_l1_effects, AccessListItem, BlockExecutor, TxEnvelope,
     BlockOutput, ExecError, ExecutorConfig, HyperEvmPrecompiles, L1Effect, L1EffectSink, Receipt,
     ScaledHyperEvmPrecompiles, Transaction, TxKind, TxRejection,
 };

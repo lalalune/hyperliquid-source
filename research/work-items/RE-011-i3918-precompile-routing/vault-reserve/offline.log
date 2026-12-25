@@ -1,0 +1,65 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+artifacts/node/115/hl-node: OK
+e4294860d487faf0902110e0b775149a37d5121dfd3c5aabc5ba56bb78e5ba3c  src/evm/src/address_reads/vault_account.rs
+7f1643243da95fdeefacff4cc4e5ceba958e24670d2f75390e8d682affd5995b  src/evm/tests/vault_account.rs
+0015966c 0000000000000048 00159670 FDE cie=00000000 pc=0000000003694920..0000000003694ba9
+002182e0 000000000000004c 002182e4 FDE cie=00000000 pc=00000000044a9430..00000000044a97af
+ 44a95bf:	4d 8b 76 10          	mov    r14,QWORD PTR [r14+0x10]
+ 44a95e0:	48 89 c3             	mov    rbx,rax
+ 44a9615:	48 3b 94 f0 70 01 00 00 	cmp    rdx,QWORD PTR [rax+rsi*8+0x170]
+ 44a9653:	48 8d 35 ee fc fa fb 	lea    rsi,[rip+0xfffffffffbfafcee]        # 459348
+ 44a965a:	48 89 df             	mov    rdi,rbx
+ 44a965d:	e8 4e 21 0b 00       	call   455b7b0
+ 44a9671:	49 83 c6 58          	add    r14,0x58
+ 44a967d:	48 89 de             	mov    rsi,rbx
+ 44a9680:	31 d2                	xor    edx,edx
+ 44a9682:	31 c9                	xor    ecx,ecx
+ 44a9684:	4d 89 f0             	mov    r8,r14
+ 44a9687:	e8 94 b2 1e ff       	call   3694920
+ 44a968c:	f6 44 24 20 01       	test   BYTE PTR [rsp+0x20],0x1
+ 44a9691:	75 05                	jne    44a9698
+ 44a9693:	4c 8b 7c 24 28       	mov    r15,QWORD PTR [rsp+0x28]
+ 44a969b:	4c 01 e8             	add    rax,r13
+assertion `left == right` failed
+assertion `left == right` failed
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+artifacts/node/115/hl-node: OK
+0015966c 0000000000000048 00159670 FDE cie=00000000 pc=0000000003694920..0000000003694ba9
+002182e0 000000000000004c 002182e4 FDE cie=00000000 pc=00000000044a9430..00000000044a97af
+ 44a967d:	48 89 de             	mov    rsi,rbx
+ 44a9680:	31 d2                	xor    edx,edx
+ 44a9682:	31 c9                	xor    ecx,ecx
+ 44a9684:	4d 89 f0             	mov    r8,r14
+ 44a9687:	e8 94 b2 1e ff       	call   3694920
+ 44a968c:	f6 44 24 20 01       	test   BYTE PTR [rsp+0x20],0x1
+ 44a9691:	75 05                	jne    44a9698
+ 44a9693:	4c 8b 7c 24 28       	mov    r15,QWORD PTR [rsp+0x28]
+ 369495f:	0f b7 b0 f2 07 00 00 	movzx  esi,WORD PTR [rax+0x7f2]
+ 3694988:	4c 3b b4 d0 a0 07 00 00 	cmp    r14,QWORD PTR [rax+rdx*8+0x7a0]
+ 36949c9:	48 8b 84 d0 f8 07 00 00 	mov    rax,QWORD PTR [rax+rdx*8+0x7f8]
+ 36949ff:	48 69 ca b8 00 00 00 	imul   rcx,rdx,0xb8
+ 3694a09:	48 83 c0 08          	add    rax,0x8
+ 3694a3b:	4c 8b 54 10 58       	mov    r10,QWORD PTR [rax+rdx*1+0x58]
+ 3694a88:	4c 3b b4 d0 70 01 00 00 	cmp    r14,QWORD PTR [rax+rdx*8+0x170]
+ 3694af9:	48 83 c0 08          	add    rax,0x8
+ 3694b17:	4e 8b 74 20 08       	mov    r14,QWORD PTR [rax+r12*1+0x8]
+10162 quotes agreed
+assertion `left == right` failed
+10162 quotes agreed
+assertion `left == right` failed
+c7c8fb6c4059b8296da829cc187097d12d66a9da7e81323c08b8666dea5d74dc  src/evm/src/address_reads/vault_reserve.rs
+8552980f36eb923642eac43f574f84aff598e53b19394331a4f357c3e2ee203c  src/evm/tests/vault_reserve.rs
+dev
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

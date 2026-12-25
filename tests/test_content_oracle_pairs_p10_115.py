@@ -9,6 +9,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-002-i11389-p10-content-oracle-pairs'
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 sys.path[:0] = [str(PACKET), str(ROOT / 'tools')]
 spec = importlib.util.spec_from_file_location("content_oracle_pairs_p10", PACKET / "rebuild.py")
 rebuild = importlib.util.module_from_spec(spec)
@@ -33,8 +35,16 @@ class ContentOraclePairs(unittest.TestCase):
             rebuild.replay(image, self.code, broken)
 
     def test_windows(self):
-        live = {w['id']: w for w in rebuild.load_registry(ROOT)['windows'] if w['id'].startswith(rebuild.PREFIX)}
-        self.assertEqual(live, {w['id']: w for w in rebuild.windows(self.report)})
+        expected = {w['id']: w for w in rebuild.windows(self.report)}
+        live = {w['id']: w for w in as_registered(rebuild.load_registry(ROOT)['windows'], PACKET.name) if w['id'].startswith(rebuild.PREFIX)}
+        self.assertEqual(set(live), set(expected))
+        for wid, want in expected.items():
+            cur = live[wid]
+            while cur != want and 'prior_candidate' in cur:
+                cur = cur['prior_candidate']
+            self.assertEqual(cur, want)
+            self.assertEqual((live[wid]['start'], live[wid]['end'], live[wid]['target_body_sha256']),
+                             (want['start'], want['end'], want['target_body_sha256']))
 
 
 if __name__ == '__main__':

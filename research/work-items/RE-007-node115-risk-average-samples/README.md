@@ -27,8 +27,15 @@ recorded target (verify.py EXPECTED_CALLS):
 The three callee bodies are stand-ins and are **not** claimed here. Only 0x447f950 is credited.
 
 Unwind (unwind.py, observed): the DWARF CFI program of the built FDE equals the target FDE outside the LSDA
-pointer value (both 4 bytes) and trailing DW_CFA_nop padding (target 2, built 6). The LSDA call-site tables are
-**not** compared.
+pointer value (both 4 bytes) and trailing DW_CFA_nop padding (target 2, built 6).
+
+Exception table (2026-12-24, observed with tools/unwind_compare_115.py, offline.log): the stand-ins for 0x3cd4600
+(entry) and 0x4525f90 (update) used to be inferred nounwind, so the built call-site table left out the calls at +222
+and +270 ([(227, 8, 321, 0), (235, 125, 0, 0)] against #115 [(208, 67, 321, 0), (275, 85, 0, 0)]). Each stand-in
+now has a black_box guarded panic, so it may unwind as the real callees do. The built table now equals #115
+(sites, types, personality, CIE); the code of 0x447f950 is unchanged (same verify.py result). The record differs only by
+the end-of-object DW_CFA_nop padding (RE-007-i3916-risk-unwind-records: padding). Inference: the real entry and
+update can panic (their bodies are not modelled here).
 
 ## Observed semantics (target disassembly)
 

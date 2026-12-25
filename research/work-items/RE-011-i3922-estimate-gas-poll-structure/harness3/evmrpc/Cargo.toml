@@ -1,0 +1,21 @@
+[package]
+name = "evmrpc"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["rt-multi-thread", "sync", "time"] }
+async-trait = "=0.1.92"
+serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth"] }
+anyhow = "=1.0.86"
+jsonrpsee-types = "=0.26.1"
+alloy-primitives = { version = "=1.6.1", features = ["serde"] }
+alloy-eips = { version = "=2.1.1", features = ["serde"] }
+alloy-rpc-types-eth = { version = "=2.1.1", features = ["serde"] }
+
+tsec = { path = "../tsec" }
+
+[features]
+question_tail = []
+no_early_exit = []
+one_acquire_user = []

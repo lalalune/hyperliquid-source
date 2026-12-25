@@ -176,8 +176,8 @@ def build_crate_once(ledger, crate, jobs):
     name = str(crate.resolve().relative_to(ROOT))
     note = compare.cargo(crate, env, *words)
     if "no matching package" in note or "failed to" in note or "unable to" in note:
-        compare.cargo(crate, env, "fetch", "--locked")
-        note = compare.cargo(crate, env, *words)
+        compare.cargo(crate, env, "fetch", "--offline", "--locked")
+        note = compare.absent(compare.cargo(crate, env, *words))
     if "cannot update the lock file" in note or "no Cargo.lock" in note or "lock file" in note:
         # Retry offline without --locked (still strictly offline; does not modify Cargo.lock if copied,
         # or restore Cargo.lock if modified)

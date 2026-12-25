@@ -154,7 +154,12 @@ def insert(holder, producer, resolver, consumer, events):
     events.append(("acquire",))
     try:
         result = consumer("H+0x18c8", r13, length)
-    except Exception:
+    except BaseException:
+        # The landing pad releases the lock and resumes
+        # unwinding for every unwind out of the consumer, not
+        # only Exception subclasses: a KeyboardInterrupt or
+        # SystemExit from the consumer skipped the release
+        # entirely, leaving the lock held on the unwind path.
         events.append(("release_landing",))
         events.append(("resume",))
         raise

@@ -10,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare, load_registry
+from packet_files import as_registered
 
 PACKET = ROOT / 'research/work-items/RE-005-node115-unvalidated-token-content'
 ELF = ROOT / 'artifacts/node/115/hl-node'
@@ -61,12 +62,16 @@ class UnvalidatedTokenContent115(unittest.TestCase):
             self.assertFalse(compare(bytes(bad), target, r['relocations'])['relocation_qualified'])
 
     def test_registered_windows_use_these_bodies(self):
-        reg = {w['id']: w for w in load_registry(ROOT)['windows']}
+        reg = {w['id']: w for w in as_registered(load_registry(ROOT)['windows'], PACKET.name)}
         for i, va in enumerate(['50ba9f0', '469a670']):
             w = reg['node115-aw-unvalidated-token-content-' + va]
             r = self.doc['records'][i]
             self.assertEqual((w['start'], w['end']), (r['start'], r['end']))
-            self.assertEqual(w['source']['body_sha256'], r['source_body_sha256'])
+            orig = w
+            while orig['source']['body_sha256'] != r['source_body_sha256'] and 'prior_candidate' in orig:
+                orig = orig['prior_candidate']
+            self.assertEqual(orig['source']['body_sha256'], r['source_body_sha256'])
+            self.assertEqual(w['target_body_sha256'], r['target_body_sha256'])
             self.assertEqual(w['component'], 'action-wire')
             self.assertNotIn('dependency', w)
 

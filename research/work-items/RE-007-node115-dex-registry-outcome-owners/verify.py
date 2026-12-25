@@ -34,6 +34,8 @@ ROOT = HERE.parents[2]
 NODE = ROOT / "artifacts/node/115/hl-node"
 TYPES = ROOT / "research/work-items/RE-001-node115-function-owners/type-owners.tsv"
 LABEL = re.compile(r"outcome|question", re.I)
+sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves"))
+from owner_moves import before, types_before  # noqa: E402  owners and types before that packet moved them
 
 elf = ELFFile(open(NODE, "rb"))
 text, ro, dr = (elf.get_section_by_name(n) for n in (".text", ".rodata", ".data.rel.ro"))
@@ -82,8 +84,7 @@ def leas(lo, hi):
 
 
 TY = {}
-for line in TYPES.read_text().splitlines()[1:]:
-    f = line.split("\t")
+for f in types_before(line.split("\t") for line in TYPES.read_text().splitlines()[1:]):
     TY[f[0]] = (f[1], f[2])
 BYLEN = sorted(TY, key=len, reverse=True)
 
@@ -127,10 +128,14 @@ from moved import restore  # noqa: E402  owners before recorded moves, so moved 
 
 W = []
 for fn in sorted((ROOT / "research/byte-windows").glob("*.json")):
-    for w in restore(json.loads(fn.read_text()).get("windows", [])):
+    for w in restore(before(json.loads(fn.read_text()).get("windows", []))):
         if w.get("target") == "node115" and w.get("component") == "dex-registry" and LABEL.search(w["label"]) \
                 and "Hip3" not in w["label"]:
             W.append((fn.name, w))
+# A pinned row that a later packet replaced is still derived, from its own extent and label.
+have = {w["id"] for _, w in W}
+W += [(r["shard"], {k: r[k] for k in ("id", "start", "end", "label")})
+      for r in json.loads((HERE / "decisions.json").read_text())["rows"] if r["id"] not in have]
 W.sort(key=lambda t: t[1]["start"])
 
 rows = []
@@ -178,7 +183,7 @@ for shard, w in W:
 
 REGW = []
 for fn in sorted((ROOT / "research/byte-windows").glob("*.json")):
-    for w in json.loads(fn.read_text()).get("windows", []):
+    for w in before(json.loads(fn.read_text()).get("windows", [])):
         if w.get("target") == "node115":
             REGW.append((w["start"], w["end"], w["component"], w.get("dependency", "")))
 REGW.sort()
@@ -409,12 +414,15 @@ pinned = {r["id"]: (r["type"], r["owner"]) for r in old["rows"]}
 print("rows %d (pinned %d)" % (len(rows), len(old["rows"])))
 live = {r["id"]: (r["type"], r["owner"]) for r in rows}
 moved = {i for i, (t, o) in pinned.items() if o and o != "dex-registry"}
-bad = [i for i in pinned if i in live and live[i] != pinned[i]]
+bad = [i for i in pinned if live.get(i) != pinned[i]]
 now = {}
 for fn in (ROOT / "research/byte-windows").glob("*.json"):
     for w in json.loads(fn.read_text()).get("windows", []):
-        if w["id"] in moved:
-            now[w["id"]] = w["component"]
+        row = w
+        while row:  # a row that replaced a moved one keeps it as prior_candidate; its own owner counts
+            if row.get("id") in moved:
+                now[row["id"]] = w["component"]
+            row = row.get("prior_candidate")
 for i in sorted(moved):
     if now.get(i) != pinned[i][1]:
         bad.append(i)

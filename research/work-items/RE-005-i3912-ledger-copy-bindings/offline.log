@@ -1,0 +1,100 @@
+#3912, node #115, static ELF and offline Rust only
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.32
+offline build 1, serial -j1
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 5m 12s
+Compiling fmt with 16 codegen units
+Compiling single with 16 codegen units
+Compiling l1 with 16 codegen units
+Compiling l3 with 16 codegen units
+Compiling action with 16 codegen units
+Compiling tagged with 6 codegen units
+    Finished `release` profile [optimized] target(s) in 22.27s
+cases16 19 compiler sections
+cases3 13 compiler sections
+expiry 7 compiler sections
+fmt 3 compiler sections
+single 1 compiler sections
+l1 45 compiler sections
+l3 23 compiler sections
+tagged 14 compiler sections
+action 112 compiler sections
+7bc39028611069825d5f9cafdd1090885895f630c7679248a50cf74360f12374 unlinked.json 407883
+11480c45966152a73bea27df6addb3d16d4e16da9502bfb9dcb5d6e667b33945 unlinked.bin 131117
+offline build 2, serial -j1
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 1m 22s
+Compiling fmt with 16 codegen units
+Compiling single with 16 codegen units
+Compiling l1 with 16 codegen units
+Compiling l3 with 16 codegen units
+Compiling action with 16 codegen units
+Compiling tagged with 6 codegen units
+Compiling cases16 with 16 codegen units
+Compiling cases3 with 3 codegen units
+    Finished `release` profile [optimized] target(s) in 17.57s
+cases16 19 compiler sections
+cases3 13 compiler sections
+expiry 7 compiler sections
+fmt 3 compiler sections
+single 1 compiler sections
+l1 45 compiler sections
+l3 23 compiler sections
+tagged 14 compiler sections
+action 112 compiler sections
+7bc39028611069825d5f9cafdd1090885895f630c7679248a50cf74360f12374 unlinked.json 407883
+11480c45966152a73bea27df6addb3d16d4e16da9502bfb9dcb5d6e667b33945 unlinked.bin 131117
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 scope 272 bytes 261558 prior raw 243648
+FDE groups {'data': 14, 'direct': 108, 'nested': 9, 'strict': 141} field classes {'address': 3636, 'code': 33, 'copy-call': 1675, 'copy-data': 1820, 'data': 22, 'extent': 927, 'nested': 371, 'pointer': 2}
+xrefs 655 FDEs with an xref 272 fixed-byte and size controls 544
+331fc70e14daf13395462c6d61d68c9839526ec08876ff125092e61fd3c5942f ledger.tsv
+705dca7823f1a43ace23460338ffbee9220658d6d7c7be8a69b937e5cc7664dd conflicts.tsv
+0x14651b0 21/25 raw, 21 fixed, 1 object relocations
+0x2415210 194/217 raw, 193 fixed, 6 object relocations
+0x25eacf0 40/47 raw, 39 fixed, 2 object relocations
+0x2914290 212/236 raw, 212 fixed, 6 object relocations
+0x2921010 635/707 raw, 635 fixed, 18 object relocations
+0x2edfcf0 196/217 raw, 193 fixed, 6 object relocations
+0x2f10d70 4868/5430 raw, 4854 fixed, 144 object relocations
+0x4220170 197/217 raw, 193 fixed, 6 object relocations
+0x44b2ac0 1451/1579 raw, 1451 fixed, 32 object relocations
+0x44b3e20 840/976 raw, 840 fixed, 34 object relocations
+0x44c4cb0 780/831 raw, 779 fixed, 13 object relocations
+0x44d4580 267/303 raw, 267 fixed, 9 object relocations
+0x46c9b70 437/480 raw, 436 fixed, 11 object relocations
+0x46d3550 666/735 raw, 663 fixed, 18 object relocations
+0x50c7b10 3256/3545 raw, 3185 fixed, 90 object relocations
+0x51ad190 39/47 raw, 39 fixed, 2 object relocations
+0x5382f60 852/976 raw, 840 fixed, 34 object relocations
+0x53aa8d0 1041/1141 raw, 1025 fixed, 29 object relocations
+0x54a9a40 197/217 raw, 193 fixed, 6 object relocations
+0x59d83a0 313/333 raw, 313 fixed, 5 object relocations
+0x5a2fe40 234/250 raw, 234 fixed, 4 object relocations
+0x5c3edf0 21/25 raw, 21 fixed, 1 object relocations
+all 22 {'bytes': 18534, 'raw_equal_bytes': 16757, 'relocation_bytes': 1908, 'non_relocation_bytes': 16626, 'prior_raw': 17021, 'fields': 477}
+priorities 9 {'bytes': 15208, 'raw_equal_bytes': 13759, 'relocation_bytes': 1564, 'non_relocation_bytes': 13644, 'prior_raw': 13870, 'fields': 391}
+dependencies 2 {'bytes': 50, 'raw_equal_bytes': 42, 'relocation_bytes': 8, 'non_relocation_bytes': 42, 'prior_raw': 42, 'fields': 2}
+fresh priority direct PLT32 {'body and explicit data': 143, 'size': 33}
+nested PLT32 by compiler section and target {'body and explicit data': 268, 'not in selected compiler sections': 4, 'size': 48}
+non-unique field selections 7
+e22b4bddf913e8834801624b99271e2b58b880ad41e5aeb267f6d179c13041b8 comparison.json
+abb4087c874aa3fa4420526230385a0816e674c7ed12cf45fe59204da89cc96d candidate.json
+test_negative_evidence_preserved (tests.test_action_wire_ledger_copy_bindings.ActionWireLedger.test_negative_evidence_preserved) ... ok
+test_replay_static_elf (tests.test_action_wire_ledger_copy_bindings.ActionWireLedger.test_replay_static_elf) ... ok
+test_unplaced_only (tests.test_action_wire_ledger_copy_bindings.ActionWireLedger.test_unplaced_only) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 17.167s
+
+OK

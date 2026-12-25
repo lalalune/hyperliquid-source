@@ -147,6 +147,40 @@ where
     Ok(())
 }
 
+/// The fields the block rules and the vote read. The timestamp and the signature stay behind.
+impl From<&Block> for ConsensusBlock {
+    fn from(block: &Block) -> Self {
+        let justification = match &block.parent {
+            Parent::Simple(qc) => BlockJustification::Qc(qc.clone()),
+            Parent::Composite {
+                primary,
+                round,
+                timeout_rows,
+                optional,
+            } => BlockJustification::Tc {
+                tc: VerifiableTimeoutCertificate {
+                    high_qc: primary.clone(),
+                    round: *round,
+                    signatures: timeout_rows
+                        .iter()
+                        .map(|row| TcSignatureEntry {
+                            signer: row.key,
+                            high_qc_round: row.value,
+                            signature: row.signature,
+                        })
+                        .collect(),
+                },
+                extra_qc: optional.clone(),
+            },
+        };
+        ConsensusBlock {
+            proposer: block.address,
+            tx_hashes: block.hashes.clone(),
+            justification,
+        }
+    }
+}
+
 /// Typed front end for 0x2786870. Use the same block for the stake lookup,
 /// variant-0 digest (including timestamp and full parent), and block rules.
 /// TC rows are in native map order as required by `serialize_variant_zero`.
@@ -182,34 +216,7 @@ where
         },
     )?;
 
-    let justification = match &block.parent {
-        Parent::Simple(qc) => BlockJustification::Qc(qc.clone()),
-        Parent::Composite {
-            primary,
-            round,
-            timeout_rows,
-            optional,
-        } => BlockJustification::Tc {
-            tc: VerifiableTimeoutCertificate {
-                high_qc: primary.clone(),
-                round: *round,
-                signatures: timeout_rows
-                    .iter()
-                    .map(|row| TcSignatureEntry {
-                        signer: row.key,
-                        high_qc_round: row.value,
-                        signature: row.signature,
-                    })
-                    .collect(),
-            },
-            extra_qc: optional.clone(),
-        },
-    };
-    let view = ConsensusBlock {
-        proposer: block.address,
-        tx_hashes: block.hashes.clone(),
-        justification,
-    };
+    let view = ConsensusBlock::from(block);
     verify_block_rules(&view, ctx, proposers, stakes, primitives)
         .map_err(BlockAdmissionError::BlockRulesRejected)
 }

@@ -61,7 +61,13 @@ class AllocP03RowLayouts(unittest.TestCase):
     def test_the_shard_is_current(self):
         rows = {w["id"]: w for w in load_registry(ROOT)["windows"]}
         for row in register.windows(ROOT):
-            self.assertEqual(rows[row["id"]], row)
+            live = rows[row["id"]]
+            orig = live
+            while isinstance(orig.get("prior_candidate"), dict) and PACKET.name not in str(orig.get("evidence", "")):
+                orig = orig["prior_candidate"]
+            self.assertEqual((live["id"], live["start"], live["end"], live["target_body_sha256"]),
+                             (row["id"], row["start"], row["end"], row["target_body_sha256"]))
+            self.assertEqual(orig, row)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@
 //! what is and is not established against node #115.
 
 use std::rc::Rc;
+use std::time::{Duration, Instant};
 
 use crate::db_adapter::{EvmDatabase, KECCAK_EMPTY};
 use crate::fork_state::HyperEvmSpecId;
@@ -26,6 +27,28 @@ const CODE_DEPOSIT_GAS: u64 = 200;
 const COLD_ACCOUNT_ACCESS: u64 = 2_600;
 const COLD_SLOAD: u64 = 2_100;
 const WARM_ACCESS: u64 = 100;
+/// The part of an opcode's price that #115's loop takes before it calls the handler (`0x4340af9`, a u16 per
+/// opcode; `RE-011-i3918-transaction-execution`). Without that much gas the frame is out of gas, whatever the
+/// stack holds and even if the fork does not have the opcode. The handlers below charge the whole price.
+#[rustfmt::skip]
+const FIRST_GAS: [u16; 256] = [
+    0, 3, 5, 3, 5, 5, 5, 5, 8, 8, 10, 5, 0, 0, 0, 0,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 0,
+    30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    2, 100, 2, 2, 2, 3, 2, 3, 2, 3, 2, 100, 100, 2, 3, 100,
+    20, 2, 2, 2, 2, 2, 2, 5, 2, 3, 2, 2, 0, 0, 0, 0,
+    2, 3, 3, 3, 100, 0, 8, 10, 2, 2, 2, 1, 100, 100, 3, 2,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    375, 375, 375, 375, 375, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0,
+    0, 100, 100, 0, 100, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 5000,
+];
 const CALL_STIPEND: u64 = 2_300;
 
 /// Block-level execution context visible to opcodes.
@@ -38,7 +61,7 @@ pub struct BlockContext {
     pub base_fee: U256,
     pub prevrandao: B256,
     pub chain_id: u64,
-    /// `BLOBBASEFEE` (EIP-7516). HyperEVM carries no blobs; the minimum price is `1`.
+    /// `BLOBBASEFEE` (EIP-7516). No block of HyperEVM carries blobs; the minimum price is `1`.
     pub blob_base_fee: U256,
     pub spec: HyperEvmSpecId,
 }
@@ -50,7 +73,22 @@ pub struct ExecContext {
     pub origin: Address,
     /// Effective gas price (`GASPRICE`).
     pub gas_price: U256,
+    /// `BLOBHASH`: only simulations can have blobs.
+    pub blob_hashes: Vec<B256>,
+    /// Only simulations have a limit.
+    pub time_limit: Option<TimeLimit>,
 }
+
+/// The time after which #115 gives up a simulation (`RE-012-i11361-simulation-run`).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TimeLimit {
+    pub start: Instant,
+    pub limit: Duration,
+}
+
+/// Steps from one look at the clock to the next in the opcode loop `0x22d9070`. All frames of a
+/// transaction count together.
+const STEPS_PER_CLOCK_READ: u64 = 1_024;
 
 /// Why a frame stopped abnormally. All gas of the frame is consumed (except where noted
 /// on [`CallOutcome`]).
@@ -94,6 +132,8 @@ pub enum ExitKind {
 pub enum Fatal {
     /// A precompile that has no reconstructed implementation was called.
     UnimplementedPrecompile(Address),
+    /// The transaction reached this [`TimeLimit`].
+    TimeLimit(Duration),
 }
 
 enum Stop {
@@ -400,6 +440,7 @@ pub struct Machine<'a, D: EvmDatabase + ?Sized> {
     pub journal: Journal<'a, D>,
     pub ctx: &'a ExecContext,
     pub precompiles: &'a mut dyn Precompiles,
+    steps: u64,
 }
 
 impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
@@ -408,21 +449,36 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
         ctx: &'a ExecContext,
         precompiles: &'a mut dyn Precompiles,
     ) -> Self {
-        Self { journal, ctx, precompiles }
+        Self { journal, ctx, precompiles, steps: 0 }
     }
 
     fn cancun(&self) -> bool {
         self.ctx.block.spec.has_cancun_features()
     }
 
+    fn check_time(&self) -> Result<(), Fatal> {
+        match self.ctx.time_limit {
+            Some(time) if time.start.elapsed() >= time.limit => Err(Fatal::TimeLimit(time.limit)),
+            _ => Ok(()),
+        }
+    }
+
     // ---- calls -------------------------------------------------------------------------
 
     pub fn call(&mut self, inp: CallInputs) -> Result<CallOutcome, Fatal> {
+        self.check_time()?;
+        let outcome = self.call_frame(inp)?;
+        self.check_time()?;
+        Ok(outcome)
+    }
+
+    fn call_frame(&mut self, inp: CallInputs) -> Result<CallOutcome, Fatal> {
         if inp.depth > MAX_CALL_DEPTH {
             return Ok(CallOutcome::refused(Halt::CallTooDeep, inp.gas));
         }
         let cp = self.journal.checkpoint();
-        if inp.transfers_value && (!inp.is_static || !inp.value.is_zero()) {
+        // Without a value the target is still touched, also by STATICCALL.
+        if inp.transfers_value {
             let to = if inp.kind == CallKind::CallCode { inp.caller } else { inp.target };
             match self.journal.transfer(&inp.caller, &to, inp.value) {
                 Ok(()) => {}
@@ -526,7 +582,9 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             false,
             inp.depth,
         );
+        self.check_time()?;
         let (kind, output) = self.run(&mut frame)?;
+        self.check_time()?;
         match kind {
             ExitKind::Success => {
                 let len = output.len();
@@ -544,11 +602,11 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                     return Ok(CallOutcome::halt(h));
                 }
                 frame.gas -= CODE_DEPOSIT_GAS * len as u64;
-                self.journal.set_code(&address, output);
+                self.journal.set_code(&address, output.clone());
                 Ok(CallOutcome {
                     kind: ExitKind::Success,
                     gas_left: frame.gas,
-                    output: Vec::new(),
+                    output,
                     created: Some(address),
                 })
             }
@@ -567,6 +625,10 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
 
     fn run(&mut self, f: &mut Frame) -> Result<(ExitKind, Vec<u8>), Fatal> {
         loop {
+            if self.steps.is_multiple_of(STEPS_PER_CLOCK_READ) {
+                self.check_time()?;
+            }
+            self.steps += 1;
             match self.step(f) {
                 Ok(Flow::Continue) => {}
                 Ok(Flow::Exit(kind, out)) => return Ok((kind, out)),
@@ -590,6 +652,9 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
         let op = code[f.pc];
         f.pc += 1;
         let spec_cancun = self.cancun();
+        if f.gas < u64::from(FIRST_GAS[op as usize]) {
+            return Err(Halt::OutOfGas.into());
+        }
         match op {
             0x00 => return Ok(Flow::Exit(ExitKind::Success, Vec::new())),
             // ---- arithmetic ----
@@ -641,6 +706,12 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             0x1d => bin(f, 3, |s, v| {
                 shift(s, |n| v.sar(n), if v.is_negative() { U256::MAX } else { U256::ZERO })
             })?,
+            // CLZ (`0x2998790`), an unknown opcode before Osaka.
+            0x1e if self.ctx.block.spec >= HyperEvmSpecId::Osaka => {
+                f.charge(5)?;
+                let a = f.pop()?;
+                f.push(U256::from_u64(256 - a.bits() as u64))?;
+            }
             // ---- keccak ----
             0x20 => {
                 let (off, len) = (f.pop()?, f.pop()?);
@@ -797,8 +868,9 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             }
             0x49 if spec_cancun => {
                 f.charge(3)?;
-                let _index = f.pop()?;
-                f.push(U256::ZERO)?; // no blob-carrying transactions on HyperEVM
+                let index = f.pop()?.to_u64().and_then(|index| usize::try_from(index).ok());
+                let hash = index.and_then(|index| self.ctx.blob_hashes.get(index));
+                f.push(hash.map_or(U256::ZERO, |hash| U256::from_be_bytes(*hash)))?;
             }
             0x4a if spec_cancun => {
                 f.charge(2)?;
@@ -948,7 +1020,8 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             0x80..=0x8f => {
                 f.charge(3)?;
                 let n = (op - 0x7f) as usize;
-                f.need(n)?;
+                // #115 reports a missing operand as an overflow here.
+                f.need(n).map_err(|_| Halt::StackOverflow)?;
                 let v = f.stack[f.stack.len() - n];
                 f.push(v)?;
             }
@@ -1049,6 +1122,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
     }
 
     fn op_call(&mut self, f: &mut Frame, op: u8) -> Result<(), Stop> {
+        f.charge(WARM_ACCESS)?;
         let gas_req = f.pop()?;
         let to = f.pop()?.to_address();
         let value = if op == 0xf1 || op == 0xf2 { f.pop()? } else { U256::ZERO };
@@ -1061,7 +1135,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
         let (ro, rl) = f.range(r_off, r_len)?;
 
         let cold = self.journal.warm_address(&to);
-        let mut cost = if cold { COLD_ACCOUNT_ACCESS } else { WARM_ACCESS };
+        let mut cost = if cold { COLD_ACCOUNT_ACCESS - WARM_ACCESS } else { 0 };
         if has_value && (op == 0xf1 || op == 0xf2) {
             cost += 9_000;
             if op == 0xf1 && self.journal.is_empty(&to) {
@@ -1118,7 +1192,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 target: to,
                 code_address: to,
                 value: U256::ZERO,
-                transfers_value: false,
+                transfers_value: true,
                 input,
                 gas: callee_gas,
                 is_static: true,

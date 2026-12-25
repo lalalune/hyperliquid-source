@@ -104,6 +104,16 @@ class TestPatternMatches(unittest.TestCase):
         # ASCII digits only: isdigit() accepts non-ASCII digits.
         self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13:\uff14\uff12"))
 
+    def test_pattern_mode_u32_and_utf8_byte_length(self):
+        # 0x61f84f6 loads element mode as 32-bit %edx; upper bits are ignored.
+        self.assertFalse(pattern_matches("CTR", [("://test", (1 << 32) | 2)], "CTR://testX"))
+        self.assertTrue(pattern_matches("CTR", [("://test", (1 << 32) | 2)], "CTR://test"))
+        self.assertFalse(pattern_matches("ROT13", [(":", (1 << 32) | 3)], "ROT13:abc"))
+        self.assertTrue(pattern_matches("ROT13", [(":", (1 << 32) | 3)], "ROT13:42"))
+        self.assertTrue(pattern_matches("P", [(":", (1 << 32) | 0)], "P:"))
+        self.assertFalse(pattern_matches("P", [(":", (1 << 32) | 4)], "P:1.2.3"))
+        self.assertTrue(pattern_matches("P", [(":", (1 << 32) | 4)], "P:-1.25"))
+
 
 class TestLookup(unittest.TestCase):
     def test_hit(self):
@@ -407,6 +417,52 @@ class TestReleaseControl0x5d350c0(unittest.TestCase):
         slot.release()
         self.assertEqual((cb.use_count, cb.weak_count), (0, 0))
         self.assertTrue(cb.disposed and cb.destroyed)
+
+
+    def test_zero_pointer_qwords_treated_as_null(self):
+        # 0x61367f1 / 0x613678f / 0x6136bee / 0x6136c54 / 0x6136ca6 / 0x6136cd8:
+        # 64-bit zero pointer qwords (0 and 1<<64) act as null pointers.
+        from filter_policy_dispatch_115 import FIXTURE_MANAGER
+        for null_ptr in (0, 1 << 64):
+            slot = SharedSlot()
+            slot.control = null_ptr
+            self.assertEqual(slot.release(), null_ptr)
+            slot.control = null_ptr
+            cb = ControlBlock("p")
+            self.assertEqual(slot.store("p", cb), null_ptr)
+
+            reg = ObjectRegistry(parent=null_ptr)
+            self.assertIsNone(lookup(reg, "FilterPolicy"))
+
+            # Zero low-64-bit manager pointer is treated as empty record (0x613678f).
+            lib = ObjectLibrary("zero_mgr")
+            entry = FactoryEntry("FilterPolicy", [], FIXTURE_INVOKER, FIXTURE_MANAGER)
+            entry.record.manager = null_ptr
+            lib.entries[TYPE_FILTER_POLICY] = [entry]
+            reg2 = ObjectRegistry(parent=null_ptr)
+            reg2.add_library(lib)
+            self.assertIsNone(lookup(reg2, "FilterPolicy"))
+
+            # Creator returning zero qword raw pointer takes error path (0x6136bee)
+            # and skips destroying zero qword raw_slot[0] (0x6136cd8).
+            def zero_raw_creator(record, name, raw_slot, message_slot, _np=null_ptr):
+                raw_slot[0] = _np
+                return _np
+
+            st, _ = dispatch(registry_with_policy(), "FilterPolicy", SharedSlot(),
+                             {FIXTURE_INVOKER: zero_raw_creator})
+            self.assertEqual(st.code, K_INVALID_ARGUMENT)
+            self.assertIn("Could not load FilterPolicy", st.message)
+
+            # Non-null raw return with zero qword raw_slot[0] hits unguarded error (0x6136c54).
+            def zero_slot_creator(record, name, raw_slot, message_slot, _np=null_ptr):
+                raw_slot[0] = _np
+                return ("OrphanPolicy", name)
+
+            st2, _ = dispatch(registry_with_policy(), "FilterPolicy", SharedSlot(),
+                              {FIXTURE_INVOKER: zero_slot_creator})
+            self.assertEqual(st2.code, K_INVALID_ARGUMENT)
+            self.assertIn("Cannot make a shared FilterPolicy from unguarded one ", st2.message)
 
 
 if __name__ == "__main__":

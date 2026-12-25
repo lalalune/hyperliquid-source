@@ -128,7 +128,7 @@ class Machine(cpu.Machine):
         result = hook(self)
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         if result is not None:
             self.set_reg(RAX, result & U64)
         return None
@@ -136,13 +136,24 @@ class Machine(cpu.Machine):
     def step(self):
         insn = self.image.fetch(self.pc)
         key, data, here = insn.key, self.image.data, self.pc
-        if key == 0x98 and insn.rex & 8:                      # cdqe / cltq
+        if key == 0x98:                                          # cbw / cwde / cdqe
             self.seen.add(here)
             self.pc = here + insn.size
-            low = self.get(RAX, 32)
-            if low is None:
-                fail(f"cltq of an unknown value at {here:#x}")
-            self.set_reg(RAX, low | (U64 ^ 0xffffffff) if low >> 31 else low)
+            if insn.rex & 8:
+                low = self.get(RAX, 32)
+                if low is None:
+                    fail(f"cltq of an unknown value at {here:#x}")
+                self.set_reg(RAX, low | (U64 ^ 0xffffffff) if low >> 31 else low)
+            elif insn.wide16:
+                low = self.get(RAX, 8)
+                if low is None:
+                    fail(f"cbw of an unknown value at {here:#x}")
+                self.put(RAX, 16, (low | 0xff00) if low >> 7 else low)
+            else:
+                low = self.get(RAX, 16)
+                if low is None:
+                    fail(f"cwde of an unknown value at {here:#x}")
+                self.put(RAX, 32, (low | 0xffff0000) if low >> 15 else low)
             return
         if key == 0xff and data[insn.modrm] >> 6 == 3 and (data[insn.modrm] >> 3) & 7 == 2:
             self.seen.add(here)
@@ -159,22 +170,85 @@ class Machine(cpu.Machine):
             return
         super().step()
 
+    def shift(self, kind, value, count, bits):
+        res = super().shift(kind, value, count, bits)
+        if res is not None and count is not None and (count & (63 if bits == 64 else 31)) == 1:
+            # OF is defined for a one-bit shift; the shared evaluator leaves
+            # it unknown, so jo/jno/jl/jge after such a shift saw no flag.
+            if kind == 4:        # shl: MSB of the result xor CF
+                self.flags[3] = bool((res >> (bits - 1)) & 1) != bool(self.flags[0])
+            elif kind == 5:      # shr: MSB of the original operand
+                self.flags[3] = bool((value >> (bits - 1)) & 1)
+            elif kind == 7:      # sar: cleared
+                self.flags[3] = False
+        return res
+
+    def two_byte(self, insn, key, bits, rexr, here):
+        if not (isinstance(key, tuple) and len(key) == 2 and key[1] in (0xa4, 0xa5, 0xac, 0xad)):
+            return super().two_byte(insn, key, bits, rexr, here)
+        # shld/shrd: the shared evaluator leaves CF/OF unknown, so a following
+        # jb/jae/adc/sbb (or jo/jno/jl/jge after count 1) saw no flag. CF is
+        # the last bit shifted out of the destination and OF (count 1 only)
+        # is its sign change; a masked count of 0 touches nothing. The pair
+        # form also covers a 16-bit count past the operand width.
+        two, data = key[1], self.image.data
+        operand = self.operand(insn)
+        reg = ((data[insn.modrm] >> 3) & 7) | rexr
+        count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else self.get(RCX, 8)
+        value, fill = self.read(operand, bits), self.get(reg, bits)
+        if value is None or fill is None or count is None:
+            fail(f"double shift of an unknown value at {here:#x}")
+        count &= 63 if bits == 64 else 31
+        if not count:
+            self.write(operand, bits, value)  # flags stay; a 32-bit register's upper half clears
+            return
+        mask = (1 << bits) - 1
+        if two in (0xa4, 0xa5):
+            pair = (value << bits) | fill
+            res = (pair << count >> bits) & mask
+            carry = bool(pair >> (2 * bits - count) & 1)
+        else:
+            pair = (fill << bits) | value
+            res = (pair >> count) & mask
+            carry = bool(pair >> (count - 1) & 1)
+        self.write(operand, bits, res)
+        of = bool(value >> (bits - 1)) != bool(res >> (bits - 1)) if count == 1 else None
+        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count('1') % 2 == 0]  # shld/shrd define PF
+
     def sse(self, insn, op):
         data = self.image.data
         modrm = data[insn.modrm]
-        reg, rm = (modrm >> 3) & 7, modrm & 7
-        if op == 0xd7:                                          # pmovmskb r32, xmm
+        reg, rm = ((modrm >> 3) & 7) | ((insn.rex & 4) << 1), (modrm & 7) | ((insn.rex & 1) << 3)
+        if op == 0xd7:                                          # pmovmskb r32/r64, xmm
+            # Register source only: a memory ModRM was silently read as
+            # the xmm register named by the r/m field.
+            if modrm >> 6 != 3:
+                fail("pmovmskb with a memory source is not modelled")
             src = self.xmm[rm]
             if src is None:
                 fail("pmovmskb of an unknown vector")
-            self.put(reg | ((insn.rex & 4) << 1), 32, sum(1 << i for i, b in enumerate(src) if b & 0x80))
+            self.put(reg, 64 if insn.rex & 8 else 32,
+                     sum(1 << i for i, b in enumerate(src) if b & 0x80))
             return
-        if op == 0x6e:                                          # movd xmm, m32
+        if op == 0x6e:                                          # movd/movq xmm, r/m32/r/m64
+            # 66 REX.W 0f 6e is movq: it reads 64 bits, not 32.
             operand = self.operand(insn)
-            value = self.read(operand, 32)
-            self.xmm[reg] = None if value is None else struct.pack("<I", value) + bytes(12)
+            if insn.rex & 8:
+                value = self.read(operand, 64)
+                self.xmm[reg] = None if value is None else struct.pack("<Q", value) + bytes(8)
+            else:
+                value = self.read(operand, 32)
+                self.xmm[reg] = None if value is None else struct.pack("<I", value) + bytes(12)
             return
-        left, right = self.xmm[reg], self.xmm[rm]
+        # pcmpeqb/pand take an xmm/m128 source: a memory operand was
+        # silently replaced by the xmm register named by the r/m field.
+        if modrm >> 6 == 3:
+            right = self.xmm[rm]
+        else:
+            at = self.address(self.operand(insn))
+            low, high = self.load(at, 8), self.load(at + 8, 8)
+            right = None if low is None or high is None else struct.pack("<QQ", low, high)
+        left = self.xmm[reg]
         if left is None or right is None:
             fail("vector operation on an unknown value")
         if op == 0x74:

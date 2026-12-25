@@ -1,0 +1,15 @@
+RE-012 #11360 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+3.12.3 5.0.7
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+00000000064dfe30  0000000000000008 R_X86_64_RELATIVE                         5cf31f0
+00000000064dfe40  0000000000000008 R_X86_64_RELATIVE                         5ceafd0
+00000000064e1358  0000000000000008 R_X86_64_RELATIVE                         5ce94c0
+00000000064dfe78  0000001100000006 R_X86_64_GLOB_DAT      0000000000000000 close@GLIBC_2.2.5 + 0
+00000000064e12c0  0000003100000006 R_X86_64_GLOB_DAT      0000000000000000 epoll_ctl@GLIBC_2.3.2 + 0
+    128 0x5a67157
+    128 0x5a86a90
+s/len == 16/len >= 16/ mismatches 16
+s/fd != u32::MAX as i64/fd >= 0/ mismatches 64
+s/errno << 32/errno << 31/ mismatches 32

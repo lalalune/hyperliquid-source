@@ -1,0 +1,98 @@
+{
+  "work_item": "RE-001-i3906-time-key-json",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "build": "build.sh: cargo release, ThinLTO, codegen-units=3 for the probe crate, 16 for dependencies",
+  "records": [
+    {
+      "start": 40496704,
+      "end": 40497159,
+      "function": "Deserialize for Time (newtype of chrono 0.4.38 NaiveDateTime, FromStr inlined) from a serde_json 1.0.152 StrRead object key (0x269ee40)",
+      "symbol": "_ZN5probe1_69_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$probe..Time$GT$11deserialize17ha3a913defc5ef65dE",
+      "source_va": "0x4b290",
+      "source_offset": 0,
+      "source_body_sha256": "a486aaa2092ddfe7e86e7137b5d2b2eb4ad6731c86333529537c2ca36018d458",
+      "target_body_sha256": "b841a5996ab5c60d9c05b21d8ba084dc7cecf0d1adabed8c262a6bcc6261e9f9",
+      "raw_equal_bytes": 424,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 423,
+      "relocations": [
+        {
+          "offset": 57,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h9ba02203744cd25cE",
+          "target": "0x5c56b60",
+          "got": "0x64e08f8",
+          "check": "GOT to a complete #115 function, 619 bytes"
+        },
+        {
+          "offset": 292,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.1f4445b571f0cfa350f6b7255557456c.30.llvm.7113541992738948424",
+          "target": "0x6405668",
+          "check": "data: start of the static [chrono::format::Item; 18] of NaiveDateTime::from_str, same records and texts"
+        },
+        {
+          "offset": 299,
+          "kind": 2,
+          "width": 4,
+          "addend": 428,
+          "symbol": "anon.1f4445b571f0cfa350f6b7255557456c.30.llvm.7113541992738948424",
+          "target": "0x6405818",
+          "check": "data: end of the static [chrono::format::Item; 18] of NaiveDateTime::from_str, same records and texts"
+        },
+        {
+          "offset": 314,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN6chrono6format5parse14parse_internal17h6ec799eed6afb78eE",
+          "target": "0x1620be0",
+          "check": "call to a complete #115 function, 2888 bytes"
+        },
+        {
+          "offset": 357,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN6chrono6format6parsed6Parsed29to_naive_datetime_with_offset17hfcefcd5b8c356353E",
+          "target": "0x1627e60",
+          "got": "0x64e1260",
+          "check": "GOT to a complete #115 function, 1639 bytes"
+        },
+        {
+          "offset": 430,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h7118c1057fdefdbcE.llvm.9883354273667615401",
+          "target": "0x2e321a0",
+          "check": "call to a complete #115 function, 303 bytes"
+        },
+        {
+          "offset": 445,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.13a4f25d7f81e289dac323750134330f.16.llvm.9883354273667615401",
+          "target": "0x6437760",
+          "check": "data: panic Location line 570 column 9 in both builds (file path not compared)"
+        },
+        {
+          "offset": 451,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "target": "0x1681da0",
+          "got": "0x64df520",
+          "check": "GOT to a complete #115 function, 25 bytes"
+        }
+      ]
+    }
+  ]
+}

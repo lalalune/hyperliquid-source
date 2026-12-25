@@ -1,0 +1,40 @@
+two builds agree with bodies.bin and records.json
+0x15880c0..0x158853a 1146 bytes, 1037 raw-equal, 0 differences outside 112 operand bytes
+  +51 kind 2 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt -> 0x15ebba0: compiled callee equals the 19-byte destination outside its operands
+  +63 kind 2 const:c0072f61637469766500 -> 0x433785: the node has the same constant b'\xc0\x07/active\x00' there
+  +79 kind 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0: compiled callee equals the 408-byte destination outside its operands
+  +99 kind 9 _ZN4base8SETTINGS -> 0x64f0210: the static variable named in plan.json
+  +127 kind 2 texts:64756d6d792d75726c 64756d6d792d75726c 68747470733a2f2f -> 0x63ff610: the node has a table of pointers to the same 4 texts there
+  +137 kind 2 const:090000000000000009000000000000002800000000000000200000 -> 0x457900: the node has the same constant b'\t\x00\x00\x00\x00\x00\x00\x00\t\x00\x00\x00\x00\x00\x00\x00(\x00\x00\x00\x00\x00\x00\x00 \x00\x00\x00\x00\x00\x00\x00' there
+  +236 kind 2 const:c0012fc000 -> 0x43aa84: the node has the same constant b'\xc0\x01/\xc0\x00' there
+  +252 kind 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0: compiled callee equals the 408-byte destination outside its operands
+  +275 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +339 kind 4 _ZN4base4curl16Request$LT$B$GT$7prepare -> 0x1535930: compiled callee equals the 1053-byte destination outside its operands
+  +432 kind 2 const:146c61746573745f72656d6f74655f696e6465785fc000 -> 0x4305a3: the node has the same constant b'\x14latest_remote_index_\xc0\x00' there
+  +448 kind 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0: compiled callee equals the 408-byte destination outside its operands
+  +488 kind 9 _ZN4base6output -> 0x1535e50: NOT PROVEN: compiled callee has [72] bytes, destination 192 (base curl output handoff holding the temporary body (0x1535e50))
+  +528 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +554 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +607 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +833 kind 4 _ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$ -> 0x14ccb10: compiled callee equals the 41-byte destination outside its operands
+  +855 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +901 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +928 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +976 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x63fef78: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +983 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fefa0: the node has the same panic location there
+  +999 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +1057 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1075 kind 4 _ZN4core3ptr59drop_in_place$LT$base..curl..Prepared$LT$base. -> 0x158a140: compiled callee equals the 148-byte destination outside its operands
+  +1083 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +1134 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1142 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+rejected: calls moved one byte off an FDE start (12)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (28)
+rejected: one-bit code changes (1034)
+rejected: starts inside an FDE (1)
+rejected: truncated bodies (1)

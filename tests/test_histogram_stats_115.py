@@ -393,14 +393,31 @@ def main():
     bar_ovf.buckets[0] = 1 << 58  # bar_f = 5 * 2**60 > 0x3fffffffffffffff
     try:
         bar_ovf.render()
-    except LengthError:
-        check("oversized render hash bar raises LengthError", True, True)
+    except LengthError as exc:
+        check("oversized render hash bar raises _M_replace_aux LengthError",
+              str(exc), "basic_string::_M_replace_aux")
     else:
-        check("oversized render hash bar raises LengthError", False, True)
+        check("oversized render hash bar raises _M_replace_aux LengthError",
+              False, True)
     bar_ovf.buckets[0] = (1 << 64) - 1  # bar_f >= 2**64 -> btc(indefinite) == 0
     rendered_indef = bar_ovf.render()
     check("bar_f >= 2**64 renders 0 '#' via cvttsd2si+btc without OOM",
           rendered_indef.splitlines()[-1].endswith(" "), True)
+
+    # merge_entry.txt 0x606be85 compares Name() via strcmp@plt (C-string NUL).
+    class NulNameFake:
+        def name(self):
+            return "HistogramImpl\x00extra"
+
+    h_nul = Histogram()
+    try:
+        h_nul.merge(NulNameFake())
+    except ValueError:
+        check("merge treats NUL-terminated HistogramImpl name as matching via strcmp",
+              True, True)
+    else:
+        check("merge treats NUL-terminated HistogramImpl name as matching via strcmp",
+              False, True)
 
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:

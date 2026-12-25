@@ -61,6 +61,38 @@ pub(crate) fn limit_tif(kind: PreparedType) -> Result<Tif, OrderError> {
     })
 }
 
+/// The engine's order value tests (0x59028c9..0x59029e9): the product at the
+/// order's own price must fit, and the one at the price it would match at must
+/// reach $10, except for two system users. `matched` is the best opposite
+/// price of a crossing order.
+pub(crate) fn check_minimum(
+    asset: PerpAsset,
+    user: &Address,
+    lots: u64,
+    price: Px,
+    matched: Option<Px>,
+) -> Result<(), OrderError> {
+    let minimum = OrderError::PerpMinimum {
+        external: external_perp(asset),
+        limit_bits: 10.0_f64.to_bits(),
+    };
+    let checked = |price: Px| {
+        price
+            .0
+            .checked_mul(lots)
+            .filter(|&v| v <= MAX_SIGNED_NOTIONAL_PRODUCT)
+            .ok_or(minimum)
+    };
+    checked(price)?;
+    if checked(matched.unwrap_or(price))? <= MIN_ORDER_NOTIONAL_THRESHOLD
+        && *user != SYSTEM_USER_FF
+        && *user != SYSTEM_USER_EE
+    {
+        return Err(minimum);
+    }
+    Ok(())
+}
+
 impl Exchange {
     /// 0x23ea310 -> 0x23ebea0. The first account check and halt lookup
     /// repeat after batch validation, before reading the opposing price.
@@ -164,28 +196,8 @@ impl Exchange {
         // size. A partial close still passes through both product checks.
         let exact_close = (immediate || row.reduce_only) && closing && lots == size;
         if !exact_close {
-            let minimum = OrderError::PerpMinimum {
-                external: external_perp(asset),
-                limit_bits: 10.0_f64.to_bits(),
-            };
-            let checked = |price: u64| {
-                price
-                    .checked_mul(lots)
-                    .filter(|&v| v <= MAX_SIGNED_NOTIONAL_PRODUCT)
-                    .ok_or(minimum)
-            };
-            checked(row.price)?;
-            let price = if crosses {
-                opposite.unwrap().0
-            } else {
-                row.price
-            };
-            if checked(price)? <= MIN_ORDER_NOTIONAL_THRESHOLD
-                && user != SYSTEM_USER_FF
-                && user != SYSTEM_USER_EE
-            {
-                return Err(minimum);
-            }
+            let matched = opposite.filter(|_| crosses);
+            check_minimum(asset, &user, lots, Px(row.price), matched)?;
         }
         Ok(PerpRiskOrder {
             asset,

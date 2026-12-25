@@ -5,7 +5,7 @@ Target: Linux x86-64 node #115, SHA-256
 
 ## Result
 
-Two complete functions, `0x2aa2510..0x2aa2685` and `0x2c8e280..0x2c8e3f5` (373 bytes each, 746 in all), equal
+Three complete functions (the third is registered, see below): two, `0x2aa2510..0x2aa2685` and `0x2c8e280..0x2c8e3f5` (373 bytes each, 746 in all), equal
 `drop_in_place` glue compiled by Rust 1.95.0 from one layout model, outside their relocation fields. 623 bytes are
 equal as they stand; the other 123 lie in 32 relocation fields (`offline.log`). Not registered: RE-002-node115-rust-core-p04-drops registered both extents first, compiled from source
 (`node115-p04-drop-2aa2510`, `node115-p04-drop-2c8e280`), so this packet is an independent second comparison and
@@ -44,11 +44,45 @@ tried so far inlines both `VecDeque::drop` and the BTreeMap `IntoIter` drop the 
 
 Unwind tables are not compared. No gate changes.
 
+## Third function: 0x5a3ded0 (registered)
+
+`0x5a3ded0..0x5a3e03d` (365 bytes) equals `drop_in_place::<s5::S5<s5::P5<u64>>>` compiled from `probe/s5.rs`
+outside its relocation fields: 307 bytes are equal as they stand, the other 58 lie in 19 relocation fields, and
+every field resolves to a complete #115 function or the same import (`records.json`, record 2). Registered as
+`node115-rust-core-p01-s5-drop-5a3ded0` in `research/byte-windows/rust-core-p01-pair-drop-layouts.json`, component
+`node-runtime`, dependency `rust-core`. The owner table gives the function no owner of its own; its callers are
+`0x5a6bfb0` (node-runtime, node/src/node.rs:608) and `0x5a8e4c0`, the `Arc::drop_slow` of a 0xb28-byte `ArcInner`.
+
+Observed in the target:
+
+- It is the S<P> record of RE-002-node115-rust-core-p04-drops (0x2aa2510 family) with a 16-byte head instead of
+  32 bytes, so every base field sits 0x10 lower: Vec<u8> `@0x10`, lock registration `@0x130` (GOT 0x64e1088 ->
+  0x15516f0), two values `@0x158`/`@0x400` (glue 0x5a39fb0), optional A97 record `@0x28` (None when the u32
+  `@0x128` is 1,000,000,000; hash table of 48-byte buckets inlined, then a tail call of 0x5a4d200 on `@0x30`;
+  the landing pad calls the out-of-line record glue 0x5a5b1e0).
+- P is dropped first: the word `@0xb00` is passed by value to 0x5a52a00, then a strong count `@0xb08` whose slow
+  path is the GOT call to 0x5a8c0f0 (it frees a 0x18-byte `ArcInner`, so the payload is 8 bytes and needs no
+  drop), then `@0x6b0` through 0x5a4bb80.
+- The `Arc` slow-path call has no landing pad; every other call that can unwind has one.
+
+Model devices, not claims about the node: `P5 = { x: Xp, a: Arc<u64>, y: Opn<5, 136> }` behind `std::sync::Mutex`
+(the 8-byte gap `@0x6a8`); `Opn` carries a 253-value niche at offset 0 so it is placed first while declared last.
+`Arc<u64>::drop_slow` loses its landing pad only when it is defined in the same codegen unit as the glue and the
+glue is in a library crate (the call stays a GOT call, but LLVM can infer that it does not unwind): that is the
+`-Ccodegen-units=1` rlib `s5`. `units.py` shows that 2, 4 and 16 units give 370 bytes (`offline.log`); in those
+builds the slow-path call keeps a landing pad. `dq` gives the `Opq` glue a second caller so that, with one unit, it
+stays out of line and the A97 glue can be inlined on the normal path; in the node 0x5a4d200 has several callers.
+`Lk` lives in the upstream crate `s5up` so its Drop is a GOT call, as in the p04 model. Names, payload types and
+callee bodies are stand-ins.
+
+Not compared: unwind tables, and the callees 0x5a52a00, 0x5a4bb80, 0x5a39fb0, 0x5a4d200, 0x5a5b1e0.
+
 ## Reproduce
 
 ```sh
 python3 -B research/work-items/RE-001-node115-p01-pair-drop-layouts/rebuild.py --check
 python3 -B research/work-items/RE-001-node115-p01-pair-drop-layouts/rebuild.py --recorded
+python3 -B research/work-items/RE-001-node115-p01-pair-drop-layouts/units.py 1 2 4 16
 ```
 
 `rebuild.py` is the script of RE-001-node115-foundation-drop-layouts, unchanged; `probe/base.rs` and `probe/hl.rs`

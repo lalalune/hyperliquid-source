@@ -1,0 +1,82 @@
+//! The parts of the state that are written, each behind a name: `n_*` through `to_vec_named` (a borrowed writer), `o_*` through a serializer
+//! that owns its vector, as rmp-serde uses for the elements of a sequence of unknown length. Which parts exist decides what is inlined.
+use super::*;
+use exch::SeqMap;
+use rmp_serde::encode::Error;
+use std::hint::black_box;
+
+#[inline(never)]
+fn named<T: Serialize>(x: &T) -> Result<Vec<u8>, Error> { rmp_serde::to_vec_named(x) }
+#[inline(never)]
+fn owned<T: Serialize>(x: &T, s: &mut rmp_serde::Serializer<Vec<u8>>) -> Result<(), Error> { x.serialize(s) }
+
+/// Actions with an account mode under another key.
+#[derive(Ser)] pub struct UserSetAbstraction { pub user: User, pub abstraction: full::Abstraction, pub nonce: u64 }
+#[derive(Ser)] pub struct AgentSetAbstraction { pub abstraction: full::Abstraction, pub a: u64 }
+
+/// Further users of three field writers that the Clearinghouse calls, as in RE-002-i11389-p12-clearinghouse-rmp.
+#[derive(Ser)] pub struct Bools { pub a: u64, pub f1: bool, pub f2: bool, pub f3: bool, pub f4: bool, pub f5: bool, pub f6: bool }
+#[derive(Ser)] pub struct Fees { pub a: u64, pub g1: UsdcNtl, pub g2: UsdcNtl, pub g3: UsdcNtl, pub g4: UsdcNtl, pub g5: UsdcNtl, pub g6: UsdcNtl }
+#[derive(Ser)] pub struct Scales { pub a: u64, #[serde(rename = "usdc_ntl_scale")] pub s1: oracle_hip3::UsdcNtlScale, #[serde(rename = "usdc_ntl_scale")] pub s2: oracle_hip3::UsdcNtlScale, #[serde(rename = "usdc_ntl_scale")] pub s3: oracle_hip3::UsdcNtlScale }
+
+pub fn run() {
+    #[cfg(all(tifmod, w_tif))] tif::heavy(black_box(1));
+    #[cfg(o_tifs)] black_box(owned::<Vec<book::Tif>> as fn(&Vec<book::Tif>, &mut _) -> _);
+    #[cfg(n_tifs)] black_box(named::<Vec<book::Tif>> as fn(&Vec<book::Tif>) -> _);
+    #[cfg(w_book)] book::heavy(black_box(1));
+    #[cfg(w_exch)] exch::heavy(black_box(1));
+    #[cfg(w_small)] small::heavy(black_box(1));
+    #[cfg(w_positions)] positions::heavy(black_box(1));
+    #[cfg(w_trackers)] trackers::heavy(black_box(1));
+    #[cfg(w_def)] defaults::heavy(black_box(1));
+    #[cfg(all(sidemod, w_side))] side::heavy(black_box(1));
+    #[cfg(o_ptwap)] black_box(owned::<book::TwapTracker<book::PerpMarket>> as fn(&book::TwapTracker<book::PerpMarket>, &mut _) -> _);
+    #[cfg(n_ptwap)] black_box(named::<book::TwapTracker<book::PerpMarket>> as fn(&book::TwapTracker<book::PerpMarket>) -> _);
+    #[cfg(o_cls)] black_box(owned::<full::Clearinghouses> as fn(&full::Clearinghouses, &mut _) -> _);
+    #[cfg(o_bools)] black_box(owned::<Bools> as fn(&Bools, &mut _) -> _);
+    #[cfg(o_fees)] black_box(owned::<Fees> as fn(&Fees, &mut _) -> _);
+    #[cfg(o_scales)] black_box(owned::<Scales> as fn(&Scales, &mut _) -> _);
+    #[cfg(n_ust)] black_box(named::<SeqMap<User, full::ActionUserState>> as fn(&SeqMap<User, full::ActionUserState>) -> _);
+    #[cfg(n_abs)] black_box(named::<UserSetAbstraction> as fn(&UserSetAbstraction) -> _);
+    #[cfg(n_abs2)] black_box(named::<AgentSetAbstraction> as fn(&AgentSetAbstraction) -> _);
+    #[cfg(n_spot)] black_box(named::<spot::SpotClearinghouse> as fn(&spot::SpotClearinghouse) -> _);
+    #[cfg(n_perp)] black_box(named::<oracle_hip3::Clearinghouse> as fn(&oracle_hip3::Clearinghouse) -> _);
+    #[cfg(n_fee)] black_box(named::<trackers::FeeTracker> as fn(&trackers::FeeTracker) -> _);
+    #[cfg(n_cstk)] black_box(named::<CStaking> as fn(&CStaking) -> _);
+    #[cfg(n_link)] black_box(named::<full::StakingLinkTracker> as fn(&full::StakingLinkTracker) -> _);
+    #[cfg(n_pbook)] black_box(named::<book::Books<book::PerpMarket>> as fn(&book::Books<book::PerpMarket>) -> _);
+    #[cfg(n_sbook)] black_box(named::<book::Books<book::SpotMarket>> as fn(&book::Books<book::SpotMarket>) -> _);
+    #[cfg(n_locus)] black_box(named::<full::Locus> as fn(&full::Locus) -> _);
+    #[cfg(n_bridge)] black_box(named::<bridge::Bridge2> as fn(&bridge::Bridge2) -> _);
+    #[cfg(n_msc)] black_box(named::<spot::ExchangeMisc> as fn(&spot::ExchangeMisc) -> _);
+    #[cfg(n_evm)] black_box(named::<full::HyperEvm> as fn(&full::HyperEvm) -> _);
+    #[cfg(n_dex)] black_box(named::<trackers::PerpDex> as fn(&trackers::PerpDex) -> _);
+    #[cfg(n_twap)] black_box(named::<book::TwapTracker<book::SpotMarket>> as fn(&book::TwapTracker<book::SpotMarket>) -> _);
+    #[cfg(n_vault)] black_box(named::<L1Map<User, trackers::Vault>> as fn(&L1Map<User, trackers::Vault>) -> _);
+    #[cfg(n_agent)] black_box(named::<trackers::AgentTracker> as fn(&trackers::AgentTracker) -> _);
+    #[cfg(n_stk)] black_box(named::<staking::Staking> as fn(&staking::Staking) -> _);
+    #[cfg(n_vtg)] black_box(named::<votes::VoteGlobalAction> as fn(&votes::VoteGlobalAction) -> _);
+    #[cfg(o_ust)] black_box(owned::<SeqMap<User, full::ActionUserState>> as fn(&SeqMap<User, full::ActionUserState>, &mut _) -> _);
+    #[cfg(o_abs)] black_box(owned::<UserSetAbstraction> as fn(&UserSetAbstraction, &mut _) -> _);
+    #[cfg(o_spot)] black_box(owned::<spot::SpotClearinghouse> as fn(&spot::SpotClearinghouse, &mut _) -> _);
+    #[cfg(o_perp)] black_box(owned::<oracle_hip3::Clearinghouse> as fn(&oracle_hip3::Clearinghouse, &mut _) -> _);
+    #[cfg(o_fee)] black_box(owned::<trackers::FeeTracker> as fn(&trackers::FeeTracker, &mut _) -> _);
+    #[cfg(o_cstk)] black_box(owned::<CStaking> as fn(&CStaking, &mut _) -> _);
+    #[cfg(o_link)] black_box(owned::<full::StakingLinkTracker> as fn(&full::StakingLinkTracker, &mut _) -> _);
+    #[cfg(o_pbook)] black_box(owned::<book::Books<book::PerpMarket>> as fn(&book::Books<book::PerpMarket>, &mut _) -> _);
+    #[cfg(o_sbook)] black_box(owned::<book::Books<book::SpotMarket>> as fn(&book::Books<book::SpotMarket>, &mut _) -> _);
+    #[cfg(o_locus)] black_box(owned::<full::Locus> as fn(&full::Locus, &mut _) -> _);
+    #[cfg(o_bridge)] black_box(owned::<bridge::Bridge2> as fn(&bridge::Bridge2, &mut _) -> _);
+    #[cfg(o_msc)] black_box(owned::<spot::ExchangeMisc> as fn(&spot::ExchangeMisc, &mut _) -> _);
+    #[cfg(o_evm)] black_box(owned::<full::HyperEvm> as fn(&full::HyperEvm, &mut _) -> _);
+    #[cfg(o_dex)] black_box(owned::<trackers::PerpDex> as fn(&trackers::PerpDex, &mut _) -> _);
+    #[cfg(o_twap)] black_box(owned::<book::TwapTracker<book::SpotMarket>> as fn(&book::TwapTracker<book::SpotMarket>, &mut _) -> _);
+    #[cfg(o_vault)] black_box(owned::<L1Map<User, trackers::Vault>> as fn(&L1Map<User, trackers::Vault>, &mut _) -> _);
+    #[cfg(o_agent)] black_box(owned::<trackers::AgentTracker> as fn(&trackers::AgentTracker, &mut _) -> _);
+    #[cfg(o_stk)] black_box(owned::<staking::Staking> as fn(&staking::Staking, &mut _) -> _);
+    #[cfg(o_vtg)] black_box(owned::<votes::VoteGlobalAction> as fn(&votes::VoteGlobalAction, &mut _) -> _);
+    #[cfg(o_susers)] black_box(owned::<SeqMap<User, book::SpotUserState>> as fn(&SeqMap<User, book::SpotUserState>, &mut _) -> _);
+    #[cfg(o_pusers)] black_box(owned::<SeqMap<User, book::PerpUserState>> as fn(&SeqMap<User, book::PerpUserState>, &mut _) -> _);
+    #[cfg(o_fusers)] black_box(owned::<SeqMap<User, book::FeeUserState>> as fn(&SeqMap<User, book::FeeUserState>, &mut _) -> _);
+    #[cfg(o_props)] black_box(owned::<L1Map<User, Proposal>> as fn(&L1Map<User, Proposal>, &mut _) -> _);
+}

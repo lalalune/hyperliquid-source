@@ -241,9 +241,7 @@ def sleb(data, p):
     return r, p
 
 
-ENC_SIZE = {0x01: 2, 0x02: 4, 0x03: 8, 0x04: 8, 0x05: 8, 0x06: 8,
-            0x07: 8, 0x08: 16, 0x09: 8, 0x0A: 8, 0x0B: 4, 0x0C: 4,
-            0x0D: 8, 0x0E: 8}
+ENC_SIZE = {0x00: 8, 0x02: 2, 0x03: 4, 0x04: 8, 0x0A: 2, 0x0B: 4, 0x0C: 8}
 
 
 def parse_eh_frame(data):
@@ -254,10 +252,16 @@ def parse_eh_frame(data):
         off = e_shoff + i * e_shentsize
         nm, typ, flags, addr, offset, size = struct.unpack_from("<IIQQQQ", data, off)
         secs.append((nm, typ, flags, addr, offset, size))
-    strtab_off = secs[e_shstrndx][4]
+    strtab_off, strtab_size = secs[e_shstrndx][4], secs[e_shstrndx][5]
+    if strtab_off + strtab_size > len(data):
+        raise ValueError(".shstrtab escapes ELF image")
 
     def secname(n):
-        end = data.index(b"\x00", strtab_off + n)
+        if n >= strtab_size:
+            raise ValueError(f"section name offset {n} outside .shstrtab")
+        end = data.find(b"\x00", strtab_off + n, strtab_off + strtab_size)
+        if end < 0:
+            raise ValueError("unterminated section name in .shstrtab")
         return data[strtab_off + n:end].decode()
 
     eh = None
@@ -269,17 +273,24 @@ def parse_eh_frame(data):
     fdes = []
     p = base_off
     end = base_off + size
-    while p < end:
+    while p + 4 <= end:
         rec = p
         length = struct.unpack_from("<I", data, p)[0]
         if length == 0:
             break
+        rec_end = rec + 4 + length
+        if length < 4 or rec_end > end:
+            raise ValueError("truncated .eh_frame record")
         cie_id = struct.unpack_from("<I", data, p + 4)[0]
         if cie_id == 0:
             q = p + 8
+            if q >= rec_end:
+                raise ValueError("truncated CIE record")
             ver = data[q]
             q += 1
-            aug_end = data.index(b"\x00", q)
+            aug_end = data.find(b"\x00", q, rec_end)
+            if aug_end < 0:
+                raise ValueError("unterminated CIE augmentation string")
             aug = data[q:aug_end].decode("latin1")
             q = aug_end + 1
             _ca, q = uleb(data, q)
@@ -297,7 +308,15 @@ def parse_eh_frame(data):
                     if ch == "P":
                         enc = data[qi]
                         qi += 1
-                        qi += ENC_SIZE[enc & 0x0F]
+                        fmt = enc & 0x0F
+                        if fmt == 0x01:
+                            _, qi = uleb(data, qi)
+                        elif fmt == 0x09:
+                            _, qi = sleb(data, qi)
+                        elif fmt in ENC_SIZE:
+                            qi += ENC_SIZE[fmt]
+                        else:
+                            raise ValueError(f"unsupported DW_EH_PE personality encoding: {enc:#x}")
                     elif ch == "L":
                         qi += 1
                     elif ch == "R":
@@ -328,10 +347,16 @@ def sections(node):
         off = e_shoff + i * e_shentsize
         nm, typ, flags, addr, offset, size = struct.unpack_from("<IIQQQQ", node, off)
         secs.append((nm, typ, flags, addr, offset, size))
-    strtab_off = secs[e_shstrndx][4]
+    strtab_off, strtab_size = secs[e_shstrndx][4], secs[e_shstrndx][5]
+    if strtab_off + strtab_size > len(node):
+        raise ValueError(".shstrtab escapes ELF image")
 
     def secname(n):
-        end = node.index(b"\x00", strtab_off + n)
+        if n >= strtab_size:
+            raise ValueError(f"section name offset {n} outside .shstrtab")
+        end = node.find(b"\x00", strtab_off + n, strtab_off + strtab_size)
+        if end < 0:
+            raise ValueError("unterminated section name in .shstrtab")
         return node[strtab_off + n:end].decode()
 
     return {secname(s[0]): s for s in secs}

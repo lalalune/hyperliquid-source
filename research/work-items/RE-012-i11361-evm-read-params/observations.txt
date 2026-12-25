@@ -1,0 +1,85 @@
+eth_getBlockByNumber                    closure 0x2d038e0 poll 0x2a24880:  79 requests, 29 received, 50 refused
+eth_getBlockByHash                      closure 0x2d03830 poll 0x2a23350:  79 requests, 19 received, 60 refused
+eth_getBlockReceipts                    closure 0x2d03410 poll 0x2a238e0: 111 requests, 38 received, 73 refused
+eth_getBlockTransactionCountByNumber    closure 0x2d03360 poll 0x2a29310:  61 requests, 26 received, 35 refused
+eth_getBlockTransactionCountByHash      closure 0x2d03990 poll 0x2a28c80:  61 requests, 16 received, 45 refused
+eth_getTransactionByBlockNumberAndIndex closure 0x2d034c0 poll 0x2a29d30: 119 requests, 43 received, 76 refused
+eth_getTransactionByBlockHashAndIndex   closure 0x2d03620 poll 0x2a29760: 119 requests, 33 received, 86 refused
+eth_getTransactionByHash                closure 0x2d03780 poll 0x2a267a0:  61 requests, 16 received, 45 refused
+eth_getTransactionReceipt               closure 0x2d03570 poll 0x2a26d40:  61 requests, 16 received, 45 refused
+eth_getSystemTxsByBlockNumber           closure 0x2d036d0 poll 0x2a288e0:  61 requests, 26 received, 35 refused
+eth_getSystemTxsByBlockHash             closure 0x2d03af0 poll 0x2a28300:  61 requests, 16 received, 45 refused
+requests: 873
+eth_getTransactionByBlockNumberAndIndex:
+  []: refused: No more params
+  [ ]: refused: expected value at line 1 column 2
+  [ "0x1234" , "0x77" ]: number 4660, index 119
+  ["0x1234","0x77",1]: number 4660, index 119
+  ["0x1234","0x77",null]: number 4660, index 119
+  ["0x1234"]: refused: No more params
+  ["0x1234","0x77"]: number 4660, index 119
+  ["latest","0x77"]: latest, index 119
+  ["finalized","0x77"]: finalized, index 119
+  ["safe","0x77"]: safe, index 119
+  ["earliest","0x77"]: earliest, index 119
+  ["pending","0x77"]: pending, index 119
+  ["LATEST","0x77"]: latest, index 119
+  ["0X5","0x77"]: number 5, index 119
+  ["0x","0x77"]: refused: cannot parse integer from empty string
+  ["0x+5","0x77"]: number 5, index 119
+  ["0xg","0x77"]: refused: invalid digit found in string
+  ["5","0x77"]: refused: hex string without 0x prefix
+  ["","0x77"]: refused: hex string without 0x prefix
+  ["zz","0x77"]: refused: hex string without 0x prefix
+  ["0xffffffffffffffff","0x77"]: number 18446744073709551615, index 119
+  ["0x10000000000000000","0x77"]: refused: number too large to fit in target type
+  [1,"0x77"]: refused: invalid type: integer `1`, expected a string at line 1 column 1
+  [-1,"0x77"]: refused: invalid type: integer `-1`, expected a string at line 1 column 2
+  [null,"0x77"]: refused: invalid type: null, expected a string at line 1 column 4
+  [true,"0x77"]: refused: invalid type: boolean `true`, expected a string at line 1 column 4
+  [[],"0x77"]: refused: invalid type: sequence, expected a string at line 1 column 0
+  [{},"0x77"]: refused: invalid type: map, expected a string at line 1 column 0
+  [ "zz","0x77"]: refused: hex string without 0x prefix
+  ["0x\u0031","0x77"]: number 1, index 119
+  ["0x1234","119"]: number 4660, index 119
+  ["0x1234",119]: number 4660, index 119
+  ["0x1234",0]: number 4660, index 0
+  ["0x1234","0"]: number 4660, index 0
+  ["0x1234","0x"]: refused: Failed to parse hex encoded index value: cannot parse integer from empty string at line 1 column 4
+  ["0x1234",""]: refused: Failed to parse numeric index: cannot parse integer from empty string at line 1 column 2
+  ["0x1234","zz"]: refused: Failed to parse numeric index: invalid digit found in string at line 1 column 4
+  ["0x1234","0xg"]: refused: Failed to parse hex encoded index value: invalid digit found in string at line 1 column 5
+  ["0x1234","0X1"]: refused: Failed to parse numeric index: invalid digit found in string at line 1 column 5
+  ["0x1234","+1"]: number 4660, index 1
+  ["0x1234","0x+1"]: number 4660, index 1
+  ["0x1234","-1"]: refused: Failed to parse numeric index: invalid digit found in string at line 1 column 4
+  ["0x1234"," 1"]: refused: Failed to parse numeric index: invalid digit found in string at line 1 column 4
+  ["0x1234","0xffffffffffffffff"]: number 4660, index 18446744073709551615
+  ["0x1234","0x10000000000000000"]: refused: Failed to parse hex encoded index value: number too large to fit in target type at line 1 column 21
+  ["0x1234","18446744073709551616"]: refused: Failed to parse numeric index: number too large to fit in target type at line 1 column 22
+  ["0x1234",18446744073709551615]: number 4660, index 18446744073709551615
+  ["0x1234",18446744073709551616]: refused: invalid type: floating point `1.8446744073709552e+19`, expected hex-encoded or decimal index at line 1 column 20
+  ["0x1234",-1]: refused: invalid type: integer `-1`, expected hex-encoded or decimal index at line 1 column 2
+  ["0x1234",-0]: refused: invalid type: floating point `-0.0`, expected hex-encoded or decimal index at line 1 column 2
+  ["0x1234",1.0]: refused: invalid type: floating point `1.0`, expected hex-encoded or decimal index at line 1 column 3
+  ["0x1234",1e0]: refused: invalid type: floating point `1.0`, expected hex-encoded or decimal index at line 1 column 3
+  ["0x1234",null]: refused: invalid type: null, expected hex-encoded or decimal index at line 1 column 4
+  ["0x1234",true]: refused: invalid type: boolean `true`, expected hex-encoded or decimal index at line 1 column 4
+  ["0x1234",[]]: refused: invalid type: sequence, expected hex-encoded or decimal index at line 1 column 2
+  ["0x1234",{}]: refused: invalid type: map, expected hex-encoded or decimal index at line 1 column 2
+changes to the target:
+  the tag of `earliest` is 4 (0x143e17d): eth_getBlockByNumber
+    before: earliest, full 1
+    after:  pending, full 1
+  no sign in a number (0x143e206): eth_getBlockByNumber
+    before: number 5, full 1
+    after:  refused: invalid digit found in string
+  a hash of 31 numbers (0x2694540): eth_getTransactionByHash
+    before: hash 0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20
+    after:  refused: invalid length 33, expected exactly 32 bytes at line 1 column 119
+  a text of 64 letters is a hash (0x26e38cf): eth_getBlockReceipts
+    before: hash 2222222222222222222222222222222222222222222222222222222222222222
+    after:  refused: number too large to fit in target type at line 1 column 68
+  an index in base 16 starts with 0X (0x26e65fe): eth_getTransactionByBlockNumberAndIndex
+    before: refused: Failed to parse numeric index: invalid digit found in string at line 1 column 5
+    after:  number 4660, index 1

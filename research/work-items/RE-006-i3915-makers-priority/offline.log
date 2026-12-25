@@ -1,0 +1,21 @@
+Linux x86_64 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 Capstone 5.0.7
+rustc --edition=2021 --crate-name priority --crate-type=lib -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Ccodegen-units=16 -Csave-temps -Cllvm-args=-inline-threshold=70 lib.rs
+rustc --edition=2021 --cfg test -Copt-level=2 -Coverflow-checks=yes lib.rs
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3c4b280 _ZN8priority8Decimals5scale17hc5ed6d08e1cdca20E 44 instructions; raw=132/140 non-relocation=132/132 placed=140/140, 2 validated fields
+0x45547e0 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h0fe2c8801c1ef8abE 92 instructions; raw=289/289 non-relocation=289/289 placed=289/289, 0 validated fields
+0x57ccb40 small 214 instructions; raw=860/957 non-relocation=845/845 placed=957/957, 28 validated fields
+0x57ccf00 large 214 instructions; raw=863/957 non-relocation=845/845 placed=957/957, 28 validated fields
+wrong Result niche rejected twice; incorrect field placements rejected 56
+1492 priority probes agree, 518578 interpreted steps, six additional controls
+statuses {'!dex': 4, '!token': 128, '10a': 132, '154': 48, '1a2': 952, '6d': 32, 'b6': 196}
+instruction gaps {'0x57ccb40': {'count': 214, 'paired_gaps': ['0x57ccee0', '0x57ccef7'], 'with_controls_gaps': ['0x57ccee0'], 'unseen_conditional_edges': []}, '0x57ccf00': {'count': 214, 'paired_gaps': ['0x57cd2a0', '0x57cd2b7'], 'with_controls_gaps': ['0x57cd2a0'], 'unseen_conditional_edges': []}}
+detected 14/14 interpreted code mutations
+isolated byte_progress {"bytes": 1914, "equal_non_relocation_bytes": 1690, "non_relocation_bytes": 1690, "raw_equal_bytes": 1723, "raw_equal_windows": 0, "relocation_bytes": 224, "relocation_qualified_windows": 2, "windows": 2}
+inputs.txt c82c79aa991fec64e636002faa57ada224b7ea5919f6ab550b990b7a480122d2
+node.txt 56a713c99e8866ef3ad80338094411a40bd40fc47c8efc32398d2f6fe176efa3
+rust.txt 56a713c99e8866ef3ad80338094411a40bd40fc47c8efc32398d2f6fe176efa3
+comparison.txt 60dce95dac8498d9e672a556ef9562b6c632a9b9454aab8bbd8dfc81586bd680
+bodies.bin 5398bea69b7fd1392274146b8b5d3702a1c090af6965db3190dc6fd8b9cd10dc
+records.json 21b2d2f0273f5107e7e9c635aac663ce72653575337888d272ade9b1b67e726d
+ob-makers.json c2f580354a6e495cd6494bd5aef186a4ff52e3d08bfa08541ca93ffa51ad2070

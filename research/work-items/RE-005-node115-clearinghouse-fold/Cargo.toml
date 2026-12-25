@@ -1,0 +1,18 @@
+[package]
+name = "chfold"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+jem_abi = { path = "../RE-002-node115-deps-wave-join/jem" }
+ev = { path = "ev" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[workspace]

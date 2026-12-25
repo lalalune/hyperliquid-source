@@ -55,7 +55,7 @@ pub struct StoredEvmTx {
 }
 
 /// The fields of a signed transaction that execution does not need. All default for a
-/// block of an older checkpoint and for a system transaction.
+/// block of an older checkpoint. A system transaction has only the chain ID.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct TxSigning {
     pub chain_id: Option<u64>,
@@ -64,6 +64,28 @@ pub struct TxSigning {
 }
 
 impl StoredEvmTx {
+    /// A system transaction of `0x434bda0`: legacy, gas price 0 and the hash over a zero signature.
+    fn system(tx: &Transaction) -> Self {
+        let mut row = Self {
+            hash: [0; 32],
+            from: tx.caller,
+            to: match tx.kind {
+                TxKind::Call(to) => Some(to),
+                TxKind::Create => None,
+            },
+            value: tx.value.to_u128().unwrap_or(u128::MAX),
+            gas: tx.gas_limit,
+            gas_price: 0,
+            nonce: tx.nonce,
+            input: tx.data.clone(),
+            dynamic_fee: None,
+            tx_type: 0,
+            signing: TxSigning { chain_id: tx.envelope.and_then(|e| e.chain_id), ..TxSigning::default() },
+        };
+        row.hash = keccak256(&row.encoding());
+        row
+    }
+
     fn wire(&self) -> TransactionWire {
         let (nonce, gas_limit, to, input) = (self.nonce, self.gas, self.to, self.input.clone());
         let (value, chain_id) = (U256::from_u128(self.value), self.signing.chain_id);
@@ -354,7 +376,7 @@ impl StoredEvmBlock {
             base_fee_per_gas,
             transactions,
             receipts,
-            system_transactions: Vec::new(),
+            system_transactions: output.system.transactions.iter().map(|row| StoredEvmTx::system(&row.tx)).collect(),
         };
         block.hash = block.header().hash();
         block
@@ -409,8 +431,9 @@ impl StoredEvmBlock {
             base_fee_per_gas: Some(self.base_fee_per_gas),
             gas_used: self.gas_used,
             gas_limit: self.gas_limit,
-            blob_gas_used: None,
-            excess_blob_gas: None,
+            // Every sealed header has both, with the value zero (0x29a8d15..0x29a9288).
+            blob_gas_used: Some(0),
+            excess_blob_gas: Some(0),
         }
     }
 
@@ -432,8 +455,8 @@ impl StoredEvmBlock {
             gas_limit: self.gas_limit,
             gas_used: self.gas_used,
             base_fee_per_gas: self.base_fee_per_gas,
-            blob_gas_used: None,
-            excess_blob_gas: None,
+            blob_gas_used: Some(0),
+            excess_blob_gas: Some(0),
             tx_hashes: self.transactions.iter().map(|tx| tx.hash).collect(),
             system_transactions: self
                 .system_transactions
@@ -667,6 +690,12 @@ impl EvmBlockStore {
             .rev()
             .find(|block| block.is_big_block == is_big_block)
             .map(StoredEvmBlock::parent_gas)
+    }
+
+    pub(crate) fn encode_single_block(b: &StoredEvmBlock) -> Vec<u8> {
+        let mut store = Self::new();
+        let _ = store.insert_block(b.clone());
+        store.encode()
     }
 
     pub(crate) fn encode(&self) -> Vec<u8> {

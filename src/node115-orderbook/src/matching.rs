@@ -397,6 +397,13 @@ impl Book {
         self.owners.insert(user);
     }
 
+    /// Drop the user states at book `+0xe8`, once no order is left (`0x58f4bf8`).
+    /// The queues of reduce-only orders are part of them.
+    pub fn forget_owners(&mut self) {
+        self.owners.clear();
+        self.reduce_only_orders.clear();
+    }
+
     /// Whether `user` has an entry in the user states at book `+0xe8`.
     pub fn has_owner(&self, user: &UserAddress) -> bool {
         self.owners.contains(user)
@@ -437,6 +444,11 @@ impl Book {
         let key = previous.side.signed_price_key(previous.limit_px.raw());
         let (_, queue) = self.half(previous.side).range((Excluded(key), Unbounded)).next()?;
         self.slab.get(queue.level.head?)
+    }
+
+    /// The genesis of a token writes the price of its USDC books (0x2c52480), without a trade.
+    pub const fn set_last_trade_px(&mut self, px: Px) {
+        self.last_trade_px = Some(px);
     }
 
     /// Apply a settled fill to the identified resting slot. A zero-size

@@ -1,0 +1,17 @@
+$ verify.py --write --controls --self-test
+control: with the row type upstream 5 calls of 0x3d4c310, 0x3d4c440, 0x3d4c6a0 reach other code
+2 programs built twice, registry-free, empty CARGO_HOME: records identical
+rebuilt records equal records.json
+PASS 8 windows, 3841 B, 119 fields: 43 code, 7 data, 0 table, 64 symbol, 2 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 7 windows, 2768 B
+control rejected: one bit of the code digest
+control rejected: one bit of a callee digest
+control rejected: one bit of a call destination
+control rejected: one bit of a constant
+control rejected: one bit of a source line
+control rejected: one bit of an operand delta
+control rejected: one bit of a field offset
+control rejected: import with another name
+control rejected: dropped field
+control rejected: extent one byte short
+control rejected: start moved by 16
+control rejected: static recorded as derived

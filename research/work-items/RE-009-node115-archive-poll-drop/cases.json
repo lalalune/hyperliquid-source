@@ -1,0 +1,36 @@
+{
+ "builds": {
+  "main-u8": {
+   "manifest": "harness/Cargo.toml",
+   "units": 8
+  }
+ },
+ "auto_readme": {
+  "title": "RE-009: drop glue of the archive block reader's task output",
+  "issues": "#3910, #11390, #3929",
+  "notes": "`0x2ded1b0` (904 bytes) is the destructor of `Poll<Result<Result<archive row, reader error>, JoinError>>`: the output slot of the blocking task that the block reader (`db/src/block_reader.rs`) starts. Its only callers are the two drop sites of the task's `JoinHandle::poll` at `0x2e4b3d0`, matched in [RE-009-i3912-block-read-join-poll](../RE-009-i3912-block-read-join-poll/README.md), which left this drop open. [RE-009-node115-i3910-step2-a](../RE-009-node115-i3910-step2-a/README.md) matched the drop of the inner `Result` (`0x2a978d0`, 792 bytes); the code after the first two tag tests is the same.\n\nObserved, by the first word:\n\n* 4 (pending): nothing.\n* 3 (join error): the word at `+0x10` is a boxed panic payload or null, `+0x18` its vtable. The payload is dropped through the vtable and freed with jemalloc's `sdallocx`, with an alignment flag when the alignment is above 16 or above the size.\n* 2 (reader error): the tag at `+8`. 0 and 1 own nothing, 2 calls the first function of the table that its pointer at `+0x10` refers to (`anyhow::Error`), 3 and 4 free a string (`+0x10` capacity, `+0x18` pointer).\n* anything else is a row: the header's `Bytes` at `+0x40` is dropped through its vtable (`+0x20`), then the block body at `+0x330`, the receipts at `+0x378` (40 bytes each), the system transactions at `+0x390` (288 bytes each) and the map at `+0x3a8`. The map is a `BTreeMap` when its first word is `i64::MIN`, otherwise a ring of 56-byte pairs that is dropped as two slices.\n\nThe harness has the row model of the earlier archive packets (`src/evm.rs`, `src/row.rs`; origin named in the files) with the published `bytes` 1.11.1, `anyhow` 1.0.86, `once_cell` 1.21.4 and Tokio 1.53.1, and takes a function pointer to `JoinHandle::<Out>::poll`.\n\nBuild devices: 8 units, and `users()` with eleven further users of the row's destructors. Without them LLVM inlines the receipt drop and the drop of the whole system-transaction vector (824 bytes instead of 904). Both were found by search and say nothing about the node's own calls.\n\nInferred: type and field names, and that the reader error has two string variants (the code only shows tags 3 and 4 with the same layout)."
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_17archive_poll_drop3evm9BlockBodyEBK_(\\.llvm\\.\\d+)?$": "0x2de7700",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_17archive_poll_drop3row7ReceiptEBK_(\\.llvm\\.\\d+)?$": "0x2310540",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvXso_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecNtNtCs[0-9A-Za-z]+_17archive_poll_drop3row8SystemTxENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropBJ_(\\.llvm\\.\\d+)?$": "0x2327e80",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtNtCs[0-9A-Za-z]+_17archive_poll_drop3row3MapNtB1g_5InputNtB1g_6OutputEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1i_(\\.llvm\\.\\d+)?$": "0x24812e0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTAhj14_INtNtCs[0-9A-Za-z]+_17archive_poll_drop3row3MapNtBR_5InputNtBR_6OutputEEEBT_(\\.llvm\\.\\d+)?$": "0x24af750",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_17archive_poll_drop3row7ReceiptEEB1h_(\\.llvm\\.\\d+)?$": "0x2dfe060",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_17archive_poll_drop3row8SystemTxEEB1h_(\\.llvm\\.\\d+)?$": "0x2e02260",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_17archive_poll_drop3row3MapAhj14_IBH_NtBJ_5InputNtBJ_6OutputEEEBL_(\\.llvm\\.\\d+)?$": "0x2dee7a0"
+ },
+ "cases": [
+  {
+   "address": "0x2ded1b0",
+   "build": "main-u8",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtB4_4task4poll4PollINtNtB4_6result6ResultIB16_NtNtCs[0-9A-Za-z]+_17archive_poll_drop3row16BlockAndReceiptsNtB1y_11ReaderErrorENtNtNtNtCs[0-9A-Za-z]+_5tokio7runtime4task5error9JoinErrorEEEB1A_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "core::ptr::drop_in_place::<core::task::poll::Poll<core::result::Result<core::result::Result<archive_poll_drop::row::BlockAndReceipts, archive_poll_drop::row::ReaderError> [stand-in type arguments]",
+   "dependency": "rust-core"
+  }
+ ]
+}

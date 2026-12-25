@@ -8,7 +8,7 @@ use node115_db::{
         WRITE_BUFFER_BYTES,
     },
 };
-use rocksdb::{BlockBasedOptions, Cache, DB, Options};
+use rocksdb::{BlockBasedOptions, Cache, DB, Direction, IteratorMode, Options};
 use std::{collections::BTreeMap, io, ops::Deref, path::Path, process::Command, sync::Arc};
 
 pub struct OwnedHome<const EVM: bool> {
@@ -33,6 +33,32 @@ impl Deref for OwnedDatabase {
 impl OwnedDatabase {
     pub fn owner(&self) -> Option<&Arc<OwnedDbDir>> {
         self.owner.as_ref()
+    }
+
+    /// Put one raw key/value pair into the default column family of this native RocksDB shard.
+    pub fn put_raw(&self, key: &[u8], value: &[u8]) -> io::Result<()> {
+        self.db.put(key, value).map_err(io::Error::other)
+    }
+
+    /// Delete one raw key from the default column family of this native RocksDB shard.
+    pub fn delete_raw(&self, key: &[u8]) -> io::Result<()> {
+        self.db.delete(key).map_err(io::Error::other)
+    }
+
+    /// Ascending raw `(key, value)` scan starting at `prefix` until keys leave `prefix`.
+    pub fn scan_prefix(&self, prefix: &[u8]) -> io::Result<Vec<(Vec<u8>, Vec<u8>)>> {
+        let mut rows = Vec::new();
+        for item in self
+            .db
+            .iterator(IteratorMode::From(prefix, Direction::Forward))
+        {
+            let (key, value) = item.map_err(io::Error::other)?;
+            if !key.starts_with(prefix) {
+                break;
+            }
+            rows.push((key.into_vec(), value.into_vec()));
+        }
+        Ok(rows)
     }
 }
 

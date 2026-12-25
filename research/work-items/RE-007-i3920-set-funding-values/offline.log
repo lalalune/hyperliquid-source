@@ -1,0 +1,162 @@
+$ python3 -B research/work-items/RE-007-i3920-set-funding-values/verify.py
+format!                                      0x141e3a0..0x141e538   408 B sha256 aa4d4d0611c533e38c65e1577c0426b5163846c01225556743d4d4345cadd1fe
+String write_str                             0x141e8f0..0x141e951    97 B sha256 cca62c47ceefd6b3d4ae5288e6a18da83949305483fcd284be4e52b1c701f712
+power-of-ten step of f64 from_str            0x167c730..0x167c8a9   377 B sha256 681667fad7a1b80ff5502fdd369f288b62e23a281e6b5e62751fd34300b4ff15
+Formatter::pad                               0x167fa70..0x167fe99  1065 B sha256 6e5c443fec1c623515213c1faa9263a6b69cec8245df984221aceffd3bd7376a
+fmt::write                                   0x1680500..0x16806c0   448 B sha256 1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b199d73e0c2f7edd43561
+f64 from_str (GOT 0x64e1f40)                 0x16822e0..0x16827b6  1238 B sha256 945f53951e2de3641acc864f46edaecb7619de8d47f9a78a072440b33107ed7b
+slow path of f64 from_str                    0x16876b0..0x1687c2a  1402 B sha256 edac1854c12ef757e45fa240477648e59377d31622b6335905a5c0614ecdab47
+RawVec finish_grow (key list)                0x231dc90..0x231dd79   233 B sha256 0f2a47db215d48ed81fac04f08e22546bfb8d33b1e80a6e642d495c292cf7966
+RawVec reserve (key list)                    0x231dfc0..0x231e04a   138 B sha256 cd1eb445071a43e36d3c4d3fbdbdc927a43335eb8dbf7662d5198994ed8e311c
+collect the map keys                         0x236fc70..0x236ff64   756 B sha256 9c899ba38da3d66dc8c62cafb661e97c006c9cbec4f6119c9b9dde4954bdeb16
+B-tree map keys next                         0x238b800..0x238ba17   535 B sha256 ee0cda8fcee5aae60dbad4655384c2b6521f162cd67c5702e5c1409e61abaeef
+B-tree map into_iter next                    0x2440700..0x2440aaa   938 B sha256 0607cc9029035903750fc32a45e6f8cb183faea64c76bf367c4732b719ffc597
+drop of a B-tree map                         0x2471fd0..0x24720c8   248 B sha256 14b0747257a4afdafc7443e6abf92f8ad74c252ff199095267775bb9f8d8f5f3
+entry bound                                  0x24a5370..0x24a53e3   115 B sha256 19a997cc202d20f8f516907b6aa849a4b8a5af0fb0ff10ccb444033a03bd4d35
+Display of &str                              0x24a7c50..0x24a7c63    19 B sha256 ee39af4608c746751f5c379dad7fe14ba0ddd0194b4c35c6ca5cbe0ab76502f0
+drop of the ring entries                     0x24fa670..0x24fa783   275 B sha256 a378676bb6641031a839a4962c682b01356f79336b20e43c571f632ecf0a0700
+map insert: probe and store                  0x26f2ad0..0x26f2e87   951 B sha256 2d0d931b5d3be1aada7ce1e9facd543e35ffa8408c73e670ce4ace67521f9666
+SipHash write                                0x2b41610..0x2b417e7   471 B sha256 2de0e4e06f65af3f729cc6b2a4d12d7dcbbcb25902272a15c5f238c5096ed8b0
+map insert: key hash                         0x2b6d730..0x2b6d8ae   382 B sha256 69e2f4af7076208a64eeaaceff30d5382a97c844bf053e874620c769be144cf6
+values to pairs and apply                    0x2c43530..0x2c43ef0  2496 B sha256 672bf00722587a1d1fcc6f7d6896bdb41efe5e9eb1ff33e86288a3a943eba00c
+deploy dispatcher                            0x2c47660..0x2c4d2e9 23689 B sha256 60f6a969d83d1731dcdf772db78d46517cfaffe2b5e8c380fee66e3910291910
+coin to asset word                           0x2c4faf0..0x2c4fcc3   467 B sha256 51fa4aa8a20fd7f402a6c7c5c496406652f78bc5ef0da163919e59ba02312b15
+row of one coin                              0x2c66560..0x2c6672e   462 B sha256 5134293b86343d4f9968d309cb44aa2ffea6239d66eecf40ddcb274bd09b9bb6
+coin keys to one row (String value)          0x2c66730..0x2c66a1d   749 B sha256 62759386c0a98e225f1531048e6e84c69e9343788fe9f4a7b5f71c9160094483
+status drop                                  0x2c94f00..0x2c9524a   842 B sha256 fd33c2119194292f54808ac97680d9cf79bc1f41a37e6084c3881338cc1b1ef1
+reserve of the entry vector                  0x3ddd030..0x3ddd0d2   162 B sha256 56d8e7710c71217c4824450af0bebc813aadddae1a080902ad6e7ec9247f1795
+hash table reserve_rehash                    0x3edf7c0..0x3edff61  1953 B sha256 8fc71609102a812855d30be6cb1bbf5f351f0f09f24f783affe59a2e077fbdfb
+asset word by coin (GOT 0x64e69b8)           0x421a8b0..0x421a9cc   284 B sha256 6f1a63aad6cfbcc1635d94d4cb57cd28153f4714301d3b23da4711bf1e8cc967
+status drop                                  0x42320d0..0x423241a   842 B sha256 68a3acb4441abd0cf99ca2492184d8d971fbce83e0acf8a6cacb3d54d5a5fd0a
+decimal from text (GOT 0x64e4e60)            0x43099f0..0x4309be6   502 B sha256 2aa28d66ae5e990017a332daab2f4a28f17306dc97503f73df4912a148a864ff
+RawVec grow_one (pairs)                      0x43bbbf0..0x43bbc54   100 B sha256 270ccf1145f535574c3c2fa933d3570a0f3c7f41f565a439eceef113d3c92f0e
+RawVec finish_grow                           0x43bd550..0x43bd639   233 B sha256 0742b62dc51be48f2bfc7f3a3287af8edc2db69a134aaaf8e55333f9a74414fd
+':' char searcher next_match                 0x43cd290..0x43cd582   754 B sha256 d2b39ad6db4cb37ff8c8ed85af58cdc9ebcabd4eb0b4eae6973107ece404661b
+row by name (GOT 0x64e6a68)                  0x446af70..0x446b06e   254 B sha256 ea932113db77b2c0a07db6a3cb870d3b3a9ddf9c4254d9749b7516fc0dab20cd
+status drop                                  0x44e0810..0x44e0b5a   842 B sha256 e8c136eb7b8f24923666832f0e90775dc8a2d1b34ed125cf971b2042f8664646
+ring rank binary search                      0x4552d70..0x4553089   793 B sha256 8bac9fb4cd1ff7e6a5095092e4bc0c4de74364c8ffe240c80869602ae8030abd
+sub-deployer membership                      0x469e170..0x469e2d2   354 B sha256 8d486545e01b1d156457fb8cb7a4ae6e9308cfaa13555375e9006ef1bb0d65d4
+exact decimal reader                         0x5c422c0..0x5c422d1    17 B sha256 4aab4c1cf69647796e8d0d872fb73cdda5f2db752afb7c32701214c1e5476f49
+exact decimal reader                         0x5c42330..0x5c42373    67 B sha256 d7e000f6166c9dcefc667ae23bbc31df2d4dc5f4f2f5c342f0c678266a779a08
+exact decimal reader                         0x5c42380..0x5c423cc    76 B sha256 15a7d0a8fc862d77753622bcfefcd64ba041d6bc86481bc59dfe63845c33c57e
+exact decimal reader                         0x5c424a0..0x5c424f0    80 B sha256 fcf8186d96ab9c6f829c102853fe49870db1ddb476f8093f12b55732e63d9871
+exact decimal reader                         0x5c424f0..0x5c42533    67 B sha256 5e7a4e7fe16e08492cdaa076e0d83cdbfd0641e974d5523ca4ee55c08a523741
+exact decimal reader                         0x5c42540..0x5c42633   243 B sha256 0c0cb9a0b838f9d636e6bfd759aca5d1d9ff806799447efd1a76c767408af03a
+exact decimal reader                         0x5c42710..0x5c4286a   346 B sha256 c0fda7d96726bb43eb51d69603ea257be26320664d9e18fd0370704b11a5f55c
+exact decimal reader                         0x5c42870..0x5c4294d   221 B sha256 286cb4c2b8743db985792714430e70d388ae330a02faf8b3586e27219f8e4220
+exact decimal reader                         0x5c42950..0x5c429e6   150 B sha256 667a52553be9d0a01a5c6f7da0d15317e2a35791aba0dfd36c07a4d2e10fdc8a
+exact decimal reader                         0x5c42b60..0x5c42c38   216 B sha256 db25a0e8a6da68dbff1218583a01b218158a23d740b644d597d248c717eb831b
+exact decimal reader                         0x5c42c40..0x5c42cd2   146 B sha256 0e1c5eb35101fe7e38a6aa522dfb4a526d41198ed4b00bdf49ebc402cc36efee
+exact decimal reader                         0x5c42ce0..0x5c42db0   208 B sha256 68399e778329b09c9abe896043435fbd1bee75249d5939285c1e4d771243c7c1
+exact decimal reader                         0x5c42f90..0x5c4303c   172 B sha256 601ea04be332c2c88a7582d7eb8a45852da3d52530c51ef14f8e6806067e1272
+exact decimal reader                         0x5c43870..0x5c438b6    70 B sha256 01d16618c9122fc648add02a6c874bc1cbd3c60c1f3d4157633e02f58b5debe3
+exact decimal reader                         0x5c43970..0x5c439b2    66 B sha256 cd470cff8c53ec675d52d218cbefc11672f747cc8f0d28274975c3e8f2447af1
+exact decimal reader                         0x5c439c0..0x5c439c5     5 B sha256 f630e56c0c167ac3584aa91fa2b0ac12e9efe532ca714db2fe4760ca5bd0ed22
+exact decimal reader                         0x5c439d0..0x5c439e3    19 B sha256 acf0791f2fde4cd0ff146ba9a02ea5d2129f5607380396fe777541d97589ef58
+exact decimal reader                         0x5c43ae0..0x5c43af3    19 B sha256 f4542023abc5c4cea1562b6d0f60fa0de441fd13b8f1390e9a6210bcdddcf480
+exact decimal reader                         0x5c43b40..0x5c43bf9   185 B sha256 9e010f9af12f9a03d765fc76354b360db0a4fad9b613267e91cb2922f5a9b8e3
+exact decimal reader                         0x5c43c60..0x5c4420d  1453 B sha256 da9afd18729c368273c42cf56a645ef91b68c73b0aa7d6dcb4da9ea525041d22
+decimal from f64 (GOT 0x64e95c0)             0x5c44210..0x5c442e2   210 B sha256 8ee79eb7fa3d10b4c984b91fd3eeb309f5c1fd9ef0b7e55a9df7ee4a1f77352d
+decimal to f64 (GOT 0x64e4e68)               0x5c44b40..0x5c44ddd   669 B sha256 77d250b978dba5e9a6b4b00533c652138383a878d13037766d8008f769e2d6c0
+exact decimal reader                         0x5c45b60..0x5c45bce   110 B sha256 1e6e9936e94597d14a6d558a86207ad51b5f62a505fbd2f1400b25d2cfdab29f
+round                                        0x63efe40..0x63efeb1   113 B sha256 dd46dae4d1f2461cfc75bdecf58b1d395710f64ea9c824a6b8e77f98b72d565f
+u128 division                                0x63efec0..0x63eff7e   190 B sha256 989c6ef7689fca20c83d7a615696bb50b66e6d650095192c333970f100a4668e
+powi                                         0x63f0080..0x63f00c6    70 B sha256 574d4bd89cb36bd1de100c05ba8760818a422ac4593b514a6fed8d975a09877c
+u128 to f64                                  0x63f00d0..0x63f0154   132 B sha256 bb4270c19daff730aafd37709cf9fa332cf7a809197157277af90ed0a7d88cdd
+i128 to f64                                  0x63f0160..0x63f0208   168 B sha256 9ad0f5b92a2985f8e1bf622bc4bf0a395637cb73463db282a38913ac51ee9362
+anchor 0x2c476f3 call 0x2c66730 payload arm: all coins to one row
+anchor 0x2948048 call 0x2c66730 admission arm: the same
+anchor 0x2c499c9 call 0x24a5370 raw 8 body: entry bound
+anchor 0x2c49a59 call 0x2c43530 raw 8 body: selector edx = 0
+anchor 0x2c48c8a call 0x24a5370 raw 9 body: entry bound
+anchor 0x2c48d1d call 0x2c43530 raw 9 body: selector edx = 1
+anchor 0x2c4984a call 0x24a5370 raw 10 body: entry bound
+anchor 0x2c498dd call 0x2c43530 raw 10 body: selector edx = 2
+table 0x60a7a8[8..10] = 0x2c476ae 0x2c476ae 0x2c476ae (payload-stage)
+table 0x60a848[8..10] = 0x2c49967 0x2c48c28 0x2c497e8 (body)
+table 0x5fe5ac[8..10] = 0x2948038 0x2948038 0x2948038 (admission selection 0x2947ff0)
+bounds 0x60f958 (10.0, 0.01, 0.01) (largest value)
+bounds 0x60f970 (0.0, -0.01, 0.0) (smallest value)
+string 0x431a82 'Invalid funding '
+string 0x60e2b4 'multiplier'
+string 0x60e2be 'interest rate'
+string 0x60e2cb 'clamp'
+142 records: 0xe 93, 0xf:0x156 1, 0xf:0x158 3, 0xf:0x178 4, 0xf:0x68 3, 0xf:0xb0 20, 0xf:0xf0 Invalid funding clamp 5, 0xf:0xf0 Invalid funding interest rate 3, 0xf:0xf0 Invalid funding multiplier 9, 0xf:0xf4 7, 0xf:0xf8 4
+steps 775097; instructions executed per body: 0x141e3a0:87, 0x141e8f0:28, 0x167c730:86, 0x167fa70:25, 0x1680500:67, 0x16822e0:316, 0x16876b0:135, 0x231dc90:54, 0x231dfc0:39, 0x236fc70:137, 0x238b800:49, 0x2440700:81, 0x2471fd0:27, 0x24a5370:17, 0x24a7c50:5, 0x24fa670:83, 0x26f2ad0:174, 0x2b41610:56, 0x2b6d730:99, 0x2c43530:348, 0x2c47660:519, 0x2c4faf0:53, 0x2c66560:91, 0x2c66730:162, 0x2c94f00:19, 0x3ddd030:36, 0x3edf7c0:196, 0x421a8b0:66, 0x42320d0:22, 0x43099f0:107, 0x43bbbf0:24, 0x43bd550:54, 0x43cd290:124, 0x446af70:55, 0x44e0810:19, 0x4552d70:95, 0x469e170:74, 0x5c422c0:3, 0x5c42330:11, 0x5c42380:22, 0x5c424a0:11, 0x5c424f0:15, 0x5c42540:52, 0x5c42710:78, 0x5c42870:47, 0x5c42950:41, 0x5c42b60:44, 0x5c42c40:39, 0x5c42ce0:36, 0x5c42f90:41, 0x5c43870:18, 0x5c43970:11, 0x5c439c0:1, 0x5c439d0:4, 0x5c43ae0:4, 0x5c43b40:54, 0x5c43c60:310, 0x5c44210:58, 0x5c44b40:136, 0x5c45b60:31, 0x63efe40:24, 0x63efec0:47, 0x63f0080:19, 0x63f00d0:36, 0x63f0160:45
+control 0x2c43750:65->66     value text bound 100 -> 101 (0x2c4374d)                2/142 records change (8-text, 8-text)
+control 0x2c437e4:82->86     largest value itself refused, jb -> jbe (0x2c437e3)   18/142 records change (8-text, 8-text, 8-text)
+control 0x2c437f6:82->86     smallest value itself refused, jb -> jbe (0x2c437f5)  16/142 records change (8-text, 8-text, 8-text)
+control 0x2c437ec:80->78     smallest-value table 0x60f970 -> 0x60f968 (0x2c437e9)  20/142 records change (8-text, 8-text, 8-text)
+control 0x2c43d86:60->a8     map base +0x60 -> +0xa8 (0x2c43d82)                   86/142 records change (8-text, 8-text, 8-text)
+control 0x2c43d81:09->08     funding record stride 0x200 -> 0x100 (0x2c43d7e)      86/142 records change (8-text, 8-text, 8-text)
+control 0x2c43855:f2->90     value of the pair not stored (0x2c43855)              86/142 records change (8-text, 8-text, 8-text)
+control 0x2c43da1:10->20     apply skips every second pair (0x2c43d9e)             86/142 records change (8-text, 8-text, 8-text)
+control 0x2c6688e:74->75     one-row compare je -> jne (0x2c6688e)                134/142 records change (8-text, 8-text, 8-text)
+oracle.tsv sha256 318efee959a3f251dca3b445b6b6a8f7733512b5906efac7c3f392844da9322c
+OK: oracle.tsv re-derived from #115 bytes
+
+$ python3 -B research/work-items/RE-007-i3920-set-funding-values/mutate.py
+unchanged: ok
+text bound 99                          detected assertion `left == right` failed: 8-text: 8 abc:B=1*100
+text bound 101                         detected assertion `left == right` failed: 8-text: 8 abc:B=0.0*99
+number before text length              detected assertion `left == right` failed: 8-text: 8 abc:B=x*101
+no authorization                       detected assertion `left == right` failed: main: 8 BTC=1
+permission of multipliers for all      detected assertion `left == right` failed: 9-granted: 9 abc:A=0
+authorization after the texts          detected assertion `left == right` failed: 8-text: 8 abc:B=x*101
+multiplier up to 10 exclusive          detected assertion `left == right` failed: 8-text: 8 abc:B=10
+multiplier below 100                   detected assertion `left == right` failed: 8-text: 8 abc:B=10.0000001
+interest rate not negative             detected assertion `left == right` failed: 9-text: 9 abc:B=-0.01
+clamp may be negative                  detected assertion `left == right` failed: 10-text: 10 abc:B=-0.01
+bounds ignored                         detected assertion `left == right` failed: 8-text: 8 abc:B=-0.01
+permission of clamps for interest rates detected assertion `left == right` failed: 9-granted: 9 abc:A=0
+known asset moves to the end           detected assertion `left == right` failed: 8-replace: 8 abc:C=0.001 abc:B=0.002; 8 abc:A=0.003 abc:B=0.004
+known asset keeps its value            detected assertion `left == right` failed: 8-replace: 8 abc:C=0.001 abc:B=0.002; 8 abc:A=0.003 abc:B=0.004
+sorted by asset                        detected assertion `left == right` failed: 8-replace: 8 abc:C=0.001 abc:B=0.002; 8 abc:A=0.003 abc:B=0.004
+place without the DEX                  detected assertion `left == right` failed: 8-text: 8 abc:B=0
+valid prefix written                   detected assertion `left == right` failed: 8-last-refused: a refusal changed a value
+17/17 detected
+
+$ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/hl-node/Cargo.toml --test set_funding_values_115
+test set_funding_values_matches_node115_dispatcher ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 0
+
+$ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/dex-registry/Cargo.toml   (set_margin_modes_emulated, and totals of all suites)
+test entry_bound_comes_first ... ok
+test set_margin_modes_matches_node115_dispatcher ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+101 passed; 0 failed in all suites
+exit 0
+
+$ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/hl-node/Cargo.toml --lib   (deployment tests and result line)
+test engine::deployment_tests::corrupt_schema_and_noncanonical_tail_cannot_replace_live_rows ... ok
+test engine::deployment_tests::checkpoint_rejects_caps_outside_the_row_or_admissible_range ... ok
+test engine::deployment_tests::caps_on_main_and_a_wire_list_without_a_unique_key ... ok
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test engine::deployment_tests::info::rows_are_written_as_node115_writes_them ... ok
+test engine::deployment_tests::caps_count_is_checked_before_key_lookup ... ok
+test engine::deployment_tests::admission_resolves_two_hops_before_selection_and_keeps_the_original_caller ... ok
+test engine::deployment_tests::canonical_checkpoint_still_requires_distinct_owners_and_valid_spot_indices ... ok
+test engine::deployment_tests::info::signed_blocks_change_the_replies_and_a_restart_keeps_them ... ok
+test engine::deployment_tests::finalized_links_and_all_subaccount_volumes_precede_unknown_spot_data ... ok
+test engine::deployment_tests::duplicate_unknown_and_unauthorized_attempts_keep_the_other_dex_unchanged ... ok
+test engine::deployment_tests::named_spot_quote_actions_share_the_checkpoint_and_collateral_map ... ok
+test engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry ... ok
+test engine::deployment_tests::signed_fee_recipient_is_checked_and_survives_restart ... ok
+test engine::deployment_tests::dynamic_fee_at_the_bucket_edge_and_late_hold_rejection ... ok
+test engine::deployment_tests::signed_create_append_halt_disable_and_disk_reload ... ok
+test engine::deployment_tests::signed_funding_values_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::signed_register_spot_links_the_pair_and_persists_its_book ... ok
+test engine::deployment_tests::signed_caps_group_before_authorization_and_resolve_before_writing ... ok
+test engine::deployment_tests::signed_token_late_fee_rejection_keeps_id_but_does_not_close_auction ... ok
+test engine::deployment_tests::signed_margin_modes_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::signed_star_resolves_the_main_suffix_and_rebuilds_the_override ... ok
+test engine::deployment_tests::signed_reserve_exhaustion_and_testnet_asset_limit_survive_disk ... ok
+test engine::deployment_tests::signed_token_listing_fee_share_quote_and_dex_use_the_same_token ... ok
+test engine::deployment_tests::last_permitted_pdi_and_first_refused_pdi_survive_restart ... ok
+test result: ok. 414 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.65s
+exit 0
+
+$ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/hl-node/Cargo.toml --test block_actions   (result line)
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.89s
+exit 0

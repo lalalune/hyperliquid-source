@@ -1,0 +1,25 @@
+RE-002 #11389 revm-context 41.0.0 JournalInner::tstore, offline log (2026-12-25T00:07Z, rustc 1.95.0, main 104af813c3)
+
+== two fresh builds of harness/ (build dirs under $TMPDIR)
+$ sh build.sh $TMPDIR/tsA
+exit 0
+    Finished `release` profile [optimized] target(s) in 1m 24s
+$ sh build.sh $TMPDIR/tsB
+exit 0
+    Finished `release` profile [optimized] target(s) in 1m 24s
+
+$ python3 -B census.py --generate $TMPDIR/tsA/x86_64-unknown-linux-gnu/release/deps $TMPDIR/tsB/x86_64-unknown-linux-gnu/release/deps
+1 windows, 948 bytes, 904 raw-equal, 1 compiled bodies, 9 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+
+$ python3 -B census.py
+1 windows, 948 bytes, 904 raw-equal, 1 compiled bodies, 9 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+
+$ python3 -B census.py --rebuild $TMPDIR/tsB/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 1 bodies
+1 windows, 948 bytes, 904 raw-equal, 1 compiled bodies, 9 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+
+== control: the unchanged harness of RE-002-node115-revm-borrow-probe-scan (alloy-primitives 1.5.2, no rand), built with its own Cargo.lock into $TMPDIR/ctl
+$ python3 -B census.py --survey $TMPDIR/ctl/x86_64-unknown-linux-gnu/release/deps
+4324490 948 bytes: qualified False, raw-equal -1, closest body length 1000
+$ python3 -B census.py --survey $TMPDIR/tsA/x86_64-unknown-linux-gnu/release/deps
+4324490 948 bytes: qualified True, raw-equal 904, closest body length 948

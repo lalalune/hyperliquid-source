@@ -1,5 +1,9 @@
 # RE-012: transport function inventory for node 115 (issue 3911)
 
+> Superseded on 2026-12-25 for the function total: `research/progress.json` now takes it from
+> [RE-012-i3911-transport-binary-inventory](../RE-012-i3911-transport-binary-inventory/README.md), which decides the list
+> from the binary. The owner reviews below stay valid. Do not write the total of this packet to progress.json again.
+
 - Component: `transport`. The identity gate stays false.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The binary is not read or run by this packet;
@@ -28,14 +32,28 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| Compared, raw-equal | 86 | 50,143 |
-| Compared, equal outside relocation fields | 146 | 74,161 |
-| Extent mismatch | 5 | 17,796 |
-| Uncompared, owner proved | 1 | 2,760 |
-| Uncompared, owner lead | 3 | 1,371 |
-| **Total** | **241** | **146,231** |
+| Compared, raw-equal | 238 | 148,917 |
+| Compared, equal outside relocation fields | 0 | 0 |
+| Registered, not yet in the committed catalogue | 0 | 0 |
+| Uncompared, owner proved | 0 | 0 |
+| **Total** | **238** | **148,917** |
 
-64 owner-table rows (81,522 B) are registered under another component or as dependency code and are excluded.
+Refresh 2026-12-25 after the owner moves (commit bc4b651261): 238 functions, the same set that the
+[binary inventory](../RE-012-i3911-transport-binary-inventory/README.md) counts. The ten file reader and writer closures 0x15041b0, 0x1504280, 0x1505980,
+0x17409d0, 0x26a4020, 0x26a40c0, 0x26a4140, 0x422eac0, 0x422ecc0 and 0x50df4c0 went to foundation, as this review had asked for the two at 0x422e...;
+0x2b698f0 and 0x480c6f0 lost their library tag and joined.
+
+Refresh for the [identity closure](../RE-012-i3911-transport-identity-closure/README.md), 2026-12-25: `0x4783530` (3 B) is newly registered. The states are those of the
+committed catalogue.
+
+Refresh 2026-12-25 on main f64066e846: every counted function is compared. `0x477dea0` and `0x4784130` are newly registered.
+`0x154f790` (182 B) leaves: it was corrected to foundation on 2026-12-24 (below), the hourly copy registration then gave it the owner of
+its source window again, and the move is now recorded, so that job keeps it.
+
+No extent mismatch and no uncompared lead is left: the dec24 packets registered 0x5ab4390, 0x2b788e0, 0x5ab2e60,
+0x5ab2680, 0x4772530 and the three channel sends 0x2ceda40, 0x2cedc50, 0x2cedf60.
+
+75 owner-table rows (83,619 B) are registered under another component or as dependency code and are excluded.
 They include the 24 `GossipPriorityGasAuction`
 and `GossipPriorityGasAuctionChange` windows that
 [RE-012-node115-transport-owner-corrections](../RE-012-node115-transport-owner-corrections/README.md) moved to orderbook
@@ -47,14 +65,10 @@ earlier refreshes counted here: `node115-xcopy-17404d0` and `node115-xcopy-17405
 `node115-dcopy-4e40010` (node-runtime) and `node115-dcopy-422fee0` (orderbook), 1,132 B. The registered owner wins,
 so they are no longer counted; the first three are owner-table transport rows and now appear in excluded.tsv.
 
-The exact copies `0x422eac0` and `0x422ecc0` (278 B) are counted above because the registry now places them in
-`transport`, but that placement is wrong: they are node115-base `read_from_file` error closures
-(`src/node115-base/src/file_read.rs`) called only by `0x422e410` (foundation, `read_from_file<AbciStateDe>`) and
-`0x422e730` (evm, `read_from_file<LtHashes>`). The copy registration falls back to its source window's owner when
-callers disagree. They are left for that registration to re-place (see review_refs.py output in offline.log).
-
-The five extent mismatches are `0x5ab4390`, `0x2b788e0`, `0x5ab2e60`, `0x5ab2680` and `0x4772530`. The proved
-uncompared function is `0x5a35480` (`net_utils/src/channel.rs:117`). `0x3f95240`, a `GossipPriorityGasAuctionChange` JSON
+Owner corrections of 2026-12-24 (registry component field only, byte evidence unchanged): 0x1548bb0, 0x154c700,
+0x154ce40 and the copy 0x154f790 are foundation code reached through GOT slots, and 0x5649680 is abci (commits
+b83158f658 and 9a0d67eb67); 0x2b69d20, 0x5a6a640 and 0x2c8a330, gossip RPC exchange code, are node-runtime
+([RE-012-node115-gossip-exchange-owner](../RE-012-node115-gossip-exchange-owner/README.md)). `0x3f95240`, a `GossipPriorityGasAuctionChange` JSON
 decoder whose sole callers are action-wire windows, is reassigned to action-wire.
 
 ## Lead review

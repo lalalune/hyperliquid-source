@@ -1,0 +1,68 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4
+  }
+ },
+ "auto_readme": {
+  "title": "action-wire: both forms of the asset registration request, written into serde's buffered fields for JSON and MessagePack",
+  "issues": "#3912",
+  "notes": "## What the functions do\n\nA registration request is part of an internally tagged action, so serde first writes it into `Content` and then writes the buffered fields behind the tag. The node has twelve functions for this step, three sets of four (two request types times two error types, `serde_json::Error` and `rmp_serde::encode::Error`). This packet completes the set at `0x46ada30` to `0x46b0d09`; the sets at `0x28db770` to `0x28dde63` and `0x53a5a80` to `0x53a76a3` are registered by other packets. RE-005-i3912-register-asset2-content matched the second type with the MessagePack error (`0x46afc60`); this packet adds the other three.\n\n| Function | Request (struct name in the node) | Error type | Only caller |\n| --- | --- | --- | --- |\n| `0x46ada30` | `RegisterAssetRequest` | `serde_json::Error` (a box; any error is passed on) | `0x467b4a0` |\n| `0x46ae060` | `RegisterAssetRequest` | `rmp_serde::encode::Error` (24 bytes, `Ok` is the niche value `0x8000000000000004`) | `0x467a2c0` |\n| `0x46b06a0` | `RegisterAssetRequest2` | `serde_json::Error` | `0x467c550` |\n\nFields, in the order in which they are written: `coin` at +0 (`UnvalidatedString` around `UnvalidatedCollection` around a string), `szDecimals` (one byte at +0x35), `oraclePx` at +0x18 (`Unvalidated` around `DecimalString`), `marginTableId` (u32 at +0x30, `Unvalidated` around `MarginTableId`), and one byte at +0x34: the first form has the boolean `onlyIsolated`, the second one the enum `marginMode` with the names `normal`, `noCross`, `strictIsolated`.\n\nThe writers of `marginTableId` (`0x45a5850` for JSON, `0x45a8050` for MessagePack) are functions of their own with two callers each, the two request types. This harness compiles both of them, and `0x46afc60`, to equal bodies as well; they are registered by other packets and are not counted here.\n\n## What decided the match\n\n- The place of the global allocator does not decide this match: with it in the crate of the serializers all three functions are equal too (LLVM's cost of the `UnvalidatedString` writer is 255 there, against 260 with the allocator in `earlier`; the limit is 250, so the writer stays a call at first in both). All fields except `marginTableId` end up in the request, as in the node.\n- After the call that writes `marginTableId` the JSON copies test the returned error, although that call can never fail. This is the case when the type `MarginTableId` lives in another codegen unit than the field writer: its error path is still open when the return value is propagated. In the harness it shares a module with `MarginMode`.\n- After the loop that drops the buffered fields the node loads the pointer of the vector again. This needs the drop of the vector in another codegen unit.\n\n## Build devices\n\n- Four codegen units for the harness crate. The functions `weigh` are fillers that nothing in the node corresponds to: they keep the modules of `MarginMode`, of `Anchor` and of `Vec` in units of their own.\n- The crate `earlier` holds the allocator and one instance of `RawVec::<(&str, Content)>::grow_one`, which later crates share because it is never inlined.\n- `Hip3Register` holds both requests, so that each serializer has a second user and stays a function of its own.\n- The other payload types come from RE-005-i3912-register-asset2-content and are users of the shared helpers.\n\n## Names\n\nThe struct names, wrapper names and field names are strings of the node. Module names, `Anchor` and the enum of payloads are ours."
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvXs4_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentINtB[0-9A-Za-z]+_17ContentSerializerNtNtCs[0-9A-Za-z]+_(?:9rmp_serde6encode5Error|10serde_json5error5Error)ENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_newtype_structNtNtCs[0-9A-Za-z]+_5alloc6string6StringECs[0-9A-Za-z]+_5rareq(\\.llvm\\.\\d+)?$": "0x45a2dd0",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc0c0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvXsa_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentINtB[0-9A-Za-z]+_15SerializeStructNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_5rareq4wrap11UnvalidatedNtNtB[0-9A-Za-z]+_4mode13MarginTableIdEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x45a5850",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content15SerializeStructNtNtCs[0-9A-Za-z]+_(?:9rmp_serde6encode5Error|10serde_json5error5Error)EECs[0-9A-Za-z]+_5rareq(\\.llvm\\.\\d+)?$": "0x46ef1c0",
+  "^_RINvXsa_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentINtB[0-9A-Za-z]+_15SerializeStructNtNtCs[0-9A-Za-z]+_9rmp_serde6encode5ErrorENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_5rareq4wrap11UnvalidatedNtNtB[0-9A-Za-z]+_4mode13MarginTableIdEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x45a8050",
+  "^\\.data\\.rel\\.ro\\.\\.Lswitch\\.table\\._RINvXNvNtCs[0-9A-Za-z]+_5rareq8register1__NtB[0-9A-Za-z]+_21RegisterAssetRequest2NtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeINtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content17ContentSerializerNtNtCs[0-9A-Za-z]+_(?:9rmp_serde6encode5Error|10serde_json5error5Error)EEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x6494428"
+ },
+ "cases": [
+  {
+   "address": "0x46ada30",
+   "build": "main",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_5rareq8registers_1__NtB[0-9A-Za-z]+_20RegisterAssetRequestNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeINtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content17ContentSerializerNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "RegisterAssetRequest Serialize into serde Content, serde_json error",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content7ContentECs[0-9A-Za-z]+_5rareq(\\.llvm\\.\\d+)?$": [
+     "0x3d90d10",
+     "0x46ecd10"
+    ]
+   }
+  },
+  {
+   "address": "0x46ae060",
+   "build": "main",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_5rareq8registers_1__NtB[0-9A-Za-z]+_20RegisterAssetRequestNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeINtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content17ContentSerializerNtNtCs[0-9A-Za-z]+_9rmp_serde6encode5ErrorEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "RegisterAssetRequest Serialize into serde Content, MessagePack error",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content7ContentECs[0-9A-Za-z]+_5rareq(\\.llvm\\.\\d+)?$": [
+     "0x3d90d10",
+     "0x46ecd10"
+    ]
+   }
+  },
+  {
+   "address": "0x46b06a0",
+   "build": "main",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_5rareq8register1__NtB[0-9A-Za-z]+_21RegisterAssetRequest2NtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeINtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content17ContentSerializerNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "RegisterAssetRequest2 Serialize into serde Content, serde_json error",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content7ContentECs[0-9A-Za-z]+_5rareq(\\.llvm\\.\\d+)?$": [
+     "0x3d90d10",
+     "0x46ecd10"
+    ]
+   }
+  }
+ ]
+}

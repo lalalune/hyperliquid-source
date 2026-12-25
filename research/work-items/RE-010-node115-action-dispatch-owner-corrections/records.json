@@ -36,7 +36,7 @@
     {
      "start": "0x2ba4330",
      "bytes": 2802,
-     "registered": null
+     "registered": "foundation"
     },
     {
      "start": "0x2ba4e30",
@@ -92,7 +92,7 @@
     {
      "start": "0x444e060",
      "bytes": 2802,
-     "registered": null
+     "registered": "foundation"
     },
     {
      "start": "0x444eb60",
@@ -148,7 +148,7 @@
     {
      "start": "0x2ba4330",
      "bytes": 2802,
-     "registered": null
+     "registered": "foundation"
     },
     {
      "start": "0x2ba4e30",
@@ -204,7 +204,7 @@
     {
      "start": "0x444e060",
      "bytes": 2802,
-     "registered": null
+     "registered": "foundation"
     },
     {
      "start": "0x444eb60",
@@ -951,6 +951,198 @@
     "foundation",
     "rust-core"
    ]
+  }
+ ],
+ "drop_copies": [
+  {
+   "start": "0x277eab0",
+   "end": "0x277faf0",
+   "bytes": 4160,
+   "window": "node115-dcopy-277eab0",
+   "label": "same compiled body as node115-aw-action-drop-units-26aede0 (0x26aede0), but 3 of 122 callee/data referents differ: +0x1f1 0x26b2250->0x27811a0, +0x272 0x26b4ca0->0x2783150, +0x503 0x26b41f0->0x27826b0. Owner from this copy's own callers. Concrete type not established",
+   "twin": {
+    "start": "0x26aede0",
+    "bytes": 4160,
+    "window": "node115-aw-action-drop-units-26aede0",
+    "label": "drop glue of a first-party type (_ZN4core3ptr67drop_in_place$LT$node115_alt_trading_action_deserialize..Action$GT$)",
+    "registered": "action-wire"
+   },
+   "callees": [
+    {
+     "start": "0x2325f50",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::v"
+    },
+    {
+     "start": "0x2326f40",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0dd0669d"
+    },
+    {
+     "start": "0x2327060",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h62fa5ca6"
+    },
+    {
+     "start": "0x23270b0",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0713ce79"
+    },
+    {
+     "start": "0x24415c0",
+     "registered": "dep:rust-alloc",
+     "label": "rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next"
+    },
+    {
+     "start": "0x2447f90",
+     "registered": "dep:rust-alloc",
+     "label": "rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next"
+    },
+    {
+     "start": "0x246e9c0",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..d"
+    },
+    {
+     "start": "0x246ec30",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..d"
+    },
+    {
+     "start": "0x24719a0",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..d"
+    },
+    {
+     "start": "0x2471a30",
+     "registered": "dep:rust-core",
+     "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr:"
+    },
+    {
+     "start": "0x2471fd0",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..d"
+    },
+    {
+     "start": "0x24721c0",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..d"
+    },
+    {
+     "start": "0x2473ec0",
+     "registered": "dep:rust-core",
+     "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr:"
+    },
+    {
+     "start": "0x24759f0",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..d"
+    },
+    {
+     "start": "0x2477460",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..d"
+    },
+    {
+     "start": "0x24f8dc0",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x24f8dc0)"
+    },
+    {
+     "start": "0x24f94c0",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop.."
+    },
+    {
+     "start": "0x24f9d50",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop.."
+    },
+    {
+     "start": "0x24fa670",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop.."
+    },
+    {
+     "start": "0x24fbda0",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) drop for a probe row layout [stand-in types; caller not shown to be L1Map] (0x24fbda0)"
+    },
+    {
+     "start": "0x25008b0",
+     "registered": "dep:rust-alloc",
+     "label": "alloc (rustc-1.95.0-sysroot) _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop.."
+    },
+    {
+     "start": "0x277a590",
+     "registered": "dep:rust-core",
+     "label": "core drop_in_place of two owned byte buffers called from c_staking_validator_lifecycle [layout-equivalent type; original"
+    },
+    {
+     "start": "0x277d4e0",
+     "registered": "dep:rust-core",
+     "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr:"
+    },
+    {
+     "start": "0x277e330",
+     "registered": "dep:rust-core",
+     "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr:"
+    },
+    {
+     "start": "0x27811a0",
+     "registered": "action-wire",
+     "label": "same compiled body as node115-aw-vote-drop-options-3d59cc0 (0x3d59cc0), but 7 of 32 callee/data referents differ: +0x8b "
+    },
+    {
+     "start": "0x27814c0",
+     "registered": "action-wire",
+     "label": "drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_dep"
+    },
+    {
+     "start": "0x27826b0",
+     "registered": "action-wire",
+     "label": "drop glue of a first-party type (_ZN4core3ptr92drop_in_place$LT$node115_alt_trading_action_deserialize..outcome..Outcome"
+    },
+    {
+     "start": "0x2782d10",
+     "registered": "dep:rust-core",
+     "label": "same-destination duplicate of node115-structdrop-3d10f10: core (rustc 1.95.0) drop_in_place of a struct with a byte buff"
+    },
+    {
+     "start": "0x2783150",
+     "registered": "dep:rust-core",
+     "label": "same compiled body as node115-wire-high-drop-4535cb0 (0x4535cb0), but 1 of 3 callee/data referents differ: +0x4e 0x45355"
+    },
+    {
+     "start": "0x2783a70",
+     "registered": "dep:rust-core",
+     "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr84drop_in_place$LT$$LP$serde_urlencoded..de..Part$C$serde_urlencoded..de..Part$R"
+    }
+   ],
+   "callers": [
+    {
+     "start": "0x27048a0",
+     "registered": "action-dispatch"
+    },
+    {
+     "start": "0x2780110",
+     "registered": "dep:rust-core"
+    },
+    {
+     "start": "0x2825090",
+     "registered": "dep:rust-core"
+    },
+    {
+     "start": "0x2825da0",
+     "registered": "dep:rust-alloc"
+    },
+    {
+     "start": "0x28291e0",
+     "registered": "dep:rust-alloc"
+    }
+   ],
+   "owner": "action-wire",
+   "registered": "action-wire"
   }
  ]
 }

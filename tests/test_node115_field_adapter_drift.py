@@ -300,7 +300,7 @@ class ExactVirtualTest(unittest.TestCase):
         image.data = b'abcd'
         image.programs = [(1, 4, 0, 0, 0, 4)]
         image.sections = [{'type': 1, 'address': 0, 'offset': 0,
-                           'size': 4, 'flags': 4}]
+                           'size': 4, 'flags': 6}]
         class Va(int):
             pass
         for address, size in ((True, 1), (0, True), (Va(0), 1),

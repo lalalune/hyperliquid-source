@@ -1,0 +1,40 @@
+$ python3 research/work-items/RE-012-node115-gossip-exchange-owner/verify.py
+== window node115-fp-transport-exchange-2b69d20 0x2b69d20..0x2b6ae9f 4479 B component transport (fp-transport.json)
+  site 0x2ae0454 call node115-fp-transport-exchange-2ae0100 node-runtime
+  site 0x2cb2101 call node115-fp-transport-exchange-2cb1eb0 node-runtime
+  registered site components: node-runtime
+  location net_utils/src/async_sleep_retry.rs 30:44 32:38 41:62
+  location net_utils/src/tcp/read.rs 19:110
+  location net_utils/src/tcp/write.rs 11:17
+  location node/src/gossip_rpc_client.rs 75:13
+  string 'send gossip rpc requestverify_peerEVM JSON-RPC/i'
+  node/src Locations: 1 verdict: node-runtime
+== window node115-fp-transport-exchange-5a6a640 0x5a6a640..0x5a6bfaa 6506 B component transport (fp-transport.json)
+  site 0x5a83698 call unregistered -
+  site 0x5a85a2c call unregistered -
+  registered site components: none
+  location base/src/lu.rs 16:16 33:16 35:15
+  location net_utils/src/async_sleep_retry.rs 30:44 32:38 41:62
+  location net_utils/src/tcp/read.rs 19:110
+  location net_utils/src/tcp/write.rs 11:17
+  location node/src/gossip_rpc_client.rs 73:96 75:13
+  string 'gossip_rpc_requestsend gossip rpc requestnode_go'
+  string 'send gossip rpc requestnode_gossip_priority_conf'
+  node/src Locations: 1 verdict: node-runtime
+== window node115-fp-transport-exchange-2c8a330 0x2c8a330..0x2c8a5f7 711 B component transport (fp-transport.json)
+  site 0x2c83820 call node115-nr-gossip-connect-future-drop-2c83740 node-runtime
+  site 0x2c8f2ec call node115-p01-probe-2c8f290 node-runtime
+  site 0x2c8f3fb call node115-nr-w9-2c8f3f0 node-runtime
+  site 0x2c94479 jmp node115-nested-timeout-2c94450 node-runtime
+  site 0x2c94485 jmp node115-nested-timeout-2c94450 node-runtime
+  site 0x2c944ee jmp node115-nested-timeout-2c944c0 node-runtime
+  site 0x2cab8b8 jmp node115-p01-probe-2cab890 node-runtime
+  site 0x2cab8d5 jmp node115-p01-probe-2cab890 node-runtime
+  site 0x2cac39f jmp node115-nested-timeout-2cac380 node-runtime
+  site 0x2cac3bc jmp node115-nested-timeout-2cac380 node-runtime
+  site 0x2cb2506 call node115-fp-transport-exchange-2cb1eb0 node-runtime
+  site 0x2cc6412 call unregistered -
+  site 0x2cc83df call unregistered -
+  registered site components: node-runtime
+  node/src Locations: 0 verdict: node-runtime
+exit 0

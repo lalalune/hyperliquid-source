@@ -130,7 +130,7 @@ impl Exchange {
             .markets
             .get(&asset)
             .ok_or(OrderError::MissingRisk(asset))?;
-        let available = notional_cap(risk, exempt, 10);
+        let available = notional_cap(risk.first_tier_leverage, exempt, 10);
         let value = u128::from(price) * u128::from(size);
         if value > u128::from(available) {
             return Err(OrderError::Notional {

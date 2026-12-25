@@ -172,7 +172,7 @@ class Machine(cpu.Machine):
         hook(self)
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         return None
 
     def shift(self, kind, value, count, bits):
@@ -180,10 +180,61 @@ class Machine(cpu.Machine):
             count &= 63 if bits == 64 else 31
             if count == 0:
                 return value
-            res = ((value << count) | (value >> (bits - count))) & ((1 << bits) - 1)
-            self.flags = [bool(res & 1), self.flags[1], self.flags[2], None]
+            # A masked count past the operand width (byte/word rol) still
+            # rotates: the result takes the count modulo the width and
+            # CF is the LSB of the result. OF is defined only at count 1.
+            mask = (1 << bits) - 1
+            value &= mask
+            eff = count % bits
+            res = value if eff == 0 else ((value << eff) | (value >> (bits - eff))) & mask
+            carry = bool(res & 1)
+            of = bool(res >> (bits - 1)) ^ carry if count == 1 else None
+            self.flags = [carry, self.flags[1], self.flags[2], of, self.flags[4]]  # rol leaves PF unchanged
             return res
-        return super().shift(kind, value, count, bits)
+        res = super().shift(kind, value, count, bits)
+        if res is not None and kind in (4, 5, 7) and (count & (63 if bits == 64 else 31)) == 1:
+            # OF is defined for a masked count of 1 (the shared evaluator
+            # leaves it unknown): shl MSB(result) xor CF, shr MSB of the
+            # original operand, sar 0.
+            if kind == 4:
+                self.flags[3] = bool(res >> (bits - 1)) ^ bool(self.flags[0])
+            elif kind == 5:
+                self.flags[3] = bool((value >> (bits - 1)) & 1)
+            else:
+                self.flags[3] = False
+        return res
+
+    def two_byte(self, insn, key, bits, rexr, here):
+        if not (isinstance(key, tuple) and len(key) == 2 and key[1] in (0xa4, 0xa5, 0xac, 0xad)):
+            return super().two_byte(insn, key, bits, rexr, here)
+        # shld/shrd: the shared evaluator leaves CF/OF unknown, so a following
+        # jb/jae/adc/sbb (or jo/jno/jl/jge after count 1) saw no flag. CF is
+        # the last bit shifted out of the destination and OF (count 1 only)
+        # is its sign change; a masked count of 0 touches nothing. The pair
+        # form also covers a 16-bit count past the operand width.
+        two, data = key[1], self.image.data
+        operand = self.operand(insn)
+        reg = ((data[insn.modrm] >> 3) & 7) | rexr
+        count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else self.get(RCX, 8)
+        value, fill = self.read(operand, bits), self.get(reg, bits)
+        if value is None or fill is None or count is None:
+            fail(f"double shift of an unknown value at {here:#x}")
+        count &= 63 if bits == 64 else 31
+        if not count:
+            self.write(operand, bits, value)  # flags stay; a 32-bit register's upper half clears
+            return
+        mask = (1 << bits) - 1
+        if two in (0xa4, 0xa5):
+            pair = (value << bits) | fill
+            res = (pair << count >> bits) & mask
+            carry = bool(pair >> (2 * bits - count) & 1)
+        else:
+            pair = (fill << bits) | value
+            res = (pair >> count) & mask
+            carry = bool(pair >> (count - 1) & 1)
+        self.write(operand, bits, res)
+        of = bool(value >> (bits - 1)) != bool(res >> (bits - 1)) if count == 1 else None
+        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count('1') % 2 == 0]  # shld/shrd define PF
 
     def xmm_source(self, operand):
         if operand[0] == "r":
@@ -193,6 +244,14 @@ class Machine(cpu.Machine):
         return None if low is None or high is None else struct.pack("<QQ", low, high)
 
     def sse(self, insn, two, here):
+        # The xmm forms modelled here need the 66 prefix (pshuflw f2,
+        # pshufhw f3); without it these opcodes are the MMX forms on mm
+        # registers, which must not silently read/write xmm state.
+        if two == 0x70:
+            if insn.rep not in (0xf2, 0xf3) and not insn.wide16:
+                fail(f"pshufw (MMX) at {here:#x} is not modelled")
+        elif not insn.wide16 or insn.rep:
+            fail(f"MMX form {two:#x} at {here:#x} is not modelled")
         data = self.image.data
         modrm = data[insn.modrm]
         reg = ((modrm >> 3) & 7) | ((insn.rex & 4) << 1)
@@ -205,9 +264,10 @@ class Machine(cpu.Machine):
             self.put(reg, 32, sum(1 << i for i in range(16) if src[i] & 0x80))
             return
         operand = self.operand(insn)
-        if two == 0x6e:                                                    # movd xmm, r/m32
-            value = self.read(operand, 32)
-            self.xmm[reg] = None if value is None else struct.pack("<I", value) + bytes(12)
+        if two == 0x6e:                                                    # movd/movq xmm, r/m32|r/m64
+            width = 64 if insn.rex & 8 else 32
+            value = self.read(operand, width)
+            self.xmm[reg] = None if value is None else value.to_bytes(8, "little") + bytes(8) if width == 64 else struct.pack("<I", value) + bytes(12)
             return
         if two in (0x74, 0x76) and operand == ("r", reg):                  # compare with itself: all ones
             self.xmm[reg] = b"\xff" * 16
@@ -226,6 +286,9 @@ class Machine(cpu.Machine):
             if insn.rep == 0xf2:                                           # pshuflw
                 words = [src[2 * ((imm >> (2 * i)) & 3):2 * ((imm >> (2 * i)) & 3) + 2] for i in range(4)]
                 self.xmm[reg] = b"".join(words) + src[8:]
+            elif insn.rep == 0xf3:                                         # pshufhw
+                words = [src[8 + 2 * ((imm >> (2 * i)) & 3):10 + 2 * ((imm >> (2 * i)) & 3)] for i in range(4)]
+                self.xmm[reg] = src[:8] + b"".join(words)
             elif insn.wide16:                                              # pshufd
                 self.xmm[reg] = b"".join(src[4 * ((imm >> (2 * i)) & 3):4 * ((imm >> (2 * i)) & 3) + 4] for i in range(4))
             else:
@@ -236,13 +299,24 @@ class Machine(cpu.Machine):
     def step(self):
         insn = self.image.fetch(self.pc)
         key, data, here = insn.key, self.image.data, self.pc
-        if key == 0x98 and insn.rex & 8:                                   # cdqe
+        if key == 0x98:                                          # cbw / cwde / cdqe
             self.seen.add(here)
             self.pc = here + insn.size
-            low = self.get(RAX, 32)
-            if low is None:
-                fail(f"cltq of an unknown value at {here:#x}")
-            self.set_reg(RAX, low | (U64 ^ 0xffffffff) if low >> 31 else low)
+            if insn.rex & 8:
+                low = self.get(RAX, 32)
+                if low is None:
+                    fail(f"cltq of an unknown value at {here:#x}")
+                self.set_reg(RAX, low | (U64 ^ 0xffffffff) if low >> 31 else low)
+            elif insn.wide16:
+                low = self.get(RAX, 8)
+                if low is None:
+                    fail(f"cbw of an unknown value at {here:#x}")
+                self.put(RAX, 16, (low | 0xff00) if low >> 7 else low)
+            else:
+                low = self.get(RAX, 16)
+                if low is None:
+                    fail(f"cwde of an unknown value at {here:#x}")
+                self.put(RAX, 32, (low | 0xffff0000) if low >> 15 else low)
             return
         if isinstance(key, tuple) and key[0] == 0x0f and len(key) == 2 and key[1] in (0x6e, 0x60, 0x70, 0x74, 0x76, 0xd7):
             self.sse(insn, key[1], here)

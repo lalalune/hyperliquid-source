@@ -6,6 +6,7 @@ version = 4
 name = "evm"
 version = "0.1.0"
 dependencies = [
+ "node115-abci-blake3",
  "node115-child-reserve-fold",
  "node115-evm-precompile-outcome-names",
  "node115-evm-tx-type-names",
@@ -34,6 +35,10 @@ dependencies = [
  "node115-chain-name-codec",
  "node115-spot-mark-codec",
 ]
+
+[[package]]
+name = "node115-abci-blake3"
+version = "0.1.0"
 
 [[package]]
 name = "node115-block-number-text"

@@ -124,6 +124,7 @@ impl Exchange {
                         let oid = ex.store_perp_trigger(
                             request.user,
                             request.order,
+                            request.builder,
                             pretrade.context.now,
                         )?;
                         return Ok(Placement {
@@ -151,13 +152,13 @@ impl Exchange {
                     let result = match &outcome {
                         PerpInsertion::Ready(execution) => {
                             for (fill, settled) in &execution.sweep.fills {
-                                ex.credit_perp_fill(gate.accounts, fill, settled, sink)?;
+                                ex.credit_perp_fill(gate.accounts, fill, &settled.applied, sink)?;
                             }
                             for removal in &execution.removals {
                                 maker_builders.remove(&removal.order.oid);
                             }
-                            for removal in &execution.stored_removals {
-                                maker_builders.remove(&removal.removed.order.oid);
+                            for closing in &execution.stored {
+                                maker_builders.remove(&closing.removal.removed.order.oid);
                             }
                             if let (PerpDisposition::Resting(_), Some(builder)) =
                                 (&execution.disposition, request.builder)

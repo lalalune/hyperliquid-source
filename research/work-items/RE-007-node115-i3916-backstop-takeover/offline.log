@@ -1,0 +1,55 @@
+$ python3 research/work-items/RE-007-node115-i3916-backstop-takeover/verify.py --controls
+ok   SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ok   FDE 0x4473d10..0x44770e5 (13269 B)
+ok   FDE 0x42038e0..0x4203cf6 (1046 B)
+ok   FDE 0x42044d0..0x4204882 (946 B)
+ok   FDE 0x3d6cff0..0x3d6d957 (2407 B)
+ok   FDE 0x3beb390..0x3beb700 (880 B)
+ok   FDE 0x3beb700..0x3beb972 (626 B)
+ok   FDE 0x3beb980..0x3bebd62 (994 B)
+ok   FDE 0x3db8470..0x3db8983 (1299 B)
+ok   FDE 0x44dcf80..0x44dd1a4 (548 B)
+ok   FDE 0x3cc5d00..0x3cc5ee1 (481 B)
+ok   FDE 0x3f198e0..0x3f19b24 (580 B)
+ok   FDE 0x3f15740..0x3f1595f (543 B)
+ok   FDE 0x4206f70..0x4207104 (404 B)
+ok   FDE 0x4201dd0..0x42020ec (796 B)
+ok   FDE 0x4205de0..0x4205f44 (356 B)
+ok   FDE 0x44831a0..0x44834f3 (851 B)
+ok   FDE 0x4483500..0x4483860 (864 B)
+ok   slot 0x64e7b38 holds 0x4473d10
+ok   reference at 0x2c30150, in the function 0x2c300a0..0x2c3190e
+ok   reference at 0x5570716, in the function 0x5570660..0x5571e6f
+ok   reference at 0x5571f20, in the function 0x5571e70..0x557367a
+ok   370 calls equal vectors.txt: {'isolated': 29, 'not-below': 54, 'ok': 193, 'panic': 6, 'underwater': 88}
+ok   null control: unmodified bytes, no effect
+functions of the target interpreted: 114
+0x4473d10: 1869 of 2575 instructions reached
+  inverted branches: 158, {'another result': 97, 'none': 17, 'stopped': 44}, without effect ['0x4473e23', '0x4474220', '0x44742ce', '0x44745bc', '0x4474b36', '0x4474cda', '0x44756c7', '0x4475751', '0x4475782', '0x4475815', '0x4475f2b', '0x44761e4', '0x447620f', '0x4476373', '0x447643f', '0x4476522', '0x4476692']
+0x42038e0: 205 of 229 instructions reached
+  inverted branches: 16, {'another result': 12, 'none': 1, 'stopped': 3}, without effect ['0x4203c1f']
+0x42044d0: 177 of 219 instructions reached
+  inverted branches: 12, {'another result': 9, 'stopped': 3}, without effect []
+0x3d6cff0: 198 of 520 instructions reached
+  inverted branches: 11, {'another result': 6, 'none': 2, 'stopped': 3}, without effect ['0x3d6d686', '0x3d6d7a4']
+
+$ cargo test --offline --locked --manifest-path src/clearinghouse/Cargo.toml --test backstop_takeover_115
+running 2 tests
+test takeovers_conserve_value_and_size ... ok
+test every_interpreted_call_is_reproduced ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+Single edits of src/clearinghouse/src/backstop_takeover.rs, and how many of the 370 calls then differ:
+unchanged: test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+rest to the last row: 42 differ
+forced leverage 10: 140 differ
+forced table 0: 140 differ
+underwater at zero: 9 differ
+maintenance instead of backstop: 4 differ
+third funding word kept: 167 differ
+second funding word always cleared: 37 differ
+shortfall word untouched: 65 differ
+row order by identifier: 24 differ
+liquidators not touched: 229 differ
+balance kept: 144 differ
+restored: test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s

@@ -34,21 +34,43 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 777 | 526,563 | 771 (198 raw-equal) |
-| B own-location | 39 | 198,811 | 0 |
+| A registered | 837 | 617,801 | 834 (195 raw-equal), 610,104 B |
+| B own-location | 24 | 167,808 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
 | B own-location-upward | 6 | 33,589 | 0 |
-| C private callee | 52 | 41,479 | 0 |
-| C own-type-serde | 1 | 913 | 0 |
-| **Counted** | **890** | **1,029,865** | **771** |
-| library, only node-runtime callers | 3 | 3,080 | not counted |
-| open | 17 | 58,895 | not counted |
+| C private callee | 7 | 12,604 | 0 |
+| C own-type-serde | 0 | 0 | 0 |
+| **Counted** | **889** | **1,060,312** | **834** |
+| library, only node-runtime callers | 0 | 0 | not counted |
+| open | 2 | 41,567 | not counted |
 
-`total_function_windows` for node-runtime is 890. 771 are compared (514,321 B): 198 raw-equal and 573 equal
-outside relocation fields. 119 functions (515,544 B) are not compared; 60 of them (460,910 B) hold node/src
+`total_function_windows` for node-runtime is 889: 195 raw-equal, 639 equal only outside relocation
+fields, 0 differing and 55 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
+the previous count was 889. New counted rows: `0x4fbcb40`, `0x4fbe360`, `0x5b8daf0`. No longer counted: `0x4fc6ad0`, `0x4fc92c0`, `0x57e77f0`,
+because they are now registered to another component or as a dependency, or are no longer reached only from counted rows.
+Registered since the last run, already counted or listed before: `0x51cf360`, `0x5a5d5a0`, `0x5a69e60`, `0x5a81650`, `0x5a897e0`.
+
+The earlier runs, newest first. The previous count was 889, rerun on main f64066e846 (2026-12-25; 866 before: 31 rows join, 8 leave).
+828 are compared (594,077 B): 195 raw-equal and 633 equal outside relocation fields. 61 functions (465,820 B) are not
+compared. Owner fix of 2026-12-25 ([copy registration](../RE-001-node115-exact-copy-registration/README.md)): the drop-glue
+copies `0x2abfc90` and `0x2ca3ab0` leave, because the hourly copy job had dropped their recorded rust-core tag.
+
+The rest of this section describes the previous refresh (866 functions). 796 are compared (543,088 B): 197 raw-equal and 599 equal
+outside relocation fields. 70 functions (482,333 B) are not compared; 54 of them (453,893 B) hold node/src
 Locations. Six A windows have no comparison credit: the listener bind polls `0x2a64130` and `0x2b905a0` and the
 wave34 lock `0x4fc4770` are registered but have no comparison in research/catalogue/byte-coverage.json, and `0x4fc6ad0`,
-`0x4fc92c0` and `0x4fcac10` are unmatched same-extent candidates. Since the 891 refresh (e928f2d3de), A grew by 13 rows
+`0x4fc92c0` and `0x4fcac10` are unmatched same-extent candidates. Since the 890 refresh (66fafcc71f), A grew by 26 rows
+and lost one: former C rows 0x2502780, 0x2502b50, 0x2502f40, 0x4d6d450, 0x4d6d890 and the VisorTimeLock visit_seq
+0x4847fc0 (the only C own-type-serde row; verify.py now probes it as such so its control stays non-vacuous), former B rows
+0x2ae3cc0, 0x4d56d10, 0x5444cb0, 0x595b520, 0x59ed8f0, former open rows 0x2754e50, 0x2c7ee90 and the eight profiled read/write
+lock constructors of wave19 (0x2503a40-0x25055d0, 0x567bd50, 0x567c260), the former library row 0x595a6b0 (replica line
+writer), and new rows 0x2a94660 (the dcopy, now registered node-runtime), 0x4fc99a0, 0x595ac30 and 0x5a6dd30;
+node115-xcopy-277fc00 left A (the copy job re-owned it to storage). 42 rows left the table, nearly all after registrations
+with a `dependency` tag (rust-core drop glue, vendored rocksdb/tokio/rmp-serde code, foundation rmp-serde option readers)
+that the A rule does not count: 37 C, the library rows 0x2b149d0/0x52e56d0, the open row 0x4d9a8d0 (foundation) and the B row
+0x5961a30 (visor time-lock file numbers, registered node-runtime with a rust-alloc tag: an in-place Vec::from_iter whose
+node/src filter closure is inlined). The open row 0x25034f0 (1,347 B) sits next to the wave19 constructors and is still
+unregistered. Since the 891 refresh (e928f2d3de), A grew by 13 rows
 net: the async future drops 0x2a973a0, 0x2ac67f0, 0x2ca8ff0, the wave34 locks 0x4fc3dc0, 0x4fc4770, 0x4fc92c0, the release record reader 0x15a20a0,
 the former C rows 0x2aa2510, 0x2aa5eb0, 0x2c83b40, 0x2c8e280, 0x2c90c60, the former B row 0x2ae1360 and the two
 gossip_rpc_request polls 0x2ae0100/0x2cb1eb0 (former B rows, moved from transport in 354452a9e5); 0x2a94660 (transport

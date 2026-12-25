@@ -273,6 +273,11 @@ def decode_uncached(img, va):
         p += 1
         b = img.byte(p)
     wide = 64 if rex & 8 else (16 if opsize16 else 32)
+    # Stack operand size: 16-bit with 66, 64-bit otherwise in
+    # long mode (REX.W wins over 66); there is no 32-bit form.
+    # Push/pop ignored 66 (rsp always moved by 8), 66 68 read
+    # an imm32 instead of an imm16, and 8F pop r/m did not decode.
+    stack = 16 if opsize16 and not rex & 8 else 64
     p += 1
 
     def done(op, **kw):
@@ -298,75 +303,174 @@ def decode_uncached(img, va):
         if 0x40 <= b2 <= 0x4f:
             _, reg, rm, p = modrm(img, p, rex)
             return done('cmov', bits=wide, dst=('r', reg), src=rm, cc=CC[b2 - 0x40])
+        if b2 in (0xb6, 0xb7, 0xbe, 0xbf):
+            _, reg, rm, p = modrm(img, p, rex)
+            src = 8 if b2 in (0xb6, 0xbe) else 16
+            if src == 8 and not rex and rm[0] == 'r' and 4 <= rm[1] <= 7:
+                raise Fault('high byte register')
+            return done('movzx' if b2 in (0xb6, 0xb7) else 'movsx',
+                        bits=wide, dst=('r', reg), src=rm, imm=src)
+        if 0x90 <= b2 <= 0x9f:
+            _, _, rm, p = modrm(img, p, rex)
+            if not rex and rm[0] == 'r' and 4 <= rm[1] <= 7:
+                raise Fault('high byte register')
+            return done('setcc', bits=8, dst=rm, cc=CC[b2 - 0x90])
         if b2 == 0xaf:
             _, reg, rm, p = modrm(img, p, rex)
             return done('imul2', bits=wide, dst=('r', reg), src=rm)
         raise Fault(f'unsupported 0f {b2:02x} at {va:#x}')
-    if b in (0x31, 0x01, 0x29, 0x39, 0x85, 0x89, 0x21, 0x09):
+    if b < 0x40 and b & 7 < 4 or b in (0x84, 0x85, 0x88, 0x89, 0x8a, 0x8b, 0x86, 0x87):
+        bits = 8 if not b & 1 else wide
         _, reg, rm, p = modrm(img, p, rex)
-        op = {0x31: 'xor', 0x01: 'add', 0x29: 'sub', 0x39: 'cmp', 0x85: 'test',
-              0x89: 'mov', 0x21: 'and', 0x09: 'or'}[b]
-        return done(op, bits=wide, dst=rm, src=('r', reg))
-    if b in (0x33, 0x03, 0x2b, 0x3b, 0x8b):
-        _, reg, rm, p = modrm(img, p, rex)
-        op = {0x33: 'xor', 0x03: 'add', 0x2b: 'sub', 0x3b: 'cmp', 0x8b: 'mov'}[b]
-        return done(op, bits=wide, dst=('r', reg), src=rm)
+        if bits == 8 and not rex and (4 <= reg <= 7 or rm[0] == 'r' and 4 <= rm[1] <= 7):
+            raise Fault('high byte register')
+        if b in (0x86, 0x87):
+            return done('xchg', bits=bits, dst=rm, src=('r', reg))
+        if b in (0x88, 0x89):
+            return done('mov', bits=bits, dst=rm, src=('r', reg))
+        if b in (0x8a, 0x8b):
+            return done('mov', bits=bits, dst=('r', reg), src=rm)
+        if b in (0x84, 0x85):
+            return done('test', bits=bits, dst=rm, src=('r', reg))
+        op = ALU[b >> 3]
+        if b & 2:
+            return done(op, bits=bits, dst=('r', reg), src=rm)
+        return done(op, bits=bits, dst=rm, src=('r', reg))
+    if b < 0x40 and b & 7 in (4, 5):
+        bits = 8 if b & 7 == 4 else wide
+        n = 1 if bits == 8 else 2 if bits == 16 else 4
+        imm = int.from_bytes(img.window(p, n), 'little', signed=True)
+        p += n
+        return done(ALU[b >> 3], bits=bits, dst=('r', 0), imm=imm, src=('i',))
+    if b in (0xa8, 0xa9):
+        bits = 8 if b == 0xa8 else wide
+        n = 1 if bits == 8 else 2 if bits == 16 else 4
+        imm = int.from_bytes(img.window(p, n), 'little', signed=True)
+        p += n
+        return done('test', bits=bits, dst=('r', 0), imm=imm, src=('i',))
+    if b in (0x98, 0x99):
+        return done('cbw' if b == 0x98 else 'cwd', bits=wide)
+    if 0xb0 <= b <= 0xb7:
+        reg = (b & 7) | ((rex & 1) << 3)
+        if not rex and 4 <= reg <= 7:
+            raise Fault('high byte register')
+        imm = img.byte(p)
+        p += 1
+        return done('mov', bits=8, dst=('r', reg), imm=imm, src=('i',))
     if b == 0x63:
         _, reg, rm, p = modrm(img, p, rex)
-        return done('movsxd', bits=64, dst=('r', reg), src=rm)
+        return done('movsxd', bits=64 if rex & 8 else 32, dst=('r', reg), src=rm)
     if b == 0x8d:
         _, reg, rm, p = modrm(img, p, rex)
+        if rm[0] == 'r':
+            raise Fault('lea register operand')
         return done('lea', bits=wide, dst=('r', reg), src=rm)
     if b == 0x69:
         _, reg, rm, p = modrm(img, p, rex)
-        imm = struct.unpack('<i', img.window(p, 4))[0]
-        p += 4
+        n = 2 if wide == 16 else 4
+        imm = int.from_bytes(img.window(p, n), 'little', signed=True)
+        p += n
         return done('imul3', bits=wide, dst=('r', reg), src=rm, imm=imm)
-    if b in (0x81, 0x83):
+    if b in (0x80, 0x81, 0x83):
+        bits = 8 if b == 0x80 else wide
         _, sub, rm, p = modrm(img, p, rex)
         sub &= 7
-        if b == 0x83:
+        if bits == 8 and not rex and rm[0] == 'r' and 4 <= rm[1] <= 7:
+            raise Fault('high byte register')
+        if b in (0x80, 0x83):
             imm = struct.unpack('<b', bytes([img.byte(p)]))[0]
             p += 1
         else:
-            imm = struct.unpack('<i', img.window(p, 4))[0]
-            p += 4
-        return done(ALU[sub], bits=wide, dst=rm, imm=imm)
-    if b == 0xc1:
+            n = 2 if wide == 16 else 4
+            imm = int.from_bytes(img.window(p, n), 'little', signed=True)
+            p += n
+        return done(ALU[sub], bits=bits, dst=rm, imm=imm)
+    if b in (0xc0, 0xc1, 0xd0, 0xd1, 0xd2, 0xd3):
+        bits = 8 if not b & 1 else wide
         _, sub, rm, p = modrm(img, p, rex)
-        imm = img.byte(p)
-        p += 1
+        if bits == 8 and not rex and rm[0] == 'r' and 4 <= rm[1] <= 7:
+            raise Fault('high byte register')
+        if b in (0xc0, 0xc1):
+            imm = img.byte(p)
+            p += 1
+        elif b in (0xd0, 0xd1):
+            imm = 1
+        else:
+            imm = -1  # count in CL, resolved by the evaluator
         op = {4: 'shl', 5: 'shr', 7: 'sar'}.get(sub & 7)
         if op is None:
             raise Fault('unsupported shift form')
-        return done(op, bits=wide, dst=rm, imm=imm)
-    if b == 0xf6:
+        return done(op, bits=bits, dst=rm, imm=imm)
+    if b in (0xf6, 0xf7):
+        bits = 8 if b == 0xf6 else wide
+        _, sub, rm, p = modrm(img, p, rex)
+        if bits == 8 and not rex and rm[0] == 'r' and 4 <= rm[1] <= 7:
+            raise Fault('high byte register')
+        kind = sub & 7
+        if kind == 0:
+            n = 1 if bits == 8 else 2 if bits == 16 else 4
+            imm = int.from_bytes(img.window(p, n), 'little', signed=True)
+            p += n
+            return done('test', bits=bits, dst=rm, imm=imm, src=('i',))
+        op = {2: 'not', 3: 'neg', 4: 'mul', 5: 'imul1', 6: 'div', 7: 'idiv'}.get(kind)
+        if op is None:
+            raise Fault('unsupported group 3 form')
+        return done(op, bits=bits, dst=rm)
+    if b in (0xc6, 0xc7):
+        bits = 8 if b == 0xc6 else wide
         _, sub, rm, p = modrm(img, p, rex)
         if sub & 7 != 0:
-            raise Fault('unsupported f6 form')
-        imm = img.byte(p)
-        p += 1
-        return done('test8', bits=8, dst=rm, imm=imm)
-    if b == 0xc7:
+            raise Fault('unsupported mov imm form')
+        if bits == 8 and not rex and rm[0] == 'r' and 4 <= rm[1] <= 7:
+            raise Fault('high byte register')
+        n = 1 if bits == 8 else 2 if bits == 16 else 4
+        imm = int.from_bytes(img.window(p, n), 'little', signed=True)
+        p += n
+        return done('mov', bits=bits, dst=rm, imm=imm, src=('i',))
+    if b in (0xfe, 0xff):
+        bits = 8 if b == 0xfe else wide
+        _, sub, rm, p = modrm(img, p, rex)
+        kind = sub & 7
+        if bits == 8 and not rex and rm[0] == 'r' and 4 <= rm[1] <= 7:
+            raise Fault('high byte register')
+        if kind in (0, 1):
+            return done('inc' if kind == 0 else 'dec', bits=bits, dst=rm)
+        if b == 0xff and kind == 6:
+            return done('push', bits=stack, dst=rm)
+        if b == 0xff and kind in (2, 4):
+            return done('call' if kind == 2 else 'jmp', bits=64, dst=rm, src=('i',))
+        raise Fault('unsupported group 5 form')
+    if b in (0x68, 0x6a):
+        n = (2 if stack == 16 else 4) if b == 0x68 else 1
+        imm = int.from_bytes(img.window(p, n), 'little', signed=True)
+        p += n
+        return done('push', bits=stack, imm=imm, src=('i',))
+    if b == 0x8f:
         _, sub, rm, p = modrm(img, p, rex)
         if sub & 7 != 0:
-            raise Fault('unsupported c7 form')
-        imm = struct.unpack('<i', img.window(p, 4))[0]
-        p += 4
-        return done('mov', bits=wide, dst=rm, imm=imm, src=('i',))
+            raise Fault('unsupported pop form')
+        return done('pop', bits=stack, dst=rm)
+    if b == 0xc2:
+        imm = struct.unpack('<H', img.window(p, 2))[0]
+        p += 2
+        return done('ret', imm=imm)
     if 0xb8 <= b <= 0xbf:
         reg = (b - 0xb8) | ((rex & 1) << 3)
         if rex & 8:
             imm = struct.unpack('<Q', img.window(p, 8))[0]
             p += 8
+        elif wide == 16:
+            # 66 B8+rw takes an imm16, not an imm32
+            imm = struct.unpack('<H', img.window(p, 2))[0]
+            p += 2
         else:
             imm = struct.unpack('<I', img.window(p, 4))[0]
             p += 4
         return done('mov', bits=wide, dst=('r', reg), imm=imm, src=('i',))
     if 0x50 <= b <= 0x57:
-        return done('push', dst=('r', (b - 0x50) | ((rex & 1) << 3)))
+        return done('push', bits=stack, dst=('r', (b - 0x50) | ((rex & 1) << 3)))
     if 0x58 <= b <= 0x5f:
-        return done('pop', dst=('r', (b - 0x58) | ((rex & 1) << 3)))
+        return done('pop', bits=stack, dst=('r', (b - 0x58) | ((rex & 1) << 3)))
     if 0x70 <= b <= 0x7f:
         rel = struct.unpack('<b', bytes([img.byte(p)]))[0]
         p += 1
@@ -412,7 +516,7 @@ class Machine:
         self.lo, self.hi = lo, hi
         self.regs = [0] * 16
         self.regs[4] = STACK_TOP
-        self.flags = {'zf': 0, 'sf': 0, 'cf': 0, 'of': 0}
+        self.flags = {'zf': 0, 'sf': 0, 'cf': 0, 'of': 0, 'pf': 0}
         self.writes = {}
         self.fills = []
         self.trace = []
@@ -468,38 +572,40 @@ class Machine:
             elif bits == 32:
                 self.regs[f[1]] = v
             else:
-                self.regs[f[1]] = (self.regs[f[1]] & ~0xffff & M64) | v
+                self.regs[f[1]] = (self.regs[f[1]] & ~((1 << bits) - 1) & M64) | v
         elif f[0] == 'm':
             self.store(self.addr(f), bits // 8, v)
         else:
             raise Fault('bad destination')
 
-    def push(self, v):
-        self.regs[4] = (self.regs[4] - 8) & M64
-        self.store(self.regs[4], 8, v, record=False)
+    def push(self, v, width=8):
+        self.regs[4] = (self.regs[4] - width) & M64
+        self.store(self.regs[4], width, v, record=False)
 
-    def pop(self):
-        v = self.load(self.regs[4], 8)
-        self.regs[4] = (self.regs[4] + 8) & M64
+    def pop(self, width=8):
+        v = self.load(self.regs[4], width)
+        self.regs[4] = (self.regs[4] + width) & M64
         return v
 
     # flags -----------------------------------------------------------
     def set_logic(self, r, bits):
         r &= (1 << bits) - 1
-        self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=0, of=0)
+        self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=0, of=0,
+                          pf=1 - bin(r & 0xff).count('1') % 2)
 
     def set_add(self, a, b, bits, sub, carry_in=0):
         m = (1 << bits) - 1
         if sub:
-            r = (a - b) & m
-            cf = int(a < b)
+            r = (a - b - carry_in) & m
+            cf = int(a < b + carry_in)
             of = int(((a ^ b) & (a ^ r)) >> (bits - 1) & 1)
         else:
-            full = a + b
+            full = a + b + carry_in
             r = full & m
             cf = int(full > m)
             of = int((~(a ^ b) & (a ^ r)) >> (bits - 1) & 1)
-        self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=cf, of=of)
+        self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=cf, of=of,
+                          pf=1 - bin(r & 0xff).count('1') % 2)
         return r
 
     def cond(self, cc):
@@ -508,12 +614,13 @@ class Machine:
             'o': f['of'], 'no': 1 - f['of'], 'b': f['cf'], 'ae': 1 - f['cf'],
             'e': f['zf'], 'ne': 1 - f['zf'], 'be': f['cf'] | f['zf'],
             'a': 1 - (f['cf'] | f['zf']), 's': f['sf'], 'ns': 1 - f['sf'],
+            'p': f['pf'], 'np': 1 - f['pf'],
             'l': int(f['sf'] != f['of']), 'ge': int(f['sf'] == f['of']),
             'le': f['zf'] | int(f['sf'] != f['of']),
             'g': 1 - (f['zf'] | int(f['sf'] != f['of'])),
         }
         if cc not in table:
-            raise Fault('parity condition unsupported')
+            raise Fault('bad condition')
         return table[cc]
 
     # external calls ---------------------------------------------------
@@ -547,6 +654,65 @@ class Machine:
             raise Fault(f'unsupported import {name}')
 
     # execution -------------------------------------------------------
+    def step_muldiv(self, ins, nxt):
+        op, bits, r = ins.op, ins.bits, self.regs
+        mask = (1 << bits) - 1
+        src = self.read(ins.dst, bits)
+        if op in ('mul', 'imul1'):
+            a = r[0] & mask
+            if op == 'imul1':
+                sa = a - (1 << bits) if a >> (bits - 1) else a
+                sb = src - (1 << bits) if src >> (bits - 1) else src
+                full = sa * sb
+                ovf = not (-(1 << (bits - 1)) <= full < (1 << (bits - 1)))
+            else:
+                full = a * src
+                ovf = full >> bits != 0
+            if bits == 8:
+                self.write(('r', 0), 16, full)
+            else:
+                self.write(('r', 0), bits, full)
+                self.write(('r', 2), bits, full >> bits)
+            self.flags['cf'] = self.flags['of'] = int(ovf)
+            return nxt
+        if src == 0:
+            raise Fault('division by zero')
+        if bits == 8:
+            dividend = r[0] & 0xffff
+            if op == 'idiv':
+                dividend -= 1 << 16 if dividend >> 15 else 0
+                divisor = src - 256 if src >> 7 else src
+                q = abs(dividend) // abs(divisor)
+                if (dividend < 0) != (divisor < 0):
+                    q = -q
+                rem = dividend - q * divisor
+                if not -128 <= q < 128:
+                    raise Fault('division overflow')
+            else:
+                q, rem = divmod(dividend, src)
+                if q > 0xff:
+                    raise Fault('division overflow')
+            self.write(('r', 0), 16, ((rem & 0xff) << 8) | (q & 0xff))
+            return nxt
+        dividend = ((r[2] & mask) << bits) | (r[0] & mask)
+        if op == 'idiv':
+            if dividend >> (2 * bits - 1):
+                dividend -= 1 << (2 * bits)
+            divisor = src - (1 << bits) if src >> (bits - 1) else src
+            q = abs(dividend) // abs(divisor)
+            if (dividend < 0) != (divisor < 0):
+                q = -q
+            rem = dividend - q * divisor
+            if not (-(1 << (bits - 1)) <= q < (1 << (bits - 1))):
+                raise Fault('division overflow')
+        else:
+            q, rem = divmod(dividend, src)
+            if q > mask:
+                raise Fault('division overflow')
+        self.write(('r', 0), bits, q)
+        self.write(('r', 2), bits, rem)
+        return nxt
+
     def run(self, entry, args):
         order = [7, 6, 2, 1, 8, 9]
         for reg, v in zip(order, args):
@@ -577,7 +743,7 @@ class Machine:
             return nxt
         if op == 'int3':
             raise Fault('int3 reached')
-        if op in ('mov', 'xor', 'add', 'sub', 'cmp', 'test', 'and', 'or'):
+        if op in ('mov', 'xor', 'add', 'adc', 'sub', 'sbb', 'cmp', 'test', 'and', 'or'):
             if ins.src is not None and ins.src[0] == 'i':
                 src = ins.imm & mask
             elif ins.src is not None:
@@ -592,10 +758,12 @@ class Machine:
                 self.set_add(dst, src, bits, True)
             elif op == 'test':
                 self.set_logic(dst & src, bits)
-            elif op == 'sub':
-                self.write(ins.dst, bits, self.set_add(dst, src, bits, True))
-            elif op == 'add':
-                self.write(ins.dst, bits, self.set_add(dst, src, bits, False))
+            elif op in ('sub', 'sbb'):
+                carry = self.flags['cf'] if op == 'sbb' else 0
+                self.write(ins.dst, bits, self.set_add(dst, src, bits, True, carry))
+            elif op in ('add', 'adc'):
+                carry = self.flags['cf'] if op == 'adc' else 0
+                self.write(ins.dst, bits, self.set_add(dst, src, bits, False, carry))
             else:
                 res = {'xor': dst ^ src, 'and': dst & src, 'or': dst | src}[op]
                 self.set_logic(res, bits)
@@ -606,8 +774,49 @@ class Machine:
             return nxt
         if op == 'movsxd':
             v = self.read(ins.src, 32)
-            self.write(ins.dst, 64, s32(v))
+            self.write(ins.dst, bits, s32(v))
             return nxt
+        if op in ('movzx', 'movsx'):
+            v = self.read(ins.src, ins.imm)
+            if op == 'movsx' and v >> (ins.imm - 1) & 1:
+                v -= 1 << ins.imm
+            self.write(ins.dst, bits, v)
+            return nxt
+        if op == 'setcc':
+            self.write(ins.dst, 8, int(bool(self.cond(ins.cc))))
+            return nxt
+        if op == 'xchg':
+            a, b = self.read(ins.dst, bits), self.read(ins.src, bits)
+            self.write(ins.dst, bits, b)
+            self.write(ins.src, bits, a)
+            return nxt
+        if op == 'cbw':
+            src = bits // 2
+            v = r[0] & ((1 << src) - 1)
+            if v >> (src - 1) & 1:
+                v -= 1 << src
+            self.write(('r', 0), bits, v)
+            return nxt
+        if op == 'cwd':
+            self.write(('r', 2), bits, mask if r[0] >> (bits - 1) & 1 else 0)
+            return nxt
+        if op in ('inc', 'dec'):
+            cf = self.flags['cf']
+            v = self.set_add(self.read(ins.dst, bits), 1, bits, op == 'dec')
+            self.flags['cf'] = cf
+            self.write(ins.dst, bits, v)
+            return nxt
+        if op in ('not', 'neg'):
+            v = self.read(ins.dst, bits)
+            if op == 'not':
+                self.write(ins.dst, bits, ~v)
+            else:
+                res = self.set_add(0, v, bits, True)
+                self.flags['cf'] = int(v != 0)
+                self.write(ins.dst, bits, res)
+            return nxt
+        if op in ('mul', 'imul1', 'div', 'idiv'):
+            return self.step_muldiv(ins, nxt)
         if op == 'lea':
             self.write(ins.dst, bits, self.addr(ins.src))
             return nxt
@@ -625,7 +834,7 @@ class Machine:
             return nxt
         if op in ('shl', 'shr', 'sar'):
             v = self.read(ins.dst, bits)
-            n = ins.imm & (0x3f if bits == 64 else 0x1f)
+            n = (r[1] if ins.imm < 0 else ins.imm) & (0x3f if bits == 64 else 0x1f)
             if op == 'shl':
                 res = (v << n) & mask
             elif op == 'shr':
@@ -635,6 +844,20 @@ class Machine:
                 res = (sv >> n) & mask
             if n:
                 self.set_logic(res, bits)
+                if op == 'shl':
+                    cf = bool(v >> (bits - n) & 1) if n <= bits else False
+                elif n <= bits:
+                    cf = bool(v >> (n - 1) & 1)
+                else:
+                    cf = op == 'sar' and bool(v >> (bits - 1) & 1)
+                self.flags['cf'] = int(cf)
+                if n == 1:
+                    if op == 'shl':
+                        self.flags['of'] = int(bool(res >> (bits - 1) & 1) != cf)
+                    elif op == 'shr':
+                        self.flags['of'] = int(bool(v >> (bits - 1) & 1))
+                    else:
+                        self.flags['of'] = 0
             self.write(ins.dst, bits, res)
             return nxt
         if op == 'cmov':
@@ -646,17 +869,24 @@ class Machine:
         if op == 'jcc':
             return ins.imm if self.cond(ins.cc) else nxt
         if op == 'jmp':
-            return ins.imm
+            return self.read(ins.dst, 64) if ins.dst is not None else ins.imm
         if op == 'call':
             self.push(nxt)
-            return ins.imm
+            return self.read(ins.dst, 64) if ins.dst is not None else ins.imm
         if op == 'ret':
-            return self.pop()
+            target = self.pop()
+            r[4] = (r[4] + ins.imm) & M64
+            return target
         if op == 'push':
-            self.push(r[ins.dst[1]])
+            # Read before rsp moves: push rsp pushes the old rsp.
+            value = ins.imm if ins.src is not None and ins.src[0] == 'i' \
+                else self.read(ins.dst, bits)
+            self.push(value, bits // 8)
             return nxt
         if op == 'pop':
-            r[ins.dst[1]] = self.pop()
+            # Write after rsp moves: pop rsp ends with the popped
+            # value, and an rsp-based destination uses the new rsp.
+            self.write(ins.dst, bits, self.pop(bits // 8))
             return nxt
         raise Fault(f'unimplemented operation {op}')
 

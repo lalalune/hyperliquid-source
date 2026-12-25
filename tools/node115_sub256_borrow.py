@@ -52,7 +52,7 @@ def sha(data):
 def file_offset(secs, va, size):
     require(size >= 0, 'negative read size')
     matches = [s['offset'] + va - s['address'] for s in secs
-               if s['type'] != 8 and s['address'] <= va
+               if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
                and va + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'ambiguous or unmapped VA interval')
     return matches[0]

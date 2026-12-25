@@ -3,9 +3,12 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import unfilled  # noqa: E402
 PACKET = ROOT / 'research/work-items/RE-010-node115-vote-global-check-number'
 spec = importlib.util.spec_from_file_location('vote_global_check_number', PACKET / 'verify.py')
 packet = importlib.util.module_from_spec(spec)
@@ -57,7 +60,9 @@ class CheckNumber(unittest.TestCase):
 
     def test_windows_come_from_the_records(self):
         shard = json.loads(packet.SHARD.read_text())['windows']
-        mine = {w['start']: w for w in shard if w['source']['path'].startswith(packet.REL + '/')}
+        starts = {r['start'] for r in self.records}
+        rows = [unfilled(w) for w in shard if w['start'] in starts]
+        mine = {w['start']: w for w in rows if w['source']['path'].startswith(packet.REL + '/')}
         self.assertEqual(set(mine), {r['start'] for r in self.records})
         for record in self.records:
             window = mine[record['start']]

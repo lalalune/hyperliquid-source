@@ -1,0 +1,33 @@
+research/work-items/RE-004-i3913-b-segments/README.md: OK
+research/work-items/RE-004-i3913-b-segments/records.json: OK
+research/work-items/RE-004-i3913-b-segments/source.hex: OK
+research/work-items/RE-004-i3913-b-segments/verify.py: OK
+research/work-items/RE-004-i3913-b-segments/offline.log: OK
+src/node115-fees/segments/Cargo.lock: OK
+src/node115-fees/segments/Cargo.toml: OK
+src/node115-fees/segments/src/lib.rs: OK
+src/node115-fees/segments/src/main.rs: OK
+tests/test_fees_i3913_b_segments_115.py: OK
+research/byte-windows/fees-b-segments.json: OK
+6e04f738f767eb36441daf4b3003e3ca102f249978c9f4689af832928c19d5e7  research/work-items/RE-004-i3913-b-segments/verify.py
+6e04f738f767eb36441daf4b3003e3ca102f249978c9f4689af832928c19d5e7  <repo>/work/fee-pair-Ue0FBaWO/research/work-items/RE-004-i3913-b-segments/verify.py
+orig --build exit 1
+    Finished `release` profile [optimized] target(s) in 2m 18s
+Traceback (most recent call last):
+  File "<repo>/research/work-items/RE-004-i3913-b-segments/verify.py", line 140, in <module>
+    main()
+  File "<repo>/research/work-items/RE-004-i3913-b-segments/verify.py", line 132, in main
+    require(build() == (body, rows), "live object drift")
+  File "<repo>/tools/byte_progress.py", line 19, in require
+    raise ValueError(message)
+ValueError: live object drift
+ext --build exit 1
+    Finished `release` profile [optimized] target(s) in 3m 44s
+Traceback (most recent call last):
+  File "<repo>/work/fee-pair-Ue0FBaWO/research/work-items/RE-004-i3913-b-segments/verify.py", line 140, in <module>
+    main()
+  File "<repo>/work/fee-pair-Ue0FBaWO/research/work-items/RE-004-i3913-b-segments/verify.py", line 132, in main
+    require(build() == (body, rows), "live object drift")
+  File "<repo>/work/fee-pair-Ue0FBaWO/tools/byte_progress.py", line 19, in require
+    raise ValueError(message)
+ValueError: live object drift

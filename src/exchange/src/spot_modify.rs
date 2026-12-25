@@ -9,7 +9,8 @@
 //! (`0x58e1f40`), and the new order is placed through `0x5af0be0` ->
 //! `0x5591ce0` -> `0x5af3990` -> `0x58fe4d0`, whose journal is settled
 //! (`0x593cad0`: fee credits and entry notionals). A failed placement leaves
-//! the old order removed.
+//! the old order removed. The new order carries the builder of the old one
+//! (RE-006-i3915-spot-builder-orders).
 use crate::{
     orchestrator::Exchange,
     perp_modify::{ModifyTarget, MODIFY_NOT_ALLOWED, MODIFY_NOT_FOUND, MODIFY_NOT_PLACED},
@@ -17,11 +18,11 @@ use crate::{
     spot_fill_events::SpotPlacement,
     spot_orders::SpotOrder,
     spot_preprocess::SpotCancellation,
-    spot_remainder::SpotExecutionContext,
     trading::{OrderContext, OrderError, PreparedType},
     Address,
 };
 use action_dispatch::accounts::AccountState;
+use action_wire::user::orders::Builder;
 use node115_assets::OverflowSink;
 use std::collections::BTreeMap;
 
@@ -34,7 +35,8 @@ const REPLACED: u8 = 2;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum SpotModifyError {
-    /// Raised before the lookup: the conversion of the new order failed.
+    /// Raised before the lookup: the conversion of the new order failed, or
+    /// it is a trigger order (`0x104`).
     Order(OrderError),
     NotFound,
     NotAllowed,
@@ -44,7 +46,7 @@ pub enum SpotModifyError {
     Placement(OrderError),
     /// The removal of a found order failed. Not reached by #115 state.
     Cancel(OrderError),
-    /// Linked orders, builder fees and trigger orders are not reconstructed.
+    /// Linked orders are not reconstructed.
     Unsupported(&'static str),
 }
 
@@ -79,10 +81,13 @@ impl Exchange {
         order: &mut SpotOrder,
         always: bool,
     ) -> Result<Option<u64>, SpotModifyError> {
+        // 0x555d81a, before the lookup: the reply is 0x104 whatever the order
+        // ID names. Placement refuses the same (0x2d40ae0), so a spot book
+        // never holds a trigger order (RE-006-i3915-spot-trigger-modify).
         if matches!(order.order_type, PreparedType::Trigger { .. }) {
-            return Err(SpotModifyError::Unsupported(
-                "trigger orders are not implemented",
-            ));
+            return Err(SpotModifyError::Order(OrderError::UnsupportedSpot(
+                "Placing trigger orders",
+            )));
         }
         let book = self.spot_orders.books.get(&order.asset);
         let old = book.and_then(|book| match target {
@@ -101,11 +106,6 @@ impl Exchange {
                 "modifying a linked order is not implemented",
             ));
         }
-        if old.builder.is_some() {
-            return Err(SpotModifyError::Unsupported(
-                "builder fees on orders are not implemented",
-            ));
-        }
         if old.side != order.side || old.reduce_only != order.reduce_only {
             return Err(SpotModifyError::NotAllowed);
         }
@@ -121,7 +121,8 @@ impl Exchange {
 
     /// `modify` of one resting spot order: convert the 56-byte row, find and
     /// check the old order, remove it with reason 2, place the new one with a
-    /// priority bid of 0 and settle its journal.
+    /// priority bid of 0 and settle its journal. `maker_builders` holds the
+    /// builders of the resting orders.
     pub fn modify_spot_limit(
         &mut self,
         target: ModifyTarget,
@@ -129,17 +130,13 @@ impl Exchange {
         always: bool,
         context: &OrderContext,
         accounts: &mut AccountState,
+        maker_builders: &mut BTreeMap<u64, Builder>,
         sink: &mut impl OverflowSink,
     ) -> Result<SpotModified, SpotModifyError> {
         let user = context.user;
         let mut order = self
             .prepare_spot_order(row, context, accounts)
             .map_err(SpotModifyError::Order)?;
-        if matches!(order.order_type, PreparedType::Trigger { .. }) {
-            return Err(SpotModifyError::Unsupported(
-                "trigger orders are not implemented",
-            ));
-        }
         let old = self.spot_modify_target(&user, target, &mut order, always)?;
         if let Some(oid) = old {
             let request = SpotCancellation {
@@ -151,26 +148,16 @@ impl Exchange {
             self.cancel_spot_order(accounts, request, context.now, sink)
                 .map_err(SpotModifyError::Cancel)?;
         }
+        let builder = old.and_then(|oid| maker_builders.remove(&oid));
         let request = PlacementRequest {
             index: 0,
             user,
             order: &order,
-            builder: None,
+            builder: builder.as_ref(),
             bid: 0,
         };
-        let builders = BTreeMap::new();
         let mut placement = self
-            .place_spot_limit(
-                &request,
-                context,
-                SpotExecutionContext {
-                    accounts,
-                    mode: 0,
-                    maker_builders: &builders,
-                },
-                false,
-                sink,
-            )
+            .place_spot_order(&request, context, accounts, maker_builders, 0, false, sink)
             .map_err(SpotModifyError::Placement)?;
         self.settle_spot_events(accounts, &mut placement, 0, sink)
             .map_err(SpotModifyError::Placement)?;

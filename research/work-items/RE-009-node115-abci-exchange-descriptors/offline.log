@@ -1,0 +1,299 @@
+RE-009 #3923. Offline Linux x86-64. Reference 7f21f18d2f99514a8d8d5c84635931ecb883bada
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+13.3.0
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+rustfmt +1.95.0 --edition 2021 --check research/work-items/RE-009-node115-abci-exchange-descriptors/layout.rs
+python3 -B research/work-items/RE-009-node115-abci-exchange-descriptors/check_descriptors.py --rebuild
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2b7f5b0 4668 raw 4476 outside 4476 fields 48 tables 45 placed 4668 unwind equal
+0x54423c0 4612 raw 4430 outside 4428 fields 46 tables 45 placed 4612 unwind equal
+warning: creating a shared reference to mutable static
+   --> ./src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> ./src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+  --> ./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> ./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+warning: variants `Children` and `Leaf` are never constructed
+ --> ../../../src/node115-db/checkpoint-hash/dispatch.rs:5:5
+  |
+4 | pub enum Branch<T> {
+  |          ------ variants in this enum
+5 |     Children(Vec<Option<Branch<T>>>),
+  |     ^^^^^^^^
+6 |     Leaf(Box<T>),
+  |     ^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Reserved0`, `NotChildren`, `Reserved2`, and `Count` are never constructed
+  --> ../../../src/node115-db/checkpoint-hash/dispatch.rs:11:5
+   |
+10 | pub enum Failure {
+   |          ------- variants in this enum
+11 |     Reserved0,
+   |     ^^^^^^^^^
+12 |     NotChildren,
+   |     ^^^^^^^^^^^
+13 |     Reserved2,
+   |     ^^^^^^^^^
+14 |     Count,
+   |     ^^^^^
+
+warning: `storage-parallel` (bin "storage-parallel") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.05s
+opt 0 59 projections, distinct types 45 observed drops 28
+opt 3 59 projections, distinct types 45 observed drops 28
+compiler rustc +1.95.0 --edition=2021 --crate-name=launch -Coverflow-checks=yes --crate-type=bin -O -Clto=thin -Cllvm-args=-threads=1 -Csave-temps -Clink-arg=-Wl,--emit-relocs -Ccodegen-units=16 -Cllvm-args=-import-instr-limit=1250
+0x2b7f5b0 45 ET_REL and linked tables 118 method slots, table bytes 31909a9073f03b948180fa0bd12a8e06698cc795b4f7f3ddcc6974777b1277f3
+compiler rustc +1.95.0 --edition=2021 --crate-name=launch -Coverflow-checks=yes --crate-type=bin -O -Clto=thin -Cllvm-args=-threads=1 -Csave-temps -Clink-arg=-Wl,--emit-relocs -Ccodegen-units=16 -Cllvm-args=-import-instr-limit=185
+0x54423c0 45 ET_REL and linked tables 118 method slots, table bytes 31909a9073f03b948180fa0bd12a8e06698cc795b4f7f3ddcc6974777b1277f3
+rejected tag 2 raw table equal True reason method positions mutant launcher 4668 bdf64d7761d5f73b650c1f4e8b93bdce4031f5239467abebb0fb818e1b5e48e2
+rejected tag 5 raw table equal False reason source vtable layout mutant launcher 4668 bdf64d7761d5f73b650c1f4e8b93bdce4031f5239467abebb0fb818e1b5e48e2
+native pairs {('visit', 'same address'): 27, ('create', 'same address'): 27, ('drop', 'operand differences'): 23, ('visit', 'operand differences'): 18, ('create', 'operand differences'): 18, ('drop', 'unequal length'): 5}
+tables.bin 3600 900c2dd5d30c456ad5490e136e61d86368649c22740c906b7dadda503bad2761
+records.json 190234 9f6c2d4a2758eb4b793f3058f35fbddb4e7f436b397e77f48888e6a8e2416d34
+abci-exchange-descriptors.json 105558 539a905b43c34b2034c7a33bfc3afae94f250f7cc9fde209af91a2c96bbdbadd
+verified 90 kept 86 code sites 89 methods 228 drop 56
+bytes 3440
+raw_equal_bytes 3440
+relocation_bytes 1824
+equal_non_relocation_bytes 1616
+python3 -B research/work-items/RE-009-node115-abci-exchange-descriptors/check_descriptors.py --rebuild --deps work/build/release/deps
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2b7f5b0 4668 raw 4476 outside 4476 fields 48 tables 45 placed 4668 unwind equal
+0x54423c0 4612 raw 4430 outside 4428 fields 46 tables 45 placed 4612 unwind equal
+opt 0 59 projections, distinct types 45 observed drops 28
+opt 3 59 projections, distinct types 45 observed drops 28
+compiler rustc +1.95.0 --edition=2021 --crate-name=launch -Coverflow-checks=yes --crate-type=bin -O -Clto=thin -Cllvm-args=-threads=1 -Csave-temps -Clink-arg=-Wl,--emit-relocs -Ccodegen-units=16 -Cllvm-args=-import-instr-limit=1250
+0x2b7f5b0 45 ET_REL and linked tables 118 method slots, table bytes 31909a9073f03b948180fa0bd12a8e06698cc795b4f7f3ddcc6974777b1277f3
+compiler rustc +1.95.0 --edition=2021 --crate-name=launch -Coverflow-checks=yes --crate-type=bin -O -Clto=thin -Cllvm-args=-threads=1 -Csave-temps -Clink-arg=-Wl,--emit-relocs -Ccodegen-units=16 -Cllvm-args=-import-instr-limit=185
+0x54423c0 45 ET_REL and linked tables 118 method slots, table bytes 31909a9073f03b948180fa0bd12a8e06698cc795b4f7f3ddcc6974777b1277f3
+rejected tag 2 raw table equal True reason method positions mutant launcher 4668 bdf64d7761d5f73b650c1f4e8b93bdce4031f5239467abebb0fb818e1b5e48e2
+rejected tag 5 raw table equal False reason source vtable layout mutant launcher 4668 bdf64d7761d5f73b650c1f4e8b93bdce4031f5239467abebb0fb818e1b5e48e2
+native pairs {('visit', 'same address'): 27, ('create', 'same address'): 27, ('drop', 'operand differences'): 23, ('visit', 'operand differences'): 18, ('create', 'operand differences'): 18, ('drop', 'unequal length'): 5}
+tables.bin 3600 900c2dd5d30c456ad5490e136e61d86368649c22740c906b7dadda503bad2761
+records.json 190234 9f6c2d4a2758eb4b793f3058f35fbddb4e7f436b397e77f48888e6a8e2416d34
+abci-exchange-descriptors.json 105558 539a905b43c34b2034c7a33bfc3afae94f250f7cc9fde209af91a2c96bbdbadd
+verified 90 kept 86 code sites 89 methods 228 drop 56
+bytes 3440
+raw_equal_bytes 3440
+relocation_bytes 1824
+equal_non_relocation_bytes 1616
+python3 -B research/work-items/RE-009-node115-abci-exchange-descriptors/check_descriptors.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2b7f5b0 4668 raw 4476 outside 4476 fields 48 tables 45 placed 4668 unwind equal
+0x54423c0 4612 raw 4430 outside 4428 fields 46 tables 45 placed 4612 unwind equal
+native pairs {('visit', 'same address'): 27, ('create', 'same address'): 27, ('drop', 'operand differences'): 23, ('visit', 'operand differences'): 18, ('create', 'operand differences'): 18, ('drop', 'unequal length'): 5}
+tables.bin 3600 900c2dd5d30c456ad5490e136e61d86368649c22740c906b7dadda503bad2761
+records.json 190234 9f6c2d4a2758eb4b793f3058f35fbddb4e7f436b397e77f48888e6a8e2416d34
+abci-exchange-descriptors.json 105558 539a905b43c34b2034c7a33bfc3afae94f250f7cc9fde209af91a2c96bbdbadd
+verified 90 kept 86 code sites 89 methods 228 drop 56
+bytes 3440
+raw_equal_bytes 3440
+relocation_bytes 1824
+equal_non_relocation_bytes 1616
+python3 -B -m unittest discover -s tests -p test_abci_exchange_descriptors_115.py -v
+test_corrupt_data_and_rebindings (test_abci_exchange_descriptors_115.ExchangeDescriptors.test_corrupt_data_and_rebindings) ... ok
+test_ownership_and_constructor_visit_drop (test_abci_exchange_descriptors_115.ExchangeDescriptors.test_ownership_and_constructor_visit_drop) ... ok
+test_shard_and_all_records (test_abci_exchange_descriptors_115.ExchangeDescriptors.test_shard_and_all_records) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.163s
+
+OK
+
+Registry reconciliation for RE-009 #3923. Historical output above includes the superseded shard.
+Private Linux x86-64 lane. Shared base 3ec973d625a1aced38545d4d46000651ed099323.
+Registry, Visit evidence and referring-copy evidence from 6ee2faf6a2b574824d7c5a9752e6321c7ac8287b.
+Static node reads only. Independent probes run on one CPU.
+Linux x86_64
+taskset -c 7 nice -n 19 rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+taskset -c 7 nice -n 19 cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+taskset -c 7 nice -n 19 gcc-13 -dumpfullversion
+13.3.0
+taskset -c 7 nice -n 19 python3 -B -c import\ sys\,capstone\,elftools\;\ print\(sys.version.split\(\)\[0\]\,\ capstone.__version__\,\ elftools.__version__\)
+3.12.3 5.0.7 0.32
+taskset -c 7 nice -n 19 rustfmt +1.95.0 --edition 2021 --check research/work-items/RE-009-node115-abci-exchange-descriptors/layout.rs
+Dependency build (offline, prior to verification)
+taskset -c 7 nice -n 19 cargo +1.95.0 build --offline --locked --release -j1 --manifest-path research/work-items/RE-009-i3910-b-root-dispatch/Cargo.toml --target-dir work/exchange-launch
+    Finished `release` profile [optimized] target(s) in 4m 10s
+d182c968336efa2ed9e4d1399c73e3ed18f84dfc1c941b5f7ffe89ef9e0dfbb9  research/work-items/RE-009-i3910-b-root-dispatch/Cargo.lock
+38568ddcea6c10d2bfbc7bce9c798a09f1c4754e60b05e71c68c03ea3c32d541  research/work-items/RE-009-node115-abci-exchange-descriptors/check_descriptors.py
+65dea97a1a54a601df2ba81fd86656a2ea5584eb2af2d8c634f4c77d04d53abf  tests/test_abci_exchange_descriptors_115.py
+f6b28791557d1c4a6653552667180114438bb019783e07d49f4d0c01cda16418  research/work-items/RE-009-node115-abci-exchange-descriptors/layout.rs
+9f6c2d4a2758eb4b793f3058f35fbddb4e7f436b397e77f48888e6a8e2416d34  research/work-items/RE-009-node115-abci-exchange-descriptors/records.json
+900c2dd5d30c456ad5490e136e61d86368649c22740c906b7dadda503bad2761  research/work-items/RE-009-node115-abci-exchange-descriptors/tables.bin
+e183f739f02cdc611b2e82120f579d9e081217e090da4cf16df32d2c983bf40c  research/data-windows.json
+d411afd8edaea3249bccc4d8e40573e6a16dcadfe332e24e968dd6b2ee15b66f  research/data-windows/abci-locus-parallel.json
+22b2ba9529167617481a103fa20606cb653f7bf32466ad96ed3e114778513145  research/data-windows/fp-abci-root-leaf-copies.json
+9bb5144d14e5421ddeb61b33f62e5c996a10cbc52aa8af2bae4345e2975d6d49  research/data-windows/fp-abci-visit-descriptors.json
+af687c9ce5052a329f26cce571e99bec3a1798636227acdf2fbca17dbbac7bcb  research/work-items/RE-009-node115-abci-visit-descriptors/model.bin
+32f03aa2c7d5ad1418e42117350a3508553f24b17881ac3f7644a32deb2f8707  research/work-items/RE-009-node115-abci-visit-descriptors/model.json
+fe2558227423dbde1fb69839672aa1b0c0476a67790834ece48f379534de469d  research/work-items/RE-009-node115-abci-visit-descriptors/candidates.json
+1f5488ca101ff27aef3209174bd24439e5a8fcccda083b0714698d2fe766ba43  research/work-items/RE-009-node115-abci-visit-descriptors/crate/src/lib.rs
+7becfab162bc3a8192be946fb0ff15d53d4153a57b56da7bd01909af67c03dcb  research/work-items/RE-009-node115-abci-locus-parallel/tables.bin
+f8ca63bafbad22bbfeeffd87dc54319e62685df5779ade4694db693c59b2d2cf  research/work-items/RE-009-node115-abci-locus-parallel/records.json
+26ce19db9ddfb1148d7d476e09e36f8d0b7b3e73302e819631a0405de31590d9  research/work-items/RE-009-node115-abci-root-leaf-lists/probe.bin
+b6805d8c7578d81dee464aa94f63d390d5c7b223861b53905d11642242b0cb8f  research/work-items/RE-009-node115-abci-root-leaf-lists/copies.json
+Independent read-only rebuild of the Visit source crate (published object hash).
+taskset -c 7 nice -n 19 rustc +1.95.0 --edition 2021 --crate-type lib --crate-name visitdesc --emit obj --target x86_64-unknown-linux-gnu -C opt-level=3 -C codegen-units=1 -C panic=abort -o work/visit-model.o research/work-items/RE-009-node115-abci-visit-descriptors/crate/src/lib.rs
+taskset -c 7 nice -n 19 sha256sum work/visit-model.o
+e984f7ca27b43ae80843bb3de402ca3e79cb89bb8e1197ae6c5f74431cab2391  work/visit-model.o
+taskset -c 7 nice -n 19 sha256sum -c -
+work/visit-model.o: OK
+taskset -c 7 nice -n 19 python3 -B research/work-items/RE-009-node115-abci-exchange-descriptors/check_descriptors.py --rebuild --deps work/exchange-launch/release/deps
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2b7f5b0 4668 raw 4476 outside 4476 fields 48 tables 45 placed 4668 unwind equal
+0x54423c0 4612 raw 4430 outside 4428 fields 46 tables 45 placed 4612 unwind equal
+opt 0 59 projections, distinct types 45 observed drops 28
+opt 3 59 projections, distinct types 45 observed drops 28
+compiler rustc +1.95.0 --edition=2021 --crate-name=launch -Coverflow-checks=yes --crate-type=bin -O -Clto=thin -Cllvm-args=-threads=1 -Csave-temps -Clink-arg=-Wl,--emit-relocs -Ccodegen-units=16 -Cllvm-args=-import-instr-limit=1250
+0x2b7f5b0 45 ET_REL and linked tables 118 method slots, table bytes 31909a9073f03b948180fa0bd12a8e06698cc795b4f7f3ddcc6974777b1277f3
+compiler rustc +1.95.0 --edition=2021 --crate-name=launch -Coverflow-checks=yes --crate-type=bin -O -Clto=thin -Cllvm-args=-threads=1 -Csave-temps -Clink-arg=-Wl,--emit-relocs -Ccodegen-units=16 -Cllvm-args=-import-instr-limit=185
+0x54423c0 45 ET_REL and linked tables 118 method slots, table bytes 31909a9073f03b948180fa0bd12a8e06698cc795b4f7f3ddcc6974777b1277f3
+rejected tag 2 raw table equal True reason method positions mutant launcher 4668 bdf64d7761d5f73b650c1f4e8b93bdce4031f5239467abebb0fb818e1b5e48e2
+rejected tag 5 raw table equal False reason source vtable layout mutant launcher 4668 bdf64d7761d5f73b650c1f4e8b93bdce4031f5239467abebb0fb818e1b5e48e2
+native pairs {('visit', 'same address'): 27, ('create', 'same address'): 27, ('drop', 'operand differences'): 23, ('visit', 'operand differences'): 18, ('create', 'operand differences'): 18, ('drop', 'unequal length'): 5}
+Visit candidates fe2558227423dbde1fb69839672aa1b0c0476a67790834ece48f379534de469d model 32f03aa2c7d5ad1418e42117350a3508553f24b17881ac3f7644a32deb2f8707
+all owners 90 tables 27 layouts 93 code sites 236 RELATIVE fields 56 drop
+bytes 3600
+raw_equal_bytes 3600
+relocation_bytes 1888
+equal_non_relocation_bytes 1712
+Visit 86 tables 26 layouts 89 code sites 228 RELATIVE fields 56 drop
+bytes 3440
+raw_equal_bytes 3440
+relocation_bytes 1824
+equal_non_relocation_bytes 1616
+existing owners: Visit 86, Locus 2, leaf copies 2. New registrations: 0.
+tables.bin 3600 900c2dd5d30c456ad5490e136e61d86368649c22740c906b7dadda503bad2761
+records.json 190234 9f6c2d4a2758eb4b793f3058f35fbddb4e7f436b397e77f48888e6a8e2416d34
+taskset -c 7 nice -n 19 python3 -B research/work-items/RE-009-node115-abci-exchange-descriptors/check_descriptors.py --write --deps work/exchange-launch/release/deps
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2b7f5b0 4668 raw 4476 outside 4476 fields 48 tables 45 placed 4668 unwind equal
+0x54423c0 4612 raw 4430 outside 4428 fields 46 tables 45 placed 4612 unwind equal
+opt 0 59 projections, distinct types 45 observed drops 28
+opt 3 59 projections, distinct types 45 observed drops 28
+compiler rustc +1.95.0 --edition=2021 --crate-name=launch -Coverflow-checks=yes --crate-type=bin -O -Clto=thin -Cllvm-args=-threads=1 -Csave-temps -Clink-arg=-Wl,--emit-relocs -Ccodegen-units=16 -Cllvm-args=-import-instr-limit=1250
+0x2b7f5b0 45 ET_REL and linked tables 118 method slots, table bytes 31909a9073f03b948180fa0bd12a8e06698cc795b4f7f3ddcc6974777b1277f3
+compiler rustc +1.95.0 --edition=2021 --crate-name=launch -Coverflow-checks=yes --crate-type=bin -O -Clto=thin -Cllvm-args=-threads=1 -Csave-temps -Clink-arg=-Wl,--emit-relocs -Ccodegen-units=16 -Cllvm-args=-import-instr-limit=185
+0x54423c0 45 ET_REL and linked tables 118 method slots, table bytes 31909a9073f03b948180fa0bd12a8e06698cc795b4f7f3ddcc6974777b1277f3
+rejected tag 2 raw table equal True reason method positions mutant launcher 4668 bdf64d7761d5f73b650c1f4e8b93bdce4031f5239467abebb0fb818e1b5e48e2
+rejected tag 5 raw table equal False reason source vtable layout mutant launcher 4668 bdf64d7761d5f73b650c1f4e8b93bdce4031f5239467abebb0fb818e1b5e48e2
+native pairs {('visit', 'same address'): 27, ('create', 'same address'): 27, ('drop', 'operand differences'): 23, ('visit', 'operand differences'): 18, ('create', 'operand differences'): 18, ('drop', 'unequal length'): 5}
+Visit candidates fe2558227423dbde1fb69839672aa1b0c0476a67790834ece48f379534de469d model 32f03aa2c7d5ad1418e42117350a3508553f24b17881ac3f7644a32deb2f8707
+all owners 90 tables 27 layouts 93 code sites 236 RELATIVE fields 56 drop
+bytes 3600
+raw_equal_bytes 3600
+relocation_bytes 1888
+equal_non_relocation_bytes 1712
+Visit 86 tables 26 layouts 89 code sites 228 RELATIVE fields 56 drop
+bytes 3440
+raw_equal_bytes 3440
+relocation_bytes 1824
+equal_non_relocation_bytes 1616
+existing owners: Visit 86, Locus 2, leaf copies 2. New registrations: 0.
+tables.bin 3600 900c2dd5d30c456ad5490e136e61d86368649c22740c906b7dadda503bad2761
+records.json 190234 9f6c2d4a2758eb4b793f3058f35fbddb4e7f436b397e77f48888e6a8e2416d34
+taskset -c 7 nice -n 19 sha256sum -c work/before.sha256
+research/work-items/RE-009-node115-abci-exchange-descriptors/records.json: OK
+research/work-items/RE-009-node115-abci-exchange-descriptors/tables.bin: OK
+research/data-windows.json: OK
+research/data-windows/abci-locus-parallel.json: OK
+research/data-windows/fp-abci-root-leaf-copies.json: OK
+research/data-windows/fp-abci-visit-descriptors.json: OK
+research/work-items/RE-009-node115-abci-visit-descriptors/model.bin: OK
+research/work-items/RE-009-node115-abci-visit-descriptors/model.json: OK
+research/work-items/RE-009-node115-abci-visit-descriptors/candidates.json: OK
+research/work-items/RE-009-node115-abci-visit-descriptors/crate/src/lib.rs: OK
+research/work-items/RE-009-node115-abci-locus-parallel/tables.bin: OK
+research/work-items/RE-009-node115-abci-locus-parallel/records.json: OK
+research/work-items/RE-009-node115-abci-root-leaf-lists/probe.bin: OK
+research/work-items/RE-009-node115-abci-root-leaf-lists/copies.json: OK
+No duplicate shard created. Registry, published sources, evidence and both regenerated outputs unchanged.
+taskset -c 7 nice -n 19 python3 -B research/work-items/RE-009-node115-abci-exchange-descriptors/check_descriptors.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2b7f5b0 4668 raw 4476 outside 4476 fields 48 tables 45 placed 4668 unwind equal
+0x54423c0 4612 raw 4430 outside 4428 fields 46 tables 45 placed 4612 unwind equal
+native pairs {('visit', 'same address'): 27, ('create', 'same address'): 27, ('drop', 'operand differences'): 23, ('visit', 'operand differences'): 18, ('create', 'operand differences'): 18, ('drop', 'unequal length'): 5}
+Visit candidates fe2558227423dbde1fb69839672aa1b0c0476a67790834ece48f379534de469d model 32f03aa2c7d5ad1418e42117350a3508553f24b17881ac3f7644a32deb2f8707
+all owners 90 tables 27 layouts 93 code sites 236 RELATIVE fields 56 drop
+bytes 3600
+raw_equal_bytes 3600
+relocation_bytes 1888
+equal_non_relocation_bytes 1712
+Visit 86 tables 26 layouts 89 code sites 228 RELATIVE fields 56 drop
+bytes 3440
+raw_equal_bytes 3440
+relocation_bytes 1824
+equal_non_relocation_bytes 1616
+existing owners: Visit 86, Locus 2, leaf copies 2. New registrations: 0.
+tables.bin 3600 900c2dd5d30c456ad5490e136e61d86368649c22740c906b7dadda503bad2761
+records.json 190234 9f6c2d4a2758eb4b793f3058f35fbddb4e7f436b397e77f48888e6a8e2416d34
+taskset -c 7 nice -n 19 python3 -B -m unittest discover -s tests -p test_abci_exchange_descriptors_115.py -v
+test_corrupt_data_and_rebindings (test_abci_exchange_descriptors_115.ExchangeDescriptors.test_corrupt_data_and_rebindings) ... ok
+test_equal_bytes_cannot_rebind_receiver (test_abci_exchange_descriptors_115.ExchangeDescriptors.test_equal_bytes_cannot_rebind_receiver) ... ok
+test_equal_model_bytes_can_hide_a_drop_word (test_abci_exchange_descriptors_115.ExchangeDescriptors.test_equal_model_bytes_can_hide_a_drop_word) ... ok
+test_ownership_and_constructor_visit_drop (test_abci_exchange_descriptors_115.ExchangeDescriptors.test_ownership_and_constructor_visit_drop) ... ok
+test_published_sources_and_all_records (test_abci_exchange_descriptors_115.ExchangeDescriptors.test_published_sources_and_all_records) ... ok
+test_registry_coverage_and_pins (test_abci_exchange_descriptors_115.ExchangeDescriptors.test_registry_coverage_and_pins) ... ok
+test_reject_changed_layout_source_and_methods (test_abci_exchange_descriptors_115.ExchangeDescriptors.test_reject_changed_layout_source_and_methods) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.185s
+
+OK

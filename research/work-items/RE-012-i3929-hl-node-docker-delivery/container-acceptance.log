@@ -1,13 +1,13 @@
 # RE-012-i3929-hl-node-docker-delivery acceptance run
-source_commit=a1b7eedacf5c680457fce9e4ecc72edd1a5ed194
+source_commit=aa5012ade2b3eb9e4b30628a4f7d8d6b18d39840
 target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 Docker version 29.7.0, build c1eba93
-image_1=sha256:bfa015541ccc7602732050ab8fdb16ca548059035e736ccb949f479ec1a2f995
-image_2=sha256:6d50425527ff4551efe9ab454a33daad23ef0893b89a780de80e9f58b8a7c8e9
-binary_sha256_1=0d0ad337dab799dfa1c774144e833b26f79806b4e329023a66340edfcc020a8b
-binary_sha256_2=0d0ad337dab799dfa1c774144e833b26f79806b4e329023a66340edfcc020a8b
-notices_sha256_1=9560deca41faa51ff845073d71857a5ee8852616a0b53e9212cbcc53b5173bf9
-notices_sha256_2=9560deca41faa51ff845073d71857a5ee8852616a0b53e9212cbcc53b5173bf9
+image_1=sha256:48024425e3c6efeadb817c8ed1ce84ae178894a8608136375925bfd34ce35bc6
+image_2=sha256:36bf4990f739d5f6681c2eb762dcc6d1e1150377f76fa6f6b733d93836aa12ae
+binary_sha256_1=26711b026a75127d93e01664d76b85b0298e3be4b7fdd1a64f6174d1faca792d
+binary_sha256_2=26711b026a75127d93e01664d76b85b0298e3be4b7fdd1a64f6174d1faca792d
+notices_sha256_1=6457990e908d014bb12aeb09b2f99bb1c22cde0bda53fd74d3ffa1d3623c372c
+notices_sha256_2=6457990e908d014bb12aeb09b2f99bb1c22cde0bda53fd74d3ffa1d3623c372c
 Reproducible binary SHA-256 MATCH!
 Reproducible notices MATCH!
 platform=linux/amd64 user=hluser
@@ -25,7 +25,7 @@ hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncom
 === 2. Notices in /usr/share/doc/hl-node ===
 notices_root_license=OK
 rust_stdlib_notices=7
-vendored_packages=63 missing=0
+vendored_packages=64 missing=0
 native notice: librocksdb-sys-0.11.0+8.1.1/rocksdb/LICENSE.Apache
 native notice: librocksdb-sys-0.11.0+8.1.1/rocksdb/LICENSE.leveldb
 native notice: librocksdb-sys-0.11.0+8.1.1/snappy/COPYING
@@ -33,7 +33,7 @@ native notice: librocksdb-sys-0.11.0+8.1.1/snappy/snappy-c.cc
 native notice: librocksdb-sys-0.11.0+8.1.1/rocksdb/util/xxhash.cc
 native notice: librocksdb-sys-0.11.0+8.1.1/rocksdb/util/xxph3.h
 native notice: rocksdb-0.21.0/LICENSE
-native notice: bzip2-sys-0.1.13+1.0.8/bzip2-1.0.8/LICENSE
+native notice: bzip2-sys-0.1.12+1.0.8/bzip2-1.0.8/LICENSE
 native notice: libz-sys-1.1.33/src/zlib/LICENSE
 native notice: lz4-sys-1.11.1+lz4-1.10.0/liblz4/lib/LICENSE
 native notice: zstd-sys-2.2.0+zstd.1.6.0/zstd/LICENSE
@@ -47,17 +47,20 @@ src/global-constants/vendor/memchr-2.8.2
 src/global-constants/vendor/serde_json-1.0.152
 src/global-constants/vendor/strum-0.26.2
 src/hl-node/vendor/arrayvec-0.7.9
+src/hl-node/vendor/bzip2-sys-0.1.12+1.0.8
 src/hl-node/vendor/foreign-types-0.3.2
 src/hl-node/vendor/foreign-types-shared-0.1.1
+src/hl-node/vendor/futures-core-0.3.31
 src/hl-node/vendor/log-0.4.35
 src/hl-node/vendor/native-tls-0.2.12
 src/hl-node/vendor/openssl-0.10.73
 src/hl-node/vendor/openssl-probe-0.1.5
 src/hl-node/vendor/openssl-sys-0.9.109
 src/hl-node/vendor/rust_decimal-1.36.0
+src/hl-node/vendor/smallvec-1.13.2
 src/hl-node/vendor/tokio-native-tls-0.3.1
+src/hl-node/vendor/tracing-core-0.1.34
 src/net-utils/vendor/cfg-if-1.0.5
-src/net-utils/vendor/futures-core-0.3.34
 src/net-utils/vendor/futures-task-0.3.34
 src/net-utils/vendor/futures-util-0.3.31
 src/net-utils/vendor/getrandom-0.2.17
@@ -73,7 +76,6 @@ src/net-utils/vendor/rand-0.8.5
 src/net-utils/vendor/rand_chacha-0.3.1
 src/net-utils/vendor/rand_core-0.6.4
 src/net-utils/vendor/scopeguard-1.2.0
-src/net-utils/vendor/smallvec-1.16.6
 src/net-utils/vendor/socket2-0.6.5
 src/net-utils/vendor/tokio-1.53.1
 src/net-utils/vendor/zerocopy-0.8.66
@@ -90,7 +92,6 @@ src/node115-base/vendor/rustc-hash-2.1.1
 src/node115-base/vendor/tracing-0.1.41
 src/node115-consensus/vendor/secp256k1-0.29.0
 src/node115-consensus/vendor/secp256k1-sys-0.10.0
-src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8
 src/node115-db/vendor/const-hex-1.20.0
 src/node115-db/vendor/cpufeatures-0.3.1
 src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1
@@ -98,8 +99,8 @@ src/node115-db/vendor/libz-sys-1.1.33
 src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0
 src/node115-db/vendor/once_cell-1.21.4
 src/node115-db/vendor/rocksdb-0.21.0
+src/node115-db/vendor/shlex-1.3.0
 src/node115-db/vendor/snap-1.1.1
-src/node115-db/vendor/tracing-core-0.1.36
 src/node115-db/vendor/twox-hash-2.1.5
 src/node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0
 src/node115-l1-block-number-precompile/vendor/bitflags-2.13.2
@@ -164,13 +165,14 @@ Content-Length: 85
 Connection: close
 
 [{"jsonrpc":"2.0","id":10,"result":"0x3e6"},{"jsonrpc":"2.0","id":11,"result":"0x0"}]
---- POST /evm larger than 1 MiB ---
+--- POST /evm larger than 2 MiB ---
 HTTP/1.1 413 Payload Too Large
-Content-Type: application/json
-Content-Length: 53
+Content-Type: text/plain; charset=utf-8
+Content-Length: 56
 Connection: close
 
-{"error":"request body too large","maxBytes":1048576}
+Failed to buffer the request body: length limit exceeded
+healthcheck_probe=OK
 --- POST /shutdown ---
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -179,12 +181,14 @@ Connection: close
 
 {"status":"shutting_down"}
 Container exit code after /shutdown: 0
-gossip built-in roots=2
 hl-node 0.1.0 serving: bind=0.0.0.0:3001 chain=Testnet subcommand=run-non-validator height=0 abci_root=0x482138134948aa736cc591c5945d2d8f57ec36307345b14fd31ba8b5cafaf08d serve_info=true serve_evm_rpc=true live_peers=disabled loopback_peers=0
 hl-node 0.1.0 shutdown complete: height=0 abci_root=0x482138134948aa736cc591c5945d2d8f57ec36307345b14fd31ba8b5cafaf08d
 === 4. Boot #2: restart from the volume ===
 CHECKPOINT_COMPLETE abci_state_meta.json checkpoint.bin evm_blocks.bin ledgers.bin lt_hashes.json verified_clients.bin
-000004.log CURRENT IDENTITY LOCK MANIFEST-000005 OPTIONS-000007
+rocksdb_shard=EvmState files=000004.log CURRENT IDENTITY LOCK MANIFEST-000005 OPTIONS-000007
+rocksdb_shard=Exchange files=000004.log CURRENT IDENTITY LOCK MANIFEST-000005 OPTIONS-000007
+rocksdb_shard=Rpc files=000004.log CURRENT IDENTITY LOCK MANIFEST-000005 OPTIONS-000007
+visor_abci_state=OK
 Boot #2 restart exit code after /shutdown: 0
 === 5. Boot #3: SIGKILL, then recovery ===
 Container exit code after SIGKILL: 137

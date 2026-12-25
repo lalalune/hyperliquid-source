@@ -1,0 +1,18 @@
+# 2026-12-25T01:55:40Z base bb99e29cd16, Ubuntu 24.04 Linux x86-64, g++ 13.3.0-6ubuntu2~24.04.1, python3 3.12.3
+# Archives:
+c8ef1d2f8442854e2e690be35d1163aed160259f4b5ea3717ed194729ac50a92  work/rdb-named/librocksdb.a
+479bdfdc17a62649070219eb76dda31718c9ee362265f418aa81b78964ee2bf2  work/rdb-named/libsnappy.a
+$ python3 -O -B research/work-items/RE-002-i11363-cpp-typeinfo-named-relocs/verify.py
+{
+  "summary": {
+    "total_objects": 755,
+    "total_bytes": 22816,
+    "named_r_x86_64_64_slots": 924,
+    "by_category": {
+      "type_info": 720,
+      "vtable_kind1": 33,
+      "dw_ref": 2
+    }
+  },
+  "controls_rejected": 5
+}

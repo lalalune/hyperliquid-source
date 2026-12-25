@@ -1,0 +1,80 @@
+d4f0166d425f17d9e9e712c95627e59f07da3c693382f630cab2eb9c01be5ad8  src/hl-node/src/main.rs
+c9b835b0704bd0fb7c2a66fd94de70f5d79991ce23454ea9316c2f9bbbdab5ac  src/hl-node/src/cli.rs
+305e9966988b9f3bd258c54af84bb211e5fdc3c8bb8b8ca6e56c1f9c88acc18e  src/hl-node/tests/root_eof.rs
+55dd4b5dc5da96292c8b54d05f35b2bb35e6e7fbde1c44d18be90e221761f24c  src/hl-node/tests/root_chain.rs
+bea02a5ba212b4b4e4813ed0957b596b6705dba6fa2d31687a7b24739ba2b5a7  src/hl-node/tests/top_level_key.rs
+967e6fc1c668bc0899db6e0d75b38220c9a6154d40256a2353876d6fa0cc5afc  src/hl-node/tests/cross_options.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+9e7718854ce485f4e5f37b54f393a8277be7238e15d3a618b02a94bbc60efefa  src/node-runtime/Cargo.lock
+c9b835b0704bd0fb7c2a66fd94de70f5d79991ce23454ea9316c2f9bbbdab5ac  src/hl-node/src/cli.rs
+672d50466b48b9cc22a7d100d98aaa0fe1d9d8a62b67a4a66128f534e99924f5  src/hl-node/tests/root_occurrences.rs
+running 19 tests
+test end_options::root_marker_preserves_eof_and_does_not_cross_command_boundaries ... ok
+test end_options::root_trailing_values_cannot_select_a_command_or_display_action ... ok
+test pending_root::inline_root_values_and_lone_dash_are_data ... ok
+test pending_root::root_display_beats_a_pending_string ... ok
+test pending_root::unknown_shorts_cannot_fill_root_values ... ok
+test root_chain::attached_display_text_is_still_a_chain_value ... ok
+test root_chain::chain_callbacks_precede_occurrence_limit ... ok
+test root_chain::long_display_flags_use_the_name_before_the_first_equals ... ok
+test root_chain::only_separate_long_names_reenter_the_root_option_scan ... ok
+test root_chain::pending_chain_counts_the_next_chain_as_an_option ... ok
+test root_chain::pending_chain_leaves_display_flags_at_the_root ... ok
+test root_chain::pending_style_leaves_short_display_flags_with_the_child ... ok
+test root_chain::recursive_results_precede_the_parent_callback ... ok
+test root_chain::repeated_pending_chain_defers_to_child_and_display_actions ... ok
+test root_chain::repeated_pending_chain_validates_only_supplied_values ... ok
+test root_chain::unknown_long_name_after_pending_chain_stops_at_root ... ok
+test root_occurrences::repeated_root_string_waits_for_child_and_display ... ok
+test top_level_key::key_errors_follow_the_option_rules ... ok
+test top_level_key::key_is_an_optional_top_level_value ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test root_interruptions_preserve_the_original_bucket ... ok
+test separate_lookup_miss_and_attached_data_diverge ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test exhausted_root_selects_the_help_diagnostic ... [] => Err(MissingSubcommand)
+["--"] => Err(MissingSubcommand)
+["--chain"] => Err(MissingOptionValue("chain"))
+["--chain", "--"] => Err(MissingOptionValue("chain"))
+["--key"] => Err(MissingOptionValue("key"))
+["--key", "--"] => Err(MissingOptionValue("key"))
+["--chain=Local"] => Err(MissingSubcommand)
+["--chain=Local", "--"] => Err(MissingSubcommand)
+["--chain=Local", "--chain"] => Err(MissingOptionValue("chain"))
+["--chain=Local", "--chain", "--"] => Err(MissingOptionValue("chain"))
+["--chain=Local", "--key"] => Err(MissingOptionValue("key"))
+["--chain=Local", "--key", "--"] => Err(MissingOptionValue("key"))
+["--chain=bad"] => Err(MissingSubcommand)
+["--chain=bad", "--"] => Err(MissingSubcommand)
+["--chain=bad", "--chain"] => Err(MissingOptionValue("chain"))
+["--chain=bad", "--chain", "--"] => Err(MissingOptionValue("chain"))
+["--chain=bad", "--key"] => Err(MissingOptionValue("key"))
+["--chain=bad", "--key", "--"] => Err(MissingOptionValue("key"))
+["--key=label"] => Err(MissingSubcommand)
+["--key=label", "--"] => Err(MissingSubcommand)
+["--key=label", "--chain"] => Err(MissingOptionValue("chain"))
+["--key=label", "--chain", "--"] => Err(MissingOptionValue("chain"))
+["--key=label", "--key"] => Err(MissingOptionValue("key"))
+["--key=label", "--key", "--"] => Err(MissingOptionValue("key"))
+["--chain", "--key=label"] => Err(MissingSubcommand)
+["--chain", "--key=label", "--"] => Err(MissingSubcommand)
+["--chain", "--key=label", "--chain"] => Err(MissingSubcommand)
+["--chain", "--key=label", "--chain", "--"] => Err(MissingSubcommand)
+["--chain", "--key=label", "--key"] => Err(MissingOptionValue("key"))
+["--chain", "--key=label", "--key", "--"] => Err(MissingOptionValue("key"))
+["--key", "--chain=Local"] => Err(MissingSubcommand)
+["--key", "--chain=Local", "--"] => Err(MissingSubcommand)
+["--key", "--chain=Local", "--chain"] => Err(MissingOptionValue("chain"))
+["--key", "--chain=Local", "--chain", "--"] => Err(MissingOptionValue("chain"))
+["--key", "--chain=Local", "--key"] => Err(MissingOptionValue("key"))
+["--key", "--chain=Local", "--key", "--"] => Err(MissingOptionValue("key"))
+thread 'exhausted_root_selects_the_help_diagnostic' (107314) panicked at src/hl-node/tests/root_eof.rs:23:5:
+assertion `left == right` failed
+  left: 22
+ right: 0
+FAILED
+test pending_options_do_not_hide_an_explicit_action_or_trailing_error ... ok
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

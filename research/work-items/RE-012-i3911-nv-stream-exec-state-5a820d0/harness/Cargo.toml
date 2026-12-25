@@ -1,0 +1,50 @@
+[workspace]
+members = ["base", "net", "messages", "state_crate"]
+resolver = "2"
+
+[package]
+name = "nv_stream_exec_state_5a820d0"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+base = { path = "base" }
+net = { path = "net" }
+messages = { path = "messages" }
+state_crate = { path = "state_crate" }
+parking_lot = "=0.12.3"
+tokio = { version = "=1.53.1", features = ["sync", "rt", "rt-multi-thread", "parking_lot"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 4
+
+[profile.release.package.messages]
+codegen-units = 2
+
+[profile.release.package.net]
+codegen-units = 2
+
+[profile.release.package.state_crate]
+codegen-units = 2
+
+[profile.release.package.tokio]
+codegen-units = 4
+
+[patch.crates-io]
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
+tikv-jemalloc-sys = { path = "../../../../research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tokio = { path = "../../../../src/net-utils/vendor/tokio-1.53.1" }

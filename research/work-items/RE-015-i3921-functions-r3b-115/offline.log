@@ -1,0 +1,20 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-015-i3921-functions-r3b-115/verify.py
+0x2b807f0 1671 bytes 1599 raw equal 18 fields 0 lsda
+0x2b91f90 1522 bytes 1427 raw equal 24 fields 40 lsda
+0x2f063f0 1842 bytes 1655 raw equal 47 fields 48 lsda
+0x420db30 856 bytes 833 raw equal 6 fields 0 lsda
+verified 4 functions 5891 bytes
+exit 0
+$ python3 research/work-items/RE-015-i3921-functions-r3b-115/verify.py --rebuild --controls
+rebuilt 4 bodies equal to bodies.bin
+0x2b807f0 1671 bytes 1599 raw equal 18 fields 0 lsda
+0x2b91f90 1522 bytes 1427 raw equal 24 fields 40 lsda
+0x2f063f0 1842 bytes 1655 raw equal 47 fields 48 lsda
+0x420db30 856 bytes 833 raw equal 6 fields 0 lsda
+verified 4 functions 5891 bytes
+controls rejected: 29 not applicable: 7
+exit 0

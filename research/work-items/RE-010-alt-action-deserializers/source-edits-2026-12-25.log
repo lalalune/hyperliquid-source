@@ -1,0 +1,75 @@
+# RE-010-alt-action-deserializers rebuilds before and after SetGlobalOracleKindMap became an array (2026-12-25, main add357dce3)
+
+Five builds each (24, 16, 5, 4 and 3 codegen units), searched and compared like rebuild.py --build, without its final
+equality requirement.
+
+stored comparison.json                      9568 records
+main, pair as (Option<_>, Option<_>)        9618 records, 0 stored records lost, 50 gained, all 50 registered by other packets
+pair as [Option<_>; 2]                      9618 records at the same starts, all bodies equal to the line above
+
+Records that differ between the last two (names only):
+0x20838e0 3154 B: 3 calls to the renamed 89 B drop
+0x20d6bf0 3843 B: 3 calls to the renamed 89 B drop
+0x21d60e0 293 B: 1 calls to the renamed 89 B drop
+0x21d6d70 89 B: _ZN4core3ptr208drop_in_place$LT$$LP$core..option..Option$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$C$core..option..Option$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$RP$$GT$
+    -> _ZN4core3ptr130drop_in_place$LT$$u5b$core..option..Option$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$u3b$$u20$2$u5d$$GT$
+0x39c5d90 3154 B: 3 calls to the renamed 89 B drop
+0x3a57ec0 3843 B: 3 calls to the renamed 89 B drop
+0x3b5fd20 89 B: _ZN4core3ptr208drop_in_place$LT$$LP$core..option..Option$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$C$core..option..Option$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$RP$$GT$
+    -> _ZN4core3ptr130drop_in_place$LT$$u5b$core..option..Option$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$u3b$$u20$2$u5d$$GT$
+0x56b9380 3843 B: 3 calls to the renamed 89 B drop
+0x57a7210 293 B: 1 calls to the renamed 89 B drop
+0x57a7ea0 89 B: _ZN4core3ptr208drop_in_place$LT$$LP$core..option..Option$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$C$core..option..Option$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$RP$$GT$
+    -> _ZN4core3ptr130drop_in_place$LT$$u5b$core..option..Option$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$u3b$$u20$2$u5d$$GT$
+
+Gained against the stored comparison.json:
+0x18a43f0 290 B node115-p02-state-drop-18a43f0
+0x1db2410 290 B node115-p02-state-drop-1db2410
+0x1fdc660 1895 B node115-deps-wave-operations-1fdc660
+0x1fddfc0 1909 B node115-deps-wave-operations-1fddfc0
+0x2074160 4777 B node115-deps-wave-operations-2074160
+0x207bec0 6743 B node115-deps-wave-content-207bec0
+0x20b6c90 4033 B node115-deps-wave-operations-20b6c90
+0x2155e60 2763 B node115-deps-wave-requests-2155e60
+0x21af7b0 2259 B node115-deps-wave-requests-21af7b0
+0x21d8d70 48 B node115-harness-units-b-21d8d70
+0x21da710 190 B node115-harness-rematch-01-21da710
+0x21e66b0 448 B node115-deps-wave-operations-21e66b0
+0x21e8230 799 B node115-deps-wave-operations-21e8230
+0x21e9ec0 1087 B node115-deps-wave-operations-21e9ec0
+0x26b2ba0 290 B node115-aw-hip3-star-drop-26b2ba0
+0x27814c0 290 B node115-aw-hip3-star-drop-27814c0
+0x2abb030 290 B node115-aw-hip3-star-drop-2abb030
+0x2c9f730 190 B node115-harness-rematch-01-2c9f730
+0x2dfdb10 290 B node115-aw-hip3-star-drop-2dfdb10
+0x302cb40 290 B node115-aw-hip3-star-drop-302cb40
+0x36ded40 190 B node115-harness-rematch-01-36ded40
+0x38f35f0 348 B node115-rsc-38f35f0
+0x38faba0 215 B node115-core-foundation-adapters-38faba0
+0x395cfc0 1909 B node115-deps-wave-operations-395cfc0
+0x395fd10 1895 B node115-deps-wave-operations-395fd10
+0x39ed2e0 5115 B node115-deps-wave-content-39ed2e0
+0x3a25140 4033 B node115-deps-wave-operations-3a25140
+0x3a29110 4777 B node115-deps-wave-operations-3a29110
+0x3af7480 2763 B node115-deps-wave-requests-3af7480
+0x3b23f10 2259 B node115-deps-wave-requests-3b23f10
+0x3b63e90 190 B node115-harness-rematch-01-3b63e90
+0x3b75500 448 B node115-deps-wave-operations-3b75500
+0x3b79730 1087 B node115-deps-wave-operations-3b79730
+0x3b7d420 799 B node115-deps-wave-operations-3b7d420
+0x3d0f7d0 290 B node115-aw-hip3-star-drop-3d0f7d0
+0x3d59fe0 290 B node115-aw-hip3-star-drop-3d59fe0
+0x3d92530 290 B node115-aw-hip3-star-drop-3d92530
+0x3f3f800 290 B node115-aw-hip3-star-drop-3f3f800
+0x48787b0 290 B node115-p02-state-drop-48787b0
+0x4df9420 290 B node115-p02-state-drop-4df9420
+0x51c4ab0 215 B node115-xcopy-51c4ab0
+0x563ac50 190 B node115-harness-rematch-01-563ac50
+0x568f950 1909 B node115-deps-wave-operations-568f950
+0x56f9ac0 4777 B node115-deps-wave-operations-56f9ac0
+0x576b5d0 2763 B node115-deps-wave-requests-576b5d0
+0x57ac0c0 190 B node115-harness-rematch-01-57ac0c0
+0x57b1250 448 B node115-deps-wave-operations-57b1250
+0x57b2f70 1087 B node115-deps-wave-operations-57b2f70
+0x5954ed0 277 B node115-aw-hip3-star-inlined-5954ed0
+0x5b21b20 290 B node115-p02-state-drop-5b21b20

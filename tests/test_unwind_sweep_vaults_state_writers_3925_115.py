@@ -1,4 +1,4 @@
-"""RE-002 #11364 / #3925: seven vaults rmp writer unwind rows recheck against #115 and the controls reject."""
+"""RE-002 #11364 / #3925: nine vaults rmp writer unwind rows recheck against #115 and the controls reject."""
 import importlib.util
 from pathlib import Path
 import unittest
@@ -17,8 +17,8 @@ class UnwindSweepVaultsStateWriters3925(unittest.TestCase):
 
     def test_rows_recheck(self):
         rows, totals = mod.check(self.target)
-        self.assertEqual(rows, 7)
-        self.assertEqual(totals, {'equal': {'windows': 7, 'fde_bytes': 500, 'lsda_bytes': 330}})
+        self.assertEqual(rows, 9)
+        self.assertEqual(totals, {'equal': {'windows': 9, 'fde_bytes': 652, 'lsda_bytes': 330}})
 
     def test_negative_controls_rejected(self):
         results = mod.controls(self.target)

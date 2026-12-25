@@ -66,9 +66,11 @@ def check(img, spec, rows):
 
 def registry(rows, spec):
     sys.path.insert(0, str(ROOT / "tools"))
+    sys.path.insert(0, str(HERE.parent / "RE-001-node115-four-list-owner-moves"))
     import byte_progress
+    from owner_moves import before  # RE-001-node115-four-list-owner-moves moved UserUsd on to bridge
     live = {}
-    for w in byte_progress.load_registry(ROOT, "research/byte-windows.json")["windows"]:
+    for w in before(byte_progress.load_registry(ROOT, "research/byte-windows.json")["windows"]):
         if w["target"] == "node115":
             live.setdefault(w["start"], []).append(w["component"])
     stale = [(r["start"], live.get(int(r["start"], 16))) for r in rows

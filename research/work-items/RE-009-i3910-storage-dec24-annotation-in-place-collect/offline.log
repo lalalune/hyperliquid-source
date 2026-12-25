@@ -1,0 +1,26 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-009-i3910-storage-dec24-annotation-in-place-collect/verify.py --self-test --rebuild
+OK 0x3d5ccf0 414 B, 390 non-relocation bytes equal, 390 raw-equal, 6 relocations
+    offset=82 destination=0x3d3ae00 registered=node115-p01-string-len-try-fold-3d3ae00
+    offset=173 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=310 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=372 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=402 destination=0x3d57ac0 registered=node115-coll-w12-3d57ac0
+    offset=410 destination=0x63f0a50 registered=None
+CHECK OK: {"windows": 1, "bytes": 414, "relocations": 6}
+NEGATIVE 0x3d5ccf0 bit 0 at +0x0 rejected: FAIL: 0x3d5ccf0: non-relocation differences at [0]
+NEGATIVE 0x3d5ccf0 bit 3 at +0xd rejected: FAIL: 0x3d5ccf0: non-relocation differences at [13]
+NEGATIVE 0x3d5ccf0 bit 1 at +0x20 rejected: FAIL: 0x3d5ccf0: non-relocation differences at [32]
+NEGATIVE 0x3d5ccf0 bit 5 at +0x48 rejected: FAIL: 0x3d5ccf0: non-relocation differences at [72]
+NEGATIVE 0x3d5ccf0 bit 7 at +0x70 rejected: FAIL: 0x3d5ccf0: non-relocation differences at [112]
+NEGATIVE 0x3d5ccf0 bit 2 at +0x90 rejected: FAIL: 0x3d5ccf0: non-relocation differences at [144]
+NEGATIVE 0x3d5ccf0 bit 4 at +0xc0 rejected: FAIL: 0x3d5ccf0: non-relocation differences at [192]
+NEGATIVE 0x3d5ccf0 bit 6 at +0x180 rejected: FAIL: 0x3d5ccf0: non-relocation differences at [384]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x3d5ccf0: non-relocation differences at [82]
+SELF-TEST OK: 8 bit controls, 3 E8/E9 destinations at FDE starts
+ALSO 0x3d3ae00 331 B, 315 non-relocation bytes equal, 317 raw-equal, 4 relocations (already registered elsewhere, not counted here)
+ALSO 0x3d5c180 339 B, 315 non-relocation bytes equal, 317 raw-equal, 6 relocations (already registered elsewhere, not counted here)
+NEGATIVE source control (no company collects) 0x3d5ccf0 rejected: FAIL: 0x3d5ccf0: compiled 418 B, FDE 414 B
+NEGATIVE source control (16 codegen units) 0x3d5ccf0 rejected: FAIL: 0x3d5ccf0: compiled 418 B, FDE 414 B
+REBUILD OK: two identical builds, 0 registry crates

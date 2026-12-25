@@ -1,0 +1,51 @@
+RE-012-peer-ingress
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Base source build, --chain Mainnet run-non-validator --observe-gossip 1
+error: unknown option: --observe-gossip
+exit=2
+Earlier macOS builds, --chain Mainnet run-non-validator --observe-gossip status and 1 (one explicit root)
+Fri Dec 25 00:08:38 UTC 2026
+read-only gossip: requested_chain=Mainnet roots=1 discovery=off verified=false
+{"hardfork":[119,1577414328],"hardfork_height":1269265000,"kind":"status","latest_consensus_round":1578281994,"latest_height":1270084087,"peer":"mainnet-a","requested_chain":"Mainnet","verified":false}
+exit=0
+Fri Dec 25 00:08:47 UTC 2026
+read-only gossip: requested_chain=Mainnet roots=1 discovery=off verified=false
+mainnet-a greeting: Timed out connecting to peer
+gossip observation failed: no root accepted the live greeting
+exit=4
+Earlier macOS build, --chain Testnet run-non-validator --observe-gossip latest (two explicit roots)
+Fri Dec 25 00:16:39 UTC 2026
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010542278,"latest_height":826946525,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+gossip observation failed: Peer-only request
+exit=4
+macOS, Testnet defaults, status then 1 --gossip-bind <local address>
+Fri Dec 25 00:33:14 UTC 2026
+84de99ec81528e2926632ab37cc269134d8f98db339ca4d578da150c0a991717
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010558292,"latest_height":826961621,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+exit=0
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+testnet-b TCP connected, awaiting live greeting
+testnet-b greeting: Timed out connecting to peer
+testnet-a TCP connected, awaiting live greeting
+testnet-a greeting: Timed out connecting to peer
+gossip observation failed: no root accepted the live greeting
+exit=4
+macOS, Testnet, status (second root only)
+Fri Dec 25 00:36:53 UTC 2026
+read-only gossip: requested_chain=Testnet roots=1 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010561831,"latest_height":826964985,"peer":"testnet-b","requested_chain":"Testnet","verified":false}
+exit=0
+Linux amd64, Testnet defaults, status
+Fri Dec 25 00:37:11 UTC 2026
+work/observe/hl-node-linux-amd64: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=906a9bdf932ef13b654ef657cde20568da59d0aa, not stripped
+516eafea96124db786628e07cc23b9daa4a752db2560e3abafce307ce61a37b8  work/observe/hl-node-linux-amd64
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010562175,"latest_height":826965299,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+exit=0
+Linux amd64, Testnet defaults, watch (three initial replies)
+2026-12-25T00:37:39.325339004Z read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+2026-12-25T00:37:39.666976629Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010562555,"latest_height":826965655,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+2026-12-25T00:38:09.950925713Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010563043,"latest_height":826966124,"peer":"testnet-a","requested_chain":"Testnet","verified":false}
+2026-12-25T00:38:40.588000380Z {"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1010563537,"latest_height":826966589,"peer":"testnet-a","requested_chain":"Testnet","verified":false}

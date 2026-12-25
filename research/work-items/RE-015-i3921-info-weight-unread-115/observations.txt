@@ -1,0 +1,16 @@
+handler 0x2e3ed10..0x2e414d3: 1723 instructions; state +0x4b0..+0x4c0 is written at 0x2e3fc38 and 0x2e3fc3f and read at 0x2e408e1 only
+weight table 0x618238: 55 u64, values [2, 20, 60]
+stack copies rsp+0x60 / rsp+0xc30 on the way to ret 0x2e40df4: 0x2e408e9 0x2e40ab9 0x2e40abf
+status immediates in the handler: 0x2e3fdeb bp, 0x1f4, 0x2e4082b eax, 0x1f4, 0x2e40830 ebp, 0xc8
+immediates 429 in .text: 0x5c450ef cmp eax, 0x1ad
+16-bit rip-relative loads of 429: none
+text 'rate limit exceeded' occurs 0 times in the file
+tail 0x2e4081f..0x2e40df4, reply tag 0, 6 weights: status 200, poll result equal, weight reads state+0x4b0@0x2e408e1, 254 steps
+tail 0x2e4081f..0x2e40df4, reply tag 1, 6 weights: status 200, poll result equal, weight reads state+0x4b0@0x2e408e1, 254 steps
+tail 0x2e4081f..0x2e40df4, reply tag 2, 6 weights: status 200, poll result equal, weight reads state+0x4b0@0x2e408e1, 254 steps
+tail 0x2e4081f..0x2e40df4, reply tag 4, 6 weights: status 500, poll result equal, weight reads state+0x4b0@0x2e408e1, 1110 steps
+request drop 0x2df7c40 on 5 values: every block freed at its size, the 16 weight bytes after the 0x48-byte value never read or written, 271 steps
+control rejected: status picks 500 unless the reply tag is 4 (cmovel -> cmovnel, 0x2e40836)
+control rejected: weight load reads state +0x4c0 (0x2e408e5)
+control rejected: status argument cleared (mov edx, ebp -> xor edx, edx, 0x2e40b0e)
+control rejected: request drop reads its entry count at the weight (0x23243e1)

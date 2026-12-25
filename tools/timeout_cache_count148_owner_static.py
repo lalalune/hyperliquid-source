@@ -312,11 +312,20 @@ def rela_map(data):
     sym_names = {}
     if dynsym:
         s_off, s_size, s_link, s_entsize = dynsym
-        str_off = sections[s_link][1]
+        if s_link >= len(sections) or sections[s_link][0] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {s_link}')
+        str_off, str_size = sections[s_link][1], sections[s_link][2]
+        if str_off + str_size > len(data):
+            raise ValueError('dynsym string table escapes ELF image')
+        str_end = str_off + str_size
         for j in range(s_size // s_entsize):
             st_name = struct.unpack_from(
                 '<I', data, s_off + j * s_entsize)[0]
-            end = data.index(b'\x00', str_off + st_name)
+            if st_name >= str_size:
+                raise ValueError(f'dynsym name offset {st_name} outside string table')
+            end = data.find(b'\x00', str_off + st_name, str_end)
+            if end < 0:
+                raise ValueError('unterminated dynsym name in string table')
             sym_names[j] = data[str_off + st_name:end].decode(
                 'utf8', 'replace')
     rel, glob = {}, {}

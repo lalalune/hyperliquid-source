@@ -60,6 +60,10 @@ class LengthError(Exception):
     pass
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
+
+
 def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
     # A native field read exactly: bool/float spellings never alias.
     if type(value) is not int:
@@ -87,6 +91,11 @@ def _format_f(x):
 
 def _byte_len(text):
     return len(text.encode("utf-8", errors="surrogateescape"))
+
+
+def _c_string(text):
+    """Truncate at the first NUL byte, matching C %s / strlen@plt on char*."""
+    return text.split("\x00", 1)[0] if isinstance(text, str) else text
 
 
 def _append(out, line):
@@ -123,7 +132,9 @@ def ticker_line(name, count):
     """One ticker line, truncated to 199 UTF-8 bytes as
     snprintf(buf, 0xc8, ...) at 0x60708ad..0x60708cb formats it before
     strlen/_M_append."""
-    line = TICKER_FORMAT % (name, _exact(count, "count"))
+    # 0x60708a3..0x60708c3 passes const char* to __snprintf_chk("%s ..."),
+    # stopping at the first NUL byte.
+    line = TICKER_FORMAT % (_c_string(name), _exact(count, "count"))
     raw = line.encode("utf-8")
     if len(raw) <= SNPRINTF_MAX:
         return line
@@ -160,8 +171,10 @@ def histogram_line(name, data):
             set(data) <= {"p50", "p95", "p99", "average", "stddev",
                           "p100", "count", "sum", "min"}):
         raise ValueError("histogram data carries undocumented keys")
+    # 0x607092f..0x6070971 passes const char* to __snprintf_chk("%s ..."),
+    # so %s stops at the first NUL byte before the 0xc7 length gate.
     line = "%s P50 : %s P95 : %s P99 : %s P100 : %s COUNT : %d SUM : %d\n" % (
-        name,
+        _c_string(name),
         _format_f(_double(data["p50"], "p50")),
         _format_f(_double(data["p95"], "p95")),
         _format_f(_double(data["p99"], "p99")),
@@ -202,9 +215,11 @@ def stats_emit(producer, file=EMIT_FILE):
     record). Otherwise the produce call's string is emitted
     with the db_impl.cc:774 format. `producer` is None or the
     string the slot-0xe8 callee produced."""
-    if producer is None:
+    if _is_null_qword(producer):
         return None
-    return EMIT_FORMAT % (file, producer)
+    # 0x5d52058..0x5d52078 passes file (%rcx) and producer.c_str() (%r8)
+    # as C strings to the "[%s:774] STATISTICS:\n %s" formatter.
+    return EMIT_FORMAT % (_c_string(file), _c_string(producer))
 
 
 def shared_ptr_copy(dst, src):
@@ -234,6 +249,8 @@ def shared_ptr_copy(dst, src):
             raise ValueError("%s must be an exact ptr/control dict" % name)
     ptr = _exact(src["ptr"], "ptr")
     control = src["control"]
+    if _is_null_qword(control):
+        control = None
     new_count = None
     if control is not None:
         if type(control) is not dict or any(
@@ -270,6 +287,8 @@ def stats_copy_site(dst, src):
     byte540 = _exact(src[0x2B0], "src+0x2b0", 0xFF)
     ptr = _exact(src[0x2B8], "src+0x2b8")
     ctrl = src[0x2C0]
+    if _is_null_qword(ctrl):
+        ctrl = None
     if ctrl is not None:
         if type(ctrl) is not dict or any(
                 type(key) is not str for key in ctrl) or not (
@@ -279,7 +298,7 @@ def stats_copy_site(dst, src):
     dst[0x530] = qword530
     dst[0x538] = qword538
     dst[0x540] = byte540
-    raw = {"ptr": ptr, "control": src[0x2C0]}
+    raw = {"ptr": ptr, "control": ctrl}
     dst_slot = {"ptr": dst.get(0x548), "control": dst.get(0x550)}
     use = shared_ptr_copy(dst_slot, raw)
     dst[0x548] = dst_slot["ptr"]

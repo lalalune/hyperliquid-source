@@ -1,0 +1,337 @@
+{
+ "work_item": "RE-012-i3927-node-runtime-dec24-wave30",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "7bac269eb7d845c2df03838665a9492ef3dc437d80da04fcab882c8a63d5b12b",
+ "records": [
+  {
+   "id": "node115-nr-dec24-w30-2cbfd10",
+   "key": "new",
+   "label": "round tracker built from the state and filled from one snapshot (layout stand-in) (0x2cbfd10)",
+   "component": "node-runtime",
+   "dependency": null,
+   "start": 46923024,
+   "end": 46923966,
+   "compiled_symbol": "_ZN25node_runtime_dec24_wave307tracker7Tracker3newE",
+   "source_offset": 0,
+   "length": 942,
+   "source_body_sha256": "7bac269eb7d845c2df03838665a9492ef3dc437d80da04fcab882c8a63d5b12b",
+   "target_body_sha256": "b3f394a8fe63e6c27b10b459902ba090597f8c739a84b224f2f5fb94a807a503",
+   "raw_equal_bytes": 830,
+   "relocation_bytes": 112,
+   "relocations": [
+    {
+     "offset": 106,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 121,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 132,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 394,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 409,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 596,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 602,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 636,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 662,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 707,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 720,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 748,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 764,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 771,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 778,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 792,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 804,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 829,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 836,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 843,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 862,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 891,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 901,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 914,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 924,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 932,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 938,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 106,
+     "symbol": "_ZN4base5LOCALE+18",
+     "destination": "64fdba8"
+    },
+    {
+     "offset": 121,
+     "symbol": "_ZN4base5LOCALE",
+     "destination": "64fdb90"
+    },
+    {
+     "offset": 132,
+     "symbol": "_ZN4base16known_validatorsE",
+     "destination": "46f3fc0"
+    },
+    {
+     "offset": 261,
+     "symbol": "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iterE",
+     "destination": "451d490"
+    },
+    {
+     "offset": 394,
+     "symbol": "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iterE#1",
+     "destination": "22bd170"
+    },
+    {
+     "offset": 409,
+     "symbol": ".Lswitch.table._ZN25node_runtime_dec24_wave307tracker7Tracker3newE",
+     "destination": "458800"
+    },
+    {
+     "offset": 596,
+     "symbol": "_ZN25node_runtime_dec24_wave307tracker4viewE",
+     "destination": "2af6580"
+    },
+    {
+     "offset": 602,
+     "symbol": "_ZN4mode4MODEE+18",
+     "destination": "64f01d8"
+    },
+    {
+     "offset": 636,
+     "symbol": "_ZN25node_runtime_dec24_wave307tracker85Since$LT$alloc..collections..btree..set..BTreeSet$LT$$u5b$u8$u3b$$u20$20$u5d$$GT$$GT$11add_sendersE",
+     "destination": "5acfd40"
+    },
+    {
+     "offset": 662,
+     "symbol": "_ZN25node_runtime_dec24_wave307tracker54Since$LT$node_runtime_dec24_wave30..tracker..Round$GT$10add_roundsE",
+     "destination": "5ad0110"
+    },
+    {
+     "offset": 707,
+     "symbol": "memcpy",
+     "destination": "64df508"
+    },
+    {
+     "offset": 720,
+     "symbol": "_ZN4core3ptr61drop_in_place$LT$node_runtime_dec24_wave30..tracker..View$GT$E",
+     "destination": "2ca03a0"
+    },
+    {
+     "offset": 748,
+     "symbol": "_ZN4mode4MODEE",
+     "destination": "64f01c0"
+    },
+    {
+     "offset": 764,
+     "symbol": "_ZN4mode4MODEE+18",
+     "destination": "64f01d8"
+    },
+    {
+     "offset": 771,
+     "symbol": "anon.0",
+     "destination": "63fe250"
+    },
+    {
+     "offset": 778,
+     "symbol": "anon.2",
+     "destination": "63fe278"
+    },
+    {
+     "offset": 792,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "destination": "5c87d50"
+    },
+    {
+     "offset": 804,
+     "symbol": "_ZN4base5LOCALE",
+     "destination": "64fdb90"
+    },
+    {
+     "offset": 829,
+     "symbol": "_ZN4base5LOCALE+18",
+     "destination": "64fdba8"
+    },
+    {
+     "offset": 836,
+     "symbol": "anon.0#1",
+     "destination": "6493680"
+    },
+    {
+     "offset": 843,
+     "symbol": "anon.2#1",
+     "destination": "64936a8"
+    },
+    {
+     "offset": 862,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "destination": "5c87d50"
+    },
+    {
+     "offset": 891,
+     "symbol": "_ZN4core3ptr61drop_in_place$LT$node_runtime_dec24_wave30..tracker..View$GT$E",
+     "destination": "2ca03a0"
+    },
+    {
+     "offset": 901,
+     "symbol": "_ZN4core3ptr64drop_in_place$LT$node_runtime_dec24_wave30..tracker..Tracker$GT$E",
+     "destination": "2c9f120"
+    },
+    {
+     "offset": 914,
+     "symbol": "_ZN4core3ptr111drop_in_place$LT$node_runtime_dec24_wave30..tracker..Since$LT$node_runtime_dec24_wave30..tracker..Round$GT$$GT$E",
+     "destination": "2c844a0"
+    },
+    {
+     "offset": 924,
+     "symbol": "_ZN4core3ptr142drop_in_place$LT$node_runtime_dec24_wave30..tracker..Since$LT$alloc..collections..btree..set..BTreeSet$LT$$u5b$u8$u3b$$u20$20$u5d$$GT$$GT$$GT$E",
+     "destination": "2c8cb00"
+    },
+    {
+     "offset": 932,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    },
+    {
+     "offset": 938,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    }
+   ]
+  }
+ ]
+}

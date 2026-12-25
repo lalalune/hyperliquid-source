@@ -1,0 +1,52 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: functions of node #115 from the i11389-alloy-vec-f64-entry-p10 harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "evm_rpc_api-u3": {
+   "manifest": "../RE-002-i11389-alloy-vec-f64-entry-p10/Cargo.toml",
+   "package": "evm_rpc_api",
+   "target": "evm_rpc_api",
+   "cargo": [
+    "--bin",
+    "evm_rpc_api",
+    "--config",
+    "profile.release.package.evm_rpc_api.codegen-units=3"
+   ],
+   "own_units": 3
+  }
+ },
+ "bindings": {
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$10peek_error17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d75420",
+  "^_ZN192_\\$LT\\$alloy_primitives\\.\\.bytes_\\.\\.serde\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$alloy_primitives\\.\\.bytes_\\.\\.Bytes\\$GT\\$\\.\\.deserialize\\.\\.BytesVisitor\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x26918d0",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$7end_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d77cf0",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$13parse_integer17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d76380",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$11parse_ident17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d75500",
+  "^_ZN66_\\$LT\\$serde_json\\.\\.error\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$12invalid_type17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54bd0",
+  "^_ZN10serde_json5error5Error12fix_position17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cf8390",
+  "^_ZN68_\\$LT\\$serde_json\\.\\.read\\.\\.StrRead\\$u20\\$as\\$u20\\$serde_json\\.\\.read\\.\\.Read\\$GT\\$9parse_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c56b60",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$5error17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d77b20",
+  "^_ZN192_\\$LT\\$alloy_primitives\\.\\.bytes_\\.\\.serde\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$alloy_primitives\\.\\.bytes_\\.\\.Bytes\\$GT\\$\\.\\.deserialize\\.\\.BytesVisitor\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2691d90",
+  "^_ZN10serde_json2de12ParserNumber5visit17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d75340",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN4core3ptr42drop_in_place\\$LT\\$std\\.\\.io\\.\\.error\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2308f50",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$7end_map17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d77b70",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_ZN4core3ptr107drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$alloy_primitives\\.\\.bytes_\\.\\.Bytes\\$C\\$serde_json\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x22fb120",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x22aaff0",
+   "build": "evm_rpc_api-u3",
+   "symbol": "^_ZN10serde_core2de5impls87_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$core\\.\\.option\\.\\.Option\\$LT\\$T\\$GT\\$\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

@@ -342,3 +342,17 @@ def test_aliased_over_release_refused_before_any_release():
     assert run_teardown(holder) == [
         ("destructor", "c"), ("deleter", "c")]
     assert (covered.low, covered.high) == (0, 0)
+
+
+def test_zero_pointer_qwords():
+    # 0x5d5583c / 0x5d5584a / 0x5d55858 test 64-bit pointers against 0.
+    live = RefCounted("live", 1, 1)
+    events = run_teardown({"+0x28": 0, "+0x18": 1 << 64, "+0x08": live})
+    assert events == [("destructor", "live"), ("deleter", "live")], events
+    assert (live.low, live.high) == (0, 0)
+    try:
+        run_teardown({"+0x28": 1, "+0x18": None, "+0x08": None})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-zero int pointer not refused")

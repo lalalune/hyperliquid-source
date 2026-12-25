@@ -1,0 +1,30 @@
+verifier	kind	cause	inventory functions run before it stopped
+research/work-items/RE-001-i11360-w12n7-three-part-boundaries/replay.py	stale pin	measurements.json records SHA-256 of three tools/*.py files that changed; every measurement is unchanged	4
+research/work-items/RE-001-i11360-w13n7-fixed-record-decode/replay.py	stale pin	inputs.json pins an older tools/x86_115.py; stops before the first run	-
+research/work-items/RE-001-i11360-w15n7-greeting-owned-wrapper/replay.py	stale pin	inputs.json pins an older tools/x86_115.py; stops before the first run	-
+research/work-items/RE-005-i3929-serialization-rebuild-peer-map-scalars/former/replay.py	moved script	moved one folder down, so its root is research/ and an imported packet is not found	-
+research/work-items/RE-005-node115-bincode-fork-gate-closure/verify.py	missing file	work/index/node-115-fde.tsv, which make index does not write; compares bytes, has no interpreter	-
+research/work-items/RE-005-node115-i3907-step2-a/verify.py	rebuild drift	section layout of the rebuilt crate moved, so link addresses, displacements and one count of linked equal bytes (266, now 265) differ	7
+research/work-items/RE-005-node115-i3907-step2-b/verify.py	rebuild drift	link addresses and displacements of the rebuilt crate and one tool hash differ in records.json	4
+research/work-items/RE-005-node115-part-serialization-24-proof/verify.py	missing file	work/s24/compare, a program that run.sh of the packet builds	-
+research/work-items/RE-005-node115-serialization-behavior-emulation/nonzero-display/replay.py	needs arguments	two output files of compiled Rust probes	-
+research/work-items/RE-005-node115-serialization-behavior-emulation/rpc-marker-exits/replay.py	needs arguments	two output files of compiled Rust probes	9
+research/work-items/RE-005-node115-serialization-behavior-emulation/rpc-pair-stores/check.py	needs arguments	two output files of compiled Rust probes	5
+research/work-items/RE-005-node115-serialization-behavior-emulation/rpc-vector-length/vector.py	needs arguments	two output files of compiled Rust probes	7
+research/work-items/RE-005-node115-u64-reader-state/verify.py	needs arguments	--output FILE; exits 0 with it and runs nothing that the hook sees	0
+research/work-items/RE-005-ser-a-deque-size/verify.py	registry row gone	the windows of 0x22f5be0 and 0x22f5c20 are no longer in research/byte-windows.json	-
+research/work-items/RE-008-node115-consensus-attachment-reader/replay_attachment.py	registry row gone	linked rows that linked_inputs.py wants are no longer in research/byte-windows.json	-
+research/work-items/RE-008-node115-consensus-blob-reader/replay_blob.py	registry row gone	linked rows that linked_inputs.py wants are no longer in research/byte-windows.json	-
+research/work-items/RE-008-node115-consensus-qc-reader/replay_qc.py	object against linked bytes	the 479-byte limb reader is compared unmasked with a registered body; same length and all differences are in link fields	-
+research/work-items/RE-008-node115-consensus-timed-map/replay_map.py	registry row gone	linked rows that linked_inputs.py wants are no longer in research/byte-windows.json	-
+research/work-items/RE-008-node115-consensus-timeout-reader/replay_timeout.py	object against linked bytes	same check as replay_qc.py, which it calls	-
+research/work-items/RE-008-node115-consensus-timeout-writers/replay_timed.py	registry row gone	linked rows that linked_inputs.py wants are no longer in research/byte-windows.json	-
+research/work-items/RE-008-node115-consensus-tree-writers/replay_trees.py	registry row gone	linked rows that linked_inputs.py wants are no longer in research/byte-windows.json	-
+research/work-items/RE-012-i11360-client-certificate-maps/rpc-peer-refill/refill.py	needs arguments	output file of a compiled Rust probe	0
+research/work-items/RE-012-i11360-client-certificate-maps/rpc-peer-shuffle/shuffle.py	needs arguments	output file of a compiled Rust probe	0
+research/work-items/RE-012-i11360-pair23-B-rpc-dispatch/replay.py	needs arguments	build folder of the packet's Rust probes	-
+research/work-items/RE-012-node115-gossip-evm-receive/verify.py	needs arguments	two compiled Rust checks; reads instructions, has no interpreter	-
+research/work-items/RE-012-node115-i11360-pair-b/verify.py	needs arguments	a compiled Rust probe	-
+research/work-items/RE-012-node115-local-status-round/verify.py	needs arguments	two compiled Rust checks; reads instructions, has no interpreter	-
+research/work-items/RE-012-node115-transport-greeting-decode/placed-decoder/replay.py	needs arguments	two input files	-
+research/work-items/RE-017-node115-retained-decoded-fingerprint/verify.py	missing module	the Python package Crypto (pycryptodome) is not installed here	-

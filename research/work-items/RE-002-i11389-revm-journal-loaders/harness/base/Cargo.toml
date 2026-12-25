@@ -1,0 +1,9 @@
+[package]
+name = "opcode_base"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+revm = { version = "=41.0.0", features = ["std", "c-kzg", "blst", "secp256k1", "asm-keccak", "serde", "optional_block_gas_limit", "optional_eip3607", "optional_no_base_fee"] }
+alloy-primitives = { version = "=1.6.1", features = ["std", "rlp", "serde", "asm-keccak", "rand"] }
+ruint = { version = "=1.21.1", features = ["std", "serde", "rlp"] }

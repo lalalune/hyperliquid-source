@@ -2,8 +2,7 @@ $ cd research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
 $ PROFILED_TARGET=<fresh temp dir> python3 compare.py --rebuild
-(cargo dependency warnings omitted)
-    Finished `release` profile [optimized] target(s) in 31.10s
+    Finished `release` profile [optimized] target(s) in 21.51s
 {
  "address": "0x4fcac10",
  "end": "0x4fcb113",
@@ -378,7 +377,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 244,
    "node_offset": 244,
-   "symbol": ".LCPI26_3",
+   "symbol": ".LCPI32_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -386,7 +385,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 353,
    "node_offset": 353,
-   "symbol": ".LCPI26_0",
+   "symbol": ".LCPI32_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -394,7 +393,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 361,
    "node_offset": 361,
-   "symbol": ".LCPI26_1",
+   "symbol": ".LCPI32_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -402,7 +401,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 381,
    "node_offset": 381,
-   "symbol": ".LCPI26_2",
+   "symbol": ".LCPI32_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -410,7 +409,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 393,
    "node_offset": 393,
-   "symbol": ".LCPI26_3",
+   "symbol": ".LCPI32_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -434,7 +433,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 900,
    "node_offset": 900,
-   "symbol": "_RINvNtCsadKGlA6tCN_14profiled_locks5l1map10large_nextAmj5_mEB4_.llvm.1766749096",
+   "symbol": "_RINvNtCsadKGlA6tCN_14profiled_locks5l1map10large_nextAmj5_mEB4_.llvm.1049397571",
    "target": "0x5135060",
    "bound": "0x5135060",
    "agrees": true
@@ -458,7 +457,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1141,
    "node_offset": 1141,
-   "symbol": ".LCPI26_3",
+   "symbol": ".LCPI32_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -466,7 +465,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1172,
    "node_offset": 1172,
-   "symbol": ".LCPI26_0",
+   "symbol": ".LCPI32_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -474,7 +473,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1180,
    "node_offset": 1180,
-   "symbol": ".LCPI26_1",
+   "symbol": ".LCPI32_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -482,7 +481,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1200,
    "node_offset": 1200,
-   "symbol": ".LCPI26_2",
+   "symbol": ".LCPI32_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -490,7 +489,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1212,
    "node_offset": 1212,
-   "symbol": ".LCPI26_3",
+   "symbol": ".LCPI32_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -514,7 +513,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1359,
    "node_offset": 1359,
-   "symbol": ".LCPI26_4",
+   "symbol": ".LCPI32_4",
    "target": "0x459608",
    "bound": "data equal",
    "agrees": true
@@ -538,7 +537,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1668,
    "node_offset": 1668,
-   "symbol": "_RINvNtCsadKGlA6tCN_14profiled_locks5l1map10large_nextAmj5_mEB4_.llvm.1766749096",
+   "symbol": "_RINvNtCsadKGlA6tCN_14profiled_locks5l1map10large_nextAmj5_mEB4_.llvm.1049397571",
    "target": "0x5135060",
    "bound": "0x5135060",
    "agrees": true
@@ -562,7 +561,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1982,
    "node_offset": 1982,
-   "symbol": ".LCPI26_0",
+   "symbol": ".LCPI32_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -570,7 +569,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1990,
    "node_offset": 1990,
-   "symbol": ".LCPI26_1",
+   "symbol": ".LCPI32_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -578,7 +577,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 2010,
    "node_offset": 2010,
-   "symbol": ".LCPI26_2",
+   "symbol": ".LCPI32_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -634,7 +633,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 2191,
    "node_offset": 2191,
-   "symbol": ".data.rel.ro..Lanon.36a72db412f9d743a6443db75e8130bb.0",
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.0",
    "target": "0x63fe250",
    "bound": "0x63fe250",
    "agrees": true
@@ -642,7 +641,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 2198,
    "node_offset": 2198,
-   "symbol": ".data.rel.ro..Lanon.36a72db412f9d743a6443db75e8130bb.2",
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.2",
    "target": "0x63fe278",
    "bound": "0x63fe278",
    "agrees": true
@@ -1568,7 +1567,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 253,
    "node_offset": 253,
-   "symbol": ".LCPI22_3",
+   "symbol": ".LCPI28_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -1584,7 +1583,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 352,
    "node_offset": 352,
-   "symbol": ".LCPI22_0",
+   "symbol": ".LCPI28_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -1592,7 +1591,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 360,
    "node_offset": 360,
-   "symbol": ".LCPI22_1",
+   "symbol": ".LCPI28_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -1600,7 +1599,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 380,
    "node_offset": 380,
-   "symbol": ".LCPI22_2",
+   "symbol": ".LCPI28_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -1608,7 +1607,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 392,
    "node_offset": 392,
-   "symbol": ".LCPI22_3",
+   "symbol": ".LCPI28_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -1680,7 +1679,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1142,
    "node_offset": 1142,
-   "symbol": ".LCPI22_3",
+   "symbol": ".LCPI28_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -1688,7 +1687,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1172,
    "node_offset": 1172,
-   "symbol": ".LCPI22_0",
+   "symbol": ".LCPI28_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -1696,7 +1695,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1180,
    "node_offset": 1180,
-   "symbol": ".LCPI22_1",
+   "symbol": ".LCPI28_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -1704,7 +1703,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1200,
    "node_offset": 1200,
-   "symbol": ".LCPI22_2",
+   "symbol": ".LCPI28_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -1712,7 +1711,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1212,
    "node_offset": 1212,
-   "symbol": ".LCPI22_3",
+   "symbol": ".LCPI28_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -1736,7 +1735,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1360,
    "node_offset": 1360,
-   "symbol": ".LCPI22_4",
+   "symbol": ".LCPI28_4",
    "target": "0x459608",
    "bound": "data equal",
    "agrees": true
@@ -1800,7 +1799,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 2116,
    "node_offset": 2116,
-   "symbol": ".LCPI22_0",
+   "symbol": ".LCPI28_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -1808,7 +1807,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 2124,
    "node_offset": 2124,
-   "symbol": ".LCPI22_1",
+   "symbol": ".LCPI28_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -1816,7 +1815,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 2144,
    "node_offset": 2144,
-   "symbol": ".LCPI22_2",
+   "symbol": ".LCPI28_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -1872,7 +1871,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 2326,
    "node_offset": 2326,
-   "symbol": ".data.rel.ro..Lanon.36a72db412f9d743a6443db75e8130bb.0",
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.0",
    "target": "0x63fe250",
    "bound": "0x63fe250",
    "agrees": true
@@ -1880,7 +1879,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 2333,
    "node_offset": 2333,
-   "symbol": ".data.rel.ro..Lanon.36a72db412f9d743a6443db75e8130bb.2",
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.2",
    "target": "0x63fe278",
    "bound": "0x63fe278",
    "agrees": true
@@ -1996,7 +1995,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 254,
    "node_offset": 254,
-   "symbol": ".LCPI23_3",
+   "symbol": ".LCPI29_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -2044,7 +2043,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 543,
    "node_offset": 543,
-   "symbol": ".LCPI23_3",
+   "symbol": ".LCPI29_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -2052,7 +2051,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 585,
    "node_offset": 585,
-   "symbol": ".LCPI23_0",
+   "symbol": ".LCPI29_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -2060,7 +2059,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 593,
    "node_offset": 593,
-   "symbol": ".LCPI23_1",
+   "symbol": ".LCPI29_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -2068,7 +2067,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 613,
    "node_offset": 613,
-   "symbol": ".LCPI23_2",
+   "symbol": ".LCPI29_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -2076,7 +2075,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 625,
    "node_offset": 625,
-   "symbol": ".LCPI23_3",
+   "symbol": ".LCPI29_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -2140,7 +2139,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1067,
    "node_offset": 1067,
-   "symbol": ".LCPI23_0",
+   "symbol": ".LCPI29_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -2148,7 +2147,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1075,
    "node_offset": 1075,
-   "symbol": ".LCPI23_1",
+   "symbol": ".LCPI29_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -2156,7 +2155,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1095,
    "node_offset": 1095,
-   "symbol": ".LCPI23_2",
+   "symbol": ".LCPI29_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -2164,7 +2163,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1131,
    "node_offset": 1131,
-   "symbol": ".LCPI23_0",
+   "symbol": ".LCPI29_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -2172,7 +2171,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1139,
    "node_offset": 1139,
-   "symbol": ".LCPI23_1",
+   "symbol": ".LCPI29_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -2180,7 +2179,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1159,
    "node_offset": 1159,
-   "symbol": ".LCPI23_2",
+   "symbol": ".LCPI29_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -2188,7 +2187,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1171,
    "node_offset": 1171,
-   "symbol": ".LCPI23_3",
+   "symbol": ".LCPI29_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -2212,7 +2211,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1319,
    "node_offset": 1319,
-   "symbol": ".LCPI23_4",
+   "symbol": ".LCPI29_4",
    "target": "0x459608",
    "bound": "data equal",
    "agrees": true
@@ -2300,7 +2299,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1586,
    "node_offset": 1586,
-   "symbol": ".data.rel.ro..Lanon.36a72db412f9d743a6443db75e8130bb.0",
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.0",
    "target": "0x63fe250",
    "bound": "0x63fe250",
    "agrees": true
@@ -2308,7 +2307,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1593,
    "node_offset": 1593,
-   "symbol": ".data.rel.ro..Lanon.36a72db412f9d743a6443db75e8130bb.2",
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.2",
    "target": "0x63fe278",
    "bound": "0x63fe278",
    "agrees": true
@@ -2500,7 +2499,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 940,
    "node_offset": 940,
-   "symbol": ".LCPI27_0",
+   "symbol": ".LCPI33_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -2508,7 +2507,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 948,
    "node_offset": 948,
-   "symbol": ".LCPI27_1",
+   "symbol": ".LCPI33_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -2516,7 +2515,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 968,
    "node_offset": 968,
-   "symbol": ".LCPI27_2",
+   "symbol": ".LCPI33_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -2556,7 +2555,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1326,
    "node_offset": 1322,
-   "symbol": ".LCPI27_3",
+   "symbol": ".LCPI33_3",
    "target": "0x456790",
    "bound": "data equal",
    "agrees": true
@@ -2564,7 +2563,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1338,
    "node_offset": 1334,
-   "symbol": ".LCPI27_4",
+   "symbol": ".LCPI33_4",
    "target": "0x454dc0",
    "bound": "data equal",
    "agrees": true
@@ -2572,7 +2571,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1356,
    "node_offset": 1352,
-   "symbol": ".LCPI27_5",
+   "symbol": ".LCPI33_5",
    "target": "0x452030",
    "bound": "data equal",
    "agrees": true
@@ -2580,7 +2579,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1364,
    "node_offset": 1360,
-   "symbol": ".LCPI27_6",
+   "symbol": ".LCPI33_6",
    "target": "0x452040",
    "bound": "data equal",
    "agrees": true
@@ -2588,7 +2587,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1372,
    "node_offset": 1368,
-   "symbol": ".LCPI27_7",
+   "symbol": ".LCPI33_7",
    "target": "0x452850",
    "bound": "data equal",
    "agrees": true
@@ -2596,7 +2595,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1392,
    "node_offset": 1388,
-   "symbol": ".LCPI27_8",
+   "symbol": ".LCPI33_8",
    "target": "0x455810",
    "bound": "data equal",
    "agrees": true
@@ -2620,7 +2619,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1559,
    "node_offset": 1555,
-   "symbol": "anon.6de3639b5593b573db6d8101704ef18e.0.llvm.17667490960878405118",
+   "symbol": "anon.cc7d5da3902d33e906547f2c42869953.0.llvm.10493975713370751407",
    "target": "0x64b7070",
    "bound": "0x64b7070",
    "agrees": true
@@ -2636,7 +2635,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1587,
    "node_offset": 1583,
-   "symbol": "anon.6de3639b5593b573db6d8101704ef18e.0.llvm.17667490960878405118",
+   "symbol": "anon.cc7d5da3902d33e906547f2c42869953.0.llvm.10493975713370751407",
    "target": "0x64b7070",
    "bound": "0x64b7070",
    "agrees": true
@@ -2769,7 +2768,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 283,
    "node_offset": 283,
-   "symbol": ".LCPI28_3",
+   "symbol": ".LCPI34_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -2801,7 +2800,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 640,
    "node_offset": 640,
-   "symbol": ".LCPI28_0",
+   "symbol": ".LCPI34_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -2809,7 +2808,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 648,
    "node_offset": 648,
-   "symbol": ".LCPI28_1",
+   "symbol": ".LCPI34_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -2817,7 +2816,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 668,
    "node_offset": 668,
-   "symbol": ".LCPI28_2",
+   "symbol": ".LCPI34_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -2825,7 +2824,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 680,
    "node_offset": 680,
-   "symbol": ".LCPI28_3",
+   "symbol": ".LCPI34_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -2857,7 +2856,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1149,
    "node_offset": 1149,
-   "symbol": ".LCPI28_0",
+   "symbol": ".LCPI34_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -2865,7 +2864,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1157,
    "node_offset": 1157,
-   "symbol": ".LCPI28_1",
+   "symbol": ".LCPI34_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -2873,7 +2872,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1177,
    "node_offset": 1177,
-   "symbol": ".LCPI28_2",
+   "symbol": ".LCPI34_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -2881,7 +2880,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1189,
    "node_offset": 1189,
-   "symbol": ".LCPI28_3",
+   "symbol": ".LCPI34_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -2929,7 +2928,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1720,
    "node_offset": 1720,
-   "symbol": ".LCPI28_0",
+   "symbol": ".LCPI34_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -2937,7 +2936,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1728,
    "node_offset": 1728,
-   "symbol": ".LCPI28_1",
+   "symbol": ".LCPI34_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -2945,7 +2944,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1748,
    "node_offset": 1748,
-   "symbol": ".LCPI28_2",
+   "symbol": ".LCPI34_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -3029,6 +3028,675 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
  "target_insns": 370,
  "equal_insns": 370
 }
+{
+ "address": "0x4fcb590",
+ "end": "0x4fcbe58",
+ "model_symbol": "_RINvNtCsadKGlA6tCN_14profiled_locks4lock5enterNtNtB4_7freezes7OutcomeNCNvBK_9w_4fcb5900EB4_",
+ "target_bytes": 2248,
+ "model_bytes": 2261,
+ "raw_equal": 497,
+ "masked_differing_bytes": 1643,
+ "first_masked_difference": 13,
+ "last_masked_difference": 2247,
+ "cfi_equal": false,
+ "augmentation_equal": true,
+ "lsda_equal": false,
+ "lsda_bytes": 152,
+ "relocation_fields": 70,
+ "bound_fields_agree": 66,
+ "bound_fields_disagree": [
+  {
+   "offset": 1966,
+   "node_offset": 2030,
+   "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hc1143b8acc165ea2E",
+   "target": "0x5bb35f0",
+   "bound": "0x5bb5650",
+   "agrees": false
+  },
+  {
+   "offset": 1974,
+   "node_offset": 1953,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x5bb5650",
+   "bound": "0x1680cab",
+   "agrees": false
+  },
+  {
+   "offset": 2043,
+   "node_offset": 1961,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17h49b189cf33e69ad5",
+   "target": "0x1680cab",
+   "bound": "0x5bb35f0",
+   "agrees": false
+  }
+ ],
+ "lsda_differing_bytes": 76,
+ "lsda_model": "ff9b9001018a012c9601811000b30238dc0f00f70312c20f00d9040b971000f20405ae1000a50505ba0f00800843ca0f009a0a0be90e00900b09840f00990bb8010000d10c12811000810d28971100ae0d9601e40e00c90e19971100ec0e0dfe0e01930f0a911001a20f10b40f01cd0f3f911001a11005a81001bd100f911101fd1027cf1101a4111b0000bf1108c911017f000000000000",
+ "lsda_node": "ff9b8c010184012c9601f40f00b30238cf0f00f80312b50f00c9040b8a1000e20405a11000900505ad0f00f1073fbd0f008a0a0be10e00870b09fc0e00900bb9010000c90c12f40f00f90c28851100a60d9601dc0e00c10e19851100e40e0df60e018b0f1aa70f01c00f3f8410019410059b1001b0100fff1001eb1027c2110192111b0000ad110dbc11017f0000000000000000ff9b4d01",
+ "fields": [
+  {
+   "offset": 50,
+   "node_offset": 50,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936",
+   "target": "0x5c842e0",
+   "bound": "0x5c842e0",
+   "agrees": true
+  },
+  {
+   "offset": 120,
+   "node_offset": 120,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slow17he5e6eb055a440f17E",
+   "target": "0x5bb2440",
+   "bound": "0x5bb2440",
+   "agrees": true
+  },
+  {
+   "offset": 135,
+   "node_offset": 135,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936",
+   "target": "0x5c842e0",
+   "bound": "0x5c842e0",
+   "agrees": true
+  },
+  {
+   "offset": 190,
+   "node_offset": 190,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.ll",
+   "target": "0x5c84210",
+   "bound": "0x5c84210",
+   "agrees": true
+  },
+  {
+   "offset": 313,
+   "node_offset": 313,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936",
+   "target": "0x5c842e0",
+   "bound": "0x5c842e0",
+   "agrees": true
+  },
+  {
+   "offset": 359,
+   "node_offset": 359,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.ll",
+   "target": "0x5c84210",
+   "bound": "0x5c84210",
+   "agrees": true
+  },
+  {
+   "offset": 407,
+   "node_offset": 407,
+   "symbol": ".LCPI1_0",
+   "target": "0x451210",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 415,
+   "node_offset": 415,
+   "symbol": ".LCPI1_1",
+   "target": "0x450170",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 435,
+   "node_offset": 435,
+   "symbol": ".LCPI1_2",
+   "target": "0x458d50",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 451,
+   "node_offset": 447,
+   "symbol": ".LCPI1_3",
+   "target": "0x459010",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 517,
+   "node_offset": 518,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks7freezes5apply",
+   "target": "0x56186c0",
+   "bound": "0x56186c0",
+   "agrees": true
+  },
+  {
+   "offset": 608,
+   "node_offset": 592,
+   "symbol": "_RNvXs0_NtCsadKGlA6tCN_14profiled_locks7freezesNtB5_3ActNtNtNtCsgEmfK2I1SDS_4cor",
+   "target": "0x5b1d0f0",
+   "bound": "0x5b1d0f0",
+   "agrees": true
+  },
+  {
+   "offset": 627,
+   "node_offset": 611,
+   "symbol": "_RNvXs1_NtCsadKGlA6tCN_14profiled_locks7freezesNtB5_3FinNtNtNtCsgEmfK2I1SDS_4cor",
+   "target": "0x5b232a0",
+   "bound": "0x5b232a0",
+   "agrees": true
+  },
+  {
+   "offset": 665,
+   "node_offset": 644,
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "bound": "0x635de30",
+   "agrees": true
+  },
+  {
+   "offset": 678,
+   "node_offset": 657,
+   "symbol": "_RNvXs2_NtCsadKGlA6tCN_14profiled_locks7freezesNtB5_4HistNtNtNtCsgEmfK2I1SDS_4co",
+   "target": "0x4f33990",
+   "bound": "0x4f33990",
+   "agrees": true
+  },
+  {
+   "offset": 719,
+   "node_offset": 700,
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "bound": "0x635de30",
+   "agrees": true
+  },
+  {
+   "offset": 748,
+   "node_offset": 729,
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "bound": "0x635de30",
+   "agrees": true
+  },
+  {
+   "offset": 781,
+   "node_offset": 762,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks4lock6REPORT",
+   "target": "0x64f01c0",
+   "bound": "0x64f01c0",
+   "agrees": true
+  },
+  {
+   "offset": 1030,
+   "node_offset": 1015,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936",
+   "target": "0x5c842e0",
+   "bound": "0x5c842e0",
+   "agrees": true
+  },
+  {
+   "offset": 1087,
+   "node_offset": 1068,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.ll",
+   "target": "0x5c84210",
+   "bound": "0x5c84210",
+   "agrees": true
+  },
+  {
+   "offset": 1135,
+   "node_offset": 1116,
+   "symbol": ".LCPI1_0",
+   "target": "0x451210",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 1143,
+   "node_offset": 1124,
+   "symbol": ".LCPI1_1",
+   "target": "0x450170",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 1163,
+   "node_offset": 1144,
+   "symbol": ".LCPI1_2",
+   "target": "0x458d50",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 1175,
+   "node_offset": 1156,
+   "symbol": ".LCPI1_3",
+   "target": "0x459010",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 1313,
+   "node_offset": 1297,
+   "symbol": "_ZN7sampler13sample_one_in17h0ed1153dc68e6a84E",
+   "target": "0x1562120",
+   "bound": "0x1562120",
+   "agrees": true
+  },
+  {
+   "offset": 1429,
+   "node_offset": 1420,
+   "symbol": "_ZN7sampler5drain17hf76befde91bdc236E",
+   "target": "0x47718a0",
+   "bound": "0x47718a0",
+   "agrees": true
+  },
+  {
+   "offset": 1465,
+   "node_offset": 1456,
+   "symbol": ".LCPI1_4",
+   "target": "0x459608",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 1474,
+   "node_offset": null,
+   "symbol": "_ZN7sampler4MODE17hc5c5b5e92c6027a7E",
+   "target": null,
+   "bound": null,
+   "agrees": null
+  },
+  {
+   "offset": 1519,
+   "node_offset": 1508,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks4lock6REPORT",
+   "target": "0x64f01c0",
+   "bound": "0x64f01c0",
+   "agrees": true
+  },
+  {
+   "offset": 1608,
+   "node_offset": 1600,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17h49b189cf33e69ad5",
+   "target": "0x5bb35f0",
+   "bound": "0x5bb35f0",
+   "agrees": true
+  },
+  {
+   "offset": 1631,
+   "node_offset": 1623,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slow17he5e6eb055a440f17E",
+   "target": "0x5bb2440",
+   "bound": "0x5bb2440",
+   "agrees": true
+  },
+  {
+   "offset": 1643,
+   "node_offset": 1635,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks4lock6REPORT",
+   "target": "0x64f01c0",
+   "bound": "0x64f01c0",
+   "agrees": true
+  },
+  {
+   "offset": 1668,
+   "node_offset": 1660,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks4lock6REPORT",
+   "target": "0x64f01c0",
+   "bound": "0x64f01c0",
+   "agrees": true
+  },
+  {
+   "offset": 1675,
+   "node_offset": 1667,
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.0",
+   "target": "0x63fe250",
+   "bound": "0x63fe250",
+   "agrees": true
+  },
+  {
+   "offset": 1682,
+   "node_offset": 1674,
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.2",
+   "target": "0x63fe278",
+   "bound": "0x63fe278",
+   "agrees": true
+  },
+  {
+   "offset": 1701,
+   "node_offset": 1693,
+   "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+   "target": "0x5c87d50",
+   "bound": "0x5c87d50",
+   "agrees": true
+  },
+  {
+   "offset": 1720,
+   "node_offset": 1712,
+   "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h578915acc8e9adb7E",
+   "target": "0x5bb59d0",
+   "bound": "0x5bb59d0",
+   "agrees": true
+  },
+  {
+   "offset": 1749,
+   "node_offset": 1741,
+   "symbol": "anon.1f00c770a2f185e9be28faf7a075a458.3.llvm.14803512798787954369",
+   "target": "0x6411220",
+   "bound": "0x6411220",
+   "agrees": true
+  },
+  {
+   "offset": 1756,
+   "node_offset": 1748,
+   "symbol": "anon.1f00c770a2f185e9be28faf7a075a458.2.llvm.14803512798787954369",
+   "target": "0x6411248",
+   "bound": "0x6411248",
+   "agrees": true
+  },
+  {
+   "offset": 1775,
+   "node_offset": 1767,
+   "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+   "target": "0x5c87d50",
+   "bound": "0x5c87d50",
+   "agrees": true
+  },
+  {
+   "offset": 1791,
+   "node_offset": 1783,
+   "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hc1143b8acc165ea2E",
+   "target": "0x5bb5650",
+   "bound": "0x5bb5650",
+   "agrees": true
+  },
+  {
+   "offset": 1803,
+   "node_offset": 1795,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks4lock6REPORT",
+   "target": "0x64f01c0",
+   "bound": "0x64f01c0",
+   "agrees": true
+  },
+  {
+   "offset": 1823,
+   "node_offset": 1815,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks4lock6REPORT",
+   "target": "0x64f01c0",
+   "bound": "0x64f01c0",
+   "agrees": true
+  },
+  {
+   "offset": 1830,
+   "node_offset": 1822,
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.0",
+   "target": "0x63fe250",
+   "bound": "0x63fe250",
+   "agrees": true
+  },
+  {
+   "offset": 1837,
+   "node_offset": 1829,
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.2",
+   "target": "0x63fe278",
+   "bound": "0x63fe278",
+   "agrees": true
+  },
+  {
+   "offset": 1856,
+   "node_offset": 1848,
+   "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+   "target": "0x5c87d50",
+   "bound": "0x5c87d50",
+   "agrees": true
+  },
+  {
+   "offset": 1868,
+   "node_offset": 1860,
+   "symbol": "anon.e074766a83111c154646758202e1421e.2.llvm.5873471317181809756",
+   "target": "0x929b14",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 1875,
+   "node_offset": 1867,
+   "symbol": "anon.e074766a83111c154646758202e1421e.4.llvm.5873471317181809756",
+   "target": "0x64aa278",
+   "bound": "0x64aa278",
+   "agrees": true
+  },
+  {
+   "offset": 1886,
+   "node_offset": 1878,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+   "target": "0x1680e60",
+   "bound": "0x1680e60",
+   "agrees": true
+  },
+  {
+   "offset": 1909,
+   "node_offset": 1901,
+   "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTNtNtCsadKGlA6tCN_14profiled_",
+   "target": "0x4f31f60",
+   "bound": "0x4f31f60",
+   "agrees": true
+  },
+  {
+   "offset": 1920,
+   "node_offset": 1912,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  },
+  {
+   "offset": 1945,
+   "node_offset": 1937,
+   "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsadKGlA6tCN_14profiled_l",
+   "target": "0x4f30fd0",
+   "bound": "0x4f30fd0",
+   "agrees": true
+  },
+  {
+   "offset": 1966,
+   "node_offset": 2030,
+   "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hc1143b8acc165ea2E",
+   "target": "0x5bb35f0",
+   "bound": "0x5bb5650",
+   "agrees": false
+  },
+  {
+   "offset": 1974,
+   "node_offset": 1953,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x5bb5650",
+   "bound": "0x1680cab",
+   "agrees": false
+  },
+  {
+   "offset": 2003,
+   "node_offset": 1990,
+   "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsadKGlA6tCN_14profiled_l",
+   "target": "0x4f30fd0",
+   "bound": "0x4f30fd0",
+   "agrees": true
+  },
+  {
+   "offset": 2043,
+   "node_offset": 1961,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17h49b189cf33e69ad5",
+   "target": "0x1680cab",
+   "bound": "0x5bb35f0",
+   "agrees": false
+  },
+  {
+   "offset": 2056,
+   "node_offset": 2043,
+   "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNCNCNvNtCsadKGlA6tCN_14profil",
+   "target": "0x4f32fa0",
+   "bound": "0x4f32fa0",
+   "agrees": true
+  },
+  {
+   "offset": 2067,
+   "node_offset": 2054,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  },
+  {
+   "offset": 2082,
+   "node_offset": 2069,
+   "symbol": "_RNvXs1_NtCsadKGlA6tCN_14profiled_locks7freezesNtB5_3FinNtNtNtCsgEmfK2I1SDS_4cor",
+   "target": "0x5b232a0",
+   "bound": "0x5b232a0",
+   "agrees": true
+  },
+  {
+   "offset": 2090,
+   "node_offset": 2077,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  },
+  {
+   "offset": 2120,
+   "node_offset": 2107,
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsadKGlA6tCN_14profiled_locks7f",
+   "target": "0x5b20c00",
+   "bound": "0x5b20c00",
+   "agrees": true
+  },
+  {
+   "offset": 2161,
+   "node_offset": 2143,
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "bound": "0x635de30",
+   "agrees": true
+  },
+  {
+   "offset": 2174,
+   "node_offset": 2156,
+   "symbol": "_RNvXs2_NtCsadKGlA6tCN_14profiled_locks7freezesNtB5_4HistNtNtNtCsgEmfK2I1SDS_4co",
+   "target": "0x4f33990",
+   "bound": "0x4f33990",
+   "agrees": true
+  },
+  {
+   "offset": 2187,
+   "node_offset": 2169,
+   "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionTINtNtC",
+   "target": "0x4f35280",
+   "bound": "0x4f35280",
+   "agrees": true
+  },
+  {
+   "offset": 2195,
+   "node_offset": 2177,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  },
+  {
+   "offset": 2208,
+   "node_offset": 2190,
+   "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec",
+   "target": "0x4f2fd70",
+   "bound": "0x4f2fd70",
+   "agrees": true
+  },
+  {
+   "offset": 2235,
+   "node_offset": 2217,
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "bound": "0x63f0a50",
+   "agrees": true
+  },
+  {
+   "offset": 2243,
+   "node_offset": 2230,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17h49b189cf33e69ad5",
+   "target": "0x5bb35f0",
+   "bound": "0x5bb35f0",
+   "agrees": true
+  },
+  {
+   "offset": 2251,
+   "node_offset": 2238,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  },
+  {
+   "offset": 2257,
+   "node_offset": 2244,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  }
+ ],
+ "target_body_sha256": "58ca5a5b0eb644a6cf95e1746e8ab18be84fec75520be03c6a49fab5dad70a6e",
+ "model_body_sha256": "e9d66f31b9a62747697c379ec0a2e77fe58bb21da510d52dc42ea47cf677876c",
+ "model_insns": 443,
+ "target_insns": 443,
+ "equal_insns": 355
+}
+DIFF 0x4fcb590 replace model 7 8 target 7 8 | M: mov r12, rsi | T: mov r13, rsi
+DIFF 0x4fcb590 replace model 11 12 target 11 12 | M: mov byte ptr [rsp + 7], al | T: mov byte ptr [rsp + N], al
+DIFF 0x4fcb590 replace model 15 16 target 15 16 | M: mov ebp, edx | T: mov ebx, edx
+DIFF 0x4fcb590 replace model 19 20 target 19 20 | M: mov qword ptr [rsp + 8], rax | T: mov qword ptr [rsp + N], rax
+DIFF 0x4fcb590 replace model 56 57 target 56 57 | M: mov qword ptr [rsp + 8], rax | T: mov qword ptr [rsp + N], rax
+DIFF 0x4fcb590 replace model 65 67 target 65 67 | M: mov r13, rax ; mov ebx, edx | T: mov r12, rax ; mov ebp, edx
+DIFF 0x4fcb590 replace model 70 71 target 70 71 | M: mov dword ptr [rsp + N], ebp | T: mov dword ptr [rsp + N], ebx
+DIFF 0x4fcb590 delete model 89 90 target 89 89 | M: mov dword ptr [rsp + N], ebx | T: 
+DIFF 0x4fcb590 replace model 93 96 target 92 96 | M: mov rbx, r13 ; movupd xmm0, xmmword ptr [r12] ; movupd xmm1, xmmword ptr [r12 + N] | T: mov dword ptr [rsp + N], ebp ; mov qword ptr [rsp + N], r12 ; movupd xmm0, xmmword ptr [r13] ; movupd xmm1, xmmword ptr 
+DIFF 0x4fcb590 delete model 103 105 target 103 103 | M: lea rax, [r14 + N] ; mov qword ptr [rsp + N], rax | T: 
+DIFF 0x4fcb590 replace model 109 114 target 107 113 | M: mov rbp, qword ptr [rsp + N] ; mov r12, qword ptr [rsp + N] ; nop word ptr cs:[rax + rax] ; mov r15, r12 ; sub r12, 1 | T: mov r15, qword ptr [rsp + N] ; mov rbx, qword ptr [rsp + N] ; mov r13, r15 ; nop dword ptr [rax] ; mov r12, rbx ; sub rb
+DIFF 0x4fcb590 replace model 115 117 target 114 116 | M: mov r13, rbp ; mov rdi, rbp | T: mov rbp, r13 ; mov rdi, r13
+DIFF 0x4fcb590 replace model 118 120 target 117 119 | M: lea rdi, [r13 + N] ; lea rbp, [r13 + N] | T: lea rdi, [rbp + N] ; lea r13, [rbp + N]
+DIFF 0x4fcb590 delete model 125 126 target 124 124 | M: mov rdi, qword ptr [rsp + N] | T: 
+DIFF 0x4fcb590 insert model 127 127 target 125 126 | M:  | T: mov rdi, r15
+DIFF 0x4fcb590 replace model 131 132 target 130 132 | M: mov r13, rbx | T: mov r12, qword ptr [rsp + N] ; mov ebp, dword ptr [rsp + N]
+DIFF 0x4fcb590 delete model 135 136 target 135 135 | M: mov ebx, dword ptr [rsp + N] | T: 
+DIFF 0x4fcb590 replace model 148 149 target 147 148 | M: mov rbp, qword ptr [rcx + N] | T: mov r15, qword ptr [rcx + N]
+DIFF 0x4fcb590 replace model 151 152 target 150 151 | M: mov r15, qword ptr [rcx + N] | T: mov rbx, qword ptr [rcx + N]
+DIFF 0x4fcb590 replace model 155 156 target 154 155 | M: cmp r15, rbp | T: cmp r15, rbx
+DIFF 0x4fcb590 delete model 173 175 target 172 172 | M: mov edx, dword ptr [rcx + N] ; mov dword ptr [rsp + N], edx | T: 
+DIFF 0x4fcb590 insert model 176 176 target 173 175 | M:  | T: mov esi, dword ptr [rcx + N] ; mov dword ptr [rsp + N], esi
+DIFF 0x4fcb590 replace model 179 180 target 178 179 | M: mov rsi, rbp | T: mov rsi, r15
+DIFF 0x4fcb590 delete model 181 183 target 180 180 | M: mov r8d, dword ptr [rsp + N] ; mov dword ptr [rsp + N], r8d | T: 
+DIFF 0x4fcb590 delete model 187 189 target 184 184 | M: mov r8, qword ptr [rsp + N] ; mov qword ptr [rsp + N], r8 | T: 
+DIFF 0x4fcb590 replace model 190 191 target 185 186 | M: mov qword ptr [rsp + N], rbp | T: mov qword ptr [rsp + N], r15
+DIFF 0x4fcb590 insert model 194 194 target 189 193 | M:  | T: mov rax, qword ptr [rsp + N] ; mov qword ptr [rsp + N], rax ; mov eax, dword ptr [rsp + N] ; mov dword ptr [rsp + N], ea
+DIFF 0x4fcb590 replace model 197 198 target 196 197 | M: mov rdi, qword ptr [rsp + 8] | T: mov rdi, qword ptr [rsp + N]
+DIFF 0x4fcb590 delete model 202 203 target 201 201 | M: lea r12, [r14 + N] | T: 
+DIFF 0x4fcb590 replace model 205 207 target 203 205 | M: mov qword ptr [rsp + N], r13 ; mov dword ptr [rsp + N], ebx | T: mov qword ptr [rsp + N], r12 ; mov dword ptr [rsp + N], ebp
+DIFF 0x4fcb590 replace model 214 215 target 212 213 | M: movsd qword ptr [rsp + 8], xmm0 | T: movsd qword ptr [rsp + N], xmm0
+DIFF 0x4fcb590 replace model 228 229 target 226 227 | M: movsd qword ptr [rsp + 8], xmm0 | T: movsd qword ptr [rsp + N], xmm0
+DIFF 0x4fcb590 replace model 241 242 target 239 240 | M: movsd xmm0, qword ptr [rsp + 8] | T: movsd xmm0, qword ptr [rsp + N]
+DIFF 0x4fcb590 replace model 243 244 target 241 242 | M: cmp byte ptr [rsp + 7], 0 | T: cmp byte ptr [rsp + N], 0
+DIFF 0x4fcb590 insert model 261 261 target 259 260 | M:  | T: lea r12, [r14 + N]
+DIFF 0x4fcb590 replace model 273 274 target 272 273 | M: addsd xmm0, qword ptr [rsp + 8] | T: addsd xmm0, qword ptr [rsp + N]
+DIFF 0x4fcb590 replace model 276 278 target 275 277 | M: mov r14, qword ptr [rip] ; mov eax, dword ptr [r14 + N] | T: mov rbx, qword ptr [rip] ; mov eax, dword ptr [rbx + N]
+DIFF 0x4fcb590 replace model 280 281 target 279 280 | M: movzx eax, byte ptr [r14 + N] | T: movzx eax, byte ptr [rbx + N]
+DIFF 0x4fcb590 replace model 330 331 target 329 330 | M: mov qword ptr [rsp + N], r14 | T: mov qword ptr [rsp + N], rbx
+DIFF 0x4fcb590 replace model 332 333 target 331 332 | M: lea rdi, [r14 + N] | T: lea rdi, [rbx + N]
+DIFF 0x4fcb590 replace model 358 359 target 357 358 | M: mov rbx, rax | T: mov r14, rax
+DIFF 0x4fcb590 replace model 360 361 target 359 360 | M: mov rbx, rax | T: mov r14, rax
+DIFF 0x4fcb590 replace model 365 366 target 364 365 | M: mov rbx, rax | T: mov r14, rax
+DIFF 0x4fcb590 insert model 373 373 target 372 391 | M:  | T: mov rdi, r12 ; xor esi, esi ; call qword ptr [rip] ; jmp N ; call qword ptr [rip] ; mov r14, rax ; jmp N ; mov r14, rax 
+DIFF 0x4fcb590 replace model 377 398 target 395 397 | M: call qword ptr [rip] ; mov rbx, rax ; jmp N ; mov rbx, rax ; jmp N ; mov rbx, rax ; lea rdi, [rsp + N] ; call N ; jmp N  | T: mov r14, rax ; mov rdi, r13
+DIFF 0x4fcb590 replace model 401 403 target 400 402 | M: mov rbx, rax ; lea rdi, [r13 + N] | T: mov r14, rax ; lea rdi, [rbp + N]
+DIFF 0x4fcb590 replace model 406 409 target 405 408 | M: mov rbx, rax ; add r13, N ; dec r15 | T: mov r14, rax ; add rbp, N ; dec r12
+DIFF 0x4fcb590 replace model 410 412 target 409 411 | M: lea r14, [r13 + N] ; mov rdi, r13 | T: lea rbx, [rbp + N] ; mov rdi, rbp
+DIFF 0x4fcb590 replace model 413 414 target 412 413 | M: mov r13, r14 | T: mov rbp, rbx
+DIFF 0x4fcb590 delete model 418 419 target 417 417 | M: mov rdi, qword ptr [rsp + N] | T: 
+DIFF 0x4fcb590 insert model 420 420 target 418 419 | M:  | T: mov rdi, r15
+DIFF 0x4fcb590 replace model 428 429 target 427 428 | M: mov rbx, rax | T: mov r14, rax
+DIFF 0x4fcb590 delete model 431 432 target 430 430 | M: mov rdi, qword ptr [rsp + 8] | T: 
+DIFF 0x4fcb590 replace model 434 435 target 432 434 | M: lock cmpxchg qword ptr [rdi], rcx | T: mov rdx, qword ptr [rsp + N] ; lock cmpxchg qword ptr [rdx], rcx
+DIFF 0x4fcb590 replace model 436 437 target 435 436 | M: mov rdi, rbx | T: mov rdi, r14
+DIFF 0x4fcb590 insert model 438 438 target 437 438 | M:  | T: mov rdi, qword ptr [rsp + N]
 OK partial comparison reproduced
 $ python3 compare.py
 {
@@ -3405,7 +4073,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 244,
    "node_offset": 244,
-   "symbol": ".LCPI26_3",
+   "symbol": ".LCPI32_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -3413,7 +4081,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 353,
    "node_offset": 353,
-   "symbol": ".LCPI26_0",
+   "symbol": ".LCPI32_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -3421,7 +4089,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 361,
    "node_offset": 361,
-   "symbol": ".LCPI26_1",
+   "symbol": ".LCPI32_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -3429,7 +4097,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 381,
    "node_offset": 381,
-   "symbol": ".LCPI26_2",
+   "symbol": ".LCPI32_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -3437,7 +4105,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 393,
    "node_offset": 393,
-   "symbol": ".LCPI26_3",
+   "symbol": ".LCPI32_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -3461,7 +4129,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 900,
    "node_offset": 900,
-   "symbol": "_RINvNtCsadKGlA6tCN_14profiled_locks5l1map10large_nextAmj5_mEB4_.llvm.1766749096",
+   "symbol": "_RINvNtCsadKGlA6tCN_14profiled_locks5l1map10large_nextAmj5_mEB4_.llvm.1049397571",
    "target": "0x5135060",
    "bound": "0x5135060",
    "agrees": true
@@ -3485,7 +4153,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1141,
    "node_offset": 1141,
-   "symbol": ".LCPI26_3",
+   "symbol": ".LCPI32_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -3493,7 +4161,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1172,
    "node_offset": 1172,
-   "symbol": ".LCPI26_0",
+   "symbol": ".LCPI32_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -3501,7 +4169,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1180,
    "node_offset": 1180,
-   "symbol": ".LCPI26_1",
+   "symbol": ".LCPI32_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -3509,7 +4177,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1200,
    "node_offset": 1200,
-   "symbol": ".LCPI26_2",
+   "symbol": ".LCPI32_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -3517,7 +4185,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1212,
    "node_offset": 1212,
-   "symbol": ".LCPI26_3",
+   "symbol": ".LCPI32_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -3541,7 +4209,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1359,
    "node_offset": 1359,
-   "symbol": ".LCPI26_4",
+   "symbol": ".LCPI32_4",
    "target": "0x459608",
    "bound": "data equal",
    "agrees": true
@@ -3565,7 +4233,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1668,
    "node_offset": 1668,
-   "symbol": "_RINvNtCsadKGlA6tCN_14profiled_locks5l1map10large_nextAmj5_mEB4_.llvm.1766749096",
+   "symbol": "_RINvNtCsadKGlA6tCN_14profiled_locks5l1map10large_nextAmj5_mEB4_.llvm.1049397571",
    "target": "0x5135060",
    "bound": "0x5135060",
    "agrees": true
@@ -3589,7 +4257,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1982,
    "node_offset": 1982,
-   "symbol": ".LCPI26_0",
+   "symbol": ".LCPI32_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -3597,7 +4265,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 1990,
    "node_offset": 1990,
-   "symbol": ".LCPI26_1",
+   "symbol": ".LCPI32_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -3605,7 +4273,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 2010,
    "node_offset": 2010,
-   "symbol": ".LCPI26_2",
+   "symbol": ".LCPI32_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -3661,7 +4329,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 2191,
    "node_offset": 2191,
-   "symbol": ".data.rel.ro..Lanon.36a72db412f9d743a6443db75e8130bb.0",
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.0",
    "target": "0x63fe250",
    "bound": "0x63fe250",
    "agrees": true
@@ -3669,7 +4337,7 @@ DIFF 0x4fcac10 insert model 249 249 target 248 249 | M:  | T: call qword ptr [ri
   {
    "offset": 2198,
    "node_offset": 2198,
-   "symbol": ".data.rel.ro..Lanon.36a72db412f9d743a6443db75e8130bb.2",
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.2",
    "target": "0x63fe278",
    "bound": "0x63fe278",
    "agrees": true
@@ -4595,7 +5263,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 253,
    "node_offset": 253,
-   "symbol": ".LCPI22_3",
+   "symbol": ".LCPI28_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -4611,7 +5279,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 352,
    "node_offset": 352,
-   "symbol": ".LCPI22_0",
+   "symbol": ".LCPI28_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -4619,7 +5287,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 360,
    "node_offset": 360,
-   "symbol": ".LCPI22_1",
+   "symbol": ".LCPI28_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -4627,7 +5295,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 380,
    "node_offset": 380,
-   "symbol": ".LCPI22_2",
+   "symbol": ".LCPI28_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -4635,7 +5303,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 392,
    "node_offset": 392,
-   "symbol": ".LCPI22_3",
+   "symbol": ".LCPI28_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -4707,7 +5375,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1142,
    "node_offset": 1142,
-   "symbol": ".LCPI22_3",
+   "symbol": ".LCPI28_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -4715,7 +5383,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1172,
    "node_offset": 1172,
-   "symbol": ".LCPI22_0",
+   "symbol": ".LCPI28_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -4723,7 +5391,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1180,
    "node_offset": 1180,
-   "symbol": ".LCPI22_1",
+   "symbol": ".LCPI28_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -4731,7 +5399,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1200,
    "node_offset": 1200,
-   "symbol": ".LCPI22_2",
+   "symbol": ".LCPI28_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -4739,7 +5407,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1212,
    "node_offset": 1212,
-   "symbol": ".LCPI22_3",
+   "symbol": ".LCPI28_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -4763,7 +5431,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1360,
    "node_offset": 1360,
-   "symbol": ".LCPI22_4",
+   "symbol": ".LCPI28_4",
    "target": "0x459608",
    "bound": "data equal",
    "agrees": true
@@ -4827,7 +5495,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 2116,
    "node_offset": 2116,
-   "symbol": ".LCPI22_0",
+   "symbol": ".LCPI28_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -4835,7 +5503,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 2124,
    "node_offset": 2124,
-   "symbol": ".LCPI22_1",
+   "symbol": ".LCPI28_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -4843,7 +5511,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 2144,
    "node_offset": 2144,
-   "symbol": ".LCPI22_2",
+   "symbol": ".LCPI28_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -4899,7 +5567,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 2326,
    "node_offset": 2326,
-   "symbol": ".data.rel.ro..Lanon.36a72db412f9d743a6443db75e8130bb.0",
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.0",
    "target": "0x63fe250",
    "bound": "0x63fe250",
    "agrees": true
@@ -4907,7 +5575,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 2333,
    "node_offset": 2333,
-   "symbol": ".data.rel.ro..Lanon.36a72db412f9d743a6443db75e8130bb.2",
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.2",
    "target": "0x63fe278",
    "bound": "0x63fe278",
    "agrees": true
@@ -5023,7 +5691,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 254,
    "node_offset": 254,
-   "symbol": ".LCPI23_3",
+   "symbol": ".LCPI29_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -5071,7 +5739,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 543,
    "node_offset": 543,
-   "symbol": ".LCPI23_3",
+   "symbol": ".LCPI29_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -5079,7 +5747,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 585,
    "node_offset": 585,
-   "symbol": ".LCPI23_0",
+   "symbol": ".LCPI29_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -5087,7 +5755,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 593,
    "node_offset": 593,
-   "symbol": ".LCPI23_1",
+   "symbol": ".LCPI29_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -5095,7 +5763,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 613,
    "node_offset": 613,
-   "symbol": ".LCPI23_2",
+   "symbol": ".LCPI29_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -5103,7 +5771,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 625,
    "node_offset": 625,
-   "symbol": ".LCPI23_3",
+   "symbol": ".LCPI29_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -5167,7 +5835,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1067,
    "node_offset": 1067,
-   "symbol": ".LCPI23_0",
+   "symbol": ".LCPI29_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -5175,7 +5843,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1075,
    "node_offset": 1075,
-   "symbol": ".LCPI23_1",
+   "symbol": ".LCPI29_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -5183,7 +5851,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1095,
    "node_offset": 1095,
-   "symbol": ".LCPI23_2",
+   "symbol": ".LCPI29_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -5191,7 +5859,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1131,
    "node_offset": 1131,
-   "symbol": ".LCPI23_0",
+   "symbol": ".LCPI29_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -5199,7 +5867,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1139,
    "node_offset": 1139,
-   "symbol": ".LCPI23_1",
+   "symbol": ".LCPI29_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -5207,7 +5875,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1159,
    "node_offset": 1159,
-   "symbol": ".LCPI23_2",
+   "symbol": ".LCPI29_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -5215,7 +5883,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1171,
    "node_offset": 1171,
-   "symbol": ".LCPI23_3",
+   "symbol": ".LCPI29_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -5239,7 +5907,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1319,
    "node_offset": 1319,
-   "symbol": ".LCPI23_4",
+   "symbol": ".LCPI29_4",
    "target": "0x459608",
    "bound": "data equal",
    "agrees": true
@@ -5327,7 +5995,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1586,
    "node_offset": 1586,
-   "symbol": ".data.rel.ro..Lanon.36a72db412f9d743a6443db75e8130bb.0",
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.0",
    "target": "0x63fe250",
    "bound": "0x63fe250",
    "agrees": true
@@ -5335,7 +6003,7 @@ DIFF 0x4fc6ad0 delete model 396 397 target 397 397 | M: mov rdi, r13 | T:
   {
    "offset": 1593,
    "node_offset": 1593,
-   "symbol": ".data.rel.ro..Lanon.36a72db412f9d743a6443db75e8130bb.2",
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.2",
    "target": "0x63fe278",
    "bound": "0x63fe278",
    "agrees": true
@@ -5527,7 +6195,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 940,
    "node_offset": 940,
-   "symbol": ".LCPI27_0",
+   "symbol": ".LCPI33_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -5535,7 +6203,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 948,
    "node_offset": 948,
-   "symbol": ".LCPI27_1",
+   "symbol": ".LCPI33_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -5543,7 +6211,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 968,
    "node_offset": 968,
-   "symbol": ".LCPI27_2",
+   "symbol": ".LCPI33_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -5583,7 +6251,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1326,
    "node_offset": 1322,
-   "symbol": ".LCPI27_3",
+   "symbol": ".LCPI33_3",
    "target": "0x456790",
    "bound": "data equal",
    "agrees": true
@@ -5591,7 +6259,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1338,
    "node_offset": 1334,
-   "symbol": ".LCPI27_4",
+   "symbol": ".LCPI33_4",
    "target": "0x454dc0",
    "bound": "data equal",
    "agrees": true
@@ -5599,7 +6267,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1356,
    "node_offset": 1352,
-   "symbol": ".LCPI27_5",
+   "symbol": ".LCPI33_5",
    "target": "0x452030",
    "bound": "data equal",
    "agrees": true
@@ -5607,7 +6275,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1364,
    "node_offset": 1360,
-   "symbol": ".LCPI27_6",
+   "symbol": ".LCPI33_6",
    "target": "0x452040",
    "bound": "data equal",
    "agrees": true
@@ -5615,7 +6283,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1372,
    "node_offset": 1368,
-   "symbol": ".LCPI27_7",
+   "symbol": ".LCPI33_7",
    "target": "0x452850",
    "bound": "data equal",
    "agrees": true
@@ -5623,7 +6291,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1392,
    "node_offset": 1388,
-   "symbol": ".LCPI27_8",
+   "symbol": ".LCPI33_8",
    "target": "0x455810",
    "bound": "data equal",
    "agrees": true
@@ -5647,7 +6315,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1559,
    "node_offset": 1555,
-   "symbol": "anon.6de3639b5593b573db6d8101704ef18e.0.llvm.17667490960878405118",
+   "symbol": "anon.cc7d5da3902d33e906547f2c42869953.0.llvm.10493975713370751407",
    "target": "0x64b7070",
    "bound": "0x64b7070",
    "agrees": true
@@ -5663,7 +6331,7 @@ DIFF 0x4fc92c0 insert model 182 182 target 181 182 | M:  | T: lea rdi, [rbx + N]
   {
    "offset": 1587,
    "node_offset": 1583,
-   "symbol": "anon.6de3639b5593b573db6d8101704ef18e.0.llvm.17667490960878405118",
+   "symbol": "anon.cc7d5da3902d33e906547f2c42869953.0.llvm.10493975713370751407",
    "target": "0x64b7070",
    "bound": "0x64b7070",
    "agrees": true
@@ -5796,7 +6464,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 283,
    "node_offset": 283,
-   "symbol": ".LCPI28_3",
+   "symbol": ".LCPI34_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -5828,7 +6496,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 640,
    "node_offset": 640,
-   "symbol": ".LCPI28_0",
+   "symbol": ".LCPI34_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -5836,7 +6504,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 648,
    "node_offset": 648,
-   "symbol": ".LCPI28_1",
+   "symbol": ".LCPI34_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -5844,7 +6512,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 668,
    "node_offset": 668,
-   "symbol": ".LCPI28_2",
+   "symbol": ".LCPI34_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -5852,7 +6520,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 680,
    "node_offset": 680,
-   "symbol": ".LCPI28_3",
+   "symbol": ".LCPI34_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -5884,7 +6552,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1149,
    "node_offset": 1149,
-   "symbol": ".LCPI28_0",
+   "symbol": ".LCPI34_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -5892,7 +6560,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1157,
    "node_offset": 1157,
-   "symbol": ".LCPI28_1",
+   "symbol": ".LCPI34_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -5900,7 +6568,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1177,
    "node_offset": 1177,
-   "symbol": ".LCPI28_2",
+   "symbol": ".LCPI34_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -5908,7 +6576,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1189,
    "node_offset": 1189,
-   "symbol": ".LCPI28_3",
+   "symbol": ".LCPI34_3",
    "target": "0x459010",
    "bound": "data equal",
    "agrees": true
@@ -5956,7 +6624,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1720,
    "node_offset": 1720,
-   "symbol": ".LCPI28_0",
+   "symbol": ".LCPI34_0",
    "target": "0x451210",
    "bound": "data equal",
    "agrees": true
@@ -5964,7 +6632,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1728,
    "node_offset": 1728,
-   "symbol": ".LCPI28_1",
+   "symbol": ".LCPI34_1",
    "target": "0x450170",
    "bound": "data equal",
    "agrees": true
@@ -5972,7 +6640,7 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
   {
    "offset": 1748,
    "node_offset": 1748,
-   "symbol": ".LCPI28_2",
+   "symbol": ".LCPI34_2",
    "target": "0x458d50",
    "bound": "data equal",
    "agrees": true
@@ -6056,11 +6724,682 @@ DIFF 0x4fc4770 replace model 231 235 target 231 234 | M: sete al ; xor r13b, 1 ;
  "target_insns": 370,
  "equal_insns": 370
 }
+{
+ "address": "0x4fcb590",
+ "end": "0x4fcbe58",
+ "model_symbol": "_RINvNtCsadKGlA6tCN_14profiled_locks4lock5enterNtNtB4_7freezes7OutcomeNCNvBK_9w_4fcb5900EB4_",
+ "target_bytes": 2248,
+ "model_bytes": 2261,
+ "raw_equal": 497,
+ "masked_differing_bytes": 1643,
+ "first_masked_difference": 13,
+ "last_masked_difference": 2247,
+ "cfi_equal": false,
+ "augmentation_equal": true,
+ "lsda_equal": false,
+ "lsda_bytes": 152,
+ "relocation_fields": 70,
+ "bound_fields_agree": 66,
+ "bound_fields_disagree": [
+  {
+   "offset": 1966,
+   "node_offset": 2030,
+   "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hc1143b8acc165ea2E",
+   "target": "0x5bb35f0",
+   "bound": "0x5bb5650",
+   "agrees": false
+  },
+  {
+   "offset": 1974,
+   "node_offset": 1953,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x5bb5650",
+   "bound": "0x1680cab",
+   "agrees": false
+  },
+  {
+   "offset": 2043,
+   "node_offset": 1961,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17h49b189cf33e69ad5",
+   "target": "0x1680cab",
+   "bound": "0x5bb35f0",
+   "agrees": false
+  }
+ ],
+ "lsda_differing_bytes": 76,
+ "lsda_model": "ff9b9001018a012c9601811000b30238dc0f00f70312c20f00d9040b971000f20405ae1000a50505ba0f00800843ca0f009a0a0be90e00900b09840f00990bb8010000d10c12811000810d28971100ae0d9601e40e00c90e19971100ec0e0dfe0e01930f0a911001a20f10b40f01cd0f3f911001a11005a81001bd100f911101fd1027cf1101a4111b0000bf1108c911017f000000000000",
+ "lsda_node": "ff9b8c010184012c9601f40f00b30238cf0f00f80312b50f00c9040b8a1000e20405a11000900505ad0f00f1073fbd0f008a0a0be10e00870b09fc0e00900bb9010000c90c12f40f00f90c28851100a60d9601dc0e00c10e19851100e40e0df60e018b0f1aa70f01c00f3f8410019410059b1001b0100fff1001eb1027c2110192111b0000ad110dbc11017f0000000000000000ff9b4d01",
+ "fields": [
+  {
+   "offset": 50,
+   "node_offset": 50,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936",
+   "target": "0x5c842e0",
+   "bound": "0x5c842e0",
+   "agrees": true
+  },
+  {
+   "offset": 120,
+   "node_offset": 120,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slow17he5e6eb055a440f17E",
+   "target": "0x5bb2440",
+   "bound": "0x5bb2440",
+   "agrees": true
+  },
+  {
+   "offset": 135,
+   "node_offset": 135,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936",
+   "target": "0x5c842e0",
+   "bound": "0x5c842e0",
+   "agrees": true
+  },
+  {
+   "offset": 190,
+   "node_offset": 190,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.ll",
+   "target": "0x5c84210",
+   "bound": "0x5c84210",
+   "agrees": true
+  },
+  {
+   "offset": 313,
+   "node_offset": 313,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936",
+   "target": "0x5c842e0",
+   "bound": "0x5c842e0",
+   "agrees": true
+  },
+  {
+   "offset": 359,
+   "node_offset": 359,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.ll",
+   "target": "0x5c84210",
+   "bound": "0x5c84210",
+   "agrees": true
+  },
+  {
+   "offset": 407,
+   "node_offset": 407,
+   "symbol": ".LCPI1_0",
+   "target": "0x451210",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 415,
+   "node_offset": 415,
+   "symbol": ".LCPI1_1",
+   "target": "0x450170",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 435,
+   "node_offset": 435,
+   "symbol": ".LCPI1_2",
+   "target": "0x458d50",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 451,
+   "node_offset": 447,
+   "symbol": ".LCPI1_3",
+   "target": "0x459010",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 517,
+   "node_offset": 518,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks7freezes5apply",
+   "target": "0x56186c0",
+   "bound": "0x56186c0",
+   "agrees": true
+  },
+  {
+   "offset": 608,
+   "node_offset": 592,
+   "symbol": "_RNvXs0_NtCsadKGlA6tCN_14profiled_locks7freezesNtB5_3ActNtNtNtCsgEmfK2I1SDS_4cor",
+   "target": "0x5b1d0f0",
+   "bound": "0x5b1d0f0",
+   "agrees": true
+  },
+  {
+   "offset": 627,
+   "node_offset": 611,
+   "symbol": "_RNvXs1_NtCsadKGlA6tCN_14profiled_locks7freezesNtB5_3FinNtNtNtCsgEmfK2I1SDS_4cor",
+   "target": "0x5b232a0",
+   "bound": "0x5b232a0",
+   "agrees": true
+  },
+  {
+   "offset": 665,
+   "node_offset": 644,
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "bound": "0x635de30",
+   "agrees": true
+  },
+  {
+   "offset": 678,
+   "node_offset": 657,
+   "symbol": "_RNvXs2_NtCsadKGlA6tCN_14profiled_locks7freezesNtB5_4HistNtNtNtCsgEmfK2I1SDS_4co",
+   "target": "0x4f33990",
+   "bound": "0x4f33990",
+   "agrees": true
+  },
+  {
+   "offset": 719,
+   "node_offset": 700,
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "bound": "0x635de30",
+   "agrees": true
+  },
+  {
+   "offset": 748,
+   "node_offset": 729,
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "bound": "0x635de30",
+   "agrees": true
+  },
+  {
+   "offset": 781,
+   "node_offset": 762,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks4lock6REPORT",
+   "target": "0x64f01c0",
+   "bound": "0x64f01c0",
+   "agrees": true
+  },
+  {
+   "offset": 1030,
+   "node_offset": 1015,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936",
+   "target": "0x5c842e0",
+   "bound": "0x5c842e0",
+   "agrees": true
+  },
+  {
+   "offset": 1087,
+   "node_offset": 1068,
+   "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.ll",
+   "target": "0x5c84210",
+   "bound": "0x5c84210",
+   "agrees": true
+  },
+  {
+   "offset": 1135,
+   "node_offset": 1116,
+   "symbol": ".LCPI1_0",
+   "target": "0x451210",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 1143,
+   "node_offset": 1124,
+   "symbol": ".LCPI1_1",
+   "target": "0x450170",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 1163,
+   "node_offset": 1144,
+   "symbol": ".LCPI1_2",
+   "target": "0x458d50",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 1175,
+   "node_offset": 1156,
+   "symbol": ".LCPI1_3",
+   "target": "0x459010",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 1313,
+   "node_offset": 1297,
+   "symbol": "_ZN7sampler13sample_one_in17h0ed1153dc68e6a84E",
+   "target": "0x1562120",
+   "bound": "0x1562120",
+   "agrees": true
+  },
+  {
+   "offset": 1429,
+   "node_offset": 1420,
+   "symbol": "_ZN7sampler5drain17hf76befde91bdc236E",
+   "target": "0x47718a0",
+   "bound": "0x47718a0",
+   "agrees": true
+  },
+  {
+   "offset": 1465,
+   "node_offset": 1456,
+   "symbol": ".LCPI1_4",
+   "target": "0x459608",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 1474,
+   "node_offset": null,
+   "symbol": "_ZN7sampler4MODE17hc5c5b5e92c6027a7E",
+   "target": null,
+   "bound": null,
+   "agrees": null
+  },
+  {
+   "offset": 1519,
+   "node_offset": 1508,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks4lock6REPORT",
+   "target": "0x64f01c0",
+   "bound": "0x64f01c0",
+   "agrees": true
+  },
+  {
+   "offset": 1608,
+   "node_offset": 1600,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17h49b189cf33e69ad5",
+   "target": "0x5bb35f0",
+   "bound": "0x5bb35f0",
+   "agrees": true
+  },
+  {
+   "offset": 1631,
+   "node_offset": 1623,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slow17he5e6eb055a440f17E",
+   "target": "0x5bb2440",
+   "bound": "0x5bb2440",
+   "agrees": true
+  },
+  {
+   "offset": 1643,
+   "node_offset": 1635,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks4lock6REPORT",
+   "target": "0x64f01c0",
+   "bound": "0x64f01c0",
+   "agrees": true
+  },
+  {
+   "offset": 1668,
+   "node_offset": 1660,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks4lock6REPORT",
+   "target": "0x64f01c0",
+   "bound": "0x64f01c0",
+   "agrees": true
+  },
+  {
+   "offset": 1675,
+   "node_offset": 1667,
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.0",
+   "target": "0x63fe250",
+   "bound": "0x63fe250",
+   "agrees": true
+  },
+  {
+   "offset": 1682,
+   "node_offset": 1674,
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.2",
+   "target": "0x63fe278",
+   "bound": "0x63fe278",
+   "agrees": true
+  },
+  {
+   "offset": 1701,
+   "node_offset": 1693,
+   "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+   "target": "0x5c87d50",
+   "bound": "0x5c87d50",
+   "agrees": true
+  },
+  {
+   "offset": 1720,
+   "node_offset": 1712,
+   "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h578915acc8e9adb7E",
+   "target": "0x5bb59d0",
+   "bound": "0x5bb59d0",
+   "agrees": true
+  },
+  {
+   "offset": 1749,
+   "node_offset": 1741,
+   "symbol": "anon.1f00c770a2f185e9be28faf7a075a458.3.llvm.14803512798787954369",
+   "target": "0x6411220",
+   "bound": "0x6411220",
+   "agrees": true
+  },
+  {
+   "offset": 1756,
+   "node_offset": 1748,
+   "symbol": "anon.1f00c770a2f185e9be28faf7a075a458.2.llvm.14803512798787954369",
+   "target": "0x6411248",
+   "bound": "0x6411248",
+   "agrees": true
+  },
+  {
+   "offset": 1775,
+   "node_offset": 1767,
+   "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+   "target": "0x5c87d50",
+   "bound": "0x5c87d50",
+   "agrees": true
+  },
+  {
+   "offset": 1791,
+   "node_offset": 1783,
+   "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hc1143b8acc165ea2E",
+   "target": "0x5bb5650",
+   "bound": "0x5bb5650",
+   "agrees": true
+  },
+  {
+   "offset": 1803,
+   "node_offset": 1795,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks4lock6REPORT",
+   "target": "0x64f01c0",
+   "bound": "0x64f01c0",
+   "agrees": true
+  },
+  {
+   "offset": 1823,
+   "node_offset": 1815,
+   "symbol": "_RNvNtCsadKGlA6tCN_14profiled_locks4lock6REPORT",
+   "target": "0x64f01c0",
+   "bound": "0x64f01c0",
+   "agrees": true
+  },
+  {
+   "offset": 1830,
+   "node_offset": 1822,
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.0",
+   "target": "0x63fe250",
+   "bound": "0x63fe250",
+   "agrees": true
+  },
+  {
+   "offset": 1837,
+   "node_offset": 1829,
+   "symbol": ".data.rel.ro..Lanon.d22a2aba6ec869b4d0b75b1e0be94751.2",
+   "target": "0x63fe278",
+   "bound": "0x63fe278",
+   "agrees": true
+  },
+  {
+   "offset": 1856,
+   "node_offset": 1848,
+   "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+   "target": "0x5c87d50",
+   "bound": "0x5c87d50",
+   "agrees": true
+  },
+  {
+   "offset": 1868,
+   "node_offset": 1860,
+   "symbol": "anon.e074766a83111c154646758202e1421e.2.llvm.5873471317181809756",
+   "target": "0x929b14",
+   "bound": "data equal",
+   "agrees": true
+  },
+  {
+   "offset": 1875,
+   "node_offset": 1867,
+   "symbol": "anon.e074766a83111c154646758202e1421e.4.llvm.5873471317181809756",
+   "target": "0x64aa278",
+   "bound": "0x64aa278",
+   "agrees": true
+  },
+  {
+   "offset": 1886,
+   "node_offset": 1878,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+   "target": "0x1680e60",
+   "bound": "0x1680e60",
+   "agrees": true
+  },
+  {
+   "offset": 1909,
+   "node_offset": 1901,
+   "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTNtNtCsadKGlA6tCN_14profiled_",
+   "target": "0x4f31f60",
+   "bound": "0x4f31f60",
+   "agrees": true
+  },
+  {
+   "offset": 1920,
+   "node_offset": 1912,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  },
+  {
+   "offset": 1945,
+   "node_offset": 1937,
+   "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsadKGlA6tCN_14profiled_l",
+   "target": "0x4f30fd0",
+   "bound": "0x4f30fd0",
+   "agrees": true
+  },
+  {
+   "offset": 1966,
+   "node_offset": 2030,
+   "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17hc1143b8acc165ea2E",
+   "target": "0x5bb35f0",
+   "bound": "0x5bb5650",
+   "agrees": false
+  },
+  {
+   "offset": 1974,
+   "node_offset": 1953,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x5bb5650",
+   "bound": "0x1680cab",
+   "agrees": false
+  },
+  {
+   "offset": 2003,
+   "node_offset": 1990,
+   "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsadKGlA6tCN_14profiled_l",
+   "target": "0x4f30fd0",
+   "bound": "0x4f30fd0",
+   "agrees": true
+  },
+  {
+   "offset": 2043,
+   "node_offset": 1961,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17h49b189cf33e69ad5",
+   "target": "0x1680cab",
+   "bound": "0x5bb35f0",
+   "agrees": false
+  },
+  {
+   "offset": 2056,
+   "node_offset": 2043,
+   "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNCNCNvNtCsadKGlA6tCN_14profil",
+   "target": "0x4f32fa0",
+   "bound": "0x4f32fa0",
+   "agrees": true
+  },
+  {
+   "offset": 2067,
+   "node_offset": 2054,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  },
+  {
+   "offset": 2082,
+   "node_offset": 2069,
+   "symbol": "_RNvXs1_NtCsadKGlA6tCN_14profiled_locks7freezesNtB5_3FinNtNtNtCsgEmfK2I1SDS_4cor",
+   "target": "0x5b232a0",
+   "bound": "0x5b232a0",
+   "agrees": true
+  },
+  {
+   "offset": 2090,
+   "node_offset": 2077,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  },
+  {
+   "offset": 2120,
+   "node_offset": 2107,
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsadKGlA6tCN_14profiled_locks7f",
+   "target": "0x5b20c00",
+   "bound": "0x5b20c00",
+   "agrees": true
+  },
+  {
+   "offset": 2161,
+   "node_offset": 2143,
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "bound": "0x635de30",
+   "agrees": true
+  },
+  {
+   "offset": 2174,
+   "node_offset": 2156,
+   "symbol": "_RNvXs2_NtCsadKGlA6tCN_14profiled_locks7freezesNtB5_4HistNtNtNtCsgEmfK2I1SDS_4co",
+   "target": "0x4f33990",
+   "bound": "0x4f33990",
+   "agrees": true
+  },
+  {
+   "offset": 2187,
+   "node_offset": 2169,
+   "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionTINtNtC",
+   "target": "0x4f35280",
+   "bound": "0x4f35280",
+   "agrees": true
+  },
+  {
+   "offset": 2195,
+   "node_offset": 2177,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  },
+  {
+   "offset": 2208,
+   "node_offset": 2190,
+   "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec",
+   "target": "0x4f2fd70",
+   "bound": "0x4f2fd70",
+   "agrees": true
+  },
+  {
+   "offset": 2235,
+   "node_offset": 2217,
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "bound": "0x63f0a50",
+   "agrees": true
+  },
+  {
+   "offset": 2243,
+   "node_offset": 2230,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17h49b189cf33e69ad5",
+   "target": "0x5bb35f0",
+   "bound": "0x5bb35f0",
+   "agrees": true
+  },
+  {
+   "offset": 2251,
+   "node_offset": 2238,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  },
+  {
+   "offset": 2257,
+   "node_offset": 2244,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "bound": "0x1680cab",
+   "agrees": true
+  }
+ ],
+ "target_body_sha256": "58ca5a5b0eb644a6cf95e1746e8ab18be84fec75520be03c6a49fab5dad70a6e",
+ "model_body_sha256": "e9d66f31b9a62747697c379ec0a2e77fe58bb21da510d52dc42ea47cf677876c",
+ "model_insns": 443,
+ "target_insns": 443,
+ "equal_insns": 355
+}
+DIFF 0x4fcb590 replace model 7 8 target 7 8 | M: mov r12, rsi | T: mov r13, rsi
+DIFF 0x4fcb590 replace model 11 12 target 11 12 | M: mov byte ptr [rsp + 7], al | T: mov byte ptr [rsp + N], al
+DIFF 0x4fcb590 replace model 15 16 target 15 16 | M: mov ebp, edx | T: mov ebx, edx
+DIFF 0x4fcb590 replace model 19 20 target 19 20 | M: mov qword ptr [rsp + 8], rax | T: mov qword ptr [rsp + N], rax
+DIFF 0x4fcb590 replace model 56 57 target 56 57 | M: mov qword ptr [rsp + 8], rax | T: mov qword ptr [rsp + N], rax
+DIFF 0x4fcb590 replace model 65 67 target 65 67 | M: mov r13, rax ; mov ebx, edx | T: mov r12, rax ; mov ebp, edx
+DIFF 0x4fcb590 replace model 70 71 target 70 71 | M: mov dword ptr [rsp + N], ebp | T: mov dword ptr [rsp + N], ebx
+DIFF 0x4fcb590 delete model 89 90 target 89 89 | M: mov dword ptr [rsp + N], ebx | T: 
+DIFF 0x4fcb590 replace model 93 96 target 92 96 | M: mov rbx, r13 ; movupd xmm0, xmmword ptr [r12] ; movupd xmm1, xmmword ptr [r12 + N] | T: mov dword ptr [rsp + N], ebp ; mov qword ptr [rsp + N], r12 ; movupd xmm0, xmmword ptr [r13] ; movupd xmm1, xmmword ptr 
+DIFF 0x4fcb590 delete model 103 105 target 103 103 | M: lea rax, [r14 + N] ; mov qword ptr [rsp + N], rax | T: 
+DIFF 0x4fcb590 replace model 109 114 target 107 113 | M: mov rbp, qword ptr [rsp + N] ; mov r12, qword ptr [rsp + N] ; nop word ptr cs:[rax + rax] ; mov r15, r12 ; sub r12, 1 | T: mov r15, qword ptr [rsp + N] ; mov rbx, qword ptr [rsp + N] ; mov r13, r15 ; nop dword ptr [rax] ; mov r12, rbx ; sub rb
+DIFF 0x4fcb590 replace model 115 117 target 114 116 | M: mov r13, rbp ; mov rdi, rbp | T: mov rbp, r13 ; mov rdi, r13
+DIFF 0x4fcb590 replace model 118 120 target 117 119 | M: lea rdi, [r13 + N] ; lea rbp, [r13 + N] | T: lea rdi, [rbp + N] ; lea r13, [rbp + N]
+DIFF 0x4fcb590 delete model 125 126 target 124 124 | M: mov rdi, qword ptr [rsp + N] | T: 
+DIFF 0x4fcb590 insert model 127 127 target 125 126 | M:  | T: mov rdi, r15
+DIFF 0x4fcb590 replace model 131 132 target 130 132 | M: mov r13, rbx | T: mov r12, qword ptr [rsp + N] ; mov ebp, dword ptr [rsp + N]
+DIFF 0x4fcb590 delete model 135 136 target 135 135 | M: mov ebx, dword ptr [rsp + N] | T: 
+DIFF 0x4fcb590 replace model 148 149 target 147 148 | M: mov rbp, qword ptr [rcx + N] | T: mov r15, qword ptr [rcx + N]
+DIFF 0x4fcb590 replace model 151 152 target 150 151 | M: mov r15, qword ptr [rcx + N] | T: mov rbx, qword ptr [rcx + N]
+DIFF 0x4fcb590 replace model 155 156 target 154 155 | M: cmp r15, rbp | T: cmp r15, rbx
+DIFF 0x4fcb590 delete model 173 175 target 172 172 | M: mov edx, dword ptr [rcx + N] ; mov dword ptr [rsp + N], edx | T: 
+DIFF 0x4fcb590 insert model 176 176 target 173 175 | M:  | T: mov esi, dword ptr [rcx + N] ; mov dword ptr [rsp + N], esi
+DIFF 0x4fcb590 replace model 179 180 target 178 179 | M: mov rsi, rbp | T: mov rsi, r15
+DIFF 0x4fcb590 delete model 181 183 target 180 180 | M: mov r8d, dword ptr [rsp + N] ; mov dword ptr [rsp + N], r8d | T: 
+DIFF 0x4fcb590 delete model 187 189 target 184 184 | M: mov r8, qword ptr [rsp + N] ; mov qword ptr [rsp + N], r8 | T: 
+DIFF 0x4fcb590 replace model 190 191 target 185 186 | M: mov qword ptr [rsp + N], rbp | T: mov qword ptr [rsp + N], r15
+DIFF 0x4fcb590 insert model 194 194 target 189 193 | M:  | T: mov rax, qword ptr [rsp + N] ; mov qword ptr [rsp + N], rax ; mov eax, dword ptr [rsp + N] ; mov dword ptr [rsp + N], ea
+DIFF 0x4fcb590 replace model 197 198 target 196 197 | M: mov rdi, qword ptr [rsp + 8] | T: mov rdi, qword ptr [rsp + N]
+DIFF 0x4fcb590 delete model 202 203 target 201 201 | M: lea r12, [r14 + N] | T: 
+DIFF 0x4fcb590 replace model 205 207 target 203 205 | M: mov qword ptr [rsp + N], r13 ; mov dword ptr [rsp + N], ebx | T: mov qword ptr [rsp + N], r12 ; mov dword ptr [rsp + N], ebp
+DIFF 0x4fcb590 replace model 214 215 target 212 213 | M: movsd qword ptr [rsp + 8], xmm0 | T: movsd qword ptr [rsp + N], xmm0
+DIFF 0x4fcb590 replace model 228 229 target 226 227 | M: movsd qword ptr [rsp + 8], xmm0 | T: movsd qword ptr [rsp + N], xmm0
+DIFF 0x4fcb590 replace model 241 242 target 239 240 | M: movsd xmm0, qword ptr [rsp + 8] | T: movsd xmm0, qword ptr [rsp + N]
+DIFF 0x4fcb590 replace model 243 244 target 241 242 | M: cmp byte ptr [rsp + 7], 0 | T: cmp byte ptr [rsp + N], 0
+DIFF 0x4fcb590 insert model 261 261 target 259 260 | M:  | T: lea r12, [r14 + N]
+DIFF 0x4fcb590 replace model 273 274 target 272 273 | M: addsd xmm0, qword ptr [rsp + 8] | T: addsd xmm0, qword ptr [rsp + N]
+DIFF 0x4fcb590 replace model 276 278 target 275 277 | M: mov r14, qword ptr [rip] ; mov eax, dword ptr [r14 + N] | T: mov rbx, qword ptr [rip] ; mov eax, dword ptr [rbx + N]
+DIFF 0x4fcb590 replace model 280 281 target 279 280 | M: movzx eax, byte ptr [r14 + N] | T: movzx eax, byte ptr [rbx + N]
+DIFF 0x4fcb590 replace model 330 331 target 329 330 | M: mov qword ptr [rsp + N], r14 | T: mov qword ptr [rsp + N], rbx
+DIFF 0x4fcb590 replace model 332 333 target 331 332 | M: lea rdi, [r14 + N] | T: lea rdi, [rbx + N]
+DIFF 0x4fcb590 replace model 358 359 target 357 358 | M: mov rbx, rax | T: mov r14, rax
+DIFF 0x4fcb590 replace model 360 361 target 359 360 | M: mov rbx, rax | T: mov r14, rax
+DIFF 0x4fcb590 replace model 365 366 target 364 365 | M: mov rbx, rax | T: mov r14, rax
+DIFF 0x4fcb590 insert model 373 373 target 372 391 | M:  | T: mov rdi, r12 ; xor esi, esi ; call qword ptr [rip] ; jmp N ; call qword ptr [rip] ; mov r14, rax ; jmp N ; mov r14, rax 
+DIFF 0x4fcb590 replace model 377 398 target 395 397 | M: call qword ptr [rip] ; mov rbx, rax ; jmp N ; mov rbx, rax ; jmp N ; mov rbx, rax ; lea rdi, [rsp + N] ; call N ; jmp N  | T: mov r14, rax ; mov rdi, r13
+DIFF 0x4fcb590 replace model 401 403 target 400 402 | M: mov rbx, rax ; lea rdi, [r13 + N] | T: mov r14, rax ; lea rdi, [rbp + N]
+DIFF 0x4fcb590 replace model 406 409 target 405 408 | M: mov rbx, rax ; add r13, N ; dec r15 | T: mov r14, rax ; add rbp, N ; dec r12
+DIFF 0x4fcb590 replace model 410 412 target 409 411 | M: lea r14, [r13 + N] ; mov rdi, r13 | T: lea rbx, [rbp + N] ; mov rdi, rbp
+DIFF 0x4fcb590 replace model 413 414 target 412 413 | M: mov r13, r14 | T: mov rbp, rbx
+DIFF 0x4fcb590 delete model 418 419 target 417 417 | M: mov rdi, qword ptr [rsp + N] | T: 
+DIFF 0x4fcb590 insert model 420 420 target 418 419 | M:  | T: mov rdi, r15
+DIFF 0x4fcb590 replace model 428 429 target 427 428 | M: mov rbx, rax | T: mov r14, rax
+DIFF 0x4fcb590 delete model 431 432 target 430 430 | M: mov rdi, qword ptr [rsp + 8] | T: 
+DIFF 0x4fcb590 replace model 434 435 target 432 434 | M: lock cmpxchg qword ptr [rdi], rcx | T: mov rdx, qword ptr [rsp + N] ; lock cmpxchg qword ptr [rdx], rcx
+DIFF 0x4fcb590 replace model 436 437 target 435 436 | M: mov rdi, rbx | T: mov rdi, r14
+DIFF 0x4fcb590 insert model 438 438 target 437 438 | M:  | T: mov rdi, qword ptr [rsp + N]
 OK partial comparison reproduced
-$ python3 callers.py 4fc4770 4f253f0 4e47060 4fc99a0 4f2a840 4e45700
+$ python3 callers.py 4fc4770 4f253f0 4e47060 4fc99a0 4f2a840 4e45700 4fcb590 4f122c0
 0x4fc4770 ['0x4f25468', '0x4f25c36']
 0x4f253f0 ['0x4e47188', '0x4e47263']
 0x4e47060 ['0x5648447']
 0x4fc99a0 ['0x4f2a8b8', '0x4f2b086']
 0x4f2a840 ['0x4e4584f', '0x4e45939']
 0x4e45700 ['0x5647df1']
+0x4fcb590 ['0x4f1234c', '0x4f12b02']
+0x4f122c0 ['0x5a6ea10']

@@ -272,6 +272,9 @@ def check_registry(doc):
     windows = {w["id"]: w for w in bp.load_registry(ROOT)["windows"]}
     for r in doc["records"]:
         w = windows.get(r["id"])
+        # A later packet may have filled the relocation fields of this body; its row keeps the row it filled.
+        while w and w["source"]["body_sha256"] != r["source_body_sha256"] and re.search(r"-relocations-(final|wave\d+)/", w["evidence"]):
+            w = w["prior_candidate"]
         require(w is not None and w["start"] == r["start"] and w["end"] == r["end"]
                 and w["source"]["body_sha256"] == r["source_body_sha256"], (r["id"], "registry"))
     print(f"PASS {len(doc['records'])} registered windows agree with records.json")

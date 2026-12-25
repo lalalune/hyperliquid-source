@@ -164,6 +164,20 @@ def double_to_unsigned_bits(x):
     # its face value.
     if type(x) not in (int, float):
         raise ValueError("value must be a number")
+    if type(x) is int:
+        # Exact integer spelling: routing it through float below
+        # rounded 2**63 + 1 onto 2**63 and 2**64 - 1 onto 2**64
+        # (the latter then read as the indefinite value), and a
+        # magnitude past the double range crashed raw with
+        # OverflowError in isnan/the subtraction instead of taking
+        # the cvttsd2si indefinite path. In-range integers keep
+        # their exact bits; out-of-range ones are indefinite
+        # (xored to 0 above 2**64 - 1, plain below -2**63).
+        if x >= (1 << 64):
+            return 0
+        if x < -TWO63:
+            return TWO63
+        return _u64(x)
     if math.isnan(x):
         return TWO63  # cvttsd2si indefinite value
     if x >= float(TWO63):

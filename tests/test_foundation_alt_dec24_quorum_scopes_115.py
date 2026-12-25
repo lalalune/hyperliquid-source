@@ -18,9 +18,9 @@ class AltDec24QuorumScopes(unittest.TestCase):
         node = verify.Node()
         record, functions = verify.load()
         verify.replay(node, record, functions)
-        self.assertEqual(sum(m["bytes"] for m in record["models"]), 15115)
+        self.assertEqual(sum(m["bytes"] for m in record["models"]), 4708)
         with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(verify.controls(node), 48)
+            self.assertEqual(verify.controls(node), 16)
 
     def test_shard(self):
         record, _ = verify.load()

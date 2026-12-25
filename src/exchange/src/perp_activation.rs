@@ -15,16 +15,23 @@
 //! consumed (status code 3) and inserted by the engine 0x5901dd0 under its
 //! own order ID, as a GTC order at its limit price (limit trigger) or at
 //! `m` (market trigger), timestamped now.
+//!
+//! The order stays in its owner's stored orders while the engine runs and
+//! leaves the map at the end (0x58f3b7c). Until then a cancelled parent takes
+//! it along, and it keeps its place in the open-order count. Unless the order
+//! rests, its peer link is cleared (0x58e6960). Its ID stays in the child
+//! list of its parent and in the parent link of its children, resting or not
+//! (RE-006-i3915-linked-orders).
 use crate::{
     orchestrator::Exchange,
+    perp_links::PerpClosings,
     perp_match_entry::PerpMatchEntry,
     perp_order_ids::{rejection_status, PerpBookOrder},
-    perp_pretrade::{PerpPretrade, PerpRiskOrder},
+    perp_pretrade::{check_minimum, PerpPretrade, PerpRiskOrder},
     perp_remainder::{PerpDisposition, PerpExecution, PerpExecutionContext},
-    perp_removal::PerpRemoval,
     perp_rest_risk::RestOverflow,
-    perp_status::PerpOrderStatus,
     perp_stored_status::{PerpStoredStatus, PerpTriggerRule},
+    perp_trigger_cleanup::PerpStoredOrder,
     placement_accounts::AccountMarket,
     trading::{market_bound, valid_tick, OrderError},
     Address,
@@ -44,13 +51,12 @@ pub enum PerpActivation {
         execution: PerpExecution,
     },
     /// 2^63: the engine refused the order after it was consumed. `closed`
-    /// (code 3) comes first, then the makers the order unlinked, then
+    /// (code 3) comes first, then the orders that the call closed, then
     /// `rejection`: the stored description with the rejection status.
     Rejected {
         error: OrderError,
         closed: PerpStoredStatus,
-        removals: Vec<PerpRemoval>,
-        statuses: Vec<PerpOrderStatus>,
+        closings: PerpClosings,
         rejection: PerpStoredStatus,
     },
     /// 2^63+1: 0x4488e00 refused the checked price. `opposite` selects the
@@ -70,8 +76,6 @@ pub enum PerpActivation {
 
 impl Exchange {
     /// Activate the stored order `oid` of `user` in the market `asset`.
-    /// Linked orders are not modelled and return `InvalidLayout` without
-    /// changing anything.
     pub fn activate_perp_stored(
         &mut self,
         asset: PerpAsset,
@@ -93,15 +97,14 @@ impl Exchange {
         // trigger at the price its retracement gives from the current best
         // (RE-006-i3915-trailing-activation). Zero best (still waiting), a
         // sell amount not below best and a buy carry answer 2^63+3.
-        let (condition, unspecified, description) = match stored.rule {
+        let (condition, unspecified) = match stored.rule {
             PerpTriggerRule::Fixed {
                 condition,
                 unspecified,
-            } => (condition, unspecified, condition.description()),
+            } => (condition, unspecified),
             PerpTriggerRule::Trailing {
                 retracement,
                 best,
-                description,
                 ..
             } => {
                 let trigger = retracement.trigger_price(stored.order.side, best);
@@ -115,14 +118,11 @@ impl Exchange {
                     trigger_px: trigger,
                     tpsl: Tpsl::Sl,
                 };
-                (condition, false, description)
+                (condition, false)
             }
         };
-        if stored.parent_oid.is_some() || stored.peer_oid.is_some() || !stored.child_oids.is_empty() {
-            return Err(OrderError::InvalidLayout);
-        }
-        let order = stored.order.clone();
-        let side = order.side;
+        let prior = stored.clone();
+        let side = prior.order.side;
         let decimals = self
             .perp_order_meta(asset)?
             .sz_decimals(asset)
@@ -150,44 +150,111 @@ impl Exchange {
             });
         }
 
-        // Consume the stored order: its count and client-ID entry go; the
-        // engine tracks the ID again if the order rests.
-        let removal = self
-            .remove_perp_stored(asset, &user, oid, 3)?
-            .ok_or(OrderError::InvalidLayout)?;
-        let meta = self.perp_order_meta(asset)?;
-        let closed = removal.describe(meta, asset, context.now)?;
-        let reject = |error: OrderError, removals, statuses| {
-            let mut rejection = closed.clone();
-            rejection.status = rejection_status(error)?;
-            Ok(PerpActivation::Rejected {
-                error,
-                closed: closed.clone(),
-                removals,
-                statuses,
-                rejection,
-            })
+        let closed = self.describe_perp_stored(asset, &prior, 3, context.now)?;
+        let mut unlinked = None;
+        let price = condition.is_market.then_some(slippage);
+        let result = self.insert_activated(
+            asset,
+            &prior,
+            unspecified,
+            price,
+            opposite,
+            inputs,
+            &mut execution,
+            sink,
+            &mut report,
+            &mut unlinked,
+        );
+        let status = match &result {
+            Ok(_) => None,
+            Err(error) => Some(rejection_status(*error)?),
         };
+        let resting = matches!(&result, Ok(done) if matches!(done.disposition, PerpDisposition::Resting(_)));
+        if !resting {
+            // 0x58f391e -> 0x58e6960. A peer that went with the order has
+            // cleared the link already.
+            if let Some(peer) = self
+                .perp_stored_order(asset, &user, oid)
+                .and_then(|row| row.peer_oid)
+            {
+                self.set_perp_peer(asset, &user, peer, None);
+            }
+        }
+        // A cancelled parent may have taken the order away already.
+        self.open_orders.take_perp_stored(asset, &user, oid);
+        if let (false, Some(cloid)) = (resting, prior.order.cloid) {
+            // 0x58f3c72. A resting order keeps the entry.
+            if let Some(book) = self.perp_books.get_mut(&asset) {
+                book.untrack_cloid(user, cloid, oid);
+            }
+        }
+        match (result, status) {
+            (Err(error), Some(status)) => {
+                let mut rejection = closed.clone();
+                // 0x58f3664 reads the status from a table of its own (0x93867f).
+                // It differs from the placement's (0x93869a) for lack of margin
+                // (reasons 3 and 4), where it has the codes of a cancel. The
+                // record is the first one again, with the children of then.
+                rejection.status = match status {
+                    status @ 19..=20 => status - 14,
+                    status => status,
+                };
+                Ok(PerpActivation::Rejected {
+                    error,
+                    closed,
+                    closings: unlinked.unwrap_or_default(),
+                    rejection,
+                })
+            }
+            (Ok(execution), _) => Ok(PerpActivation::Executed { closed, execution }),
+            (Err(error), None) => Err(error),
+        }
+    }
 
-        // A reduce-only order must close part of the position; an
-        // unspecified size takes the whole position.
-        let position = self
+    /// The engine call 0x5901dd0 for the stored order `prior`, which is still
+    /// in its owner's map. `price` is the bound of a market trigger.
+    #[allow(clippy::too_many_arguments)]
+    fn insert_activated(
+        &mut self,
+        asset: PerpAsset,
+        prior: &PerpStoredOrder,
+        unspecified: bool,
+        price: Option<u64>,
+        opposite: Option<Px>,
+        inputs: PerpPretrade<'_>,
+        execution: &mut PerpExecutionContext<'_, impl crate::perp_retry::MatchAccounts>,
+        sink: &mut impl OverflowSink,
+        report: &mut impl FnMut(RestOverflow),
+        unlinked: &mut Option<PerpClosings>,
+    ) -> Result<PerpExecution, OrderError> {
+        let context = inputs.context;
+        let order = &prior.order;
+        let (user, side, oid) = (order.user, order.side, order.oid);
+        let decimals = self
+            .perp_order_meta(asset)?
+            .sz_decimals(asset)
+            .map_err(OrderError::Metadata)?;
+
+        // In a halted market the order is lost (RE-010-i3919-perp-price-update).
+        let halted = &self
             .dex_registry
             .get(dex_registry::registry::Pdi(asset.pdi().0 as usize))
             .map_err(|_| OrderError::InvalidLayout)?
             .clearinghouse
-            .funding
-            .accounts
-            .get(&user)
-            .and_then(|a| a.positions.get(&asset.0))
-            .map_or(0, |p| p.size);
+            .halted_perps;
+        if halted.contains(&asset) {
+            return Err(asset.rejection((1 << 63) | 23));
+        }
+        // A reduce-only order must close part of the position; an
+        // unspecified size takes the whole position.
+        let position = self.perp_position(asset, &user)?;
         let closing = match side {
             Side::Bid => position < 0,
             Side::Ask => position > 0,
         };
         let lots = if order.reduce_only {
             if !closing {
-                return reject(asset.rejection((1 << 63) | 5), vec![], vec![]);
+                return Err(asset.rejection((1 << 63) | 5));
             }
             let size = position.unsigned_abs();
             if unspecified {
@@ -198,18 +265,22 @@ impl Exchange {
         } else {
             order.sz.0
         };
-        let price = if condition.is_market {
-            slippage
-        } else {
-            order.limit_px.0
-        };
+        let price = price.unwrap_or(order.limit_px.0);
         // The engine's own price test (0x5901dd0 at 0x590264b and 0x59026f9,
         // after its reduce-only test): above 10^15 or off the tick is reason
         // 0. Only a trailing trigger near 2^64 reaches it here (`px_carry`).
         if !valid_tick(price, decimals) {
-            return reject(asset.rejection(1 << 63), vec![], vec![]);
+            return Err(asset.rejection(1 << 63));
         }
         let crosses = would_cross(side, Px(price), opposite);
+        // The $10 minimum (0x5902858..0x59029e9) applies to an activated order
+        // as to a placed one. Only a reduce-only full close is exempt: a
+        // market trigger is not (RE-006-i3915-activation-minimum).
+        let full_close = order.reduce_only && lots == position.unsigned_abs();
+        if !full_close {
+            let matched = opposite.filter(|_| crosses);
+            check_minimum(asset, &user, lots, Px(price), matched)?;
+        }
         let pending = PerpBookOrder {
             oid,
             order: PerpRiskOrder {
@@ -227,7 +298,10 @@ impl Exchange {
                 client_id: order.cloid,
                 bid: 0,
             },
-            builder: None,
+            // Both sides of a fill pay from the orders themselves, so the
+            // engine charges the stored order's builder
+            // (RE-006-i3915-builder-orders).
+            builder: order.builder.clone(),
         };
         let mut entry = PerpMatchEntry {
             pending,
@@ -237,52 +311,24 @@ impl Exchange {
         if crosses {
             entry.price = opposite.ok_or(OrderError::InvalidLayout)?;
             if !self.perp_price_allowed(asset, side, entry.price, context)? {
-                return reject(asset.rejection((1 << 63) | 19), vec![], vec![]);
+                return Err(asset.rejection((1 << 63) | 19));
             }
         } else {
-            match self.perp_remainder_entry(entry, Sz(lots), false, context) {
-                Ok(next) => entry = next.ok_or(OrderError::InvalidLayout)?,
-                Err(error @ OrderError::Market { .. }) => return reject(error, vec![], vec![]),
-                Err(error) => return Err(error),
-            }
+            entry = self
+                .remainder_entry(entry, Sz(lots), false, context, true)?
+                .ok_or(OrderError::InvalidLayout)?;
         }
-        let mut unlinked = None;
         let size = if unspecified { 0 } else { order.sz.0 };
-        let mut execution = match self.run_perp_entry(
+        self.run_perp_entry(
             entry,
             size,
             None,
             context,
-            &mut execution,
+            execution,
             sink,
-            &mut report,
-            &mut unlinked,
-        ) {
-            Ok(done) => done,
-            Err(error @ OrderError::Market { .. }) => {
-                let (removals, statuses) = unlinked.unwrap_or_default();
-                return reject(error, removals, statuses);
-            }
-            Err(error) => return Err(error),
-        };
-        // The activated order keeps its trigger description in the book and
-        // in its own closing status.
-        match execution.disposition {
-            PerpDisposition::Resting(_) => {
-                self.open_orders.perp_triggered.insert((asset, oid), description);
-                if description == node115_orderbook::OrderDescription::TrailingStopMarket {
-                    self.open_orders.perp_trailing.hold(user);
-                }
-            }
-            PerpDisposition::Closed { .. } => {
-                let own = execution
-                    .statuses
-                    .iter_mut()
-                    .find(|s| s.oid == oid)
-                    .ok_or(OrderError::InvalidLayout)?;
-                own.description = description;
-            }
-        }
-        Ok(PerpActivation::Executed { closed, execution })
+            report,
+            unlinked,
+            Some(prior),
+        )
     }
 }

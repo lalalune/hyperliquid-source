@@ -85,8 +85,16 @@ def va_to_offset(secs, va):
 def relocations(data, secs):
     """Map slot VA -> (kind, target VA or symbol name) from .rela.dyn."""
     rela = next(s for s in secs if s['name'] == '.rela.dyn')
-    symtab = next(s for s in secs if s['name'] == '.dynsym')
-    strtab = next(s for s in secs if s['name'] == '.dynstr')
+    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    if ds_idx is None:
+        raise ValueError('missing .dynsym section')
+    symtab = secs[ds_idx]
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    entsize = struct.unpack_from('<H', data, 58)[0]
+    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
+        raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+    strtab = secs[sh_link]
     out = {}
     for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
         off, info, addend = struct.unpack_from('<QQq', data, pos)
@@ -95,10 +103,17 @@ def relocations(data, secs):
         if typ == 8:  # R_X86_64_RELATIVE
             out[off] = ('relative', addend)
         elif typ == 6 and sym:  # R_X86_64_GLOB_DAT
+            if (sym + 1) * 24 > symtab['size']:
+                raise ValueError(f'dynsym index {sym} out of range')
             soff = symtab['offset'] + sym * 24
             name_off = struct.unpack_from('<I', data, soff)[0]
-            end = data.index(b'\0', strtab['offset'] + name_off)
-            out[off] = ('glob_dat', data[strtab['offset'] + name_off:end].decode())
+            if name_off >= strtab['size']:
+                raise ValueError(f'symbol name offset {name_off} outside strtab')
+            base = strtab['offset'] + name_off
+            end = data.find(b'\0', base, strtab['offset'] + strtab['size'])
+            if end < 0:
+                raise ValueError('unterminated symbol name in strtab')
+            out[off] = ('glob_dat', data[base:end].decode())
     return out
 
 
@@ -537,10 +552,14 @@ def run_body(insns, fx, slot_roles):
             regs[a[1]] = b[1]
         elif op == 'add':
             old = read_op(a, w)
-            result = old + b[1]
-            flags['CF'] = int(result > (1 << (w * 8)) - 1)
-            flags_logic(result, w * 8)
-            flags['CF'] = int(result > (1 << (w * 8)) - 1)
+            bits = w * 8
+            mask = (1 << bits) - 1
+            rhs = b[1] & mask
+            raw = old + rhs
+            result = raw & mask
+            flags_logic(result, bits)
+            flags['CF'] = int(raw > mask)
+            flags['OF'] = int((((~(old ^ rhs)) & (old ^ result)) >> (bits - 1)) & 1)
             write_op(a, result, w)
         elif op == 'sub':
             old = read_op(a, w)
@@ -563,14 +582,18 @@ def run_body(insns, fx, slot_roles):
             write_op(a, result, w)
         elif op == 'inc':
             old = read_op(a, w)
-            result = (old + 1) & ((1 << (w * 8)) - 1)
+            bits = w * 8
+            mask = (1 << bits) - 1
+            result = (old + 1) & mask
             cf = flags['CF']
-            flags_logic(result, w * 8)
+            flags_logic(result, bits)
             flags['CF'] = cf
+            flags['OF'] = int(old == (1 << (bits - 1)) - 1)
             write_op(a, result, w)
         elif op == 'mulq':
             product = regs[RAX] * mem.u64(addr_of(a))
             regs[RAX] = product & M64
+            regs[RDX] = product >> 64
             flags['OF'] = flags['CF'] = int(product > M64)
         elif op in ('jo', 'jb', 'je', 'jne', 'jns', 'jmp'):
             taken = {'jo': flags['OF'], 'jb': flags['CF'], 'je': flags['ZF'],

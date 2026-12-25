@@ -1,0 +1,43 @@
+$ python3 -B research/work-items/RE-012-i11358-state-file-start/verify.py
+anchors 41 match; 41 flips each caught once
+uses: 8 fields advanced, 9 read, 57 kept
+
+$ cargo test --offline --locked --test state_file_start (src/hl-node)
+test blocks_that_need_more_of_the_state_are_refused ... ok
+test only_a_complete_file_of_this_chain_starts_a_new_directory ... ok
+test the_state_file_decides_what_an_action_does ... ok
+test blocks_run_on_a_state_file_with_or_without_a_restart ... ok
+test the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.81s
+
+# single source changes, each with the tests that fail
+restricted accounts not read: caught by the_state_file_decides_what_an_action_does
+nonce sets not read: caught by blocks_that_need_more_of_the_state_are_refused, the_state_file_decides_what_an_action_does, blocks_run_on_a_state_file_with_or_without_a_restart, the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on, only_a_complete_file_of_this_chain_starts_a_new_directory
+names not read: caught by blocks_run_on_a_state_file_with_or_without_a_restart, the_state_file_decides_what_an_action_does, blocks_that_need_more_of_the_state_are_refused, the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on, only_a_complete_file_of_this_chain_starts_a_new_directory
+spot accounts not read: caught by blocks_that_need_more_of_the_state_are_refused, the_state_file_decides_what_an_action_does, blocks_run_on_a_state_file_with_or_without_a_restart
+perpetual accounts not read: caught by the_state_file_decides_what_an_action_does
+previous time is the new time: caught by blocks_run_on_a_state_file_with_or_without_a_restart
+admitted not written: caught by blocks_run_on_a_state_file_with_or_without_a_restart
+no row for the choice false: caught by blocks_run_on_a_state_file_with_or_without_a_restart
+new ust rows not written: caught by blocks_run_on_a_state_file_with_or_without_a_restart
+digest of the copy not checked: caught by only_a_complete_file_of_this_chain_starts_a_new_directory
+the two maps of sub-accounts not compared: caught by only_a_complete_file_of_this_chain_starts_a_new_directory
+another file accepted: caught by only_a_complete_file_of_this_chain_starts_a_new_directory
+chain not checked: caught by only_a_complete_file_of_this_chain_starts_a_new_directory
+evm_enabled ignored: caught by the_state_file_decides_what_an_action_does
+previous time not kept: caught by blocks_run_on_a_state_file_with_or_without_a_restart
+any action allowed: caught by blocks_that_need_more_of_the_state_are_refused
+due cancel ignored: caught by blocks_that_need_more_of_the_state_are_refused
+equal block time allowed: caught by blocks_that_need_more_of_the_state_are_refused
+opaque bytes allowed: caught by blocks_that_need_more_of_the_state_are_refused
+
+$ cargo test --offline --locked --no-fail-fast (src/hl-node, all tests)
+passed: 1181
+test signed_native_snapshot_verifies_gap_then_checks_an_explicit_nonzero_tip ... FAILED
+called `Result::unwrap()` on an `Err` value: Os { code: 98, kind: AddrInUse, message: "Address already in use" }
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.18s
+$ cargo test --offline --locked --test verify_gossip -- --test-threads=1 (four times)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.54s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.53s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.48s

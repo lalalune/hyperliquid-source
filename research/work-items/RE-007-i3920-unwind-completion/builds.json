@@ -1,0 +1,367 @@
+{
+  "12": {
+    "source": "research/work-items/RE-007-node115-dex-registry-identity-batch-12/harness",
+    "flags": "-C save-temps -C symbol-mangling-version=v0"
+  },
+  "chain": {
+    "source": "research/work-items/RE-009-node115-abci-user-chain-iterators/probe"
+  },
+  "st1-cancel-twins": {
+    "source": "research/work-items/RE-007-node115-dex-registry-st1-cancel-twins/probe"
+  },
+  "request-forward": {
+    "source": "research/work-items/RE-007-node115-dex-registry-request-forward/probe"
+  },
+  "asset-flags": {
+    "source": "research/work-items/RE-007-node115-dex-registry-asset-flags/probe"
+  },
+  "deployer-label": {
+    "source": "research/work-items/RE-007-node115-dex-registry-deployer-label/probe"
+  },
+  "px-time": {
+    "source": "research/work-items/RE-007-node115-dex-registry-px-time/probe"
+  },
+  "slot-set": {
+    "source": "research/work-items/RE-007-node115-dex-registry-slot-set/probe"
+  },
+  "slot-apply": {
+    "source": "research/work-items/RE-007-node115-dex-registry-slot-apply/probe"
+  },
+  "register-main-asset": {
+    "source": "research/work-items/RE-007-node115-dex-registry-register-main-asset/probe"
+  },
+  "set-price-pair": {
+    "source": "research/work-items/RE-007-node115-dex-registry-set-price-pair/probe"
+  },
+  "cancel-user-orders": {
+    "source": "research/work-items/RE-007-node115-dex-registry-cancel-user-orders/probe"
+  },
+  "name-to-pdi": {
+    "source": "research/work-items/RE-007-node115-dex-registry-name-to-pdi/probe"
+  },
+  "margin-summary": {
+    "source": "research/work-items/RE-007-node115-dex-registry-margin-summary/probe"
+  },
+  "time-gate": {
+    "source": "research/work-items/RE-007-node115-dex-registry-time-gate/probe"
+  },
+  "RE-010-node115-dex-par-collect-wrapper": {
+    "source": "research/work-items/RE-010-node115-dex-par-collect-wrapper/probe"
+  },
+  "registry": {
+    "source": "src/dex-registry",
+    "mode": "registry"
+  },
+  "pdi-sweep-pool": {
+    "source": "research/work-items/RE-007-node115-dex-registry-pdi-sweep-pool/probe",
+    "flags": "-C save-temps --remap-path-prefix=src=l1/src/dex_registry"
+  },
+  "limits": {
+    "source": "research/work-items/RE-007-node115-dex-registry-limits/probe",
+    "flags": "-C save-temps --remap-path-prefix=src=l1/src/dex_registry"
+  },
+  "charge": {
+    "source": "research/work-items/RE-007-node115-dex-registry-charge/probe",
+    "flags": "-C save-temps --remap-path-prefix=src=l1/src/dex_registry"
+  },
+  "upper-vault": {
+    "source": "research/work-items/RE-007-i3920-dex-registry-upper-vault/probe",
+    "flags": "-C save-temps --remap-path-prefix=src=l1/src/dex_registry"
+  },
+  "dexreg-asset-settings": {
+    "source": "research/work-items/RE-001-i3920-dexreg-asset-settings",
+    "flags": "-C save-temps -C symbol-mangling-version=v0"
+  },
+  "dexreg-user-flags": {
+    "source": "research/work-items/RE-001-i3920-dexreg-user-flags",
+    "flags": "-C save-temps -C symbol-mangling-version=v0"
+  },
+  "dexreg-within-day": {
+    "source": "research/work-items/RE-001-i3920-dexreg-within-day",
+    "flags": "-C save-temps -C symbol-mangling-version=v0"
+  },
+  "indexmap-u64-limit-update": {
+    "source": "research/work-items/RE-001-i3919-indexmap-u64-limit-update",
+    "flags": "-C save-temps -C symbol-mangling-version=v0"
+  },
+  "deployer-label-st1": {
+    "source": "research/work-items/RE-007-node115-dex-registry-deployer-label-st1/harness"
+  },
+  "clearinghouses-identity": {
+    "source": "src/dex-registry/identity/clearinghouses_names"
+  },
+  "serialize4": {
+    "source": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness",
+    "args": [
+      "--target",
+      "x86_64-unknown-linux-gnu"
+    ]
+  },
+  "perp-in-dex": {
+    "source": "research/work-items/RE-015-i3924-dexreg-perp-in-dex/crate",
+    "flags": "-C save-temps -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax -Awarnings"
+  },
+  "codec": {
+    "source": "research/work-items/RE-007-node115-dex-registry-identity-batch-4/harness",
+    "mode": "codec",
+    "variants": [
+      [
+        "keyed,gm,newtype_call",
+        6
+      ],
+      [
+        "keyed,gm,newtype_call",
+        3
+      ],
+      [
+        "keyed,grows,ss_main",
+        3
+      ],
+      [
+        "keyed,others,ss_main",
+        3
+      ],
+      [
+        "cap_const,ss_main",
+        8
+      ]
+    ]
+  },
+  "rmp-key-tracker": {
+    "source": "research/work-items/RE-007-node115-dex-registry-rmp-key-tracker",
+    "mode": "rmp"
+  },
+  "12-75": {
+    "source": "research/work-items/RE-007-node115-dex-registry-identity-batch-12/harness/b",
+    "mode": "cargo",
+    "flags": "-C save-temps -C symbol-mangling-version=v0",
+    "args": [
+      "--bin",
+      "alt_state_decode_bin"
+    ],
+    "tail": [
+      "-Cllvm-args=-import-instr-limit=75",
+      "-Clinker=true"
+    ]
+  },
+  "label-search": {
+    "source": "research/work-items/RE-010-i3924-label-search",
+    "mode": "label"
+  },
+  "label-collision": {
+    "source": "research/work-items/RE-010-i3924-label-collision",
+    "mode": "label"
+  },
+  "median": {
+    "source": "research/work-items/RE-002-node115-config-median-user-state-readers",
+    "mode": "median"
+  },
+  "perpdex-rmp": {
+    "source": "research/work-items/RE-008-i11389-p12-perpdex-rmp/harness",
+    "mode": "cargo",
+    "flags": "-Csave-temps",
+    "args": [
+      "--target",
+      "x86_64-unknown-linux-gnu"
+    ]
+  },
+  "freeze": {
+    "source": "research/work-items/RE-011-i3917-freeze-height-10e8",
+    "mode": "freeze"
+  },
+  "book": {
+    "source": "research/work-items/RE-007-node115-i3920-pair-a",
+    "mode": "book"
+  },
+  "generic": {
+    "source": "research/work-items/RE-007-node115-dex-registry-register-generic",
+    "mode": "generic"
+  },
+  "check": {
+    "source": "research/work-items/RE-001-i3920-hip3-check-and-subdeployers",
+    "mode": "generic"
+  },
+  "caps": {
+    "source": "research/work-items/RE-010-dex-cap-apply",
+    "mode": "caps"
+  },
+  "hip3-low": {
+    "source": "research/work-items/RE-010-dex-hip3-low",
+    "mode": "reader"
+  },
+  "hip3-dispatch": {
+    "source": "research/work-items/RE-010-dex-hip3-dispatch",
+    "mode": "reader"
+  },
+  "hip3-schema": {
+    "source": "research/work-items/RE-010-dex-hip3-schema",
+    "mode": "reader"
+  },
+  "hip3-json": {
+    "source": "research/work-items/RE-010-dex-hip3-json",
+    "mode": "reader"
+  },
+  "disabled": {
+    "source": "research/work-items/RE-010-dex-disabled",
+    "mode": "reader"
+  },
+  "moh": {
+    "source": "research/work-items/RE-010-dex-moh",
+    "mode": "reader"
+  },
+  "json-moh": {
+    "source": "research/work-items/RE-010-dex-json-moh",
+    "mode": "reader"
+  },
+  "perpdex-json": {
+    "source": "research/work-items/RE-010-dex-perpdex-json",
+    "mode": "reader"
+  },
+  "pretty": {
+    "source": "research/work-items/RE-007-i3920-backstop-pretty",
+    "mode": "pretty"
+  },
+  "spot": {
+    "source": "research/work-items/RE-004-node115-spot-sweep",
+    "mode": "spot"
+  },
+  "logic-byte-matches": {
+    "source": "research/work-items/RE-007-node115-dex-registry-logic-byte-matches",
+    "mode": "wave"
+  },
+  "pdi-dispatch": {
+    "source": "research/work-items/RE-007-node115-dex-registry-pdi-dispatch",
+    "mode": "wave"
+  },
+  "perp-fold": {
+    "source": "research/work-items/RE-007-node115-dex-registry-perp-fold",
+    "mode": "wave"
+  },
+  "name-guard": {
+    "source": "research/work-items/RE-007-node115-dex-registry-name-guard",
+    "mode": "wave"
+  },
+  "slot-lifecycle": {
+    "source": "research/work-items/RE-007-node115-dex-registry-slot-lifecycle/probe"
+  },
+  "register-asset": {
+    "source": "research/work-items/RE-007-node115-dex-registry-register-asset/probe"
+  },
+  "identity-batch-10": {
+    "source": "research/work-items/RE-007-node115-dex-registry-identity-batch-10/harness",
+    "flags": "-C save-temps -C symbol-mangling-version=v0 -C llvm-args=-import-instr-limit=70"
+  },
+  "check-layout-1-legacy": {
+    "source": "research/work-items/RE-001-i3920-hip3-check-and-subdeployers",
+    "mode": "variant",
+    "variant": "check",
+    "units": 1
+  },
+  "generic-1-v0": {
+    "source": "research/work-items/RE-007-node115-dex-registry-register-generic",
+    "mode": "variant",
+    "variant": "generic",
+    "units": 1,
+    "v0": true
+  },
+  "approval-3-legacy": {
+    "source": "research/work-items/RE-010-dex-approval-guard",
+    "mode": "variant",
+    "variant": "approval",
+    "units": 3
+  },
+  "deployer-label-layout-4-legacy": {
+    "source": "research/work-items/RE-007-node115-dex-registry-deployer-label/probe",
+    "mode": "variant",
+    "variant": "layout",
+    "units": 4,
+    "needs": "deployer-label"
+  },
+  "px-time-1-legacy": {
+    "source": "research/work-items/RE-007-node115-dex-registry-px-time/probe",
+    "mode": "variant",
+    "variant": "thin",
+    "units": 1,
+    "needs": "px-time"
+  },
+  "st1-cancel-twins-1-legacy-bridge": {
+    "source": "research/work-items/RE-007-node115-dex-registry-st1-cancel-twins/probe",
+    "mode": "variant",
+    "variant": "bridge",
+    "units": 1,
+    "needs": "st1-cancel-twins"
+  },
+  "st1-cancel-twins-16-v0-bridge": {
+    "source": "research/work-items/RE-007-node115-dex-registry-st1-cancel-twins/probe",
+    "mode": "variant",
+    "variant": "bridge",
+    "units": 16,
+    "v0": true,
+    "needs": "st1-cancel-twins"
+  },
+  "cancel-user-orders-1-legacy-bridge": {
+    "source": "research/work-items/RE-007-node115-dex-registry-cancel-user-orders/probe",
+    "mode": "variant",
+    "variant": "bridge",
+    "units": 1,
+    "needs": "cancel-user-orders"
+  },
+  "cancel-user-orders-16-v0-bridge": {
+    "source": "research/work-items/RE-007-node115-dex-registry-cancel-user-orders/probe",
+    "mode": "variant",
+    "variant": "bridge",
+    "units": 16,
+    "v0": true,
+    "needs": "cancel-user-orders"
+  },
+  "median-stream": {
+    "source": "research/work-items/RE-004-node115-median-stream-tracker-json",
+    "mode": "cargo",
+    "flags": "-Csymbol-mangling-version=v0",
+    "args": [
+      "--features",
+      "second"
+    ],
+    "tail": [
+      "-Csave-temps",
+      "-Clinker=true"
+    ]
+  },
+  "reserved": {
+    "source": "research/work-items/RE-007-i3920-reserve-gate",
+    "mode": "sibling"
+  },
+  "deploy": {
+    "source": "research/work-items/RE-007-i3920-deploy-check",
+    "mode": "deploy"
+  },
+  "main8": {
+    "source": "research/work-items/RE-007-i3920-main-hip3-single",
+    "mode": "sibling"
+  },
+  "main12-low": {
+    "source": "research/work-items/RE-007-i3920-main-hip3-twins",
+    "mode": "sibling",
+    "args": [
+      "--units",
+      "16"
+    ]
+  },
+  "main12-high": {
+    "source": "research/work-items/RE-007-i3920-main-hip3-twins",
+    "mode": "sibling",
+    "args": [
+      "--units",
+      "24"
+    ]
+  },
+  "central": {
+    "source": "research/work-items/RE-010-node115-reassess-central",
+    "mode": "central"
+  },
+  "reserve-2-v0": {
+    "source": "research/work-items/RE-007-i3920-reserve-gate",
+    "mode": "reserve",
+    "needs": "reserved"
+  }
+}

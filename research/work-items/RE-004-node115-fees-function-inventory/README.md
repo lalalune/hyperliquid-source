@@ -1,5 +1,8 @@
 # RE-004: caller- and data-backed function inventory of fees in node #115
 
+Superseded as the source of the fees total by [RE-004-node115-fees-binary-inventory](../RE-004-node115-fees-binary-inventory/README.md), which
+decides the list from the binary. The table below is the older, registry-derived count.
+
 - Component: `fees` (issue #3913). The identity gate stays false.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual
@@ -33,14 +36,25 @@ type names, not fees source paths, and would otherwise not be counted.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 420 | 446,576 | 416 (77 raw-equal), 435,432 B |
+| A registered | 432 | 465,704 | 432 (77 raw-equal), 465,704 B |
 | B own-location | 0 | 0 | 0 |
 | M owner-inventory | 0 | 0 | 0 |
-| **Counted** | **420** | **446,576** | **416** |
-| library, only fees callers | 1 | 1,429 | not counted |
+| **Counted** | **432** | **465,704** | **432** |
+| library, only fees callers | 0 | 0 | not counted |
 
-`total_function_windows` for fees is 420 (77 raw-equal, 339 equal only outside relocations, 4 not compared: 0x3c15ba0,
-0x3c16680, 0x3c193d0, 0x3c1ae50). Run 23 (2026-12-24, main 4db30b8bc9): 0x24a5b60 (227 B, xcopy of
+`total_function_windows` for fees is 432: 77 raw-equal, 355 equal only outside relocation
+fields, 0 differing and 0 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
+the previous count was 429. New counted rows: `0x54c6f10`, `0x54c7b10`, `0x5b49e20`. No counted row left.
+
+The earlier runs, newest first. The previous count was 429 (77 raw-equal, 351 equal only outside relocations, 1 not yet compared in the
+committed catalogue: 0x3876290, registered by RE-004-node115-fees-solvency-leaf). Run 24
+(2026-12-25, main 0b5f178f3a): nine A rows join and none leaves. 0x28b6790, 0x3c1c2d0, 0x28b87e0, 0x3c1d830, 0x2c2cb40, 0x3876290, 0x3ebfdb0
+and 0x4d77470 are new, and 0x413c740 was the library row. The registered owner is taken as it stands: owners.tsv has a lead for another
+owner for eight of the nine, and 0x4d77470 is registered as fees again; the run of 2026-12-23
+had recorded it as re-owned.
+
+Previous count 420 (77 raw-equal, 342 equal only outside relocations, 1 not compared: 0x3c1ae50). Run 23b (2026-12-24 23:55Z): 0x3c15ba0, 0x3c16680 and 0x3c193d0 are now compared, matched by
+RE-004-node115-fees-perp-quote-exact, -spot-quote-exact and -register-referrer-exact. Run 23 (2026-12-24, main 4db30b8bc9): 0x24a5b60 (227 B, xcopy of
 node115-info-amount-chain-2edf980) is now component info-api and left set A; accepted (its source window is info-api). Run 22 (2026-12-23 ~14:50Z, main a928db3458): the three B rows 0x2beafb0, 0x54c2af0 and
 0x54c4510 (per-user fee updates, 6,680 B each) are now A rows, registered and compared by 28ac0c6cc2
 (RE-004-fees-update-triplets). +1 A row 0x4daa060 (233 B, FeeTracker code_to_referrer writer), moved abci->fees by 6158f85f70

@@ -1,5 +1,6 @@
-use super::NodeEngine;
+use super::{NodeEngine, UserRole};
 use crate::agents::Agents;
+use crate::perp_ledger::PerpMarket;
 use crate::http_server::{HttpServerConfig, LocalHttpServer, http_post};
 use crate::ledgers::put;
 use crate::sub_accounts::SubAccounts;
@@ -81,6 +82,48 @@ fn restored_user_roles_resolve_agents_then_vaults_then_sub_accounts() {
     }
     assert_eq!(engine.read().unwrap().compute_state_root().unwrap(), root);
     server.stop();
+    drop(engine);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// Whoever this node knows from something without a recorded row is neither a user nor missing.
+#[test]
+fn an_address_without_a_known_row_is_missing_only_if_nothing_names_it() {
+    let dir = std::env::temp_dir().join(format!("hl-user-rows-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir(&dir).unwrap();
+    let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+    let role = |engine: &NodeEngine, id: u8| engine.user_role(&[id; 20]);
+    // No state yet.
+    assert_eq!(role(&engine, 1), None);
+    engine.ledgers.perps.markets.push(PerpMarket {
+        name: "ABC".into(),
+        sz_decimals: 2,
+        margin_table: 5,
+        oracle_px: 10_000,
+        mark_px: 10_000,
+    });
+    assert_eq!(role(&engine, 1), Some(UserRole::Missing));
+    let ledgers = &mut engine.ledgers;
+    ledgers.perps.balances.insert([1; 20], 0);
+    ledgers.spot.user_states.insert([2; 20], Default::default());
+    ledgers.withdrawals.user_balances.insert([3; 20], 1);
+    ledgers.collected_builder_fees.insert([4; 20], 1);
+    ledgers.l1_validators.members.insert([5; 20]);
+    for id in [1, 2, 3, 4, 5, 0x22, 0xff] {
+        assert_eq!(role(&engine, id), None, "{id}");
+    }
+    // A row settles it: a move of 0 cents, or the mark of an unpaid account.
+    engine.ledgers.claims.values.insert([1; 20], 0);
+    engine.ledgers.l1_validators.unpaid.insert([2; 20]);
+    for id in [1, 2] {
+        assert_eq!(role(&engine, id), Some(UserRole::User), "{id}");
+    }
+    assert_eq!(role(&engine, 6), Some(UserRole::Missing));
+    // A file from before moves of 0 cents were recorded.
+    engine.ledgers.coverage.rows = false;
+    assert_eq!(role(&engine, 6), None);
+    assert_eq!(role(&engine, 1), Some(UserRole::User));
     drop(engine);
     std::fs::remove_dir_all(dir).unwrap();
 }

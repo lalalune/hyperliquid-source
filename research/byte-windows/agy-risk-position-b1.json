@@ -57,29 +57,49 @@
     },
     {
       "id": "node115-agy-risk-position-merge-448b9d0",
-      "component": "risk",
       "target": "node115",
-      "label": "Position::merge saturating weighted entry and funding merge",
-      "evidence": "research/work-items/RE-007-node115-agy-risk-position-b1/records.json",
+      "component": "risk",
       "start": 71875024,
       "end": 71875628,
-      "target_body_sha256": "4d2f9d53c6d8a94454d1259426d8dd68b5c00b9ce7c4e01971229677dfd6a090",
-      "source": {
-        "path": "research/work-items/RE-007-node115-agy-risk-position-b1/bodies.bin",
-        "encoding": "binary",
-        "offset": 2453,
-        "length": 604,
-        "body_sha256": "d649ed50b215802c98a483f8dd7091755b7aeea16f51eeefdd8117064f8f62b2"
-      },
+      "label": "Merge a position pair with quantized unit value and saturating adjustments (0x448b9d0)",
       "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE extent and rustc 1.95.0 ThinLTO STT_FUNC",
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-agy-risk-position-b1/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "target_body_sha256": "4d2f9d53c6d8a94454d1259426d8dd68b5c00b9ce7c4e01971229677dfd6a090",
+      "evidence": "research/work-items/RE-007-risk-merge-115/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-risk-merge-115/placed.bin",
+        "offset": 0,
+        "length": 604,
+        "encoding": "binary",
+        "body_sha256": "4d2f9d53c6d8a94454d1259426d8dd68b5c00b9ce7c4e01971229677dfd6a090"
+      },
+      "relocations": null,
+      "boundary_basis": "Complete #115 FDE reached at 0x4206208 versus rustc 1.95.0 whole STT_FUNC with matching CFA, six PC32 and six GOTPCREL displacements resolved to verified #115 locations and overflow recorder",
+      "prior_candidate": {
+        "id": "node115-agy-risk-position-merge-448b9d0",
+        "component": "risk",
+        "target": "node115",
+        "label": "Position::merge saturating weighted entry and funding merge",
+        "evidence": "research/work-items/RE-007-node115-agy-risk-position-b1/records.json",
+        "start": 71875024,
+        "end": 71875628,
+        "target_body_sha256": "4d2f9d53c6d8a94454d1259426d8dd68b5c00b9ce7c4e01971229677dfd6a090",
+        "source": {
+          "path": "research/work-items/RE-007-node115-agy-risk-position-b1/bodies.bin",
+          "encoding": "binary",
+          "offset": 2453,
+          "length": 604,
+          "body_sha256": "d649ed50b215802c98a483f8dd7091755b7aeea16f51eeefdd8117064f8f62b2"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE extent and rustc 1.95.0 ThinLTO STT_FUNC",
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-agy-risk-position-b1/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     }
   ]

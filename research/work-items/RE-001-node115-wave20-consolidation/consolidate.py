@@ -1333,6 +1333,12 @@ def as_planned(registered, merged):
     """
     sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
     from moved import restore
+    from packet_files import OWNER, previous
+
+    def same_row(a, b):
+        # The owner of a window can be corrected later; every other field is this plan's.
+        return all(a.get(k) == b.get(k) for k in (a.keys() | b.keys()) - set(OWNER))
+
     clap = runpy.run_path(str(ROOT / 'research/work-items/RE-002-node115-clap4-stand-in-labels/relabel.py'))['PREFIX']
     labels = json.loads((ROOT / 'research/work-items/RE-002-node115-std-surface-link/labels.json').read_bytes())
     relabelled = {r['id']: r for r in labels['corrections']}
@@ -1344,10 +1350,11 @@ def as_planned(registered, merged):
         fix = relabelled.get(w['id'])
         if fix and w['label'] == fix['label'] and w['start'] == int(fix['start'], 16):
             w = dict(w, label=fix['old_label'])
-        row, prior = plan_rows.get(w['id']), w.get('prior_candidate')
-        if (row is not None and w != row and prior == row and w.get('relocations') is None
-                and all(w[k] == row[k] for k in ('id', 'start', 'end', 'target', 'target_body_sha256'))
-                and w['source']['body_sha256'] == w['target_body_sha256']):
+        row, older = plan_rows.get(w['id']), w
+        # A later packet may own the window. Step back while each newer row compares no worse with #115.
+        while row is not None and not same_row(older, row) and 'evidence' in older.get('prior_candidate', {}):
+            older = previous(older)
+        if row is not None and same_row(older, row):
             w = row
         out.append(w)
     return out

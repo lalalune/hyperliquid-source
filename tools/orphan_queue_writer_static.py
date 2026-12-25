@@ -149,14 +149,29 @@ def sections(data):
     e_shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     e_shnum = struct.unpack_from('<H', data, 0x3c)[0]
     e_shstrndx = struct.unpack_from('<H', data, 0x3e)[0]
+    if e_shoff and (e_shnum == 0 or e_shstrndx == 0xffff):
+        if e_shentsize < 64 or e_shoff + e_shentsize > len(data):
+            raise ValueError('Invalid or unsupported ELF section table')
+        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = struct.unpack_from('<IIQQQQIIQQ', data, e_shoff)
+        if e_shnum == 0:
+            e_shnum = _sh0_size
+        if e_shstrndx == 0xffff:
+            e_shstrndx = _sh0_link
     raw = []
     for i in range(e_shnum):
         raw.append(struct.unpack_from(
             '<IIQQQQ', data, e_shoff + i * e_shentsize))
-    strbase = raw[e_shstrndx][4]
+    strbase, strsize = raw[e_shstrndx][4], raw[e_shstrndx][5]
+    if strbase + strsize > len(data):
+        raise ValueError('.shstrtab escapes ELF image')
+    strend = strbase + strsize
     out = {}
     for name, typ, flags, addr, offset, size in raw:
-        end = data.index(b'\x00', strbase + name)
+        if name >= strsize:
+            raise ValueError(f'section name offset {name} outside .shstrtab')
+        end = data.find(b'\x00', strbase + name, strend)
+        if end < 0:
+            raise ValueError('unterminated section name in .shstrtab')
         out[data[strbase + name:end].decode()] = {
             'type': typ, 'addr': addr, 'offset': offset,
             'size': size}
@@ -337,15 +352,44 @@ def idiom_scan(data, secs):
     return hits
 
 
+def imul_imm8_offset(blob, opcode_idx):
+    """Return index of the imm8 operand for x86-64 0x6b (IMUL r, r/m, imm8),
+    decoding ModRM, optional SIB, and disp8/disp32; or None if truncated."""
+    pos = opcode_idx + 1
+    if pos >= len(blob):
+        return None
+    modrm = blob[pos]
+    pos += 1
+    mod = modrm >> 6
+    rm = modrm & 7
+    if mod != 3:
+        if rm == 4:
+            if pos >= len(blob):
+                return None
+            sib = blob[pos]
+            pos += 1
+            if mod == 0 and (sib & 7) == 5:
+                pos += 4
+        elif mod == 0 and rm == 5:
+            pos += 4
+        if mod == 1:
+            pos += 1
+        elif mod == 2:
+            pos += 4
+    return pos if pos < len(blob) else None
+
+
 def imul_scan(data, secs):
-    """imul with imm8 0x1c (the other x28 encoding)."""
+    """imul with imm8 0x1c (the other x28 encoding), decoding ModRM/SIB/disp."""
     ts = secs['.text']
     base = ts['addr']
     blob = data[ts['offset']:ts['offset'] + ts['size']]
     hits = []
-    for i in range(len(blob) - 3):
-        if blob[i] == 0x6b and blob[i + 3] == 0x1c:
-            hits.append(hex(base + i))
+    for i in range(len(blob) - 2):
+        if blob[i] == 0x6b:
+            imm_pos = imul_imm8_offset(blob, i)
+            if imm_pos is not None and blob[imm_pos] == 0x1c:
+                hits.append(hex(base + i))
     return hits
 
 

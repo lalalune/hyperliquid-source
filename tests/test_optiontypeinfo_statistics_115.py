@@ -304,6 +304,100 @@ def test_invoker_cold_release_0x5d35070():
           events3 == ["dispose"] and cb3.weak == 0xFFFFFFFF and not cb3.destroyed)
 
 
+def test_create_host_releases_previous_control():
+    # 0x6077b92 loads the old control block and 0x6077bac..0x6077bea
+    # releases it once the new pair is stored.
+    for name in (b"", b"BasicStatistics"):
+        events = []
+        slot = m.SharedPtr(obj="old")
+        out = m.Status(code=7, subcode=7, state="x")
+        old = m.CountedBase(
+            use=1, weak=1,
+            dispose=lambda c: events.append(
+                ("dispose", slot.obj, slot.control is not c,
+                 out.is_empty(), c.packed())),
+            destroy=lambda c: events.append(("destroy",)))
+        slot.control = old
+        m.create_host_contract(out, None, name, slot)
+        check("host releases the previous sole owner after install",
+              events == [("dispose", "StatisticsImpl", True, True, 0),
+                         ("destroy",)])
+        check("host installed a fresh control",
+              slot.control is not old
+              and slot.control.packed() == m.PACKED_LAST)
+    # A shared previous block only loses one use count.
+    shared = m.CountedBase(use=3, weak=1)
+    m.create_host_contract(m.Status(), None, b"",
+                           m.SharedPtr(obj="old", control=shared))
+    check("host drops one use of a shared previous block",
+          shared.use == 2 and shared.weak == 1 and not shared.disposed)
+    # Last use with an outstanding weak count: 0x6077de0 cold helper.
+    weak = m.CountedBase(use=1, weak=2)
+    m.create_host_contract(m.Status(), None, b"",
+                           m.SharedPtr(obj="old", control=weak))
+    check("host cold release keeps a weakly held block",
+          weak.use == 0 and weak.weak == 1
+          and weak.disposed and not weak.destroyed)
+
+
+def test_invoker_null_slot():
+    # 0x6078109 dereferences the slot pointer without a null test.
+    out = m.Status(code=9, subcode=9, state="x")
+    try:
+        m.invoker(out, None, b"id", b"", [None], lambda *a: None)
+    except ValueError:
+        check("id path refuses a null slot", True)
+    else:
+        check("id path refuses a null slot", False)
+    check("null slot refusal keeps out",
+          (out.code, out.subcode, out.state) == (9, 9, "x"))
+    # The forward arm never dereferences it: 0x60780c8 only moves it.
+    calls = []
+    m.invoker(out, None, b"zz", b"", [None], lambda *a: calls.append(a))
+    check("forward arm passes a null slot through",
+          len(calls) == 1 and calls[0][3] is None)
+
+
+def test_zero_pointer_qwords():
+    for z in (0, 1 << 64):
+        check("Status(state=%r) is empty" % (z,), m.Status(0, 0, z).is_empty())
+        check("SharedPtr(obj=%r, control=%r) is null" % (z, z),
+              m.SharedPtr(z, z).is_null())
+        # 0x6078114: test %rbp,%rbp treats zero control qword as null
+        slot = m.SharedPtr("obj", z)
+        out = m.Status(5, 1, "old")
+        m.invoker(out, None, b"id", b"", [slot], lambda *a: None,
+                  selector_zero="unread")
+        check("invoker id fast path clears zero-control slot (%r)" % (z,),
+              slot.is_null() and out.is_empty())
+        # 0x6078109: zero slot pointer qword faults on id fast path
+        out2 = m.Status(9, 9, "x")
+        try:
+            m.invoker(out2, None, b"id", b"", [z], lambda *a: None)
+        except ValueError:
+            check("invoker id path refuses zero slot qword %r" % (z,), True)
+        else:
+            check("invoker id path refuses zero slot qword %r" % (z,), False)
+        # 0x6077bac: create_host_contract skips release on zero previous control
+        slot2 = m.SharedPtr("old", z)
+        out3 = m.Status(4, 0, "err")
+        arm = m.create_host_contract(out3, None, b"", slot2)
+        check("create_host_contract installs over zero control (%r)" % (z,),
+              arm == "default" and out3.is_empty()
+              and slot2.obj == "StatisticsImpl" and slot2.control is not None)
+    # bool False must not alias a null pointer qword
+    check("Status(state=False) is not empty", not m.Status(0, 0, False).is_empty())
+    check("SharedPtr(obj=False, control=False) is not null",
+          not m.SharedPtr(False, False).is_null())
+    try:
+        m.invoker(m.Status(), None, b"id", b"", [m.SharedPtr("o", False)],
+                  lambda *a: None)
+    except ValueError:
+        check("invoker refuses bool control", True)
+    else:
+        check("invoker refuses bool control", False)
+
+
 def main():
     test_builder_layout()
     test_builder_manager_call_noop()
@@ -315,6 +409,9 @@ def main():
     test_native_width_exactness()
     test_invoker_operand_shapes_exact()
     test_invoker_cold_release_0x5d35070()
+    test_create_host_releases_previous_control()
+    test_invoker_null_slot()
+    test_zero_pointer_qwords()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0

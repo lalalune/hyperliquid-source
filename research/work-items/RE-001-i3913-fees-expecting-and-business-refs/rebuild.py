@@ -290,9 +290,11 @@ def run_build(registry_path: Path, write: bool, delta_path: Path | None) -> dict
     )
 
     # Step 2: Select all `fees` Visitor::expecting windows and the 2 existing business-logic windows.
+    sys.path.insert(0, str(REPO_ROOT / "research/work-items/RE-001-node115-four-list-owner-moves"))
+    from owner_moves import before  # the owners of the day these records were made
     fees_windows = [
         w
-        for w in registry["windows"]
+        for w in before(registry["windows"])
         if w.get("component") == "fees" and "dependency" not in w
     ]
     selected = [

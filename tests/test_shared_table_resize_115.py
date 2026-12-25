@@ -382,3 +382,16 @@ def test_exact_stored_counts_required():
     control = Control(2, 1)
     release_entry(control, True)
     assert control.use == 1 and control.dispose_calls == 0
+
+
+def test_zero_control_qword():
+    # 0x5f0a212: test %rbx,%rbx; je 0x5f0a204 treats 0 / 2**64 control as null.
+    c = Control(2, 1)
+    release_table(Table(3, [(0, 0), (0, 1 << 64), ("p", c)]), True)
+    assert c.use == 1 and c.dispose_calls == 0
+    try:
+        release_table(Table(1, [(0, 1)]), True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-zero int control not refused")

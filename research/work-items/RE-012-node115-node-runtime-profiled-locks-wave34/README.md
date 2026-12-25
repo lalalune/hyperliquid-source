@@ -1,5 +1,5 @@
-RE-012 node #115: eight profiled RwLock users (four relocation-qualified, three unmatched same-extent candidates, one extent mismatch)
-======================================================================================================================================
+RE-012 node #115: nine profiled RwLock users (four relocation-qualified, three unmatched same-extent candidates, two extent mismatches)
+=======================================================================================================================================
 
 | Window | Bytes | Instructions equal | Outside relocation fields | CFI | LSDA | Registered as |
 | --- | ---: | ---: | --- | --- | --- | --- |
@@ -11,6 +11,7 @@ RE-012 node #115: eight profiled RwLock users (four relocation-qualified, three 
 | 0x4fc92c0..0x4fc999f | 1759 = 1759 | 367 / 369 | 68 bytes differ | equal | equal | unmatched same-extent candidate |
 | 0x4fc4770..0x4fc4e56 | 1770 / 1766 | 347 / 350 | 522 bytes differ (after the 4-byte shift) | differs (4-byte shift) | differs | extent-mismatch candidate (no byte credit) |
 | 0x4fc99a0..0x4fca1bb | 2075 = 2075 | 370 / 370 | equal (0 bytes differ) | equal | equal | relocation-qualified window |
+| 0x4fcb590..0x4fcbe58 | 2261 / 2248 | 355 / 443 (443 / 443 aligned) | not comparable (lengths differ) | differs | 76 bytes differ | extent-mismatch candidate (no byte credit) |
 
 All numbers come from result.json, written and replayed by compare.py (offline.log).
 
@@ -192,8 +193,45 @@ block order of the inlined with_guard / flush cleanups). Candidates: the order o
 to the result move, or a different guard scope. The codegen-unit simulator (RE-012-node115-tcp-write-polls) does not
 apply: everything is in one function.
 
+0x4fcb590: write lock around a request apply, returning the exchange freeze status (partial, extent mismatch)
+------------------------------------------------------------------------------------------------------------
+Observed in #115 (static disassembly):
+- Lock layout as the uncounted profiled-locks-02 Lock with a 0x470-byte protected value (enabled flag +0xb20,
+  sample_writes +0x3f8, write lock +0x6a8, data +0x6b0, exchange record pointer at data+0x450). Closure environment:
+  a 32-byte request by value at +0 (its cleanup drop is 0x4f32fa0, a Vec of Vecs) and the lock pointer at +0x20.
+- Write path: writer stamp swap, exclusive lock, Instant timing, then the operation 0x56186c0(sret, &{request,
+  &mut data}) (registered abci label: ABCI apply flag and lazy argument-cache guard). Its 0xa8-byte result is
+  dropped at once except the Vec at +0x18: a Vec of 0x168-byte items (item drops 0x5b1d0f0 at +0, 0x5b232a0 at
+  +0xf0), 0x4f33990 at +0x30, then two byte Vecs behind one capacity niche at +0x78 (neg/jo/jae).
+- Then, on the exchange record: height (+0x28); if scheduled_freeze_height (+0x1c58/+0x1c60) is Some, the base
+  LazyLock at 0x64f01c0 is forced and the flag is freeze == height; the record pointer is reloaded; x18, height,
+  the DateTime at +0x60 and +0x39d8 are read; if the option is Some, assert freeze_height >= height (message
+  "assertion failed: freeze_height >= self.locus.context.height()", 0x3e bytes) and a second flag freeze == height.
+- The 0x50-byte result plus wait and held seconds pass through the sample_one_in(50) step as one tuple (copied to
+  the stack and back around the call), then the sample mutex flush and the slow-report check, then the result is
+  returned by sret.
+
+Model: harness/src/freezes.rs and Lock::compute_write_sampled in harness/src/lock.rs.
+- Outcome = {events: Vec<Ev>, at: (bool, u64), status: Status {x18, height, time: DateTime<Utc>, x39d8, frozen}}
+  (layout-equivalent; real names unknown). The struct expression moves events last; at = (freezing, height).
+- Exchange::at_freeze carries no inline attribute: with #[inline] or #[inline(always)] the second option test is a
+  byte compare against 0 instead of the dword compare against 1 that #115 has.
+- compute_write_sampled passes the (result, wait, held) tuple through finish_write and uses sampler::with_guard.
+- The operation 0x56186c0 is an inline(never) stand-in freezes::apply taking (Req, &mut Engine) by value.
+
+What compare.py shows (result.json): model 2261 bytes against 2248, 443 = 443 instructions, 355 aligned equal without
+register normalisation; 66 of 70 relocation fields bind and agree, 3 disagree because the cleanup pads (sample mutex
+unlock and panic_in_cleanup) are in a different order, 1 sits in an unaligned instruction. CFI differs (frame 0x158
+in the model, 0x1c8 in #115) and the exception table differs in 76 bytes.
+Residual: register and stack-slot assignment (the model hoists the samples-mutex address [r14+0x28] above the
+events drop loop and spills it, #115 computes it in the flush), the store order of the copied DateTime, and the
+cleanup pad order. Variant runs (at_freeze spellings, status field orders, flush inline) are not
+committed; only the committed model is evidence.
+Owner: node-runtime (only caller 0x4f122c0 <- 0x5a6e1e0, the node replay/apply loop). Registered with comparison_mode
+extent-mismatch and no byte credit.
+
 Shared harness: the cases build from one harness; adding l1map.rs and l1reads.rs left the 0x4fcac10 model bytes
-unchanged, and adding the two collection readers left the 0x4fc4e60 model bytes unchanged (compare.py --rebuild requires model.json to be reproduced exactly).
+unchanged, and adding the two collection readers left the 0x4fc4e60 model bytes unchanged, and adding freezes.rs and compute_write_sampled left all eight earlier model bodies and exception tables unchanged (compare.py --rebuild requires model.json to be reproduced exactly).
 
 Reproduce: python3 compare.py (replay against artifacts/node/115/hl-node), python3 compare.py --rebuild (needs rustc
 1.95.0 and the vendored crates; PROFILED_TARGET chooses the target directory). No captured code runs.

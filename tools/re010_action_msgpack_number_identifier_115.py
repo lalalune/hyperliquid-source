@@ -276,21 +276,26 @@ def decode(img, va):
         ins.op, ins.a, ins.b = 'movsxd', ('r', reg), rm
     elif op == 0xc7:
         reg, rm = modrm()
+        if reg & 7 != 0:
+            raise Fault(f'unsupported c7 /{reg & 7} form at {va:#x}')
         n = 2 if width == 16 else 4
         ins.op, ins.a, ins.b = 'mov', rm, ('i', sx(imm(n), n * 8) & ((1 << width) - 1))
     elif op == 0xc6:
         reg, rm = modrm()
+        if reg & 7 != 0:
+            raise Fault(f'unsupported c6 /{reg & 7} form at {va:#x}')
         ins.op, ins.a, ins.b, ins.w = 'mov', low8(rm), ('i', imm(1)), 8
     elif 0xb0 <= op <= 0xb7:
         ins.op, ins.a, ins.w = 'mov', reg8((op - 0xb0) | B << 3), 8
         ins.b = ('i', imm(1))
     elif 0xb8 <= op <= 0xbf:
         ins.op, ins.a = 'mov', ('r', (op - 0xb8) | B << 3)
-        ins.b = ('i', imm(8 if W else 4))
+        ins.b = ('i', imm(8 if W else 2 if width == 16 else 4))
     elif 0x50 <= op <= 0x57:
-        ins.op, ins.a, ins.w = 'push', ('r', (op - 0x50) | B << 3), 64
+        # 66h without REX.W is push r16 (2-byte stack slot); REX.W wins over 66h.
+        ins.op, ins.a, ins.w = 'push', ('r', (op - 0x50) | B << 3), 16 if opsz == 16 and not W else 64
     elif 0x58 <= op <= 0x5f:
-        ins.op, ins.a, ins.w = 'pop', ('r', (op - 0x58) | B << 3), 64
+        ins.op, ins.a, ins.w = 'pop', ('r', (op - 0x58) | B << 3), 16 if opsz == 16 and not W else 64
     elif 0x70 <= op <= 0x7f:
         ins.op, ins.a = 'j', op & 15
         ins.b = sx(imm(1), 8)
@@ -511,7 +516,7 @@ class Machine:
         self.r[2] = 0x5a5a_5a5a_5a5a_5a00 | marker
         self.r[1] = 0xa5a5_a5a5_a5a5_a500 | data
         self.r[4] = STACK_TOP - 8
-        self.flags = dict(z=0, c=0, s=0, o=0)
+        self.flags = dict(z=0, c=0, s=0, o=0, p=0)
         self.calls, self.entered = [], []
         pc = self.c.start
         for _ in range(STEP_LIMIT):
@@ -608,6 +613,7 @@ class Machine:
         r = res & m
         self.flags['z'] = int(r == 0)
         self.flags['s'] = r >> (w - 1) & 1
+        self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
             self.flags['c'] = self.flags['o'] = 0
         elif kind == 'sub':
@@ -620,7 +626,7 @@ class Machine:
 
     def cond(self, cc):
         f = self.flags
-        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], None,
+        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
             raise Fault('parity flag not modelled')
@@ -644,9 +650,14 @@ class Machine:
             self.flags['c'] = c  # inc/dec leave CF unchanged
             self.put(ins.a, w, r, nxt)
         elif op == 'rol':
-            v, n = self.get(ins.a, w, nxt), ins.b % w
-            r = ((v << n) | (v >> (w - n))) & ((1 << w) - 1)
-            self.flags['c'] = r & 1
+            v = self.get(ins.a, w, nxt)
+            cnt = ins.b & (63 if w == 64 else 31)
+            n = cnt % w
+            r = ((v << n) | (v >> (w - n))) & ((1 << w) - 1) if n else v
+            if cnt:
+                self.flags['c'] = r & 1
+                if cnt == 1:
+                    self.flags['o'] = (r >> (w - 1) & 1) ^ self.flags['c']
             self.put(ins.a, w, r, nxt)
         elif op == 'bswap':
             v = self.get(ins.a, w, nxt)
@@ -656,7 +667,10 @@ class Machine:
         elif op == 'lea':
             self.put(ins.a, w, self.addr(ins.b, nxt), nxt)
         elif op == 'movsxd':
-            self.put(ins.a, 64, sx(self.get(ins.b, 32, nxt), 32) & MASK64, nxt)
+            if w == 64:
+                self.put(ins.a, 64, sx(self.get(ins.b, 32, nxt), 32) & MASK64, nxt)
+            else:
+                self.put(ins.a, w, self.get(ins.b, w, nxt), nxt)
         elif op in ('movzx', 'movsx'):
             src, dw = ins.b
             v = self.get(src, w, nxt)
@@ -672,11 +686,15 @@ class Machine:
         elif op == 'movsd_st':
             self.store(self.addr(ins.a, nxt), self.x[ins.b][:8])
         elif op == 'push':
-            self.r[4] -= 8
-            self.store(self.r[4], self.r[ins.a[1]].to_bytes(8, 'little'))
+            # Read source before decrementing so push rsp stores the pre-decrement RSP.
+            v = self.r[ins.a[1]] & ((1 << w) - 1)
+            self.r[4] = (self.r[4] - w // 8) & MASK64
+            self.store(self.r[4], v.to_bytes(w // 8, 'little'))
         elif op == 'pop':
-            self.r[ins.a[1]] = int.from_bytes(self.load(self.r[4], 8), 'little')
-            self.r[4] += 8
+            v = int.from_bytes(self.load(self.r[4], w // 8), 'little')
+            self.r[4] = (self.r[4] + w // 8) & MASK64
+            # put() preserves upper 48 bits on r16 (including bit-16 carry on pop sp).
+            self.put(ins.a, w, v, nxt)
         elif op == 'j':
             return nxt + ins.b if self.cond(ins.a) else None
         elif op == 'jmp':

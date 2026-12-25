@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from plain_table_index_115 import (
     ChunkedStore,
     Histogram,
+    LengthError,
     PlainTableIndex,
     bucket_index,
     hex_encode,
@@ -703,3 +704,46 @@ def test_dump_allocator_callback_receives_total():
     buf = idx.dump()
     assert seen == [len(buf)]
     assert len(buf) == 1 + 1 + 4 + 9
+
+
+def test_histogram_to_string_hash_bar_u64_conversion_and_length_guard():
+    # 0x606ba1f..0x606ba56 / 0x606bb30..0x606bb42 (renderer.txt):
+    # (1) 2**62 <= bar_f < 2**64 exceeds _M_replace_aux max_size (0x3fffffffffffffff)
+    #     and throws std::length_error("basic_string::_M_replace_aux").
+    # (2) bar_f >= 2**64 produces cvttsd2si indefinite 0x8000000000000000
+    #     followed by btc $0x3f -> 0 '#' characters without OOM.
+    boundaries = load_boundaries(BOUNDARIES_PATH)
+    hist = Histogram(boundaries)
+    hist.count = 1
+    hist.min = 1
+    hist.max = 1
+    hist.sum = 1
+    hist.sum_of_squares = 1
+    hist.buckets[0] = 1 << 58  # bar_f = 5 * 2**60 > 0x3fffffffffffffff
+    with pytest.raises(LengthError, match="basic_string::_M_replace_aux"):
+        hist.to_string()
+    hist.buckets[0] = (1 << 64) - 1  # bar_f >= 2**64 -> btc(indefinite) == 0
+    rendered = hist.to_string()
+    assert rendered.splitlines()[-1].endswith(" ")
+
+
+def test_serialize_zero_pointer_qword_terminates_chain():
+    # 0x6198504 / 0x6198531: test %rax,%rax treats 64-bit zero qwords (0 and 1<<64) as null nodes.
+    from plain_table_index_115 import Entry
+    for null_ptr in (0, 1 << 64):
+        idx = _small_index()
+        idx.bucket_count = 2
+        idx.total_keys = 1
+        idx.suffix_size = 9
+        head = Entry(0, 77)
+        head.next = null_ptr
+        buf = idx.serialize([null_ptr, head], [0, 2])
+        expected = (
+            b"\x02\x01"
+            + (0x7FFFFFFF).to_bytes(4, "little")
+            + (0x80000000).to_bytes(4, "little")
+            + b"\x02"
+            + (0).to_bytes(4, "little")
+            + (77).to_bytes(4, "little")
+        )
+        assert buf == expected
