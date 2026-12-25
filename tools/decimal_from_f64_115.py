@@ -106,6 +106,36 @@ class Machine(cpu.Machine):
                 self.store(at, 8, int.from_bytes(self.xmm[reg][:8], "little"))
                 self.store(at + 8, 8, int.from_bytes(self.xmm[reg][8:], "little"))
             return
+        if len(key) == 2 and key[1] == 0xe8 and insn.wide16:
+            # psubsb (66 0f e8): saturating signed subtract per byte
+            # lane, no borrow between lanes, flags untouched.  The
+            # 66h prefix is mandatory, so the unprefixed MMX form
+            # falls through to the shared evaluator's refusal, and
+            # F2/F3 prefixes are #UD here.
+            if insn.rep:
+                raise cpu.ToolError(f"prefixed psubsb at {here:#x} is not modelled")
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                # The m128 form faults on a misaligned operand, like
+                # the other legacy-SSE forms in this evaluator.
+                if at % 16:
+                    raise cpu.ToolError(f"unaligned 16-byte operand {at:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if src is None or self.xmm[reg] is None:
+                # An unknown operand makes the destination unknown, as
+                # the shared evaluator's movups handling does.
+                self.xmm[reg] = None
+                return
+            self.xmm[reg] = bytes(
+                min(127, max(-128, (a - 256 if a >= 128 else a)
+                             - (b - 256 if b >= 128 else b))) & 0xff
+                for a, b in zip(self.xmm[reg], src))
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
 
