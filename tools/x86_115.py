@@ -286,9 +286,9 @@ def decode(read, va):
         w = 1 if byte & 7 == 4 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish(GROUP1[byte >> 3], ("r", RAX), ("i", value), w)
-    if byte == 0x63 and wide:
+    if byte == 0x63:
         reg, rm = modrm()
-        return finish("movsxd", ("r", reg), rm, 8)
+        return finish("movsxd", ("r", reg), rm, width)
     if 0x70 <= byte <= 0x7F:
         rel = immediate(1)
         return finish("jcc", cc=byte & 15, target=va + pos + rel)
@@ -1391,8 +1391,13 @@ class Machine:
                 self.put(("r", RDX), width, remainder)
             self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf"))
         elif op == "movsxd":
-            value = self.get(row.b, 4)
-            self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+            # Source is a dword at 64-bit width, else the operand width
+            # itself (word/dword); a 32-bit destination zero-extends via
+            # put, a 16-bit one preserves the upper bits.
+            source = 4 if width == 8 else width
+            value = self.get(row.b, source)
+            self.put(row.a, width,
+                     value - (1 << (8 * source)) if value & SIGN[source] else value)
         else:
             self.step_vector(row, op)
         return row.next
