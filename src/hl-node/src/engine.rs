@@ -2547,6 +2547,31 @@ impl NodeEngine {
         Ok((output, ran))
     }
 
+    /// Build the due blocks of the EVM and then write the rows of the L1 block. After an error the EVM,
+    /// its blocks, the root and the rows on disk are as before, also if a first block was built.
+    fn end_evm_block(&mut self, kv_writes: &[(Vec<u8>, Vec<u8>)]) -> Result<(), EngineError> {
+        let time_ms = self.ledgers.replay.time_ms();
+        let due = self.ledgers.l1_to_evm.as_ref().is_some_and(|state| {
+            let mut state = state.clone();
+            state.is_due(false, time_ms) || state.is_due(true, time_ms)
+        });
+        if !due {
+            return self.upsert_evm_kv_batch(kv_writes);
+        }
+        let head = self.evm_head();
+        let before = (self.ledgers.evm.clone(), self.evm_blocks.clone(), self.abci_state_root);
+        // Without the stores nothing of a block reaches the disk until all of them have passed.
+        let stores = (self.exchange_kv_store.take(), self.rpc_kv_store.take());
+        let result = self.build_due_evm_blocks().and_then(|()| self.upsert_evm_kv_batch(kv_writes));
+        (self.exchange_kv_store, self.rpc_kv_store) = stores;
+        if result.is_ok() {
+            (head + 1..=self.evm_head()).for_each(|height| self.sync_live_rpc_block(height));
+        } else {
+            (self.ledgers.evm, self.evm_blocks, self.abci_state_root) = before;
+        }
+        result
+    }
+
     /// The part of `0x2c71eb0` for the EVM, at the end of an L1 block: a small block and then a big one,
     /// each if its period has begun. hl-node has no transactions for the pools, so a block has only the
     /// rows of the L1.
@@ -2571,7 +2596,11 @@ impl NodeEngine {
                 &|_, _| false,
                 &mut Vec::new(),
             )
-            .and_then(|(output, _)| self.settle_evm_block(output.l1_effects))
+            .and_then(|(output, _)| {
+                #[cfg(test)]
+                let output = refused_evm_block_tests::with_action(kind, output);
+                self.settle_evm_block(output.l1_effects)
+            })
             .map_err(|err| refused(format!("a block of the EVM failed: {err:?}")))?
             .map_err(refused)?;
         }
@@ -2781,8 +2810,8 @@ impl NodeEngine {
                         return Err(EngineError::BlockActions(err));
                     }
                 };
-                // A builder that fails leaves the EVM as it was.
-                if let Err(err) = self.upsert_evm_kv_batch(&kv_writes).and_then(|()| self.build_due_evm_blocks()) {
+                // After an error it has put back the EVM, and the other ledgers follow here.
+                if let Err(err) = self.end_evm_block(&kv_writes) {
                     std::mem::swap(&mut before.evm, &mut self.ledgers.evm);
                     self.ledgers = before;
                     return Err(err);
@@ -3716,6 +3745,9 @@ mod vault_summaries_tests;
 
 #[cfg(test)]
 mod vault_summaries_cache_tests;
+
+#[cfg(test)]
+mod refused_evm_block_tests;
 
 #[cfg(test)]
 mod evm_kv_atomicity_tests {
