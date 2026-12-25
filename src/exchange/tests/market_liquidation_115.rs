@@ -48,6 +48,7 @@ impl MarketHost for Host {
     fn check(
         &mut self,
         ch: &mut PerpClearinghouseState,
+        _: &mut MarketState<'_>,
         user: &Address,
         with_borrow_lend: bool,
     ) -> AccountCheck {
@@ -61,7 +62,7 @@ impl MarketHost for Host {
             .unwrap_or(AccountCheck::Healthy)
     }
 
-    fn place(&mut self, ch: &mut PerpClearinghouseState, order: LiquidationOrder) {
+    fn place(&mut self, ch: &mut PerpClearinghouseState, _: &mut MarketState<'_>, order: LiquidationOrder) {
         let share = self.fills[self.orders.len() % self.fills.len()];
         self.orders.push(order);
         if share < 0 {
