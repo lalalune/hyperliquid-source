@@ -1,8 +1,8 @@
 # EIP-712 struct hash of the signed Agent wrapper (0x14ceb60)
 
-- Component: bridge; dependencies: none. Issues: #3917.
+- Component: action-wire; dependencies: none. Issues: #3912.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `4136e525b3`.
+- Base: `origin/main` `d8dea0c282`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -38,21 +38,22 @@ Two things about the build, not the source, make the difference:
 * **Default unit count for the dependencies.** The profile must not set `codegen-units`. An explicit 16 is not the default 16: only with
   the default does rustc merge units below its minimum size. With an explicit 16 the sponge of tiny-keccak stays a unit of its own and the thin
   `Keccak::update` and `finalize` are inlined, so the two calls through the GOT (`0x5cda910`, `0x5cdad40`) become direct calls to the sponge.
-* **Three units in the crate of `Agent`:** the hash itself, the instances of `Vec`, and those of `RawVec`. Then the drop of the token
-  vector is inlined from another unit. It brings that unit's own copy of the token drop (`0x1538a50` in the drop loop, `0x14c5020` for the
-  two temporaries), and the shared resume block does not directly follow the merged deallocation block, so LLVM duplicates it. With the
-  `RawVec` instances in the unit of the hash, or everything in one unit, the length or the order of the landing pads differs.
+* **Few units in the crate of `Agent`.** The committed build has three: `Vec<Mark>::weigh` with a copy of the token drop; the 49 push
+  wrappers; and the hash together with all 49 `RawVec::grow_one` instances. 2 units also give EQUAL. With 1 unit all fixed bytes and the
+  exception table are equal, but one symbol stands for the two token drops `0x1538a50` and `0x14c5020`. With 16 units, or with 3 units and no
+  `partition::keep()`, the old 53-byte difference with one resume call returns; with 1 or 2 units and no `partition::keep()` the body has
+  1,073 bytes.
 
 ## Build devices
 
 `harness/wire/src/lib.rs`, module `partition`: a method without effect on `Vec<Mark>` (3,000 `black_box` statements) and pushes to
-vectors of 49 row sizes. They only give the units of `Vec` and `RawVec` enough weight to stay apart at `codegen-units = 3`. They are found
+vectors of 49 row sizes. They only change which items rustc puts into one unit at `codegen-units = 3`. They are found
 by trial and say nothing about the node's own code. In the node, `RawVec` instances (0x14ca7e0 and following) lie near this function.
 
 ## Ownership
 
-The bridge inventory lists this function, so it is registered as `bridge`. Its callees `0x14cef90`, `0x14c5020`, `0x14c5390` and `0x1538a50` are
-registered under action-wire, and withdrawal signatures and L1 actions both use this digest.
+Registered as `action-wire`: the only caller `0x46e1cb0` and the callees `0x14cef90`, `0x14c5020`, `0x14c5390` and `0x1538a50` are
+action-wire, and the action-wire inventory counts this function. The bridge signature steps are users of the digest.
 
 ## What is compared
 
