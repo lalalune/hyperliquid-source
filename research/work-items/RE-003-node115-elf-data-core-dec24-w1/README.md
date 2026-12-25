@@ -11,14 +11,14 @@
 
 ## Result
 
-5,581 records in 5,548 windows, 344,239 bytes; 152,451 bytes belong to first-party functions.
+5,498 records in 5,465 windows, 342,800 bytes; 152,103 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 2,760 | 160,821 | as compiled |
-| Jump tables (`.rodata`) | 414 | 140,572 | case offsets compiled, **cells placed** |
+| Exception tables (`.gcc_except_table`) | 2,732 | 159,702 | as compiled |
+| Jump tables (`.rodata`) | 408 | 140,332 | case offsets compiled, **cells placed** |
 | Entries of mergeable sections (`.rodata`) | 271 | 4,050 | as compiled |
-| Complete data sections (`.rodata`, `.data.rel.ro`) | 2,136 | 38,796 | as compiled; 3,312 B are pointer slots recorded as relocations |
+| Complete data sections (`.rodata`, `.data.rel.ro`) | 2,087 | 38,716 | as compiled; 3,312 B are pointer slots recorded as relocations |
 
 | Harness | Units | Objects | Functions bound | Records | Bytes |
 |---|---:|---:|---:|---:|---:|
@@ -57,23 +57,23 @@
 | `RE-007-node115-serde-field-visitors-2/harness` | - | 1 | 32 | 11 | 1,488 |
 | `RE-002-node115-deps-wave-tasks` | - | 95 | 3,134 | 21 | 757 |
 | `RE-001-node115-foundation-p07-seqmap-rmp-readers/harness` | - | 241 | 52,872 | 15 | 1,251 |
-| `RE-008-node115-serde-json-newtype-variant/harness` | - | 331 | 2,993 | 84 | 2,487 |
-| `RE-010-node115-signature-tracker-json/harness` | - | 271 | 12,941 | 5 | 256 |
-| `RE-001-node115-vendored-p05-json-access/harness` | - | 256 | 18,149 | 82 | 4,228 |
+| `RE-008-node115-serde-json-newtype-variant/harness` | - | 331 | 2,993 | 74 | 1,995 |
+| `RE-010-node115-signature-tracker-json/harness` | - | 271 | 12,941 | 4 | 236 |
+| `RE-001-node115-vendored-p05-json-access/harness` | - | 256 | 18,149 | 73 | 3,843 |
 | `RE-001-node115-foundation-small-map-json-wave2` | - | 103 | 6,249 | 6 | 792 |
 | `RE-005-i3912-indexmap-clones/harness` | - | 72 | 4,899 | 6 | 174 |
 | `RE-001-node115-alloc-l1map-set-clone-subtree/probe` | - | 223 | 3,100 | 0 | 0 |
 | `RE-002-node115-vendored-p05-content-rows` | - | 78 | 32,700 | 54 | 2,601 |
-| `RE-002-node115-trading-state-encoders/harness` | - | 280 | 7,353 | 333 | 2,023 |
+| `RE-002-node115-trading-state-encoders/harness` | - | 280 | 7,353 | 278 | 1,709 |
 | `RE-002-node115-vendored-p20-rmp-containers` | - | 202 | 5,154 | 3 | 48 |
-| `RE-001-node115-state-type-drop-glue/harness` | - | 63 | 8,507 | 50 | 2,304 |
+| `RE-001-node115-state-type-drop-glue/harness` | - | 63 | 8,507 | 42 | 2,076 |
 | `RE-015-node115-info-api-identity-batch-11/harness` | - | 294 | 2,276 | 12 | 1,875 |
 
 A range that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
 **Placed cells are not a link of our objects.** A jump-table cell is `function + case offset - table`. The case offsets
 are compiled. The function address is that of its registered window, and the table address is read from the `lea` of
-the node function. The 140,572 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
+the node function. The 140,332 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
 equal placement. The registry counts them as raw-equal, like the switch tables already on main
 (owner decision of 2026-12-17 in #3929). `source_kind` names the placement, and `records.tsv` keeps the case offsets.
 
