@@ -1,0 +1,66 @@
+$ python3 -B research/work-items/RE-001-node115-five-operand-audit/audit.py --check
+audit: 1292 windows, 10449 data operands, {"nothing stored": 6666, "judged again": 3717, "stored content without a verdict": 66}
+{
+ "staking": {
+  "differs": {
+   "fields": 77,
+   "windows": 42
+  },
+  "equal": {
+   "fields": 2424,
+   "windows": 372
+  },
+  "never compiled": {
+   "fields": 35,
+   "windows": 35
+  },
+  "not recorded in the evidence": {
+   "fields": 5278,
+   "windows": 602
+  },
+  "only a path or line difference": {
+   "fields": 74,
+   "windows": 32
+  }
+ },
+ "vaults": {
+  "differs": {
+   "fields": 15,
+   "windows": 7
+  },
+  "equal": {
+   "fields": 1035,
+   "windows": 145
+  },
+  "never compiled": {
+   "fields": 15,
+   "windows": 15
+  },
+  "not recorded in the evidence": {
+   "fields": 1454,
+   "windows": 171
+  },
+  "only a path or line difference": {
+   "fields": 42,
+   "windows": 14
+  }
+ }
+}
+controls refused: {"Location line changed": 264, "address moved by one": 1045, "flipped byte": 1837, "jump table entry moved": 133, "run of one letter": 1057, "text behind a pointer changed": 183, "word of an object changed (lengths, lines, sizes)": 256}
+
+$ python3 -B research/work-items/RE-001-node115-five-operand-audit/reuse.py
+reuse: 167 rows that carry the body of another window
+  staking      a specific callee agrees                             18
+  staking      a specific callee agrees, another differs            2
+  staking      a text or constant agrees                            104
+  staking      callees differ, no text or specific callee agrees    5
+  staking      no witness: only shape                               4
+  staking      some texts agree, some differ                        14
+  staking      texts or data differ, none agrees                    3
+  staking      the row's own compiled content agrees                2
+  vaults       a specific callee agrees                             3
+  vaults       a specific callee agrees, another differs            1
+  vaults       a text or constant agrees                            8
+  vaults       texts or data differ, none agrees                    3
+controls: the 4 known wrong transport copies are refused
+

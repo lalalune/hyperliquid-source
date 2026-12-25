@@ -1,0 +1,944 @@
+{
+ "windows": {
+  "staking": 997,
+  "vaults": 295
+ },
+ "whole": {
+  "staking": {
+   "windows": 997,
+   "no data operand": 127,
+   "all equal": 237
+  },
+  "vaults": {
+   "windows": 295,
+   "no data operand": 20,
+   "all equal": 89
+  }
+ },
+ "fields": {
+  "staking": {
+   "differs": {
+    "fields": 77,
+    "windows": 42
+   },
+   "equal": {
+    "fields": 2424,
+    "windows": 372
+   },
+   "never compiled": {
+    "fields": 35,
+    "windows": 35
+   },
+   "not recorded in the evidence": {
+    "fields": 5278,
+    "windows": 602
+   },
+   "only a path or line difference": {
+    "fields": 74,
+    "windows": 32
+   }
+  },
+  "vaults": {
+   "differs": {
+    "fields": 15,
+    "windows": 7
+   },
+   "equal": {
+    "fields": 1035,
+    "windows": 145
+   },
+   "never compiled": {
+    "fields": 15,
+    "windows": 15
+   },
+   "not recorded in the evidence": {
+    "fields": 1454,
+    "windows": 171
+   },
+   "only a path or line difference": {
+    "fields": 42,
+    "windows": 14
+   }
+  }
+ },
+ "fields_by_scope": {
+  "registered": {
+   "staking": {
+    "differs": {
+     "fields": 26,
+     "windows": 17
+    },
+    "equal": {
+     "fields": 2210,
+     "windows": 320
+    },
+    "not recorded in the evidence": {
+     "fields": 3688,
+     "windows": 398
+    },
+    "only a path or line difference": {
+     "fields": 72,
+     "windows": 30
+    }
+   },
+   "vaults": {
+    "differs": {
+     "fields": 12,
+     "windows": 6
+    },
+    "equal": {
+     "fields": 1024,
+     "windows": 137
+    },
+    "never compiled": {
+     "fields": 9,
+     "windows": 9
+    },
+    "not recorded in the evidence": {
+     "fields": 1200,
+     "windows": 118
+    },
+    "only a path or line difference": {
+     "fields": 42,
+     "windows": 14
+    }
+   }
+  },
+  "inventory": {
+   "staking": {
+    "differs": {
+     "fields": 51,
+     "windows": 25
+    },
+    "equal": {
+     "fields": 214,
+     "windows": 52
+    },
+    "never compiled": {
+     "fields": 35,
+     "windows": 35
+    },
+    "not recorded in the evidence": {
+     "fields": 1590,
+     "windows": 204
+    },
+    "only a path or line difference": {
+     "fields": 2,
+     "windows": 2
+    }
+   },
+   "vaults": {
+    "differs": {
+     "fields": 3,
+     "windows": 1
+    },
+    "equal": {
+     "fields": 11,
+     "windows": 8
+    },
+    "never compiled": {
+     "fields": 6,
+     "windows": 6
+    },
+    "not recorded in the evidence": {
+     "fields": 254,
+     "windows": 53
+    }
+   }
+  }
+ },
+ "windows_by_scope": {
+  "registered": {
+   "staking": 736,
+   "vaults": 236
+  },
+  "inventory": {
+   "staking": 261,
+   "vaults": 59
+  }
+ },
+ "reused_bodies": {
+  "staking": {
+   "a specific callee agrees": 18,
+   "a specific callee agrees, another differs": 2,
+   "a text or constant agrees": 104,
+   "callees differ, no text or specific callee agrees": 5,
+   "no witness: only shape": 4,
+   "some texts agree, some differ": 14,
+   "texts or data differ, none agrees": 3,
+   "the row's own compiled content agrees": 2
+  },
+  "vaults": {
+   "a specific callee agrees": 3,
+   "a specific callee agrees, another differs": 1,
+   "a text or constant agrees": 8,
+   "texts or data differ, none agrees": 3
+  }
+ },
+ "not_recorded_by_origin": [
+  [
+   "RE-008-alt-staking-decoders",
+   779
+  ],
+  [
+   "RE-008-alt-vote-trackers",
+   577
+  ],
+  [
+   "RE-008-alt-state-type-decoders",
+   484
+  ],
+  [
+   "RE-010-alt-trading-state-json-decoders",
+   443
+  ],
+  [
+   "RE-008-alt-epoch-records",
+   384
+  ],
+  [
+   "RE-008-alt-oracle-hip3-template",
+   194
+  ],
+  [
+   "RE-008-staking-buffered-profile",
+   190
+  ],
+  [
+   "RE-001-node115-staking-epoch-default",
+   165
+  ],
+  [
+   "RE-002-node115-harness-rematch-01",
+   134
+  ],
+  [
+   "RE-002-node115-serde-monomorph-census",
+   116
+  ],
+  [
+   "RE-002-node115-serde-family-b",
+   115
+  ],
+  [
+   "RE-001-node115-state-json-readers",
+   106
+  ],
+  [
+   "RE-001-node115-first-party-serialize-wave2-census",
+   105
+  ],
+  [
+   "RE-001-node115-l1-vault-json",
+   101
+  ],
+  [
+   "RE-001-node115-foundation-p07-json-second-band",
+   93
+  ],
+  [
+   "RE-002-node115-serde-monomorph-wave2-census",
+   90
+  ],
+  [
+   "RE-001-node115-l1-vault-twin",
+   87
+  ],
+  [
+   "RE-001-node115-l1-vault-lockup",
+   87
+  ],
+  [
+   "RE-008-node115-json-second-band",
+   77
+  ],
+  [
+   "RE-010-i3925-vaults-json-second-band",
+   75
+  ],
+  [
+   "RE-005-node115-wave20-serde-core-census",
+   72
+  ],
+  [
+   "RE-010-alt-trading-state-json-trackers-and-value",
+   71
+  ],
+  [
+   "RE-008-staking-json-state",
+   68
+  ],
+  [
+   "RE-001-node115-first-party-byte-census",
+   67
+  ],
+  [
+   "RE-008-alt-state-decoders",
+   60
+  ],
+  [
+   "RE-001-node115-first-party-serialize-wave3-census",
+   59
+  ],
+  [
+   "RE-001-node115-staking-map-closure",
+   53
+  ],
+  [
+   "RE-009-i3923-abci-rmp-serde-wave9",
+   53
+  ],
+  [
+   "RE-001-i3917-bridge-retain-predicates",
+   53
+  ],
+  [
+   "RE-005-node115-wave20-serde-json-b-census",
+   51
+  ],
+  [
+   "RE-008-staking-delegation-json",
+   48
+  ],
+  [
+   "RE-008-node115-staking-reward-distribution-identity",
+   45
+  ],
+  [
+   "RE-008-alt-exchange-book-records",
+   42
+  ],
+  [
+   "RE-008-staking-cstaking-bytes",
+   40
+  ],
+  [
+   "RE-008-staking-epoch-json",
+   40
+  ],
+  [
+   "RE-002-node115-elf-json-struct-readers",
+   36
+  ],
+  [
+   "RE-002-i3929-p12-trading-state-rematch",
+   36
+  ],
+  [
+   "RE-009-i3923-abci-rmp-serde-wave10",
+   33
+  ],
+  [
+   "RE-008-staking-tracker-writers",
+   31
+  ],
+  [
+   "RE-001-node115-first-party-ws-thinlto-wave1-census",
+   30
+  ],
+  [
+   "RE-010-alt-action-deserializers",
+   29
+  ],
+  [
+   "RE-008-staking-json-newtype-readers",
+   29
+  ],
+  [
+   "RE-001-node115-first-party-serde-thinlto-census",
+   27
+  ],
+  [
+   "RE-007-node115-vaults-identity-batch-8",
+   27
+  ],
+  [
+   "RE-008-staking-byte-sequences",
+   26
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-14",
+   26
+  ],
+  [
+   "RE-001-foundation-account-outcome",
+   25
+  ],
+  [
+   "RE-002-node115-deps-wave-deployments",
+   24
+  ],
+  [
+   "RE-001-node115-action-tracker-writers",
+   24
+  ],
+  [
+   "RE-001-node115-first-party-serialize-wave4-census",
+   24
+  ],
+  [
+   "RE-001-node115-first-party-serde-wave3-census",
+   22
+  ],
+  [
+   "RE-001-node115-first-party-serialize-wave5-census",
+   22
+  ],
+  [
+   "RE-001-i3925-vaults-relationship-json",
+   22
+  ],
+  [
+   "RE-008-alt-global-votes",
+   21
+  ],
+  [
+   "RE-001-node115-foundation-json-harness-neighbours",
+   20
+  ],
+  [
+   "RE-008-staking-pending-json",
+   20
+  ],
+  [
+   "RE-001-node115-first-party-serialize-census",
+   20
+  ],
+  [
+   "RE-007-node115-vaults-identity-batch-5",
+   20
+  ],
+  [
+   "RE-008-staking-vote-stakes-json",
+   19
+  ],
+  [
+   "RE-001-node115-foundation-p07-json-newtype-maps",
+   19
+  ],
+  [
+   "RE-011-i3917-bridge-withdrawal-json",
+   18
+  ],
+  [
+   "RE-005-node115-serialization-unit-partitions",
+   18
+  ],
+  [
+   "RE-001-i3925-vaults-share-split-match",
+   18
+  ],
+  [
+   "RE-009-i3923-abci-field-serializers-wave1",
+   17
+  ],
+  [
+   "RE-001-i3925-vaults-distribute-match",
+   17
+  ],
+  [
+   "RE-001-node115-l1-tracker-bytes",
+   16
+  ],
+  [
+   "RE-005-node115-serialization-keyed-map-visitors",
+   16
+  ],
+  [
+   "RE-007-node115-vaults-identity-batch-3",
+   16
+  ],
+  [
+   "RE-007-node115-vaults-identity-batch-6",
+   16
+  ],
+  [
+   "RE-001-node115-first-party-wave5-consolidation",
+   16
+  ],
+  [
+   "RE-001-node115-foundation-map-drop-visit-seq",
+   15
+  ],
+  [
+   "RE-001-foundation-epoch-default",
+   15
+  ],
+  [
+   "RE-008-i3928-staking-validator-borrowed-115",
+   15
+  ],
+  [
+   "RE-009-i3923-abci-rmp-serde-wave12",
+   15
+  ],
+  [
+   "RE-002-i11389-p18-staking-link",
+   14
+  ],
+  [
+   "RE-004-i3908-p02g-order-core-pretty",
+   13
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-16",
+   13
+  ],
+  [
+   "RE-008-node115-staking-weight-boost-identity",
+   13
+  ],
+  [
+   "RE-001-node115-first-party-serde-wave2-census",
+   12
+  ],
+  [
+   "RE-008-staking-retired-votes",
+   12
+  ],
+  [
+   "RE-008-i3928-staking-validator-owned-115",
+   12
+  ],
+  [
+   "RE-002-node115-vendored-p16-epoch-values",
+   12
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-15",
+   11
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-22",
+   11
+  ],
+  [
+   "RE-001-i3929-user-state-reader",
+   11
+  ],
+  [
+   "RE-002-node115-state-sequence-writers",
+   10
+  ],
+  [
+   "RE-010-i3925-vaults-json-state",
+   10
+  ],
+  [
+   "RE-008-i3928-stake-writers-115",
+   10
+  ],
+  [
+   "RE-002-i3929-harness-same-extent-wave3",
+   9
+  ],
+  [
+   "RE-001-node115-staking-link-unit",
+   9
+  ],
+  [
+   "RE-001-i3925-p01-relationship-pretty-json",
+   9
+  ],
+  [
+   "RE-008-staking-vote-map-bytes",
+   9
+  ],
+  [
+   "RE-008-i3928-staking-user-times",
+   9
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-13",
+   9
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-11",
+   9
+  ],
+  [
+   "RE-008-staking-vote-bin-4802370",
+   9
+  ],
+  [
+   "RE-008-staking-proposal-bin-480c840",
+   9
+  ],
+  [
+   "RE-010-i3912-direct-action-decoders-wave2",
+   8
+  ],
+  [
+   "RE-008-node115-staking-record-writers",
+   8
+  ],
+  [
+   "RE-010-i3925-vaults-create-row",
+   8
+  ],
+  [
+   "RE-008-node115-force-increase-epoch",
+   8
+  ],
+  [
+   "RE-008-alt-spot-evm-outcome",
+   8
+  ],
+  [
+   "RE-008-i3928-staking-retire-signer-115",
+   8
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-12",
+   8
+  ],
+  [
+   "RE-009-node115-abci-rmp-l1map-staking-wide-row-serialize-fields",
+   8
+  ],
+  [
+   "RE-005-i3912-node-ip-owned",
+   8
+  ],
+  [
+   "RE-008-node115-staking-jailing-identity",
+   7
+  ],
+  [
+   "RE-008-node115-staking-address-set-writers",
+   7
+  ],
+  [
+   "RE-007-node115-vaults-identity-batch-4",
+   7
+  ],
+  [
+   "RE-001-i3925-p01-withdraw-gate",
+   7
+  ],
+  [
+   "RE-007-node115-vaults-identity-batch-9",
+   7
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-24",
+   7
+  ],
+  [
+   "RE-008-staking-epoch-bytes",
+   6
+  ],
+  [
+   "RE-008-i3928-staking-proposal",
+   6
+  ],
+  [
+   "RE-008-node115-pretty-state-texts",
+   6
+  ],
+  [
+   "RE-008-staking-node-ip",
+   6
+  ],
+  [
+   "RE-001-i3925-vaults-rmp-serializers-wave1",
+   6
+  ],
+  [
+   "RE-009-node115-abci-atomic-ptc-rmp-serialize",
+   6
+  ],
+  [
+   "RE-001-node115-first-party-serde-wave4-census",
+   6
+  ],
+  [
+   "RE-007-node115-dex-registry-vault-lookup",
+   6
+  ],
+  [
+   "RE-009-i3923-abci-l1map-serializers-wave2",
+   6
+  ],
+  [
+   "RE-008-i3928-staking-snapshot-step-115",
+   6
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-10",
+   6
+  ],
+  [
+   "RE-001-node115-residual-staking-proposal",
+   6
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-21",
+   6
+  ],
+  [
+   "RE-008-staking-guard-3c377b0",
+   6
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-7",
+   6
+  ],
+  [
+   "RE-001-node115-l1-vault-reader",
+   6
+  ],
+  [
+   "RE-009-node115-abci-high-state-maps",
+   6
+  ],
+  [
+   "RE-008-i3928-epoch-pretty",
+   6
+  ],
+  [
+   "RE-001-i3928-core-logic-wave1",
+   5
+  ],
+  [
+   "RE-007-node115-vaults-identity-batch-1",
+   5
+  ],
+  [
+   "RE-009-i3923-staking-epoch-vote-fallible-rmp-115",
+   5
+  ],
+  [
+   "RE-008-staking-restore-3c374e0",
+   5
+  ],
+  [
+   "RE-002-node115-vendored-p16-json-readers",
+   5
+  ],
+  [
+   "RE-001-i3925-vaults-deposit-core-match",
+   5
+  ],
+  [
+   "RE-008-staking-cstaking-bin-48099b0",
+   5
+  ],
+  [
+   "RE-002-i3929-harness-same-extent-wave2",
+   4
+  ],
+  [
+   "RE-005-i3912-registration-profile",
+   4
+  ],
+  [
+   "RE-009-i3923-abci-large-structs-wave5",
+   4
+  ],
+  [
+   "RE-011-i3921-info-api-json-serializers-wave2-115",
+   4
+  ],
+  [
+   "RE-008-staking-delegations-bytes",
+   4
+  ],
+  [
+   "RE-008-staking-validator-stakes-bytes",
+   4
+  ],
+  [
+   "RE-007-i3916-clearinghouse-pretty",
+   4
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-5",
+   4
+  ],
+  [
+   "RE-008-i3928-epoch-local",
+   4
+  ],
+  [
+   "RE-008-i3928-staking-rmp-low",
+   4
+  ],
+  [
+   "RE-008-alt-serializer-abi",
+   4
+  ],
+  [
+   "RE-001-node115-unit-sweep",
+   4
+  ],
+  [
+   "RE-001-i3925-vaults-staking-deposit",
+   4
+  ],
+  [
+   "RE-008-alt-serializer-reserve",
+   4
+  ],
+  [
+   "RE-011-alt-wire-fields",
+   3
+  ],
+  [
+   "RE-001-node115-first-party-wave6-consolidation",
+   3
+  ],
+  [
+   "RE-002-node115-neighbour-layout-variants",
+   3
+  ],
+  [
+   "RE-008-i3928-staking-rows-rmp",
+   3
+  ],
+  [
+   "RE-010-i3912-direct-action-serializers",
+   3
+  ],
+  [
+   "RE-001-i3925-vaults-user-state-json",
+   3
+  ],
+  [
+   "RE-001-node115-foundation-file-age",
+   3
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-9",
+   3
+  ],
+  [
+   "RE-001-i3925-vaults-create-vault",
+   3
+  ],
+  [
+   "RE-008-i3928-staking-user-state-115",
+   3
+  ],
+  [
+   "RE-009-i3923-abci-relocations-wave2-115",
+   3
+  ],
+  [
+   "RE-008-node115-staking-history-row-identity",
+   3
+  ],
+  [
+   "RE-009-node115-abci-diagnostic-placement",
+   3
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-2",
+   3
+  ],
+  [
+   "RE-008-i3928-link-pretty",
+   3
+  ],
+  [
+   "RE-007-i3920-dex-registry-upper-vault",
+   3
+  ],
+  [
+   "RE-008-i3928-retired-compact",
+   3
+  ],
+  [
+   "RE-008-alt-exchange-book-multi",
+   3
+  ],
+  [
+   "RE-010-i3925-pvs-pretty",
+   3
+  ],
+  [
+   "RE-001-node115-agent-rmp-sequences",
+   2
+  ],
+  [
+   "RE-008-i3928-staking-retired-writer-115",
+   2
+  ],
+  [
+   "RE-009-i3923-abci-rmp-serde-wave8",
+   2
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-18",
+   2
+  ],
+  [
+   "RE-002-node115-deps-wave-alloy-serde",
+   2
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-6",
+   2
+  ],
+  [
+   "RE-008-node115-staking-address-map-writer",
+   2
+  ],
+  [
+   "RE-008-node115-register-active-validator",
+   2
+  ],
+  [
+   "RE-009-i3928-staking-relocations-wave2-115",
+   2
+  ],
+  [
+   "RE-007-node115-vaults-identity-batch-2",
+   2
+  ],
+  [
+   "RE-008-i3928-staking-validator-rmp",
+   2
+  ],
+  [
+   "RE-008-node115-staking-link-enum-pretty",
+   2
+  ],
+  [
+   "RE-009-node115-abci-rmp-pairs",
+   1
+  ],
+  [
+   "RE-011-i3921-info-api-json-serializers-wave1-115",
+   1
+  ],
+  [
+   "RE-001-node115-first-party-wave7-consolidation",
+   1
+  ],
+  [
+   "RE-008-i3928-staking-delegate-rewards-115",
+   1
+  ],
+  [
+   "RE-008-node115-staking-identity-batch-23",
+   1
+  ],
+  [
+   "RE-008-staking-jailed-history-420bba0",
+   1
+  ],
+  [
+   "RE-001-node115-first-party-wave9-consolidation",
+   1
+  ],
+  [
+   "RE-008-node115-token-delegate-record",
+   1
+  ],
+  [
+   "RE-009-node115-abci-rmp-l1map-staged-rewards-serialize-field",
+   1
+  ]
+ ]
+}
