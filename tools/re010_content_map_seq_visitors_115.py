@@ -283,8 +283,6 @@ def decode(img, va):
     if op < 0x40 and op & 7 < 4:
         reg, rm = modrm()
         ins.op = ALU_NAMES[op >> 3]
-        if ins.op in ('adc', 'sbb'):
-            raise Fault(f'carry ALU at {va:#x}')
         if not op & 1:
             ins.w = 8
             rm, reg_o = low8(rm), reg8(reg)
@@ -310,8 +308,6 @@ def decode(img, va):
     elif op in (0x81, 0x83, 0x80):
         reg, rm = modrm()
         ins.op = ALU_NAMES[reg & 7]
-        if ins.op in ('adc', 'sbb'):
-            raise Fault(f'carry ALU at {va:#x}')
         if op == 0x80:
             ins.w = 8
             rm = low8(rm)
@@ -666,6 +662,14 @@ class Machine:
         elif kind == 'sub':
             self.flags['c'] = int(a < b)
             self.flags['o'] = int(sx(a, w) - sx(b, w) != sx(r, w))
+        elif kind == 'adc':  # incoming carry still in flags['c'] here
+            carry = self.flags['c']
+            self.flags['c'] = int(a + b + carry > m)
+            self.flags['o'] = int(sx(a, w) + sx(b, w) + carry != sx(r, w))
+        elif kind == 'sbb':  # incoming borrow still in flags['c'] here
+            borrow = self.flags['c']
+            self.flags['c'] = int(a < b + borrow)
+            self.flags['o'] = int(sx(a, w) - sx(b, w) - borrow != sx(r, w))
         elif kind == 'add':
             self.flags['c'] = int(a + b > m)
             self.flags['o'] = int(sx(a, w) + sx(b, w) != sx(r, w))
@@ -681,10 +685,14 @@ class Machine:
 
     def step(self, ins, nxt):
         op, w = ins.op, ins.w
-        if op in ('add', 'or', 'xor', 'and', 'sub', 'cmp', 'test'):
+        if op in ('add', 'adc', 'sbb', 'or', 'xor', 'and', 'sub', 'cmp', 'test'):
             a, b = self.get(ins.a, w, nxt), self.get(ins.b, w, nxt)
             if op == 'add':
                 r = self.setf(w, a + b, a, b, 'add')
+            elif op == 'adc':
+                r = self.setf(w, a + b + self.flags['c'], a, b, 'adc')
+            elif op == 'sbb':
+                r = self.setf(w, a - b - self.flags['c'], a, b, 'sbb')
             elif op in ('sub', 'cmp'):
                 r = self.setf(w, a - b, a, b, 'sub')
             else:
