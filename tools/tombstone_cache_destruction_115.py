@@ -128,6 +128,12 @@ def _gate(value):
     return _qword("cache gate", value) != 0
 
 
+def _is_null_pointer(value):
+    # 0x5f061c2 (test %r12,%r12), 0x605e86b / 0x605e8b1 (test %rdi,%rdi)
+    # treat any pointer qword with low 64 bits zero as NULL.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def depth_limit(n):
     """libstdc++ __introsort_loop depth limit: 2 * floor(log2(n))."""
     n = _qword("n", n)
@@ -181,7 +187,7 @@ class Cache:
 def dispose(cache, flag_set):
     """The 0x5f061b0 dispose. Returns the trace of observable steps."""
     trace = []
-    if _field(cache, "entries", "cache") is None:
+    if _is_null_pointer(_field(cache, "entries", "cache")):
         return ["return_null_list"]  # flag byte unread on this arm
     # Snapshot every slot this arm reads before mutating: a
     # deleted index/cleanable_head/invoked used to crash the
@@ -276,7 +282,7 @@ class AllocTracker:
     def done_allocating(self):
         """AllocTracker::DoneAllocating (0x605e860)."""
         manager = _field(self, "manager", "tracker")
-        if manager is None:
+        if _is_null_pointer(manager):
             return "no_manager"
         if _byte_flag("done", _field(self, "done", "tracker")):
             return "already_done"
@@ -293,7 +299,7 @@ class AllocTracker:
         if not _byte_flag("done", _field(self, "done", "tracker")):
             self.done_allocating()
         manager = _field(self, "manager", "tracker")
-        if manager is None:
+        if _is_null_pointer(manager):
             return "no_manager"
         if _byte_flag("freed", _field(self, "freed", "tracker")):
             return "already_freed"
