@@ -359,6 +359,10 @@ def decode_uncached(img, va):
         if rex & 8:
             imm = struct.unpack('<Q', img.window(p, 8))[0]
             p += 8
+        elif wide == 16:
+            # 66 B8+rw takes an imm16, not an imm32
+            imm = struct.unpack('<H', img.window(p, 2))[0]
+            p += 2
         else:
             imm = struct.unpack('<I', img.window(p, 4))[0]
             p += 4

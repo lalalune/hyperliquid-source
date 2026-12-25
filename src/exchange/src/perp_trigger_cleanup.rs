@@ -28,6 +28,8 @@ pub type PerpUserOrders = BTreeMap<u64, PerpStoredOrder>;
 impl OpenOrderState {
     /// 0x23efa2b..0x23f011a. Walk the sign-change set in address order.
     /// A preset ID is protected from direct cancellation, even when flat.
+    /// The execution (perp_remainder.rs) selects the same orders and cancels
+    /// them with their resting children too.
     pub fn reconcile_stored_orders(
         &mut self,
         asset: PerpAsset,
@@ -42,20 +44,7 @@ impl OpenOrderState {
             let Some(orders) = self.perp_stored.get_mut(&key) else {
                 continue;
             };
-            let size = position(user);
-            let mut cancel = Vec::new();
-            for (&oid, row) in orders.iter() {
-                if row.order.user != user || row.order.oid != oid {
-                    return Err(InvalidLayout);
-                }
-                if row.order.reduce_only
-                    && Some(oid) != preset
-                    && row.parent_oid.is_none()
-                    && (size == 0 || (size > 0) != (row.order.side == Side::Ask))
-                {
-                    cancel.push(oid);
-                }
-            }
+            let cancel = reductions(orders, user, preset, position(user))?;
             // The caller collects all IDs before invalidating map iterators.
             let first = removed.len();
             for oid in cancel {
@@ -68,8 +57,7 @@ impl OpenOrderState {
                 )?;
             }
             // A cancelled stored order leaves the client-ID tracker too,
-            // as on every other stored-removal path (remove_perp_stored,
-            // cancel_perp_order, RemovalPass::remove_stored): the entry
+            // as on the other stored-removal path (RemovalPass): the entry
             // goes only if it still names the removed order, so a newer
             // order that took over a repeated client ID keeps its entry.
             if let Some(book) = book.as_deref_mut() {
@@ -96,6 +84,30 @@ impl OpenOrderState {
         }
         Ok(removed)
     }
+}
+
+/// The stored orders of `user` that a position of `size` leaves nothing to
+/// reduce. An order with a parent waits for its parent instead.
+pub(crate) fn reductions(
+    orders: &PerpUserOrders,
+    user: Address,
+    preset: Option<u64>,
+    size: i64,
+) -> Result<Vec<u64>, OrderError> {
+    let mut cancel = Vec::new();
+    for (&oid, row) in orders {
+        if row.order.user != user || row.order.oid != oid {
+            return Err(InvalidLayout);
+        }
+        if row.order.reduce_only
+            && Some(oid) != preset
+            && row.parent_oid.is_none()
+            && (size == 0 || (size > 0) != (row.order.side == Side::Ask))
+        {
+            cancel.push(oid);
+        }
+    }
+    Ok(cancel)
 }
 
 fn cancel_stored(

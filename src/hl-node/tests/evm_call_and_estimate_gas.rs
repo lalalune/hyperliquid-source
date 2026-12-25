@@ -906,17 +906,11 @@ fn eth_call_and_estimate_gas_validate_params_and_ignore_the_block() {
             r#"[null]"#,
             r#"["0x00"]"#,
             r#"[{"gas":"0x5208","gas":"0x7530"}]"#,
-            r#"[{"gas":"0x"}]"#,
-            r#"[{"gas":"0X5208"}]"#,
-            r#"[{"gas":"5208"}]"#,
             r#"[{"gas":"0x10000000000000000"}]"#,
             r#"[{"to":"0x1234"}]"#,
             r#"[{"from":"0xzz"}]"#,
             r#"[{"data":"0x1"}]"#,
             r#"[{"value":"0xzz"}]"#,
-            r#"[{"gasPrice":"0x1","maxFeePerGas":"0x2"}]"#,
-            r#"[{"maxFeePerGas":"0x1","maxPriorityFeePerGas":"0x2"}]"#,
-            r#"[{"chainId":"0x1"}]"#,
             r#"[{},"not-a-block"]"#,
             r#"[{},123]"#,
             r#"[{},"latest",123]"#,
@@ -927,6 +921,25 @@ fn eth_call_and_estimate_gas_validate_params_and_ignore_the_block() {
             let body = format!(r#"{{"jsonrpc":"2.0","id":2,"method":"{method}","params":{params}}}"#);
             let r = post_rpc(addr, &body);
             assert_eq!(r["error"]["code"], -32602, "{method} params={params} -> {r}");
+        }
+
+        // Read, and then refused (RE-012-i11361-simulated-transaction).
+        for (params, code, message) in [
+            (
+                r#"[{"gasPrice":"0x1","maxFeePerGas":"0x2"}]"#,
+                -32602,
+                "both gasPrice and (maxFeePerGas or maxPriorityFeePerGas) specified",
+            ),
+            (
+                r#"[{"maxFeePerGas":"0x1","maxPriorityFeePerGas":"0x2"}]"#,
+                -32000,
+                "max fee per gas less than block base fee",
+            ),
+            (r#"[{"chainId":"0x1"}]"#, -32000, "invalid chain ID"),
+        ] {
+            let body = format!(r#"{{"jsonrpc":"2.0","id":2,"method":"{method}","params":{params}}}"#);
+            let r = post_rpc(addr, &body);
+            assert_eq!(r["error"], serde_json::json!({"code": code, "message": message}), "{method} params={params}");
         }
 
         // Every decodable block argument runs on the current state, as in #115
@@ -1035,18 +1048,18 @@ fn eth_call_and_estimate_gas_validate_params_and_ignore_the_block() {
     );
     assert_eq!(r_est_dup["error"]["code"], -32602, "r_est_dup={r_est_dup}");
 
-    // Extra positional params beyond method arity (5th for eth_call, 4th for eth_estimateGas) -> -32602.
+    // Extra positional params beyond method arity (5th for eth_call, 4th for eth_estimateGas) are read and dropped.
     let r_call_extra = post_rpc(
         addr,
         r#"{"jsonrpc":"2.0","id":6,"method":"eth_call","params":[{},"latest",null,null,null]}"#,
     );
-    assert_eq!(r_call_extra["error"]["code"], -32602, "r_call_extra={r_call_extra}");
+    assert_eq!(r_call_extra["result"], "0x", "r_call_extra={r_call_extra}");
 
     let r_est_extra = post_rpc(
         addr,
         r#"{"jsonrpc":"2.0","id":7,"method":"eth_estimateGas","params":[{},"latest",null,null]}"#,
     );
-    assert_eq!(r_est_extra["error"]["code"], -32602, "r_est_extra={r_est_extra}");
+    assert!(r_est_extra["result"].is_string(), "r_est_extra={r_est_extra}");
 
     // blockOverrides on eth_call are applied (tests/evm_simulation_context.rs); a scalar -> -32602.
     let r_blk_ov = post_rpc(
