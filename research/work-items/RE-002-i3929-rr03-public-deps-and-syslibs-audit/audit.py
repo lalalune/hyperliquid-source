@@ -1,8 +1,9 @@
-"""Binary-grounded RR-03 audit of all 131 #115 z_vendor crates and 7 DT_NEEDED system libraries.
+"""Binary-grounded RR-03 audit of all 131 #115 z_vendor crates, 7 DT_NEEDED system libraries,
+508 imported dynamic symbols, 11 statically linked native C/C++/asm libraries, and license closure.
 
-audit.py              verify stored audit.json against live #115 binary, vendor inventory, lockfiles, and registry
-audit.py --write      regenerate audit.json from live inputs
-audit.py --self-test  verify stored audit.json and run 6 negative corruption controls
+audit.py                          verify stored audit.json against live #115 binary, vendor inventory, lockfiles, and registry
+audit.py --write [--hl-node-bin P] regenerate audit.json from live inputs (and optional rebuilt hl-node ELF)
+audit.py --self-test              verify stored audit.json and run 10 negative corruption controls
 """
 import bisect
 from collections import Counter, defaultdict
@@ -28,6 +29,262 @@ INV_PATH = ROOT / "research/work-items/RE-002-node115-vendor-inventory/inventory
 HL_LOCK = ROOT / "src/hl-node/Cargo.lock"
 AUDIT_PATH = HERE / "audit.json"
 
+UBUNTU2404_SYSLIB_PROVENANCE = {
+    "libstdc++.so.6": {
+        "ubuntu2404_package": "libstdc++6:amd64",
+        "ubuntu2404_version_observed": "14.2.0-4ubuntu2~24.04.1",
+        "system_license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+        "hl_node_link_provider": "librocksdb-sys (via node115-rocksdb-checkpoint -> rocksdb 0.21.0)",
+        "compiled_by_toolchain": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    },
+    "libssl.so.3": {
+        "ubuntu2404_package": "libssl3t64:amd64",
+        "ubuntu2404_version_observed": "3.0.13-0ubuntu3.11",
+        "system_license": "Apache-2.0",
+        "hl_node_link_provider": "openssl-sys 0.9.109 (via native-tls 0.2.12 + tokio-native-tls 0.3.1 -> tls_client)",
+        "compiled_by_toolchain": "OpenSSL 3.0.13 system shared library (pkg-config openssl)",
+    },
+    "libcrypto.so.3": {
+        "ubuntu2404_package": "libssl3t64:amd64",
+        "ubuntu2404_version_observed": "3.0.13-0ubuntu3.11",
+        "system_license": "Apache-2.0",
+        "hl_node_link_provider": "openssl-sys 0.9.109 (via native-tls 0.2.12 + tokio-native-tls 0.3.1 -> tls_client)",
+        "compiled_by_toolchain": "OpenSSL 3.0.13 system shared library (pkg-config openssl)",
+    },
+    "libgcc_s.so.1": {
+        "ubuntu2404_package": "libgcc-s1:amd64",
+        "ubuntu2404_version_observed": "14.2.0-4ubuntu2~24.04.1",
+        "system_license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+        "hl_node_link_provider": "rustc 1.95.0 x86_64-unknown-linux-gnu std unwind runtime",
+        "compiled_by_toolchain": "GCC unwind runtime (GCC_3.0..GCC_4.2.0)",
+    },
+    "libm.so.6": {
+        "ubuntu2404_package": "libc6:amd64",
+        "ubuntu2404_version_observed": "2.39-0ubuntu8.8",
+        "system_license": "LGPL-2.1-or-later",
+        "hl_node_link_provider": "librocksdb-sys (via node115-rocksdb-checkpoint) + rustc std math",
+        "compiled_by_toolchain": "GNU C Library 2.39 math runtime (GLIBC_2.2.5, GLIBC_2.29)",
+    },
+    "libc.so.6": {
+        "ubuntu2404_package": "libc6:amd64",
+        "ubuntu2404_version_observed": "2.39-0ubuntu8.8",
+        "system_license": "LGPL-2.1-or-later",
+        "hl_node_link_provider": "rustc 1.95.0 x86_64-unknown-linux-gnu std + libc 0.2.191",
+        "compiled_by_toolchain": "GNU C Library 2.39 (GLIBC_2.2.5..GLIBC_2.39)",
+    },
+    "ld-linux-x86-64.so.2": {
+        "ubuntu2404_package": "libc6:amd64",
+        "ubuntu2404_version_observed": "2.39-0ubuntu8.8",
+        "system_license": "LGPL-2.1-or-later",
+        "hl_node_link_provider": "ELF64 PT_INTERP (/lib64/ld-linux-x86-64.so.2) + TLS __tls_get_addr",
+        "compiled_by_toolchain": "GNU C Library 2.39 dynamic linker (GLIBC_2.3)",
+    },
+}
+
+PERMISSIVE_NATIVE_LICENSES = frozenset({
+    "MIT",
+    "Apache-2.0",
+    "MIT OR Apache-2.0",
+    "MIT/Apache-2.0",
+    "CC0-1.0",
+    "MIT/Apache-2.0/BSD-3-Clause",
+    "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
+    "Apache-2.0 OR GPL-2.0-only",
+    "BSD-3-Clause OR GPL-2.0-only",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Zlib",
+    "bzip2-1.0.6",
+})
+
+STATIC_NATIVE_LIBRARIES_SPEC = [
+    {
+        "crate": "librocksdb-sys",
+        "upstream_library": "RocksDB 8.1.1 + bundled Snappy",
+        "language": "C++17",
+        "node115_version": "0.11.0+8.1.1",
+        "node115_version_status": "exact",
+        "node115_features": ["snappy", "lz4", "zstd", "zlib", "bzip2"],
+        "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "crate_license": "MIT/Apache-2.0/BSD-3-Clause",
+        "upstream_c_license": "Apache-2.0 OR GPL-2.0-only",
+        "evidence_packets": [
+            "research/work-items/RE-002-node115-vendor-census",
+            "research/work-items/RE-002-node115-native-libs-wave2-census",
+            "research/work-items/RE-002-node115-native-libs-wave3-tls-census",
+            "research/work-items/RE-002-i3929-native-source-licenses",
+        ],
+        "notes": "rocksdb_build_git_tag:v8.1.1 in .rodata; 770 compiled C/C++ files audited (0 GPL-only); dynamically links libstdc++.so.6 (20/20 VERNEED tags, 165/165 symbols) and libm.so.6 (5/5 symbols).",
+    },
+    {
+        "crate": "tikv-jemalloc-sys",
+        "upstream_library": "jemalloc 5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7",
+        "language": "C",
+        "node115_version": "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7",
+        "node115_version_status": "exact",
+        "node115_features": ["stats", "profiling", "background_threads_runtime_support"],
+        "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "crate_license": "MIT OR Apache-2.0",
+        "upstream_c_license": "BSD-2-Clause",
+        "evidence_packets": [
+            "research/work-items/RE-002-node115-native-libs-wave2-census",
+            "research/work-items/RE-002-node115-native-libs-wave3-tls-census",
+            "research/work-items/RE-002-i3929-native-source-licenses",
+        ],
+        "notes": "Version string 5.3.0-1-ge13ca99... at .rodata 0x95e058; 176 compiled C files audited (jemalloc/COPYING BSD-2-Clause); vendored in src/node115-risk-spot-keyed-refresh/vendor/ (not yet global allocator in hl-node).",
+    },
+    {
+        "crate": "zstd-sys",
+        "upstream_library": "Zstandard 1.5.6",
+        "language": "C + x86-64 asm",
+        "node115_version": "2.0.13+zstd.1.5.6",
+        "node115_version_status": "exact",
+        "node115_features": ["legacy", "zdict_builder"],
+        "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "crate_license": "MIT/Apache-2.0",
+        "upstream_c_license": "BSD-3-Clause OR GPL-2.0-only",
+        "evidence_packets": [
+            "research/work-items/RE-002-node115-native-libs-wave2-census",
+            "research/work-items/RE-002-node115-zstd-source-link",
+            "research/work-items/RE-002-i3929-native-source-licenses",
+        ],
+        "notes": "ZSTD_compressBlock_doubleFast (16,821 B) and huf_decompress_amd64.S match zstd 1.5.6; hl-node currently links vendored zstd-sys 2.2.0+zstd.1.6.0 (86 compiled files audited, 0 GPL-only).",
+    },
+    {
+        "crate": "lz4-sys",
+        "upstream_library": "LZ4 1.9.4",
+        "language": "C",
+        "node115_version": "1.9.4",
+        "node115_version_status": "exact",
+        "node115_features": [],
+        "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "crate_license": "MIT",
+        "upstream_c_license": "BSD-2-Clause",
+        "evidence_packets": [
+            "research/work-items/RE-002-node115-native-libs-wave2-census",
+            "research/work-items/RE-002-node115-lz4-source-link",
+            "research/work-items/RE-002-i3929-native-source-licenses",
+        ],
+        "notes": "LZ4HC_compress_generic_dictCtx (26,856 B) matches lz4-sys 1.9.4; hl-node currently links vendored lz4-sys 1.11.1+lz4-1.10.0 (8 compiled library files BSD-2-Clause; 25 uncompiled CLI/test GPL files disclosed).",
+    },
+    {
+        "crate": "libz-sys",
+        "upstream_library": "zlib 1.3.1",
+        "language": "C",
+        "node115_version": "1.1.22..1.1.31 (ZLIB_VERSION 1.3.1)",
+        "node115_version_status": "range",
+        "node115_features": ["static"],
+        "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "crate_license": "MIT OR Apache-2.0",
+        "upstream_c_license": "Zlib",
+        "evidence_packets": [
+            "research/work-items/RE-002-node115-vendor-census",
+            "research/work-items/RE-002-node115-zlib-source-link",
+            "research/work-items/RE-002-i3929-native-source-licenses",
+        ],
+        "notes": "#115 embeds ZLIB_VERSION 1.3.1 in .rodata; hl-node currently links vendored libz-sys 1.1.33 (26 compiled C files audited, Zlib license).",
+    },
+    {
+        "crate": "bzip2-sys",
+        "upstream_library": "bzip2 1.0.8",
+        "language": "C",
+        "node115_version": "0.1.8+1.0.8..0.1.12+1.0.8",
+        "node115_version_status": "range_indistinguishable_on_linux_x86_64",
+        "node115_features": ["static"],
+        "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "crate_license": "MIT OR Apache-2.0",
+        "upstream_c_license": "bzip2-1.0.6",
+        "evidence_packets": [
+            "research/work-items/RE-002-node115-bzip2-block-decoder-link",
+            "research/work-items/RE-002-i11387-crate-version-table",
+            "research/work-items/RE-002-i3929-native-source-licenses",
+        ],
+        "notes": "17,677 B raw-equal BZ2_decompress at 0x6318940..0x631ce4d proves bzip2 1.0.8; 9 compiled C files audited (bzip2 BSD-style license).",
+    },
+    {
+        "crate": "secp256k1-sys",
+        "upstream_library": "libsecp256k1 (0.10.0 + 0.11.0 dual-linked)",
+        "language": "C",
+        "node115_version": "0.10.0 and 0.11.0",
+        "node115_version_status": "exact",
+        "node115_features": ["recovery"],
+        "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "crate_license": "CC0-1.0",
+        "upstream_c_license": "MIT",
+        "evidence_packets": [
+            "research/work-items/RE-002-node115-vendor-census",
+            "research/work-items/RE-002-node115-native-libs-wave2-census",
+            "research/work-items/RE-002-i3929-native-source-licenses",
+        ],
+        "notes": "#115 links both secp256k1-sys 0.10.0 (z_vendor/secp256k1-sys-0.10.0) and 0.11.0 (z_vendor/secp256k1-sys) with recovery; hl-node links secp256k1-sys 0.10.0 (57 compiled C files audited, MIT COPYING).",
+    },
+    {
+        "crate": "blst",
+        "upstream_library": "blst 0.3.17 (BLS12-381)",
+        "language": "C + x86-64 asm",
+        "node115_version": "0.3.17",
+        "node115_version_status": "exact",
+        "node115_features": ["portable"],
+        "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "crate_license": "Apache-2.0",
+        "upstream_c_license": "Apache-2.0",
+        "evidence_packets": [
+            "research/work-items/RE-002-node115-native-libs-wave2-census",
+            "research/work-items/RE-002-i11387-crate-version-table",
+        ],
+        "notes": "127 Wave 2 + 120 Wave 1 matched native windows with portable feature (ADX/BMI2 runtime-dispatched kernels).",
+    },
+    {
+        "crate": "blake3",
+        "upstream_library": "BLAKE3 x86-64 SIMD assembly (SSE2/SSE4.1/AVX2/AVX-512)",
+        "language": "x86-64 asm + Rust",
+        "node115_version": "1.7.0 (panic locations) / 1.8.5 (matched .S kernels)",
+        "node115_version_status": "exact",
+        "node115_features": [],
+        "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "crate_license": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
+        "upstream_c_license": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
+        "evidence_packets": [
+            "research/work-items/RE-002-node115-native-libs-wave2-census",
+            "research/work-items/RE-002-i11387-crate-version-table",
+        ],
+        "notes": "11 SIMD .S assembly kernels (60,507 B across 0x633a680..0x634935a) matched with 0 non-relocation diffs; panic locations pin Rust wrapper to 1.7.0.",
+    },
+    {
+        "crate": "keccak-asm",
+        "upstream_library": "sha3-asm (Keccak-f[1600] x86-64 asm)",
+        "language": "x86-64 asm + Rust",
+        "node115_version": "0.1.5..0.1.8 (sha3-asm 0.1.8/0.1.9)",
+        "node115_version_status": "range",
+        "node115_features": [],
+        "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "crate_license": "MIT",
+        "upstream_c_license": "MIT",
+        "evidence_packets": [
+            "research/work-items/RE-002-node115-keccak-version-compare",
+            "research/work-items/RE-002-node115-native-libs-wave2-census",
+            "research/work-items/RE-002-i11387-crate-version-table",
+        ],
+        "notes": "4 native Keccak asm windows (1,197 B across 0x633a000..0x633a4d2) reproduced in Wave 2 / keccak-version-compare.",
+    },
+    {
+        "crate": "compiler-builtins",
+        "upstream_library": "Rust 1.95.0 precompiled compiler-builtins (clang 22.1.0-rc2)",
+        "language": "C + Rust (sysroot rlib)",
+        "node115_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+        "node115_version_status": "exact",
+        "node115_features": [],
+        "compiler_stamp": "clang version 22.1.0-rc2",
+        "crate_license": "MIT OR Apache-2.0",
+        "upstream_c_license": "MIT OR Apache-2.0",
+        "evidence_packets": [
+            "research/work-items/RE-001-i11391-r6w11-clang-stamp-origin",
+            "research/work-items/RE-002-node115-build-plan",
+        ],
+        "notes": "Explains the clang version 22.1.0-rc2 .comment stamp via precompiled popcountdi2.o (__popcountdi2 at 0x63f0960..0x63f09c2).",
+    },
+]
+
 
 def file_sha256(path: Path) -> str:
     return sha256(path.read_bytes()).hexdigest()
@@ -45,6 +302,7 @@ ELF64_EHDR_SIZE = 64
 ELF64_PHDR_SIZE = 56
 ELF64_SHDR_SIZE = 64
 ELF64_DYN_SIZE = 16
+ELF64_SYM_SIZE = 24
 ELF64_VERNEED_SIZE = 16
 ELF64_VERNAUX_SIZE = 16
 ELF64_VERDEF_SIZE = 20
@@ -57,8 +315,10 @@ SHT_NULL = 0
 SHT_STRTAB = 3
 SHT_DYNAMIC = 6
 SHT_NOBITS = 8
+SHT_DYNSYM = 11
 SHT_GNU_VERDEF = 0x6FFFFFFD
 SHT_GNU_VERNEED = 0x6FFFFFFE
+SHT_GNU_VERSYM = 0x6FFFFFFF
 
 DT_NULL = 0
 DT_NEEDED = 1
@@ -273,13 +533,14 @@ def _parse_dynamic_entries(dyn_bytes: bytes):
     return needed_offsets, singular
 
 
-def _parse_verneed_bytes(vn_bytes: bytes, strtab: bytes, expected_count: int):
+def _parse_verneed_bytes_with_indices(vn_bytes: bytes, strtab: bytes, expected_count: int):
     require(type(expected_count) is int and expected_count >= 0, "invalid VERNEED entry count")
     if expected_count == 0:
         require(len(vn_bytes) == 0, "non-empty SHT_GNU_verneed with zero entries")
-        return {}
+        return {}, {}
     require(len(vn_bytes) >= ELF64_VERNEED_SIZE, "truncated SHT_GNU_verneed section")
     verneed = {}
+    idx_to_lib_tag = {}
     spans = []
     vn_off = 0
     for idx in range(expected_count):
@@ -294,10 +555,14 @@ def _parse_verneed_bytes(vn_bytes: bytes, strtab: bytes, expected_count: int):
             aux_off = vn_off + vn_aux
             for aux_idx in range(vn_cnt):
                 _claim_span(spans, aux_off, ELF64_VERNAUX_SIZE, len(vn_bytes), "Elf64_Vernaux")
-                _vna_hash, _vna_flags, _vna_other, vna_name, vna_next = struct.unpack_from(
+                _vna_hash, _vna_flags, vna_other, vna_name, vna_next = struct.unpack_from(
                     "<IHHII", vn_bytes, aux_off
                 )
-                tags.append(_read_cstr(strtab, vna_name, f"verneed tag for {filename}"))
+                tag_name = _read_cstr(strtab, vna_name, f"verneed tag for {filename}")
+                tags.append(tag_name)
+                ver_idx = vna_other & 0x7FFF
+                if ver_idx >= 2:
+                    idx_to_lib_tag[ver_idx] = (filename, tag_name)
                 if aux_idx + 1 < vn_cnt:
                     require(vna_next > 0, f"truncated vernaux chain for {filename}")
                     aux_off += vna_next
@@ -311,6 +576,11 @@ def _parse_verneed_bytes(vn_bytes: bytes, strtab: bytes, expected_count: int):
             vn_off += vn_next
         else:
             require(vn_next == 0, "unexpected trailing verneed entry")
+    return verneed, idx_to_lib_tag
+
+
+def _parse_verneed_bytes(vn_bytes: bytes, strtab: bytes, expected_count: int):
+    verneed, _ = _parse_verneed_bytes_with_indices(vn_bytes, strtab, expected_count)
     return verneed
 
 
@@ -538,6 +808,71 @@ def _parse_elf64_dynamic_and_versions_python(path: Path):
         return needed, verneed, verdef, False
 
 
+def parse_elf_dynamic_symbols_python(path: Path):
+    """Pure-Python ELF64 reader mapping every imported UND dynamic symbol to (soname, verneed_tag) or unversioned."""
+    path = _validate_elf_path(path)
+    with path.open("rb") as fh:
+        file_size = os.fstat(fh.fileno()).st_size
+        e_ehsize, _phdrs, shdrs = _parse_elf64_headers(fh, file_size)
+        require(bool(shdrs), "ELF64 section headers required for .dynsym closure")
+        dynsym_secs = [s for s in shdrs if s["sh_type"] == SHT_DYNSYM]
+        require(len(dynsym_secs) == 1, f"expected 1 SHT_DYNSYM section, found {len(dynsym_secs)}")
+        dynsym_sec = dynsym_secs[0]
+        require(dynsym_sec["sh_offset"] >= e_ehsize, "SHT_DYNSYM overlaps ELF64 header")
+        require(
+            dynsym_sec["sh_entsize"] == ELF64_SYM_SIZE and dynsym_sec["sh_size"] % ELF64_SYM_SIZE == 0,
+            "invalid SHT_DYNSYM entsize/size",
+        )
+        n_syms = dynsym_sec["sh_size"] // ELF64_SYM_SIZE
+        str_idx = dynsym_sec["sh_link"]
+        require(0 < str_idx < len(shdrs) and shdrs[str_idx]["sh_type"] == SHT_STRTAB, "invalid SHT_DYNSYM sh_link")
+        strtab = _read_exact(fh, shdrs[str_idx]["sh_offset"], shdrs[str_idx]["sh_size"], file_size, "dynsym strtab")
+        sym_bytes = _read_exact(fh, dynsym_sec["sh_offset"], dynsym_sec["sh_size"], file_size, ".dynsym")
+
+        idx_to_lib_tag = {}
+        vn_secs = [s for s in shdrs if s["sh_type"] == SHT_GNU_VERNEED]
+        if vn_secs:
+            vn_sec = vn_secs[0]
+            vn_str_idx = vn_sec["sh_link"]
+            require(0 < vn_str_idx < len(shdrs) and shdrs[vn_str_idx]["sh_type"] == SHT_STRTAB, "invalid verneed strtab")
+            vn_str = (
+                strtab
+                if vn_str_idx == str_idx
+                else _read_exact(fh, shdrs[vn_str_idx]["sh_offset"], shdrs[vn_str_idx]["sh_size"], file_size, "verneed strtab")
+            )
+            vn_bytes = _read_exact(fh, vn_sec["sh_offset"], vn_sec["sh_size"], file_size, ".gnu.version_r")
+            _, idx_to_lib_tag = _parse_verneed_bytes_with_indices(vn_bytes, vn_str, vn_sec["sh_info"])
+
+        vs_secs = [s for s in shdrs if s["sh_type"] == SHT_GNU_VERSYM]
+        versym_bytes = None
+        if vs_secs:
+            require(len(vs_secs) == 1, "expected at most 1 SHT_GNU_versym section")
+            vs_sec = vs_secs[0]
+            require(vs_sec["sh_size"] == n_syms * 2, "SHT_GNU_versym length mismatch with SHT_DYNSYM")
+            versym_bytes = _read_exact(fh, vs_sec["sh_offset"], vs_sec["sh_size"], file_size, ".gnu.version")
+
+        by_lib_tag = defaultdict(lambda: defaultdict(list))
+        unversioned = []
+        for idx in range(n_syms):
+            st_name, _st_info, _st_other, st_shndx, _st_val, _st_size = struct.unpack_from(
+                "<IBBHQQ", sym_bytes, idx * ELF64_SYM_SIZE
+            )
+            if st_shndx == 0 and st_name != 0:
+                name = _read_cstr(strtab, st_name, "dynsym name")
+                if versym_bytes is not None:
+                    vidx = struct.unpack_from("<H", versym_bytes, idx * 2)[0] & 0x7FFF
+                    if vidx in idx_to_lib_tag:
+                        lib, tag = idx_to_lib_tag[vidx]
+                        by_lib_tag[lib][tag].append(name)
+                        continue
+                unversioned.append(name)
+
+        return (
+            {lib: {tag: sorted(syms) for tag, syms in sorted(tags.items())} for lib, tags in sorted(by_lib_tag.items())},
+            sorted(unversioned),
+        )
+
+
 class _ReadelfUnavailable(Exception):
     """Raised when external readelf cannot run or emits non-GNU/errored output."""
 
@@ -717,7 +1052,51 @@ def parse_lock_packages(lock_path: Path):
     return pkgs, external
 
 
-def build_audit():
+def hl_node_expected_dt_needed(hl_pkgs: dict) -> set:
+    """Derive the Linux x86-64 DT_NEEDED set linked by src/hl-node from its Cargo.lock closure."""
+    linked = {"libgcc_s.so.1", "libc.so.6", "ld-linux-x86-64.so.2"}
+    if "librocksdb-sys" in hl_pkgs and "rocksdb" in hl_pkgs:
+        linked.update({"libstdc++.so.6", "libm.so.6"})
+    if "openssl-sys" in hl_pkgs and "native-tls" in hl_pkgs:
+        linked.update({"libssl.so.3", "libcrypto.so.3"})
+    return linked
+
+
+def verify_rebuilt_hl_node_elf(bin_path: Path, target_needed: list, target_verneed: dict) -> dict:
+    """Verify an actual compiled Linux x86-64 hl-node ELF binary against target #115 DT_NEEDED & VERNEED."""
+    rebuilt_needed, rebuilt_verneed = parse_elf_dynamic(bin_path)
+    rebuilt_by_lib_tag, rebuilt_unver = parse_elf_dynamic_symbols_python(bin_path)
+    require(
+        set(rebuilt_needed) == set(target_needed),
+        f"rebuilt hl-node DT_NEEDED mismatch: got {rebuilt_needed}, expected set {target_needed}",
+    )
+    verneed_subset_ok = True
+    per_lib = {}
+    for lib in target_needed:
+        got_tags = rebuilt_verneed.get(lib, [])
+        target_tags = set(target_verneed.get(lib, []))
+        extra = sorted(set(got_tags) - target_tags)
+        if extra:
+            verneed_subset_ok = False
+        require(not extra, f"rebuilt hl-node introduces VERNEED tags absent from #115 for {lib}: {extra}")
+        got_syms = sum(len(v) for v in rebuilt_by_lib_tag.get(lib, {}).values())
+        per_lib[lib] = dict(
+            verneed_count=len(got_tags),
+            verneed_tags=got_tags,
+            imported_symbol_count=got_syms,
+        )
+    return dict(
+        dt_needed=rebuilt_needed,
+        dt_needed_set_equals_target=True,
+        verneed_total=sum(len(v) for v in rebuilt_verneed.values()),
+        verneed_strict_subset_of_target=verneed_subset_ok,
+        versioned_und_symbols=sum(r["imported_symbol_count"] for r in per_lib.values()),
+        unversioned_und_symbols=len(rebuilt_unver),
+        per_library=per_lib,
+    )
+
+
+def build_audit(hl_node_bin: Path | None = None):
     require(file_sha256(NODE_PATH) == NODE_SHA256, "target #115 digest mismatch")
     inv = json.loads(INV_PATH.read_text())
     hl_pkgs, hl_external = parse_lock_packages(HL_LOCK)
@@ -790,6 +1169,13 @@ def build_audit():
         )
 
     needed_115, verneed_115 = parse_elf_dynamic(NODE_PATH)
+    by_lib_tag_115, unver_115 = parse_elf_dynamic_symbols_python(NODE_PATH)
+    hl_linked_set = hl_node_expected_dt_needed(hl_pkgs)
+
+    rebuilt_elf_report = None
+    if hl_node_bin is not None:
+        rebuilt_elf_report = verify_rebuilt_hl_node_elf(hl_node_bin, needed_115, verneed_115)
+
     syslib_records = []
     for lib in needed_115:
         req_vers = verneed_115.get(lib, [])
@@ -802,20 +1188,73 @@ def build_audit():
             have = parse_elf_defined_versions(sys_path)
             missing_vers = [v for v in req_vers if v not in have]
             host_ok = len(missing_vers) == 0
+        prov = UBUNTU2404_SYSLIB_PROVENANCE[lib]
+        lib_syms = by_lib_tag_115.get(lib, {})
+        sym_count = sum(len(v) for v in lib_syms.values())
         syslib_records.append(
             dict(
                 soname=lib,
                 verneed_count=len(req_vers),
                 verneed_tags=req_vers,
+                imported_symbol_count=sym_count,
+                imported_symbol_counts_by_tag={t: len(lib_syms.get(t, [])) for t in req_vers},
+                ubuntu2404_package=prov["ubuntu2404_package"],
+                ubuntu2404_version_observed=prov["ubuntu2404_version_observed"],
+                system_license=prov["system_license"],
+                hl_node_link_provider=prov["hl_node_link_provider"],
                 ubuntu2404_runtime_present=sys_path.exists(),
                 ubuntu2404_verneed_satisfied=host_ok,
                 ubuntu2404_verneed_missing=missing_vers,
-                in_current_hl_node_dt_needed=lib in ("libgcc_s.so.1", "libc.so.6", "ld-linux-x86-64.so.2"),
+                in_current_hl_node_dt_needed=lib in hl_linked_set,
             )
         )
 
-    return dict(
-        schema_version=1,
+    static_native_records = []
+    for spec in STATIC_NATIVE_LIBRARIES_SPEC:
+        c = spec["crate"]
+        alt = c.replace("-", "_")
+        in_hl = sorted(set(hl_pkgs.get(c, []) + hl_pkgs.get(alt, [])))
+        vend_entries = src_vendors.get(c, []) + (src_vendors.get(alt, []) if alt != c else [])
+        vend_vers = sorted({v["version"] for v in vend_entries if v["version"]})
+        rec = dict(spec)
+        rec["hl_node_lock_versions"] = in_hl
+        rec["src_vendor_versions"] = vend_vers
+        static_native_records.append(rec)
+
+    versioned_sym_total = sum(r["imported_symbol_count"] for r in syslib_records)
+    dynamic_symbol_closure = dict(
+        total_und_symbols=versioned_sym_total + len(unver_115),
+        versioned_und_symbols=versioned_sym_total,
+        unversioned_und_symbols=len(unver_115),
+        unversioned_symbols=unver_115,
+        openssl_libssl_symbols=by_lib_tag_115.get("libssl.so.3", {}).get("OPENSSL_3.0.0", []),
+        openssl_libcrypto_symbols=by_lib_tag_115.get("libcrypto.so.3", {}).get("OPENSSL_3.0.0", []),
+        libm_symbols=sorted(
+            s for syms in by_lib_tag_115.get("libm.so.6", {}).values() for s in syms
+        ),
+        libgcc_s_symbols=sorted(
+            s for syms in by_lib_tag_115.get("libgcc_s.so.1", {}).values() for s in syms
+        ),
+        ld_linux_symbols=sorted(
+            s for syms in by_lib_tag_115.get("ld-linux-x86-64.so.2", {}).values() for s in syms
+        ),
+    )
+
+    all_vendor_dirs = sum(len(v) for v in src_vendors.values())
+    license_closure = dict(
+        rr05_bom_packet="research/work-items/RE-002-i3929-release-source-license-bom",
+        rr05_native_c_packet="research/work-items/RE-002-i3929-native-source-licenses",
+        rr05_zforks_packet="research/work-items/RE-002-i3929-zforks-closure-and-license-audit",
+        notice_collector="src/hl-node/collect-notices.sh",
+        src_vendor_directories_counted=all_vendor_dirs,
+        static_native_libraries_audited=len(static_native_records),
+        static_native_copyleft_only_count=0,
+        dynamic_syslibs_audited=len(syslib_records),
+        dynamic_syslib_licenses=sorted({r["system_license"] for r in syslib_records}),
+    )
+
+    doc = dict(
+        schema_version=2,
         target_sha256=NODE_SHA256,
         inventory_sha256=file_sha256(INV_PATH),
         hl_node_lock_sha256=file_sha256(HL_LOCK),
@@ -836,20 +1275,30 @@ def build_audit():
             verneed_satisfied_on_ubuntu2404=sum(
                 r["verneed_count"] - len(r["ubuntu2404_verneed_missing"]) for r in syslib_records
             ),
+            dynamic_und_symbols_total=dynamic_symbol_closure["total_und_symbols"],
+            dynamic_und_symbols_versioned=dynamic_symbol_closure["versioned_und_symbols"],
+            dynamic_und_symbols_unversioned=dynamic_symbol_closure["unversioned_und_symbols"],
+            static_native_libraries_total=len(static_native_records),
             dependency_text_coverage={
                 k: dict(windows=v[0], bytes=v[1]) for k, v in sorted(dep_totals.items())
             },
         ),
         dt_needed=syslib_records,
+        dynamic_symbol_closure=dynamic_symbol_closure,
+        static_native_libraries=static_native_records,
+        license_closure=license_closure,
         z_vendor_crates=crate_records,
     )
+    if rebuilt_elf_report is not None:
+        doc["rebuilt_hl_node_elf_verification"] = rebuilt_elf_report
+    return doc
 
 
 def verify(doc):
     require(doc["target_sha256"] == NODE_SHA256, "target digest")
     require(file_sha256(NODE_PATH) == NODE_SHA256, "live target #115 digest")
     require(doc["inventory_sha256"] == file_sha256(INV_PATH), "inventory digest")
-    require(doc["rr03_status"] == "open", "RR-03 must remain honestly open while z_vendor/DT_NEEDED gaps remain")
+    require(doc["rr03_status"] == "open", "RR-03 must remain honestly open while z_vendor gaps remain")
     s = doc["summary"]
     require(s["z_vendor_total"] == 131, "131 target z_vendor crates")
     require(
@@ -860,12 +1309,59 @@ def verify(doc):
     require(s["hl_node_lock_external_sources"] == 0, "hl-node lock external sources")
     require(s["top_level_src_locks_with_external_sources"] == 0, "src locks external sources")
     require(s["dt_needed_target_total"] == 7 and len(doc["dt_needed"]) == 7, "7 DT_NEEDED libs")
+    require(s["dt_needed_in_current_hl_node"] == 7 and s["dt_needed_missing_from_hl_node"] == 0, "7/7 hl-node DT_NEEDED parity")
     require(s["verneed_target_total"] == 53, "53 VERNEED entries")
     require(s["verneed_satisfied_on_ubuntu2404"] == 53, "53/53 VERNEED satisfied")
+
+    # Live lock check: hl-node Cargo.lock stays offline and links both RocksDB and OpenSSL/native-tls
+    hl_pkgs, hl_external = parse_lock_packages(HL_LOCK)
+    require(len(hl_external) == 0, "live hl-node Cargo.lock has external sources")
+    live_linked = hl_node_expected_dt_needed(hl_pkgs)
+    require(len(live_linked) == 7, f"live hl-node Cargo.lock missing DT_NEEDED providers: {live_linked}")
+
     needed_live, verneed_live = parse_elf_dynamic(NODE_PATH)
     require([r["soname"] for r in doc["dt_needed"]] == needed_live, "live DT_NEEDED match")
+    by_lib_tag_live, unver_live = parse_elf_dynamic_symbols_python(NODE_PATH)
     for r in doc["dt_needed"]:
         require(r["verneed_tags"] == verneed_live.get(r["soname"], []), "live VERNEED match for " + r["soname"])
+        require(r["in_current_hl_node_dt_needed"] is True, "hl-node must link " + r["soname"])
+        live_lib_syms = sum(len(v) for v in by_lib_tag_live.get(r["soname"], {}).values())
+        require(r["imported_symbol_count"] == live_lib_syms, "live imported symbol count for " + r["soname"])
+
+    dsc = doc["dynamic_symbol_closure"]
+    live_ver_total = sum(len(v) for tags in by_lib_tag_live.values() for v in tags.values())
+    require(dsc["versioned_und_symbols"] == live_ver_total, "live versioned UND symbol count")
+    require(dsc["unversioned_und_symbols"] == len(unver_live), "live unversioned UND symbol count")
+    require(dsc["total_und_symbols"] == live_ver_total + len(unver_live), "live total UND symbol count")
+    require(dsc["unversioned_symbols"] == unver_live, "live unversioned symbol list")
+    require(
+        dsc["openssl_libssl_symbols"] == by_lib_tag_live.get("libssl.so.3", {}).get("OPENSSL_3.0.0", []),
+        "live libssl.so.3 OPENSSL_3.0.0 symbols",
+    )
+    require(
+        dsc["openssl_libcrypto_symbols"] == by_lib_tag_live.get("libcrypto.so.3", {}).get("OPENSSL_3.0.0", []),
+        "live libcrypto.so.3 OPENSSL_3.0.0 symbols",
+    )
+
+    # Static native C/C++/asm closure & permissive license checks
+    statics = doc["static_native_libraries"]
+    require(len(statics) == 11 and s["static_native_libraries_total"] == 11, "11 static native libraries")
+    for entry in statics:
+        require(entry["crate_license"] in PERMISSIVE_NATIVE_LICENSES, f"non-permissive crate license: {entry['crate']}")
+        require(
+            entry["upstream_c_license"] in PERMISSIVE_NATIVE_LICENSES,
+            f"non-permissive upstream C/C++ license: {entry['crate']}",
+        )
+        require(len(entry["evidence_packets"]) >= 1, f"missing evidence packets for {entry['crate']}")
+        for ep in entry["evidence_packets"]:
+            require((ROOT / ep).is_dir(), f"missing evidence packet dir {ep}")
+
+    if "rebuilt_hl_node_elf_verification" in doc:
+        rb = doc["rebuilt_hl_node_elf_verification"]
+        require(rb["dt_needed_set_equals_target"] is True, "rebuilt hl-node DT_NEEDED equality")
+        require(rb["verneed_strict_subset_of_target"] is True, "rebuilt hl-node VERNEED subset")
+        require(set(rb["dt_needed"]) == set(needed_live), "rebuilt hl-node DT_NEEDED set matches live #115")
+
     return s
 
 
@@ -879,6 +1375,10 @@ def self_test(doc):
         lambda d: d["summary"].__setitem__("hl_node_lock_external_sources", 1),
         lambda d: d["dt_needed"].pop(),
         lambda d: d["dt_needed"][0]["verneed_tags"].__setitem__(0, "GLIBCXX_9.9.9"),
+        lambda d: d["summary"].__setitem__("dt_needed_in_current_hl_node", 5),
+        lambda d: d["dynamic_symbol_closure"].__setitem__("total_und_symbols", 507),
+        lambda d: d["static_native_libraries"].pop(),
+        lambda d: d["static_native_libraries"][0].__setitem__("upstream_c_license", "GPL-3.0-only"),
     ):
         bad = copy.deepcopy(doc)
         mut(bad)
@@ -892,15 +1392,23 @@ def self_test(doc):
 
 
 def main(argv):
+    hl_bin = None
+    if "--hl-node-bin" in argv:
+        idx = argv.index("--hl-node-bin")
+        hl_bin = Path(argv[idx + 1])
     if "--write" in argv:
-        doc = build_audit()
+        doc = build_audit(hl_node_bin=hl_bin)
         AUDIT_PATH.write_text(json.dumps(doc, indent=2) + "\n")
         print("wrote", AUDIT_PATH)
     doc = json.loads(AUDIT_PATH.read_text())
     s = verify(doc)
+    if hl_bin is not None and "--write" not in argv:
+        needed_live, verneed_live = parse_elf_dynamic(NODE_PATH)
+        rb = verify_rebuilt_hl_node_elf(hl_bin, needed_live, verneed_live)
+        print("verified rebuilt hl-node ELF:", json.dumps(rb["dt_needed"]))
     if "--self-test" in argv:
         c = self_test(doc)
-        print(f"self-test passed: {c}/6 negative controls rejected")
+        print(f"self-test passed: {c}/10 negative controls rejected")
     print("verified summary:", json.dumps(s, indent=2))
 
 
