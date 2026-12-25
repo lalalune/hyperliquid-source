@@ -167,6 +167,9 @@ class Emu:
         self.r = [0] * 16
         self.cf = 0
         self.zf = 0
+        self.sf = 0
+        self.of = 0
+        self.pf = 0
         self.calls = []
         self.rip = 0
         self.done = False
@@ -311,11 +314,16 @@ class Emu:
                 self.put(('r', reg), opsz, self.get(loc, opsz))
             elif op in (0x84, 0x85):
                 # TEST r/m, reg: 84h is the byte form, 85h follows
-                # 66h/REX.W; the AND result is discarded, CF clears.
+                # 66h/REX.W; the AND result is discarded, CF and OF
+                # clear, ZF/SF/PF follow the result (as in the
+                # bridge codec's test handler).
                 size = 1 if op == 0x84 else opsz
                 v = self.get(loc, size) & r[reg] & ((1 << (8 * size)) - 1)
                 self.zf = 1 if v == 0 else 0
+                self.sf = (v >> (8 * size - 1)) & 1
+                self.pf = 1 if bin(v & 0xFF).count('1') % 2 == 0 else 0
                 self.cf = 0
+                self.of = 0
             elif op == 0x01:
                 self.put(loc, opsz, self.flags_add(self.get(loc, opsz), r[reg], opsz))
             else:

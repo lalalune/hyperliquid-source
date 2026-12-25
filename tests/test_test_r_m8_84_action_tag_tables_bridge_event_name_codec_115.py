@@ -47,7 +47,7 @@ def run_tags(code, regs=None):
     emu.rip = CODE
     for i, v in (regs or {}).items():
         emu.r[i] = v
-    emu.cf = emu.zf = 1
+    emu.cf = emu.zf = emu.sf = emu.of = emu.pf = 1
     emu.step()
     return emu
 
@@ -66,10 +66,15 @@ class TestRm8(unittest.TestCase):
         # 84 C8: test al, cl -- 0xF0 & 0x0F == 0, upper bits ignored.
         e = run_tags(b"\x84\xc8", {0: 0xDEADBEEF123456F0, 1: 0x0F})
         self.assertEqual((e.zf, e.cf, e.rip), (1, 0, CODE + 2))
+        # TEST clears OF and defines SF/PF from the byte result
+        # (0x00: SF clear, PF set for even parity), not stale flags.
+        self.assertEqual((e.sf, e.of, e.pf), (0, 0, 1))
         self.assertEqual(e.r[0], 0xDEADBEEF123456F0)
         # 48 84 D0: REX.W does not widen; 0x80 & 0x80 != 0.
         e = run_tags(b"\x48\x84\xd0", {0: 0x80, 2: 0xFF80})
         self.assertEqual((e.zf, e.cf, e.rip), (0, 0, CODE + 3))
+        # 0x80 result: SF set, OF clear, PF clear (odd parity).
+        self.assertEqual((e.sf, e.of, e.pf), (1, 0, 0))
         # 84 E0 without REX is test al, ah: refused, not spl.
         with self.assertRaises(TAGS.Fault):
             run_tags(b"\x84\xe0", {0: 0xFF, 4: 0xFF})
