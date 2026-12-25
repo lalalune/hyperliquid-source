@@ -1,0 +1,8 @@
+$ rebuild.py --build work/r8/lsp2 --write
+registered 2 windows, 440 bytes
+{"bytes": 440, "callees_equal_size": 4, "callees_other_size": 1, "callees_unsized": 2, "functions": 2, "literal_operands_equal": 3, "raw_equal_bytes": 368}
+negative controls rejected: 5
+$ rebuild.py --build work/r8/lsp2   (second clean build)
+build reproduces the stored result
+{"bytes": 440, "callees_equal_size": 4, "callees_other_size": 1, "callees_unsized": 2, "functions": 2, "literal_operands_equal": 3, "raw_equal_bytes": 368}
+negative controls rejected: 5
