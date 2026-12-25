@@ -9,12 +9,16 @@ import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 
 from elftools.elf.elffile import ELFFile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
+
 spec = importlib.util.spec_from_file_location(
     "register_audit_helpers", HERE.parent / "RE-007-node115-dex-registry-limits/verify.py")
 lib = importlib.util.module_from_spec(spec)
@@ -145,6 +149,7 @@ def registry_check(body, target, rels):
     rec, = [r for r in json.loads((OLD / "records.json").read_bytes())["records"] if r["start"] == START]
     require(w["id"] == rec["id"] and w["component"] == "dex-registry" and "dependency" not in w
             and (w["start"], w["end"]) == (START, END), "single owned interval")
+    w, = packet_rows(ROOT, [w], OLD.name)
     base = OLD.relative_to(ROOT).as_posix()
     require(w["evidence"] == f"{base}/records.json" and w["relocations"] ==
             dict(path=f"{base}/records.json", pointer=["records", 0, "relocations"])
