@@ -42,7 +42,7 @@ MEMCMP = 0x5000_0000        # fake address planted in the memcmp GLOB_DAT slot
 OUT, TRACKER, MSG, BLOCK, CTX, VSET, ARG7 = (cpu.INPUT + i * 0x1000 for i in range(7))
 NODES = cpu.INPUT + 0x10000
 SIG = MSG + 0x30
-ENTRY_SP = cpu.STACK - 0x800
+ENTRY_SP = cpu.STACK - 0x7F8  # as after a call: RSP + 8 is 16-byte aligned
 STEP_LIMIT = 20000
 
 
