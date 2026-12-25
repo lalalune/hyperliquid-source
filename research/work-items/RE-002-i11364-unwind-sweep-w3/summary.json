@@ -1,14 +1,14 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "rustc": "1.95.0 (59807616e 2026-04-14)",
- "compared_windows": 132964,
- "builds": 316,
- "builds_with_functions": 245,
+ "compared_windows": 133304,
+ "builds": 325,
+ "builds_with_functions": 252,
  "totals": {
   "improved.equal": {
-   "windows": 31,
-   "fde_bytes": 2472,
-   "lsda_bytes": 1186,
+   "windows": 22,
+   "fde_bytes": 1812,
+   "lsda_bytes": 1135,
    "under_8_literal_bytes": 0
   },
   "open.call-site-ranges": {
@@ -18,60 +18,61 @@
    "under_8_literal_bytes": 0
   },
   "open.equal": {
-   "windows": 3101,
-   "fde_bytes": 229876,
-   "lsda_bytes": 115745,
-   "under_8_literal_bytes": 0
+   "windows": 2067,
+   "fde_bytes": 158016,
+   "lsda_bytes": 91945,
+   "under_8_literal_bytes": 6
   },
   "open.padding": {
-   "windows": 66,
-   "fde_bytes": 4912,
-   "lsda_bytes": 2266,
+   "windows": 52,
+   "fde_bytes": 3836,
+   "lsda_bytes": 2157,
    "under_8_literal_bytes": 0
   }
  },
  "left_to_component_packets": {
+  "RE-002-i11364-elf-layout-data-w3-unwind-rebuilds": 1565,
   "RE-010-node115-action-dispatch-unwind-ledger": 203,
-  "RE-011-i3918-evm-unwind-data-windows": 113,
-  "RE-011-i3917-bridge-unwind-objects": 28,
+  "RE-002-i11364-elf-layout-data-w4-workspace-unwinds": 137,
+  "RE-011-i3918-evm-unwind-data-windows": 114,
+  "RE-007-i3916-risk-unwind-records": 45,
+  "RE-004-node115-fees-unwind": 29,
   "RE-005-i3907-codec-unwind-replay": 25,
   "RE-011-i3922-evm-rpc-unwind-data-windows": 24,
-  "RE-004-node115-fees-unwind": 21,
-  "RE-001-i3914-l1-shared-unwind-objects": 12,
+  "RE-011-i3917-bridge-unwind-objects": 23,
+  "RE-007-i3920-dex-registry-unwind-data-windows": 11,
   "RE-008-node115-consensus-unwind-join": 11,
-  "RE-007-i3920-dex-registry-unwind-data-windows": 10,
-  "RE-001-i3914-l1-shared-unwind-rebuilt": 5,
-  "RE-007-i3916-risk-unwind-records": 5
+  "RE-001-i3914-l1-shared-unwind-objects": 1
  },
  "without_result": {
-  "windows": 10099,
-  "packets": 3351,
+  "windows": 7698,
+  "packets": 2888,
   "largest": {
-   "RE-001-node115-exact-copy-registration": 621,
-   "RE-009-i3923-abci-relocations-wave2-115": 112,
+   "RE-001-node115-exact-copy-registration": 525,
+   "RE-009-i3923-abci-relocations-wave2-115": 108,
    "RE-012-i3921-info-api-reference-placements": 81,
-   "RE-002-node115-harness-rematch-map-writers": 70,
-   "RE-002-node115-state-sequence-writers": 66,
    "RE-001-node115-alt-lock-local-placements": 65,
-   "RE-002-node115-foundation-scheduler-setup": 63,
-   "RE-001-node115-unit-sweep": 61,
-   "RE-002-node115-wave20-mono-link": 54,
    "RE-010-i3912-action-wire-relocations-wave1": 53,
-   "RE-002-node115-hyper-h2-instances": 52,
-   "RE-002-node115-harness-rematch-06": 49,
    "RE-006-i3915-orderbook-relocations-wave1": 47,
+   "RE-002-node115-harness-rematch-map-writers": 47,
    "RE-001-node115-alt-line-writer-placements": 43,
-   "RE-002-node115-harness-rematch-05": 43,
-   "RE-001-node115-alt-l1map-wrapped-copies": 41,
-   "RE-002-hyper-partition-search": 36,
-   "RE-010-node115-exchange-state-clones": 33,
-   "RE-005-node115-serialization-keyed-map-visitors": 32,
-   "RE-010-i3919-exchange-state-readers": 31,
+   "RE-001-node115-unit-sweep": 42,
+   "RE-002-node115-wave20-mono-link": 38,
    "RE-001-node115-foundation-small-map-json-wave4": 30,
-   "RE-001-i3906-foundation-relocations-wave2": 29,
    "RE-001-node115-base-l1map-from-iter": 27,
    "RE-001-node115-first-party-wave9-consolidation": 27,
-   "RE-002-node115-trading-state-encoders": 27
+   "RE-001-i3906-foundation-relocations-wave2": 27,
+   "RE-002-node115-foundation-scheduler-setup": 27,
+   "RE-002-node115-harness-rematch-06": 27,
+   "RE-008-alt-consensus-encode": 26,
+   "RE-009-i3928-staking-relocations-wave2-115": 24,
+   "RE-002-node115-state-sequence-writers-c": 24,
+   "RE-002-node115-hyper-h2-instances": 23,
+   "RE-008-alt-consensus-writers": 23,
+   "RE-005-node115-seqmap-cautious-readers": 23,
+   "RE-001-i3917-bridge-selection-sets": 22,
+   "RE-009-i3923-abci-relocations": 22,
+   "RE-011-i3922-evm-rpc-relocations-wave2-115": 22
   }
  }
 }
