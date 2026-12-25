@@ -149,11 +149,33 @@ impl Deployment {
         for row in state.hip3_dexes() {
             put(&mut out, slot_row(row));
         }
-        // Left out when empty, as in checkpoints written before there were freeze sets.
-        if let Some(market) = state.spot_market.as_ref().filter(|market| !market.frozen.is_empty()) {
-            put(&mut out, &market.frozen);
-        }
         out
+    }
+
+    /// The last section of the ledgers: the freeze sets of the spot tokens. Absent (0) without any,
+    /// as in checkpoints written before they were stored.
+    pub(crate) fn encode_tokens(state: Option<&Self>) -> Vec<u8> {
+        let market = state.and_then(|state| state.spot_market.as_ref());
+        let Some(market) = market.filter(|market| !market.frozen.is_empty()) else {
+            return vec![0];
+        };
+        let mut out = vec![1];
+        put(&mut out, &market.frozen);
+        out
+    }
+
+    pub(crate) fn decode_tokens(
+        state: Option<&mut Self>,
+        input: &mut &[u8],
+        spot: &SpotClearinghouse,
+    ) -> Result<(), String> {
+        if !take::<bool>(input)? {
+            return Ok(());
+        }
+        let market = state.and_then(|state| state.spot_market.as_mut());
+        let market = market.ok_or("freeze sets without a spot market")?;
+        market.frozen = take(input)?;
+        market.check_rows(spot)
     }
 
     pub(crate) fn decode(
@@ -191,11 +213,6 @@ impl Deployment {
         for _ in 0..count {
             let row = take::<SlotRow>(input)?;
             out.restore(row, chain, main, spot)?;
-        }
-        if !input.is_empty() {
-            let market = out.spot_market.as_mut().ok_or("freeze sets without a spot market")?;
-            market.frozen = take(input)?;
-            market.check_rows(spot)?;
         }
         Ok(Some(out))
     }

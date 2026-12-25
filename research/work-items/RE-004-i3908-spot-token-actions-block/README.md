@@ -33,7 +33,7 @@ New here, from the loop at `0x2c55120` of `freezeUser`:
 ## hl-node
 
 - `spot_token_actions.rs` reads the six actions and lends the ledgers of a block to `DeployGate`.
-- `SpotMarketInputs::frozen` has the freeze sets. The checkpoint has them behind the DEX rows, and only if
+- `SpotMarketInputs::frozen` has the freeze sets. The checkpoint has them in its last section, and only if
   there are any, so older checkpoints are read as before.
 - A genesis changes the price at `+0x108` of the token's USDC books. That is the last price of a live book.
 - `spot_send.rs` gives the dispatcher the real freeze sets and the switch, and `0x2bfd360`'s own checks follow.

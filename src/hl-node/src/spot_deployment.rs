@@ -518,7 +518,7 @@ impl SpotMarketInputs {
                 },
             );
         }
-        // `Deployment` stores the freeze sets behind the DEXes.
+        // The freeze sets have their own section: `Deployment::decode_tokens`.
         Ok(Self { switched_off, outcome_fixed, outcome_links, pairs, reserves, frozen: BTreeMap::new() })
     }
 }

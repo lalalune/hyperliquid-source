@@ -189,6 +189,24 @@ fn a_frozen_user_cannot_send_receive_or_cancel() {
     assert_eq!(error.as_deref(), Some("spotDeploy freeze set of an unknown token"));
 }
 
+/// The freeze sets were once behind the DEXes, where the section after them was read as theirs.
+#[test]
+fn a_checkpoint_keeps_the_freeze_sets_beside_the_later_sections() {
+    let home = Home::new("freeze-section");
+    let mut node = node(&home);
+    let ledgers = &mut node.ledgers;
+    ledgers.disabled_nodes.validators = [[93; 20]].into();
+    ledgers.l1_votes = Some(crate::l1_votes::L1Votes::sample());
+    for frozen in [Default::default(), std::collections::BTreeMap::from([(1, [OTHER].into())])] {
+        ledgers.deployment.as_mut().unwrap().spot_market.as_mut().unwrap().frozen = frozen.clone();
+        let bytes = ledgers.encode();
+        let back = Ledgers::decode(CHAIN, &bytes).unwrap();
+        assert_eq!(back.encode(), bytes);
+        assert_eq!(back.deployment.as_ref().unwrap().spot_market.as_ref().unwrap().frozen, frozen);
+        assert_eq!(back.disabled_nodes.validators, [[93; 20]].into());
+    }
+}
+
 #[test]
 fn freezing_a_user_cancels_their_orders_in_the_pairs_of_the_token() {
     let home = Home::new("freeze-orders");
