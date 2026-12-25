@@ -349,6 +349,16 @@ def decode(image, va):
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                   size=2 if opsize16 and not w else 8)
+    elif two and op == 0x0f38 and opsize16:
+        # PTEST xmm, xmm/m128 (66 0F38 17 /r): three-byte opcode;
+        # without the 66h prefix 0F38 17 is not PTEST and stays
+        # refused below.  REX.R/B extend the XMM operands.
+        sub = raw[i]
+        i += 1
+        if sub != 0x17:
+            raise Reject('unsupported 0f38 form at 0x%x' % va)
+        reg, rm, _ = modrm()
+        kw.update(op='ptest', reg=reg, rm=rm, size=16)
     elif not two and op == 0xc3:
         if opsize16 and not w:
             # 66h RET pops a 16-bit return address (REX.W overrides
@@ -535,6 +545,22 @@ class Machine:
                 self.put(('reg', ins.reg),
                          int.from_bytes(value.to_bytes(size, 'little'), 'big'),
                          size)
+            elif op == 'ptest':
+                # ZF = (dst & src) == 0, CF = (~dst & src) == 0
+                # over the full 128 bits; operands unchanged.
+                # Legacy-SSE m128 must be 16-aligned.  OF follows
+                # this model's convention (None = undefined here).
+                if ins.rm[0] == 'mem':
+                    addr = self.ea(ins.rm)
+                    if addr % 16:
+                        raise Reject('unaligned ptest m128 source at 0x%x' % pc)
+                    b = self.load(addr, 16)
+                else:
+                    b = self.xmm[ins.rm[1]]
+                a = self.xmm[ins.reg]
+                self.zf = (a & b) == 0
+                self.cf = (~a & b & ((1 << 128) - 1)) == 0
+                self.of = None
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
             elif op == 'movups_load':

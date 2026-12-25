@@ -387,6 +387,16 @@ def decode(image, va):
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                   size=2 if opsize16 and not w else 8)
+    elif two and op == 0x0f38 and opsize16:
+        # PTEST xmm, xmm/m128 (66 0F38 17 /r): three-byte opcode;
+        # without the 66h prefix 0F38 17 is not PTEST and stays
+        # refused below.  REX.R/B extend the XMM operands.
+        sub = raw[i]
+        i += 1
+        if sub != 0x17:
+            raise Reject('unsupported 0f38 form at 0x%x' % va)
+        reg, rm, _ = modrm()
+        kw.update(op='ptest', reg=reg, rm=rm, size=16)
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -556,6 +566,16 @@ class Machine:
                 if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
                     raise Reject('unaligned pand m128 source at 0x%x' % pc)
                 self.xmm[ins.reg] &= self.xget(ins.rm)
+            elif op == 'ptest':
+                # ZF = (dst & src) == 0, CF = (~dst & src) == 0
+                # over the full 128 bits; SF/OF clear, operands
+                # unchanged.  Legacy-SSE m128 must be 16-aligned.
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned ptest m128 source at 0x%x' % pc)
+                a, b = self.xmm[ins.reg], self.xget(ins.rm)
+                self.zf = (a & b) == 0
+                self.cf = (~a & b & ((1 << 128) - 1)) == 0
+                self.sf = self.of = False
             elif op == 'pmovmskb':
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
