@@ -118,22 +118,41 @@
       "label": "Serialize Registered, NotNew and Equivocation from a block registration",
       "target_body_sha256": "4bdd74d6dd7886b841b2829c50115ca9c6743ef31703bec77b076ae6cd08f8d5",
       "source": {
-        "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 5894,
+        "offset": 121483,
         "length": 980,
-        "body_sha256": "a839197da79358d002f806b37b5f019c00e9b8e2164b60c71fc636141d508ad4"
+        "body_sha256": "4bdd74d6dd7886b841b2829c50115ca9c6743ef31703bec77b076ae6cd08f8d5"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
-      "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
-      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 19 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-re008-mempool-report-2e21840",
+        "target": "node115",
+        "component": "consensus",
+        "start": 48371776,
+        "end": 48372756,
+        "label": "Serialize Registered, NotNew and Equivocation from a block registration",
+        "target_body_sha256": "4bdd74d6dd7886b841b2829c50115ca9c6743ef31703bec77b076ae6cd08f8d5",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 5894,
+          "length": 980,
+          "body_sha256": "a839197da79358d002f806b37b5f019c00e9b8e2164b60c71fc636141d508ad4"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
+        "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
       }
     },
     {

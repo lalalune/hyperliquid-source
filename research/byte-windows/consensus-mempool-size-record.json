@@ -10,23 +10,15 @@
       "label": "Mempool size report, borrow the primary map key and arrival from ring or tree",
       "target_body_sha256": "683e9feecc38cb244b43a5043eec25139bc0881ff942027ca82d0a37df753dcc",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 31359,
+        "offset": 33813,
         "length": 792,
-        "body_sha256": "d316236e13e0f2d5fe07a5a2ea51d0748208267f91c55a087c6a95bb8d9b96fc"
+        "body_sha256": "683e9feecc38cb244b43a5043eec25139bc0881ff942027ca82d0a37df753dcc"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the mempool size report replay",
-      "boundary_basis": "Complete #115 .text FDE, caller, linked STT_FUNC and frame with ring and tree projections of 120-byte entries",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          24,
-          "relocations"
-        ]
-      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 6 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-re008-size-record-2346b80",
         "target": "node115",
@@ -36,22 +28,49 @@
         "label": "Mempool size report, borrow the primary map key and arrival from ring or tree",
         "target_body_sha256": "683e9feecc38cb244b43a5043eec25139bc0881ff942027ca82d0a37df753dcc",
         "source": {
-          "path": "research/work-items/RE-008-i3926-mempool-size-record/bodies.bin",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 31359,
           "length": 792,
-          "body_sha256": "f7f9c3bf0fdbae3767b2bed376e5a9b483ecd88fd48edd0ed36b4799b5ebeccf"
+          "body_sha256": "d316236e13e0f2d5fe07a5a2ea51d0748208267f91c55a087c6a95bb8d9b96fc"
         },
         "source_kind": "Rust 1.95.0 ThinLTO object from the mempool size report replay",
         "boundary_basis": "Complete #115 .text FDE, caller, linked STT_FUNC and frame with ring and tree projections of 120-byte entries",
-        "evidence": "research/work-items/RE-008-i3926-mempool-size-record/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-008-i3926-mempool-size-record/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            0,
+            24,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-re008-size-record-2346b80",
+          "target": "node115",
+          "component": "consensus",
+          "start": 36989824,
+          "end": 36990616,
+          "label": "Mempool size report, borrow the primary map key and arrival from ring or tree",
+          "target_body_sha256": "683e9feecc38cb244b43a5043eec25139bc0881ff942027ca82d0a37df753dcc",
+          "source": {
+            "path": "research/work-items/RE-008-i3926-mempool-size-record/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 792,
+            "body_sha256": "f7f9c3bf0fdbae3767b2bed376e5a9b483ecd88fd48edd0ed36b4799b5ebeccf"
+          },
+          "source_kind": "Rust 1.95.0 ThinLTO object from the mempool size report replay",
+          "boundary_basis": "Complete #115 .text FDE, caller, linked STT_FUNC and frame with ring and tree projections of 120-byte entries",
+          "evidence": "research/work-items/RE-008-i3926-mempool-size-record/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-008-i3926-mempool-size-record/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
