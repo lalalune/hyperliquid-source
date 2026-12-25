@@ -537,6 +537,10 @@ def decode(read, va):
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd",
                   (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd"}
+        if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
+                           0x15: "unpckhps"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1355,6 +1359,26 @@ class Machine:
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+        elif op in ("andps", "andnps", "orps", "unpckhps"):
+            # Packed-single logical ops and unpckhps, the no-prefix
+            # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
+            # over the full 128 bits, andnps complementing the
+            # destination first; unpckhps interleaves the high two
+            # single-precision lanes of destination and source.
+            right_vec = self.vector(row.b)
+            left_vec = self.xmm[row.a[1]]
+            if op == "andps":
+                self.xmm[row.a[1]] = left_vec & right_vec
+            elif op == "andnps":
+                self.xmm[row.a[1]] = (~left_vec & ((1 << 128) - 1)) & right_vec
+            elif op == "orps":
+                self.xmm[row.a[1]] = left_vec | right_vec
+            else:
+                self.xmm[row.a[1]] = (
+                    ((left_vec >> 64) & MASK[4])
+                    | ((right_vec >> 64) & MASK[4]) << 32
+                    | ((left_vec >> 96) & MASK[4]) << 64
+                    | ((right_vec >> 96) & MASK[4]) << 96)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
