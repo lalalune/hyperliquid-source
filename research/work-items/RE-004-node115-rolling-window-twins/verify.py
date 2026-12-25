@@ -22,16 +22,16 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 
 SPECS = [
     {
-        "id": "node115-fees-rolling-perp-vlm-5b012a0",
-        "symbol": "rolling_perp_5b012a0",
-        "label": "PerpUserState::rolling_vlm_window (0x5b012a0)",
+        "id": "node115-fees-rolling-spot-vlm-5b012a0",
+        "symbol": "rolling_spot_5b012a0",
+        "label": "rolling_vlm_window of the spot state, Exchange +0x80 (0x5b012a0)",
         "start": 0x5B012A0,
         "end": 0x5B01591,
     },
     {
-        "id": "node115-fees-rolling-spot-vlm-5b015a0",
-        "symbol": "rolling_spot_5b015a0",
-        "label": "SpotUserState::rolling_vlm_window (0x5b015a0)",
+        "id": "node115-fees-rolling-perp-vlm-5b015a0",
+        "symbol": "rolling_perp_5b015a0",
+        "label": "rolling_vlm_window of a perpetual dex row, 0x510 bytes (0x5b015a0)",
         "start": 0x5B015A0,
         "end": 0x5B01891,
     },

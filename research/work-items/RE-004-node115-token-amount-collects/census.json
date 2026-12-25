@@ -1,0 +1,213 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": "rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Awarnings -Cllvm-args=-inline-threshold=100",
+ "records": [
+  {
+   "role": "listed_amounts",
+   "start": 37085696,
+   "end": 37086791,
+   "frame": {
+    "start": 37085696,
+    "end": 37086791,
+    "fde": 17810488,
+    "cie": 17028612,
+    "lsda": 2173104
+   },
+   "codegen_units": 16,
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h98b7dfb08e0f861cE",
+   "source_offset": 0,
+   "source_body_sha256": "bcb90160fa692c2820fb09037e5591ead611cd7806b4199c8c82a951cb499a0d",
+   "target_body_sha256": "80b82ca18b625884dff7a8537054e477d62733c453cebe36513177b96e93b27e",
+   "lsda_bytes": 32,
+   "relocations": [
+    {
+     "offset": 116,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h98720143ee0813efE",
+     "target_destination": 37257584,
+     "check": "callee 496/528 bytes, different"
+    },
+    {
+     "offset": 324,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN6callee11class_token17h70e7223d9a15c15bE",
+     "target_destination": 105795272,
+     "check": "GOT slot, RELATIVE 0x3c07600"
+    },
+    {
+     "offset": 357,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN8collects5POW1017h4c5097c0f0f34fe0E",
+     "target_destination": 8170344,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 379,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "target_destination": 105772160,
+     "check": "GOT slot, RELATIVE 0x6355830"
+    },
+    {
+     "offset": 404,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".LCPI0_0",
+     "target_destination": 4526608,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 412,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".LCPI0_1",
+     "target_destination": 4522352,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 538,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN6callee11class_token17h70e7223d9a15c15bE",
+     "target_destination": 105795272,
+     "check": "GOT slot, RELATIVE 0x3c07600"
+    },
+    {
+     "offset": 662,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h98720143ee0813efE",
+     "target_destination": 37257584,
+     "check": "callee 496/528 bytes, different"
+    },
+    {
+     "offset": 872,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".LCPI0_0",
+     "target_destination": 4526608,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 880,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".LCPI0_1",
+     "target_destination": 4522352,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 899,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN8collects5POW1017h4c5097c0f0f34fe0E",
+     "target_destination": 8170344,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 947,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h734ff5b4ef96a0cfE",
+     "target_destination": 36823120,
+     "check": "callee 142/142 bytes, equal outside fields"
+    },
+    {
+     "offset": 1013,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".data.rel.ro..Lanon.f8821542fa69d3299c1c517f4fd4cb9f.1",
+     "target_destination": 105343192,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 1019,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "target_destination": 105773104,
+     "check": "GOT slot, RELATIVE 0x1680c10"
+    },
+    {
+     "offset": 1028,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".data.rel.ro..Lanon.f8821542fa69d3299c1c517f4fd4cb9f.1",
+     "target_destination": 105343192,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 1034,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "target_destination": 105773104,
+     "check": "GOT slot, RELATIVE 0x1680c10"
+    },
+    {
+     "offset": 1050,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target_destination": 105772184,
+     "check": "GOT slot, RELATIVE 0x141e264"
+    },
+    {
+     "offset": 1083,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 1091,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": 104794704,
+     "check": "external callee, not compared"
+    }
+   ],
+   "comparison": {
+    "bytes": 1095,
+    "raw_equal_bytes": 1021,
+    "relocation_bytes": 76,
+    "non_relocation_bytes": 1019,
+    "equal_non_relocation_bytes": 1019,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ],
+ "inputs": {
+  "callee.rs": "bb5743730c19c5b6ff22de2b05f13392478cc7c640127c75af007361c30e0218",
+  "collects.rs": "158b3169c0f8a4993d949c9625adf0b611460d28b9c5e348c76d68952f7728e6",
+  "jem.rs": "0e99593173b367ae28db9be5b494e24e3d91f010ae9163ae338b722e2ea9c915",
+  "main.rs": "12cf5645d93fb1e88675be5bf049285f5ec488dc450af29d8a4d05c9d187bbf0",
+  "l1_map.rs": "58b0a77b87d5cbdcbfb3f8f8412b5c1dbb7eebf6d69278c8fc775e26cd9a41e4"
+ }
+}

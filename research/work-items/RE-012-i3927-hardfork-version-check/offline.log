@@ -79,3 +79,28 @@ test a_process_stops_at_the_height_that_the_validators_chose ... ok
 test a_requested_block_that_cannot_be_applied_ends_the_process ... ok
 test a_file_that_cannot_be_written_ends_the_process ... ok
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+# After the signed metadata was added
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test freeze_height
+test a_decided_vote_does_what_the_three_dispatchers_do ... ok
+test a_validator_of_this_release_is_refused_after_the_freeze ... ok
+test a_state_past_its_freeze_height_is_refused - should panic ... ok
+test validators_schedule_the_last_height ... ok
+test a_hardfork_begins_at_the_frozen_state ... ok
+test the_signed_metadata_names_the_version_of_the_release ... ok
+test a_process_stops_at_the_height_that_the_validators_chose ... ok
+test a_file_that_cannot_be_written_ends_the_process ... ok
+test a_requested_block_that_cannot_be_applied_ends_the_process ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test freeze_height --features fault-injection
+test a_decided_vote_does_what_the_three_dispatchers_do ... ok
+test validators_schedule_the_last_height ... ok
+test a_validator_of_this_release_is_refused_after_the_freeze ... ok
+test a_state_past_its_freeze_height_is_refused - should panic ... ok
+test a_hardfork_begins_at_the_frozen_state ... ok
+test the_next_release_continues_after_the_freeze ... ok
+test the_signed_metadata_names_the_version_of_the_release ... ok
+test a_process_stops_at_the_height_that_the_validators_chose ... ok
+test a_file_that_cannot_be_written_ends_the_process ... ok
+test a_requested_block_that_cannot_be_applied_ends_the_process ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

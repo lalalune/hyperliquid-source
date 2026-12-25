@@ -1,0 +1,15 @@
+[package]
+name = "tikv-jemalloc-sys"
+version = "0.6.1"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[features]
+background_threads = []
+background_threads_runtime_support = []
+debug = []
+disable_initial_exec_tls = []
+profiling = []
+stats = []
+unprefixed_malloc_on_supported_platforms = []

@@ -90,11 +90,28 @@ class Image:
         self.text = next(s for s in self.secs if s["name"] == ".text")
 
     def import_name(self, slot):
-        dynsym = next(s for s in self.secs if s["name"] == ".dynsym")
-        dynstr = next(s for s in self.secs if s["name"] == ".dynstr")
-        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * self.imports[slot])[0]
-        end = self.data.index(b"\0", dynstr["offset"] + name_off)
-        return self.data[dynstr["offset"] + name_off:end].decode("ascii")
+        ds_idx = next((i for i, s in enumerate(self.secs) if s["name"] == ".dynsym"), None)
+        if ds_idx is None:
+            raise ValueError("missing .dynsym section")
+        dynsym = self.secs[ds_idx]
+        sym_idx = self.imports[slot]
+        if sym_idx < 0 or (sym_idx + 1) * 24 > dynsym["size"]:
+            raise ValueError(f"dynsym index {sym_idx} out of range")
+        shoff = struct.unpack_from("<Q", self.data, 40)[0]
+        entsize = struct.unpack_from("<H", self.data, 58)[0]
+        sh_link = struct.unpack_from("<I", self.data, shoff + ds_idx * entsize + 40)[0]
+        if sh_link >= len(self.secs) or self.secs[sh_link]["type"] != 3:
+            raise ValueError(f"invalid .dynsym sh_link {sh_link}")
+        st = self.secs[sh_link]
+        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * sym_idx)[0]
+        if name_off >= st["size"]:
+            raise ValueError(f"dynsym name offset {name_off} outside string table")
+        start = st["offset"] + name_off
+        limit = st["offset"] + st["size"]
+        end = self.data.find(b"\0", start, limit)
+        if end < 0:
+            raise ValueError("unterminated dynamic symbol name in string table")
+        return self.data[start:end].decode("ascii")
 
     def section_of(self, va):
         for addr, off, size, name in self.mapped:
@@ -382,10 +399,10 @@ class Machine:
 
     def ea(self, rm, form, va):
         _, base, index, scale, disp = rm
+        if form["fs"]:  # FS.base is added to every memory operand, RIP-relative ones included
+            fail(f"fs-relative operand at {va:#x}")
         if base == "rip":
             return (va + form["len"] + disp) & M64
-        if form["fs"]:
-            fail(f"fs-relative operand at {va:#x}")
         at = disp
         if base is not None:
             at += self.regs[base]
@@ -503,15 +520,15 @@ class Machine:
             return not (less or self.zf)
         fail(f"unsupported condition {code} at {va:#x}")
 
-    def push(self, value):
+    def push(self, value, size=8):
         _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
-        self.regs[4] = (self.regs[4] - 8) & M64
-        self.store(self.regs[4], 8, value)
+        self.regs[4] = (self.regs[4] - size) & M64
+        self.store(self.regs[4], size, value)
 
-    def pop(self):
+    def pop(self, size=8):
         _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
-        value = self.load(self.regs[4], 8)
-        self.regs[4] = (self.regs[4] + 8) & M64
+        value = self.load(self.regs[4], size)
+        self.regs[4] = (self.regs[4] + size) & M64
         return value
 
     def transfer(self, target, call, va):
@@ -542,12 +559,24 @@ class Machine:
         f = self.fetch(va)
         op, size, nxt = f["op"], f["size"], (va + f["len"]) & M64
         if 0x50 <= op <= 0x57:
-            self.push(self.regs[f["r"]])
+            if size == 16:
+                self.push(self.regs[f["r"]] & 0xFFFF, 2)
+            else:
+                self.push(self.regs[f["r"]])
         elif 0x58 <= op <= 0x5f:
-            self.regs[f["r"]] = self.pop()
+            if size == 16:
+                self.set_reg(f["r"], 16, self.pop(2), f)
+            else:
+                self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
             return self.pop()
-        elif op == 0x90 or op == 0x0f1f or (op == 0x0f1e and f["rep"]):
+        elif op == 0x90:
+            if f["rex"] & 1:
+                a = self.reg(0, size, f)
+                b = self.reg(8, size, f)
+                self.set_reg(0, size, b, f)
+                self.set_reg(8, size, a, f)
+        elif op == 0x0f1f or (op == 0x0f1e and f["rep"]):
             pass
         elif op in (0x01, 0x09, 0x21, 0x29, 0x31, 0x39, 0x85, 0x89):
             a, b = self.get(f["rm"], size, f, va), self.reg(f["reg"], size, f)
@@ -621,10 +650,11 @@ class Machine:
             a, b = self.reg(f["reg"], size, f), self.get(f["rm"], size, f, va)
             self.set_reg(f["reg"], size, self.flags_sbb(a, b, size), f)
         elif op == 0x63:
-            if size != 64:
-                fail("movsxd without REX.W")
-            v = self.get(f["rm"], 32, f, va)
-            self.set_reg(f["reg"], 64, v - (1 << 32) if v >> 31 else v, f)
+            if size == 64:
+                v = self.get(f["rm"], 32, f, va)
+                self.set_reg(f["reg"], 64, v - (1 << 32) if v >> 31 else v, f)
+            else:
+                self.set_reg(f["reg"], size, self.get(f["rm"], size, f, va), f)
         elif 0x0f90 <= op <= 0x0f9f:
             self.put(f["rm"], 8, 1 if self.cond(op & 15, va) else 0, f, va)
         elif op == 0xc6:

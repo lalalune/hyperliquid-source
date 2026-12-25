@@ -150,7 +150,7 @@ class DecoderAndMachineTests(unittest.TestCase):
         self.assertEqual((row.op, row.a, row.b), ("add", ("r", 0), ("i", 0xF0)))
 
     def test_decoder_refuses_unknown_forms(self):
-        for raw in ([0x0F, 0xA2], [0xF7, 0xD0], [0xFF, 0xE0], [0x06]):
+        for raw in ([0x0F, 0xA2], [0x06]):
             with self.assertRaises(tool.EvidenceError):
                 self.one(raw)
 

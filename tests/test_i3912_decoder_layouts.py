@@ -22,7 +22,14 @@ class DecoderLayouts(unittest.TestCase):
         cls.records = base.unpack(cls.document)
         cls.data = (PACKET / "bodies.bin").read_bytes()
         shard = json.loads(base.SHARD.read_text())["windows"]
-        cls.windows = [w for w in shard if w["source"]["path"].startswith(packet.REL + "/")]
+        prefix = packet.REL + "/"
+        cls.windows = []
+        for w in shard:
+            cur = w
+            while cur and not cur["source"]["path"].startswith(prefix):
+                cur = cur.get("prior_candidate")
+            if cur:
+                cls.windows.append(cur)
 
     def test_every_record_replays(self):
         total = base.measure(self.image, self.records, self.data)
@@ -44,19 +51,24 @@ class DecoderLayouts(unittest.TestCase):
     def test_registered_windows_are_the_records(self):
         expected = packet.windows(self.image, self.records)
         # The function-owners packet records windows later moved to another component.
-        moves = {r["window_id"]: r for r in csv.DictReader(MOVED.open(newline=""), delimiter="\t")}
-        for w in expected:
-            move = moves.get(w["id"])
-            if move and (w["component"], w.get("dependency", "")) == (move["old_component"], move["old_dependency"]):
-                w["component"] = move["new_component"]
-                w.pop("dependency", None)
-                if move["new_dependency"]:
-                    w["dependency"] = move["new_dependency"]
-        self.assertEqual(self.windows, expected)
+        moves = {}
+        for r in csv.DictReader(MOVED.open(newline=""), delimiter="\t"):
+            moves.setdefault(r["window_id"], []).append(r)  # a window can move twice
+        # A row kept as prior_candidate still has the owner it was replaced with.
+        rows = [dict(w) for w in self.windows]
+        for w in expected + rows:
+            for move in moves.get(w["id"], ()):
+                if (w["component"], w.get("dependency", "")) == (move["old_component"], move["old_dependency"]):
+                    w["component"] = move["new_component"]
+                    w.pop("dependency", None)
+                    if move["new_dependency"]:
+                        w["dependency"] = move["new_dependency"]
+        self.assertEqual(rows, expected)
         self.assertFalse(set(base.other_callees(self.records)) & {w["start"] for w in self.windows})
 
     def test_no_window_overlaps_another_packet(self):
-        taken = packet.others()
+        own = {(w["start"], w["end"]) for w in self.windows}
+        taken = [span for span in packet.others() if span not in own]
         for w in self.windows:
             self.assertFalse(any(a < w["end"] and w["start"] < b for a, b in taken), hex(w["start"]))
 

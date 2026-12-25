@@ -1,0 +1,30 @@
+{
+ "builds": {
+  "main-u3": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  }
+ },
+ "auto_readme": {
+  "title": "Check of both sides of an outcome after a spot order (0x3c090e0)",
+  "issues": "#3916",
+  "notes": "`0x3c090e0` (742 bytes) is called through the slot table from three places of the exchange (0x2c22790, 0x55556a0, 0x55581e0) and returns one byte. The semantics were first read by RE-010-node115-exchange-outcome-orders (paired-check); this packet adds a compiled body that is equal outside relocation fields.\n\nObserved in the node code:\n\n* arguments: the outcome registry, the order, the reply of the order book, one pointer that is only passed on, and the spot metadata;\n* the index at order+0x28 selects a pair of 0x20 bytes from the vector at metadata+0x00 (bounds panic l1/src/spot_meta.rs:590:25); its first word is the token;\n* the token is looked up in the `u64` to `u64` index map at registry+0x00 (single-entry case compared in place, otherwise hash and `get_index_of`); a miss returns 3;\n* only when the 16-bit tag of the reply is 0x1a2, the words at +0x260 of all rows (stride 0x288) are added. An overflow is reported through 0x4524e40 with location l1/src/qtys/mod.rs:831:1 and gives the maximum. The sum itself is not used. Then the first dword of the order must be 1, otherwise the result is 5, and the word at +0x258 of the first row is kept if there is a row;\n* the value found first is the key in the index map at registry+0x90 (rows of 0x90 bytes, stride 0xa0); a miss returns 4;\n* 0x469f430 is called twice with the same four captured words, with 0 and the row, then with 1 and the row + 0x20. Both calls happen before either result is tested. The first refusal is returned, otherwise 0x25.\n\nInferred: all names, that 0x1a2 and 0x25 stand for `Ok`, that the word at +0x260 is a size, and that the first word of the order is the tag of an optional value.\n\nWhat decided the match: the two lookups are methods that take the key by value and return a `Result`; the two results are one pair that a helper of the row returns (their slots are adjacent and shared with the lookup keys); the kept value of the first row is bound twice, so that its two words are stored together after the branches; the reply holds a `Cell`, because the node reads the length of the rows again after the loop. The last point only shows that the compiler could not assume the reply to be unchanged; the `Cell` is a stand-in for the real reason.\n\nBuild devices (not claims about the node): the function `users` as a further user of the maps, so that hashing and lookup stay out of line; a stand-in body for the closure 0x469f430, made too large to inline by a row of `black_box` statements and not compared here; the overflow report in a crate of its own, so that it is called through the slot table; 3 codegen units (16 give the same code)."
+ },
+ "bindings": {
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapyNtCs[0-9A-Za-z]+_18outcome_pair_check7OutcomeE4hashyEBR_(\\.llvm\\.\\d+)?$": "0x47172c0",
+  "^_RINvMs_NtNtCs[0-9A-Za-z]+_8indexmap3map4coreINtB5_12IndexMapCoreyyE12get_index_ofyECs[0-9A-Za-z]+_18outcome_pair_check(\\.llvm\\.\\d+)?$": "0x3ed2180",
+  "^_ZN4base14overflow_event17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_RINvMs_NtNtCs[0-9A-Za-z]+_8indexmap3map4coreINtB5_12IndexMapCoreyNtCs[0-9A-Za-z]+_18outcome_pair_check7OutcomeE12get_index_ofyEB12_(\\.llvm\\.\\d+)?$": "0x3ed2280",
+  "^_RNCNvMs2_Cs[0-9A-Za-z]+_18outcome_pair_checkNtB7_8Registry10check_pairs_0B7_(\\.llvm\\.\\d+)?$": "0x469f430",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf"
+ },
+ "cases": [
+  {
+   "address": "0x3c090e0",
+   "build": "main-u3",
+   "symbol": "^_RNvMs2_Cs[0-9A-Za-z]+_18outcome_pair_checkNtB5_8Registry10check_pair(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "Outcome registry: check of both sides of an outcome after a spot order (0x3c090e0) [probe names]"
+  }
+ ]
+}

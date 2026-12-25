@@ -171,6 +171,12 @@ class Wave20SerdePeerRelocations115Tests(unittest.TestCase):
         # Recheck the complete linked bodies, then give the historical
         # trial its original peer inputs and witness partition.
         registry = load_registry(ROOT)
+        # Rows whose fields a later packet filled go back to the row that packet replaced, over the same window.
+        for i, w in enumerate(registry["windows"]):
+            if w.get("evidence", "").endswith("-relocations-final/comparison.json"):
+                prior = registry["windows"][i] = w["prior_candidate"]
+                for key in ("id", "target", "start", "end", "target_body_sha256"):
+                    self.assertEqual(prior[key], w[key])
         # Owners as the trial was built (RE-001-node115-function-owners moved-windows.tsv).
         from moved import restore
         registry["windows"] = restore(registry["windows"])

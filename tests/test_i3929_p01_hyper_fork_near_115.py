@@ -1,11 +1,14 @@
 """RE-002-i3929-p01-hyper-fork-near (node 115, issue 11389): verification and corruption controls."""
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-i3929-p01-hyper-fork-near"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 
 
 def load():
@@ -40,6 +43,7 @@ class HyperForkNear(unittest.TestCase):
         for r in self.doc["records"]:
             w = windows[r["id"]]
             if r["start"] == 0x14DC5D0:
+                w, = as_registered([w], "RE-002-h1-reader-import")
                 self.assertEqual(w["evidence"], "research/work-items/RE-002-h1-reader-import/records.json")
                 self.assertIn("relocation-qualified match", w["label"])
                 self.assertEqual(w["source"]["body_sha256"],
@@ -48,6 +52,7 @@ class HyperForkNear(unittest.TestCase):
                 w = w["prior_candidate"]
                 self.assertEqual(w["id"], r["id"])
             if r["start"] == 0x14DD2D0:
+                w, = as_registered([w], "RE-002-h1-poll-catch")
                 self.assertEqual(w["evidence"], "research/work-items/RE-002-h1-poll-catch/records.json")
                 self.assertIn("relocation-qualified match", w["label"])
                 self.assertEqual(w["source"]["body_sha256"],
@@ -56,6 +61,7 @@ class HyperForkNear(unittest.TestCase):
                 w = w["prior_candidate"]
                 self.assertEqual(w["id"], r["id"])
             if r["start"] == 0x16CAE70:
+                w, = as_registered([w], "RE-002-h1-recv-msg")
                 self.assertEqual(w["evidence"], "research/work-items/RE-002-h1-recv-msg/records.json")
                 self.assertIn("relocation-qualified match", w["label"])
                 self.assertEqual(w["source"]["body_sha256"],
@@ -64,6 +70,7 @@ class HyperForkNear(unittest.TestCase):
                 w = w["prior_candidate"]
                 self.assertEqual(w["id"], r["id"])
             if r["start"] == 0x15CD520:
+                w, = as_registered([w], "RE-002-h2-client-eos")
                 # Check the replacement, then replay the original census assertions below.
                 self.assertEqual(w["evidence"], "research/work-items/RE-002-h2-client-eos/records.json")
                 self.assertIn("relocation-qualified match", w["label"])
@@ -72,6 +79,7 @@ class HyperForkNear(unittest.TestCase):
                 self.assertEqual((w["start"], w["end"], w["dependency"]), (r["start"], r["end"], r["dependency"]))
                 w = w["prior_candidate"]
                 self.assertEqual(w["id"], r["id"])
+            w, = as_registered([w], "RE-002-i3929-p01-hyper-fork-near")
             self.assertEqual((w["start"], w["end"], w["dependency"]), (r["start"], r["end"], r["dependency"]))
             self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
             self.assertEqual("relocation-qualified match" in w["label"], r["relocation_qualified"])

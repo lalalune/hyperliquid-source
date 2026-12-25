@@ -38,6 +38,8 @@ pub struct PerpDexClearinghouse {
     /// Named DEX +0x4e0. The main price is AccountState::vaults.price.
     pub hip3_fee_price: Option<f64>,
     pub order_caps: crate::perp_caps::OrderCapState,
+    pub prices: crate::perp_prices::PerpPriceState,
+    pub risk: crate::dex_risk::DexRisk,
 }
 
 /// Rust summary of rates distributed at the start of the current block.
@@ -82,6 +84,7 @@ pub struct Exchange {
     /// Exchange +0x38. Seed from the input state before replay.
     pub next_order_id: u64,
     pub open_orders: crate::perp_match_entry::OpenOrderState,
+    pub risk: crate::dex_risk::ExchangeRisk,
     pub end_state: crate::end_block::EndBlockState,
     pub global_settings: crate::global_actions::GlobalSettings,
     pub global_votes: crate::global_vote::GlobalVotes,
@@ -121,6 +124,7 @@ impl Exchange {
             placement_counters: Default::default(),
             next_order_id: 0,
             open_orders: Default::default(),
+            risk: Default::default(),
             end_state: Default::default(),
             global_settings: Default::default(),
             global_votes: Default::default(),

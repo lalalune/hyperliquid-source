@@ -1,0 +1,819 @@
+{
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "windows": {
+  "0x14ceaa0": {
+   "end": "0x14ceabb",
+   "sha256": "4b4be73aa3fef5471fdcc3866fe939100f7e069207619db42a69925c25d623bf"
+  },
+  "0x14ceac0": {
+   "end": "0x14cead3",
+   "sha256": "0d51cfb4536f14fbaf27a65c97934e52df76a92c9d4a523be1bb6dd01befc7b3"
+  },
+  "0x15024a0": {
+   "end": "0x15026d1",
+   "sha256": "c6dde6a5bd3291ee39eeeb72b131d975272458eef151ec90ee8f2c3325bed742"
+  },
+  "0x15028f0": {
+   "end": "0x1502b78",
+   "sha256": "95aa060848444202786e5b0534a4c111c44eec1aa26d67ee7d7f5f8ec54b1b0c"
+  },
+  "0x1505a50": {
+   "end": "0x1505b69",
+   "sha256": "f149d57e89e48be0d6ad84c97c42ec09aa7b2b939b8b9ddd07cf3c19cd379c06"
+  },
+  "0x1535fd0": {
+   "end": "0x153661e",
+   "sha256": "fec49f3080f33e421de1b1741eb045092e73287d6186b12d6e5c60ba42458c73"
+  },
+  "0x25eaba0": {
+   "end": "0x25eace6",
+   "sha256": "7f0e157eabb6ac46518738c408a64e54c96a41774e0cef062632c0b3a212da7c"
+  },
+  "0x2ddea30": {
+   "end": "0x2ddeac9",
+   "sha256": "0d3cc642bdbf79f927389d3d7d59776249499dd350cc709c19083218fdcce754"
+  },
+  "0x3d525a0": {
+   "end": "0x3d526e6",
+   "sha256": "309a2e91614b484f958d1b4b0f983d37718e76c6ccc3576d2fc8327215c28fe9"
+  },
+  "0x3ef3790": {
+   "end": "0x3ef37ab",
+   "sha256": "4b4be73aa3fef5471fdcc3866fe939100f7e069207619db42a69925c25d623bf"
+  },
+  "0x3ef37b0": {
+   "end": "0x3ef37c3",
+   "sha256": "0d51cfb4536f14fbaf27a65c97934e52df76a92c9d4a523be1bb6dd01befc7b3"
+  },
+  "0x430a290": {
+   "end": "0x430a2ab",
+   "sha256": "4b4be73aa3fef5471fdcc3866fe939100f7e069207619db42a69925c25d623bf"
+  },
+  "0x430a2b0": {
+   "end": "0x430a2c3",
+   "sha256": "0d51cfb4536f14fbaf27a65c97934e52df76a92c9d4a523be1bb6dd01befc7b3"
+  },
+  "0x4671620": {
+   "end": "0x467163b",
+   "sha256": "4b4be73aa3fef5471fdcc3866fe939100f7e069207619db42a69925c25d623bf"
+  },
+  "0x4671640": {
+   "end": "0x4671653",
+   "sha256": "0d51cfb4536f14fbaf27a65c97934e52df76a92c9d4a523be1bb6dd01befc7b3"
+  },
+  "0x57d0ec0": {
+   "end": "0x57d1006",
+   "sha256": "61b7f7d8d535fbea8cb81c59482d0dabfc75e6e27eb7a10dee978b681eb7a9b8"
+  }
+ },
+ "file_helpers": {
+  "segment": [
+   "0x14c2a40",
+   "0x15ed290"
+  ],
+  "base_locations_in_segment": 83,
+  "db_functions": [
+   "0x1692ca0",
+   "0x16961b0",
+   "0x25d3f20",
+   "0x2a0acc0",
+   "0x2a191e0",
+   "0x2b2be60",
+   "0x38b3ad0",
+   "0x3d4c7c0",
+   "0x3d4cbe0",
+   "0x3d4d000",
+   "0x44681e0",
+   "0x4468e30",
+   "0x44699c0",
+   "0x4524660",
+   "0x4e33ef0",
+   "0x57c58d0",
+   "0x57c5cf0",
+   "0x57c6110",
+   "0x57c6530",
+   "0x59ffa30",
+   "0x5a007c0"
+  ],
+  "windows": {
+   "0x15024a0": {
+    "callers": 35,
+    "callers_in_segment": [
+     "0x1504330",
+     "0x15047a0",
+     "0x1504c10",
+     "0x1505080",
+     "0x15053f0",
+     "0x1505a50"
+    ],
+    "callers_citing_only_base": {},
+    "callers_citing_db": [],
+    "calls_in_segment": [
+     "0x1500a60",
+     "0x1500b90",
+     "0x1501360",
+     "0x15026e0",
+     "0x1502da0",
+     "0x1502f90"
+    ]
+   },
+   "0x15028f0": {
+    "callers": 1,
+    "callers_in_segment": [],
+    "callers_citing_only_base": {},
+    "callers_citing_db": [
+     "0x44681e0"
+    ],
+    "calls_in_segment": [
+     "0x14cbdd0",
+     "0x14cca10",
+     "0x1500a60",
+     "0x1500b90",
+     "0x1535fd0",
+     "0x15b0450"
+    ]
+   },
+   "0x1505a50": {
+    "callers": 11,
+    "callers_in_segment": [],
+    "callers_citing_only_base": {
+     "0x1696b10": [
+      "base/src/fu.rs:256:23"
+     ],
+     "0x2b27960": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/blocking/task.rs:32:14",
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/task/core.rs:373:26",
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/task/state.rs:120:13",
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/task/state.rs:633:9",
+      "base/src/fu.rs:252:32"
+     ],
+     "0x2b2b3f0": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/blocking/task.rs:32:14",
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/task/core.rs:373:26",
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/task/state.rs:120:13",
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/task/state.rs:633:9",
+      "base/src/fu.rs:256:23"
+     ],
+     "0x4468b70": [
+      "base/src/fu.rs:256:23"
+     ]
+    },
+    "callers_citing_db": [
+     "0x1692ca0",
+     "0x44681e0"
+    ],
+    "calls_in_segment": [
+     "0x1500a60",
+     "0x1500b90",
+     "0x1500d20",
+     "0x15024a0"
+    ]
+   },
+   "0x1535fd0": {
+    "callers": 6,
+    "callers_in_segment": [
+     "0x15028f0",
+     "0x1502da0",
+     "0x1505f90",
+     "0x1561970"
+    ],
+    "callers_citing_only_base": {
+     "0x1561970": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/thread/unix.rs:581:17",
+      "base/src/shell.rs:55:32"
+     ],
+     "0x2b1d460": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/blocking/task.rs:32:14",
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/task/core.rs:373:26",
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/task/state.rs:120:13",
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/task/state.rs:633:9",
+      "base/src/shell.rs:129:42"
+     ]
+    },
+    "callers_citing_db": [],
+    "calls_in_segment": [
+     "0x1501360",
+     "0x15020f0",
+     "0x1502f90",
+     "0x1531e30",
+     "0x1536620",
+     "0x15366a0",
+     "0x15382f0",
+     "0x1538460",
+     "0x153dd10"
+    ]
+   }
+  },
+  "literal_runs": [
+   {
+    "low": "0x4659f2",
+    "high": "0x465a39",
+    "refs": [
+     {
+      "at": "0x4659f2",
+      "users": [
+       "0x1500e50"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x4659f4",
+      "users": [
+       "0x1500e50"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x4659f6",
+      "users": [
+       "0x4d98f80"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x465a05",
+      "users": [
+       "0x15028f0"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x465a07",
+      "users": [
+       "0x15028f0"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x465a0a",
+      "users": [
+       "0x15028f0"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x465a0c",
+      "users": [
+       "0x1502da0"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x465a0e",
+      "users": [
+       "0x1502f90"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x465a18",
+      "users": [
+       "0x1505de0"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x465a30",
+      "users": [
+       "0x1505de0"
+      ],
+      "user_count": 1
+     }
+    ],
+    "text": "wc-lzip_inner_retry-R-alcpmvtmp\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u00f0?\u0000\u0000\u0000\u0000\u0000\u0000\u0014@\u0000\u0000\u0000\u0000\u0000\u0000>@copy_file"
+   },
+   {
+    "low": "0x438840",
+    "high": "0x438861",
+    "refs": [
+     {
+      "at": "0x438840",
+      "users": [
+       "0x15028f0"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x438859",
+      "users": [
+       "0x1502f90"
+      ],
+      "user_count": 1
+     }
+    ],
+    "text": "\u0016copy_dir_with_options \u00c0\u0000\u0005/tmp/\u00c0\u0000"
+   },
+   {
+    "low": "0x44b7f0",
+    "high": "0x44b838",
+    "refs": [
+     {
+      "at": "0x44b7f0",
+      "users": [
+       "0x15024a0"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x44b80f",
+      "users": [
+       "0x1505f90"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x44b81d",
+      "users": [
+       "0x1506840"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x44b833",
+      "users": [
+       "0x153d400",
+       "0x171b9a0",
+       "0x2317db0"
+      ],
+      "user_count": 3
+     }
+    ],
+    "text": "\u001cfu_write_string_to_file_tmp/\u00c0\u0000\u000bzip_inner: \u00c0\u0000base/src/log/state.rs\u0000#idle"
+   },
+   {
+    "low": "0x466ac0",
+    "high": "0x466ae3",
+    "refs": [
+     {
+      "at": "0x466ac0",
+      "users": [
+       "0x1535fd0"
+      ],
+      "user_count": 1
+     },
+     {
+      "at": "0x466ada",
+      "users": [
+       "0x1535fd0",
+       "0x1536720"
+      ],
+      "user_count": 2
+     },
+     {
+      "at": "0x466adc",
+      "users": [
+       "0x1535fd0",
+       "0x1536720"
+      ],
+      "user_count": 2
+     }
+    ],
+    "text": "\u0001(\u00c0\u0004) > \u00c0\f 2>&1 && rm \u00c8\u0001\u0000\u0000-c/bin/sh"
+   }
+  ]
+ },
+ "empty_branch": {
+  "0x14ceaa0": {
+   "create": "0x14ceaa0",
+   "visit": "0x14ceac0",
+   "descriptors": {
+    "0x643df88": {
+     "size": 0,
+     "align": 1,
+     "readers": [
+      "0x26684d0"
+     ]
+    },
+    "0x64a6250": {
+     "size": 0,
+     "align": 1,
+     "readers": [
+      "0x57c0c70"
+     ]
+    }
+   },
+   "abci_hash_chains": [
+    [
+     "0x2bb37c0 via code",
+     "0x26a21b0 via code",
+     "0x269a1b0 via code",
+     "0x2b7f5b0 via 0x644b6b8",
+     "0x26684d0 via 0x643df88",
+     "0x14ceac0"
+    ],
+    [
+     "0x548d8c0 via code",
+     "0x4e47350 via code",
+     "0x4e34320 via code",
+     "0x54423c0 via 0x64a8548",
+     "0x57c0c70 via 0x64a6250",
+     "0x14ceac0"
+    ],
+    [
+     "0x548dad0 via code",
+     "0x4e46090 via code",
+     "0x4e34ce0 via code",
+     "0x54423c0 via 0x64a8548",
+     "0x57c0c70 via 0x64a6250",
+     "0x14ceac0"
+    ]
+   ],
+   "other_ends": {
+    "node/src/gossip_config.rs": [
+     "0x56467d0"
+    ],
+    "node/src/node.rs": [
+     "0x5444cb0",
+     "0x59ed8f0"
+    ],
+    "base/src/lock_id.rs": [
+     "0x4f21a90"
+    ]
+   },
+   "functions_in_climb": 24
+  },
+  "0x3ef3790": {
+   "create": "0x3ef3790",
+   "visit": "0x3ef37b0",
+   "descriptors": {
+    "0x6469148": {
+     "size": 0,
+     "align": 1,
+     "readers": [
+      "0x3714e60"
+     ]
+    },
+    "0x6469210": {
+     "size": 0,
+     "align": 1,
+     "readers": [
+      "0x3714e60"
+     ]
+    },
+    "0x6469c88": {
+     "size": 0,
+     "align": 1,
+     "readers": [
+      "0x3714e60"
+     ]
+    }
+   },
+   "abci_hash_chains": [
+    [
+     "0x2bb37c0 via code",
+     "0x26a21b0 via code",
+     "0x269a1b0 via code",
+     "0x2b7f5b0 via 0x644b7d0",
+     "0x3d26420 via 0x6478d18",
+     "0x3c5be70 via 0x6477688",
+     "0x3d67830 via 0x647a038",
+     "0x3d265a0 via 0x6478d68",
+     "0x3714e60 via 0x6469148",
+     "0x3ef37b0"
+    ],
+    [
+     "0x548d8c0 via code",
+     "0x4e47350 via code",
+     "0x4e34320 via code",
+     "0x54423c0 via 0x64a8660",
+     "0x3d26420 via 0x6478d18",
+     "0x3c5be70 via 0x6477688",
+     "0x3d67830 via 0x647a038",
+     "0x3d265a0 via 0x6478d68",
+     "0x3714e60 via 0x6469148",
+     "0x3ef37b0"
+    ],
+    [
+     "0x548dad0 via code",
+     "0x4e46090 via code",
+     "0x4e34ce0 via code",
+     "0x54423c0 via 0x64a8660",
+     "0x3d26420 via 0x6478d18",
+     "0x3c5be70 via 0x6477688",
+     "0x3d67830 via 0x647a038",
+     "0x3d265a0 via 0x6478d68",
+     "0x3714e60 via 0x6469148",
+     "0x3ef37b0"
+    ]
+   ],
+   "other_ends": {
+    "node/src/gossip_config.rs": [
+     "0x56467d0"
+    ],
+    "node/src/node.rs": [
+     "0x5444cb0",
+     "0x59ed8f0"
+    ],
+    "base/src/lock_id.rs": [
+     "0x4f21a90"
+    ]
+   },
+   "functions_in_climb": 30
+  },
+  "0x430a290": {
+   "create": "0x430a290",
+   "visit": "0x430a2b0",
+   "descriptors": {
+    "0x6467e58": {
+     "size": 0,
+     "align": 1,
+     "readers": [
+      "0x36581e0",
+      "0x3ef3ab0",
+      "0x3ef3b40",
+      "0x443d130",
+      "0x443d1c0"
+     ]
+    }
+   },
+   "abci_hash_chains": [
+    [
+     "0x2bb37c0 via code",
+     "0x26a21b0 via code",
+     "0x269a1b0 via code",
+     "0x2b7f5b0 via 0x644b438",
+     "0x3d26c30 via 0x6478f70",
+     "0x36581e0 via 0x6467e58",
+     "0x430a2b0"
+    ],
+    [
+     "0x548d8c0 via code",
+     "0x4e47350 via code",
+     "0x4e34320 via code",
+     "0x54423c0 via 0x64a82c8",
+     "0x3d26c30 via 0x6478f70",
+     "0x36581e0 via 0x6467e58",
+     "0x430a2b0"
+    ],
+    [
+     "0x548dad0 via code",
+     "0x4e46090 via code",
+     "0x4e34ce0 via code",
+     "0x54423c0 via 0x64a82c8",
+     "0x3d26c30 via 0x6478f70",
+     "0x36581e0 via 0x6467e58",
+     "0x430a2b0"
+    ]
+   ],
+   "other_ends": {
+    "node/src/gossip_config.rs": [
+     "0x56467d0"
+    ],
+    "node/src/node.rs": [
+     "0x5444cb0",
+     "0x59ed8f0"
+    ],
+    "base/src/lock_id.rs": [
+     "0x4f21a90"
+    ]
+   },
+   "functions_in_climb": 29
+  },
+  "0x4671620": {
+   "create": "0x4671620",
+   "visit": "0x4671640",
+   "descriptors": {
+    "0x6469b48": {
+     "size": 0,
+     "align": 1,
+     "readers": [
+      "0x3714e60"
+     ]
+    }
+   },
+   "abci_hash_chains": [
+    [
+     "0x2bb37c0 via code",
+     "0x26a21b0 via code",
+     "0x269a1b0 via code",
+     "0x2b7f5b0 via 0x644b7d0",
+     "0x3d26420 via 0x6478d18",
+     "0x3c5be70 via 0x6477688",
+     "0x3d67830 via 0x647a038",
+     "0x3d265a0 via 0x6478d68",
+     "0x3714e60 via 0x6469b48",
+     "0x4671640"
+    ],
+    [
+     "0x548d8c0 via code",
+     "0x4e47350 via code",
+     "0x4e34320 via code",
+     "0x54423c0 via 0x64a8660",
+     "0x3d26420 via 0x6478d18",
+     "0x3c5be70 via 0x6477688",
+     "0x3d67830 via 0x647a038",
+     "0x3d265a0 via 0x6478d68",
+     "0x3714e60 via 0x6469b48",
+     "0x4671640"
+    ],
+    [
+     "0x548dad0 via code",
+     "0x4e46090 via code",
+     "0x4e34ce0 via code",
+     "0x54423c0 via 0x64a8660",
+     "0x3d26420 via 0x6478d18",
+     "0x3c5be70 via 0x6477688",
+     "0x3d67830 via 0x647a038",
+     "0x3d265a0 via 0x6478d68",
+     "0x3714e60 via 0x6469b48",
+     "0x4671640"
+    ]
+   ],
+   "other_ends": {
+    "node/src/gossip_config.rs": [
+     "0x56467d0"
+    ],
+    "node/src/node.rs": [
+     "0x5444cb0",
+     "0x59ed8f0"
+    ],
+    "base/src/lock_id.rs": [
+     "0x4f21a90"
+    ]
+   },
+   "functions_in_climb": 30
+  }
+ },
+ "route": {
+  "twins": [
+   "0x29e2cf0",
+   "0x29e3dc0",
+   "0x2a937e0",
+   "0x2a9c440",
+   "0x2a9e050",
+   "0x2ac6550",
+   "0x2c82540",
+   "0x2c892d0",
+   "0x2c8b100",
+   "0x2ca8dc0",
+   "0x2ddc850",
+   "0x2ddea30",
+   "0x38ec5b0",
+   "0x38ec870",
+   "0x38ecfe0",
+   "0x51aefa0",
+   "0x51b2d90",
+   "0x51b3580",
+   "0x51b5bf0",
+   "0x51c8060",
+   "0x5620f90",
+   "0x56253f0",
+   "0x5626c40",
+   "0x5641b60",
+   "0x5a3a690",
+   "0x5a3ff60",
+   "0x5a41be0",
+   "0x5a59f10",
+   "0x5b0a510",
+   "0x5b0d4b0",
+   "0x5b27940"
+  ],
+  "contexts": {
+   "0x2ab4180": [
+    [
+     94,
+     "0x2a9c440"
+    ],
+    [
+     106,
+     "0x2a9e050"
+    ],
+    [
+     852,
+     "0x2a9c440"
+    ],
+    [
+     984,
+     "0x2a9e050"
+    ]
+   ],
+   "0x2c99a40": [
+    [
+     94,
+     "0x2c892d0"
+    ],
+    [
+     106,
+     "0x2c8b100"
+    ],
+    [
+     852,
+     "0x2c892d0"
+    ],
+    [
+     984,
+     "0x2c8b100"
+    ]
+   ],
+   "0x2df9560": [
+    [
+     94,
+     "0x2ddc850"
+    ],
+    [
+     106,
+     "0x2ddea30"
+    ],
+    [
+     852,
+     "0x2ddc850"
+    ],
+    [
+     984,
+     "0x2ddea30"
+    ]
+   ],
+   "0x5a4cad0": [
+    [
+     94,
+     "0x5a3ff60"
+    ],
+    [
+     106,
+     "0x5a41be0"
+    ],
+    [
+     852,
+     "0x5a3ff60"
+    ],
+    [
+     984,
+     "0x5a41be0"
+    ]
+   ]
+  },
+  "callers": [
+   "0x2df9560"
+  ],
+  "callees": [
+   "0x247e4e0",
+   "0x2df9c40"
+  ],
+  "tree_drop_callers": [
+   "0x29e3dc0",
+   "0x2a9e050",
+   "0x2c8b100",
+   "0x2ddea30"
+  ]
+ },
+ "rmp": {
+  "0x25eaba0": {
+   "callers": [
+    "0x26e1980"
+   ],
+   "pointer_slots": [],
+   "strings": [
+    "(",
+    "(\n",
+    ")",
+    ",\n",
+    "InvalidDataWrite",
+    "InvalidMarkerWrite"
+   ]
+  },
+  "0x3d525a0": {
+   "callers": [
+    "0x3713ab0",
+    "0x3915460",
+    "0x3d17ca0",
+    "0x43021e0"
+   ],
+   "pointer_slots": [],
+   "strings": [
+    "(",
+    "(\n",
+    ")",
+    ",\n",
+    "InvalidDataWrite",
+    "InvalidMarkerWrite"
+   ]
+  },
+  "0x57d0ec0": {
+   "callers": [
+    "0x4e00bf0",
+    "0x4ecced0"
+   ],
+   "pointer_slots": [],
+   "strings": [
+    "(",
+    "(\n",
+    ")",
+    ",\n",
+    "InvalidDataWrite",
+    "InvalidMarkerWrite"
+   ]
+  },
+  "users_of_the_two_names": {
+   "InvalidMarkerWrite": [
+    "0x25eaba0",
+    "0x3d525a0",
+    "0x57d0ec0"
+   ],
+   "InvalidDataWrite": [
+    "0x25eaba0",
+    "0x3d525a0",
+    "0x57d0ec0"
+   ]
+  }
+ }
+}

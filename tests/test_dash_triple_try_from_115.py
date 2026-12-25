@@ -3,10 +3,13 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-010-i3912-dash-triple-try-from'
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 spec = importlib.util.spec_from_file_location('dash_triple_try_from', PACKET / 'verify.py')
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
@@ -56,7 +59,7 @@ class DashTripleTryFrom(unittest.TestCase):
             self.assertGreaterEqual(sum(user <= site < self.image.ends[user] for site, _ in sites), 1)
 
     def test_windows_come_from_the_records(self):
-        shard = json.loads(packet.SHARD.read_text())['windows']
+        shard = as_registered(json.loads(packet.SHARD.read_text())['windows'], PACKET.name)
         mine = {w['start']: w for w in shard if w['source']['path'].startswith(packet.REL + '/')}
         self.assertEqual(set(mine), {r['start'] for r in self.records})
         for record in self.records:

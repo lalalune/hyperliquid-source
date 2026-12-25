@@ -37,9 +37,9 @@ class PreludeTests(unittest.TestCase):
 
     def test_selected_ror_permutation_flags_and_domain(self):
         machine = subject.Machine(self.image)
-        machine.flags = [True, True, False, True]
+        machine.flags = [True, True, False, True, True]
         self.assertEqual(machine.shift(1, 0x8000000000000001, 4, 64), 0x1800000000000000)
-        self.assertEqual(machine.flags, [False, True, False, None])
+        self.assertEqual(machine.flags, [False, True, False, None, True])
         for count in (0, 1, 2, 5):
             with self.assertRaisesRegex(ValueError, 'selected ROR64 domain'):
                 machine.shift(1, 1, count, 64)
@@ -130,7 +130,7 @@ class PinnedCaseAndOperandTests(unittest.TestCase):
                                   else subject.cpu.Image(
                                       subject.TARGET.read_bytes()))
         machine.case = subject.CASES[0]
-        machine.flags = [True, True, False, True]
+        machine.flags = [True, True, False, True, True]
         self.assertEqual(
             machine.shift(1, 0x8000000000000001, 4, 64),
             0x1800000000000000)
@@ -144,9 +144,9 @@ class PinnedCaseAndOperandTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'ROR64 domain'):
                 machine.shift(*args)
         machine.flags = [True]
-        with self.assertRaisesRegex(ValueError, 'exact 4-list'):
+        with self.assertRaisesRegex(ValueError, 'exact 5-list'):
             machine.shift(1, 1, 3, 64)
-        machine.flags = [True, True, False, True]
+        machine.flags = [True, True, False, True, True]
         for args in ((True, 8), (subject.OUT, True),
                      (subject.OUT, 0), (subject.OUT, -8)):
             with self.assertRaisesRegex(ValueError, 'prelude fields'):

@@ -1,0 +1,13 @@
+# RE-009-node115-owned-dir-lifetime with the parking_lot of src/net-utils.
+[package]
+name = "dir-lifetime"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "../../../../RE-009-node115-owned-dir-lifetime/registry.rs"
+
+[dependencies]
+parking_lot = { path = "../../../../../../src/net-utils/vendor/parking_lot-0.12.3" }

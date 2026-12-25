@@ -12,18 +12,28 @@ the columns are those of `RE-009-node115-storage-4of4-dec24-identity-ledger`, wh
 
 | Pillar | Result |
 | --- | --- |
-| Functions | 245, 149,916 bytes; each is one complete FDE |
-| Code | 85 registered bodies equal #115 in every byte; 102 more are equal once placed (raw-equal waves 1 to 8); **58 open** |
-| Unwind | 238 records called equal by an unwind packet, digest recomputed here from #115; **7 without such a row** |
-| Direct branches out | 940, each to an FDE start or the PLT |
-| Data references | 915, of which 877 are inside a registered data window; **33 addresses have none** |
+| Functions | 238, 148,917 bytes; each is one complete FDE |
+| Code | all 238 registered bodies equal #115 in every byte; the last five were filled by commit d11e877685 |
+| Unwind | 238 of 238 records called equal by an unwind packet, digest recomputed here from #115 |
+| Direct branches out | 907, each to an FDE start or the PLT |
+| Data references | 909, of which 907 are inside a registered data window; **1 address has none** |
 
 ## What stays open
 
-- **Code.** The 58 rows with `open` match only with their relocation fields masked.
-- **Unwind.** 0x2d4e520, 0x476f4a0, 0x476f710, 0x476f920 and 0x476fb90 have no equal record. 0x477dea0 and 0x4784130 are
-  called equal in the README of their own packets, but in no table, so they are not counted.
-- **Data.** [unregistered.txt](unregistered.txt) lists the 33 addresses. No harness built so far gives them.
+- **How the code is equal.** Most bodies were filled by
+  [transport-relocations-final](../RE-012-i3911-transport-relocations-final/README.md), which read 1,633 fields from #115 and
+  predicted 93. "Equal in every byte" is therefore not the same as "placed without reading" here. The raw-equal waves and
+  read-fields waves [1](../RE-006-node115-transport-4of4-dec24-read-fields-wave1/README.md) and
+  [2](../RE-006-node115-transport-4of4-dec24-read-fields-wave2/README.md) are the blind part. **295 fields are still only read**; the last two also
+  have 46 fields where the blind value was wrong.
+- **How a body was built.** The ledger compares bytes, not builds. 16 of the 238 bodies come from an edited library, an added
+  compiler pass or a library release that #115 contradicts; [the identity closure](../RE-012-i3911-transport-identity-closure/README.md) names them.
+- **Data.** [unregistered.txt](unregistered.txt) lists 0x64c6ef8, the vtable of tokio's parker. It holds only pointers, so no data
+  window can cover it; [data wave 8](../RE-006-node115-transport-4of4-dec24-data-wave8/README.md) rebuilds it and compares its entries.
+- **Denominator.** 238 is also the count of the [list decided from the binary](../RE-012-i3911-transport-binary-inventory/README.md) and of
+  `research/progress.json`. This table had 246 rows until the owner moves of commit bc4b651261 (2026-12-25): ten file reader and writer
+  closures left transport (0x15041b0, 0x1504280, 0x1505980, 0x17409d0, 0x26a4020, 0x26a40c0, 0x26a4140, 0x422eac0, 0x422ecc0, 0x50df4c0),
+  and 0x2b698f0 and 0x480c6f0, whose tag and owner were wrong, joined it.
 - The ledger checks where a direct branch goes, not that the function there is the right one. Indirect calls are not
   followed.
 

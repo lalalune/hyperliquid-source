@@ -112,6 +112,14 @@ def sections(data):
         raise ValueError("Expected ELF64 little-endian input")
     shoff = struct.unpack_from("<Q", data, 40)[0]
     entsize, count, names_index = struct.unpack_from("<HHH", data, 58)
+    if shoff and (count == 0 or names_index == 0xffff):
+        if entsize < 64 or shoff + entsize > len(data):
+            raise ValueError('Invalid or unsupported ELF section table')
+        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = struct.unpack_from('<IIQQQQIIQQ', data, shoff)
+        if count == 0:
+            count = _sh0_size
+        if names_index == 0xffff:
+            names_index = _sh0_link
     if entsize < 64 or not count or names_index >= count \
             or shoff + entsize * count > len(data):
         raise ValueError("Invalid or unsupported ELF section table")
@@ -122,10 +130,19 @@ def sections(data):
         if typ != 8 and off + size > len(data):
             raise ValueError("Section outside file")
         raw.append((name, typ, flags, addr, off, size))
+    names_typ = raw[names_index][1]
     names_off = raw[names_index][4]
+    names_size = raw[names_index][5]
+    if names_typ == 8 or names_off + names_size > len(data):
+        raise ValueError("Invalid ELF section name table")
+    names_end = names_off + names_size
     result = []
     for name, typ, flags, addr, off, size in raw:
-        end = data.index(b"\x00", names_off + name)
+        if name >= names_size:
+            raise ValueError(f"Section name offset {name} outside .shstrtab")
+        end = data.find(b"\x00", names_off + name, names_end)
+        if end < 0:
+            raise ValueError("Unterminated section name in .shstrtab")
         result.append({
             "name": data[names_off + name:end].decode(),
             "type": typ, "flags": flags, "address": addr,

@@ -141,7 +141,7 @@ ENTRY_CALLERS = [0x2ae41e0, 0x2cde430]
 
 def read_va(data, va, size):
     hits = [s for s in sections(data)
-            if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
+            if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = hits[0]['offset'] + va - hits[0]['address']

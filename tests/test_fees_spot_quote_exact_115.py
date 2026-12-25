@@ -1,5 +1,6 @@
 """RE-004 #3913: the rebuilt spot quote 0x3c16680 against node #115."""
 import hashlib
+import sys
 import json
 import unittest
 from pathlib import Path
@@ -22,6 +23,9 @@ def differences(body, fields, target):
         at = r['offset']
         placed[at:at + 4] = (r['destination'] + r['addend'] - START - at).to_bytes(4, 'little', signed=True)
     return [i for i, (a, b) in enumerate(zip(placed, target, strict=True)) if a != b]
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from replaced_rows import unfilled  # noqa: E402
 
 
 class SpotQuote(unittest.TestCase):
@@ -68,7 +72,7 @@ class SpotQuote(unittest.TestCase):
 
     def test_registered_once_without_mismatch(self):
         shard = json.loads((ROOT / 'research/byte-windows/fp-fees.json').read_bytes())
-        row, = [w for w in shard['windows'] if w['start'] < START + SIZE and START < w['end']]
+        row, = [unfilled(w) for w in shard['windows'] if w['start'] < START + SIZE and START < w['end']]
         self.assertEqual(row['id'], WINDOW)
         self.assertNotIn('comparison_mode', row)
         self.assertEqual(row['source']['body_sha256'], sha(self.body))

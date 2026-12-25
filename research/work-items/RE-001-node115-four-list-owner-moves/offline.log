@@ -1,0 +1,13 @@
+$ python3 -B research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py --check
+ok    extents, own type names, callers and holders of 1485 rows and 20 types are as in #115 
+note  1247 of 1323 moves go to the owner of the type that the function names (934 by derive text, 34 by bare name) or that its nearest type-naming callers name (279); the others rest on the ruling or packet in their row
+ok    1323 moves are in the registry 
+ok    no function is in two of the four lists, and each list holds every function registered under its component 
+ok    #115 names the type ActionDelayer but no file action_delayer.rs
+ok    control: without its derive text 0x180de20 fails
+ok    control: with SubBuilder given back to fees 0x180de20 fails
+ok    control: a changed extent fails
+ok    control: a CStaking reader that also reads UsdcRouting changes its holders
+ok    control: a moved function that fees still counts is noticed
+ok    control: a registry row put back to its old owner is noticed
+ok    control: a function missing from its list is noticed

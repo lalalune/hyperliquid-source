@@ -1,0 +1,11 @@
+thiserror-impl2	thiserror-impl	2.0.9		host	build	obj	proc	thiserror_impl	proc-macro2,quote,syn2
+thiserror2-cb	thiserror	2.0.9	default,std	host	build	obj	cb	build-script-build	
+thiserror2-run	thiserror	2.0.9	default,std	run	run	obj	cb	build-script-build	thiserror2-cb
+thiserror2	thiserror	2.0.9	default,std	rel	build	bc	lib	thiserror	thiserror-impl2,thiserror2-run
+http1	http	1.1.0	default,std	rel	build	bc	lib	http	bytes,fnv,itoa
+jsonrpsee-types	jsonrpsee-types	0.26.0		rel	build	bc	lib	jsonrpsee_types	http1,serde,serde_json,thiserror2
+serde_path_to_error	serde_path_to_error	0.1.16		rel	build	bc	lib	serde_path_to_error	itoa,serde
+socket2-04	socket2	0.4.10		rel	build	bc	lib	socket2	libc
+hyper-fork	hyper	0.14.16@z_forks/hyper-fork	client,default,full,h2,http1,http2,runtime,server,socket2,stream,tcp	rel	build	bc	lib	hyper	bytes,futures-channel,futures-core,futures-util,h2,http,http-body,httparse,httpdate,itoa,pin-project-lite,socket2-04,tokio,tower-service,tracing,want
+tokio-native-tls	tokio-native-tls	0.3.1		rel	build	bc	lib	tokio_native_tls	native-tls,tokio
+hyper-tls-fork	hyper-tls	0.5.0@z_forks/hyper-tls-fork		rel	build	bc	lib	hyper_tls	bytes,hyper-fork,native-tls,tokio,tokio-native-tls

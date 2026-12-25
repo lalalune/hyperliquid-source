@@ -79,11 +79,28 @@ class Image:
         self.text = next(s for s in self.secs if s["name"] == ".text")
 
     def import_name(self, slot):
-        dynsym = next(s for s in self.secs if s["name"] == ".dynsym")
-        dynstr = next(s for s in self.secs if s["name"] == ".dynstr")
-        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * self.imports[slot])[0]
-        end = self.data.index(b"\0", dynstr["offset"] + name_off)
-        return self.data[dynstr["offset"] + name_off:end].decode("ascii")
+        ds_idx = next((i for i, s in enumerate(self.secs) if s["name"] == ".dynsym"), None)
+        if ds_idx is None:
+            raise ValueError("missing .dynsym section")
+        dynsym = self.secs[ds_idx]
+        sym_idx = self.imports[slot]
+        if sym_idx < 0 or (sym_idx + 1) * 24 > dynsym["size"]:
+            raise ValueError(f"dynsym index {sym_idx} out of range")
+        shoff = struct.unpack_from("<Q", self.data, 40)[0]
+        entsize = struct.unpack_from("<H", self.data, 58)[0]
+        sh_link = struct.unpack_from("<I", self.data, shoff + ds_idx * entsize + 40)[0]
+        if sh_link >= len(self.secs) or self.secs[sh_link]["type"] != 3:
+            raise ValueError(f"invalid .dynsym sh_link {sh_link}")
+        st = self.secs[sh_link]
+        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * sym_idx)[0]
+        if name_off >= st["size"]:
+            raise ValueError(f"dynsym name offset {name_off} outside string table")
+        start = st["offset"] + name_off
+        limit = st["offset"] + st["size"]
+        end = self.data.find(b"\0", start, limit)
+        if end < 0:
+            raise ValueError("unterminated dynamic symbol name in string table")
+        return self.data[start:end].decode("ascii")
 
     def section_of(self, va):
         for addr, off, size, name in self.mapped:
@@ -492,15 +509,15 @@ class Machine:
             return not (less or self.zf)
         fail(f"unsupported condition {code} at {va:#x}")
 
-    def push(self, value):
+    def push(self, value, size=8):
         _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
-        self.regs[4] = (self.regs[4] - 8) & M64
-        self.store(self.regs[4], 8, value)
+        self.regs[4] = (self.regs[4] - size) & M64
+        self.store(self.regs[4], size, value)
 
-    def pop(self):
+    def pop(self, size=8):
         _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
-        value = self.load(self.regs[4], 8)
-        self.regs[4] = (self.regs[4] + 8) & M64
+        value = self.load(self.regs[4], size)
+        self.regs[4] = (self.regs[4] + size) & M64
         return value
 
     def transfer(self, target, call, va):
@@ -531,12 +548,28 @@ class Machine:
         f = self.fetch(va)
         op, size, nxt = f["op"], f["size"], (va + f["len"]) & M64
         if 0x50 <= op <= 0x57:
-            self.push(self.regs[f["r"]])
+            # Operand size is 16 with 66 and no REX.W, else 64 (never 32 in
+            # 64-bit mode); push rsp stores the value from before the decrement.
+            if size == 16:
+                self.push(self.regs[f["r"]] & 0xFFFF, 2)
+            else:
+                self.push(self.regs[f["r"]])
         elif 0x58 <= op <= 0x5f:
-            self.regs[f["r"]] = self.pop()
+            if size == 16:
+                # pop r16 preserves bits 63:16; the increment lands first,
+                # so pop sp keeps the incremented upper bits.
+                self.set_reg(f["r"], 16, self.pop(2), f)
+            else:
+                self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
             return self.pop()
-        elif op == 0x90 or op == 0x0f1f or (op == 0x0f1e and f["rep"]):
+        elif op == 0x90:
+            if f["rex"] & 1:
+                a = self.reg(0, size, f)
+                b = self.reg(8, size, f)
+                self.set_reg(0, size, b, f)
+                self.set_reg(8, size, a, f)
+        elif op == 0x0f1f or (op == 0x0f1e and f["rep"]):
             pass
         elif op in (0x01, 0x09, 0x21, 0x29, 0x31, 0x39, 0x85, 0x89):
             a, b = self.get(f["rm"], size, f, va), self.reg(f["reg"], size, f)
@@ -610,10 +643,11 @@ class Machine:
             a, b = self.reg(f["reg"], size, f), self.get(f["rm"], size, f, va)
             self.set_reg(f["reg"], size, self.flags_sbb(a, b, size), f)
         elif op == 0x63:
-            if size != 64:
-                fail("movsxd without REX.W")
-            v = self.get(f["rm"], 32, f, va)
-            self.set_reg(f["reg"], 64, v - (1 << 32) if v >> 31 else v, f)
+            if size == 64:
+                v = self.get(f["rm"], 32, f, va)
+                self.set_reg(f["reg"], 64, v - (1 << 32) if v >> 31 else v, f)
+            else:
+                self.set_reg(f["reg"], size, self.get(f["rm"], size, f, va), f)
         elif 0x0f90 <= op <= 0x0f9f:
             self.put(f["rm"], 8, 1 if self.cond(op & 15, va) else 0, f, va)
         elif op == 0xc6:
@@ -629,7 +663,9 @@ class Machine:
         elif op == 0xa9:
             self.flags_logic(self.regs[0] & f["imm"] & ((1 << size) - 1), size)
         elif 0xb8 <= op <= 0xbf:
-            self.set_reg(f["r"], 64 if f["rex"] & 8 else 32, f["imm"], f)
+            # 66 B8-BF is mov r16, imm16: bits 63:16 are preserved, unlike
+            # the 32-bit form which zero-extends (size is 16/32/64 here).
+            self.set_reg(f["r"], size, f["imm"], f)
         elif op == 0xc7:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
@@ -708,7 +744,8 @@ class Machine:
                 self.cf = cf
                 self.put(f["rm"], size, res, f, va)
             elif kind == 6:
-                self.push(self.get(f["rm"], 64, f, va))
+                push_size = 16 if size == 16 else 64
+                self.push(self.get(f["rm"], push_size, f, va), push_size // 8)
             elif kind in (2, 4):
                 target = self.get(f["rm"], 64, f, va)
                 nxt2 = self.transfer(target, kind == 2, nxt)
@@ -816,7 +853,15 @@ class Machine:
                 self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
-            value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            if rm[0] == "r":
+                value = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                # movaps/movapd (0f 28) fault on a misaligned m128,
+                # like the movaps store below; movups (0f 10) does not.
+                if op == 0x0f28 and at % 16:
+                    fail(f"movaps from unaligned {at:#x} at {va:#x}")
+                value = self.load(at, 16)
             self.xmm[f["reg"]] = value
         elif op in (0x0f11, 0x0f29):
             rm = f["rm"]

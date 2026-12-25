@@ -1,0 +1,13 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+dirs = { path = "../dirs" }
+tikv-jemallocator = "=0.6.0"
+
+[features]
+neg_reference = ["dirs/neg_reference"]

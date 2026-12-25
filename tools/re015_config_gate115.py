@@ -72,10 +72,12 @@ def decode(body, base):
             imm=1 if op<0xb8 else width//8
         elif op in (0xa8,0xa9):
             row['kind']='test'; row['reg']='rax'; row['width']=8 if op==0xa8 else width; imm=1 if op==0xa8 else (2 if width==16 else 4)
+            signed=op==0xa9 and width==64  # imm32 is sign-extended to 64 bits, as for 81 /n and f7 /0
         elif op in (0x04,0x05,0x0c,0x0d,0x24,0x25,0x2c,0x2d,0x34,0x35,0x3c,0x3d):
             row['kind']={0:'add',8:'or',0x20:'and',0x28:'sub',0x30:'xor',0x38:'cmp'}[op&0xf8]
             row['reg']='rax';row['width']=8 if op&1==0 else width
             imm=1 if op&1==0 else (2 if width==16 else 4)
+            signed=op&1==1 and width==64
         elif op==0x0f:
             op2=take(1)[0];row['opcode2']=op2
             if 0x80<=op2<=0x8f:
@@ -255,9 +257,23 @@ class Image:
     def dyn_symbol(self, slot):
         entry = self.rela().get(slot)
         require(entry is not None and entry[1] == 6 and entry[2] != 0, 'missing dynamic symbol')
-        sym, strings = self.byname.get('.dynsym'), self.byname.get('.dynstr')
-        require(sym is not None and strings is not None and sym['type'] != 8 and
-                strings['type'] != 8 and sym['size'] % 24 == 0, 'invalid dynamic tables')
+        sym = self.byname.get('.dynsym')
+        require(sym is not None and sym['type'] != 8 and sym['size'] % 24 == 0, 'invalid dynamic tables')
+        if len(self.data) >= 64 and bytes(self.data[:4]) == b'\x7fELF':
+            _ds_idx = next((_i for _i, _s in enumerate(self.secs) if _s is sym or (_s['name'] == '.dynsym' and _s['offset'] == sym['offset'])), None)
+            if _ds_idx is None:
+                raise EvidenceError('missing .dynsym section index')
+            _shoff = struct.unpack_from('<Q', self.data, 40)[0]
+            _entsize = struct.unpack_from('<H', self.data, 58)[0]
+            if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(self.data):
+                raise EvidenceError('invalid ELF section header table')
+            _sh_link = struct.unpack_from('<I', self.data, _shoff + _ds_idx * _entsize + 40)[0]
+            if _sh_link >= len(self.secs) or self.secs[_sh_link]['type'] != 3:
+                raise EvidenceError(f'invalid .dynsym sh_link {_sh_link}')
+            strings = self.secs[_sh_link]
+        else:
+            strings = self.byname.get('.dynstr')
+        require(strings is not None and strings['type'] != 8, 'invalid dynamic tables')
         index = entry[2]
         require(index * 24 + 24 <= sym['size'], 'dynamic symbol outside table')
         pos = sym['offset'] + index * 24

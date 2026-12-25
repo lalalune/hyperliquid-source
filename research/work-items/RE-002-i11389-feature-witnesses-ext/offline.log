@@ -1,0 +1,39 @@
+# Offline verification log for RE-002-i11389-feature-witnesses-ext
+# Target: artifacts/node/115/hl-node
+# Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# Base commit: f43b8e0f155e79b93246d2d70e0be46107c4bdb0
+# Python: Python 3.12.3
+# Capstone: 5.0.7
+
+$ python3 -B research/work-items/RE-002-i11389-feature-witnesses-ext/probe.py --check --controls
+OK: 23 feature witnesses reproduced from a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+control rejected: clap vec_map stride tamper (0x2e00b48) -> 0x2e00b30 missing VecMap<PosBuilder> 0x1b0-byte contiguous stride free
+control rejected: clap wrap_help 0x78 imm tamper (0x164638c) -> 0x1646385 missing constant-120 (0x78) term_width clamp
+control rejected: rocksdb CheckCompressionSupported cmp al,6 tamper (0x5d8dd13) -> 0x5d8dd00 CheckCompressionSupported switch sequence mismatch
+control rejected: const-hex decode_avx2 vpbroadcastw tamper (0x167ac11) -> 0x167ac00 missing AVX2 vpbroadcastw sequence: ['push', 'push', 'push', 'push', 'cmp', 'jb']
+
+$ cat research/work-items/RE-002-i11389-feature-witnesses-ext/features.tsv
+crate	feature	state	witness
+clap 2.34.0	vec_map	on	0x2e00b30 drop_in_place<vec_map::VecMap<clap::args::arg_builder::positional::PosBuilder>> frees contiguous stride 0x1b0 (imul rsi, rax, 0x1b0) and is called directly from 0x2e10c5c, 0x2e10e02 (without feature vec_map, clap 2.34.0 aliases VecMap to BTreeMap)
+clap 2.34.0	wrap_help	off	Help::_write_parser_help 0x16462d0 (+0xb5..+0xda) clamps term_width directly to 0x78 (120) via cmp rdx,0x78 / mov ecx,0x78 / cmovb / cmove; 0 calls to GOT ioctl 0x64e89d8 in clap 0x1636000..0x166b000 and term_size string x0 (wrap_help calls term_size::dimensions_stdout via ioctl)
+clap 2.34.0	yaml	off (inference)	strings yaml_rust x0, YamlLoader x0, from_yaml x0 (absence-only inference; yaml feature adds yaml-rust)
+rocksdb 0.21.0	snappy	on	rocksdb::CheckCompressionSupported 0x5d8dcc0 (+0x40..+0x54) accepts enum 1 (kSnappyCompression) via cmp al,6 / jne 0x5d8de38 loop-continue; only enum 6 (kXpressCompression) falls through to 0x965df8 " is not linked with the binary."
+rocksdb 0.21.0	zlib	on	rocksdb::CheckCompressionSupported 0x5d8dcc0 (+0x40..+0x54) accepts enum 2 (kZlibCompression) via cmp al,6 / jne 0x5d8de38 loop-continue; only enum 6 (kXpressCompression) falls through to 0x965df8 " is not linked with the binary."
+rocksdb 0.21.0	bzip2	on	rocksdb::CheckCompressionSupported 0x5d8dcc0 (+0x40..+0x54) accepts enum 3 (kBZip2Compression) via cmp al,6 / jne 0x5d8de38 loop-continue; only enum 6 (kXpressCompression) falls through to 0x965df8 " is not linked with the binary."
+rocksdb 0.21.0	lz4	on	rocksdb::CheckCompressionSupported 0x5d8dcc0 (+0x40..+0x54) accepts enum 4/5 (kLZ4Compression/kLZ4HCCompression) via cmp al,6 / jne 0x5d8de38 loop-continue; only enum 6 (kXpressCompression) falls through to 0x965df8 " is not linked with the binary."
+rocksdb 0.21.0	zstd	on	rocksdb::CheckCompressionSupported 0x5d8dcc0 branches cmp al,7 / je 0x5d8de20 (calls ZSTD_versionNumber 0x620dd50, cmp eax,0x31f) and cmp al,0x40 (kZSTDNotFinalCompression) instead of 0x965df8 " is not linked with the binary."
+tokio 1.53.1	rt	on	.rela.dyn R_X86_64_RELATIVE Location(s) tokio/src/runtime/scheduler/current_thread/mod.rs@0x6401950, tokio/src/runtime/builder.rs@0x64c6b10 (current_thread runtime module gated by feature rt)
+tokio 1.53.1	rt-multi-thread	on	.rela.dyn R_X86_64_RELATIVE Location(s) tokio/src/runtime/scheduler/multi_thread/worker.rs@0x642fc38, tokio/src/runtime/context/runtime_mt.rs@0x6444230 (multi_thread scheduler gated by feature rt-multi-thread)
+tokio 1.53.1	net	on	.rela.dyn R_X86_64_RELATIVE Location(s) tokio/src/net/tcp/listener.rs@0x64493a8, tokio/src/net/tcp/stream.rs@0x6400048 (TCP network module gated by feature net)
+tokio 1.53.1	time	on	.rela.dyn R_X86_64_RELATIVE Location(s) tokio/src/time/sleep.rs@0x64c6660, tokio/src/runtime/time/wheel/mod.rs@0x64c69a0 (timer wheel and sleep gated by feature time)
+tokio 1.53.1	process	on	.rela.dyn R_X86_64_RELATIVE Location(s) tokio/src/process/unix/orphan.rs@0x64c6498 (unix process module gated by feature process)
+tokio 1.53.1	signal	on	.rela.dyn R_X86_64_RELATIVE Location(s) tokio/src/signal/unix.rs@0x64c5700, tokio/src/runtime/signal/mod.rs@0x64c5f80 (unix signal driver gated by feature signal)
+tokio 1.53.1	io-util	on	.rela.dyn R_X86_64_RELATIVE Location(s) tokio/src/io/util/write_all.rs@0x6400e48 (AsyncWriteExt::write_all gated by feature io-util)
+tokio 1.53.1	sync	on	.rela.dyn R_X86_64_RELATIVE Location(s) tokio/src/sync/batch_semaphore.rs@0x64c5bd8, tokio/src/sync/broadcast.rs@0x64b68f8, tokio/src/sync/oneshot.rs@0x6402240 (sync primitives gated by feature sync)
+blake3 1.7.0	pure	off	.rela.dyn R_X86_64_RELATIVE Location(s) blake3/src/ffi_sse2.rs@0x6403760, blake3/src/ffi_sse41.rs@0x6403790, blake3/src/ffi_avx2.rs@0x6403730, blake3/src/ffi_avx512.rs@0x64037c0 (C/asm SIMD FFI modules disabled when feature pure is on)
+const-hex 1.14.0/1.14.1	force-generic	off	const_hex::arch::x86::decode_avx2 0x167ac00 executes 3x AVX2 vpbroadcastw ymm0..2 (x86 SIMD module is compiled out under cfg(feature="force-generic"))
+hyper 0.14.x	http1	on	.rela.dyn R_X86_64_RELATIVE Location(s) hyper/src/proto/h1/conn.rs@0x6448418, hyper/src/proto/h1/encode.rs@0x644ebc8 (HTTP/1 protocol gated by feature http1)
+hyper 0.14.x	http2	on	.rela.dyn R_X86_64_RELATIVE Location(s) hyper/src/proto/h2/mod.rs@0x6445288, hyper/src/proto/h2/server.rs@0x6445d48 (HTTP/2 protocol gated by feature http2)
+hyper 0.14.x	server	on	.rela.dyn R_X86_64_RELATIVE Location(s) hyper/src/server/conn.rs@0x64462d0, hyper/src/server/tcp.rs@0x64569a8 (HTTP server module gated by feature server)
+axum 0.6.20	json	on	.rela.dyn R_X86_64_RELATIVE Location(s) axum/src/json.rs@0x6453170 (Json extractor/response gated by feature json)
+axum 0.6.20	tokio	on	.rela.dyn R_X86_64_RELATIVE Location(s) axum/src/extract/connect_info.rs@0x64411f8 (ConnectInfo module gated by feature tokio)

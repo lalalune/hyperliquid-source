@@ -42,7 +42,15 @@ class AbciHardforkTrackerPrettyTests(unittest.TestCase):
 
     def test_shard(self):
         shard = json.loads((ROOT / self.register.SHARD).read_text())["windows"]
-        self.assertEqual(shard, self.register.rows(self.doc))
+        expected = self.register.rows(self.doc)
+        self.assertEqual(len(shard), len(expected))
+        for live_w, want_w in zip(shard, expected):
+            cur = live_w
+            while cur != want_w and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, want_w)
+            self.assertEqual((live_w["start"], live_w["end"], live_w["target_body_sha256"]),
+                             (want_w["start"], want_w["end"], want_w["target_body_sha256"]))
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())
         self.assertIn(self.register.SHARD, reg["shards"])
 

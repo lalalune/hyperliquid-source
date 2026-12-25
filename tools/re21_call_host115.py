@@ -286,7 +286,7 @@ def mapping(secs, va, length, *, executable=False):
     # (size=True reads one byte) the caller never named as ints.
     if type(va) is not int or type(length) is not int or va < 0 or length <= 0:
         raise ValueError("invalid address or length")
-    matches = [s for s in secs if s["type"] != 8 and s["size"] and
+    matches = [s for s in secs if s["type"] != 8 and (s.get("flags", 2) & 2) and s["size"] and
                (not executable or s["flags"] & 4) and s["address"] <= va and
                va + length <= s["address"] + s["size"]]
     if len(matches) != 1:
@@ -324,7 +324,7 @@ def relative_relocations(data, secs, wanted):
 def symbol_relocation(data, secs, slot):
     """Read one ELF64 GLOB_DAT relocation and its dynamic-symbol name."""
     wanted = {}
-    for name, section_type in ((".rela.dyn", 4), (".dynsym", 11), (".dynstr", 3)):
+    for name, section_type in ((".rela.dyn", 4), (".dynsym", 11)):
         matches = [s for s in secs if s["name"] == name and s["type"] == section_type]
         if len(matches) != 1:
             raise ValueError("missing or ambiguous dynamic section")
@@ -332,7 +332,26 @@ def symbol_relocation(data, secs, slot):
         if sec["offset"] < 0 or sec["offset"] + sec["size"] > len(data):
             raise ValueError("dynamic section exceeds input")
         wanted[name] = sec
-    rela, sym, strings = (wanted[x] for x in (".rela.dyn", ".dynsym", ".dynstr"))
+    rela, sym = wanted[".rela.dyn"], wanted[".dynsym"]
+    if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(secs) if _s is sym or (_s['name'] == '.dynsym' and _s['offset'] == sym['offset'])), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', data, 40)[0]
+        _entsize = struct.unpack_from('<H', data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        strings = secs[_sh_link]
+    else:
+        matches = [s for s in secs if s["name"] == ".dynstr" and s["type"] == 3]
+        if len(matches) != 1:
+            raise ValueError("missing or ambiguous dynamic section")
+        strings = matches[0]
+    if strings["offset"] < 0 or strings["offset"] + strings["size"] > len(data):
+        raise ValueError("dynamic section exceeds input")
     if rela["size"] % 24 or sym["size"] % 24:
         raise ValueError("malformed dynamic records")
     hits = []

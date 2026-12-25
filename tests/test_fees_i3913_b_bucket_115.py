@@ -14,6 +14,9 @@ import byte_progress  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-004-i3913-b-bucket"
 V = runpy.run_path(str(PACKET / "verify.py"))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from replaced_rows import unfilled  # noqa: E402
+
 
 class BucketTests(unittest.TestCase):
     @classmethod
@@ -35,7 +38,7 @@ class BucketTests(unittest.TestCase):
         subprocess.run([sys.executable, "-B", PACKET / "verify.py"], cwd=ROOT, check=True)
         index = byte_progress.load_registry(ROOT)
         # The owned-RMP packet already canonically covers this interval; a second row would overlap it.
-        w, = [w for w in index["windows"] if w.get("target") == "node115"
+        w, = [unfilled(w) for w in index["windows"] if w.get("target") == "node115"
               and w["start"] <= 0x549A720 and 0x549AC06 <= w["end"]]
         self.assertEqual((w["id"], w["start"], w["end"], w["component"]),
                          ("node115-fees-user-fee-bucket-owned-rmp-549a720", 0x549A720, 0x549AC06, "fees"))

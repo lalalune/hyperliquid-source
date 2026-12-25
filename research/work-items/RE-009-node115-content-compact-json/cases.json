@@ -1,0 +1,117 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "flags": [
+    "--cfg",
+    "w1",
+    "--cfg",
+    "w2",
+    "--cfg",
+    "w3",
+    "--cfg",
+    "file",
+    "--cfg",
+    "filepretty",
+    "--cfg",
+    "more1",
+    "--cfg",
+    "msgpack",
+    "--cfg",
+    "raw",
+    "--cfg",
+    "reserve",
+    "--cfg",
+    "text",
+    "--cfg",
+    "value"
+   ]
+  },
+  "list": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3,
+   "flags": [
+    "--cfg",
+    "w1",
+    "--cfg",
+    "w2",
+    "--cfg",
+    "w3",
+    "--cfg",
+    "filepretty",
+    "--cfg",
+    "grow",
+    "--cfg",
+    "more1",
+    "--cfg",
+    "more2",
+    "--cfg",
+    "more3",
+    "--cfg",
+    "msgpack",
+    "--cfg",
+    "msgpack2",
+    "--cfg",
+    "raw",
+    "--cfg",
+    "reserve",
+    "--cfg",
+    "text",
+    "--cfg",
+    "text2",
+    "--cfg",
+    "value"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Compact JSON writer of serde's buffered content",
+  "issues": "#3923, #11389",
+  "notes": "### What the functions are\n\n* 0x26040b0 (8,984 bytes): `Content::serialize` of serde's private buffer for internally tagged enums, for the compact serde_json writer over `&mut Vec<u8>`. It writes one buffered value: 28 kinds selected by the tag byte, numbers through itoa and zmij, strings through the escape helper, nested values by calling itself (14 sites), and the raw-value marker `$serde_json::private::RawValue`. Its callers in the node are the two serializers 0x25c4aa0 and 0x25cd230 that end a buffered tuple or struct variant of an action. A second copy, 0x5109b40 (RE-005-content-5109b40), writes the byte array through a separate function (0x50a3740); here that loop is inlined. The two copies also differ in tail merging: three arms that jump to the shared call of `Vec<u8>::extend_from_slice` at +0x51 here have their own call there (at +0x4a5, +0xd8c and +0x1045; 13 call sites against 10), and the common epilogue is placed elsewhere (return at +0x5e5 here, +0x1c5a there).\n* 0x531bff0 (616 bytes): `Vec<T>::serialize` for the MessagePack writer over the fallible byte buffer. It writes the array length, or buffers the elements when the length is unknown, and calls the element writer 0x531e200 (3,449 bytes, still open) at two sites. Its callers are the writer of the `resps` enum of the replica message (0x4d6d450) and the hash helper 0x4e36af0. The element type of the harness, `Deploy`, is only an example of the same size.\n\n### Observed and inferred\n\nObserved: bytes, call targets, constants, the 17-byte error text \"expected RawValue\" for a raw-value field whose buffered value is not a string (+0x1f7f, sent to `Error::custom` 0x2e322d0); a field with another name gives a syntax error (code 0xa) through 0x5c54800 (+0x1f9e). Inferred: nothing about the action types; the records in `wire/` are examples that make the compiler produce the generic code.\n\n### What decided the match\n\n* `Vec<u8>::extend_from_slice` (0x2317660) must be in another codegen unit than the writer. Then the two stores of `true` and `false` share one call, as in the node. The filler `Weight for Vec<Mark>` (a method goes into the unit of its self type, here `alloc::vec`) keeps that unit apart.\n* zmij is built in one unit, so its writer is inlined into `write_to_zmij_buffer` and the node's call to that wrapper stays. With an explicit 16 units the wrapper is inlined into the caller instead.\n\n### Build devices\n\nThe filler above (cfg `w1`, `w2`, `w3`), extra record types and formats behind `cfg` names, 2 units for 0x26040b0 and 3 for 0x531bff0, one unit for zmij. The set of names was found by a search; none of it is a claim about the node.\n"
+ },
+ "bindings": {
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VechE17extend_from_sliceCs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$": "0x2317660",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_ZN4itoa55_\\$LT\\$impl\\$u20\\$itoa\\.\\.private\\.\\.Sealed\\$u20\\$for\\$u20\\$u32\\$GT\\$5write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x25fb8f0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN4itoa55_\\$LT\\$impl\\$u20\\$itoa\\.\\.private\\.\\.Sealed\\$u20\\$for\\$u20\\$u64\\$GT\\$5write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x25fba40",
+  "^_ZN4itoa55_\\$LT\\$impl\\$u20\\$itoa\\.\\.private\\.\\.Sealed\\$u20\\$for\\$u20\\$i32\\$GT\\$5write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x25fb620",
+  "^_ZN4itoa55_\\$LT\\$impl\\$u20\\$itoa\\.\\.private\\.\\.Sealed\\$u20\\$for\\$u20\\$i64\\$GT\\$5write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x25fb780",
+  "^_ZN45_\\$LT\\$f32\\$u20\\$as\\$u20\\$zmij\\.\\.private\\.\\.Sealed\\$GT\\$20write_to_zmij_buffer17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5d0e0a0",
+  "^_ZN45_\\$LT\\$f64\\$u20\\$as\\$u20\\$zmij\\.\\.private\\.\\.Sealed\\$GT\\$20write_to_zmij_buffer17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5d0e4c0",
+  "^_RINvNtCs[0-9A-Za-z]+_10serde_json3ser27format_escaped_str_contentsQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2_16CompactFormatterECs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$": "0x25bf330",
+  "^_RNvXs3_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_16CompactFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$": "0x260a1f0",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_16CompactFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser22SerializeStructVariant3endCs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$": "0x262d3b0",
+  "^_RNvXs5_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_16CompactFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser21SerializeTupleVariant3endCs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$": "0x262c510",
+  "^_RNvXs2_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_16CompactFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$": "0x2608cf0",
+  "^_ZN10serde_json5error5Error6syntax17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54800",
+  "^_RNvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_16CompactFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap3endCs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$": "0x26079d0",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core3ser5Error6customReECs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$": "0x2e322d0",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$": "0x57ceba0",
+  "^_RNCINvNvNtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator12try_for_each4callRNtNtCs[0-9A-Za-z]+_12content_wire6deploy6DeployINtNtBe_6result6ResultuNtNtCs[0-9A-Za-z]+_9rmp_serde6encode5ErrorENCINvXsi_B2u_QINtB2u_10SerializerQNtB2u_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqRINtNtCs[0-9A-Za-z]+_5alloc3vec3VecB1l_EEs0_0E0Cs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$": "0x531e200",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$": "0x5306e90",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x26040b0",
+   "build": "main",
+   "symbol": "^_RINvXs3_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentNtB6_7ContentNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEECs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "serde private Content::serialize for the compact serde_json writer over &mut Vec<u8>, byte array loop inlined (0x26040b0)",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x531bff0",
+   "build": "list",
+   "symbol": "^_RINvXs1o_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_12content_wire6deploy6DeployENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB2w_14FallibleWriterEECs[0-9A-Za-z]+_28node115_content_compact_json(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec<T>::serialize for rmp-serde over the fallible buffer, 616 bytes (0x531bff0) [stand-in element type]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+[package]
+name = "step"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+base = { path = "base" }
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.base]
+codegen-units = 1

@@ -81,7 +81,7 @@ MSG_C = {"pc": 0x64a9d28, "mload_range": 0x64af380}
 
 # ---------------------------------------------------------------- evaluator extensions
 _decode = base.decode
-_EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fef}  # same modrm shape as the stand-in
+_EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fd7}  # same modrm shape as the stand-in
 
 
 def decode(code, va):
@@ -90,8 +90,29 @@ def decode(code, va):
         p += 1
     if 0x40 <= code[p] <= 0x4f:
         p += 1
+    if code[p] == 0x0f and (0x0f00 | code[p + 1]) in (0x0f57, 0x0f28, 0x0f29, 0x0fef):
+        # F2 or F3 is the mandatory prefix even with a 66 after it:
+        # xorps/movaps (none) and xorpd/movapd (66) reject F2/F3,
+        # and pxor is only the 128-bit SSE2 form with 66 (plain
+        # 0F EF is the 64-bit MMX form, not modelled here).  The
+        # base decoder accepts all of these silently.
+        mandatory = next((b for b in code[:p] if b in (0xf2, 0xf3)), 0x66 if 0x66 in code[:p] else None)
+        if (0x0f00 | code[p + 1]) == 0x0fef and mandatory != 0x66:
+            fail(f"pxor without 66 mandatory prefix at {va:#x}")
+        if (0x0f00 | code[p + 1]) != 0x0fef and mandatory in (0xf2, 0xf3):
+            fail(f"xorps/movaps with F2/F3 mandatory prefix at {va:#x}")
     if code[p] == 0x0f and (0x0f00 | code[p + 1]) in _EXTRA:
         real = 0x0f00 | code[p + 1]
+        if real in (0x0f50, 0x0feb):
+            # F2 or F3 is the mandatory prefix even with a 66 after it:
+            # movmskps (none) / movmskpd (66) reject F2/F3, and por
+            # is only the 128-bit SSE2 form with 66 (plain 0F EB is
+            # the 64-bit MMX form, not modelled here).
+            mandatory = next((b for b in code[:p] if b in (0xf2, 0xf3)), 0x66 if 0x66 in code[:p] else None)
+            if real == 0x0f50 and mandatory in (0xf2, 0xf3):
+                fail(f"movmskps/pd with F2/F3 mandatory prefix at {va:#x}")
+            if real == 0x0feb and mandatory != 0x66:
+                fail(f"por without 66 mandatory prefix at {va:#x}")
         alt = bytearray(code)
         alt[p + 1] = _EXTRA[real] & 0xff
         form = _decode(bytes(alt), va)
@@ -114,16 +135,57 @@ class Machine(base.Machine):
             self.put(f["rm"], size, self.flags_sbb(a, b, size), f, va)
             return nxt
         if op == 0x0fa3:
-            a = self.get(f["rm"], size, f, va)
-            self.cf = bool((a >> (self.reg(f["reg"], size, f) % size)) & 1)
+            raw = self.reg(f["reg"], size, f)
+            if f["rm"][0] == "r":
+                # Register destination: the bit offset is modulo the
+                # operand size.
+                a = self.get(f["rm"], size, f, va)
+                self.cf = bool((a >> (raw % size)) & 1)
+            else:
+                # Memory destination: the offset is a signed bit index
+                # into memory, not reduced modulo the operand size, so
+                # it can address bytes before or after the base operand.
+                off = raw - (1 << size) if raw >> (size - 1) else raw
+                byte = self.load((self.ea(f["rm"], f, va) + (off >> 3)) & M64, 1)
+                self.cf = bool((byte >> (off & 7)) & 1)
             return nxt
         if op == 0x0feb:
             rm = f["rm"]
-            other = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            if rm[0] == "r":
+                other = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned por m128 operand {at:#x} at {va:#x}")
+                other = self.load(at, 16)
             self.xmm[f["reg"]] |= other
             return nxt
+        if op in (0x0f57, 0x0f28) and f["rm"][0] == "m":
+            # xorps/xorpd and movaps/movapd fault on a misaligned
+            # m128; the base evaluator loads it unaligned.
+            at = self.ea(f["rm"], f, va)
+            if at % 16:
+                fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+            if op == 0x0f57:
+                self.xmm[f["reg"]] ^= self.load(at, 16)
+            else:
+                self.xmm[f["reg"]] = self.load(at, 16)
+            return nxt
+        if op == 0x0f29 and f["rm"][0] == "m":
+            # movaps/movapd store faults on a misaligned m128 too.
+            at = self.ea(f["rm"], f, va)
+            if at % 16:
+                fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+            self.store(at, 16, self.xmm[f["reg"]])
+            return nxt
         if op == 0x0f50:
-            bits = sum(((self.xmm[f["rm"][1]] >> (32 * i + 31)) & 1) << i for i in range(4))
+            if f["rm"][0] != "r":
+                fail(f"movmskps/pd memory source at {va:#x}")
+            v = self.xmm[f["rm"][1]]
+            if f["p66"]:  # movmskpd: sign bits of the two doubles
+                bits = ((v >> 63) & 1) | (((v >> 127) & 1) << 1)
+            else:  # movmskps: sign bits of the four floats
+                bits = sum(((v >> (32 * i + 31)) & 1) << i for i in range(4))
             self.set_reg(f["reg"], 32, bits, f)
             return nxt
         return super().step(va)

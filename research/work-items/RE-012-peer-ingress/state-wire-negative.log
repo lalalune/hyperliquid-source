@@ -1,0 +1,71 @@
+Before and after, loopback with a held body
+hl-node-618d22befd-darwin-arm64 f3a400b7c097fa96b7bceeb6bbc32e24a7a77e196e6278f35d157c24ab85ebbb
+hl-node c420db8007c56931e91fd6860886897cc0dbc5d0240a6748bbbc3de9138ff77b
+dry-run with explicit budget 2 ['error: unknown option: --gossip-state-bytes']
+accepted greeting 0000000300010000
+hl-node-618d22befd-darwin-arm64 body held back for 26.010s, retried=False
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false evm_limit=268435456
+127.0.0.1:4001 TCP connected, awaiting state greeting
+state request failed: Rate limited by peer
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+dry-run with explicit budget 0 ['startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=true state_limit=300000000 evm_limit=268435456']
+accepted greeting 0000000300010000
+hl-node body held back for 22.012s, retried=True
+accepted greeting 0000000300010000
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false state_limit=268435456 evm_limit=268435456
+127.0.0.1:4001 TCP connected, awaiting state greeting
+127.0.0.1:4001 state greeting exchange failed: TcpClient read Resource temporarily unavailable (os error 35)
+127.0.0.1:4001 TCP connected, awaiting state greeting
+state request failed: Rate limited by peer
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+Length, expansion, decoder limits and incomplete header
+hl-node-618d22befd-darwin-arm64 f3a400b7c097fa96b7bceeb6bbc32e24a7a77e196e6278f35d157c24ab85ebbb
+hl-node c420db8007c56931e91fd6860886897cc0dbc5d0240a6748bbbc3de9138ff77b
+accepted greeting 0000000300010000
+native wire cap
+4000000000
+ee6b280100
+0.002s
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false state_limit=4000000000 evm_limit=268435456
+127.0.0.1:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: tcp::read_bytes over limit @@ [len: 4000000001] @ [max_len: 4000000000]
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+accepted greeting 0000000300010000
+local wire cap
+128
+0000008100
+0.001s
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false state_limit=128 evm_limit=268435456
+127.0.0.1:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: tcp::read_bytes over limit @@ [len: 129] @ [max_len: 128]
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+accepted greeting 0000000300010000
+expanded cap
+128
+000000040181000000
+0.001s
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false state_limit=128 evm_limit=268435456
+127.0.0.1:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: decompress_lz4 failure: Limit
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+accepted greeting 0000000300010000
+decoder cap
+128
+00000002000081
+0.001s
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false state_limit=128 evm_limit=268435456
+127.0.0.1:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: TcpRead::bincode err: LimitExceeded
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+accepted greeting 0000000300010000
+accepted greeting 0000000300010000
+partial header
+128
+00000001
+42.022s
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false state_limit=128 evm_limit=268435456
+127.0.0.1:4001 TCP connected, awaiting state greeting
+127.0.0.1:4001 state greeting exchange failed: TcpClient read Resource temporarily unavailable (os error 35)
+127.0.0.1:4001 TCP connected, awaiting state greeting
+state request failed: Rate limited by peer
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state

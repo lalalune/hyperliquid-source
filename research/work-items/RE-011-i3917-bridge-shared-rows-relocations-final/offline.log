@@ -1,0 +1,85 @@
+$ python3 research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 50,
+ "bytes": 147091,
+ "raw_equal_windows": 44,
+ "raw_equal_bytes": 147041,
+ "fields": 2122,
+ "placed": 2109,
+ "predicted_independently": 75,
+ "read_from_115": 2034,
+ "left_open": {
+  "contradicted": 13
+ },
+ "by_rule": {
+  "got-peer-symbol": 1,
+  "got-window-symbol": 1,
+  "jump-table": 43,
+  "read": 2034,
+  "unique-constant": 30
+ },
+ "read_fields_also_checked_by": {
+  "constant": 225,
+  "constant of another release": 6,
+  "nothing else": 1774,
+  "table": 29
+ },
+ "by_type": {
+  "GOTPCREL": 283,
+  "PC32": 877,
+  "PLT32": 949
+ },
+ "by_destination": {
+  ".data.rel.ro": 380,
+  ".rodata": 315,
+  "function": 1041,
+  "got function": 283,
+  "jump table": 72,
+  "plt": 18
+ },
+ "fields_with_addend_other_than_-4": 24
+}
+open node115-deps-wave-content-208da10 0x208da10+1512: contradicted: the compiled payload type is named ValidatorSet (RE-002-node115-deps-wave-content, src/types.rs), #115 reads "struct BridgeValidatorSet with 2 elements"
+open node115-deps-wave-content-208da10 0x208da10+1679: contradicted: the compiled payload type is named ValidatorSet (RE-002-node115-deps-wave-content, src/types.rs), #115 reads "struct BridgeValidatorSet with 2 elements"
+open node115-deps-wave-content-20d0090 0x20d0090+287: contradicted: the compiled payload type is named ValidatorSet (RE-002-node115-deps-wave-content, src/types.rs), #115 reads "struct BridgeValidatorSet with 2 elements"
+open node115-deps-wave-content-20d0090 0x20d0090+1997: contradicted: the compiled payload type is named ValidatorSet (RE-002-node115-deps-wave-content, src/types.rs), #115 reads "struct BridgeValidatorSet with 2 elements"
+open node115-deps-wave-content-3a346d0 0x3a346d0+1512: contradicted: the compiled payload type is named ValidatorSet (RE-002-node115-deps-wave-content, src/types.rs), #115 reads "struct BridgeValidatorSet with 2 elements"
+open node115-deps-wave-content-3a346d0 0x3a346d0+1679: contradicted: the compiled payload type is named ValidatorSet (RE-002-node115-deps-wave-content, src/types.rs), #115 reads "struct BridgeValidatorSet with 2 elements"
+open node115-deps-wave-content-3a8a1f0 0x3a8a1f0+287: contradicted: the compiled payload type is named ValidatorSet (RE-002-node115-deps-wave-content, src/types.rs), #115 reads "struct BridgeValidatorSet with 2 elements"
+open node115-deps-wave-content-3a8a1f0 0x3a8a1f0+1997: contradicted: the compiled payload type is named ValidatorSet (RE-002-node115-deps-wave-content, src/types.rs), #115 reads "struct BridgeValidatorSet with 2 elements"
+open node115-harness-rematch-03-47daad0 0x47daad0+41: contradicted: compiled from the stand-in type BuilderShare (RE-002-node115-harness-rematch-03), #115 reads "struct UserAndNonce with 2 elements"
+open node115-harness-rematch-03-47daad0 0x47daad0+229: contradicted: compiled from the stand-in type BuilderShare (RE-002-node115-harness-rematch-03), #115 reads "struct UserAndNonce with 2 elements"
+open node115-harness-rematch-03-47daad0 0x47daad0+301: contradicted: the table of the stand-in type BuilderShare; the census of RE-002-node115-harness-rematch-03 has it as unresolved
+open node115-deps-wave-content-571d250 0x571d250+287: contradicted: the compiled payload type is named ValidatorSet (RE-002-node115-deps-wave-content, src/types.rs), #115 reads "struct BridgeValidatorSet with 2 elements"
+open node115-deps-wave-content-571d250 0x571d250+1997: contradicted: the compiled payload type is named ValidatorSet (RE-002-node115-deps-wave-content, src/types.rs), #115 reads "struct BridgeValidatorSet with 2 elements"
+exit 0
+
+$ python3 research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 50,
+ "flipped code byte refused": 50,
+ "moved destination refused (function)": 25,
+ "moved destination refused (.data.rel.ro)": 25,
+ "moved destination refused (.rodata)": 25,
+ "refuted window left unfilled": 27,
+ "moved destination refused (predicted)": 62,
+ "moved destination refused (plt)": 18,
+ "moved jump table NOT noticed": 6,
+ "moved destination refused (jump table)": 19,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 29,
+ "moved witness refused": 3
+}
+exit 0
+
+$ python3 research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/texts.py research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final research/work-items/RE-011-i3917-bridge-relocations-final
+0x208da10+1512,+1679 'struct BridgeValidatorSet with 2 elements': BridgeValidatorSet
+0x20d0090+287,+1997 'struct BridgeValidatorSet with 2 elements': BridgeValidatorSet
+0x3a346d0+1512,+1679 'struct BridgeValidatorSet with 2 elements': BridgeValidatorSet
+0x3a8a1f0+287,+1997 'struct BridgeValidatorSet with 2 elements': BridgeValidatorSet
+0x47daad0+41,+229 'struct UserAndNonce with 2 elements': UserAndNonce
+0x571d250+287,+1997 'struct BridgeValidatorSet with 2 elements': BridgeValidatorSet
+RE-011-i3917-bridge-shared-rows-relocations-final {"texts: NOT IN THE SOURCE": 6, "texts: in the source": 32, "texts: library": 12, "windows": 50, "windows with a text": 39}
+0x34affe0+4 'attempted to instantiate uninhabited type `hard_quorum_policy::NoVoter`': attempted, instantiate
+RE-011-i3917-bridge-relocations-final {"texts: NOT IN THE SOURCE": 1, "texts: in the source": 137, "texts: library": 16, "texts: not judged": 82, "windows": 235, "windows with a text": 82}
+exit 0

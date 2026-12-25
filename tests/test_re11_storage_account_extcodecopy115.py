@@ -426,6 +426,25 @@ class FailExactTests(_ut.TestCase):
             TOOL_MOD.fail("checked fact")
 
 
+def _with_section_table(img):
+    """import_name follows the sh_link of .dynsym, so the image needs a section header table."""
+    import struct
+    names = [s["name"] for s in img.secs]
+    symbols, strings = names.index(".dynsym"), names.index(".dynstr")
+    img.secs[symbols].setdefault("size", 24)
+    img.secs[strings].setdefault("size", 8)
+    for i, section in enumerate(img.secs):
+        section.setdefault("type", 3 if i == strings else 1)
+    data = bytearray(img.data)
+    table = len(data)
+    data += bytes(64 * len(names))
+    struct.pack_into("<Q", data, 40, table)
+    struct.pack_into("<H", data, 58, 64)
+    struct.pack_into("<I", data, table + 64 * symbols + 40, strings)
+    img.data = bytes(data)
+    return img
+
+
 class DeletedImageFieldTests(_ut.TestCase):
     def make_image(self):
         img = object.__new__(TOOL_MOD.Image)
@@ -437,7 +456,7 @@ class DeletedImageFieldTests(_ut.TestCase):
         img.relative = {0x2000: 7}
         img.imports = {0x3000: 0}
         img.text = dict(address=0x1000, offset=0, size=64)
-        return img
+        return _with_section_table(img)
 
     def test_deleted_image_fields_refused(self):
         img = self.make_image()

@@ -1,0 +1,32 @@
+b2	mkdir -p $O/ch/registry/src; ln -s $PWD/src/node115-risk-spot-hold-release/vendor $O/ch/registry/src/v; CARGO_HOME=$PWD/$O/ch python3 -B $W/RE-008-node115-staking-identity-batch-2/verify.py
+b5	python3 -B $W/RE-008-node115-staking-identity-batch-5/verify.py
+b9	mkdir -p $O/ch/registry/src; ln -s $PWD/src/node115-risk-spot-hold-release/vendor $O/ch/registry/src/v; CARGO_HOME=$PWD/$O/ch python3 -B $W/RE-008-node115-staking-identity-batch-9/verify.py
+b10	python3 -B $W/RE-008-node115-staking-identity-batch-10/verify.py
+b11	python3 -B $W/RE-008-node115-staking-identity-batch-11/verify.py
+b12	python3 -B $W/RE-008-node115-staking-identity-batch-12/verify.py
+b14	python3 -B $W/RE-008-node115-staking-identity-batch-14/verify.py
+b16	python3 -B $W/RE-008-node115-staking-identity-batch-16/verify.py
+b21	python3 -B $W/RE-008-node115-staking-identity-batch-21/verify.py
+chaindiag	cargo rustc --release --offline --locked --target-dir $O/a --manifest-path src/node115-alt-chain-visitors/Cargo.toml
+clogic	python3 -B $W/RE-008-node115-consensus-staking-logic-byte-matches/verify.py
+cmap	. $P/pk.sh RE-008-node115-cstaking-map-readers; cd $K/harness; cargo rustc --release --offline --target-dir $K/t -p cstaking_decode_bin --config 'build.rustflags=["-Csymbol-mangling-version=v0"]' --config 'profile.release.package.cstaking_decode.codegen-units=12' --features "j0 a0 a1 w0 w6 w7 w8 w9 w10 w11 w12" -- -Csymbol-mangling-version=v0
+cmapfirst	. $P/pk.sh RE-008-node115-cstaking-map-readers-first; cd $K/harness; cargo rustc --release --offline --target-dir $K/t -p cstaking_decode_bin --config 'build.rustflags=["-Csymbol-mangling-version=v0"]' --config 'profile.release.package.cstaking_decode.codegen-units=12' -- -Csymbol-mangling-version=v0
+csbytes	bash $W/RE-008-staking-cstaking-bytes/build.sh st-csbytes; rm -rf work/st-csbytes
+cser2	cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-001-node115-first-party-serialize-wave2-census/harness/Cargo.toml
+cser3	cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-001-node115-first-party-serialize-wave3-census/harness/Cargo.toml
+force	. $P/pk.sh RE-008-node115-force-increase-epoch; cd $K/harness; cargo rustc --release --offline --target-dir $K/t -- -Csymbol-mangling-version=v0 -Ccodegen-units=16
+jstate	bash $W/RE-008-staking-json-state/build.sh $PWD/$O/a first
+keyed	bash $W/RE-005-node115-serialization-keyed-map-visitors/build.sh work/st-keyed links8; tail -5 work/st-keyed/links8.log; rm -rf work/st-keyed
+newtype	bash $W/RE-008-staking-json-newtype-readers/build.sh $O/n
+recwr	for u in 16; do CARGO_PROFILE_RELEASE_CODEGEN_UNITS=$u cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-008-node115-staking-record-writers/harness/Cargo.toml; done
+sites	mkdir -p $O/s; python3 -B $P/sites.py $O/s
+sjcopy	. $P/pk.sh RE-008-node115-staking-state-json-copy; cd $K/harness; cargo rustc --release --offline --target-dir $K/t -- -Csymbol-mangling-version=v0 -Ccodegen-units=16
+splitoff	. $P/pk.sh RE-008-node115-withdrawal-queue-split-off; cd $K/harness; cargo rustc --release --offline --target-dir $K/t -- -Csymbol-mangling-version=v0 -Ccodegen-units=16 --cfg=w
+stjson	bash $W/RE-008-alt-state-type-decoders/build.sh state $O/a --features json
+userdbg	mkdir -p $O; sed 's/CSigner/User/g;s/csigner/user/g' $W/RE-008-node115-consensus-staking-logic-byte-matches/fmt_pic.rs > $O/user.rs; rustc --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pic --crate-type=lib --emit=obj -o $O/user.o $O/user.rs
+userstate	mkdir -p $O; p=$W/RE-001-i3928-core-logic-wave1; f='--edition=2021 -Copt-level=3 -Coverflow-checks=yes'; rustc $f --crate-type=rlib --crate-name dh_stubs $p/dh_stubs.rs -o $O/libdh_stubs.rlib; rustc $f --crate-type=lib --emit=obj -Crelocation-model=pie --extern dh_stubs=$O/libdh_stubs.rlib $p/dh_logic.rs -o $O/dh.o
+jailing	python3 -B $W/RE-008-node115-staking-jailing-identity/verify.py
+boost	python3 -B $W/RE-008-node115-staking-weight-boost-identity/verify.py
+prop	. $P/pk.sh RE-005-node115-governance-proposal-rmp; cd $K/harness; cargo rustc --release --offline --target-dir $K/t -p trading_state_encoders --bin trading_state_encoders_one -- -Csymbol-mangling-version=v0 -Ccodegen-units=2 --cfg=leverage
+mapw	mkdir -p $O/w; python3 -B -c "import importlib.util as u,types,sys; s=u.spec_from_file_location('m',sys.argv[1]); m=u.module_from_spec(s); s.loader.exec_module(m); m.w._folder=types.SimpleNamespace(name=sys.argv[2]); m.w.built(m.HOST, target='a')" $W/RE-008-node115-staking-address-map-writer/verify.py $PWD/$O/w
+regval	python3 -B $P/committed.py regval RE-008-node115-register-validator 0x36c8a10

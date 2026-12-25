@@ -190,7 +190,7 @@ def decode(image, va):
         if rm[0] != 'm':
             raise Reject('lea of a register at 0x%x' % va)
         kw.update(mn='lea', a=('r', reg), b=rm)
-    elif not two and op == 0x63 and w:
+    elif not two and op == 0x63:
         reg, rm, _ = modrm()
         kw.update(mn='movsxd', a=('r', reg), b=rm)
     elif not two and 0xb8 <= op <= 0xbf:
@@ -229,9 +229,9 @@ def decode(image, va):
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
     elif not two and 0x50 <= op <= 0x57:
-        kw.update(mn='push', a=('r', (op - 0x50) | (rb << 3)))
+        kw.update(mn='push', size=2 if (p66 and not w) else 8, a=('r', (op - 0x50) | (rb << 3)))
     elif not two and 0x58 <= op <= 0x5f:
-        kw.update(mn='pop', a=('r', (op - 0x58) | (rb << 3)))
+        kw.update(mn='pop', size=2 if (p66 and not w) else 8, a=('r', (op - 0x58) | (rb << 3)))
     elif not two and 0x70 <= op <= 0x7f:
         rel = sx(imm(1), 8)
         kw.update(mn='j' + CC[op - 0x70], target=va + i + rel)
@@ -252,7 +252,10 @@ def decode(image, va):
     elif not two and op == 0xc3:
         kw.update(mn='ret')
     elif not two and op == 0x90:
-        kw.update(mn='nop')
+        if rb:
+            kw.update(mn='xchg', a=('r', 0), b=('r', 8))
+        else:
+            kw.update(mn='nop')
     elif two and op == 0x0f1f:
         modrm()
         kw.update(mn='nop')
@@ -500,7 +503,10 @@ class Machine:
             elif mn == 'movzx':
                 self.put(ins.a, self.get(ins.b, ins.imm), size)
             elif mn == 'movsxd':
-                self.put(ins.a, sx(self.get(ins.b, 4), 32), 8)
+                if size == 8:
+                    self.put(ins.a, sx(self.get(ins.b, 4), 32), 8)
+                else:
+                    self.put(ins.a, self.get(ins.b, size), size)
             elif mn in ('movups', 'movaps'):
                 if mn == 'movaps':
                     o = ins.a if ins.a[0] == 'm' else ins.b
@@ -510,9 +516,13 @@ class Machine:
             elif mn == 'xorps':
                 self.xmm[ins.a[1]] = 0
             elif mn == 'push':
-                self.push(self.regs[ins.a[1]])
+                val = self.regs[ins.a[1]]
+                self.regs[4] = (self.regs[4] - size) & MASK
+                self.store(self.regs[4], val, size)
             elif mn == 'pop':
-                self.regs[ins.a[1]] = self.pop()
+                val = self.load(self.regs[4], size)
+                self.regs[4] = (self.regs[4] + size) & MASK
+                self.put(ins.a, val, size)
             elif mn == 'neg':
                 a = self.get(ins.a, size)
                 r = (-a) & mask(size)
@@ -603,6 +613,10 @@ class Machine:
                     return
             elif mn == 'ud2':
                 raise Reject('reached ud2 at 0x%x' % pc)
+            elif mn == 'xchg':
+                va_a, va_b = self.get(ins.a, size), self.get(ins.b, size)
+                self.put(ins.a, va_b, size)
+                self.put(ins.b, va_a, size)
             elif mn == 'nop':
                 pass
             else:

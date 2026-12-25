@@ -107,6 +107,8 @@ def place(node, owners, x, objects):
 
 
 def kind_of(x):
+    if x["section"] == ".data":
+        return "static"
     if x["cells"]:
         return "jump table"
     if x["links"]:

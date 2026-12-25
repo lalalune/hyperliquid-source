@@ -297,6 +297,8 @@ def read(va, data, size=None):
         raise ValueError(
             'read requires exact int va, bytes data, int size')
     for section in sections(data):
+        if section.get('type') == 8 or not (section.get('flags', 2) & 2):
+            continue
         start = section['address']
         if start <= va < start + section['size']:
             off = section['offset'] + (va - start)
@@ -435,13 +437,31 @@ def relocations(data):
                 '<QQq', data, sec['offset'] + i * 24)
             out[off] = (info & 0xFFFFFFFF, info >> 32, add)
     dsym = secs['.dynsym']
-    dstr = secs['.dynstr']
+    _sec_list = sections(data)
+    _ds_idx = next((_i for _i, _s in enumerate(_sec_list) if _s['name'] == '.dynsym' and _s['offset'] == dsym['offset']), None)
+    if _ds_idx is None:
+        raise ValueError('missing .dynsym section index')
+    _shoff = struct.unpack_from('<Q', data, 40)[0]
+    _entsize = struct.unpack_from('<H', data, 58)[0]
+    if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+        raise ValueError('invalid ELF section header table')
+    _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+    if _sh_link >= len(_sec_list) or _sec_list[_sh_link]['type'] != 3:
+        raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+    dstr = _sec_list[_sh_link]
 
     def sym_name(idx):
+        if idx < 0 or (idx + 1) * 24 > dsym['size']:
+            raise ValueError('dynamic symbol index outside .dynsym')
         off = dsym['offset'] + idx * 24
         noff = struct.unpack_from('<I', data, off)[0]
+        if noff >= dstr['size']:
+            raise ValueError('dynamic symbol name outside string table')
         begin = dstr['offset'] + noff
-        return data[begin:data.find(b'\0', begin)].decode()
+        end = data.find(b'\0', begin, dstr['offset'] + dstr['size'])
+        if end < 0:
+            raise ValueError('unterminated dynamic symbol name')
+        return data[begin:end].decode()
 
     return out, sym_name
 

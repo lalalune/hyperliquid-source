@@ -69,6 +69,14 @@ def pairs(windows):
     ids = {w['id']: w for w in windows}
     for prior in old:
         active = ids.get(prior['id'])
+        while active and (active.get('evidence', '').endswith('-relocations-final/comparison.json') or active.get('evidence') in (
+            'research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json',
+            'research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json',
+            'research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json',
+        )) and 'prior_candidate' in active:
+            nxt = active['prior_candidate']
+            require(all(nxt[k] == active[k] for k in ('id', 'start', 'end', 'target_body_sha256')), 'wave3 identity')
+            active = nxt
         if prior['start'] in WITHDRAWN:
             if active:
                 path = active['source']['path']

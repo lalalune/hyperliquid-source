@@ -58,13 +58,13 @@ pub struct FeeTracker {
 
 /// Trading state of one book family.
 #[repr(C)]
-pub struct Perps {
+pub struct Spot {
     asset: Option<u64>,
     before: [u64; 160],
     pub daily: L1Map<u64, Ntl>,
     pub collected: L1Map<Token, Wei>,
 }
-impl Perps {
+impl Spot {
     /// `0x5b012a0`
     #[inline(never)]
     pub fn rolling_vlm(&self, day: NaiveDate, days: u32) -> Ntl {
@@ -118,7 +118,7 @@ pub struct Exchange<L: Layout> {
     before: [u64; 12],
     now: NaiveDateTime,
     between: [u64; 2],
-    perps: Perps,
+    spot: Spot,
     gap: L::Gap,
     dexs: Vec<Dex>,
     pub fees: FeeTracker,
@@ -127,8 +127,8 @@ pub struct Exchange<L: Layout> {
 }
 const _: () = {
     use std::mem::offset_of;
-    assert!(offset_of!(Exchange<Plain>, now) == 0x60 && offset_of!(Exchange<Plain>, perps) == 0x80);
-    assert!(offset_of!(Perps, daily) == 0x510 && size_of::<Dex>() == 0x510 && offset_of!(Dex, id) == 0x50);
+    assert!(offset_of!(Exchange<Plain>, now) == 0x60 && offset_of!(Exchange<Plain>, spot) == 0x80);
+    assert!(offset_of!(Spot, daily) == 0x510 && size_of::<Dex>() == 0x510 && offset_of!(Dex, id) == 0x50);
     assert!(offset_of!(Exchange<Plain>, dexs) == 0x7c0 && offset_of!(Exchange<Extended>, dexs) == 0x1330);
     assert!(offset_of!(FeeTracker, double) == 0xac && offset_of!(FeeTracker, users) == 0xb0 && offset_of!(FeeTracker, accounts) == 0x190);
     assert!(offset_of!(Exchange<Plain>, chain) == 0xb9a && offset_of!(Exchange<Extended>, chain) == 0x170a);
@@ -214,13 +214,13 @@ impl<L: Layout> Exchange<L> {
     }
 
     pub fn reassess_fees(&mut self, last: &NaiveDateTime) {
-        let volume = self.perps.volume();
+        let volume = self.spot.volume();
         if !self.due(last) {
             return;
         }
         let day = self.now.date();
         let total = {
-            let mut total = self.perps.rolling_vlm(day, 14);
+            let mut total = self.spot.rolling_vlm(day, 14);
             if self.fees.double {
                 total += total;
             }
@@ -255,7 +255,7 @@ impl<L: Layout> Exchange<L> {
             }
         }
         if collected != Wei(0) {
-            *self.perps.collected.entry(QUOTE).or_default() += collected;
+            *self.spot.collected.entry(QUOTE).or_default() += collected;
         }
     }
 }

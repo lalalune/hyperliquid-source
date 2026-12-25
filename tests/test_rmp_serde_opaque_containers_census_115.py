@@ -19,6 +19,7 @@ if not PACKET.is_dir():
 
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
+from packet_files import as_registered  # noqa: E402
 
 
 def _load():
@@ -76,7 +77,7 @@ class RmpSerdeOpaqueContainersCensus115Tests(unittest.TestCase):
             self.assertEqual(w['component'], 'foundation')
             self.assertTrue(w['relocation_qualified'])
         bw = byte_progress.load_registry(ROOT)
-        reg_rows = [w for w in bw['windows'] if w['id'].startswith(self.mod.WINDOW_PREFIX)]
+        reg_rows = [w for w in as_registered(bw['windows'], PACKET.name) if w['id'].startswith(self.mod.WINDOW_PREFIX)]
         if reg_rows:
             cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
             rows = [r for r in cov['windows'] if r['id'].startswith(self.mod.WINDOW_PREFIX)]

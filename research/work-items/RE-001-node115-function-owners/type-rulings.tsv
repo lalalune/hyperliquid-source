@@ -1,0 +1,7 @@
+type	old_owner	old_basis	owner	basis	evidence
+UniqueKeyState	component:foundation	reviewed	component:l1-shared	split	held by RawSignatureTracker only (l1/src/raw_signature_tracker.rs); one sign, so a lead
+EvmContract	component:evm	reviewed	component:assets	reviewed	its writers stand between writers of TokenSpec and Aqav2TokenInfo in three of three runs, within 3,700 bytes; held by TokenInfo
+MarginMode	component:risk	reviewed	component:assets	reviewed	its writers stand between assets writers in two of three runs (in the third, 0x3c410d0, on one side only); held by PerpAssetInfo and PerpCoin
+GrowthMode	component:dex-registry	reviewed	component:assets	split	its writers stand in the same runs as those of MarginMode; its only holder Hip3DeployerFee is dex-registry, so a lead
+Share	component:vaults	reviewed	component:exchange	split	held by ReserveLegState and by the lending UserState; one sign, so a lead
+NodeMetadata	component:node-runtime	reviewed	component:foundation	reviewed	a body stands in the base part of .text (0x14c2a40..0x15ed954); held by IndexedArtifactSerde, whose bodies stand there too

@@ -47,7 +47,7 @@ use crate::bls12_381::{
 use crate::bn254::{run_bn254_add, run_bn254_mul};
 use crate::bn254_pairing::run_bn254_pairing;
 use crate::core_writer_gate::CoreWriterUserState;
-use crate::db_adapter::{CommitError, EvmDatabaseCommit, KECCAK_EMPTY};
+use crate::db_adapter::{CommitError, EvmDatabaseCommit, StateChanges, KECCAK_EMPTY};
 use crate::deposit_filter::{deposit_record, DepositRecord};
 use crate::ecrecover::run_ecrecover;
 use crate::fork_state::{
@@ -69,6 +69,7 @@ use crate::precompiles::{
 use crate::ripemd160::run_ripemd160;
 use crate::sha256::sha256;
 use crate::system::EvmBlockKind;
+use crate::system_transactions::{SystemInputs, SystemOutput, SystemRun};
 use crate::u256::U256;
 use crate::{keccak256, Address, B256};
 
@@ -160,6 +161,8 @@ pub struct ExecutorConfig {
     pub credit_priority_fee: bool,
     pub prevrandao: B256,
     pub blob_base_fee: U256,
+    /// Skip EIP-3607. Only some system transactions do (byte `+0x143` of the context, `0x4344040`).
+    pub sender_may_have_code: bool,
 }
 
 impl Default for ExecutorConfig {
@@ -170,6 +173,7 @@ impl Default for ExecutorConfig {
             credit_priority_fee: true,
             prevrandao: [0u8; 32],
             blob_base_fee: U256::ONE,
+            sender_may_have_code: false,
         }
     }
 }
@@ -555,6 +559,8 @@ pub struct BlockOutput {
     pub rejected: Vec<(usize, TxRejection)>,
     /// Every deposit of the block, then every CoreWriter action (`0x2c71250`).
     pub l1_effects: Vec<L1Effect>,
+    /// The system transactions, which ran before all others. Their gas and logs are not in the block's header.
+    pub system: SystemOutput,
 }
 
 pub struct BlockExecutor<'s> {
@@ -590,6 +596,22 @@ impl<'s> BlockExecutor<'s> {
         precompiles: &mut dyn Precompiles,
         warm_precompiles: &[Address],
     ) -> Result<Receipt, ExecError> {
+        let (receipt, changes) = self.execute(tx, precompiles, warm_precompiles)?;
+        self.state.commit(changes).map_err(ExecError::Commit)?;
+        // 0x29a8178..0x29a8201: both sums saturate.
+        self.gas_used = receipt.cumulative_gas_used;
+        let total = self.gas_by_address.entry(tx.caller).or_insert(0);
+        *total = total.saturating_add(receipt.gas_used);
+        Ok(receipt)
+    }
+
+    /// Run one transaction and return what it would change.
+    pub(crate) fn execute(
+        &self,
+        tx: &Transaction,
+        precompiles: &mut dyn Precompiles,
+        warm_precompiles: &[Address],
+    ) -> Result<(Receipt, StateChanges), ExecError> {
         let env = self.env;
         let spec = env.spec_id;
         let is_create = tx.kind == TxKind::Create;
@@ -654,12 +676,14 @@ impl<'s> BlockExecutor<'s> {
             },
             origin: tx.caller,
             gas_price: effective_price,
+            blob_hashes: Vec::new(),
+            time_limit: None,
         };
 
         let (changes, receipt_parts) = {
             let mut journal = Journal::new(&*self.state);
             let sender = journal.info(&tx.caller);
-            if sender.code_hash != KECCAK_EMPTY {
+            if sender.code_hash != KECCAK_EMPTY && !self.cfg.sender_may_have_code {
                 return Err(TxRejection::SenderHasCode.into());
             }
             if sender.nonce == u64::MAX {
@@ -748,20 +772,16 @@ impl<'s> BlockExecutor<'s> {
         };
 
         let (outcome, gas_used, refund, logs) = receipt_parts;
-        self.state.commit(changes).map_err(ExecError::Commit)?;
-        // 0x29a8178..0x29a8201: both sums saturate.
-        self.gas_used = self.gas_used.saturating_add(gas_used);
-        let total = self.gas_by_address.entry(tx.caller).or_insert(0);
-        *total = total.saturating_add(gas_used);
-        Ok(Receipt {
+        let receipt = Receipt {
             exit: outcome.kind,
             gas_used,
-            cumulative_gas_used: self.gas_used,
+            cumulative_gas_used: self.gas_used.saturating_add(gas_used),
             gas_refunded: refund,
             logs,
             output: outcome.output,
             contract_address: outcome.created,
-        })
+        };
+        Ok((receipt, changes))
     }
 }
 
@@ -791,15 +811,18 @@ pub fn build_evm_block_and_apply_l1_effects(
     })
 }
 
-/// Build the next block of a lane from the two transaction pools, as `0x29a6b90` does: take the lane's pool, run
-/// the transactions that [`select_block`] picks, put back what has to wait and prune the other lane's pool.
+/// Build the next block of a lane from the two transaction pools, as `0x29a6b90` does: run the system transactions,
+/// take the lane's pool, run the transactions that [`select_block`] picks, put back what has to wait and prune the other
+/// lane's pool.
 ///
 /// Returns the output and the transactions that ran, in order; the indices in the output refer to them. If the
 /// block fails, state and pools are as before.
+#[allow(clippy::too_many_arguments)]
 pub fn build_evm_block_from_pools(
     state: &mut EvmStateAdapter,
     env: HyperEvmBlockEnv,
     cfg: ExecutorConfig,
+    system: &SystemInputs,
     pools: &mut EvmPools<Transaction>,
     read_provider: Option<&dyn ReadPrecompileProvider>,
     is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
@@ -811,6 +834,7 @@ pub fn build_evm_block_from_pools(
     let mut leftovers = EvmPool::default();
     let output =
         build_block_with(state, env, cfg, read_provider, is_core_writer_action_disabled, sink, |block| {
+            block.run_system(system);
             let block = RefCell::new(block);
             leftovers = select_block(
                 taken,
@@ -864,9 +888,20 @@ struct BlockBuild<'a> {
     actions: Vec<L1Effect>,
     nonce_by_sender: IncludedNonces,
     failure: Option<ExecError>,
+    system: SystemOutput,
 }
 
 impl BlockBuild<'_> {
+    /// `0x29a6bf3`: before the transactions of the pools. None of the logs reaches the L1.
+    fn run_system(&mut self, inputs: &SystemInputs) {
+        let (env, cfg) = (self.exec.env, self.exec.cfg.clone());
+        let run = SystemRun::new(self.exec.state, env, cfg, &mut self.precompiles, &self.warm);
+        match run.run(inputs) {
+            Ok(out) => self.system = out,
+            Err(e) => self.failure = Some(e),
+        }
+    }
+
     /// Runs one transaction and returns its gas, or `None` if it is not in the block. Does nothing after a failure.
     fn run(&mut self, i: usize, tx: &Transaction) -> Option<u64> {
         if self.failure.is_some() {
@@ -922,9 +957,10 @@ fn build_block_with(
         actions: Vec::new(),
         nonce_by_sender: IncludedNonces::new(),
         failure: None,
+        system: SystemOutput::default(),
     };
     drive(&mut block);
-    let BlockBuild { exec, receipts, rejected, deposits, actions, nonce_by_sender, failure, .. } = block;
+    let BlockBuild { exec, receipts, rejected, deposits, actions, nonce_by_sender, failure, system, .. } = block;
     let gas_used = exec.gas_used();
     let gas_by_address = exec.gas_by_address().clone();
     if let Some(e) = failure {
@@ -948,6 +984,7 @@ fn build_block_with(
         receipts,
         rejected,
         l1_effects: effects,
+        system,
     })
 }
 

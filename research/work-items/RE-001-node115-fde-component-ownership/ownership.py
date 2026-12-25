@@ -272,7 +272,9 @@ def location_functions(fdes, files, components):
 
 def build(workers=8):
     components = json.loads((ROOT / 'research/components.json').read_text())['components']
-    windows = load_registry(ROOT)['windows']
+    sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves'))
+    from owner_moves import before  # the owners of the day these records were made
+    windows = before(load_registry(ROOT)['windows'])
     image, fdes, rows = graph(workers)
     label, incoming, pointed, files, _ = classify(image, fdes, rows, components, windows)
     size = {s: e - s for s, e in fdes}

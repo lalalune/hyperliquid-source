@@ -25,6 +25,7 @@ use clearinghouse::margin_user_state::MarginStateError;
 use clearinghouse::spot_clearinghouse::{
     SpotBalance, SpotClearinghouseError, SpotTokenSpec, TokenGenesis,
 };
+use evm::system_transactions::AlignedToken;
 use evm::system::{
     CoreWriterFrame, CoreWriterFrameError, EvmBlockKind, parse_core_writer_frame,
 };
@@ -79,14 +80,16 @@ use node115_orderbook::slab::OrderRecord;
 use node115_orderbook::trigger::{TriggerBook, TriggerOrder};
 use node115_orderbook::twap::TwapEngine;
 use node115_staking::delegation::{DelegationState, StakingChain};
+use node115_staking::end_block::RewardCycle;
 use node115_staking::jailing::{Address as StakingAddress, JailingTime};
-use node115_staking::validator_lifecycle::ValidatorLifecycleState;
+use node115_staking::validator_lifecycle::{RegisteredValidator, ValidatorLifecycleState};
 use node115_staking::stake_requirement::{
     StakeRequirementCategory, StakeRequirementError, category_required_stake,
     unit_stake_requirement,
 };
-use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError};
+use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError, WithdrawalQueueState};
 
+use crate::l1_to_evm::L1ToEvm;
 use crate::quote_tokens::{QuoteCandidate, QuoteRefusal, QuoteTokenState};
 use crate::block_actions::{self, ActionResult};
 use crate::checkpoint_dir;
@@ -105,6 +108,7 @@ use crate::global_votes::DisabledNodes;
 use crate::l1_validators::L1Validators;
 use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
+use crate::{staking_rewards, usd, usdc_check};
 
 #[cfg(test)]
 mod deployment_tests;
@@ -121,10 +125,13 @@ pub use evm_l1_effects::{
 };
 
 /// Roles a fresh node #115 lookup can establish from the local ledgers.
+#[derive(Debug, PartialEq)]
 pub(crate) enum UserRole {
     Agent { user: [u8; 20] },
     Vault,
     SubAccount { master: [u8; 20] },
+    User,
+    Missing,
 }
 
 /// Magic header for `checkpoint.bin` written under `DbHome::checkpoint_dir_for_height`.
@@ -587,14 +594,14 @@ fn lt_hash_from_parts(bytes: &[u8], n_elements: u64, n_bytes: u64) -> Result<LtH
     })
 }
 
+/// The hardfork version that this release runs on a chain without a signed
+/// `node_metadata.json` (`hardfork::binary_version`).
+pub const BINARY_HARDFORK_VERSION: u64 = 1;
+
 /// Deterministic offline node execution engine wiring storage (`node115-db`),
 /// ABCI BLAKE3 state-root hashing & `LtHashes` (`node115-abci` + `node115-abci-blake3`),
 /// serialization (`bincode-fork` + `net-utils` LZ4), books/TWAP/triggers, staking withdrawal queue,
 /// bridge contracts, clearinghouse liquidation, exchange lifecycle, fee solvency, and EVM KVS/CoreWriter.
-/// The hardfork version that this release runs. It starts on no state with
-/// another one (`hardfork::check_version`).
-pub const BINARY_HARDFORK_VERSION: u64 = 1;
-
 pub struct NodeEngine {
     chain: ChainName,
     db_home: DbHome,
@@ -1238,8 +1245,8 @@ impl NodeEngine {
     }
 
     /// Lookup order at 0x2b7cdb0. A vault match checks only its address.
-    /// None means that distinguishing user from missing still needs the
-    /// account map at +0x14d8, which this engine does not store.
+    /// The table of users at +0x14d8 comes last. See RE-012-i11361-user-table-role.
+    /// None if this engine cannot tell whether #115 has a row for the address.
     pub(crate) fn user_role(&self, address: &[u8; 20]) -> Option<UserRole> {
         if let Some(user) = self.agent_owner(address) {
             return Some(UserRole::Agent { user });
@@ -1247,7 +1254,37 @@ impl NodeEngine {
         if self.ledgers.vaults.get(address).is_some() {
             return Some(UserRole::Vault);
         }
-        self.ledgers.sub_accounts.owner(address).map(|master| UserRole::SubAccount { master })
+        if let Some(master) = self.ledgers.sub_accounts.owner(address) {
+            return Some(UserRole::SubAccount { master });
+        }
+        // The mark of an unpaid account is a byte of its row.
+        if self.ledgers.l1_validators.unpaid.contains(address) {
+            return Some(UserRole::User);
+        }
+        match self.ledgers.coverage.has_row(&self.ledgers.claims, &self.ledgers.replay, address)? {
+            true => Some(UserRole::User),
+            false => (!self.ledgers.perps.markets.is_empty() && !self.is_mentioned(address)).then_some(UserRole::Missing),
+        }
+    }
+
+    /// Whether this node knows `address` from something that it can have got without a recorded row: a
+    /// genesis payout, a fee share, stake, the work of a validator, or a credit from the EVM.
+    fn is_mentioned(&self, address: &[u8; 20]) -> bool {
+        let Ledgers { perps, spot, validators, .. } = &self.ledgers;
+        let signs = |(owner, row): (&[u8; 20], &RegisteredValidator)| owner == address || row.profile.signer == *address;
+        perps.balances.contains_key(address)
+            || spot.user_states.contains_key(address)
+            || perps.leverages.range((*address, 0)..=(*address, u64::MAX)).next().is_some()
+            || perps.reserved_margin(address) != 0
+            || self.delegator_wei(address) != [0; 4]
+            || self.ledgers.l1_validators.mentions(address)
+            || validators.validators.iter().any(signs)
+            || self.ledgers.collected_builder_fees.contains_key(address)
+            || self.ledgers.evm.account(address).is_some()
+            || *address == [0x22; 20]
+            || *address == [0xff; 20]
+            || crate::usd::is_token_system(address)
+            || crate::usd::exempt(address)
     }
 
     pub fn named_agents(&self, owner: &[u8; 20]) -> Vec<crate::agents::NamedAgent> {
@@ -1264,6 +1301,10 @@ impl NodeEngine {
         crate::sub_accounts::info_reply(&self.ledgers, owner, dex, self.exchange_time_ms())
     }
 
+    pub(crate) fn sub_accounts_on_empty_dex_json(&self, owner: &[u8; 20]) -> Result<String, String> {
+        crate::sub_accounts::info_reply_on_empty_dex(&self.ledgers, owner, self.exchange_time_ms())
+    }
+
     pub(crate) fn sub_accounts2_json(&self, owner: &[u8; 20]) -> Result<String, String> {
         crate::sub_accounts::info2_reply(&self.ledgers, owner, self.exchange_time_ms())
     }
@@ -1277,6 +1318,13 @@ impl NodeEngine {
         user: &[u8; 20],
     ) -> Result<Vec<info_api::response::extended::UserVaultEquityEntry>, &'static str> {
         self.ledgers.vaults.equities(user, &self.ledgers.perps, &self.ledgers.spot)
+    }
+
+    pub(crate) fn web_data_vaults(
+        &self,
+        user: &[u8; 20],
+    ) -> Result<(Vec<info_api::response::extended::LeadingVaultEntry>, f64), &'static str> {
+        self.ledgers.vaults.web_data(user, &self.ledgers.perps, &self.ledgers.spot)
     }
 
     /// Cents of `cumLedger`, or `None` if a move of this user may be missing.
@@ -1747,6 +1795,17 @@ impl NodeEngine {
         self.ledgers.quote_tokens.as_ref()
     }
 
+    /// What fills the queues of the EVM, when a state gives it. With `None` a transfer to the
+    /// EVM refuses the block.
+    pub fn set_l1_to_evm(&mut self, l1_to_evm: Option<L1ToEvm>) {
+        self.ledgers.l1_to_evm = l1_to_evm;
+        self.refresh_state_root();
+    }
+
+    pub fn l1_to_evm(&self) -> Option<&L1ToEvm> {
+        self.ledgers.l1_to_evm.as_ref()
+    }
+
     /// Install the deployment snapshot. Absence keeps actions requiring
     /// this state unsupported and preserves the earlier checkpoint encoding.
     pub fn set_deployment(&mut self, deployment: Option<crate::perp_deploy::Deployment>) {
@@ -1973,6 +2032,29 @@ impl NodeEngine {
     /// without a tracker, or while the period of the epochs is 0.
     pub fn l1_votes_mut(&mut self) -> LedgerMut<'_, Option<crate::l1_votes::L1Votes>> {
         LedgerMut { engine: self, get: |l| &l.l1_votes, get_mut: |l| &mut l.l1_votes }
+    }
+
+    /// The outcome markets. Without them blocks take no vote that decides on one.
+    pub fn outcomes_mut(&mut self) -> LedgerMut<'_, Option<crate::l1_votes::Outcomes>> {
+        LedgerMut { engine: self, get: |l| &l.outcomes, get_mut: |l| &mut l.outcomes }
+    }
+
+    /// Rewards of stakers. Blocks pay none while the periods are 0.
+    pub fn staking_rewards_mut(&mut self) -> LedgerMut<'_, RewardCycle> {
+        LedgerMut { engine: self, get: |l| &l.rewards, get_mut: |l| &mut l.rewards }
+    }
+
+    pub fn staking_rewards(&self) -> &RewardCycle {
+        &self.ledgers.rewards
+    }
+
+    /// Free stake of users, what they withdraw, and until when they are locked.
+    pub fn staking_balances_mut(&mut self) -> LedgerMut<'_, WithdrawalQueueState> {
+        LedgerMut { engine: self, get: |l| &l.withdrawals, get_mut: |l| &mut l.withdrawals }
+    }
+
+    pub fn staking_balances(&self) -> &WithdrawalQueueState {
+        &self.ledgers.withdrawals
     }
 
     pub fn disabled_nodes(&self) -> &DisabledNodes {
@@ -2417,13 +2499,14 @@ impl NodeEngine {
 
     /// Build the next EVM block of a lane from the transaction pools (`0x29a6b90`). The base fee follows from the
     /// lane's own last block (`0x433dc40`), whatever the other lane did. Returns the output and the transactions that
-    /// ran, in order.
+    /// ran, in order. The rows that transfers from the L1 left in [`L1ToEvm`] run behind those of `system`.
     #[allow(clippy::too_many_arguments)]
     pub fn build_evm_block_from_pools(
         &mut self,
         kind: EvmBlockKind,
         timestamp: u64,
         cfg: evm::ExecutorConfig,
+        system: &evm::system_transactions::SystemInputs,
         pools: &mut evm::block_nonces::EvmPools<evm::Transaction>,
         read_provider: Option<&dyn ReadPrecompileProvider>,
         is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
@@ -2435,18 +2518,120 @@ impl NodeEngine {
             .expect("the base fee of a lane stays far below u64::MAX");
         let env =
             HyperEvmBlockEnv::build(height, timestamp, kind, base_fee, HyperEvmSpecId::NODE_115, 0, height, 0);
+        let mut system = system.clone();
+        if let Some(state) = &self.ledgers.l1_to_evm {
+            system.native.extend_from_slice(&state.native);
+            system.erc20.extend_from_slice(&state.erc20);
+            for (&token, row) in &state.aligned {
+                let evm_contract = state.contracts.get(&(token as usize)).map(|contract| contract.address);
+                let row = AlignedToken { reserve: row.reserve, erc20: row.erc20, evm_contract };
+                system.aligned.entry(token).or_insert(row);
+            }
+        }
         let (output, ran) = evm::build_evm_block_from_pools(
             &mut self.ledgers.evm,
             env,
             cfg.clone(),
+            &system,
             pools,
             read_provider,
             is_core_writer_action_disabled,
             sink,
         )?;
+        if let Some(state) = &mut self.ledgers.l1_to_evm {
+            state.native.clear();
+            state.erc20.clear();
+        }
         self.record_executed_evm_block(height, timestamp, big, base_fee, &cfg, &ran, &output);
         self.refresh_state_root();
         Ok((output, ran))
+    }
+
+    /// Build the due blocks of the EVM and then write the rows of the L1 block. After an error the EVM,
+    /// its blocks, the root and the rows on disk are as before, also if a first block was built.
+    fn end_evm_block(&mut self, kv_writes: &[(Vec<u8>, Vec<u8>)]) -> Result<(), EngineError> {
+        let time_ms = self.ledgers.replay.time_ms();
+        let due = self.ledgers.l1_to_evm.as_ref().is_some_and(|state| {
+            let mut state = state.clone();
+            state.is_due(false, time_ms) || state.is_due(true, time_ms)
+        });
+        if !due {
+            return self.upsert_evm_kv_batch(kv_writes);
+        }
+        let head = self.evm_head();
+        let before = (self.ledgers.evm.clone(), self.evm_blocks.clone(), self.abci_state_root);
+        // Without the stores nothing of a block reaches the disk until all of them have passed.
+        let stores = (self.exchange_kv_store.take(), self.rpc_kv_store.take());
+        let result = self.build_due_evm_blocks().and_then(|()| self.upsert_evm_kv_batch(kv_writes));
+        (self.exchange_kv_store, self.rpc_kv_store) = stores;
+        if result.is_ok() {
+            (head + 1..=self.evm_head()).for_each(|height| self.sync_live_rpc_block(height));
+        } else {
+            (self.ledgers.evm, self.evm_blocks, self.abci_state_root) = before;
+        }
+        result
+    }
+
+    /// The part of `0x2c71eb0` for the EVM, at the end of an L1 block: a small block and then a big one,
+    /// each if its period has begun. hl-node has no transactions for the pools, so a block has only the
+    /// rows of the L1.
+    fn build_due_evm_blocks(&mut self) -> Result<(), EngineError> {
+        let time_ms = self.ledgers.replay.time_ms();
+        let refused = |reason: String| EngineError::BlockActions(reason);
+        for kind in [EvmBlockKind::Small, EvmBlockKind::Big] {
+            let Some(state) = &mut self.ledgers.l1_to_evm else {
+                return Ok(());
+            };
+            if !state.is_due(kind == EvmBlockKind::Big, time_ms) {
+                continue;
+            }
+            let cfg = evm::ExecutorConfig { chain_id: 996 + self.chain as u64, ..Default::default() };
+            self.build_evm_block_from_pools(
+                kind,
+                time_ms / 1_000,
+                cfg,
+                &Default::default(),
+                &mut Default::default(),
+                None,
+                &|_, _| false,
+                &mut Vec::new(),
+            )
+            .and_then(|(output, _)| {
+                #[cfg(test)]
+                let output = refused_evm_block_tests::with_action(kind, output);
+                self.settle_evm_block(output.l1_effects)
+            })
+            .map_err(|err| refused(format!("a block of the EVM failed: {err:?}")))?
+            .map_err(refused)?;
+        }
+        Ok(())
+    }
+
+    /// `0x2c71250`: compare the USDC of both sides after a block of the EVM, and take what the block
+    /// sends to the L1.
+    fn settle_evm_block(&mut self, effects: Vec<evm::L1Effect>) -> Result<Result<(), String>, evm::ExecError> {
+        let Ledgers { l1_to_evm: Some(state), spot, evm, .. } = &mut self.ledgers else {
+            return Ok(Ok(()));
+        };
+        let native = block_actions::native_token(spot) == Some(0);
+        let system = if native { usd::NATIVE_SYSTEM } else { usd::prefixed(0x20, 0) };
+        let held = spot.user_states.get(&system).and_then(|user| user.get(&0)).map_or(0, |balance| balance.total);
+        let mut actions = false;
+        let mut sends = Vec::new();
+        for effect in effects {
+            match effect {
+                evm::L1Effect::Deposit { record, .. } => sends.push(record),
+                evm::L1Effect::CoreWriterAction { .. } => actions = true,
+            }
+        }
+        // hl-node has no `action_delayer`, whose sends #115 takes off as well.
+        let comparison = state.compare_usdc(evm, self.chain as u8, held, usdc_check::sent_usdc(&sends), 0)?;
+        state.settle_usdc(comparison, &mut sends);
+        // Only transactions from the pools can do this, and hl-node has none.
+        if actions || !sends.is_empty() {
+            return Ok(Err("what a block of the EVM does on the L1 is not implemented".into()));
+        }
+        Ok(Ok(()))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -2470,6 +2655,13 @@ impl NodeEngine {
             [0u8; 32]
         };
         let base_fee_per_gas = evm::clamp_base_fee_wei(raw_base_fee_wei);
+        if let Some(state) = self.ledgers.l1_to_evm.as_mut().filter(|_| !is_big_block) {
+            state.last_small_block = Some(evm::gas::ActionFeeParent {
+                gas_used: output.gas_used,
+                gas_limit: output.block_gas_limit,
+                base_fee_wei: base_fee_per_gas,
+            });
+        }
         let stored = StoredEvmBlock::from_execution_checked(
             height,
             parent_hash,
@@ -2594,13 +2786,22 @@ impl NodeEngine {
 
         let plan = block_actions::plan(&block.tx_payload, self.chain, &self.ledgers)
             .map_err(EngineError::BlockActions)?;
+        if self.ledgers.started.is_some() {
+            plan.as_ref()
+                .ok_or_else(|| "opaque bytes on the state of a state file".to_owned())
+                .and_then(|plan| plan.check_started(&self.ledgers))
+                .map_err(EngineError::BlockActions)?;
+        }
         let mut reward_claims = Vec::new();
         let action_results = match plan {
             Some(plan) => {
                 let mut before = Ledgers::decode(self.chain, &self.ledgers.encode())
                     .map_err(EngineError::BlockActions)?;
                 self.ledgers.epochs.begin_block(block.round);
-                let results = match plan.run_with_claims(&mut self.ledgers, (block.height, block.round), &mut reward_claims) {
+                let results = plan
+                    .run_with_claims(&mut self.ledgers, (block.height, block.round), &mut reward_claims)
+                    .and_then(|results| staking_rewards::end_block(&mut self.ledgers, self.chain).map(|()| results));
+                let results = match results {
                     Ok(results) => results,
                     Err(err) => {
                         // Actions do not reach the adapter, and a copy lacks its warm slots.
@@ -2609,10 +2810,8 @@ impl NodeEngine {
                         return Err(EngineError::BlockActions(err));
                     }
                 };
-                // Other staking work at the end of a block, such as rewards, is missing.
-                let Ledgers { epochs, validators, delegations, .. } = &mut self.ledgers;
-                epochs.end_block(validators, delegations);
-                if let Err(err) = self.upsert_evm_kv_batch(&kv_writes) {
+                // After an error it has put back the EVM, and the other ledgers follow here.
+                if let Err(err) = self.end_evm_block(&kv_writes) {
                     std::mem::swap(&mut before.evm, &mut self.ledgers.evm);
                     self.ledgers = before;
                     return Err(err);
@@ -2622,7 +2821,7 @@ impl NodeEngine {
             None => {
                 self.upsert_evm_kv_batch(&kv_writes)?;
                 self.ledgers.epochs.begin_block(block.round);
-                // Other staking work at the end of a block, such as rewards, is missing.
+                // The payload has no time, so no reward gets due.
                 let Ledgers { epochs, validators, delegations, .. } = &mut self.ledgers;
                 epochs.end_block(validators, delegations);
                 Vec::new()
@@ -2677,6 +2876,34 @@ impl NodeEngine {
         self.abci_state.hardfork_height = self.ledgers.freeze.height;
         self.commit_store = TwoChainCommitStore::new(round, round);
         self.commit_store.zero_hash_round = round;
+        Ok(())
+    }
+
+    /// What the state remembers of the #115 state file that it came from.
+    pub(crate) fn started(&self) -> Option<&crate::state_start::Started> {
+        self.ledgers.started.as_ref()
+    }
+
+    pub(crate) fn ledgers(&self) -> &Ledgers {
+        &self.ledgers
+    }
+
+    pub(crate) fn has_no_state(&self) -> bool {
+        self.latest_height() == 0
+            && self.latest_round() == 0
+            && self.restored_from_checkpoint.is_none()
+            && self.ledgers.encode().is_empty()
+    }
+
+    /// Take the ledgers of a state file (`state_start`) in place of an empty state.
+    pub(crate) fn begin_from_state(&mut self, ledgers: Ledgers, height: u64, round: u64) -> Result<(), EngineError> {
+        assert!(self.has_no_state());
+        self.abci_state = new_abci_state(self.db_home.checkpoint_subdir(), height, round);
+        self.abci_state.hardfork_height = ledgers.freeze.height;
+        self.state_time = (height, 0);
+        self.commit_store = TwoChainCommitStore::new(round, round);
+        self.ledgers = ledgers;
+        self.refresh_state_root();
         Ok(())
     }
 
@@ -3505,6 +3732,9 @@ impl ConsensusHook for StrictConsensusHook {
 mod leading_vaults_tests;
 
 #[cfg(test)]
+mod replaced_user_tests;
+
+#[cfg(test)]
 mod user_vault_equities_tests;
 
 #[cfg(test)]
@@ -3515,6 +3745,9 @@ mod vault_summaries_tests;
 
 #[cfg(test)]
 mod vault_summaries_cache_tests;
+
+#[cfg(test)]
+mod refused_evm_block_tests;
 
 #[cfg(test)]
 mod evm_kv_atomicity_tests {

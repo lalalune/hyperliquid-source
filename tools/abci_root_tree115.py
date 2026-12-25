@@ -684,7 +684,7 @@ def mapping(secs, va, size, executable=False):
     _int(size, 1, _U64, 'mapped size')
     if type(executable) is not bool or va + size > _U64 + 1:
         raise ValueError('invalid file-backed address range')
-    found = [s for s in secs if s['type'] != 8 and s['flags'] & 2 and s['address'] <= va
+    found = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['address'] <= va
              and va + size <= s['address'] + s['size']
              and (not executable or s['flags'] & 4)]
     if len(found) != 1:

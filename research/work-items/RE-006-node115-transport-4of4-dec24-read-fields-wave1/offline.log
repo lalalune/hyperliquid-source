@@ -1,0 +1,21 @@
+20 harnesses built twice, registry-free, empty CARGO_HOME: placements identical
+rebuilt placement equals records.json
+34 windows, 756 fields that were only read: 501 placed blind and equal, 43 placed wrong, 212 open
+transport fields without a blind value in an earlier packet: 800; 441 of them have one here
+equal/placed by rule: content 289/298, witness 14/18, sibling 54/65, range 22/25, beside 56/56, piece 6/6, run 1/1, group 1/1, sole 4/6, library 2/3, tls 4/4, local 48/61
+of the 43 wrong values 16 name another copy: a function with the code of the one that #115 names
+local rule on other functions of #115: right 2861 of 3005
+windows without a wrong or open field: 0x57e2590
+control rejected: value bit (0x2b782e0+38: verdict)
+control rejected: thread-local bit (0x5ab6df0+22: verdict)
+control rejected: wrong value called equal (0x2ced620+104: verdict)
+control rejected: equal value called wrong (0x2b782e0+38: verdict)
+control rejected: another copy, called wrong (0x2b782e0+593: another copy)
+control rejected: chosen copy left out (0x2b782e0+593: another copy)
+control rejected: rule name (0x2b782e0+38: rule)
+control rejected: field left out (0x2b782e0: not the fields that were read)
+control rejected: field offset (0x2b782e0: not the fields that were read)
+control rejected: open field with a value (0x2b782e0+321: open field with a value)
+control rejected: window size (0x2b782e0: extent)
+control rejected: target digest (target digest)
+control rejected: unblinded image (0x2b782e0: not blinded)

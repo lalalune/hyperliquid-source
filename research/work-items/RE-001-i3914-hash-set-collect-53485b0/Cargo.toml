@@ -1,0 +1,22 @@
+[workspace]
+
+[package]
+name = "hash-set-collect"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "probe.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+jem = { path = "jem" }
+vote-map = { path = "map" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 4

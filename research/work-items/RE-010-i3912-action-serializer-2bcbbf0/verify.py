@@ -4,6 +4,8 @@ import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
+import platform
+import re
 import struct
 import subprocess
 import sys
@@ -26,6 +28,11 @@ MODE = "spot"
 RUST = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3", "-Coverflow-checks=on"]
 FLAGS = ["-Clto=thin", "--crate-name=serializer_2bcbbf0", "--crate-type=lib", "--emit=obj,link"]
 
+# The compared object is Linux x86-64. A compiler on another host has to be told so; the replay then runs a second build of the same
+# source for that host, because the Linux one cannot run there.
+TRIPLE = "x86_64-unknown-linux-gnu"
+NATIVE = (sys.platform, platform.machine()) == ("linux", "x86_64")
+
 
 def require(cond, label):
     if not cond:
@@ -41,6 +48,8 @@ def build(path: Path, code: str):
     (path / "variants.rs").write_bytes(VARIANTS.read_bytes())
     (path / "dispatch_model.rs").write_bytes(SCHEMA.read_bytes())
     (path / "replay.rs").write_text("fn main(){ serializer_2bcbbf0::exercise(); }")
+    if not NATIVE:
+        subprocess.run(RUST + FLAGS + ["--target", TRIPLE, "--out-dir", "linux", "serializer.rs"], cwd=path, check=True)
     subprocess.run(RUST + FLAGS + ["serializer.rs"], cwd=path, check=True)
     subprocess.run(
         RUST + ["--extern", "serializer_2bcbbf0=libserializer_2bcbbf0.rlib", "replay.rs"],
@@ -49,6 +58,8 @@ def build(path: Path, code: str):
     )
     output = subprocess.check_output(["./replay"], cwd=path)
     archive = "libserializer_2bcbbf0.rlib"
+    if not NATIVE:
+        path = path / "linux"
     obj = (path / "serializer_2bcbbf0.o").read_bytes()
     (member,) = [
         s for s in subprocess.check_output(["ar", "t", archive], cwd=path, text=True).splitlines() if s.endswith(".o")
@@ -178,7 +189,7 @@ def run():
     require(
         "release: 1.95.0" in compiler
         and "LLVM version: 22.1.2" in compiler
-        and "host: x86_64-unknown-linux-gnu" in compiler,
+        and (not NATIVE or "host: x86_64-unknown-linux-gnu" in compiler),
         "compiler",
     )
     data = (ROOT / model.BINARY).read_bytes()
@@ -265,7 +276,12 @@ def run():
 
 
 if __name__ == "__main__":
+    require(NATIVE or sys.argv[1:] != ["--write"], "records are written on Linux x86-64 only")
     out = run()
+    if not NATIVE:
+        # The compiler record names the host of the original build; every other line of it must be equal.
+        out["records.json"], n = re.subn(r"(?<=\\nhost: )[a-z0-9_-]+", TRIPLE, out["records.json"], count=1)
+        require(n == 1, "compiler host")
     for name, value in out.items():
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_text(value)

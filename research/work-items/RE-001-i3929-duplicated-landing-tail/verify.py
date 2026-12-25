@@ -18,6 +18,7 @@ import capstone
 sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 from elf_index import sections
+from packet_files import unchanged
 
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
@@ -198,8 +199,31 @@ for file in (archive, evidence):
 if str(shard) not in db["shards"]:
     db["shards"].append(str(shard))
 files[index] = encode(db)
+def unlinked(w):
+    # A later packet owns this window with a body of full length. It keeps this row.
+    prior, src = w["prior_candidate"], w["source"]
+    dst = data_of(w["start"])
+    body = bytearray(Path(src["path"]).read_bytes()[src["offset"]:src["offset"] + src["length"]])
+    fields = json.loads(Path(w["relocations"]["path"]).read_bytes())
+    for key in w["relocations"]["pointer"]:
+        fields = fields[key]
+    check("comparison_mode" not in w and len(body) == len(dst) == w["end"] - w["start"], "superseding extent")
+    for f in fields:
+        check(f["kind"] in (2, 4, 9, 41, 42), f)  # the four-byte relocation types
+        body[f["offset"]:f["offset"] + 4] = dst[f["offset"]:f["offset"] + 4]
+    check(body == dst and all(w[k] == prior[k] for k in ("id", "start", "end", "target_body_sha256")), "superseding row")
+    return prior
+
+
+data_of = data
 for file, data in files.items():
     if emit:
         file.write_bytes(data)
+    elif file == shard:
+        live = json.loads(file.read_bytes())
+        # The successor's row lives in the shard of its own packet.
+        own = {w["id"] for w in selected} - {w["id"] for w in live["windows"]}
+        live["windows"] += [unlinked(w) for w in windows if w["id"] in own and "prior_candidate" in w]
+        check(live == json.loads(data), file)
     else:
-        check(file.read_bytes() == data, file)
+        check(unchanged(file, data), file)

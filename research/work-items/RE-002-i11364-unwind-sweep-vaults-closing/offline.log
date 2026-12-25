@@ -1,0 +1,25 @@
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-closing/verify.py --objects work/uc
+OBJECTS PASS: results.tsv, records.jsonl and summary.json follow from the builds
+CHECK PASS: 7 rows recheck against #115: {"equal": {"fde_bytes": 560, "lsda_bytes": 83, "windows": 7}}
+CONTROL row digest altered: rejected
+CONTROL compiled CFA program byte flipped: rejected
+CONTROL compiled LSDA byte flipped: rejected
+CONTROL compiled range off by one: rejected
+CONTROL row moved to a neighbouring start: rejected
+CONTROL verdict changed to padding: rejected
+CONTROL one row dropped: rejected
+CONTROL duplicate row: rejected
+CONTROLS PASS
+rc=0
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-closing/verify.py
+CHECK PASS: 7 rows recheck against #115: {"equal": {"fde_bytes": 560, "lsda_bytes": 83, "windows": 7}}
+CONTROL row digest altered: rejected
+CONTROL compiled CFA program byte flipped: rejected
+CONTROL compiled LSDA byte flipped: rejected
+CONTROL compiled range off by one: rejected
+CONTROL row moved to a neighbouring start: rejected
+CONTROL verdict changed to padding: rejected
+CONTROL one row dropped: rejected
+CONTROL duplicate row: rejected
+CONTROLS PASS
+rc=0

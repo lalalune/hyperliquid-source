@@ -162,7 +162,7 @@ def read_va(data, va, size):
     if va + size > 1 << 64:
         raise ValueError('read crosses the 64-bit address space')
     hits = [s for s in sections(data)
-            if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
+            if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = hits[0]['offset'] + va - hits[0]['address']

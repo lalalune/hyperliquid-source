@@ -1,0 +1,41 @@
+[workspace]
+members = ["rate"]
+
+[package]
+name = "driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+rate = { path = "rate" }
+rayon-core = "=1.12.1"
+
+[[bin]]
+name = "driver"
+path = "driver.rs"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[profile.release.package.driver]
+codegen-units = 2
+
+[patch.crates-io]
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+crossbeam-deque = { path = "../../../../src/net-utils/vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "../../../../src/net-utils/vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "../../../../src/net-utils/vendor/crossbeam-utils-0.8.23" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+rayon-core = { path = "../../../../src/net-utils/vendor/rayon-core-1.12.1" }
+rustc-hash = { path = "../../../../src/node115-base/vendor/rustc-hash-2.1.0" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
+tikv-jemalloc-sys = { path = "../../RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }

@@ -20,24 +20,24 @@ commands that only a packet's README gives.
 
 | Section | Records | Windows | Bytes | Filled link-field bytes |
 | --- | ---: | ---: | ---: | ---: |
-| `.eh_frame` | 1,792 | 1,443 | 110,824 | 17,820 |
-| `.gcc_except_table` | 871 | 865 | 40,467 | 0 |
-| `.eh_frame_hdr` | 1,792 | 1,461 | 14,336 | 14,336 (all computed) |
+| `.eh_frame` | 2,414 | 1,905 | 162,420 | 24,776 |
+| `.gcc_except_table` | 1,366 | 1,043 | 79,312 | 0 |
+| `.eh_frame_hdr` | 2,414 | 1,933 | 19,312 | 19,312 (all computed) |
 
-165,627 bytes in all. They come from 218 builds ([builds.tsv](builds.tsv)); the largest:
+261,044 bytes in all. They come from 256 builds ([builds.tsv](builds.tsv)); the largest:
 
 | Build | FDEs registered here |
 | --- | ---: |
 | `RE-002-node115-elf-root-constructors@cgu4-thin` | 393 |
+| `research/work-items/RE-002-node115-state-sequence-writers-c (README commands, 400 s)` | 100 |
+| `research/work-items/RE-002-hyper-partition-search (README commands)` | 81 |
 | `research/work-items/RE-010-node115-action-signer-entry (README commands)` | 81 |
 | `research/work-items/RE-001-node115-foundation-content-text-entries (README commands)` | 67 |
 | `research/work-items/RE-001-node115-foundation-l1map-iter-cmp (README commands)` | 59 |
 | `research/work-items/RE-005-i3912-eip712-type-builders (README commands)` | 47 |
 | `research/work-items/RE-001-node115-foundation-l1map-iter-eq (README commands)` | 39 |
-| `research/work-items/RE-002-node115-alloc-ring-row-units (README commands)` | 36 |
-| `research/work-items/RE-009-node115-abci-group-identity (README commands)` | 34 |
 
-3,405 rebuilt functions are left out, because another packet had registered their bytes by the time of the import.
+3,899 rebuilt functions are left out, because another packet had registered their bytes by the time of the import.
 
 **Filled bytes are not compiled content.** The windows have `relocations: null`, so the catalogue counts the filled bytes
 as equal non-relocation bytes, as for the other unwind shards.
@@ -48,6 +48,8 @@ as equal non-relocation bytes, as for the other unwind shards.
    [RE-002-node115-unwind-data-windows](../RE-002-node115-unwind-data-windows/README.md). A compiled function counts when its
    record has the window's hash, its size is the window's, its code is equal outside relocation fields, and at least 8 code
    bytes lie outside them. The FDE, its CIE and its table are kept as they are in the object, with their relocations.
+   Nothing is downloaded. [copied-crates.tsv](copied-crates.tsv) lists 288 crate archives that this box lacked and that came from
+   the caches of the project's other build boxes; each has the checksum that a committed Cargo.lock names.
 2. [register.py](register.py) runs that packet's `register.py` unchanged. It computes the CIE pointer (P − C), pc_begin
    (S − P), the LSDA pointer (L − P) and type entries (D − P), and requires the node's bytes. L is read from the node FDE,
    so that field only repeats the node; the table at L is compared byte for byte.
@@ -63,9 +65,11 @@ filled fields, and a flipped call-frame byte, plus a type entry bound to the nex
 ## Limits
 
 - The binding is the code, not its call targets.
-- CIEs, padding between tables and the 12-byte search-table header are not covered.
+- A Rust table is taken with the zero bytes that rustc puts after it, up to a multiple of four
+  ([RE-002-i11364-section-link](../RE-002-i11364-section-link/README.md), rule 1). The common records and the header are in that packet.
 - Windows of the bulk comparison are left to RE-002-node115-unwind-data-windows.
-- 323 more packets without a crate have build commands in their README that have not been run for records.
+- About 1,000 more packets with unregistered records have build commands in their README that have not been run for records.
+  Relocation-only packets give none: their code comes from another packet's build.
 - Every import leaves out functions whose records another shard has by then, so these totals shrink when others register first.
 
 ## Reproduce

@@ -6,6 +6,8 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import unfilled  # noqa: E402
 HERE = ROOT / 'research/work-items/RE-010-node115-template-keyword'
 SHARD = ROOT / 'research/byte-windows/fp-action-wire.json'
 
@@ -22,7 +24,8 @@ class TemplateKeyword(unittest.TestCase):
 
     def test_registered_window_points_here(self):
         rel = str(HERE.relative_to(ROOT))
-        mine = [w for w in json.loads(SHARD.read_text())['windows'] if w['source']['path'].startswith(rel)]
+        rows = [unfilled(w) for w in json.loads(SHARD.read_text())['windows'] if w['start'] in (0x44B8050,)]
+        mine = [w for w in rows if w['source']['path'].startswith(rel)]
         self.assertEqual([(w['start'], w['end']) for w in mine], [(0x44b8050, 0x44b81b6)])
         self.assertEqual(mine[0]['component'], 'action-wire')
 

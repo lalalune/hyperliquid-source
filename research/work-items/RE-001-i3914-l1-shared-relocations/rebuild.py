@@ -344,10 +344,31 @@ def classify_serde_err_helper(blob: bytes, text: dict, rodata: dict, va: int) ->
 
 
 def load_original_l1_shared_window(w: dict) -> dict:
-    cur = w
-    while "prior_candidate" in cur and cur["evidence"].startswith(PACKET_REL):
-        cur = cur["prior_candidate"]
-    return cur
+    versions = [w]
+    while versions[-1].get("prior_candidate", {}).get("id") == w["id"]:
+        versions.append(versions[-1]["prior_candidate"])
+    # A later wave may own the row now. The baseline is the version below this packet's own.
+    own = [i for i, row in enumerate(versions) if row["evidence"].startswith(PACKET_REL)]
+    if own and own[-1] + 1 < len(versions):
+        return versions[own[-1] + 1]
+    for row in versions:
+        if any(row["evidence"].startswith(p) for p in BASELINE_EVIDENCE_PREFIXES):
+            return row
+    return w
+
+
+# Debug windows of this baseline whose owner was corrected to action-wire later.
+OWNER_CORRECTED = {f"node115-fp-dbg-w2-l1-shared-{start}" for start in ("469a0e0", "469a190", "50ba870")}
+
+
+def owned_then(w: dict) -> dict:
+    """The row, and the rows it replaced, with the owner they had when this packet was built."""
+    if w["id"] not in OWNER_CORRECTED:
+        return w
+    w = dict(w, component="l1-shared")
+    if "evidence" in w.get("prior_candidate", {}):
+        w["prior_candidate"] = owned_then(w["prior_candidate"])
+    return w
 
 
 def is_baseline_l1_shared(orig_w: dict) -> bool:
@@ -376,7 +397,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     # (RE-001-node115-function-owners/moved.py), so witnesses and baseline stay the same.
     sys.path.insert(0, str(REPO_ROOT / "research/work-items/RE-001-node115-function-owners"))
     import moved  # noqa: E402
-    wins = moved.restore(registry["windows"])
+    wins = [owned_then(w) for w in moved.restore(registry["windows"])]
 
     json_cache: dict[str, dict] = {}
     bin_cache: dict[str, bytes] = {}

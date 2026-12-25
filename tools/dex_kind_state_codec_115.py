@@ -263,8 +263,8 @@ def decode(image, va):
         kw.update(op='shl', rm=rm, imm=imm(1), size=1)
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
-        v = imm(8) if w else imm(4)
-        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 4)
+        v = imm(size)
+        kw.update(op='movimm', reg=r, imm=v, size=size)
     elif not two and op in (0xc6, 0xc7):
         reg, rm, sub = modrm()
         if sub != 0:
@@ -272,7 +272,7 @@ def decode(image, va):
         if op == 0xc6:
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
-            n = 2 if opsize16 else 4
+            n = 2 if (opsize16 and not w) else 4
             v = imm(n)
             if w:
                 v = u64(sx(v, 32))
@@ -307,9 +307,9 @@ def decode(image, va):
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
     elif not two and 0x50 <= op <= 0x57:
-        kw.update(op='push', reg=(op - 0x50) | (rex_b << 3))
+        kw.update(op='push', size=2 if (opsize16 and not w) else 8, reg=(op - 0x50) | (rex_b << 3))
     elif not two and 0x58 <= op <= 0x5f:
-        kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3))
+        kw.update(op='pop', size=2 if (opsize16 and not w) else 8, reg=(op - 0x58) | (rex_b << 3))
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -468,11 +468,16 @@ class Machine:
             elif op == 'jmp':
                 nxt = ins.target
             elif op == 'push':
-                self.regs[4] -= 8
-                self.store(self.regs[4], self.regs[ins.reg], 8)
+                value = self.regs[ins.reg]
+                self.regs[4] -= size
+                self.store(self.regs[4], value, size)
             elif op == 'pop':
-                self.regs[ins.reg] = self.load(self.regs[4], 8)
-                self.regs[4] += 8
+                value = self.load(self.regs[4], size)
+                if ins.reg == 4:
+                    self.regs[4] = value if size == 8 else (self.regs[4] & ~0xffff) | value
+                else:
+                    self.put(('reg', ins.reg), value, size)
+                    self.regs[4] += size
             elif op == 'call':
                 if ins.target not in self.stubs:
                     raise Reject('call to unmodelled target 0x%x at 0x%x' % (ins.target, pc))

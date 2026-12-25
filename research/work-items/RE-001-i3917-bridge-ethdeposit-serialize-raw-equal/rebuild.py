@@ -71,7 +71,9 @@ def build(mode):
         if info & 0xffffffff == 8:
             by_addend.setdefault(addend, []).append(r_off)
     reg = load_registry(ROOT)
-    regw = reg["windows"]
+    sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves"))
+    from owner_moves import before  # the owners of the day these records were made
+    regw = before(reg["windows"])
     syntax = [w["start"] for w in regw if w["label"].startswith(SYNTAX)]
     assert len(syntax) == 1, syntax
     gslot = [s for s in by_addend.get(syntax[0], []) if got["address"] <= s < got["address"] + got["size"]]

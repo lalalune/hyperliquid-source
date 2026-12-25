@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
 PACKET = ROOT / "research/work-items/RE-005-i3912-action-wire-peer-relocations"
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -114,7 +115,7 @@ class TestActionWireI3912PeerRelocations115(unittest.TestCase):
                 self.assertEqual(out, target)
                 raw_eq += 1
 
-            w = by_id[rec["id"]]
+            w, = before([by_id[rec["id"]]])
             if w["component"] != "action-wire":
                 # Another packet equals every byte, names the owner and kept the action-wire row.
                 self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])

@@ -312,7 +312,7 @@ pub mod set_global {
 
     /// Prices of one asset.
     #[derive(Deserialize)]
-    pub struct SetGlobalOracleKindMap(pub (Option<DecimalString>, Option<DecimalString>));
+    pub struct SetGlobalOracleKindMap(pub [Option<DecimalString>; 2]);
 
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase", deny_unknown_fields)]

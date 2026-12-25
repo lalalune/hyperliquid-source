@@ -47,14 +47,20 @@ class Machine(cpu.Machine):
             raise cpu.ToolError("ror outside the modelled 64-bit immediate domain")
         result = ((value >> count) | (value << (64 - count))) & U64
         of = (bool(result >> 63) != bool((result >> 62) & 1)) if count == 1 else None
-        self.flags = [bool(result >> 63), self.flags[1], self.flags[2], of]
+        self.flags = [bool(result >> 63), self.flags[1], self.flags[2], of, self.flags[4]]  # ror leaves PF unchanged
         return result
 
 
     def two_byte(self, insn, key, bits, rexr, here):
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
-        if len(key) == 2 and key[1] == 0x7e and insn.rep == 0xf3:  # movq xmm, m64
-            self.xmm[reg] = self.read(self.operand(insn), 64).to_bytes(8, "little") + bytes(8)
+        if len(key) == 2 and key[1] == 0x7e and insn.rep == 0xf3:  # movq xmm, xmm/m64
+            operand = self.operand(insn)
+            if operand[0] == "r":  # ModRM.rm names an xmm register here, not a general one
+                if self.xmm[operand[1]] is None:
+                    raise cpu.ToolError("movq from an unset xmm register")
+                self.xmm[reg] = self.xmm[operand[1]][:8] + bytes(8)
+            else:
+                self.xmm[reg] = self.read(operand, 64).to_bytes(8, "little") + bytes(8)
             return
         if len(key) == 2 and key[1] == 0x7e and insn.wide16 and bits == 64:  # movq r64, xmm
             if self.xmm[reg] is None:
@@ -247,7 +253,7 @@ class Caller(Machine):
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
         self.xmm = [None] * 16
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
 
 
 def run_caller(image, case):

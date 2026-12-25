@@ -4,10 +4,9 @@
 //! The tracker is that at exchange `+0x4058` (`0x3691520`), and a vote counts
 //! for the validator with the key that signed. The vote that decides changes
 //! the state (`0x2913750`), and its refusal is then the reply to that one
-//! action: the vote stays decided. The blocks take every choice but `O`
-//! (`0x2c59960`). The evidence is in
-//! `research/work-items/RE-010-node115-l1-vote-block` and
-//! `RE-010-node115-l1-vote-apply`.
+//! action: the vote stays decided. The evidence is in
+//! `research/work-items/RE-010-node115-l1-vote-block`,
+//! `RE-010-node115-l1-vote-apply` and `RE-010-node115-l1-vote-outcome`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -16,17 +15,31 @@ use action_dispatch::selection::DispatchError;
 use action_wire::Address;
 use action_wire::user::nested::NestedAction;
 use action_wire::user::nested::outcome::ValidatorL1Vote;
+use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use exchange::clock::ExchangeTime;
+use global_constants::ChainName;
 use l1_shared::chain_ext::{ChainKind, chain_wrapper_addresses};
 use node115_base::bucket_guard::BucketGuard;
+use node115_orderbook::Books;
 use node115_staking::StakingChain;
 use node115_staking::delegation::DelegationState;
 use node115_staking::jailing::JailingTime;
 use node115_staking::validator_lifecycle::ValidatorLifecycleState;
 
 use crate::ledgers::{put, take};
-use crate::perp_deploy::Deployment;
+use crate::l1_validators::L1Validators;
+use crate::perp_deploy::{Deployment, network};
 use crate::perp_ledger::PerpLedger;
+use crate::quote_tokens::QuoteTokenState;
+use crate::spot_send::TokenIds;
+use crate::trades::Venue;
+use crate::user_vaults::Vaults;
+
+mod outcomes;
+mod registration;
+pub use outcomes::Outcomes;
+pub use registration::Counters;
+pub(crate) use registration::Spot;
 
 /// `E` for a token that does not exist, and for one other than the first.
 const TAG_UNKNOWN_TOKEN: u16 = 0xfa;
@@ -42,7 +55,7 @@ pub struct L1Votes {
     prune: BucketGuard,
 }
 
-/// A vote that blocks take, so none for `O`.
+/// A vote that blocks take.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Request(VoteKey);
 
@@ -63,7 +76,7 @@ impl Request {
                 treasury_evm_address: e.treasury_evm_address,
                 evm_rebalance_contract: e.evm_rebalance_contract,
             },
-            ValidatorL1Vote::O(_) => return None,
+            ValidatorL1Vote::O(operation) => VoteKey::O(outcomes::key(operation)?),
         }))
     }
 }
@@ -85,9 +98,19 @@ pub(crate) struct Targets<'a> {
     /// `+0xb78`
     pub restricted: &'a mut BTreeSet<Address>,
     pub deployment: Option<&'a mut Deployment>,
+    pub outcomes: Option<&'a mut Outcomes>,
     pub perps: &'a PerpLedger,
-    /// How many spot tokens there are.
-    pub tokens: usize,
+    pub spot: &'a mut SpotClearinghouse,
+    pub ids: &'a mut TokenIds,
+    pub books: &'a mut Books<u32>,
+    pub quotes: Option<&'a QuoteTokenState>,
+    pub validators: &'a L1Validators,
+    pub vaults: &'a Vaults,
+    pub native: Option<usize>,
+    pub chain: ChainName,
+    pub venue: &'a mut Venue,
+    /// Whether there are orders that do not name their market.
+    pub unnamed_orders: bool,
     pub now: ExchangeTime,
 }
 
@@ -141,7 +164,7 @@ impl L1Votes {
     /// `0x3691520`. Whether the vote decided.
     fn count(&mut self, key: &VoteKey, signer: Address, voters: Voters<'_>) -> Result<Result<bool, u16>, String> {
         let Voters { validators, delegations, limit, members, chain, now } = voters;
-        let word = key.word().ok_or("an outcome vote is not implemented")?;
+        let word = key.word();
         let kind = ChainKind::from_byte(chain as u8).ok_or("unknown chain")?;
         // `0x4224b30` asks `0x46f40b0` for them, as for the signers in `signers.rs`.
         validators.protected_validators = match chain_wrapper_addresses(kind) {
@@ -214,12 +237,15 @@ impl L1Votes {
             treasury_evm_address: [112; 20],
             evm_rebalance_contract: [113; 20],
         };
+        let template = outcomes::Outcomes::sample().templates().next().unwrap().clone();
+        let template = action_dispatch::l1_vote::OutcomeKey::RegisterTemplate(template);
         votes.tracker.tracked = [
             (VoteKey::D(b"BTC".into()), vote(false, None)),
             (VoteKey::Q([114; 20], true), vote(true, Some(round(false)))),
             (VoteKey::C(b"ABC".into(), [115; 20]), vote(false, Some(round(true)))),
             (VoteKey::P(b"xyz".into(), true), vote(false, None)),
             (VoteKey::G(b"xyz:A".into(), false), vote(true, None)),
+            (VoteKey::O(template), vote(false, None)),
             (e, vote(false, None)),
         ]
         .into();
@@ -227,7 +253,7 @@ impl L1Votes {
     }
 }
 
-/// Variant, text, token, addresses and flag.
+/// Variant, text (that of `O` in JSON), token, addresses and flag.
 type KeyRow = (u8, (Vec<u8>, (u64, (Vec<Address>, bool))));
 type RoundRow = (bool, (Vec<Address>, Vec<Address>));
 type VoteRow = ((Vec<(Address, u64)>, (f64, f64)), ((i64, (u32, u32)), (bool, Option<RoundRow>)));
@@ -244,7 +270,7 @@ fn key_row(key: &VoteKey) -> KeyRow {
             let users = [*technical_staker, *treasury_staker, *treasury_evm_address, *evm_rebalance_contract];
             row(6, &[], *token, &users, false)
         }
-        VoteKey::O(_) => unreachable!("no request has an outcome vote"),
+        VoteKey::O(vote) => row(5, &serde_json::to_vec(vote).expect("a vote encodes to memory"), 0, &[], false),
     }
 }
 
@@ -258,6 +284,7 @@ fn key((variant, (bytes, (token, (users, on)))): KeyRow) -> Result<VoteKey, Stri
         (2, &[user]) => VoteKey::C(bytes, user),
         (3, []) => VoteKey::P(bytes, on),
         (4, []) => VoteKey::G(bytes, on),
+        (5, []) => VoteKey::O(serde_json::from_slice(&bytes).map_err(|error| error.to_string())?),
         (6, &[technical_staker, treasury_staker, treasury_evm_address, evm_rebalance_contract]) => {
             VoteKey::E { token, technical_staker, treasury_staker, treasury_evm_address, evm_rebalance_contract }
         }
@@ -297,9 +324,17 @@ impl Targets<'_> {
                 }
                 Ok(Ok(()))
             }
-            VoteKey::D(coin) => deployment?.halt_by_vote(text(coin), self.perps, self.now),
+            VoteKey::D(coin) => match deployment?.halt_by_vote(text(coin), self.perps, self.now)? {
+                Err(tag) => Ok(Err(tag)),
+                Ok(None) => Ok(Ok(())),
+                // #115 also cancels the TWAP and trigger orders of the market.
+                Ok(Some(_)) if self.unnamed_orders => {
+                    Err("a halt with TWAP or trigger orders, whose market is not stored, is not implemented".into())
+                }
+                Ok(Some(asset)) => self.venue.halt_market(asset, self.now).map(Ok),
+            },
             VoteKey::P(dex, on) => deployment?.disable_by_vote(text(dex), *on, self.now),
-            VoteKey::G(coin, _) => deployment?.fee_mode_by_vote(text(coin), self.perps),
+            VoteKey::G(coin, lift) => deployment?.fee_mode_by_vote(text(coin), *lift, self.perps),
             // `+0x338`, the names that the registration at `0x3c48b40` keeps for a deployer.
             VoteKey::C(name, user) => {
                 let tokens = deployment?.spot_tokens.as_mut().ok_or("the reserved token names are not known")?;
@@ -307,12 +342,31 @@ impl Targets<'_> {
                 Ok(Ok(()))
             }
             VoteKey::E { token, technical_staker, treasury_staker, .. } => match *token {
-                token if token >= self.tokens as u64 => Ok(Err(TAG_UNKNOWN_TOKEN)),
+                token if token >= self.spot.tokens.len() as u64 => Ok(Err(TAG_UNKNOWN_TOKEN)),
                 1.. => Ok(Err(TAG_OTHER_TOKEN)),
                 0 if technical_staker == treasury_staker => Ok(Err(TAG_STAKER)),
                 0 => Err("a decided vote on the EVM rebalance is not implemented".into()),
             },
-            VoteKey::O(_) => Err("an outcome vote is not implemented".into()),
+            VoteKey::O(vote) => {
+                let Targets { perps, spot, ids, books, quotes, validators, vaults, native, chain, now, .. } = self;
+                let parts = deployment.map_err(String::from).and_then(|deployment| {
+                    Ok(Spot {
+                        spot,
+                        market: deployment.spot_market.as_mut().ok_or("the spot market is not known")?,
+                        tokens: deployment.spot_tokens.as_mut().ok_or("the registered tokens are not known")?,
+                        ids,
+                        books,
+                        quotes: quotes.ok_or("quote_token_to_status is not known")?,
+                        validators,
+                        perps,
+                        vaults,
+                        native,
+                        chain: network(chain) as u8,
+                        now,
+                    })
+                });
+                self.outcomes.ok_or("the outcome markets are not known")?.apply(vote, parts)
+            }
         }
     }
 }
@@ -321,6 +375,7 @@ impl Targets<'_> {
 mod tests {
     use super::*;
     use action_wire::user::ContainerMode;
+    use action_wire::user::nested::outcome::{KeywordHint, OutcomeOperation, OutcomeTemplate, TemplateRole};
 
     /// `RE-010-node115-l1-vote-block`: the three copies of the guard.
     #[test]
@@ -342,7 +397,7 @@ mod tests {
     }
 
     #[test]
-    fn every_vote_but_an_outcome_vote_decodes() {
+    fn every_vote_decodes() {
         for key in L1Votes::sample().tracker.tracked.keys() {
             let vote = match key {
                 VoteKey::D(coin) => ValidatorL1Vote::D(text(coin)),
@@ -359,7 +414,12 @@ mod tests {
                         evm_rebalance_contract,
                     })
                 }
-                VoteKey::O(_) => unreachable!(),
+                VoteKey::O(_) => ValidatorL1Vote::O(OutcomeOperation::RegisterTemplate(OutcomeTemplate {
+                    id: "one",
+                    role: TemplateRole::StandaloneOutcome { side_names: ("Yes", "No") },
+                    name_and_description: ("{a}", "{b}"),
+                    keyword_to_hint: vec![("b", KeywordHint::UDecimal), ("a", KeywordHint::DateTime)],
+                })),
             };
             let bytes = NestedAction::ValidatorL1Vote(vote).encode(ContainerMode::Map).unwrap();
             assert_eq!(Request::decode(&bytes), Some(Request(key.clone())));
@@ -373,7 +433,7 @@ mod tests {
         let bytes = L1Votes::encode(Some(&sample));
         assert_eq!(L1Votes::decode(&mut &bytes[..]).unwrap(), Some(sample));
         assert_eq!(L1Votes::encode(None), [0]);
-        for row in [(5, (vec![], (0, (vec![], false)))), (1, (vec![], (0, (vec![], true)))), (0, (vec![0xff], (0, (vec![], false))))] {
+        for row in [(7, (vec![], (0, (vec![], false)))), (5, (b"{}".into(), (0, (vec![], false)))), (1, (vec![], (0, (vec![], true)))), (0, (vec![0xff], (0, (vec![], false))))] {
             assert!(key(row).is_err());
         }
     }

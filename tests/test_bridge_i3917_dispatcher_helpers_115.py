@@ -7,10 +7,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3917-bridge-dispatcher-helpers"
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 from byte_progress import compare, load_registry
 from elf_index import sections
 from fde_extents import eh_frame_records
+from replaced_rows import ReplacedRows
 from verify_packets import parse_manifest, resolved
 
 START, END = 0x3c6f090, 0x3c6f16b
@@ -56,12 +57,15 @@ class TestBridgeI3917DispatcherHelpers115(unittest.TestCase):
         self.assertTrue(all(self.records["negative_controls"].values()))
 
     def test_registry_window(self):
-        windows = [w for w in load_registry(ROOT)["windows"] if w["start"] < END and START < w["end"]]
+        registry = load_registry(ROOT)
+        windows = [w for w in registry["windows"] if w["start"] < END and START < w["end"]]
         self.assertEqual([w["id"] for w in windows], ["node115-dcopy-3c6f090"])
         self.assertEqual((windows[0]["start"], windows[0]["end"]), (START, END))
         self.assertEqual(windows[0]["component"], "bridge")
-        self.assertEqual(windows[0]["source"]["path"], str(PACKET.relative_to(ROOT) / "bodies.bin"))
-        self.assertIsNotNone(windows[0]["relocations"])
+        # A later packet may have filled the field; the row it replaced must be the one of this packet.
+        ours = str(PACKET.relative_to(ROOT) / "bodies.bin")
+        row = ReplacedRows(ROOT, registry).pinned(windows[0], lambda w: w["source"]["path"] == ours)
+        self.assertIsNotNone(row["relocations"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,70 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  },
+  "venue": {
+   "manifest": "harness/venue/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_18info_functions_r3b8defaults6NOBODY(\\.llvm\\.\\d+)?$": "0x64fda20",
+  "^_RNvNtCs[0-9A-Za-z]+_18info_functions_r3b8defaults7ACCOUNT(\\.llvm\\.\\d+)?$": "0x64fda80",
+  "^_RNvNtCs[0-9A-Za-z]+_18info_functions_r3b8reserved8RESERVED(\\.llvm\\.\\d+)?$": "0x7c93a9",
+  "^_RNvNtCs[0-9A-Za-z]+_18info_functions_r3b4rows3row(\\.llvm\\.\\d+)?$": "0x2a8a600",
+  "^_RINvCs[0-9A-Za-z]+_2l16locateAhj14_Ayj17_ECs[0-9A-Za-z]+_18info_functions_r3b(\\.llvm\\.\\d+)?$": "0x24cd450",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapAhj14_NtCs[0-9A-Za-z]+_2l15AgentE3getBO_ECs[0-9A-Za-z]+_18info_functions_r3b(\\.llvm\\.\\d+)?$": "0x4716d90",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapAhj14_NtCs[0-9A-Za-z]+_2l17UserRowE3getBO_ECs[0-9A-Za-z]+_18info_functions_r3b(\\.llvm\\.\\d+)?$": "0x2b6e390",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapAhj14_NtNtCs[0-9A-Za-z]+_2l16margin7AccountE3getBO_ECs[0-9A-Za-z]+_18info_functions_r3b(\\.llvm\\.\\d+)?$": "0x4716be0",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB[0-9A-Za-z]+_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_2l15L1MapyyEECs[0-9A-Za-z]+_18info_functions_r3b(\\.llvm\\.\\d+)?$": "0x2ca4280",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryyE10dying_nextCs[0-9A-Za-z]+_18info_functions_r3b(\\.llvm\\.\\d+)?$": "0x24465c0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nested.*13clearinghouse13AssetPosition.*9from_iter": "0x2370ff0",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nested.*4scan3Row.*9from_iter": "0x2ee49a0",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^_rjem_sdallocx$": "0x635de30",
+  "^memcmp$": "memcmp",
+  "^_ZN2l16margin5Venue12withdrawable17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x446bdd0",
+  "^_ZN2l16margin7Account6totals17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3beb980",
+  "^_ZN2l14scan14overflow_event17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_ZN2l14scan.*margin\\.\\.Venue.*12margin_table17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c43150",
+  "^_ZN2l14scan.*margin\\.\\.Account.*9available17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3beb700",
+  "^_ZN2l14scan5Table11maintenance17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x38b54b0",
+  "^_RINvCs[0-9A-Za-z]+_9venue_r3b10next_largeNtCs[0-9A-Za-z]+_9ext_types4AddrNtB[0-9A-Za-z]+_8Deployer": "0x37c4200",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_9ext_types7L1ErrorECs[0-9A-Za-z]+_9venue_r3b(\\.llvm\\.\\d+)?$": "0x42320d0",
+  "^bcmp$": "bcmp"
+ },
+ "cases": [
+  {
+   "address": "0x2b807f0",
+   "symbol": "10user_state10user_state",
+   "build": "main",
+   "component": "info-api",
+   "label": "abstraction mode and vault, agent and class facts of one user"
+  },
+  {
+   "address": "0x2b91f90",
+   "symbol": "19clearinghouse_state",
+   "build": "main",
+   "component": "info-api",
+   "label": "clearinghouse state of one user on one venue"
+  },
+  {
+   "address": "0x2f063f0",
+   "symbol": "17liquidation_price",
+   "build": "main",
+   "component": "info-api",
+   "label": "liquidation price of one position over the margin tiers"
+  },
+  {
+   "address": "0x420db30",
+   "symbol": "11check_venue",
+   "build": "venue",
+   "component": "info-api",
+   "label": "address of the deployer whose venue has a name and is past the pending state"
+  }
+ ]
+}

@@ -3,10 +3,14 @@ import argparse
 import hashlib
 import json
 import struct
+import sys
 import tempfile
 from pathlib import Path
 
 from rebuild import BASE, HERE, ROOT, SOURCE, build, extract
+
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import unfilled  # noqa: E402
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 START, NAME, CALL = 0x36a5440, 0x79d4bf, 0x2f58790
@@ -122,7 +126,7 @@ def main():
     args = parser.parse_args()
     records = json.loads((HERE / 'records.json').read_text())
     check(json.loads(json.dumps(analyze(*saved()))) == records, 'saved comparison')
-    window, = [w for path in sorted(SHARDS.glob('*.json'))
+    window, = [unfilled(w) for path in sorted(SHARDS.glob('*.json'))
                for w in json.loads(path.read_text()).get('windows', [])
                if w.get('target') == 'node115' and w['start'] == START]
     check((window['start'], window['end']) == (START, START+96)

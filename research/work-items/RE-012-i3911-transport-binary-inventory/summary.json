@@ -1,0 +1,66 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "transport",
+ "issue": 3911,
+ "total_function_windows": 238,
+ "bytes": 148917,
+ "raw_equal_bodies": 238,
+ "normalized_only_bodies": 0,
+ "compare": {
+  "raw-equal": 238
+ },
+ "basis": {
+  "doubtful": 3,
+  "inside": 10,
+  "kept": 62,
+  "linked": 46,
+  "location": 31,
+  "text": 10,
+  "twin": 16,
+  "unit": 60
+ },
+ "bytes_by_basis": {
+  "location": 49586,
+  "text": 17191,
+  "unit": 31901,
+  "inside": 5086,
+  "linked": 28648,
+  "twin": 4053,
+  "kept": 12076,
+  "doubtful": 376
+ },
+ "counted_but_not_registered_first_party_here": [],
+ "doubtful": [
+  "0x2a8e070",
+  "0x53caf10",
+  "0x5a2f3f0"
+ ],
+ "called_or_referenced_without_a_window": {},
+ "listed": 1789,
+ "decisions": {
+  "library:rust-alloc": 126,
+  "library:rust-core": 389,
+  "library:rust-std": 45,
+  "library:socket2": 2,
+  "library:vendored-crates": 498,
+  "other:abci": 3,
+  "other:action-wire": 16,
+  "other:consensus": 37,
+  "other:evm-rpc": 5,
+  "other:foundation": 214,
+  "other:info-api": 21,
+  "other:node-runtime": 87,
+  "other:serialization": 105,
+  "other:storage": 3,
+  "transport": 238
+ },
+ "undecided": [],
+ "library_rows_registered_to_transport": {
+  "functions": 305,
+  "bytes": 71098,
+  "compare": {
+   "equal outside fields": 84,
+   "raw-equal": 221
+  }
+ }
+}

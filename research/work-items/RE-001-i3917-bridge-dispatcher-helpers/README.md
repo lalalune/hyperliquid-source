@@ -10,6 +10,8 @@ The offline, locked, thin-LTO, 16-CGU compiler body has one PLT32 relocation at 
 
 `verify.py` authenticates the target digest, rebuilds offline, checks the exact FDE extent and object extent, resolves ELF relocation metadata, checks the direct destination, and rejects an omitted relocation mask, a non-relocation byte flip, and start/end extent corruption. `offline.log` preserves the compiler invocation output. Neither ELF is executed.
 
+`records.json` names the manifest relative to the repository and the symbol without its hash. Before 2026-12-25 it held the path of one clone, and the check failed in every other clone. The body and the relocation did not change.
+
 ## Limits and remaining work
 
 - Only `0x3c6f090..0x3c6f16b` is covered. The FDE was already registered as `node115-dcopy-3c6f090` with the same compiler body but without a container reconstruction. This packet refreshes that existing record in place; it adds no bytes or windows and does not inflate a component-wide denominator. No full node equivalence claim is made.

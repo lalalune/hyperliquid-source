@@ -32,6 +32,8 @@ pub mod precompiles;
 pub mod result_hex;
 pub mod result_human;
 pub mod system;
+pub mod system_transactions;
+pub mod usdc_holdings;
 pub mod core_writer_action;
 pub mod core_writer_gate;
 pub mod block_log_scan;

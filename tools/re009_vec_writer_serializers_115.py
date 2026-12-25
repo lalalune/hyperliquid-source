@@ -513,7 +513,7 @@ def decode2(code, va):
     code = bytes(code)
     if code[0] == 0x66:
         j = 2 if 0x40 <= code[1] <= 0x4f else 1
-        if code[j] == 0xc7:
+        if code[j] == 0xc7 and not (j == 2 and code[1] & 8):  # REX.W overrides 66: plain imm32 form
             f = ev.decode(code[1:] + b"\0\0", va + 1)
             f["imm"] &= 0xffff
             f["size"] = 16

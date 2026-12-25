@@ -1,0 +1,148 @@
+# strings under a gate that another package has too
+directory	feature	state	text	also in
+alloy-consensus	k256	True	recovery ID is valid	revm-precompile
+alloy-eip7702	serde	True	missing `yParity` or `v`	alloy-primitives
+alloy-eips	kzg	True	, expected 	alloy-consensus alloy-eip2930 alloy-eip7928 alloy-primitives
+alloy-evm	rpc	True	blob transaction missing blob hashes	reth-rpc-eth-types
+alloy-evm	rpc	True	both gasPrice and (maxFeePerGas or maxPriorityFeePerGas) specified	reth-rpc-eth-types
+alloy-evm	rpc	True	max fee per gas less than block base fee	reth-rpc-eth-types
+alloy-evm	rpc	True	max priority fee per gas higher than 2^256-1	reth-rpc-eth-types
+alloy-evm	rpc	True	max priority fee per gas higher than max fee per gas	reth-rpc-eth-types
+anyhow	backtrace	True	disabled backtrace	std
+anyhow	backtrace	True	unsupported backtrace	std
+bitvec	serde	True	field identifier	elliptic-curve ethers-core serde_derive serde_with
+blst	std	True	pippenger.rs	a source path
+bytes	serde	True	byte array	alloy-consensus alloy-primitives alloy-rlp alloy-sol-types
+chrono	clock	True	/etc/localtime	iana-time-zone jiff jiff-core
+chrono	clock	True	/etc/zoneinfo	iana-time-zone jiff
+chrono	clock	True	/share/zoneinfo	iana-time-zone jiff jiff-core
+chrono	clock	True	/usr/share/lib/zoneinfo	jiff
+chrono	clock	True	/usr/share/zoneinfo	iana-time-zone jiff jiff-core
+chrono	clock	True	invalid header	http httparse hyper snap
+chrono	clock	True	invalid magic number	std zstd-sys
+chrono	clock	True	invalid offset hour	time
+chrono	clock	True	invalid transition	regex-automata
+chrono	now	True	system time before Unix epoch	log4rs
+ethers-core	macros	True	ethers-core	a source path
+futures-util	io	True	failed to write the buffered data	std tokio
+futures-util	io	True	stream did not contain valid UTF-8	lz4_flex std tokio
+futures-util	std	True	failed to write the buffered data	std tokio
+futures-util	std	True	stream did not contain valid UTF-8	lz4_flex std tokio
+hashbrown-0.15.2	serde	True	a sequence	aho-corasick allocator-api2 alloy-primitives alloy-serde
+hashbrown-0.16.1	serde	True	a sequence	aho-corasick allocator-api2 alloy-primitives alloy-serde
+hyper	client	True	, dropping connection	hyper-fork
+hyper	client	True	: expiration = 	hyper-fork
+hyper	client	True	ALPN negotiated h2, updating pool	hyper-fork
+hyper	client	True	ALPN upgraded to HTTP/2	hyper-fork
+hyper	client	True	BodyLength::Unknown would set chunked	hyper-fork
+hyper	client	True	CONNECT is not allowed for HTTP/1.0	hyper-fork
+hyper	client	True	Client requires absolute-form URIs, received: 	hyper-fork
+hyper	client	True	Client::decoder is missing the Method	hyper-fork
+hyper	client	True	Client::encode method=	hyper-fork
+hyper	client	True	Connection is HTTP/1, but request requires HTTP/2	hyper-fork
+hyper	client	True	HTTP/1.1 CONNECT request stripping path: 	hyper-fork
+hyper	client	True	HTTP/2 connecting already in progress for 	hyper-fork
+hyper	client	True	HTTP/2 connection in progress	hyper-fork
+hyper	client	True	Http::connect; scheme=	hyper-fork
+hyper	client	True	Network unreachable	wasi hyper-fork
+hyper	client	True	Request has unsupported version 	hyper-fork
+hyper	client	True	Response.parse	hyper-fork
+hyper	client	True	Response.parse Complete(	hyper-fork
+hyper	client	True	Response.parse accepted HTTP/0.9 response	hyper-fork
+hyper	client	True	authority implies host	hyper-fork
+hyper	client	True	authority is valid	alloy-eip7702 hyper-fork
+hyper	client	True	authority_form with relative uri	hyper-fork
+hyper	client	True	background connect error: 	hyper-fork
+hyper	client	True	callback receiver has dropped	hyper-fork
+hyper	client	True	canceling queued request with connection error: 	hyper-fork
+hyper	client	True	checked out connection was closed	hyper-fork
+hyper	client	True	checkout dropped for 	hyper-fork
+hyper	client	True	checkout waiting for idle connection: 	hyper-fork
+hyper	client	True	client connection error: 	hyper-fork
+hyper	client	True	client handshake 	hyper-fork
+hyper	client	True	client request body error: 	hyper-fork
+hyper	client	True	client requires absolute-form URIs	hyper-fork
+hyper	client	True	client response error: 	hyper-fork
+hyper	client	True	client send request error: 	hyper-fork
+hyper	client	True	client tx closed	hyper-fork
+hyper	client	True	client::dispatch::Sender dropped	hyper-fork
+hyper	client	True	connect error for 	hyper-fork
+hyper	client	True	connected to 	find-msvc-tools futures-channel jsonrpsee-core librocksdb-sys
+hyper	client	True	connecting to 	rust_decimal tokio hyper-fork
+hyper	client	True	connection gracefully shutdown	hyper-fork
+hyper	client	True	connection keep-alive timed out	hyper-fork
+hyper	client	True	connection task is closed, closing dispatch task	hyper-fork
+hyper	client	True	connection was not ready	hyper-fork
+hyper	client	True	dispatch dropped without returning error	hyper-fork
+hyper	client	True	dispatch task is gone	hyper-fork
+hyper	client	True	domain is valid Uri	hyper-fork
+hyper	client	True	envelope not dropped	hyper-fork
+hyper	client	True	gai background task failed: 	hyper-fork
+hyper	client	True	h2 connect response with non-zero body not supported	hyper-fork
+hyper	client	True	handshake complete, spawning background dispatcher task	hyper-fork
+hyper	client	True	idle interval checking for expired	hyper-fork
+hyper	client	True	idle interval evicting closed for 	hyper-fork
+hyper	client	True	idle interval evicting expired for 	hyper-fork
+hyper	client	True	ignoring informational response: 	hyper-fork
+hyper	client	True	illegal Content-Length header	hyper-fork
+hyper	client	True	interval assumes timeout	hyper-fork
+hyper	client	True	invalid URL, host is missing	hyper-fork
+hyper	client	True	invalid URL, scheme is missing	hyper-fork
+hyper	client	True	invalid URL, scheme is not http	hyper-fork
+hyper	client	True	lazy state wrong	hyper-fork
+hyper	client	True	max idle per host for 	hyper-fork
+hyper	client	True	neither Transfer-Encoding nor Content-Length	hyper-fork
+hyper	client	True	not chunked, read till eof	hyper-fork
+hyper	client	True	not dropped	anyhow arc-swap bytes futures-channel
+hyper	client	True	path is valid uri	hyper-fork
+hyper	client	True	pool closed, canceling idle interval	hyper-fork
+hyper	client	True	pool dropped, dropping pooled (	hyper-fork
+hyper	client	True	pool is disabled	hyper-fork
+hyper	client	True	pooling idle connection for 	hyper-fork
+hyper	client	True	put; add idle connection for 	hyper-fork
+hyper	client	True	put; existing idle HTTP/2 connection for 	hyper-fork
+hyper	client	True	put; found waiter for 	hyper-fork
+hyper	client	True	put; removing canceled waiter for 	hyper-fork
+hyper	client	True	removing closed connection for 	hyper-fork
+hyper	client	True	removing expired connection for 	hyper-fork
+hyper	client	True	removing illegal transfer-encoding header	hyper-fork
+hyper	client	True	request callback is canceled	hyper-fork
+hyper	client	True	request canceled	hyper-fork
+hyper	client	True	request has been canceled	hyper-fork
+hyper	client	True	request has unsupported HTTP method	hyper-fork
+hyper	client	True	request has unsupported HTTP version	hyper-fork
+hyper	client	True	request with HTTP2 version coerced to HTTP/1.1	hyper-fork
+hyper	client	True	resolving host=	hyper-fork
+hyper	client	True	reuse idle connection for 	hyper-fork
+hyper	client	True	scheme is valid	hyper-fork
+hyper	client	True	send_request dropped, starting conn shutdown	hyper-fork
+hyper	client	True	send_when canceled	hyper-fork
+hyper	client	True	slash is a valid path	hyper-fork
+hyper	client	True	tcp bind local error	hyper-fork
+hyper	client	True	tcp connect error	hyper-fork
+hyper	client	True	tcp set_buffer_size error: 	hyper-fork
+hyper	client	True	tcp set_keepalive error: 	hyper-fork
+hyper	client	True	tcp set_nodelay error: 	hyper-fork
+hyper	client	True	tcp set_nonblocking error	hyper-fork
+hyper	client	True	tcp set_recv_buffer_size error: 	hyper-fork
+hyper	client	True	tcp set_reuse_address error: 	hyper-fork
+hyper	client	True	unexpected request version: 	hyper-fork
+hyper	client	True	unstarted request canceled, trying again (reason=	hyper-fork
+hyper	client	True	uri host is valid header value	hyper-fork
+hyper	client	True	user provided transfer-encoding does not end in 'chunked'	hyper-fork
+hyper	client	True	value already sent	hyper-fork
+lz4_flex	frame	True	stream did not contain valid UTF-8	futures-util std tokio
+once_cell	parking_lot	False	imp_std.rs	a source path
+once_cell	std	True	imp_std.rs	a source path
+smallvec	serde	True	a sequence	aho-corasick allocator-api2 alloy-primitives alloy-serde
+smallvec	union	False	entered unreachable code	std
+tokio	fs	True	background task failed	hyper
+tokio	io-util	True	failed to write the buffered data	futures-util std
+tokio	io-util	True	stream did not contain valid UTF-8	futures-util lz4_flex std
+tokio	process	True	unix/mod.rs	libc std
+tokio	rt	True	 was cancelled	librocksdb-sys mio tokio-util wit-bindgen
+tokio	rt	True	failed to generate unique thread ID: bitspace exhausted	std
+tokio-util	time	True	invalid key	darling_core phf rkyv secp256k1-sys
+tower-0.4.13	balance	True	invalid index	aho-corasick bitvec indexmap jiff
+tower-0.4.13	buffer	True	polled after error	hyper
+tracing-core	std	False	Lazy instance has previously been poisoned	once_cell

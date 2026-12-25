@@ -220,10 +220,7 @@ pub fn sign_validator_set(
     let voter = validator(history, expected, history.epoch)?;
     let Action { set, signature } = action;
     let set = check::checked(set)?;
-    let payload = {
-        let request = Typed::UpdateValidatorSet(copy::copy(&set));
-        payload(&request, chain)
-    };
+    let payload = payload(&Typed::UpdateValidatorSet(copy::copy(&set)), chain);
     let signer = signing::signer(&signature, &payload).map_err(Failure::Recovery)?;
     if signer != *expected {
         return Err(Failure::SignerMismatch);

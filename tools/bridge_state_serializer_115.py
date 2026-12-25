@@ -86,6 +86,10 @@ def extra_decode(image, va):
         return None
     if op in (0x0f10, 0x0f11) and pre != 0xf2:
         return None
+    if pre == 0xf2 and op not in (0x0f10, 0x0f11):
+        # f2h is the mandatory prefix only for movsd; on imul/cmov/setcc/
+        # test/movaps forms it is #UD, not an ignored prefix.
+        raise Reject('f2 prefix on non-movsd extra form at 0x%x' % va)
     m = raw[i]
     i += 1
     mod, reg, rm = m >> 6, ((m >> 3) & 7) | (((rex >> 2) & 1) << 3), m & 7
@@ -121,7 +125,8 @@ def extra_decode(image, va):
         kw['raw'] = bytes(raw[:i])
         return Insn(**kw)
     if op in (0x0f29, 0x0f28):
-        kw.update(op='movups_store' if op == 0x0f29 else 'movups_load', size=16)
+        # 0f 28/29 are movaps (66h: movapd), not movups: aligned forms.
+        kw.update(op='movaps_store' if op == 0x0f29 else 'movaps_load', size=16)
         kw['length'] = i
         kw['raw'] = bytes(raw[:i])
         return Insn(**kw)
@@ -216,9 +221,17 @@ class Machine(B.Machine):
                      'seta': not (self.cf or self.zf)}[op]
                 self.put(ins.rm, 1 if v else 0, 1)
             elif op == 'movsd_load':
-                self.xmm[ins.reg] = self.get(ins.rm, 8)
+                if ins.rm[0] == 'reg':
+                    # Register form copies xmm low 64, preserving dest upper 64
+                    # (get() would read the GPR of the same number).
+                    self.xmm[ins.reg] = (self.xmm[ins.reg] & ~MASK) | (self.xmm[ins.rm[1]] & MASK)
+                else:
+                    self.xmm[ins.reg] = self.load(self.ea(ins.rm), 8)
             elif op == 'movsd_store':
-                self.put(ins.rm, self.xmm[ins.reg] & MASK, 8)
+                if ins.rm[0] == 'reg':
+                    self.xmm[ins.rm[1]] = (self.xmm[ins.rm[1]] & ~MASK) | (self.xmm[ins.reg] & MASK)
+                else:
+                    self.store(self.ea(ins.rm), self.xmm[ins.reg] & MASK, 8)
             elif op == 'mov':
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
@@ -231,7 +244,12 @@ class Machine(B.Machine):
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
-                self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                if size == 8:
+                    self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                else:
+                    # 66h/32-bit movsxd writes only the low size bytes
+                    # (32-bit form zero-extends via put, 16-bit preserves).
+                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
@@ -240,6 +258,15 @@ class Machine(B.Machine):
                 self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movups_store':
                 if ins.rm[0] == 'reg':
+                    self.xmm[ins.rm[1]] = self.xmm[ins.reg]
+                else:
+                    self.store(self.ea(ins.rm), self.xmm[ins.reg], 16)
+            elif op in ('movaps_load', 'movaps_store'):
+                if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned movaps/movapd memory operand at 0x%x' % pc)
+                if op == 'movaps_load':
+                    self.xmm[ins.reg] = self.xget(ins.rm)
+                elif ins.rm[0] == 'reg':
                     self.xmm[ins.rm[1]] = self.xmm[ins.reg]
                 else:
                     self.store(self.ea(ins.rm), self.xmm[ins.reg], 16)
@@ -261,11 +288,19 @@ class Machine(B.Machine):
             elif op == 'jmp':
                 nxt = ins.target
             elif op == 'push':
-                self.regs[4] -= 8
-                self.store(self.regs[4], self.regs[ins.reg], 8)
+                # ins.size is 2 for 66h push r16 (2-byte slot), else 8;
+                # push sp pushes the pre-decrement value.
+                value = self.regs[ins.reg]
+                self.regs[4] -= size
+                self.store(self.regs[4], value, size)
             elif op == 'pop':
-                self.regs[ins.reg] = self.load(self.regs[4], 8)
-                self.regs[4] += 8
+                value = self.load(self.regs[4], size)
+                self.regs[4] += size
+                if size == 2:
+                    # Upper 48 bits preserved (for pop sp, of incremented rsp).
+                    self.regs[ins.reg] = (self.regs[ins.reg] & ~0xffff) | value
+                else:
+                    self.regs[ins.reg] = value
             elif op in ('call', 'callslot'):
                 key = ins.target if op == 'call' else ('slot', ins.rm[4])
                 if key not in self.stubs:

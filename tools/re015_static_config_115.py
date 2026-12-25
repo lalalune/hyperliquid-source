@@ -277,10 +277,26 @@ def relative_relocations(data, secs):
 def imported_relocations(data, secs, wanted):
     """Resolve selected symbol relocations using the shared ELF section map."""
     dyn = [s for s in secs if s['name'] == '.dynsym' and s['type'] == 11]
-    strings = [s for s in secs if s['name'] == '.dynstr' and s['type'] == 3]
-    if len(dyn) != 1 or len(strings) != 1 or dyn[0]['size'] % 24:
+    if len(dyn) != 1 or dyn[0]['size'] % 24:
         raise ValueError('unexpected dynamic symbol sections')
-    dyn, strings = dyn[0], strings[0]
+    dyn = dyn[0]
+    if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(secs) if _s is dyn or (_s['name'] == '.dynsym' and _s['offset'] == dyn['offset'])), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', data, 40)[0]
+        _entsize = struct.unpack_from('<H', data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        strings = secs[_sh_link]
+    else:
+        strings = [s for s in secs if s['name'] == '.dynstr' and s['type'] == 3]
+        if len(strings) != 1:
+            raise ValueError('unexpected dynamic symbol sections')
+        strings = strings[0]
     wanted = set(wanted)
     found = {}
     for section in secs:
@@ -380,7 +396,7 @@ def copy_store(raw):
     if len(raw) == 3 and raw == bytes.fromhex('0f1103'):
         return 0, 16
     if len(raw) == 4 and raw[:2] == bytes.fromhex('0f11') and raw[2] in (0x43,0x4b,0x53,0x5b):
-        return raw[3], 16
+        return struct.unpack_from('<b', raw, 3)[0], 16  # disp8 is signed
     raise ValueError('unsupported publication store')
 
 

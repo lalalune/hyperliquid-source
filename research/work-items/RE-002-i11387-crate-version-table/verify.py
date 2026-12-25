@@ -38,6 +38,7 @@ TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 IMPORTED = ('research/work-items/RE-002-node115-data-objects/crate-releases.json',
             '3c6413ba1e84e8955e99dddd603d107cf488df00cfb47dbffe73fc3ac7ae90e5')
 TYPEID_PACKET = HERE.parent / 'RE-002-i11387-typeid-version-rows'
+HTTP_PACKET = HERE.parent / 'RE-002-i11389-typeid-http-stack'
 # published.json names these features from a Location in a gated module, but the crate declares that module
 # once with the feature and once without it, so the Location decides nothing.
 WITHDRAWN_WITNESSES = {
@@ -887,10 +888,17 @@ def verify_binary_refinements(node, found_positions):
         'meaning': 'Only with_rejection.rs appears in #115 (0 diff lines across 0.4.0-rc.1..0.8.0); all 13 other axum-extra module/rejection strings are absent',
     }
 
-    # 38. alloy-primitives 1.6.1..1.7.3 (excluding 1.8.0/1.8.1): #115 BytesVisitor::visit_seq on
-    #     serde::__private::de::Content::Seq at 0x3efa2de..0x3efa307 (called at 0x3b54ba0 inside the
-    #     ContentDeserializer referencing BytesVisitor Expected vtable 0x647af20 -> 0x3f14790 -> 0x45a698)
-    #     passes r15 = (end - ptr) >> 5 directly to __rust_alloc without 1.8.0's MAX_PREALLOC = 1024*1024 clamp.
+    # 38-39. alloy-primitives 1.6.1 exact:
+    #     (38) Excluding 1.8.0/1.8.1: #115 BytesVisitor::visit_seq on serde::__private::de::Content::Seq at
+    #          0x3efa2de..0x3efa307 (called at 0x3b54ba0 inside ContentDeserializer referencing BytesVisitor
+    #          Expected vtable 0x647af20 -> 0x3f14790 -> 0x45a698) passes r15 = (end - ptr) >> 5 directly to
+    #          __rust_alloc without 1.8.0's MAX_PREALLOC = 1024*1024 clamp.
+    #     (39) Excluding 1.7.0..1.7.3: 1.7.0 replaced #[derive(Ord)] on FixedBytes<N> (which lowers to memcmp)
+    #          with cmp_bytes_unrolled (bswap u64 chunks, zero memcmp calls for N <= 32, including B256).
+    #          In #115, alloy_trie::root::storage_root_unhashed (0x144b500..0x144bc38, sorting Vec<(B256, U256)>
+    #          by key) calls ipnsort (0x144c230..0x144c3b8) via GOT 0x64dfb68 at 0x144bba7; both ipnsort
+    #          (0x144c253) and quicksort (0x144c50a in 0x144c3c0..0x144ca99) call memcmp@GOT (0x64dfb50)
+    #          with edx = 0x20 (32 bytes), matching 1.6.1's #[derive(Ord)] and excluding 1.7.0..1.7.3.
     need(node.read(0x45A698, 84) == b'a variable number of bytes represented as a hex string, an array of u8, or raw bytes',
          'alloy-primitives BytesVisitor expecting string mismatch at 0x45a698')
     need(node.read(0x3F14790, 25).hex() == '488b3e488b4608488b4018488d35f65e54fcba54000000ffe0',
@@ -900,7 +908,22 @@ def verify_binary_refinements(node, found_positions):
          'alloy-primitives Content::Seq call to BytesVisitor::visit_seq mismatch at 0x3b54b96')
     need(node.read(0x3EFA2DE, 41).hex() == '488b5e08488b6e184989ef4929df0f84540100004989f648897c241849c1ef054c89ffff1579515e02',
          'alloy-primitives BytesVisitor::visit_seq unbounded alloc mismatch at 0x3efa2de')
+    sru_sha = 'a4117a0c3acc89ec22026e4eaf543701f4877c415ea5b9365f985a5748bf1099'
+    ipn_sha = '9dea49ca086227d75412342c78dcc3d519c58ea6944e95cb03fc5a6eae0f44c7'
+    qsort_sha = '56bc25dff13f3c091c4d52f7afafb124539410a00a85bb3342bcab44eff90aa3'
+    need(sha(node.read(0x144B500, 1848)) == sru_sha, 'alloy_trie::root::storage_root_unhashed digest mismatch at 0x144b500')
+    need(node.read(0x144BBA7, 6).hex() == 'ff15bb3f0905', 'storage_root_unhashed ipnsort GOT call mismatch at 0x144bba7')
+    need(rels.get(0x64DFB68) == (8, '', 0x144C230), 'ipnsort GOT reloc mismatch at 0x64dfb68')
+    need(rels.get(0x64DFB50) == (6, 'memcmp', 0), 'memcmp GOT reloc mismatch at 0x64dfb50')
+    need(sha(node.read(0x144C230, 392)) == ipn_sha, 'B256 ipnsort digest mismatch at 0x144c230')
+    need(node.read(0x144C253, 17).hex() == 'ba200000004c89e74c89f6ff15ec380905', 'B256 ipnsort memcmp(32) mismatch at 0x144c253')
+    need(sha(node.read(0x144C3C0, 1753)) == qsort_sha, 'B256 quicksort digest mismatch at 0x144c3c0')
+    need(node.read(0x144C50A, 17).hex() == 'ba200000004889df4889eeff1535360905', 'B256 quicksort memcmp(32) mismatch at 0x144c50a')
     exclusions['alloy-primitives'] = {
+        '1.7.0': 'binary_witness:0x144b500,0x144c253,0x144c50a:alloy_trie_B256_sort_calls_memcmp_32_pre_1.7.0_cmp_bytes_unrolled',
+        '1.7.1': 'binary_witness:0x144b500,0x144c253,0x144c50a:alloy_trie_B256_sort_calls_memcmp_32_pre_1.7.0_cmp_bytes_unrolled',
+        '1.7.2': 'binary_witness:0x144b500,0x144c253,0x144c50a:alloy_trie_B256_sort_calls_memcmp_32_pre_1.7.0_cmp_bytes_unrolled',
+        '1.7.3': 'binary_witness:0x144b500,0x144c253,0x144c50a:alloy_trie_B256_sort_calls_memcmp_32_pre_1.7.0_cmp_bytes_unrolled',
         '1.8.0': 'binary_witness:0x3efa2de..0x3efa307:BytesVisitor_visit_seq_unbounded_alloc_no_MAX_PREALLOC_1M_cap',
         '1.8.1': 'binary_witness:0x3efa2de..0x3efa307:BytesVisitor_visit_seq_unbounded_alloc_no_MAX_PREALLOC_1M_cap',
     }
@@ -909,7 +932,14 @@ def verify_binary_refinements(node, found_positions):
         'content_seq_call_va': '0x3b54ba0',
         'expecting_va': '0x3f14790',
         'expecting_str_va': '0x45a698',
-        'meaning': 'BytesVisitor::visit_seq passes unbounded (end - ptr) >> 5 directly to __rust_alloc (0x64df480) with no MAX_PREALLOC = 1024*1024 clamp, excluding 1.8.0 and 1.8.1',
+        'storage_root_unhashed_va': '0x144b500..0x144bc38',
+        'storage_root_unhashed_sha256': sru_sha,
+        'b256_ipnsort_va': '0x144c230..0x144c3b8',
+        'b256_ipnsort_memcmp_va': '0x144c253',
+        'b256_quicksort_va': '0x144c3c0..0x144ca99',
+        'b256_quicksort_memcmp_va': '0x144c50a',
+        'memcmp_got_va': '0x64dfb50',
+        'meaning': 'BytesVisitor::visit_seq passes unbounded (end - ptr) >> 5 to __rust_alloc (excluding 1.8.0/1.8.1), and alloy_trie::root::storage_root_unhashed B256 sort calls memcmp(..., 32) at 0x144c253/0x144c50a (excluding 1.7.0..1.7.3 cmp_bytes_unrolled), proving alloy-primitives 1.6.1 exact',
     }
 
     return exclusions, witnesses
@@ -1184,7 +1214,8 @@ def derive(imported, serde):
             IMPORTED[0]: sha(pinned(*IMPORTED)),
             SERDE[0]: sha(pinned(*SERDE)),
             **{str(f.relative_to(ROOT)): sha(f.read_bytes()) for f in
-               (TYPEID_PACKET / 'units.tsv', TYPEID_PACKET / 'types.json')},
+               (TYPEID_PACKET / 'units.tsv', TYPEID_PACKET / 'types.json', HTTP_PACKET / 'units.tsv',
+                HTTP_PACKET / 'types.json', TYPEID_PACKET / 'units-w2.tsv', TYPEID_PACKET / 'types-w2.json')},
         },
         'summary': summary,
         'directories': len(rows),
@@ -1287,11 +1318,13 @@ def controls(t):
         ('hyper 0.14.30 kept despite binary witness', lambda d: row(d, 'hyper').update(versions=['0.14.29', '0.14.30'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('ark-bn254 0.5.0-alpha.0 kept despite binary witness', lambda d: row(d, 'ark-bn254').update(versions=['0.5.0-alpha.0', '0.5.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('itoa 1.0.17 kept despite binary witness', lambda d: row(d, 'itoa').update(versions=['1.0.11', '1.0.17'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
-        ('range row missing resolution reason', lambda d: row(d, 'memchr').update(range_resolution=None)),
+        ('range row missing resolution reason', lambda d: row(d, 'lru').update(range_resolution=None)),
         ('tokio 1.53.0 kept despite its TypeId build', lambda d: row(d, 'tokio').update(versions=['1.53.0', '1.53.1'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('memchr 2.8.2 instead of the TypeId build', lambda d: row(d, 'memchr').update(versions=['2.8.2'])),
+        ('serde_json 1.0.152 kept despite its TypeId build', lambda d: row(d, 'serde_json').update(versions=['1.0.151', '1.0.152'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('openssl 0.10.73 instead of the TypeId build', lambda d: row(d, 'openssl').update(versions=['0.10.73'])),
         ('h2 unstable from a module declared with and without it', lambda d: row(d, 'h2')['features'].update(evidenced=['unstable'])),
-        ('feature closure without a TypeId build', lambda d: row(d, 'memchr')['features'].update(closure='typeid_proven', resolved=['std'])),
+        ('feature closure without a TypeId build', lambda d: row(d, 'lru')['features'].update(closure='typeid_proven', resolved=['std'])),
         ('want 0.3.0 kept despite binary witness', lambda d: row(d, 'want').update(versions=['0.3.0', '0.3.1', '0.3.2'], status='range')),
         ('sec1 0.3.0 kept despite k256/elliptic-curve requirement', lambda d: row(d, 'sec1').update(versions=['0.3.0', '0.7.3'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('icu_normalizer 1.4.3 kept despite 1.5.0 uts46d_v1 table witness', lambda d: row(d, 'icu_normalizer').update(versions=['1.4.3', '1.5.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
@@ -1307,7 +1340,8 @@ def controls(t):
         ('jsonrpsee-core 0.26.2 kept despite direct InvalidRequest prepare_error witness', lambda d: row(d, 'jsonrpsee-core').update(versions=['0.25.0', '0.25.1', '0.26.0', '0.26.1', '0.26.2'], status='range')),
         ('ethers-core 2.0.10 kept despite 2.0.14 line 406 assert_eq!(64) witness', lambda d: row(d, 'ethers-core').update(versions=['2.0.10', '2.0.14'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('anyhow 1.0.101 kept despite +0x28 ErrorVTable object_backtrace witness', lambda d: row(d, 'anyhow').update(versions=['1.0.80', '1.0.86', '1.0.101'], status='range')),
-        ('alloy-primitives 1.8.0 kept despite unbounded BytesVisitor::visit_seq alloc witness', lambda d: row(d, 'alloy-primitives').update(versions=['1.6.1', '1.7.0', '1.7.1', '1.7.2', '1.7.3', '1.8.0'], status='range')),
+        ('alloy-primitives 1.8.0 kept despite unbounded BytesVisitor::visit_seq alloc witness', lambda d: row(d, 'alloy-primitives').update(versions=['1.6.1', '1.8.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('alloy-primitives 1.7.0 kept despite alloy-trie B256 memcmp(32) witness', lambda d: row(d, 'alloy-primitives').update(versions=['1.6.1', '1.7.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
     ]
     for label, mutate in mutations:
         d = copy.deepcopy(t)
@@ -1371,6 +1405,7 @@ def controls(t):
         ('anyhow 0x1456899 flipped ErrorVTable object_backtrace offset 0x28 -> 0x30', 0x1456899, 0x30),
         ('serde_json 0x158f635 flipped quote check in next_key_seed', 0x158F635, node.read(0x158F635, 1)[0] ^ 0xFF),
         ('alloy-primitives 0x3efa2fe flipped unbounded alloc mov %r15,%rdi', 0x3EFA2FE, node.read(0x3EFA2FE, 1)[0] ^ 0xFF),
+        ('alloy-primitives 0x144c50a flipped B256 quicksort mov $0x20,%edx', 0x144C50A, node.read(0x144C50A, 1)[0] ^ 0xFF),
     ):
         try:
             verify_binary_refinements(FakeNode(node, flip_va, new_byte), versions.positions(node))

@@ -199,6 +199,15 @@ def decode(image, va):
             kw['size'] = 1
             if not rex and 4 <= reg <= 7:
                 raise Reject('legacy high-byte register at 0x%x' % va)
+            if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+                # Without REX, r/m byte regs 4-7 are AH/CH/DH/BH
+                # (bits 15:8), not SPL/BPL/SIL/DIL; get/put would
+                # touch the wrong register's low byte.
+                raise Reject('legacy high-byte register at 0x%x' % va)
+        if op == 0x8d and rm[0] == 'reg':
+            # LEA r64, m has no register form: mod == 3 is #UD
+            # (48 8d c0), and ea() cannot take a register operand.
+            raise Reject('lea with register source at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
@@ -210,7 +219,8 @@ def decode(image, va):
                 raise Reject('legacy high-byte register at 0x%x' % va)
             v = imm(1)
         else:
-            v = sx(imm(1), 8) if op == 0x83 else sx(imm(4), 32)
+            v = (sx(imm(1), 8) if op == 0x83 else
+                 sx(imm(2), 16) if opsize16 and not w else sx(imm(4), 32))
         kw.update(op=GROUP1[sub], rm=rm, imm=v, ext='imm')
     elif not two and op == 0xc0:
         reg, rm, sub = modrm()
@@ -219,16 +229,22 @@ def decode(image, va):
         kw.update(op='shl', rm=rm, imm=imm(1), size=1)
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
-        v = imm(8) if w else imm(4)
-        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 4)
+        v = imm(8) if w else imm(2) if opsize16 else imm(4)
+        kw.update(op='movimm', reg=r, imm=v,
+                  size=8 if w else 2 if opsize16 else 4)
     elif not two and op in (0xc6, 0xc7):
         reg, rm, sub = modrm()
         if sub != 0:
             raise Reject('unsupported c6/c7 form at 0x%x' % va)
         if op == 0xc6:
+            if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+                # Without REX, r/m byte regs 4-7 are AH/CH/DH/BH
+                # (bits 15:8), not SPL/BPL/SIL/DIL; get/put would
+                # touch the wrong register's low byte.
+                raise Reject('legacy high-byte register at 0x%x' % va)
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
-            n = 2 if opsize16 else 4
+            n = 4 if w else 2 if opsize16 else 4
             v = imm(n)
             if w:
                 v = u64(sx(v, 32))
@@ -238,6 +254,11 @@ def decode(image, va):
         kw.update(op='movsxd', reg=reg, rm=rm)
     elif two and op == 0x0fb6:
         reg, rm, _ = modrm()
+        if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+            # Without REX, r/m byte regs 4-7 are AH/CH/DH/BH
+            # (bits 15:8), not SPL/BPL/SIL/DIL; get/put would
+            # touch the wrong register's low byte.
+            raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
     elif two and op == 0x0f95:
         reg, rm, _ = modrm()
@@ -260,10 +281,17 @@ def decode(image, va):
         kw.update(op={0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0xeb: 'jmp'}[op])
         kw['target'] = va + i + rel
     elif two and op in (0x0f84, 0x0f85, 0x0f82, 0x0f83, 0x0f86, 0x0f87):
+        if opsize16 and not w:
+            # 66h near Jcc takes a rel16 operand, not rel32; reading
+            # 4 bytes would misstate both length and target.
+            raise Reject('opsize16 near branch at 0x%x' % va)
         rel = sx(imm(4), 32)
         kw.update(op={0x0f84: 'je', 0x0f85: 'jne', 0x0f82: 'jb', 0x0f83: 'jae', 0x0f86: 'jbe', 0x0f87: 'ja'}[op])
         kw['target'] = va + i + rel
     elif not two and op in (0xe8, 0xe9):
+        if opsize16 and not w:
+            # 66h CALL/JMP near takes a rel16 operand, not rel32.
+            raise Reject('opsize16 near branch at 0x%x' % va)
         rel = sx(imm(4), 32)
         kw.update(op='call' if op == 0xe8 else 'jmp')
         kw['target'] = va + i + rel
@@ -271,18 +299,22 @@ def decode(image, va):
         reg, rm, sub = modrm()
         if sub == 0:
             kw.update(op='inc', rm=rm)
-        elif sub == 2 and rm[0] == 'mem' and rm[5]:
+        elif sub == 2 and rm[0] == 'mem' and rm[5] and not (opsize16 and not w):
             kw.update(op='call_ind', rm=rm)
-        elif sub == 4 and rm[0] == 'reg':
+        elif sub == 4 and rm[0] == 'reg' and not (opsize16 and not w):
+            # 66h FF /4 is JMP r/m16; the full-register target used
+            # for FF /4 r/m64 would be wrong for the 16-bit form.
             kw.update(op='jmp_reg', rm=rm)
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
     elif not two and 0x50 <= op <= 0x57:
+        # REX.W overrides the 66h operand-size prefix: 66 48 50 is
+        # PUSH RAX (8-byte slot), not PUSH AX.
         kw.update(op='push', reg=(op - 0x50) | (rex_b << 3),
-                      size=2 if opsize16 else 8)
+                      size=2 if opsize16 and not w else 8)
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
-                      size=2 if opsize16 else 8)
+                      size=2 if opsize16 and not w else 8)
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -433,6 +465,12 @@ class Machine:
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
             elif op == 'movups_load':
+                # 0f 28 MOVAPS xmm, xmm/m128 (ext='aligned') faults
+                # #GP on an unaligned m128 source, exactly as the
+                # 0f 29 store below already checks; only the
+                # 0f 10 MOVUPS form may load unaligned.
+                if ins.ext == 'aligned' and ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('misaligned movaps load at 0x%x' % pc)
                 self.xmm[ins.reg] = self.get(ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]
             elif op == 'movups_store':
                 if ins.rm[0] != 'mem':

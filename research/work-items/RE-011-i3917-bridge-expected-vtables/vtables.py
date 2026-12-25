@@ -102,9 +102,11 @@ def node_rows(img):
 def slot_owners():
     """Registered node115 code windows by start: (component, dependency tag)."""
     sys.path.insert(0, str(ROOT / 'tools'))
+    sys.path.insert(0, str(HERE.parent / 'RE-001-node115-four-list-owner-moves'))
     import byte_progress
+    from owner_moves import before  # the owners of the day these records were made
     out = dict()
-    for w in byte_progress.load_registry(ROOT)['windows']:
+    for w in before(byte_progress.load_registry(ROOT)['windows']):
         if w.get('target') == 'node115':
             out.setdefault(w['start'], (w['component'], w.get('dependency')))
     return out

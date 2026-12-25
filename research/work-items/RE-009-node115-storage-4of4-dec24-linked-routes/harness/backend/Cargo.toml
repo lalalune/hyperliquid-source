@@ -1,0 +1,15 @@
+[package]
+name = "backend"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "../../../RE-001-node115-foundation-registration-retry/main.rs"
+
+[dependencies]
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+parking_lot = "=0.12.3"
+rand = "=0.8.5"
+tikv-jemallocator = "=0.6.0"

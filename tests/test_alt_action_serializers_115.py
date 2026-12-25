@@ -4,9 +4,11 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import runpy
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py'))['before']  # owners of that packet's rows before it moved them
 PACKET = ROOT / 'research/work-items/RE-010-alt-action-serializers'
 spec = importlib.util.spec_from_file_location('alt_action_serializers', PACKET / 'rebuild.py')
 packet = importlib.util.module_from_spec(spec)
@@ -184,7 +186,7 @@ class ActionSerializers(unittest.TestCase):
         self.assertIsNone(packet.evidence(packet.CRATE, 10_000, fields))
 
     def test_registered_windows_come_from_records(self):
-        shard = json.loads(packet.SHARD.read_text())['windows']
+        shard = before(json.loads(packet.SHARD.read_text())['windows'])
         mine = [w for w in shard if w['source']['path'].startswith(packet.REL + '/')]
         called = packet.action_called(self.image, self.records)
         again, other = packet.reused(self.records), packet.reuse_withdrawn(self.records)[1]
@@ -197,7 +199,7 @@ class ActionSerializers(unittest.TestCase):
 
     def test_library_generics_without_action_caller_are_neutral(self):
         called = packet.action_called(self.image, self.records)
-        shard = json.loads(packet.SHARD.read_text())['windows']
+        shard = before(json.loads(packet.SHARD.read_text())['windows'])
         by_start = {r['start']: r for r in self.records}
         for w in shard:
             if not w['source']['path'].startswith(packet.REL + '/'):

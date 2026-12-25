@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 import struct
+import sys
 
 from byte_progress import compare
 from elf_index import sections
@@ -33,7 +34,9 @@ class ReaderEvidence:
         self.root = root
         self.base = f'research/work-items/{packet.name}/'
         self.pins = registry.get('evidence_sha256', {})
-        self.active = {(w['start'], w['end']): w for w in registry['windows']
+        sys.path.insert(0, str(root / 'research/work-items/RE-001-node115-four-list-owner-moves'))
+        from owner_moves import before  # the owners of the day these records were made
+        self.active = {(w['start'], w['end']): w for w in before(registry['windows'])
                        if w['id'].startswith(prefix)}
         self.files = {}
         self.docs = {}

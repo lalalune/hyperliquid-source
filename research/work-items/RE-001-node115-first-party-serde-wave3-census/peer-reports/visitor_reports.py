@@ -90,6 +90,8 @@ class VisitorReports(ReaderEvidence):
         start, end = key
         target = self.read('.text', start, end - start)
         live = self.active[key]
+        while live['evidence'].endswith('-relocations-final/comparison.json'):  # relocation fields filled later
+            live = live['prior_candidate']
         prior = live['prior_candidate']
         ident = self.prefix + row['component'] + '-' + format(start, 'x')
         identity = dict(id=ident, component=row['component'], target='node115', start=start, end=end,

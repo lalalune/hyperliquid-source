@@ -194,7 +194,7 @@ class Recorder(Machine):
     def clobber(self):
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
 
     def call(self, target, where):
         g = lambda r: self.get(r, 64)  # noqa: E731

@@ -1,0 +1,1736 @@
+section	address	what	functions	first_user	window	owner	size
+.data	0x64efc58	constant or table	3	0x422a630	node115-staking-data-64efc58	foundation	40
+.data	0x64efc80	constant or table	3	0x2bdb230	node115-staking-data-64efc80	exchange	48
+.data	0x64efcb0	constant or table	3	0x2bdb230	node115-staking-data-64efcb0	exchange	48
+.data	0x64f01c0	constant or table	14	0x36c93c0	node115-fees-dataobj-64f01c0	foundation	32
+.data	0x64f01d8	constant or table	14	0x36c93c0	node115-fees-dataobj-64f01c0	foundation	32
+.data	0x64fd9f8	constant or table	1	0x2c68e80	node115-fees-dataobj-64fd9f8	staking	40
+.data	0x64fdb90	constant or table	4	0x3c35a10	node115-l1-shared-lazy-static-64fdb90	l1-shared	32
+.data	0x64fdba8	constant or table	4	0x3c35a10	node115-l1-shared-lazy-static-64fdb90	l1-shared	32
+.data.rel.ro	0x63fe250	vtable or function table	14	0x36c93c0	node115-storage-relro-63fe250	storage	40
+.data.rel.ro	0x63fe278	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	14	0x36c93c0	node115-storage-relro-63fe278	storage	24
+.data.rel.ro	0x641ccb0	str failed to fill whole buffer	31	0x182ac30	node115-sysroot-data-641ccb0	foundation	24
+.data.rel.ro	0x641ce90	vtable or function table	54	0x1801a30	node115-bridge-length-641ce90	bridge	32
+.data.rel.ro	0x641d010	str struct Staking with 6 elements	2	0x1801a30	node115-staking-relro-641d010	staking	16
+.data.rel.ro	0x641d070	str struct EpochState with 2 elements	2	0x1802e30	node115-staking-relro-641d070	staking	16
+.data.rel.ro	0x641d140	str struct ValidatorState with 3 elements	2	0x1807ff0	node115-vaults-relro-641d140	staking	16
+.data.rel.ro	0x641ecf0	str struct Vote with 2 elements	2	0x1828f60	node115-vaults-relro-641ecf0	foundation	16
+.data.rel.ro	0x641ed30	str struct CStaking with 26 elements	2	0x1830030	node115-staking-data-641ed30	staking	16
+.data.rel.ro	0x641eda0	str struct Proposal with 7 elements	2	0x18344d0	node115-vaults-relro-641eda0	staking	16
+.data.rel.ro	0x641ee30	str struct RetiredSigner with 2 elements	2	0x1837850	node115-vaults-relro-641ee30	consensus	16
+.data.rel.ro	0x641ee40	str struct EpochValues with 2 elements	4	0x18379c0	node115-vaults-relro-641ee40	foundation	16
+.data.rel.ro	0x641ee70	str struct Delegation with 2 elements	2	0x1838190	node115-dobj2-641ee70	staking	16
+.data.rel.ro	0x641ee80	str struct CValidatorState with 3 elements	2	0x1838990	node115-vaults-relro-641ee80	staking	16
+.data.rel.ro	0x641ee90	str struct Delegations with 2 elements	2	0x1838b20	node115-vaults-relro-641ee90	staking	16
+.data.rel.ro	0x641eee0	str struct EpochTracker with 5 elements	4	0x183a3b0	node115-vaults-relro-641eee0	staking	16
+.data.rel.ro	0x641ef60	str struct ValidatorState with 2 elements	2	0x183d7a0	node115-vaults-relro-641ef60	foundation	16
+.data.rel.ro	0x641ef80	str struct EpochDelegation with 3 elements	2	0x183dec0	node115-vaults-relro-641ef80	foundation	16
+.data.rel.ro	0x641efd0	str struct L1VoteStakes with 2 elements	2	0x1840660	elf-data-core-dec24-w1-section-641efd0	staking	16
+.data.rel.ro	0x641f020	str struct ActionTracker with 4 elements	2	0x1841ea0	elf-data-core-dec24-w1-section-641f020	staking	16
+.data.rel.ro	0x641f130	str struct CWithdrawal with 2 elements	2	0x184d120	node115-dobj2-641f130	staking	16
+.data.rel.ro	0x641f180	str struct ValidatorL1VoteTracker with 4 elements	2	0x184e280	elf-data-core-dec24-w1-section-641f180	staking	16
+.data.rel.ro	0x641f1c0	str struct CValidatorStakes with 3 elements	2	0x184f210	node115-vaults-relro-641f1c0	staking	16
+.data.rel.ro	0x641f1e0	str struct TotalWithdrawal with 2 elements	2	0x184fbd0	node115-vaults-relro-641f1e0	foundation	16
+.data.rel.ro	0x641f230	str struct CValidatorProfile with 6 elements	2	0x1863120	node115-vaults-relro-641f230	staking	16
+.data.rel.ro	0x641f240	str struct PendingWithdrawals with 2 elements	2	0x18639e0	node115-vaults-relro-641f240	staking	16
+.data.rel.ro	0x641f470	str struct variant StakingLink::Requested with 1 element	2	0x186d5c0	node115-vaults-relro-641f470	foundation	16
+.data.rel.ro	0x641f480	str struct variant StakingLink::StakingUser with 1 element	2	0x186d690	node115-dobj3-641f480	staking	16
+.data.rel.ro	0x641f490	str struct variant StakingLink::TradingUser with 1 element	2	0x186d760	node115-dobj3-641f490	staking	16
+.data.rel.ro	0x641f9b0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621:17	31	0x182ac30	node115-foundation-deplocation-641f9b0	foundation	24
+.data.rel.ro	0x641f9c8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569:17	31	0x182ac30	node115-foundation-deplocation-641f9c8	foundation	24
+.data.rel.ro	0x641f9e0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:574:61	13	0x19123b0	node115-foundation-deplocation-641f9e0	foundation	24
+.data.rel.ro	0x641f9f8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588:17	31	0x182ac30	node115-foundation-deplocation-641f9f8	foundation	24
+.data.rel.ro	0x641fa10	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:593:61	14	0x19123b0	node115-foundation-deplocation-641fa10	foundation	24
+.data.rel.ro	0x6420058	vtable or function table	28	0x1e00510	node115-bridge-length-6420058	bridge	32
+.data.rel.ro	0x6420148	str struct Staking with 6 elements	1	0x1ea22a0			
+.data.rel.ro	0x64201a8	str struct EpochState with 2 elements	1	0x1f31850			
+.data.rel.ro	0x6420278	str struct ValidatorState with 3 elements	1	0x1ef83c0	node115-vaults-relro-6420278	foundation	16
+.data.rel.ro	0x6421dd8	str struct Vote with 2 elements	1	0x1e611e0	node115-vaults-relro-6421dd8	foundation	16
+.data.rel.ro	0x6421e28	str struct CStaking with 26 elements	1	0x1e91e20	node115-staking-data-6421e28	staking	16
+.data.rel.ro	0x6421e98	str struct Proposal with 7 elements	1	0x1f3b910	node115-vaults-relro-6421e98	foundation	16
+.data.rel.ro	0x6421f08	str struct RetiredSigner with 2 elements	1	0x1f6e1c0	node115-vaults-relro-6421f08	foundation	16
+.data.rel.ro	0x6421f18	str struct EpochValues with 2 elements	2	0x1f4a3a0	node115-vaults-relro-6421f18	foundation	16
+.data.rel.ro	0x6421f58	str struct Delegation with 2 elements	1	0x1f65760	elf-data-core-dec24-w1-section-6421f58	staking	16
+.data.rel.ro	0x6421f68	str struct CValidatorState with 3 elements	1	0x1f30730	node115-vaults-relro-6421f68	staking	16
+.data.rel.ro	0x6421f78	str struct Delegations with 2 elements	1	0x1efb210	node115-vaults-relro-6421f78	staking	16
+.data.rel.ro	0x6421fb8	str struct EpochTracker with 5 elements	2	0x1eb6b60	node115-vaults-relro-6421fb8	staking	16
+.data.rel.ro	0x6422028	str struct ValidatorState with 2 elements	1	0x1f6bc20	node115-vaults-relro-6422028	staking	16
+.data.rel.ro	0x6422048	str struct EpochDelegation with 3 elements	1	0x1e74e80	node115-vaults-relro-6422048	staking	16
+.data.rel.ro	0x6422088	str struct L1VoteStakes with 2 elements	1	0x1f9ad20			
+.data.rel.ro	0x64220d8	str struct ActionTracker with 4 elements	1	0x1f83eb0	elf-data-core-dec24-w1-section-64220d8	foundation	16
+.data.rel.ro	0x64221e8	str struct CWithdrawal with 2 elements	1	0x1e4d380	elf-data-core-dec24-w1-section-64221e8	staking	16
+.data.rel.ro	0x6422238	str struct ValidatorL1VoteTracker with 4 elements	1	0x1ee5cf0	elf-data-core-dec24-w1-section-6422238	staking	16
+.data.rel.ro	0x6422278	str struct CValidatorStakes with 3 elements	1	0x1f97ac0	node115-vaults-relro-6422278	staking	16
+.data.rel.ro	0x6422298	str struct TotalWithdrawal with 2 elements	1	0x1f56230	node115-vaults-relro-6422298	bridge	16
+.data.rel.ro	0x64222e8	str struct CValidatorProfile with 6 elements	1	0x1f68480	node115-vaults-relro-64222e8	foundation	16
+.data.rel.ro	0x64222f8	str struct PendingWithdrawals with 2 elements	1	0x1ea05e0	node115-vaults-relro-64222f8	staking	16
+.data.rel.ro	0x6422518	str struct variant StakingLink::StakingUser with 1 element	1	0x1e08f90	node115-staking-data-6422518	staking	16
+.data.rel.ro	0x6422528	str struct variant StakingLink::Requested with 1 element	1	0x1e00510	node115-vaults-relro-6422528	foundation	16
+.data.rel.ro	0x6422538	str struct variant StakingLink::TradingUser with 1 element	1	0x1e04fa0	node115-staking-data-6422538	staking	16
+.data.rel.ro	0x64229e8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	36	0x1d6d7d0	node115-foundation-deplocation-64229e8	foundation	24
+.data.rel.ro	0x6422a60	str struct variant	1	0x25d9d70	node115-vaults-relro-6422a60	action-wire	16
+.data.rel.ro	0x64240a0	vtable or function table	1	0x1e20760	node115-vaults-relro-64240a0	foundation	32
+.data.rel.ro	0x64241e0	vtable or function table	1	0x1e224b0	node115-serde-expected-64241e0	foundation	32
+.data.rel.ro	0x6424440	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1838:17	30	0x1e00510	node115-foundation-deplocation-6424440	foundation	24
+.data.rel.ro	0x6424458	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1849:17	30	0x1e00510	node115-foundation-deplocation-6424458	foundation	24
+.data.rel.ro	0x64245b0	vtable or function table	1	0x1e4d380	node115-staking-expected-64245b0	staking	32
+.data.rel.ro	0x6424850	vtable or function table	1	0x1e611e0	node115-staking-expected-6424850	staking	32
+.data.rel.ro	0x6424af0	vtable or function table	1	0x1e74e80	node115-staking-expected-6424af0	staking	32
+.data.rel.ro	0x6424c10	vtable or function table	1	0x1e04fa0	node115-staking-expected-6424c10	staking	32
+.data.rel.ro	0x6424dd0	vtable or function table	1	0x1e91e20	node115-staking-expected-6424dd0	staking	32
+.data.rel.ro	0x6424ef0	vtable or function table	1	0x1e9aec0	node115-fdc-expected-vtable-6424ef0	risk	32
+.data.rel.ro	0x6424fb0	vtable or function table	1	0x1ea05e0	node115-vaults-relro-6424fb0	staking	32
+.data.rel.ro	0x6424ff0	vtable or function table	1	0x1ea22a0	node115-staking-expected-6424ff0	staking	32
+.data.rel.ro	0x6425310	vtable or function table	1	0x1eb6b60	node115-staking-expected-6425310	staking	32
+.data.rel.ro	0x64258d0	vtable or function table	1	0x1ee5cf0	node115-staking-expected-64258d0	staking	32
+.data.rel.ro	0x6425ad0	vtable or function table	1	0x1ef83c0	node115-staking-expected-6425ad0	staking	32
+.data.rel.ro	0x6425b50	vtable or function table	1	0x1efb210	node115-staking-expected-6425b50	staking	32
+.data.rel.ro	0x6425d10	vtable or function table	1	0x1f0c9c0	node115-staking-expected-6425d10	staking	32
+.data.rel.ro	0x6425e70	vtable or function table	1	0x1f175c0	node115-staking-expected-6425e70	staking	32
+.data.rel.ro	0x6426170	vtable or function table	1	0x1f30730	node115-staking-expected-6426170	staking	32
+.data.rel.ro	0x64261b0	vtable or function table	1	0x1f31850	node115-staking-expected-64261b0	staking	32
+.data.rel.ro	0x6426350	vtable or function table	1	0x1f3b910	node115-staking-expected-6426350	staking	32
+.data.rel.ro	0x64263f0	vtable or function table	1	0x1e00510	node115-staking-expected-64263f0	staking	32
+.data.rel.ro	0x6426550	vtable or function table	1	0x1f4a3a0	node115-staking-expected-6426550	staking	32
+.data.rel.ro	0x6426790	vtable or function table	1	0x1f56230	node115-vaults-relro-6426790	bridge	32
+.data.rel.ro	0x64269b0	vtable or function table	1	0x1f65760	node115-staking-expected-64269b0	staking	32
+.data.rel.ro	0x6426a30	vtable or function table	1	0x1f68480	node115-staking-expected-6426a30	staking	32
+.data.rel.ro	0x6426a70	vtable or function table	1	0x1f6bc20	node115-staking-expected-6426a70	staking	32
+.data.rel.ro	0x6426af0	vtable or function table	1	0x1f6e1c0	node115-staking-expected-6426af0	staking	32
+.data.rel.ro	0x6426b30	vtable or function table	1	0x1f6ff40	node115-staking-expected-6426b30	staking	32
+.data.rel.ro	0x6426d70	vtable or function table	1	0x1f83eb0	node115-wire-expected-6426d70	action-wire	32
+.data.rel.ro	0x6426f30	vtable or function table	1	0x1f90ec0	node115-staking-expected-6426f30	staking	32
+.data.rel.ro	0x6427050	vtable or function table	1	0x1f97ac0	node115-staking-expected-6427050	staking	32
+.data.rel.ro	0x6427070	vtable or function table	1	0x1e08f90	node115-staking-expected-6427070	staking	32
+.data.rel.ro	0x6427110	vtable or function table	1	0x1f9ad20	node115-staking-expected-6427110	staking	32
+.data.rel.ro	0x64278a8	vtable or function table	2	0x2012290	node115-serde-expected-64278a8	foundation	32
+.data.rel.ro	0x64278d8	vtable or function table	2	0x2012290	node115-i11363-dobj-w1-64278d8	foundation	32
+.data.rel.ro	0x6427908	vtable or function table	2	0x23c1930	node115-serde-expected-6427908	foundation	32
+.data.rel.ro	0x6427a28	vtable or function table	2	0x2012290	node115-staking-expected-6427a28	staking	32
+.data.rel.ro	0x6429ea8	vtable or function table	2	0x2012290	node115-serde-expected-6429ea8	foundation	32
+.data.rel.ro	0x642ad88	vtable or function table	2	0x1fa4a20	node115-serde-expected-642ad88	foundation	32
+.data.rel.ro	0x642b888	str struct CValidatorProfile with 6 elements	2	0x2012290			
+.data.rel.ro	0x642c0d0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs:1641:21	2	0x2012290	node115-i11363-dobj-w1-642c0d0	foundation	24
+.data.rel.ro	0x642c100	vtable or function table	2	0x2012290	node115-vaults-relro-642c100	foundation	32
+.data.rel.ro	0x642c1b0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs:1716:31	2	0x2012290	node115-foundation-deplocation-642c1b0	foundation	24
+.data.rel.ro	0x642e2b8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096:17	29	0x1801a30	node115-foundation-deplocation-642e2b8	foundation	24
+.data.rel.ro	0x642ee20	vtable or function table	2	0x1fa4a20	node115-vaults-relro-642ee20	foundation	32
+.data.rel.ro	0x642f0c0	str yes	7	0x1debd70	node115-vaults-relro-642f0c0	foundation	48
+.data.rel.ro	0x642f0f0	str variant index 0 <= i < 3	2	0x1fa4a20	node115-i11363-dobj-w1-642f0f0	foundation	16
+.data.rel.ro	0x642f1a0	str accelerated	4	0x23c2a40	node115-i11363-dobj-w1-642f1a0	action-wire	64
+.data.rel.ro	0x642fa80	vtable or function table	1	0x2bdb230	node115-staking-data-642fa80	exchange	40
+.data.rel.ro	0x642faa8	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	1	0x2bdb230	node115-lib-deplocation-642faa8	foundation	24
+.data.rel.ro	0x642fd20	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	2	0x241c5b0	node115-foundation-deplocation-642fd20	foundation	24
+.data.rel.ro	0x6430190	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	1	0x241c8e0	node115-serde-json-location-6430190	foundation	24
+.data.rel.ro	0x64301a8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	2	0x241c8e0	node115-serde-json-location-64301a8	foundation	24
+.data.rel.ro	0x64304f0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1882:17	2	0x241c5b0	node115-foundation-deplocation-64304f0	foundation	24
+.data.rel.ro	0x6432b18	str staking_user	2	0x25d15e0	node115-dobj3-6432b18	staking	16
+.data.rel.ro	0x6432b28	str trading_user	2	0x25d15e0	node115-dobj3-6432b28	staking	16
+.data.rel.ro	0x6432bd8	str Requested	4	0x1df0040	node115-dobj2-6432bd8	foundation	48
+.data.rel.ro	0x6433610	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	1	0x25d9d70	node115-foundation-deplocation-6433610	foundation	24
+.data.rel.ro	0x64338b8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	1	0x25a50d0	node115-serde-json-location-64338b8	foundation	24
+.data.rel.ro	0x64338e8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	1	0x25a50d0	node115-serde-json-location-64338e8	foundation	24
+.data.rel.ro	0x6433bb0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42	22	0x241c8e0	node115-foundation-deplocation-6433bb0	foundation	24
+.data.rel.ro	0x6433c88	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1882:17	1	0x25d9d70	node115-foundation-deplocation-6433c88	foundation	24
+.data.rel.ro	0x6435a90	vtable or function table	1	0x1801a30	node115-vaults-relro-6435a90	action-wire	32
+.data.rel.ro	0x643b6a0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	9	0x274c9c0	node115-foundation-deplocation-643b6a0	foundation	24
+.data.rel.ro	0x643b6d0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	15	0x274c9c0	node115-foundation-deplocation-643b6d0	foundation	24
+.data.rel.ro	0x644b120	str failed to fill whole buffer	1	0x23c1d60	node115-sysroot-data-644b120	foundation	24
+.data.rel.ro	0x644d9f0	vtable or function table	1	0x2c68e80	node115-staking-relro-644d9f0	staking	40
+.data.rel.ro	0x644da18	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	1	0x2c68e80	node115-foundation-deplocation-644da18	foundation	24
+.data.rel.ro	0x644f1e8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	7	0x2c78c60	node115-foundation-deplocation-644f1e8	foundation	24
+.data.rel.ro	0x644f200	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	8	0x2c78c60	node115-foundation-deplocation-644f200	foundation	24
+.data.rel.ro	0x6452d60	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	1	0x2d45f60	node115-foundation-deplocation-6452d60	foundation	24
+.data.rel.ro	0x6452d78	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	1	0x2d45f60	node115-foundation-deplocation-6452d78	foundation	24
+.data.rel.ro	0x64622f0	str failed to fill whole buffer	31	0x2fb0a00	node115-storage-relro-64622f0	storage	24
+.data.rel.ro	0x64624d0	vtable or function table	54	0x2f85ea0	node115-bridge-length-64624d0	bridge	32
+.data.rel.ro	0x64626a0	str struct Staking with 6 elements	2	0x2f85ea0	node115-staking-relro-64626a0	staking	16
+.data.rel.ro	0x6462700	str struct EpochState with 2 elements	2	0x2f87300	node115-staking-relro-6462700	staking	16
+.data.rel.ro	0x64627e0	str struct ValidatorState with 3 elements	2	0x2f8c880	node115-vaults-relro-64627e0	staking	16
+.data.rel.ro	0x6464300	str struct Vote with 2 elements	2	0x2faee50	node115-vaults-relro-6464300	foundation	16
+.data.rel.ro	0x6464340	str struct CStaking with 26 elements	2	0x2fb5e50	node115-staking-data-6464340	staking	16
+.data.rel.ro	0x64643c0	str struct Proposal with 7 elements	2	0x2fba770	node115-vaults-relro-64643c0	staking	16
+.data.rel.ro	0x6464440	str struct RetiredSigner with 2 elements	2	0x2fbd7e0	node115-vaults-relro-6464440	consensus	16
+.data.rel.ro	0x6464450	str struct EpochValues with 2 elements	4	0x2fbd950	node115-vaults-relro-6464450	foundation	16
+.data.rel.ro	0x6464480	str struct Delegation with 2 elements	2	0x2fbe3d0	node115-dobj2-6464480	staking	16
+.data.rel.ro	0x6464490	str struct CValidatorState with 3 elements	2	0x2fbebd0	node115-vaults-relro-6464490	staking	16
+.data.rel.ro	0x64644a0	str struct Delegations with 2 elements	2	0x2fbed60	node115-vaults-relro-64644a0	staking	16
+.data.rel.ro	0x64644e0	str struct EpochTracker with 5 elements	4	0x2fc03c0	node115-vaults-relro-64644e0	staking	16
+.data.rel.ro	0x6464550	str struct ValidatorState with 2 elements	2	0x2fc4500	node115-vaults-relro-6464550	foundation	16
+.data.rel.ro	0x6464570	str struct EpochDelegation with 3 elements	2	0x2fc4c20	node115-vaults-relro-6464570	foundation	16
+.data.rel.ro	0x64645b0	str struct L1VoteStakes with 2 elements	2	0x2fc6fe0	elf-data-core-dec24-w1-section-64645b0	staking	16
+.data.rel.ro	0x6464600	str struct ActionTracker with 4 elements	2	0x2fc8920	elf-data-core-dec24-w1-section-6464600	staking	16
+.data.rel.ro	0x6464710	str struct CWithdrawal with 2 elements	2	0x2fd3950	node115-dobj2-6464710	staking	16
+.data.rel.ro	0x6464760	str struct ValidatorL1VoteTracker with 4 elements	2	0x2fd4c40	elf-data-core-dec24-w1-section-6464760	staking	16
+.data.rel.ro	0x64647a0	str struct CValidatorStakes with 3 elements	2	0x2fd5ee0	node115-vaults-relro-64647a0	staking	16
+.data.rel.ro	0x64647c0	str struct TotalWithdrawal with 2 elements	2	0x2fd6830	node115-vaults-relro-64647c0	foundation	16
+.data.rel.ro	0x6464810	str struct CValidatorProfile with 6 elements	2	0x2fea4a0	node115-vaults-relro-6464810	staking	16
+.data.rel.ro	0x6464820	str struct PendingWithdrawals with 2 elements	2	0x2fead60	node115-vaults-relro-6464820	staking	16
+.data.rel.ro	0x6464a40	str struct variant StakingLink::TradingUser with 1 element	2	0x2ff50e0	node115-dobj3-6464a40	staking	16
+.data.rel.ro	0x6464a50	str struct variant StakingLink::StakingUser with 1 element	2	0x2ff4f40	node115-dobj3-6464a50	staking	16
+.data.rel.ro	0x6464a60	str struct variant StakingLink::Requested with 1 element	2	0x2ff5010	node115-vaults-relro-6464a60	foundation	16
+.data.rel.ro	0x6464f60	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621:17	31	0x2fb0a00	node115-foundation-deplocation-6464f60	foundation	24
+.data.rel.ro	0x6464f78	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569:17	31	0x2fb0a00	node115-foundation-deplocation-6464f78	foundation	24
+.data.rel.ro	0x6464f90	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:574:61	13	0x3056840	node115-foundation-deplocation-6464f90	foundation	24
+.data.rel.ro	0x6464fa8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588:17	31	0x2fb0a00	node115-foundation-deplocation-6464fa8	foundation	24
+.data.rel.ro	0x6464fc0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:593:61	14	0x305a800	node115-foundation-deplocation-6464fc0	foundation	24
+.data.rel.ro	0x6468c70	str VALIDATOR_JOIN	1	0x36c8a10	node115-staking-data-6468c70	staking	16
+.data.rel.ro	0x6468c80	Location l1/src/staking.rs:239:36	1	0x36c7b30	node115-staking-data-6468c80	staking	24
+.data.rel.ro	0x6468c98	Location l1/src/staking.rs:243:17	1	0x36c7b30	node115-staking-data-6468c98	staking	24
+.data.rel.ro	0x6468cb0	Location l1/src/staking.rs:185:9	1	0x36c7f70	node115-staking-data-6468cb0	staking	24
+.data.rel.ro	0x6468e20	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/filter.rs:243:17	1	0x3691520	node115-lib-deplocation-6468e20	foundation	24
+.data.rel.ro	0x646a160	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	5	0x36c6dc0	node115-serde-json-location-646a160	foundation	24
+.data.rel.ro	0x646a190	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	8	0x3690b80	node115-serde-json-location-646a190	foundation	24
+.data.rel.ro	0x646aa60	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36	1	0x4224b30	node115-i11363-dobj-w1-646aa60	foundation	24
+.data.rel.ro	0x646cef0	vtable or function table	1	0x2f85ea0	node115-vaults-relro-646cef0	foundation	32
+.data.rel.ro	0x646eb90	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs:204:1	1	0x3691520	node115-lib-deplocation-646eb90	staking	24
+.data.rel.ro	0x646ebd8	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47	1	0x4224b30	node115-i11363-dobj-w1-646ebd8	foundation	24
+.data.rel.ro	0x646ec08	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:94:52	1	0x3be6f50	node115-alloc-location-646ec08	foundation	24
+.data.rel.ro	0x646ec20	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:95:51	1	0x3be6f50	node115-alloc-location-646ec20	foundation	24
+.data.rel.ro	0x646f278	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46	2	0x36cab90	node115-i11363-dobj-w1-646f278	foundation	24
+.data.rel.ro	0x646fad8	vtable or function table	2	0x39cf110	node115-serde-expected-646fad8	foundation	32
+.data.rel.ro	0x646fb08	vtable or function table	2	0x39cf110	node115-i11363-dobj-w1-646fb08	foundation	32
+.data.rel.ro	0x646fb38	vtable or function table	2	0x3bd70a0	node115-serde-expected-646fb38	foundation	32
+.data.rel.ro	0x64702d8	vtable or function table	2	0x39cf110	node115-staking-expected-64702d8	staking	32
+.data.rel.ro	0x6471058	vtable or function table	2	0x39cf110	node115-serde-expected-6471058	foundation	32
+.data.rel.ro	0x6471838	vtable or function table	2	0x3945dd0	node115-serde-expected-6471838	foundation	32
+.data.rel.ro	0x6473308	str struct CValidatorProfile with 6 elements	2	0x39cf110			
+.data.rel.ro	0x6473b50	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs:1641:21	2	0x39cf110	node115-i11363-dobj-w1-6473b50	foundation	24
+.data.rel.ro	0x6473b80	vtable or function table	2	0x39cf110	node115-vaults-relro-6473b80	foundation	32
+.data.rel.ro	0x6473f88	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096:17	29	0x2f85ea0	node115-foundation-deplocation-6473f88	foundation	24
+.data.rel.ro	0x6473fa0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs:1716:31	2	0x39cf110	node115-foundation-deplocation-6473fa0	foundation	24
+.data.rel.ro	0x6475db0	str variant index 0 <= i < 3	2	0x3945dd0	node115-vaults-relro-6475db0	foundation	16
+.data.rel.ro	0x6475dc0	vtable or function table	2	0x3945dd0	node115-vaults-relro-6475dc0	foundation	32
+.data.rel.ro	0x6475fe0	str yes	7	0x3945dd0	node115-vaults-relro-6475fe0	foundation	48
+.data.rel.ro	0x6476010	str accelerated	4	0x3bd7710	node115-i11363-dobj-w1-6476010	action-wire	64
+.data.rel.ro	0x6476878	Location l1/src/c_staking/jailing.rs:199:36	1	0x3c35fe0	node115-staking-data-6476878	staking	24
+.data.rel.ro	0x6476890	Location l1/src/c_staking/jailing.rs:38:61	1	0x3c3c260	node115-staking-data-6476890	staking	24
+.data.rel.ro	0x6478228	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/filter.rs:243:17	1	0x3c348b0	node115-lib-deplocation-6478228	staking	24
+.data.rel.ro	0x6478240	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	2	0x3c31740	node115-foundation-deplocation-6478240	foundation	24
+.data.rel.ro	0x64787c8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	6	0x3be68f0	node115-serde-json-location-64787c8	foundation	24
+.data.rel.ro	0x64787e0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	8	0x3be68f0	node115-foundation-deplocation-64787e0	foundation	24
+.data.rel.ro	0x6479770	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1882:17	2	0x3c31740	node115-foundation-deplocation-6479770	foundation	24
+.data.rel.ro	0x647a6e0	Location l1/src/staking.rs:325:64	1	0x3dd9480	node115-staking-data-647a6e0	staking	24
+.data.rel.ro	0x647b348	vtable or function table	28	0x3f8dd50	node115-bridge-length-647b348	bridge	32
+.data.rel.ro	0x647b450	str struct Staking with 6 elements	1	0x408c260			
+.data.rel.ro	0x647b4b0	str struct EpochState with 2 elements	1	0x40daed0			
+.data.rel.ro	0x647b590	str struct ValidatorState with 3 elements	1	0x400b9f0	elf-data-core-dec24-w1-section-647b590	foundation	16
+.data.rel.ro	0x647d0b0	str struct Vote with 2 elements	1	0x4086640	elf-data-core-dec24-w1-section-647d0b0	foundation	16
+.data.rel.ro	0x647d0f0	str struct CStaking with 26 elements	1	0x4004910	node115-dobj3-647d0f0	staking	16
+.data.rel.ro	0x647d160	str struct Proposal with 7 elements	1	0x4009ad0	elf-data-core-dec24-w1-section-647d160	staking	16
+.data.rel.ro	0x647d1d0	str struct RetiredSigner with 2 elements	1	0x4116e60	elf-data-core-dec24-w1-section-647d1d0	foundation	16
+.data.rel.ro	0x647d1e0	str struct EpochValues with 2 elements	2	0x4010a80	elf-data-core-dec24-w1-section-647d1e0	foundation	16
+.data.rel.ro	0x647d210	str struct Delegation with 2 elements	1	0x3fffa50	elf-data-core-dec24-w1-section-647d210	staking	16
+.data.rel.ro	0x647d220	str struct CValidatorState with 3 elements	1	0x410d5f0	elf-data-core-dec24-w1-section-647d220	staking	16
+.data.rel.ro	0x647d230	str struct Delegations with 2 elements	1	0x404af50			
+.data.rel.ro	0x647d270	str struct EpochTracker with 5 elements	2	0x3fdb350	elf-data-core-dec24-w1-section-647d270	foundation	16
+.data.rel.ro	0x647d2e0	str struct ValidatorState with 2 elements	1	0x40a4af0	elf-data-core-dec24-w1-section-647d2e0	foundation	16
+.data.rel.ro	0x647d300	str struct EpochDelegation with 3 elements	1	0x40766d0	elf-data-core-dec24-w1-section-647d300	staking	16
+.data.rel.ro	0x647d340	str struct L1VoteStakes with 2 elements	1	0x4013a70			
+.data.rel.ro	0x647d390	str struct ActionTracker with 4 elements	1	0x4050b60	node115-staking-data-647d390	staking	16
+.data.rel.ro	0x647d4a0	str struct CWithdrawal with 2 elements	1	0x3fe6960	elf-data-core-dec24-w1-section-647d4a0	staking	16
+.data.rel.ro	0x647d4f0	str struct ValidatorL1VoteTracker with 4 elements	1	0x402d190	node115-dobj3-647d4f0	staking	16
+.data.rel.ro	0x647d530	str struct CValidatorStakes with 3 elements	1	0x40d3500	elf-data-core-dec24-w1-section-647d530	staking	16
+.data.rel.ro	0x647d550	str struct TotalWithdrawal with 2 elements	1	0x408a3d0	node115-bridge-expected-str-647d550	bridge	16
+.data.rel.ro	0x647d5a0	str struct CValidatorProfile with 6 elements	1	0x4120320	elf-data-core-dec24-w1-section-647d5a0	foundation	16
+.data.rel.ro	0x647d5b0	str struct PendingWithdrawals with 2 elements	1	0x404eaa0	elf-data-core-dec24-w1-section-647d5b0	staking	16
+.data.rel.ro	0x647d7c8	str struct variant StakingLink::TradingUser with 1 element	1	0x3f8dd50			
+.data.rel.ro	0x647d7d8	str struct variant StakingLink::Requested with 1 element	1	0x3fa3190	elf-data-core-dec24-w1-section-647d7d8	foundation	16
+.data.rel.ro	0x647d7e8	str struct variant StakingLink::StakingUser with 1 element	1	0x3fa7830			
+.data.rel.ro	0x647dc70	Location base/src/l1_map/entry.rs:60:13	1	0x36cb770	node115-foundation-location-647dc70	foundation	24
+.data.rel.ro	0x647dc88	Location base/src/l1_map/entry.rs:64:17	7	0x3691520	node115-foundation-location-647dc88	foundation	24
+.data.rel.ro	0x647dd08	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	36	0x3eebde0	node115-foundation-deplocation-647dd08	foundation	24
+.data.rel.ro	0x647dd68	str struct variant	1	0x46a0bf0	node115-vaults-relro-647dd68	action-wire	16
+.data.rel.ro	0x647ed78	vtable or function table	1	0x3fb8000	node115-vaults-relro-647ed78	foundation	32
+.data.rel.ro	0x647edb8	vtable or function table	1	0x3fb82a0	node115-serde-expected-647edb8	foundation	32
+.data.rel.ro	0x647f5d0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1838:17	30	0x3f8dd50	node115-foundation-deplocation-647f5d0	foundation	24
+.data.rel.ro	0x647f5e8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1849:17	30	0x3f8dd50	node115-foundation-deplocation-647f5e8	foundation	24
+.data.rel.ro	0x647f6a0	vtable or function table	1	0x3fdb350	node115-staking-expected-647f6a0	staking	32
+.data.rel.ro	0x647f860	vtable or function table	1	0x3fe6960	node115-staking-expected-647f860	staking	32
+.data.rel.ro	0x647f9e0	vtable or function table	1	0x3ff2540	node115-fdc-expected-vtable-647f9e0	risk	32
+.data.rel.ro	0x647fba0	vtable or function table	1	0x3fffa50	node115-staking-expected-647fba0	staking	32
+.data.rel.ro	0x647fc40	vtable or function table	1	0x4004180	node115-staking-expected-647fc40	staking	32
+.data.rel.ro	0x647fc60	vtable or function table	1	0x4004910	node115-staking-expected-647fc60	staking	32
+.data.rel.ro	0x647fd40	vtable or function table	1	0x4009ad0	node115-staking-expected-647fd40	staking	32
+.data.rel.ro	0x647fd60	vtable or function table	1	0x400b9f0	node115-staking-expected-647fd60	staking	32
+.data.rel.ro	0x647fde0	vtable or function table	1	0x4010a80	node115-staking-expected-647fde0	staking	32
+.data.rel.ro	0x647fea0	vtable or function table	1	0x4013a70	node115-staking-expected-647fea0	staking	32
+.data.rel.ro	0x6480280	vtable or function table	1	0x402d190	node115-staking-expected-6480280	staking	32
+.data.rel.ro	0x64806a0	vtable or function table	1	0x404af50	node115-staking-expected-64806a0	staking	32
+.data.rel.ro	0x6480740	vtable or function table	1	0x404eaa0	node115-bridge-expected-vtable-6480740	bridge	32
+.data.rel.ro	0x6480780	vtable or function table	1	0x4050b60	node115-wire-expected-6480780	action-wire	32
+.data.rel.ro	0x64807a0	vtable or function table	1	0x3fa3190	node115-staking-expected-64807a0	staking	32
+.data.rel.ro	0x6480be0	vtable or function table	1	0x40743e0	node115-staking-expected-6480be0	staking	32
+.data.rel.ro	0x6480ce0	vtable or function table	1	0x40766d0	node115-staking-expected-6480ce0	staking	32
+.data.rel.ro	0x6480e00	vtable or function table	1	0x3f8dd50	node115-staking-expected-6480e00	staking	32
+.data.rel.ro	0x6480e40	vtable or function table	1	0x4086640	node115-staking-expected-6480e40	staking	32
+.data.rel.ro	0x6480ec0	vtable or function table	1	0x408a3d0	node115-bridge-expected-vtable-6480ec0	bridge	32
+.data.rel.ro	0x6480f20	vtable or function table	1	0x408c260	node115-staking-expected-6480f20	staking	32
+.data.rel.ro	0x64811e0	vtable or function table	1	0x40a4af0	node115-staking-expected-64811e0	staking	32
+.data.rel.ro	0x6481520	vtable or function table	1	0x40c8780	node115-staking-expected-6481520	staking	32
+.data.rel.ro	0x6481660	vtable or function table	1	0x40d3500	node115-staking-expected-6481660	staking	32
+.data.rel.ro	0x6481700	vtable or function table	1	0x40daed0	node115-staking-expected-6481700	staking	32
+.data.rel.ro	0x6481ba0	vtable or function table	1	0x3fa7830	node115-staking-expected-6481ba0	staking	32
+.data.rel.ro	0x6481ce0	vtable or function table	1	0x410d5f0	node115-staking-expected-6481ce0	staking	32
+.data.rel.ro	0x6481dc0	vtable or function table	1	0x410ec40	node115-staking-expected-6481dc0	staking	32
+.data.rel.ro	0x6481e60	vtable or function table	1	0x4116e60	node115-staking-expected-6481e60	staking	32
+.data.rel.ro	0x6481f80	vtable or function table	1	0x4120320	node115-staking-expected-6481f80	staking	32
+.data.rel.ro	0x6484010	vtable or function table	3	0x422a630	node115-fdc-once-vtable-6484010	foundation	40
+.data.rel.ro	0x6484038	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	3	0x422a630	node115-foundation-deplocation-6484038	foundation	24
+.data.rel.ro	0x64840b8	Location base/src/bucket_guard.rs:118:21	3	0x422a630	node115-foundation-location-64840b8	foundation	24
+.data.rel.ro	0x6484870	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	7	0x4222950	node115-foundation-deplocation-6484870	foundation	24
+.data.rel.ro	0x6484888	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	10	0x420af50	node115-foundation-deplocation-6484888	foundation	24
+.data.rel.ro	0x6484f70	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs:1020:51	1	0x3be6f50	node115-lib-deplocation-6484f70	foundation	24
+.data.rel.ro	0x6487460	Location l1/src/qtys/mod.rs:835:1	5	0x3c37ae0	node115-assets-site-6487460	assets	24
+.data.rel.ro	0x6487478	Location l1/src/qtys/impl_wei.rs:6:1	5	0x3d66500	node115-assets-site-6487478	assets	24
+.data.rel.ro	0x648f380	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs:971:9	2	0x454eeb0	node115-l1-shared-deplocation-648f380	l1-shared	24
+.data.rel.ro	0x648f540	str failed to fill whole buffer	1	0x3bd74d0	node115-sysroot-data-648f540	foundation	24
+.data.rel.ro	0x64919a8	str staking_user	2	0x4683bb0	node115-dobj3-64919a8	staking	16
+.data.rel.ro	0x64919b8	str trading_user	2	0x4683bb0	node115-dobj3-64919b8	staking	16
+.data.rel.ro	0x6491e68	str Requested	4	0x3f7b3b0	node115-dobj2-6491e68	foundation	48
+.data.rel.ro	0x6493680	vtable or function table	4	0x3c35a10	node115-staking-relro-6493680	staking	40
+.data.rel.ro	0x64936a8	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	4	0x3c35a10	node115-lib-deplocation-64936a8	foundation	24
+.data.rel.ro	0x6493818	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	1	0x46a0bf0	node115-foundation-deplocation-6493818	foundation	24
+.data.rel.ro	0x6493848	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	1	0x4658490	node115-serde-json-location-6493848	foundation	24
+.data.rel.ro	0x6493878	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	1	0x4658490	node115-serde-json-location-6493878	foundation	24
+.data.rel.ro	0x6493ad0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42	25	0x3690b80	node115-foundation-deplocation-6493ad0	foundation	24
+.data.rel.ro	0x6494308	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1882:17	1	0x46a0bf0	node115-foundation-deplocation-6494308	foundation	24
+.data.rel.ro	0x6497718	str failed to fill whole buffer	31	0x48045b0	node115-sysroot-data-6497718	foundation	24
+.data.rel.ro	0x64978f8	vtable or function table	54	0x47d8ce0	node115-bridge-length-64978f8	bridge	32
+.data.rel.ro	0x6497a68	str struct Staking with 6 elements	2	0x47d8ce0	node115-staking-relro-6497a68	staking	16
+.data.rel.ro	0x6497ac8	str struct EpochState with 2 elements	2	0x47da140	node115-staking-relro-6497ac8	staking	16
+.data.rel.ro	0x6497b98	str struct ValidatorState with 3 elements	2	0x47df5c0	node115-vaults-relro-6497b98	staking	16
+.data.rel.ro	0x64996f8	str struct Vote with 2 elements	2	0x4802370	node115-vaults-relro-64996f8	staking	16
+.data.rel.ro	0x6499748	str struct CStaking with 26 elements	2	0x48099b0	node115-dobj3-6499748	staking	16
+.data.rel.ro	0x64997c8	str struct Proposal with 7 elements	2	0x480c840	node115-vaults-relro-64997c8	staking	16
+.data.rel.ro	0x6499858	str struct RetiredSigner with 2 elements	2	0x480fc60	node115-vaults-relro-6499858	consensus	16
+.data.rel.ro	0x6499868	str struct EpochValues with 2 elements	4	0x480fdd0	node115-vaults-relro-6499868	foundation	16
+.data.rel.ro	0x6499898	str struct Delegation with 2 elements	2	0x48105a0	node115-dobj2-6499898	staking	16
+.data.rel.ro	0x64998a8	str struct CValidatorState with 3 elements	2	0x4810e70	node115-vaults-relro-64998a8	staking	16
+.data.rel.ro	0x64998b8	str struct Delegations with 2 elements	2	0x4811000	node115-vaults-relro-64998b8	staking	16
+.data.rel.ro	0x64998f8	str struct EpochTracker with 5 elements	4	0x48126d0	node115-vaults-relro-64998f8	staking	16
+.data.rel.ro	0x6499968	str struct ValidatorState with 2 elements	2	0x4815880	node115-vaults-relro-6499968	foundation	16
+.data.rel.ro	0x6499988	str struct EpochDelegation with 3 elements	2	0x4815fa0	node115-vaults-relro-6499988	foundation	16
+.data.rel.ro	0x64999c8	str struct L1VoteStakes with 2 elements	2	0x48182e0	elf-data-core-dec24-w1-section-64999c8	staking	16
+.data.rel.ro	0x6499a18	str struct ActionTracker with 4 elements	2	0x4819c20	elf-data-core-dec24-w1-section-6499a18	staking	16
+.data.rel.ro	0x6499b38	str struct CWithdrawal with 2 elements	2	0x4824720	node115-dobj2-6499b38	staking	16
+.data.rel.ro	0x6499b88	str struct ValidatorL1VoteTracker with 4 elements	2	0x48258c0	elf-data-core-dec24-w1-section-6499b88	staking	16
+.data.rel.ro	0x6499bc8	str struct CValidatorStakes with 3 elements	2	0x4826b60	node115-vaults-relro-6499bc8	staking	16
+.data.rel.ro	0x6499be8	str struct TotalWithdrawal with 2 elements	2	0x4827440	node115-vaults-relro-6499be8	foundation	16
+.data.rel.ro	0x6499c38	str struct CValidatorProfile with 6 elements	2	0x48372a0	node115-vaults-relro-6499c38	staking	16
+.data.rel.ro	0x6499c48	str struct PendingWithdrawals with 2 elements	2	0x4837b60	node115-vaults-relro-6499c48	staking	16
+.data.rel.ro	0x6499e68	str struct variant StakingLink::TradingUser with 1 element	2	0x4841f90	node115-dobj3-6499e68	staking	16
+.data.rel.ro	0x6499e78	str struct variant StakingLink::Requested with 1 element	2	0x4842130	node115-vaults-relro-6499e78	foundation	16
+.data.rel.ro	0x6499e88	str struct variant StakingLink::StakingUser with 1 element	2	0x4842060	node115-dobj3-6499e88	staking	16
+.data.rel.ro	0x649a3a8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621:17	31	0x48045b0	node115-foundation-deplocation-649a3a8	foundation	24
+.data.rel.ro	0x649a3c0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569:17	31	0x48045b0	node115-foundation-deplocation-649a3c0	foundation	24
+.data.rel.ro	0x649a3d8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:574:61	13	0x489c250	node115-foundation-deplocation-649a3d8	foundation	24
+.data.rel.ro	0x649a3f0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588:17	31	0x48045b0	node115-foundation-deplocation-649a3f0	foundation	24
+.data.rel.ro	0x649a408	Location /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:593:61	14	0x489c250	node115-foundation-deplocation-649a408	foundation	24
+.data.rel.ro	0x649acb8	vtable or function table	1	0x48099b0	node115-staking-expected-649acb8	staking	32
+.data.rel.ro	0x649b5b8	vtable or function table	2	0x4802370	node115-staking-expected-649b5b8	staking	32
+.data.rel.ro	0x649b7f8	vtable or function table	1	0x4802370	node115-staking-expected-649b7f8	staking	32
+.data.rel.ro	0x649ba18	vtable or function table	1	0x5683040	node115-vaults-relro-649ba18	action-wire	32
+.data.rel.ro	0x649bab8	str variant index 0 <= i < 3	1	0x5683040	node115-i11363-dobj-w1-649bab8	foundation	16
+.data.rel.ro	0x649c1b8	str yes	3	0x4d69ac0	node115-vaults-relro-649c1b8	action-wire	48
+.data.rel.ro	0x649c1e8	str accelerated	2	0x4d6a120	node115-i11363-dobj-w1-649c1e8	action-wire	64
+.data.rel.ro	0x649ceb0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	1	0x4d97a80	node115-foundation-deplocation-649ceb0	foundation	24
+.data.rel.ro	0x649cec8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	4	0x4d746a0	node115-foundation-deplocation-649cec8	foundation	24
+.data.rel.ro	0x649cef8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096:17	29	0x47d8ce0	node115-foundation-deplocation-649cef8	foundation	24
+.data.rel.ro	0x64a1eb8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42	22	0x4d746a0	node115-foundation-deplocation-64a1eb8	foundation	24
+.data.rel.ro	0x64a3b78	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	2	0x51a7fa0	node115-serde-json-location-64a3b78	foundation	24
+.data.rel.ro	0x64a3b90	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	6	0x518c000	node115-serde-json-location-64a3b90	foundation	24
+.data.rel.ro	0x64a65f8	str staking_user	1	0x534e650	node115-dobj3-64a65f8	staking	16
+.data.rel.ro	0x64a6608	str trading_user	1	0x534e650	node115-dobj3-64a6608	staking	16
+.data.rel.ro	0x64a6da8	str Requested	2	0x53553c0	node115-dobj2-64a6da8	staking	48
+.data.rel.ro	0x64a7f68	vtable or function table	2	0x4d907c0	node115-staking-relro-64a7f68	staking	40
+.data.rel.ro	0x64a7f90	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20	2	0x4d907c0	node115-lib-deplocation-64a7f90	foundation	24
+.data.rel.ro	0x64a8048	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	1	0x5363c20	node115-serde-json-location-64a8048	foundation	24
+.data.rel.ro	0x64a8078	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	1	0x5363c20	node115-foundation-deplocation-64a8078	foundation	24
+.data.rel.ro	0x64a80d8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:747:42	1	0x5363ff0	node115-serde-json-location-64a80d8	foundation	24
+.data.rel.ro	0x64ab5d0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	3	0x5612230	node115-foundation-deplocation-64ab5d0	foundation	24
+.data.rel.ro	0x64ab600	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	4	0x5611d80	node115-foundation-deplocation-64ab600	foundation	24
+.data.rel.ro	0x64ac210	vtable or function table	1	0x56d4d90	node115-serde-expected-64ac210	foundation	32
+.data.rel.ro	0x64ac240	vtable or function table	1	0x56d4d90	node115-i11363-dobj-w1-64ac240	foundation	32
+.data.rel.ro	0x64ac270	vtable or function table	1	0x4d69e90	node115-serde-expected-64ac270	foundation	32
+.data.rel.ro	0x64ac530	vtable or function table	1	0x56d4d90	node115-staking-expected-64ac530	staking	32
+.data.rel.ro	0x64ae550	vtable or function table	1	0x56d4d90	node115-serde-expected-64ae550	foundation	32
+.data.rel.ro	0x64aeed0	vtable or function table	1	0x5683040	node115-serde-expected-64aeed0	foundation	32
+.data.rel.ro	0x64af948	str struct CValidatorProfile with 6 elements	1	0x56d4d90			
+.data.rel.ro	0x64b0190	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs:1641:21	1	0x56d4d90	node115-i11363-dobj-w1-64b0190	foundation	24
+.data.rel.ro	0x64b01c0	vtable or function table	1	0x56d4d90	node115-vaults-relro-64b01c0	foundation	32
+.data.rel.ro	0x64b0240	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs:1716:31	1	0x56d4d90	node115-foundation-deplocation-64b0240	foundation	24
+.data.rel.ro	0x64b0270	str failed to fill whole buffer	1	0x4d69c50	node115-sysroot-data-64b0270	foundation	24
+.data.rel.ro	0x64b4c50	vtable or function table	1	0x47d8ce0	node115-vaults-relro-64b4c50	foundation	32
+.data.rel.ro	0x64b6cc0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	6	0x593e040	node115-serde-json-location-64b6cc0	foundation	24
+.data.rel.ro	0x64b6cd8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	6	0x593e040	node115-serde-json-location-64b6cd8	foundation	24
+.data.rel.ro	0x64bcba8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	5	0x5aeafe0	node115-serde-json-location-64bcba8	foundation	24
+.rodata	0x4325c4	constant or table	140	0x182ac30	node115-i11363-dobj-w1-4325c4	foundation	20
+.rodata	0x433517	constant or table	1	0x36c8a10	node115-i11363-dobj-w1-433517	foundation	3
+.rodata	0x43351a	constant or table	152	0x182ac30	node115-i11363-dobj-w1-43351a	foundation	22
+.rodata	0x435c1d	constant or table	1	0x53d5310	node115-staking-data-435c1d	staking	13
+.rodata	0x43af64	constant or table	2	0x241fce0	node115-staking-data-43af64	staking	16
+.rodata	0x446a6b	constant or table	6	0x1801a30	node115-i11363-dobj-w1-446a6b	foundation	31
+.rodata	0x44f07a	constant or table	3	0x4802370	node115-i11363-dobj-w1-44f07a	foundation	30
+.rodata	0x450170	constant or table	7	0x36c93c0	node115-i11363-dobj-w1-450170	foundation	16
+.rodata	0x450440	text last_signer_chan	3	0x1a270c0	node115-i11363-dobj-w1-450440	staking	16
+.rodata	0x450570	text disabled_node_ip	5	0x2ba7990	node115-i11363-dobj-w1-450570	staking	16
+.rodata	0x450580	constant or table	5	0x2ba7990	node115-i11363-dobj-w1-450580	staking	16
+.rodata	0x450820	text epoch_duration_s	5	0x1989970	node115-dobj3-450820	staking	16
+.rodata	0x450c80	text self_delegation_	5	0x2ba7990	node115-i11363-dobj-w1-450c80	staking	16
+.rodata	0x450c90	text validator_to_pro	5	0x2ba7990	node115-i11363-dobj-w1-450c90	staking	16
+.rodata	0x450d00	constant or table	1	0x36cb770	node115-staking-data-450d00	staking	16
+.rodata	0x450ec0	constant or table	10	0x1989970	node115-i11363-dobj-w1-450ec0	staking	16
+.rodata	0x450ee0	text r_to_delegations	3	0x1ad4790	node115-i11363-dobj-w1-450ee0	staking	16
+.rodata	0x450fe0	text stage_reward_buc	5	0x2ba7990	node115-i11363-dobj-w1-450fe0	staking	16
+.rodata	0x450ff0	constant or table	5	0x2ba7990	node115-i11363-dobj-w1-450ff0	staking	16
+.rodata	0x451210	constant or table	7	0x36c93c0	node115-i11363-dobj-w1-451210	foundation	16
+.rodata	0x451860	text duration_seconds	5	0x1989970	node115-dobj3-451860	staking	16
+.rodata	0x451920	text abled_validators	5	0x2ba7990	node115-i11363-dobj-w1-451920	staking	16
+.rodata	0x452070	text ard_bucket_guard	5	0x2ba7990	node115-i11363-dobj-w1-452070	staking	16
+.rodata	0x452080	text cay_bucket_guard	5	0x2ba7990	node115-i11363-dobj-w1-452080	staking	16
+.rodata	0x452700	text delegations_disa	10	0x1a6c5e0	node115-i11363-dobj-w1-452700	staking	16
+.rodata	0x452710	text user_to_delegati	3	0x1ad4790	node115-i11363-dobj-w1-452710	staking	16
+.rodata	0x452a10	text invalid Duration	2	0x1d793e0	node115-i11363-dobj-w1-452a10	foundation	16
+.rodata	0x453080	constant or table	5	0x1b8fc60	elf-data-core-dec24-w1-literal-453080	staking	16
+.rodata	0x453140	constant or table	5	0x2ba7990	node115-i11363-dobj-w1-453140	staking	16
+.rodata	0x4533d0	text max_n_validators	14	0x1977170	node115-i11363-dobj-w1-4533d0	staking	16
+.rodata	0x4534b0	text o_staged_rewards	5	0x2ba7990	node115-i11363-dobj-w1-4534b0	staking	16
+.rodata	0x453530	constant or table	1	0x3c3f780	node115-transport-4of4-data-453530	transport	16
+.rodata	0x453850	text distribute_rewar	5	0x2ba7990	node115-i11363-dobj-w1-453850	staking	16
+.rodata	0x4538b0	constant or table	1	0x422c320	node115-staking-data-4538b0	staking	16
+.rodata	0x453b30	text lazy_epoch_round	5	0x1a194f0	node115-i11363-dobj-w1-453b30	staking	16
+.rodata	0x453fc0	text prune_bucket_gua	5	0x1b8fc60	elf-data-core-dec24-w1-literal-453fc0	staking	16
+.rodata	0x4542f0	text validator_states	14	0x1a44d90	elf-data-core-dec24-w1-literal-4542f0	staking	16
+.rodata	0x454310	text last_epoch_round	14	0x1b0f2b0	node115-i11363-dobj-w1-454310	staking	16
+.rodata	0x4543a0	text ding_withdrawals	5	0x2ba7990	node115-i11363-dobj-w1-4543a0	staking	16
+.rodata	0x454620	text to_staking_link2	5	0x1bc8620	elf-data-core-dec24-w1-literal-454620	foundation	16
+.rodata	0x454630	text epoch_delegation	3	0x1c3e1f0	node115-i11363-dobj-w1-454630	staking	16
+.rodata	0x454770	constant or table	1	0x3c3f420	node115-staking-data-454770	staking	16
+.rodata	0x454a90	text pending_withdraw	5	0x2ba7990	node115-i11363-dobj-w1-454a90	staking	16
+.rodata	0x454aa0	text allow_all_valida	5	0x2ba7990	node115-i11363-dobj-w1-454aa0	staking	16
+.rodata	0x454b10	constant or table	1	0x422c320	node115-staking-data-454b10	staking	16
+.rodata	0x454cc0	constant or table	5	0x1977170	node115-i11363-dobj-w1-454cc0	staking	16
+.rodata	0x454cd0	text gner_change_time	3	0x1a270c0	node115-i11363-dobj-w1-454cd0	staking	16
+.rodata	0x454cf0	constant or table	5	0x1b9b820	node115-i11363-dobj-w1-454cf0	staking	16
+.rodata	0x455000	text egations_blocked	3	0x1a270c0	node115-i11363-dobj-w1-455000	staking	16
+.rodata	0x455030	text user_to_total_wi	3	0x1b9b820	node115-i11363-dobj-w1-455030	staking	16
+.rodata	0x455160	text tion_requirement	5	0x2ba7990	node115-i11363-dobj-w1-455160	staking	16
+.rodata	0x455240	text enum StakingLink	3	0x25ebd20	node115-dobj3-455240	staking	16
+.rodata	0x455390	constant or table	10	0x1a6c5e0	node115-i11363-dobj-w1-455390	staking	16
+.rodata	0x4554a0	text disabled_validat	5	0x2ba7990	node115-i11363-dobj-w1-4554a0	staking	16
+.rodata	0x455770	constant or table	10	0x1ad4790	node115-i11363-dobj-w1-455770	staking	16
+.rodata	0x455790	text delegator_to_epo	3	0x1c3e1f0	node115-i11363-dobj-w1-455790	staking	16
+.rodata	0x455860	text native_token_res	5	0x2ba7990	node115-i11363-dobj-w1-455860	staking	16
+.rodata	0x455bc0	constant or table	1	0x3c348b0	node115-staking-data-455bc0	staking	16
+.rodata	0x455dc0	text delegations_bloc	3	0x1a270c0	node115-i11363-dobj-w1-455dc0	staking	16
+.rodata	0x456020	text allowed_validato	10	0x1989970	node115-i11363-dobj-w1-456020	staking	16
+.rodata	0x4563a0	text validator_to_sta	13	0x1977170	node115-i11363-dobj-w1-4563a0	staking	16
+.rodata	0x456690	constant or table	5	0x2ba7990	node115-i11363-dobj-w1-456690	dex-registry	16
+.rodata	0x456830	text struct UserState	1	0x2c7cd20	elf-data-core-dec24-w1-literal-456830	risk	16
+.rodata	0x456ac0	text user_to_staking_	5	0x1bc8620	elf-data-core-dec24-w1-literal-456ac0	foundation	16
+.rodata	0x456ba0	text stakes_decay_buc	5	0x2ba7990	node115-i11363-dobj-w1-456ba0	staking	16
+.rodata	0x457660	constant or table	1	0x3c348b0	node115-staking-data-457660	staking	32
+.rodata	0x4578a0	constant or table	1	0x4221f40	node115-staking-data-4578a0	staking	32
+.rodata	0x457ee0	text assertion failed	2	0x454eeb0	node115-i11363-dobj-w1-457ee0	foundation	32
+.rodata	0x458d50	constant or table	3	0x422a630	node115-transport-4of4-data-458d50	transport	8
+.rodata	0x458d58	constant or table	4	0x3c348b0	node115-i11363-dobj-w1-458d58	foundation	8
+.rodata	0x458f40	constant or table	3	0x3878630	elf-data-core-dec24-w1-literal-458f40	staking	8
+.rodata	0x459010	constant or table	5	0x3c348b0	node115-i11363-dobj-w1-459010	foundation	8
+.rodata	0x459058	constant or table	3	0x2c68bb0	node115-staking-data-459058	staking	8
+.rodata	0x459090	constant or table	4	0x3c348b0	node115-jemalloc-pool-459090	foundation	8
+.rodata	0x4590b8	constant or table	2	0x3d66500	node115-rocksdb-4590b8	foundation	8
+.rodata	0x4591c0	constant or table	1	0x3691520			
+.rodata	0x459208	constant or table	1	0x422a630	node115-staking-data-459208	staking	8
+.rodata	0x4592f0	constant or table	1	0x3691520			
+.rodata	0x459360	constant or table	4	0x3c348b0	node115-jemalloc-pool-459360	foundation	8
+.rodata	0x459418	constant or table	1	0x3c348b0	node115-staking-data-459418	staking	8
+.rodata	0x459420	constant or table	1	0x3c38360	node115-staking-data-459420	staking	8
+.rodata	0x459690	text categoryunjailed	8	0x1ad6690	node115-i11363-dobj-w1-459690	foundation	8
+.rodata	0x4596b0	constant or table	1	0x3c38360	node115-staking-data-4596b0	staking	8
+.rodata	0x459800	constant or table	11	0x1a66950	node115-i11363-dobj-w1-459800	staking	8
+.rodata	0x4599f8	constant or table	12	0x182ac30	elf-data-core-dec24-w1-literal-4599f8	staking	8
+.rodata	0x459a60	constant or table	1	0x3c38360	node115-rocksdb-459a60	foundation	8
+.rodata	0x459ac0	constant or table	13	0x182ac30	elf-data-core-dec24-w1-literal-459ac0	staking	8
+.rodata	0x459ad0	text proposerisHalted	14	0x1ad6690	node115-i11363-dobj-w1-459ad0	staking	8
+.rodata	0x459b50	constant or table	1	0x422abf0	node115-rocksdb-459b50	foundation	8
+.rodata	0x459f78	text Timedatedvpdznfn	51	0x182ac30	node115-i11363-dobj-w1-459f78	foundation	4
+.rodata	0x459fa4	text userstarPathSome	11	0x1af18e0	node115-info-tag-459fa4	info-api	4
+.rodata	0x45a108	text namelmpetwapSpot	22	0x1a6c5e0	node115-i11363-dobj-w1-45a108	foundation	4
+.rodata	0x4679d0	constant or table	8	0x3691520	node115-vaults-literal-4679d0	vaults	12
+.rodata	0x4679d4	constant or table	2	0x3878630	node115-vaults-literal-4679d0	vaults	12
+.rodata	0x4679d8	constant or table	2	0x3878630	node115-vaults-literal-4679d0	vaults	12
+.rodata	0x4ab8e8	constant or table	1	0x182ac30	node115-dobj4-4ab8e8	staking	1080
+.rodata	0x4abc6c	constant or table	1	0x182ac30	node115-dobj4-4ab8e8	staking	1080
+.rodata	0x4abcb4	constant or table	1	0x182ac30	node115-dobj4-4ab8e8	staking	1080
+.rodata	0x4abd74	constant or table	1	0x1836e50	node115-rust-dispatch-4abd74	staking	32
+.rodata	0x4abd94	constant or table	1	0x1837000	node115-rust-dispatch-4abd94	staking	32
+.rodata	0x4abeb8	constant or table	1	0x1838d80	node115-rust-dispatch-4abeb8	staking	36
+.rodata	0x4ac1c8	constant or table	1	0x1842e30	node115-rust-dispatch-4ac1c8	staking	64
+.rodata	0x4ac868	constant or table	1	0x1863600	node115-reader-variant-4ac868	staking	68
+.rodata	0x4ac95c	constant or table	1	0x1864500	node115-rust-dispatch-4ac95c	staking	68
+.rodata	0x4b2c08	constant or table	1	0x18af700	node115-rust-switch-4b2c08	foundation	972
+.rodata	0x4b2f8c	constant or table	1	0x18af700	node115-rust-switch-4b2c08	foundation	972
+.rodata	0x4d08bc	constant or table	1	0x19123b0	node115-decoder-switch-4d08bc	staking	972
+.rodata	0x4d0c40	constant or table	1	0x19123b0	node115-decoder-switch-4d08bc	staking	972
+.rodata	0x4da778	constant or table	1	0x1937bb0	node115-rust-switch-4da778	staking	1872
+.rodata	0x4daafc	constant or table	1	0x1937bb0	node115-rust-switch-4da778	staking	1872
+.rodata	0x4dab44	constant or table	1	0x1937bb0	node115-rust-switch-4da778	staking	1872
+.rodata	0x4ef83c	constant or table	1	0x1977170	node115-rust-switch-4ef83c	staking	1888
+.rodata	0x4efbc0	constant or table	1	0x1977170	node115-rust-switch-4ef83c	staking	1888
+.rodata	0x4efc08	constant or table	1	0x1977170	node115-rust-switch-4ef83c	staking	1888
+.rodata	0x4eff8c	constant or table	1	0x1977170	node115-rust-switch-4ef83c	staking	1888
+.rodata	0x4f43b8	constant or table	1	0x1989970	node115-default-map-switch-4f43b8	staking	1956
+.rodata	0x4f473c	constant or table	1	0x1989970	node115-default-map-switch-4f43b8	staking	1956
+.rodata	0x4f4784	constant or table	1	0x1989970	node115-default-map-switch-4f43b8	staking	1956
+.rodata	0x4f4b08	constant or table	1	0x1989970	node115-default-map-switch-4f43b8	staking	1956
+.rodata	0x4f4b40	constant or table	1	0x1989970	node115-default-map-switch-4f43b8	staking	1956
+.rodata	0x504e38	constant or table	1	0x19c3eb0	node115-rust-dispatch-504e38	foundation	1872
+.rodata	0x5051bc	constant or table	1	0x19c3eb0	node115-rust-dispatch-504e38	foundation	1872
+.rodata	0x505204	constant or table	1	0x19c3eb0	node115-rust-dispatch-504e38	foundation	1872
+.rodata	0x50d310	constant or table	1	0x19e3460	node115-rust-switch-50d310	staking	1872
+.rodata	0x50d694	constant or table	1	0x19e3460	node115-rust-switch-50d310	staking	1872
+.rodata	0x50d6dc	constant or table	1	0x19e3460	node115-rust-switch-50d310	staking	1872
+.rodata	0x51f46c	constant or table	1	0x1a194f0	node115-rust-switch-51f46c	staking	1952
+.rodata	0x51f7f0	constant or table	1	0x1a194f0	node115-rust-switch-51f46c	staking	1952
+.rodata	0x51f838	constant or table	1	0x1a194f0	node115-rust-switch-51f46c	staking	1952
+.rodata	0x51fbbc	constant or table	1	0x1a194f0	node115-rust-switch-51f46c	staking	1952
+.rodata	0x51fbfc	constant or table	1	0x1a194f0	node115-rust-switch-51f46c	staking	1952
+.rodata	0x523ae4	constant or table	1	0x1a270c0	node115-rust-switch-523ae4	staking	1888
+.rodata	0x523e68	constant or table	1	0x1a270c0	node115-rust-switch-523ae4	staking	1888
+.rodata	0x523eb0	constant or table	1	0x1a270c0	node115-rust-switch-523ae4	staking	1888
+.rodata	0x524234	constant or table	1	0x1a270c0	node115-rust-switch-523ae4	staking	1888
+.rodata	0x52c5a4	constant or table	1	0x1a40020	node115-rust-switch-52c5a4	staking	972
+.rodata	0x52c928	constant or table	1	0x1a40020	node115-rust-switch-52c5a4	staking	972
+.rodata	0x52c970	constant or table	1	0x1a410a0	node115-rust-switch-52c970	staking	1872
+.rodata	0x52ccf4	constant or table	1	0x1a410a0	node115-rust-switch-52c970	staking	1872
+.rodata	0x52cd3c	constant or table	1	0x1a410a0	node115-rust-switch-52c970	staking	1872
+.rodata	0x52dbdc	constant or table	1	0x1a44d90	node115-rust-dispatch-52dbdc	staking	1872
+.rodata	0x52df60	constant or table	1	0x1a44d90	node115-rust-dispatch-52dbdc	staking	1872
+.rodata	0x52dfa8	constant or table	1	0x1a44d90	node115-rust-dispatch-52dbdc	staking	1872
+.rodata	0x52f638	constant or table	1	0x1a4a440	node115-rust-switch-52f638	foundation	1872
+.rodata	0x52f9bc	constant or table	1	0x1a4a440	node115-rust-switch-52f638	foundation	1872
+.rodata	0x52fa04	constant or table	1	0x1a4a440	node115-rust-switch-52f638	foundation	1872
+.rodata	0x538740	constant or table	1	0x1a66950	node115-rust-switch-538740	staking	1888
+.rodata	0x538ac4	constant or table	1	0x1a66950	node115-rust-switch-538740	staking	1888
+.rodata	0x538b0c	constant or table	1	0x1a66950	node115-rust-switch-538740	staking	1888
+.rodata	0x538e90	constant or table	1	0x1a66950	node115-rust-switch-538740	staking	1888
+.rodata	0x539d98	constant or table	1	0x1a6c5e0	node115-rust-switch-539d98	staking	1968
+.rodata	0x53a11c	constant or table	1	0x1a6c5e0	node115-rust-switch-539d98	staking	1968
+.rodata	0x53a164	constant or table	1	0x1a6c5e0	node115-rust-switch-539d98	staking	1968
+.rodata	0x53a4e8	constant or table	1	0x1a6c5e0	node115-rust-switch-539d98	staking	1968
+.rodata	0x53a52c	constant or table	1	0x1a6c5e0	node115-rust-switch-539d98	staking	1968
+.rodata	0x54c558	constant or table	1	0x1aa9830	node115-rust-switch-54c558	staking	972
+.rodata	0x54c8dc	constant or table	1	0x1aa9830	node115-rust-switch-54c558	staking	972
+.rodata	0x559224	constant or table	1	0x1ad4790	node115-rust-switch-559224	staking	1872
+.rodata	0x5595a8	constant or table	1	0x1ad4790	node115-rust-switch-559224	staking	1872
+.rodata	0x5595f0	constant or table	1	0x1ad4790	node115-rust-switch-559224	staking	1872
+.rodata	0x559974	constant or table	1	0x1ad6690	node115-rust-switch-559974	staking	1904
+.rodata	0x559cf8	constant or table	1	0x1ad6690	node115-rust-switch-559974	staking	1904
+.rodata	0x559d40	constant or table	1	0x1ad6690	node115-rust-switch-559974	staking	1904
+.rodata	0x55a0c4	constant or table	1	0x1ad6690	node115-rust-switch-559974	staking	1904
+.rodata	0x561578	constant or table	1	0x1af18e0	node115-rust-switch-561578	foundation	1872
+.rodata	0x5618fc	constant or table	1	0x1af18e0	node115-rust-switch-561578	foundation	1872
+.rodata	0x561944	constant or table	1	0x1af18e0	node115-rust-switch-561578	foundation	1872
+.rodata	0x568a58	constant or table	1	0x1b0a010	node115-rust-switch-568a58	staking	1872
+.rodata	0x568ddc	constant or table	1	0x1b0a010	node115-rust-switch-568a58	staking	1872
+.rodata	0x568e24	constant or table	1	0x1b0a010	node115-rust-switch-568a58	staking	1872
+.rodata	0x569d20	constant or table	1	0x1b0f2b0	node115-rust-switch-569d20	staking	1872
+.rodata	0x56a0a4	constant or table	1	0x1b0f2b0	node115-rust-switch-569d20	staking	1872
+.rodata	0x56a0ec	constant or table	1	0x1b0f2b0	node115-rust-switch-569d20	staking	1872
+.rodata	0x5730f8	constant or table	1	0x1b34080	node115-rust-switch-5730f8	foundation	1872
+.rodata	0x57347c	constant or table	1	0x1b34080	node115-rust-switch-5730f8	foundation	1872
+.rodata	0x5734c4	constant or table	1	0x1b34080	node115-rust-switch-5730f8	foundation	1872
+.rodata	0x58f2b4	constant or table	1	0x1b8fc60	node115-reader-variant-58f2b4	staking	1960
+.rodata	0x58f638	constant or table	1	0x1b8fc60	node115-reader-variant-58f2b4	staking	1960
+.rodata	0x58f680	constant or table	1	0x1b8fc60	node115-reader-variant-58f2b4	staking	1960
+.rodata	0x58fa04	constant or table	1	0x1b8fc60	node115-reader-variant-58f2b4	staking	1960
+.rodata	0x58fa48	constant or table	1	0x1b8fc60	node115-reader-variant-58f2b4	staking	1960
+.rodata	0x590cc8	constant or table	1	0x1b95190	node115-rust-switch-590cc8	staking	1000
+.rodata	0x59104c	constant or table	1	0x1b95190	node115-rust-switch-590cc8	staking	1000
+.rodata	0x591094	constant or table	1	0x1b95190	node115-rust-switch-590cc8	staking	1000
+.rodata	0x592ec8	constant or table	1	0x1b9b820	node115-rust-dispatch-592ec8	staking	1872
+.rodata	0x59324c	constant or table	1	0x1b9b820	node115-rust-dispatch-592ec8	staking	1872
+.rodata	0x593294	constant or table	1	0x1b9b820	node115-rust-dispatch-592ec8	staking	1872
+.rodata	0x5a18a4	constant or table	1	0x1bc8620	node115-rust-dispatch-5a18a4	foundation	1872
+.rodata	0x5a1c28	constant or table	1	0x1bc8620	node115-rust-dispatch-5a18a4	foundation	1872
+.rodata	0x5a1c70	constant or table	1	0x1bc8620	node115-rust-dispatch-5a18a4	foundation	1872
+.rodata	0x5af83c	constant or table	1	0x1bf7bc0	node115-rust-switch-5af83c	staking	1872
+.rodata	0x5afbc0	constant or table	1	0x1bf7bc0	node115-rust-switch-5af83c	staking	1872
+.rodata	0x5afc08	constant or table	1	0x1bf7bc0	node115-rust-switch-5af83c	staking	1872
+.rodata	0x5b9fc4	constant or table	1	0x1c23560	node115-rust-switch-5b9fc4	staking	2108
+.rodata	0x5ba348	constant or table	1	0x1c23560	node115-rust-switch-5b9fc4	staking	2108
+.rodata	0x5ba390	constant or table	1	0x1c23560	node115-rust-switch-5b9fc4	staking	2108
+.rodata	0x5ba714	constant or table	1	0x1c23560	node115-rust-switch-5b9fc4	staking	2108
+.rodata	0x5ba75c	constant or table	1	0x1c23560	node115-rust-switch-5b9fc4	staking	2108
+.rodata	0x5ba7a4	constant or table	1	0x1c23560	node115-rust-switch-5b9fc4	staking	2108
+.rodata	0x5ba7ec	constant or table	1	0x1c23560	node115-rust-switch-5b9fc4	staking	2108
+.rodata	0x5c00f0	constant or table	1	0x1c37fa0	node115-rust-switch-5c00f0	staking	1000
+.rodata	0x5c0474	constant or table	1	0x1c37fa0	node115-rust-switch-5c00f0	staking	1000
+.rodata	0x5c04bc	constant or table	1	0x1c37fa0	node115-rust-switch-5c00f0	staking	1000
+.rodata	0x5c1804	constant or table	1	0x1c3e1f0	node115-rust-switch-5c1804	staking	1872
+.rodata	0x5c1b88	constant or table	1	0x1c3e1f0	node115-rust-switch-5c1804	staking	1872
+.rodata	0x5c1bd0	constant or table	1	0x1c3e1f0	node115-rust-switch-5c1804	staking	1872
+.rodata	0x5c8748	text descriptioncreat	2	0x1a6c5e0	node115-rust-literal-5c8748	action-wire	11
+.rodata	0x5c876e	text user_statesleade	1	0x182ac30	node115-i3915-rodata-5c876e	orderbook	11
+.rodata	0x5c8839	constant or table	1	0x1a194f0	node115-i11363-dobj-w1-5c8839	evm	1
+.rodata	0x5c8990	text bonvlchainIdnonc	1	0x19c3eb0	node115-i11363-dobj-w1-5c8990	action-wire	1
+.rodata	0x5c8992	text nvlchainIdnonceg	1	0x1a4a440	node115-i11363-dobj-w1-5c8992	evm	1
+.rodata	0x5c8994	text lchainIdnoncegas	1	0x19c3eb0	node115-i11363-dobj-w1-5c8994	action-wire	1
+.rodata	0x5c8c31	text epoch_statesacti	1	0x1989970	node115-staking-literal-5c8c31	staking	12
+.rodata	0x5c8c3d	text active_epochcur_	1	0x1989970	node115-staking-literal-5c8c3d	staking	12
+.rodata	0x5c8c49	text cur_epoch_statec	1	0x1989970	node115-staking-literal-5c8c49	staking	15
+.rodata	0x5c8c58	text cur_epochepoch_d	1	0x1989970	node115-staking-literal-5c8c58	staking	9
+.rodata	0x5c8c61	text epoch_duration_s	1	0x1989970	node115-staking-literal-5c8c61	staking	22
+.rodata	0x5c8c77	text allowed_validato	2	0x182ac30	node115-staking-literal-5c8c77	staking	18
+.rodata	0x5c8d24	text teihstruct EthEv	1	0x1b34080	node115-i11363-dobj-w1-5c8d24	action-wire	1
+.rodata	0x5c8d25	text eihstruct EthEve	1	0x1a194f0	node115-i11363-dobj-w1-5c8d25	action-wire	1
+.rodata	0x5c8d6d	text start_timestruct	1	0x1a44d90	node115-rust-literal-5c8d6d	staking	10
+.rodata	0x5c9176	text delegationscold_	2	0x182ac30	node115-rust-literal-5c9176	staking	11
+.rodata	0x5c9181	text cold_userstruct 	1	0x1a66950	node115-rust-literal-5c9181	staking	9
+.rodata	0x5c9254	text cdkmsnvneyParity	1	0x1a194f0	node115-i11363-dobj-w1-5c9254	action-wire	1
+.rodata	0x5c9711	text wstruct VoteGlob	1	0x1b34080	node115-i11363-dobj-w1-5c9711	action-wire	1
+.rodata	0x5c9cb8	text choiceweightstru	1	0x1bf7bc0	node115-i11363-dobj-w1-5c9cb8	staking	6
+.rodata	0x5c9cbe	text weightstruct Vot	1	0x1bf7bc0	node115-i11363-dobj-w1-5c9cbe	staking	6
+.rodata	0x5c9d68	text stakesallow_all_	1	0x182ac30	node115-dobj4-5c9d68	staking	6
+.rodata	0x5c9d6e	text allow_all_valida	1	0x182ac30	node115-dobj4-5c9d6e	staking	20
+.rodata	0x5c9d82	text broadcastersvali	1	0x182ac30	node115-dobj4-5c9d82	staking	12
+.rodata	0x5c9d8e	text validator_to_pro	1	0x182ac30	node115-dobj4-5c9d8e	staking	20
+.rodata	0x5c9da2	text proposalsstakes_	1	0x182ac30	node115-dobj4-5c9da2	staking	9
+.rodata	0x5c9dab	text stakes_decay_buc	1	0x182ac30	node115-dobj4-5c9dab	staking	25
+.rodata	0x5c9dc4	text jailed_signersjv	1	0x182ac30	node115-dobj4-5c9dc4	staking	14
+.rodata	0x5c9dd2	text jvtjail_untilsig	1	0x182ac30	node115-dobj4-5c9dd2	staking	3
+.rodata	0x5c9dd5	text jail_untilsigner	1	0x182ac30	node115-dobj4-5c9dd5	staking	10
+.rodata	0x5c9ddf	text signer_to_last_m	1	0x182ac30	node115-dobj4-5c9ddf	staking	33
+.rodata	0x5c9e00	text retired_signersn	1	0x182ac30	node115-dobj4-5c9e00	staking	15
+.rodata	0x5c9e0f	text native_token_res	1	0x182ac30	node115-dobj4-5c9e0f	staking	20
+.rodata	0x5c9e23	text stage_reward_buc	1	0x182ac30	node115-dobj4-5c9e23	staking	25
+.rodata	0x5c9e3c	text validator_to_sta	1	0x182ac30	node115-dobj4-5c9e3c	staking	27
+.rodata	0x5c9e57	text distribute_rewar	1	0x182ac30	node115-dobj4-5c9e57	staking	30
+.rodata	0x5c9e75	text pending_withdraw	1	0x182ac30	node115-dobj4-5c9e75	staking	19
+.rodata	0x5c9e88	text self_delegation_	1	0x182ac30	node115-dobj4-5c9e88	staking	27
+.rodata	0x5c9ea3	text disabled_validat	1	0x182ac30	node115-dobj4-5c9ea3	staking	19
+.rodata	0x5c9eb6	text disabled_node_ip	1	0x182ac30	node115-dobj4-5c9eb6	staking	17
+.rodata	0x5c9ec7	text validator_to_sta	2	0x182ac30	node115-rust-literal-5c9ec7	staking	18
+.rodata	0x5c9ed9	text lscgmsvmsgversio	1	0x182ac30	node115-dobj4-5c9ed9	staking	3
+.rodata	0x5c9edc	text gmsvmsgversionst	1	0x182ac30	node115-dobj4-5c9edc	staking	3
+.rodata	0x5c9edf	text vmsgversionstruc	1	0x182ac30	node115-dobj4-5c9edf	staking	3
+.rodata	0x5c9f2d	text initial_roundrou	2	0x1a40020	node115-rust-literal-5c9f2d	staking	13
+.rodata	0x5c9f3a	text round_to_vallnno	2	0x1a40020	node115-rust-literal-5c9f3a	staking	12
+.rodata	0x5c9ff5	text titleendvotesquo	1	0x1ad6690	node115-i11363-dobj-w1-5c9ff5	staking	5
+.rodata	0x5c9ffa	text endvotesquorumst	1	0x1ad6690	node115-i11363-dobj-w1-5c9ffa	staking	3
+.rodata	0x5c9ffd	text votesquorumstruc	1	0x1ad6690	node115-i11363-dobj-w1-5c9ffd	staking	5
+.rodata	0x5ca002	text quorumstruct Pro	1	0x1ad6690	node115-i11363-dobj-w1-5ca002	staking	6
+.rodata	0x5ca13d	text epoch_valuescurr	2	0x1b95190	node115-rust-literal-5ca13d	staking	12
+.rodata	0x5ca149	text currentperiodn_k	2	0x1b95190	node115-i11363-dobj-w1-5ca149	staking	7
+.rodata	0x5ca150	text periodn_keepcurr	2	0x1b95190	node115-i11363-dobj-w1-5ca150	staking	6
+.rodata	0x5ca156	text n_keepcurrent_ro	2	0x1b95190	node115-i11363-dobj-w1-5ca156	staking	6
+.rodata	0x5ca15c	text current_roundtnv	2	0x1b95190	node115-rust-literal-5ca15c	staking	13
+.rodata	0x5ca1c7	text validatorstruct 	1	0x1b0f2b0	node115-rust-literal-5ca1c7	staking	9
+.rodata	0x5ca281	text register_timelas	1	0x1a270c0	node115-rust-literal-5ca281	staking	13
+.rodata	0x5ca28e	text last_signer_chan	1	0x1a270c0	node115-rust-literal-5ca28e	staking	23
+.rodata	0x5ca2a5	text delegations_bloc	1	0x1a270c0	node115-rust-literal-5ca2a5	staking	19
+.rodata	0x5ca2de	text user_to_delegati	1	0x1ad4790	node115-rust-literal-5ca2de	staking	19
+.rodata	0x5ca6a7	text total_delegatedd	1	0x1c3e1f0	node115-rust-literal-5ca6a7	staking	15
+.rodata	0x5ca6b6	text delegator_to_epo	1	0x1c3e1f0	node115-rust-literal-5ca6b6	staking	29
+.rodata	0x5ca6f8	text user_to_staking_	1	0x1bc8620	node115-rust-literal-5ca6f8	foundation	21
+.rodata	0x5ca739	text weistruct EpochD	2	0x1a4a440	node115-i11363-dobj-w1-5ca739	foundation	3
+.rodata	0x5ca8cf	text vasqsfstruct L1V	1	0x1b0a010	node115-i11363-dobj-w1-5ca8cf	staking	3
+.rodata	0x5ca8d2	text qsfstruct L1Vote	1	0x1b0a010	node115-i11363-dobj-w1-5ca8d2	staking	3
+.rodata	0x5caa4b	text etivtrqrestastru	1	0x1c23560	node115-i11363-dobj-w1-5caa4b	staking	3
+.rodata	0x5caa4e	text vtrqrestastruct 	1	0x1c23560	node115-i11363-dobj-w1-5caa4e	staking	3
+.rodata	0x5caa51	text qrestastruct Act	1	0x1c23560	node115-i11363-dobj-w1-5caa51	staking	3
+.rodata	0x5caa54	text stastruct Action	1	0x1c23560	node115-i11363-dobj-w1-5caa54	staking	3
+.rodata	0x5caf54	text prune_bucket_gua	1	0x1b8fc60	elf-data-core-dec24-w1-section-5caf54	staking	18
+.rodata	0x5caf66	text at2activehcstruc	1	0x1b8fc60	elf-data-core-dec24-w1-section-5caf66	staking	3
+.rodata	0x5caf69	text activehcstruct V	1	0x1b8fc60	elf-data-core-dec24-w1-section-5caf69	staking	6
+.rodata	0x5caf6f	text hcstruct Validat	1	0x1b8fc60	elf-data-core-dec24-w1-section-5caf6f	staking	2
+.rodata	0x5cb065	text validator_to_sta	1	0x1977170	node115-rust-literal-5cb065	staking	18
+.rodata	0x5cb077	text hvstruct CValida	1	0x1977170	node115-i11363-dobj-w1-5cb077	staking	2
+.rodata	0x5cb575	text node_ipdelegatio	1	0x1a6c5e0	node115-i11363-dobj-w1-5cb575	staking	7
+.rodata	0x5cb57c	text delegations_disa	1	0x1a6c5e0	node115-rust-literal-5cb57c	staking	20
+.rodata	0x5cb590	text commission_bpssi	1	0x1a6c5e0	node115-rust-literal-5cb590	staking	14
+.rodata	0x5cb59e	text signerstruct CVa	1	0x1a6c5e0	node115-i11363-dobj-w1-5cb59e	staking	6
+.rodata	0x5cb5cc	text queueuser_to_tot	1	0x1b9b820	node115-dobj2-5cb5cc	staking	5
+.rodata	0x5cb5d1	text user_to_total_wi	1	0x1b9b820	node115-rust-literal-5cb5d1	staking	24
+.rodata	0x5cbdb9	text staking_usertrad	2	0x1937bb0	node115-rust-literal-5cbdb9	staking	12
+.rodata	0x5cbdc5	text trading_userstru	1	0x19e3460	node115-rust-literal-5cbdc5	staking	12
+.rodata	0x5cf260	constant or table	1	0x1d793e0	node115-dobj4-5cf260	staking	108
+.rodata	0x5d041c	constant or table	1	0x1e74e80	node115-rust-dispatch-5d041c	staking	64
+.rodata	0x5d083c	constant or table	1	0x1ea22a0			
+.rodata	0x5d0bc0	constant or table	1	0x1eb6b60	elf-data-core-dec24-w1-jump-5d0bc0	staking	28
+.rodata	0x5d0fac	constant or table	1	0x1ee5cf0	elf-data-core-dec24-w1-jump-5d0fac	staking	68
+.rodata	0x5d146c	constant or table	1	0x1f0c9c0	elf-data-core-dec24-w1-jump-5d146c	staking	28
+.rodata	0x5d1874	constant or table	1	0x1f3b910	node115-rust-dispatch-5d1874	foundation	32
+.rodata	0x5d1af4	constant or table	1	0x1f68480	node115-rust-dispatch-5d1af4	foundation	68
+.rodata	0x5d1df8	text descriptioncreat	2	0x1f3b910	node115-rust-literal-5d1df8	action-wire	11
+.rodata	0x5d1e1e	text user_statesleade	1	0x1d793e0	node115-dobj3-5d1e1e	staking	11
+.rodata	0x5d1ee9	constant or table	1	0x1e74e80	node115-i11363-dobj-w1-5d1ee9	action-wire	1
+.rodata	0x5d1ffd	text bonvlchainIdnonc	1	0x1e9aec0	elf-data-core-dec24-w1-section-5d1ffd	foundation	1
+.rodata	0x5d1fff	text nvlchainIdnonceg	1	0x1f56230	node115-i11363-dobj-w1-5d1fff	action-wire	1
+.rodata	0x5d2001	text lchainIdnoncegas	1	0x1e9aec0	node115-i11363-dobj-w1-5d2001	action-wire	1
+.rodata	0x5d229e	text epoch_statesacti	1	0x1ea22a0			
+.rodata	0x5d22aa	text active_epochcur_	1	0x1ea22a0			
+.rodata	0x5d22b6	text cur_epoch_statec	1	0x1ea22a0			
+.rodata	0x5d22c5	text cur_epochepoch_d	1	0x1ea22a0			
+.rodata	0x5d22ce	text epoch_duration_s	1	0x1ea22a0			
+.rodata	0x5d22e4	text allowed_validato	2	0x1d793e0	node115-dobj4-5d22e4	staking	18
+.rodata	0x5d2391	text teihstruct EthEv	2	0x1f65760	node115-i11363-dobj-w1-5d2391	action-wire	1
+.rodata	0x5d2392	text eihstruct EthEve	2	0x1e74e80	node115-i11363-dobj-w1-5d2392	action-wire	1
+.rodata	0x5d23da	text start_timestruct	1	0x1f31850			
+.rodata	0x5d27e0	text delegationscold_	2	0x1d793e0	node115-rust-literal-5d27e0	foundation	11
+.rodata	0x5d27eb	text cold_userstruct 	1	0x1ef83c0	node115-rust-literal-5d27eb	foundation	9
+.rodata	0x5d28be	text cdkmsnvneyParity	1	0x1e74e80	node115-i11363-dobj-w1-5d28be	action-wire	1
+.rodata	0x5d2dd4	text wstruct VoteGlob	1	0x1f65760	node115-i11363-dobj-w1-5d2dd4	action-wire	1
+.rodata	0x5d3342	text choiceweightstru	1	0x1e611e0	elf-data-core-dec24-w1-section-5d3342	foundation	6
+.rodata	0x5d3348	text weightstruct Vot	1	0x1e611e0	elf-data-core-dec24-w1-section-5d3348	foundation	6
+.rodata	0x5d3423	text stakesallow_all_	1	0x1d793e0	node115-dobj4-5d3423	staking	6
+.rodata	0x5d3429	text allow_all_valida	1	0x1d793e0	node115-dobj4-5d3429	staking	20
+.rodata	0x5d343d	text broadcastersvali	1	0x1d793e0	node115-dobj4-5d343d	staking	12
+.rodata	0x5d3449	text validator_to_pro	1	0x1d793e0	node115-dobj4-5d3449	staking	20
+.rodata	0x5d345d	text proposalsstakes_	1	0x1d793e0	node115-dobj4-5d345d	staking	9
+.rodata	0x5d3466	text stakes_decay_buc	1	0x1d793e0	node115-dobj4-5d3466	staking	25
+.rodata	0x5d347f	text jailed_signersjv	1	0x1d793e0	node115-dobj4-5d347f	staking	14
+.rodata	0x5d348d	text jvtjail_untilsig	1	0x1d793e0	node115-dobj4-5d348d	staking	3
+.rodata	0x5d3490	text jail_untilsigner	1	0x1d793e0	node115-dobj4-5d3490	staking	10
+.rodata	0x5d349a	text signer_to_last_m	1	0x1d793e0	node115-dobj4-5d349a	staking	33
+.rodata	0x5d34bb	text retired_signersn	1	0x1d793e0	node115-dobj4-5d34bb	staking	15
+.rodata	0x5d34ca	text native_token_res	1	0x1d793e0	node115-dobj4-5d34ca	staking	20
+.rodata	0x5d34de	text stage_reward_buc	1	0x1d793e0	node115-dobj4-5d34de	staking	25
+.rodata	0x5d34f7	text validator_to_sta	1	0x1d793e0	node115-dobj4-5d34f7	staking	27
+.rodata	0x5d3512	text distribute_rewar	1	0x1d793e0	node115-dobj4-5d3512	staking	30
+.rodata	0x5d3530	text pending_withdraw	1	0x1d793e0	node115-dobj4-5d3530	staking	19
+.rodata	0x5d3543	text self_delegation_	1	0x1d793e0	node115-dobj4-5d3543	staking	27
+.rodata	0x5d355e	text disabled_validat	1	0x1d793e0	node115-dobj4-5d355e	staking	19
+.rodata	0x5d3571	text disabled_node_ip	1	0x1d793e0	node115-dobj4-5d3571	staking	17
+.rodata	0x5d3582	text validator_to_sta	2	0x1d793e0	node115-rust-literal-5d3582	staking	18
+.rodata	0x5d3594	text lscgmsvmsgversio	1	0x1d793e0	node115-dobj4-5d3594	staking	3
+.rodata	0x5d3597	text gmsvmsgversionst	1	0x1d793e0	node115-dobj4-5d3597	staking	3
+.rodata	0x5d359a	text vmsgversionstruc	1	0x1d793e0	node115-dobj4-5d359a	staking	3
+.rodata	0x5d35e8	text initial_roundrou	2	0x1f4a3a0	node115-rust-literal-5d35e8	foundation	13
+.rodata	0x5d35f5	text round_to_vallnno	2	0x1f4a3a0	node115-rust-literal-5d35f5	foundation	12
+.rodata	0x5d36b0	text titleendvotesquo	1	0x1f3b910	elf-data-core-dec24-w1-section-5d36b0	foundation	5
+.rodata	0x5d36b5	text endvotesquorumst	1	0x1f3b910	elf-data-core-dec24-w1-section-5d36b5	foundation	3
+.rodata	0x5d36b8	text votesquorumstruc	1	0x1f3b910	elf-data-core-dec24-w1-section-5d36b8	foundation	5
+.rodata	0x5d36bd	text quorumstruct Pro	1	0x1f3b910	elf-data-core-dec24-w1-section-5d36bd	foundation	6
+.rodata	0x5d37f8	text epoch_valuescurr	2	0x1eb6b60	node115-vaults-literal-5d37f8	staking	12
+.rodata	0x5d3804	text currentperiodn_k	2	0x1eb6b60	elf-data-core-dec24-w1-section-5d3804	staking	7
+.rodata	0x5d380b	text periodn_keepcurr	2	0x1eb6b60	elf-data-core-dec24-w1-section-5d380b	staking	6
+.rodata	0x5d3811	text n_keepcurrent_ro	2	0x1eb6b60	elf-data-core-dec24-w1-section-5d3811	staking	6
+.rodata	0x5d3817	text current_roundtnv	2	0x1eb6b60	node115-vaults-literal-5d3817	staking	13
+.rodata	0x5d3882	text validatorstruct 	1	0x1f6e1c0	node115-rust-literal-5d3882	foundation	9
+.rodata	0x5d3960	text register_timelas	1	0x1f30730	node115-rust-literal-5d3960	staking	13
+.rodata	0x5d396d	text last_signer_chan	1	0x1f30730	node115-rust-literal-5d396d	staking	23
+.rodata	0x5d3984	text delegations_bloc	1	0x1f30730	node115-rust-literal-5d3984	staking	19
+.rodata	0x5d39bd	text user_to_delegati	1	0x1efb210	node115-rust-literal-5d39bd	staking	19
+.rodata	0x5d3d52	text total_delegatedd	1	0x1f6bc20	node115-rust-literal-5d3d52	staking	15
+.rodata	0x5d3d61	text delegator_to_epo	1	0x1f6bc20	node115-rust-literal-5d3d61	staking	29
+.rodata	0x5d3da3	text user_to_staking_	1	0x1f175c0	elf-data-core-dec24-w1-section-5d3da3	foundation	21
+.rodata	0x5d3e10	text weistruct EpochD	2	0x1e4d380	elf-data-core-dec24-w1-section-5d3e10	bridge	3
+.rodata	0x5d3f42	text vasqsfstruct L1V	1	0x1f9ad20			
+.rodata	0x5d3f45	text qsfstruct L1Vote	1	0x1f9ad20			
+.rodata	0x5d40c7	text etivtrqrestastru	1	0x1f83eb0	elf-data-core-dec24-w1-section-5d40c7	foundation	3
+.rodata	0x5d40ca	text vtrqrestastruct 	1	0x1f83eb0	elf-data-core-dec24-w1-section-5d40ca	foundation	3
+.rodata	0x5d40cd	text qrestastruct Act	1	0x1f83eb0	elf-data-core-dec24-w1-section-5d40cd	foundation	3
+.rodata	0x5d40d0	text stastruct Action	1	0x1f83eb0	elf-data-core-dec24-w1-section-5d40d0	foundation	3
+.rodata	0x5d45d0	text prune_bucket_gua	1	0x1ee5cf0	elf-data-core-dec24-w1-section-5d45d0	staking	18
+.rodata	0x5d45e2	text at2activehcstruc	1	0x1ee5cf0	elf-data-core-dec24-w1-section-5d45e2	staking	3
+.rodata	0x5d45e5	text activehcstruct V	1	0x1ee5cf0	elf-data-core-dec24-w1-section-5d45e5	staking	6
+.rodata	0x5d45eb	text hcstruct Validat	1	0x1ee5cf0	elf-data-core-dec24-w1-section-5d45eb	staking	2
+.rodata	0x5d46e1	text validator_to_sta	1	0x1f97ac0	node115-vaults-literal-5d46e1	staking	18
+.rodata	0x5d46f3	text hvstruct CValida	1	0x1f97ac0	elf-data-core-dec24-w1-section-5d46f3	staking	2
+.rodata	0x5d4bf1	text node_ipdelegatio	1	0x1f68480	elf-data-core-dec24-w1-section-5d4bf1	foundation	7
+.rodata	0x5d4bf8	text delegations_disa	1	0x1f68480	node115-rust-literal-5d4bf8	foundation	20
+.rodata	0x5d4c0c	text commission_bpssi	1	0x1f68480	node115-rust-literal-5d4c0c	foundation	14
+.rodata	0x5d4c1a	text signerstruct CVa	1	0x1f68480	elf-data-core-dec24-w1-section-5d4c1a	foundation	6
+.rodata	0x5d4c48	text queueuser_to_tot	1	0x1ea05e0	node115-dobj3-5d4c48	staking	5
+.rodata	0x5d4c4d	text user_to_total_wi	1	0x1ea05e0	node115-vaults-literal-5d4c4d	staking	24
+.rodata	0x5d53a3	text staking_usertrad	2	0x1e00510	node115-rust-literal-5d53a3	foundation	12
+.rodata	0x5d53af	text trading_userstru	1	0x1e08f90	node115-rust-literal-5d53af	staking	12
+.rodata	0x5d7400	constant or table	1	0x1fa4a20	node115-rust-dispatch-5d7400	foundation	60
+.rodata	0x5d7d58	constant or table	1	0x1fa9ba0	node115-rust-dispatch-5d7d58	foundation	60
+.rodata	0x5dbb54	constant or table	1	0x2012290			
+.rodata	0x5dbb90	constant or table	1	0x2012290			
+.rodata	0x5dbbd4	constant or table	1	0x2012290			
+.rodata	0x5de95c	constant or table	1	0x20ac350			
+.rodata	0x5de998	constant or table	1	0x20ac350			
+.rodata	0x5de9dc	constant or table	1	0x20ac350			
+.rodata	0x5e4930	constant or table	1	0x21d4f80	node115-rust-dispatch-5e4930	staking	68
+.rodata	0x5e4974	constant or table	1	0x21d5080	node115-rust-dispatch-5e4974	staking	68
+.rodata	0x5e546b	text descriptiondispl	2	0x2012290	node115-rust-literal-5e546b	foundation	11
+.rodata	0x5e6dd4	text node_ipdelegatio	2	0x2012290	elf-data-core-dec24-w1-section-5e6dd4	foundation	7
+.rodata	0x5e6ddb	text delegations_disa	2	0x2012290			
+.rodata	0x5e6def	text commission_bpssi	2	0x2012290	elf-data-core-dec24-w1-section-5e6def	foundation	14
+.rodata	0x5e6dfd	text signerstruct CVa	2	0x2012290	elf-data-core-dec24-w1-section-5e6dfd	foundation	6
+.rodata	0x5e9040	text MapAccess::next_	2	0x2012290	node115-rust-literal-5e9040	foundation	44
+.rodata	0x5ebbd4	constant or table	1	0x23c06c0	node115-rust-dispatch-5ebbd4	staking	36
+.rodata	0x5ebbf8	constant or table	1	0x23c07c0	node115-rust-dispatch-5ebbf8	staking	36
+.rodata	0x5ebcdc	constant or table	1	0x23c1930	node115-rust-dispatch-5ebcdc	action-wire	20
+.rodata	0x5ebcf0	constant or table	1	0x23c1bc0	node115-rust-dispatch-5ebcf0	foundation	20
+.rodata	0x5ebd04	constant or table	1	0x23c1d60	node115-rust-dispatch-5ebd04	foundation	16
+.rodata	0x5eca74	constant or table	1	0x241c290	node115-rust-dispatch-5eca74	action-wire	16
+.rodata	0x5eca84	constant or table	1	0x241c420	node115-rust-dispatch-5eca84	action-wire	16
+.rodata	0x5eca94	constant or table	1	0x241c5b0	node115-rust-dispatch-5eca94	action-wire	40
+.rodata	0x5ecaa8	constant or table	1	0x241c5b0	node115-rust-dispatch-5eca94	action-wire	40
+.rodata	0x5ecabc	constant or table	1	0x241ddb0	node115-rust-dispatch-5ecabc	action-wire	32
+.rodata	0x5ecacc	constant or table	1	0x241ddb0	node115-rust-dispatch-5ecabc	action-wire	32
+.rodata	0x5ed144	constant or table	1	0x245a590			
+.rodata	0x5ed154	constant or table	1	0x245b570			
+.rodata	0x5ed201	text AddressnanormalT	7	0x25d96a0	node115-i11363-dobj-w1-5ed201	foundation	7
+.rodata	0x5ed30b	text choicefield inde	2	0x241c8e0	node115-i11363-dobj-w1-5ed30b	action-wire	6
+.rodata	0x5ed3be	text noftitledescript	7	0x1debd70	node115-i11363-dobj-w1-5ed3be	foundation	2
+.rodata	0x5ed3c1	text titledescription	2	0x241d1b0	node115-i11363-dobj-w1-5ed3c1	action-wire	5
+.rodata	0x5ed3c6	text descriptionendvo	2	0x241d1b0	node115-rust-literal-5ed3c6	action-wire	11
+.rodata	0x5ed3d1	text endvotesquorumso	2	0x241d1b0	elf-data-core-dec24-w1-section-5ed3d1	staking	3
+.rodata	0x5ed3d4	text votesquorumsourc	3	0x241d1b0	elf-data-core-dec24-w1-section-5ed3d4	staking	5
+.rodata	0x5ed3d9	text quorumsourceDexd	1	0x241d1b0	elf-data-core-dec24-w1-section-5ed3d9	staking	6
+.rodata	0x5ed42d	text yesabstainvarian	7	0x1debd70	node115-i11363-dobj-w1-5ed42d	foundation	3
+.rodata	0x5ed42f	text sabstainvariant 	4	0x1debd70	node115-i11363-dobj-w1-5ed42d	foundation	3
+.rodata	0x5ed430	text abstainvariant i	7	0x1debd70	node115-i11363-dobj-w1-5ed430	foundation	7
+.rodata	0x5ed433	text tainvariant inde	4	0x1debd70	node115-i11363-dobj-w1-5ed430	foundation	7
+.rodata	0x5ed465	text acceleratedconst	3	0x241c290	node115-rust-literal-5ed465	action-wire	11
+.rodata	0x5ed470	text constitutionalec	3	0x241c290	node115-rust-literal-5ed470	action-wire	14
+.rodata	0x5ed47e	text ecosystemelector	3	0x241c290	node115-rust-literal-5ed47e	action-wire	9
+.rodata	0x5ed487	text electoralelnvali	3	0x241c290	node115-rust-literal-5ed487	action-wire	9
+.rodata	0x5ee131	text weightVoteWeight	2	0x241c8e0	elf-data-core-dec24-w1-section-5ee131	staking	6
+.rodata	0x5ee137	text VoteWeightCValid	2	0x1ad6690	node115-i11363-dobj-w1-5ee137	staking	10
+.rodata	0x5ee141	text CValidatorCSigne	1	0x1b0f2b0	node115-rust-literal-5ee141	foundation	10
+.rodata	0x5ee14b	text CSignerColdHardV	1	0x241e200	node115-i11363-dobj-w1-5ee14b	foundation	7
+.rodata	0x5f0014	constant or table	1	0x25d9d70	node115-staking-data-5f0014	staking	16
+.rodata	0x5f162e	text staking_usertrad	1	0x25d96a0	node115-staking-literal-5f162e	staking	12
+.rodata	0x5f163a	text trading_usertupl	1	0x25d96a0	node115-staking-literal-5f163a	staking	12
+.rodata	0x5f16a9	text RequestedTrading	3	0x1df0040	node115-staking-literal-5f16a9	staking	9
+.rodata	0x5f16b1	text dTradingUserStak	2	0x1df0040	node115-staking-literal-5f16a9	staking	9
+.rodata	0x5f16b2	text TradingUserStaki	3	0x1df0040	node115-staking-literal-5f16b2	staking	11
+.rodata	0x5f16b5	text dingUserStakingU	2	0x1df0040	node115-staking-literal-5f16b2	staking	11
+.rodata	0x5f16bd	text StakingUserCItup	3	0x1df0040	node115-staking-literal-5f16bd	staking	11
+.rodata	0x5f16c0	text kingUserCItuple 	2	0x1df0040	node115-staking-literal-5f16bd	staking	11
+.rodata	0x5f17c8	text user_to_staking_	2	0x25a50d0			
+.rodata	0x5f17dd	text StakingLinkEvmDb	1	0x25d96a0	node115-staking-literal-5f17dd	staking	11
+.rodata	0x5f2167	text internal error: 	22	0x241c8e0	node115-rust-literal-5f2167	foundation	40
+.rodata	0x5f3edb	text WeiIpvariant ind	7	0x182ac30	node115-i11363-dobj-w1-5f3edb	foundation	3
+.rodata	0x5f3ede	text Ipvariant index 	3	0x2770170	node115-i11363-dobj-w1-5f3ede	foundation	2
+.rodata	0x5f4043	text tuple struct Vot	1	0x26a1550	node115-rust-literal-5f4043	staking	24
+.rodata	0x5f419e	text VoteTrackerReadP	1	0x1c23560	node115-i11363-dobj-w1-5f419e	foundation	11
+.rodata	0x5f430e	text NodeIpmid > lenc	2	0x27703f0	node115-serialization-diagnostics-5f430e	serialization	6
+.rodata	0x5f4830	constant or table	1	0x2740bd0	node115-rust-dispatch-5f4830	staking	56
+.rodata	0x5f62fd	text delegationsmaxBu	2	0x276c680	node115-staking-literal-5f62fd	staking	11
+.rodata	0x5f66c5	text epmvpmarpnbbogpm	2	0x276f240	node115-i11363-dobj-w1-5f66c5	foundation	1
+.rodata	0x5f66ce	text nbbogpmlbwombsuu	2	0x2771ab0	elf-data-core-dec24-w1-section-5f66ce	foundation	1
+.rodata	0x5f679c	text descriptiondispl	4	0x2770170	node115-rust-literal-5f679c	action-wire	11
+.rodata	0x5f6887	text struct EpochValu	1	0x2773390	node115-rust-literal-5f6887	staking	18
+.rodata	0x5f68ff	text struct EpochTrac	1	0x2773e50	node115-rust-literal-5f68ff	staking	19
+.rodata	0x5f6d51	text initial_roundrou	4	0x274c9c0	node115-staking-literal-5f6d51	consensus	13
+.rodata	0x5f6d5e	text round_to_valDSAb	4	0x274c9c0	node115-staking-literal-5f6d5e	consensus	12
+.rodata	0x5f6e0c	text epoch_valuescurr	4	0x2753f90	node115-staking-literal-5f6e0c	staking	12
+.rodata	0x5f6e18	text currentperiodn_k	4	0x2753f90	elf-data-core-dec24-w1-section-5f6e18	foundation	7
+.rodata	0x5f6e1f	text periodn_keepcurr	4	0x2753f90	elf-data-core-dec24-w1-section-5f6e1f	foundation	6
+.rodata	0x5f6e25	text n_keepcurrent_ro	4	0x2753f90	elf-data-core-dec24-w1-section-5f6e25	foundation	6
+.rodata	0x5f6e2b	text current_rounddel	4	0x2753f90	node115-staking-literal-5f6e2b	staking	13
+.rodata	0x5f6edc	text tMultiSigSigners	2	0x276f240	elf-data-core-dec24-w1-section-5f6edc	fees	1
+.rodata	0x5f6f81	text etivtrqrestaprun	2	0x275c4f0	elf-data-core-dec24-w1-section-5f6f81	staking	3
+.rodata	0x5f6f84	text vtrqrestaprune_b	2	0x275c4f0	elf-data-core-dec24-w1-section-5f6f84	staking	3
+.rodata	0x5f6f87	text qrestaprune_buck	2	0x275c4f0	elf-data-core-dec24-w1-section-5f6f87	staking	3
+.rodata	0x5f6f8a	text staprune_bucket_	3	0x275c4f0	elf-data-core-dec24-w1-section-5f6f8a	staking	3
+.rodata	0x5f6f8d	text prune_bucket_gua	2	0x275ce30	node115-staking-literal-5f6f8d	abci	18
+.rodata	0x5f6f9f	text at2activehcaddre	2	0x275ce30	elf-data-core-dec24-w1-section-5f6f9f	staking	3
+.rodata	0x5f6fa2	text activehcaddress_	2	0x275ce30	elf-data-core-dec24-w1-section-5f6fa2	staking	6
+.rodata	0x5f6fa8	text hcaddress_to_txs	2	0x275ce30	elf-data-core-dec24-w1-section-5f6fa8	staking	2
+.rodata	0x5f7105	text epoch_statesacti	2	0x276b8a0	node115-staking-literal-5f7105	abci	12
+.rodata	0x5f7111	text active_epochcur_	2	0x276b8a0	node115-staking-literal-5f7111	abci	12
+.rodata	0x5f711d	text cur_epoch_statec	2	0x276b8a0	node115-staking-literal-5f711d	abci	15
+.rodata	0x5f712c	text cur_epochepoch_d	2	0x276b8a0	node115-staking-literal-5f712c	abci	9
+.rodata	0x5f7135	text epoch_duration_s	2	0x276b8a0	node115-staking-literal-5f7135	abci	22
+.rodata	0x5f714b	text allowed_validato	2	0x282cb70	node115-staking-literal-5f714b	abci	18
+.rodata	0x5f715d	text start_timecold_u	2	0x276be50	node115-staking-literal-5f715d	staking	10
+.rodata	0x5f7167	constant or table	2	0x276c680	node115-staking-literal-5f7167	staking	9
+.rodata	0x5f719b	text validator_to_sta	3	0x276f7f0	node115-staking-literal-5f719b	staking	18
+.rodata	0x5f71ad	text hvCValidatorProf	2	0x276fba0	node115-dobj4-5f71ad	staking	2
+.rodata	0x5f71af	text CValidatorProfil	2	0x27703f0	node115-aw-ser-literal-5f71af	action-wire	17
+.rodata	0x5f71c0	text node_ipdelegatio	4	0x2770170	elf-data-core-dec24-w1-section-5f71c0	action-wire	7
+.rodata	0x5f71c7	text delegations_disa	5	0x2770170	node115-staking-literal-5f71c7	staking	20
+.rodata	0x5f71db	text commission_bpssi	5	0x2770170	node115-staking-literal-5f71db	staking	14
+.rodata	0x5f71e9	text signerCWithdrawa	4	0x27703f0	elf-data-core-dec24-w1-section-5f71e9	foundation	6
+.rodata	0x5f71fa	text weiqueueuser_to_	4	0x2771420	elf-data-core-dec24-w1-section-5f71fa	bridge	3
+.rodata	0x5f71fd	text queueuser_to_tot	2	0x2771e90	elf-data-core-dec24-w1-section-5f71fd	abci	5
+.rodata	0x5f7202	text user_to_total_wi	2	0x2771e90	node115-staking-literal-5f7202	staking	24
+.rodata	0x5f7355	constant or table	2	0x276c680	elf-data-core-dec24-w1-section-5f7355	action-wire	1
+.rodata	0x5feb29	text BucketGuardlast_	2	0x182ac30	node115-decoder-literal-5feb29	foundation	11
+.rodata	0x608d08	constant or table	1	0x2ba6950	node115-rust-switch-608d08	staking	188
+.rodata	0x608d84	constant or table	1	0x2ba6950	node115-rust-switch-608d08	staking	188
+.rodata	0x608dc4	constant or table	1	0x2ba7990	node115-rust-dispatch-608dc4	staking	124
+.rodata	0x608e40	constant or table	1	0x2ba7e90	node115-rust-dispatch-608e40	staking	124
+.rodata	0x60a070	constant or table	1	0x2bdb230	node115-staking-data-60a070	staking	16
+.rodata	0x60c47e	text mTtPpcMlyovappro	2	0x2c78880	node115-i11363-dobj-w1-60c47e	dex-registry	1
+.rodata	0x60c480	text tPpcMlyovapprove	2	0x2c78f10	elf-data-core-dec24-w1-section-60c480	exchange	1
+.rodata	0x60c485	text lyovapproveAgent	2	0x2c7a4f0	node115-staking-data-60c485	staking	1
+.rodata	0x60c981	text exdvariant index	2	0x2c78880	node115-i11363-dobj-w1-60c981	foundation	1
+.rodata	0x60cb4b	text stakesallowed_va	2	0x2c79fa0	node115-staking-data-60cb4b	staking	6
+.rodata	0x60cb51	text allowed_validato	2	0x2c79fa0	node115-staking-data-60cb51	staking	18
+.rodata	0x60cb63	text allow_all_valida	2	0x2c79fa0	node115-staking-data-60cb63	staking	20
+.rodata	0x60cb77	text broadcastersvali	2	0x2c79fa0	node115-staking-data-60cb77	staking	12
+.rodata	0x60cb83	text validator_to_pro	2	0x2ce5b70	node115-staking-literal-60cb83	foundation	20
+.rodata	0x60cb97	text delegationspropo	2	0x2ce58c0	node115-staking-literal-60cb97	foundation	11
+.rodata	0x60cba2	text proposalsstakes_	2	0x2ce5bb0	node115-staking-literal-60cba2	foundation	9
+.rodata	0x60cbab	text stakes_decay_buc	2	0x2c79fa0	node115-staking-data-60cbab	staking	25
+.rodata	0x60cbc4	text jailed_signersjv	2	0x2ce4720	node115-staking-literal-60cbc4	foundation	14
+.rodata	0x60cbd2	text jvtjail_untilsig	2	0x2ce5610	elf-data-core-dec24-w1-section-60cbd2	abci	3
+.rodata	0x60cbd5	text jail_untilsigner	2	0x2c79fa0	node115-staking-data-60cbd5	staking	10
+.rodata	0x60cbdf	text signer_to_last_m	4	0x2ba7990	node115-rust-literal-60cbdf	staking	33
+.rodata	0x60cc00	text retired_signersn	2	0x2ce5880	node115-staking-literal-60cc00	foundation	15
+.rodata	0x60cc0f	text native_token_res	2	0x2c79fa0	node115-staking-literal-60cc0f	abci	20
+.rodata	0x60cc23	text stage_reward_buc	2	0x2c79fa0	node115-staking-data-60cc23	staking	25
+.rodata	0x60cc3c	text validator_to_sta	2	0x2ce4620	node115-staking-literal-60cc3c	foundation	27
+.rodata	0x60cc57	text distribute_rewar	2	0x2ce4f60	node115-staking-literal-60cc57	foundation	30
+.rodata	0x60cc75	text user_statespendi	2	0x2ce4510	node115-staking-literal-60cc75	foundation	11
+.rodata	0x60cc80	text pending_withdraw	2	0x2ce4ae0	node115-staking-literal-60cc80	foundation	19
+.rodata	0x60cc93	text self_delegation_	2	0x2c79fa0	node115-staking-data-60cc93	staking	27
+.rodata	0x60ccae	text disabled_validat	2	0x2c79fa0	node115-staking-literal-60ccae	abci	19
+.rodata	0x60ccc1	text disabled_node_ip	2	0x2ce51d0	node115-staking-literal-60ccc1	foundation	17
+.rodata	0x60ccd2	text validator_to_sta	4	0x2c795a0	node115-staking-literal-60ccd2	foundation	18
+.rodata	0x60cce4	text lscgmsvmstnvntcs	2	0x2c79fa0	node115-staking-data-60cce4	staking	3
+.rodata	0x60cce7	text gmsvmstnvntcscto	2	0x2c79fa0	node115-staking-data-60cce7	staking	3
+.rodata	0x60ccea	text vmstnvntcsctosoa	2	0x2c79fa0	node115-staking-data-60ccea	staking	3
+.rodata	0x60cd82	text c_stakingfunding	1	0x2cea160	elf-data-core-dec24-w1-section-60cd82	foundation	9
+.rodata	0x60d269	text baAwCgpagpcpgppr	2	0x2c7a4f0	elf-data-core-dec24-w1-section-60d269	assets	1
+.rodata	0x60d26c	text wCgpagpcpgpprpmd	2	0x2c78f10	node115-i3915-rodata-60d26c	orderbook	1
+.rodata	0x60d2b9	text cerLtvReserveInd	2	0x2c78880	elf-data-core-dec24-w1-section-60d2b9	dex-registry	1
+.rodata	0x60ea75	text total_delegatedd	2	0x2c79870	node115-staking-literal-60ea75	staking	15
+.rodata	0x60ea84	text delegator_to_epo	3	0x2c79870	node115-staking-literal-60ea84	staking	29
+.rodata	0x60ea91	text epoch_delegation	1	0x2c79cc0	node115-staking-literal-60ea84	staking	29
+.rodata	0x60eaa1	text user_to_delegati	2	0x2c795a0	node115-staking-literal-60eaa1	staking	19
+.rodata	0x60eab4	text validatorregiste	2	0x2c7ade0	node115-staking-literal-60eab4	staking	9
+.rodata	0x60eabd	text register_timelas	2	0x2c7b260	node115-staking-literal-60eabd	staking	13
+.rodata	0x60eaca	text last_signer_chan	3	0x2c7b260	node115-staking-literal-60eaca	staking	23
+.rodata	0x60eae1	text delegations_bloc	3	0x2c7b260	node115-staking-literal-60eae1	staking	19
+.rodata	0x60f741	constant or table	2	0x2c78c60	elf-data-core-dec24-w1-section-60f741	exchange	1
+.rodata	0x616da5	text vasqsfinternal e	2	0x2d45f60	elf-data-core-dec24-w1-section-616da5	staking	3
+.rodata	0x616da8	text qsfinternal erro	2	0x2d45f60	elf-data-core-dec24-w1-section-616da8	staking	3
+.rodata	0x642430	text yesnoabstainaddr	1	0x2ee3cc0	elf-data-core-dec24-w1-section-642430	action-wire	3
+.rodata	0x642433	text noabstainaddress	1	0x2ee3cc0	elf-data-core-dec24-w1-section-642433	action-wire	2
+.rodata	0x642435	text abstainaddressev	1	0x2ee3cc0	elf-data-core-dec24-w1-section-642435	action-wire	7
+.rodata	0x6549c4	constant or table	1	0x2fb0a00	node115-dobj4-6549c4	staking	1080
+.rodata	0x654d48	constant or table	1	0x2fb0a00	node115-dobj4-6549c4	staking	1080
+.rodata	0x654d90	constant or table	1	0x2fb0a00	node115-dobj4-6549c4	staking	1080
+.rodata	0x654e50	constant or table	1	0x2fbcde0	node115-rust-dispatch-654e50	staking	32
+.rodata	0x654e70	constant or table	1	0x2fbcf90	node115-rust-dispatch-654e70	staking	32
+.rodata	0x654fb8	constant or table	1	0x2fbf030	node115-rust-dispatch-654fb8	staking	36
+.rodata	0x6552c8	constant or table	1	0x2fc9a90	node115-rust-dispatch-6552c8	staking	64
+.rodata	0x655910	constant or table	1	0x2fea980	node115-reader-variant-655910	staking	68
+.rodata	0x655a04	constant or table	1	0x2feb880	node115-rust-dispatch-655a04	staking	68
+.rodata	0x659ab8	constant or table	1	0x30342b0	node115-rust-switch-659ab8	foundation	972
+.rodata	0x659e3c	constant or table	1	0x30342b0	node115-rust-switch-659ab8	foundation	972
+.rodata	0x664cec	constant or table	1	0x3056840	node115-rust-dispatch-664cec	staking	1872
+.rodata	0x665070	constant or table	1	0x3056840	node115-rust-dispatch-664cec	staking	1872
+.rodata	0x6650b8	constant or table	1	0x3056840	node115-rust-dispatch-664cec	staking	1872
+.rodata	0x66636c	constant or table	1	0x305a800	node115-rust-switch-66636c	staking	1952
+.rodata	0x6666f0	constant or table	1	0x305a800	node115-rust-switch-66636c	staking	1952
+.rodata	0x666738	constant or table	1	0x305a800	node115-rust-switch-66636c	staking	1952
+.rodata	0x666abc	constant or table	1	0x305a800	node115-rust-switch-66636c	staking	1952
+.rodata	0x666afc	constant or table	1	0x305a800	node115-rust-switch-66636c	staking	1952
+.rodata	0x666b0c	constant or table	1	0x305bdf0	node115-rust-switch-666b0c	staking	1872
+.rodata	0x666e90	constant or table	1	0x305bdf0	node115-rust-switch-666b0c	staking	1872
+.rodata	0x666ed8	constant or table	1	0x305bdf0	node115-rust-switch-666b0c	staking	1872
+.rodata	0x66c5f8	constant or table	1	0x306cda0	node115-rust-dispatch-66c5f8	foundation	1872
+.rodata	0x66c97c	constant or table	1	0x306cda0	node115-rust-dispatch-66c5f8	foundation	1872
+.rodata	0x66c9c4	constant or table	1	0x306cda0	node115-rust-dispatch-66c5f8	foundation	1872
+.rodata	0x67241c	constant or table	1	0x307f020	node115-rust-switch-67241c	staking	1888
+.rodata	0x6727a0	constant or table	1	0x307f020	node115-rust-switch-67241c	staking	1888
+.rodata	0x6727e8	constant or table	1	0x307f020	node115-rust-switch-67241c	staking	1888
+.rodata	0x672b6c	constant or table	1	0x307f020	node115-rust-switch-67241c	staking	1888
+.rodata	0x67f750	constant or table	1	0x30a8750	node115-rust-switch-67f750	staking	1872
+.rodata	0x67fad4	constant or table	1	0x30a8750	node115-rust-switch-67f750	staking	1872
+.rodata	0x67fb1c	constant or table	1	0x30a8750	node115-rust-switch-67f750	staking	1872
+.rodata	0x6858c4	constant or table	1	0x30bf1b0	node115-reader-variant-6858c4	staking	1960
+.rodata	0x685c48	constant or table	1	0x30bf1b0	node115-reader-variant-6858c4	staking	1960
+.rodata	0x685c90	constant or table	1	0x30bf1b0	node115-reader-variant-6858c4	staking	1960
+.rodata	0x686014	constant or table	1	0x30bf1b0	node115-reader-variant-6858c4	staking	1960
+.rodata	0x686058	constant or table	1	0x30bf1b0	node115-reader-variant-6858c4	staking	1960
+.rodata	0x687b28	constant or table	1	0x30c6800	node115-rust-switch-687b28	staking	1904
+.rodata	0x687eac	constant or table	1	0x30c6800	node115-rust-switch-687b28	staking	1904
+.rodata	0x687ef4	constant or table	1	0x30c6800	node115-rust-switch-687b28	staking	1904
+.rodata	0x688278	constant or table	1	0x30c6800	node115-rust-switch-687b28	staking	1904
+.rodata	0x6a6a48	constant or table	1	0x31311b0	node115-rust-switch-6a6a48	staking	1872
+.rodata	0x6a6dcc	constant or table	1	0x31311b0	node115-rust-switch-6a6a48	staking	1872
+.rodata	0x6a6e14	constant or table	1	0x31311b0	node115-rust-switch-6a6a48	staking	1872
+.rodata	0x6b118c	constant or table	1	0x31526b0	node115-rust-switch-6b118c	staking	1872
+.rodata	0x6b1510	constant or table	1	0x31526b0	node115-rust-switch-6b118c	staking	1872
+.rodata	0x6b1558	constant or table	1	0x31526b0	node115-rust-switch-6b118c	staking	1872
+.rodata	0x6c4c9c	constant or table	1	0x31963d0	node115-rust-switch-6c4c9c	staking	972
+.rodata	0x6c5020	constant or table	1	0x31963d0	node115-rust-switch-6c4c9c	staking	972
+.rodata	0x6c5bcc	constant or table	1	0x31995c0	node115-rust-switch-6c5bcc	staking	1968
+.rodata	0x6c5f50	constant or table	1	0x31995c0	node115-rust-switch-6c5bcc	staking	1968
+.rodata	0x6c5f98	constant or table	1	0x31995c0	node115-rust-switch-6c5bcc	staking	1968
+.rodata	0x6c631c	constant or table	1	0x31995c0	node115-rust-switch-6c5bcc	staking	1968
+.rodata	0x6c6360	constant or table	1	0x31995c0	node115-rust-switch-6c5bcc	staking	1968
+.rodata	0x6d5800	constant or table	1	0x31cf310	node115-default-map-switch-6d5800	staking	1956
+.rodata	0x6d5b84	constant or table	1	0x31cf310	node115-default-map-switch-6d5800	staking	1956
+.rodata	0x6d5bcc	constant or table	1	0x31cf310	node115-default-map-switch-6d5800	staking	1956
+.rodata	0x6d5f50	constant or table	1	0x31cf310	node115-default-map-switch-6d5800	staking	1956
+.rodata	0x6d5f88	constant or table	1	0x31cf310	node115-default-map-switch-6d5800	staking	1956
+.rodata	0x6d8c68	constant or table	1	0x31db850	node115-decoder-switch-6d8c68	staking	972
+.rodata	0x6d8fec	constant or table	1	0x31db850	node115-decoder-switch-6d8c68	staking	972
+.rodata	0x6e1bc8	constant or table	1	0x31fa240	node115-rust-switch-6e1bc8	staking	1872
+.rodata	0x6e1f4c	constant or table	1	0x31fa240	node115-rust-switch-6e1bc8	staking	1872
+.rodata	0x6e1f94	constant or table	1	0x31fa240	node115-rust-switch-6e1bc8	staking	1872
+.rodata	0x6e4538	constant or table	1	0x3202bc0	node115-rust-switch-6e4538	staking	1872
+.rodata	0x6e48bc	constant or table	1	0x3202bc0	node115-rust-switch-6e4538	staking	1872
+.rodata	0x6e4904	constant or table	1	0x3202bc0	node115-rust-switch-6e4538	staking	1872
+.rodata	0x6f1544	constant or table	1	0x322ae60	node115-rust-switch-6f1544	staking	1000
+.rodata	0x6f18c8	constant or table	1	0x322ae60	node115-rust-switch-6f1544	staking	1000
+.rodata	0x6f1910	constant or table	1	0x322ae60	node115-rust-switch-6f1544	staking	1000
+.rodata	0x6f4330	constant or table	1	0x32379c0	node115-rust-switch-6f4330	staking	2108
+.rodata	0x6f46b4	constant or table	1	0x32379c0	node115-rust-switch-6f4330	staking	2108
+.rodata	0x6f46fc	constant or table	1	0x32379c0	node115-rust-switch-6f4330	staking	2108
+.rodata	0x6f4a80	constant or table	1	0x32379c0	node115-rust-switch-6f4330	staking	2108
+.rodata	0x6f4ac8	constant or table	1	0x32379c0	node115-rust-switch-6f4330	staking	2108
+.rodata	0x6f4b10	constant or table	1	0x32379c0	node115-rust-switch-6f4330	staking	2108
+.rodata	0x6f4b58	constant or table	1	0x32379c0	node115-rust-switch-6f4330	staking	2108
+.rodata	0x6f78bc	constant or table	1	0x3245da0	node115-rust-switch-6f78bc	staking	1888
+.rodata	0x6f7c40	constant or table	1	0x3245da0	node115-rust-switch-6f78bc	staking	1888
+.rodata	0x6f7c88	constant or table	1	0x3245da0	node115-rust-switch-6f78bc	staking	1888
+.rodata	0x6f800c	constant or table	1	0x3245da0	node115-rust-switch-6f78bc	staking	1888
+.rodata	0x6fea4c	constant or table	1	0x325f8b0	node115-rust-switch-6fea4c	foundation	1872
+.rodata	0x6fedd0	constant or table	1	0x325f8b0	node115-rust-switch-6fea4c	foundation	1872
+.rodata	0x6fee18	constant or table	1	0x325f8b0	node115-rust-switch-6fea4c	foundation	1872
+.rodata	0x706a30	constant or table	1	0x327bf30	node115-rust-switch-706a30	staking	1872
+.rodata	0x706db4	constant or table	1	0x327bf30	node115-rust-switch-706a30	staking	1872
+.rodata	0x706dfc	constant or table	1	0x327bf30	node115-rust-switch-706a30	staking	1872
+.rodata	0x71deac	constant or table	1	0x32c08f0	node115-rust-switch-71deac	staking	972
+.rodata	0x71e230	constant or table	1	0x32c08f0	node115-rust-switch-71deac	staking	972
+.rodata	0x71f96c	constant or table	1	0x32c69f0	node115-rust-switch-71f96c	foundation	1872
+.rodata	0x71fcf0	constant or table	1	0x32c69f0	node115-rust-switch-71f96c	foundation	1872
+.rodata	0x71fd38	constant or table	1	0x32c69f0	node115-rust-switch-71f96c	foundation	1872
+.rodata	0x72bd18	constant or table	1	0x32f4c10	node115-rust-switch-72bd18	staking	1000
+.rodata	0x72c09c	constant or table	1	0x32f4c10	node115-rust-switch-72bd18	staking	1000
+.rodata	0x72c0e4	constant or table	1	0x32f4c10	node115-rust-switch-72bd18	staking	1000
+.rodata	0x73f0cc	constant or table	1	0x33370a0	node115-rust-switch-73f0cc	foundation	1872
+.rodata	0x73f450	constant or table	1	0x33370a0	node115-rust-switch-73f0cc	foundation	1872
+.rodata	0x73f498	constant or table	1	0x33370a0	node115-rust-switch-73f0cc	foundation	1872
+.rodata	0x746b60	constant or table	1	0x334ed60	node115-rust-switch-746b60	staking	1872
+.rodata	0x746ee4	constant or table	1	0x334ed60	node115-rust-switch-746b60	staking	1872
+.rodata	0x746f2c	constant or table	1	0x334ed60	node115-rust-switch-746b60	staking	1872
+.rodata	0x747e14	constant or table	1	0x3352840	elf-data-core-dec24-w1-jump-747e14	staking	1872
+.rodata	0x748198	constant or table	1	0x3352840	elf-data-core-dec24-w1-jump-747e14	staking	1872
+.rodata	0x7481e0	constant or table	1	0x3352840	elf-data-core-dec24-w1-jump-747e14	staking	1872
+.rodata	0x75b024	constant or table	1	0x338e710	node115-rust-switch-75b024	staking	1872
+.rodata	0x75b3a8	constant or table	1	0x338e710	node115-rust-switch-75b024	staking	1872
+.rodata	0x75b3f0	constant or table	1	0x338e710	node115-rust-switch-75b024	staking	1872
+.rodata	0x7615e0	constant or table	1	0x33a7340	node115-rust-switch-7615e0	staking	1888
+.rodata	0x761964	constant or table	1	0x33a7340	node115-rust-switch-7615e0	staking	1888
+.rodata	0x7619ac	constant or table	1	0x33a7340	node115-rust-switch-7615e0	staking	1888
+.rodata	0x761d30	constant or table	1	0x33a7340	node115-rust-switch-7615e0	staking	1888
+.rodata	0x7930e4	text descriptioncreat	2	0x30c6800	node115-rust-literal-7930e4	action-wire	11
+.rodata	0x79310a	text user_statesleade	1	0x2fb0a00	node115-decoder-literal-79310a	fees	11
+.rodata	0x7931d5	constant or table	1	0x305a800	node115-i11363-dobj-w1-7931d5	evm	1
+.rodata	0x7932e5	text bonvlchainIdnonc	1	0x306cda0	node115-i11363-dobj-w1-7932e5	action-wire	1
+.rodata	0x7932e7	text nvlchainIdnonceg	1	0x325f8b0	node115-i11363-dobj-w1-7932e7	evm	1
+.rodata	0x7932e9	text lchainIdnoncegas	1	0x306cda0	node115-i11363-dobj-w1-7932e9	action-wire	1
+.rodata	0x793586	text epoch_statesacti	1	0x31cf310	node115-staking-literal-793586	staking	12
+.rodata	0x793592	text active_epochcur_	1	0x31cf310	node115-staking-literal-793592	staking	12
+.rodata	0x79359e	text cur_epoch_statec	1	0x31cf310	node115-staking-literal-79359e	staking	15
+.rodata	0x7935ad	text cur_epochepoch_d	1	0x31cf310	node115-staking-literal-7935ad	staking	9
+.rodata	0x7935b6	text epoch_duration_s	1	0x31cf310	node115-staking-literal-7935b6	staking	22
+.rodata	0x7935cc	text allowed_validato	2	0x2fb0a00	node115-staking-literal-7935cc	staking	18
+.rodata	0x793679	text teihstruct EthEv	1	0x33370a0	node115-i11363-dobj-w1-793679	action-wire	1
+.rodata	0x79367a	text eihstruct EthEve	1	0x305a800	node115-i11363-dobj-w1-79367a	action-wire	1
+.rodata	0x7936c2	text start_timestruct	1	0x3056840	node115-rust-literal-7936c2	staking	10
+.rodata	0x793b11	text delegationscold_	2	0x2fb0a00	node115-rust-literal-793b11	staking	11
+.rodata	0x793b1c	text cold_userstruct 	1	0x3245da0	node115-rust-literal-793b1c	staking	9
+.rodata	0x793bef	text cdkmsnvneyParity	1	0x305a800	node115-i11363-dobj-w1-793bef	action-wire	1
+.rodata	0x7940da	text wstruct VoteGlob	1	0x33370a0	node115-i11363-dobj-w1-7940da	action-wire	1
+.rodata	0x794630	text choiceweightstru	1	0x31526b0	node115-i11363-dobj-w1-794630	staking	6
+.rodata	0x794636	text weightstruct Vot	1	0x31526b0	node115-i11363-dobj-w1-794636	staking	6
+.rodata	0x7946e0	text stakesallow_all_	1	0x2fb0a00	node115-dobj4-7946e0	staking	6
+.rodata	0x7946e6	text allow_all_valida	1	0x2fb0a00	node115-dobj4-7946e6	staking	20
+.rodata	0x7946fa	text broadcastersvali	1	0x2fb0a00	node115-dobj4-7946fa	staking	12
+.rodata	0x794706	text validator_to_pro	1	0x2fb0a00	node115-dobj4-794706	staking	20
+.rodata	0x79471a	text proposalsstakes_	1	0x2fb0a00	node115-dobj4-79471a	staking	9
+.rodata	0x794723	text stakes_decay_buc	1	0x2fb0a00	node115-dobj4-794723	staking	25
+.rodata	0x79473c	text jailed_signersjv	1	0x2fb0a00	node115-dobj4-79473c	staking	14
+.rodata	0x79474a	text jvtjail_untilsig	1	0x2fb0a00	node115-dobj4-79474a	staking	3
+.rodata	0x79474d	text jail_untilsigner	1	0x2fb0a00	node115-dobj4-79474d	staking	10
+.rodata	0x794757	text signer_to_last_m	1	0x2fb0a00	node115-dobj4-794757	staking	33
+.rodata	0x794778	text retired_signersn	1	0x2fb0a00	node115-dobj4-794778	staking	15
+.rodata	0x794787	text native_token_res	1	0x2fb0a00	node115-dobj4-794787	staking	20
+.rodata	0x79479b	text stage_reward_buc	1	0x2fb0a00	node115-dobj4-79479b	staking	25
+.rodata	0x7947b4	text validator_to_sta	1	0x2fb0a00	node115-dobj4-7947b4	staking	27
+.rodata	0x7947cf	text distribute_rewar	1	0x2fb0a00	node115-dobj4-7947cf	staking	30
+.rodata	0x7947ed	text pending_withdraw	1	0x2fb0a00	node115-dobj4-7947ed	staking	19
+.rodata	0x794800	text self_delegation_	1	0x2fb0a00	node115-dobj4-794800	staking	27
+.rodata	0x79481b	text disabled_validat	1	0x2fb0a00	node115-dobj4-79481b	staking	19
+.rodata	0x79482e	text disabled_node_ip	1	0x2fb0a00	node115-dobj4-79482e	staking	17
+.rodata	0x79483f	text validator_to_sta	2	0x2fb0a00	node115-rust-literal-79483f	staking	18
+.rodata	0x794851	text lscgmsvmsgversio	1	0x2fb0a00	node115-dobj4-794851	staking	3
+.rodata	0x794854	text gmsvmsgversionst	1	0x2fb0a00	node115-dobj4-794854	staking	3
+.rodata	0x794857	text vmsgversionstruc	1	0x2fb0a00	node115-dobj4-794857	staking	3
+.rodata	0x794901	text initial_roundrou	2	0x31963d0	node115-rust-literal-794901	staking	13
+.rodata	0x79490e	text round_to_vallnno	2	0x31963d0	node115-rust-literal-79490e	staking	12
+.rodata	0x7949c9	text titleendvotesquo	1	0x30c6800	node115-i11363-dobj-w1-7949c9	staking	5
+.rodata	0x7949ce	text endvotesquorumst	1	0x30c6800	node115-i11363-dobj-w1-7949ce	staking	3
+.rodata	0x7949d1	text votesquorumstruc	1	0x30c6800	node115-i11363-dobj-w1-7949d1	staking	5
+.rodata	0x7949d6	text quorumstruct Pro	1	0x30c6800	node115-i11363-dobj-w1-7949d6	staking	6
+.rodata	0x794ac3	text epoch_valuescurr	2	0x322ae60	node115-rust-literal-794ac3	staking	12
+.rodata	0x794acf	text currentperiodn_k	2	0x322ae60	node115-i11363-dobj-w1-794acf	staking	7
+.rodata	0x794ad6	text periodn_keepcurr	2	0x322ae60	node115-i11363-dobj-w1-794ad6	staking	6
+.rodata	0x794adc	text n_keepcurrent_ro	2	0x322ae60	node115-i11363-dobj-w1-794adc	staking	6
+.rodata	0x794ae2	text current_roundtnv	2	0x322ae60	node115-rust-literal-794ae2	staking	13
+.rodata	0x794b4d	text validatorstruct 	1	0x305bdf0	node115-rust-literal-794b4d	staking	9
+.rodata	0x794c07	text register_timelas	1	0x307f020	node115-rust-literal-794c07	staking	13
+.rodata	0x794c14	text last_signer_chan	1	0x307f020	node115-rust-literal-794c14	staking	23
+.rodata	0x794c2b	text delegations_bloc	1	0x307f020	node115-rust-literal-794c2b	staking	19
+.rodata	0x794c64	text user_to_delegati	1	0x31fa240	node115-rust-literal-794c64	staking	19
+.rodata	0x794fce	text total_delegatedd	1	0x3202bc0	node115-rust-literal-794fce	staking	15
+.rodata	0x794fdd	text delegator_to_epo	1	0x3202bc0	node115-rust-literal-794fdd	staking	29
+.rodata	0x79501f	text user_to_staking_	1	0x3352840	elf-data-core-dec24-w1-section-79501f	staking	21
+.rodata	0x795060	text weistruct EpochD	2	0x325f8b0	node115-i11363-dobj-w1-795060	foundation	3
+.rodata	0x795192	text vasqsfstruct L1V	1	0x327bf30	node115-i11363-dobj-w1-795192	staking	3
+.rodata	0x795195	text qsfstruct L1Vote	1	0x327bf30	node115-i11363-dobj-w1-795195	staking	3
+.rodata	0x795317	text etivtrqrestastru	1	0x32379c0	node115-i11363-dobj-w1-795317	staking	3
+.rodata	0x79531a	text vtrqrestastruct 	1	0x32379c0	node115-i11363-dobj-w1-79531a	staking	3
+.rodata	0x79531d	text qrestastruct Act	1	0x32379c0	node115-i11363-dobj-w1-79531d	staking	3
+.rodata	0x795320	text stastruct Action	1	0x32379c0	node115-i11363-dobj-w1-795320	staking	3
+.rodata	0x795820	text prune_bucket_gua	1	0x30bf1b0	elf-data-core-dec24-w1-section-795820	staking	18
+.rodata	0x795832	text at2activehcstruc	1	0x30bf1b0	elf-data-core-dec24-w1-section-795832	staking	3
+.rodata	0x795835	text activehcstruct V	1	0x30bf1b0	elf-data-core-dec24-w1-section-795835	staking	6
+.rodata	0x79583b	text hcstruct Validat	1	0x30bf1b0	elf-data-core-dec24-w1-section-79583b	staking	2
+.rodata	0x795931	text validator_to_sta	1	0x33a7340	node115-rust-literal-795931	staking	18
+.rodata	0x795943	text hvstruct CValida	1	0x33a7340	node115-i11363-dobj-w1-795943	staking	2
+.rodata	0x795e41	text node_ipdelegatio	1	0x31995c0	node115-i11363-dobj-w1-795e41	staking	7
+.rodata	0x795e48	text delegations_disa	1	0x31995c0	node115-rust-literal-795e48	staking	20
+.rodata	0x795e5c	text commission_bpssi	1	0x31995c0	node115-rust-literal-795e5c	staking	14
+.rodata	0x795e6a	text signerstruct CVa	1	0x31995c0	node115-i11363-dobj-w1-795e6a	staking	6
+.rodata	0x795e98	text queueuser_to_tot	1	0x334ed60	node115-i11363-dobj-w1-795e98	staking	5
+.rodata	0x795e9d	text user_to_total_wi	1	0x334ed60	node115-rust-literal-795e9d	staking	24
+.rodata	0x796656	text trading_userstak	1	0x338e710	node115-rust-literal-796656	staking	12
+.rodata	0x796662	text staking_userstru	2	0x30a8750	node115-rust-literal-796662	staking	12
+.rodata	0x798320	constant or table	1	0x3658270	node115-rust-dispatch-798320	staking	56
+.rodata	0x79c501	text struct Stakingst	3	0x2774050	node115-rust-literal-79c501	staking	14
+.rodata	0x79c50f	text struct EpochStat	3	0x2773ef0	node115-rust-literal-79c50f	staking	17
+.rodata	0x79c580	text struct Validator	3	0x2773590	node115-rust-literal-79c580	staking	21
+.rodata	0x79c5d5	text nbbogpmlbwombsus	2	0x36cc2f0	elf-data-core-dec24-w1-section-79c5d5	vaults	1
+.rodata	0x79cf58	text struct ActionTra	3	0x2773d50	node115-decoder-literal-79cf58	action-wire	20
+.rodata	0x79d03b	text struct CWithdraw	3	0x2773bb0	node115-rust-literal-79d03b	staking	18
+.rodata	0x79d075	text struct Validator	3	0x27737b0	elf-data-core-dec24-w1-section-79d075	staking	29
+.rodata	0x79d092	text struct TotalWith	3	0x2773ad0	node115-rust-literal-79d092	bridge	22
+.rodata	0x79d0c6	text struct PendingWi	3	0x2773350	node115-rust-literal-79d0c6	bridge	25
+.rodata	0x79d32c	text etivtrqrestaprun	2	0x36908d0	elf-data-core-dec24-w1-section-79d32c	staking	3
+.rodata	0x79d32f	text vtrqrestaprune_b	2	0x36908d0	elf-data-core-dec24-w1-section-79d32f	staking	3
+.rodata	0x79d332	text qrestaprune_buck	2	0x36908d0	elf-data-core-dec24-w1-section-79d332	staking	3
+.rodata	0x79d335	text staprune_bucket_	3	0x3690580	elf-data-core-dec24-w1-section-79d335	staking	3
+.rodata	0x79d338	text prune_bucket_gua	2	0x3690ec0	node115-staking-literal-79d338	abci	18
+.rodata	0x79d34a	text at2activehcvalid	2	0x3690ec0	elf-data-core-dec24-w1-section-79d34a	staking	3
+.rodata	0x79d34d	text activehcvalidato	2	0x3690ec0	elf-data-core-dec24-w1-section-79d34d	staking	6
+.rodata	0x79d353	text hcvalidator_l1_v	2	0x3690ec0	elf-data-core-dec24-w1-section-79d353	staking	2
+.rodata	0x79d37c	text l1_vote_trackere	1	0x3691520			
+.rodata	0x79daac	text epoch_statesacti	2	0x36c6290	node115-staking-literal-79daac	abci	12
+.rodata	0x79dab8	text active_epochcur_	2	0x36c6290	node115-staking-literal-79dab8	abci	12
+.rodata	0x79dac4	text cur_epoch_statec	2	0x36c6290	node115-staking-literal-79dac4	abci	15
+.rodata	0x79dad3	text cur_epochepoch_d	2	0x36c6290	node115-staking-literal-79dad3	abci	9
+.rodata	0x79dadc	text epoch_duration_s	1	0x36c6550	node115-staking-literal-79dadc	abci	22
+.rodata	0x79daf2	text allowed_validato	2	0x37ba420	node115-staking-literal-79daf2	abci	18
+.rodata	0x79db04	text start_timedelega	2	0x36c6ba0	node115-staking-literal-79db04	staking	10
+.rodata	0x79db0e	text delegationscold_	2	0x36c74d0	node115-staking-literal-79db0e	staking	11
+.rodata	0x79db19	text cold_userVALIDAT	2	0x36c74d0	node115-staking-literal-79db19	staking	9
+.rodata	0x79db30	text assertion failed	1	0x36c7b30	node115-staking-data-79db30	staking	52
+.rodata	0x79db64	text forceIncreaseEpo	1	0x36c93c0	node115-staking-data-79db64	staking	18
+.rodata	0x79db84	text weiqueueuser_to_	4	0x36cba60	elf-data-core-dec24-w1-section-79db84	staking	3
+.rodata	0x79db87	text queueuser_to_tot	2	0x36cc650	elf-data-core-dec24-w1-section-79db87	abci	5
+.rodata	0x79db8c	text user_to_total_wi	2	0x36cc650	node115-staking-literal-79db8c	staking	24
+.rodata	0x79dc79	constant or table	1	0x36c7750	elf-data-core-dec24-w1-section-79dc79	action-wire	1
+.rodata	0x79dcf8	constant or table	1	0x3691520			
+.rodata	0x7a2150	constant or table	1	0x3945dd0	node115-rust-dispatch-7a2150	foundation	60
+.rodata	0x7a2de0	constant or table	1	0x394cb90	node115-rust-dispatch-7a2de0	foundation	60
+.rodata	0x7a642c	constant or table	1	0x39cf110			
+.rodata	0x7a6468	constant or table	1	0x39cf110			
+.rodata	0x7a64ac	constant or table	1	0x39cf110			
+.rodata	0x7a8eec	constant or table	1	0x3a5c4e0			
+.rodata	0x7a8f28	constant or table	1	0x3a5c4e0			
+.rodata	0x7a8f6c	constant or table	1	0x3a5c4e0			
+.rodata	0x7add5c	constant or table	1	0x3b55220	node115-rust-dispatch-7add5c	staking	68
+.rodata	0x7adda0	constant or table	1	0x3b55320	node115-rust-dispatch-7adda0	staking	68
+.rodata	0x7ae8eb	text descriptiondispl	2	0x39cf110	node115-rust-literal-7ae8eb	foundation	11
+.rodata	0x7afa65	text node_ipdelegatio	2	0x39cf110	elf-data-core-dec24-w1-section-7afa65	foundation	7
+.rodata	0x7afa6c	text delegations_disa	2	0x39cf110			
+.rodata	0x7afa80	text commission_bpssi	2	0x39cf110	elf-data-core-dec24-w1-section-7afa80	foundation	14
+.rodata	0x7afa8e	text signerstruct CVa	2	0x39cf110	elf-data-core-dec24-w1-section-7afa8e	foundation	6
+.rodata	0x7b1c6e	text MapAccess::next_	2	0x39cf110	node115-rust-literal-7b1c6e	foundation	44
+.rodata	0x7b27e0	constant or table	1	0x3bd45c0	node115-rust-switch-7b27e0	staking	188
+.rodata	0x7b285c	constant or table	1	0x3bd45c0	node115-rust-switch-7b27e0	staking	188
+.rodata	0x7b289c	constant or table	1	0x3bd5600	node115-rust-dispatch-7b289c	staking	124
+.rodata	0x7b2918	constant or table	1	0x3bd5b00	node115-rust-dispatch-7b2918	staking	124
+.rodata	0x7b2994	constant or table	1	0x3bd6350	node115-rust-dispatch-7b2994	staking	36
+.rodata	0x7b29b8	constant or table	1	0x3bd6450	node115-rust-dispatch-7b29b8	staking	36
+.rodata	0x7b2aac	constant or table	1	0x3bd70a0	node115-rust-dispatch-7b2aac	action-wire	20
+.rodata	0x7b2ac0	constant or table	1	0x3bd7330	node115-rust-dispatch-7b2ac0	foundation	20
+.rodata	0x7b2ad4	constant or table	1	0x3bd74d0	node115-rust-dispatch-7b2ad4	foundation	16
+.rodata	0x7b389c	constant or table	1	0x3c31230	node115-rust-dispatch-7b389c	action-wire	16
+.rodata	0x7b38ac	constant or table	1	0x3c31510	node115-rust-dispatch-7b38ac	action-wire	16
+.rodata	0x7b38bc	constant or table	1	0x3c316a0	node115-rust-dispatch-7b38bc	action-wire	16
+.rodata	0x7b38cc	constant or table	1	0x3c31740	node115-rust-dispatch-7b38cc	action-wire	40
+.rodata	0x7b38e0	constant or table	1	0x3c31740	node115-rust-dispatch-7b38cc	action-wire	40
+.rodata	0x7b38f4	constant or table	1	0x3c33150	node115-rust-dispatch-7b38f4	action-wire	32
+.rodata	0x7b3904	constant or table	1	0x3c33150	node115-rust-dispatch-7b38f4	action-wire	32
+.rodata	0x7b96e4	constant or table	1	0x3d32490	node115-elf-layout-w5-jt-7b96e4	foundation	16
+.rodata	0x7b9af7	text lcddescriptiondi	2	0x3c38c90	elf-data-core-dec24-w1-section-7b9af7	exchange	1
+.rodata	0x7b9afa	text descriptiondispl	2	0x3c32760	node115-rust-literal-7b9afa	action-wire	11
+.rodata	0x7b9b3b	text bisBuysszrreduce	2	0x3c38c90	elf-data-core-dec24-w1-section-7b9b3b	action-wire	1
+.rodata	0x7b9caf	text user_statesrefer	2	0x3d2c0d0	node115-staking-literal-7b9caf	foundation	11
+.rodata	0x7b9dd7	text struct Voten_per	3	0x2420920	node115-rust-literal-7b9dd7	staking	11
+.rodata	0x7b9e50	text struct CStakings	3	0x2c7d5b0	node115-rust-literal-7b9e50	staking	15
+.rodata	0x7b9eca	text struct Proposals	3	0x2420550	node115-rust-literal-7b9eca	staking	15
+.rodata	0x7b9f5a	text enum VoteChoicet	3	0x2420160	node115-rust-literal-7b9f5a	staking	15
+.rodata	0x7b9f69	text tuple struct Vot	3	0x2420080	node115-rust-literal-7b9f69	staking	23
+.rodata	0x7b9fc3	text stakesallowed_va	2	0x3c38550	node115-dobj2-7b9fc3	staking	6
+.rodata	0x7b9fc9	text allowed_validato	2	0x3c38550	node115-staking-literal-7b9fc9	staking	18
+.rodata	0x7b9fdb	text allow_all_valida	2	0x3c38550	node115-staking-literal-7b9fdb	staking	20
+.rodata	0x7b9fef	text broadcastersvali	2	0x3c38550	node115-staking-literal-7b9fef	staking	12
+.rodata	0x7b9ffb	text validator_to_pro	2	0x3d2b970	node115-staking-literal-7b9ffb	foundation	20
+.rodata	0x7ba00f	text delegationspropo	2	0x3d2bf80	node115-staking-literal-7ba00f	foundation	11
+.rodata	0x7ba01a	text proposalsstakes_	2	0x3d2c090	node115-staking-literal-7ba01a	foundation	9
+.rodata	0x7ba023	text stakes_decay_buc	2	0x3c38550	node115-staking-literal-7ba023	staking	25
+.rodata	0x7ba03c	text jailed_signersjv	2	0x3d2da50	node115-staking-literal-7ba03c	foundation	14
+.rodata	0x7ba04a	text jvtjail_untilsig	2	0x3d2beb0	elf-data-core-dec24-w1-section-7ba04a	abci	3
+.rodata	0x7ba04d	text jail_untilsigner	2	0x3c38550	node115-staking-literal-7ba04d	staking	10
+.rodata	0x7ba057	text signer_to_last_m	4	0x3bd5600	node115-rust-literal-7ba057	staking	33
+.rodata	0x7ba078	text retired_signersn	2	0x3d2c550	node115-staking-literal-7ba078	foundation	15
+.rodata	0x7ba087	text native_token_res	2	0x3c38550	node115-staking-literal-7ba087	staking	20
+.rodata	0x7ba09b	text stage_reward_buc	2	0x3c38550	node115-staking-literal-7ba09b	staking	25
+.rodata	0x7ba0b4	text validator_to_sta	2	0x3d2bc90	node115-staking-literal-7ba0b4	foundation	27
+.rodata	0x7ba0cf	text distribute_rewar	2	0x3d2d010	node115-staking-literal-7ba0cf	foundation	30
+.rodata	0x7ba0ed	text pending_withdraw	2	0x3d2b860	node115-staking-literal-7ba0ed	foundation	19
+.rodata	0x7ba100	text self_delegation_	2	0x3c38550	node115-staking-literal-7ba100	staking	27
+.rodata	0x7ba11b	text disabled_validat	2	0x3c38550	node115-staking-literal-7ba11b	staking	19
+.rodata	0x7ba12e	text disabled_node_ip	2	0x3d2d5a0	node115-staking-literal-7ba12e	foundation	17
+.rodata	0x7ba13f	text validator_to_sta	2	0x3d2c2a0	node115-staking-literal-7ba13f	foundation	18
+.rodata	0x7ba151	text lscgmsvmsstruct 	2	0x3c38550	node115-dobj2-7ba151	staking	3
+.rodata	0x7ba154	text gmsvmsstruct Ret	2	0x3c38550	node115-dobj2-7ba154	staking	3
+.rodata	0x7ba157	text vmsstruct Retire	2	0x3c38550	node115-dobj2-7ba157	staking	3
+.rodata	0x7ba15a	text struct RetiredSi	3	0x2c7d510	node115-rust-literal-7ba15a	staking	20
+.rodata	0x7ba16e	text struct EpochValu	1	0x3c4d430	node115-rust-literal-7ba16e	staking	18
+.rodata	0x7ba19d	text struct CValidato	3	0x2c7d1d0	node115-rust-literal-7ba19d	staking	22
+.rodata	0x7ba1b3	text titleendvotesquo	2	0x3c32760	elf-data-core-dec24-w1-section-7ba1b3	staking	5
+.rodata	0x7ba1b8	text endvotesquorumst	2	0x3c32760	elf-data-core-dec24-w1-section-7ba1b8	staking	3
+.rodata	0x7ba1bb	text votesquorumstruc	3	0x3c322c0	elf-data-core-dec24-w1-section-7ba1bb	staking	5
+.rodata	0x7ba1c0	text quorumstruct Pub	1	0x3c32a80	elf-data-core-dec24-w1-section-7ba1c0	staking	6
+.rodata	0x7ba23f	text yesnoabstaintnvn	7	0x3945dd0	node115-i11363-dobj-w1-7ba23f	foundation	3
+.rodata	0x7ba241	text snoabstaintnvntc	4	0x3945dd0	node115-i11363-dobj-w1-7ba23f	foundation	3
+.rodata	0x7ba242	text noabstaintnvntcs	7	0x3945dd0	node115-i11363-dobj-w1-7ba242	foundation	2
+.rodata	0x7ba244	text abstaintnvntcsct	7	0x3945dd0	node115-i11363-dobj-w1-7ba244	foundation	7
+.rodata	0x7ba247	text taintnvntcsctoso	4	0x3945dd0	node115-i11363-dobj-w1-7ba244	foundation	7
+.rodata	0x7ba267	text enum ProposalCat	3	0x24205b0	node115-rust-literal-7ba267	staking	21
+.rodata	0x7ba2b7	text acceleratedconst	3	0x3c31510	node115-rust-literal-7ba2b7	action-wire	11
+.rodata	0x7ba2c2	text constitutionalec	3	0x3c31510	node115-rust-literal-7ba2c2	action-wire	14
+.rodata	0x7ba2d0	text ecosystemelector	3	0x3c31510	node115-rust-literal-7ba2d0	action-wire	9
+.rodata	0x7ba2d9	text electoralvariant	3	0x3c31510	node115-rust-literal-7ba2d9	action-wire	9
+.rodata	0x7ba37f	text c_stakingfunding	1	0x3d30d90	node115-dobj2-7ba37f	foundation	9
+.rodata	0x7ba99c	text weightdestinatio	2	0x3c31e90	node115-i11363-dobj-w1-7ba99c	fees	6
+.rodata	0x7bacc4	text initial_roundrou	4	0x3be64e0	node115-staking-literal-7bacc4	staking	13
+.rodata	0x7bacd1	text round_to_valvali	4	0x3be64e0	node115-staking-literal-7bacd1	staking	12
+.rodata	0x7bbe49	text choiceVoteWeight	2	0x3c31e90	elf-data-core-dec24-w1-section-7bbe49	staking	6
+.rodata	0x7bbe4f	text VoteWeightc_stak	2	0x30c6800	node115-i11363-dobj-w1-7bbe4f	staking	10
+.rodata	0x7bbe59	text c_staking_stage_	1	0x3c3f780	node115-staking-literal-7bbe59	staking	22
+.rodata	0x7bbe6f	text c_staking_distri	1	0x3c3f780	node115-staking-literal-7bbe6f	staking	35
+.rodata	0x7bbe92	text validatorregiste	2	0x3c392f0	node115-staking-literal-7bbe92	staking	9
+.rodata	0x7bbe9b	text register_timelas	2	0x3c397b0	node115-staking-literal-7bbe9b	staking	13
+.rodata	0x7bbea8	text last_signer_chan	3	0x3c397b0	node115-staking-literal-7bbea8	staking	23
+.rodata	0x7bbebf	text delegations_bloc	3	0x3c397b0	node115-staking-literal-7bbebf	staking	19
+.rodata	0x7bbed2	text jail vote tracke	1	0x3c3a010	node115-staking-literal-7bbed2	staking	17
+.rodata	0x7bbee3	text decay_stakingpdi	1	0x3c3f780	node115-staking-literal-7bbee3	staking	13
+.rodata	0x7bc5f7	constant or table	1	0x3c399e0	elf-data-core-dec24-w1-section-7bc5f7	assets	1
+.rodata	0x7bec68	constant or table	1	0x3ef45b0	node115-dobj4-7bec68	staking	108
+.rodata	0x7bfa98	constant or table	1	0x3fdb350	elf-data-core-dec24-w1-jump-7bfa98	foundation	28
+.rodata	0x7bfed4	constant or table	1	0x4009ad0	elf-data-core-dec24-w1-jump-7bfed4	staking	32
+.rodata	0x7c017c	constant or table	1	0x402d190	node115-dobj3-7c017c	staking	68
+.rodata	0x7c0920	constant or table	1	0x40766d0	elf-data-core-dec24-w1-jump-7c0920	staking	64
+.rodata	0x7c0cc8	constant or table	1	0x408c260			
+.rodata	0x7c1724	constant or table	1	0x410ec40	node115-dobj4-7c1724	foundation	28
+.rodata	0x7c185c	constant or table	1	0x4120320	elf-data-core-dec24-w1-jump-7c185c	foundation	68
+.rodata	0x7c1960	text descriptioncreat	2	0x4009ad0	node115-decoder-literal-7c1960	risk	11
+.rodata	0x7c1986	text user_statesleade	1	0x3ef45b0	node115-i3925-vaults-data-7c1986	l1-shared	11
+.rodata	0x7c1a51	constant or table	1	0x40766d0	node115-i3915-rodata-7c1a51	orderbook	1
+.rodata	0x7c1b65	text bonvlchainIdnonc	1	0x3ff2540	node115-i3915-rodata-7c1b65	orderbook	1
+.rodata	0x7c1b67	text nvlchainIdnonceg	1	0x408a3d0	node115-i3915-rodata-7c1b67	orderbook	1
+.rodata	0x7c1b69	text lchainIdnoncegas	1	0x3ff2540	node115-i3915-rodata-7c1b69	orderbook	1
+.rodata	0x7c1e06	text epoch_statesacti	1	0x408c260			
+.rodata	0x7c1e12	text active_epochcur_	1	0x408c260			
+.rodata	0x7c1e1e	text cur_epoch_statec	1	0x408c260			
+.rodata	0x7c1e2d	text cur_epochepoch_d	1	0x408c260			
+.rodata	0x7c1e36	text epoch_duration_s	1	0x408c260			
+.rodata	0x7c1e4c	text allowed_validato	2	0x3ef45b0	node115-dobj4-7c1e4c	staking	18
+.rodata	0x7c1ef9	text teihstruct EthEv	2	0x3fffa50	node115-i3915-rodata-7c1ef9	orderbook	1
+.rodata	0x7c1efa	text eihstruct EthEve	2	0x4004180	node115-i3915-rodata-7c1efa	orderbook	1
+.rodata	0x7c1f42	text start_timestruct	1	0x40daed0			
+.rodata	0x7c238e	text delegationscold_	2	0x3ef45b0	node115-decoder-literal-7c238e	foundation	11
+.rodata	0x7c2399	text cold_userstruct 	1	0x400b9f0	node115-decoder-literal-7c2399	foundation	9
+.rodata	0x7c246c	text cdkmsnvneyParity	1	0x40766d0	node115-i3915-rodata-7c246c	orderbook	1
+.rodata	0x7c2967	text wstruct VoteGlob	1	0x3fffa50	elf-data-core-dec24-w1-section-7c2967	foundation	1
+.rodata	0x7c2ed5	text choiceweightstru	1	0x4086640	elf-data-core-dec24-w1-section-7c2ed5	foundation	6
+.rodata	0x7c2edb	text weightstruct Vot	1	0x4086640	elf-data-core-dec24-w1-section-7c2edb	foundation	6
+.rodata	0x7c2f94	text stakesallow_all_	1	0x3ef45b0	node115-dobj4-7c2f94	staking	6
+.rodata	0x7c2f9a	text allow_all_valida	1	0x3ef45b0	node115-dobj4-7c2f9a	staking	20
+.rodata	0x7c2fae	text broadcastersvali	1	0x3ef45b0	node115-dobj4-7c2fae	staking	12
+.rodata	0x7c2fba	text validator_to_pro	1	0x3ef45b0	node115-dobj4-7c2fba	staking	20
+.rodata	0x7c2fce	text proposalsstakes_	1	0x3ef45b0	node115-dobj4-7c2fce	staking	9
+.rodata	0x7c2fd7	text stakes_decay_buc	1	0x3ef45b0	node115-dobj4-7c2fd7	staking	25
+.rodata	0x7c2ff0	text jailed_signersjv	1	0x3ef45b0	node115-dobj4-7c2ff0	staking	14
+.rodata	0x7c2ffe	text jvtjail_untilsig	1	0x3ef45b0	node115-dobj4-7c2ffe	staking	3
+.rodata	0x7c3001	text jail_untilsigner	1	0x3ef45b0	node115-dobj4-7c3001	staking	10
+.rodata	0x7c300b	text signer_to_last_m	1	0x3ef45b0	node115-dobj4-7c300b	staking	33
+.rodata	0x7c302c	text retired_signersn	1	0x3ef45b0	node115-dobj4-7c302c	staking	15
+.rodata	0x7c303b	text native_token_res	1	0x3ef45b0	node115-dobj4-7c303b	staking	20
+.rodata	0x7c304f	text stage_reward_buc	1	0x3ef45b0	node115-dobj4-7c304f	staking	25
+.rodata	0x7c3068	text validator_to_sta	1	0x3ef45b0	node115-dobj4-7c3068	staking	27
+.rodata	0x7c3083	text distribute_rewar	1	0x3ef45b0	node115-dobj4-7c3083	staking	30
+.rodata	0x7c30a1	text pending_withdraw	1	0x3ef45b0	node115-dobj4-7c30a1	staking	19
+.rodata	0x7c30b4	text self_delegation_	1	0x3ef45b0	node115-dobj4-7c30b4	staking	27
+.rodata	0x7c30cf	text disabled_validat	1	0x3ef45b0	node115-dobj4-7c30cf	staking	19
+.rodata	0x7c30e2	text disabled_node_ip	1	0x3ef45b0	node115-dobj4-7c30e2	staking	17
+.rodata	0x7c30f3	text validator_to_sta	2	0x3ef45b0	node115-dobj4-7c30f3	staking	18
+.rodata	0x7c3105	text lscgmsvmsgversio	1	0x3ef45b0	node115-dobj4-7c3105	staking	3
+.rodata	0x7c3108	text gmsvmsgversionst	1	0x3ef45b0	node115-dobj4-7c3108	staking	3
+.rodata	0x7c310b	text vmsgversionstruc	1	0x3ef45b0	node115-dobj4-7c310b	staking	3
+.rodata	0x7c3159	text initial_roundrou	2	0x4010a80	node115-decoder-literal-7c3159	foundation	13
+.rodata	0x7c3166	text round_to_vallnno	2	0x4010a80	node115-decoder-literal-7c3166	foundation	12
+.rodata	0x7c3221	text titleendvotesquo	1	0x4009ad0	elf-data-core-dec24-w1-section-7c3221	staking	5
+.rodata	0x7c3226	text endvotesquorumst	1	0x4009ad0	elf-data-core-dec24-w1-section-7c3226	staking	3
+.rodata	0x7c3229	text votesquorumstruc	1	0x4009ad0	elf-data-core-dec24-w1-section-7c3229	staking	5
+.rodata	0x7c322e	text quorumstruct Pro	1	0x4009ad0	elf-data-core-dec24-w1-section-7c322e	staking	6
+.rodata	0x7c3340	text epoch_valuescurr	2	0x3fdb350	elf-data-core-dec24-w1-section-7c3340	foundation	12
+.rodata	0x7c334c	text currentperiodn_k	2	0x3fdb350	elf-data-core-dec24-w1-section-7c334c	foundation	7
+.rodata	0x7c3353	text periodn_keepcurr	2	0x3fdb350	elf-data-core-dec24-w1-section-7c3353	foundation	6
+.rodata	0x7c3359	text n_keepcurrent_ro	2	0x3fdb350	elf-data-core-dec24-w1-section-7c3359	foundation	6
+.rodata	0x7c335f	text current_roundtnv	2	0x3fdb350	elf-data-core-dec24-w1-section-7c335f	foundation	13
+.rodata	0x7c33ca	text validatorstruct 	1	0x4116e60	node115-decoder-literal-7c33ca	foundation	9
+.rodata	0x7c3484	text register_timelas	1	0x410d5f0	node115-decoder-literal-7c3484	staking	13
+.rodata	0x7c3491	text last_signer_chan	1	0x410d5f0	node115-decoder-literal-7c3491	staking	23
+.rodata	0x7c34a8	text delegations_bloc	1	0x410d5f0	node115-decoder-literal-7c34a8	staking	19
+.rodata	0x7c34e1	text user_to_delegati	1	0x404af50			
+.rodata	0x7c3891	text total_delegatedd	1	0x40a4af0	elf-data-core-dec24-w1-section-7c3891	foundation	15
+.rodata	0x7c38a0	text delegator_to_epo	1	0x40a4af0	elf-data-core-dec24-w1-section-7c38a0	foundation	29
+.rodata	0x7c38e2	text user_to_staking_	1	0x40c8780	elf-data-core-dec24-w1-section-7c38e2	foundation	21
+.rodata	0x7c3923	text weistruct EpochD	2	0x3fe6960	elf-data-core-dec24-w1-section-7c3923	staking	3
+.rodata	0x7c3a9b	text vasqsfstruct L1V	1	0x4013a70			
+.rodata	0x7c3a9e	text qsfstruct L1Vote	1	0x4013a70			
+.rodata	0x7c3c20	text etivtrqrestastru	1	0x4050b60	node115-staking-data-7c3c20	staking	3
+.rodata	0x7c3c23	text vtrqrestastruct 	1	0x4050b60	node115-staking-data-7c3c23	staking	3
+.rodata	0x7c3c26	text qrestastruct Act	1	0x4050b60	node115-staking-data-7c3c26	staking	3
+.rodata	0x7c3c29	text stastruct Action	1	0x4050b60	node115-staking-data-7c3c29	staking	3
+.rodata	0x7c4129	text prune_bucket_gua	1	0x402d190	node115-dobj3-7c4129	staking	18
+.rodata	0x7c413b	text at2activehcstruc	1	0x402d190	node115-dobj3-7c413b	staking	3
+.rodata	0x7c413e	text activehcstruct V	1	0x402d190	node115-dobj3-7c413e	staking	6
+.rodata	0x7c4144	text hcstruct Validat	1	0x402d190	node115-dobj3-7c4144	staking	2
+.rodata	0x7c423a	text validator_to_sta	1	0x40d3500	elf-data-core-dec24-w1-section-7c423a	staking	18
+.rodata	0x7c424c	text hvstruct CValida	1	0x40d3500	elf-data-core-dec24-w1-section-7c424c	staking	2
+.rodata	0x7c474a	text node_ipdelegatio	1	0x4120320	elf-data-core-dec24-w1-section-7c474a	foundation	7
+.rodata	0x7c4751	text delegations_disa	1	0x4120320	elf-data-core-dec24-w1-section-7c4751	foundation	20
+.rodata	0x7c4765	text commission_bpssi	1	0x4120320	node115-decoder-literal-7c4765	foundation	14
+.rodata	0x7c4773	text signerstruct CVa	1	0x4120320	elf-data-core-dec24-w1-section-7c4773	foundation	6
+.rodata	0x7c47a1	text queueuser_to_tot	1	0x404eaa0	elf-data-core-dec24-w1-section-7c47a1	staking	5
+.rodata	0x7c47a6	text user_to_total_wi	1	0x404eaa0	elf-data-core-dec24-w1-section-7c47a6	staking	24
+.rodata	0x7c4f2c	text staking_usertrad	2	0x3f8dd50	node115-decoder-literal-7c4f2c	foundation	12
+.rodata	0x7c4f38	text trading_userstru	1	0x3fa7830	node115-decoder-literal-7c4f38	foundation	12
+.rodata	0x7c5bbd	text tuple struct Vot	1	0x3f146b0	node115-rust-literal-7c5bbd	staking	24
+.rodata	0x7c6185	constant or table	1	0x32379c0	node115-i11363-dobj-w1-7c6185	foundation	11
+.rodata	0x7c624d	text Out of bounds ac	8	0x3691520	node115-staking-literal-7c624d	staking	20
+.rodata	0x7c821b	text Ipvariant index 	3	0x4226b30	node115-i11363-dobj-w1-7c821b	foundation	2
+.rodata	0x7c8367	text tuple struct CSi	3	0x2420820	node115-rust-literal-7c8367	staking	20
+.rodata	0x7c83eb	text tuple struct CVa	3	0x24204b0	node115-rust-literal-7c83eb	staking	23
+.rodata	0x7c8402	text struct Delegatio	3	0x2c7d2f0	node115-rust-literal-7c8402	staking	17
+.rodata	0x7c842e	text tnofrasstruct De	4	0x4223080	elf-data-core-dec24-w1-section-7c842e	foundation	1
+.rodata	0x7c8435	text struct Delegatio	3	0x2c7d3f0	node115-rust-literal-7c8435	staking	18
+.rodata	0x7c8447	text struct EpochTrac	1	0x4229350	node115-rust-literal-7c8447	staking	19
+.rodata	0x7c84a3	text struct Validator	3	0x2c7cfb0	node115-rust-literal-7c84a3	staking	21
+.rodata	0x7c84b8	text struct EpochDele	3	0x2c7d5d0	node115-rust-literal-7c84b8	staking	22
+.rodata	0x7c84ea	text struct L1VoteSta	3	0x2d4a1e0	node115-staking-literal-7c84ea	staking	19
+.rodata	0x7c850f	text tuple struct L1V	3	0x2d4a770	node115-staking-data-7c850f	staking	30
+.rodata	0x7c8543	text struct CValidato	3	0x2773610	node115-rust-literal-7c8543	staking	22
+.rodata	0x7c8573	text struct CValidato	3	0x2773fb0	node115-rust-literal-7c8573	staking	23
+.rodata	0x7c858a	text struct CValidato	3	0x27732b0	node115-rust-literal-7c858a	staking	24
+.rodata	0x7c8770	text edvariant index 	4	0x42227f0	node115-i11363-dobj-w1-7c8770	foundation	1
+.rodata	0x7c8a30	text mkcReferenceOrac	2	0x42227f0	elf-data-core-dec24-w1-section-7c8a30	foundation	1
+.rodata	0x7c8a32	text cReferenceOracle	2	0x42227f0	node115-i11363-dobj-w1-7c8a32	foundation	1
+.rodata	0x7c8a56	text epoch_valuescurr	4	0x420af50	node115-staking-literal-7c8a56	abci	12
+.rodata	0x7c8a62	text currentperiodn_k	4	0x420af50	elf-data-core-dec24-w1-section-7c8a62	foundation	7
+.rodata	0x7c8a69	text periodn_keepcurr	4	0x420af50	elf-data-core-dec24-w1-section-7c8a69	foundation	6
+.rodata	0x7c8a6f	text n_keepcurrent_ro	4	0x420af50	elf-data-core-dec24-w1-section-7c8a6f	foundation	6
+.rodata	0x7c8a75	text current_roundBuc	4	0x420af50	node115-staking-literal-7c8a75	abci	13
+.rodata	0x7c94ba	text CValidatortotal_	1	0x305bdf0	node115-rust-literal-7c94ba	foundation	10
+.rodata	0x7c94c4	text total_delegatedd	2	0x4223a00	node115-staking-literal-7c94c4	staking	15
+.rodata	0x7c94d3	text delegator_to_epo	3	0x4223a00	node115-staking-literal-7c94d3	staking	29
+.rodata	0x7c94e0	text epoch_delegation	1	0x4223c10	node115-staking-literal-7c94d3	staking	29
+.rodata	0x7c94f0	text wuser_to_delegat	2	0x4223080	elf-data-core-dec24-w1-section-7c94f0	staking	1
+.rodata	0x7c94f1	text user_to_delegati	2	0x4223490	node115-staking-literal-7c94f1	staking	19
+.rodata	0x7c9504	text validator_to_sta	2	0x4223490	node115-staking-literal-7c9504	staking	18
+.rodata	0x7c9516	text vasqsfvalidator_	2	0x42242b0	elf-data-core-dec24-w1-section-7c9516	staking	3
+.rodata	0x7c9519	text qsfvalidator_to_	2	0x42242b0	elf-data-core-dec24-w1-section-7c9519	staking	3
+.rodata	0x7c951c	text validator_to_sta	3	0x42261b0	node115-staking-literal-7c951c	staking	18
+.rodata	0x7c952e	text hvCValidatorProf	2	0x42261b0	node115-dobj4-7c952e	staking	2
+.rodata	0x7c9530	text CValidatorProfil	2	0x4226db0	node115-aw-ser-literal-7c9530	action-wire	17
+.rodata	0x7c9541	text node_ipdescripti	4	0x4226b30	elf-data-core-dec24-w1-section-7c9541	action-wire	7
+.rodata	0x7c9548	text descriptiondeleg	4	0x4226b30	node115-staking-literal-7c9548	action-wire	11
+.rodata	0x7c9553	text delegations_disa	5	0x4226b30	node115-staking-literal-7c9553	action-wire	20
+.rodata	0x7c9567	text commission_bpssi	5	0x4226b30	node115-staking-literal-7c9567	action-wire	14
+.rodata	0x7c9575	text signerCSignerNon	4	0x4226db0	elf-data-core-dec24-w1-section-7c9575	foundation	6
+.rodata	0x7c957b	text CSignerNonceSetD	1	0x4227c90	node115-i11363-dobj-w1-7c957b	foundation	7
+.rodata	0x7c95c3	text NodeIpdescriptio	2	0x4226db0	node115-i11363-dobj-w1-7c95c3	foundation	6
+.rodata	0x7c9763	constant or table	2	0x4222950	node115-i3915-rodata-7c9763	orderbook	1
+.rodata	0x7cab5e	constant or table	7	0x2fb0a00	node115-i11363-dobj-w1-7cab5e	foundation	3
+.rodata	0x7d6904	constant or table	1	0x46a0bf0	node115-staking-data-7d6904	staking	16
+.rodata	0x7d9eb4	text BucketGuardlast_	2	0x2fb0a00	node115-decoder-literal-7d9eb4	foundation	11
+.rodata	0x7da0a9	text staking_usertrad	2	0x46a0530	node115-dobj3-7da0a9	foundation	12
+.rodata	0x7da0b5	text trading_userenum	2	0x46a0530	node115-dobj3-7da0b5	foundation	12
+.rodata	0x7da1d7	text RequestedTrading	3	0x3f7b3b0	node115-dobj2-7da1d7	foundation	9
+.rodata	0x7da1df	text dTradingUserStak	2	0x3f7b3b0	node115-dobj2-7da1d7	foundation	9
+.rodata	0x7da1e0	text TradingUserStaki	3	0x3f7b3b0	node115-dobj2-7da1e0	foundation	11
+.rodata	0x7da1e3	text dingUserStakingU	2	0x3f7b3b0	node115-dobj2-7da1e0	foundation	11
+.rodata	0x7da1eb	text StakingUsertuple	3	0x3f7b3b0	node115-dobj2-7da1eb	foundation	11
+.rodata	0x7da1ee	text kingUsertuple st	2	0x3f7b3b0	node115-dobj2-7da1eb	foundation	11
+.rodata	0x7da274	text struct StakingLi	3	0x25eb980	node115-rust-literal-7da274	staking	25
+.rodata	0x7da919	text struct variant S	3	0x25eb6c0	node115-rust-literal-7da919	staking	37
+.rodata	0x7da93e	text struct variant S	3	0x25eb5d0	node115-dobj3-7da93e	staking	39
+.rodata	0x7da965	text struct variant S	3	0x25eb860	node115-dobj3-7da965	staking	39
+.rodata	0x7db49b	text user_to_staking_	2	0x4658490	node115-staking-literal-7db49b	abci	21
+.rodata	0x7db8e6	text internal error: 	25	0x3690b80	node115-rust-literal-7db8e6	foundation	40
+.rodata	0x7f17a8	constant or table	1	0x48045b0	node115-dobj4-7f17a8	staking	1080
+.rodata	0x7f1b2c	constant or table	1	0x48045b0	node115-dobj4-7f17a8	staking	1080
+.rodata	0x7f1b74	constant or table	1	0x48045b0	node115-dobj4-7f17a8	staking	1080
+.rodata	0x7f1c34	constant or table	1	0x480f260	node115-rust-dispatch-7f1c34	staking	32
+.rodata	0x7f1c54	constant or table	1	0x480f410	node115-rust-dispatch-7f1c54	staking	32
+.rodata	0x7f1d78	constant or table	1	0x4811260	node115-rust-dispatch-7f1d78	staking	36
+.rodata	0x7f2088	constant or table	1	0x481ad90	node115-rust-dispatch-7f2088	staking	64
+.rodata	0x7f26c0	constant or table	1	0x4837780	node115-reader-variant-7f26c0	staking	68
+.rodata	0x7f27b4	constant or table	1	0x4838680	node115-rust-dispatch-7f27b4	staking	68
+.rodata	0x7fbd6c	constant or table	1	0x4889880	node115-rust-switch-7fbd6c	foundation	972
+.rodata	0x7fc0f0	constant or table	1	0x4889880	node115-rust-switch-7fbd6c	foundation	972
+.rodata	0x7ffda8	constant or table	1	0x489c250	node115-rust-switch-7ffda8	staking	1872
+.rodata	0x80012c	constant or table	1	0x489c250	node115-rust-switch-7ffda8	staking	1872
+.rodata	0x800174	constant or table	1	0x489c250	node115-rust-switch-7ffda8	staking	1872
+.rodata	0x805b0c	constant or table	1	0x48acec0	node115-rust-switch-805b0c	staking	1888
+.rodata	0x805e90	constant or table	1	0x48acec0	node115-rust-switch-805b0c	staking	1888
+.rodata	0x805ed8	constant or table	1	0x48acec0	node115-rust-switch-805b0c	staking	1888
+.rodata	0x80625c	constant or table	1	0x48acec0	node115-rust-switch-805b0c	staking	1888
+.rodata	0x806dd0	constant or table	1	0x48b0650	node115-rust-switch-806dd0	staking	1888
+.rodata	0x807154	constant or table	1	0x48b0650	node115-rust-switch-806dd0	staking	1888
+.rodata	0x80719c	constant or table	1	0x48b0650	node115-rust-switch-806dd0	staking	1888
+.rodata	0x807520	constant or table	1	0x48b0650	node115-rust-switch-806dd0	staking	1888
+.rodata	0x82145c	constant or table	1	0x4901dd0	node115-rust-dispatch-82145c	foundation	1872
+.rodata	0x8217e0	constant or table	1	0x4901dd0	node115-rust-dispatch-82145c	foundation	1872
+.rodata	0x821828	constant or table	1	0x4901dd0	node115-rust-dispatch-82145c	foundation	1872
+.rodata	0x827dac	constant or table	1	0x491a300	node115-rust-switch-827dac	staking	1872
+.rodata	0x828130	constant or table	1	0x491a300	node115-rust-switch-827dac	staking	1872
+.rodata	0x828178	constant or table	1	0x491a300	node115-rust-switch-827dac	staking	1872
+.rodata	0x82cccc	constant or table	1	0x4927c70	node115-rust-switch-82cccc	foundation	1872
+.rodata	0x82d050	constant or table	1	0x4927c70	node115-rust-switch-82cccc	foundation	1872
+.rodata	0x82d098	constant or table	1	0x4927c70	node115-rust-switch-82cccc	foundation	1872
+.rodata	0x83105c	constant or table	1	0x4936050	node115-rust-dispatch-83105c	staking	1872
+.rodata	0x8313e0	constant or table	1	0x4936050	node115-rust-dispatch-83105c	staking	1872
+.rodata	0x831428	constant or table	1	0x4936050	node115-rust-dispatch-83105c	staking	1872
+.rodata	0x83ea9c	constant or table	1	0x4963c70	node115-default-map-switch-83ea9c	staking	1956
+.rodata	0x83ee20	constant or table	1	0x4963c70	node115-default-map-switch-83ea9c	staking	1956
+.rodata	0x83ee68	constant or table	1	0x4963c70	node115-default-map-switch-83ea9c	staking	1956
+.rodata	0x83f1ec	constant or table	1	0x4963c70	node115-default-map-switch-83ea9c	staking	1956
+.rodata	0x83f224	constant or table	1	0x4963c70	node115-default-map-switch-83ea9c	staking	1956
+.rodata	0x848c08	constant or table	1	0x4982ab0	node115-rust-switch-848c08	staking	2108
+.rodata	0x848f8c	constant or table	1	0x4982ab0	node115-rust-switch-848c08	staking	2108
+.rodata	0x848fd4	constant or table	1	0x4982ab0	node115-rust-switch-848c08	staking	2108
+.rodata	0x849358	constant or table	1	0x4982ab0	node115-rust-switch-848c08	staking	2108
+.rodata	0x8493a0	constant or table	1	0x4982ab0	node115-rust-switch-848c08	staking	2108
+.rodata	0x8493e8	constant or table	1	0x4982ab0	node115-rust-switch-848c08	staking	2108
+.rodata	0x849430	constant or table	1	0x4982ab0	node115-rust-switch-848c08	staking	2108
+.rodata	0x849444	constant or table	1	0x4985220	node115-reader-variant-849444	staking	1960
+.rodata	0x8497c8	constant or table	1	0x4985220	node115-reader-variant-849444	staking	1960
+.rodata	0x849810	constant or table	1	0x4985220	node115-reader-variant-849444	staking	1960
+.rodata	0x849b94	constant or table	1	0x4985220	node115-reader-variant-849444	staking	1960
+.rodata	0x849bd8	constant or table	1	0x4985220	node115-reader-variant-849444	staking	1960
+.rodata	0x853270	constant or table	1	0x49a92c0	node115-rust-switch-853270	staking	972
+.rodata	0x8535f4	constant or table	1	0x49a92c0	node115-rust-switch-853270	staking	972
+.rodata	0x858d04	constant or table	1	0x49bf920	node115-rust-switch-858d04	foundation	1872
+.rodata	0x859088	constant or table	1	0x49bf920	node115-rust-switch-858d04	foundation	1872
+.rodata	0x8590d0	constant or table	1	0x49bf920	node115-rust-switch-858d04	foundation	1872
+.rodata	0x862008	constant or table	1	0x49e3700	node115-decoder-switch-862008	staking	972
+.rodata	0x86238c	constant or table	1	0x49e3700	node115-decoder-switch-862008	staking	972
+.rodata	0x868210	constant or table	1	0x49f6b90	node115-rust-dispatch-868210	staking	1872
+.rodata	0x868594	constant or table	1	0x49f6b90	node115-rust-dispatch-868210	staking	1872
+.rodata	0x8685dc	constant or table	1	0x49f6b90	node115-rust-dispatch-868210	staking	1872
+.rodata	0x870720	constant or table	1	0x4a140c0	node115-rust-switch-870720	staking	1888
+.rodata	0x870aa4	constant or table	1	0x4a140c0	node115-rust-switch-870720	staking	1888
+.rodata	0x870aec	constant or table	1	0x4a140c0	node115-rust-switch-870720	staking	1888
+.rodata	0x870e70	constant or table	1	0x4a140c0	node115-rust-switch-870720	staking	1888
+.rodata	0x878100	constant or table	1	0x4a33560	node115-rust-switch-878100	staking	1872
+.rodata	0x878484	constant or table	1	0x4a33560	node115-rust-switch-878100	staking	1872
+.rodata	0x8784cc	constant or table	1	0x4a33560	node115-rust-switch-878100	staking	1872
+.rodata	0x8881cc	constant or table	1	0x4a65a30	node115-rust-switch-8881cc	staking	972
+.rodata	0x888550	constant or table	1	0x4a65a30	node115-rust-switch-8881cc	staking	972
+.rodata	0x890d60	constant or table	1	0x4a844c0	node115-rust-switch-890d60	staking	1000
+.rodata	0x8910e4	constant or table	1	0x4a844c0	node115-rust-switch-890d60	staking	1000
+.rodata	0x89112c	constant or table	1	0x4a844c0	node115-rust-switch-890d60	staking	1000
+.rodata	0x896bc4	constant or table	1	0x4a9cda0	node115-rust-switch-896bc4	foundation	1872
+.rodata	0x896f48	constant or table	1	0x4a9cda0	node115-rust-switch-896bc4	foundation	1872
+.rodata	0x896f90	constant or table	1	0x4a9cda0	node115-rust-switch-896bc4	foundation	1872
+.rodata	0x899540	constant or table	1	0x4aa3b80	node115-rust-switch-899540	staking	1904
+.rodata	0x8998c4	constant or table	1	0x4aa3b80	node115-rust-switch-899540	staking	1904
+.rodata	0x89990c	constant or table	1	0x4aa3b80	node115-rust-switch-899540	staking	1904
+.rodata	0x899c90	constant or table	1	0x4aa3b80	node115-rust-switch-899540	staking	1904
+.rodata	0x89e820	constant or table	1	0x4ab4e10	node115-rust-switch-89e820	staking	1872
+.rodata	0x89eba4	constant or table	1	0x4ab4e10	node115-rust-switch-89e820	staking	1872
+.rodata	0x89ebec	constant or table	1	0x4ab4e10	node115-rust-switch-89e820	staking	1872
+.rodata	0x8c48ec	constant or table	1	0x4b36ab0	node115-rust-switch-8c48ec	staking	1872
+.rodata	0x8c4c70	constant or table	1	0x4b36ab0	node115-rust-switch-8c48ec	staking	1872
+.rodata	0x8c4cb8	constant or table	1	0x4b36ab0	node115-rust-switch-8c48ec	staking	1872
+.rodata	0x8cf864	constant or table	1	0x4b59de0	node115-rust-switch-8cf864	staking	1872
+.rodata	0x8cfbe8	constant or table	1	0x4b59de0	node115-rust-switch-8cf864	staking	1872
+.rodata	0x8cfc30	constant or table	1	0x4b59de0	node115-rust-switch-8cf864	staking	1872
+.rodata	0x8de28c	constant or table	1	0x4b893c0	node115-rust-switch-8de28c	staking	1872
+.rodata	0x8de610	constant or table	1	0x4b893c0	node115-rust-switch-8de28c	staking	1872
+.rodata	0x8de658	constant or table	1	0x4b893c0	node115-rust-switch-8de28c	staking	1872
+.rodata	0x8f34dc	constant or table	1	0x4bca7f0	node115-rust-switch-8f34dc	staking	1872
+.rodata	0x8f3860	constant or table	1	0x4bca7f0	node115-rust-switch-8f34dc	staking	1872
+.rodata	0x8f38a8	constant or table	1	0x4bca7f0	node115-rust-switch-8f34dc	staking	1872
+.rodata	0x8f4fcc	constant or table	1	0x4bcfb20	node115-rust-switch-8f4fcc	staking	1968
+.rodata	0x8f5350	constant or table	1	0x4bcfb20	node115-rust-switch-8f4fcc	staking	1968
+.rodata	0x8f5398	constant or table	1	0x4bcfb20	node115-rust-switch-8f4fcc	staking	1968
+.rodata	0x8f571c	constant or table	1	0x4bcfb20	node115-rust-switch-8f4fcc	staking	1968
+.rodata	0x8f5760	constant or table	1	0x4bcfb20	node115-rust-switch-8f4fcc	staking	1968
+.rodata	0x8f9b0c	constant or table	1	0x4bdd5b0	node115-rust-dispatch-8f9b0c	foundation	1872
+.rodata	0x8f9e90	constant or table	1	0x4bdd5b0	node115-rust-dispatch-8f9b0c	foundation	1872
+.rodata	0x8f9ed8	constant or table	1	0x4bdd5b0	node115-rust-dispatch-8f9b0c	foundation	1872
+.rodata	0x9008d0	constant or table	1	0x4bf13e0	node115-rust-switch-9008d0	staking	1000
+.rodata	0x900c54	constant or table	1	0x4bf13e0	node115-rust-switch-9008d0	staking	1000
+.rodata	0x900c9c	constant or table	1	0x4bf13e0	node115-rust-switch-9008d0	staking	1000
+.rodata	0x902ec0	constant or table	1	0x4bfce80	node115-rust-switch-902ec0	staking	1952
+.rodata	0x903244	constant or table	1	0x4bfce80	node115-rust-switch-902ec0	staking	1952
+.rodata	0x90328c	constant or table	1	0x4bfce80	node115-rust-switch-902ec0	staking	1952
+.rodata	0x903610	constant or table	1	0x4bfce80	node115-rust-switch-902ec0	staking	1952
+.rodata	0x903650	constant or table	1	0x4bfce80	node115-rust-switch-902ec0	staking	1952
+.rodata	0x90e39c	text descriptioncreat	2	0x4aa3b80	node115-rust-literal-90e39c	action-wire	11
+.rodata	0x90e3c2	text user_statesleade	1	0x48045b0	node115-decoder-literal-90e3c2	orderbook	11
+.rodata	0x90e48d	constant or table	1	0x4bfce80	node115-i11363-dobj-w1-90e48d	evm	1
+.rodata	0x90e59d	text bonvlchainIdnonc	1	0x4901dd0	node115-i11363-dobj-w1-90e59d	action-wire	1
+.rodata	0x90e59f	text nvlchainIdnonceg	1	0x4927c70	node115-i11363-dobj-w1-90e59f	evm	1
+.rodata	0x90e5a1	text lchainIdnoncegas	1	0x4901dd0	node115-i11363-dobj-w1-90e5a1	action-wire	1
+.rodata	0x90e83e	text epoch_statesacti	1	0x4963c70	node115-staking-literal-90e83e	staking	12
+.rodata	0x90e84a	text active_epochcur_	1	0x4963c70	node115-staking-literal-90e84a	staking	12
+.rodata	0x90e856	text cur_epoch_statec	1	0x4963c70	node115-staking-literal-90e856	staking	15
+.rodata	0x90e865	text cur_epochepoch_d	1	0x4963c70	node115-staking-literal-90e865	staking	9
+.rodata	0x90e86e	text epoch_duration_s	1	0x4963c70	node115-staking-literal-90e86e	staking	22
+.rodata	0x90e884	text allowed_validato	2	0x48045b0	node115-staking-literal-90e884	staking	18
+.rodata	0x90e931	text teihstruct EthEv	1	0x4a9cda0	node115-i11363-dobj-w1-90e931	action-wire	1
+.rodata	0x90e932	text eihstruct EthEve	1	0x4bfce80	node115-i11363-dobj-w1-90e932	action-wire	1
+.rodata	0x90e97a	text start_timestruct	1	0x49f6b90	node115-rust-literal-90e97a	staking	10
+.rodata	0x90ed88	text delegationscold_	2	0x48045b0	node115-rust-literal-90ed88	staking	11
+.rodata	0x90ed93	text cold_userstruct 	1	0x4a140c0	node115-rust-literal-90ed93	staking	9
+.rodata	0x90ee66	text cdkmsnvneyParity	1	0x4bfce80	node115-i11363-dobj-w1-90ee66	action-wire	1
+.rodata	0x90f323	text wstruct VoteGlob	1	0x4a9cda0	node115-i11363-dobj-w1-90f323	action-wire	1
+.rodata	0x90f8a7	text choiceweightstru	1	0x489c250	node115-i11363-dobj-w1-90f8a7	staking	6
+.rodata	0x90f8ad	text weightstruct Vot	1	0x489c250	node115-i11363-dobj-w1-90f8ad	staking	6
+.rodata	0x90f9cb	text stakesallow_all_	1	0x48045b0	node115-dobj4-90f9cb	staking	6
+.rodata	0x90f9d1	text allow_all_valida	1	0x48045b0	node115-dobj4-90f9d1	staking	20
+.rodata	0x90f9e5	text broadcastersvali	1	0x48045b0	node115-dobj4-90f9e5	staking	12
+.rodata	0x90f9f1	text validator_to_pro	1	0x48045b0	node115-dobj4-90f9f1	staking	20
+.rodata	0x90fa05	text proposalsstakes_	1	0x48045b0	node115-dobj4-90fa05	staking	9
+.rodata	0x90fa0e	text stakes_decay_buc	1	0x48045b0	node115-dobj4-90fa0e	staking	25
+.rodata	0x90fa27	text jailed_signersjv	1	0x48045b0	node115-dobj4-90fa27	staking	14
+.rodata	0x90fa35	text jvtjail_untilsig	1	0x48045b0	node115-dobj4-90fa35	staking	3
+.rodata	0x90fa38	text jail_untilsigner	1	0x48045b0	node115-dobj4-90fa38	staking	10
+.rodata	0x90fa42	text signer_to_last_m	1	0x48045b0	node115-dobj4-90fa42	staking	33
+.rodata	0x90fa63	text retired_signersn	1	0x48045b0	node115-dobj4-90fa63	staking	15
+.rodata	0x90fa72	text native_token_res	1	0x48045b0	node115-dobj4-90fa72	staking	20
+.rodata	0x90fa86	text stage_reward_buc	1	0x48045b0	node115-dobj4-90fa86	staking	25
+.rodata	0x90fa9f	text validator_to_sta	1	0x48045b0	node115-dobj4-90fa9f	staking	27
+.rodata	0x90faba	text distribute_rewar	1	0x48045b0	node115-dobj4-90faba	staking	30
+.rodata	0x90fad8	text pending_withdraw	1	0x48045b0	node115-dobj4-90fad8	staking	19
+.rodata	0x90faeb	text self_delegation_	1	0x48045b0	node115-dobj4-90faeb	staking	27
+.rodata	0x90fb06	text disabled_validat	1	0x48045b0	node115-dobj4-90fb06	staking	19
+.rodata	0x90fb19	text disabled_node_ip	1	0x48045b0	node115-dobj4-90fb19	staking	17
+.rodata	0x90fb2a	text validator_to_sta	2	0x48045b0	node115-rust-literal-90fb2a	staking	18
+.rodata	0x90fb3c	text lscgmsvmsgversio	1	0x48045b0	node115-dobj4-90fb3c	staking	3
+.rodata	0x90fb3f	text gmsvmsgversionst	1	0x48045b0	node115-dobj4-90fb3f	staking	3
+.rodata	0x90fb42	text vmsgversionstruc	1	0x48045b0	node115-dobj4-90fb42	staking	3
+.rodata	0x90fb90	text initial_roundrou	2	0x49a92c0	node115-rust-literal-90fb90	staking	13
+.rodata	0x90fb9d	text round_to_vallnno	2	0x49a92c0	node115-rust-literal-90fb9d	staking	12
+.rodata	0x90fcab	text titleendvotesquo	1	0x4aa3b80	node115-i11363-dobj-w1-90fcab	staking	5
+.rodata	0x90fcb0	text endvotesquorumst	1	0x4aa3b80	node115-i11363-dobj-w1-90fcb0	staking	3
+.rodata	0x90fcb3	text votesquorumstruc	1	0x4aa3b80	node115-i11363-dobj-w1-90fcb3	staking	5
+.rodata	0x90fcb8	text quorumstruct Pro	1	0x4aa3b80	node115-i11363-dobj-w1-90fcb8	staking	6
+.rodata	0x90fdf3	text epoch_valuescurr	2	0x4a844c0	node115-rust-literal-90fdf3	staking	12
+.rodata	0x90fdff	text currentperiodn_k	2	0x4a844c0	node115-i11363-dobj-w1-90fdff	staking	7
+.rodata	0x90fe06	text periodn_keepcurr	2	0x4a844c0	node115-i11363-dobj-w1-90fe06	staking	6
+.rodata	0x90fe0c	text n_keepcurrent_ro	2	0x4a844c0	node115-i11363-dobj-w1-90fe0c	staking	6
+.rodata	0x90fe12	text current_roundtnv	2	0x4a844c0	node115-rust-literal-90fe12	staking	13
+.rodata	0x90fe7d	text validatorstruct 	1	0x4b36ab0	node115-rust-literal-90fe7d	staking	9
+.rodata	0x90ff37	text register_timelas	1	0x48acec0	node115-rust-literal-90ff37	staking	13
+.rodata	0x90ff44	text last_signer_chan	1	0x48acec0	node115-rust-literal-90ff44	staking	23
+.rodata	0x90ff5b	text delegations_bloc	1	0x48acec0	node115-rust-literal-90ff5b	staking	19
+.rodata	0x90ff94	text user_to_delegati	1	0x4b893c0	node115-rust-literal-90ff94	staking	19
+.rodata	0x910307	text total_delegatedd	1	0x4b59de0	node115-rust-literal-910307	staking	15
+.rodata	0x910316	text delegator_to_epo	1	0x4b59de0	node115-rust-literal-910316	staking	29
+.rodata	0x910358	text user_to_staking_	1	0x4bdd5b0	node115-rust-literal-910358	foundation	21
+.rodata	0x910399	text weistruct EpochD	2	0x4927c70	node115-i11363-dobj-w1-910399	foundation	3
+.rodata	0x9104cb	text vasqsfstruct L1V	1	0x4ab4e10	node115-i11363-dobj-w1-9104cb	staking	3
+.rodata	0x9104ce	text qsfstruct L1Vote	1	0x4ab4e10	node115-i11363-dobj-w1-9104ce	staking	3
+.rodata	0x910647	text etivtrqrestastru	1	0x4982ab0	node115-i11363-dobj-w1-910647	staking	3
+.rodata	0x91064a	text vtrqrestastruct 	1	0x4982ab0	node115-i11363-dobj-w1-91064a	staking	3
+.rodata	0x91064d	text qrestastruct Act	1	0x4982ab0	node115-i11363-dobj-w1-91064d	staking	3
+.rodata	0x910650	text stastruct Action	1	0x4982ab0	node115-i11363-dobj-w1-910650	staking	3
+.rodata	0x910b7d	text prune_bucket_gua	1	0x4985220	elf-data-core-dec24-w1-section-910b7d	staking	18
+.rodata	0x910b8f	text at2activehcstruc	1	0x4985220	elf-data-core-dec24-w1-section-910b8f	staking	3
+.rodata	0x910b92	text activehcstruct V	1	0x4985220	elf-data-core-dec24-w1-section-910b92	staking	6
+.rodata	0x910b98	text hcstruct Validat	1	0x4985220	elf-data-core-dec24-w1-section-910b98	staking	2
+.rodata	0x910c8e	text validator_to_sta	1	0x48b0650	node115-rust-literal-910c8e	staking	18
+.rodata	0x910ca0	text hvstruct CValida	1	0x48b0650	node115-i11363-dobj-w1-910ca0	staking	2
+.rodata	0x911187	text node_ipdelegatio	1	0x4bcfb20	node115-i11363-dobj-w1-911187	staking	7
+.rodata	0x91118e	text delegations_disa	1	0x4bcfb20	node115-rust-literal-91118e	staking	20
+.rodata	0x9111a2	text commission_bpssi	1	0x4bcfb20	node115-rust-literal-9111a2	staking	14
+.rodata	0x9111b0	text signerstruct CVa	1	0x4bcfb20	node115-i11363-dobj-w1-9111b0	staking	6
+.rodata	0x9111de	text queueuser_to_tot	1	0x4936050	node115-dobj2-9111de	staking	5
+.rodata	0x9111e3	text user_to_total_wi	1	0x4936050	node115-rust-literal-9111e3	staking	24
+.rodata	0x9119ba	text staking_usertrad	2	0x4a33560	node115-rust-literal-9119ba	staking	12
+.rodata	0x9119c6	text trading_userstru	1	0x491a300	node115-rust-literal-9119c6	staking	12
+.rodata	0x9141e8	constant or table	1	0x4d699c0	node115-rust-dispatch-9141e8	staking	36
+.rodata	0x91420c	constant or table	1	0x4d69c50	node115-rust-dispatch-91420c	foundation	16
+.rodata	0x91421c	constant or table	1	0x4d69e90	node115-rust-dispatch-91421c	action-wire	20
+.rodata	0x914e98	constant or table	1	0x4d907c0	node115-staking-data-914e98	staking	16
+.rodata	0x914ea8	constant or table	1	0x4d909b0	node115-staking-data-914ea8	staking	16
+.rodata	0x91523c	constant or table	1	0x4d96e40	node115-rust-dispatch-91523c	action-wire	16
+.rodata	0x91524c	constant or table	1	0x4d96fd0	node115-rust-dispatch-91524c	action-wire	16
+.rodata	0x91525c	constant or table	1	0x4d972b0	node115-rust-dispatch-91525c	action-wire	16
+.rodata	0x91526c	constant or table	1	0x4d97440	node115-rust-dispatch-91526c	action-wire	16
+.rodata	0x915b24	constant or table	1	0x4e0ed50	node115-elf-layout-w5-jt-915b24	foundation	16
+.rodata	0x916054	text descriptioncreat	2	0x4d981b0	node115-vaults-literal-916054	vaults	11
+.rodata	0x916715	text titleendvotesquo	2	0x4d981b0	elf-data-core-dec24-w1-section-916715	staking	5
+.rodata	0x91671a	text endvotesquorumst	2	0x4d981b0	elf-data-core-dec24-w1-section-91671a	staking	3
+.rodata	0x91671d	text votesquorumstruc	3	0x4d97d30	elf-data-core-dec24-w1-section-91671d	staking	5
+.rodata	0x916722	text quorumstruct Epo	1	0x4d981b0	elf-data-core-dec24-w1-section-916722	staking	6
+.rodata	0x916728	text struct EpochTrac	1	0x4d9c5b0	node115-rust-literal-916728	staking	19
+.rodata	0x91673b	text yesnoabstainacce	5	0x4d97900	node115-i11363-dobj-w1-91673b	foundation	3
+.rodata	0x91673d	text snoabstainaccele	1	0x5683040	node115-i11363-dobj-w1-91673b	foundation	3
+.rodata	0x91673e	text noabstainacceler	5	0x4d97900	node115-i11363-dobj-w1-91673e	foundation	2
+.rodata	0x916740	text abstainaccelerat	5	0x4d97900	node115-i11363-dobj-w1-916740	foundation	7
+.rodata	0x916743	text tainacceleratedc	1	0x5683040	node115-i11363-dobj-w1-916740	foundation	7
+.rodata	0x916747	text acceleratedconst	4	0x4d96e40	node115-rust-literal-916747	action-wire	11
+.rodata	0x916752	text constitutionalec	4	0x4d96e40	node115-rust-literal-916752	action-wire	14
+.rodata	0x916760	text ecosystemelector	4	0x4d96e40	node115-rust-literal-916760	action-wire	9
+.rodata	0x916769	text electoralvariant	4	0x4d96e40	node115-rust-literal-916769	action-wire	9
+.rodata	0x916a3e	text epoch_valuescurr	4	0x4d746a0	node115-staking-literal-916a3e	abci	12
+.rodata	0x916a4a	text currentperiodn_k	4	0x4d746a0	elf-data-core-dec24-w1-section-916a4a	foundation	7
+.rodata	0x916a51	text periodn_keepcurr	4	0x4d746a0	elf-data-core-dec24-w1-section-916a51	foundation	6
+.rodata	0x916a57	text n_keepcurrent_ro	4	0x4d746a0	elf-data-core-dec24-w1-section-916a57	foundation	6
+.rodata	0x916a5d	text current_rounddel	4	0x4d746a0	node115-staking-literal-916a5d	abci	13
+.rodata	0x91715a	text choiceweightVote	2	0x4d97900	elf-data-core-dec24-w1-section-91715a	staking	6
+.rodata	0x917160	text weightVoteWeight	2	0x4d97900	elf-data-core-dec24-w1-section-917160	staking	6
+.rodata	0x917166	text VoteWeighterr_du	2	0x489c250	node115-i11363-dobj-w1-917166	staking	10
+.rodata	0x9185c9	text Weia valid hex s	7	0x48045b0	node115-i11363-dobj-w1-9185c9	foundation	3
+.rodata	0x91c251	text internal error: 	22	0x4d746a0	node115-rust-literal-91c251	foundation	40
+.rodata	0x91c62c	constant or table	1	0x51707f0	node115-rust-dispatch-91c62c	staking	56
+.rodata	0x91e534	text descriptionnktif	4	0x51a8cd0	node115-rust-literal-91e534	action-wire	11
+.rodata	0x91f350	text etivtrqrestaprun	2	0x518bd50	elf-data-core-dec24-w1-section-91f350	staking	3
+.rodata	0x91f353	text vtrqrestaprune_b	2	0x518bd50	elf-data-core-dec24-w1-section-91f353	staking	3
+.rodata	0x91f356	text qrestaprune_buck	2	0x518bd50	elf-data-core-dec24-w1-section-91f356	staking	3
+.rodata	0x91f359	text staprune_bucket_	3	0x518bd50	elf-data-core-dec24-w1-section-91f359	staking	3
+.rodata	0x91f35c	text prune_bucket_gua	2	0x518c690	node115-staking-literal-91f35c	abci	18
+.rodata	0x91f36e	text at2activehcaddre	2	0x518c690	elf-data-core-dec24-w1-section-91f36e	staking	3
+.rodata	0x91f371	text activehcaddress_	2	0x518c690	elf-data-core-dec24-w1-section-91f371	staking	6
+.rodata	0x91f377	text hcaddress_to_txs	2	0x518c690	elf-data-core-dec24-w1-section-91f377	staking	2
+.rodata	0x91f884	text epoch_statesacti	2	0x51a75a0	node115-staking-literal-91f884	abci	12
+.rodata	0x91f890	text active_epochcur_	2	0x51a75a0	node115-staking-literal-91f890	abci	12
+.rodata	0x91f89c	text cur_epoch_statec	2	0x51a75a0	node115-staking-literal-91f89c	abci	15
+.rodata	0x91f8ab	text cur_epochepoch_d	2	0x51a75a0	node115-staking-literal-91f8ab	abci	9
+.rodata	0x91f8b4	text epoch_duration_s	2	0x51a75a0	node115-staking-literal-91f8b4	abci	22
+.rodata	0x91f8ca	text allowed_validato	2	0x5209bd0	node115-staking-literal-91f8ca	abci	18
+.rodata	0x91f8dc	text start_timedelega	2	0x51a7d80	node115-staking-literal-91f8dc	abci	10
+.rodata	0x91f8e6	text delegationscold_	2	0x51a8690	node115-staking-literal-91f8e6	staking	11
+.rodata	0x91f8f1	text cold_userCValida	2	0x51a8690	node115-staking-literal-91f8f1	staking	9
+.rodata	0x91f8fa	text CValidatorProfil	2	0x51a8cd0	node115-aw-ser-literal-91f8fa	action-wire	17
+.rodata	0x91f90b	text node_ipdelegatio	4	0x51a8cd0	elf-data-core-dec24-w1-section-91f90b	action-wire	7
+.rodata	0x91f912	text delegations_disa	5	0x51a8cd0	node115-staking-literal-91f912	abci	20
+.rodata	0x91f926	text commission_bpssi	5	0x51a8cd0	node115-staking-literal-91f926	abci	14
+.rodata	0x91f934	text signerTwapWireSe	4	0x51a8cd0	elf-data-core-dec24-w1-section-91f934	foundation	6
+.rodata	0x91fe80	constant or table	1	0x51a88f0	elf-data-core-dec24-w1-section-91fe80	action-wire	1
+.rodata	0x9246d4	text staking_usertrad	3	0x5363ff0	node115-dobj3-9246d4	staking	12
+.rodata	0x9246e0	text trading_userprof	3	0x5363ff0	node115-dobj3-9246e0	staking	12
+.rodata	0x92486a	text RequestedTrading	2	0x5363ff0	node115-dobj2-92486a	staking	9
+.rodata	0x924873	text TradingUserStaki	2	0x5363ff0	node115-dobj2-924873	staking	11
+.rodata	0x92487e	text StakingUsertuple	2	0x5363ff0	node115-dobj2-92487e	staking	11
+.rodata	0x924e69	text user_to_staking_	2	0x5363c20	node115-staking-literal-924e69	abci	21
+.rodata	0x92548a	text CValidatorCSigne	1	0x4b36ab0	node115-i11363-dobj-w1-92548a	action-wire	10
+.rodata	0x925494	text CSignerstruct Ra	1	0x53d4ab0	node115-i11363-dobj-w1-925494	staking	7
+.rodata	0x9254b5	text internal error: 	1	0x5363ff0	node115-rust-literal-9254b5	foundation	40
+.rodata	0x925ff8	constant or table	1	0x5473530	node115-rust-switch-925ff8	staking	188
+.rodata	0x926074	constant or table	1	0x5473530	node115-rust-switch-925ff8	staking	188
+.rodata	0x9260b4	constant or table	1	0x5474570	node115-rust-dispatch-9260b4	staking	124
+.rodata	0x928f88	text bbogpmlbwombsura	2	0x5612230	elf-data-core-dec24-w1-section-928f88	assets	1
+.rodata	0x9290e5	text user_statesrefer	2	0x5672580	node115-staking-literal-9290e5	foundation	11
+.rodata	0x92939a	text stakesallowed_va	2	0x5611d80	node115-staking-data-92939a	staking	6
+.rodata	0x9293a0	text allowed_validato	2	0x5611d80	node115-staking-data-9293a0	staking	18
+.rodata	0x9293b2	text allow_all_valida	2	0x5611d80	node115-staking-data-9293b2	staking	20
+.rodata	0x9293c6	text broadcastersvali	2	0x5611d80	node115-staking-data-9293c6	staking	12
+.rodata	0x9293d2	text validator_to_pro	2	0x5671790	node115-staking-literal-9293d2	foundation	20
+.rodata	0x9293e6	text delegationspropo	2	0x5672470	node115-staking-literal-9293e6	foundation	11
+.rodata	0x9293f1	text proposalsstakes_	2	0x5671310	node115-staking-literal-9293f1	foundation	9
+.rodata	0x9293fa	text stakes_decay_buc	2	0x5611d80	node115-staking-data-9293fa	staking	25
+.rodata	0x929413	text jailed_signersjv	2	0x5672030	node115-staking-literal-929413	foundation	14
+.rodata	0x929421	text jvtjail_untilsig	2	0x5672100	elf-data-core-dec24-w1-section-929421	abci	3
+.rodata	0x929424	text jail_untilsigner	2	0x5611d80	node115-staking-data-929424	staking	10
+.rodata	0x92942e	text signer_to_last_m	3	0x5474570	node115-rust-literal-92942e	staking	33
+.rodata	0x92944f	text retired_signersn	2	0x56721d0	node115-staking-literal-92944f	foundation	15
+.rodata	0x92945e	text native_token_res	2	0x5670570	node115-staking-literal-92945e	foundation	20
+.rodata	0x929472	text stage_reward_buc	2	0x5611d80	node115-staking-data-929472	staking	25
+.rodata	0x92948b	text validator_to_sta	2	0x5672760	node115-staking-literal-92948b	foundation	27
+.rodata	0x9294a6	text distribute_rewar	2	0x5670be0	node115-staking-literal-9294a6	foundation	30
+.rodata	0x9294c4	text pending_withdraw	2	0x5671df0	node115-staking-literal-9294c4	foundation	19
+.rodata	0x9294d7	text self_delegation_	2	0x5611d80	node115-staking-data-9294d7	staking	27
+.rodata	0x9294f2	text disabled_validat	2	0x5611d80	node115-staking-literal-9294f2	abci	19
+.rodata	0x929505	text disabled_node_ip	2	0x5671db0	node115-staking-literal-929505	foundation	17
+.rodata	0x929516	text validator_to_sta	2	0x56712d0	node115-staking-literal-929516	foundation	18
+.rodata	0x929528	text lscgmsvmstuple s	2	0x5611d80	node115-staking-data-929528	staking	3
+.rodata	0x92952b	text gmsvmstuple stru	2	0x5611d80	node115-staking-data-92952b	staking	3
+.rodata	0x92952e	text vmstuple struct 	2	0x5611d80	node115-staking-data-92952e	staking	3
+.rodata	0x929609	text c_stakingfunding	1	0x56751e0	elf-data-core-dec24-w1-section-929609	foundation	9
+.rodata	0x929bf6	text lTVUlast_settlem	2	0x5612230	node115-fees-dataobj-929bf6	fees	1
+.rodata	0x92a640	text validatorregiste	2	0x56128f0	node115-staking-literal-92a640	staking	9
+.rodata	0x92a649	text register_timelas	2	0x56132d0	node115-staking-literal-92a649	staking	13
+.rodata	0x92a656	text last_signer_chan	3	0x5612fb0	node115-staking-literal-92a656	staking	23
+.rodata	0x92a66d	text delegations_bloc	3	0x5612fb0	node115-staking-literal-92a66d	staking	19
+.rodata	0x92ae0b	constant or table	1	0x56132d0	elf-data-core-dec24-w1-section-92ae0b	staking	1
+.rodata	0x92c098	constant or table	1	0x5683040	node115-rust-dispatch-92c098	foundation	60
+.rodata	0x92dd24	constant or table	1	0x56d4d90			
+.rodata	0x92dd60	constant or table	1	0x56d4d90			
+.rodata	0x92dda4	constant or table	1	0x56d4d90			
+.rodata	0x931540	constant or table	1	0x57a3b40	node115-rust-dispatch-931540	staking	68
+.rodata	0x931e03	text descriptiondispl	1	0x56d4d90	node115-rust-literal-931e03	foundation	11
+.rodata	0x932def	text node_ipdelegatio	1	0x56d4d90	elf-data-core-dec24-w1-section-932def	foundation	7
+.rodata	0x932df6	text delegations_disa	1	0x56d4d90			
+.rodata	0x932e0a	text commission_bpssi	1	0x56d4d90	elf-data-core-dec24-w1-section-932e0a	foundation	14
+.rodata	0x932e18	text signerstruct CVa	1	0x56d4d90	elf-data-core-dec24-w1-section-932e18	foundation	6
+.rodata	0x93506c	text MapAccess::next_	1	0x56d4d90	node115-rust-literal-93506c	foundation	44
+.rodata	0x935ee7	text Addressstruct Co	5	0x51a82f0	node115-i11363-dobj-w1-935ee7	foundation	7
+.rodata	0x936073	text tuple struct Vot	1	0x57d19d0	node115-rust-literal-936073	staking	24
+.rodata	0x936188	text VoteTrackerPxEma	1	0x4982ab0	node115-i11363-dobj-w1-936188	foundation	11
+.rodata	0x937d4c	text tstruct Validato	2	0x593e560	node115-i11363-dobj-w1-937d4c	action-wire	1
+.rodata	0x937d89	text weifield index 0	4	0x593f2c0	node115-i11363-dobj-w1-937d89	action-wire	3
+.rodata	0x937e7a	text elntuple struct 	2	0x593e560	node115-i3915-rodata-937e7a	orderbook	1
+.rodata	0x937e7c	text ntuple struct Bo	2	0x593f960	node115-i3915-rodata-937e7c	orderbook	1
+.rodata	0x938282	text vasqsfvalidator_	2	0x593de40	elf-data-core-dec24-w1-section-938282	staking	3
+.rodata	0x938285	text qsfvalidator_to_	2	0x593de40	elf-data-core-dec24-w1-section-938285	staking	3
+.rodata	0x938288	text validator_to_sta	3	0x593e940	node115-staking-literal-938288	staking	18
+.rodata	0x93829a	text hvqueueuser_to_t	2	0x593e940	node115-dobj4-93829a	staking	2
+.rodata	0x93829c	text queueuser_to_tot	2	0x593ff30	elf-data-core-dec24-w1-section-93829c	abci	5
+.rodata	0x9382a1	text user_to_total_wi	2	0x593ff30	node115-staking-literal-9382a1	staking	24
+.rodata	0x938567	constant or table	1	0x593e940	elf-data-core-dec24-w1-section-938567	action-wire	1
+.rodata	0x93a200	text Ipvariant index 	3	0x51a8cd0	node115-i11363-dobj-w1-93a200	foundation	2
+.rodata	0x93a3c8	text BucketGuardtestr	2	0x48045b0	node115-i11363-dobj-w1-93a3c8	foundation	11
+.rodata	0x93a9f1	text NodeIpcalled `Re	2	0x51a8cd0	node115-serialization-diagnostics-93a9f1	serialization	6
+.rodata	0x93e631	text tehtopicscasset_	2	0x5b06d30	elf-data-core-dec24-w1-section-93e631	bridge	1
+.rodata	0x93e632	text ehtopicscasset_t	1	0x5b068d0	elf-data-core-dec24-w1-section-93e632	bridge	1
+.rodata	0x93e63a	text casset_to_premiu	1	0x5b068d0	node115-i11363-dobj-w1-93e63a	action-wire	1
+.rodata	0x93e6ea	text struct EpochValu	1	0x5b092b0	node115-rust-literal-93e6ea	staking	18
+.rodata	0x93e9ee	text initial_roundrou	4	0x5aeade0	node115-staking-literal-93e9ee	staking	13
+.rodata	0x93e9fb	text round_to_valAbst	4	0x5aeade0	node115-staking-literal-93e9fb	staking	12
+.rodata	0x93eb51	text total_delegatedd	2	0x5b07650	node115-staking-literal-93eb51	staking	15
+.rodata	0x93eb60	text delegator_to_epo	3	0x5b07650	node115-staking-literal-93eb60	staking	29
+.rodata	0x93eb6d	text epoch_delegation	1	0x5b07760	node115-staking-literal-93eb60	staking	29
+.rodata	0x93eb7d	text mwuser_to_delega	1	0x5b068d0	elf-data-core-dec24-w1-section-93eb7d	staking	1
+.rodata	0x93eb7e	text wuser_to_delegat	2	0x5b06d30	elf-data-core-dec24-w1-section-93eb7e	staking	1
+.rodata	0x93eb7f	text user_to_delegati	2	0x5b07290	node115-staking-literal-93eb7f	staking	19
+.rodata	0x93eb92	text validator_to_sta	2	0x5b07290	node115-staking-literal-93eb92	staking	18

@@ -240,9 +240,15 @@ def decode_one(code, i, va):
     """Decode the instruction at code[i]; raise EvidenceError on any unlisted encoding."""
     start = i
     p66 = rep = False
+    mand = 0
     while code[i] in (0x66, 0xf2, 0xf3, 0x2e):
         p66 |= code[i] == 0x66
         rep = {0xf2: 'f2', 0xf3: 'f3'}.get(code[i], rep)
+        if code[i] in (0x66, 0xf2, 0xf3):
+            # The mandatory SSE prefix is the last F2/F3, or else 66:
+            # f2 66 0f 10 and 66 f2 0f 10 are both movsd.
+            if code[i] != 0x66 or not mand:
+                mand = code[i]
         i += 1
     rex = code[i] if code[i] & 0xf0 == 0x40 else 0
     i += 1 if rex else 0
@@ -303,73 +309,83 @@ def decode_one(code, i, va):
         i += 1
         sse = {(0x10, False): 'movups', (0x10, True): 'movupd', (0x28, False): 'movaps', (0x28, True): 'movapd'}
         if b2 in (0x10, 0x11, 0x28, 0x29):
-            reg, rm = modrm(64 if rep else 128, True)
-            name = 'movsd' if rep == 'f2' else sse[b2 & 0xfe, p66]
+            if mand in (0xf2, 0xf3) and b2 in (0x28, 0x29):
+                raise EvidenceError(f'{va:#x}: rep-prefixed movaps/movapd')
+            if mand == 0xf3:
+                raise EvidenceError(f'{va:#x}: movss not modelled')
+            reg, rm = modrm(64 if mand == 0xf2 else 128, True)
+            name = 'movsd' if mand == 0xf2 else sse[b2 & 0xfe, mand == 0x66]
             x = ('x', reg | rr << 3)
-            return done(name, (x, rm) if not b2 & 1 else (rm, x), 64 if rep else 128)
-        if b2 in (0x6f, 0x7f) and (p66 or rep == 'f3'):
+            return done(name, (x, rm) if not b2 & 1 else (rm, x), 64 if mand == 0xf2 else 128)
+        if b2 in (0x6f, 0x7f) and mand in (0x66, 0xf3):
             reg, rm = modrm(128, True)
             x = ('x', reg | rr << 3)
-            return done('movdqa' if p66 else 'movdqu', (x, rm) if b2 == 0x6f else (rm, x), 128)
-        if b2 in (0x6e, 0x7e) and p66 and not w:
+            return done('movdqa' if mand == 0x66 else 'movdqu', (x, rm) if b2 == 0x6f else (rm, x), 128)
+        if b2 in (0x6e, 0x7e) and mand == 0x66 and not w:
             reg, rm = modrm(32)
             x = ('x', reg | rr << 3)
             return done('movd', (x, rm) if b2 == 0x6e else (rm, x), 32)
-        if b2 in (0x60, 0x74, 0x76, 0xdb) and p66:
+        if b2 in (0x60, 0x74, 0x76, 0xdb) and mand == 0x66:
             reg, rm = modrm(128, True)
             names = {0x60: 'punpcklbw', 0x74: 'pcmpeqb', 0x76: 'pcmpeqd', 0xdb: 'pand'}
             return done(names[b2], (('x', reg | rr << 3), rm), 128)
-        if b2 == 0x70 and (p66 or rep == 'f2'):
+        if b2 == 0x70 and mand in (0x66, 0xf2):
             reg, rm = modrm(128, True)
             v = imm(1)
-            return done('pshufd' if p66 else 'pshuflw', (('x', reg | rr << 3), rm, ('i', v[1] & 0xff)), 128)
-        if b2 == 0xd7 and p66:
+            return done('pshufd' if mand == 0x66 else 'pshuflw', (('x', reg | rr << 3), rm, ('i', v[1] & 0xff)), 128)
+        if b2 == 0xd7 and mand == 0x66:
             reg, rm = modrm(128, True)
+            if rm[0] != 'x':
+                raise EvidenceError(f'{va:#x}: pmovmskb memory source')
             return done('pmovmskb', (gpr(reg | rr << 3, 32), rm), 128)
-        if b2 == 0xbc and rep == 'f3':
+        if b2 == 0xbc and mand == 0xf3:
             reg, rm = modrm(width)
             return done('tzcnt', (gpr(reg | rr << 3, width), rm))
         if b2 == 0x1f:
             reg, rm = modrm(width)
             return done('nop', ())
-        if b2 == 0x2a and rep == 'f2':
-            reg, rm = modrm(width)
-            return done('cvtsi2sd', (('x', reg | rr << 3), rm))
-        if b2 == 0x2c and rep == 'f2':
+        if b2 == 0x2a and mand == 0xf2:
+            # 66 before the F2 is not an operand-size prefix here:
+            # the source is r/m32, or r/m64 with REX.W.
+            reg, rm = modrm(64 if w else 32)
+            return done('cvtsi2sd', (('x', reg | rr << 3), rm), 64 if w else 32)
+        if b2 == 0x2c and mand == 0xf2:
             reg, rm = modrm(64, True)
-            return done('cvttsd2si', (gpr(reg | rr << 3, width), rm))
-        if b2 == 0x2e and p66:
+            return done('cvttsd2si', (gpr(reg | rr << 3, 64 if w else 32), rm), 64 if w else 32)
+        if b2 == 0x2e and mand == 0x66:
             reg, rm = modrm(64, True)
             return done('ucomisd', (('x', reg | rr << 3), rm), 64)
-        if b2 == 0x57:
+        if b2 == 0x57 and mand in (0, 0x66):
             reg, rm = modrm(128, True)
-            return done('xorpd' if p66 else 'xorps', (('x', reg | rr << 3), rm), 128)
-        if b2 in (0x58, 0x59, 0x5c, 0x5d, 0x5e, 0x5f) and rep == 'f2':
+            return done('xorpd' if mand == 0x66 else 'xorps', (('x', reg | rr << 3), rm), 128)
+        if b2 in (0x58, 0x59, 0x5c, 0x5d, 0x5e, 0x5f) and mand == 0xf2:
             reg, rm = modrm(64, True)
             names = {0x58: 'addsd', 0x59: 'mulsd', 0x5c: 'subsd', 0x5d: 'minsd', 0x5e: 'divsd', 0x5f: 'maxsd'}
             return done(names[b2], (('x', reg | rr << 3), rm), 64)
-        if b2 == 0x5c and p66:
+        if b2 == 0x5c and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
-        if b2 == 0x15 and p66:
+        if b2 == 0x15 and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('unpckhpd', (('x', reg | rr << 3), rm), 128)
-        if b2 == 0x14 and not p66:
+        if b2 == 0x14 and mand == 0:
             reg, rm = modrm(128, True)
             return done('unpcklps', (('x', reg | rr << 3), rm), 128)
-        if b2 == 0x62 and p66:
+        if b2 == 0x62 and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('punpckldq', (('x', reg | rr << 3), rm), 128)
-        if b2 == 0x6e and p66 and w:
+        if b2 == 0x6e and mand == 0x66 and w:
             reg, rm = modrm(64)
             return done('movq', (('x', reg | rr << 3), rm), 64)
-        if b2 == 0x7e and p66 and w:
+        if b2 == 0x7e and mand == 0x66 and w:
             reg, rm = modrm(64)
             return done('movq', (rm, ('x', reg | rr << 3)), 64)
         if b2 & 0xf0 == 0x40:
             reg, rm = modrm(width)
             return done('cmov' + CC[b2 & 15], (gpr(reg | rr << 3, width), rm))
         if b2 & 0xf0 == 0x80:
+            if p66 and not w:
+                raise EvidenceError(f'{va:#x}: opsize16 near branch')
             rel = imm(4)[1]
             return done('j' + CC[b2 & 15], (('t', va + (i - start) + rel),))
         if b2 & 0xf0 == 0x90:
@@ -385,7 +401,8 @@ def decode_one(code, i, va):
         g = gpr(reg | rr << 3, bits)
         return done(ALU[b >> 3], (rm, g) if not b & 2 else (g, rm), bits)
     if 0x50 <= b <= 0x5f:
-        return done('push' if b < 0x58 else 'pop', (gpr(b & 7 | rb << 3, 64),), 64)
+        sz = 16 if (p66 and not w) else 64
+        return done('push' if b < 0x58 else 'pop', (gpr(b & 7 | rb << 3, sz),), sz)
     if b in (0x69, 0x6b):
         reg, rm = modrm(width)
         v = imm((2 if width == 16 else 4) if b == 0x69 else 1)
@@ -409,6 +426,8 @@ def decode_one(code, i, va):
         return done('mov', (rm, g) if not b & 2 else (g, rm), bits)
     if b == 0x8d:
         reg, rm = modrm(width)
+        if rm[0] == 'r':
+            raise EvidenceError(f'{va:#x}: lea register operand')
         return done('lea', (gpr(reg | rr << 3, width), rm))
     if b == 0x90:
         if rb:
@@ -420,8 +439,8 @@ def decode_one(code, i, va):
     if b in (0xa8, 0x3c):
         v = imm(1)
         return done('test' if b == 0xa8 else 'cmp', (('r', 0, 8), ('i', v[1])), 8)
-    if b == 0x98 and w:
-        return done('cdqe', ())
+    if b == 0x98:
+        return done('cdqe' if w else 'cbw' if p66 else 'cwde', (), 64 if w else 16 if p66 else 32)
     if 0xb8 <= b <= 0xbf:
         v = imm(8 if w else 2 if width == 16 else 4)
         val = v[1] & (U64 if w else 0xffff if width == 16 else 0xffffffff)
@@ -450,6 +469,8 @@ def decode_one(code, i, va):
             raise EvidenceError(f'{va:#x}: unlisted c7 /{reg}')
         return done('mov', (rm, imm(2 if width == 16 else 4)))
     if b in (0xe8, 0xe9):
+        if p66 and not w:
+            raise EvidenceError(f'{va:#x}: opsize16 near branch')
         rel = imm(4)[1]
         return done('call' if b == 0xe8 else 'jmp', (('t', va + (i - start) + rel),))
     if b == 0xeb:
@@ -470,6 +491,8 @@ def decode_one(code, i, va):
         if reg == 0:
             return done('inc', (rm,))
         if reg == 2:
+            if width == 16:
+                raise EvidenceError(f'{va:#x}: opsize16 indirect call')
             return done('call', (rm,), 64)
         raise EvidenceError(f'{va:#x}: unlisted ff /{reg}')
     raise EvidenceError(f'{va:#x}: unlisted opcode {b:02x}')
@@ -660,6 +683,8 @@ class Machine:
         if o[0] == 'x':
             return list(self.xmm[o[1]])
         a = self.ea(o)
+        if a % 16:
+            raise Unmodelled(f'unaligned m128 source {a:#x}')
         return [self.load(a, 8), self.load(a + 8, 8)]
 
     def do_sse(self, ins):
@@ -823,11 +848,21 @@ class Machine:
             elif op == 'movzx':
                 self.wr(ops[0], self.rd(ops[1]))
             elif op == 'push':
-                self.regs[4] -= 8
-                self.store(self.regs[4], 8, self.rd(ops[0]))
+                nbytes = ins.width // 8
+                val = self.rd(ops[0])
+                self.regs[4] = (self.regs[4] - nbytes) & U64
+                self.store(self.regs[4], nbytes, val)
             elif op == 'pop':
-                self.wr(ops[0], self.load(self.regs[4], 8))
-                self.regs[4] += 8
+                nbytes = ins.width // 8
+                val = self.load(self.regs[4], nbytes)
+                self.regs[4] = (self.regs[4] + nbytes) & U64
+                self.wr(ops[0], val)
+            elif op == 'cbw':
+                self.wr(('r', 0, 16), signed(self.regs[0] & 0xff, 8) & 0xffff)
+            elif op == 'cwde':
+                self.wr(('r', 0, 32), signed(self.regs[0] & 0xffff, 16) & 0xffffffff)
+            elif op == 'cdqe':
+                self.wr(('r', 0, 64), signed(self.regs[0] & 0xffffffff, 32) & U64)
             elif op == 'ret':
                 self.regs[4] += 8
                 return

@@ -18,11 +18,14 @@
 use crate::{
     builder_fees::OrderAccounts,
     margin_acceptance::PerpSubmissionError,
+    clock::ExchangeTime,
     orchestrator::Exchange,
     perp_fill_priority::PerpBatchContext,
+    perp_links::{ClosedOrder, LinkedOrder, PerpClosings},
     perp_order_ids::PerpInsertion,
     perp_remainder::{PerpDisposition, PerpExecutionContext},
-    perp_rest_risk::{RestCancelError, RestOverflow},
+    perp_removal::PerpRemoval,
+    perp_rest_risk::RestOverflow,
     perp_trigger_cleanup::PerpStoredRemoval,
     placement::{Placement, PlacementAsset, PlacementGroup, PlacementRequest},
     placement_gate::PlacementObserver,
@@ -35,8 +38,7 @@ use action_wire::{
     user::orders::Grouping,
 };
 use node115_assets::{qtys::OverflowSink, PerpAsset};
-use node115_orderbook::{CancelError, OrderRecord, OrderRelations};
-use std::collections::BTreeSet;
+use node115_orderbook::{OrderRecord, OrderRelations};
 
 /// One item in the `0x70`-stride reply vector returned by `0x5561980` on
 /// status `0x1a2`.
@@ -263,86 +265,69 @@ impl Exchange {
         sink: &mut impl OverflowSink,
         mut report: impl FnMut(RestOverflow),
     ) -> Result<Option<CancelledPerpOrder>, OrderError> {
-        let mut visiting = BTreeSet::new();
-        self.cancel_perp_order_inner(asset, user, oid, &mut visiting, sink, &mut report)
+        let children = self
+            .perp_books
+            .get(&asset)
+            .and_then(|book| book.get_order(oid))
+            .filter(|order| &order.user == user)
+            .map(|order| &order.child_oids)
+            .or_else(|| Some(&self.perp_stored_order(asset, user, oid)?.child_oids))
+            .cloned()
+            .unwrap_or_default();
+        let mut rows = self.unlink_perp_order(asset, user, oid, sink)?;
+        for row in &rows {
+            if let LinkedOrder::Resting { order, .. } = &row.order {
+                let removal = PerpRemoval { asset, order: order.clone(), code: row.code };
+                self.release_removed_perp_rest(&removal, true, &mut report)?;
+            }
+        }
+        // The children come first and the order itself last.
+        let Some(own) = rows.pop() else {
+            return Ok(None);
+        };
+        let closed = |id: &u64| rows.iter().any(|row| row.order.oid() == *id);
+        let cancelled_children = children.into_iter().filter(closed).collect();
+        Ok(Some(match own.order {
+            LinkedOrder::Resting { order, .. } => CancelledPerpOrder::Resting {
+                order,
+                cancelled_children,
+            },
+            LinkedOrder::Stored { order, .. } => CancelledPerpOrder::Stored {
+                removal: PerpStoredRemoval { removed: order, code: own.code },
+                cancelled_children,
+            },
+        }))
     }
 
-    fn cancel_perp_order_inner(
+    /// As `cancel_perp_order`, with the closing records of the order and of
+    /// the children that went before it. Nothing closed means no such order.
+    pub fn cancel_perp_order_records(
         &mut self,
         asset: PerpAsset,
         user: &Address,
         oid: u64,
-        visiting: &mut BTreeSet<u64>,
+        time: ExchangeTime,
         sink: &mut impl OverflowSink,
-        report: &mut impl FnMut(RestOverflow),
-    ) -> Result<Option<CancelledPerpOrder>, OrderError> {
-        if !visiting.insert(oid) {
-            return Err(OrderError::InvalidLayout);
-        }
-        let resting_meta = self
-            .perp_books
-            .get(&asset)
-            .and_then(|b| b.get_order(oid))
-            .filter(|o| &o.user == user)
-            .map(|o| (o.parent_oid, o.peer_oid, o.child_oids.clone()));
+        report: impl FnMut(RestOverflow),
+    ) -> Result<PerpClosings, OrderError> {
+        let rows = self.unlink_perp_order(asset, user, oid, sink)?;
+        let mut out = PerpClosings::default();
+        self.close_perp_orders(asset, rows, time, &mut out, |_, _| Ok(()), report)?;
+        Ok(out)
+    }
 
-        let outcome = if let Some((parent_oid, peer_oid, children)) = resting_meta {
-            let mut cancelled_children = Vec::new();
-            for child in children {
-                if self
-                    .cancel_perp_order_inner(asset, user, child, visiting, sink, report)?
-                    .is_some()
-                {
-                    cancelled_children.push(child);
-                }
-            }
-            if let Some(peer) = peer_oid {
-                self.set_perp_peer(asset, user, peer, None);
-            }
-            if let Some(parent) = parent_oid {
-                self.detach_perp_child(asset, user, parent, oid);
-            }
-            match self.cancel_perp_rest(asset, user, oid, sink, &mut *report) {
-                Ok(order) => Ok(Some(CancelledPerpOrder::Resting {
-                    order,
-                    cancelled_children,
-                })),
-                Err(RestCancelError::Book(CancelError::NotFound | CancelError::WrongOwner)) => {
-                    Ok(None)
-                }
-                Err(RestCancelError::AfterUnlink(err)) => Err(err),
-                Err(RestCancelError::Book(_)) => Err(OrderError::InvalidLayout),
-            }
-        } else {
-            let stored_meta = self
-                .perp_stored_order(asset, user, oid)
-                .map(|s| (s.parent_oid, s.peer_oid, s.child_oids.clone()));
-            if let Some((parent_oid, peer_oid, children)) = stored_meta {
-                let mut cancelled_children = Vec::new();
-                for child in children {
-                    if self
-                        .cancel_perp_order_inner(asset, user, child, visiting, sink, report)?
-                        .is_some()
-                    {
-                        cancelled_children.push(child);
-                    }
-                }
-                if let Some(peer) = peer_oid {
-                    self.set_perp_peer(asset, user, peer, None);
-                }
-                if let Some(parent) = parent_oid {
-                    self.detach_perp_child(asset, user, parent, oid);
-                }
-                Ok(Some(CancelledPerpOrder::Stored {
-                    removal: self.take_perp_stored_for_cancel(asset, user, oid)?,
-                    cancelled_children,
-                }))
-            } else {
-                Ok(None)
-            }
-        };
-        visiting.remove(&oid);
-        outcome
+    fn unlink_perp_order(
+        &mut self,
+        asset: PerpAsset,
+        user: &Address,
+        oid: u64,
+        sink: &mut impl OverflowSink,
+    ) -> Result<Vec<ClosedOrder>, OrderError> {
+        if self.perp_books.get(&asset).is_none() {
+            return Ok(vec![]);
+        }
+        let now_ms = self.block_time_ms;
+        self.unlink_perp_orders(asset, now_ms, sink, |pass| pass.cancel(user, oid, 2))
     }
 
     /// Remove just this stored row with reason 2. A cancellation has
@@ -354,27 +339,10 @@ impl Exchange {
         user: &Address,
         oid: u64,
     ) -> Result<PerpStoredRemoval, OrderError> {
-        let key = (asset, *user);
-        let removed = {
-            let orders = self
-                .open_orders
-                .perp_stored
-                .get_mut(&key)
-                .ok_or(OrderError::InvalidLayout)?;
-            let row = orders.remove(&oid).ok_or(OrderError::InvalidLayout)?;
-            if orders.is_empty() {
-                self.open_orders.perp_stored.remove(&key);
-            }
-            row
-        };
-        if matches!(
-            removed.rule,
-            crate::perp_stored_status::PerpTriggerRule::Trailing { .. }
-        ) {
-            self.open_orders.perp_trailing.release(*user);
-        }
-        let count = self.open_orders.counts.entry(*user).or_default();
-        *count = count.saturating_sub(1);
+        let removed = self
+            .open_orders
+            .take_perp_stored(asset, user, oid)
+            .ok_or(OrderError::InvalidLayout)?;
         if let Some(cloid) = removed.order.cloid {
             if let Some(book) = self.perp_books.get_mut(&asset) {
                 book.untrack_cloid(*user, cloid, oid);
@@ -430,13 +398,13 @@ impl Exchange {
                     match &outcome {
                         PerpInsertion::Ready(execution) => {
                             for (fill, settled) in &execution.sweep.fills {
-                                ex.credit_perp_fill(gate.accounts, fill, settled, sink)?;
+                                ex.credit_perp_fill(gate.accounts, fill, &settled.applied, sink)?;
                             }
                             for removal in &execution.removals {
                                 context.maker_builders.remove(&removal.order.oid);
                             }
-                            for removal in &execution.stored_removals {
-                                context.maker_builders.remove(&removal.removed.order.oid);
+                            for closing in &execution.stored {
+                                context.maker_builders.remove(&closing.removal.removed.order.oid);
                             }
                             if let (PerpDisposition::Resting(_), Some(builder)) =
                                 (&execution.disposition, req.builder)

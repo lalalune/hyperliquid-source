@@ -1,0 +1,8 @@
+$ python3 -B research/work-items/RE-010-i3919-perp-price-update/verify.py
+45 runs with 207 price updates and 93 activations match, 7955399 instructions
+control 0x447c6d4 detected: the bound of price * lots; px 0 50000 16580630/5/0
+control 0x3f15aec detected: the book average has a window of 30 s, not 31; average 0 4014000000000000 3ff0000000000000 403f000000000000 1 16580630/26/0
+control 0x38b7895 detected: a premium average starts again only after its window; premium 0 0000000000000000 0000000000000000 405e000000000000 0 -
+control 0x447fa05 detected: a halted asset has no book average; average 0 4014000000000000 3ff0000000000000 403e000000000000 1 16580630/26/0
+control 0x54d1878 detected: the records of an activation go to the publisher 0x593b2f0; activated E 109 ok 2
+control 0x54d292e detected: the fills of all activations go to the publisher at the end; book 112 49500 1650

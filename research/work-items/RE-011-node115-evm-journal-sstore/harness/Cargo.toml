@@ -1,0 +1,19 @@
+[package]
+name = "evm_journal_sstore"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+journal_state = { path = "state" }
+journal = { path = "journal" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 1
+
+[workspace]
+members = ["state", "journal"]

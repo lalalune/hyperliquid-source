@@ -53,7 +53,7 @@ in the row collector `0x2380f50` of `webData3`. So `at_open_interest_cap` can se
 - For Main `hl-node` still gives the empty set. Only a `VoteGlobalAction` that it refuses writes it.
 - #115 panics if an asset has no price or a cap is 2^63 or more. `hl-node` gives a local error then.
 - Served in the interpreter: allocator, `memcpy`, `memset`, `memcmp`, `bcmp`.
-- `hl-node` has the prices of the registration. It does not run `setOracle` (`perp_deploy.rs`), so they do not change.
+- The prices of `hl-node` are those of the registration and of `setOracle` (RE-007-i3920-set-oracle). There are no trades.
 
 ## Checks
 

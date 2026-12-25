@@ -1,0 +1,12 @@
+$ python3 research/work-items/RE-004-i3913-fees-named-callees/agreement.py --check
+check passed: {
+ "without support": 11482,
+ "with a recorded name": 1951,
+ "equal code": 185,
+ "same address": 560,
+ "other code": 51
+}
+exit 0
+$ python3 research/work-items/RE-004-i3913-fees-named-callees/agreement.py --self-test
+refused: {"moved destination": 89, "other name": 89, "other record": 81}
+exit 0

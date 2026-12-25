@@ -446,10 +446,28 @@ def tsv(header, rows):
     return '\t'.join(header) + '\n' + ''.join('\t'.join(map(str, r)) + '\n' for r in rows)
 
 
+def ruled(rows, before):
+    """Rows (type, owner, basis, ...) with the corrections of type-rulings.tsv applied, or with them taken back (`before`)."""
+    with open(PACKET / 'type-rulings.tsv') as fh:
+        rulings = {r['type']: r for r in csv.DictReader(fh, delimiter='\t')}
+    out = []
+    for r in rows:
+        new = rulings.get(r[0])
+        if new:
+            old, late = (new['old_owner'], new['old_basis']), (new['owner'], new['basis'])
+            if tuple(r[1:3]) != (late if before else old):
+                raise SystemExit(f'type-rulings.tsv does not fit the row of {r[0]}')
+            r = (r[0],) + (old if before else late) + tuple(r[3:])
+        out.append(r)
+    return out
+
+
 def build(commit):
+    """The tables of this packet were built before type-rulings.tsv, so the rulings are taken back here."""
     registry = Registry(commit)
     with open(PACKET / 'type-owners.tsv') as fh:
-        types = {r['type']: r for r in csv.DictReader(fh, delimiter='\t')}
+        head, *rows = csv.reader(fh, delimiter='\t')
+    types = {r[0]: dict(zip(head, r)) for r in ruled(rows, before=True)}
     features = Features(decode.Image(), decode.load())
     rules = Rules(features, registry, types)
     score, miss = hold_out(rules)

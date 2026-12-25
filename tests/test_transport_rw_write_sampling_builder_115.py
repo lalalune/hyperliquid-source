@@ -7,6 +7,9 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from replaced_rows import ReplacedRows  # noqa: E402
+
 PACKET = ROOT / 'research/work-items/RE-012-node115-rw-write-sampling-builder'
 
 
@@ -21,8 +24,13 @@ class RwWriteSamplingBuilder(unittest.TestCase):
         self.assertEqual(set(listed), present - {'MANIFEST.sha256'})
         for path, expected in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / path).read_bytes()).hexdigest(), expected, path)
+        # The row on main has its fields filled since; the row of this packet is in its chain of replaced rows.
         shard = json.loads((ROOT / 'research/byte-windows/fp-transport.json').read_text())['windows']
-        rows = [w for w in shard if w['source']['path'].startswith('research/work-items/RE-012-node115-rw-write-sampling-builder/')]
+        registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        chains = [w for w in shard if w['start'] == 0x567bb70]
+        self.assertEqual(len(chains), 1)
+        rows = [w for w in ReplacedRows(ROOT, registry).chain(chains[0])
+                if w['source']['path'].startswith('research/work-items/RE-012-node115-rw-write-sampling-builder/')]
         self.assertEqual([(w['start'], w['end'], w['component']) for w in rows], [(0x567bb70, 0x567bc40, 'transport')])
         body = (PACKET / 'rebuilt.bin').read_bytes()
         self.assertEqual(hashlib.sha256(body).hexdigest(), rows[0]['source']['body_sha256'])

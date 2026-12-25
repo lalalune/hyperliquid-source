@@ -1,0 +1,32 @@
+1 harnesses built twice, registry-free, empty CARGO_HOME: placements identical
+rebuilt placement equals records.json
+1 foundation windows, 2364 bytes: raw-equal to #115 after blind placement
+fields by rule: census 1, content 42, near 9, near-ref 2
+windows without a near rule: 0 (0 bytes)
+control rejected: placed value bit (0x1568de0: placed.bin is not the compiled body with the placed values)
+control rejected: compiled code bit (0x1568de0: placed.bin is not the compiled body with the placed values)
+control rejected: other equal copy (0x1568de0+0xbd: value is not the choice of rule near)
+control rejected: field offset (0x1568de0: placed.bin is not the compiled body with the placed values)
+control rejected: field removed (0x1568de0: placed.bin is not the compiled body with the placed values)
+control rejected: rule name (0x1568de0+0x3a: rule)
+control rejected: window start (0x1568df0: not a complete FDE)
+control rejected: window size (0x1568de0: not a complete FDE)
+control rejected: placed.bin bit (0x1568de0: placed.bin is not the compiled body with the placed values)
+control rejected: unblinded window (0x1568de0: window is not blinded)
+control rejected: census: other function (_RNvXsa_NtCsjrHSEGnQ3l9_3std3envNtB5_4ArgsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator9size_hint: 0 functions in the census)
+control rejected: census: other slot (0x1568de0+0x8d: another function)
+control rejected: near-ref: nearest copy (0x1568de0+0xdc: value is not the choice of rule near-ref)
+1 harnesses built twice, registry-free, empty CARGO_HOME: records identical
+rebuilt records equal records.json
+1 foundation windows, 2364 code bytes: range, CFA program, CIE, personality, LSDA, type entries and .eh_frame_hdr entry equal #115
+10 relocated direct calls and jumps: every #115 destination is an FDE start or a PLT entry
+control rejected: CFA program bit (0x1568de0: cfa differs)
+control rejected: CIE bit (0x1568de0: cie differs)
+control rejected: LSDA call-site bit (0x1568de0: lsda differs)
+control rejected: LSDA header bit (0x1568de0: lsda differs)
+control rejected: code bit (0x1568de0: code outside relocation fields)
+control rejected: range (0x1568de0: range)
+control rejected: personality (0x1568de0: personality)
+control rejected: four DW_CFA_nop more (0x1568de0: cfa differs)
+control rejected: branch field (0x1568de0+0xbc: not a direct call or jump in #115)
+control rejected: .eh_frame_hdr entry bit (0x1568de0: .eh_frame_hdr entry)

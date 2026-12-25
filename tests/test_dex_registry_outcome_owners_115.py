@@ -1,7 +1,9 @@
+import runpy
 import hashlib, json, subprocess, sys, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
 PKT = ROOT / "research/work-items/RE-007-node115-dex-registry-outcome-owners"
 
 
@@ -18,7 +20,7 @@ class DexRegistryOutcomeOwners115Test(unittest.TestCase):
         self.assertEqual(len(want), 86)
         seen = {}
         for fn in (ROOT / "research/byte-windows").glob("*.json"):
-            for w in json.loads(fn.read_text()).get("windows", []):
+            for w in before(json.loads(fn.read_text()).get("windows", [])):
                 row = w
                 while row:  # a later packet may replace a moved row and keep it as prior_candidate
                     if row.get("id") in want:

@@ -359,7 +359,7 @@ def read(data, va, n):
     if n <= 0:
         raise ValueError('read requires positive n')
     matches = [s for s in sections(data)
-               if s['type'] != 8 and s['address'] <= va
+               if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
                and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('expected one file-backed mapping')
@@ -377,12 +377,28 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
-    ds = next(s for s in sections(data) if s['name'] == '.dynsym')
-    st = next(s for s in sections(data) if s['name'] == '.dynstr')
+    secs = sections(data)
+    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    if ds_idx is None:
+        raise ValueError('missing .dynsym section')
+    ds = secs[ds_idx]
+    if index < 0 or (index + 1) * 24 > ds['size']:
+        raise ValueError(f'dynsym index {index} out of range')
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    entsize, count = struct.unpack_from('<HH', data, 58)
+    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
+        raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+    st = secs[sh_link]
     name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
-    end = data.find(b'\0', st['offset'] + name_off)
-    return data[st['offset'] + name_off:end].decode('ascii')
-
+    if name_off >= st['size']:
+        raise ValueError(f'dynsym name offset {name_off} outside string table')
+    start = st['offset'] + name_off
+    limit = st['offset'] + st['size']
+    end = data.find(b'\0', start, limit)
+    if end < 0:
+        raise ValueError('unterminated dynamic symbol name in string table')
+    return data[start:end].decode('utf-8')
 
 def slot_bindings(data):
     by_offset = relocations(data)

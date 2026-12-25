@@ -1,0 +1,213 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "flags": [
+  "--edition=2021",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Csymbol-mangling-version=v0",
+  "-Awarnings",
+  "-Clto=thin",
+  "-Ccodegen-units=256"
+ ],
+ "records": [
+  {
+   "start": 22325408,
+   "end": 22325751,
+   "bytes": 343,
+   "compiled_symbol": "_RNvNtCs26GiaAPYswP_4base5shell5s3_mv",
+   "target_body_sha256": "d315510a81621ebc9c019db17c446665b583b11a64730ae0b4bd9f256ed05181",
+   "source_body_sha256": "4ada8a32bf0b6806291dee613fba43407c325b78279dd3e846755ff6ccacd394",
+   "source_offset": 0,
+   "source_length": 343,
+   "raw_equal_bytes": 297,
+   "non_relocation_bytes": 295,
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs26GiaAPYswP_4base5shell11aws_profile"
+    },
+    {
+     "offset": 80,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "section"
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "section"
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "section"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMs0_NtCstUM2susAhN_5shlex5bytesNtB6_6Quoter4joinINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtBT_6copied6CopiedINtNtNtBX_5slice4iter4IterReEENCINvMs4_B8_NtB8_6Quoter4joinB1C_E0EECs26GiaAPYswP_4base"
+    },
+    {
+     "offset": 243,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "section"
+    },
+    {
+     "offset": 260,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCs26GiaAPYswP_4base11sleep_retry11sleep_retryuNCNvNtB4_5shell10wait_retry0EB4_"
+    },
+    {
+     "offset": 282,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 307,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXs_NtCscJkekj09Sg_6anyhow5errorNtB6_5ErrorINtNtCsgEmfK2I1SDS_4core7convert4FromNtCstUM2susAhN_5shlex10QuoteErrorE4fromCs26GiaAPYswP_4base"
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 339,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "operand_data": [
+    null,
+    null,
+    {
+     "bytes": "617773",
+     "relocations": []
+    },
+    {
+     "bytes": "7333",
+     "relocations": []
+    },
+    {
+     "bytes": "6d76",
+     "relocations": []
+    },
+    null,
+    {
+     "bytes": "7368656c6c3a3a776169745f7265747279",
+     "relocations": []
+    },
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "destinations": [
+    {
+     "offset": 35,
+     "destination": "0x64e1050",
+     "got": "0x154abf0",
+     "registered": "node115-foundation-api-secrets-aws-profile-154abf0"
+    },
+    {
+     "offset": 80,
+     "destination": "0x64df4a0",
+     "got": "0x635de30",
+     "registered": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 87,
+     "destination": "0x466e98",
+     "equal_data_bytes": 3
+    },
+    {
+     "offset": 108,
+     "destination": "0x466e9b",
+     "equal_data_bytes": 2
+    },
+    {
+     "offset": 129,
+     "destination": "0x466e9d",
+     "equal_data_bytes": 2
+    },
+    {
+     "offset": 196,
+     "destination": "0x15b0450",
+     "registered": "node115-i3927-startup-join-15b0450"
+    },
+    {
+     "offset": 243,
+     "destination": "0x466ae3",
+     "equal_data_bytes": 17
+    },
+    {
+     "offset": 260,
+     "destination": "0x1561970",
+     "registered": "node115-foundation-sleep-retry-1561970"
+    },
+    {
+     "offset": 282,
+     "destination": "0x64df4a0",
+     "got": "0x635de30",
+     "registered": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 307,
+     "destination": "0x14cca10",
+     "registered": "node115-vendored-crates-storage-restore-copy-14cca10"
+    },
+    {
+     "offset": 331,
+     "destination": "0x64df4a0",
+     "got": "0x635de30",
+     "registered": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 339,
+     "destination": "0x63f0a50",
+     "registered": null
+    }
+   ]
+  }
+ ],
+ "total": {
+  "windows": 1,
+  "bytes": 343,
+  "relocations": 12
+ }
+}

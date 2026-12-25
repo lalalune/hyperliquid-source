@@ -16,6 +16,7 @@ pub mod callers;
 pub mod checks;
 mod class_transfer;
 pub mod classifier;
+pub mod deployer_oracle;
 pub mod digest_vote;
 pub mod dispatch;
 pub mod evm_pending;

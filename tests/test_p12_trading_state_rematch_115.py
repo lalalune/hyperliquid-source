@@ -50,6 +50,11 @@ class TradingStateRematch(unittest.TestCase):
                                  self.image.body(w['start']))
                 self.assertFalse(w.get('relocations'))
                 w = prior
+            while w['source']['path'] != packet.REL + '/bodies.bin' and 'prior_candidate' in w:
+                nxt = w['prior_candidate']
+                for key in ('id', 'component', 'start', 'end', 'target_body_sha256'):
+                    self.assertEqual(w[key], nxt[key])
+                w = nxt
             self.assertEqual(w['source']['path'], packet.REL + '/bodies.bin')
             self.assertEqual(w['source']['offset'], records[w['start']]['source_offset'])
             self.assertEqual(w['source']['body_sha256'], records[w['start']]['source_body_sha256'])
