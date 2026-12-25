@@ -84,8 +84,8 @@ set maps is the `decided` of the crate, and the crate keeps exactly the rows tha
 
 - That `0x53758a0` returns nothing for an undecided deposit comes from reading it. A deposit in `dvp` is always decided,
   so no row shows it.
-- `hl-node` does not call `settle_deposits` yet. #115 does so between two stage marks of begin block (`0x54b3e09`) and
-  lowers a counter of the user table at exchange `+0x14d8`, which `hl-node` does not hold. Until then `dvp` only grows.
+- `hl-node` calls `settle_deposits` since RE-011-i3917-bridge-settle-in-begin-block, which also names the counter of the
+  user table at exchange `+0x14d8` that #115 lowers there (`0x54b3e09`).
 - #115's start value of `dvpd` is not known. The crate starts with 0.
 - The steps go through the crate, not through signed blocks of `hl-node`.
 - No progress gate changes.

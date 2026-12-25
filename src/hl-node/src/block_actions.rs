@@ -36,7 +36,7 @@ use action_dispatch::builder_approval::{self, Status};
 use action_dispatch::display_name_state::{self, Status as NameStatus};
 use action_dispatch::{referral_code, set_referrer};
 use action_dispatch::selection::DispatchError;
-use bridge::{Bridge2State, canonical_bridge2_address};
+use bridge::{Bridge2State, BridgeStatsContext, BridgeTime, canonical_bridge2_address};
 use chrono::{DateTime, Datelike, Timelike};
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use dex_registry::registry::Pdi;
@@ -217,6 +217,15 @@ impl ReplayLedger {
     /// charged, five times over when expired (RE-012-i11361-action-usage-charge).
     pub(crate) fn charged(&self, user: &Address) -> u64 {
         self.usage.get(user).map_or(0, |usage| usage.weight)
+    }
+}
+
+/// The statistics of deposits (`0x5aff7c0`) look a voter up in the same map,
+/// Exchange `+0x968`, and lower the word at `+0x10` of its 0x60-byte entry.
+/// That is row `+0x08`, the charged weight.
+impl BridgeStatsContext for ReplayLedger {
+    fn validator_counter_mut(&mut self, signer: &Address) -> Option<&mut u64> {
+        self.usage.get_mut(signer).map(|usage| &mut usage.weight)
     }
 }
 
@@ -662,7 +671,7 @@ impl Plan {
         ledgers.replay.time_ms = previous_ms.max(self.time_ms);
         let clock = clock(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         let now = staking_time(ledgers.replay.time_ms).expect("block times are checked in `plan`");
-        let new_bucket = begin_block(ledgers, previous_ms, self.time_ms, now, |l1| l1.begin_block(round, self.chain, clock));
+        let new_bucket = begin_block(ledgers, previous_ms, self.time_ms, (now, clock), |l1| l1.begin_block(round, self.chain, clock));
         // Without a period, each block begins one for trades.
         let due = match &mut ledgers.perps.trading {
             Some(trading) if new_bucket || ledgers.begin_block.bucket_millis == 0 => {
@@ -922,7 +931,7 @@ fn begin_block(
     ledgers: &mut Ledgers,
     previous_ms: u64,
     time_ms: u64,
-    now: JailingTime,
+    (now, clock): (JailingTime, BlockClock),
     publish: impl FnOnce(&mut L1Validators) -> Option<u64>,
 ) -> bool {
     let guard = &mut ledgers.begin_block;
@@ -947,6 +956,11 @@ fn begin_block(
     // `0x54bcae1`, which comes after the payouts, also if there are none.
     ledgers.validators.prune_jail_votes(now);
     ledgers.validators.prune_jail_times(now);
+    // `0x54c03d3`: near the end, and on every path to the return. Nothing else
+    // in this function reads what it changes.
+    let Ledgers { bridge, l1_validators, replay, .. } = &mut *ledgers;
+    let at = BridgeTime::new(clock.date, clock.seconds, clock.nanos);
+    bridge.settle_deposits(&l1_validators.members, replay, at);
     let Some(token) = native_token(&ledgers.spot) else {
         return true;
     };
@@ -3431,5 +3445,68 @@ mod tests {
         assert_eq!(at(&mut ledgers, START + 110_000, vec![]), []);
         assert_eq!(ledgers.l1_validators.store.as_ref().unwrap().next_epoch, 193);
         assert_eq!(rounds(&ledgers), [(191, bridge::SignatureRound::default()), (192, signed)].into());
+    }
+
+    /// `RE-011-i3917-bridge-settle-in-begin-block`: `0x54c0390` to the return of `0x5aff7c0`, on
+    /// the state that the vote handlers of #115 left. The row is that of member 34.
+    #[test]
+    fn a_begin_block_settles_deposits_as_115_does() {
+        use bridge::{DepositElectorate, DepositVotePayload, DepositVoter, EthEventId, Node115BridgeEvent};
+        use bridge::{ValidatorSetSnapshot, ValidatorStake};
+        const ORACLE: &str =
+            include_str!("../../../research/work-items/RE-011-i3917-bridge-settle-in-begin-block/oracle.tsv");
+        /// 2025-12-19T23:59:59.750Z, when the deposit finishes.
+        const FINISHED: u64 = 1_766_188_799_750;
+        let member = |n: u8| [n; 20];
+        let (mut rows, mut lowered) = (0, 0);
+        for line in ORACLE.lines().skip(1) {
+            let cells: Vec<_> = line.split('\t').collect();
+            let [role, delay, after, weight, queued, votes, counted, left] = cells[..] else { panic!("{line}") };
+            let mut ledgers = with_owner();
+            ledgers.begin_block.bucket_millis = 1;
+            ledgers.l1_validators.members = [33, 34, 35].map(member).into();
+            ledgers.bridge.dvpd = delay.parse().unwrap();
+            let charged = weight.parse().ok();
+            if let Some(weight) = charged {
+                let last_charge = None;
+                ledgers.replay.usage.insert(member(34), ExpiryUsage { weight, last_charge });
+            }
+            let stake = |n| ValidatorStake { key: [n; 32], hot_address: [n; 20], cold_address: [n; 20], power: 100 };
+            let set = ValidatorSetSnapshot { epoch: 7, validators: [1, 2, 3].map(stake).into() };
+            let (by, of) = (|n: u8| DepositVoter::Validator([n; 20]), |n| DepositVoter::Member(member(n)));
+            let voters = match role {
+                "voted" | "left" => vec![of(34), of(33), by(1), by(2), by(3)],
+                "missed" => vec![of(35), of(33), by(1), by(2), by(3)],
+                "open" => vec![of(34), by(1)],
+                other => panic!("{other}"),
+            };
+            let id = EthEventId {
+                block_number: 100,
+                t: 5,
+                event_type: Node115BridgeEvent::Deposit,
+                log_index: 0,
+                tx_hash: [0x44; 32],
+            };
+            let time = clock(FINISHED).unwrap();
+            let time = BridgeTime::new(time.date, time.seconds, time.nanos);
+            for voter in voters {
+                let electorate = DepositElectorate { validators: &set, members: &ledgers.l1_validators.members };
+                let paid = DepositVotePayload { user: USER, usd: 6_000_000 };
+                ledgers.bridge.vote_eth_deposit(voter, &id, &paid, time, electorate).unwrap();
+            }
+            if role == "left" {
+                ledgers.l1_validators.members.remove(&member(34));
+            }
+            assert_eq!(at(&mut ledgers, FINISHED + after.parse::<u64>().unwrap(), vec![]), []);
+            let state = &ledgers.bridge;
+            assert_eq!(state.dvp.len().to_string(), queued, "{line}");
+            assert_eq!(state.eth_id_to_deposit_votes.entries.len().to_string(), votes, "{line}");
+            assert_eq!(state.dvs.iter().count().to_string(), counted, "{line}");
+            let row = ledgers.replay.usage.get(&member(34)).map(|row| row.weight);
+            assert_eq!(row.map_or("-".into(), |weight| weight.to_string()), left, "{line}");
+            rows += 1;
+            lowered += u32::from(row != charged);
+        }
+        assert_eq!((rows, lowered), (160, 36));
     }
 }

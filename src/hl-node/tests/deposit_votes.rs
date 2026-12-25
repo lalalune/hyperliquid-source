@@ -3,6 +3,7 @@
 //! `0x44d7b10` does.
 
 use std::num::NonZeroU64;
+use std::sync::{Arc, RwLock};
 
 use action_wire::Address;
 use action_wire::eip712::ChainSelector;
@@ -14,6 +15,7 @@ use exchange::perp_trade_limits::TradeTier;
 use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
 use hl_node::engine::{NodeBlock, NodeEngine, format_hex_20};
+use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
 use hl_node::l1_validators::{Profile, ValidatorStore};
 use hl_node::perp_ledger::PerpMarket;
 use node115_consensus::verification_primitives;
@@ -166,9 +168,13 @@ fn a_quorum_of_validators_credits_a_deposit() {
     // A late vote for the same deposit counts for nothing, and another amount is refused.
     let mut engine = dir.restart(engine);
     let other = vote(USER, 7_000_001, 100);
-    engine.l1_validators_mut().store = Some(store(&[(signer(&other, NOW), 1), (signer(&body, NOW + 4), 1)]));
+    let late = [signer(&other, NOW), signer(&body, NOW + 4), signer(&body, NOW + 5)];
+    engine.l1_validators_mut().store = Some(store(&late.map(|signer| (signer, 1))));
+    engine.bridge2_state_mut().dvpd = 86_401.0;
     run(&mut engine, &[], NOW + DAY).unwrap();
     assert_eq!(run(&mut engine, &[(&other, NOW), by(4)], NOW + DAY).unwrap(), [rejected(0x2e), APPLIED]);
+    // The next begin block settles the deposit. Nobody has reported it then, so its own vote is refused too.
+    assert_eq!(run(&mut engine, &[by(5)], NOW + DAY + 1_000).unwrap(), [rejected(0x2e)]);
     assert_eq!(balance(&mut engine, USER), Some(7_000_000));
 }
 
@@ -273,6 +279,70 @@ fn a_later_snapshot_does_not_vote() {
     let validators = engine.l1_validators().store.as_ref().unwrap();
     assert_eq!((validators.history.len(), validators.selected_epoch, validators.next_epoch), (2, 1, 3));
     assert_eq!(balance(&mut engine, USER), Some(5_000_000));
+}
+
+/// What `userRateLimit` says that the user has used.
+fn charged(dir: &Dir, user: Address) -> u64 {
+    let config = HttpServerConfig { bind_addr: ([127, 0, 0, 1], 0).into(), serve_info: true, serve_evm_rpc: false };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(dir.open())), config).unwrap();
+    let body = format!(r#"{{"type":"userRateLimit","user":"{}"}}"#, format_hex_20(&user));
+    let reply = http_post(server.local_addr(), "/info", &body).unwrap().body;
+    server.stop();
+    let used = reply.split("\"nRequestsUsed\":").nth(1).unwrap();
+    used.split(',').next().unwrap().parse().unwrap()
+}
+
+/// `0x54c03d3` in the begin-block work: when `dvpd` seconds have passed since a deposit finished,
+/// its votes go, each member gets its count, and each member that voted gets back two units of the
+/// weight that its actions were charged.
+#[test]
+fn a_later_begin_block_settles_a_deposit() {
+    let dir = Dir::new("settled");
+    let mut engine = dir.start();
+    let body = vote(USER, 5_000_000, 100);
+    let votes = [member_vote(USER, 5_000_000, 100), member_vote(USER, 5_000_000, 101), member_vote(USER, 5_000_000, 102)];
+    // The three votes of one key would need one nonce, so each has its own key and account.
+    let [voter, second, third] = votes.each_ref().map(|vote| signer(vote, NOW));
+    let idle = [0x77; 20];
+    let gone = [0x78; 20];
+    for user in [voter, second, third] {
+        engine.perps_mut().balances.insert(user, 0);
+    }
+    engine.l1_validators_mut().members = [voter, second, third, idle].into();
+    engine.l1_validators_mut().store = Some(store(&[(signer(&body, NOW), 1), ([1; 20], 0), ([2; 20], 0)]));
+    let mut bridge = engine.bridge2_state_mut();
+    (bridge.eth_id_to_deposit_votes.member_fraction, bridge.dvpd) = (0.2, 1.5);
+    bridge.dvs.insert(gone, Default::default());
+    drop(bridge);
+
+    assert_eq!(run(&mut engine, &[(&votes[0], NOW), (&body, NOW)], NOW).unwrap(), [APPLIED, APPLIED]);
+    assert_eq!(balance(&mut engine, USER), Some(5_000_000));
+    // The begin block of the vote dropped the address that is no member.
+    let state = engine.bridge2_state();
+    assert_eq!((state.dvp.len(), state.dvs.len(), state.lfd), (1, 0, None));
+    assert_eq!(state.eth_id_to_deposit_votes.entries.len(), 1);
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    assert_eq!(charged(&dir, voter), 1);
+
+    // One second is too early. The bucket of the third second is the next one after 1.5 s.
+    let mut engine = dir.open();
+    run(&mut engine, &[], NOW + 1_499).unwrap();
+    assert_eq!(engine.bridge2_state().dvp.len(), 1);
+    run(&mut engine, &[], NOW + 1_999).unwrap();
+    assert_eq!(engine.bridge2_state().dvp.len(), 1, "still the period of 1 s");
+    run(&mut engine, &[], NOW + 2_000).unwrap();
+    let state = engine.bridge2_state();
+    assert!(state.dvp.is_empty() && state.eth_id_to_deposit_votes.entries.is_empty());
+    let finished = state.lfd.expect("the time of the deposit");
+    assert_eq!((finished.secs, finished.nanos), (0, 0));
+    let counts: Vec<_> = state.dvs.iter().map(|(who, row)| (*who, row.nv, row.ne, row.ms)).collect();
+    let mut expected = [(voter, 1, 1, None), (second, 0, 1, Some(finished)), (third, 0, 1, Some(finished)), (idle, 0, 1, Some(finished))];
+    expected.sort();
+    assert_eq!(counts, expected);
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    assert_eq!(charged(&dir, voter), 0, "2 off 1 stops at 0");
 }
 
 fn finalized(usd: u64, hash: u8) -> Vec<u8> {
