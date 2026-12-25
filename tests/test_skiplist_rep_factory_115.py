@@ -398,7 +398,53 @@ def test_respelled_field_keys():
     check(len(allocator.calls) == 1,
           "exact allocator records its call")
 
+def test_factory_order_around_arena_calls():
+    # The second arena call (0x60636d1) runs before the zero loop
+    # (0x6063710) and after the load of factory+0x20 (0x6063662).
+    mem = m.Memory()
+    factory = mem.alloc(0x28)
+    mem.write_qword(factory + 0x20, 0x1111)
+    seen = []
+
+    class Arena(m.ArenaAllocator):
+        def allocate_aligned(self, arena, size):
+            if self.calls:
+                first = self.calls[0][3]
+                seen.append((mem.read_u32(first + 0x58),
+                             mem.read_qword(first)))
+            else:
+                mem.write_qword(factory + 0x20, 0x2222)
+            addr = super().allocate_aligned(arena, size)
+            for i in range(0, size, 8):
+                mem.write_qword(addr + i, 0xDEAD)
+            return addr
+
+    arena = Arena(mem)
+    product = m.skiplist_rep_factory(mem, factory, 0x5000, 0x6000, 0, arena)
+    # Plain asserts: the packet's verify.py pins this file's check count.
+    assert seen == [(12, 0xDEAD)], \
+        "first block still holds 12 at the second arena call"
+    first = arena.calls[0][3]
+    assert all(mem.read_qword(first + i * 8) == 0 for i in range(12)), \
+        "all 12 qwords are zero on return"
+    assert mem.read_qword(product + 0x50) == 0x1111, \
+        "record a is loaded before the arena calls"
+
+
+def test_vector_free_size_wraps():
+    # 0x5f10590..0x5f10598: cap - begin in a 64-bit register.
+    mem = m.Memory()
+    holder = mem.alloc(m.HOLDER_SIZE)
+    mem.write_qword(holder + 0x08, 0x3000)
+    mem.write_qword(holder + 0x10, 0x3000)
+    mem.write_qword(holder + 0x18, 0x2FF0)
+    assert m.destroy_holder(mem, holder) == [(0x3000, (1 << 64) - 0x10)], \
+        "vector free size wraps at 64 bits"
+
+
 def main():
+    test_factory_order_around_arena_calls()
+    test_vector_free_size_wraps()
     test_huge_align()
     test_shard_bits_and_block_size()
     test_arena_init()
