@@ -620,6 +620,31 @@ so it now moves to staking too. The row of SignatureTrackerName in `type-owners.
 `VoteGlobalAction` (`l1/src/action/vote_global.rs`), and l1 cannot hold a type of the node crate. See
 [RE-001-node115-unit-enum-type-ties](../RE-001-node115-unit-enum-type-ties/README.md).
 
+2026-12-25 (issue #11362), first batch of rule 1 (*Dependency tag on derived code* above): **232 windows (848,481 B) lose their `vendored-crates` tag** and
+belong to the owner of their type. It is every tagged window of the registry whose own code names a type with basis `file`, except three (below).
+Each function loads the length error of exactly one type, and a panic Location names the source file of that type.
+[tag_moves.py](tag_moves.py) derives [tag-moves.tsv](tag-moves.tsv) (extent, digest, text, file, old and new owner) and checks it; callers are not used.
+
+| Source file | Windows | Bytes | Before | Now |
+| --- | ---: | ---: | --- | --- |
+| `l1/src/action/vote_global.rs` | 189 | 540,639 | foundation 134, action-wire 55 | action-wire |
+| `l1/src/action/user_outcome.rs` | 8 | 28,289 | action-wire | action-wire |
+| `l1/src/action/withdraw3.rs`, `vault_transfer.rs` | 10 | 53,836 | foundation | action-wire |
+| `l1/src/clearinghouse/oracle/`, `spot_clearinghouse.rs` | 8 | 111,419 | risk | risk |
+| `l1/src/raw_signature_tracker.rs`, `hyperliquidity.rs` | 8 | 35,834 | l1-shared | l1-shared |
+| `l1/src/spot_meta.rs` | 1 | 30,958 | assets | assets |
+| `l1/src/abci/hash_signature_tracker.rs` | 2 | 19,266 | foundation | abci |
+| `l1/src/staking.rs` | 2 | 17,312 | staking | staking |
+| `node/src/gossip_config.rs` | 1 | 8,702 | foundation | node-runtime |
+| `base/src/time.rs` | 3 | 2,226 | foundation | foundation |
+
+- No window is added and no comparison result changes. The bytes move from dependency credit to first-party credit, 451,666 of them out of foundation.
+- **Three windows that the rule also selects keep their tag**, because another packet reviewed them one by one: `0x17785d0` (`StaticConfig`, tagged on
+  purpose by the constants list) and the `RawSignatureTracker` decoders `0x1e68620` and `0x1f89dd0`. RE-001-node115-foundation-serde-dependency-tags
+  tagged those two with 62 others on 2026-12-23, because "the tag follows the symbol" of a library generic. That is the opposite of rule 1. The six
+  sibling decoders of `RawSignatureTracker` are untagged here, so one of the two rules has to give way; the maintainer decides which.
+- Of the 1,442 windows in `proposed-moves.tsv`, the remaining ones rest on the bases `payload`, `reviewed`, `payload-part`, `split`, `pattern` and `layer`.
+
 `moved-windows.tsv` lists every window this packet moved with its old component, dependency tag and label. Packets built before a move select their
 inputs by component. `moved.py` `restore()` gives them the registry as they saw it, so their replays still reproduce. These scripts and tests call it:
 `RE-001-i3925-vaults-relocations`, `RE-004-node115-assets-mapped-inventory`, `RE-006-i3915-orderbook-relocations-wave1`, `RE-007-i3916-risk-relocations`,
