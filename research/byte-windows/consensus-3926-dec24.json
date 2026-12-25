@@ -33,7 +33,9 @@
     "research/work-items/RE-008-node115-c3926-epoch-signers/records.json": "3322ce7f61d07b98f898af9e2f3bcba34a1b0502a73aa0f6386d6b032b7b77e4",
     "research/work-items/RE-008-node115-c3926-epoch-signers/rebuilt.hex": "d3c41d7045c8e6d28b3d9549b5860498a81472cd03e93b807419c1680dfe28da",
     "research/work-items/RE-008-node115-c3926-execution-snapshot/records.json": "357c1da82d2c49924577808f55deb8a930aa2b79413c12d4dbb7714aae5b6eac",
-    "research/work-items/RE-008-node115-c3926-execution-snapshot/rebuilt.hex": "3dd4e3814daa809a1cdc365b56c7ed338ede4e09104d982e6db187544f0023ec"
+    "research/work-items/RE-008-node115-c3926-execution-snapshot/rebuilt.hex": "3dd4e3814daa809a1cdc365b56c7ed338ede4e09104d982e6db187544f0023ec",
+    "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/records.json": "9ef0c4c61b1df9b5ca87e7a0643e5d9d4a788e4f8bda886c241f117af93b5b84",
+    "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/rebuilt.hex": "320ab65a404752d777c5ed648d9afc7c007fae2e4b7ebaa86f77fe35ed577cb6"
   },
   "schema_version": 1,
   "windows": [
@@ -1134,6 +1136,33 @@
         "target": "node115",
         "target_body_sha256": "438ec0820bae14a6139b4c8d1f66fee8e50e20e418ad86151ad8ec8bb70e8ef1"
       }
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 81787257,
+      "evidence": "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/records.json",
+      "id": "node115-c3926-execution-publisher-snapshot-4dfe6d0",
+      "label": "Execution state publisher with its snapshot inlined (0x4dfe6d0)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "cdcce50c129a3037b9b29f058d2132c73b77bdaf9e0fad848250b47ae775a642",
+        "encoding": "hex",
+        "length": 4777,
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 81782480,
+      "target": "node115",
+      "target_body_sha256": "a1f1c9176b1b7ce655cb6b60027056894dfa0ffd68114b619273450c19132ec7"
     }
   ]
 }
