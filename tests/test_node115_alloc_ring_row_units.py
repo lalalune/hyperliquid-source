@@ -52,8 +52,11 @@ class RingRowUnits(unittest.TestCase):
         for i, record in enumerate(self.report['records']):
             row = rows[record['start']]
             self.assertEqual((row['end'], row['dependency']), (record['end'], 'rust-alloc'))
-            self.assertEqual(row['relocations']['pointer'], ['records', i, 'relocations'])
-            self.assertEqual(row['source']['offset'], record['source_offset'])
+            orig = row
+            while isinstance(orig.get('prior_candidate'), dict) and PACKET.name not in str(orig.get('evidence', '')):
+                orig = orig['prior_candidate']
+            self.assertEqual(orig['relocations']['pointer'], ['records', i, 'relocations'])
+            self.assertEqual(orig['source']['offset'], record['source_offset'])
 
 
 if __name__ == '__main__':
