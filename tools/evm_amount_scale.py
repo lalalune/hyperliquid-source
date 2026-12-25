@@ -668,8 +668,10 @@ class Machine:
         self.pc = dest
 
     def i_ret(self, ops):
+        # C2 imm16 also releases imm16 argument bytes after popping
+        # the return address; plain C3 carries no operand.
         self.pc = self.load(self.regs[RSP], 8)
-        self.regs[RSP] += 8
+        self.regs[RSP] += 8 + (ops[0][1] if ops else 0)
 
     # SSE moves
 
