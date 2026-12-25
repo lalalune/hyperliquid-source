@@ -111,7 +111,9 @@ class VaultsBinaryInventory115Test(unittest.TestCase):
 
             for stored, want in (([0xA1, ord("n"), ord("s"), ord("x")], {"n"}),
                                  ([0xA1, ord("n"), 0xA1, ord("s")], {"n", "s"}),
-                                 ([0xA1, 0xA1, ord("n"), ord("s")], {"n", "s"})):
+                                 ([0xA1, 0xA1, ord("n"), ord("s")], {"n", "s"}),
+                                 ([0xA1, ord("1"), ord("n")], set()),
+                                 ([0xA1, 0x00, ord("n")], set())):
                 bodykeys.decode = lambda b, a, stored=stored: [store(byte) for byte in stored]
                 self.assertEqual(bodykeys.written(None, 0), want, stored)
         finally:
