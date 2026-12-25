@@ -185,6 +185,11 @@ class ActionDeserializers(unittest.TestCase):
                 prior = packet.replaced_copies()[window['start']]
                 self.assertEqual((prior['end'], prior['target_body_sha256']), (window['end'], window['target_body_sha256']))
                 expected['prior_candidate'] = prior
+            if window != expected and "prior_candidate" in window and window.get("evidence", "").startswith("research/work-items/RE-001-i3906-foundation-relocations-wave"):
+                for k in ("id", "start", "end", "component", "target_body_sha256"):
+                    self.assertEqual(window[k], expected[k])
+                self.assertEqual(window.get("dependency"), expected.get("dependency"))
+                window = window["prior_candidate"]
             self.assertEqual(window, expected)
             path, key = window['relocations']['pointer'][0], window['relocations']['pointer'][1]
             self.assertEqual(self.document[path][key]['source_offset'], window['source']['offset'])

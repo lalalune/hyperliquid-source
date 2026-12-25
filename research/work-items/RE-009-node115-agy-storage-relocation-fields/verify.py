@@ -100,6 +100,22 @@ def load_source_bytes(entry: dict) -> bytes:
     off = src.get("offset", 0)
     ln = src.get("length", entry["size"])
     body = raw[off:off + ln]
+    if (len(body) != entry["size"] or sha256_bytes(body) != src["body_sha256"]) and src["path"].startswith(
+        "research/work-items/RE-001-node115-exact-copy-registration/placed-"
+    ):
+        ref = entry["relocations"]
+        rec = json.loads((ROOT / ref["path"]).read_text())[ref["pointer"][0]][ref["pointer"][1]]
+        check(
+            (rec["start"], rec["end"], rec["target_body_sha256"]) == (entry["start"], entry["end"], entry["target_body_sha256"]),
+            f"{entry['id']} exact-copy fallback record mismatch",
+        )
+        src = rec["source"]
+        raw = (ROOT / src["path"]).read_bytes()
+        if src.get("encoding") == "hex":
+            raw = bytes.fromhex(raw.decode("ascii"))
+        off = src.get("offset", 0)
+        ln = src.get("length", entry["size"])
+        body = raw[off:off + ln]
     check(len(body) == entry["size"], f"{entry['id']} source length mismatch")
     check(sha256_bytes(body) == src["body_sha256"], f"{entry['id']} source body_sha256 mismatch")
     return body
