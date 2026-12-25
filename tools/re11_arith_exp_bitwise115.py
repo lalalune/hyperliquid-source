@@ -823,6 +823,11 @@ class Machine:
                 self.flags_logic(res, size)
                 self.cf = bool((a >> (size - count)) & 1) if kind == 4 and count <= size else \
                     bool(((a if kind == 5 else signed) >> (count - 1)) & 1) if kind != 4 else False
+                self.of = (
+                    (bool(res >> (size - 1)) != self.cf if kind == 4
+                     else bool(a >> (size - 1)) if kind == 5 else False)
+                    if count == 1 else None
+                )
             self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)
