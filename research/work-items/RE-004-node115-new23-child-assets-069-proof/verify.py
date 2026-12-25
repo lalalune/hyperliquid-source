@@ -24,7 +24,7 @@ frames = CallFrameInfo(io.BytesIO(eh.data()), eh.data_size, eh["sh_addr"],
 md = Cs(CS_ARCH_X86, CS_MODE_64)
 md.detail = True
 outer, wrap, seq, peer, child, key = 0x22e6790, 0x2d56030, 0x2216e70, 0x2758bb0, 0x2759150, 0x2296160
-owners = {outer:"abci", wrap:"abci", seq:"foundation", peer:"assets", child:"assets", key:"foundation"}
+owners = {outer:"risk", wrap:"risk", seq:"foundation", peer:"assets", child:"assets", key:"foundation"}
 owners.update({a:"foundation" for a in (0x2293c30,0x25e9c70,0x25e9f10,0x25e8750,0x2385d50)})
 rows = {r["start"]: r for r in json.loads(Path("research/catalogue/byte-coverage.json").read_bytes())["windows"]
         if r["start"] in owners}

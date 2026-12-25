@@ -695,7 +695,7 @@ pub(crate) fn handle_info_request(
     if refused_writers::refused(request, eng.chain(), eng.perps(), eng.deployment()) {
         return (HTTP_STATUS_INTERNAL_ERROR, "Internal Server Error", "null".to_string());
     }
-    if let Some(json) = refused_writers::json(request) {
+    if let Some(json) = refused_writers::json(request, eng.deployment()) {
         return (200, "OK", json);
     }
 
@@ -976,7 +976,7 @@ pub(crate) fn handle_info_request(
             }
         }
         // See RE-015-i3921-web-data-state-115. A request without a user has no reply.
-        InfoRequest::WebData2 { user: Some(User(user)) } if has_builtin_main_meta(eng.perps()) && !has_deployed => {
+        InfoRequest::WebData2 { user: Some(User(user)) } if has_builtin_main_meta(eng.perps()) => {
             match web_data::web_data2(&eng, user) {
                 Ok(json) => json,
                 Err(reason) => return unanswered(wire_name, &reason),
