@@ -1,0 +1,58 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Registration of a spot pair (0x55c4cc0, 0x55c5530)",
+  "issues": "#3908, #3929",
+  "notes": "Registration of a spot pair by a deploy action, for the two state layouts of the node (0x55c4cc0: record kind at +0xb9a, books at +0x3ad8; 0x55c5530: +0x170a and +0x4648). In order:\n\n1. The base token (first of the two token numbers) is looked up in the token table (rows of 0x158 bytes; length at +0xb8 of the state). If it already has a pair (its pair list at row +0x50 is not empty), the admission 0x55ba3c0 is asked for a cost, with the open auction (tag at +0x3a80 / +0x45f0, 2 = none). Otherwise the deployer of the token (tag at row +0x142, 20 bytes behind it) must be the user; for an active validator (0x36c8430) or the zero address it must be absent. Else error 0xef.\n2. The pair is registered (0x3c484f0) with the time of the block. The price gets as many decimals as the wei decimals of the quote token (row +0x49) less the size decimals of the base token (row +0x48), checked for underflow (panic location spot_meta.rs:1055:9).\n3. The decimal price becomes integer units (0x421e9d0, rounding mode 1). On an error or zero units the pair is taken out of both tables again and the error is 0x152.\n4. The book of the pair is made (0x591e620).\n5. With an admission: the transaction hash is built (0x421dc00, zero without a context), the cost is held (0x3bf4b00; error 0x18f when the balance is too small), the price paid is written into the auction unless the admission was reserved, the balance is changed (0x3bfa910), the cost is added to the fees of the token (0x4dc0cd0, 0x4da6840; an overflow is reported and saturates), and an event with the token name and the amount in units of the token is recorded (0x3fbb2a0 / 0x51fb310).\n\n**Observed**: offsets, sizes, constants, error tags, order of the steps, call targets. **Inferred**: all names, among them \"admission\", \"reserved\" and \"auction\", and the meaning of the event; only the event variant that is built here has fields, the others are stand-ins of the right size.\n\n**What the code showed**: the last step is a function of its own that takes the `Option` of the admission; the user, the time and the token pair are passed by value; the price check takes the whole `Result` (its slot lives while the error 0x152 is built); the sum of the fees is `*fee = *fee + cost`, not `+=`.\n\n**Build devices**: size tests in small helpers that vanish once the types are known (macro `fat`) keep rustc's MIR inliner away from them; one direct caller per function, so that the function stays private; `#[inline(never)]` on the callees, whose bodies are stand-ins that may unwind. The library crate has 16 codegen units; 4 gave the same bytes, 1 and 2 did not in the search harness."
+ },
+ "bindings": {
+  "^_ZN2l15state5admit17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x55ba3c0",
+  "^_ZN2l15state10Validators9is_active17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x36c8430",
+  "^_ZN2l19spot_meta8SpotMeta8register17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c484f0",
+  "^_ZN2l14qtys2Px8to_units17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x421e9d0",
+  "^_ZN4core3ptr37drop_in_place\\$LT\\$l1\\.\\.err\\.\\.L1Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5630000",
+  "^_ZN2l15state8add_book17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x591e620",
+  "^_ZN2l15state10event_hash17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x421dc00",
+  "^_ZN2l15state6Ledger4hold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3bf4b00",
+  "^_ZN2l15state6Ledger5apply17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3bfa910",
+  "^_ZN2l15state4Fees5entry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4dc0cd0",
+  "^_ZN2l15state5Entry10or_default17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4da6840",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN2l15state10token_name17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x421b2e0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_ZN2l14qtys14overflow_event17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x55c4cc0",
+   "build": "main-u16",
+   "symbol": "^_ZN2l18register10register_a17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "Spot pair registration, state with the record kind at +0xb9a: admission or deployer check, pair and book, cost, event",
+   "bindings": {
+    "^_ZN2l15state4Sink4send17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3fbb2a0"
+   }
+  },
+  {
+   "address": "0x55c5530",
+   "build": "main-u16",
+   "symbol": "^_ZN2l18register10register_b17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "Spot pair registration, state with the record kind at +0x170a: admission or deployer check, pair and book, cost, event",
+   "bindings": {
+    "^_ZN2l15state4Sink4send17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x51fb310"
+   }
+  }
+ ]
+}

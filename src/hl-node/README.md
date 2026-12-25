@@ -42,6 +42,18 @@ Release profile sets `overflow-checks = true` per `RE-002-node115-private-forks-
 - **EVM blocks (`evm_blocks.rs`)**: An executed block has the header, the roots and the hash that #115 seals, and the block and transaction replies have [all fields of #115](../../research/work-items/RE-012-i11361-block-seal/README.md). Senders are not checked against the signatures, and a caller may give none. Blocks of older checkpoints keep their local hashes.
 - **Loopback TCP Peer Sync (`peer_loopback.rs`)**: Synchronizes `GossipRpc` (`Peers`, `Status`, `ClientBlocks`), `AbciStream` greeting handshake, and `EvmKvs` batches over real `127.0.0.1` TCP sockets (`node-runtime` + `net-utils` + `bincode-fork`), converging follower and seed engines to byte-identical 32-byte BLAKE3 ABCI state roots.
 
+### Return checks on loopback streams
+
+For a local node serving signed blocks, the [inferred stream check](../../research/work-items/RE-012-peer-ingress/periodic.md)
+uses the listener's IP for both return connections. A successful greeting
+adds a connection to the peer list. The first successful ten-second
+recheck sets its verified flag. This flag describes connectivity and
+confers no validator authority. A failed recheck closes that stream.
+The connection writer records the first success under
+`node_logs/gossip_connections` in the normal `data` directory. With a
+custom directory whose name differs from `data`, the writer uses
+`data/node_logs/gossip_connections` inside that directory.
+
 ## Reading peer traffic with the source build
 
 The [RE-012 observer](../../research/work-items/RE-012-peer-ingress/README.md)

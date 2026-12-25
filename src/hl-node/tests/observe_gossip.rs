@@ -704,10 +704,11 @@ fn the_reconstructed_listener_admits_an_observer_and_delivers_a_client() {
     let cluster = cluster();
     let source = genesis("observe-source", &cluster);
     let engine = Arc::new(RwLock::new(source.open()));
-    // The kernel chooses 127.0.0.1 for the server's return connections.
-    let relay = hl_node::loopback_sync::serve(Ipv4Addr::LOCALHOST, &engine).unwrap();
+    // Use a distinct listener address. A return dial from the kernel's
+    // default loopback address would be an unselected source.
+    let relay = hl_node::loopback_sync::serve(ip(8), &engine).unwrap();
     let observer = Dir::new("observe-real");
-    configure(&observer, Ipv4Addr::LOCALHOST, false);
+    configure(&observer, ip(8), false);
     let mut child = node(&observer)
         .args(["1", "--gossip-bind", &ip(7).to_string()])
         .spawn()
@@ -722,6 +723,7 @@ fn the_reconstructed_listener_admits_an_observer_and_delivers_a_client() {
         );
     }
     assert!(trace.contains("answered Peers callback on 4002"), "{trace}");
+    println!("selected non-default listener answered both return checks");
     let (clients, _) = cluster.build_qc_chain(
         cluster.genesis_qc(),
         vec![vec![b"one".to_vec()], vec![]],
@@ -739,6 +741,85 @@ fn the_reconstructed_listener_admits_an_observer_and_delivers_a_client() {
     assert_eq!(observed[0]["round"], 1);
     assert_eq!(observed[0]["trailing_bytes"], 0);
     assert!(!observer.0.join("data").exists());
+}
+
+// #115 0x4fac710, 0x2ad42b3, 0x4fac629, 0x4fb52e0. Initial membership
+// is distinct from the bit published by the first periodic verification.
+#[cfg(target_os = "linux")]
+#[test]
+fn periodic_checks_publish_the_peer_flag_then_release_a_failed_stream() {
+    use bincode_fork::{encode_to_vec, standard};
+    use net_utils::{GossipRpcResponse, PeerEntry};
+    use node_processes::{cluster, dial, exchange, genesis, ip};
+    use std::sync::{Arc, RwLock};
+
+    let source = genesis("return-checks", &cluster());
+    let engine = Arc::new(RwLock::new(source.open()));
+    let _relay = hl_node::loopback_sync::serve(ip(34), &engine).unwrap();
+    let rpc = TcpListener::bind((ip(35), 4002)).unwrap();
+    let gossip = TcpListener::bind((ip(35), 4001)).unwrap();
+    let mut stream = dial(Some(35), 34, 4001);
+    stream
+        .write_all(&wire("sync/greeting-0", "dialer"))
+        .unwrap();
+    let check = || {
+        let mut request = accept(&rpc);
+        assert_eq!(request.peer_addr().unwrap().ip(), ip(34));
+        assert_eq!(read_frame(&mut request), frame(&[1]));
+        request.write_all(&frame(&[1, 0])).unwrap();
+        let mut connection = accept(&gossip);
+        assert_eq!(connection.peer_addr().unwrap().ip(), ip(34));
+        assert_eq!(connection.read(&mut [0]).unwrap(), 0);
+    };
+    let peers = || {
+        let mut query = dial(Some(36), 34, 4002);
+        exchange(&mut query, &[1]).unwrap()
+    };
+    let listed = |verified| {
+        let entry = PeerEntry {
+            ip: ip(35),
+            is_validator: verified,
+            value: 1,
+        };
+        frame(&encode_to_vec(GossipRpcResponse::Peers(vec![entry]), standard()).unwrap())
+    };
+    let wait_for = |expected| {
+        let deadline = Instant::now() + Duration::from_secs(2);
+        loop {
+            let actual = peers();
+            if actual == expected {
+                return;
+            }
+            assert!(Instant::now() < deadline, "stale peer table: {actual:?}");
+            thread::sleep(Duration::from_millis(20));
+        }
+    };
+    check();
+    assert_eq!(read_frame(&mut stream), frame(&[3]));
+    assert_eq!(peers(), listed(false));
+    println!("admitted one unverified stream");
+    let start = Instant::now();
+    check();
+    assert!(start.elapsed() >= Duration::from_secs(9));
+    wait_for(listed(true));
+    println!("verified one stream after {:?}", start.elapsed());
+    let mut request = accept(&rpc);
+    assert_eq!(request.peer_addr().unwrap().ip(), ip(34));
+    assert_eq!(read_frame(&mut request), frame(&[1]));
+    request.write_all(&frame(&[255])).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
+    assert_eq!(stream.read(&mut [0]).unwrap(), 0);
+    wait_for(frame(&[1, 0]));
+    assert_eq!(
+        gossip.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+    println!(
+        "malformed periodic reply removed the stream after {:?}",
+        start.elapsed()
+    );
 }
 
 #[cfg(target_os = "linux")]
