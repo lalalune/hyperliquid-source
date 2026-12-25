@@ -161,9 +161,11 @@ def stats_emit(obj, produce, emit, events):
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
              temp_pointer)
-    except Exception:
+    except BaseException:
         # Landing pad 0x5d520b5 -> cleanup 0x5d51fec: dispose
-        # the temp, then resume unwinding.
+        # the temp, then resume unwinding. The pad runs on every
+        # unwind, not only Exception subclasses: a
+        # KeyboardInterrupt/SystemExit from emit leaked the temp.
         _dispose_temp(temp, events)
         raise
     events.append("emit called")
