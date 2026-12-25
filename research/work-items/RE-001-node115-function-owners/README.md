@@ -614,6 +614,12 @@ exchange (1) and dex-registry (1); `0x14bceb0` (3,442 B, `AwsName`) gets its fir
 go from constants to risk ([RE-001-node115-constants-window-owners](../RE-001-node115-constants-window-owners/README.md)). constants now has a function list checked by four
 censuses, 58 first-party functions ([RE-015-node115-constants-denominator](../RE-015-node115-constants-denominator/README.md)). The tables here are not regenerated.
 
+2026-12-25 (issue #11362): the 35 other decoders of that packet are tied to their enum types, and 27 windows (15,445 B) move: 10 decoders of ProposalCategory to staking,
+9 of BoleOperation to exchange, 5 of SignatureTrackerName to action-wire, 3 of DexDisabledState to dex-registry. `0x23c1930` above is ProposalCategory, not `GovCategory`,
+so it now moves to staking too. The row of SignatureTrackerName in `type-owners.tsv` (consensus, reviewed) is contradicted: its only holder is
+`VoteGlobalAction` (`l1/src/action/vote_global.rs`), and l1 cannot hold a type of the node crate. See
+[RE-001-node115-unit-enum-type-ties](../RE-001-node115-unit-enum-type-ties/README.md).
+
 `moved-windows.tsv` lists every window this packet moved with its old component, dependency tag and label. Packets built before a move select their
 inputs by component. `moved.py` `restore()` gives them the registry as they saw it, so their replays still reproduce. These scripts and tests call it:
 `RE-001-i3925-vaults-relocations`, `RE-004-node115-assets-mapped-inventory`, `RE-006-i3915-orderbook-relocations-wave1`, `RE-007-i3916-risk-relocations`,
