@@ -1,0 +1,66 @@
+Static Linux rebuild A. Build log excerpts, paths below scratch root.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+nice -n19 bash research/work-items/RE-009-i3910-load-reference/build.sh a
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: `checkpoint-scan` (bin "checkpoint-scan") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 48s
+scan 65 linker inputs
+ac3f5b90555463d595253ba8e364d029ebb3e294e191e612ad8584cd699b3676  work/load-reference-a/scan/probe
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+warning: `copy-evm` (lib) generated 1 warning (run `cargo fix --lib -p copy-evm` to apply 1 suggestion)
+warning: `copy-evm` (bin "copy-evm") generated 1 warning (run `cargo fix --bin "copy-evm" -p copy-evm` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 33.75s
+restore 71 linker inputs
+2ba0f12f356dbfb6717bb22ba7741c6b876d016899340a55b53c441c95697b91  work/load-reference-a/restore/probe
+Map-only discovery omitted two merged string definitions in restore. Re-indexed the same object files including all saved binary CGUs as in build.sh.
+OPENBLAS_NUM_THREADS=1 nice -n19 python3 -B research/work-items/RE-009-i3910-load-reference/check.py --link work/load-reference-a
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+baseline 5a8dd2bcae9754ab69a95107be844da4539a318b 4 windows, 12328 B, 402 fields: 115 code, 61 data, 0 table, 84 symbol, 20 location, 48 cell, 13 position, 4 callees, 57 other; every reference equal in 0 windows, 0 B
+0x25d3f20 object equal 3069 linked equal 3072 / 3467 CFI and LSDA equal fields {'callees': 4, 'cell': 15, 'code': 35, 'data': 13, 'location': 7, 'other': 4, 'symbol': 24}
+0x44681e0 object equal 1981 linked equal 1984 / 2434 CFI and LSDA equal fields {'cell': 9, 'code': 50, 'data': 24, 'location': 14, 'symbol': 17}
+0x4468e30 object equal 2632 linked equal 2640 / 2960 CFI and LSDA equal fields {'callees': 1, 'cell': 9, 'code': 35, 'data': 11, 'location': 5, 'other': 4, 'symbol': 19}
+0x59ffa30 object equal 3137 linked equal 3154 / 3467 CFI and LSDA equal fields {'callees': 1, 'cell': 15, 'code': 38, 'data': 13, 'location': 7, 'other': 4, 'symbol': 24}
+3 iterator placements and 3 finite-search tree destructor placements rechecked
+String cleanup at 0x29e1900 has 159 bytes in the separate probe and 90 in this link
+vector grow 100 -> 233 bytes and 4 allocator slots rechecked in 2 ELF(s)
+current 4 windows, 12328 B, 402 fields: 158 code, 61 data, 0 table, 84 symbol, 33 location, 48 cell, 0 position, 6 callees, 12 other; every reference equal in 0 windows, 0 B
+delta {'resolved': 58, 'remaining': 16, 'regressions': 2}
+controls refused 11
+fresh compiler objects, all linked fields and recorded classifications reproduced
+Static Linux rebuild B. Build log excerpts, paths below scratch root.
+nice -n19 bash research/work-items/RE-009-i3910-load-reference/build.sh b
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: `checkpoint-scan` (bin "checkpoint-scan") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 37s
+scan 100 post-LTO objects
+6630af551a97eed0cc1e80c96dd2ecd1bfb0e49f2bc9750b471c534edbc0fd6d  work/load-reference-b/scan/probe
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+warning: `copy-evm` (lib) generated 1 warning (run `cargo fix --lib -p copy-evm` to apply 1 suggestion)
+warning: `copy-evm` (bin "copy-evm") generated 1 warning (run `cargo fix --bin "copy-evm" -p copy-evm` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 33.62s
+restore 165 post-LTO objects
+2ba0f12f356dbfb6717bb22ba7741c6b876d016899340a55b53c441c95697b91  work/load-reference-b/restore/probe
+OPENBLAS_NUM_THREADS=1 nice -n19 python3 -B research/work-items/RE-009-i3910-load-reference/check.py --link work/load-reference-b
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+baseline 5a8dd2bcae9754ab69a95107be844da4539a318b 4 windows, 12328 B, 402 fields: 115 code, 61 data, 0 table, 84 symbol, 20 location, 48 cell, 13 position, 4 callees, 57 other; every reference equal in 0 windows, 0 B
+0x25d3f20 object equal 3069 linked equal 3070 / 3467 CFI and LSDA equal fields {'callees': 4, 'cell': 15, 'code': 35, 'data': 13, 'location': 7, 'other': 4, 'symbol': 24}
+0x44681e0 object equal 1981 linked equal 1984 / 2434 CFI and LSDA equal fields {'cell': 9, 'code': 50, 'data': 24, 'location': 14, 'symbol': 17}
+0x4468e30 object equal 2632 linked equal 2640 / 2960 CFI and LSDA equal fields {'callees': 1, 'cell': 9, 'code': 35, 'data': 11, 'location': 5, 'other': 4, 'symbol': 19}
+0x59ffa30 object equal 3137 linked equal 3139 / 3467 CFI and LSDA equal fields {'callees': 1, 'cell': 15, 'code': 38, 'data': 13, 'location': 7, 'other': 4, 'symbol': 24}
+3 iterator placements and 3 finite-search tree destructor placements rechecked
+String cleanup at 0x29e1900 has 159 bytes in the separate probe and 90 in this link
+vector grow 100 -> 233 bytes and 4 allocator slots rechecked in 2 ELF(s)
+current 4 windows, 12328 B, 402 fields: 158 code, 61 data, 0 table, 84 symbol, 33 location, 48 cell, 0 position, 6 callees, 12 other; every reference equal in 0 windows, 0 B
+delta {'resolved': 58, 'remaining': 16, 'regressions': 2}
+controls refused 11
+fresh compiler objects, all linked fields and recorded classifications reproduced

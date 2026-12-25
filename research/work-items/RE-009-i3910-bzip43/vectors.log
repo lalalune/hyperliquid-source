@@ -1,0 +1,49 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+fe22877c777050c8e9211c756ad9cb00ef52de4639378651a9804ea4eae9f221  src/node115-db/src/block_reader/block_contents/bzip2.rs
+05974eb6141b38feebe8e85b52c9c0955276c9d8faacb4d1ac5a6cf1659b66ba  research/work-items/RE-009-i3910-bzip43/harness.rs
+2311b2944d33427608f5a6c193500e351724fd8f5ce3fae03b3eb9818342a6b2  research/work-items/RE-009-i3910-bzip43/expected.txt
+803ebbb275c1cca38cc626365edd899100d3bdb85e5f51ef22b496de7c42c9b0  research/work-items/RE-009-i3910-bzip43/vectors.py
+
+running 2 tests
+test bzip2::tests::bzip2_first_stream_stops_before_tail ... ok
+test bzip2::tests::bzip2_protocol_constants ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+libbzip2 1.0.8, 13-Jul-2019
+35 small-hint pairs, BZ_OK without progress at capacity 0..4 on excess, BZ_STREAM_END leaves tail
+randomized final case 279100 bytes, 513 flips, table wraps
+accepted mutation 20
+bit error 412
+capacity 6
+fifth byte low bits 6
+fifth continuation 6
+first stream 6
+growth 6
+growth limit 6
+hint limit 6
+large 4
+large growth 4
+large limit 4
+legacy limit 6
+legacy prefixed 6
+random invalid 180
+randomized block 8
+randomized run count 1
+randomized second block 1
+randomized sized 8
+seeded legacy 198
+seeded sized 198
+seeded tail 198
+selector boundary 5
+small hints 35
+sst 6
+structured rejection 11
+truncated prefix 6
+truncations 54
+unread tail 6
+wrong randomization 6
+wrong version 6
+PASS exact requests 1425 transcript 2a3b91670528e70b8361ee6e5ba4f291c0452d38c842879c4d20c1f7b2274772

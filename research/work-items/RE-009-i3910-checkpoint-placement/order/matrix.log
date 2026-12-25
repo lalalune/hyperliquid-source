@@ -1,0 +1,18 @@
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Build count 18 all 13 templates exact 15
+scan 1 ['sac']
+decode 6 ['acs', 'asc', 'cas', 'csa', 'sac', 'sca']
+extend 5 ['acs', 'asc', 'csa', 'sac', 'sca']
+fold 6 ['acs', 'asc', 'cas', 'csa', 'sac', 'sca']
+Linked symbol order agrees with section index and symbol spelling for every triple.
+Target scanner, decoder, dispatcher order sac sac acs
+Same scan order permits fold orders {'sac': ['acs', 'asc', 'cas', 'csa', 'sac', 'sca']}
+Same decode order permits fold orders {'acs': ['acs', 'sac'], 'asc': ['acs', 'cas', 'sca'], 'cas': ['cas'], 'csa': ['asc', 'sac'], 'sac': ['sca'], 'sca': ['cas', 'csa', 'sac']}
+Same extend order permits fold orders {'acs': ['cas', 'csa'], 'asc': ['cas', 'sac', 'sca'], 'csa': ['acs', 'asc', 'cas', 'sac', 'sca'], 'sac': ['acs'], 'sca': ['sac']}
+Equal ten-function exterior order with different fold orders [('default-14', 'order-8'), ('cgu-8', 'order-8'), ('cgu-12', 'order-8')]
+Same physical exterior and fold starts but distinct roles [('default-14', 'order-8')]
+default-14 order-8 _fold ordered addresses ['0x54370', '0x545f0', '0x54870']
+default-14 order-8 _extend ordered addresses ['0x5a830', '0x5ab40', '0x5ae50']
+Changed role addresses ['account_fold', 'slot_fold']
+Rejected controls ['VA', 'section', 'symbol', 'body', 'LSDA', 'CFI', 'edge']
+orders.tsv fb9eb3bcb126ee92474e42d81a2ea58dde2b40a926b729adab56f3e6d974b7be

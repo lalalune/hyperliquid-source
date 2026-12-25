@@ -1,0 +1,28 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+014ce1275a58348421033de1424464515b47ec04c42cdb2531499bc6c71fda5a  first/compiler.json
+014ce1275a58348421033de1424464515b47ec04c42cdb2531499bc6c71fda5a  second/compiler.json
+Independent offline compiler products match
+target artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 static
+capstone 5.0.7
+compiler 014ce1275a58348421033de1424464515b47ec04c42cdb2531499bc6c71fda5a
+both redactions agree, registered witnesses 40
+0x230e6e0 row raw 486 -> 555 old fields 20 regenerated 20 fde 0x10f4aa8 header 0xbc1914
+0x3ef37d0 envelope raw 234 -> 254 old fields 6 regenerated 6 fde 0xe726c4 header 0xc2a45c
+0x4e342b0 evm_db raw 93 -> 104 old fields 3 regenerated 3 fde 0xf2b5d4 header 0xc59b0c
+0x5c15220 oid raw 53 -> 61 old fields 2 regenerated 3 fde 0xfdbdc0 header 0xc8b04c
+totals {'bytes': 974, 'prior_raw_equal': 866, 'prior_masked': 124, 'prior_unmasked_equal': 850, 'placed_raw_equal': 974, 'fields': 32, 'field_bytes': 128, 'fde': 280, 'header': 32, 'lsda': 76}
+rejected {'text': 974, 'fde': 280, 'header': 32, 'lsda': 76, 'rela_bytes': 792, 'shifted': 4, 'truncated': 4, 'corrupt_witnesses': 10}
+disassembly.tsv 4384f314087f46d7db9d53d82d72f2097b884c6c8d92a955b1474fc77e96809a
+placed.bin 937cadf23613811fc11e10a96f1db38a241acce3bab8f90e116a78eed43020db 974
+records.json 35c7c5ca2491c316c76cdb7245ed479f0a3c3380ec207dfc6bbb4a67ead17f07 26016
+isolated registry {'bytes': 974, 'raw_equal_bytes': 974, 'relocation_bytes': 0, 'non_relocation_bytes': 974, 'equal_non_relocation_bytes': 974, 'windows': 4, 'raw_equal_windows': 4, 'relocation_qualified_windows': 4}

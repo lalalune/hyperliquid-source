@@ -1,0 +1,101 @@
+case	address	before	rejected
+wrong GOT field	0x16928be	mov r14,q[0x64e0918]	mov r14,q[0x64e0920]
+wrong guard	0x16928c5	mov eax,d[r14+0x50]	mov eax,d[r14+0x58]
+broken stack chain	0x1692956	mov q[rsp+8],r14	mov q[rsp],r14
+select other String	0x16928d1	add r14,0x18	add r14,0x10
+wrong GOT field	0x16929be	mov r14,q[0x64e0918]	mov r14,q[0x64e0920]
+wrong guard	0x16929c5	mov eax,d[r14+0x50]	mov eax,d[r14+0x58]
+broken stack chain	0x1692a56	mov q[rsp+8],r14	mov q[rsp],r14
+select other String	0x16929d1	add r14,0x18	add r14,0x10
+wrong GOT field	0x3d4c974	mov r14,q[0x64e0918]	mov r14,q[0x64e0910]
+wrong guard	0x3d4c97b	mov eax,d[r14+0x50]	mov eax,d[r14+0x58]
+broken stack chain	0x3d4cad3	mov q[rsp+0x108],r14	mov q[rsp+0x100],r14
+routing byte offset	0x3d4c987	movzx ecx,b[r14+0x48]	movzx ecx,b[r14+0x40]
+name mask	0x3d4c994	mov eax,0x41fe01	mov eax,0x41fe00
+wrong GOT field	0x3d4cd94	mov r14,q[0x64e0918]	mov r14,q[0x64e0910]
+wrong guard	0x3d4cd9b	mov eax,d[r14+0x50]	mov eax,d[r14+0x58]
+broken stack chain	0x3d4cef3	mov q[rsp+0x108],r14	mov q[rsp+0x100],r14
+routing byte offset	0x3d4cda7	movzx ecx,b[r14+0x48]	movzx ecx,b[r14+0x40]
+name mask	0x3d4cdb4	mov eax,0x41fe01	mov eax,0x41fe00
+wrong GOT field	0x3d4d1b4	mov r14,q[0x64e0918]	mov r14,q[0x64e0910]
+wrong guard	0x3d4d1bb	mov eax,d[r14+0x50]	mov eax,d[r14+0x58]
+broken stack chain	0x3d4d313	mov q[rsp+0x108],r14	mov q[rsp+0x100],r14
+routing byte offset	0x3d4d1c7	movzx ecx,b[r14+0x48]	movzx ecx,b[r14+0x40]
+name mask	0x3d4d1d4	mov eax,0x41fe01	mov eax,0x41fe00
+wrong GOT field	0x4e33f41	mov r14,q[0x64e0918]	mov r14,q[0x64e0920]
+wrong guard	0x4e33f48	mov eax,d[r14+0x50]	mov eax,d[r14+0x58]
+broken stack chain	0x4e341dc	mov q[rsp+0x68],r14	mov q[rsp+0x60],r14
+select other String	0x4e33f54	add r14,0x18	add r14,0x10
+invert custom guard	0x4e33f3f	jno 0x4e33f89	jo 0x4e33f89
+wrong GOT field	0x57c4451	mov r15,q[0x64e0918]	mov r15,q[0x64e0920]
+wrong guard	0x57c4458	mov eax,d[r15+0x50]	mov eax,d[r15+0x58]
+broken stack chain	0x57c458d	mov q[rsp+0x30],r15	mov q[rsp+0x38],r15
+select other String	0x57c4464	add r15,0x18	add r15,0x10
+invert custom guard	0x57c444f	jno 0x57c4499	jo 0x57c4499
+wrong GOT field	0x57c5a84	mov r14,q[0x64e0918]	mov r14,q[0x64e0910]
+wrong guard	0x57c5a8b	mov eax,d[r14+0x50]	mov eax,d[r14+0x58]
+broken stack chain	0x57c5be3	mov q[rsp+0x108],r14	mov q[rsp+0x100],r14
+routing byte offset	0x57c5a97	movzx ecx,b[r14+0x48]	movzx ecx,b[r14+0x40]
+name mask	0x57c5aa4	mov eax,0x41fe01	mov eax,0x41fe00
+wrong GOT field	0x57c5ea4	mov r14,q[0x64e0918]	mov r14,q[0x64e0910]
+wrong guard	0x57c5eab	mov eax,d[r14+0x50]	mov eax,d[r14+0x58]
+broken stack chain	0x57c6003	mov q[rsp+0x108],r14	mov q[rsp+0x100],r14
+routing byte offset	0x57c5eb7	movzx ecx,b[r14+0x48]	movzx ecx,b[r14+0x40]
+name mask	0x57c5ec4	mov eax,0x41fe01	mov eax,0x41fe00
+wrong GOT field	0x57c62c4	mov r14,q[0x64e0918]	mov r14,q[0x64e0910]
+wrong guard	0x57c62cb	mov eax,d[r14+0x50]	mov eax,d[r14+0x58]
+broken stack chain	0x57c6423	mov q[rsp+0x108],r14	mov q[rsp+0x100],r14
+routing byte offset	0x57c62d7	movzx ecx,b[r14+0x48]	movzx ecx,b[r14+0x40]
+name mask	0x57c62e4	mov eax,0x41fe01	mov eax,0x41fe00
+wrong GOT field	0x5a007f0	mov rbx,q[0x64e0918]	mov rbx,q[0x64e0920]
+wrong guard	0x5a007f7	mov eax,d[rbx+0x50]	mov eax,d[rbx+0x58]
+broken stack chain	0x5a00a1d	mov q[rsp+0x40],rbx	mov q[rsp+0x48],rbx
+select other String	0x5a00802	add rbx,0x18	add rbx,0x10
+invert custom guard	0x5a007ee	jno 0x5a00837	jo 0x5a00837
+initializer relocation	0x64f06c0	0x17785f0	0x1778600
+same-image alternate initializer	0x64f06c0	0x17785f0	0x3d25c00
+other LazyLock callback	0x6408990	0x1692b80	0x3c4c590
+interior pointer	0x64e0918	0x64f06c0	0x64f06c8
+substitute shim	0x6408990	0x1692b80	0x1692c30
+overlap payload stores	0x1692ba7	movups x[rbx+0x40],xmm0	movups x[rbx+0x50],xmm0
+invert poison test	0x1692b9b	je 0x1692be0	jne 0x1692be0
+substitute shim	0x6411240	0x1774bf0	0x1774c80
+overlap payload stores	0x1774c17	movups x[rbx+0x40],xmm0	movups x[rbx+0x50],xmm0
+invert poison test	0x1774c0b	je 0x1774c50	jne 0x1774c50
+substitute shim	0x63fc090	0x15005d0	0x150be10
+overlap payload stores	0x15005f7	movups x[rbx+0x40],xmm0	movups x[rbx+0x50],xmm0
+invert poison test	0x15005eb	je 0x1500630	jne 0x1500630
+dispatch shim	0x5c87e44	call q[rax+0x20]	call q[rax+0x28]
+different poison state	0x5c87f3f	mov eax,2	mov eax,3
+read fallback byte	0x177845c	mov bpl,0x21	mov bpl,0x20
+parse fallback byte	0x177852c	mov ebp,0x21	mov ebp,0x20
+directory branch	0x1778149	jne 0x177815b	je 0x177815b
+creation branch	0x17781e6	jne 0x1778221	je 0x1778221
+directory recheck	0x1778655	jne 0x17786f0	je 0x17786f0
+selected directory store	0x17786b4	movups x[r14+0x18],xmm0	movups x[r14+0x10],xmm0
+name store	0x17786ce	mov b[r14+0x48],al	mov b[r14+0x40],al
+display data pointer	0x1692893	mov rsi,q[rdi+8]	mov rsi,q[rdi]
+lose default tag	0x51cf728	movabs rbp,0x8000000000000000	movabs rbp,0x8000000000000001
+lose default tag	0x51cfde6	movabs rbp,0x8000000000000000	movabs rbp,0x8000000000000001
+owner output layout	0x57c4524	mov q[r14+0x10],rax	mov q[r14+0x18],rax
+shard order	0x4e33ffd	mov w[rsp+0x48],0x100	mov w[rsp+0x48],0
+shard indexing	0x543e620	movzx ebp,b[rsp+r13+0x30]	movzx ebp,b[rsp+r13+0x31]
+loop bound	0x4e33ff4	mov q[rsp+0x40],2	mov q[rsp+0x40],3
+change owner in loop	0x543e639	mov rsi,q[rsp+0x10]	mov rsi,q[rsp+0x18]
+direct router kind	0x38c2842	mov esi,0x1a	mov esi,0x1b
+direct router kind	0x38c2874	mov esi,0x1b	mov esi,0x1a
+direct router kind	0x38c28a6	mov esi,0x1c	mov esi,0x1d
+direct router kind	0x51d04d9	mov esi,0x17	mov esi,0x16
+direct router kind	0x5b57a1e	mov esi,0x15	mov esi,0x14
+direct router kind	0x5b57a33	mov esi,0x16	mov esi,0x17
+missing-name dispatch	0x1777a39	jne 0x1777a41	je 0x1777a41
+fallback directory selector	0x1772fca	call q[0x64e23f0]	call q[0x64e23f8]
+fallback read error	0x177401c	jo 0x1774061	jno 0x1774061
+fallback name sentinel	0x177403c	cmp al,0x4f	cmp al,0x4e
+staging GOT	0x1502fcf	mov r14,q[0x64e0918]	mov r14,q[0x64e0920]
+staging force table	0x15032b1	lea rcx,[0x63fc070]	lea rcx,[0x63fc068]
+staging caller location	0x15032b8	lea r8,[0x63fc008]	lea r8,[0x63fc000]
+staging fallback input	0x150311e	lea rax,[rsp+0x50]	lea rax,[rsp+0x58]
+double error return	0x150323b	mov rax,q[rsp+0x60]	mov rax,q[rsp+0x68]
+fallback return	0x1503268	mov q[rbx+0x10],r14	mov q[rbx+0x18],r14
+staging changes String	0x1502fe2	add r14,0x18	add r14,0x10

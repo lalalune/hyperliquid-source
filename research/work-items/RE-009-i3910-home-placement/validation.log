@@ -1,0 +1,70 @@
+RE-009 #3910 Storage, home scan and retention
+Offline static comparison, captured hl-node not run
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+python 3.12.3 capstone 5.0.7 pyelftools 0.33
+ea0ea13b23467709aa9ac424efa6cdedea41641e6a983b51d12e19c4893f8c66  research/work-items/RE-009-i3910-home-scan/scan.rs
+d9a57df54144079b363e008e6e8eaea0eba47e16b48c40d0f9d6984454fce19d  research/work-items/RE-009-i3910-home-scan/paths.rs
+f1915a8ea69deb6174ff5b62a02c42163c19c363fe81e018ac6fe576175cfd4b  research/work-items/RE-009-i3910-home-scan/build.sh
+e50184adea4a1762ebeae424372b04ba4cb85a0fc54f30ee72d2c866b28d7cb3  research/work-items/RE-009-i3910-checkpoint-prune/prune.rs
+efd65fc312534c317cd98593e2c5479ae1a2c2f69d86bf7a793b2e02570224ce  research/work-items/RE-009-i3910-checkpoint-prune/order.rs
+514df604343d849f83c3510d17437dad98516c331f957646bec6e31215aae1a8  research/work-items/RE-009-i3910-checkpoint-prune/build.sh
+94a39b849ae392a5c159d6f0ca74d8a2ee3e9d59627ddee4a704761af26e76ae  research/work-items/RE-009-node115-checkpoint-scan-errors/Cargo.lock
+5b02da96388f5bd4a290168a202e60b7e452abb89f0d0e419e044aba83af7eee  research/work-items/RE-009-node115-checkpoint-scan-errors/Cargo.toml
+b2f864cfed4d4d2131a30c8901b95a4b5863278ec01dc547bb92b6f2403b02a4  research/work-items/RE-009-node115-abci-maintenance-identity/probe/Cargo.lock
+5848c0e3a9b98bc19f9c05fe6233ec6bf5737092e69a6771b675942f3a5c09d9  research/work-items/RE-009-node115-abci-maintenance-identity/probe/Cargo.toml
+66464a3c722b98828efa34149de3fe80d89833be8ba18a0a1f193778bbf5bde0  src/node115-base/src/limited_display.rs
+df12fa2a0293a41151a0118acb7c4c9b10852e4c843678bb22758c8f18de2168  src/node115-db/src/owned_db_home/build_mode.rs
+Linux scratch mirror symlinks base/src and packet inputs. Only changes to previous build scripts were CARGO_BUILD_JOBS=1 and -j1.
+bash research/work-items/localbuild/build.sh a scan
+bash research/work-items/localbuild/build.sh a exact
+    Finished `release` profile [optimized] target(s) in 2m 15s
+    Finished `release` profile [optimized] target(s) in 2m 05s
+bash research/work-items/localbuild/prune.sh work/prune17a
+    Finished `release` profile [optimized] target(s) in 2m 03s
+python3 -B packet/extract.py work/checkpoint13-scan-a/objects work/checkpoint13-exact-a/objects work/prune17a/split
+9751d6470eca6bd5218c72d25276c13f170306064f72b10cecb1bcdacc4b14f2  ../home-placement/probes.json
+python3 -B ../home-placement/packet/replay.py --registry --probes ../home-placement/probes.json
+RE-009 #3910 storage node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two holdout fills agree, peer fields 200
+0x25d3f20..0x25d4cab: raw 3069, prior 3069, placed 3467/3467, fields 102, masks 102->0, FDE 84, LSDA 204, alternatives rejected 406
+0x38c51f0..0x38c56e4: raw 1130, prior 1130, placed 1268/1268, fields 37, masks 37->0, FDE 84, LSDA 68, alternatives rejected 245
+0x4468c20..0x4468e26: raw 448, prior 476, placed 518/518, fields 18, masks 11->0, FDE 80, LSDA 36, alternatives rejected 1
+0x4468e30..0x44699c0: raw 2632, prior 2632, placed 2960/2960, fields 84, masks 84->0, FDE 84, LSDA 160, alternatives rejected 406
+0x59ffa30..0x5a007bb: raw 3137, prior 3137, placed 3467/3467, fields 102, masks 102->0, FDE 84, LSDA 204, alternatives rejected 406
+totals {'raw_equal': 10416, 'prior_equal': 10444, 'placed_equal': 11680, 'size': 11680, 'fields': 343, 'prior_masked': 336}
+disjoint registered peers 17
+47285305370b491bd26c9e89a38a4e8c57b2c7665fd0ce62a1b98bdde340a092 placed.bin
+5291d8e81a770930f139f7f1f21d509b0f09fe48510669e6358addf0a716f017 bindings.json
+PASS complete code, frame, exception, caller and mutation checks
+bash research/work-items/localbuild/build.sh b scan
+bash research/work-items/localbuild/build.sh b exact
+    Finished `release` profile [optimized] target(s) in 3m 30s
+    Finished `release` profile [optimized] target(s) in 3m 35s
+    Finished `release` profile [optimized] target(s) in 3m 01s
+bash research/work-items/localbuild/prune.sh work/prune17b
+python3 -B packet/extract.py work/checkpoint13-scan-b/objects work/checkpoint13-exact-b/objects work/prune17b/split
+9751d6470eca6bd5218c72d25276c13f170306064f72b10cecb1bcdacc4b14f2  ../home-placement/probes-b.json
+python3 -B ../home-placement/packet/replay.py --registry --probes ../home-placement/probes-b.json
+RE-009 #3910 storage node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two holdout fills agree, peer fields 200
+0x25d3f20..0x25d4cab: raw 3069, prior 3069, placed 3467/3467, fields 102, masks 102->0, FDE 84, LSDA 204, alternatives rejected 406
+0x38c51f0..0x38c56e4: raw 1130, prior 1130, placed 1268/1268, fields 37, masks 37->0, FDE 84, LSDA 68, alternatives rejected 245
+0x4468c20..0x4468e26: raw 448, prior 476, placed 518/518, fields 18, masks 11->0, FDE 80, LSDA 36, alternatives rejected 1
+0x4468e30..0x44699c0: raw 2632, prior 2632, placed 2960/2960, fields 84, masks 84->0, FDE 84, LSDA 160, alternatives rejected 406
+0x59ffa30..0x5a007bb: raw 3137, prior 3137, placed 3467/3467, fields 102, masks 102->0, FDE 84, LSDA 204, alternatives rejected 406
+totals {'raw_equal': 10416, 'prior_equal': 10444, 'placed_equal': 11680, 'size': 11680, 'fields': 343, 'prior_masked': 336}
+disjoint registered peers 17
+47285305370b491bd26c9e89a38a4e8c57b2c7665fd0ce62a1b98bdde340a092 placed.bin
+5291d8e81a770930f139f7f1f21d509b0f09fe48510669e6358addf0a716f017 bindings.json
+PASS complete code, frame, exception, caller and mutation checks

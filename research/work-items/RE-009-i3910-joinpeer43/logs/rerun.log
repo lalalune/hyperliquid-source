@@ -1,0 +1,712 @@
+research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.rs: OK
+research/work-items/RE-002-node115-rayon-user-rows/harness/Cargo.lock: OK
+research/work-items/RE-002-node115-rayon-user-rows/harness/Cargo.toml: OK
+research/work-items/RE-002-node115-rayon-user-rows/harness/user-state/Cargo.toml: OK
+research/work-items/RE-002-node115-rayon-user-rows/harness/user-state/src/lib.rs: OK
+research/work-items/RE-009-i3910-rayon41/main.rs: OK
+research/work-items/RE-009-i3910-rayon41/root.rs: OK
+research/work-items/RE-009-i3910-rayon41/stage.py: OK
+src/node115-db/src/root_dispatch.rs: OK
+src/node115-db/src/snapshot_root.rs: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+b8a045878466c40fde8df227a2304d5f93788fcf79383e4f262ba1f114ebe896 Cargo.lock
+9ec8737514541728ad14ff8a9d69ab54707e9222f629f9ebac2107c2a876539c Cargo.toml
+9f03fad07a874a18803d23d7f0b7782fbd3e106be5b6b6982f2dd10c52674c7b local/rayon-1.10.0/src/iter/plumbing/mod.rs
+9745a26fb40473f06ff0d1a14d06b86801e3bd82f9db8d659b931fa3b5db21eb local/rayon-core-1.12.1/src/registry.rs
+145978321ca73ce613a11a51e36c09ac0f932ff69f286c7bfdcb3fb59eb11145 local/rayon-core-1.12.1/src/join/mod.rs
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling libc v0.2.191
+   Compiling rayon-core v1.12.1 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness/local/rayon-core-1.12.1)
+   Compiling crossbeam-deque v0.8.5
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling either v1.19.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling rayon v1.10.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness/local/rayon-1.10.0)
+   Compiling hashbrown v0.15.2
+   Compiling equivalent v1.0.3
+   Compiling indexmap v2.7.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling user-state v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness/user-state)
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 11.48s
+ae2bcf0d1f4083ac502f86b01a94ec40839319b521f26d2f9aab70b36d6dbbc4  /home/user/storage-1223/joinpeer43/rerun/baseline/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+ef89030e76aac1f801955bf8805db7b25c4e1c002ab08fe0bea84eca23544392  /home/user/storage-1223/joinpeer43/rerun/baseline/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+cfd6106223a292aa0506d1229c2ef96d99bda5a4705b79480fd5916ccf80e678  /home/user/storage-1223/joinpeer43/rerun/baseline/ordinary
+56M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 5.14s
+de433d6ec8f16a2b1b721bc8f8bc58c986fc60d4bdabfc3077bcc9711805176a  /home/user/storage-1223/joinpeer43/rerun/twin/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+6957dc98489082ce97e2397cddec1da38c3eec92e18e3a383c29e1a025fe2440  /home/user/storage-1223/joinpeer43/rerun/twin/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+43ba095b7931c815cc6d573752fe15a9638fd17a9b884cb5742c3423d5bb69bd  /home/user/storage-1223/joinpeer43/rerun/twin/ordinary
+57M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 5.14s
+5cef6e4ef595f4d1c0ddf64a58a3c0a28b1519844b39d4c43de1b5e846fa2a79  /home/user/storage-1223/joinpeer43/rerun/variant/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+7a26072513ff3a9c5279e3b7d3e615c0fcda83d92f1eb6bb94dde4edc30de975  /home/user/storage-1223/joinpeer43/rerun/variant/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+2bca5706f6b60b4b915eb0211c36d759330123a97108d3e52cf2337417fd3685  /home/user/storage-1223/joinpeer43/rerun/variant/ordinary
+58M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 4.85s
+f9cd82a3140a190832f1bec6c9746a4c802235bcd0917c0dbd959750744189dc  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+2dcaa2bd32ecea93b0681764b8b8cd988ad67916f3bd4cf6a8764c18aa1bee59  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+d0bb1594041806eaf0190cf017da4622c30eebf0b836d2f04c74565dbd37c74e  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin/ordinary
+59M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 5.12s
+94e3a44a79c82422c2c0706ac3d3c3c3ada08c2569731a85610af3a30b1eb00e  /home/user/storage-1223/joinpeer43/rerun/no-bulk-variant/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+b8dacd135954acf96cdf3b869d6d415354a42eace0f01969aa01fd7ecf56c9e5  /home/user/storage-1223/joinpeer43/rerun/no-bulk-variant/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+9ad636139ca0381f5eb3ae99196648490ba54b9c915fc8f03f8ec216c48bd14e  /home/user/storage-1223/joinpeer43/rerun/no-bulk-variant/ordinary
+59M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 5.42s
+55dcaab9a3fe842345fd68d783b04d8f2f4079c68634455638549ca1e4b60762  /home/user/storage-1223/joinpeer43/rerun/batch/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+322f311b84e48ca7cf43225ef2d8e7836c3e05e3c9549c2d49b9b3bf6414e869  /home/user/storage-1223/joinpeer43/rerun/batch/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+739dddeb6607215b8a53b6406165ee36ca902a1bb9e26e12dfb1ddbcbfb7aa02  /home/user/storage-1223/joinpeer43/rerun/batch/ordinary
+60M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 5.20s
+b87c8132c23ccf8c2291fa7c3093b1e735989e88f315457fa757bf45d891fb0c  /home/user/storage-1223/joinpeer43/rerun/batch2/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+38c859053e8a78376ae15d25bfa3c2961ce276f48bcd2a7a0072e34e1181df72  /home/user/storage-1223/joinpeer43/rerun/batch2/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+7d3768069720c6c35542058b60844bc9464e015a0453d84aabd6452257c7870f  /home/user/storage-1223/joinpeer43/rerun/batch2/ordinary
+61M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 5.24s
+6a4e50f8581f92ba2f6123b72153331f16816d7489f2c5693fc40d7228c7c12d  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu1/root/rayon_user_rows-4d5dc2c038dd7db6.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+744ddad7fcc69160bea5bbb2752698bbed7bae2548a889a5801e91721d82a0f8  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu1/ordinary
+62M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 5.09s
+8579cb14fd2d7843c63a7f82a1ab0c1e3b75fa863a624c56ddc6349fc6f827b0  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu3/root/rayon_user_rows-6c1f636c6ac00666.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+7c29019a62186ff0fe638c5099afa9c40ff2660a8af77e7169c8ebdea46b2618  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu3/root/rayon_user_rows-6c1f636c6ac00666.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+52c8de0fb92beffc8677cfe50dbc6bc860aa93eff66dea371248bc24c42ea15d  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu3/root/rayon_user_rows-6c1f636c6ac00666.rayon_user_rows.a2b0f9bce783929c-cgu.2.rcgu.o
+e18b23dccb93b52f3898bf89a99081ab5c396151d4ccfc68785c906f26dc359d  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu3/ordinary
+63M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 5.10s
+8867231c038a6af4b28e7cb23626e79bcc1ad43ffa470bc114a4cf5185c832d9  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4/root/rayon_user_rows-9191b30a6013c474.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+ffe41063efba7f6b4753959c754ad9a2958571ef4a75e560eb7c8027f9c0585d  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4/root/rayon_user_rows-9191b30a6013c474.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+3d5d836cb9d3aec21dbf748fd0f2fa86d0374293ac1011e6d1e48b37044a00fb  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4/root/rayon_user_rows-9191b30a6013c474.rayon_user_rows.a2b0f9bce783929c-cgu.2.rcgu.o
+c1e7b322c5cc4fc6107b7989083c6f0a9c78636d1935c318a4859ab67d10fdef  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4/root/rayon_user_rows-9191b30a6013c474.rayon_user_rows.a2b0f9bce783929c-cgu.3.rcgu.o
+85feb0d8c49d61319e84c589622279536246d3182c1f510c0280dd0f3263a964  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4/ordinary
+65M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 5.24s
+5e9b4d1c64f246c9c03fc45ac413c9d4b290f4b3c3fa04dc945262db773f0194  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+dc5311067c479aa3e625ba8a6f083a30e945a99d4dd01d81ddeb1e636f510c2b  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+fd0728c34138070e63557f484bfb313e318a1eb5977c1354d89b3695a6a66177  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.2.rcgu.o
+d4aba6cd7b4284e8efdc7785f75951adadf7645fdffdb89b301323fe626ee68d  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.3.rcgu.o
+1d961fb274f7590fd0deb419073c92284aaa3e4a9da6428b44cd3653ca23eb7a  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.4.rcgu.o
+99ac3cda3a7abc6387b4605f99ddb96506bc645eb677740fbb0ebec7a90213e4  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5/ordinary
+66M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 4.65s
+9238aeb84a090da8166e27af2b0d23cb8d07c3b6b97eaaeceb3689430a17a77e  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+005f4aec6db9de6a9b74c48eeef05edbe247fa7c1c86bcd5a576dd5b7b45dfb9  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+c1c9c11b98ad69cafd46030c5a71d40d429958886af60f1efcc62f321dace893  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.2.rcgu.o
+53985ee9e6036778f55cf031fa615bfd08ada0f683a405652fbf60211d8a6312  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.3.rcgu.o
+3d2719141506b796fc810b9dd1fa2ea25878cee91bc80757892e2df81d5635b2  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.4.rcgu.o
+c69fda3bf130c340ae83222bc5daeb7c61190dfa8e64089b6601f7b270e93e6f  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.5.rcgu.o
+e1ca9590b7178d146656fa65512f5283b182ecd3186014ee191f6a423b5d18b9  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.6.rcgu.o
+99397849ae27fc339a4efd7c79053d6369d058e17c3dcf72d7eec20d9d328a34  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.7.rcgu.o
+fd503c30d8c0dd256186ed31406ba1cc84a876a75f1163f41d7279414580cfce  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8/ordinary
+68M	/home/user/storage-1223/joinpeer43/rerun
+0cbd1dbdeb95d837ed8c94c49cec6171dca91adee9e6a450130f5b5fba2b331e  local/rayon-core-1.12.1/src/join/mod.rs
+   Compiling rayon-core v1.12.1 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness/local/rayon-core-1.12.1)
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon v1.10.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness/local/rayon-1.10.0)
+   Compiling indexmap v2.7.1
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 6.98s
+7da4a057bd836da2e15de953ad52e9efc40003d0c40edb9d6323fc7c0e55b7dd  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5-outlined/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+cbb65b6afb1970a83f6a1b57d850d392b9f0c9463494dc8f714f0cf8f8f9dd67  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5-outlined/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+30a7deb250dd91ae70e0e73f9d3555bc8bbe538482b4f986f8ccac826c5aaf6e  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5-outlined/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.2.rcgu.o
+22f6f56c64a3905a9468bf174fc6d97022381233f9e08a6eb9277b81d66a8bc9  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5-outlined/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.3.rcgu.o
+0e5f59aa97e3317fa7c300e29dcf205dd1e88a236a3e61946d48a42341b956cb  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5-outlined/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.4.rcgu.o
+3baf4bba4ecc192b4ede9ef978ea42d2b1a437ecdc34a065b7845fc9e6d5bb91  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5-outlined/ordinary
+68M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 4.29s
+43e54799cee14edbc945750df702077e24f1916adf5dca87cda64e59f00bcc97  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4-outlined/root/rayon_user_rows-9191b30a6013c474.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+d656ed7c6089dfb1b725fea274543a1392eded5b4984c5684c6658993edd70e5  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4-outlined/root/rayon_user_rows-9191b30a6013c474.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+1ef3303976a922d89a176a93dbb19c7fb58fbb613a0c40e0686722de9259ac7b  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4-outlined/root/rayon_user_rows-9191b30a6013c474.rayon_user_rows.a2b0f9bce783929c-cgu.2.rcgu.o
+a728a70fc8c0c136c510b9861e26f34f00ba1760324e94aa8b351ca7e67c6f81  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4-outlined/root/rayon_user_rows-9191b30a6013c474.rayon_user_rows.a2b0f9bce783929c-cgu.3.rcgu.o
+53df80a74b0d683ad6ca763c52de141503f5d7b64cb6bb0427ca7f4ba570c030  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4-outlined/ordinary
+69M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 4.05s
+4dc5b7980f5991fa4dcc25868bae4aae67369b086dd57bf7c9fb6fec1015fa62  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-outlined/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+ccddc110c180ebb13e16292383c02893e4765b8385b3435271852dc7ca4bacbb  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-outlined/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+b68116dd73ad008a015e3c4e591cd18335fbe72929b922d69b02e5e4bdda994b  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-outlined/ordinary
+70M	/home/user/storage-1223/joinpeer43/rerun
+b87e2ad0a63203329ad89c8e2a043771ba0b196aa509476da0685914296f3d44  local/rayon-core-1.12.1/src/registry.rs
+   Compiling rayon-core v1.12.1 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness/local/rayon-core-1.12.1)
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon v1.10.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness/local/rayon-1.10.0)
+   Compiling indexmap v2.7.1
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 6.67s
+073b18b513b01d9ffb37a21283bfd4976af457cc8e8f1d09f55b17b21ab15158  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4-controller/root/rayon_user_rows-9191b30a6013c474.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+db7549e6ca11cc4c65012d7d6e34ebb8b9bc52a9214c21412e8bc572a6d7ea42  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4-controller/root/rayon_user_rows-9191b30a6013c474.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+f6356c00603ca29339fabdefde7359b54d04eae2c07728c1dcc02c65d1d316a5  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4-controller/root/rayon_user_rows-9191b30a6013c474.rayon_user_rows.a2b0f9bce783929c-cgu.2.rcgu.o
+2d924b38f678bd46ec5273efac546ac6482da7065ed16f7479a2b6a3f80f8382  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4-controller/root/rayon_user_rows-9191b30a6013c474.rayon_user_rows.a2b0f9bce783929c-cgu.3.rcgu.o
+19e6366de6cca7c1f6a7f650d3c700db94d0c9ca389f93fe0f1331833a1ad348  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu4-controller/ordinary
+71M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 4.55s
+7da4a057bd836da2e15de953ad52e9efc40003d0c40edb9d6323fc7c0e55b7dd  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5-controller/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+7270c840488c40f5799e61a6ff690b757e3c150966dae536478e875701549e99  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5-controller/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+1678f5f4eb56f4acbae24fd6d429244d93077340896890ce2bc6c59a15a8bbbd  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5-controller/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.2.rcgu.o
+bce405713173e841f2b610dd5fedcb5e653af0d4ab7835323159ce3976bcbae5  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5-controller/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.3.rcgu.o
+c97cb6eab7b5eb27b00ebe75517b5d4c8ec468b8aadbfbc28fdbf9dbba596a59  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5-controller/root/rayon_user_rows-ff142d2bec1203a8.rayon_user_rows.a2b0f9bce783929c-cgu.4.rcgu.o
+4c646e1301c8bd7927fb36d605e33eeeec0b93761e6ad4053fa299e2760789f6  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu5-controller/ordinary
+72M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 4.42s
+9238aeb84a090da8166e27af2b0d23cb8d07c3b6b97eaaeceb3689430a17a77e  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8-controller/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+005f4aec6db9de6a9b74c48eeef05edbe247fa7c1c86bcd5a576dd5b7b45dfb9  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8-controller/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+3b6b88c405bcad482205b408fcb46184aaec8c178f33766d6e0ac5fe03fccf02  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8-controller/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.2.rcgu.o
+a0f2aadaaec119d9390c1e492130eed1b47b27403bdfc1c1514250e6af212e73  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8-controller/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.3.rcgu.o
+22cc7ce326054c74a2101dec8a7120fd8b0c523ba652aa5a2ba2b6e3814cec14  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8-controller/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.4.rcgu.o
+141b536f95d073bfb859a83091c28a04fce68994f3efe9d55646440e662b65de  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8-controller/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.5.rcgu.o
+7b2a3d3eb60f6cc3f91109002bc00b43f3718f9f29b777232c7c1f3b950ba913  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8-controller/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.6.rcgu.o
+a89ad475b1b909eca49bdee3e45a0529102e3a0f2a853dfc87e8617d342b0fe0  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8-controller/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.7.rcgu.o
+861c6c695981bdcdfc3977c23c75eb35a1010e32c5ac2170f9a65e26584ea742  /home/user/storage-1223/joinpeer43/rerun/no-bulk-twin-cgu8-controller/ordinary
+72M	/home/user/storage-1223/joinpeer43/rerun
+   Compiling rayon-core v1.12.1 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness/local/rayon-core-1.12.1)
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon v1.10.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness/local/rayon-1.10.0)
+   Compiling indexmap v2.7.1
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 6.87s
+4de1b9bc9ee5ee2587d6ace1dae00cb6f11e119a1ebe45e532ea148e80512e7b  /home/user/storage-1223/joinpeer43/rerun/baseline-donor/root/rayon_user_rows-eec43101e8793015.rayon_user_rows.f3f4a0d53883c69-cgu.0.rcgu.o
+7385e1ff5e4e531a16425dc4ead8cd473a3e4c14b6bd28d66d8a9768a5d36e1e  /home/user/storage-1223/joinpeer43/rerun/baseline-donor/root/rayon_user_rows-eec43101e8793015.rayon_user_rows.f3f4a0d53883c69-cgu.1.rcgu.o
+b1dd11cc7abed00ca933ddd909a45851b0ef6557ec9fdb2c23d60dcd54678606  /home/user/storage-1223/joinpeer43/rerun/baseline-donor/ordinary
+74M	/home/user/storage-1223/joinpeer43/rerun
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/rerun/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 4.44s
+ae2bcf0d1f4083ac502f86b01a94ec40839319b521f26d2f9aab70b36d6dbbc4  /home/user/storage-1223/joinpeer43/rerun/baseline-gc/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+ef89030e76aac1f801955bf8805db7b25c4e1c002ab08fe0bea84eca23544392  /home/user/storage-1223/joinpeer43/rerun/baseline-gc/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+cfd6106223a292aa0506d1229c2ef96d99bda5a4705b79480fd5916ccf80e678  /home/user/storage-1223/joinpeer43/rerun/baseline-gc/ordinary
+76M	/home/user/storage-1223/joinpeer43/rerun
+Passed clean compile and static link controls

@@ -1,0 +1,52 @@
+PASS Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 Capstone 5.0.7 census scalar
+PASS query addresses 56 code refs 134 relocation slots 18 unowned candidates 0
+PASS default cumulative instruction checks 301 sites 0
+PASS checkpoint cumulative instruction checks 411 sites 0
+PASS retries cumulative instruction checks 468 sites 2
+PASS messages cumulative instruction checks 703 sites 8
+PASS expected_i32 cumulative instruction checks 781 sites 9
+PASS panic_thunk cumulative instruction checks 802 sites 9
+PASS errors cumulative instruction checks 2069 sites 12
+PASS warnings cumulative instruction checks 2109 sites 12
+PASS books cumulative instruction checks 2465 sites 12
+PASS sets cumulative instruction checks 3098 sites 41
+PASS shlex cumulative instruction checks 3444 sites 43
+PASS classification {'excluded': 17, 'writer': 20, 'conditional': 6} global bindings open 43
+PASS 203 FDEs, 72 relocations, 19 programs
+REJECT default/slot relocation at 0x63f3d68
+REJECT default/slot relocation at 0x64c3110
+REJECT default/slot relocation at 0x64c2ed8
+REJECT default/slot relocation at 0x64338a0
+REJECT default/op 0x16805a8 got mov qword ptr [rbp - 0x38], 0x60800020, expected mov qword ptr [rbp - 0x38], 0x60000020
+REJECT default/op 0x1680666 got call qword ptr [rbx + rax], expected call qword ptr [rbx + rax + 8]
+REJECT default/program program 0x435937
+REJECT checkpoint/op 0x25d4123 got jne 0x25d47a2, expected je 0x25d47a2
+REJECT retries/literal literal 0x46eadc
+REJECT messages/literal literal 0x944260
+REJECT messages/slot relocation at 0x64e0a48
+REJECT expected_i32/slot relocation at 0x640bed8
+REJECT panic_thunk/op 0x1687267 got mov rcx, qword ptr [rcx + 0x20], expected mov rcx, qword ptr [rcx + 0x18]
+REJECT errors/op 0x167fa81 got mov r13, rcx, expected mov r13, rdx
+REJECT errors/op 0x44288e1 got lea rax, @0x1688740, expected lea rax, @0x46dd7f0
+REJECT errors/slot relocation at 0x6408c00
+REJECT number_pad/op 0x43cd061 got mov eax, 1, expected xor eax, eax
+REJECT number_pad/slot relocation at 0x648c510
+REJECT errors/op 0x167f2a5 got jne 0x167f1a2, expected je 0x167f1a2
+REJECT errors/literal literal 0x46d6a4
+REJECT warnings/op 0x2600127 got lea rax, @0x22f52b0, expected lea rax, @0x22f3c40
+REJECT books/slot relocation at 0x6433218
+REJECT books/slot relocation at 0x64b6bd8
+REJECT books/op 0x167da05 got mov rax, qword ptr [rbp - 0x40], expected mov rax, qword ptr [rbp - 0x38]
+REJECT sets/op 0x233781b got mov byte ptr [rsp + 9], 1, expected mov byte ptr [rsp + 9], 0
+REJECT sets/op 0x25f84b2 got test byte ptr [r14 + 0x12], 1, expected test byte ptr [r14 + 0x12], 0x80
+REJECT sets/op 0x25f85e8 got je 0x25f85c0, expected jne 0x25f85c0
+REJECT sets/op 0x22f5334 got je 0x22f540b, expected jne 0x22f540b
+REJECT shlex/op 0x5c6748e got dec rax, expected inc rax
+REJECT shlex/slot relocation at 0x63f99e0
+REJECT shlex/op 0x14566d5 got je 0x145684a, expected jne 0x145684a
+REJECT shlex/op 0x1455e57 got mov rcx, qword ptr [rcx + 0x18], expected mov rcx, qword ptr [rcx + 0x20]
+REJECT shlex/op 0x4d98cb8 got jo 0x4d98df6, expected jno 0x4d98df6
+REJECT removed reference reference census
+PASS 34 negative controls
+PASS records.json 367185 bytes 98b8e964280191507c5df7cd5a948eafc4b2ca7699d0189328f544b555bd92d5

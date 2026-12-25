@@ -1,0 +1,294 @@
+{
+  "prior": [
+    {
+      "row": {
+        "id": "node115-i3929-hse-22fb2f0",
+        "label": "Relocation-qualified drop layout (concrete type unverified) 0x22fb2f0",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 36680432,
+        "end": 36680673,
+        "target_body_sha256": "8e316e1d116d68265231886c6109c1fb8b0ae64e80dc60464322d24acc95efff",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "encoding": "binary",
+          "offset": 507674,
+          "length": 241,
+          "body_sha256": "053dca1ba73e20dcc8d661c576d44684d071c127e7ea5c5a9f6b4d1367ec6807"
+        },
+        "source_kind": "Rust 1.95.0 locked release compiler object, unmodified function section",
+        "boundary_basis": "Complete #115 .text FDE and STT_FUNC extent. Earlier mask preserved. Unresolved relocations.",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+          "pointer": [
+            "records",
+            455,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3929-hse-22fb2f0",
+          "label": "Relocation-qualified drop layout (concrete type unverified) 0x22fb2f0",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 36680432,
+          "end": 36680673,
+          "target_body_sha256": "8e316e1d116d68265231886c6109c1fb8b0ae64e80dc60464322d24acc95efff",
+          "source": {
+            "path": "research/work-items/RE-002-node115-hashbrown-alloy-drop-variants/bodies.bin",
+            "encoding": "binary",
+            "offset": 482,
+            "length": 241,
+            "body_sha256": "99a0b1e52ce79d1f0d1b0ac15dfbf75a0011d4b10448e724045a8bafd16c2012"
+          },
+          "source_kind": "Rust 1.95.0 locked release compiler object, unmodified function section",
+          "boundary_basis": "Complete #115 .text FDE and STT_FUNC extent. Earlier mask preserved. Unresolved relocations.",
+          "evidence": "research/work-items/RE-002-node115-hashbrown-alloy-drop-variants/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-hashbrown-alloy-drop-variants/records.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          },
+          "prior_candidate": {
+            "id": "node115-i3929-hse-22fb2f0",
+            "label": "alloy_consensus unmatched same-extent candidate: _ZN4core3ptr108drop_in_place$LT$alloy_consensus..signed..Signed$LT$alloy_consensus..transaction.",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 36680432,
+            "end": 36680673,
+            "target_body_sha256": "8e316e1d116d68265231886c6109c1fb8b0ae64e80dc60464322d24acc95efff",
+            "source": {
+              "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
+              "encoding": "binary",
+              "offset": 67250,
+              "length": 241,
+              "body_sha256": "cfe7635c3228c1a4f39f60f9edf032378453bb4a5d373f2ee0e07dfeea03840c"
+            },
+            "source_kind": "published-crate rebuild",
+            "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-alloy-rlp-vendor-census harness rebuild (unmatched same-extent candidate)",
+            "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+              "pointer": [
+                "records",
+                945,
+                "relocations"
+              ]
+            }
+          }
+        }
+      },
+      "body": "4157415641554154534889fb4c8bb7800000004c8bbf880000004d85ff74334d8d66084c8b2d00000000eb0d0f1f40004983c43049ffcf7419498b7424f84885f674ed498b3c2448c1e60531d241ffd5ebde488b43784885c0741348c1e004488d34404c89f731d2ff1500000000488b4320488b7328488d7b38488b5330ff50208b83180100008d48fe83f902720485c0750a5b415c415d415e415fc3488d3d00000000488d1500000000be79000000ff15000000008b8b180100008d51fe83fa02720485c975084889c7e890560f04488d3d00000000488d1500000000be79000000ff15000000000f0bff1500000000",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "row": {
+        "id": "node115-i3929-hse-22fb3f0",
+        "label": "Relocation-qualified drop layout (concrete type unverified) 0x22fb3f0",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 36680688,
+        "end": 36680929,
+        "target_body_sha256": "9a014f4ac584df76f51510135f45f43fc2838128419f2125d2dc004063ac81cb",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "encoding": "binary",
+          "offset": 507915,
+          "length": 241,
+          "body_sha256": "3e7977bc327e1e0cc7742599dde908f4790366f3d94a1368f7f084965f7a5933"
+        },
+        "source_kind": "Rust 1.95.0 locked release compiler object, unmodified function section",
+        "boundary_basis": "Complete #115 .text FDE and STT_FUNC extent. Earlier mask preserved. Unresolved relocations.",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+          "pointer": [
+            "records",
+            456,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3929-hse-22fb3f0",
+          "label": "Relocation-qualified drop layout (concrete type unverified) 0x22fb3f0",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 36680688,
+          "end": 36680929,
+          "target_body_sha256": "9a014f4ac584df76f51510135f45f43fc2838128419f2125d2dc004063ac81cb",
+          "source": {
+            "path": "research/work-items/RE-002-node115-hashbrown-alloy-drop-variants/bodies.bin",
+            "encoding": "binary",
+            "offset": 1205,
+            "length": 241,
+            "body_sha256": "8a30b9648eb08a77508274224bf815d4511a0ab53b1ae1b209a72471bd8c1705"
+          },
+          "source_kind": "Rust 1.95.0 locked release compiler object, unmodified function section",
+          "boundary_basis": "Complete #115 .text FDE and STT_FUNC extent. Earlier mask preserved. Unresolved relocations.",
+          "evidence": "research/work-items/RE-002-node115-hashbrown-alloy-drop-variants/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-hashbrown-alloy-drop-variants/records.json",
+            "pointer": [
+              "records",
+              5,
+              "relocations"
+            ]
+          },
+          "prior_candidate": {
+            "id": "node115-i3929-hse-22fb3f0",
+            "label": "alloy_consensus unmatched same-extent candidate: _ZN4core3ptr108drop_in_place$LT$alloy_consensus..signed..Signed$LT$alloy_consensus..transaction.",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 36680688,
+            "end": 36680929,
+            "target_body_sha256": "9a014f4ac584df76f51510135f45f43fc2838128419f2125d2dc004063ac81cb",
+            "source": {
+              "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
+              "encoding": "binary",
+              "offset": 67491,
+              "length": 241,
+              "body_sha256": "9c82f3351500cff878832872c4204dc24e3e1b8c6cf7acd2ea101dc63140febf"
+            },
+            "source_kind": "published-crate rebuild",
+            "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-alloy-rlp-vendor-census harness rebuild (unmatched same-extent candidate)",
+            "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+              "pointer": [
+                "records",
+                946,
+                "relocations"
+              ]
+            }
+          }
+        }
+      },
+      "body": "4157415641554154534889fb4c8b77704c8b7f784d85ff74394d8d66084c8b2d00000000eb13662e0f1f8400000000004983c43049ffcf7419498b7424f84885f674ed498b3c2448c1e60531d241ffd5ebde488b43684885c0741348c1e004488d34404c89f731d2ff1500000000488b4320488b7328488d7b38488b5330ff50208b83080100008d48fe83f902720485c0750a5b415c415d415e415fc3488d3d00000000488d1500000000be79000000ff15000000008b8b080100008d51fe83fa02720485c975084889c7e890550f04488d3d00000000488d1500000000be79000000ff15000000000f0bff1500000000",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    }
+  ],
+  "sha256": {
+    "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json": "7f916c13936519ab331a363221cda828a00b94442664f11e8372fc2d3512f027",
+    "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin": "8d81b89605801c228e5dc8acb46834aa0ed3ecd395ef9d5a9b1e776b098e2a7d"
+  }
+}

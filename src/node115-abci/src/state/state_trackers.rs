@@ -24,6 +24,7 @@ use super::state_maps::{UserMap, clock_code, epoch, hex, record};
 use super::state_records::{User, Value, read_ntl, refuse, refuse_byte};
 use super::state_scalars::{Cursor, ScalarError, Token, number};
 use super::state_times::decode_time;
+use super::state_vaults::Ntl;
 
 /// Implements the shared struct rules for one record. A field is required
 /// unless `=` gives the value #115 uses when it is absent from a map or an
@@ -278,13 +279,14 @@ fields!(DeterministicEma {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ReserveAccumulator {
     pub spot: Spot,
-    pub order_ntl: UsdcNtl,
+    /// Both map and sequence arms pass `Ntl` (0x7db4bb) to 0x2f48650.
+    pub order_ntl: Ntl,
     pub max_px: Float,
     pub ema: DeterministicEma,
 }
 fields!(ReserveAccumulator {
     "spot" spot: Spot,
-    "order_ntl" order_ntl: UsdcNtl,
+    "order_ntl" order_ntl: Ntl,
     "max_px" max_px: Float,
     "ema" ema: DeterministicEma,
 } aliases []);

@@ -1,0 +1,30 @@
+e09eff4487825feacd3668b227d62ad21bf9047de6d2522b24e404bcc2cd6e68  rmp-serde-1.3.0/src/decode.rs
+46     Syntax(String),
+56             $counter -= 1;
+60             let res = $expr;
+61             $counter += 1;
+87         Error::Syntax(msg.to_string())
+531     fn any_inner<V: Visitor<'de>>(&mut self, visitor: V, allow_bytes: bool) -> Result<V::Value, Error> {
+569                 depth_count!(self.depth, {
+570                     let mut seq = SeqAccess::new(self, len);
+571                     let res = visitor.visit_seq(&mut seq)?;
+605                     Reference::Borrowed(buf) if allow_bytes => visitor.visit_borrowed_bytes(buf),
+606                     Reference::Copied(buf) if allow_bytes => visitor.visit_bytes(buf),
+607                     Reference::Borrowed(buf) | Reference::Copied(buf) => {
+608                         visitor.visit_seq(SeqDeserializer::new(buf.iter().copied()))
+609                     },
+610                 }
+640         self.any_inner(visitor, true)
+755     forward_to_deserialize_any! {
+756         bytes byte_buf unit
+fd0c6f4963d6ba6f84336f06b1425b5fb20083f7c7c84b2be20a05d521fb54d5  ruint-1.20.0/src/support/serde.rs
+70 impl<'de, const BITS: usize, const LIMBS: usize> Deserialize<'de> for Uint<BITS, LIMBS> {
+72         if deserializer.is_human_readable() {
+73             deserializer.deserialize_any(HrVisitor)
+75             deserializer.deserialize_bytes(ByteVisitor)
+105         write!(formatter, "a {} byte hex string", nbytes(BITS))
+141         write!(formatter, "{BITS} bits of binary data in big endian order")
+5ec8602d593915e0cf480b0ce67b02f6ab066dac34725237d2c7b4a6ef12a845  serde_core-1.0.228/src/de/mod.rs
+1682     fn visit_seq<A>(self, seq: A) -> Result<Self::Value, A::Error>
+1686         let _ = seq;
+1687         Err(Error::invalid_type(Unexpected::Seq, &self))
