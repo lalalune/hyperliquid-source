@@ -36,7 +36,7 @@ Y_MAX = 1_000_000
 START_MIN = 1_000_000
 BANDS = ((1_000_000_000, 100_000_000_000), (0, 10_000_000))
 
-STACK_TOP = cpu.STACK + 0x10000
+STACK_TOP = cpu.STACK + 0xfff8  # a call leaves RSP at 8 mod 16; the body has aligned moves to its stack
 BODY_RSP = STACK_TOP - 0x138
 MAP, P, CTX, ST = cpu.INPUT, cpu.INPUT + 0x100, cpu.INPUT + 0x200, cpu.INPUT + 0x1000
 ROWS, TOKS, NAMES, SUP = 0x7210_0000, 0x7211_0000, 0x7212_0000, 0x7213_0000

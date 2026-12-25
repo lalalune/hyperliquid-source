@@ -144,7 +144,7 @@ class PinnedCaseAndOperandTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'ROR64 domain'):
                 machine.shift(*args)
         machine.flags = [True]
-        with self.assertRaisesRegex(ValueError, 'exact 4-list'):
+        with self.assertRaisesRegex(ValueError, 'exact 5-list'):
             machine.shift(1, 1, 3, 64)
         machine.flags = [True, True, False, True, True]
         for args in ((True, 8), (subject.OUT, True),
