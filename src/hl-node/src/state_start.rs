@@ -327,7 +327,9 @@ fn new_ust_row() -> Result<UstRow, String> {
 }
 
 /// Put what blocks changed into `state`, the one that the ledgers come from.
-fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, round: u64) -> Result<(), String> {
+// INFERRED #115 RE-012-peer-ingress. Reuse this projection on the admitted
+// in-memory checkpoint without creating or reopening a writable store.
+pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, round: u64) -> Result<(), String> {
     let started = out.started.as_ref().ok_or("this state does not come from a state file")?;
     let ctx = &mut state.locus.ctx;
     // Each block moves the clock (`check`), and the last two times are kept.

@@ -429,7 +429,7 @@ where
             idx += 1;
         } else if optional_values_for(sub).contains(&name)
             // INFERRED #115 RE-012-peer-ingress: local non-validator extension.
-            || (cfg!(unix) && sub == Subcommand::RunNonValidator && matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "verify-batches" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release" | "bootstrap-evm-bytes" | "gossip-state-bytes"))
+            || (cfg!(unix) && sub == Subcommand::RunNonValidator && matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "verify-batches" | "replay-root" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release" | "bootstrap-evm-bytes" | "gossip-state-bytes"))
         {
             let val = match inline_val {
                 Some(v) => v,
@@ -477,7 +477,7 @@ where
     for &name in &interrupted {
         let local = matches!(name, "data-dir" | "http-bind" | "loopback-listen" | "loopback-peers" | "abci-state")
             // INFERRED #115 RE-012-peer-ingress. Require a value every time.
-            || matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "verify-batches" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release" | "bootstrap-evm-bytes" | "gossip-state-bytes");
+            || matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "verify-batches" | "replay-root" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release" | "bootstrap-evm-bytes" | "gossip-state-bytes");
         if local || !values.contains_key(name) {
             return Err(CliError::MissingOptionValue(name.to_string()));
         }
@@ -574,7 +574,7 @@ where
         return Err(CliError::MissingRequiredOption("observe-gossip"));
     }
 
-    if (values.contains_key("tip-digest") || values.contains_key("checkpoint-root")) && !values.contains_key("verify-gossip") {
+    if (values.contains_key("tip-digest") || values.contains_key("checkpoint-root") || values.contains_key("replay-root")) && !values.contains_key("verify-gossip") {
         return Err(CliError::MissingRequiredOption("verify-gossip"));
     }
 
@@ -683,7 +683,7 @@ pub fn help_text() -> String {
 
 // INFERRED #115 RE-012-peer-ingress. This switch is outside the recovered CLI.
 #[cfg(unix)]
-const OBSERVE_HELP: &str = "    --observe-gossip <status|watch|latest|COUNT|follow> (run-non-validator only, read-only, uses override_gossip_config.json or Testnet defaults)\n    --sync-gossip <BATCHES|follow> --data-dir <DIR> (run-non-validator only, advances a trusted checkpoint after verification)\n    --bootstrap-gossip <NEW_DIR> (request a signed startup checkpoint from Testnet or Mainnet roots)\n    --gossip-state-bytes <N> (bound in-memory greeting bytes for bootstrap or signed directory verification, default 268435456, maximum 4000000000)\n    --bootstrap-evm-bytes <N> (limit charged EVM bytes with --bootstrap-gossip, default 268435456, maximum 99999999999)\n    --verify-first-batch (after --bootstrap-gossip with --gossip-release, check the first live batch without executing it)\n    --verify-batches <COUNT> (read-only verification from --verify-gossip or after --bootstrap-gossip with --gossip-release)\n    --verify-gossip <FILE.rmp|VERIFIED_DIR> [--tip-digest <HEX>] [--checkpoint-root <HEX>] (verify from a trusted named checkpoint, one batch by default, read-only)\n    --gossip-release <active|INDEX> (check signed release for status, watch or bootstrap, numeric local pin for read-only verification)\n    --discover-gossip (opt in to at most four new peers from configured roots after a failed stream greeting or startup transfer)\n    --gossip-bind <IPv4> (optional return connections from the selected stream peer on 4001 and 4002)\n";
+const OBSERVE_HELP: &str = "    --observe-gossip <status|watch|latest|COUNT|follow> (run-non-validator only, read-only, uses override_gossip_config.json or Testnet defaults)\n    --sync-gossip <BATCHES|follow> --data-dir <DIR> (run-non-validator only, advances a trusted checkpoint after verification)\n    --bootstrap-gossip <NEW_DIR> (request a signed startup checkpoint from Testnet or Mainnet roots)\n    --gossip-state-bytes <N> (bound in-memory greeting bytes for bootstrap or signed directory verification, default 268435456, maximum 4000000000)\n    --bootstrap-evm-bytes <N> (limit charged EVM bytes with --bootstrap-gossip, default 268435456, maximum 99999999999)\n    --verify-first-batch (after --bootstrap-gossip with --gossip-release, check the first live batch without executing it)\n    --replay-root <HEX> (compare the supported in-memory execution subset at the final --verify-gossip batch)\n    --verify-batches <COUNT> (read-only verification from --verify-gossip or after --bootstrap-gossip with --gossip-release)\n    --verify-gossip <FILE.rmp|VERIFIED_DIR> [--tip-digest <HEX>] [--checkpoint-root <HEX>] (verify from a trusted named checkpoint, one batch by default, read-only)\n    --gossip-release <active|INDEX> (check signed release for status, watch or bootstrap, numeric local pin for read-only verification)\n    --discover-gossip (opt in to at most four new peers from configured roots after a failed stream greeting or startup transfer)\n    --gossip-bind <IPv4> (optional return connections from the selected stream peer on 4001 and 4002)\n";
 
 /// Show the option scope that the reconstructed parser accepts for this command.
 pub fn command_help_text(sub: Subcommand) -> String {
