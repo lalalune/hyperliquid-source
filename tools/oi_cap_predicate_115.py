@@ -528,6 +528,9 @@ def decode(read, va):
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
                 raise EvidenceError("high byte register at %#x" % va)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
+        if two in (0xC0, 0xC1):
+            reg, rm = modrm()
+            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 
 
@@ -853,6 +856,11 @@ class Machine:
             return self.pop()
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
+        elif op == "xadd":
+            dest, source = self.get(row.a, width), self.get(row.b, width)
+            result = self.add_sub(dest, source, 0, width, False)
+            self.put(row.b, width, dest)
+            self.put(row.a, width, result)
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
