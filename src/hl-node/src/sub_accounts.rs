@@ -48,7 +48,7 @@ pub struct SubAccount {
 
 /// The rows of each owner, in the order of their creation.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct SubAccounts(BTreeMap<Address, Vec<SubAccount>>);
+pub struct SubAccounts(pub(crate) BTreeMap<Address, Vec<SubAccount>>);
 
 /// What the actions change. An error of one is a #115 tag.
 #[derive(Debug, PartialEq)]
@@ -275,6 +275,14 @@ pub(crate) fn info_reply(ledgers: &Ledgers, owner: &Address, dex: &str, time_ms:
         let perp = crate::clearinghouse_state::json(&ledgers.perps, account, dex, time_ms)?;
         let spot = crate::spot_state::json(&ledgers.spot.tokens, ledgers.spot.user_balances(account))?;
         Ok((perp, spot))
+    })
+}
+
+/// `info_reply` on a created DEX, which has no accounts: every sub-account has the empty clearinghouseState.
+pub(crate) fn info_reply_on_empty_dex(ledgers: &Ledgers, owner: &Address, time_ms: u64) -> Result<String, String> {
+    info_json(ledgers.sub_accounts.rows(owner), owner, "", |account| {
+        let spot = crate::spot_state::json(&ledgers.spot.tokens, ledgers.spot.user_balances(account))?;
+        Ok((crate::clearinghouse_state::empty_json(time_ms)?, spot))
     })
 }
 

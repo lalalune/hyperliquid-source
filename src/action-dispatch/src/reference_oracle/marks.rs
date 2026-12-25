@@ -48,7 +48,7 @@ fn elapsed(now: Moment, previous: Moment) -> f64 {
 
 impl MarkAverage {
     // 0x38b7814 and 0x452602b share the same elapsed weight and reset rule.
-    fn sample(&mut self, now: Moment, value: f64) {
+    pub fn sample(&mut self, now: Moment, value: f64) {
         let weight = self.last.map_or(1., |last| elapsed(now, last));
         if !self.window.is_finite() || self.window <= 0. || weight > self.window {
             *self = Self {
@@ -111,12 +111,12 @@ fn median(mut values: [u64; 3], count: usize) -> u64 {
 }
 
 impl PerpBook {
-    fn midpoint(self) -> Option<u64> {
+    pub fn midpoint(self) -> Option<u64> {
         let [a, b] = self.sides.map(i64::unsigned_abs);
         (a != 0 && b != 0).then(|| mean(a, b))
     }
 
-    fn price(self) -> u64 {
+    pub fn price(self) -> u64 {
         let mut quotes = [self.last, 0, 0];
         let mut count = 1;
         for side in self.sides {

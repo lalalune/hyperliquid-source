@@ -14,6 +14,7 @@ import capstone
 sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 from elf_index import sections
+from packet_files import unchanged
 
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
@@ -161,4 +162,4 @@ for file, data in files.items():
     if emit:
         file.write_bytes(data)
     else:
-        check(file.read_bytes() == data, file)
+        check(unchanged(file, data), file)

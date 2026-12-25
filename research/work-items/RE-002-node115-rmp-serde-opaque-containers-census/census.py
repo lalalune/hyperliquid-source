@@ -59,7 +59,7 @@ from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
 sys.path.insert(0, str(HERE.parent / 'RE-002-node115-rmp-serde-any-inner-census/reader-overlap'))
 from rmp_reader_evidence import ReaderEvidence  # noqa: E402
-from census_evidence import is_target_disassembly  # noqa: E402
+from census_evidence import is_target_disassembly, own_placements  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -222,6 +222,7 @@ def load_occupied_intervals():
     intervals = []
     bw = load_registry(ROOT)
     readers = ReaderEvidence(ROOT, HERE, bw, WINDOW_PREFIX)
+    placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     mine = {(w['start'], w['end']): w for w in json.loads((HERE / 'census.json').read_text())['windows']}
     registered = {(w['start'], w['end']): w for w in bw['windows']
                   if w.get('id', '').startswith(WINDOW_PREFIX)}
@@ -263,6 +264,9 @@ def load_occupied_intervals():
                 e = int(e, 16) if e.startswith('0x') else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 if repeats_own_window(w, mine.get((s, e)), registered.get((s, e))):
+                    continue
+                digest = w.get('source_body_sha256', w.get('sha256', w.get('target_body_sha256')))
+                if (p, w.get('id'), s, e, digest) in placements:
                     continue
                 intervals.append((s, e))
     intervals.sort()

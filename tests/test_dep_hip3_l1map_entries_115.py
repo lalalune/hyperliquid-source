@@ -2,10 +2,13 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-i11389-hip3-l1map-entries"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 spec = importlib.util.spec_from_file_location("hip3_l1map_entries", PACKET / "census.py")
 census = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(census)
@@ -26,6 +29,7 @@ class Hip3L1MapEntryTests(unittest.TestCase):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (4, 2556, 2470, 7, 0))
         self.assertEqual(len(self.doc["models"]), 2)
         shard = json.loads((ROOT / census.SHARD).read_text())
+        shard['windows'] = as_registered(shard['windows'], PACKET.name)
         self.assertEqual(shard, census.windows(self.doc))
 
     def test_symbols_name_the_target(self):
@@ -40,7 +44,7 @@ class Hip3L1MapEntryTests(unittest.TestCase):
         self.assertEqual(census.links(pairs)[2], [])
 
     def test_copies_are_labelled(self):
-        shard = json.loads((ROOT / census.SHARD).read_text())["windows"]
+        shard = as_registered(json.loads((ROOT / census.SHARD).read_text())["windows"], PACKET.name)
         copies = sorted(w["start"] for w in shard if "dcopy" in w["id"])
         self.assertEqual(copies, [0x41B3B50, 0x41B7600])
         for w in shard:

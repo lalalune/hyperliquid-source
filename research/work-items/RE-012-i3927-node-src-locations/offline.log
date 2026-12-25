@@ -1,0 +1,13 @@
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 locations.py --scan | tail -1
+342 Location records name node/src files outside consensus
+$ python3 locations.py --build DIR 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 0.15s
+$ python3 locations.py --objects DIR
+probe Location sections 244 for 342 #115 records
+$ python3 locations.py --register
+registered 363 data windows 8703 B
+$ python3 locations.py --verify | tail -2
+342 of 342 records raw-equal, 8208 B
+21 of 21 names raw-equal, 495 B

@@ -60,6 +60,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, relaxation_bytes  # noqa: E402
 from census_evidence import is_target_disassembly, own_placements  # noqa: E402
 from elf_index import sections  # noqa: E402
+from packet_files import as_registered  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
 
@@ -198,7 +199,12 @@ def comparison_duplicates(document, comparison_bodies, census, registry):
                            registry["evidence_sha256"][f"{PACKET_REL}/census.json"])
     registered = {w["id"]: w for w in registry["windows"]}
     for w in expected["windows"]:
-        assert registered.get(w["id"]) == w, "original census registration changed"
+        live = registered.get(w["id"])
+        try:
+            live, = as_registered([live], Path(PACKET_REL).name) if live else [None]
+        except ValueError:
+            pass  # no valid replacement: the comparison below fails
+        assert live == w, "original census registration changed"
     own = {(r["start"], r["end"]): r for r in census["records"]}
     duplicates = set()
     for row in document["records"]:

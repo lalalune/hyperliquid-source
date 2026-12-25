@@ -12,6 +12,8 @@ import registered_owner  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-rayon-bridge-jobs"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 
 
 class BridgeTests(unittest.TestCase):
@@ -88,7 +90,7 @@ class BridgeTests(unittest.TestCase):
         self.rejects(self.edited(lambda r: r.update(symbol="main")))
 
     def test_registered_rows(self):
-        shard = json.loads(self.m["SHARD"].read_bytes())["windows"]
+        shard = as_registered(json.loads(self.m["SHARD"].read_bytes())["windows"], PACKET.name)
         expected = {w["id"]: w for w in self.m["windows"](self.doc, self.image)}
         self.assertGreater(len(shard), 0)
         own = [w for w in shard if w["id"].startswith(self.m["PREFIX"])]

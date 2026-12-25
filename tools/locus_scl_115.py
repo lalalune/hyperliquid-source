@@ -121,7 +121,7 @@ def read_va(data, va, size):
     if va < 0 or size < 0:
         raise ValueError('read requires non-negative va/size')
     hits = [s for s in sections(data)
-            if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
+            if s['type'] != 8 and (s['flags'] & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = hits[0]['offset'] + va - hits[0]['address']

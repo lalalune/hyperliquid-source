@@ -164,7 +164,9 @@ def decode(code, start):
             demand(ext == 3 and not rex & 4, 'unsupported F7 extension')
             op, args = 'neg', [operand]
         elif opcode == 0xff:
-            operand, _, ext = modrm(64)
+            # Near CALL/JMP are always 64-bit; INC follows the operand size.
+            indirect = pos < len(code) and (code[pos] >> 3) & 7 in (2, 4)
+            operand, _, ext = modrm(64 if indirect else width)
             demand(ext in (0, 2, 4) and not rex & 4, 'unsupported FF extension')
             op, args = {0: 'inc', 2: 'call_indirect', 4: 'jmp_indirect'}[ext], [operand]
         elif opcode == 0xc7:

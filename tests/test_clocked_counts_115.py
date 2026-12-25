@@ -8,6 +8,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research/work-items/RE-008-i3926-clocked-counts"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 sys.path.insert(0, str(HERE))
 import branches as flow
 import verify_counts as m
@@ -70,7 +72,7 @@ class WriterChecks:
     def check_registered(self):
         from byte_progress import load_registry
         data = load_registry(ROOT)
-        (row,) = [w for w in data["windows"] if w["target"] == "node115" and
+        (row,) = [w for w in as_registered(data["windows"], HERE.name) if w["target"] == "node115" and
                   w["start"] < self.start+self.length and self.start < w["end"]]
         source = (HERE / self.filename).relative_to(ROOT).as_posix()
         evidence = (HERE / self.evidence).relative_to(ROOT).as_posix()

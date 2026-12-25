@@ -7,16 +7,22 @@
 //! the release from before the freeze does not go on. Both run modes do both:
 //! `RE-012-i3927-hardfork-version-check`.
 //!
-//! #115 reads the version of the release from the signed `node_metadata.json`.
-//! This node has a constant instead.
+//! The version of the release comes from the signed `node_metadata.json`, as in #115,
+//! if the data directory has that file. #115 cannot start without it. A local chain
+//! here can: it has [`BINARY_HARDFORK_VERSION`].
 
 use std::fmt;
+use std::io;
+use std::path::Path;
+
+use global_constants::ChainName;
 
 use node115_abci::state::validate_startup_hardfork;
 use node115_base::limited_display::LimitedDisplay;
 
 use crate::engine::{BINARY_HARDFORK_VERSION, NodeEngine};
 use crate::ledgers::{put, take};
+use crate::loopback_sync::ingress::signed_version;
 use crate::wallet::program_label;
 
 /// The version of a chain that has not been through a freeze.
@@ -80,29 +86,29 @@ pub fn begin_after_freeze(engine: &mut NodeEngine) {
     }
 }
 
-/// The version that this program can run.
-#[cfg(not(feature = "fault-injection"))]
-pub fn binary_version() -> u64 {
-    BINARY_HARDFORK_VERSION
-}
-
-/// The tests of the next release run this one with `HL_NODE_HARDFORK_VERSION`.
-/// Only the non-default feature reads it.
-#[cfg(feature = "fault-injection")]
-pub fn binary_version() -> u64 {
-    match std::env::var("HL_NODE_HARDFORK_VERSION") {
-        Ok(text) => text.parse().expect("HL_NODE_HARDFORK_VERSION is a number"),
-        Err(_) => BINARY_HARDFORK_VERSION,
+/// The version that this program can run on `chain`.
+///
+/// # Errors
+/// If `node_metadata.json` is there and cannot be read, is not signed for `chain`,
+/// or belongs to another release than #115.
+pub fn binary_version(chain: ChainName, data_dir: &Path) -> io::Result<u64> {
+    // The tests of the next release run this one with another version. Only the
+    // non-default feature reads it.
+    #[cfg(feature = "fault-injection")]
+    if let Ok(text) = std::env::var("HL_NODE_HARDFORK_VERSION") {
+        return Ok(text.parse().expect("HL_NODE_HARDFORK_VERSION is a number"));
     }
+    let signed = signed_version(chain.into(), data_dir)?;
+    Ok(signed.unwrap_or(BINARY_HARDFORK_VERSION))
 }
 
 /// The last check of the startup future.
 ///
 /// # Panics
-/// With the text of #115 if the state has any other version than `binary`.
-pub fn check_version(engine: &NodeEngine, binary: u64) {
-    let read = || Ok::<_, std::convert::Infallible>(());
-    let checked = validate_startup_hardfork(engine.hardfork_version(), 0, read, |(), _, _| Ok(binary));
+/// With the text of #115 if there is no version of the release, or if the state has
+/// any other one.
+pub fn check_version(engine: &NodeEngine, binary: io::Result<u64>) {
+    let checked = validate_startup_hardfork(engine.hardfork_version(), 0, || binary, |&binary, _, _| Ok(binary));
     if let Err(error) = checked {
         // The template of the text belongs to the outer value, which is cut as a whole.
         panic!("{}", LimitedDisplay(error));

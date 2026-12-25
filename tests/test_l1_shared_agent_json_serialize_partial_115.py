@@ -8,6 +8,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-010-node115-agent-json-serialize-partial"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 EXPECTED = dict(
     ExtraAgent=dict(diff_lines=20, diff_lines_branch_labels_masked=16, rebuild_bytes=773, rebuild_insns=192,
                     target_bytes=773, target_insns=192),
@@ -152,7 +154,7 @@ class AgentJsonSerializePartial115Tests(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools"))
         from byte_progress import load_registry
         spans = SPANS
-        rows = [w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"
+        rows = [w for w in as_registered(load_registry(ROOT)["windows"], "RE-001-main-agent-json-3be9170") if w.get("target") == "node115"
                 and any(w["start"] < end and w["end"] > start for start, end in spans)]
         self.assertEqual(sorted((w["start"], w["end"]) for w in rows), list(spans))
         for row in rows:
