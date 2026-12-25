@@ -2038,9 +2038,9 @@ class Lcg:
         return self.next() % count
 
 
-PAD = (b"", b" ", b"\n", b"\t\r", " ".encode(), "　".encode(), " ".encode(), "^E".encode(), b" \n ",
+PAD = (b"", b" ", b"\n", b"\t\r", " ".encode(), "　".encode(), " ".encode(), "\u0085".encode(), b" \n ",
        " ".encode(), b"\x0b", b"\x0c", "  ".encode())
-CHAR_POOL = ("a", "Z", "0", " ", "\t", "\n", "\x0b", "\x1f", "\x7f", "\x80", "\x84", "^E", " ", "¡", "ᙿ", " ",
+CHAR_POOL = ("a", "Z", "0", " ", "\t", "\n", "\x0b", "\x1f", "\x7f", "\x80", "\x84", "\u0085", " ", "¡", "ᙿ", " ",
              "ᚁ", "᠎", "῿", " ", " ", "​", "‧", " ", " ", "‪", " ", "‰",
              "⁞", " ", "⁠", "⿿", "　", "、", "﻿", "\U00010000", "\U0001f600", "\U0010ffff", "é")
 
