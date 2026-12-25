@@ -34,7 +34,6 @@ The captured binary is not executed. objdump and readelf are not started.
 """
 import argparse
 import json
-import math
 import re
 import struct
 from pathlib import Path
@@ -245,10 +244,20 @@ def render(result):
         # here. Require exact acyclic evidence values throughout;
         # a shared acyclic sub-record still renders in each place
         # it appears.
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            # A lone surrogate is exact str but not UTF-8 text:
+            # json.dumps emits it as an invalid JSON escape.
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError(
+                    'render requires exact evidence values') from None
             return
-        if type(value) is float and math.isfinite(value):
+        if type(value) in (int, bool, type(None)):
             return
+        # No generic float arm: the measured threshold above is
+        # the only float bind produces, so a finite float anywhere
+        # else is fabricated evidence, not a rendering of it.
         if type(value) is list:
             if id(value) in active:
                 raise ValueError('render requires exact evidence values')
@@ -261,6 +270,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact evidence values')
+                check(key, active + (id(value),), path + (key,))
                 check(item, active + (id(value),), path + (key,))
             return
         raise ValueError('render requires exact evidence values')

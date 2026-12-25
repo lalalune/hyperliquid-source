@@ -131,9 +131,20 @@ def relocations(data):
     from elf_index import sections
     rel = {}
     for sec in sections(data):
+        # A torn section record crashed raw (KeyError/struct.error)
+        # or, with an out-of-range offset/size, silently sliced a
+        # short/empty window and dropped relocations the census
+        # then reported as changed. Refuse malformed records.
+        if type(sec) is not dict or type(sec.get('type')) is not int:
+            raise ValueError('section record is not an exact record')
         if sec['type'] != 4:
             continue
-        for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        offset, size = sec.get('offset'), sec.get('size')
+        if type(offset) is not int or type(size) is not int \
+                or offset < 0 or size < 0 or size % 24 \
+                or offset + size > len(data):
+            raise ValueError('relocation section is torn or out of range')
+        for va, info, addend in struct.iter_unpack('<QQq', data[offset:offset + size]):
             if info & 0xffffffff == 8:
                 rel[va] = addend
     return rel
@@ -141,8 +152,14 @@ def relocations(data):
 
 def call_sites(data, wanted):
     """One pass over .text: every E8 rel32 call whose target is in `wanted`."""
-    if type(data) is not bytes or type(wanted) is not set or any(type(t) is not int for t in wanted):
+    if type(data) is not bytes or type(wanted) is not set or any(
+            type(t) is not int or not 0 <= t < 1 << 64 for t in wanted):
         raise ValueError('call_sites requires exact bytes data and a set of exact int targets')
+    if not wanted:
+        # No targets is an empty census, not a min() crash; a
+        # negative/wide target is no ELF address and previously
+        # returned an empty list as if the census had run.
+        return {}
     base, code = text(data)
     out = {t: [] for t in wanted}
     lo, hi = min(wanted), max(wanted)
@@ -168,9 +185,16 @@ def bind(data, fdes):
         raise ValueError('image is not exact bytes')
     if type(fdes) not in (list, tuple):
         raise ValueError('fdes is not a list or tuple of records')
+    seen_starts = set()
     for fde in fdes:
         if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
             raise ValueError('fde record is not an exact start/end record')
+        # Duplicate starts overwrote each other in the ends map
+        # below, so frame_of judged callers against whichever
+        # record came last; an empty/inverted extent is no frame.
+        if fde['start'] in seen_starts or fde['end'] <= fde['start']:
+            raise ValueError('fde record is not an exact start/end record')
+        seen_starts.add(fde['start'])
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
