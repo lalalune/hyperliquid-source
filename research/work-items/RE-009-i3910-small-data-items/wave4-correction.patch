@@ -1,0 +1,131 @@
+diff --git a/research/work-items/RE-009-node115-agy-storage-data-wave4/README.md b/research/work-items/RE-009-node115-agy-storage-data-wave4/README.md
+index 6d23a10..e801241 100644
+--- a/research/work-items/RE-009-node115-agy-storage-data-wave4/README.md
++++ b/research/work-items/RE-009-node115-agy-storage-data-wave4/README.md
+@@ -1,10 +1,10 @@
+-# RE-009 node #115: `storage` data closure wave 4 — final 37 items (`1,166 B`, `241/241 = 100%`)
++# RE-009 node #115: `storage` data closure wave 4 — final 37 items (`1,167 B`, `241/241 = 100%`)
+ 
+ - **Component:** `storage` (issue #3910).
+ - **Target:** Linux x86-64 node #115 (`artifacts/node/115/hl-node`), SHA-256
+   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (parsed as data, never executed).
+ - **Toolchain:** `rustc 1.95.0 (59807616e 2026-04-14)`, `-Copt-level=3 -Coverflow-checks=on -Csymbol-mangling-version=v0 -Cdebuginfo=0`. Zero Cargo, zero `registry+` crates.io dependencies, `#![forbid(unsafe_code)]`.
+-- **Claim:** registers the final **37** previously uncovered `.rodata` (`27` items, `502 B`) and `.data.rel.ro` (`10` items, `664 B`) data windows (`1,166 B` total) referenced by registered first-party `storage` functions in `research/data-windows/agy-storage-data-wave4.json`, bringing `storage` `.rodata`/`.data.rel.ro` reference coverage to **`241 / 241 (100.00%)`** with zero overlaps across all existing data windows. No code window or gate changes.
++- **Claim:** registers the final **37** previously uncovered `.rodata` (`27` items, `503 B`) and `.data.rel.ro` (`10` items, `664 B`) data windows (`1,167 B` total) referenced by registered first-party `storage` functions in `research/data-windows/agy-storage-data-wave4.json`, bringing `storage` `.rodata`/`.data.rel.ro` reference coverage to **`241 / 241 (100.00%)`** with zero overlaps across all existing data windows. No code window or gate changes.
+ 
+ ## Breakdown
+ 
+@@ -25,5 +25,6 @@ python3 -B -m unittest tests.test_agy_storage_data_wave4_115 -v
+ 
+ ## Registry split (`research/data-windows/agy-storage-data-wave4.json`)
+ 
+-- **33 items (`638 B`)** are registered in `research/data-windows/agy-storage-data-wave4.json`: all 27 `.rodata` items (`502 B`, `relocations: null`) plus the 6 `.data.rel.ro` items with comparable non-relocation bytes (`0x641ef90`, `0x642b4a8`, `0x6445158`, `0x646eaf8`, `0x646ec98`, `0x648f300`; `136 B` total, each citing its exact `records.json` `R_X86_64_RELATIVE` relocation list).
++- **31 items (`630 B`)** are registered in `research/data-windows/agy-storage-data-wave4.json`: 25 of the 27 `.rodata` items (`494 B`, `relocations: null`) plus the 6 `.data.rel.ro` items with comparable non-relocation bytes (`0x641ef90`, `0x642b4a8`, `0x6445158`, `0x646eaf8`, `0x646ec98`, `0x648f300`; `136 B` total, each citing its exact `records.json` `R_X86_64_RELATIVE` relocation list).
++- **2 shared `.rodata` items (`9 B`)**, the extension `rmp` (`0x4659e5`) and the template `{:#x}` (`0x7cb39e`), are registered with owner `foundation` by [RE-009-i3910-small-data-items](../RE-009-i3910-small-data-items/README.md). `0x4659e5` was recorded here as the two-byte command `rm` before; `0x422f41f` passes length 3.
+ - **4 all-pointer `.data.rel.ro` tables (`528 B`, 66 `.rela.dyn` pointers)** (`0x6408c50` 24 B, `0x6479df0` 232 B, `0x648c7d0` 40 B, `0x64b1038` 232 B) have 0 non-relocation bytes, so per `tools/byte_progress.py` (`len(masks) < len(target)`) they are verified in `records.json` and `verify.py` for closure evidence without shard entries.
+diff --git a/research/work-items/RE-009-node115-agy-storage-data-wave4/harness/probe.rs b/research/work-items/RE-009-node115-agy-storage-data-wave4/harness/probe.rs
+index 1075ab6..7e75cfc 100644
+--- a/research/work-items/RE-009-node115-agy-storage-data-wave4/harness/probe.rs
++++ b/research/work-items/RE-009-node115-agy-storage-data-wave4/harness/probe.rs
+@@ -161,7 +161,7 @@ pub fn emit_field_chunks(s: &[u8], which: usize) -> (u32, &'static [u8]) {
+     let lit: &'static [u8] = match which {
+         0 => b"receipts",
+         1 => b"block",
+-        2 => b"rm",
++        2 => b"rmp",
+         3 => b"b",
+         4 => b"c",
+         5 => b"%Y-%m-%dT%H:%M:%S%.3fZ",
+diff --git a/research/work-items/RE-009-node115-agy-storage-data-wave4/verify.py b/research/work-items/RE-009-node115-agy-storage-data-wave4/verify.py
+index 62f23a4..6f44948 100755
+--- a/research/work-items/RE-009-node115-agy-storage-data-wave4/verify.py
++++ b/research/work-items/RE-009-node115-agy-storage-data-wave4/verify.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""RE-009 node #115: storage data closure wave 4 (37 items, 1,166 B -> 241/241 = 100%).
++"""RE-009 node #115: storage data closure wave 4 (37 items, 1,167 B -> 241/241 = 100%).
+ 
+ Pure Python stdlib (no elftools, capstone, or numpy). Zero-Cargo rustc +1.95.0 build
+ of `#![forbid(unsafe_code)]` Rust probes (`harness/probe.rs` and `harness/revm_loc.rs`),
+@@ -74,9 +74,9 @@ SPECS = [
+     (0x459188, 8, ".rodata", "rodata_lit", None, "0x1968f20+0x1814",
+      "serde field name 'receipts'",
+      dict(needle=b"receipts")),
+-    (0x4659E5, 2, ".rodata", "rodata_lit", None, "0x422f320+0xf8",
+-     "command literal 'rm'",
+-     dict(needle=b"rm")),
++    (0x4659E5, 3, ".rodata", "rodata_lit", None, "0x422f320+0xf8",
++     "file extension 'rmp' of the MessagePack branch",
++     dict(needle=b"rmp")),
+     (0x47B363, 43, ".rodata", "rodata_lit", "rust-core", "0x1692ca0+0x239",
+      "core Result::unwrap panic message",
+      dict(needle=b"called `Result::unwrap()` on an `Err` value")),
+@@ -463,11 +463,11 @@ def extract_all(img: NodeImage) -> tuple:
+     return bytes(blob), records
+ 
+ 
+-# Registered identically in research/data-windows/elf-data-core-dec24-w1.json
+-# (elf-data-core-dec24-w1-section-7cb39e, 6 B .rodata, sha256 4a47de18...);
+-# stays verified in records.json / verify.py --check but omitted from this shard
++# Both are shared with other components and registered in
++# research/data-windows/storage-small-data-items.json (RE-009-i3910-small-data-items);
++# they stay verified in records.json / verify.py --check but omitted from this shard
+ # to keep data-windows strictly disjoint.
+-SHARD_DEDUPED_ADDRS = {0x7CB39E}
++SHARD_DEDUPED_ADDRS = {0x4659E5, 0x7CB39E}
+ 
+ 
+ def make_shard(records: list) -> dict:
+diff --git a/tests/test_agy_storage_data_wave4_115.py b/tests/test_agy_storage_data_wave4_115.py
+index 70c4fa2..8e7b3c0 100644
+--- a/tests/test_agy_storage_data_wave4_115.py
++++ b/tests/test_agy_storage_data_wave4_115.py
+@@ -28,11 +28,11 @@ class TestAgyStorageDataWave4(unittest.TestCase):
+         ):
+             self.assertEqual(reg["evidence_sha256"][rel], hashlib.sha256((ROOT / rel).read_bytes()).hexdigest())
+         mine = json.loads((ROOT / SHARD).read_text())["data_windows"]
+-        self.assertEqual(len(mine), 32)
+-        self.assertEqual(sum(w["size"] for w in mine), 632)
+-        self.assertEqual(sum(1 for w in mine if w["section"] == ".rodata"), 26)
++        self.assertEqual(len(mine), 31)
++        self.assertEqual(sum(w["size"] for w in mine), 630)
++        self.assertEqual(sum(1 for w in mine if w["section"] == ".rodata"), 25)
+         self.assertEqual(sum(1 for w in mine if w["section"] == ".data.rel.ro"), 6)
+-        self.assertEqual(sum(1 for w in mine if "dependency" not in w), 23)
++        self.assertEqual(sum(1 for w in mine if "dependency" not in w), 22)
+         for w in mine:
+             self.assertEqual(w["component"], "storage")
+             if w["section"] == ".data.rel.ro":
+@@ -41,10 +41,10 @@ class TestAgyStorageDataWave4(unittest.TestCase):
+                 self.assertIsNone(w["relocations"])
+             if "dependency" in w:
+                 self.assertIn(w["dependency"], ("rust-core", "rust-alloc", "vendored-crates"))
+-        # Verify records.json still tracks all 37 items (1166 B) including 4 all-pointer tables
++        # Verify records.json still tracks all 37 items (1167 B) including 4 all-pointer tables
+         recs = json.loads((PACKET / "records.json").read_text())["items"]
+         self.assertEqual(len(recs), 37)
+-        self.assertEqual(sum(r["size"] for r in recs), 1166)
++        self.assertEqual(sum(r["size"] for r in recs), 1167)
+         others = list(reg.get("data_windows", []))
+         for sh in reg["shards"]:
+             if sh == SHARD:
+@@ -66,7 +66,7 @@ class TestAgyStorageDataWave4(unittest.TestCase):
+             text=True,
+         )
+         self.assertEqual(run.returncode, 0, run.stderr + run.stdout)
+-        self.assertIn("PASS: 37 data items, 1166/1166 B exact, 74 .rela.dyn pointers verified", run.stdout)
++        self.assertIn("PASS: 37 data items, 1167/1167 B exact, 74 .rela.dyn pointers verified", run.stdout)
+ 
+     @unittest.skipUnless((ROOT / "artifacts/node/115/hl-node").exists(), "node #115 binary required")
+     def test_byte_progress_loads_wave4_data_windows(self):
+@@ -75,8 +75,8 @@ class TestAgyStorageDataWave4(unittest.TestCase):
+         comps = json.loads((ROOT / "research/components.json").read_text())["components"]
+         cov = byte_progress.load_coverage(ROOT, "research/data-windows.json", comps)
+         w4 = [r for r in cov["data_windows"] if r["id"].startswith("node115-agy-storage-data-w4-")]
+-        self.assertEqual(len(w4), 32)
+-        self.assertEqual(sum(r["bytes"] for r in w4), 632)
++        self.assertEqual(len(w4), 31)
++        self.assertEqual(sum(r["bytes"] for r in w4), 630)
+         self.assertTrue(all(r["relocation_qualified"] for r in w4))
+ 
+ 
