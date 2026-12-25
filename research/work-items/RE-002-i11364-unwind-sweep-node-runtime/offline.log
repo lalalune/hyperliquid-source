@@ -393,3 +393,84 @@ windows 1169
 ('first-party', True, 'equal') before 505 after 658
 ('first-party', True, 'none') before 286 after 118
 ('first-party', True, 'padding') before 12 after 26
+
+== 2026-12-25 --recipes run (node-runtime-lead), same ledger directory OUT
+$ git rev-parse --short HEAD
+9dd142982a
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --recipes   (verify.py with RECIPES, at 9dd142982a)
+  [recipe 1/6] (RE-001-foundation-ip-load-2c7e4d0) objects=648 fn=7608 bound=56 +win=11 +eq=12 51s 
+  [recipe 2/6] (RE-001-node115-driver-timing) objects=654 fn=15868 bound=200 +win=22 +eq=21 44s 
+  [recipe 3/6] (RE-012-i3911-gossip-request-polls) objects=370 fn=2786 bound=84 +win=2 +eq=2 18s 
+  [recipe 4/6] (RE-012-node115-greeting-install-5444fa0) objects=378 fn=5350 bound=59 +win=5 +eq=5 41s 
+  [recipe 5/6] (RE-012-node115-height-jobs-5660430) objects=298 fn=3965 bound=31 +win=11 +eq=10 35s 
+  [recipe 6/6] (RE-012-node115-time-lock-worker-cleanup) objects=275 fn=4036 bound=45 +win=10 +eq=10 25s 
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --report
+REPORT: {
+ "improved.equal": {
+  "windows": 4,
+  "fde_bytes": 272,
+  "lsda_bytes": 48,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 1,
+  "fde_bytes": 84,
+  "lsda_bytes": 141,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 233,
+  "fde_bytes": 16292,
+  "lsda_bytes": 12989,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 34,
+  "fde_bytes": 2560,
+  "lsda_bytes": 1438,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py
+272 windows rechecked against #115 (0 no longer registered node-runtime)
+{
+ "improved.equal": {
+  "windows": 4,
+  "fde_bytes": 272,
+  "lsda_bytes": 48,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 1,
+  "fde_bytes": 84,
+  "lsda_bytes": 141,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 233,
+  "fde_bytes": 16292,
+  "lsda_bytes": 12989,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 34,
+  "fde_bytes": 2560,
+  "lsda_bytes": 1438,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/coverage.py
+windows 1174
+('dependency', True, 'equal') before 192 after 272
+('dependency', True, 'none') before 159 after 64
+('dependency', True, 'padding') before 14 after 29
+('first-party', True, 'call-site-ranges') before 2 after 3
+('first-party', True, 'equal') before 508 after 665
+('first-party', True, 'none') before 287 after 114
+('first-party', True, 'padding') before 12 after 27
