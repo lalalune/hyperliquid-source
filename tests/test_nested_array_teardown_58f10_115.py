@@ -209,3 +209,25 @@ def test_exact_element_and_holder_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_shared_element_refused():
+    # One element dict in two slots is one 0x20-byte struct:
+    # it (and its string) was freed twice. Distinct equal
+    # elements and repeated null slots stay valid.
+    element = {"string_alloc": True, "capacity": 7}
+    holder = {"elements": [element, element],
+              "begin_nonnull": True, "buffer_bytes": 16}
+    _expect_value_error(lambda: nested_array_teardown(holder))
+    plain = {"string_alloc": False}
+    _expect_value_error(lambda: nested_array_teardown(
+        {"elements": [plain, plain], "begin_nonnull": True,
+         "buffer_bytes": 16}))
+    assert nested_array_teardown(
+        {"elements": [{"string_alloc": True, "capacity": 7},
+                      {"string_alloc": True, "capacity": 7},
+                      None, None],
+         "begin_nonnull": True, "buffer_bytes": 16}) == [
+        ("free_string", 8), ("free_element", 0x20),
+        ("free_string", 8), ("free_element", 0x20),
+        ("free_buffer", 16), ("free_inner", 0x18)]
