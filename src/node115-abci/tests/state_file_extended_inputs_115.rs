@@ -17,8 +17,8 @@ use node115_abci::state::{
 const FILE: &[u8] =
     include_bytes!("../../../research/work-items/RE-012-i11358-pair23-A-named-inputs/named.rmp");
 
-const EXTENDED_EXCHANGE_SLOTS: [usize; 18] = [
-    3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58,
+const EXTENDED_EXCHANGE_SLOTS: [usize; 20] = [
+    3, 6, 8, 9, 10, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58,
 ];
 const EXTENDED_LOCUS_CHILDREN: [usize; 10] = [1, 2, 3, 4, 7, 8, 10, 11, 12, 15];
 
@@ -327,6 +327,12 @@ fn empty_collections_emit_exact_node115_shapes() {
     );
     state.exchange.fields[56] = Some(&empty_sig);
     state.exchange.fields[57] = Some(&empty_sig);
+    const BRIDGE2_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-bridge-checkpoint/populated-8.rmp"
+    );
+    const CSTAKING_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-stake-checkpoint/populated-10.rmp"
+    );
     const CLS_POP: &[u8] = include_bytes!(
         "../../../research/work-items/RE-009-node115-abci-clearing-checkpoint/locus-populated-1.rmp"
     );
@@ -336,6 +342,8 @@ fn empty_collections_emit_exact_node115_shapes() {
     const SCL_POP: &[u8] = include_bytes!(
         "../../../research/work-items/RE-009-node115-abci-spot-clearing-checkpoint/locus-populated-2.rmp"
     );
+    state.exchange.fields[8] = Some(BRIDGE2_POP);
+    state.exchange.fields[10] = Some(CSTAKING_POP);
     state.exchange.fields[58] = Some(&empty_emsc);
     state.locus.fields[1] = Some(CLS_POP);
     state.locus.fields[2] = Some(SCL_POP);
@@ -349,7 +357,7 @@ fn empty_collections_emit_exact_node115_shapes() {
     state.locus.fields[15] = Some(&empty_msc);
 
     let out = state.root_inputs_extended().unwrap();
-    assert_eq!(out.slots.iter().flatten().count(), 51);
+    assert_eq!(out.slots.iter().flatten().count(), 53);
     assert_eq!(out.locus.iter().flatten().count(), 16);
     // All 16 Locus children are present, so Exchange slot 0 (`locus`) is assembled!
     let expected_slot0 = ReductionNode::Nested(
@@ -363,7 +371,7 @@ fn empty_collections_emit_exact_node115_shapes() {
             .collect(),
     );
     assert_eq!(out.slots[0], Some(CaptureSlot::Value(expected_slot0)));
-    for slot in [0, 3, 6, 9, 18, 53, 56, 57, 58] {
+    for slot in [0, 3, 6, 8, 9, 10, 18, 53, 56, 57, 58] {
         let Some(CaptureSlot::Value(node)) = &out.slots[slot] else {
             panic!("slot {slot} missing");
         };
@@ -377,7 +385,7 @@ fn empty_collections_emit_exact_node115_shapes() {
     let mut state_alt = state.clone();
     state_alt.locus.fields[1] = Some(CLS_ALT);
     let out_alt = state_alt.root_inputs_extended().unwrap();
-    assert_eq!(out_alt.slots.iter().flatten().count(), 51);
+    assert_eq!(out_alt.slots.iter().flatten().count(), 53);
     assert_eq!(out_alt.locus.iter().flatten().count(), 16);
     assert_ne!(out_alt.locus[1], out.locus[1]);
     assert_ne!(out_alt.slots[0], out.slots[0]);
@@ -388,7 +396,7 @@ fn empty_collections_emit_exact_node115_shapes() {
         partial.locus.fields[omit] = None;
         let partial_out = partial.root_inputs_extended().unwrap();
         assert_eq!(partial_out.locus.iter().flatten().count(), 15);
-        assert_eq!(partial_out.slots.iter().flatten().count(), 50);
+        assert_eq!(partial_out.slots.iter().flatten().count(), 52);
         assert!(partial_out.slots[0].is_none());
     }
 
@@ -1020,7 +1028,9 @@ fn corrupt_and_trailing_extended_fields_fail_closed() {
     for (slot, name) in [
         (3, "agent_tracker"),
         (6, "sub_account_tracker"),
+        (8, "bridge2"),
         (9, "staking"),
+        (10, "c_staking"),
         (18, "spot_twap_tracker"),
         (48, "validator_l1_stream_tracker"),
         (53, "pt"),
