@@ -208,28 +208,19 @@ def decode(img, va):
 
     op = b[p]
     p += 1
-    alu = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x10: 'adc', 0x11: 'adc',
-           0x12: 'adc', 0x13: 'adc', 0x18: 'sbb', 0x19: 'sbb', 0x1a: 'sbb', 0x1b: 'sbb',
-           0x31: 'xor', 0x33: 'xor', 0x39: 'cmp', 0x3b: 'cmp', 0x85: 'test', 0x89: 'mov', 0x8b: 'mov'}
-    grp = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
+    alu = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x31: 'xor', 0x33: 'xor',
+           0x39: 'cmp', 0x3b: 'cmp', 0x85: 'test', 0x89: 'mov', 0x8b: 'mov'}
+    grp = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
     if op in alu:
         reg, rm = modrm()
         ins.op = alu[op]
-        ins.a, ins.b = (rm, ('r', reg)) if op in (0x01, 0x09, 0x10, 0x11, 0x18, 0x19, 0x31, 0x39, 0x85, 0x89) else (('r', reg), rm)
-        if op in (0x10, 0x12, 0x18, 0x1a):
-            # Byte ADC/SBB whatever REX.W says; without any REX, registers
-            # 4-7 would be ah/ch/dh/bh, which this subset refuses.
-            if not rex and ((reg & 7) >= 4 or (rm[0] == 'r' and 4 <= rm[1] <= 7)):
-                raise Fault(f'high byte register at {va:#x}')
-            ins.w = 8
+        ins.a, ins.b = (rm, ('r', reg)) if op in (0x01, 0x09, 0x31, 0x39, 0x85, 0x89) else (('r', reg), rm)
     elif op in (0x81, 0x83, 0x80):
         reg, rm = modrm()
         if (reg & 7) not in grp:
             raise Fault(f'unsupported group op at {va:#x}')
         ins.op = grp[reg & 7]
         if op == 0x80:
-            if (reg & 7) in (2, 3) and not rex and rm[0] == 'r' and 4 <= rm[1] <= 7:
-                raise Fault(f'high byte register at {va:#x}')
             ins.w = 8
             ins.b = ('i', imm(1))
         elif op == 0x83:
@@ -427,6 +418,8 @@ class Machine:
 
     def cond(self, cc):
         f = self.flags
+        if f['o'] is None and cc in (0, 1, 12, 13, 14, 15):
+            raise Fault('overflow flag not modelled')
         base = cc >> 1
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][base]
@@ -436,19 +429,9 @@ class Machine:
 
     def step(self, ins, nxt):
         op, w = ins.op, ins.w
-        if op in ('add', 'adc', 'sbb', 'or', 'xor', 'and', 'sub', 'cmp', 'test'):
+        if op in ('add', 'or', 'xor', 'and', 'sub', 'cmp', 'test'):
             a, b = self.get(ins.a, w, nxt), self.get(ins.b, w, nxt)
-            if op in ('adc', 'sbb'):
-                carry = self.flags['c']
-                if op == 'adc':
-                    r = self.setf(w, a + b + carry)
-                    self.flags['c'] = int(a + b + carry > (1 << w) - 1)
-                    self.flags['o'] = int(sx(a, w) + sx(b, w) + carry != sx(r, w))
-                else:
-                    r = self.setf(w, a - b - carry)
-                    self.flags['c'] = int(a < b + carry)
-                    self.flags['o'] = int(sx(a, w) - sx(b, w) - carry != sx(r, w))
-            elif op == 'add':
+            if op in ('add',):
                 r = self.setf(w, a + b, a, b, 'add')
             elif op in ('sub', 'cmp'):
                 r = self.setf(w, a - b, a, b, 'sub')
@@ -498,14 +481,12 @@ class Machine:
             self.x[ins.a] = self.xget(ins.b, nxt, 8) + bytes(8)
         elif op == 'movd':
             self.x[ins.a] = (self.get(ins.b, 32, nxt)).to_bytes(4, 'little') + bytes(12)
-        elif op in ('pcmpeqb', 'pand'):
-            if ins.b[0] == 'm' and self.addr(ins.b, nxt) % 16:
-                raise Fault(f'unaligned {op} m128 at {ins.va:#x}')
+        elif op == 'pcmpeqb':
             o = self.xget(ins.b, nxt)
-            if op == 'pcmpeqb':
-                self.x[ins.a] = bytes(0xff if p == q else 0 for p, q in zip(self.x[ins.a], o))
-            else:
-                self.x[ins.a] = bytes(p & q for p, q in zip(self.x[ins.a], o))
+            self.x[ins.a] = bytes(0xff if p == q else 0 for p, q in zip(self.x[ins.a], o))
+        elif op == 'pand':
+            o = self.xget(ins.b, nxt)
+            self.x[ins.a] = bytes(p & q for p, q in zip(self.x[ins.a], o))
         elif op == 'pmovmskb':
             v = self.x[ins.b[1]]
             self.r[ins.a] = sum(1 << i for i, c in enumerate(v) if c & 0x80)
