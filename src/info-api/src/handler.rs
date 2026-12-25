@@ -1755,6 +1755,16 @@ fn validate_request_fields(
 /// #115 visitors 0x1fb58f0 and 0x1fba100 require a height flag and
 /// both L4 selection flags. Only the L4 details flag defaults to false.
 fn validate_file_snapshot_fields(body: &[u8]) -> Result<(), InfoHttpResponse> {
+    // A repeated top-level `request` field is a serde duplicate-field
+    // failure, not a first-value-wins dispatch on the first nested
+    // enum -- the same rule every other declared payload field
+    // (`outPath`, `includeHeightInOutput`, and the nested `type`/flags
+    // below) already applies. Without this,
+    // `{"type":"fileSnapshot","request":{"type":"referrerStates"},
+    // "request":{"type":"bogus"},...}` validated as well-formed.
+    if duplicate_object_key(body, "request") {
+        return Err(invalid_deserialize_request());
+    }
     let request = top_level_value(body, "request")
         .filter(|value| value.first() == Some(&b'{'))
         .ok_or_else(invalid_deserialize_request)?;
@@ -2371,6 +2381,10 @@ mod file_snapshot_field_tests {
             br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"type":"l4Snapshots"},"outPath":"x"}"#,
             br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeTriggerOrders":false,"includeUsers":true,"includeUsers":false},"outPath":"x"}"#,
             br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":true,"includeTriggerOrders":true},"outPath":"x"}"#,
+            // The top-level `request` field itself, repeated (also
+            // under an escaped spelling), is a duplicate field.
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates"},"request":{"type":"bogus"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates"},"requ\u0065st":{"type":"referrerStates"},"outPath":"x"}"#,
         ] {
             let err = validate_file_snapshot_fields(body).unwrap_err();
             assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
