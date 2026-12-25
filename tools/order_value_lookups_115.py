@@ -128,7 +128,7 @@ class Machine(cpu.Machine):
         result = hook(self)
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         if result is not None:
             self.set_reg(RAX, result & U64)
         return None
@@ -213,7 +213,7 @@ class Machine(cpu.Machine):
             carry = bool(pair >> (count - 1) & 1)
         self.write(operand, bits, res)
         of = bool(value >> (bits - 1)) != bool(res >> (bits - 1)) if count == 1 else None
-        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of]
+        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count('1') % 2 == 0]  # shld/shrd define PF
 
     def sse(self, insn, op):
         data = self.image.data
