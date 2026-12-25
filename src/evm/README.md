@@ -37,7 +37,8 @@ Independently authored Rust reconstruction of the `evm` component
     Outcome, gas, output, logs and slots equal #115 in 708 calls (`tests/system_contract_gas_115.rs`);
     size, hash and bytes of the code differ.
   - `build_evm_block_from_pools`: a whole block from the pools of both lanes, equal to the builder `0x29a6b90`
-    up to the block hash in 74 chains (`src/hl-node/tests/evm_whole_blocks.rs`).
+    up to the block hash in 74 chains, and in 175 chains with system transactions, which it runs first
+    (`system_transactions.rs`; `src/hl-node/tests/evm_whole_blocks.rs`).
 - **Precompiles, Gas, Address Reads & Micro-Crates (`precompiles.rs`, `address_reads.rs`, `gas.rs`, `deposit_logs.rs`, `system.rs`, `archive.rs`)**:
   - All 21 HyperEVM read precompiles (`0x0800..=0x0814`) with exact node #115 gas formula
     (`input.len() <= 2000`, `1000 + 33 * (in + out)`), `0x0809` (`L1BlockNumber`, `0x38e3b40`),
