@@ -222,7 +222,7 @@ def decode(code, va):
         pass
     elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
-                0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
+                0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbe, 0x0fbf, 0x0fbc, 0x0fef,
                 0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
     elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac):
@@ -897,13 +897,22 @@ class Machine:
             self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)
+        elif op in (0x0fbe, 0x0fbf):  # movsx r, r/m8|16: sign-extend to operand size
+            src = 8 if op == 0x0fbe else 16
+            v = self.get(f["rm"], src, f, va)
+            if v >> (src - 1):
+                v -= 1 << src
+            self.set_reg(f["reg"], size, v, f)
         elif op == 0x0fbc:
-            if not f["rep"]:
-                fail("bsf is outside the supported subset")
             a = self.get(f["rm"], size, f, va)
-            res = (a & -a).bit_length() - 1 if a else size
-            self.cf, self.zf = a == 0, res == 0
-            self.put(("r", f["reg"]), size, res, f, va)
+            if f["rep"]:  # tzcnt: dest = size and CF set on a zero source
+                res = (a & -a).bit_length() - 1 if a else size
+                self.cf, self.zf, self.of = a == 0, res == 0, None
+                self.put(("r", f["reg"]), size, res, f, va)
+            else:  # bsf: only ZF is defined; dest is undefined on a zero source
+                self.zf, self.cf, self.of = a == 0, None, None
+                if a:
+                    self.put(("r", f["reg"]), size, (a & -a).bit_length() - 1, f, va)
         elif op == 0x0fef:
             rm = f["rm"]
             if rm[0] != "r":
@@ -948,17 +957,23 @@ class Machine:
                 hi = (b >> 64) if imm & 2 else b & M64
                 res = lo | hi << 64
             self.xmm[f["reg"]] = res & M128
-        elif op == 0x0fa5:  # shld r/m64, r64, cl
-            if size != 64:
-                fail("shld width")
-            count = self.regs[1] & 63
-            a, b = self.get(f["rm"], 64, f, va), self.reg(f["reg"], 64, f)
-            res = ((a << count) | (b >> (64 - count))) & M64 if count else a
-            if count:
-                self.flags_logic(res, 64)
-                self.cf = bool((a >> (64 - count)) & 1)
-                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
-            self.put(f["rm"], 64, res, f, va)
+        elif op in (0x0fa4, 0x0fa5, 0x0fac, 0x0fad):  # shld/shrd imm8|cl at 16/32/64-bit
+            count = (f["imm"] if op in (0x0fa4, 0x0fac) else self.regs[1]) & (63 if size == 64 else 31)
+            if count:  # count 0: no write (a 32-bit write-back would clear the upper half), flags untouched
+                a, b = self.get(f["rm"], size, f, va), self.reg(f["reg"], size, f)
+                mask = (1 << size) - 1
+                if op in (0x0fa4, 0x0fa5):  # shld: fill from the source's high bits
+                    wide = (a << size) | b
+                    res = (wide << count >> size) & mask
+                    cf = bool(wide >> (2 * size - count) & 1) if count <= 2 * size else False
+                else:  # shrd: fill from the source's low bits
+                    wide = (b << size) | a
+                    res = (wide >> count) & mask
+                    cf = bool(wide >> (count - 1) & 1) if count <= 2 * size else False
+                self.flags_logic(res, size)
+                self.cf = cf
+                self.of = bool(((a ^ res) >> (size - 1)) & 1) if count == 1 else None
+                self.put(f["rm"], size, res, f, va)
         elif op in (0x0fa4, 0x0fac, 0x0fad):  # shld imm / shrd imm / shrd cl
             if size != 64:
                 fail("shld/shrd width")
@@ -973,14 +988,17 @@ class Machine:
                 self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
                 self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
-        elif op == 0x0fbd:  # bsr: a zero source sets ZF and leaves the destination unchanged
-            if f["rep"]:
-                fail("lzcnt is outside the supported subset")
+        elif op == 0x0fbd:
             a = self.get(f["rm"], size, f, va)
-            self.zf = a == 0
-            self.cf = self.of = None
-            if a:
-                self.set_reg(f["reg"], size, a.bit_length() - 1, f)
+            if f["rep"]:  # lzcnt: dest = size and CF set on a zero source
+                res = size - a.bit_length() if a else size
+                self.cf, self.zf, self.of = a == 0, res == 0, None
+                self.set_reg(f["reg"], size, res, f)
+            else:  # bsr: a zero source sets ZF and leaves the destination unchanged
+                self.zf = a == 0
+                self.cf = self.of = None
+                if a:
+                    self.set_reg(f["reg"], size, a.bit_length() - 1, f)
         elif op == 0x0feb:  # por
             if not f["p66"]:
                 fail(f"unsupported 0feb form at {va:#x}")
