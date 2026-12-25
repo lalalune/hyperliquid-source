@@ -368,7 +368,7 @@ def generate() -> None:
         },
         "comparison": res,
         "relocation_qualified": bool(res["relocation_qualified"]),
-        "registered_in_byte_windows": False,
+        "registered_in_byte_windows": True,
         "notes": (
             "Exact 406/406 B extent and 394/394 non-relocation byte match (395/406 = 97.29% raw-equal, "
             "relocation_qualified=True) across all three 4-byte R_X86_64_PLT32 direct call slots "
@@ -376,8 +376,8 @@ def generate() -> None:
             "NodeRef::search_tree; +0x147 -> 0x4556410 fallback VecDeque::binary_search_by). "
             "Byte +276 inside relocation +273..+277 is 0x00 in both the zero-initialized object slot "
             "and linked displacement 0x00a2c8fb. Uses #![forbid(unsafe_code)] and zero external crates; "
-            "compiled bytes are stored as plain UTF-8 hex (body.hex). No window is registered in "
-            "research/byte-windows.json and no existing or pinned file is modified."
+            "compiled bytes are stored as plain UTF-8 hex (body.hex). The window is registered in "
+            "research/byte-windows/pr-triage-a-dual-l1map-row176-lookup-2b92a50.json."
         ),
     }
     (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
