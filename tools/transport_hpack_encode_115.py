@@ -490,10 +490,24 @@ def decode(read, va):
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
-            # (fxsave, ldmxcsr, clflush, ...) stay undecodable.
+            # (fxsave, ldmxcsr, ...) stay undecodable.
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if two == 0xAE and not (rep or repne):
+            # CLFLUSH (0f ae /7), CLFLUSHOPT (66 0f ae /7) and CLWB
+            # (66 0f ae /6): cache-line flush/writeback hints. Like the
+            # prefetch hints above, the address is never dereferenced
+            # and a bad one faults nothing, so no interpreter state
+            # changes; a register operand is #UD.
+            reg, rm = modrm()
+            hint = {(False, 7): "clflush", (True, 7): "clflushopt",
+                    (True, 6): "clwb"}.get((opsize, reg & 7))
+            if hint is None:
+                raise EvidenceError("unsupported group 15 opcode at %#x" % va)
+            if rm[0] != "m":
+                raise EvidenceError("cache flush register operand at %#x" % va)
+            return finish(hint)
         if two == 0x1E and rep and window[pos] == 0xFA:
             pos += 1
             return finish("nop")                                      # endbr64
@@ -1092,7 +1106,8 @@ class Machine:
             self.put(row.a, width, product)
         elif op in ("nop", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0",
-                    "prefetcht1", "prefetcht2"):
+                    "prefetcht1", "prefetcht2",
+                    "clflush", "clflushopt", "clwb"):
             pass
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
