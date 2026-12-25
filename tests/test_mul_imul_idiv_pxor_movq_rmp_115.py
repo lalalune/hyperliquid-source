@@ -91,11 +91,12 @@ class MulImulIdivPxorMovq(unittest.TestCase):
 
     def test_pxor_memory_and_movq_xmm(self):
         for mod in MODULES:
-            # pxor xmm0, [rbx] with an unaligned m128 source
+            # pxor xmm0, [rbx]; the legacy SSE form raises #GP when unaligned
             src = bytes(range(16))
-            m = run(mod, "660fef03", {3: 0x2001}, xmm={0: (1 << 128) - 1},
-                    mem=b"\x00" + src)
+            m = run(mod, "660fef03", {3: 0x2000}, xmm={0: (1 << 128) - 1}, mem=src)
             self.assertEqual(m.xmm[0], ((1 << 128) - 1) ^ int.from_bytes(src, "little"))
+            with self.assertRaises(mod.ToolError):
+                run(mod, "660fef03", {3: 0x2001}, mem=b"\x00" + src)
             # movq xmm0, rbx: full 64 bits, upper half zeroed; movd control
             m = run(mod, "66480f6ec3", {3: 0x1122334455667788}, xmm={0: (1 << 128) - 1})
             self.assertEqual(m.xmm[0], 0x1122334455667788)

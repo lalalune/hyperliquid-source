@@ -54,13 +54,13 @@ class LahfSahfPushfPopfTests(unittest.TestCase):
         self.assertTrue(m.condition(0xA))         # jp
         self.assertFalse(m.condition(0xB))        # jnp
 
-    def test_lahf_and_pushf_refuse_unmodeled_integer_pf_af(self):
-        # Same fail-closed rule as JP after an ALU op: integer PF/AF
-        # are not modeled, so neither instruction may fabricate them.
+    def test_lahf_and_pushf_refuse_unmodeled_integer_af(self):
+        # Integer AF is not modeled, so neither instruction may
+        # fabricate it.
         for raw in ([0x9F], [0x9C]):
             m = machine()
             step(m, [0x48, 0x83, 0xC0, 0x01])     # add rax, 1
-            with self.assertRaisesRegex(x86_115.Halt, "flag read: af, pf"):
+            with self.assertRaisesRegex(x86_115.Halt, "flag read: af$"):
                 step(m, raw)
 
     def test_pushf_popf_round_trip(self):
