@@ -48,16 +48,15 @@ python3 -B research/work-items/RE-011-i3917-bridge-absent-members/mutants.py    
 ## Implementation and comparison
 
 - `Bridge2State::new` starts `dvpd` with 10 seconds. It had 0, so hl-node settled a deposit in the next block.
-- hl-node stores 10 seconds as zero and zero as 10 seconds, all other values unchanged. The section stays zero bytes for a
-  new state, and state files from before the member read as 10 seconds.
+- hl-node stores 10 seconds as zero, so the section stays zero bytes for a new state and files from before the member read
+  as 10 seconds. It stores a voted zero as -1, which a vote cannot set (`0x154`). All other values are unchanged.
+- The earlier format wrote a voted 10 as it is. Such a file is refused, because its zero need not mean 10 seconds.
 - `new_state_has_the_values_of_absent_members`: a new state with the names and shares that a file must have encodes to the
   bytes that #115 writes after all six members were left out.
-- [mutants.py](mutants.py): 6 of 6 faults in the Rust code fail a test.
+- [mutants.py](mutants.py): 8 of 8 faults in the Rust code fail a test.
 
 ## Results and limitations
 
-- A state file of an earlier hl-node build in which a vote had set exactly 10 seconds reads as 0. Other values are
-  not affected.
 - The pointer search goes through each function once in address order and follows direct calls, GOT calls and `lea`/`mov`
   of the two known offsets. A read through a copy of the exchange state or a virtual call would not show.
 - No progress gate changes.

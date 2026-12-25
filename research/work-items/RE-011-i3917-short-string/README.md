@@ -32,8 +32,8 @@ These choices were needed. They are inferences from code generation:
   `0x15472b0` are direct instead of through the GOT.
 - `parking_lot` 0.12.3 is built without overflow checks. With them the build has
   one more address test per lock.
-- Three codegen units and an import limit of 100. Limits of 70, 80, 90 and 110
-  do not match.
+- Three codegen units (two match as well, four do not) and an import limit of 100.
+  Limits of 80, 90 and 110 do not match.
 - Two neighbours that are not from the node ([set](base/src/neighbour_set.rs),
   [sort](base/src/neighbour_sort.rs)). They keep string hash and `Vec` growth out
   of line. Without either the function does not match.
