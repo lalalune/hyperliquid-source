@@ -11,20 +11,23 @@
 
 | Pillar | Result |
 | --- | --- |
-| Functions | 145, 115,773 bytes; each is one complete FDE |
-| Code | all 145 registered bodies equal #115 in every byte; the last was 0x2ddea30, placed by [route-release](../RE-009-i3910-storage-dec24-route-release/README.md) |
-| Unwind | 145 records called equal by an unwind packet; each digest is recomputed here from #115 |
-| Direct branches out | 573, each to an FDE start or the PLT |
-| Data references | 423, of which 414 are inside a registered data window |
+| Functions | 142, 114,795 bytes; each is one complete FDE |
+| Code | all 142 registered bodies equal #115 in every byte; the last was 0x2ddea30, placed by [route-release](../RE-009-i3910-storage-dec24-route-release/README.md) |
+| Unwind | 142 records called equal by an unwind packet; each digest is recomputed here from #115 |
+| Direct branches out | 570, each to an FDE start or the PLT |
+| Data references | 402, of which 393 are inside a registered data window |
 
 ## What stays open
 
-- **The denominator is 145, not 147.** The registry, the function inventory and `research/progress.json` give the same 145
-  functions ([scope reconciliation](../RE-009-node115-storage-4of4-dec24-scope-reconciliation/)). 0x3d48680 is now
-  registered under `evm` and 0x5a2ee00 under `consensus`; that these two explain the difference is an inference.
+- **The denominator is 142.** The registry and the [function inventory](../RE-009-i3910-storage-function-inventory/README.md) agree on it. Until
+  2026-12-25 this table had 145 rows. 0x25eaba0, 0x3d525a0 and 0x57d0ec0 (326 bytes each) left it: they are the `Debug` code of a MessagePack error type,
+  and the registry now has them as `vendored-crates` ([db-markers](../RE-009-i3910-db-markers/README.md)). The
+  [scope reconciliation](../RE-009-node115-storage-4of4-dec24-scope-reconciliation/) is older and still says 145.
+- **`research/progress.json` still says 145** with the identity gate closed, after a merge of [another closure](../RE-009-node115-agy-storage-identity-closure/README.md)
+  that pins the 145-row version of this table. Its `verify.py` fails against the inventory of 142. This packet does not change either.
 - **It is a lower bound.** 0x51eb190 (1,625 bytes) is matched and registered under storage, but as `rust-alloc`, so it is
-  not one of the 145. It is `BTreeMap::Entry::or_insert_with` with a storage closure inside, as 0x3704210, 0x3704880,
-  0x3704e80, 0x51eb7f0 and 0x51ebd90 are, which count as storage. One rule for all six would give 146 or 140.
+  not one of the 142. It is `BTreeMap::Entry::or_insert_with` with a storage closure inside, as 0x3704210, 0x3704880,
+  0x3704e80, 0x51eb7f0 and 0x51ebd90 are, which count as storage. One rule for all six would give 143 or 137.
 - **Four addresses have no data window** ([unregistered.txt](unregistered.txt)): 0x6408c50, 0x6479df0, 0x648c7d0 and
   0x64b1038. Each table holds only pointers, and `compare_data` of `tools/byte_progress.py` rejects a window without
   other bytes. [pointer-tables](../RE-009-node115-storage-4of4-dec24-pointer-tables/README.md) rebuilds all four: every entry
