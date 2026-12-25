@@ -209,10 +209,17 @@ def sections(data):
         if typ != 8 and off + size > len(data):
             raise ValueError("Section outside file")
         raw.append((name, typ, flags, addr, off, size))
-    names_off = raw[names_index][4]
+    names_typ, names_off, names_size = raw[names_index][1], raw[names_index][4], raw[names_index][5]
+    if names_typ != 3 or names_off + names_size > len(data):
+        raise ValueError("Invalid ELF section name string table")
+    names_end = names_off + names_size
     result = []
     for name, typ, flags, addr, off, size in raw:
-        end = data.index(b"\x00", names_off + name)
+        if name >= names_size:
+            raise ValueError("Section name offset outside .shstrtab")
+        end = data.find(b"\x00", names_off + name, names_end)
+        if end < 0:
+            raise ValueError("Unterminated section name in .shstrtab")
         result.append({
             "name": data[names_off + name:end].decode(),
             "type": typ, "flags": flags, "address": addr,
