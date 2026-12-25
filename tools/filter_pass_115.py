@@ -62,6 +62,8 @@ Only established semantics are implemented; the predicate's own
 decision is an oracle input, not a claim of this item.
 """
 
+import numbers
+
 MASK64 = (1 << 64) - 1
 MAX_RECORDS = 0x7FFFFFFFFFFFFFF
 INLINE_SCAN_CAPACITY = 8
@@ -210,12 +212,21 @@ def filter_pass(obj, predicate):
             if i <= 7:
                 if i >= len(obj.inline_slots):
                     raise ValueError("group index beyond inline slots")
-                limit, base = obj.inline_slots[i]
+                slot = obj.inline_slots[i]
             else:
                 slot_index = i - 8
                 if slot_index >= len(obj.heap_slots):
                     raise ValueError("group index beyond heap slots")
-                limit, base = obj.heap_slots[slot_index]
+                slot = obj.heap_slots[slot_index]
+            # A group slot is the documented (limit, element_base)
+            # pair of qwords. Unpacking alone is shape-blind: a
+            # two-key dict slot reads as its keys and a list slot
+            # aliases the tuple, either spelling a limit/base the
+            # slot array never held.
+            if type(slot) is not tuple or len(slot) != 2:
+                raise ValueError(
+                    "group slot must be an exact (limit, base) tuple")
+            limit, base = slot
             # The slot's first qword is the limit, compared unsigned.
             # The element base is a qword pointer when given as an int.
             limit = _wrap64(limit)
@@ -223,6 +234,14 @@ def filter_pass(obj, predicate):
                 break
             if type(base) is int:
                 base = base & MASK64
+            elif isinstance(base, numbers.Number):
+                # A bool/float/complex/Decimal base hashes and
+                # compares equal to the integer element base it
+                # aliases (True and 1.0 both find element (1, r12)),
+                # so it would consult an element under a base the
+                # slot never named. Opaque tokens (str/bytes ids)
+                # stay live, as in the tests.
+                raise ValueError("element base is not a pointer value")
             element = obj.elements.get((base, r12))
             if element is not None and type(element) is not Element:
                 # A duck/subclass element spells the raw qwords
