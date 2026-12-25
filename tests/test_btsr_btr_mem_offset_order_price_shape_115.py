@@ -56,8 +56,10 @@ class BtsrBtrMemoryOffsetTests(unittest.TestCase):
 
                     m.step(target.Insn(0, 4, "btr", a=mem_op, b=("r", 1), width=width))
                     self.assertIs(m.cf, True)
+                    self.assertEqual(m.memory.data[expected_byte_idx], 0)  # BTR clears the bit
                     m.step(target.Insn(0, 4, "btsr", a=mem_op, b=("r", 1), width=width))
-                    self.assertIs(m.cf, True)
+                    self.assertIs(m.cf, False)
+                    self.assertEqual(m.memory.data[expected_byte_idx], expected_bit_mask)
 
     def test_btsr_and_btr_register_operand_still_masks_modulo_width(self):
         for width in (2, 4, 8):
