@@ -755,7 +755,11 @@ def create_by_name(registry, name, shared_slot):
     try:
         returned = _field(found, "creator")(
             _field(found, "functor"), name, slot, err_string)
-    except Exception:
+    except BaseException:
+        # A creator that raises after installing an object has
+        # it disposed on every unwind, not only Exception
+        # subclasses: a KeyboardInterrupt/SystemExit leaked
+        # the installed object.
         left = slot.get()
         if left is not None:
             delete_object(left)
