@@ -295,11 +295,12 @@ pub mod normalization {
                     }
                 }
                 7..=9 => {
-                    let children = self
-                        .children
-                        .iter()
-                        .map(Token::layout)
-                        .collect::<Result<Vec<_>, _>>()?;
+                    // #115 releases exactly one 32-byte layout slot per child.
+                    // Fallible iterator collection can reserve extra slots.
+                    let mut children = Vec::with_capacity(self.children.len());
+                    for child in &self.children {
+                        children.push(child.layout()?);
+                    }
                     // The two group predicates at 0x169da90 and 0x169db30
                     // agree on valid tags. Reuse the converted child classes.
                     if self.tag == 8 {

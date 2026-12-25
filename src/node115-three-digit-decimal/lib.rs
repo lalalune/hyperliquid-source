@@ -770,3 +770,64 @@ impl LiteralBuffer {
         Some([first, second])
     }
 }
+
+/// Meaningful fields selected at 0x177b6c0. Dynamic addresses identify
+/// the source of the tail call to 0x177e900, before any ownership changes.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum HeaderLookup {
+    Authority,
+    Method(u8),
+    Path(&'static [u8]),
+    Scheme(&'static [u8]),
+    Status(u16),
+    Ordinary { id: u8, value: &'static [u8] },
+    Dynamic(u64),
+}
+
+/// Four words starting at the literal reader's context + 16.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct HeaderRing {
+    pub capacity: u64,
+    pub base: u64,
+    pub head: u64,
+    pub length: u64,
+}
+
+impl HeaderRing {
+    /// One-based index. Zero is a separate literal route in the caller.
+    /// Ring arithmetic models the machine words without dereferencing them.
+    pub fn lookup(self, index: u64) -> Result<HeaderLookup, u8> {
+        use HeaderLookup::*;
+        const STATUS: [u16; 7] = [200, 204, 206, 304, 400, 404, 500];
+        const IDS: [u8; 47] = [
+            1, 2, 3, 4, 0, 8, 13, 14, 16, 17, 21, 22, 23, 24, 25, 26, 29, 30, 32, 33, 34, 35,
+            37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 50, 51, 54, 55, 57, 58, 64, 65, 66, 69,
+            70, 73, 74, 76,
+        ];
+        Ok(match index {
+            0 => return Err(5),
+            1 => Authority,
+            2 | 3 => Method((index - 1) as u8),
+            4 => Path(b"/"),
+            5 => Path(b"/index.html"),
+            6 => Scheme(b"http"),
+            7 => Scheme(b"https"),
+            8..=14 => Status(STATUS[(index - 8) as usize]),
+            15..=61 => Ordinary {
+                id: IDS[(index - 15) as usize],
+                value: if index == 16 { b"gzip, deflate" } else { b"" },
+            },
+            _ => {
+                let relative = index - 62;
+                if relative >= self.length {
+                    return Err(5);
+                }
+                let mut slot = self.head.wrapping_add(relative);
+                if slot >= self.capacity {
+                    slot -= self.capacity;
+                }
+                Dynamic(self.base.wrapping_add(slot.wrapping_mul(72)))
+            }
+        })
+    }
+}
