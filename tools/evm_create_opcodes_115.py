@@ -201,10 +201,14 @@ def decode(code, va):
         p = modrm(p)
         form["imm"] = struct.unpack_from("<b", code, p)[0]
         p += 1
-    elif op in (0x3d, 0x05):
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
-    elif op in (0x0c, 0x1c, 0x3c, 0x24):
+    elif op in (0x3d, 0x05, 0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35):
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
+    elif op in (0x0c, 0x1c, 0x3c, 0x24, 0x04, 0x14, 0x2c):
         form["imm"] = code[p]
         p += 1
     elif op == 0xc6:
@@ -704,6 +708,22 @@ class Machine:
             self.flags_sub(self.regs[0] & mask, f["imm"] & mask, size)
         elif op == 0x3c:
             self.flags_sub(self.regs[0] & 0xff, f["imm"], 8)
+        elif op in (0x04, 0x14, 0x2c):  # add/adc/sub al, imm8
+            a = self.regs[0] & 0xff
+            res = (self.flags_add(a, f["imm"], 8) if op == 0x04 else
+                   self.flags_adc(a, f["imm"], 8) if op == 0x14 else
+                   self.flags_sub(a, f["imm"], 8))
+            self.set_reg(0, 8, res, f)
+        elif op in (0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35):  # or/adc/sbb/and/sub/xor eAX, imm
+            mask = (1 << size) - 1
+            a, b = self.regs[0] & mask, f["imm"] & mask
+            res = (self.flags_logic(a | b, size) if op == 0x0d else
+                   self.flags_adc(a, b, size) if op == 0x15 else
+                   self.flags_sbb(a, b, size) if op == 0x1d else
+                   self.flags_logic(a & b, size) if op == 0x25 else
+                   self.flags_sub(a, b, size) if op == 0x2d else
+                   self.flags_logic(a ^ b, size))
+            self.set_reg(0, size, res, f)
         elif op == 0x28:
             a, b = self.get(f["rm"], 8, f, va), self.reg(f["reg"], 8, f)
             self.put(f["rm"], 8, self.flags_sub(a, b, 8), f, va)
