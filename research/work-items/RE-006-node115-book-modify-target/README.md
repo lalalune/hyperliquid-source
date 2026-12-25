@@ -2,7 +2,7 @@
 
 - Component: orderbook; dependencies: none. Issues: #3915 #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `9ba8014727`.
+- Base: `origin/main` `5607ddb552`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -10,17 +10,17 @@
 
 | Node function | Bytes | Build | Compiled function |
 | --- | ---: | --- | --- |
-| `0x23e7280` | 1,726 | main | `Book: find the order a modify request names and check that the new order may replace it, spot, third copy` |
-| `0x23e7940` | 1,726 | main | `Book: find the order a modify request names and check that the new order may replace it, perp, third copy` |
-| `0x58f9270` | 1,672 | book | `Book: find the order a modify request names and check that the new order may replace it, perp, second copy` |
-| `0x58f9900` | 1,672 | book | `Book: find the order a modify request names and check that the new order may replace it, spot, second copy` |
+| `0x23e7280` | 1,726 | main | `Book: find the order a modify request names and check that the new order may replace it, perp, third copy` |
+| `0x23e7940` | 1,726 | main | `Book: find the order a modify request names and check that the new order may replace it, spot, third copy` |
+| `0x58f9270` | 1,672 | book | `Book: find the order a modify request names and check that the new order may replace it, spot, second copy` |
+| `0x58f9900` | 1,672 | book | `Book: find the order a modify request names and check that the new order may replace it, perp, second copy` |
 
 Builds: `main` is `harness/Cargo.toml`, target `node115_book_modify_target`, 16 units; `book` is `harness/Cargo.toml`, target `node115_book_modify_target`, 5 units.
 
 ## What the functions do
 
-Observed in the code of node #115 (names are inferred). 0x23e7280 (spot) and 0x23e7940 (perp), 1,726 bytes, are in the third copy of the book;
-0x58f9900 (spot) and 0x58f9270 (perp), 1,672 bytes, in the second. Arguments: result, book, user (20 bytes by pointer), order name, a flag, new order.
+Observed in the code of node #115 (names are inferred). 0x23e7280 (perp) and 0x23e7940 (spot), 1,726 bytes, are in the third copy of the book;
+0x58f9900 (perp) and 0x58f9270 (spot), 1,672 bytes, in the second. Arguments: result, book, user (20 bytes by pointer), order name, a flag, new order.
 
 1. The order name is an id (first byte 0, id at +8) or a client id (16 bytes at +1). A client id goes through the maps at book +0x38: 0x4716950 finds the
    user, 0x4716730 the client id in the map at +0x38 of that entry.
@@ -32,8 +32,11 @@ Observed in the code of node #115 (names are inferred). 0x23e7280 (spot) and 0x2
 6. Without it a waiting order must not become a limit order, and a resting order must stay one. The time in force at +0x10 of the new order then goes through a
    jump table: 0 passes, 2 is rewritten to 0, 1, 3 and 4 are refused with 0x3c.
 
-The kind of market of the second copy follows RE-006-node115-orderbook-p03-modify-58f9270. For the third copy it is inferred from the order of the calls:
-0x2c26ca0 calls 0x23e7280 and then 0x23e7940, its twin 0x555d440 calls 0x58f9900 and then 0x58f9270 at almost the same distances.
+The kind of market comes from the callers, since both functions of a pair have the same bytes. 0x2c26ca0 (third copy) and 0x555d440 (second copy) resolve
+the asset with 0x46aac00, which stores 1 beside the index when the number belongs to a spot pair, and test that word (+0x4c, +0x51). The path for
+any other value looks up the book through 0x2c68a80 / 0x55e9f00, which divides the asset by 10,000 to find the perp dex, and passes the result straight to
+0x23e7280 (+0x22d) / 0x58f9900 (+0x22f). The path for the value 1 calls 0x23e7940 (+0x4c7) / 0x58f9270 (+0x4d9). An earlier version of this packet had all
+four the other way round, after the kind that RE-006-node115-orderbook-p03-modify-58f9270 gives.
 
 The rows of the second copy replace the unequal rows of RE-006-node115-orderbook-p03-modify-58f9270 (394 and 391 of 398 instructions equal there).
 

@@ -707,24 +707,37 @@ pub fn vote_key(action: &ActionView<'_>) -> Result<Option<VoteKey>, DispatchErro
 
 /// Arm 21 after `check_entry`, through the tracker: the handler 0x2bef7b0
 /// records the vote under `voter(word, user, ..)` with the whole tracker.
-/// `Ok(Some(false))` is the reply tag 0x0a with byte 0 (nothing applied);
-/// `Ok(Some(true))` means the vote fired and the apply step 0x2913750 (not
-/// modelled) runs next; `Ok(None)` is an O vote, not recorded here.
+/// `Pending` is the reply tag 0x0a with byte 0 (nothing applied). `Fired`
+/// carries the vote for the apply step 0x2913750, which runs next (exchange
+/// `apply_l1_vote`). `Ok(None)` is an O vote, not recorded here.
 pub(crate) fn record_action(
     action: &ActionView<'_>,
     user: Address,
     context: &VoteContext,
-) -> Result<Option<bool>, DispatchError> {
+) -> Result<Option<Recorded>, DispatchError> {
     let Some(key) = vote_key(action)? else {
         return Ok(None);
     };
     let word = load(action.bytes, 8, 8)?;
     let voter = voter(word, user, &context.staking.validator_signers());
-    context
-        .tracker
-        .borrow_mut()
-        .vote(key, word, &voter, context.time, &context.staking)
-        .map(Some)
+    let fired = context.tracker.borrow_mut().vote(
+        key.clone(),
+        word,
+        &voter,
+        context.time,
+        &context.staking,
+    )?;
+    Ok(Some(if fired {
+        Recorded::Fired(key)
+    } else {
+        Recorded::Pending
+    }))
+}
+
+/// Result of `record_action`.
+pub(crate) enum Recorded {
+    Pending,
+    Fired(VoteKey),
 }
 
 /// A text field of a vote (Rust `String` in node #115; compared bytewise, then

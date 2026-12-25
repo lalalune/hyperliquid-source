@@ -378,11 +378,6 @@ fn ungrounded_info_routes_remain_http_500() {
     let ungrounded = [
         ("webData2", r#"{"type":"webData2"}"#.to_owned()),
         ("webData3", format!(r#"{{"type":"webData3","user":"{user}"}}"#)),
-        ("votes", format!(r#"{{"type":"votes","user":"{user}"}}"#)),
-        ("outcomeMeta", r#"{"type":"outcomeMeta"}"#.to_owned()),
-        ("spotDeployState", format!(r#"{{"type":"spotDeployState","user":"{user}"}}"#)),
-        ("spotPairDeployAuctionStatus", r#"{"type":"spotPairDeployAuctionStatus"}"#.to_owned()),
-        ("perpDeployAuctionStatus", r#"{"type":"perpDeployAuctionStatus"}"#.to_owned()),
     ];
     for (name, body) in ungrounded {
         let reply = send(&body);

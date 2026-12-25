@@ -66,3 +66,8 @@ Checks:
   hdr.py --check: PASS (3,485 entries)
   hdr.py --self-test: PASS (7/7 refused)
   tests.test_elf_layout_data_w4_workspace_unwinds: PASS (4/4)
+
+--- Wave 4 (2026-12-25, hl115-pr-2 Ubuntu 24.04 Python 3.12.3 -O -B, rustc 1.95.0 + GCC 13.3.0) ---
+Added src/hl-node, vaults, expected-relro, libjemalloc_pic.a, and next batch of workspace harnesses.
+Cumulative: .eh_frame=3,712 (264,240 B) + .gcc_except_table=966 (51,026 B) + .eh_frame_hdr=3,712 (29,696 B) = 344,962 B (7,043 win, 0 overlaps).
+Checks: double-import determinism PASS, register.py --check PASS, hdr.py --check PASS, byte_window_overlaps.py 0 overlaps.

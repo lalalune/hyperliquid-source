@@ -1,0 +1,21 @@
+edit	first_failure
+baseline	pass
+known_block_drops_transactions	39 sync 103:120000000 reply: checked
+stale_block_kept	43 sync 103:240000000 reply: checked
+reply_blocks_unverified	43 sync 103:240000000 reply: alerts
+partial_at_equal_round	39 sync 103:120000000 reply: alerts
+large_reply_limit	59 faults 102:182000000 reply: alerts
+empty_reply_forgets_request	35 sync 101:120000000 reply: messages
+answered_request_kept	37 sync 102:120000000 reply: requests
+transactions_at_committed_round	46 sync 103:240000000 reply: sent
+no_proposal_after_transaction	26 transactions 100:365000000 tx: messages
+proposal_request_dropped	29 sync 100:60000000 block: requests
+timers_sweep	138 expiry 160:301000000 timer: requests
+retry_delay	34 sync 101:120000000 timer: messages
+request_lifetime	139 expiry 160:301000000 failed: requests
+supplied_transaction_already_committed	252 random2 107:185000000 reply: messages
+supplied_transaction_too_long	46 sync 103:240000000 reply: sent
+second_map_copy_kept	FAILED
+branch_off_the_committed_round	65 fork 100:300000000 block: messages
+batch_request_reason	37 sync 102:120000000 reply: requests
+vote_request_dropped	9 transactions 100:125000000 block: messages
