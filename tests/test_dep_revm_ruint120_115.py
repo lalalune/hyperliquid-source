@@ -2,9 +2,12 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-002-i11389-revm-ruint120"
 spec = importlib.util.spec_from_file_location("revm_ruint120", PACKET / "census.py")
 census = importlib.util.module_from_spec(spec)
@@ -26,6 +29,7 @@ class RevmRuint120Tests(unittest.TestCase):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (13, 11143, 10588, 24, 4))
         self.assertEqual(len(self.doc["models"]), 8)
         shard = json.loads((ROOT / census.SHARD).read_text())
+        shard["windows"] = as_registered(shard["windows"], PACKET.name)
         self.assertEqual(shard, census.windows(self.doc))
 
     def test_symbols_name_the_target(self):

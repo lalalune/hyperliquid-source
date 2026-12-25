@@ -44,12 +44,12 @@ class ActionDispatchL1MapFold3bee3a0Test(unittest.TestCase):
         self.assertEqual(self.doc["target"]["got_slot"], "0x64e7eb0")
         self.assertEqual(self.doc["target"]["got_caller_count"], 3)
         self.assertTrue(self.doc["relocation_qualified"])
-        self.assertFalse(self.doc["registered_in_byte_windows"])
+        self.assertTrue(self.doc["registered_in_byte_windows"])
         self.assertEqual(len(self.doc["external_witnesses"]), 1)
         self.assertEqual(self.doc["external_witnesses"][0]["target_va"], "0x37c0340")
         self.assertEqual(self.doc["external_witnesses"][0]["width"], 4)
 
-    def test_no_overlap_with_byte_windows(self):
+    def test_only_this_packet_covers_the_extent(self):
         paths = []
         bw_main = ROOT / "research/byte-windows.json"
         if bw_main.is_file():
@@ -57,15 +57,19 @@ class ActionDispatchL1MapFold3bee3a0Test(unittest.TestCase):
         bw_dir = ROOT / "research/byte-windows"
         if bw_dir.is_dir():
             paths.extend(sorted(bw_dir.glob("*.json")))
+        covering = []
         for fp in paths:
             doc = json.loads(fp.read_text(encoding="utf-8"))
             wins = doc.get("windows", []) if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
             for w in wins:
                 if isinstance(w, dict) and w.get("target") == "node115" and "start" in w and "end" in w:
-                    self.assertFalse(
-                        w["start"] < 0x3BEE48D and 0x3BEE3A0 < w["end"],
-                        f"Unexpected overlap with {w.get('id')} in {fp.name}",
-                    )
+                    if w["start"] < 0x3BEE48D and 0x3BEE3A0 < w["end"]:
+                        covering.append(w)
+        self.assertEqual([(w["start"], w["end"]) for w in covering], [(0x3BEE3A0, 0x3BEE48D)])
+        window = covering[0]
+        self.assertEqual(window["target_body_sha256"], self.doc["target"]["body_sha256"])
+        self.assertEqual(ROOT / window["source"]["path"], PACKET / "body.bin")
+        self.assertEqual(window["source"]["body_sha256"], self.doc["compiled"]["body_sha256"])
 
     def test_manifest_hashes_match(self):
         lines = [

@@ -862,7 +862,8 @@ def original_copy(path, ident):
         for window in loads_evidence(shard.read_bytes())["windows"]:
             current = window
             while current:
-                if current["id"] == ident and not current["evidence"].endswith("-relocations-final/comparison.json"):
+                if (current["id"] == ident and not re.search(r"-relocations-(final|wave\d+)/comparison\.json$", current["evidence"])
+                        and not current["evidence"].startswith(f"research/work-items/{HERE.name}/")):
                     require(all(current[key] == window[key] for key in
                                 ("target", "start", "end", "target_body_sha256")),
                             "retained copy span differs")

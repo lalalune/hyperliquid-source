@@ -26,6 +26,7 @@ not move these windows. Adjacent tables with one owner (component and dependency
   register.py --self-test  corruption controls (flipped byte, moved slot, moved table, gone window)
 """
 import argparse
+from bisect import bisect_left
 from collections import Counter
 import hashlib
 import importlib.util
@@ -133,8 +134,10 @@ def other_data_windows():
     return [a for a, _ in rows], list(accumulate((b for _, b in rows), max))
 
 
-def build(layout, windows, rows, taken):
-    """Kept rows in address order, the files of this packet, and the shard."""
+def build(layout, windows, rows, taken, labels=None):
+    """Kept rows in address order, the files of this packet, and the shard.
+
+    `labels` maps a table address to the owner to write instead of the current one."""
     kept, left_out, seen = [], Counter(), set()
     for row in rows:
         va, size = row[1], len(row[2])
@@ -149,7 +152,7 @@ def build(layout, windows, rows, taken):
             left_out[owner] += 1
             continue
         seen.add(va)
-        kept.append((row, owner))
+        kept.append((row, labels[va] if labels else owner))
     kept.sort(key=lambda k: k[0][1])
     merged, offset = [], 0
     for (packet, va, blob, start, parsed), owner in kept:
@@ -239,7 +242,15 @@ def main():
         return
     if args.check:
         rows = read_committed()
-        files, shard = build(layout, windows, rows, other_data_windows())
+        stored = json.loads((ROOT / SHARD).read_text())['data_windows']
+        labels, tables = {}, sorted(r[1] for r in rows)
+        for w in stored:
+            for va in tables[bisect_left(tables, w['address']):bisect_left(tables, w['address'] + w['size'])]:
+                labels[va] = (w['component'], w.get('dependency'))
+        unwind.require(len(labels) == len(set(tables)), 'a committed table has no window in the shard')
+        # An owner is a label that later packets correct. Extents, bytes and pins must reproduce exactly.
+        files, shard = build(layout, windows, rows, other_data_windows(), labels)
+        moved = sum(verify(row, layout, windows) != labels[row[1]] for row in rows)
         summary = json.loads(files['summary.json'])
         unwind.require(summary['tables'] == len(rows) and not summary['left_out'],
                        f'committed tables no longer all reproduce: {summary["left_out"]}')
@@ -249,7 +260,7 @@ def main():
         unwind.require((ROOT / SHARD).read_text() == shard, f'{SHARD} differs')
         doc = json.loads((ROOT / 'research/data-windows.json').read_text())
         unwind.require(json.loads(index_doc()) == doc, 'research/data-windows.json shard list or pins differ')
-        print(f'{len(rows)} committed tables verified against the node; files, shard and pins reproduce')
+        print(f'{len(rows)} committed tables verified against the node; files, shard and pins reproduce; {moved} owners changed since')
         return
     rows = read_committed() if args.extend else read_inputs()
     files, shard = build(layout, windows, [with_end(row, layout) for row in rows], other_data_windows())

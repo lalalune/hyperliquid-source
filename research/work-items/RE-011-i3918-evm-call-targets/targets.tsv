@@ -446,7 +446,7 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x23095a0	103	registered	foundation/rust-core	node115-json-io-cleanups-23095a0	call	2	raw-equal	sysroot:core	proved	registered-symbol
 0x23097b0	637	registered	foundation/rust-core	node115-alt-decode4-23097b0	call	3	relocation-only	sysroot:core	proved	registered-symbol
 0x2309a30	57	registered	evm/vendored-crates	node115-dep-i3918-evm-logdata-drop-2309a30	call	2	raw-equal	component:evm	lead	inventory
-0x2309b80	4242	registered	action-wire	node115-aw-action-drop-units2-2309b80	call	1	relocation-only		unknown	none
+0x2309b80	4242	registered	action-wire	node115-aw-action-drop-units2-2309b80	call	1	raw-equal		unknown	none
 0x230d060	379	registered	foundation/rust-core	node115-fp-foundation-signer-cleanup-230d060	call	1	relocation-only		unknown	none
 0x230fe00	178	registered	foundation/rust-core	node115-w20-unattributed-a-230fe00	call	1	raw-equal	sysroot:core	proved	registered-symbol
 0x230fec0	182	registered	foundation/rust-core	node115-w20-unattributed-a-230fec0	call	1	raw-equal	sysroot:core	proved	registered-symbol
@@ -621,8 +621,8 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x2851b50	105	registered	foundation/vendored-crates	node115-serde-core-vis-2851b50	call	1	raw-equal	crate:serde_core	proved	registered-symbol
 0x2854960	105	registered	foundation/vendored-crates	node115-serde-core-vis-2854960	call	1	raw-equal	crate:serde_core	proved	registered-symbol
 0x2858ce0	115	registered	foundation/vendored-crates	node115-serde-core-vis-2858ce0	call	1	raw-equal	crate:serde_core	proved	registered-symbol
-0x2878330	187	registered	action-wire	node115-fp-serde4-action-wire-2878330	call	1	relocation-only	component:action-wire	lead	registered-claim
-0x28783f0	64	registered	action-wire	node115-fp-serde4-action-wire-28783f0	call	1	relocation-only	component:action-wire	lead	registered-claim
+0x2878330	187	registered	action-wire	node115-fp-serde4-action-wire-2878330	call	1	raw-equal	component:action-wire	lead	registered-claim
+0x28783f0	64	registered	action-wire	node115-fp-serde4-action-wire-28783f0	call	1	raw-equal	component:action-wire	lead	registered-claim
 0x28958a0	114	registered	foundation/vendored-crates	node115-serde-core-vis-28958a0	call	1	raw-equal	crate:serde_core	proved	registered-symbol
 0x295f750	126	registered	foundation/vendored-crates	node115-serde-core-vis2-295f750	call	1	raw-equal	crate:serde_core	proved	registered-symbol
 0x295f8f0	126	registered	foundation/vendored-crates	node115-serde-core-vis2-295f8f0	call	1	raw-equal	crate:serde_core	proved	registered-symbol
@@ -712,7 +712,7 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x2a1b280	55	registered	foundation/vendored-crates	node115-w20-serde-json-b-2a1b280	call	1	raw-equal	crate:serde_json	proved	registered-symbol
 0x2a1b2c0	201	registered	foundation/vendored-crates	node115-w20-serde-json-b-2a1b2c0	call	1	raw-equal	crate:serde_json	proved	registered-symbol
 0x2a1b390	330	registered	foundation/vendored-crates	node115-rmp-json-w13-2a1b390	call	1	raw-equal	crate:serde_json	proved	registered-symbol
-0x2a1ec90	1816	counted	evm		call	1	uncompared	component:evm	lead	callers-first-party
+0x2a1ec90	1816	counted	evm	node115-evm-block-clone-inline-header-2a1ec90	call	1	relocation-only	component:evm	lead	callers-first-party
 0x2bad4a0	17	registered	foundation	elf-rmp-action-readers-2bad4a0	call	1	relocation-only	component:foundation	lead	inventory
 0x2bad4c0	114	registered	foundation/vendored-crates	node115-serde-core-vis-2bad4c0	call	1	raw-equal	crate:serde_core	proved	registered-symbol
 0x2c6f7c0	565	registered	abci	node115-residual-account-predicate-2c6f7c0	call	1	relocation-only	component:exchange	lead	inventory
@@ -1017,8 +1017,8 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x38ebf50	95	registered	foundation/rust-core	node115-fde-twin-38ebf50	call	1	relocation-only	sysroot:core	proved	registered-symbol
 0x38ec5b0	153	counted	evm	node115-dcopy-38ec5b0	call	1	relocation-only	component:evm	lead	registered-claim
 0x38ec870	153	counted	evm	node115-dcopy-38ec870	call	1	relocation-only	component:evm	lead	registered-claim
-0x38f6320	842	registered	action-wire	node115-fp-action-dispatch-error-drop-copy-error_drop-c38f6320-38f6320	call	3	relocation-only	component:action-wire	lead	registered-claim
-0x38f74f0	4108	registered	action-wire	node115-rcp06-action-drop-coin-maps-38f74f0	call	1	relocation-only		unknown	none
+0x38f6320	842	registered	action-wire	node115-fp-action-dispatch-error-drop-copy-error_drop-c38f6320-38f6320	call	3	raw-equal	component:action-wire	lead	registered-claim
+0x38f74f0	4108	registered	action-wire	node115-rcp06-action-drop-coin-maps-38f74f0	call	1	raw-equal		unknown	none
 0x38f85e0	160	registered	storage/rust-core	node115-rust-core-storage-loaded-38f85e0	call	1	relocation-only	sysroot:core	proved	registered-symbol
 0x38f9130	360	registered	foundation	node115-fp-rejection-task-38f9130	call	2	relocation-only	component:foundation	proved	registered-component
 0x38f9750	213	registered	foundation/vendored-crates	node115-dep-alloy-sol-types-error-drop-38f9750	call	21	raw-equal	crate:alloy_sol_types	proved	registered-symbol
@@ -1338,10 +1338,10 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x4229a80	573	registered	foundation	node115-fp-ser2-foundation-4229a80	call	1	relocation-only	component:foundation	proved	registered-component
 0x4229ed0	271	registered	abci	node115-fp-abci-bucket-guard-rmp-4229ed0	call	1	relocation-only	component:abci	lead	registered-claim
 0x422e730	901	counted	evm	node115-p07-lthashes-422e730	call	1	relocation-only	component:abci	lead	inventory
-0x422eac0	163	registered	transport	node115-xcopy-422eac0	call	1	relocation-only	component:transport	lead	registered-claim
+0x422eac0	163	registered	foundation	node115-xcopy-422eac0	call	1	raw-equal	component:transport	lead	registered-claim
 0x422eb70	115	registered	foundation	node115-xcopy-422eb70	call	1	relocation-only	component:foundation	lead	registered-claim
 0x422ebf0	197	registered	storage	node115-dcopy-422ebf0	call	1	raw-equal	component:storage	lead	registered-claim
-0x422ecc0	115	registered	transport	node115-xcopy-422ecc0	call	1	relocation-only	component:transport	lead	registered-claim
+0x422ecc0	115	registered	foundation	node115-xcopy-422ecc0	call	1	raw-equal	component:transport	lead	registered-claim
 0x422f030	740	counted	evm	node115-fp-storage-savep-422f030	call	1	relocation-only	component:storage	lead	registered-claim
 0x422f670	197	registered	storage	node115-fp-storage-savep-422f670	call	1	raw-equal	component:storage	lead	registered-claim
 0x422f740	185	registered	foundation	node115-fp-storage-savep-422f740	call	1	relocation-only	component:foundation	lead	registered-claim
@@ -1358,7 +1358,7 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x43030c0	110	registered	storage/vendored-crates	node115-anyhow-storage-scan-43030c0	call	1	relocation-only	crate:anyhow	proved	registered-symbol
 0x4303530	465	registered	foundation/vendored-crates	node115-zforks-w3-vendored-crates-4303530	call	3	relocation-only	crate:base64	proved	registered-symbol
 0x4309bf0	915	registered	evm/vendored-crates	node115-i3914-reth-chainspec-blob-params-4309bf0	call	1	relocation-only	crate:alloy_evm	lead	callers-dependency
-0x430aad0	1975	counted	evm		call	2	uncompared		unknown	none
+0x430aad0	1975	counted	evm	node115-evm-block-clone-inline-header-430aad0	call	2	relocation-only		unknown	none
 0x430b930	4108	registered	foundation/vendored-crates	data-equal-430b930	call	1	raw-equal	crate:alloy_eips	proved	registered-symbol
 0x43140f0	999	registered	foundation/vendored-crates	node115-alloy-block-roots-43140f0	call	1	raw-equal	crate:alloy_trie	lead	library-location
 0x43144e0	3482	registered	foundation/vendored-crates	node115-alloy-block-roots-43144e0	call	1	raw-equal		unknown	none
@@ -1382,8 +1382,8 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x431ef70	126	registered	foundation/vendored-crates	node115-serde-core-vis2-431ef70	call	1	raw-equal	crate:serde_core	proved	registered-symbol
 0x4325cd0	421	registered	foundation/vendored-crates	node115-w4-thinlto-vendored-crates-4325cd0	call	1	relocation-only	crate:revm_bytecode	proved	registered-symbol
 0x432a680	365	registered	foundation/vendored-crates	node115-alloy-blob-excess-432a680	call	1	relocation-only	crate:alloy_eips	lead	library-location
-0x432a7f0	1472	unregistered			call	1	uncompared	crate:serde_json	lead	library-location
-0x432adb0	1178	unregistered			call	1	uncompared		unknown	none
+0x432a7f0	1472	registered	foundation/vendored-crates	node115-node115-alloy-header-json-432a7f0	call	1	relocation-only	crate:serde_json	lead	library-location
+0x432adb0	1178	registered	foundation/vendored-crates	node115-node115-header-rmp-single-user-432adb0	call	1	relocation-only		unknown	none
 0x432b8c0	125	registered	foundation/vendored-crates	node115-serde-core-vis2-432b8c0	call	1	raw-equal	crate:serde_core	proved	registered-symbol
 0x432b940	585	registered	foundation/vendored-crates	node115-alloy-ommers-432b940	call	1	relocation-only		unknown	none
 0x432bb90	403	registered	foundation/vendored-crates	node115-sol-transfer-encode-432bb90	call	1	relocation-only		unknown	none
@@ -1426,7 +1426,7 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x4357a30	94	registered	foundation/vendored-crates	node115-deps-wave-alloy-serde-4357a30	call	1	relocation-only	sysroot:core	proved	registered-symbol
 0x4357ef0	270	registered	foundation/rust-core	node115-alt-decode4-4357ef0	call	1	raw-equal	sysroot:core	proved	registered-symbol
 0x436c390	780	registered	evm/rust-core	node115-evm-pool-filter-436c390	call	1	relocation-only		unknown	none
-0x4374920	1850	registered	evm/rust-core	node115-evm-pool-trim-4374920	call	1	relocation-only		unknown	none
+0x4374920	1850	registered	evm/rust-core	node115-evm-pool-trim-4374920	call	1	raw-equal		unknown	none
 0x4376280	655	registered	evm/rust-core	node115-evm-pool-queue-4376280	call	1	relocation-only		unknown	none
 0x43bc600	100	registered	foundation/rust-alloc	node115-coll-w12-43bc600	got	2	raw-equal	sysroot:alloc	proved	registered-symbol
 0x43bc750	100	registered	evm/rust-alloc	node115-evm-pool-grow-43bc750	got	1	relocation-only	sysroot:alloc	lead	symbol-order
@@ -1653,8 +1653,8 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x46708b0	552	registered	foundation/vendored-crates	node115-conc-w17-46708b0	call	2	raw-equal	crate:serde_json	proved	registered-symbol
 0x4671240	85	registered	foundation/vendored-crates	node115-rmp-json-w13-4671240	call	19	raw-equal	crate:serde_json	proved	registered-symbol
 0x467ed80	347	registered	foundation/vendored-crates	node115-w3-thinlto-vendored-crates-467ed80	call	1	relocation-only	crate:alloy_primitives	proved	registered-symbol
-0x468d030	187	registered	action-wire	node115-fp-serde4-action-wire-468d030	call	1	relocation-only	component:action-wire	lead	registered-claim
-0x468d0f0	64	registered	action-wire	node115-fp-serde4-action-wire-468d0f0	call	1	relocation-only	component:action-wire	lead	registered-claim
+0x468d030	187	registered	action-wire	node115-fp-serde4-action-wire-468d030	call	1	raw-equal	component:action-wire	lead	registered-claim
+0x468d0f0	64	registered	action-wire	node115-fp-serde4-action-wire-468d0f0	call	1	raw-equal	component:action-wire	lead	registered-claim
 0x469a9f0	17	registered	foundation	elf-rmp-action-readers-469a9f0	call	1	relocation-only	component:foundation	lead	inventory
 0x469b4b0	138	registered	risk	node115-market-id-469b4b0	got	1	relocation-only		unknown	none
 0x469b730	168	registered	risk	node115-market-id-469b730	got	1	relocation-only		unknown	none
@@ -1662,7 +1662,7 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x46aac00	558	registered	assets	node115-fp-i3908-b19-assets-46aac00	got	3	relocation-only	component:assets	proved	registered-component
 0x46dc450	127	registered	foundation/vendored-crates	node115-p07-imck-46dc450	call	1	relocation-only	component:evm	lead	callers-first-party
 0x46dd7f0	19	registered	action-wire/rust-core	node115-action-wire-entry-46dd7f0	lea	39	raw-equal	sysroot:core	proved	registered-symbol
-0x46de430	586	registered	action-wire	node115-action-wire-reply-describe-46de430	call	15	relocation-only	component:action-wire	lead	registered-claim
+0x46de430	586	registered	action-wire	node115-action-wire-reply-describe-46de430	call	15	raw-equal	component:action-wire	lead	registered-claim
 0x46df170	485	registered	assets	node115-re004-bole-halves-46df170	call	1	raw-equal	component:evm	lead	inventory
 0x46df5c0	600	registered	orderbook	node115-re006-obbest-46df5c0	call	1	raw-equal	component:orderbook	lead	registered-claim
 0x46ec470	842	registered	foundation/rust-core	node115-xcopy-46ec470	call	5	relocation-only	sysroot:core	proved	registered-symbol
