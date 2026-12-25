@@ -217,7 +217,7 @@ def authenticate(data):
 def read_va(data, sec, va, size):
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid virtual range')
-    possible = [s for s in sec if s['type'] != 8 and s['size'] and
+    possible = [s for s in sec if s['type'] != 8 and (s.get('flags', 2) & 2) and s['size'] and
                 s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(possible) != 1:
         raise ValueError('virtual range must be uniquely file-backed')
