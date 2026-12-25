@@ -8,6 +8,7 @@ without its one boxed zero-sized closure and requires the difference that withou
 import difflib
 import json
 from pathlib import Path
+import re
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -39,14 +40,26 @@ def build(out, env, boxed):
     return out
 
 
+RIP_DISP = re.compile(r'rip(?:\s*[+-]\s*(?:0x[0-9a-fA-F]+|\d+))?')
+
+
 def text_of(code):
-    """Instructions without the values of rip-relative operands and branch targets."""
+    """Instructions with rip-relative displacements and direct branch/call targets normalized.
+
+    Registers, operand sizes and immediates stay in the text. Only the displacement of a
+    rip-relative operand (`rip ± …` → `rip`) and the address of a direct call or jump
+    (`call 0x…` / `je 0x…` → `call <target>` / `je <target>`) are masked.
+    """
     from capstone import CS_ARCH_X86, CS_MODE_64, Cs
     engine, out = Cs(CS_ARCH_X86, CS_MODE_64), []
     engine.detail = True
     for i in engine.disasm(bytes(code), 0):
-        rip = any(o.type == 3 and i.reg_name(o.mem.base) == 'rip' for o in i.operands)
-        out.append(i.mnemonic if rip or i.group(1) or i.group(2) else f'{i.mnemonic} {i.op_str}')
+        text = f'{i.mnemonic} {i.op_str}'.strip()
+        if any(o.type == 3 and i.reg_name(o.mem.base) == 'rip' for o in i.operands):
+            text = RIP_DISP.sub('rip', text)
+        elif (i.group(1) or i.group(2)) and any(o.type == 2 for o in i.operands):
+            text = f'{i.mnemonic} <target>'
+        out.append(text)
     return out
 
 
@@ -79,7 +92,7 @@ def check_without(rows):
     for start, lines in rows.items():
         gone, new = ([line[2:] for line in lines if line[0] == sign] for sign in '-+')
         require(len(gone) == 3 and gone == new and gone[0] == 'mov edi, 8' and gone[1].startswith('mov esi, ') and
-                gone[2] == 'call', f'{start}: another difference than the moved failure path')
+                gone[2] == 'call qword ptr [rip]', f'{start}: another difference than the moved failure path')
 
 
 def main():
