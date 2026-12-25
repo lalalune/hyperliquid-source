@@ -15,13 +15,17 @@ class StatePartClones(unittest.TestCase):
     def test_saved_windows_and_one_bit_controls(self):
         p = subprocess.run([sys.executable, "-B", str(SCRIPT), "--packet", str(PACKET), "--verify"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertIn("verified 4 windows 5049 bytes 4820 raw-equal; 4805 one-bit changes rejected", p.stdout)
+        self.assertIn("verified 9 windows 11709 bytes 10987 raw-equal; 10921 one-bit changes rejected", p.stdout)
 
-    def test_every_map_operation_is_an_equal_function(self):
+    def test_map_operations(self):
+        """All map operations of the fee, block and policy functions are equal functions; 15 of 40 in the oracle clones are stand-ins."""
         doc = json.loads((PACKET / "census.json").read_text())
-        maps = [r for w in doc["windows"] for r in w["references"] if "clone_subtree" in r["symbol"] or "VecDeque" in r["symbol"]]
-        self.assertEqual(len(maps), 12)
-        self.assertEqual({r["verdict"] for r in maps}, {"function equal"})
+        count = {False: [0, 0], True: [0, 0]}
+        for w in doc["windows"]:
+            for r in w["references"]:
+                if "clone_subtree" in r["symbol"] or "VecDeque" in r["symbol"]:
+                    count[w["component"] == "risk"][r["verdict"] == "function equal"] += 1
+        self.assertEqual(count, {False: [0, 14], True: [15, 25]})
 
     def test_registered_windows_are_the_packet_windows(self):
         plan = json.loads((PACKET / "plan.json").read_text())

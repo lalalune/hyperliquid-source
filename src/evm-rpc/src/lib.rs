@@ -71,8 +71,8 @@ pub use system_tx::{
 };
 
 pub use handlers::{
-    admit_log_filter, evm_chain_id_for, format_log_json, parse_json, receipt_blob_gas_used, invalid_block_height, receipt_effective_gas_price, receipt_prefix, receipt_price, receipt_rpc_logs, logs_bloom, create_address,
-    DynamicFee, EvmRpcServer, InMemoryEvmRpcBackend, JsonVal, LogAdmission, ResolvedBlock, RpcBlock, RpcError, RpcLog, RpcReceipt, RpcTransaction,
+    admit_log_filter, admit_log_query, evm_chain_id_for, format_log_json, parse_json, receipt_blob_gas_used, invalid_block_height, receipt_effective_gas_price, receipt_prefix, receipt_price, receipt_rpc_logs, logs_bloom, create_address,
+    DynamicFee, EvmRpcServer, InMemoryEvmRpcBackend, JsonVal, LogAdmission, LogBounds, ResolvedBlock, RpcBlock, RpcError, RpcLog, RpcReceipt, RpcTransaction,
     BLOCK_NOT_FOUND_CODE, EVM_RPC_MAX_BODY_BYTES, HYPER_EVM_MAINNET_CHAIN_ID,
     HYPER_EVM_TESTNET_CHAIN_ID, MSG_INTERNAL_ERROR, MSG_INVALID_PARAMS, MSG_INVALID_REQUEST,
     MSG_METHOD_NOT_FOUND, MSG_PARSE_ERROR,
