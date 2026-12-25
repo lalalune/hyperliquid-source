@@ -138,8 +138,21 @@ jobs:
               if not outside(pr):
                   return
               n = number(pr["number"])
+              events = None
               if EVENT != "workflow_dispatch" and datetime.fromisoformat(pr["created_at"]) <= since:
-                  return
+                  # Open PRs predating the limit are grandfathered, but an
+                  # author reopening one after the limit took effect is a
+                  # new intake: the reopened event, not the original
+                  # creation date, decides. updated_at gates the events
+                  # lookup so untouched grandfathered PRs cost no API call.
+                  if datetime.fromisoformat(pr["updated_at"]) <= since:
+                      return
+                  events = api(f"issues/{n}/events?per_page=100")
+                  if not any(e["event"] == "reopened"
+                             and (e.get("actor") or {}).get("id") == pr["user"]["id"]
+                             and datetime.fromisoformat(e["created_at"]) > since
+                             for e in events):
+                      return
               reason = overflow(pr)
               if not reason or team(pr):
                   print(f"#{n} retained")
@@ -147,7 +160,8 @@ jobs:
               if EVENT == "workflow_dispatch":
                   print(f"#{n} would exceed {reason}. No write in manual mode.")
                   return
-              events = api(f"issues/{n}/events?per_page=100")
+              if events is None:
+                  events = api(f"issues/{n}/events?per_page=100")
               if len(events) == 100 or any(e["event"] == "reopened" and (e.get("actor") or {}).get("id") != pr["user"]["id"] for e in events):
                   return
               live = api(f"pulls/{n}")
@@ -174,7 +188,12 @@ jobs:
                   since = datetime.fromisoformat(history[0]["commit"]["committer"]["date"])
               queue = candidates(since)
               if since is not None:
-                  queue = [pr for pr in queue if datetime.fromisoformat(pr["created_at"]) > since]
+                  # Keep grandfathered PRs touched since the limit took
+                  # effect so check() can see an author reopen; it returns
+                  # without an events lookup for any other old PR.
+                  queue = [pr for pr in queue
+                           if datetime.fromisoformat(pr["created_at"]) > since
+                           or datetime.fromisoformat(pr["updated_at"]) > since]
               if EVENT == "schedule" and len(queue) > 80:
                   offset = (int(os.environ["GITHUB_RUN_NUMBER"]) * 79) % len(queue)
                   queue = (queue[offset:] + queue[:offset])[:80]
