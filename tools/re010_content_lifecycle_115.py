@@ -797,11 +797,12 @@ class World:
                 raise Fault('misaligned movaps load at %#x' % self.addr(ins.b, nxt))
             self.x[ins.a] = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
         elif op in ('xstore', 'xstore_a'):
-            if ins.a[0] != 'm':
-                raise Fault('register-to-register xmm move not modelled')
-            if op == 'xstore_a' and self.addr(ins.a, nxt) % 16:
-                raise Fault('misaligned movaps store at %#x' % self.addr(ins.a, nxt))
-            self.store(self.addr(ins.a, nxt), self.x[ins.b])
+            if ins.a[0] == 'r':  # movups/movaps xmm, xmm (mod=3)
+                self.x[ins.a[1]] = self.x[ins.b]
+            else:
+                if op == 'xstore_a' and self.addr(ins.a, nxt) % 16:
+                    raise Fault('misaligned movaps store at %#x' % self.addr(ins.a, nxt))
+                self.store(self.addr(ins.a, nxt), self.x[ins.b])
         elif op in ('ud2', 'int3'):
             raise Stop(op)
         elif op == 'nop':
