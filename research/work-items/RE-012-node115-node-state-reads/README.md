@@ -2,7 +2,7 @@
 
 - Component: consensus; dependencies: none. Issues: #3926, #3927.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `27aea867aa`.
+- Base: `origin/main` `3d8b6f3c93`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -45,7 +45,7 @@ Inferred: all names. `broadcast` is a placeholder; its body 0x57e7b00 is open, a
 
 Build devices: `#[inline(never)]` on the outer scope and on the placeholders; the raw lock in another unit (above); `lookup::bulk`, `other::others` and
 `other::find`, which keep the two searches functions of their own; the crate `sampler` for everything outside the reading crate, which also contains
-the instance of `Arc::drop_slow`; the lazy report value in another module. Equal at 3 to 16 codegen units.
+the instance of `Arc::drop_slow`; the lazy report value in another module. 0x2a59160 is equal at 6 to 16 codegen units and differs at 1 to 5; 0x4fc2970 is equal at 5 to 16.
 
 ## What is compared
 
@@ -57,7 +57,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 
 | Symbol | Node address | What the registry has there | Harness body |
 | --- | --- | --- | --- |
-| `node_state_reads::model::broadcast` | `0x57e7b00` | nothing | different body: 88 bytes built, 1050 in the node |
+| `node_state_reads::model::broadcast` | `0x57e7b00` | bound to symbol /^_RNvNtCs[0-9A-Za-z]+_16node_state_reads5model9broadcast(\.llvm (RE-012-node115-node-state-reads) | different body: 88 bytes built, 1050 in the node |
 | `sampler::sample_one_in` | `0x1562120` | Random one-in-N sampler (RE-012-node115-timed-attempt-placement) | different body: 20 bytes built, 469 in the node |
 | `sampler::record` | `0x4771f70` | net_utils/src/rw_lock.rs blocked-writer delay recorder (RE-002-node115-hashbrown-rwlock-entry-link) | different body: 22 bytes built, 633 in the node |
 
