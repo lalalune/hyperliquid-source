@@ -1351,9 +1351,9 @@ def as_planned(registered, merged):
         if fix and w['label'] == fix['label'] and w['start'] == int(fix['start'], 16):
             w = dict(w, label=fix['old_label'])
         row, older = plan_rows.get(w['id']), w
-        # A later packet may own the window. Step back while each newer row compares no worse with #115.
+        # A later packet may own the window. Step back while the live row compares no worse with #115.
         while row is not None and not same_row(older, row) and 'evidence' in older.get('prior_candidate', {}):
-            older = previous(older)
+            older = previous(older, w)
         if row is not None and same_row(older, row):
             w = row
         out.append(w)

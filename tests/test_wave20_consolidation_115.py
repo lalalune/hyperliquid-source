@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-wave20-consolidation'
 sys.path.insert(0, str(ROOT / "tools"))
-from packet_files import as_registered  # noqa: E402
+from packet_files import as_registered, kept  # noqa: E402
 
 
 def load():
@@ -81,10 +81,8 @@ class Wave20Consolidation115(unittest.TestCase):
             row = active[uid]
             if row == peer:
                 continue
-            cur = row.get('prior_candidate')
-            while isinstance(cur, dict) and cur != peer and 'prior_candidate' in cur:
-                cur = cur['prior_candidate']
-            self.assertEqual(cur, peer)
+            # A later row counts only if it keeps this one and compares no worse with #115.
+            self.assertTrue(kept(row, peer), uid)
             self.assertIsNotNone(peer['relocations'])
             if row.get('relocations') is None:
                 self.assertEqual(row['source']['body_sha256'], peer['target_body_sha256'])
@@ -92,8 +90,10 @@ class Wave20Consolidation115(unittest.TestCase):
             else:
                 self.assertEqual(row['target_body_sha256'], peer['target_body_sha256'])
                 self.assertIn('relocations', row['evidence'])
-        self.assertEqual((len(nested), sum(w['end']-w['start'] for w in nested)), (1106, 282482))
-        self.assertEqual(sum(w['id'].startswith('node115-w20-serde-json-') for w in nested), 990)
+        # Fully placed so far. Later packets add to these.
+        self.assertGreaterEqual(len(nested), 1134)
+        self.assertGreaterEqual(sum(w['end']-w['start'] for w in nested), 291778)
+        self.assertGreaterEqual(sum(w['id'].startswith('node115-w20-serde-json-') for w in nested), 990)
         with self.assertRaisesRegex(AssertionError, 'earlier peer operand'):
             self.mod.check_retained(b'!abcd', [dict(offset=1, width=4)], hashlib.sha256(b'?'+bytes(4)).hexdigest())
 
@@ -107,7 +107,8 @@ class Wave20Consolidation115(unittest.TestCase):
         blob = json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()
         self.assertEqual(hashlib.sha256(blob).hexdigest(),
                          '73ec10cb29e313c03c99c2d745122d384cf4a81c412dc66c962be2808163f569')
-        self.assertEqual(rows, {w['id']: w for w in self.registry['windows'] if w['id'] in rows})
+        live = as_registered([w for w in self.registry['windows'] if w['id'] in rows], path.split('/')[2])
+        self.assertEqual(rows, {w['id']: w for w in live})
 
     def test_assets_preserve_unwind_call_and_prior_candidate(self):
         merged = self.mod.plan(self.registry)[1]
@@ -115,7 +116,8 @@ class Wave20Consolidation115(unittest.TestCase):
         self.assertEqual(len(selected), 3)
         prior = copy.deepcopy(selected)
         self.mod.asset_references(merged, {})
-        live = {w['start']: w for w in self.registry['windows']}
+        live = {w['start']: w for w in as_registered(
+            [w for w in self.registry['windows'] if w['start'] in selected], 'RE-004-i3908-assets-relocations')}
         for start, row in selected.items():
             self.assertEqual(row, live[start])
             self.assertEqual(row['prior_candidate'], prior[start])

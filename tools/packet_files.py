@@ -71,8 +71,13 @@ def measure(row):
     return compare(body, _target(row), fields)
 
 
-def previous(row):
-    """The row that `row` replaced. Refused unless `row` compares no worse."""
+def previous(row, live=None):
+    """The row that `row` replaced. Refused unless `live` compares no worse.
+
+    `live` is the registered row at the top of the history, `row` itself by default.
+    A row between the two can have been worse than an older one for a while.
+    """
+    live = live or row
     prior = row.get('prior_candidate')
     if not isinstance(prior, dict):
         raise ValueError(f"{row['id']}: the older comparison is gone")
@@ -81,10 +86,10 @@ def previous(row):
             raise ValueError(f"{row['id']}: {key} differs from the older comparison")
     if 'comparison_mode' in prior:
         # A partial candidate gives way only to a complete comparison.
-        if not measure(row)['relocation_qualified']:
+        if not measure(live)['relocation_qualified']:
             raise ValueError(f"{row['id']}: a partial comparison was replaced by a body that differs")
         return prior
-    new, old = measure(row), measure(prior)
+    new, old = measure(live), measure(prior)
     if (new['raw_equal_bytes'] < old['raw_equal_bytes']
             or old['relocation_qualified'] and not new['relocation_qualified']):
         raise ValueError(f"{row['id']}: worse than the comparison it replaced")
@@ -93,8 +98,9 @@ def previous(row):
 
 def packet_row(row, packet):
     """The row whose evidence lies in the folder `packet` of research/work-items."""
+    live = row
     while not row['evidence'].startswith(f'research/work-items/{packet}/'):
-        row = previous(row)
+        row = previous(row, live)
     return row
 
 
@@ -118,10 +124,11 @@ def _own(row):
 
 def kept(live, expected):
     """True if `live` is the expected row, or a no worse row that keeps it."""
-    while _own(live) != _own(expected):
-        if 'prior_candidate' not in live:
+    row = live
+    while _own(row) != _own(expected):
+        if 'prior_candidate' not in row:
             return False
-        live = previous(live)
+        row = previous(row, live)
     return True
 
 

@@ -57,6 +57,15 @@ class PacketFiles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not an aligned comparison"):
             packet_files.kept({**self.new, "comparison_mode": "extent-mismatch"}, self.old)
 
+    def test_the_live_row_is_judged_and_not_a_row_between(self):
+        full = {k: v for k, v in self.new.items() if k != "prior_candidate"}
+        history = {**self.old, "prior_candidate": {**full, "prior_candidate": self.old}}
+        # A complete live row above old < complete < old: only the middle was ever worse.
+        self.assertTrue(packet_files.kept({**self.new, "prior_candidate": history}, self.old))
+        # The same dip with the weaker row live is a real loss.
+        with self.assertRaisesRegex(ValueError, "worse than the comparison it replaced"):
+            packet_files.kept({**history, "evidence": "later.json"}, self.old)
+
     def test_a_partial_row_gives_way_only_to_a_complete_match(self):
         partial = {**self.old, "comparison_mode": "extent-mismatch"}
         self.new["prior_candidate"] = partial
