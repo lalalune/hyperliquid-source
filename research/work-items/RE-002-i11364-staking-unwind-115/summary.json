@@ -2,16 +2,14 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "inventory_rows": 709,
  "by_source_result": {
-  "-:no-compiled-binding": 3,
-  "-:not-a-compared-complete-fde-window": 10,
+  "-:not-a-compared-complete-fde-window": 4,
   "bulk:equal": 381,
   "bulk:padding": 4,
-  "bulk-open:not-built": 32,
-  "this-packet:equal": 223,
-  "this-packet:padding": 25,
+  "this-packet:equal": 262,
+  "this-packet:padding": 27,
   "variants:equal": 31
  },
- "unwind_equal": 635,
+ "unwind_equal": 674,
  "harnesses": [
   {
    "name": "research/work-items/RE-001-i3917-bridge-retain-predicates/probe",
@@ -836,12 +834,6 @@
    "note": "exit 0; 114 objects"
   },
   {
-   "name": "capture:RE-008-staking-json-state",
-   "bound": 0,
-   "new_windows": 0,
-   "note": "exit 1; 0 objects"
-  },
-  {
    "name": "capture:RE-002-node115-vendored-p16-json-readers",
    "bound": 0,
    "new_windows": 0,
@@ -1326,6 +1318,168 @@
    "bound": 314,
    "new_windows": 119,
    "note": "exit 0; 131 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-identity-batch-1",
+   "bound": 134,
+   "new_windows": 585,
+   "note": "exit 0; 108 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-identity-batch-2",
+   "bound": 166,
+   "new_windows": 38,
+   "note": "exit 0; 52 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-identity-batch-3",
+   "bound": 40,
+   "new_windows": 5,
+   "note": "exit 0; 78 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-identity-batch-4",
+   "bound": 153,
+   "new_windows": 31,
+   "note": "exit 0; 85 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-identity-batch-5",
+   "bound": 492,
+   "new_windows": 320,
+   "note": "exit 0; 240 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-identity-batch-6",
+   "bound": 3274,
+   "new_windows": 1596,
+   "note": "exit 0; 231 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-identity-batch-7",
+   "bound": 6246,
+   "new_windows": 224,
+   "note": "exit 0; 406 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-identity-batch-9",
+   "bound": 125,
+   "new_windows": 1,
+   "note": "exit 0; 49 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-identity-batch-10",
+   "bound": 8706,
+   "new_windows": 157,
+   "note": "exit 0; 620 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-identity-batch-11",
+   "bound": 6901,
+   "new_windows": 29,
+   "note": "exit 0; 480 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-identity-batch-13",
+   "bound": 5425,
+   "new_windows": 178,
+   "note": "exit 0; 496 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-consensus-bincode-decode-and-staking-byte-matches",
+   "bound": 0,
+   "new_windows": 0,
+   "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-consensus-staking-logic-byte-matches",
+   "bound": 0,
+   "new_windows": 0,
+   "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-register-active-validator",
+   "bound": 5,
+   "new_windows": 35,
+   "note": "exit 0; 1 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-staking-delegate-rewards-115",
+   "bound": 264,
+   "new_windows": 194,
+   "note": "exit 0; 56 objects"
+  },
+  {
+   "name": "capture:RE-008-staking-json-state",
+   "bound": 3112,
+   "new_windows": 1938,
+   "note": "exit 0; 254 objects"
+  },
+  {
+   "name": "capture:RE-001-node115-first-party-serialize-census",
+   "bound": 5235,
+   "new_windows": 892,
+   "note": "exit 0; 412 objects"
+  },
+  {
+   "name": "capture:RE-001-node115-first-party-serialize-wave5-census",
+   "bound": 6277,
+   "new_windows": 285,
+   "note": "exit 0; 498 objects"
+  },
+  {
+   "name": "capture:RE-008-staking-byte-sequences",
+   "bound": 0,
+   "new_windows": 0,
+   "note": "exit 101:   No such file or directory (os error 2); 0 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-consensus-bincode-decode-and-staking-byte-matches (retry)",
+   "bound": 126,
+   "new_windows": 16,
+   "note": "exit 0; 80 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-consensus-staking-logic-byte-matches (retry)",
+   "bound": 15,
+   "new_windows": 18,
+   "note": "exit 0; 3 objects"
+  },
+  {
+   "name": "capture:RE-008-staking-byte-sequences (retry)",
+   "bound": 16185,
+   "new_windows": 43615,
+   "note": "exit 0; 340 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-cstaking-map-readers",
+   "bound": 0,
+   "new_windows": 0,
+   "note": "exit 1:   attempting to make an HTTP request, but --offline was specified; 0 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-cstaking-map-readers-first",
+   "bound": 0,
+   "new_windows": 0,
+   "note": "exit 1:   attempting to make an HTTP request, but --offline was specified; 0 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-staking-delegate-rewards-115 (retry)",
+   "bound": 267,
+   "new_windows": 1,
+   "note": "exit 0; 56 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-cstaking-map-readers (retry)",
+   "bound": 13881,
+   "new_windows": 1399,
+   "note": "exit 1: REJECT ^_RINvXs0_NvXNvNtCs[0-9A-Za-z]+_15cstaking_decode5typessD_1__NtBb_8CStakingNtNtCs[0-9A-Za-z]+_10serde_core2de11De; 654 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-cstaking-map-readers-first (retry)",
+   "bound": 13993,
+   "new_windows": 249,
+   "note": "exit 1: REJECT ^_RINvXs0_NvXNvNtCs[0-9A-Za-z]+_15cstaking_decode5typessF_1__NtBb_8CStakingNtNtCs[0-9A-Za-z]+_10serde_core2de11De; 654 objects"
   }
  ]
 }
