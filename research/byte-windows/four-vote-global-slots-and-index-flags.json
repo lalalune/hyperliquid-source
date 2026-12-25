@@ -56,22 +56,42 @@
       "label": "Builds the gas auctions of the gossip priority slots (0x420fe10)",
       "target_body_sha256": "c16f86ee3874904e3fbbbd7dec4a04279c49a35eb8acccd8bde571b955469b13",
       "source": {
-        "path": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 590,
+        "offset": 737522,
         "length": 681,
-        "body_sha256": "e7b1680d2676469eabefa09bcde8df96779980242878c4b629649dee2ea5ef46"
+        "body_sha256": "c16f86ee3874904e3fbbbd7dec4a04279c49a35eb8acccd8bde571b955469b13"
       },
-      "source_kind": "Independent Rust 1.95.0 probe",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Whole .eh_frame FDE; the compiled function has the same length, unwind program and exception table",
-      "evidence": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json",
-        "pointer": [
-          "models",
-          1,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "four-vote-global-slots-and-index-flags-420fe10",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 69271056,
+        "end": 69271737,
+        "label": "Builds the gas auctions of the gossip priority slots (0x420fe10)",
+        "target_body_sha256": "c16f86ee3874904e3fbbbd7dec4a04279c49a35eb8acccd8bde571b955469b13",
+        "source": {
+          "path": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/bodies.bin",
+          "encoding": "binary",
+          "offset": 590,
+          "length": 681,
+          "body_sha256": "e7b1680d2676469eabefa09bcde8df96779980242878c4b629649dee2ea5ef46"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Whole .eh_frame FDE; the compiled function has the same length, unwind program and exception table",
+        "evidence": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
       }
     }
   ]

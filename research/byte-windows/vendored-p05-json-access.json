@@ -1578,22 +1578,42 @@
       "end": 31803457,
       "target_body_sha256": "9770685b8e6fcf42da31f1ebd0044e50067d804d00198e5fd7a8c5026ef40d8c",
       "source": {
-        "path": "research/work-items/RE-001-node115-vendored-p05-json-access/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 20801,
+        "offset": 124993,
         "length": 2625,
-        "body_sha256": "8dea0148df0f2a6931b4ed184c514fea88e92cf2e2e00685559043de31de798a"
+        "body_sha256": "9770685b8e6fcf42da31f1ebd0044e50067d804d00198e5fd7a8c5026ef40d8c"
       },
-      "source_kind": "sysroot and published-crate rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
-        "pointer": [
-          "windows",
-          50,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p05-json-1e53e00",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h0222933c6c8821f3 (0x1e53e00)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 31800832,
+        "end": 31803457,
+        "target_body_sha256": "9770685b8e6fcf42da31f1ebd0044e50067d804d00198e5fd7a8c5026ef40d8c",
+        "source": {
+          "path": "research/work-items/RE-001-node115-vendored-p05-json-access/bodies.bin",
+          "encoding": "binary",
+          "offset": 20801,
+          "length": 2625,
+          "body_sha256": "8dea0148df0f2a6931b4ed184c514fea88e92cf2e2e00685559043de31de798a"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
+          "pointer": [
+            "windows",
+            50,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1689,114 +1709,24 @@
       "end": 32597262,
       "target_body_sha256": "2205d15b38aceda25cb19b55075887337127416bc8b28825947fc3609ce91a09",
       "source": {
-        "path": "research/work-items/RE-001-node115-vendored-p05-json-access/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 27115,
+        "offset": 171673,
         "length": 5534,
-        "body_sha256": "44e2e82b24ebc88db45c24af5b5f3806711b8c0718a1e0998c4e5205e8cb2869"
+        "body_sha256": "2205d15b38aceda25cb19b55075887337127416bc8b28825947fc3609ce91a09"
       },
-      "source_kind": "sysroot and published-crate rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
-        "pointer": [
-          "windows",
-          53,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-p05-json-1f47e20",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h0222933c6c8821f3 (0x1f47e20)",
-      "component": "orderbook",
-      "target": "node115",
-      "start": 32800288,
-      "end": 32802913,
-      "target_body_sha256": "22f4308b5a7254fb25afa76ed0ddd39274441c000d4a00b4a518eb018a83a58d",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
-        "encoding": "binary",
-        "offset": 414792,
-        "length": 2625,
-        "body_sha256": "f11f369db31a0ee1d1c99eb473b6733d490198704834ded53378f9a04c7cbae9"
-      },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          384,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-p05-json-1f47e20",
-        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h0222933c6c8821f3 (0x1f47e20)",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "id": "node115-p05-json-1f14f70",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h9aa5953591cef3fa (0x1f14f70)",
+        "component": "orderbook",
         "target": "node115",
-        "start": 32800288,
-        "end": 32802913,
-        "target_body_sha256": "22f4308b5a7254fb25afa76ed0ddd39274441c000d4a00b4a518eb018a83a58d",
-        "source": {
-          "path": "research/work-items/RE-001-node115-vendored-p05-json-access/bodies.bin",
-          "encoding": "binary",
-          "offset": 20801,
-          "length": 2625,
-          "body_sha256": "8dea0148df0f2a6931b4ed184c514fea88e92cf2e2e00685559043de31de798a"
-        },
-        "source_kind": "sysroot and published-crate rebuild",
-        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
-          "pointer": [
-            "windows",
-            54,
-            "relocations"
-          ]
-        }
-      }
-    },
-    {
-      "id": "node115-p05-json-1f7ae10",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h9aa5953591cef3fa (0x1f7ae10)",
-      "component": "orderbook",
-      "target": "node115",
-      "start": 33009168,
-      "end": 33014702,
-      "target_body_sha256": "d03decbf05c087770e363f2d99ed9b53e54f8993465e25f011f055f743444cce",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
-        "encoding": "binary",
-        "offset": 419691,
-        "length": 5534,
-        "body_sha256": "43a79b2a22f027a7e3cb00a43d8a049e03db0a2977e40d6a217f4c9407785d31"
-      },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          386,
-          "relocations"
-        ]
-      },
-      "prior_candidate": {
-        "id": "node115-p05-json-1f7ae10",
-        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h9aa5953591cef3fa (0x1f7ae10)",
-        "component": "foundation",
-        "dependency": "vendored-crates",
-        "target": "node115",
-        "start": 33009168,
-        "end": 33014702,
-        "target_body_sha256": "d03decbf05c087770e363f2d99ed9b53e54f8993465e25f011f055f743444cce",
+        "start": 32591728,
+        "end": 32597262,
+        "target_body_sha256": "2205d15b38aceda25cb19b55075887337127416bc8b28825947fc3609ce91a09",
         "source": {
           "path": "research/work-items/RE-001-node115-vendored-p05-json-access/bodies.bin",
           "encoding": "binary",
@@ -1811,9 +1741,159 @@
           "path": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
           "pointer": [
             "windows",
-            55,
+            53,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-p05-json-1f47e20",
+      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h0222933c6c8821f3 (0x1f47e20)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 32800288,
+      "end": 32802913,
+      "target_body_sha256": "22f4308b5a7254fb25afa76ed0ddd39274441c000d4a00b4a518eb018a83a58d",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 206368,
+        "length": 2625,
+        "body_sha256": "22f4308b5a7254fb25afa76ed0ddd39274441c000d4a00b4a518eb018a83a58d"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p05-json-1f47e20",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h0222933c6c8821f3 (0x1f47e20)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 32800288,
+        "end": 32802913,
+        "target_body_sha256": "22f4308b5a7254fb25afa76ed0ddd39274441c000d4a00b4a518eb018a83a58d",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "encoding": "binary",
+          "offset": 414792,
+          "length": 2625,
+          "body_sha256": "f11f369db31a0ee1d1c99eb473b6733d490198704834ded53378f9a04c7cbae9"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+          "pointer": [
+            "records",
+            384,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-p05-json-1f47e20",
+          "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h0222933c6c8821f3 (0x1f47e20)",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 32800288,
+          "end": 32802913,
+          "target_body_sha256": "22f4308b5a7254fb25afa76ed0ddd39274441c000d4a00b4a518eb018a83a58d",
+          "source": {
+            "path": "research/work-items/RE-001-node115-vendored-p05-json-access/bodies.bin",
+            "encoding": "binary",
+            "offset": 20801,
+            "length": 2625,
+            "body_sha256": "8dea0148df0f2a6931b4ed184c514fea88e92cf2e2e00685559043de31de798a"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
+            "pointer": [
+              "windows",
+              54,
+              "relocations"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "node115-p05-json-1f7ae10",
+      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h9aa5953591cef3fa (0x1f7ae10)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 33009168,
+      "end": 33014702,
+      "target_body_sha256": "d03decbf05c087770e363f2d99ed9b53e54f8993465e25f011f055f743444cce",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 228202,
+        "length": 5534,
+        "body_sha256": "d03decbf05c087770e363f2d99ed9b53e54f8993465e25f011f055f743444cce"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p05-json-1f7ae10",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h9aa5953591cef3fa (0x1f7ae10)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 33009168,
+        "end": 33014702,
+        "target_body_sha256": "d03decbf05c087770e363f2d99ed9b53e54f8993465e25f011f055f743444cce",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "encoding": "binary",
+          "offset": 419691,
+          "length": 5534,
+          "body_sha256": "43a79b2a22f027a7e3cb00a43d8a049e03db0a2977e40d6a217f4c9407785d31"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+          "pointer": [
+            "records",
+            386,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-p05-json-1f7ae10",
+          "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h9aa5953591cef3fa (0x1f7ae10)",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 33009168,
+          "end": 33014702,
+          "target_body_sha256": "d03decbf05c087770e363f2d99ed9b53e54f8993465e25f011f055f743444cce",
+          "source": {
+            "path": "research/work-items/RE-001-node115-vendored-p05-json-access/bodies.bin",
+            "encoding": "binary",
+            "offset": 27115,
+            "length": 5534,
+            "body_sha256": "44e2e82b24ebc88db45c24af5b5f3806711b8c0718a1e0998c4e5205e8cb2869"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-vendored-p05-json-access/census.json",
+            "pointer": [
+              "windows",
+              55,
+              "relocations"
+            ]
+          }
         }
       }
     },

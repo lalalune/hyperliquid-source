@@ -9,24 +9,17 @@
       "start": 45875280,
       "end": 45876157,
       "target_body_sha256": "ae50ce0ce6928ad86ab57536bc1c187cbfcc450055838e5affa4878a6f12d1de",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Whole #115 text FDE, two callers, complete Rust STT_FUNC, CIE/FDE/LSDA and 25 ELF RELAs",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 142728,
+        "offset": 419932,
         "length": 877,
-        "body_sha256": "a05448ab3940510376dede62a7fee99a17ce7d4225343d8015b1cec313707c1e"
+        "body_sha256": "ae50ce0ce6928ad86ab57536bc1c187cbfcc450055838e5affa4878a6f12d1de"
       },
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          76,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-ob-inlinedmaker-priority-2bc0050",
         "target": "node115",
@@ -38,20 +31,47 @@
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Whole #115 text FDE, two callers, complete Rust STT_FUNC, CIE/FDE/LSDA and 25 ELF RELAs",
         "source": {
-          "path": "research/work-items/RE-006-i3915-inlinedmaker-priority/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 0,
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+          "encoding": "binary",
+          "offset": 142728,
           "length": 877,
-          "body_sha256": "8bfaa9a25fc6785e80636d919ba6e323382b7fe6485eb8e65a1d5a536b8cc314"
+          "body_sha256": "a05448ab3940510376dede62a7fee99a17ce7d4225343d8015b1cec313707c1e"
         },
-        "evidence": "research/work-items/RE-006-i3915-inlinedmaker-priority/README.md",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-006-i3915-inlinedmaker-priority/records.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            0,
+            76,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-ob-inlinedmaker-priority-2bc0050",
+          "target": "node115",
+          "component": "orderbook",
+          "label": "Central perpetual orderbook fill and resting priority charge (0x2bc0050)",
+          "start": 45875280,
+          "end": 45876157,
+          "target_body_sha256": "ae50ce0ce6928ad86ab57536bc1c187cbfcc450055838e5affa4878a6f12d1de",
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Whole #115 text FDE, two callers, complete Rust STT_FUNC, CIE/FDE/LSDA and 25 ELF RELAs",
+          "source": {
+            "path": "research/work-items/RE-006-i3915-inlinedmaker-priority/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "length": 877,
+            "body_sha256": "8bfaa9a25fc6785e80636d919ba6e323382b7fe6485eb8e65a1d5a536b8cc314"
+          },
+          "evidence": "research/work-items/RE-006-i3915-inlinedmaker-priority/README.md",
+          "relocations": {
+            "path": "research/work-items/RE-006-i3915-inlinedmaker-priority/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }

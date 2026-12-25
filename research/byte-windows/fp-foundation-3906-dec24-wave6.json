@@ -1,59 +1,99 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w6-2d30830",
-   "component": "orderbook",
-   "target": "node115",
-   "label": "TWAP tracker, perpetual order after a slice: next due time, catch-up, finish or requeue (0x2d30830)",
-   "start": 47384624,
-   "end": 47386286,
-   "target_body_sha256": "e00074effb80affe74b7269917d15e53f53c3021bf271ebf1c7212bafd50680e",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave6/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1662,
-    "body_sha256": "1e95454ef593bf90e745657d1b06000b4bbc789b51fa724038d330c84f0f4781"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave6/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave6/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w6-2d30eb0",
-   "component": "orderbook",
-   "target": "node115",
-   "label": "TWAP tracker, spot order after a slice: next due time, catch-up, finish or requeue (0x2d30eb0)",
-   "start": 47386288,
-   "end": 47387950,
-   "target_body_sha256": "e6a9720b403a942aec004eeab9d89a0165f076b47f5d3782c9e807b8b90a8a75",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave6/bodies.bin",
-    "encoding": "binary",
-    "offset": 1662,
-    "length": 1662,
-    "body_sha256": "1e95454ef593bf90e745657d1b06000b4bbc789b51fa724038d330c84f0f4781"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave6/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave6/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w6-2d30830",
+      "component": "orderbook",
+      "target": "node115",
+      "label": "TWAP tracker, perpetual order after a slice: next due time, catch-up, finish or requeue (0x2d30830)",
+      "start": 47384624,
+      "end": 47386286,
+      "target_body_sha256": "e00074effb80affe74b7269917d15e53f53c3021bf271ebf1c7212bafd50680e",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 449976,
+        "length": 1662,
+        "body_sha256": "e00074effb80affe74b7269917d15e53f53c3021bf271ebf1c7212bafd50680e"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w6-2d30830",
+        "component": "orderbook",
+        "target": "node115",
+        "label": "TWAP tracker, perpetual order after a slice: next due time, catch-up, finish or requeue (0x2d30830)",
+        "start": 47384624,
+        "end": 47386286,
+        "target_body_sha256": "e00074effb80affe74b7269917d15e53f53c3021bf271ebf1c7212bafd50680e",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave6/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1662,
+          "body_sha256": "1e95454ef593bf90e745657d1b06000b4bbc789b51fa724038d330c84f0f4781"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave6/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave6/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w6-2d30eb0",
+      "component": "orderbook",
+      "target": "node115",
+      "label": "TWAP tracker, spot order after a slice: next due time, catch-up, finish or requeue (0x2d30eb0)",
+      "start": 47386288,
+      "end": 47387950,
+      "target_body_sha256": "e6a9720b403a942aec004eeab9d89a0165f076b47f5d3782c9e807b8b90a8a75",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 451638,
+        "length": 1662,
+        "body_sha256": "e6a9720b403a942aec004eeab9d89a0165f076b47f5d3782c9e807b8b90a8a75"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w6-2d30eb0",
+        "component": "orderbook",
+        "target": "node115",
+        "label": "TWAP tracker, spot order after a slice: next due time, catch-up, finish or requeue (0x2d30eb0)",
+        "start": 47386288,
+        "end": 47387950,
+        "target_body_sha256": "e6a9720b403a942aec004eeab9d89a0165f076b47f5d3782c9e807b8b90a8a75",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave6/bodies.bin",
+          "encoding": "binary",
+          "offset": 1662,
+          "length": 1662,
+          "body_sha256": "1e95454ef593bf90e745657d1b06000b4bbc789b51fa724038d330c84f0f4781"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave6/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave6/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }
