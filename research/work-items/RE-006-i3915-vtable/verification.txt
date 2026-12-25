@@ -1,0 +1,127 @@
+First target directory, primary and map profiles
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] capstone 5.0.7 pyelftools 0.32
+    Finished `release` profile [optimized] target(s) in 5.38s
+    Finished `release` profile [optimized] target(s) in 4.93s
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+summary {"child_default": 90, "child_other_profile": 4, "child_pairs": 97, "dependencies": 4, "direct_tables": 9, "function_slots": 63, "lea_references": 69, "method_operands": 442, "nested_pairs": 72, "scope": {"bytes": 1760, "equal_non_relocation_bytes": 1256, "non_relocation_bytes": 1256, "raw_equal_bytes": 1760, "raw_equal_windows": 55, "relocation_bytes": 504, "relocation_qualified_windows": 55, "windows": 55}, "slot_bodies": {"bytes": 14006, "equal_non_relocation_bytes": 12238, "non_relocation_bytes": 12238, "raw_equal_bytes": 12305, "raw_equal_windows": 0, "relocation_bytes": 1768, "relocation_qualified_windows": 54, "windows": 54}}
+controls {"non_relocation_code_byte": 12238, "non_relocation_data_byte": 1256, "nonzero_relative_byte": 504, "omitted_slot": 63, "opcode_mask": 54, "same_length_wrong_visitor": 1, "short_header": 55, "swapped_market": 1, "swapped_tif_variants": 1, "wrong_addend": 63}
+Tif support only ['0x64336c8', '0x64a39d8', '0x642da20', '0x64a1bd8']
+2d2f6ab1eb1a5fb7bc388b392c923fef3efcc6f75c21d208dd256a7b5d05cd58 research/work-items/RE-006-i3915-vtable/records.json
+8481b8c5c35b7333e5ccc142000026c02d0c400634b572c64f214e79b859b25d research/work-items/RE-006-i3915-vtable/vtables.bin
+f3f6322cf8b9a51d78912e253523b851c8c3f62e2fd69babb998d122deda7c1c research/data-windows/ob-vtable.json
+Separate target directory, primary and map profiles
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] capstone 5.0.7 pyelftools 0.32
+    Finished `release` profile [optimized] target(s) in 0.25s
+    Finished `release` profile [optimized] target(s) in 0.19s
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+summary {"child_default": 90, "child_other_profile": 4, "child_pairs": 97, "dependencies": 4, "direct_tables": 9, "function_slots": 63, "lea_references": 69, "method_operands": 442, "nested_pairs": 72, "scope": {"bytes": 1760, "equal_non_relocation_bytes": 1256, "non_relocation_bytes": 1256, "raw_equal_bytes": 1760, "raw_equal_windows": 55, "relocation_bytes": 504, "relocation_qualified_windows": 55, "windows": 55}, "slot_bodies": {"bytes": 14006, "equal_non_relocation_bytes": 12238, "non_relocation_bytes": 12238, "raw_equal_bytes": 12305, "raw_equal_windows": 0, "relocation_bytes": 1768, "relocation_qualified_windows": 54, "windows": 54}}
+controls {"non_relocation_code_byte": 12238, "non_relocation_data_byte": 1256, "nonzero_relative_byte": 504, "omitted_slot": 63, "opcode_mask": 54, "same_length_wrong_visitor": 1, "short_header": 55, "swapped_market": 1, "swapped_tif_variants": 1, "wrong_addend": 63}
+Tif support only ['0x64336c8', '0x64a39d8', '0x642da20', '0x64a1bd8']
+2d2f6ab1eb1a5fb7bc388b392c923fef3efcc6f75c21d208dd256a7b5d05cd58 research/work-items/RE-006-i3915-vtable/records.json
+8481b8c5c35b7333e5ccc142000026c02d0c400634b572c64f214e79b859b25d research/work-items/RE-006-i3915-vtable/vtables.bin
+f3f6322cf8b9a51d78912e253523b851c8c3f62e2fd69babb998d122deda7c1c research/data-windows/ob-vtable.json
+Linked ELF digests from both builds
+7be1ab4d5b2f98a451a8539f38f1c6d3a84173a846164c47d276d726e0dbf1ed  main.elf
+1262c77b779aadebaedb729ad5751a6bb6e42f937b907b5cd71741d6d74ea4ce  map.elf
+7be1ab4d5b2f98a451a8539f38f1c6d3a84173a846164c47d276d726e0dbf1ed  rebuild/main.elf
+1262c77b779aadebaedb729ad5751a6bb6e42f937b907b5cd71741d6d74ea4ce  rebuild/map.elf
+Registry and direct inventory checked against the indicated snapshot
+registry a80f73270585577b0febe9b4218d3751fb27ee24
+live direct inventory {'direct': 336, 'function_slots': 386, 'prior_overlap': 213, 'newly_rebuilt': 9, 'remaining_foundation': 75, 'remaining_assets': 31, 'remaining_consensus': 4, 'remaining_node-runtime': 2, 'remaining_bridge': 2}
+scope 55 owner and interval checks passed
+Portability replay, first original target directory
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+summary {"child_default": 90, "child_other_profile": 4, "child_pairs": 97, "dependencies": 4, "direct_tables": 9, "function_slots": 63, "lea_references": 69, "method_operands": 442, "nested_pairs": 72, "scope": {"bytes": 1760, "equal_non_relocation_bytes": 1256, "non_relocation_bytes": 1256, "raw_equal_bytes": 1760, "raw_equal_windows": 55, "relocation_bytes": 504, "relocation_qualified_windows": 55, "windows": 55}, "slot_bodies": {"bytes": 14006, "equal_non_relocation_bytes": 12238, "non_relocation_bytes": 12238, "raw_equal_bytes": 12305, "raw_equal_windows": 0, "relocation_bytes": 1768, "relocation_qualified_windows": 54, "windows": 54}}
+controls {"non_relocation_code_byte": 12238, "non_relocation_data_byte": 1256, "nonzero_relative_byte": 504, "omitted_slot": 63, "opcode_mask": 54, "same_length_wrong_visitor": 1, "short_header": 55, "swapped_market": 1, "swapped_tif_variants": 1, "wrong_addend": 63}
+Tif support only ['0x64336c8', '0x64a39d8', '0x642da20', '0x64a1bd8']
+ELF digests {"main": "7be1ab4d5b2f98a451a8539f38f1c6d3a84173a846164c47d276d726e0dbf1ed", "map": "1262c77b779aadebaedb729ad5751a6bb6e42f937b907b5cd71741d6d74ea4ce"}
+checked 163 code witnesses and four portability controls
+reference report 2d2f6ab1eb1a5fb7bc388b392c923fef3efcc6f75c21d208dd256a7b5d05cd58
+current report 2d2f6ab1eb1a5fb7bc388b392c923fef3efcc6f75c21d208dd256a7b5d05cd58 byte-identical reference report
+8481b8c5c35b7333e5ccc142000026c02d0c400634b572c64f214e79b859b25d research/work-items/RE-006-i3915-vtable/vtables.bin
+f3f6322cf8b9a51d78912e253523b851c8c3f62e2fd69babb998d122deda7c1c research/data-windows/ob-vtable.json
+Portability replay, independent original target directory
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+summary {"child_default": 90, "child_other_profile": 4, "child_pairs": 97, "dependencies": 4, "direct_tables": 9, "function_slots": 63, "lea_references": 69, "method_operands": 442, "nested_pairs": 72, "scope": {"bytes": 1760, "equal_non_relocation_bytes": 1256, "non_relocation_bytes": 1256, "raw_equal_bytes": 1760, "raw_equal_windows": 55, "relocation_bytes": 504, "relocation_qualified_windows": 55, "windows": 55}, "slot_bodies": {"bytes": 14006, "equal_non_relocation_bytes": 12238, "non_relocation_bytes": 12238, "raw_equal_bytes": 12305, "raw_equal_windows": 0, "relocation_bytes": 1768, "relocation_qualified_windows": 54, "windows": 54}}
+controls {"non_relocation_code_byte": 12238, "non_relocation_data_byte": 1256, "nonzero_relative_byte": 504, "omitted_slot": 63, "opcode_mask": 54, "same_length_wrong_visitor": 1, "short_header": 55, "swapped_market": 1, "swapped_tif_variants": 1, "wrong_addend": 63}
+Tif support only ['0x64336c8', '0x64a39d8', '0x642da20', '0x64a1bd8']
+ELF digests {"main": "7be1ab4d5b2f98a451a8539f38f1c6d3a84173a846164c47d276d726e0dbf1ed", "map": "1262c77b779aadebaedb729ad5751a6bb6e42f937b907b5cd71741d6d74ea4ce"}
+checked 163 code witnesses and four portability controls
+reference report 2d2f6ab1eb1a5fb7bc388b392c923fef3efcc6f75c21d208dd256a7b5d05cd58
+current report 2d2f6ab1eb1a5fb7bc388b392c923fef3efcc6f75c21d208dd256a7b5d05cd58 byte-identical reference report
+8481b8c5c35b7333e5ccc142000026c02d0c400634b572c64f214e79b859b25d research/work-items/RE-006-i3915-vtable/vtables.bin
+f3f6322cf8b9a51d78912e253523b851c8c3f62e2fd69babb998d122deda7c1c research/data-windows/ob-vtable.json
+Portability replay, alternate checkout, read-only main.elf and map.elf
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+summary {"child_default": 90, "child_other_profile": 4, "child_pairs": 97, "dependencies": 4, "direct_tables": 9, "function_slots": 63, "lea_references": 69, "method_operands": 442, "nested_pairs": 72, "scope": {"bytes": 1760, "equal_non_relocation_bytes": 1256, "non_relocation_bytes": 1256, "raw_equal_bytes": 1760, "raw_equal_windows": 55, "relocation_bytes": 504, "relocation_qualified_windows": 55, "windows": 55}, "slot_bodies": {"bytes": 14006, "equal_non_relocation_bytes": 12238, "non_relocation_bytes": 12238, "raw_equal_bytes": 12306, "raw_equal_windows": 0, "relocation_bytes": 1768, "relocation_qualified_windows": 54, "windows": 54}}
+controls {"non_relocation_code_byte": 12238, "non_relocation_data_byte": 1256, "nonzero_relative_byte": 504, "omitted_slot": 63, "opcode_mask": 54, "same_length_wrong_visitor": 1, "short_header": 55, "swapped_market": 1, "swapped_tif_variants": 1, "wrong_addend": 63}
+Tif support only ['0x64336c8', '0x64a39d8', '0x642da20', '0x64a1bd8']
+ELF digests {"main": "972ce6584dc009c02fec4160a6248579ed991cc23f248040d28167c6ab0f2fd4", "map": "d971e587acca6666d55570cf4952d9e5f43c85c4ebc90b2a3e5ca28dfbd9cfc5"}
+checked 163 code witnesses and four portability controls
+reference report 2d2f6ab1eb1a5fb7bc388b392c923fef3efcc6f75c21d208dd256a7b5d05cd58
+current report b20899d3a8db1b7e705c4fbd62abaa7d76287bdd7feaee078b3520c736c66e21 alternate linked placement
+8481b8c5c35b7333e5ccc142000026c02d0c400634b572c64f214e79b859b25d research/work-items/RE-006-i3915-vtable/vtables.bin
+f3f6322cf8b9a51d78912e253523b851c8c3f62e2fd69babb998d122deda7c1c research/data-windows/ob-vtable.json
+
+
+Reconciled registry snapshot
+registry e14519b8de6569dbfce0606865cb2008466fcf44
+all slot, child and Tif method extents 145
+live direct inventory {'direct': 332, 'function_slots': 382, 'prior_overlap': 291, 'remaining_foundation': 33, 'remaining_consensus': 4, 'remaining_node-runtime': 2, 'remaining_bridge': 2}
+scope 55 owner and interval checks passed
+
+Unregistered method-slot search
+registry e14519b8de6569dbfce0606865cb2008466fcf44 slots 1787 by addresses 28 by slots 24 direct 0
+unregistered original 28 unregistered new 0
+prior registry flags inconsistent 0
+ownership changes []
+new inventory overlaps ['0x6424eb0', '0x6425270', '0x6425550', '0x6425ff0', '0x642fd78', '0x642fdf8', '0x647f760', '0x64817a0', '0x64a38b8']
+
+Reconciled shard and original report replay
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+summary {"child_default": 90, "child_other_profile": 4, "child_pairs": 97, "dependencies": 4, "direct_tables": 9, "function_slots": 63, "lea_references": 69, "method_operands": 442, "nested_pairs": 72, "scope": {"bytes": 1760, "equal_non_relocation_bytes": 1256, "non_relocation_bytes": 1256, "raw_equal_bytes": 1760, "raw_equal_windows": 55, "relocation_bytes": 504, "relocation_qualified_windows": 55, "windows": 55}, "slot_bodies": {"bytes": 14006, "equal_non_relocation_bytes": 12238, "non_relocation_bytes": 12238, "raw_equal_bytes": 12305, "raw_equal_windows": 0, "relocation_bytes": 1768, "relocation_qualified_windows": 54, "windows": 54}}
+controls {"non_relocation_code_byte": 12238, "non_relocation_data_byte": 1256, "nonzero_relative_byte": 504, "omitted_slot": 63, "opcode_mask": 54, "same_length_wrong_visitor": 1, "short_header": 55, "swapped_market": 1, "swapped_tif_variants": 1, "wrong_addend": 63}
+Tif support only ['0x64336c8', '0x64a39d8', '0x642da20', '0x64a1bd8']
+ELF digests {"main": "7be1ab4d5b2f98a451a8539f38f1c6d3a84173a846164c47d276d726e0dbf1ed", "map": "1262c77b779aadebaedb729ad5751a6bb6e42f937b907b5cd71741d6d74ea4ce"}
+checked 163 code witnesses and four portability controls
+reference report 2d2f6ab1eb1a5fb7bc388b392c923fef3efcc6f75c21d208dd256a7b5d05cd58
+current report 2d2f6ab1eb1a5fb7bc388b392c923fef3efcc6f75c21d208dd256a7b5d05cd58 byte-identical reference report
+registration 28 new, 27 already registered
+8481b8c5c35b7333e5ccc142000026c02d0c400634b572c64f214e79b859b25d research/work-items/RE-006-i3915-vtable/vtables.bin
+1e7ef21db315b3b4e2cad8526e726f8d8394ecd85d81b3b6e15cb5754af396ea research/data-windows/ob-vtable.json
+
+Independent build directory replay
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+summary {"child_default": 90, "child_other_profile": 4, "child_pairs": 97, "dependencies": 4, "direct_tables": 9, "function_slots": 63, "lea_references": 69, "method_operands": 442, "nested_pairs": 72, "scope": {"bytes": 1760, "equal_non_relocation_bytes": 1256, "non_relocation_bytes": 1256, "raw_equal_bytes": 1760, "raw_equal_windows": 55, "relocation_bytes": 504, "relocation_qualified_windows": 55, "windows": 55}, "slot_bodies": {"bytes": 14006, "equal_non_relocation_bytes": 12238, "non_relocation_bytes": 12238, "raw_equal_bytes": 12305, "raw_equal_windows": 0, "relocation_bytes": 1768, "relocation_qualified_windows": 54, "windows": 54}}
+controls {"non_relocation_code_byte": 12238, "non_relocation_data_byte": 1256, "nonzero_relative_byte": 504, "omitted_slot": 63, "opcode_mask": 54, "same_length_wrong_visitor": 1, "short_header": 55, "swapped_market": 1, "swapped_tif_variants": 1, "wrong_addend": 63}
+Tif support only ['0x64336c8', '0x64a39d8', '0x642da20', '0x64a1bd8']
+ELF digests {"main": "7be1ab4d5b2f98a451a8539f38f1c6d3a84173a846164c47d276d726e0dbf1ed", "map": "1262c77b779aadebaedb729ad5751a6bb6e42f937b907b5cd71741d6d74ea4ce"}
+checked 163 code witnesses and four portability controls
+reference report 2d2f6ab1eb1a5fb7bc388b392c923fef3efcc6f75c21d208dd256a7b5d05cd58
+current report 2d2f6ab1eb1a5fb7bc388b392c923fef3efcc6f75c21d208dd256a7b5d05cd58 byte-identical reference report
+registration 28 new, 27 already registered
+8481b8c5c35b7333e5ccc142000026c02d0c400634b572c64f214e79b859b25d research/work-items/RE-006-i3915-vtable/vtables.bin
+1e7ef21db315b3b4e2cad8526e726f8d8394ecd85d81b3b6e15cb5754af396ea research/data-windows/ob-vtable.json
+
+Paired integrated Tif builds and control
+single b66c525f3f02ed522dd03700e3bce6b37a18b97e851835aaa687a413501ba8a7 {'bytes': 766, 'raw_equal_bytes': 650, 'relocation_bytes': 88, 'non_relocation_bytes': 678, 'equal_non_relocation_bytes': 644, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+two_borrows 104d4ed7e1a403d49cbc3e323aec693e677f741c31714d762b804a05c29e5f12 {'bytes': 766, 'raw_equal_bytes': 684, 'relocation_bytes': 88, 'non_relocation_bytes': 678, 'equal_non_relocation_bytes': 678, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}
+Tif edge report 2d2456a3dda51ab1401c4d25197d8d3420724e3ff29f80b99eb82ae625faae50

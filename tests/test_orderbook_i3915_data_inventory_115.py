@@ -1,4 +1,5 @@
 """RE-006 #3915: the orderbook data inventory matches the capture, and damaged vtable headers are refused."""
+import csv
 import hashlib
 import struct
 import subprocess
@@ -27,6 +28,22 @@ class OrderbookDataInventory115(unittest.TestCase):
         done = subprocess.run([sys.executable, str(PACKET / "slots.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(done.stdout, (PACKET / "slots.log").read_text().split("\n", 1)[1])
+
+    def test_debug_methods_in_root_registry(self):
+        targets = {"0x22f4740", "0x23206f0", "0x23209b0", "0x2453a40", "0x25fe560", "0x2e30500"}
+        import slots
+        owners = slots.registry()
+        for target in targets:
+            self.assertEqual(owners[int(target, 16)], "library:foundation", target)
+        with (PACKET / "slots.tsv").open() as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(rows), 393)
+        selected = [row for row in rows if row["target"] in targets]
+        self.assertEqual(len(selected), 9)
+        self.assertEqual({row["target"] for row in selected}, targets)
+        for row in selected:
+            self.assertEqual((row["slot"], row["owner"]), ("0", "library:foundation"))
+        self.assertNotIn("open", {row["owner"] for row in rows})
 
     def test_coverage_replay(self):
         done = subprocess.run([sys.executable, str(PACKET / "coverage.py")], cwd=ROOT, capture_output=True, text=True)

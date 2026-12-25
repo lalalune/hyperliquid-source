@@ -262,6 +262,31 @@ def test_pipeline_errors():
           "pipeline: gate mismatch surfaces the mismatch message")
 
 
+def test_gate_failure_copy_stops_at_nul():
+    # The gate streams the name with its explicit length (0x5e88a1d /
+    # 0x5e88a27), so its own Status keeps an embedded NUL. The wrapper
+    # copies that message with 0x61cf610, whose strlen (0x61cf621)
+    # stops at the first NUL.
+    factory = Factory(Resolved(0), name="a\x00b")
+    ts = Slice(b"\x00" * 8)
+    raw = gate(factory, ts, 0)
+    check(raw.message == NO_TIMESTAMP_PREFIX + "a\x00b" +
+          NO_TIMESTAMP_SUFFIX, "gate message keeps the embedded NUL")
+    for op in OPS:
+        out, batch, db = run_operation(
+            op, factory, CfObj(0), ts, Slice(b"k"), Slice(b"v"))
+        check(out.code == INVALID_ARGUMENT and batch is None
+              and db.dispatches == [], "%s: gate failure returned" % op)
+        check(out.message == NO_TIMESTAMP_PREFIX + "a",
+              "%s: wrapper copy stops at the first NUL" % op)
+    # The slot 0xe0 Status is written straight into out, not strdup'd.
+    out, _batch, _db = run_operation(
+        "put", Factory(Resolved(8), name="cf"), CfObj(8), ts,
+        Slice(b"k"), Slice(b"v"),
+        db=DbStub(write_status=Status(INVALID_ARGUMENT, 0, "x\x00y")))
+    check(out.message == "x\x00y", "dispatch status is not strdup'd")
+
+
 def test_exactness_hardening():
     factory = Factory(Resolved(8), name="cf")
     for make in (lambda: Status(code=True),
@@ -494,6 +519,7 @@ def main():
     test_tables_match_packet()
     test_pipeline_success()
     test_pipeline_errors()
+    test_gate_failure_copy_stops_at_nul()
     test_exactness_hardening()
     test_exact_op_slice_and_parts()
     test_flag_visible_before_slot_18()

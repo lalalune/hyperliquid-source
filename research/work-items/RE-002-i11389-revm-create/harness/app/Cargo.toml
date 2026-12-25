@@ -1,0 +1,28 @@
+[package]
+name = "opcode_app"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+cd-tab0 = ["opcode_cd/tab0"]
+cd-mark0 = ["opcode_cd/mark0"]
+cd-commit0 = ["opcode_cd/commit0"]
+cd-plain0 = ["opcode_cd/plain0"]
+cd-inspect0 = ["opcode_cd/inspect0"]
+ca-tab0 = ["opcode_ca/tab0"]
+ca-tab1 = ["opcode_ca/tab1"]
+ca-mark0 = ["opcode_ca/mark0"]
+ca-mark1 = ["opcode_ca/mark1"]
+ca-commit0 = ["opcode_ca/commit0"]
+ca-commit1 = ["opcode_ca/commit1"]
+ca-plain0 = ["opcode_ca/plain0"]
+ca-plain1 = ["opcode_ca/plain1"]
+ca-inspect0 = ["opcode_ca/inspect0"]
+ca-inspect1 = ["opcode_ca/inspect1"]
+
+[dependencies]
+opcode_base = { path = "../base" }
+opcode_cd = { path = "../cd" }
+opcode_ca = { path = "../ca" }
+opcode_hosts = { path = "../hosts" }
+tikv-jemallocator = "=0.6.0"
