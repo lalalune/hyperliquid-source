@@ -5,11 +5,11 @@ We're rebuilding Hyperliquid's Linux x86-64 node, release #115, as open-source R
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-25 00:13 UTC on [`2ae082b77f`](https://github.com/lalalune/hyperliquid-source/commit/2ae082b77fefb23560547ae75ef8bfa2b74b9a25). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-25 00:28 UTC on [`90b70f7305`](https://github.com/lalalune/hyperliquid-source/commit/90b70f73050140740ae78e2f823fa097fc50a066). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
-- **Acceptance gates: 71/92 (77.17%).** 2/23 components are complete.
-- **Byte identity of #115 `.text`: 73,277,819/83,719,936 bytes raw-equal (87.527%)**, +78,817 bytes since the previous update. Compared bytes: 76,621,159 (91.521%).
-- Unwind starts with a comparison window: 133,124/135,313 (98.38%). Commits on `main` in the last hour: 480.
+- **Acceptance gates: 71/92 (77.17%).** The open gate of every component is `identity`. 0/23 components are complete.
+- **Byte identity of #115 `.text`: 73,277,819/83,719,936 bytes raw-equal (87.527%)**, +0 bytes since the previous update. Compared bytes: 76,621,159 (91.521%).
+- Unwind starts with a comparison window: 133,124/135,313 (98.38%). Commits on `main` in the last hour: 596.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
