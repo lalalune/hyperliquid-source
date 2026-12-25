@@ -304,8 +304,8 @@ fields!(OraclePx {
     "d" daily_px: Px,
 } aliases ["last_update_time" => 0, "px" => 1, "daily_px" => 2]);
 
-/// Three prices (`OracleKindMap`, 0x7bd527).
-impl Value for [OraclePx; 3] {
+/// One element per oracle kind (`OracleKindMap`, 0x7bd527).
+impl<T: Value> Value for [T; 3] {
     fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
         refuse_byte::<Self>(byte)?;
         let (marker, token) = cursor.token()?;
@@ -316,7 +316,7 @@ impl Value for [OraclePx; 3] {
                     if index >= n {
                         return Err(GuardError::from(ScalarError::InvalidLength(index)));
                     }
-                    OraclePx::read(cursor, None)
+                    T::read(cursor, None)
                 };
                 let out = [one(0)?, one(1)?, one(2)?];
                 if n > 3 {
@@ -326,7 +326,8 @@ impl Value for [OraclePx; 3] {
             }
             Token::Bin => match body(cursor, marker)?.first() {
                 None => Err(ScalarError::InvalidLength(0).into()),
-                Some(&b) => OraclePx::read(cursor, Some(b)).map(|_| unreachable!()),
+                // no element type in use is read from a byte
+                Some(&b) => refuse_byte::<Self>(Some(b)).map(|()| unreachable!()),
             },
             _ => refuse(cursor, marker, token),
         }
@@ -388,7 +389,7 @@ pub struct Trackers {
 /// The `Exchange` indices of [`Trackers`], in file order.
 pub const EXCHANGE_TRACKERS: [usize; 4] = [22, 35, 36, 52];
 
-fn join(items: impl Iterator<Item = String>, by: &str) -> String {
+pub(super) fn join(items: impl Iterator<Item = String>, by: &str) -> String {
     let items: Vec<String> = items.collect();
     if items.is_empty() {
         "-".to_owned()
@@ -397,7 +398,7 @@ fn join(items: impl Iterator<Item = String>, by: &str) -> String {
     }
 }
 
-fn rows_code(kind: &str, rows: Vec<String>) -> String {
+pub(super) fn rows_code(kind: &str, rows: Vec<String>) -> String {
     format!("{kind}:{}:{}", rows.len(), rows.join(","))
 }
 

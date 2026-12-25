@@ -1,0 +1,21 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B research/work-items/RE-012-i11361-evm-read-params/verify.py | diff -u research/work-items/RE-012-i11361-evm-read-params/observations.txt - && echo same
+same
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib read_params
+test http_server::read_params_tests::the_block_and_transaction_reads_take_the_parameters_node115_takes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 412 filtered out; finished in 5.15s
+
+The same test with the readers of the commit before (4 of the rows only name the head otherwise: safe, finalized):
+609 of 873:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 414 filtered out; finished in 5.64s
+
+$ bash research/work-items/RE-012-i11361-evm-read-params/controls.sh
+control a full that may be left out: rejected
+control an element after the hash that is checked: rejected
+control a hash without 0x in a block: rejected
+control an index with 0X: rejected
+control a decimal index in base 16: rejected
+control only blockId: rejected

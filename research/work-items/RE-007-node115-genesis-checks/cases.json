@@ -1,0 +1,29 @@
+{
+  "builds": {
+    "main-u3": {
+      "manifest": "harness/Cargo.toml",
+      "units": 3
+    }
+  },
+  "auto_readme": {
+    "title": "Check of a change to a token's genesis balances or blacklist (0x3bfa400)",
+    "issues": "#3916",
+    "notes": "One function of the risk module, 1,039 bytes. The state row is the genesis row of RE-007-node115-genesis-total (0x3bf9d10): map at +0x4f0 of the state, balances by user at +0,\nbalances by token at +0x20. This function reads the field that was open there: a `BTreeSet` of 20-byte keys at +0x40.\n\nObserved in the bytes, in this order:\n\n- With a list of blacklist changes: more than 1,000 rows give the text \"blacklist users to update exceeds 1000\"; any row in one of the two balance lists gives \"cannot update\n  blacklist users when either user_and_wei or existing_token_and_wei is non-empty\".\n- Without it: the set of the token is cloned (empty when the token has no genesis), and the first row of the user list whose 20-byte key is in the set gives \"cannot update token genesis\n  balance for blacklisted user(s), ..\".\n- A refusal has the two-byte tag 0xee, the text pointer at +8 and its length at +0x10; success is the tag 0x1a2. Rows of the user list are 0x30 bytes with the key at +0.\n\nThe key is copied to the stack before the lookup, and the missing row is a `match`, not `map(..).unwrap_or_default()`: with either change the body differs. Inferred: all names, the\ntypes of the parts that are not read (rest of the rows, rows of the token list and of the change list), and the numbering of the other error variants.\n\nBuild devices: 3 codegen units; the function is `#[inline(never)]` and taken by address; `L1Map::keep` takes the address of the ring search; `last` is a second user of the set's owning\niterator, so that `dying_next` stays a call while the drop of the set is inlined; stand-in types for the state and the rows reproduce sizes and offsets only."
+  },
+  "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_14genesis_checks6l1_map4findyNtB4_7GenesisEB4_(\\.llvm\\.\\d+)?$": "0x4555b00",
+    "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14genesis_checks7AddressNtNtBa_7set_val9SetValZSTNtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$": "0x391c6a0",
+    "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtCs[0-9A-Za-z]+_14genesis_checks7AddressNtNtB7_7set_val9SetValZSTE10dying_nextB19_(\\.llvm\\.\\d+)?$": "0x39094e0",
+    "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10"
+  },
+  "cases": [
+    {
+      "address": "0x3bfa400",
+      "build": "main-u3",
+      "symbol": "^_RNvMCs[0-9A-Za-z]+_14genesis_checksNtB2_4Spot20check_genesis_update(\\.llvm\\.\\d+)?$",
+      "component": "risk",
+      "label": "<genesis_checks::Spot>::check_genesis_update [probe names]"
+    }
+  ]
+}

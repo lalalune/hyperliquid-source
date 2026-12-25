@@ -7,6 +7,7 @@ use std::sync::{Arc, RwLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use clearinghouse::spot_clearinghouse::SpotTokenSpec;
+use evm::EvmAccountRecord;
 use global_constants::ChainName;
 use hl_node::engine::{EngineError, NodeBlock, NodeEngine, format_hex_20, format_hex_32};
 use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_get, http_post};
@@ -76,6 +77,11 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
             .expect("set storage");
         eng.set_evm_code(contract, bytecode.clone())
             .expect("set code");
+        // The EVM reads need an account. Its nonce is not the action nonce of the user.
+        for (address, nonce) in [(user, 9), (contract, 1)] {
+            let account = EvmAccountRecord { nonce, balance: 0, code_hash: [0; 32] };
+            eng.evm_state_mut().set_account(address, account);
+        }
         let blk1_digest = eng.block_digest_at_height(1).expect("blk1 digest");
         let cp_dir = eng.persist_checkpoint().expect("persist");
         (blk1_digest, eng.abci_state_root_hex(), cp_dir)
@@ -188,7 +194,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
             ),
         )
         .expect("nonce");
-        assert_eq!(nonce_resp.body, r#"{"jsonrpc":"2.0","id":3,"result":"0x2a"}"#);
+        assert_eq!(nonce_resp.body, r#"{"jsonrpc":"2.0","id":3,"result":"0x9"}"#);
 
         let stor_resp = http_post(
             addr,

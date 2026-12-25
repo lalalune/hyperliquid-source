@@ -1,18 +1,19 @@
-owner table: 34065 library functions; 172 overlap no window (339132 bytes)
+$ verify.py --callers --open
+owner table: 34065 library functions; 157 overlap no window (319508 bytes)
 registered since the ledger was written: 0
-library        52 functions    59925 bytes
+library        50 functions    58255 bytes
 glue            8 functions     5224 bytes
-vendored       15 functions    20227 bytes
-first-party    84 functions   239473 bytes
-undecided      13 functions    14283 bytes
-total         172 functions   339132 bytes
+vendored       14 functions    19431 bytes
+first-party    75 functions   225319 bytes
+undecided      10 functions    11279 bytes
+total         157 functions   319508 bytes
 0 failures
 
 $ verify.py
-library        52 functions    59925 bytes
+library        50 functions    58255 bytes
 glue            8 functions     5224 bytes
-vendored       15 functions    20227 bytes
-first-party    84 functions   239473 bytes
-undecided      13 functions    14283 bytes
-total         172 functions   339132 bytes
+vendored       14 functions    19431 bytes
+first-party    75 functions   225319 bytes
+undecided      10 functions    11279 bytes
+total         157 functions   319508 bytes
 0 failures

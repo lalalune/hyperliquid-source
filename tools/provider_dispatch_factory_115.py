@@ -210,9 +210,9 @@ class Holder:
     """The holder whose cipher shared_ptr lives at +0x20/+0x28."""
 
     def __init__(self, cipher=None):
-        if cipher is not None and type(cipher) is not SharedPtr:
+        if not _is_null_pointer(cipher) and type(cipher) is not SharedPtr:
             raise ValueError("cipher must be an exact SharedPtr")
-        self.cipher = cipher if cipher is not None else SharedPtr()
+        self.cipher = SharedPtr() if _is_null_pointer(cipher) else cipher
 
     def store_cipher(self, new):
         # Exact holder/cipher shapes, validated before the swap:

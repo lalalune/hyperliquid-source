@@ -1,0 +1,9 @@
+[package]
+name = "p01wg_bin"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+p01wg_eq = { path = "../eq" }
+p01wg_dist = { path = "../dist" }
+tikv-jemallocator = "=0.6.0"

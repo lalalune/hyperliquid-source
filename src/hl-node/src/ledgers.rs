@@ -15,6 +15,7 @@ use bridge::Bridge2State;
 use clearinghouse::spot_clearinghouse::{
     SpotBalance, SpotClearinghouse, SpotTokenSpec, TokenGenesis,
 };
+use bridge::state_rmp::StateR;
 use evm::{EvmAccountRecord, EvmStateAdapter};
 use global_constants::ChainName;
 use node115_base::bucket_guard::BucketGuard;
@@ -42,9 +43,10 @@ use crate::bridge_ledger;
 use crate::delegation;
 use crate::epochs::EpochTracker;
 use crate::global_votes::{DisabledNodes, Freeze};
+use crate::hardfork::HardforkStart;
 use crate::l1_validators::L1Validators;
 use crate::l1_votes::L1Votes;
-use crate::perp_ledger::PerpLedger;
+use crate::perp_ledger::{OiCaps, PerpLedger};
 use crate::fee_tiers::FeeTiers;
 use crate::funding::Funding;
 use crate::schedule_cancel::{self, Tracker};
@@ -143,6 +145,7 @@ pub(crate) struct Ledgers {
     pub quote_tokens: Option<QuoteTokenState>,
     /// The last height of the chain, and the votes on it.
     pub freeze: Freeze,
+    pub hardfork: HardforkStart,
     /// The validators and node IPs that a vote disabled.
     pub disabled_nodes: DisabledNodes,
     pub deployment: Option<crate::perp_deploy::Deployment>,
@@ -468,6 +471,7 @@ impl Ledgers {
             multi_sig: MultiSigUsers::default(),
             quote_tokens: None,
             freeze: Freeze::default(),
+            hardfork: HardforkStart::default(),
             disabled_nodes: DisabledNodes::default(),
             deployment: None,
             l1_votes: None,
@@ -613,6 +617,14 @@ impl Ledgers {
             crate::perp_deploy::Deployment::encode(self.deployment.as_ref()),
             self.disabled_nodes.encode(),
             L1Votes::encode(self.l1_votes.as_ref()),
+            crate::perp_deploy::Deployment::encode_tokens(self.deployment.as_ref()),
+            {
+                let mut out = Vec::new();
+                put(&mut out, (self.freeze.withdrawals_stopped, crate::global_votes::pair(&self.bridge.r)));
+                out
+            },
+            self.hardfork.encode(),
+            self.perps.oi_caps.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -833,6 +845,20 @@ impl Ledgers {
         if !input.is_empty() {
             out.l1_votes = L1Votes::decode(input)?;
         }
+        if !input.is_empty() {
+            crate::perp_deploy::Deployment::decode_tokens(out.deployment.as_mut(), input, &out.spot)?;
+        }
+        if !input.is_empty() {
+            let (stopped, reserve): (bool, Option<(u64, u64)>) = take(input)?;
+            out.freeze.withdrawals_stopped = stopped;
+            out.bridge.r = reserve.map_or(StateR::B, |(i, a)| StateR::C { i, a });
+        }
+        if !input.is_empty() {
+            out.hardfork = HardforkStart::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.oi_caps = OiCaps::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -982,9 +1008,11 @@ mod tests {
             first_enabled: [(2, [0x40; 12]), (3, [0x41; 12])].into(),
         });
         l.freeze = Freeze::sample();
+        l.hardfork = HardforkStart { freezes: 172, height: 173 };
         l.disabled_nodes.validators = [[93; 20]].into();
         l.disabled_nodes.ips = [[94, 95, 96, 97].into(), [94, 95, 96, 98].into()].into();
         l.l1_votes = Some(L1Votes::sample());
+        l.bridge.r = StateR::C { i: 95, a: 96 };
         l
     }
 
@@ -1111,9 +1139,21 @@ mod tests {
         Ledgers { quote_tokens: None, ..without_bridge_statistics() }
     }
 
+    /// The state before the start of a hardfork was stored.
+    fn without_hardforks() -> Ledgers {
+        Ledgers { hardfork: HardforkStart::default(), ..without_oi_caps() }
+    }
+
     /// The state before votes of the L1 were stored.
     fn without_l1_votes() -> Ledgers {
-        Ledgers { l1_votes: None, ..full() }
+        Ledgers { l1_votes: None, ..without_withdrawal_votes() }
+    }
+
+    /// The state before markets at their open interest cap were stored.
+    fn without_oi_caps() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.perps.oi_caps = OiCaps::default();
+        ledgers
     }
 
     /// The state before disabled nodes were stored.
@@ -1126,12 +1166,20 @@ mod tests {
         Ledgers { freeze: Freeze::default(), ..without_disabled_nodes() }
     }
 
+    /// The state before votes on `withdraw3` were stored.
+    fn without_withdrawal_votes() -> Ledgers {
+        let mut ledgers = without_hardforks();
+        ledgers.freeze.withdrawals_stopped = false;
+        ledgers.bridge.r = StateR::B;
+        ledgers
+    }
+
     /// The state before the statistics of deposit votes were stored.
     fn without_bridge_statistics() -> Ledgers {
         let mut ledgers = without_freeze();
         let (bridge, empty) = (&mut ledgers.bridge, bridge_ledger::empty(CHAIN));
         (bridge.dvp, bridge.dvs, bridge.lfd) = (empty.dvp, empty.dvs, empty.lfd);
-        (bridge.dvpd, bridge.eth_id_to_deposit_votes.hsc_i) = (0.0, 0.0);
+        (bridge.dvpd, bridge.eth_id_to_deposit_votes.hsc_i) = (empty.dvpd, 0.0);
         ledgers
     }
 
@@ -1378,6 +1426,9 @@ mod tests {
             without_freeze(),
             without_disabled_nodes(),
             without_l1_votes(),
+            without_withdrawal_votes(),
+            without_hardforks(),
+            without_oi_caps(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

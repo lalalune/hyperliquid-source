@@ -458,6 +458,21 @@ check("live holder still validates and installs",
           build_skiplist_holder(1)).object is not None)
 
 
+import skiplist_holder_115 as _sl
+for _np in (0, 1 << 64):
+    _s1 = [_np]
+    _h1 = _sl.setter_skip("skip_list:4", _s1)
+    check("setter_skip treats zero qword slot %#x as null" % _np, _s1[0] is _h1)
+    _s2 = [_np]
+    _h2 = _sl.setter_hash("hash_linkedlist:4", _s2)
+    check("setter_hash treats zero qword slot %#x as null" % _np, _s2[0] is _h2)
+try:
+    _sl.setter_skip("skip_list:4", [False])
+    check("setter_skip refuses bool slot", False)
+except ValueError:
+    check("setter_skip refuses bool slot", True)
+
+
 def main():
     failed = [name for name, ok in CHECKS if not ok]
     print("ran %d checks, %d failed" % (len(CHECKS), len(failed)))

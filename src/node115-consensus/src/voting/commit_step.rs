@@ -209,13 +209,40 @@ impl HotStuffVoteState {
         report
     }
 
+    /// The end of a commit, also run when the two-chain names the committed block again
+    /// (RE-008-node115-consensus-four-node-run, `split`): first-map batches that are too old and in
+    /// no pending block (`0x24c3050`), blocks below the committed round, the second map.
+    fn clean_up<PE>(&mut self, clock: PackedDateTime, report: &mut CommitReport<PE>) {
+        let carried: std::collections::BTreeSet<[u8; 32]> = self
+            .pending_blocks
+            .values()
+            .flat_map(|block| block.tx_hashes.iter().copied())
+            .collect();
+        let expired: Vec<[u8; 32]> = self
+            .local_tx_sizes
+            .keys()
+            .filter(|tx| {
+                let arrival = self.batch_meta[*tx].arrival.expect("first-map batch arrival");
+                packed_duration_since(clock, arrival) > super::BATCH_EXPIRY_NANOS
+                    && !carried.contains(*tx)
+            })
+            .copied()
+            .collect();
+        for tx in &expired {
+            self.local_tx_sizes.remove(tx);
+            self.batch_meta.remove(tx);
+        }
+        report.expired = expired;
+        Self::prune(&mut self.pending_blocks, self.committed_round, &mut report.pruned);
+        report.second_map_dropped = self.retain_carried_second_map();
+    }
+
     fn commit_step<Q, PE>(
         &mut self,
         round_state: &mut RoundState<Q>,
         now: PackedDateTime,
         report: &mut CommitReport<PE>,
     ) -> CommitOutcome {
-        let pruned = &mut report.pruned;
         let certified = match &self.highest_qc {
             Some(qc) => qc.summary().block_hash,
             None => return CommitOutcome::ZeroHighestQc,
@@ -239,8 +266,7 @@ impl HotStuffVoteState {
         if parent_round <= self.committed_round {
             let equal = parent_round == self.committed_round;
             if equal {
-                Self::prune(&mut self.pending_blocks, self.committed_round, pruned);
-                report.second_map_dropped = self.retain_carried_second_map();
+                self.clean_up(round_state.clock, report);
             }
             return CommitOutcome::NotAboveCommitted { pruned: equal };
         }
@@ -317,30 +343,7 @@ impl HotStuffVoteState {
             self.reclassify_batches();
             report.tx_loop_second_map_dropped = Some(self.retain_carried_second_map());
         }
-        // 0x24c3050: expired first-map batches that no pending block carries.
-        let carried: std::collections::BTreeSet<[u8; 32]> = self
-            .pending_blocks
-            .values()
-            .flat_map(|block| block.tx_hashes.iter().copied())
-            .collect();
-        let expired: Vec<[u8; 32]> = self
-            .local_tx_sizes
-            .keys()
-            .filter(|tx| {
-                let arrival = self.batch_meta[*tx].arrival.expect("first-map batch arrival");
-                packed_duration_since(round_state.clock, arrival) > super::BATCH_EXPIRY_NANOS
-                    && !carried.contains(*tx)
-            })
-            .copied()
-            .collect();
-        for tx in &expired {
-            self.local_tx_sizes.remove(tx);
-            self.batch_meta.remove(tx);
-        }
-        report.expired = expired;
-        let pruned = &mut report.pruned;
-        Self::prune(&mut self.pending_blocks, self.committed_round, pruned);
-        report.second_map_dropped = self.retain_carried_second_map();
+        self.clean_up(round_state.clock, report);
         let intervals = &mut report.intervals;
         chain.reverse();
         for &(_, time, _) in &chain {

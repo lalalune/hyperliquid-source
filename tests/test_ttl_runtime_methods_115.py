@@ -86,6 +86,22 @@ def main():
           "timestamp sum does not wrap: 32-bit load zero-extends, "
           "the add is 64-bit")
 
+    # A failed GetCurrentTime means not expired (0x62034b1 jumps to
+    # xor %eax,%eax), so Filter goes on to the wrapped filter.
+    dead = Clock(10 ** 9, fail=True)
+    check(is_expired(ts_value(b"v", 1), 1, dead) is False,
+          "clock failure does not expire")
+    seen = RecordingCompactionFilter(decision=REMOVE)
+    check(TtlCompactionFilter(seen, 1, dead).filter(
+              0, b"k", ts_value(b"v", 1)) == (REMOVE, None, False)
+          and seen.calls == [("filter", 0, b"k", b"v")],
+          "clock failure falls through to the wrapped filter")
+    # The ttl is a signed dword (movslq %esi,%rbx at 0x6203408).
+    check(is_expired(ts_value(b"v", 100), (1 << 32) + 10, Clock(111)) is True,
+          "ttl bits above 31 are dropped")
+    check(is_expired(ts_value(b"v", 100), 0x80000000, Clock(1 << 40)) is False,
+          "ttl with bit 31 set is negative and never expires")
+
     # --- FullMergeV2 0x6206610 ---
     wrapped = RecordingMergeOperator(reply_value=b"merged-payload")
     ttl_mo = TtlMergeOperator(wrapped, Clock(500))
@@ -250,11 +266,16 @@ def main():
           "filterv3 kValue falls through to filterv2")
     check(ttl_cf.filter_v3(0, b"k", K_MERGE_OPERAND, ts_value(b"v", 195)) ==
           (KEEP, None, False), "filterv3 kMergeOperand keeps")
-    # FilterMergeOperand override: a wrapped filter that removes merge operands.
+    # FilterV2/FilterV3 call slot 20 on this filter's own vtable (mov
+    # (%rdi),%rax; mov 0xa0(%rax),%r8 at 0x5d2e4ca / 0x5d2f8f0), which
+    # is the ret-0 base default: the wrapped filter is never asked.
     removing = RecordingCompactionFilter(decision=KEEP, merge_operand=True)
     ttl_rm = TtlCompactionFilter(removing, 10, Clock(200))
-    check(ttl_rm.filter_v2(0, b"k", K_MERGE_OPERAND, ts_value(b"v", 195)) ==
-          (REMOVE, None, False), "filterv2 merge-operand override removes")
+    for method in (ttl_rm.filter_v2, ttl_rm.filter_v3):
+        check(method(0, b"k", K_MERGE_OPERAND, ts_value(b"v", 195)) ==
+              (KEEP, None, False),
+              "a wrapped merge-operand override is not consulted")
+    check(removing.calls == [], "wrapped slot 20 is never called")
     # Shared stub defaults.
     check(ttl_cf.ignore_snapshots() is True, "IgnoreSnapshots defaults true")
     check(ttl_cf.filter_merge_operand() is False,
@@ -338,6 +359,22 @@ def main():
           "SystemClock required by TtlCompactionFilterFactory",
           "cff missing clock error names the option")
 
+    # The clock and wrapped tests are qword compares (cmpq $0x0 at
+    # 0x6200b8c, 0x6200d0c, 0x6200e2c, 0x6200e33).
+    for null in (0, 1 << 64):
+        for made in (TtlMergeOperator(wrapped_mo, null),
+                     TtlCompactionFilter(wrapped_cf, 5, null),
+                     TtlCompactionFilterFactory(5, null, wrapped_cff)):
+            check(made.validate_options()[0] is False,
+                  "zero clock qword is missing")
+            made.prepare_options(cfg)
+            check(made.clock.now_seconds == 42, "zero clock is resolved")
+        check(TtlMergeOperator(null, Clock(1)).validate_options()[0] is False,
+              "zero wrapped operator is missing")
+        check(TtlCompactionFilter(null, 10, Clock(200)).filter(
+                  0, b"k", ts_value(b"v", 195)) == (KEEP, None, False),
+              "zero wrapped filter keeps")
+
     # --- CreateCompactionFilter 0x6202ba0 ---
     inner = RecordingCompactionFilter(decision=KEEP)
     factory = RecordingCompactionFilterFactory(wrapped_filter=inner)
@@ -348,12 +385,25 @@ def main():
     check(made.wrapped_filter() is inner, "created filter wraps the factory filter")
     check(made.ttl == 30, "created filter inherits ttl")
     check(made.clock.now_seconds == 1000, "created filter inherits clock")
-    check(ttl_cff.create_compaction_filter({"filter_factory": None}) is None,
-          "null context filter factory creates nothing")
-    check(ttl_cff.create_compaction_filter(None) is None,
-          "null context creates nothing")
-    check(factory.calls == [{"filter_factory": factory}],
-          "wrapped factory called once with the context")
+    # The context (rdx) is passed through unread: 0x6202bb4 tests
+    # this+0x30 (rsi is this, rdi the return slot).
+    check(ttl_cff.create_compaction_filter(None).wrapped_filter() is inner,
+          "a null context still reaches the wrapped factory")
+    check(factory.calls == [{"filter_factory": factory}, None],
+          "wrapped factory gets the context unchanged")
+    # A null wrapped factory skips only the inner call: 0x6202be1
+    # still allocates a TtlCompactionFilter with no wrapped filter.
+    for null in (None, 0, 1 << 64):
+        bare = TtlCompactionFilterFactory(30, Clock(1000), null)
+        made_bare = bare.create_compaction_filter({"filter_factory": factory})
+        check(isinstance(made_bare, TtlCompactionFilter)
+              and made_bare.wrapped_filter() is None
+              and made_bare.ttl == 30
+              and made_bare.clock is bare.clock,
+              "null wrapped factory still creates a ttl filter")
+        check(made_bare.filter(0, b"k", ts_value(b"v", 900)) ==
+              (REMOVE, None, False), "bare filter still expires values")
+    check(len(factory.calls) == 2, "null wrapped factory calls nothing")
     # The created filter behaves end to end.
     check(made.filter(0, b"k", ts_value(b"v", 990)) == (KEEP, None, False),
           "created filter keeps a fresh value")

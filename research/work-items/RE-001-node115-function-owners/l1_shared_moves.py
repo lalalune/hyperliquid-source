@@ -233,7 +233,25 @@ def check_fields(rd, owners, md, live):
     print('field moves', len(FIELD_MOVES), 'checked')
 
 
-VERDICT_MOVES = {0x2a8ccc0: 'node115-due-users-collect-2a8ccc0'}
+VERDICT_MOVES = {0x2a8ccc0: 'node115-due-users-collect-2a8ccc0',
+                 0x1543ce0: 'node115-fp-w4-1543ce0',
+                 0x1553730: 'node115-fp-w4-1553730',
+                 0x24c0ee0: 'node115-i3917-bridge-retain-24c0ee0',
+                 0x24c1690: 'node115-i3917-bridge-retain-24c1690',
+                 0x24c3a60: 'node115-i3917-bridge-retain-24c3a60',
+                 0x2891910: 'node115-fp-dbg-w2-l1-shared-2891910',
+                 0x28919d0: 'node115-fp-dbg-w2-l1-shared-28919d0',
+                 0x2891a80: 'node115-fp-dbg-w2-l1-shared-2891a80',
+                 0x2fbdc10: 'node115-serde-fields-2fbdc10',
+                 0x469a0e0: 'node115-fp-dbg-w2-l1-shared-469a0e0',
+                 0x469a190: 'node115-fp-dbg-w2-l1-shared-469a190',
+                 0x469a280: 'node115-fp-dbg-w2-l1-shared-469a280',
+                 0x50ba870: 'node115-fp-dbg-w2-l1-shared-50ba870',
+                 0x50ba930: 'node115-fp-dbg-w2-l1-shared-50ba930',
+                 0x57c3c90: 'node115-fp-w4-57c3c90',
+                 0x57f0120: 'node115-i3917-bridge-retain-57f0120',
+                 0x57f14a0: 'node115-i3917-bridge-retain-57f14a0',
+                 0x57f1690: 'node115-i3917-bridge-retain-57f1690'}
 RESIDUAL = ROOT / 'research/work-items/RE-001-i3914-l1-shared-residual-ownership'
 
 
@@ -241,7 +259,8 @@ def check_verdicts(live):
     """2026-12-24: windows that the residual-ownership verdicts give to another component. The anchors themselves are
     rechecked against the binary by that packet's verify.py; here the registry must agree with the verdict. 0x2a8ccc0
     (the parallel collect of users the agent sweep keeps) is called from the exchange block start and its filter
-    closure queries clearinghouse and spot balances (seventh pass, grade callee-location)."""
+    closure queries clearinghouse and spot balances (seventh pass, grade callee-location). The other 18 are used only by
+    code of the new owner (eighth pass, 2026-12-25, grade callers-owned)."""
     with (HERE / 'moved-windows.tsv').open() as fh:
         moved = {r['window_id']: r for r in csv.DictReader(fh, delimiter='	')}
     with (RESIDUAL / 'verdicts.tsv').open() as fh:

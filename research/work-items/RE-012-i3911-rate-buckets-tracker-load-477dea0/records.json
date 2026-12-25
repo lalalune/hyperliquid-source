@@ -1,0 +1,338 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "target_size": 105896032,
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "component": "transport",
+ "bodies_bin_sha256": "90d032616113ce8dc1fdcbf45b2e87b9fb0c6bcaa792e16ef9812399441ab545",
+ "bodies_bin_bytes": 1016,
+ "source_controls": {
+  "ctl_wrong_default_101": {
+   "rejected": true,
+   "size": 1016,
+   "non_reloc_diffs": 3
+  },
+  "ctl_wrong_cadence_10s": {
+   "rejected": true,
+   "size": 1016,
+   "non_reloc_diffs": 1
+  }
+ },
+ "byte_mutation_control_offsets": [
+  0,
+  123,
+  246,
+  361,
+  484,
+  607,
+  726,
+  885
+ ],
+ "records": [
+  {
+   "id": "node115-fp-transport-rate-buckets-tracker-load-477dea0",
+   "label": "FileModTimeTracker<Multiplier>::load_or_default (0x477dea0)",
+   "component": "transport",
+   "target": "node115",
+   "start": 74964640,
+   "end": 74965656,
+   "target_start": "0x477dea0",
+   "target_end": "0x477e298",
+   "size": 1016,
+   "source_offset": 0,
+   "source_length": 1016,
+   "source_body_sha256": "90d032616113ce8dc1fdcbf45b2e87b9fb0c6bcaa792e16ef9812399441ab545",
+   "target_body_sha256": "f6667942d72c08eaa512e18b33077537752062eee068e9df647c5cf99559c57d",
+   "symbol": "_ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default17hd8e7644b1f40e1faE",
+   "raw_equal_bytes": 862,
+   "relocation_bytes": 160,
+   "non_relocation_bytes": 856,
+   "equal_non_relocation_bytes": 856,
+   "non_relocation_difference_count": 0,
+   "relocation_qualified": true,
+   "unwind_verdict": "equal",
+   "relocations": [
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 14
+    },
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 15
+    },
+    {
+     "offset": 93,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 16
+    },
+    {
+     "offset": 113,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 17
+    },
+    {
+     "offset": 145,
+     "width": 4,
+     "kind": 4,
+     "type": 4,
+     "addend": 18
+    },
+    {
+     "offset": 162,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 12
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 11
+    },
+    {
+     "offset": 188,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 19
+    },
+    {
+     "offset": 301,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 20
+    },
+    {
+     "offset": 347,
+     "width": 4,
+     "kind": 4,
+     "type": 4,
+     "addend": 21
+    },
+    {
+     "offset": 373,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 22
+    },
+    {
+     "offset": 381,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 17
+    },
+    {
+     "offset": 450,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 23
+    },
+    {
+     "offset": 462,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 3
+    },
+    {
+     "offset": 494,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 24
+    },
+    {
+     "offset": 506,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 4
+    },
+    {
+     "offset": 513,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 10
+    },
+    {
+     "offset": 529,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 25
+    },
+    {
+     "offset": 690,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 22
+    },
+    {
+     "offset": 699,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 17
+    },
+    {
+     "offset": 721,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 17
+    },
+    {
+     "offset": 728,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 26
+    },
+    {
+     "offset": 735,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 27
+    },
+    {
+     "offset": 751,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 28
+    },
+    {
+     "offset": 763,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 17
+    },
+    {
+     "offset": 785,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 17
+    },
+    {
+     "offset": 792,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 26
+    },
+    {
+     "offset": 799,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 27
+    },
+    {
+     "offset": 815,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 28
+    },
+    {
+     "offset": 827,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 17
+    },
+    {
+     "offset": 849,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 17
+    },
+    {
+     "offset": 856,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 26
+    },
+    {
+     "offset": 863,
+     "width": 4,
+     "kind": 2,
+     "type": 2,
+     "addend": 27
+    },
+    {
+     "offset": 879,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 28
+    },
+    {
+     "offset": 898,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 29
+    },
+    {
+     "offset": 925,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 30
+    },
+    {
+     "offset": 947,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 22
+    },
+    {
+     "offset": 998,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 22
+    },
+    {
+     "offset": 1006,
+     "width": 4,
+     "kind": 4,
+     "type": 4,
+     "addend": 31
+    },
+    {
+     "offset": 1012,
+     "width": 4,
+     "kind": 9,
+     "type": 9,
+     "addend": 30
+    }
+   ]
+  }
+ ]
+}
