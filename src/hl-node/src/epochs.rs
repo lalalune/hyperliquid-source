@@ -54,6 +54,15 @@ impl EpochTracker {
         }
     }
 
+    /// The first round of a hardfork is the epoch that counts, whatever the
+    /// period is (`0x2addbaf..0x2addbc0`).
+    pub(crate) fn begin_hardfork(&mut self, round: u64, live: &DelegationState) {
+        self.history.anchor = round;
+        if self.is_set() {
+            self.history.capture(round, self.limit, live, self.n_keep);
+        }
+    }
+
     /// `0x3c3fc34`, in the staking work at the end of a block. Adds a row when
     /// one is due, and forgets signers that were retired before the epoch.
     pub(crate) fn end_block(&mut self, validators: &mut ValidatorLifecycleState, live: &DelegationState) {

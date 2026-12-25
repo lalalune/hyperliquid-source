@@ -116,7 +116,8 @@ def leaf_sum(group):
     _exact_dict(group, "group", {"pointers"})
     total = 0
     for element in _exact_list(group["pointers"], "pointers"):
-        if element is None:
+        # 0x5da4e11: test %rdx,%rdx treats exact zero 64-bit pointer qword as null.
+        if element is None or (type(element) is int and (element & _MASK64) == 0):
             break
         _exact_dict(element, "element", {"size_field"})
         total = _wrap_signed(

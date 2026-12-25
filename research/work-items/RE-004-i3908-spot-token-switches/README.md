@@ -10,7 +10,8 @@
   `disableQuoteToken`, with their functions `0x2c54190`, `0x421e240`, `0x2c58880`, `0x2c56a80`,
   `0x2c55040`, `0x3c4a580`, `0x2c579f0`, `0x2c53550` and the reserve removal `0x3ce6d20` real
 - Excluded: the order cancellation these arms start (`0x23e3680`, `0x2d34a60`, `0x241a3c0` for one user;
-  `0x23e8450`, `0x2d324a0` for all): its calls and arguments are recorded, not run. The other arms. No
+  `0x23e8450`, `0x2d324a0` for all): its calls and arguments are recorded, not run. They run in
+  [RE-004-i3908-quote-token-cancels](../RE-004-i3908-quote-token-cancels/README.md). The other arms. No
   gate change, no byte window registered.
 
 ## Method
@@ -56,11 +57,11 @@ map or the reserve map changes. The captured binary is never executed.
 
 ## Not established
 
-- What the cancellations do; `switch_token` returns the pairs of a freeze as a list.
+- What the cancellations do; `switch_token` returns the pairs of a freeze as a list, and a block cancels
+  the orders in them.
 - `enableQuoteToken` (`0x2948982`) was not run through the handler; its functions are covered by the
   earlier quote token packets.
-- hl-node's blocks do not decode `setFullName` or the three freeze actions, and its ledgers have no frozen
-  users; nothing calls `switch_token` outside the test yet.
+- Signed blocks of hl-node reach `switch_token` since [RE-004-i3908-spot-token-actions-block](../RE-004-i3908-spot-token-actions-block/README.md).
 
 ```
 python3 research/work-items/RE-004-i3908-spot-token-switches/verify.py

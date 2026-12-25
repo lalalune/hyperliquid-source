@@ -43,9 +43,10 @@ to dispose.
 
 NOT modelled: what the build or emit callees do with their
 arguments, what the object/record denote, or behaviour on
-dangling pointers. A null object or record raises, matching the
-binary's unconditional dereferences (record +0x00 is read first,
-with no null check).
+dangling pointers. A null record raises, matching the binary's
+unconditional read of record +0x00. A null object raises only
+when the record gate byte is non-zero: the object is first read
+at 0x5d51da1, after the zero-gate return.
 """
 
 FORMAT_STRING = "[%s:755] Ignoring error %s"
@@ -111,14 +112,19 @@ def record_reset(obj, record, build, emit, events):
     Returns "returned" on every normal path; the event list is
     what distinguishes the paths.
     """
-    if obj is None or record is None:
-        raise ValueError("null object or record pointer")
+    # Only the record is read unconditionally (0x5d51d9c). The object
+    # is first read at 0x5d51da1, past the zero-gate return, so a null
+    # object is refused there and not here.
+    if record is None:
+        raise ValueError("null record pointer")
+    null_obj = obj is None or (type(obj) is int and obj & MASK64 == 0)
     # Exact obj/record/events only: a dict subclass lying through
     # __getitem__ could spell the gate/object flags or the saved
     # +0x08 pointer, swallow the record zeroing through
     # __setitem__, and a list subclass could swallow the events
     # the reset reports.
-    if type(obj) is not dict or type(record) is not dict:
+    if (not null_obj and type(obj) is not dict) \
+            or type(record) is not dict:
         raise ValueError("obj and record must be exact dicts")
     if type(events) is not list:
         raise ValueError("events must be an exact list")
@@ -135,6 +141,8 @@ def record_reset(obj, record, build, emit, events):
     if _byte(record["byte_0x00"], "record gate byte") == 0:
         events.append("early-return: record gate byte zero")
         return "returned"
+    if null_obj:
+        raise ValueError("null object pointer")
     if "flag_0x333" not in obj:
         raise ValueError("obj is missing field flag_0x333")
     events.append("read object flag 0x333")

@@ -1,0 +1,83 @@
+syn2	syn	2.0.106	clone-impls,default,derive,extra-traits,fold,full,parsing,printing,proc-macro,visit,visit-mut	host	build	obj	lib	syn	unicode-ident,proc-macro2,quote
+autocfg	autocfg	1.3.0		host	build	obj	lib	autocfg	
+slab-cb	slab	0.4.9	default,std	host	build	obj	cb	build-script-build	autocfg
+slab-run	slab	0.4.9	default,std	run	run	obj	cb	build-script-build	slab-cb
+slab	slab	0.4.9	default,std	rel	build	bc	lib	slab	slab-run
+memchr	memchr	2.7.4	alloc,default,std	rel	build	bc	lib	memchr	
+pin-utils	pin-utils	0.1.0		rel	build	bc	lib	pin_utils	
+futures-core	futures-core	0.3.31	alloc,default,std	rel	build	bc	lib	futures_core	
+futures-sink	futures-sink	0.3.31	alloc,default,std	rel	build	bc	lib	futures_sink	
+futures-task	futures-task	0.3.31	alloc,default,std	rel	build	bc	lib	futures_task	
+futures-io	futures-io	0.3.31	std	rel	build	bc	lib	futures_io	
+futures-channel	futures-channel	0.3.31	alloc,default,futures-sink,sink,std	rel	build	bc	lib	futures_channel	futures-core,futures-sink
+futures-macro	futures-macro	0.3.31		host	build	obj	proc	futures_macro	proc-macro2,quote,syn2
+futures-util	futures-util	0.3.31	alloc,async-await,async-await-macro,channel,default,futures-channel,futures-io,futures-macro,futures-sink,io,memchr,sink,slab,std	rel	build	bc	lib	futures_util	futures-channel,futures-core,futures-io,futures-macro,futures-sink,futures-task,memchr,pin-project-lite,pin-utils,slab
+tokio-util	tokio-util	0.7.11	codec,default,futures-util,hashbrown,io,rt	rel	build	bc	lib	tokio_util	bytes,futures-core,futures-sink,futures-util,pin-project-lite,tokio
+libc-host-cb	libc	0.2.186	default,std	host	build	obj	cb	build-script-build	
+libc-host-run	libc	0.2.186	default,std	runhost	run	obj	cb	build-script-build	libc-host-cb
+libc-host	libc	0.2.186	default,std	host	build	obj	lib	libc	libc-host-run
+jobserver	jobserver	0.1.31		host	build	obj	lib	jobserver	libc-host
+shlex2	shlex	2.0.1	default,std	host	build	obj	lib	shlex	
+find-msvc-tools	find-msvc-tools	0.1.10		host	build	obj	lib	find_msvc_tools	
+cc	cc	1.4.2	parallel	host	build	obj	lib	cc	find-msvc-tools,jobserver,libc-host,shlex2
+pkg-config	pkg-config	0.3.30		host	build	obj	lib	pkg_config	
+vcpkg	vcpkg	0.2.15		host	build	obj	lib	vcpkg	
+openssl-sys-cb	openssl-sys	0.9.107		host	build	obj	cb	build-script-main	cc,pkg-config,vcpkg
+openssl-sys-run	openssl-sys	0.9.107		run	run	obj	cb	build-script-main	openssl-sys-cb
+openssl-sys	openssl-sys	0.9.107		rel	build	bc	lib	openssl_sys	libc,openssl-sys-run
+bitflags	bitflags	2.13.1	serde,serde_core,std	rel	build	bc	lib	bitflags	serde_core
+foreign-types-shared	foreign-types-shared	0.1.1		rel	build	bc	lib	foreign_types_shared	
+foreign-types	foreign-types	0.3.2		rel	build	bc	lib	foreign_types	foreign-types-shared
+openssl-macros	openssl-macros	0.1.1		host	build	obj	proc	openssl_macros	proc-macro2,quote,syn2
+openssl-cb	openssl	0.10.72	default	host	build	obj	cb	build-script-build	
+openssl-run	openssl	0.10.72	default	run	run	obj	cb	build-script-build	openssl-cb,openssl-sys-run
+openssl	openssl	0.10.72	default	rel	build	bc	lib	openssl	bitflags,cfg-if,foreign-types,libc,once_cell,openssl-macros,openssl-run,openssl-sys
+crossbeam-utils-cb	crossbeam-utils	0.8.20	default,std	host	build	obj	cb	build-script-build	
+crossbeam-utils-run	crossbeam-utils	0.8.20	default,std	run	run	obj	cb	build-script-build	crossbeam-utils-cb
+crossbeam-utils	crossbeam-utils	0.8.20	default,std	rel	build	bc	lib	crossbeam_utils	crossbeam-utils-run
+crossbeam-epoch-cb	crossbeam-epoch	0.9.20	alloc,std	host	build	obj	cb	build-script-build	
+crossbeam-epoch-run	crossbeam-epoch	0.9.20	alloc,std	run	run	obj	cb	build-script-build	crossbeam-epoch-cb
+crossbeam-epoch	crossbeam-epoch	0.9.20	alloc,std	rel	build	bc	lib	crossbeam_epoch	crossbeam-epoch-run,crossbeam-utils
+crossbeam-deque	crossbeam-deque	0.8.5	default,std	rel	build	bc	lib	crossbeam_deque	crossbeam-epoch,crossbeam-utils
+rayon-core-cb	rayon-core	1.12.1		host	build	obj	cb	build-script-build	
+rayon-core-run	rayon-core	1.12.1		run	run	obj	cb	build-script-build	rayon-core-cb
+rayon-core	rayon-core	1.12.1		rel	build	bc	lib	rayon_core	crossbeam-deque,crossbeam-utils,rayon-core-run
+either	either	1.17.0	serde,std,use_std	rel	build	bc	lib	either	serde
+rayon	rayon	1.10.0		rel	build	bc	lib	rayon	either,rayon-core
+equivalent	equivalent	1.0.2		rel	build	bc	lib	equivalent	
+allocator-api2	allocator-api2	0.2.18	alloc	rel	build	bc	lib	allocator_api2	
+hashbrown	hashbrown	0.15.2	allocator-api2,inline-more	rel	build	bc	lib	hashbrown	allocator-api2
+indexmap	indexmap	2.10.0	default,rayon,serde,std	rel	build	bc	lib	indexmap	equivalent,hashbrown,rayon,serde
+zmij-cb	zmij	1.0.23		host	build	obj	cb	build-script-build	
+zmij-run	zmij	1.0.23		run	run	obj	cb	build-script-build	zmij-cb
+zmij	zmij	1.0.23		rel	build	bc	lib	zmij	zmij-run
+serde_json-cb	serde_json	1.0.151	alloc,default,indexmap,preserve_order,raw_value,std,unbounded_depth	host	build	obj	cb	build-script-build	
+serde_json-run	serde_json	1.0.151	alloc,default,indexmap,preserve_order,raw_value,std,unbounded_depth	run	run	obj	cb	build-script-build	serde_json-cb
+serde_json	serde_json	1.0.151	alloc,default,indexmap,preserve_order,raw_value,std,unbounded_depth	rel	build	bc	lib	serde_json	indexmap,itoa,memchr,serde_core,serde_json-run,zmij
+log	log	0.4.22	max_level_debug,release_max_level_off,std	rel	build	bc	lib	log	
+openssl-probe	openssl-probe	0.1.5		rel	build	bc	lib	openssl_probe	
+native-tls-cb	native-tls	0.2.12		host	build	obj	cb	build-script-build	
+native-tls-run	native-tls	0.2.12		run	run	obj	cb	build-script-build	native-tls-cb,openssl-sys-run
+native-tls	native-tls	0.2.12		rel	build	bc	lib	native_tls	log,native-tls-run,openssl,openssl-probe,openssl-sys
+tracing-attributes	tracing-attributes	0.1.30		host	build	obj	proc	tracing_attributes	proc-macro2,quote,syn2
+tracing	tracing	0.1.41	attributes,default,log,std,tracing-attributes	rel	build	bc	lib	tracing	log,pin-project-lite,tracing-attributes,tracing-core
+h2	h2	0.3.26		rel	build	bc	lib	h2	bytes,fnv,futures-core,futures-sink,futures-util,http,indexmap,slab,tokio,tokio-util,tracing
+async-trait	async-trait	0.1.80		host	build	obj	proc	async_trait	proc-macro2,quote,syn2
+rustversion-cb	rustversion	1.0.17		host	build	obj	cb	build-script-build	
+rustversion-run	rustversion	1.0.17		runhost	run	obj	cb	build-script-build	rustversion-cb
+rustversion	rustversion	1.0.17		host	build	obj	proc	rustversion	rustversion-run
+http-body	http-body	0.4.6		rel	build	bc	lib	http_body	bytes,http,pin-project-lite
+mime	mime	0.3.17		rel	build	bc	lib	mime	
+tower-layer	tower-layer	0.3.3		rel	build	bc	lib	tower_layer	
+tower-service	tower-service	0.3.3		rel	build	bc	lib	tower_service	
+axum-core-cb	axum-core	0.3.4		host	build	obj	cb	build-script-build	rustversion
+axum-core-run	axum-core	0.3.4		run	run	obj	cb	build-script-build	axum-core-cb
+axum-core	axum-core	0.3.4		rel	build	bc	lib	axum_core	async-trait,axum-core-run,bytes,futures-util,http,http-body,mime,tower-layer,tower-service
+httparse-cb	httparse	1.9.4	default,std	host	build	obj	cb	build-script-build	
+httparse-run	httparse	1.9.4	default,std	run	run	obj	cb	build-script-build	httparse-cb
+httparse	httparse	1.9.4	default,std	rel	build	bc	lib	httparse	httparse-run
+httpdate	httpdate	1.0.3		rel	build	bc	lib	httpdate	
+try-lock	try-lock	0.2.5		rel	build	bc	lib	try_lock	
+want	want	0.3.1		rel	build	bc	lib	want	try-lock
+socket2-05	socket2	0.5.7	all	rel	build	bc	lib	socket2	libc
+hyper	hyper	0.14.29	client,default,h2,http1,http2,runtime,server,socket2,stream,tcp	rel	build	bc	lib	hyper	bytes,futures-channel,futures-core,futures-util,h2,http,http-body,httparse,httpdate,itoa,pin-project-lite,socket2-05,tokio,tower-service,tracing,want

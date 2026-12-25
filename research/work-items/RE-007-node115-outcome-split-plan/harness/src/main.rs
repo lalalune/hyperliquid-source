@@ -20,8 +20,8 @@ pub struct Side { pub outcome: u64, pub token: u64 }
 pub struct Leg { pub side: Side, pub units: u64 }
 #[repr(u64)]
 pub enum Kind { A([u64; 20]) = 0, B([u64; 20]) = 1, C = 2 }
-/// The amount to split. The cell makes the reference one that may change, so its first 16 bytes are read twice as in the node.
-pub struct Input { pub side: Side, pub units: u64, pub cell: std::cell::UnsafeCell<()> }
+/// The amount to split.
+pub struct Input { pub side: Side, pub units: u64 }
 pub struct Plan { pub kind: Kind, pub single: Vec<Leg>, pub legs: Vec<Leg>, pub mode: u8 }
 
 impl Registry {

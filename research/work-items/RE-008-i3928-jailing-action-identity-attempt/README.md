@@ -73,7 +73,15 @@ python3 -B research/work-items/RE-008-i3928-jailing-action-identity-attempt/veri
 Raw output: [offline.log](offline.log). Numbers and the call list: [records.json](records.json). Test:
 `tests/test_staking_i3928_jailing_attempt_115.py`.
 
+## Retry without the stub (2026-12-25)
+
+A bounded retry built the probe as in the [reward and lifecycle packet](../RE-008-i3928-reward-lifecycle-identity-attempt/README.md):
+ThinLTO, position-independent rlibs, `L1Map::entry` called directly by the action, `Iter::next` without an inline
+attribute. 96 configurations (four map variants, two median forms, 1 to 16 units, import limits 30 to 100), 16 of them with the stub. The best has
+749 instructions, 695 of 739 equal with registers and slots blanked, 46 calls, frame `0x118`. That is further away than the recorded
+build with the stub (730). The recorded numbers of this packet did not change.
+
 ## Next step
 
-Compile `L1Map::entry` in the unit of the caller and `Iter::next` outside it without a stub, for example by a second user
-of the iterator in another module. Then repeat the two median forms.
+Build the action with the real body of the jail function `0x3c35a10` from its matching packet in the same module, instead of a
+stub, so that the inferred argument attributes come from source.

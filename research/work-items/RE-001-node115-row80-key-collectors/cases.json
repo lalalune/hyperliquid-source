@@ -1,0 +1,49 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/main_stub/Cargo.toml",
+   "target": "main_stub",
+   "units": 8,
+   "flags": [
+    "--cfg=s_two",
+    "--cfg=k_dropvec",
+    "--cfg=k_grow",
+    "--cfg=k_many",
+    "--cfg=k_near",
+    "--cfg=k_refs",
+    "--cfg=k_rest",
+    "--cfg=k_some",
+    "--cfg=k_step",
+    "--cfg=k_vals",
+    "--cfg=k_vec",
+    "--cfg=s_fn",
+    "--cfg=s_pairs",
+    "--cfg=s_ref"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Key collector of a hybrid map with 104-byte rows",
+  "issues": "#11390, #3929",
+  "notes": "0x5b9d2b0 collects the 20-byte keys of a hybrid map (a ring of rows below 32 entries, a `BTreeMap` above) into a vector.\n\nObserved: ring rows of 0x68 bytes, 20-byte output rows with alignment 1, first allocation of four rows, the tree iterator called once\n(0x51354a0) and inlined in the loop with the `navigate.rs` panic locations. Inferred: the names, and that the 80-byte value is plain data.\nThe value type is a stand-in; it never enters the code of this function.\n\nThe collector has to be spelled `.map(|(k, _)| k).copied()`; a map that copies the key itself gives another block order.\n\nBuild devices, no claim about the node: unit count, `#[inline(never)]`, a second module, and other users of the same map and vector\ntypes (the cfg names in cases.json). Some of these users collect (key, first word) pairs, which is the shape of 0x5ba6950; that function\nis not equal yet and not claimed here."
+ },
+ "bindings": {
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtCs[0-9A-Za-z]+_9main_stub7AddressAyja_ENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB15_(\\.llvm\\.\\d+)?$": "0x51354a0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_9main_stub(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x5b9d2b0",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtCs[0-9A-Za-z]+_9main_stub7AddressEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copied6CopiedINtNtB29_3map3MapINtCs[0-9A-Za-z]+_9base_stub4IterB11_Ayja_ENCNvB13_6keyvec0EEE9from_iterB13_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<main_stub::Address> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<main_stub::Address, core::iter::adapters::copied::Copied<core::iter::adapter [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

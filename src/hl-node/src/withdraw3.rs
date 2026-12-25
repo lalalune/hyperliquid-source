@@ -25,13 +25,13 @@ pub(crate) struct Request {
 }
 
 /// The outer error refuses the block, and the inner one is a #115 tag. The fee is
-/// the word at `+0x4c0` of the main DEX. `last_sends` is shared with `usdSend`.
+/// the word at `+0x4c0` of the main DEX, and `latched` the byte at `+0x37da`. `last_sends` is shared with `usdSend`.
 pub(crate) fn run(
     venue: &mut Venue,
     bridge: &mut Bridge2State,
     validators: &mut L1Validators,
     last_sends: &mut BTreeMap<Address, u64>,
-    fee: u64,
+    (fee, latched): (u64, bool),
     user: Address,
     Request { destination, amount, time }: &Request,
 ) -> Result<Result<(), u16>, String> {
@@ -40,9 +40,16 @@ pub(crate) fn run(
         last_nonce: last_sends.get(&user).copied().unwrap_or(0),
         withdrawable: || usd::withdrawable(house, user),
     };
-    // The times, heights and switches that can close withdrawals are not stored,
-    // and neither is the reserve of the bridge. Their defaults refuse nothing.
-    let gate = Gate { bridge_balance: bridge.bal, fee, ..Gate::default() };
+    // The time and height from which withdrawals are open are not stored. Their
+    // defaults refuse nothing.
+    let gate = Gate {
+        latched,
+        latch_ignored: bridge.oaw,
+        bridge_balance: bridge.bal,
+        bridge_reserve: crate::global_votes::pair(&bridge.r).map(|(i, _)| i),
+        fee,
+        ..Gate::default()
+    };
     let request = withdraw::Request { destination, amount, time: *time };
     let result = withdraw::check_with_balance(&request, &gate, account, validators.epoch().as_ref())?;
     let planned = match result {
@@ -88,7 +95,7 @@ mod tests {
                 let text = || crate::engine::format_hex_20(&TO);
                 let mut withdraw = |venue: &mut Venue, last: &mut _, time| {
                     let request = Request { destination: text(), amount: "1".into(), time };
-                    run(venue, &mut bridge, &mut validators, last, 0, USER, &request)
+                    run(venue, &mut bridge, &mut validators, last, (0, false), USER, &request)
                 };
                 let send = |venue: &mut Venue, last: &mut _, time| {
                     let house = &mut venue.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
@@ -131,7 +138,7 @@ mod tests {
                 assert!(fault.contains("NetOverflow"));
                 let mut withdraw = |destination: &str, amount: &str, time, fee| {
                     let request = Request { destination: destination.into(), amount: amount.into(), time };
-                    run(venue, &mut bridge, &mut validators, &mut last, fee, USER, &request)
+                    run(venue, &mut bridge, &mut validators, &mut last, (fee, false), USER, &request)
                 };
                 assert_eq!(withdraw(&"x".repeat(101), "1", 5, 0), Ok(Err(0x158)));
                 assert_eq!(withdraw(&to, "1", 5, 0), Ok(Err(0x5d)));

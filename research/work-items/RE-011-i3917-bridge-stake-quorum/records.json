@@ -1,0 +1,80 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "flags": [
+    "-Csave-temps",
+    "-Cllvm-args=-import-instr-limit=45",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+  ],
+  "records": [
+    {
+      "start": 70296384,
+      "end": 70297047,
+      "symbol": "_ZN19bridge_stake_quorum11StakeQuorum7reached17h<path-hash>E",
+      "source_offset": 0,
+      "source_body_sha256": "70210d053d6691723cfab45f9be5897f12ab03544ef3efdd3d6030dc01e4cf54",
+      "target_sha256": "f92d8d6edcdd5e740db72272e2d4a9b7a58b736e8bba272d8e0bd9f0087dde55",
+      "relocations": [
+        {
+          "offset": 312,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN19bridge_stake_quorum11checked_sum17h<path-hash>E",
+          "observed_destination": 70588560
+        },
+        {
+          "offset": 356,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h<path-hash>E",
+          "observed_destination": 58475568
+        },
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI0_0",
+          "observed_destination": 4526608
+        },
+        {
+          "offset": 499,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI0_1",
+          "observed_destination": 4522352
+        }
+      ],
+      "comparison": {
+        "bytes": 663,
+        "raw_equal_bytes": 648,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 647,
+        "equal_non_relocation_bytes": 647,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          312,
+          313,
+          314,
+          356,
+          357,
+          358,
+          359,
+          488,
+          489,
+          490,
+          491,
+          499,
+          500,
+          501,
+          502
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

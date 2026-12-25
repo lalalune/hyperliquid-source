@@ -1,11 +1,12 @@
 //! `/info` replies about the DEXes that a signed `perpDeploy` created. Evidence:
 //! `research/work-items/RE-012-i11361-deployed-dex-replies`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use dex_registry::registry::PerpDexSlot;
 use dex_registry::schema::{DexMetadata, Hip3Limits, Hip3Schema};
 use dex_registry::sub_deployers::Hip3DeployAction as Action;
+use exchange::perp_caps::OpenInterest;
 use info_api::response::extended::{
     Hip3StarSubDeployerVariant as Star, PerpDexLimitsSnapshot, PerpDexSnapshot, SubDeployerVariant as Variant,
 };
@@ -73,6 +74,25 @@ pub(crate) fn limits(slot: &PerpDexSlot<Market>) -> Option<PerpDexLimitsSnapshot
         max_transfer_ntl: wire_amount(usd(limits.max_transfer_ntl2)),
         coin_to_oi_cap,
     })
+}
+
+/// The names of `perpsAtOpenInterestCap` for a DEX with the open interest `sizes` by asset
+/// (`0x2eed380`). #115 panics where this is `None`: an asset without a price, or a cap of 2^63.
+pub(crate) fn at_open_interest_cap(
+    slot: &PerpDexSlot<Market>,
+    sizes: &BTreeMap<u64, i64>,
+) -> Option<BTreeSet<String>> {
+    let house = &slot.clearinghouse.house;
+    let records = &house.metadata.assets.records;
+    let prices: Vec<i64> = house.oracle.iter().map(|lanes| lanes[1].values[0] as i64).collect();
+    let interest = OpenInterest {
+        pdi: slot.pdi.0 as u64,
+        assets: records.len(),
+        prices: &prices,
+        sizes,
+    };
+    let capped = interest.at_cap(&slot.metadata).ok()?;
+    Some(capped.into_iter().map(|local| text(&records[local].name)).collect())
 }
 
 fn hip3(slot: &PerpDexSlot<Market>) -> Option<(&Hip3Limits, &Hip3Schema)> {

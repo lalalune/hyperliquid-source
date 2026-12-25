@@ -71,7 +71,8 @@ MAP_KEY = "FilterPolicy"
 
 # The nine managers: one 0x2d-byte template at 0x612d2a0 + k*0x30.
 # Op 0 stores the lambda typeinfo into *rdi, op 1 stores rsi into *rdi,
-# op 2 (clone) and op 3 (destroy) are no-ops (stateless lambdas).
+# op 2 (clone) and op 3 (destroy) are no-ops (stateless lambdas), as
+# is every other op: 0x612d2a4..0x612d2ab test only for 0 and 1.
 MANAGER_OP_TYPEINFO = 0
 MANAGER_OP_FUNCTOR_PTR = 1
 MANAGER_OP_CLONE = 2
@@ -121,9 +122,10 @@ class FactoryEntry:
         self.pattern_parts = [_text(part, "pattern part")
                               for part in pattern_parts]
         # option_elements: list of (text, tag) pairs, e.g. (":false", 2).
+        # The tag is a dword (movl $0x2,0x20(%r15) at 0x613832f).
         self.option_elements = [
             (_text(text, "option element"),
-             _exact(tag, "option tag", 0xFF))
+             _exact(tag, "option tag", 0xFFFFFFFF))
             for text, tag in option_elements]
         self.manager = _exact(manager, "manager")
         self.invoker = _exact(invoker, "invoker")
@@ -279,7 +281,7 @@ def _option_matches(entry, parts):
     """
     _require_fields('_exact', '_text')
     elements = [(_text(text, "option element"),
-                 _exact(tag, "option tag", 0xFF))
+                 _exact(tag, "option tag", 0xFFFFFFFF))
                 for text, tag in entry.option_elements]
     if not elements:
         return True
@@ -358,9 +360,10 @@ def manager_op(manager, op, functor=None):
     """The lambda manager template (0x612d2a0 shape).
 
     Op 0 returns the lambda typeinfo, op 1 returns the functor pointer,
-    op 2 (clone) and op 3 (destroy) are no-ops returning None.
+    every other op, clone (2) and destroy (3) included, falls through
+    to 0x612d2ad (xor eax,eax; ret) and stores nothing: None.
     """
-    _require_fields('MANAGER_OP_CLONE', 'MANAGER_OP_DESTROY', 'MANAGER_OP_FUNCTOR_PTR', 'MANAGER_OP_TYPEINFO', 'REGISTRATIONS', '_exact')
+    _require_fields('MANAGER_OP_FUNCTOR_PTR', 'MANAGER_OP_TYPEINFO', 'REGISTRATIONS', '_exact')
     manager = _exact(manager, "manager")
     if manager not in {entry.manager for entry in REGISTRATIONS}:
         raise ValueError("unknown manager %#x" % manager)
@@ -370,6 +373,4 @@ def manager_op(manager, op, functor=None):
     if op == MANAGER_OP_FUNCTOR_PTR:
         # The functor pointer is read only on this arm.
         return _exact(functor, "functor pointer")
-    if op in (MANAGER_OP_CLONE, MANAGER_OP_DESTROY):
-        return None
-    raise ValueError(f"unknown manager op {op}")
+    return None

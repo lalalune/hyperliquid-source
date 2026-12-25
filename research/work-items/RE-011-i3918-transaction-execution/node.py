@@ -307,4 +307,8 @@ def date_time(seconds):
     """chrono NaiveDateTime: year << 13 | ordinal << 4 | year flags, then seconds of the day."""
     import datetime
     d = datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc)
-    return struct.pack("<iI", d.year << 13 | d.timetuple().tm_yday << 4, d.hour * 3600 + d.minute * 60 + d.second)
+    leap = d.year % 4 == 0 and (d.year % 100 != 0 or d.year % 400 == 0)
+    prev = (datetime.date(d.year, 1, 1).weekday() - 1) % 7       # weekday of the last day of the past year, Mon=0
+    flags = (0 if leap else 8) | (7 if prev == 0 else prev)      # chrono YearFlags: common-year bit, Mon mapped to 7
+    return struct.pack("<iI", d.year << 13 | d.timetuple().tm_yday << 4 | flags,
+                       d.hour * 3600 + d.minute * 60 + d.second)

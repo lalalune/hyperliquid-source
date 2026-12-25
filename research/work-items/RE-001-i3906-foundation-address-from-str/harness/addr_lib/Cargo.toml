@@ -1,0 +1,11 @@
+[package]
+name = "addr_lib"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = { path = "../../../../../src/node115-base/vendor/anyhow-1.0.86" }
+hex_iter = { path = "../hex_iter" }
+node115-base = { path = "../../../../../src/node115-base" }

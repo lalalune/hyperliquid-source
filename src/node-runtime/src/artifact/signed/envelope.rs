@@ -2,13 +2,14 @@
 //! accepted in declaration order as a sequence (0x5264713).
 use net_utils::WireSignature;
 use node115_nested_certificate_decision::recover::{Secp256k1, recover_address};
-use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error};
+use serde::de::{DeserializeOwned, Error};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use super::{OrderedJson, authenticate, hex_bytes, json_error};
+use super::{Indexed, OrderedJson, authenticate, authenticated, hex_bytes, json_error};
 use crate::{Chain, GossipArtifact, NodeError};
 
 #[derive(Deserialize, Serialize)]
-pub(in crate::artifact) struct Upload {
+pub(crate) struct Upload {
     hvs: OrderedJson,
     #[serde(deserialize_with = "signatures", serialize_with = "write_signatures")]
     a: Vec<WireSignature>,
@@ -114,7 +115,7 @@ fn write_signatures<S: Serializer>(rows: &[WireSignature], s: S) -> Result<S::Ok
 }
 
 impl Upload {
-    pub(in crate::artifact) fn parse(text: &str) -> Result<Self, NodeError> {
+    pub(crate) fn parse(text: &str) -> Result<Self, NodeError> {
         serde_json::from_str(text).map_err(json_error)
     }
 
@@ -125,6 +126,18 @@ impl Upload {
         recover: impl FnMut(&WireSignature, &[u8; 32]) -> Option<[u8; 20]>,
     ) -> Result<GossipArtifact, NodeError> {
         authenticate(&self.hvs, &self.a, &self.b, chain, expected, recover)
+    }
+
+    /// The index and the content of any other signed upload. The caller compares
+    /// the index, after the typed read as #115 does.
+    pub(crate) fn indexed<C: DeserializeOwned>(
+        &self,
+        chain: Chain,
+        recover: impl FnMut(&WireSignature, &[u8; 32]) -> Option<[u8; 20]>,
+    ) -> Result<(u64, C), NodeError> {
+        let Indexed { hyperliquid_index, c } =
+            authenticated(&self.hvs, &self.a, &self.b, chain, recover)?;
+        Ok((hyperliquid_index, c))
     }
 
     /// The JSON cache uses the two-space formatter at 0x50de6a6. The

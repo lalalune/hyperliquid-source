@@ -1,0 +1,19 @@
+$ python3 -B research/work-items/RE-004-i3908-quote-token-cancels/verify.py (before the manifest)
+48 runs match target.txt
+control 0x2c536d3 detected: the pairs of the quote token are swept; reply disable 0x1a2 events -
+control 0x23e87da detected: the argument that also removes the user's entry; reply disable 0x1a2 events 6 4
+control 0x23f6af6 detected: the count of open orders goes down with each order; reply disable 0x1a2 events 6 4
+control 0x3c0db0a detected: the side selects the token whose hold is released; reply disable 0x1a2 events 6 4
+control 0x2c55099 detected: only a freeze cancels; reply freeze 0x1a2 events -
+
+$ bash research/work-items/RE-004-i3908-quote-token-cancels/mutations.sh
+mutation: disabling leaves the orders: detected (test fails)
+mutation: only the first pair is swept: detected (test fails)
+mutation: a freeze cancels the orders of everyone: detected (test fails)
+mutation: children are cancelled twice: detected (test fails)
+mutation: the last price goes with the orders: detected (test fails)
+mutation: pairs with the token as base are swept too: detected (test fails)
+mutation: TWAPs are ignored: detected (test fails)
+
+$ cargo +1.95.0 test --offline --manifest-path src/hl-node/Cargo.toml --lib
+test result: ok. 436 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.09s
