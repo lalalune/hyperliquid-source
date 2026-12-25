@@ -1,0 +1,27 @@
+[package]
+name = "alt_state_decode"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+text-callers = []
+io-drop-value = []
+io-drop-ref = []
+readers = ["json"]
+json = []
+full = []
+misc = []
+vote-tracker = []
+vote-rows = ["vote-tracker"]
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp = "=0.8.14"
+rmp-serde = "=1.3.0"
+alt_u256 = { path = "../../../RE-008-alt-state-type-decoders/harness/state/u" }
+indexmap = { version = "=2.7.1", features = ["serde"] }
+rustc-hash = "2.1"
+hashbrown = { version = "=0.15.2", default-features = false, features = ["allocator-api2", "inline-more", "equivalent", "raw-entry"] }
+bytes = { version = "=1.11.1", default-features = false, features = ["serde"] }
+serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth", "preserve_order"] }
+serde_bytes = "=0.11.19"
