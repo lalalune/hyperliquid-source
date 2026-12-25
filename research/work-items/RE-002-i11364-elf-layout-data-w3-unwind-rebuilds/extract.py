@@ -102,13 +102,14 @@ def open_functions(target):
 
 
 def crates(packet):
-    """Harness crates of a packet: folders with a Cargo.toml naming a [package] and a Cargo.lock."""
+    """Harness crates of a packet: folders with a Cargo.lock and a Cargo.toml naming a [package] or a [workspace]."""
     base = ROOT / 'research/work-items' / packet
     found = []
     for manifest in sorted(base.rglob('Cargo.toml')):
         if 'target' in manifest.relative_to(base).parts or 'vendor' in manifest.relative_to(base).parts:
             continue
-        if (manifest.parent / 'Cargo.lock').is_file() and '[package]' in manifest.read_text(errors='replace'):
+        text = manifest.read_text(errors='replace')
+        if (manifest.parent / 'Cargo.lock').is_file() and ('[package]' in text or '[workspace]' in text):
             found.append(manifest.parent)
     return found
 
@@ -211,6 +212,10 @@ def run(target, limit, only):
                 result = compare.build(matcher, ROOT / crate, extract.JOBS)
             except Exception as error:  # a failed build is recorded and tried again next run
                 result = dict(harness=crate, note=f'{type(error).__name__}: {error}'[:160])
+            # The box is shared: keep the comparison's target folder under CAP (TARGET_CAP_GB), at the cost
+            # of building dependencies again.
+            if extract.size_of(compare.WORK / 'target') > extract.CAP:
+                shutil.rmtree(compare.WORK / 'target', ignore_errors=True)
             found |= matcher.rows.keys()
             own = sum(s in matcher.rows for s in wanted)
             wanted = [s for s in wanted if s not in matcher.rows]

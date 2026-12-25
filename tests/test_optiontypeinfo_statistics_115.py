@@ -304,6 +304,60 @@ def test_invoker_cold_release_0x5d35070():
           events3 == ["dispose"] and cb3.weak == 0xFFFFFFFF and not cb3.destroyed)
 
 
+def test_create_host_releases_previous_control():
+    # 0x6077b92 loads the old control block and 0x6077bac..0x6077bea
+    # releases it once the new pair is stored.
+    for name in (b"", b"BasicStatistics"):
+        events = []
+        slot = m.SharedPtr(obj="old")
+        out = m.Status(code=7, subcode=7, state="x")
+        old = m.CountedBase(
+            use=1, weak=1,
+            dispose=lambda c: events.append(
+                ("dispose", slot.obj, slot.control is not c,
+                 out.is_empty(), c.packed())),
+            destroy=lambda c: events.append(("destroy",)))
+        slot.control = old
+        m.create_host_contract(out, None, name, slot)
+        check("host releases the previous sole owner after install",
+              events == [("dispose", "StatisticsImpl", True, True, 0),
+                         ("destroy",)])
+        check("host installed a fresh control",
+              slot.control is not old
+              and slot.control.packed() == m.PACKED_LAST)
+    # A shared previous block only loses one use count.
+    shared = m.CountedBase(use=3, weak=1)
+    m.create_host_contract(m.Status(), None, b"",
+                           m.SharedPtr(obj="old", control=shared))
+    check("host drops one use of a shared previous block",
+          shared.use == 2 and shared.weak == 1 and not shared.disposed)
+    # Last use with an outstanding weak count: 0x6077de0 cold helper.
+    weak = m.CountedBase(use=1, weak=2)
+    m.create_host_contract(m.Status(), None, b"",
+                           m.SharedPtr(obj="old", control=weak))
+    check("host cold release keeps a weakly held block",
+          weak.use == 0 and weak.weak == 1
+          and weak.disposed and not weak.destroyed)
+
+
+def test_invoker_null_slot():
+    # 0x6078109 dereferences the slot pointer without a null test.
+    out = m.Status(code=9, subcode=9, state="x")
+    try:
+        m.invoker(out, None, b"id", b"", [None], lambda *a: None)
+    except ValueError:
+        check("id path refuses a null slot", True)
+    else:
+        check("id path refuses a null slot", False)
+    check("null slot refusal keeps out",
+          (out.code, out.subcode, out.state) == (9, 9, "x"))
+    # The forward arm never dereferences it: 0x60780c8 only moves it.
+    calls = []
+    m.invoker(out, None, b"zz", b"", [None], lambda *a: calls.append(a))
+    check("forward arm passes a null slot through",
+          len(calls) == 1 and calls[0][3] is None)
+
+
 def main():
     test_builder_layout()
     test_builder_manager_call_noop()
@@ -315,6 +369,8 @@ def main():
     test_native_width_exactness()
     test_invoker_operand_shapes_exact()
     test_invoker_cold_release_0x5d35070()
+    test_create_host_releases_previous_control()
+    test_invoker_null_slot()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0
