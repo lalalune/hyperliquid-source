@@ -439,3 +439,47 @@ pub fn standard_name_id(name: &[u8]) -> Option<u8> {
         _ => return None,
     })
 }
+
+/// Ordinary branch at 0x179868b including the name helper at 0x2e51760.
+/// Tokens stand for successful allocations. The returned optional slice
+/// describes the name copy, even if value rejection then releases it.
+/// Standard names retain the supplied scratch bytes beyond their ID.
+pub fn write_named_header<'n, 'v>(
+    name: &'n [u8],
+    value: &'v [u8],
+    name_allocation: core::num::NonZeroU64,
+    value_allocation: core::num::NonZeroU64,
+    mut scratch: [u8; 32],
+    out: &mut [u8; 65],
+) -> (Option<&'n [u8]>, OrdinaryResult<'v>) {
+    // The table at 0x619730 preserves allowed bytes and zeros all others.
+    // No standard spelling contains zero, so admission can precede lookup.
+    // This includes double quote (0x22), as stored at 0x619752.
+    let allowed = |b: &u8| {
+        matches!(*b, b'a'..=b'z' | b'0'..=b'9' | b'!'..=b'\'' |
+            b'*' | b'+' | b'-' | b'.' | b'^'..=b'`' | b'|' | b'~')
+    };
+    if !(1..=65535).contains(&name.len()) || !name.iter().all(allowed) {
+        return (
+            None,
+            write_ordinary_header(None, value, value_allocation, out),
+        );
+    }
+    let copied = if let Some(id) = standard_name_id(name) {
+        scratch[..8].fill(0);
+        scratch[8] = id;
+        None
+    } else {
+        let ptr = name_allocation.get();
+        let table: u64 = if ptr & 1 == 0 { 0x64040e8 } else { 0x64040c0 };
+        scratch[..8].copy_from_slice(&table.to_le_bytes());
+        scratch[8..16].copy_from_slice(&ptr.to_le_bytes());
+        scratch[16..24].copy_from_slice(&(name.len() as u64).to_le_bytes());
+        scratch[24..].copy_from_slice(&(ptr | 1).to_le_bytes());
+        Some(name)
+    };
+    (
+        copied,
+        write_ordinary_header(Some(&scratch), value, value_allocation, out),
+    )
+}

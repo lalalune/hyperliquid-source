@@ -1,0 +1,32 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+vectors.tsv 79fe8c03aba221bff5ef86ea9c2285c18f818077544d4c7cba3e1dcfba00bc84
+selector.tsv b774c5480804ae95d6bb81c57937d52084f7af4a62c78def863bc2e351920412
+summary.json 4259e9135e9be04e9571c8a968ad3f68c56461d3c5d8c6bb8de9f11b64347641
+poll 39 selector 42 byte changes 23
+test_poll_guard_order_and_retained_writes (test_abci_catchup_transition_115.CatchupTransition115.test_poll_guard_order_and_retained_writes) ... ok
+test_recompute_from_elf_and_reject_23_mutations (test_abci_catchup_transition_115.CatchupTransition115.test_recompute_from_elf_and_reject_23_mutations) ... ok
+test_selector_clocks_pruning_and_dispatch (test_abci_catchup_transition_115.CatchupTransition115.test_selector_clocks_pruning_and_dispatch) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.357s
+
+OK
+65fe5913e52c9326cad93fb404a0d0675c45728ca18eb523d65b6819e6948983  src/node115-abci/src/catchup_apply_115.rs
+e05e940ead2efe5b98ffff33f413265a7435e82e5c28afe757a8ecf02b65603c  src/node115-abci/tests/catchup_apply_115.rs
+
+running 11 tests
+...........
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

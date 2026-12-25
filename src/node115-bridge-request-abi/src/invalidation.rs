@@ -333,3 +333,37 @@ pub fn unwind_encoder_input(
     // The scalar owns no allocation.
     storage.release(base, 120);
 }
+
+/// Propagation points inside the tag-seven encoder (ELF VA 0x169e350).
+/// Only the word writer leaves a word buffer owned by this frame.
+/// Flattening takes ownership before the call at 0x169e49d.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LayoutUnwind {
+    Sizing,
+    Writing { words: u64, capacity: u32 },
+    Flattening,
+    DroppingArray,
+}
+
+/// Resume cleanup of the normalized [dynamic label, array, scalar] layout.
+/// The caller supplies the detached allocation addresses and array capacity
+/// in 32-byte records from a valid snapshot. Array children are borrowed
+/// static words. The label and scalar have no allocation in this frame.
+pub fn unwind_layout(
+    layouts: u64,
+    children: u64,
+    capacity: u64,
+    stage: LayoutUnwind,
+    mut release: impl FnMut(u64, u64),
+) {
+    if let LayoutUnwind::Writing { words, capacity } = stage {
+        if capacity != 0 {
+            release(words, u64::from(capacity) * 32);
+        }
+    }
+    // The drop landing pad starts at the scalar after the in-flight array.
+    if stage != LayoutUnwind::DroppingArray && capacity != 0 {
+        release(children, capacity * 32);
+    }
+    release(layouts, 3 * 32);
+}

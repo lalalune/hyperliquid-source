@@ -42,10 +42,60 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
         self.assertEqual(result["snapshot_evidence_files"], 2)
         self.assertEqual(result["byte_window_files_checked"],
                          1 + len(list((REPO_ROOT / "research/byte-windows").glob("*.json"))))
-        self.assertEqual(result["registry_overlaps"], 0)
+        self.assertEqual(result["registry_overlaps"], 1)
+        self.assertEqual(result["verified_successors"], 1)
         # An LFS pointer where LFS was not fetched; the authenticated target ELF where it was (CI).
         self.assertIn(result["artifact_kind"], ("git_lfs_pointer", "elf"))
         self.assertEqual(result["artifact_available"], result["artifact_kind"] == "elf")
+
+    def test_live_writer_exception_rejects_altered_and_duplicate_windows(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard = root / verify.SUCCESSOR
+            shard.parent.mkdir(parents=True)
+            registry = root / "research/byte-windows.json"
+            registry.write_text(json.dumps({"windows": [], "shards": [verify.SUCCESSOR]}))
+            data = json.loads((REPO_ROOT / verify.SUCCESSOR).read_text())
+            row = data["windows"][0]
+            for path in (row["source"]["path"], row["evidence"]):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(REPO_ROOT / path, root / path)
+            shard.write_text(json.dumps(data))
+            self.assertEqual(verify.verify_windows(root)["verified_successors"], 1)
+            for changed in (dict(row, component="other"), dict(row, start=row["start"] + 1),
+                            dict(row, target_body_sha256="0" * 64)):
+                shard.write_text(json.dumps({"windows": [changed]}))
+                with self.assertRaisesRegex(verify.VerificationError, "overlap detected"):
+                    verify.verify_windows(root)
+            shard.write_text(json.dumps({"windows": [row, row]}))
+            with self.assertRaisesRegex(verify.VerificationError, "overlap detected"):
+                verify.verify_windows(root)
+            shard.write_text(json.dumps(data))
+            other = shard.with_name("other.json")
+            other.write_text(json.dumps(data))
+            with self.assertRaisesRegex(verify.VerificationError, "overlap detected"):
+                verify.verify_windows(root)
+            other.unlink()
+            for path in (row["source"]["path"], row["evidence"]):
+                (root / path).write_bytes(bytes(7009))
+                with self.assertRaisesRegex(verify.VerificationError, "digest mismatch"):
+                    verify.verify_windows(root)
+                shutil.copyfile(REPO_ROOT / path, root / path)
+
+    def test_live_writer_exception_requires_one_matching_progress_row(self) -> None:
+        census = json.loads((PACKET / "census.json").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "docs/PROGRESS.md"
+            path.parent.mkdir()
+            path.write_text(verify.SUCCESSOR_ROW)
+            verify.verify_progress(root, census, None, True)
+            for text in ("", verify.SUCCESSOR_ROW.replace("6,239", "7,009"),
+                         verify.SUCCESSOR_ROW + "\n" + verify.SUCCESSOR_ROW,
+                         verify.SUCCESSOR_ROW + "\n| [RE-009-extra](x) | covers 0x3c13960 |"):
+                path.write_text(text)
+                with self.assertRaises(verify.VerificationError):
+                    verify.verify_progress(root, census, None, True)
 
     def test_standalone_copy_verifies(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

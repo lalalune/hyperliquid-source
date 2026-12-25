@@ -3,7 +3,8 @@
 Linux x86-64 hl-node #115
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Component `orderbook`. Result:
 **partial**. One compiled body has the full FDE extent of both functions (1144 bytes each) and differs from
-them in 191 bytes outside the masked relocation fields (898 and 896 bytes raw-equal). It is not
+them in 39 bytes outside the masked relocation fields (1050 and 1048 bytes raw-equal), all in the one run
+that copies the insert result. It is not
 byte-identical. The two windows are registered as comparisons (label "unmatched same-extent candidate"), not
 as matches.
 
@@ -21,11 +22,12 @@ as matches.
   error string when the insert failed, or copies the 0x58-byte success value, and finally frees the two
   buffers of the original. The unwind paths call the placed-order drop glue 0x51c7af0 (already registered,
   foundation), which this build reproduces byte-equal (records.json `callee_equal`).
-* The differences (offline.log `--listing`): (1) node 115 copies the 16 bytes at +0xb8 after the stores of
-  +0xc8/+0xd8/+0xdc, the build before them, which shifts the bytes between; (2) on the error path node 115
-  loads the string capacity and pointer before storing the tag and tests `jle`, the build tests `je` and
-  loads the pointer after; (3) node 115 copies the success value in two parts (0x38 + 0x20 bytes), the build
-  as one 0x58-byte copy.
+* The only difference (offline.log `--listing`, body offsets 0x375..0x3c1): node 115 copies the 0x58-byte success
+  value in two parts (0x38 + 0x20 bytes: pieces 0x00, 0x20, 0x30 (8 B), 0x38, 0x48, then 0x10), the build as
+  one in-order 0x58-byte copy. The error path (load capacity and pointer, store the None tag, `test; jle`,
+  free) is byte-equal.
+* The same `test; jle` string free appears at 0x23f649a behind a `cmp` with 0x800000000000001b, the drop of
+  an Option around an enum whose 27 unit variants use the niche values below that.
 
 ## Inferences
 
@@ -33,21 +35,27 @@ as matches.
   head enum with a pointer-typed payload at +0, relationships with the children buffer at +0x30, optional
   builder info at +0x58, ...), then a 16-byte trigger at +0xb8, a 20-byte user at +0xc8 and a flag at +0xdc.
   Field names are stand-ins.
-* Two source details are needed for this extent and frame: the trigger is declared (and cloned) after the
-  user and the flag, and the placed-order `Clone` is a hand-written impl without an inline attribute. With
-  derive(Clone) (or an inline attribute) rustc's MIR inliner inlines it into the wrapper and leaves a 184-byte
-  core temporary; LLVM's MemCpyOpt stack-move then merges the 20-byte builder-address staging copy with a
-  slice of that temporary and drops their lifetime markers, so the staging slot cannot share stack space
-  with the insert result and the frame grows by 0x10 bytes (and the body by 3). These come from scratch
-  builds and an LLVM pass dump that are not part of this packet's evidence.
+* Source details needed for this extent and these bytes (each found by scratch builds; those builds and an
+  LLVM pass dump are not part of this packet's evidence):
+  - the placed-order `Clone` is a hand-written impl without an inline attribute. With derive(Clone) (or an
+    inline attribute) rustc's MIR inliner inlines it into the wrapper and leaves a 184-byte core temporary;
+    LLVM's MemCpyOpt stack-move then merges the 20-byte builder-address staging copy with a slice of that
+    temporary and drops their lifetime markers, so the staging slot cannot share stack space with the insert
+    result and the frame grows by 0x10 bytes (the body by 3);
+  - the impl clones the trigger first (the struct literal lists it first), which places the 16-byte copy
+    from +0xb8 after the user and flag stores as in node 115;
+  - the Result-to-Option conversion is a separate function without an inline attribute (`conv`), inlined by
+    LLVM only; it moves the error-path loads above the tag store;
+  - the error type is an enum with a string variant and 27 unit variants (`E`); with a plain String the free
+    tests `je`.
 * The insert's real argument and result types are not recovered; `inner` is a stub with the same ABI, and
   the success value type is a stand-in with the 0x58-byte size and the vector-capacity niche at +0.
 
 ## Unknowns
 
-* Which source form gives the two-part success copy and the `jle` string free (scratch builds with
-  Option<String>, Cow, niche enums with 1 to 27 unit variants, larger error structs and match / map_err forms
-  did not).
+* Which source form gives the two-part success copy (scratch builds with nested or tuple success types,
+  destructuring and map forms of the conversion did not).
+* The real insert error type; the 27 unit variants are inferred from the niche count only.
 * Whether the wrapper is a function or a closure body in node 115.
 
 ## Source and method
