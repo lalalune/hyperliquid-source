@@ -115,10 +115,76 @@ def toff(va):
 
 
 def strict_lines(text):
+    # The old regex filter silently dropped any exhibit line it did
+    # not recognise, so a corrupted or truncated objdump exhibit
+    # still produced a plausible instruction census. Refuse every
+    # line that is not the pinned preamble, an instruction row, or
+    # a continuation byte row, and require the rows to tile the
+    # window contiguously from the label address.
+    if type(text) is not str:
+        raise ValueError("objdump exhibit must be exact str")
+    rows = text.split("\n")
+    if rows and rows[-1] == "":
+        rows.pop()
+    insn_re = re.compile(
+        r" ([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
+        r"([a-z][a-z0-9]*)(?: +(.*\S))?\Z")
+    cont_re = re.compile(
+        r" ([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) \Z")
+    stage = 0
+    expect = None
+    full_row = False
     out = []
-    for line in text.splitlines():
-        if re.match(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]", line):
+    for line in rows:
+        if stage < 3:
+            if line == "":
+                continue
+            if stage == 0 and line.endswith(
+                    ":     file format elf64-x86-64") \
+                    and not line.startswith((" ", ":")):
+                stage = 1
+                continue
+            if stage == 1 and re.fullmatch(
+                    r"Disassembly of section \S+:", line):
+                stage = 2
+                continue
+            if stage == 2:
+                m = re.fullmatch(r"([0-9a-f]{16}) <[^<>]+>:", line)
+                if m:
+                    expect = int(m.group(1), 16)
+                    stage = 3
+                    continue
+            raise ValueError(
+                "objdump exhibit preamble is malformed: %r" % line)
+        m = insn_re.match(line)
+        is_cont = False
+        if m is None:
+            m = cont_re.match(line)
+            is_cont = m is not None
+        if m is None:
+            raise ValueError(
+                "malformed objdump exhibit line: %r" % line)
+        addr_text = m.group(1)
+        if len(addr_text) > 1 and addr_text.startswith("0"):
+            raise ValueError(
+                "objdump address is not canonical: %r" % line)
+        addr = int(addr_text, 16)
+        shown = len(m.group(2).split())
+        if shown > 7:
+            raise ValueError(
+                "objdump byte column overlong: %r" % line)
+        if is_cont and not full_row:
+            raise ValueError(
+                "continuation row without a full row: %r" % line)
+        if addr != expect:
+            raise ValueError(
+                "objdump rows do not tile the window: %r" % line)
+        expect = addr + shown
+        full_row = shown == 7
+        if not is_cont:
             out.append(line)
+    if stage < 3 or not out:
+        raise ValueError("objdump exhibit is incomplete")
     return out
 
 
