@@ -68,7 +68,7 @@ use archive::{Block, Place};
 type Hash = [u8; 32];
 type One<'a, K, L, V> = std::iter::Once<(K, L, &'a V)>;
 #[no_mangle]
-pub fn put_height(t: &mut Tracked<Hash, (), u64>, r: One<Hash, (), u64>) { t.put_split(r) }
+pub fn put_height(t: &mut Tracked<Hash, (), u64>, r: One<Hash, (), u64>) { t.put(r) }
 #[no_mangle]
 pub fn put_place(t: &mut Tracked<Hash, (), Place>, r: One<Hash, (), Place>) { t.put(r) }
 #[no_mangle]

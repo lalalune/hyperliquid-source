@@ -220,6 +220,22 @@ impl Node115RootReport {
         })
     }
 
+    /// Extended named MessagePack state-file projection covering 41/59
+    /// Exchange slots (+19, 21, 22, 34, 35, 36, 40, 49, 52) and 7/16 Locus
+    /// children (+0.4 `ust`). Unread slots stay missing and still prevent
+    /// complete-root reduction.
+    pub fn from_state_file_extended(
+        state: &node115_abci::state::state_file::StateFile<'_>,
+    ) -> Result<Self, node115_abci::state::state_file_inputs::InputError> {
+        let inputs = state.root_inputs_extended()?;
+        Ok(Self {
+            height: inputs.height,
+            source: RootInputSource::NamedStateFile,
+            slots: inputs.slots,
+            locus: inputs.locus,
+        })
+    }
+
     /// Inspect a materialized 0x42c8-byte compact Exchange object at a caller-pinned
     /// height, before startup rewriting. This does not decode a serialized file,
     /// authenticate that object or associate it with a running engine.

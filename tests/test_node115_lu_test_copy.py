@@ -88,5 +88,29 @@ class PacketCopyTests(unittest.TestCase):
                     subject.packet_copy(*args)
 
 
+class RelativeRootPacketCopyTests(PacketCopyTests):
+    def test_relative_root_sibling_overlay_resolves(self):
+        # With a relative root, the sibling-overlay symlink
+        # target was the relative sibling path, which resolves
+        # relative to the symlink inside the isolated base --
+        # dangling, so the overlay records were invisible.
+        import os
+        sibling = self.root / "research" / "other"
+        sibling.mkdir(parents=True)
+        (sibling / "records.json").write_text('{"sibling": 1}')
+        cwd = os.getcwd()
+        os.chdir(self.root.parent)
+        try:
+            base = subject.packet_copy(
+                self.root.name, "research/packet",
+                "tools/verifier.py", "relroot")
+        finally:
+            os.chdir(cwd)
+        self.addCleanup(shutil.rmtree, base, True)
+        overlay = base / "research" / "other" / "records.json"
+        self.assertTrue(overlay.exists())
+        self.assertEqual(overlay.read_text(), '{"sibling": 1}')
+
+
 if __name__ == "__main__":
     unittest.main()

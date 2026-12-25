@@ -189,6 +189,10 @@ def search(root, depth, query, nodes):
         return 0
     if type(depth) is not int or depth < 0:
         raise ValueError('depth must be an exact non-negative integer')
+    # Depth is the qword loaded from [rdi+8] (sub rdx,1; jb), so it
+    # wraps at 64 bits like root and query above: 2**64 spells the
+    # zero depth that must not descend, not an unbounded depth.
+    depth &= mask
     if type(query) is not int:
         raise ValueError('query must be an exact integer')
     query &= mask

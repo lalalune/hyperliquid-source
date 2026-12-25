@@ -16,10 +16,11 @@
 //! - the receipt row's gas (`crate::block_receipts`): `max(spent - refunded, floor)`, cumulative
 //!   and per-address totals saturating at `u64::MAX` (`0x29a812c..0x29a84a9`).
 //!
-//! Authored from the public EVM specification, not transcribed: base-fee burn, refunds
-//! (EIP-3529), sender checks (EIP-3607/2681), the opcode schedule in [`crate::interpreter`].
-//! Explicit unknowns (kept as configuration, not claims): the fee recipient of priority
-//! tips, `prevrandao`, `chain_id`, and EIP-7702 authorization lists. All 18 Ethereum
+//! Authored from the public EVM specification, not transcribed, and compared with whole transactions
+//! that #115's own code ran (`0x433e7a0`, `RE-011-i3918-transaction-execution`): validation, base-fee
+//! burn, the tip to the zero address, refunds (EIP-3529), sender checks (EIP-3607/2681), the opcode
+//! schedule in [`crate::interpreter`] and the state left behind. #115 runs Cancun, so it refuses
+//! EIP-7702 transactions and has no calldata floor. All 18 Ethereum
 //! standard precompiles — classic `0x01` (`ecrecover`), `0x02` (SHA-256), `0x03` (RIPEMD-160),
 //! `0x04` (Identity), `0x05` (MODEXP — EIP-2565 pre-Osaka, EIP-7823+EIP-7883 on Osaka+ and
 //! when scaled), `0x06` (BN254 `ecAdd`), `0x07` (BN254 `ecMul`), `0x08` (BN254 `ecPairing`),
@@ -101,7 +102,7 @@ pub struct Transaction {
     /// element the transaction's logs produce. The executor neither encodes nor signs transactions, so
     /// the caller supplies it; [`Transaction::legacy`] sets zero.
     pub hash: B256,
-    /// The rest of the signed transaction, which execution does not read.
+    /// The rest of the signed transaction. Execution reads only the chain ID.
     pub envelope: Option<TxEnvelope>,
 }
 
@@ -144,13 +145,16 @@ impl Transaction {
     }
 }
 
-/// Executor configuration that the binary evidence does not fix.
+/// Values of the block context that `0x433dc40` sets beside [`HyperEvmBlockEnv`]. The default is what #115
+/// uses on mainnet.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ExecutorConfig {
+    /// Local 996, Sandbox 997, Testnet 998, Mainnet 999.
     pub chain_id: u64,
-    /// `COINBASE` opcode value (EIP-3651 warms it).
+    /// `COINBASE` opcode value (EIP-3651 warms it); the zero address in #115.
     pub coinbase: Address,
-    /// Credit `(effective_price - base_fee) * gas_used` to `coinbase`; otherwise tips burn.
+    /// Credit `(effective_price - base_fee) * gas_used` to `coinbase`, as #115 does; otherwise the tip
+    /// disappears.
     pub credit_priority_fee: bool,
     pub prevrandao: B256,
     pub blob_base_fee: U256,
@@ -159,9 +163,9 @@ pub struct ExecutorConfig {
 impl Default for ExecutorConfig {
     fn default() -> Self {
         Self {
-            chain_id: 1,
+            chain_id: 999,
             coinbase: [0u8; 20],
-            credit_priority_fee: false,
+            credit_priority_fee: true,
             prevrandao: [0u8; 32],
             blob_base_fee: U256::ONE,
         }
@@ -178,6 +182,8 @@ pub enum TxRejection {
     /// `gas_limit` exceeds what is left in the block.
     BlockGasExhausted { gas_limit: u64, remaining: u64 },
     PriorityFeeAboveMaxFee,
+    /// The signed chain ID is not the block's. A legacy transaction without one is accepted.
+    InvalidChainId { tx: u64, chain: u64 },
     NonceTooLow { tx: u64, state: u64 },
     NonceTooHigh { tx: u64, state: u64 },
     /// EIP-2681: nonce `u64::MAX` cannot be incremented.
@@ -586,7 +592,10 @@ impl<'s> BlockExecutor<'s> {
         let spec = env.spec_id;
         let is_create = tx.kind == TxKind::Create;
 
-        // 1. Block/fork admission (0x433dc40) and remaining block gas.
+        // 1. Chain ID, block/fork admission (0x433dc40) and remaining block gas.
+        if let Some(id) = tx.envelope.and_then(|e| e.chain_id).filter(|id| *id != self.cfg.chain_id) {
+            return Err(TxRejection::InvalidChainId { tx: id, chain: self.cfg.chain_id }.into());
+        }
         let max_fee_u64 = tx.max_fee_per_gas.to_u64().unwrap_or(u64::MAX);
         env.admit_tx(tx.gas_limit, max_fee_u64).map_err(TxRejection::Admission)?;
         let remaining = env.block_gas_limit.saturating_sub(self.gas_used);

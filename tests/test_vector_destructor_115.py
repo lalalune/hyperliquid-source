@@ -316,6 +316,22 @@ def main():
                           "capacity_bytes": ELEMENT_STRIDE})
           == [("delete-storage", ELEMENT_STRIDE)],
           "respelled inline capacity unread")
+    # A child chain far deeper than the recursion limit
+    # destroys in full, innermost first; both the validation
+    # walk and the destroy walk recursed on the child chain
+    # and raised RecursionError a few hundred nodes in.
+    deep = None
+    for i in range(2000):
+        deep = Node(str(i), child=deep)
+    out = destroy_vector({"begin_present": True,
+                          "elements": [element(
+                              trees={0x318: deep, 0x2E8: None})],
+                          "capacity_bytes": ELEMENT_STRIDE})
+    check([d[1] for d in out if d[0] == "delete-node"]
+          == [str(i) for i in range(2000)],
+          "deep child chain deletes innermost first, in full")
+    check(out[-1] == ("delete-storage", ELEMENT_STRIDE),
+          "deep child chain still frees storage last")
     print("checks pass (%d)" % CHECKS[0])
 
 

@@ -418,5 +418,14 @@ def test_non_callable_creator_refused_before_registering():
     assert seen == []
 
 
+def test_get_deleter_strcmp_nul_truncation():
+    # 0x61f81a2..0x61f81b3 tests byte 0 against '*' then calls strcmp@plt
+    # against "St19_Sp_make_shared_tag", which stops at the first NUL byte.
+    cb = m.ControlBlock(m.CONTROL_BLOCK_VTABLE)
+    assert cb.get_deleter(m.MAKE_SHARED_TAG + "\x00trailing") is cb
+    assert cb.get_deleter("*" + m.MAKE_SHARED_TAG + "\x00trailing") is None
+    assert cb.get_deleter("St19_Sp_make_shared\x00_tag") is None
+
+
 if __name__ == '__main__':
     unittest.main()

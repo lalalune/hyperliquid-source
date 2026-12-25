@@ -22,11 +22,15 @@ PACKET_FILES = {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}
 # A fresh standalone export contains none of the nested packets.
 NESTED_PACKETS = frozenset('''
     byte-slices inline-fields optional-tail optional-widths paired-bytes
-    sentinel-pair sentinel-single tag56-pairs tag95 tag95-cleanup tag95-codegen
-    tag95-drain tag95-headers tag95-identifiers tag95-native tag95-native-edges
-    tag95-occupied tag95-order tag95-payload tag95-payload-drain tag95-queue
-    tag95-queue-order tag95-records tag95-release-order tag95-search
-    tag95-shared-return tag95-tracker
+    sentinel-pair sentinel-single tag56-pairs tag95 tag95-cleanup
+    tag95-codegen tag95-descent-guards tag95-drain tag95-exhaustion
+    tag95-final-descent tag95-headers tag95-identifiers tag95-initial-cursors
+    tag95-iterator-unwind tag95-native tag95-native-edges tag95-occupied
+    tag95-order tag95-order-cursors tag95-order-edges tag95-order-records
+    tag95-payload tag95-payload-drain tag95-queue tag95-queue-order
+    tag95-record-decisions tag95-records tag95-release-order tag95-rollover
+    tag95-search tag95-shared-return tag95-successors tag95-thin-order
+    tag95-tracker
 '''.split())
 
 

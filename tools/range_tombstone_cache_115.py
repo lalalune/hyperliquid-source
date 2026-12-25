@@ -329,27 +329,42 @@ class TreeNode:
 
 def release_tree(node, freed=None):
     """Release the tree rooted at node: null returns at once;
-    otherwise the +0x18 child subtree is released first (recursion
-    at 0x5f05a41), then the node itself is freed (0x28 bytes) and
+    otherwise the +0x18 child subtree is released first
+    (0x5f05a41), then the node itself is freed (0x28 bytes) and
     the +0x10 sibling is released. Returns the freed node names in
     release order."""
     if freed is None:
         freed = []
-    if _is_null_qword(node):
-        return freed
-    # Refuse deleted sibling/name slots before freeing anything,
-    # without reading them early (see _require_field).
-    _require_field(node, "sibling", "tree node")
-    _require_field(node, "name", "tree node")
-    child = _field(node, "child", "tree node")
-    if not _is_null_qword(child):
-        release_tree(child, freed)
-    # 0x5f05a49 reads +0x10 after the child returns at 0x5f05a46
-    # and before deleting the current node at 0x5f05a52.
-    sibling = _field(node, "sibling", "tree node")
-    freed.append(_field(node, "name", "tree node"))
-    if not _is_null_qword(sibling):
-        release_tree(sibling, freed)
+    # Explicit stack instead of Python recursion: the recursive
+    # form died with RecursionError on a child (or sibling) chain
+    # a few hundred nodes deep, freeing only a prefix, while the
+    # host walk has no such depth bound. (node, expanded): an
+    # unexpanded node is validated and queues its free step under
+    # its child chain; the free step reads the sibling only then,
+    # preserving the pinned read order below.
+    stack = [(node, False)]
+    while stack:
+        current, expanded = stack.pop()
+        if _is_null_qword(current):
+            continue
+        if expanded:
+            # 0x5f05a49 reads +0x10 after the child returns at
+            # 0x5f05a46 and before deleting the current node at
+            # 0x5f05a52.
+            sibling = _field(current, "sibling", "tree node")
+            freed.append(_field(current, "name", "tree node"))
+            if not _is_null_qword(sibling):
+                stack.append((sibling, False))
+            continue
+        # Refuse deleted sibling/name slots before freeing
+        # anything, without reading them early (see
+        # _require_field).
+        _require_field(current, "sibling", "tree node")
+        _require_field(current, "name", "tree node")
+        child = _field(current, "child", "tree node")
+        stack.append((current, True))
+        if not _is_null_qword(child):
+            stack.append((child, False))
     return freed
 
 
@@ -467,7 +482,9 @@ class TombstoneCache:
         self.flag_b8 = 0
         self.index = []  # the +0xc0/+0xc8/+0xd0 vector (entry layout open)
         self.count_d8 = _count_before_unsorted(entries)
-        self.total_size_e0 = sum(size for _key, size in entries)
+        # 0x5f3758a / 0x5f376fb: 64-bit add into +0xe0, wrapping.
+        self.total_size_e0 = sum(
+            size for _key, size in entries) & _MASK64
         self.bound_08 = None  # populated by the iteration/finalize (open)
         self.bound_20 = None
         self.finalized = False

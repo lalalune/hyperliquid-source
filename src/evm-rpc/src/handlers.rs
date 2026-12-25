@@ -6,7 +6,7 @@
 //!
 //! Grounded directly in node #115 `.text` and `.rodata`:
 //! - `0x2e3cb60..0x2e3ed03` (`8,611 B`, `evm_rpc/src/method_router.rs`):
-//!   - `0x2e3da67`: `0x100000` (`1,048,576` B = 1 MiB) HTTP JSON-RPC request body limit.
+//!   - `0x2e3da67`: `0x100000` (`1,048,576` B = 1 MiB) limit of the replies of a batch.
 //!   - `0x616787`: `"Parse error"` (`-32700`), `0x616792`: `"Invalid request"` (`-32600`),
 //!     `0x453cf0`: `"Method not found"` (`-32601`), `0x6167a1`: `"Invalid params"` (`-32602`).
 //!   - `0x617e88` / `0x453040`: `Content-Type: application/json`.
@@ -60,8 +60,8 @@ use crate::method_router::{
     JSONRPC_METHOD_NOT_FOUND, JSONRPC_PARSE_ERROR, JSONRPC_SERVER_ERROR,
 };
 
-/// Maximum HTTP request body length enforced by `0x2e3da67` (`mov $0x100000, %esi` = 1 MiB).
-pub const EVM_RPC_MAX_BODY_BYTES: usize = 0x10_0000;
+/// Bytes a request body may have: `0x200000` (`0x2a5f03b`), as no code sets another limit.
+pub const EVM_RPC_MAX_BODY_BYTES: usize = 0x20_0000;
 
 /// Exact JSON-RPC 2.0 error strings observed in node #115 `.rodata`.
 pub const MSG_PARSE_ERROR: &str = "Parse error";
@@ -611,13 +611,14 @@ impl EvmRpcServer {
     }
 
     /// Process raw HTTP POST body bytes and return `(http_status_code, json_response_body)`.
-    /// Enforces the node #115 `0x100000` (1 MiB) body cap (`0x2e3da67`), JSON-RPC 2.0
-    /// single & batch semantics, and exact node #115 error envelopes.
+    /// Enforces the node #115 body cap `EVM_RPC_MAX_BODY_BYTES`, JSON-RPC 2.0
+    /// single & batch semantics, and exact node #115 error envelopes. The limit of the replies of a batch is only in
+    /// `hl-node`.
     pub fn handle_http_body(&mut self, body: &[u8]) -> (u16, String) {
         if body.len() > EVM_RPC_MAX_BODY_BYTES {
             return (
                 413,
-                error_envelope("null", JSONRPC_INVALID_REQUEST, "Request body too large"),
+                "Failed to buffer the request body: length limit exceeded".to_owned(),
             );
         }
         let Ok(text) = std::str::from_utf8(body) else {

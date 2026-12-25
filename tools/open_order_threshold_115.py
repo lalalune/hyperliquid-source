@@ -321,7 +321,7 @@ def decode_one(code, i, va):
         return done('movsxd', (gpr(reg | rr << 3, width), rm))
     if b in (0x69, 0x6b):
         reg, rm = modrm(width)
-        v = imm(4 if b == 0x69 else 1)
+        v = imm((2 if width == 16 else 4) if b == 0x69 else 1)
         return done('imul', (gpr(reg | rr << 3, width), rm, v))
     if 0x70 <= b <= 0x7f:
         rel = imm(1)[1]
@@ -397,7 +397,7 @@ def decode_one(code, i, va):
     if b == 0xf7:
         reg, rm = modrm(width)
         if reg == 0:
-            return done('test', (rm, imm(4)))
+            return done('test', (rm, imm(2 if width == 16 else 4)))
         if reg not in (2, 3, 4, 5):
             raise EvidenceError(f'{va:#x}: unlisted f7 /{reg}')
         return done({2: 'not', 3: 'neg', 4: 'mul', 5: 'imul1'}[reg], (rm,))

@@ -134,9 +134,9 @@ impl HotStuffVoteState {
     /// # Panics
     ///
     /// First-map entries processed during a commit must include their arrival time.
-    pub fn commit_and_vote<P: BlockProposerProvider>(
+    pub fn commit_and_vote<Q, P: BlockProposerProvider>(
         &mut self,
-        round_state: &mut RoundState,
+        round_state: &mut RoundState<Q>,
         active_validators: &impl VoteMembership,
         proposers: &P,
         now: PackedDateTime,
@@ -160,9 +160,9 @@ impl HotStuffVoteState {
         report
     }
 
-    fn commit_step<PE>(
+    fn commit_step<Q, PE>(
         &mut self,
-        round_state: &mut RoundState,
+        round_state: &mut RoundState<Q>,
         now: PackedDateTime,
         report: &mut CommitReport<PE>,
     ) -> CommitOutcome {

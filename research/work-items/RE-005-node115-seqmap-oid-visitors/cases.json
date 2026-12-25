@@ -1,0 +1,51 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "alt_state_decode_bin",
+   "all_units": 6
+  }
+ },
+ "auto_readme": {
+  "title": "action-wire: two readers of insertion-ordered maps with an order id as key",
+  "issues": "#3912 #3907",
+  "notes": "## What the functions do\n\nBoth are `visit_seq` of the visitor that reads an insertion-ordered map from a sequence of pairs and rejects a repeated key, here over serde's `SeqDeserializer` of copied bytes. rmp-serde takes that path when a byte string stands where a sequence is expected. Every element is then a single byte, which is not a pair, so the reader ends with the error of `visit_u8` or with an empty map.\n\n| Function | Map | Insert | Drop glue of the map |\n| --- | --- | --- | --- |\n| `0x4ed9090` | order id to the key of its order in the book | `0x4eeed90` | `0x4e4e6e0` |\n| `0x4edcf20` | order id to a 16-byte client id | `0x4ef3170` | `0x4e4d6a0` |\n\nUnlike their siblings with an address as key they do not read the thread-local random state: the hash of the order id needs no seed.\n\n## What decided the match\n\nRE-005-node115-seqmap-cautious-readers left both open, because its build hashes the key in the reader while the node hashes it inside `insert_full`. Two things together give the node's code:\n\n- The limit for the preallocation has the form of serde's private helper, with the test for an element of size zero.\n- Six codegen units for every crate of the harness. The visitor, `IndexMap::insert_full` and the reader of the pair then share a unit. The hash is part of `insert_full`, and the drop glue of the map stays a call: before linking it costs 345 for LLVM's inliner, whose limit is 250.\n\n## Build devices\n\n- The harness is the one of RE-008-alt-userdata-reader-p02 with the changed limit. Its other records are users of the shared readers.\n- The unit count is a property of this harness, not a finding about the node.\n\n## Limits\n\nEqual code does not identify the key and value types. The names come from the harness; the value sizes (8 and 16 bytes) and the calls are what the node shows. The siblings `0x4ee1950`, `0x4ed87c0`, `0x4ee08d0` and `0x4ee2410` are still open."
+ },
+ "bindings": {
+  "^_ZN9hashbrown3raw21RawTable\\$LT\\$T\\$C\\$A\\$GT\\$16with_capacity_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4efeeb0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.759(\\.llvm\\.\\d+)?$": "0x649d610",
+  "^_ZN66_\\$LT\\$rmp_serde\\.\\.decode\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$6custom17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x48921e0",
+  "^_ZN4core3ptr140drop_in_place\\$LT\\$indexmap\\.\\.map\\.\\.IndexMap\\$LT\\$alt_state_decode\\.\\.Oid\\$C\\$alt_state_decode\\.\\.book\\.\\.BookOrderKey\\$C\\$rustc_hash\\.\\.FxBuildHasher\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e4e6e0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_ZN4core3ptr61drop_in_place\\$LT\\$hashbrown\\.\\.table\\.\\.HashTable\\$LT\\$usize\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e51280",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN4core3ptr133drop_in_place\\$LT\\$indexmap\\.\\.map\\.\\.IndexMap\\$LT\\$alt_state_decode\\.\\.Oid\\$C\\$alt_state_decode\\.\\.exch\\.\\.Cloid\\$C\\$rustc_hash\\.\\.FxBuildHasher\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e4d6a0"
+ },
+ "cases": [
+  {
+   "address": "0x4ed9090",
+   "build": "main",
+   "symbol": "^_ZN175_\\$LT\\$\\$LT\\$alt_state_decode\\.\\.exch\\.\\.SeqMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$GT\\$\\.\\.deserialize\\.\\.Pairs\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "Order-id map reader over a byte sequence, order id to book key",
+   "bindings": {
+    "^_ZN10serde_core2de7Visitor8visit_u817h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5895950",
+    "^_ZN8indexmap3map25IndexMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$11insert_full17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4eeed90"
+   }
+  },
+  {
+   "address": "0x4edcf20",
+   "build": "main",
+   "symbol": "^_ZN175_\\$LT\\$\\$LT\\$alt_state_decode\\.\\.exch\\.\\.SeqMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$GT\\$\\.\\.deserialize\\.\\.Pairs\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "Order-id map reader over a byte sequence, order id to client id",
+   "bindings": {
+    "^_ZN10serde_core2de7Visitor8visit_u817h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5894fb0",
+    "^_ZN8indexmap3map25IndexMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$11insert_full17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4ef3170"
+   }
+  }
+ ]
+}

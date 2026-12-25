@@ -18,6 +18,17 @@ class MapProbeSymbols(unittest.TestCase):
         for bad in (b.replace(b'B8_', b'B9_'), b.replace(b'app', b'lib')):
             self.assertNotEqual(portable_packet(a), portable_packet(bad))
 
+    def test_mut_pointer_type(self):
+        # v0 type tag O is *mut T (P is *const T): a generic argument
+        # of that type must parse and compare portable across crate
+        # disambiguators, and stay distinct from the *const spelling.
+        a = b'"_RINvCs1_3foo3barOhE"'
+        b = b'"_RINvCs999_3foo3barOhE"'
+        self.assertEqual(portable_packet(a), portable_packet(b))
+        self.assertEqual(portable_packet(a), b'"_RINvC#3foo3barOhE"')
+        self.assertNotEqual(portable_packet(a),
+                            portable_packet(a.replace(b"Oh", b"Ph")))
+
     def test_fields_remain_exact(self):
         packet = b'{"symbol":"_RCsabc_3app","offset":37,"kind":2,"addend":-4}'
         for part in (b'37', b'2', b'-4', b'app'):

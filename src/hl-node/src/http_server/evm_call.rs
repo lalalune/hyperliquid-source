@@ -14,8 +14,8 @@
 //!   `RE-012-i11361-simulation-context`).
 //! - The state overrides are applied to that state before anything reads it (`0x2a2ffe0`,
 //!   `RE-012-i11361-state-overrides`).
-//! - Mode-13 intrinsic gas and EIP-7623 calldata floor (`evm::gas::{compute_mode13_gas,
-//!   admit_mode13_gas}`).
+//! - Mode-13 intrinsic gas (`evm::gas::{compute_mode13_gas, admit_mode13_gas}`). The EIP-7623 calldata
+//!   floor starts with Prague, and #115 runs Cancun (`RE-011-i3918-transaction-execution`).
 //! - The HyperEVM read precompiles read the state of the node (`engine::read_precompiles`,
 //!   `RE-012-i11361-simulation-reads`). A simulation that needs one without an answer here ends
 //!   with an error instead of a wrong result.
@@ -586,7 +586,7 @@ impl ParsedSimulation {
             prevrandao: [0u8; 32],
             chain_id,
             blob_base_fee: U256::ONE,
-            spec: HyperEvmSpecId::Prague,
+            spec: HyperEvmSpecId::NODE_115,
         };
         db.block_hashes =
             self.block_overrides.apply(&mut block).ok_or(RpcError::Unavailable(self.method))?;
@@ -662,7 +662,8 @@ impl ParsedSimulation {
         prep: &PreparedExecution<'_>,
         gas_limit: u64,
     ) -> Result<SimResult, RpcError> {
-        match admit_mode13_gas(prep.breakdown, gas_limit, false) {
+        let no_floor = prep.ctx.block.spec < HyperEvmSpecId::Prague;
+        match admit_mode13_gas(prep.breakdown, gas_limit, no_floor) {
             Mode13GasAdmission::Admitted => {}
             Mode13GasAdmission::InitialExceedsLimit | Mode13GasAdmission::FloorExceedsLimit => {
                 return Ok(SimResult::IntrinsicGasTooLow);
@@ -740,13 +741,13 @@ impl ParsedSimulation {
             return Err(RpcError::Unavailable(self.method));
         }
 
-        // As the block executor accounts it: EIP-3529 refund cap and EIP-7623 floor.
+        // As the block executor accounts it: EIP-3529 refund cap and, from Prague on, EIP-7623 floor.
         let spent = gas_limit - outcome.gas_left;
         let gas = ResultGas {
             spent,
             state_spent: 0,
             refunded: (machine.journal.refund().max(0) as u64).min(spent / 5),
-            floor: prep.breakdown.floor,
+            floor: if no_floor { 0 } else { prep.breakdown.floor },
         };
 
         // For contract creation (`to: null`), `Machine::create` stores deployed bytecode
