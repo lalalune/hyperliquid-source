@@ -308,6 +308,16 @@ def decode(image, va):
         rel = sx(imm(4), 32)
         kw.update(op='call' if op == 0xe8 else 'jmp')
         kw['target'] = va + i + rel
+    elif not two and op == 0xfe:
+        # FE /0,/1 is INC/DEC r/m8 (group 4); /2+ are not encodings.
+        # The operand is a byte whatever 66h/REX.W say, and without REX
+        # rm 4-7 is AH/CH/DH/BH, refused like the 88h form.
+        reg, rm, sub = modrm()
+        if sub > 1:
+            raise Reject('unsupported fe form at 0x%x' % va)
+        if not rex and rm[0] == 'reg' and rm[1] >= 4:
+            raise Reject('legacy high-byte register at 0x%x' % va)
+        kw.update(op='inc' if sub == 0 else 'dec', rm=rm, size=1)
     elif not two and op == 0xff:
         reg, rm, sub = modrm()
         if sub in (2, 4) and opsize16 and not w:

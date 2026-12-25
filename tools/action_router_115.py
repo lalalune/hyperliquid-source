@@ -442,6 +442,21 @@ class Emu:
             p += 4
             self.call((p + d) & M64, p)
             return
+        elif b == 0xfe:
+            # FE /0,/1 is INC/DEC r/m8 (group 4); /2+ are not encodings.
+            # A byte operand whatever REX.W says; CF is preserved (only
+            # ZF/PF of the modelled flags change).  Without REX, rm 4-7
+            # is AH/CH/DH/BH, refused like the 84h form.
+            p, reg, op = self.modrm(p, rex)
+            sub = reg & 7
+            if sub > 1:
+                raise EmuError('fe /%d' % sub)
+            if not rex and op[0] == 'r' and op[1] in (4, 5, 6, 7):
+                raise EmuError('high-byte register not modelled')
+            res = (self.get(op, 1) + (1 if sub == 0 else -1)) & 0xff
+            self.zf = res == 0
+            self.pf = bin(res).count("1") % 2 == 0
+            self.put(op, res, 1)
         elif b == 0xff:
             p, reg, op = self.modrm(p, rex)
             sub = reg & 7
