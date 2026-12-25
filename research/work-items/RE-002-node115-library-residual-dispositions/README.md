@@ -13,18 +13,18 @@ library code at all, whose is it, and why is it not matched?
 
 ## Result
 
-138 functions, 294,864 bytes, all with a row (from [offline.log](offline.log)):
+126 functions, 280,320 bytes, all with a row (from [offline.log](offline.log)):
 
 | Role | Functions | Bytes |
 |---|---:|---:|
-| library instance (core, alloc, std) | 41 | 50,328 |
+| library instance (core, alloc, std) | 31 | 39,171 |
 | drop glue | 3 | 2,104 |
 | vendored crate code | 14 | 19,431 |
-| first-party code that inlines library code | 70 | 211,722 |
+| first-party code that inlines library code | 68 | 208,335 |
 | undecided | 10 | 11,279 |
 
-First-party rows by proposed component (bytes): exchange 11 (74,391), evm 5 (30,022), evm-rpc 5 (20,069),
-action-dispatch 10 (19,847), info-api 7 (11,218), risk 5 (10,344), assets 2 (8,604), orderbook 6 (8,142), abci 4 (6,377),
+First-party rows by proposed component (bytes): exchange 11 (74,391), evm 5 (30,022), action-dispatch 10 (19,847),
+evm-rpc 4 (18,895), info-api 7 (11,218), assets 2 (8,604), orderbook 6 (8,142), risk 4 (8,131), abci 4 (6,377),
 bridge 1 (6,032), consensus 3 (4,383), node-runtime 3 (4,021), foundation 3 (3,779), dex-registry 3 (3,311),
 l1-shared 1 (909), storage 1 (273).
 
@@ -36,22 +36,22 @@ l1-shared 1 (909), storage 1 (273).
   dependency tag, and are not part of the core, alloc, std and compiler-builtins total.
 - **undecided**: the evidence does not separate node code from a library instance. The row names what would settle it.
 
-So 72% of the remaining bytes are inferred to be node code, not library code. compiler-builtins has no open function.
+So 74% of the remaining bytes are inferred to be node code, not library code. compiler-builtins has no open function.
 
 ## How far to trust it
 
-The first version had 199 rows at `e23637e7aa`. Others have since registered 49 of those functions, and
+The first version had 199 rows at `e23637e7aa`. Others have since registered 51 of those functions, and
 [holdout.tsv](holdout.tsv) compares the two:
 
 | Question | Agrees |
 |---|---:|
-| library or vendored code against node code (dependency tag or none) | 44 of 49 |
-| exact dependency tag | 40 of 49 |
-| component | 28 of 49 |
-| tag and component | 22 of 49 |
+| library or vendored code against node code (dependency tag or none) | 46 of 51 |
+| exact dependency tag | 42 of 51 |
+| component | 29 of 51 |
+| tag and component | 23 of 51 |
 
 So the kind is a usable lead, and the component is only a **proposal**: part of the difference is convention (shared
-collectors are registered under foundation, some drops and vector clones without a tag), but 5 first-party rows went to another
+collectors are registered under foundation, some drops and vector clones without a tag), but 6 first-party rows went to another
 component. A first-party row needs its own evidence before a window is registered under the component named here.
 
 ## Settled since by this lane
@@ -59,11 +59,14 @@ component. A first-party row needs its own evidence before a window is registere
 [RE-010-i11390-state-part-clones](../RE-010-i11390-state-part-clones/README.md) matches eight rows and removes them:
 `0x2456310` and `0x29f5860` (were undecided; node code of `orderbook`), `0x5b49e20` (`fees`), `0x4fb4830` and `0x57bbd90`
 (`consensus`), `0x565b440` and `0x2cd8720` (`risk`) and `0x2321d00` (a `Vec::clone`, now `foundation` like its registered
-sibling and not `dex-registry`). Its section "Open" says how close eight ring and vector clones are that still have a row here.
+sibling and not `dex-registry`).
+
+[RE-010-i11390-phantom-ring-clones](../RE-010-i11390-phantom-ring-clones/README.md) matches ten more rows, all ring and vector
+clones. Its section "Open" says how close `0x561c770`, `0x50f3e40` and `0x50f8760` are, which still have a row here.
 
 ## Files
 
-- [holdout.tsv](holdout.tsv): the 49 rows above, as written first and as registered later by others.
+- [holdout.tsv](holdout.tsv): the 51 rows above, as written first and as registered later by others.
 - [dispositions.tsv](dispositions.tsv): one row per function. `role`, `owner`, `dependency`, `basis` (kind of evidence:
   caller, callee, slot, location, string, shape of the body, or an earlier packet), `what`, `packet`,
   `packet_names_it` (no: the packet covers the caller or a sibling, not this address) and `open_because`.
@@ -80,7 +83,7 @@ sibling and not `dex-registry`). Its section "Open" says how close eight ring an
 - Callers are direct calls, jumps and calls through GOT slots. A function reached only through a vtable has a slot.
 - Byte counts quoted in `open_because` come from the packet in the row and were not rebuilt here.
 - The owner table is itself inferred. A sysroot function that it assigns to a component by mistake is not listed here.
-- The list is the open set at `86df0fe55b`. `verify.py --open` prints which rows were registered
+- The list is the open set at `1bc576b5bf`. `verify.py --open` prints which rows were registered
   since and fails if a library-owned function is open without a row.
 
 ## Reproduce

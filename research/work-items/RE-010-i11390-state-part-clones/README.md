@@ -93,15 +93,11 @@ are registered without a dependency tag. The last two are plain `Vec::clone` ins
 ## Open
 
 - The row types of the oracle maps listed above.
-- **Ring rows of the untriggered orders** `0x561ad60` (2,018 bytes) and `0x50f2fd0` (2,370): the clone of the row
-  (order id, untriggered order) inside a ring clone gives 2,017 and 2,370 bytes. One instruction differs in each: the node
-  compares the order tag as 8 bytes, the build as 4. LLVM shrinks that compare when the load has one use and a known range. About 40
-  shapes of the tag, the key and the enum did not change it. Not registered.
 - **Ring rows with two maps** `0x561c770` (537) and `0x50f3e40` (812): with each map in a one-field struct 537 and 810 bytes; the
   order of three stores differs in the first. Not registered.
-- `0x5b455a0` (441) and `0x23222c0` (410) clone the same 72-byte row, with and without the capacity check. Best build 0.83 similar.
-- `0x2515520`, `0x4509520` (344) and `0x4fd3ba0` (360) clone one 40-byte ring row; a row (16 bytes, (optional word, flag)) gives both
-  lengths (4 and 2 units), but loads the fields in another order.
+- The ring rows of the untriggered orders (`0x561ad60`, `0x50f2fd0`), the 72-byte rows (`0x5b455a0`, `0x23222c0`) and the 40-byte ring
+  rows (`0x2515520`, `0x4509520`, `0x4fd3ba0`) that were listed here are matched in
+  [RE-010-i11390-phantom-ring-clones](../RE-010-i11390-phantom-ring-clones/README.md).
 
 ## Reproduce
 
