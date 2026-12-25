@@ -32,7 +32,7 @@
       ".data",
       ".bss"
     ],
-    "binary_size_bytes": 21985192,
+    "binary_size_bytes": 22499144,
     "comment": [
       "rustc version 1.95.0 (59807616e 2026-04-14)",
       "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
@@ -337,17 +337,17 @@
   "lld_map_proof": {
     ".gcc_except_table": {
       "align": 4,
-      "first_input_object": "hl_node-dbe9aceb15703a3a.action_dispatch-0db6f851b4142497.action_dispatch.975c323e96d40e6e-cgu.00.rcgu.o.rcgu.o",
-      "first_input_section": ".gcc_except_table._ZN4core3ptr102drop_in_place$LT$$LP$action_dispatch..l1_vote..VoteKey$C$action_dispatch..l1_vote..TrackedVote$RP$$GT$17hb70a1f84fe636fd7E",
-      "size": "0x82c00",
-      "vma": "0x82218"
+      "first_input_object": "hl_node-fa97aaf067a3abd2.action_dispatch-da6e8f37b07ac4ed.action_dispatch.4e981aca0d8f9fb0-cgu.00.rcgu.o.rcgu.o",
+      "first_input_section": ".gcc_except_table._ZN4core3ptr102drop_in_place$LT$$LP$action_dispatch..l1_vote..VoteKey$C$action_dispatch..l1_vote..TrackedVote$RP$$GT$17hdee50e3bbe6e4eb0E",
+      "size": "0x85f2c",
+      "vma": "0x82f50"
     },
     ".rodata": {
       "align": 64,
-      "first_input_object": "hl_node-dbe9aceb15703a3a.action_dispatch-0db6f851b4142497.action_dispatch.975c323e96d40e6e-cgu.00.rcgu.o.rcgu.o",
-      "first_input_section": ".rodata._ZN4core3ptr54drop_in_place$LT$action_dispatch..l1_vote..VoteKey$GT$17he23fe6aae43059f4E.llvm.785431572078144911",
-      "size": "0x1b4700",
-      "vma": "0x104e40"
+      "first_input_object": "hl_node-fa97aaf067a3abd2.action_dispatch-da6e8f37b07ac4ed.action_dispatch.4e981aca0d8f9fb0-cgu.00.rcgu.o.rcgu.o",
+      "first_input_section": ".rodata._ZN4core3ptr54drop_in_place$LT$action_dispatch..l1_vote..VoteKey$GT$17h94fc4bd2157e78baE.llvm.11125647168832943376",
+      "size": "0x1b5f00",
+      "vma": "0x108e80"
     },
     "gcc_except_table_before_rodata": true
   },
@@ -460,7 +460,6 @@
     ]
   },
   "profile_release": {
-    "codegen-units": "16",
     "lto": "\"thin\"",
     "opt-level": "3",
     "overflow-checks": "true",

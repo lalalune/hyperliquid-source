@@ -493,6 +493,8 @@ class Machine:
                 return rip + p + 4 + (rel if self.cond(b2 & 15) else 0)
             if b2 in (0x10, 0x11, 0x28, 0x29):
                 reg, kind, loc, q = self.modrm(rip, p, rex, 0)
+                if b2 in (0x28, 0x29) and kind == 'mem' and self.ea(loc) % 16:
+                    raise Unsupported('movaps unaligned memory operand')
                 if b2 in (0x10, 0x28):
                     self.xmm[reg] = self.get_rm(kind, loc, 16) if kind == 'mem' else self.xmm[loc]
                 else:

@@ -11,6 +11,7 @@ HERE = ROOT / "research/work-items/RE-002-i3929-rust-core-drop-layouts"
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
 from elf_index import sections
+from packet_files import as_registered
 from fde_extents import fde_extents
 
 ELF = ROOT / "artifacts/node/115/hl-node"
@@ -27,7 +28,7 @@ class P03DropLayouts(unittest.TestCase):
         cls.bodies = {b["symbol"]: b for b in json.loads((HERE / "bodies.json").read_text())["bodies"]}
         cls.blob = (HERE / "bodies.bin").read_bytes()
         reg = load_registry(ROOT)
-        cls.reg = {w["id"]: w for w in reg["windows"]}
+        cls.reg = {w["id"]: w for w in as_registered(reg["windows"], HERE.name)}
         cls.pinned = reg["evidence_sha256"]
         cls.fdes = {f["start"]: f["end"] for f in fde_extents(cls.data)[1] if f["section"] == ".text"}
 

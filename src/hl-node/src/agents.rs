@@ -39,7 +39,7 @@ pub struct NamedAgent {
 }
 
 #[derive(Debug)]
-pub(crate) struct Agents(Tracker);
+pub(crate) struct Agents(pub(crate) Tracker);
 
 /// The rows of the tracker are maps, so their order means nothing.
 impl PartialEq for Agents {

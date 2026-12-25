@@ -5,6 +5,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-entry-drop"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 
 
 def load():
@@ -37,7 +39,7 @@ class EntryDropTests(unittest.TestCase):
 
     def test_registry(self):
         rel = PACKET.relative_to(ROOT).as_posix()
-        self.assertEqual(json.loads((ROOT / register.SHARD).read_text())["windows"], register.windows(rel))
+        self.assertEqual(as_registered(json.loads((ROOT / register.SHARD).read_text())["windows"], PACKET.name), register.windows(rel))
 
     def test_reject_changed_bytes(self):
         m = self.proof["model"]

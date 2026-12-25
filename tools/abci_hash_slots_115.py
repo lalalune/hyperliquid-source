@@ -132,7 +132,7 @@ def entry_table(data):
         if i + 2 > len(code):
             raise ValueError(f'truncated entry-table instruction at {lo + i:#x}')
         rex, op = code[i], code[i + 1]
-        if code[i:i + 5] == b'\x48\x89\x7c\x24\x10':    # mov [rsp+0x10], rdi
+        if code[i:i + 5] == b'\x48\x89\x7c\x24\x10' and 7 not in regs:    # mov [rsp+0x10], rdi
             if 0x10 in stores:
                 raise ValueError(f'duplicate entry-table store at {lo + i:#x}')
             stores[0x10] = ('array', None)
@@ -155,6 +155,8 @@ def entry_table(data):
         elif op == 0x8b and rm == 7 and mod in (1, 2):   # mov reg, [rdi+d8/d32]
             if i + (7 if mod == 2 else 4) > len(code):
                 raise ValueError(f'truncated entry-table instruction at {lo + i:#x}')
+            if 7 in regs:                                # rdi was overwritten, no longer the array
+                raise ValueError(f'entry-table load through a clobbered rdi at {lo + i:#x}')
             disp = struct.unpack_from('<i' if mod == 2 else '<b', code, i + 3)[0]
             regs[reg] = ('pointer', disp)
             i += 7 if mod == 2 else 4

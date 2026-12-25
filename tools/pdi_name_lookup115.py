@@ -578,6 +578,7 @@ def run_body(insns, fx, slot_roles):
         elif op == 'mulq':
             product = regs[RAX] * mem.u64(addr_of(a))
             regs[RAX] = product & M64
+            regs[RDX] = product >> 64
             flags['OF'] = flags['CF'] = int(product > M64)
         elif op in ('jo', 'jb', 'je', 'jne', 'jns', 'jmp'):
             taken = {'jo': flags['OF'], 'jb': flags['CF'], 'je': flags['ZF'],

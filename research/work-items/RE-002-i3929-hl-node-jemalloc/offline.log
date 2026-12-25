@@ -1,0 +1,123 @@
+# RE-002-i3929-hl-node-jemalloc offline log; rustc 1.95.0; capstone 5.0.7
+## verify.py --elf (c7da829c53 + this change, ThinLTO, strip none) --self-test
+#115 calloc    slot 0x64df598 -> 0x6355900 reads {'call': 56, 'load': 4}
+#115 malloc    slot 0x64df480 -> 0x6355830 reads {'call': 19402, 'jmp': 1, 'load': 271}
+#115 mallocx   slot 0x64df590 -> 0x63577f0 reads {'call': 282, 'jmp': 1}
+#115 rallocx   slot 0x64df580 -> 0x635a790 reads {'call': 45, 'jmp': 1}
+#115 realloc   slot 0x64df588 -> 0x635a7a0 reads {'call': 511, 'jmp': 1}
+#115 sdallocx  slot 0x64df4a0 -> 0x635de30 reads {'call': 98976, 'jmp': 17702, 'load': 8443}
+#115 jemalloc functions 1165 (675903 bytes)
+recorded build 627ee5ac582a18be: slots {'calloc': {'call': 49, 'load': 8}, 'malloc': {'call': 4181, 'jmp': 1, 'load': 70}, 'mallocx': {'call': 98, 'jmp': 1}, 'rallocx': {'call': 44, 'jmp': 1}, 'realloc': {'call': 98, 'jmp': 1}, 'sdallocx': {'call': 16110, 'jmp': 2161, 'load': 2526}}, 1165 jemalloc functions (675903 bytes) equal outside operands; 119 TLS fields rebased from -4264 to -3856
+this build 627ee5ac582a18be: slots {'calloc': {'call': 49, 'load': 8}, 'malloc': {'call': 4181, 'jmp': 1, 'load': 70}, 'mallocx': {'call': 98, 'jmp': 1}, 'rallocx': {'call': 44, 'jmp': 1}, 'realloc': {'call': 98, 'jmp': 1}, 'sdallocx': {'call': 16110, 'jmp': 2161, 'load': 2526}}, 1165 jemalloc functions (675903 bytes) equal outside operands; 119 TLS fields rebased from -4264 to -3856
+control slot redirected out of jemalloc: rejected (#115 slots name ['calloc', 'malloc', 'mallocx', 'rallocx', 'realloc'], tikv-jemallocator needs ['calloc', 'malloc', 'mallocx', 'rallocx', 'realloc', 'sdallocx'])
+control slot turned into an import: rejected (#115 slots name ['calloc', 'malloc', 'mallocx', 'rallocx', 'realloc'], tikv-jemallocator needs ['calloc', 'malloc', 'mallocx', 'rallocx', 'realloc', 'sdallocx'])
+control two slots exchanged for one function: rejected (#115 slots name ['calloc', 'malloc', 'mallocx', 'rallocx', 'realloc'], tikv-jemallocator needs ['calloc', 'malloc', 'mallocx', 'rallocx', 'realloc', 'sdallocx'])
+control build without the allocator: rejected (the build does not route the Rust allocator to _rjem_)
+control build with one jemalloc function missing: rejected (1164 of 1165 jemalloc functions)
+control build without _rjem_sdallocx: rejected (the build does not route the Rust allocator to _rjem_)
+control TLS field at the same place: accepted
+control TLS field one byte off: rejected
+## gained.py (6f79356643 ThinLTO) (the build above)
+equal outside operands: 158 names without, 330 with jemalloc; lost ['_ZN225_$LT$hl_node..http_server..block_overrides.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node..http_server..block_overrides..BlockOverrides$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN38node115_alt_trading_action_deserialize1_104_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..Action$GT$11deserializeE']
+gained 174 names, 95409 bytes; 153 read an allocator slot; 167 exist in the build without jemalloc
+   15524 B  #115 0x2b99100  _ZN219_$LT$node115_alt_trading_action_deserialize.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..Action$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytesE
+    3516 B  #115 0x2886700  _ZN253_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytesE
+    2932 B  #115 0x287a170  _ZN271_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3DeployAction$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytesE
+    2828 B  #115 0x287bf10  _ZN271_$LT$node115_alt_trading_action_deserialize..deploy..spot_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..spot_deploy..SpotDeployAction$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytesE
+    1923 B  #115 0x287d520  _ZN255_$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytesE
+    1510 B  #115 0x2748820  _ZN249_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..SubDeployerVariant$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytesE
+    1452 B  #115 0x23c8e90  _ZN302_$LT$node115_alt_trading_action_deserialize..payloads..send_to_evm_with_data.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..payloads..send_to_evm_with_data..SendToEvmWithDataAction$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytesE
+    1429 B  #115 0x21d2530  _ZN103_$LT$node115_alt_trading_action_deserialize..bytes..EvmBytes$u20$as$u20$serde_core..de..Deserialize$GT$11deserializeE
+    1415 B  #115 0x2864770  _ZN239_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventKind$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytesE
+    1176 B  #115 0x4803f00  _ZN214_$LT$node_runtime..gossip_config..file.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node_runtime..gossip_config..file..GossipConfigFile$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seqE
+    1171 B  #115 0x23c0ed0  _ZN272_$LT$node115_alt_trading_action_deserialize..payloads..send_asset.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..payloads..send_asset..SendAssetAction$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytesE
+    1154 B  #115 0x2ba3710  _ZN281_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarSubDeployerVariant$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytesE
+references correspond: 19 names without, 18 with jemalloc; lost ['_ZN225_$LT$hl_node..http_server..block_overrides.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node..http_server..block_overrides..BlockOverrides$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE']
+## DT_NEEDED: this build, then #115
+ 0x0000000000000001 (NEEDED)             Shared library: [libssl.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libcrypto.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libssl.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libcrypto.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+## packets that pin src/hl-node/src/main.rs or Cargo.lock: check.py, and cli.sh on the build above
+== approve-non-expiring-agent
+check.py rc 0
+1 dispatch entry, 56 instruction anchors, 7 data strings, 10 slots, 2 table entries and 8 FDE starts match; 92 changed bytes and 10 moved slots are each reported once
+== change-validator-profile
+check.py rc 0
+1 dispatch entry, 58 instruction anchors, 4 data strings, 3 locations, 11 slots, 2 table entries and 8 FDE starts match; 95 changed bytes and 11 moved slots are each reported once
+== send-slack-alert-default-write-panic
+check.py rc 0
+11 unwind rows from the unwraps to the executor are cleanup or none
+54 instruction anchors, 9 data records and 11 slots match; 63 changed bytes, 11 moved slots and 1 catching row are each reported once
+cli.sh rc 0
+$ find $H2 -type f
+$H2/hl/file_mod_time_tracker/crit_msg_ignore.json
+$H2/hl/tmp/fu_write_string_to_file_tmp/<generated name>
+== send-slack-alert-move-failure
+check.py rc 0
+62 instruction anchors, 11 data records and 9 slots match
+controls: 73 one-bit changes and 9 moved slots each reported once
+cli.sh rc 0
+$ find $H2 -type f | sort
+$H2/hl/file_mod_time_tracker/bug_alert_ack.json
+$H2/hl/file_mod_time_tracker/crit_msg_ignore.json
+== send-slack-alert
+check.py rc 0
+1 dispatch entry, 82 instruction anchors, 13 data strings, 1 locations, 8 slots, 0 table entries and 10 FDE starts match; 148 changed bytes and 8 moved slots are each reported once
+cli.sh rc 0
+exit=101 elapsed_ms=78
+$ find /tmp/$H3 -type f   # the staged file kept at the /tmp fallback of 0x1502f90
+find: ‘/tmp//tmp/tmp.cKflRruwOn’: No such file or directory
+== send-slack-alert-shlex-quoting
+check.py rc 0
+17 instruction anchors, 1 data record and 1 slot match; 3 exact FDEs; byte window node115-vendored-crates-storage-restore-copy-5c67050 covers the quoter (1284 bytes)
+controls: 18 one-bit changes, 2 mask-bit changes and 1 moved slot each reported once
+cli.sh rc 0
+$R/ok=home/hl/file_mod_time_tracker/bug_alert_ack.json
+$R/ok=home/hl/file_mod_time_tracker/crit_msg_ignore.json
+[][]
+## cargo test --offline --locked --no-fail-fast, empty CARGO_HOME, c7da829c53 + this change
+143 result lines, 1062 passed, 1 failed
+test slow_clients_keepalive_and_adversarial_framing_do_not_starve_healthy_traffic ... FAILED
+thread 'slow_clients_keepalive_and_adversarial_framing_do_not_starve_healthy_traffic' (3171004) panicked at tests/ops_resilience.rs:462:5:
+healthy burst starved by slow clients: 3.109950642s
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.31s
+## cargo test --offline --locked --no-fail-fast, empty CARGO_HOME, 40e8d27d29 + this change
+146 result lines, 1076 passed, 4 failed
+test http_server::spot_meta_tests::shutdown_does_not_wait_full_deadline_for_stalled_slowloris_client ... FAILED
+thread 'http_server::spot_meta_tests::shutdown_does_not_wait_full_deadline_for_stalled_slowloris_client' (3228556) panicked at src/http_server.rs:2370:9:
+test result: FAILED. 427 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 159.95s
+test loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer ... FAILED
+thread 'loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer' (3242170) panicked at tests/client_blocks_qc_sync.rs:1357:5:
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.54s
+test connection_cap_saturation_503_and_permit_recovery_across_all_exit_paths ... FAILED
+test slow_clients_keepalive_and_adversarial_framing_do_not_starve_healthy_traffic ... FAILED
+thread 'connection_cap_saturation_503_and_permit_recovery_across_all_exit_paths' (3290901) panicked at tests/ops_resilience.rs:116:5:
+thread 'slow_clients_keepalive_and_adversarial_framing_do_not_starve_healthy_traffic' (3290907) panicked at tests/ops_resilience.rs:462:5:
+healthy burst starved by slow clients: 5.115913608s
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.44s
+## cargo test --offline --locked --no-fail-fast, empty CARGO_HOME, b2feeec38f + this change
+159 result lines, 1175 passed, 1 failed
+test signed_native_snapshot_verifies_gap_then_checks_an_explicit_nonzero_tip ... FAILED
+thread 'signed_native_snapshot_verifies_gap_then_checks_an_explicit_nonzero_tip' (3881194) panicked at tests/verify_gossip.rs:544:46:
+called `Result::unwrap()` on an `Err` value: Os { code: 98, kind: AddrInUse, message: "Address already in use" }
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.44s
+## verify_gossip alone, --test-threads=1, three runs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.08s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.76s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.12s
+## cli.sh of four packets, 6f79356643 build against the jemalloc build, times and temporary names masked: diff
+send-slack-alert-default-write-panic: 26 lines, 0 different
+send-slack-alert-move-failure: 22 lines, 0 different
+send-slack-alert: 35 lines, 0 different
+send-slack-alert-shlex-quoting: 21 lines, 0 different

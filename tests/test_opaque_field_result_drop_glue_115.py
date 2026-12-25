@@ -1,11 +1,14 @@
 """Recheck the node #115 opaque-field result drop-glue windows against the captured bytes."""
 import hashlib
 import importlib.util
+import sys
 from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research/work-items/RE-002-node115-opaque-field-result-drop-glue"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 spec = importlib.util.spec_from_file_location("dropglue_opaque_match", HERE / "match.py")
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
@@ -23,7 +26,7 @@ class DropGlue(unittest.TestCase):
 
     def test_registered(self):
         for i, r in enumerate(self.doc["records"]):
-            w = self.t.win[r["start"]]
+            w, = as_registered([self.t.win[r["start"]]], HERE.name)
             self.assertEqual((w["end"], w["target_body_sha256"], w["dependency"]), (r["end"], r["target_body_sha256"], "rust-core"))
             self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
 

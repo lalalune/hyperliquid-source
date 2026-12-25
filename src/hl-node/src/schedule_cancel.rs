@@ -48,6 +48,10 @@ pub(crate) fn decode(input: &mut &[u8]) -> Result<Tracker, String> {
     Ok(tracker)
 }
 
+pub(crate) fn moment(time_ms: u64) -> Option<Moment> {
+    Moment::from_unix_millis(time_ms)
+}
+
 /// Set the time, or remove it. An error is a #115 tag.
 pub(crate) fn request(
     tracker: &mut Tracker,

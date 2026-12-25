@@ -180,7 +180,7 @@ DESCRIPTOR_RELOCS = {0x64950f0: 0x4747850, 0x64950f8: 0x450150,
 
 def read(data, va, n):
     for s in sections(data):
-        if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
+        if s['type'] != 8 and (s['flags'] & 2) and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
             if off + n > s['offset'] + s['size']:
                 break
