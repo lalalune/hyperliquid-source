@@ -7,7 +7,7 @@
   },
   "registry_basis": {
     "loader": "tools/byte_progress.load_registry (index inline windows + listed shards)",
-    "windows_loaded": 133959,
+    "windows_loaded": 133963,
     "match_rule": "every byte of the Location-referencing FDE [fde_start, fde_end) is covered by node115 registry windows"
   },
   "provenance_zforks": [
@@ -28,11 +28,11 @@
     "open_forks_count": 0,
     "open_forks": [],
     "location_fdes_total": 382,
-    "location_fdes_matched": 373,
+    "location_fdes_matched": 376,
     "location_fdes_raw_equal": 111,
-    "location_fdes_relocation_qualified": 262,
+    "location_fdes_relocation_qualified": 265,
     "location_fdes_bytes_total": 611166,
-    "location_fdes_bytes_matched": 514543,
+    "location_fdes_bytes_matched": 539455,
     "rr02_status": "open",
     "rr05_fork_license_compliance": "permissive_8_of_8"
   },
@@ -115,51 +115,16 @@
       "location_struct_count": 651,
       "unique_file_line_col_count": 274,
       "location_fdes_total": 247,
-      "location_fdes_matched": 238,
+      "location_fdes_matched": 241,
       "location_fdes_raw_equal": 0,
-      "location_fdes_relocation_qualified": 238,
+      "location_fdes_relocation_qualified": 241,
       "location_fdes_bytes_total": 503606,
-      "location_fdes_bytes_matched": 406983,
+      "location_fdes_bytes_matched": 431895,
       "line_shift_summary": "199/274 exact matches; client/client.rs +1; connect/http.rs +10@280, +11@364, +42@576..712 (+31 inserted lines)",
       "recovered_patch_summary": "Adds per-URL SocketAddr override matching (`panic!(\"two matching urls {} {} {}\")` at http.rs:494:21) and single-address connection filter (`\"hyper-fork only trying {} on {}\\n\"` at http.rs:558:85, replacing DNS SocketAddrs with 1-element 32B Vec<SocketAddr>).",
-      "location_fdes_bytes_unmatched": 96623,
-      "unmatched_location_fdes_count": 9,
+      "location_fdes_bytes_unmatched": 71711,
+      "unmatched_location_fdes_count": 6,
       "unmatched_location_fdes": [
-        {
-          "fde_start": "0x14ddb10",
-          "fde_end": "0x14e1e42",
-          "size": 17202,
-          "covered_bytes": 0,
-          "locations": [
-            "src/body/body.rs:547:73",
-            "src/proto/h1/conn.rs:188:9",
-            "src/proto/h1/conn.rs:217:9",
-            "src/proto/h1/conn.rs:240:17"
-          ]
-        },
-        {
-          "fde_start": "0x1723760",
-          "fde_end": "0x1724012",
-          "size": 2226,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/pool.rs:450:32",
-            "src/client/pool.rs:755:21",
-            "src/client/pool.rs:764:21"
-          ]
-        },
-        {
-          "fde_start": "0x173be30",
-          "fde_end": "0x173d39c",
-          "size": 5484,
-          "covered_bytes": 0,
-          "locations": [
-            "src/common/exec.rs:46:21",
-            "src/proto/h2/client.rs:222:25",
-            "src/proto/h2/client.rs:234:25",
-            "src/proto/h2/client.rs:254:29"
-          ]
-        },
         {
           "fde_start": "0x2a9a390",
           "fde_end": "0x2a9a9d0",
