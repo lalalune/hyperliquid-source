@@ -1241,8 +1241,8 @@ fn evm_result(
                 eng.evm_head(),
                 |hash| eng.evm_block_number_by_hash(hash),
             )?;
-            // #115 also charges spans of 10 or more to a per-client range limiter
-            // (`0x2502740`); its budget is not reconstructed, so no charge is refused here.
+            // #115 also charges spans of 10 or more to the client (`0x2502740`), but that
+            // charge always returns 0, so nothing is refused here.
             let _permit = if query.needs_permit {
                 let outcome = state
                     .evm_limiter
