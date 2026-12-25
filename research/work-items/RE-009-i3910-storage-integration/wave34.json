@@ -1,0 +1,151 @@
+[
+  {
+    "address": "0x2102f0",
+    "size": 33,
+    "sha256": "411d3b460c73a684885e62cc990aaa6e7eb21dfa25a0b85c0e9399e845fe17e5",
+    "slots": 0,
+    "corroboration": {
+      "address": 2163440,
+      "boundary_basis": "One complete semantic LSDA, including any action chains and terminated specifications for the full Storage function at 0x2327e80. All proposed entries erased together in two independent controls.",
+      "component": "storage",
+      "dependency": "rust-alloc",
+      "evidence": "research/work-items/RE-009-i3910-unwind-tail/records.json",
+      "id": "node115-storage-3910-unwind-tail-lsda-2102f0",
+      "label": "LSDA for node115-storage-archive-cleanup-2327e80 (0x2327e80)",
+      "section": ".gcc_except_table",
+      "size": 33,
+      "source": {
+        "body_sha256": "411d3b460c73a684885e62cc990aaa6e7eb21dfa25a0b85c0e9399e845fe17e5",
+        "encoding": "binary",
+        "length": 33,
+        "offset": 275,
+        "path": "research/work-items/RE-009-i3910-unwind-tail/layout.bin"
+      },
+      "source_kind": "Rust compiler unwind records placed by ordered intervals and disjoint outside bytes",
+      "target": "node115",
+      "target_body_sha256": "411d3b460c73a684885e62cc990aaa6e7eb21dfa25a0b85c0e9399e845fe17e5"
+    },
+    "kept": "node115-unwind-w4-lsda-2102f0",
+    "kept_offset": 0,
+    "kept_size": 33
+  },
+  {
+    "address": "0x602780",
+    "size": 17,
+    "sha256": "8ee0242a5703ac683bb7074139a18ed60d79a2729eadfa7a7ee594a7856bbedf",
+    "slots": 0,
+    "corroboration": {
+      "id": "node115-storage-point-data-602780",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive task name for 0x2a191e0",
+      "address": 6301568,
+      "size": 17,
+      "section": ".rodata",
+      "target_body_sha256": "8ee0242a5703ac683bb7074139a18ed60d79a2729eadfa7a7ee594a7856bbedf",
+      "evidence": "research/work-items/RE-009-i3910-point-placement/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-point-placement/constants.hex",
+        "encoding": "hex",
+        "offset": 44,
+        "length": 17,
+        "body_sha256": "8ee0242a5703ac683bb7074139a18ed60d79a2729eadfa7a7ee594a7856bbedf"
+      },
+      "source_kind": "Rust compiler object with placed references",
+      "boundary_basis": "Complete compiler data record with disjoint consumers or unwind references checked in the point-placement replay"
+    },
+    "kept": "node115-storage-small-602780",
+    "kept_offset": 0,
+    "kept_size": 17
+  },
+  {
+    "address": "0x7d2284",
+    "size": 20,
+    "sha256": "759a14552af02176fe95154b5a9a26129520dc87b950676db3db42f0d9f669cb",
+    "slots": 0,
+    "corroboration": {
+      "address": 8200836,
+      "boundary_basis": "Whole .rodata input section and Rust str length from a 16-byte descriptor",
+      "component": "storage",
+      "evidence": "research/work-items/RE-009-i3910-fp-paths/records.json",
+      "id": "node115-storage-fp-path-7d2284",
+      "label": "Restore checkpoint height file name",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 20,
+      "source": {
+        "body_sha256": "759a14552af02176fe95154b5a9a26129520dc87b950676db3db42f0d9f669cb",
+        "encoding": "binary",
+        "length": 20,
+        "offset": 167,
+        "path": "research/work-items/RE-009-i3910-fp-paths/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 Linux x86-64 object selected by Rust data relocation",
+      "target": "node115",
+      "target_body_sha256": "759a14552af02176fe95154b5a9a26129520dc87b950676db3db42f0d9f669cb"
+    },
+    "kept": "node115-storage-small-7d2284",
+    "kept_offset": 0,
+    "kept_size": 20
+  },
+  {
+    "address": "0xbc23b4",
+    "size": 8,
+    "sha256": "a11bc26bed5e71d4cc1deb9fc6c523365831be00c4f68aa53cc54ac44258bd85",
+    "slots": 0,
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-bc23b4",
+      "address": 12329908,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-storage-archive-cleanup-2327e80 (0x2327e80)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 5800,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "a11bc26bed5e71d4cc1deb9fc6c523365831be00c4f68aa53cc54ac44258bd85"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x2327e80. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "a11bc26bed5e71d4cc1deb9fc6c523365831be00c4f68aa53cc54ac44258bd85",
+      "dependency": "rust-alloc"
+    },
+    "kept": "node115-elf-layout-w6-hdr-bc23b4",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0x10f86d0",
+    "size": 64,
+    "sha256": "fb991b72eabe6d71407ccf99947af4a1d983f88ab1fc27b8adc5bf4575ec2a5a",
+    "slots": 0,
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-10f86d0",
+      "address": 17794768,
+      "section": ".eh_frame",
+      "size": 64,
+      "label": "FDE for node115-storage-archive-cleanup-2327e80 (0x2327e80)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 10028,
+        "length": 64,
+        "encoding": "binary",
+        "body_sha256": "fb991b72eabe6d71407ccf99947af4a1d983f88ab1fc27b8adc5bf4575ec2a5a"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x2327e80. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "fb991b72eabe6d71407ccf99947af4a1d983f88ab1fc27b8adc5bf4575ec2a5a",
+      "dependency": "rust-alloc"
+    },
+    "kept": "node115-unwind-w4-fde-10f86d0",
+    "kept_offset": 0,
+    "kept_size": 64
+  }
+]

@@ -1,0 +1,19 @@
+Boat 08, static ELF replay on one CPU
+Linux x86_64
+Python 3.12.3 Capstone 5.0.7
+09e5ea86963e2474e9aab0164bd7b284ec776779a9e49b509e69540b03256b99  research/work-items/RE-009-i3910-traits35/verify.py
+6d7633060aeae213ca8373b44bc2466d8c4e40486811da3e6b6e455f0f1b7265  research/work-items/RE-009-i3910-traits35/records.json
+taskset -c <one permitted CPU> nice -n 17 python3 -B research/work-items/RE-009-i3910-traits35/verify.py
+ELF a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"bounded": 2, "constructor_targets": 36, "controls": 10, "copies": 12, "debug_uses": 11, "descriptors": 59, "error_tables": 5, "excluded": 8, "fdes": 199, "global_open": 10, "intervals": 117, "previous_storage_cleanups": 6, "sites": 10, "stage_drops": 16, "visitor_targets": 44}
+0x26e1660 0x26e16fa bounded 44 trait_method
+0x26e1660 0x26e1720 bounded 36 trait_method
+0x2a978d0 0x2a97a5e excluded 0 error_drop
+0x38f5e80 0x38f5e86 excluded 0 error_drop
+0x3d56240 0x3d5628f excluded 0 error_drop
+0x3d57b50 0x3d57b7e excluded 0 error_drop
+0x3d87230 0x3d87266 excluded 0 error_drop
+0x3da4c20 0x3da4c49 excluded 0 error_drop
+0x44e0800 0x44e0806 excluded 0 error_drop
+0x4e507a0 0x4e507a6 excluded 0 error_drop
+PASS records.json 6d7633060aeae213ca8373b44bc2466d8c4e40486811da3e6b6e455f0f1b7265

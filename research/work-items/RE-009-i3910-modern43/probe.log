@@ -1,0 +1,38 @@
+Zstandard 1.5.6
+Zstandard 1.6.0
+DIFF sentinel 192 21 0328b52ffdc000ffffffffffffffff19000078797a (3, '78797a') None
+DIFF sentinel 224 20 0328b52ffde0ffffffffffffffff19000078797a (3, '78797a') None
+DIFF block_limit (0, 1025) 1036 810828b52ffd00000920005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a (1025, '5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a') None
+DIFF block_limit (0, 131071) 131083 ffff0728b52ffd0000f9ff0f5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a (131071, '5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a') None
+DIFF block_limit (0, 131072) 131084 80800828b52ffd00000100105a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a (131072, '5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a') None
+DIFF block_limit (0, 131073) 131085 81800828b52ffd00000900105a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a (131073, '5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a') None
+DIFF block_limit (0, 524288) 524300 80802028b52ffd00000100405a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a (524288, '5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a') None
+DIFF block_limit (1, 1025) 12 810828b52ffd00000b20005a (1025, '5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a') None
+library differences Counter({'block_limit': 10})
+bad_block 3
+block_limit 18
+capacity_sentinel 6
+case_codec-error 16
+case_limit 2
+case_ok 15
+case_prefix-error 3
+descriptor 256
+dictionary_missing 12
+generated 320
+legacy_excluded 14
+malformed_seq 7
+nonzero_id 3
+offset 14
+repeat_offset 1
+repeat_table 3
+sentinel 2
+seq_count 10
+short 310
+skip 16
+sst 12
+sst_limit 12
+tree 10
+tree_missing 10
+window 256
+count 1331 differences 12 transcript SHA256 276122356a1345f50facb203ed316a96f6ee489b836c66aa6bdcefc99ddb073a
+differences by group Counter({'block_limit': 10, 'sentinel': 2})

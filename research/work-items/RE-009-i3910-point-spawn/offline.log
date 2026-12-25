@@ -1,0 +1,26 @@
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records.json 69d0e6ca76e10405d03ade88e3abe6f8dea6abe8f64bd416ca5ddaacac95e8db
+code.bin e1e9e529025bf1522289d086dc4bcb07b256f88c3d0467d60f6f95b26dbe76cb
+table.bin 27f2c4570fab34b3833797df51de1bad3e70715944769045b318d95a55639744
+disassembly.log a4980e1941325b3f41fec4e7f76776c74bdfde3666c52ce489cf015929879a65
+storage-point-spawn.json 41b4021eccb84bfda5394a53654f61111ebb3162c0ba0363279a4fe6429902aa
+start end size raw unmasked fields placed FDE CIE LSDA sites
+0x2b3ddb0 0x2b3e09b 747 663 663 21 747 0x1182bec 0x103d604 0x2661fc 12
+0x2ab7290 0x2ab7361 209 171 169 10 209 0x1177b84 0x103d604 0x25aa24 8
+0x6449510 raw 80/80, RELATIVE 7/7, offsets 1056 32 48
+callback target size object-size role
+0x2b2be60 1681 5 poll
+0x2b2d620 21 21 schedule
+0x2b2cf40 68 68 dealloc
+0x2b16f30 375 5 try_read_output
+0x2b1cbc0 674 5 drop_join_handle_slow
+0x2b182b0 128 58 drop_abort_handle
+0x2b2ea10 200 5 shutdown
+helper 0x2ac5080 50 50
+helper 0x2ab55b0 43 43
+helper 0x2ab0780 209 173
+helper 0x2ab3c40 236 205
+helper 0x2ab8fe0 111 111
+PASS two builds, caller, point lookup, handle Arc ordering, deallocator, FDE and LSDA
+PASS 956 one-bit mutations, 31 omitted and 31 shifted fields, crossed table/Cell/Stage
+PASS 7 shifted callbacks, 3 task offsets, 8 CGUs +657 mov vs lea and exception site 8

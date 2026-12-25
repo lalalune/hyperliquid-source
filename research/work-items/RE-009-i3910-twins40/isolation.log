@@ -1,0 +1,25 @@
+research/work-items/RE-009-i3910-twins40/compiler.json
+research/work-items/RE-009-i3910-twins40/display.json
+research/work-items/RE-009-i3910-twins40/inputs.py
+research/work-items/RE-009-i3910-twins40/predict.py
+research/work-items/RE-009-i3910-twins40/verify.py
+tools/byte_progress.py
+tools/elf_index.py
+tools/fde_extents.py
+tools/reproduce.py
+tools/unwind_compare_115.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 Capstone 5.0.7
+EXPORT compiler.json 2459d7df8ae72882296ae57543251bfad33dd394472f8fec57efe7b6aadaf988
+PASS 13 complete functions withheld 0x0 0a76852bda620278d7d0d0f2b649fc949daf51b84a39946939a5d5f13b2472e4
+PASS 13 complete functions withheld 0xcc 0a76852bda620278d7d0d0f2b649fc949daf51b84a39946939a5d5f13b2472e4
+REJECT missing static entry - bytes clone entry
+REJECT broken bracketing pair - bracketing error tables has 2 candidates
+REJECT wrong TypeId - anyhow local spacing and TypeId disagree
+REJECT wrong checkpoint constructor unwind - partial construction unwind
+REJECT inconsistent cleanup edges - external agreement has 2 candidates
+REJECT wrong archive cleanup - drop counterparts
+REJECT wrong GOT vote - vote 38ec5b0+24 has 2 candidates
+REJECT one wrong byte in switch - complete envelope table has 0 candidates
+REJECT one wrong byte in display - unique Display literal
+EXPORT prediction.json 0a76852bda620278d7d0d0f2b649fc949daf51b84a39946939a5d5f13b2472e4
+PASS isolated predictions without previous rows or comparisons

@@ -1,0 +1,40 @@
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Cllvm-args=-threads=1 -L dependency=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps --extern base64=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libbase64-687f7f4cd108e89e.rlib --extern rmp_serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/librmp_serde-4f41994e102cb864.rlib --extern serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libserde-22530cfd6917047a.rlib --crate-name archive_lookup --crate-type lib --emit=obj --out-dir library retained.rs
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Cllvm-args=-threads=1 -L dependency=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps --extern base64=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libbase64-687f7f4cd108e89e.rlib --extern rmp_serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/librmp_serde-4f41994e102cb864.rlib --extern serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libserde-22530cfd6917047a.rlib --crate-name archive_lookup --crate-type rlib -Cembed-bitcode=yes -o /home/user/storage-1223/lookup38/again/linked/libarchive_lookup.rlib retained.rs
++ set -x
++ sha256sum retained.rs entry.rs /home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libtikv_jemallocator-3177f1b84e8179aa.rlib
+13996b9babd88fee61e7294e04d2fd536f2b1639d9faa6bc9d287f995b45a8eb  retained.rs
+a9eb7df6cb1fffeca3a9878a037375d70d58da309f79e0c178d3f57fcfcd72e9  entry.rs
+951328b4537e7f2bf7e91c679ba5f067cfd541fe50e28d1e4d456976b03c3bc6  /home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libtikv_jemallocator-3177f1b84e8179aa.rlib
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Cllvm-args=-threads=1 -L dependency=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps --extern base64=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libbase64-687f7f4cd108e89e.rlib --extern rmp_serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/librmp_serde-4f41994e102cb864.rlib --extern serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libserde-22530cfd6917047a.rlib --crate-name root --crate-type bin -Clto=thin -Cembed-bitcode=yes --extern archive_lookup=/home/user/storage-1223/lookup38/again/linked/libarchive_lookup.rlib --extern tikv_jemallocator=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libtikv_jemallocator-3177f1b84e8179aa.rlib -Clinker-flavor=gcc -Clinker=/home/user/storage-1223/lookup38/again/linked/link.sh -Clink-arg=-fuse-ld=lld -Cstrip=debuginfo -Clink-arg=-Wl,--threads=1 -Clink-arg=-Wl,--emit-relocs entry.rs -o probe
++ sha256sum probe
+2be2e5f9c1f0bdce072b2b860d669bf0da8ce83125a6038c7159cdee20c5b6c9  probe
++ sha256sum linked/probe again/linked/probe
+2be2e5f9c1f0bdce072b2b860d669bf0da8ce83125a6038c7159cdee20c5b6c9  linked/probe
+2be2e5f9c1f0bdce072b2b860d669bf0da8ce83125a6038c7159cdee20c5b6c9  again/linked/probe
++ cmp linked/probe again/linked/probe
++ for dir in library objects
++ find linked/library -name '*.o' -print0
++ sort -z
++ xargs -0 sha256sum
++ sha256sum
+f0f127a636776abab79f6a69e1855e390b1817320a7f5ddda343359874ddaed9  -
++ cd again
++ find linked/library -name '*.o' -print0
++ sort -z
++ xargs -0 sha256sum
++ sha256sum
+f0f127a636776abab79f6a69e1855e390b1817320a7f5ddda343359874ddaed9  -
++ for dir in library objects
++ find linked/objects -name '*.o' -print0
++ sort -z
++ xargs -0 sha256sum
++ sha256sum
+ba941b3a6c95a71bcf6c805913fd3c0f9f2453362fe78a0c56a9cad9670d38c7  -
++ cd again
++ find linked/objects -name '*.o' -print0
++ sort -z
++ xargs -0 sha256sum
++ sha256sum
+ba941b3a6c95a71bcf6c805913fd3c0f9f2453362fe78a0c56a9cad9670d38c7  -
++ echo PASS
+PASS

@@ -12,13 +12,13 @@
       "source_kind": "Rust 1.95.0 hybrid L1Map<User, Frac> collect_seq via vendored rmp-serde 1.3.0",
       "boundary_basis": "Complete .eh_frame .text FDE [0x413c740, 0x413ccd5) vs post-ThinLTO STT_FUNC; 0 non-relocation diffs across 1,345 fixed bytes outside 21 bound ELF relocations",
       "source": {
-        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 397849,
+        "offset": 312609,
         "length": 1429,
-        "body_sha256": "c0ba5fa90389bb90047323c490bebc3fe7e98fe4d4cba494e8461d680f807fcf"
+        "body_sha256": "6aeec66a3188a46ff3bf36ef2f32ea3c54d4b8f6e6a71667421140bb7489db58"
       },
-      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-agy-fees-extra-dest-fractions-413c740",
         "component": "fees",
@@ -30,48 +30,21 @@
         "source_kind": "Rust 1.95.0 hybrid L1Map<User, Frac> collect_seq via vendored rmp-serde 1.3.0",
         "boundary_basis": "Complete .eh_frame .text FDE [0x413c740, 0x413ccd5) vs post-ThinLTO STT_FUNC; 0 non-relocation diffs across 1,345 fixed bytes outside 21 bound ELF relocations",
         "source": {
-          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+          "path": "research/work-items/RE-004-node115-agy-fees-extra-dest-fractions-413c740/bodies.bin",
           "encoding": "binary",
-          "offset": 312609,
+          "offset": 0,
           "length": 1429,
-          "body_sha256": "6aeec66a3188a46ff3bf36ef2f32ea3c54d4b8f6e6a71667421140bb7489db58"
+          "body_sha256": "e82caf374e3e1751059ff024dd7f2997212388ad7ebfe8b0273df8c68d0a2357"
         },
-        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
-        "prior_candidate": {
-          "id": "node115-agy-fees-extra-dest-fractions-413c740",
-          "component": "fees",
-          "target": "node115",
-          "label": "FeeTracker extra_destination_fractions sequence (0x413c740)",
-          "start": 68405056,
-          "end": 68406485,
-          "target_body_sha256": "6aeec66a3188a46ff3bf36ef2f32ea3c54d4b8f6e6a71667421140bb7489db58",
-          "source_kind": "Rust 1.95.0 hybrid L1Map<User, Frac> collect_seq via vendored rmp-serde 1.3.0",
-          "boundary_basis": "Complete .eh_frame .text FDE [0x413c740, 0x413ccd5) vs post-ThinLTO STT_FUNC; 0 non-relocation diffs across 1,345 fixed bytes outside 21 bound ELF relocations",
-          "source": {
-            "path": "research/work-items/RE-004-node115-agy-fees-extra-dest-fractions-413c740/bodies.bin",
-            "encoding": "binary",
-            "offset": 0,
-            "length": 1429,
-            "body_sha256": "e82caf374e3e1751059ff024dd7f2997212388ad7ebfe8b0273df8c68d0a2357"
-          },
-          "evidence": "research/work-items/RE-004-node115-agy-fees-extra-dest-fractions-413c740/records.json",
-          "relocations": {
-            "path": "research/work-items/RE-004-node115-agy-fees-extra-dest-fractions-413c740/records.json",
-            "pointer": [
-              "records",
-              0,
-              "relocations"
-            ]
-          }
+        "evidence": "research/work-items/RE-004-node115-agy-fees-extra-dest-fractions-413c740/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-004-node115-agy-fees-extra-dest-fractions-413c740/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          165,
-          "relocations"
-        ]
       }
     }
   ]

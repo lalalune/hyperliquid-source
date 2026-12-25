@@ -1,0 +1,50 @@
++ sha256sum ../base/artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../base/artifacts/node/115/hl-node
++ bash out/research/work-items/RE-009-i3910-db-markers/build.sh ../base clean2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ python3 -OB out/research/work-items/RE-009-i3910-db-markers/objects.py clean2
++ sha256sum clean1.json clean2.json
+526d820dab0f77cd72c954ac4c57b635c0d033bef35e9add748de753886d0522  clean1.json
+526d820dab0f77cd72c954ac4c57b635c0d033bef35e9add748de753886d0522  clean2.json
++ cmp clean1.json clean2.json
++ python3 -OB out/research/work-items/RE-009-i3910-db-markers/verify.py --root ../base --build clean2
+3.12.3 pyelftools 0.33 capstone 5.0.7
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 disjoint anchors 32
+predicted text e9d8e6ad0833ee1d023668a383bed98965d28ce3330a0bbbfc6c1db84bb4a99a before comparison
+0x1692ca0 hub n 841 raw 692 prior 692 placed 841 masked [] candidate 841 CFI 84 LSDA 80
+0x16940b0 reader n 297 raw 243 prior 243 placed 297 masked [] candidate 297 CFI 48 LSDA 0
+0x1696b10 marker n 128 raw 107 prior 107 placed 128 masked [] candidate 128 CFI 60 LSDA 16
+0x1696db0 shard n 78 raw 54 prior 54 placed 78 masked [] candidate 78 CFI 20 LSDA 0
+0x1698c00 create n 264 raw 220 prior 220 placed 264 masked [] candidate 264 CFI 56 LSDA 20
+0x25eaba0 rmp n 326 raw 291 prior 291 placed 315 masked ['0x4c', '0x96', '0xfc'] candidate 326 CFI 68 LSDA 0
+0x3d525a0 rmp n 326 raw 292 prior 292 placed 316 masked ['0x4c', '0x96', '0xfc'] candidate 326 CFI 68 LSDA 0
+0x57d0ec0 rmp n 326 raw 291 prior 291 placed 314 masked ['0x4c', '0x96', '0xfc'] candidate 326 CFI 68 LSDA 0
+0x5a2ee00 ip n 61 raw 50 prior 53 placed 61 masked [] candidate 61 CFI 24 LSDA 0
+totals 2647 raw=2240 placed=2614 candidate=2647
+unplaced fields 9 offset shifts 108
+text flips 2647 within residual masks 36 unwind mutations rejected 736
+PASS
++ python3 -OB out/research/work-items/RE-009-i3910-db-markers/verify.py --root ../base
+3.12.3 pyelftools 0.33 capstone 5.0.7
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 disjoint anchors 32
+predicted text e9d8e6ad0833ee1d023668a383bed98965d28ce3330a0bbbfc6c1db84bb4a99a before comparison
+0x1692ca0 hub n 841 raw 692 prior 692 placed 841 masked [] candidate 841 CFI 84 LSDA 80
+0x16940b0 reader n 297 raw 243 prior 243 placed 297 masked [] candidate 297 CFI 48 LSDA 0
+0x1696b10 marker n 128 raw 107 prior 107 placed 128 masked [] candidate 128 CFI 60 LSDA 16
+0x1696db0 shard n 78 raw 54 prior 54 placed 78 masked [] candidate 78 CFI 20 LSDA 0
+0x1698c00 create n 264 raw 220 prior 220 placed 264 masked [] candidate 264 CFI 56 LSDA 20
+0x25eaba0 rmp n 326 raw 291 prior 291 placed 315 masked ['0x4c', '0x96', '0xfc'] candidate 326 CFI 68 LSDA 0
+0x3d525a0 rmp n 326 raw 292 prior 292 placed 316 masked ['0x4c', '0x96', '0xfc'] candidate 326 CFI 68 LSDA 0
+0x57d0ec0 rmp n 326 raw 291 prior 291 placed 314 masked ['0x4c', '0x96', '0xfc'] candidate 326 CFI 68 LSDA 0
+0x5a2ee00 ip n 61 raw 50 prior 53 placed 61 masked [] candidate 61 CFI 24 LSDA 0
+totals 2647 raw=2240 placed=2614 candidate=2647
+unplaced fields 9 offset shifts 108
+text flips 2647 within residual masks 36 unwind mutations rejected 736
+PASS
++ rustfmt +1.95.0 --edition 2021 --check out/research/work-items/RE-009-i3910-db-markers/base.rs out/research/work-items/RE-009-i3910-db-markers/checkpoint.rs out/research/work-items/RE-009-i3910-db-markers/readers.rs out/research/work-items/RE-009-i3910-db-markers/retain.rs
