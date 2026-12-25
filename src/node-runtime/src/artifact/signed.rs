@@ -5,11 +5,11 @@ use std::{collections::BTreeMap, fmt};
 use net_utils::WireSignature;
 use node115_abci::blake3::blake3_hash;
 use node115_nested_certificate_decision::recover::{Secp256k1, recover_address};
-use serde::de::{MapAccess, SeqAccess, Visitor};
+use serde::de::{DeserializeOwned, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 mod envelope;
-pub(super) use envelope::Upload;
+pub(crate) use envelope::Upload;
 
 use super::GossipArtifact;
 use crate::{Chain, NodeError, StateQuorum};
@@ -55,24 +55,12 @@ fn authenticate(
     second: &[WireSignature],
     chain: Chain,
     expected: Option<u64>,
-    mut recover: impl FnMut(&WireSignature, &[u8; 32]) -> Option<[u8; 20]>,
+    recover: impl FnMut(&WireSignature, &[u8; 32]) -> Option<[u8; 20]>,
 ) -> Result<GossipArtifact, NodeError> {
-    let digest = blake3_hash(&serde_json::to_vec(value).map_err(json_error)?);
-    for (list, error) in [
-        (StateQuorum::Left(first), "invalid signatures (a)"),
-        (StateQuorum::Right(second), "invalid signatures (b)"),
-    ] {
-        if !list
-            .check_signatures(chain, |sig| recover(sig, &digest))
-            .is_some_and(|result| result.has_quorum)
-        {
-            return Err(NodeError::Config(error.into()));
-        }
-    }
     let Indexed {
         hyperliquid_index: index,
         c: Content::NodeArtifact(NodePolicy { vts, hf, oqf }),
-    } = serde_json::from_value(value.to_value()).map_err(json_error)?;
+    } = authenticated(value, first, second, chain, recover)?;
 
     let rows = match vts {
         Signers::Object(map) => map.into_iter().collect(),
@@ -99,14 +87,37 @@ fn authenticate(
     })
 }
 
+/// Both signer lists of the chain, then the typed content.
+fn authenticated<C: DeserializeOwned>(
+    value: &OrderedJson,
+    first: &[WireSignature],
+    second: &[WireSignature],
+    chain: Chain,
+    mut recover: impl FnMut(&WireSignature, &[u8; 32]) -> Option<[u8; 20]>,
+) -> Result<Indexed<C>, NodeError> {
+    let digest = blake3_hash(&serde_json::to_vec(value).map_err(json_error)?);
+    for (list, error) in [
+        (StateQuorum::Left(first), "invalid signatures (a)"),
+        (StateQuorum::Right(second), "invalid signatures (b)"),
+    ] {
+        if !list
+            .check_signatures(chain, |sig| recover(sig, &digest))
+            .is_some_and(|result| result.has_quorum)
+        {
+            return Err(NodeError::Config(error.into()));
+        }
+    }
+    serde_json::from_value(value.to_value()).map_err(json_error)
+}
+
 fn json_error(error: serde_json::Error) -> NodeError {
     NodeError::Config(error.to_string())
 }
 
 #[derive(Deserialize)]
-struct Indexed {
+struct Indexed<C> {
     hyperliquid_index: u64,
-    c: Content,
+    c: C,
 }
 
 #[derive(Deserialize)]

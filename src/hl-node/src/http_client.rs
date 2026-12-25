@@ -33,6 +33,8 @@ use crate::tls_client::{
 pub const TIMEOUT: Duration = Duration::from_secs(10);
 /// `0x11e1a300` ns, the delay before the second address family is tried.
 pub const FALLBACK_DELAY: Duration = Duration::from_millis(300);
+/// `--max-time 300` of every curl command (`0x1535930`).
+pub const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(300);
 /// hyper's default limits for a message head.
 const MAX_HEAD: usize = 8192 + 4096 * 100;
 const MAX_HEADERS: usize = 100;
@@ -52,6 +54,8 @@ pub enum HttpClientError {
     Io(io::Error),
     /// `lu::timeout {context}: deadline has elapsed`.
     Timeout(String),
+    /// A download that `curl -fsS` would report as failed.
+    Download(String),
 }
 
 impl fmt::Display for HttpClientError {
@@ -65,6 +69,7 @@ impl fmt::Display for HttpClientError {
             Self::Body(cause) => write!(f, "error reading a body from connection: {cause}"),
             Self::Io(err) => write!(f, "connection error: {err}"),
             Self::Timeout(context) => write!(f, "lu::timeout {context}: deadline has elapsed"),
+            Self::Download(cause) => f.write_str(cause),
         }
     }
 }
@@ -126,25 +131,9 @@ impl HttpClient {
 
         let mut reply = self
             .timed(format!("http_send_request_raw:{origin}"), async {
-                let stream = self.dial(&origin, &target).await?;
-                let stream: Box<dyn Stream> = if https {
-                    let tls = self.tls.connect(&target.host, stream).await;
-                    Box::new(tls.map_err(HttpClientError::Tls)?)
-                } else {
-                    Box::new(stream)
-                };
-                let mut reply = Reply {
-                    stream,
-                    buffer: Vec::new(),
-                    at: 0,
-                };
-                reply
-                    .stream
-                    .write_all(&request)
-                    .await
-                    .map_err(HttpClientError::Io)?;
-                reply.stream.flush().await.map_err(HttpClientError::Io)?;
-                let framing = reply.head().await?;
+                let mut reply = self.connect(https, &origin, &target).await?;
+                reply.send(&request).await?;
+                let (_, framing) = reply.head().await?;
                 Ok((reply, framing))
             })
             .await?;
@@ -152,6 +141,66 @@ impl HttpClient {
             .timed(format!("http_read_body:{origin}"), reply.0.body(reply.1))
             .await?;
         Ok(String::from_utf8_lossy(&bytes).into_owned())
+    }
+
+    /// What the `curl -fsS --max-time 300 [--connect-timeout N] URL` commands of
+    /// #115 (`0x1535930`) do: no redirects, and a status from 400 is an error.
+    pub async fn download(
+        &self,
+        url: &str,
+        connect_timeout: Option<Duration>,
+    ) -> Result<Vec<u8>, HttpClientError> {
+        let (https, target) = parse_url(url).map_err(HttpClientError::Url)?;
+        let authority = authority(https, &target);
+        let origin = format!("{}://{authority}", if https { "https" } else { "http" });
+        let request = format!(
+            "GET {} HTTP/1.1\r\nhost: {authority}\r\naccept: */*\r\nconnection: close\r\n\r\n",
+            target.path_and_query
+        );
+        let late = |what: &str, limit: Duration| {
+            HttpClientError::Download(format!("{what} timed out after {} s", limit.as_secs()))
+        };
+        let work = async {
+            let connecting = self.connect(https, &origin, &target);
+            let mut reply = match connect_timeout {
+                Some(limit) => tokio::time::timeout(limit, connecting)
+                    .await
+                    .map_err(|_| late("connection", limit))??,
+                None => connecting.await?,
+            };
+            reply.send(request.as_bytes()).await?;
+            let (status, framing) = reply.head().await?;
+            if status >= 400 {
+                return Err(HttpClientError::Download(format!(
+                    "the requested URL returned error: {status}"
+                )));
+            }
+            reply.body(framing).await
+        };
+        tokio::time::timeout(DOWNLOAD_TIMEOUT, work)
+            .await
+            .unwrap_or_else(|_| Err(late("operation", DOWNLOAD_TIMEOUT)))
+    }
+
+    /// An open connection, encrypted for `https`.
+    async fn connect(
+        &self,
+        https: bool,
+        origin: &str,
+        target: &ParsedHttpsUrl,
+    ) -> Result<Reply, HttpClientError> {
+        let stream = self.dial(origin, target).await?;
+        let stream: Box<dyn Stream> = if https {
+            let tls = self.tls.connect(&target.host, stream).await;
+            Box::new(tls.map_err(HttpClientError::Tls)?)
+        } else {
+            Box::new(stream)
+        };
+        Ok(Reply {
+            stream,
+            buffer: Vec::new(),
+            at: 0,
+        })
     }
 
     /// `lu::timeout`.
@@ -278,6 +327,14 @@ struct Reply {
 }
 
 impl Reply {
+    async fn send(&mut self, request: &[u8]) -> Result<(), HttpClientError> {
+        self.stream
+            .write_all(request)
+            .await
+            .map_err(HttpClientError::Io)?;
+        self.stream.flush().await.map_err(HttpClientError::Io)
+    }
+
     /// Read more input; false at the end of the stream.
     async fn more(&mut self) -> io::Result<bool> {
         let mut block = [0; 8192];
@@ -290,7 +347,7 @@ impl Reply {
         Ok(read > 0)
     }
 
-    async fn head(&mut self) -> Result<Framing, HttpClientError> {
+    async fn head(&mut self) -> Result<(u16, Framing), HttpClientError> {
         loop {
             let end = loop {
                 if let Some(end) = head_end(&self.buffer[self.at..]) {
@@ -303,10 +360,10 @@ impl Reply {
                     return Err(HttpClientError::Closed);
                 }
             };
-            let framing = parse_head(&self.buffer[self.at..end]).map_err(HttpClientError::Parse)?;
+            let head = parse_head(&self.buffer[self.at..end]).map_err(HttpClientError::Parse)?;
             self.at = end;
-            if let Some(framing) = framing {
-                return Ok(framing);
+            if let Some(head) = head {
+                return Ok(head);
             }
         }
     }
@@ -438,8 +495,8 @@ fn head_end(bytes: &[u8]) -> Option<usize> {
     None
 }
 
-/// How the body is delimited; `None` for an interim (1xx) response.
-fn parse_head(head: &[u8]) -> Result<Option<Framing>, &'static str> {
+/// The status and how the body is delimited; `None` for an interim (1xx) response.
+fn parse_head(head: &[u8]) -> Result<Option<(u16, Framing)>, &'static str> {
     const LENGTH: &str = "invalid content-length parsed";
     const HEADER: &str = "invalid HTTP header parsed";
     let mut lines = head
@@ -491,12 +548,16 @@ fn parse_head(head: &[u8]) -> Result<Option<Framing>, &'static str> {
             }
         }
     }
-    Ok(Some(match (&code, encoded, length) {
+    let status = code
+        .iter()
+        .fold(0, |n, digit| n * 10 + u16::from(digit - b'0'));
+    let framing = match (&code, encoded, length) {
         (b"101" | b"204" | b"304", ..) => Framing::Length(0),
         ([b'1', ..], ..) => return Ok(None),
         (_, Some(_), _) if !http11 => return Err("unexpected transfer-encoding parsed"),
         (_, Some(true), _) => Framing::Chunked,
         (_, Some(false), _) | (_, None, None) => Framing::Close,
         (_, None, Some(length)) => Framing::Length(length),
-    }))
+    };
+    Ok(Some((status, framing)))
 }

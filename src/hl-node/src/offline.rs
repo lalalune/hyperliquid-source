@@ -26,6 +26,8 @@ use crate::engine::NodeEngine;
 use crate::home_node;
 use crate::http_server::{HttpServerConfig, LocalHttpServer};
 use crate::loopback_sync::{self, Follower};
+#[cfg(target_os = "linux")]
+use crate::time_lock;
 use crate::visor_state;
 
 const LOCK_FILE: &str = "hl-node.lock";
@@ -66,6 +68,16 @@ impl OfflineNode {
     pub fn run(self) -> Result<(), String> {
         // The kernel releases the lock when the process ends, however it ends.
         let _lock = lock(&self.data_dir)?;
+        // For the tasks and threads whose end is the end of the node.
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
+            .enable_time()
+            .build()
+            .map_err(|e| format!("cannot start the task runtime: {e}"))?;
+        let _runtime = runtime.enter();
+        // #115 starts these two threads before it loads its state (0x2aebe8a, 0x2cb74aa).
+        #[cfg(target_os = "linux")]
+        time_lock::spawn(&self.data_dir, self.chain, self.subcommand != "run-non-validator")?;
         let engine = NodeEngine::open_or_restore(self.chain, &self.data_dir)
             .map_err(|e| format!("checkpoint restore failed: {e}"))?;
         let (chain, height, root) =
@@ -74,13 +86,6 @@ impl OfflineNode {
             home_node::check_wallet(&engine, wallet);
         }
         let engine = Arc::new(RwLock::new(engine));
-        // For the tasks and threads whose end is the end of the node.
-        let runtime = tokio::runtime::Builder::new_multi_thread()
-            .worker_threads(1)
-            .enable_time()
-            .build()
-            .map_err(|e| format!("cannot start the task runtime: {e}"))?;
-        let _runtime = runtime.enter();
         // #115 launches this before its listeners and its block thread
         // (0x2aecd56, 0x2cb8376), in both modes.
         let home_ip = self.loopback_listen.unwrap_or_else(|| home_node::ip_of(self.bind_addr.ip()));
