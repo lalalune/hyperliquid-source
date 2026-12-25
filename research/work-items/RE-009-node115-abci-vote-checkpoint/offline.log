@@ -1,0 +1,117 @@
++ uname -sm
+Linux x86_64
++ python3 -VB
+Python 3.12.3
++ python3 -B -c 'import capstone, elftools; print("Capstone",capstone.__version__,"pyelftools",elftools.__version__)'
+Capstone 5.0.7 pyelftools 0.33
++ export CARGO_BUILD_JOBS=1 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 RUST_TEST_THREADS=1
++ CARGO_BUILD_JOBS=1
++ CARGO_PROFILE_TEST_DEBUG=0
++ CARGO_INCREMENTAL=0
++ RUST_TEST_THREADS=1
++ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
++ sha256sum src/node115-abci/Cargo.lock
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
++ rustfmt +1.95.0 --edition 2024 --check src/node115-abci/src/state/named_checkpoint_typed/vote_trackers/mod.rs
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --lib state::named_checkpoint_typed::vote_trackers::
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-abci v0.1.0 (./src/node115-abci)
+    Finished `test` profile [unoptimized] target(s) in 8.00s
+     Running unittests src/lib.rs (src/node115-abci/target/debug/deps/node115_abci-346bd1a254e31bf5)
+
+running 6 tests
+test state::named_checkpoint_typed::vote_trackers::tests::all_observed_action_tags_and_named_variants ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::global_action_keys_and_two_voter_kinds ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::malformed_words_and_negative_or_nonfinite_delays ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::refused_visitor_inputs_and_noncanonical_alternatives ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::signature_words_vector_and_map_orders ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::validator_actions_and_null_quorum ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.04s
+
++ python3 -Bu research/work-items/RE-009-node115-abci-vote-checkpoint/verify.py
+RE-009 #3923 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Exchange 0x2fd7260, compact 0x5480950 and expanded 0x5481900
+populated 32 138 -> 273 8f5fb807b7a05a3ec4536d83f21ec438b7fdd6f72383874d87953f4373f915aa
+populated 39 272 -> 571 06772ff64572f1e1f5dacbef770d64062538dfeedc833a10e35428167047fd04
+populated 56 558 -> 1099 1899865f33103212997405070a12ef0dc9c1efb4edbe5b406547fb4d22f37897
+populated 57 558 -> 1099 40985a0a3572cd45dc0bfdd7d1dad619c22d533b33304c1d9a050e35d1545d37
+alternate 32 88 -> 171 cb3d562e0dc76d34ca89fa0e872bd1217870d767b45be021b5e9e7a67aebd28b
+alternate 39 163 -> 462 50e296e3f372b5fc6f0e1725e12910388a1c179401764dbfbc1598824165b950
+alternate 56 204 -> 379 85ab37c79baa8afffa4fcb7604dffe6e121970457f5d708e9633078e8a984829
+alternate 57 204 -> 379 f81e57ea989cae1f73f134f902e8d0c5665b83aba9b99e1ec14fadf914925376
+8 main + 353 other values, 722 successful reads, 1444 named writer passes, 134 refusals
+114 global, 7 validator, 13 outcome tags. Synthetic child values only. No ELF execution.
