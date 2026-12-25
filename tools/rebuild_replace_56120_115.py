@@ -241,9 +241,33 @@ def _validate_cleanup(new, dest, events):
     _validate_optional_ref(dest.a1)
 
 
+def _prevalidate_releases(refs):
+    """Refuse a cleanup whose releases cannot all complete, before any.
+
+    _validate_cleanup checks each slot's shape, but release() also
+    refuses a zero-owner ref: a cleanup naming such a ref after an
+    earlier slot had already released (and possibly destroyed) its
+    ref stopped halfway -- earlier counts decremented and events
+    recorded, the remaining releases, delete and unwind-resume
+    never reached. The same ref in several slots (new.b1 is
+    dest.b1, new.sub.a1 is dest.a1 in the ordinary full cleanup)
+    needs one owner per slot it occupies, so count slots per ref
+    and refuse before the first release or event.
+    """
+    counts = {}
+    for ref in refs:
+        if ref is None:
+            continue
+        _validate_ref(ref, allow_new_object=True)
+        counts[id(ref)] = counts.get(id(ref), 0) + 1
+        if counts[id(ref)] > ref.owners:
+            raise ValueError("cannot release a zero-owner ref")
+
+
 def cleanup_full(new, dest, events):
     """Landing pad at 0x5d5624f + resume path."""
     _validate_cleanup(new, dest, events)
+    _prevalidate_releases((new.b1, new.sub.a1, dest.owner, dest.b1, dest.a1))
     release(new.b1, events)
     new.sub.table = MIDDLE_TABLE
     release(new.sub.a1, events)
@@ -255,6 +279,7 @@ def cleanup_full(new, dest, events):
 def cleanup_delete(new, dest, events):
     """Landing pad at 0x5d56261 + resume path."""
     _validate_cleanup(new, dest, events)
+    _prevalidate_releases((dest.owner, dest.b1, dest.a1))
     events.append(("delete_new", 0x58))
     cleanup_resume(dest, events)
 
@@ -267,6 +292,7 @@ def cleanup_resume(dest, events):
     _validate_optional_ref(dest.owner, allow_new_object=True)
     _validate_optional_ref(dest.b1)
     _validate_optional_ref(dest.a1)
+    _prevalidate_releases((dest.owner, dest.b1, dest.a1))
     release(dest.owner, events)
     release(dest.b1, events)
     release(dest.a1, events)
