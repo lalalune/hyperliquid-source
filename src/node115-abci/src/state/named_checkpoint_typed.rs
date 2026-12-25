@@ -1,10 +1,9 @@
-//! Strict, partial decoding of the #115 named MessagePack checkpoint.
+//! Strict, owned decoding of canonical #115 named MessagePack checkpoints.
 //!
-//! The ordinary file reader accepts more layouts and spellings. Here a decoded
-//! field must reproduce **its own bytes** with the named writer. Only the
-//! separately listed opaque fields retain slices of the input. They have been
-//! framed as MessagePack values but their contents have not been validated.
-//! See RE-009-node115-abci-typed-checkpoint for the two writer replays.
+//! Every Exchange and Locus child has a typed codec. The supported value
+//! domain is narrower than the native readers. Reject variant, layout or
+//! normalization differences instead of retaining unvalidated input slices.
+//! See RE-009-node115-abci-named-checkpoint for the integrated replay.
 use std::fmt;
 
 use super::named_checkpoint::{CheckpointField as Field, encode_named_checkpoint};
@@ -24,25 +23,25 @@ use node115_checkpoint_clock_text::time_producer::DateTime;
 #[path = "../../../node115-context-encoder/src/lib.rs"]
 pub mod context;
 // Reuse the existing #115 ExchangeMisc reader with its own unpacked types.
+pub mod accounts;
+pub mod bridge;
+pub mod clearing;
+pub mod controls;
 pub mod exchange;
 #[path = "../../../node115-assets/src/exchange_misc.rs"]
 pub mod exchange_misc;
+pub mod fees;
+pub mod hyper;
 mod locus;
+pub mod perp;
+pub mod spot;
+pub mod spot_clearing;
+pub mod stake;
+pub mod timers;
+pub mod vote_trackers;
 mod wire;
 pub use locus::{Hcm, Locus, LocusMisc, Restriction};
 use wire::{Encode, Writer};
-
-/// Locus values without a codec. The empty `aux` trailer is part of the frame.
-pub const OPAQUE_LOCUS: &[usize] = &[1, 2, 3, 4, 8, 10, 11, 12];
-/// Exchange values without a codec. Slot zero is the Locus record.
-pub const OPAQUE_EXCHANGE: &[usize] = &[1, 2, 8, 9, 10, 31, 32, 39, 41, 53, 56, 57];
-
-fn opaque(field: Field) -> bool {
-    match field {
-        Field::Locus { index, .. } => OPAQUE_LOCUS.contains(&index),
-        Field::Exchange { slot, .. } => OPAQUE_EXCHANGE.contains(&slot),
-    }
-}
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Error {
@@ -82,7 +81,7 @@ impl std::error::Error for Error {}
 /// reader. All outer options are populated on success. An inner `None`
 /// represents an explicit nil value.
 #[derive(Clone, Debug, PartialEq)]
-pub struct NamedCheckpoint<'a> {
+pub struct NamedCheckpoint {
     pub locus: Locus,
     pub scalars: [Option<Scalar>; 12],
     pub times: [Option<DateTime>; 3],
@@ -96,7 +95,18 @@ pub struct NamedCheckpoint<'a> {
     pub spot_twap_tracker: exchange::SpotTwapTracker,
     pub validator_l1_stream_tracker: exchange::ValidatorL1StreamTracker,
     pub msc: exchange_misc::ExchangeMisc,
-    opaque: Vec<(Field, &'a [u8])>,
+    pub perp_dexs: perp::PerpDexs,
+    pub spot_books: spot::Books,
+    pub bridge2: bridge::Bridge2,
+    pub staking: stake::Staking,
+    pub c_staking: stake::CStaking,
+    pub hyper_evm: hyper::HyperEvm,
+    pub vtg: vote_trackers::Vtg,
+    pub validator_l1_vote_tracker: vote_trackers::ValidatorL1VoteTracker,
+    pub lhvt: vote_trackers::HashSignatureTracker,
+    pub advt: vote_trackers::HashSignatureTracker,
+    pub action_delayer: timers::ActionDelayer,
+    pub priority_tracker: timers::PriorityTracker,
 }
 
 fn exchange_error((key, e): (&'static str, impl Into<GuardError>)) -> Error {
@@ -113,9 +123,9 @@ fn value<'a>(state: &StateFile<'a>, field: Field) -> Result<&'a [u8], Error> {
 
 /// Decode a complete named frame. The stricter admission checks are local to
 /// this API. They do not change #115's more permissive per-value reader rules.
-pub fn decode_named_checkpoint(bytes: &[u8]) -> Result<NamedCheckpoint<'_>, Error> {
+pub fn decode_named_checkpoint(bytes: &[u8]) -> Result<NamedCheckpoint, Error> {
     let state = read_state_file(bytes).map_err(Error::Frame)?;
-    let mut checkpoint = NamedCheckpoint {
+    let checkpoint = NamedCheckpoint {
         locus: Locus::read(&state)?,
         scalars: read_scalars(&state).map_err(exchange_error)?,
         times: read_times(&state).map_err(exchange_error)?,
@@ -129,12 +139,22 @@ pub fn decode_named_checkpoint(bytes: &[u8]) -> Result<NamedCheckpoint<'_>, Erro
         spot_twap_tracker: exchange::read(&state, 18)?,
         validator_l1_stream_tracker: exchange::read(&state, 48)?,
         msc: exchange::read_misc(&state)?,
-        opaque: Vec::new(),
+        perp_dexs: exchange::read(&state, 1)?,
+        spot_books: exchange::read(&state, 2)?,
+        bridge2: exchange::read(&state, 8)?,
+        staking: exchange::read(&state, 9)?,
+        c_staking: exchange::read(&state, 10)?,
+        hyper_evm: exchange::read(&state, 31)?,
+        vtg: exchange::read(&state, 32)?,
+        validator_l1_vote_tracker: exchange::read(&state, 39)?,
+        lhvt: exchange::read(&state, 56)?,
+        advt: exchange::read(&state, 57)?,
+        action_delayer: exchange::read(&state, 41)?,
+        priority_tracker: exchange::read(&state, 53)?,
     };
 
-    // Compare the frame in pieces so large opaque subtrees are never copied
-    // into a second checkpoint just to validate framing. The callback sees
-    // the prefix through the next key, including both map headers and aux.
+    // Compare the frame one child at a time. Scratch initially holds only
+    // the next part of the frame, including the field key and any map header.
     let mut rest = bytes;
     let tail = encode_named_checkpoint(|field, scratch| {
         let raw = value(&state, field)?;
@@ -143,15 +163,11 @@ pub fn decode_named_checkpoint(bytes: &[u8]) -> Result<NamedCheckpoint<'_>, Erro
             .and_then(|r| r.strip_prefix(raw))
             .ok_or(Error::NonCanonicalFrame)?;
         scratch.clear();
-        if opaque(field) {
-            checkpoint.opaque.push((field, raw));
-        } else {
-            checkpoint.write(field, scratch)?;
-            if scratch.as_slice() != raw {
-                return Err(Error::NonCanonical(field));
-            }
-            scratch.clear();
+        checkpoint.write(field, scratch)?;
+        if scratch.as_slice() != raw {
+            return Err(Error::NonCanonical(field));
         }
+        scratch.clear();
         Ok(())
     })?;
     if rest != tail {
@@ -160,30 +176,10 @@ pub fn decode_named_checkpoint(bytes: &[u8]) -> Result<NamedCheckpoint<'_>, Erro
     Ok(checkpoint)
 }
 
-impl<'a> NamedCheckpoint<'a> {
-    /// Uninterpreted children, in wire order. There are no slices for typed
-    /// children or the envelope.
-    pub fn opaque_fields(&self) -> &[(Field, &'a [u8])] {
-        &self.opaque
-    }
-
-    /// Rebuild every known value and the complete named framing, preserving
-    /// the original bytes of each opaque child. This does not establish that
-    /// the opaque values can be restored by the node.
-    pub fn encode_preserving_opaque(&self) -> Result<Vec<u8>, Error> {
-        let mut children = self.opaque.iter();
-        encode_named_checkpoint(|field, out| {
-            if opaque(field) {
-                let (_, raw) = children
-                    .next()
-                    .filter(|(next, _)| *next == field)
-                    .ok_or(Error::Missing(field))?;
-                out.extend_from_slice(raw);
-                Ok(())
-            } else {
-                self.write(field, out)
-            }
-        })
+impl NamedCheckpoint {
+    /// Emit every child from its owned representation in #115 writer order.
+    pub fn encode(&self) -> Result<Vec<u8>, Error> {
+        encode_named_checkpoint(|field, out| self.write(field, out))
     }
 
     fn write(&self, field: Field, out: &mut Vec<u8>) -> Result<(), Error> {
@@ -218,6 +214,18 @@ impl<'a> NamedCheckpoint<'a> {
         }
         let (records, maps, trackers) = (&self.records, &self.maps, &self.trackers);
         match slot {
+            1 => self.perp_dexs.encode(w),
+            2 => self.spot_books.encode(w),
+            8 => self.bridge2.encode(w),
+            9 => self.staking.encode(w),
+            10 => self.c_staking.encode(w),
+            31 => self.hyper_evm.encode(w),
+            32 => self.vtg.encode(w),
+            39 => self.validator_l1_vote_tracker.encode(w),
+            56 => self.lhvt.encode(w),
+            57 => self.advt.encode(w),
+            41 => self.action_delayer.encode(w),
+            53 => self.priority_tracker.encode(w),
             3 => self.agent_tracker.encode(w),
             6 => self.sub_account_tracker.encode(w),
             7 => records.allowed_liquidators.as_ref().ok_or(())?.encode(w),
