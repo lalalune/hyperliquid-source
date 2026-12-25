@@ -50,6 +50,162 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3908-spot-product-units-369f730",
+   "label": "Price units from the product of two floats at a token's first pair quoted in token 0: Decimal from f64, quote wei minus base size decimals, mode-2 scale, 0 on any refusal (0x369f730)",
+   "component": "assets",
+   "target": "node115",
+   "start": 57276208,
+   "end": 57276752,
+   "target_body_sha256": "f499eca1a94b06570d044696ff884252ca51ac140932dfadf4a5fd2917f97f8e",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-spot-product-units/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 544,
+    "body_sha256": "2c2b93ddd0ccee749867b6741dc5a16766406056ceae14145410d34a1cb9ae90"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-spot-product-units/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-spot-product-units/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-spot-slipped-price-3695f00",
+   "label": "Spot price moved by a fraction and rounded to the tick: mid price row by token, first pair quoted in token 0, rounded float, tick size 0x3be2a50, refusals 9 and 10 (0x3695f00)",
+   "component": "assets",
+   "target": "node115",
+   "start": 57237248,
+   "end": 57237978,
+   "target_body_sha256": "6c974c4fe536429f51501661b0b881ef630a8b47d6c5c0595268faa574a06827",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-spot-slipped-price/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 730,
+    "body_sha256": "49eb4de0dfd9e67d3cb2c962fa0808310c9d48da0d8b550e4fb4f1a5675b1c08"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-spot-slipped-price/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-spot-slipped-price/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-token-row-entry-2421210",
+   "label": "Token row of a sorted map, built on first use: wire name, class tag, two zero amounts scaled by the token's wei digits, a zero count and four empty options; deque or B-tree insertion (0x2421210)",
+   "component": "assets",
+   "target": "node115",
+   "start": 37884432,
+   "end": 37885133,
+   "target_body_sha256": "3a149a74794c92bbdfee62618f47252f3ec2f06840dc231513fb96e0dfec6257",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-token-row-entry/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 701,
+    "body_sha256": "cb7fbf3abddfcf63cf8b6fc978df1560254690e32ad5f0f3774154a2853ca7e4"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-token-row-entry/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-token-row-entry/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-user-spot-total-3bf4cb0",
+   "label": "Total value of a user's spot balances: amount / 100 for token 0, else price times amount, capped at 1e16 unless token 1 or HYPE; saturating sum with an overflow alert (0x3bf4cb0)",
+   "component": "assets",
+   "target": "node115",
+   "start": 62868656,
+   "end": 62869407,
+   "target_body_sha256": "1454c3f6ba2656698193ed17c1294914d719ec225572952d1d050e1a264e2779",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-user-spot-total/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 751,
+    "body_sha256": "b8a9526b405fbf229ec58b3e84fb1dadd442e2f24bc04134658a5cbc2f58ce09"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-user-spot-total/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-user-spot-total/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-settled-rows-retain-2317810",
+   "label": "Vec::retain that adds the amount of every row with a zero word +0x20 to a total per user and drops the row; saturating with an overflow alert, touches the lazy static 0x64f01c0 (0x2317810)",
+   "component": "assets",
+   "target": "node115",
+   "start": 36796432,
+   "end": 36797188,
+   "target_body_sha256": "1e1ce2c044fba809dd9ccb4ee906fadcc225318cda5b70dc1281f979d0a674d7",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-settled-rows-retain/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 756,
+    "body_sha256": "fc1129b6f183a4629ac53e259b507873ee959734084b6143d5c52abffc26cd2e"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-settled-rows-retain-5b2c080",
+   "label": "Vec::retain that adds the amount of every row with a zero word +0x20 to a total per user and drops the row; saturating with an overflow alert, touches the lazy static 0x64f01c0 (0x5b2c080)",
+   "component": "assets",
+   "target": "node115",
+   "start": 95600768,
+   "end": 95601524,
+   "target_body_sha256": "81d6b798aeb1d16e66eb5e4942877953b183065b156ab9b7668482fd3229f1cc",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-settled-rows-retain/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 756,
+    "body_sha256": "fc1129b6f183a4629ac53e259b507873ee959734084b6143d5c52abffc26cd2e"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
   }
  ]
 }
