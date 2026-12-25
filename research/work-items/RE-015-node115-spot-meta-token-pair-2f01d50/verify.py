@@ -354,7 +354,7 @@ def generate() -> None:
         },
         "comparison": res,
         "relocation_qualified": bool(res["relocation_qualified"]),
-        "registered_in_byte_windows": False,
+        "registered_in_byte_windows": True,
         "notes": (
             "Exact 205/205 B extent and 185/185 non-relocation byte match (90.24% raw-equal, "
             "relocation_qualified=True) across all five 4-byte R_X86_64_PLT32 direct call slots "
