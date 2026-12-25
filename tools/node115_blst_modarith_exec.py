@@ -467,7 +467,12 @@ class Cpu:
                     sv = v - (1 << size) if v >> (size - 1) else v
                     res = (sv >> n) & mask(size)
                     self.cf = (sv >> (n - 1)) & 1
-                self.of = 0
+                # OF is defined for a count of 1: SHL OF = MSB(result)
+                # XOR CF, SHR OF = MSB(original), SAR OF = 0.
+                if n == 1:
+                    self.of = int(bool(res >> (size - 1) & 1) != bool(self.cf)) if kind == 'shl' else (v >> (size - 1)) & 1 if kind == 'shr' else 0
+                else:
+                    self.of = 0
                 self.setszf(res, size)
                 self.put(dst, size, res)
         elif name == 'shd':
@@ -481,7 +486,9 @@ class Cpu:
                 else:
                     res = ((d >> n) | (s << (size - n))) & mask(size)
                     self.cf = (d >> (n - 1)) & 1
-                self.of = 0
+                # SHLD/SHRD OF is defined for a count of 1 (sign change
+                # of the destination).
+                self.of = int(bool((d ^ res) >> (size - 1) & 1)) if n == 1 else 0
                 self.setszf(res, size)
                 self.put(dst, size, res)
         else:
