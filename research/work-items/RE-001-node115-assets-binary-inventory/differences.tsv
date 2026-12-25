@@ -1,0 +1,139 @@
+start	bytes	here	effects	evidence_here
+0x180b830	207	assets (R1, strong)	assets (R7, weak)	compares its input with the keys of TokenSpec: name szDecimals weiDecimals
+0x180ce60	239	assets (R1, strong)	assets (R7, weak)	compares its input with the keys of EvmContract: address evm_extra_wei_decimals
+0x1ded600	491	assets (R1, strong)	no row	uses the field names of Side: A Ask B Bid
+0x1dee700	434	assets (R1, strong)	no row	JSON variant reader for Enabled and Disabled, the whole variant set of QuoteTokenStatus; the same case as 0x2869720
+0x1deef40	465	assets (R1, probable)	no row	uses the field names of GrowthMode: enabled blocked disabled
+0x1def7c0	487	assets (R1, strong)	no row	uses the field names of MarginMode: noCross strictIsolated
+0x1e201f0	376	assets (R1, strong)	no row	uses the field names of MarginMode: noCross strictIsolated
+0x1e20ed0	361	assets (R1, strong)	no row	uses the field names of Side: A Ask B Bid
+0x1e21ad0	347	assets (R1, probable)	no row	uses the field names of GrowthMode: enabled blocked disabled
+0x1e22360	323	assets (R1, strong)	no row	JSON variant reader for Enabled and Disabled, the whole variant set of QuoteTokenStatus; the same case as 0x2869720
+0x1fa4630	1002	assets (R1, strong)	no row	uses the field names of MarginMode: noCross strictIsolated
+0x1fac540	873	assets (R1, strong)	no row	uses the field names of MarginMode: noCross strictIsolated
+0x2420800	25	action-wire (R1, probable)	assets (R1, strong)	derive text names AssetWire; owner by type-owners.tsv and types.tsv of the rules
+0x25132f0	220	assets (R1, strong)	no row	writes a unit variant with the enum name MarginMode and the variant name from its table; the peer session agreed on 2026-12-25
+0x25de4b0	296	undecided (R7, weak)	assets (R1, strong)	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it
+0x2674470	247	assets (R1, strong)	no row	uses the field names of Side: A Ask B Bid
+0x2674570	110	assets (R1, strong)	no row	uses the field names of Side: A Ask B Bid
+0x2689110	400	assets (R1, strong)	no row	list reader that passes the type name Spot for each element and holds no other type; the peer session agreed on 2026-12-25
+0x268e850	400	assets (R1, strong)	no row	list reader that passes the type name Token for each element and holds no other type; the same case as 0x2689110
+0x269d6a0	133	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdx) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x26a6c80	217	assets (R1, strong)	no row	writes A or B, the names of the two variants of Side; its readers 0x2674470 and 0x1ded600 take B, Bid, A and Ask
+0x26a6d60	322	assets (R1, strong)	no row	writes A or B, the names of the two variants of Side; its readers 0x2674470 and 0x1ded600 take B, Bid, A and Ask
+0x26a6f30	641	assets (R1, strong)	foundation (R7, weak)	JSON reader of Side: both functions that it hands the input to compare it with B, Bid, A and Ask
+0x2846320	239	assets (R1, strong)	no row	compares its input with the keys of TokenSpec: name szDecimals weiDecimals
+0x2846740	239	assets (R1, strong)	no row	compares its input with the keys of TokenSpec: name szDecimals weiDecimals
+0x2866720	698	assets (R1, strong)	assets (R7, weak)	uses the field names of SpotMeta: token_infos canonical_tokens allow_duplicate_token_names
+0x2868470	361	assets (R1, probable)	no row	uses the field names of GrowthMode: enabled blocked disabled
+0x28685e0	119	assets (R1, probable)	no row	uses the field names of GrowthMode: enabled blocked disabled
+0x2868fe0	213	assets (R1, strong)	assets (R7, weak)	compares its input with the keys of Aqav2TokenInfo: ie wo ts h
+0x2869720	272	assets (R1, strong)	no row	compares its input with Enabled and Disabled, the whole variant set of QuoteTokenStatus (0x27b9da0 holds the type name with both); every use of this set in the binary is under the key quote_token_to_status of SpotMeta
+0x2869830	91	assets (R1, strong)	no row	compares its input with Enabled and Disabled, the whole variant set of QuoteTokenStatus (0x27b9da0 holds the type name with both); every use of this set in the binary is under the key quote_token_to_status of SpotMeta
+0x2891af0	436	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rsi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x2891f50	507	assets (R4, probable)	assets (R7, weak)	works on one PerpMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x50
+0x2892150	672	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x2925930	516	assets (R1, strong)	abci (R7, weak)	uses the field names of SpotInfo: deploy_time SideMap
+0x2928fd0	1043	assets (R1, strong)	assets (R7, weak)	writes the keys of Aqav2TokenInfo: erc ie ts
+0x2929480	222	assets (R1, strong)	no row	writes Enabled or Disabled, the whole variant set of QuoteTokenStatus; only used under the key quote_token_to_status of SpotMeta
+0x2929b30	447	assets (R1, probable)	assets (R7, weak)	writes the keys of Aqav2DayHistory: s r i a
+0x2929cf0	838	assets (R1, probable)	assets (R7, weak)	writes the keys of Aqav2DayHistory: s r i a
+0x2d3b390	813	assets (R1, strong)	assets (R7, weak)	uses the field names of PerpAssetInfo: name marginTableId marginMode
+0x2edfbb0	311	assets (R1, strong)	no row	uses the field names of MarginMode: noCross strictIsolated
+0x2edfcf0	217	assets (R1, strong)	no row	writes A or B, the names of the two variants of Side; its readers 0x2674470 and 0x1ded600 take B, Bid, A and Ask
+0x2f905e0	207	assets (R1, strong)	assets (R7, weak)	compares its input with the keys of TokenSpec: name szDecimals weiDecimals
+0x2f91c10	239	assets (R1, strong)	assets (R7, weak)	compares its input with the keys of EvmContract: address evm_extra_wei_decimals
+0x369f730	544	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rsi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x38a6c00	400	assets (R1, strong)	no row	list reader that passes the type name Token for each element and holds no other type; the same case as 0x2689110
+0x38abeb0	400	assets (R1, strong)	no row	list reader that passes the type name Spot for each element and holds no other type; the peer session agreed on 2026-12-25
+0x3945390	1002	assets (R1, strong)	no row	uses the field names of MarginMode: noCross strictIsolated
+0x394a4e0	873	assets (R1, strong)	no row	uses the field names of MarginMode: noCross strictIsolated
+0x3b9d2f0	239	assets (R1, strong)	no row	compares its input with the keys of TokenSpec: name szDecimals weiDecimals
+0x3b9d550	239	assets (R1, strong)	no row	compares its input with the keys of TokenSpec: name szDecimals weiDecimals
+0x3bce460	698	assets (R1, strong)	assets (R7, weak)	uses the field names of SpotMeta: token_infos canonical_tokens allow_duplicate_token_names
+0x3bcf4c0	361	assets (R1, probable)	no row	uses the field names of GrowthMode: enabled blocked disabled
+0x3bcf630	119	assets (R1, probable)	no row	uses the field names of GrowthMode: enabled blocked disabled
+0x3bd0c40	213	assets (R1, strong)	assets (R7, weak)	compares its input with the keys of Aqav2TokenInfo: ie wo ts h
+0x3bd1230	272	assets (R1, strong)	no row	compares its input with Enabled and Disabled, the whole variant set of QuoteTokenStatus (0x27b9da0 holds the type name with both); every use of this set in the binary is under the key quote_token_to_status of SpotMeta
+0x3bd1340	91	assets (R1, strong)	no row	compares its input with Enabled and Disabled, the whole variant set of QuoteTokenStatus (0x27b9da0 holds the type name with both); every use of this set in the binary is under the key quote_token_to_status of SpotMeta
+0x3be28a0	423	assets (R4, probable)	assets (R7, weak)	works on one PerpMeta (rsi) and no other state: inlines its index line and reads it at 0x8 0x10 0x50
+0x3be2a50	807	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28 0x50 0x58 0x80 0x88
+0x3c438d0	516	assets (R1, strong)	abci (R7, weak)	uses the field names of SpotInfo: deploy_time SideMap
+0x3c45ec0	1043	assets (R1, strong)	assets (R7, weak)	writes the keys of Aqav2TokenInfo: erc ie ts
+0x3c46a00	222	assets (R1, strong)	no row	writes Enabled or Disabled, the whole variant set of QuoteTokenStatus; only used under the key quote_token_to_status of SpotMeta
+0x3c47290	838	assets (R1, probable)	assets (R7, weak)	writes the keys of Aqav2DayHistory: s r i a
+0x3c47660	58	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x20 0x28
+0x3c476a0	790	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rsi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x3c47ae0	121	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x3c48920	529	assets (R4, probable)	action-dispatch (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x3c49440	255	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x20 0x28
+0x3c49540	446	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rsi) and no other state: gets it from 0x46dbba0 and reads it at 0x268 0x270 0x278 0x280
+0x3c49700	190	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rsi) and no other state: inlines its index line and reads it at 0x20 0x28
+0x3c497c0	1582	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rsi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28 0x2c8 0x2d0 0x2d8 0x2e0
+0x3c49df0	122	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x3c49e70	462	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x50 0x58 0x80 0x88 0xe0 0xe8
+0x3c4a040	331	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x288 0x290 0x298 0x2a0
+0x3c4a9b0	613	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rsi) and no other state: inlines its index line and reads it at 0x8 0x10 0x50 0x58 0x80 0x88 0xe0 0xe8
+0x3c4af90	521	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rsi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28 0x1c8 0x200 0x208 0x210
+0x3d19800	104	assets (R4, probable)	assets (R7, weak)	works on one PerpMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x50
+0x3d19870	545	assets (R4, probable)	assets (R7, weak)	works on one PerpMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x50
+0x3d1a070	395	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x50 0x58 0x80 0x88 0xe8 0x110
+0x3d1a200	180	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x50 0x58 0x80 0x88
+0x3d1a2c0	84	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x3d1a320	562	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rsi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28 0x50 0x58 0x80 0x88
+0x3d3f0d0	247	assets (R1, strong)	no row	uses the field names of Side: A Ask B Bid
+0x3d3f1d0	110	assets (R1, strong)	no row	uses the field names of Side: A Ask B Bid
+0x3d4e450	264	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x2e8 0x2f0 0x2f8 0x300
+0x3d4e900	606	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rsi) and no other state: inlines its index line and reads it at 0x20 0x28 0x2e8 0x2f0 0x2f8 0x300
+0x3d52960	217	assets (R1, strong)	no row	writes A or B, the names of the two variants of Side; its readers 0x2674470 and 0x1ded600 take B, Bid, A and Ask
+0x3d52a40	322	assets (R1, strong)	no row	writes A or B, the names of the two variants of Side; its readers 0x2674470 and 0x1ded600 take B, Bid, A and Ask
+0x3d52b90	641	assets (R1, strong)	foundation (R7, weak)	JSON reader of Side: both functions that it hands the input to compare it with B, Bid, A and Ask
+0x3f7ab10	465	assets (R1, probable)	no row	uses the field names of GrowthMode: enabled blocked disabled
+0x3f7b1c0	491	assets (R1, strong)	no row	uses the field names of Side: A Ask B Bid
+0x3f7ca00	434	assets (R1, strong)	no row	JSON variant reader for Enabled and Disabled, the whole variant set of QuoteTokenStatus; the same case as 0x2869720
+0x3f7fe90	487	assets (R1, strong)	no row	uses the field names of MarginMode: noCross strictIsolated
+0x3fb70c0	323	assets (R1, strong)	no row	JSON variant reader for Enabled and Disabled, the whole variant set of QuoteTokenStatus; the same case as 0x2869720
+0x3fb9590	361	assets (R1, strong)	no row	uses the field names of Side: A Ask B Bid
+0x3fb9830	347	assets (R1, probable)	no row	uses the field names of GrowthMode: enabled blocked disabled
+0x3fba8b0	376	assets (R1, strong)	no row	uses the field names of MarginMode: noCross strictIsolated
+0x420adb0	409	assets (R4, probable)	assets (R7, weak)	works on one PerpMeta (rdx) and no other state: inlines its index line and reads it at 0x8 0x10 0x50
+0x421a8b0	284	assets (R4, probable)	assets (R7, weak)	works on one PerpMeta (rcx) and no other state: gets it from 0x46c73f0 and reads it at 0x8 0x10 0x50
+0x421b2e0	331	assets (R4, probable)	undecided (R7, weak)	works on one SpotMeta (rdx) and no other state: inlines its index line and reads it at 0x20 0x28
+0x44a5a70	813	assets (R1, strong)	assets (R7, weak)	uses the field names of PerpAssetInfo: name marginTableId marginMode
+0x46aa570	483	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rsi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28 0xe0 0xe8 0x110 0x118
+0x46ddef0	25	action-wire (R1, probable)	assets (R1, strong)	derive text names AssetWire; owner by type-owners.tsv and types.tsv of the rules
+0x47e3000	207	assets (R1, strong)	assets (R7, weak)	compares its input with the keys of TokenSpec: name szDecimals weiDecimals
+0x47e4610	239	assets (R1, strong)	assets (R7, weak)	compares its input with the keys of EvmContract: address evm_extra_wei_decimals
+0x4fecdb0	220	assets (R1, strong)	no row	writes a unit variant with the enum name MarginMode and the variant name from its table; the peer session agreed on 2026-12-25
+0x50be9e0	165	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdx) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x50bea90	159	assets (R4, probable)	assets (R7, weak)	works on one PerpMeta (rdx) and no other state: inlines its index line and reads it at 0x8 0x10 0x50
+0x50beb30	138	assets (R4, probable)	assets (R7, weak)	works on one PerpMeta (rdx) and no other state: inlines its index line and reads it at 0x8 0x10 0x50
+0x50bebc0	133	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdx) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x50bec50	296	undecided (R7, weak)	assets (R1, strong)	no type, key or line of its own; the owner on main stays. A type, key set, line or receiver decides it
+0x50d9040	25	action-wire (R1, probable)	assets (R1, strong)	derive text names AssetWire; owner by type-owners.tsv and types.tsv of the rules
+0x537fc50	813	assets (R1, strong)	assets (R7, weak)	uses the field names of PerpAssetInfo: name marginTableId marginMode
+0x567f110	1002	assets (R1, strong)	no row	uses the field names of MarginMode: noCross strictIsolated
+0x57c1ad0	247	assets (R1, strong)	no row	uses the field names of Side: A Ask B Bid
+0x57c1bd0	110	assets (R1, strong)	no row	uses the field names of Side: A Ask B Bid
+0x57d3b20	217	assets (R1, strong)	no row	writes A or B, the names of the two variants of Side; its readers 0x2674470 and 0x1ded600 take B, Bid, A and Ask
+0x57d3c00	217	assets (R1, strong)	no row	writes A or B, the names of the two variants of Side; its readers 0x2674470 and 0x1ded600 take B, Bid, A and Ask
+0x57d3ce0	322	assets (R1, strong)	no row	writes A or B, the names of the two variants of Side; its readers 0x2674470 and 0x1ded600 take B, Bid, A and Ask
+0x58d31a0	400	assets (R1, strong)	no row	list reader that passes the type name Token for each element and holds no other type; the same case as 0x2689110
+0x58d5ff0	400	assets (R1, strong)	no row	list reader that passes the type name Spot for each element and holds no other type; the peer session agreed on 2026-12-25
+0x593d7e0	312	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rcx) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x593d920	272	assets (R4, probable)	assets (R7, weak)	works on one PerpMeta (rcx) and no other state: inlines its index line and reads it at 0x8 0x10 0x50
+0x593da30	242	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rcx) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x59f0d70	239	assets (R1, strong)	no row	compares its input with the keys of TokenSpec: name szDecimals weiDecimals
+0x59fdb30	361	assets (R1, probable)	no row	uses the field names of GrowthMode: enabled blocked disabled
+0x59fdca0	119	assets (R1, probable)	no row	uses the field names of GrowthMode: enabled blocked disabled
+0x59fea60	272	assets (R1, strong)	no row	compares its input with Enabled and Disabled, the whole variant set of QuoteTokenStatus (0x27b9da0 holds the type name with both); every use of this set in the binary is under the key quote_token_to_status of SpotMeta
+0x59feb70	91	assets (R1, strong)	no row	compares its input with Enabled and Disabled, the whole variant set of QuoteTokenStatus (0x27b9da0 holds the type name with both); every use of this set in the binary is under the key quote_token_to_status of SpotMeta
+0x5a00b00	436	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rsi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x5a00cc0	423	assets (R4, probable)	assets (R7, weak)	works on one PerpMeta (rsi) and no other state: inlines its index line and reads it at 0x8 0x10 0x50
+0x5a01110	507	assets (R4, probable)	assets (R7, weak)	works on one PerpMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x50
+0x5a01310	672	assets (R4, probable)	assets (R7, weak)	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x5a27d20	516	assets (R1, strong)	assets (R7, weak)	uses the field names of SpotInfo: deploy_time SideMap
+0x5a2aa20	1043	assets (R1, strong)	assets (R7, weak)	writes the keys of Aqav2TokenInfo: erc ie ts
+0x5a2b560	222	assets (R1, strong)	no row	writes Enabled or Disabled, the whole variant set of QuoteTokenStatus; only used under the key quote_token_to_status of SpotMeta
+0x5a2b830	447	assets (R1, probable)	assets (R7, weak)	writes the keys of Aqav2DayHistory: s r i a
+0x5a2b9f0	838	assets (R1, probable)	assets (R7, weak)	writes the keys of Aqav2DayHistory: s r i a
