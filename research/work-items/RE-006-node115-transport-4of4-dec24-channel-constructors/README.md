@@ -40,8 +40,8 @@ The trace is hyper's `dispatch::channel` at 0x2ccd860, which [hyper-dispatch-cha
 Tokio. Built again for this packet it had 0 differences; its optimized IR has the weight of step 3 on the channel and 1 to 2000 on the block, and an
 argument range that starts at 0. That build needs crates from a registry and is not part of this packet.
 
-[without.json](without.json) is the control: the same program without the closure. All eleven keep their size, and the three instructions of the block's
-failure path stand before the other two paths.
+[without.json](without.json) is the control: the same program without the closure. With the unmodified Tokio in the same layout, all eleven have the right
+size and differ in one thing: the three instructions of the block's failure path stand before the other two paths.
 
 ## Limits
 
