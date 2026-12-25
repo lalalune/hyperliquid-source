@@ -1,0 +1,14 @@
+[package]
+name = "summary_rows_link"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[lib]
+name = "summary_rows"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 8
+[workspace]
