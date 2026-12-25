@@ -1,119 +1,105 @@
 # RE-001 #3925: function list of vaults, decided from the binary
 
-- Component: `vaults` (part of #3925). No gate changes and no window moves. Nothing is matched here.
+- Component: `vaults` (part of #3925). No gate changes. Nothing is matched here.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
   The binary is read as data and never run.
 - Question: which functions make up vaults, if the list is not taken from the registry, and what does the identity bar of
   [RE-015 constants](../RE-015-node115-constants-denominator/README.md) still miss for them?
+- Second version of 2026-12-25. It follows the [ownership rules](../RE-001-node115-ownership-rules/rules.md) (R1 to R7) and an independent review.
 
 ## Result
 
 | | Functions | Bytes |
 | --- | ---: | ---: |
-| Registered under vaults | 240 | 366,775 |
-| of these, not vaults by the evidence of the binary | 27 | 15,155 |
-| of these, owned | 213 | 351,620 |
-| Owned, but registered under another owner or tag | 76 | 53,177 |
-| **Owned** | **289** | **404,797** |
+| **Owned** | **272** | **404,655** |
+| of these, proved by a type, key set, Location or receiver (strong) | 261 | 385,897 |
+| probable (the three copies of a list writer, R2b) | 3 | 11,083 |
+| weak: nothing in the body shows the owner, they stay as on main ([weak.tsv](weak.tsv)) | 8 | 7,675 |
+| Registered under vaults when this version was made | 236 | 362,055 |
 
-Every owned function has a window: 188 are raw-equal and 101 are equal outside relocation fields. [open.tsv](open.tsv), the list of
-owned functions without such a window, is empty. Four of the 289 are undecided (below).
-[inventory.tsv](inventory.tsv) gives the decision and the evidence for all 2,292 functions examined: 285 vaults, 1,554
-library, 443 other components, 10 undecided.
+Every owned function has a window: 180 are raw-equal and 92 are equal outside relocation fields. [open.tsv](open.tsv), the list of
+owned functions without such a window, is empty. That is a statement about code bytes, not about the parts listed under "The other parts".
+[inventory.tsv](inventory.tsv) gives decision, rule, strength and evidence for all 2,314 functions examined.
 
-**Owned, registered elsewhere** (76, with a proposal per function in [moves.tsv](moves.tsv)):
+`VoteGlobalVaultModification` is not a type of vaults. The review and an earlier table of the rules gave its 27 functions (99,352 B) to vaults. Since then
+[type-owners.tsv](../RE-001-node115-function-owners/type-owners.tsv) gives the type to action-wire, because #115 reads it only inside `VoteGlobalAction`. This table
+follows that. Four of the 27 (`0x203a710`, `0x2113660`, `0x39a25e0`, `0x573a440`) still have a library tag on main.
 
-| What | Functions | Owner on main |
-| --- | ---: | --- |
-| readers of the user state of a Vault (`struct UserState with 4 elements`: vault_entry_time, ownership, net_ledger_change, last_deposit_time) | 20 | foundation, risk |
-| readers of VaultSpotMode (variants `D` and `U`) | 29 | action-wire, foundation |
-| readers and writers of VaultRelationship | 11 | foundation, info-api |
-| writers of ParentVaultState (`mptc`, `ptc`; field `pvs`) | 5 | abci, staking |
-| readers of a pair with a Vault, and of a list of SubAccount | 2 | foundation |
-| JSON writers of one Vault field, called only by the Vault serializer | 9 | foundation |
+[moves.tsv](moves.tsv) lists every owner change that a strong or probable row asks for. Scope `now` can be applied; `peer` touches
+action-wire, bridge, fees or transport and waits for a yes. A weak row never changes an owner.
 
-Three types are called UserState in #115. Only the one with four fields holds an Ownership, and every path up from its readers ends
-in a Vault. The two others stay out.
+## What the review found, and the cause of each miss
 
-**Registered under vaults, owned by somebody else** (27): 6 dex-registry (writers of `Hip3BackstopLiquidatorParams`), 7 exchange
-(two staking deposits, one order, one with a Location of exchange/impl_abstraction.rs, three expecting texts of the lending
-type `Share`), 4 info-api reply records, 3 orderbook (`Relationships` is the child, parent and sibling record of an order), 2 action-wire,
-1 bridge (withdraw3), and 4 windows with a dependency tag, which are library code.
+| Miss in the first version | Cause | Now |
+| --- | --- | --- |
+| Readers and writers of `VoteGlobalVaultModification` had no decision of their own | listed as a lead, with no owner | action-wire by its holder, see above |
+| Writers with one-letter keys (`n s m`, `f b`, `o n v l`, `v n d c l p`) left out or without proof | [scan.py](scan.py) kept no names of one letter and no operand of an instruction with a 0x66 prefix | scan.py reads both; [keys.tsv](keys.tsv) and [bodykeys.py](bodykeys.py) check stored and compared keys byte by byte |
+| Readers that compare a key letter by letter counted only by their callers | no such names in the scan | keys.tsv, `read` rows |
+| `Relationships` kept for vaults, later given by a table row | the holder was not looked at | orderbook, its only holder is `OrderCore` (T3) |
+| Library code of one-key field writers counted | a key alone was taken as proof | `foundation/vendored-crates` (R2) |
+| One list writer tagged library, its two copies vaults | each address decided alone | the three copies `0x2248b10`, `0x413fd30`, `0x52962f0` get one answer (R2b, probable) |
+| Weak rows looked like proof | no strength column | columns rule and strength; weak.tsv |
+
+[differences.tsv](differences.tsv) lists all 58 functions on which this table does not follow `effects.tsv` of the rules, with the reason. 27 are
+those of `VoteGlobalVaultModification`. 21 of the 24 functions called equal to `0x2861470` (a visit_enum of VaultSpotMode) are not of that enum. The bodies and their
+callees are equal, but one call deeper the variant names differ. Only `0x2861470`, `0x44403d0` and `0x4d61060` reach `D` and `U`.
 
 ## Undecided
 
-- Counted, because main has them under vaults: the three createVault handlers `0x2bdd3b0`, `0x54a45a0`, `0x54a4cb0` and the
-  address function `0x46dba10` that only they call.
+- Counted and weak, because main has them under vaults: the three createVault handlers `0x2bdd3b0`, `0x54a45a0`, `0x54a4cb0`, the address
+  function `0x46dba10` that only they call, the price lookup `0x3694920`, and the three writers of the one key `user_states` `0x2940610`, `0x44fad20`, `0x4e0c820`.
 - Not counted, without a window: creation of a sub account from an action (`0x285c7e0`, `0x5342e30`, `0x5343700`; 7,358 B) and vault
-  distribution from an action (`0x2bddac0`, `0x54a53c0`, `0x54a6000`; 8,649 B). If these six are vaults, the count is 295 and six
-  functions lack a window. They call functions of vaults, hold no own Location, and arms of the action dispatcher call them.
+  distribution from an action (`0x2bddac0`, `0x54a53c0`, `0x54a6000`; 8,649 B). They call functions of vaults, hold no own Location, and arms
+  of the action dispatcher call them. If they are vaults, the count is 278 and six functions lack a window.
 
-Six more functions without a window hold a Location of `l1/src/exchange/impl_vault.rs` (`0x2c3d6a0`, `0x2c3f5e0`, `0x5594f60`, `0x55988f0`,
-`0x559ac10`, `0x559e900`). That file is exchange by the path rule. `0x596c600` (1,269 B), the third reader of L1Map with the user state of
-a Vault, has no window and is foundation, like its two copies. `summary.json` lists all 25 functions without a window that use an owned one;
-each has a decision.
+`summary.json` lists all 25 functions without a window that use an owned one; each has a decision. Four windows registered as
+`vaults/vendored-crates` or `vaults/rust-alloc` (`0x21f9730`, `0x2263f50`, `0x3dda220`, `0x415d040`) are library code and not counted.
 
 ## The other parts of the identity bar
 
-[measure.py](measure.py) finds every branch and every rip-relative operand of the 289 functions again.
+[measure.py](measure.py) finds every branch and every rip-relative operand of the 272 functions again.
 
 | Part | Count | Result |
 | --- | ---: | --- |
-| Unwind records ([unwind.tsv](unwind.tsv)) | 289 | 282 equal, 4 differ in padding only (`0x44aad40`, `0x44abfb0`, `0x44acdc0`, `0x44ae810`), 3 without a verdict (`0x274bfc0`, `0x274c270`, `0x47fd9b0`), 0 different |
-| `.rodata` addresses ([data.tsv](data.tsv)) | 454 | 451 in a registered data window; not `0x5f7198`, `0x79db76`, `0x7d08e0` |
-| `.data.rel.ro` addresses | 206 | 201 in a registered data window; not `0x64200b8`, `0x6424d70`, `0x647b398`, `0x647b3a8`, `0x647fda0` |
+| Unwind records ([unwind.tsv](unwind.tsv)) | 272 | all equal |
+| `.rodata` addresses ([data.tsv](data.tsv)) | 449 | all in a registered data window |
+| `.data.rel.ro` addresses | 200 | 196 in a registered data window; not `0x64200b8`, `0x6424d70` (used by `0x1e8fbd0`), `0x647b3a8`, `0x647fda0` (used by `0x4010050`) |
 | `.data` addresses | 6 | all in a registered data window |
-| Functions called or jumped to ([calls.tsv](calls.tsv)) | 928 | 927 have an exact or relocation-qualified window; `0x4e386d0` (2,193 B, called by `0x4d7f3b0`) has none |
-| Functions only taken by address | 13 | all have such a window |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 927 | 926 have an exact or relocation-qualified window; `0x4e386d0` (2,193 B, called by `0x4d7f3b0`) has none. It is a MessagePack integer writer, library code by its body |
+| Functions only taken by address | 12 | all have such a window |
 | Imported functions | 4 | `_Unwind_Resume`, `bcmp`, `memcmp`, `memcpy` |
-| Calls and jumps through a register or a table | 212 | no static target; not resolved |
+| Calls and jumps through a register or a table | 211 | no static target; not resolved |
 
-Six of the eight open data objects are used only by functions that main has under another component. The other two are `0x7d08e0`, the text
-`enum VaultSpotMode` of the expecting functions `0x292cfd0`, `0x44dcb70` and `0x4d9c4f0`, and `0x647b398`, the text
-`struct Ownership with 2 elements` of `0x402c950`.
+**Not measured here:** the content of masked operands. The 92 windows that are equal outside relocation fields leave those fields to other
+records, and an operand that a packet filled from the target counts as open. No total for that is given.
 
 ## How a function is decided
 
-[scan.py](scan.py), [features.py](features.py) and [rules.py](rules.py) are the files of the
-[bridge inventory](../RE-011-i3917-bridge-binary-inventory/README.md), unchanged. [spec.py](spec.py) and [anchors.tsv](anchors.tsv) hold what is
-special to vaults. They decode all 135,313 functions once and do not read the registry. [inventory.py](inventory.py) examines
-their candidates, every function whose users are all in vaults at any depth, and every window registered under vaults:
+[features.py](features.py) and [rules.py](rules.py) are the files of the [bridge inventory](../RE-011-i3917-bridge-binary-inventory/README.md), unchanged.
+[scan.py](scan.py) is that of the assets inventory with names of one letter added. [spec.py](spec.py) and [anchors.tsv](anchors.tsv) hold what is special to vaults.
+They decode all 135,313 functions once and do not read the registry. [inventory.py](inventory.py) examines their candidates, every
+function whose users are all in vaults at any depth, and every window registered under vaults:
 
-1. `vaults` if its derive or expecting text names only types of vaults, all its first-party Locations are in l1/src/vault/ or
-   l1/src/sub_account.rs, a closure packet shows what it does (anchors), it uses the field or variant names of one type together, or
-   it is a serialize_field instance with a key that only serializers of vaults call.
-2. [decisions.tsv](decisions.tsv) holds the decisions made by reading. Each states what the call graph must show, and the script refuses
-   the decision if it shows something else.
-3. `library` if main tags it as a dependency and rule 1 does not apply. This includes the default visitor methods of serde (up to
-   194 bytes) that only pass the expecting text of a type, and rmp-serde generics that only call the readers of a type.
-4. A function registered under vaults without a name of its own stays if every path up the call graph ends in vaults.
-5. Maps and rows of a Vault or its user state are foundation, as every L1Map reader. Drop glue is library.
+1. `vaults` (R1, R5a) if its derive or expecting text names only types of vaults, all its first-party Locations are in l1/src/vault/ or
+   l1/src/sub_account.rs, a closure packet shows what it does (anchors), or it uses the keys or variant names of one type together (keys.tsv).
+2. [decisions.tsv](decisions.tsv) holds the decisions made by reading, with rule and strength. Each states what the call graph must show, and
+   the script refuses the decision if it shows something else.
+3. `library` (R2) if main tags it as a dependency and rule 1 does not apply, for drop glue, for writers of one key, and for serde code that only hands a visitor on.
+4. A function registered under vaults without a name of its own stays, as weak (R7).
+5. Maps and rows of a Vault or its user state are foundation (R3), as every L1Map reader.
    `undecided` otherwise, with what would decide it.
-
-Seeds and rulings used: RE-007-node115-vaults-closure, RE-001-i3925-vaults-function-inventory, RE-001-node115-function-owners,
-RE-001-node115-open-lead-rulings, RE-007-i3920-ownership-decisions. The last one gives `0x2bef4a0`, `0x54cb650` and `0x54cb960` to
-vaults. The rulings on claims of action-wire, bridge, fees and transport of 2026-12-25 name no function owned here.
 
 ## Observed, inferred, open
 
 - Observed: extents, call edges, texts, Locations, field names, references, and the verdicts of the committed comparisons.
-- Inferred: ownership. That a function reached from vaults alone is vaults code; that the enum with the variants `D` and `U` is VaultSpotMode
-  (three functions pass that name with both variants, and the first named functions above all 21 users of both are of vaults
-  or VoteGlobalVaultModification); the owners named for reply records, which hold no type name.
-- 14 of the VaultSpotMode readers are registered under action-wire; the inventory of that component left 6 of them open. Moving the 76 functions changes the
-  totals of the components that have them now. That is for a coordinator to decide.
-- `0x52962f0` (3,805 B), a MessagePack writer of rows with a list of SubAccount, is tagged library here, while its two sister copies `0x2248b10` and
-  `0x413fd30` are registered under vaults without a tag and stay counted. The three should get one owner.
-- scan.py leaves out rip-relative operands of instructions with a 0x66 prefix (93 in the owned functions), because the decoder reports
-  a 2-byte displacement there. measure.py includes them. The candidate rules, here and in the other inventories, do not see them; they are
-  constants and pieces of names, not calls.
+- Inferred: ownership; that the enum with the variants `D` and `U` is VaultSpotMode (three functions pass that name with both variants); that the
+  functions in keys.tsv are of the type named there (the readers of the same types accept the one-letter keys and hold the long ones).
+- Not searched: comparison, clone and other derived code of the types of vaults that holds no text, key or Location.
 - A function reached only through a register, without a name, would be missed.
 - Data: only the objects that code refers to directly are listed, not what their pointers lead to. "In a data window" means that a registered,
   authenticated comparison covers the address, not that the whole object of the source is known.
-- The recorded owner, compare state and data windows are those of main on 2026-12-25 (commit `cb24611308`). At that commit the digest of
-  `research/byte-windows/evm-3918-dec24.json` in the registry index was stale; `--write` ran with a scratch copy of the index in which
-  that one digest was refreshed. `--check` does not need the byte index.
+- Recorded owner, compare state and data windows are those of main on 2026-12-25. `--check` does not need the byte index.
 
 ## Reproduce
 
@@ -126,4 +112,4 @@ python3 tools/run_tests.py --only tests/test_vaults_binary_inventory_115.py
 ```
 
 [offline.log](offline.log) is the output of the two checks. They compare the extents with a second reader and the operands with a second
-decode, decide every function again and run ten corruption controls.
+decode, decide every function again and run the corruption controls.

@@ -13,7 +13,6 @@ path = "src/main.rs"
 
 [dependencies]
 chrono = { version = "=0.4.38", default-features = false, features = ["std"] }
-tikv-jemallocator = "=0.6.0"
 
 [profile.release]
 opt-level = 3
@@ -22,12 +21,6 @@ lto = "thin"
 codegen-units = 16
 
 [patch.crates-io]
-cc = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
-find-msvc-tools = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
-shlex = { path = "../../../../src/node115-consensus/vendor/shlex-2.0.1" }
-libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
-tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
-tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
 chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38" }
 num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
 autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
