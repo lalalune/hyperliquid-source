@@ -995,9 +995,8 @@ class Machine:
             if count:
                 self.flags_logic(res, 64)
                 self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
-                # count 1: SHLD OF = CF xor result MSB; SHRD OF = original MSB.
-                self.of = (bool(((a ^ res) >> 63) & 1) if op == 0x0fa4
-                           else bool(a >> 63)) if count == 1 else None
+                # count 1: OF is set when the sign bit changed, for both.
+                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op == 0x0fbd:  # bsr: a zero source sets ZF and leaves the destination unchanged
             if f["rep"]:

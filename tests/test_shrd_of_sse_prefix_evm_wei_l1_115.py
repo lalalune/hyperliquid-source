@@ -43,9 +43,9 @@ def run(target, code, setup=None):
 
 
 class ShrdOfSsePrefixTests(unittest.TestCase):
-    def test_shrd_count1_of_is_original_msb(self):
+    def test_shrd_count1_of_is_a_sign_change(self):
         for target in MODULES:
-            for a, b, want_of in ((1 << 63, 1, True), (0, 1, False),
+            for a, b, want_of in ((1 << 63, 1, False), (0, 1, True),
                                   (1 << 63, 0, True), (0, 0, False)):
                 with self.subTest(target=target.__name__, a=hex(a), b=b):
                     m, _ = run(target, b"\x48\x0f\xac\xd8\x01",
