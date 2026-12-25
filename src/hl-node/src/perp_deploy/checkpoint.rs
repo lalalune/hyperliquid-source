@@ -5,12 +5,14 @@
 
 use super::*;
 use crate::ledgers::{put, take};
+use crate::spot_deploy::TokenRecords;
 use dex_registry::registry::{
     PerpAssetEntry,
     deployer_fees::{deployer_fees, fee_scale_allowed},
     oracle::OracleLane,
 };
 use dex_registry::reload::decode_exact;
+use exchange::annotation::Annotation;
 
 type Price = (u64, [u8; 12]);
 type Asset = ((Vec<u8>, u32), (u8, u8, bool), Price);
@@ -31,6 +33,40 @@ const ABSENT: u8 = 0;
 const NO_ROWS: u8 = 1;
 const ROWS: u8 = 2;
 type AuctionRow = (u32, [u64; 2], [u64; 4]);
+
+/// The same without the asset; the token is the key of the row.
+type TokenAnnotationRow = ((String, String), (Option<String>, Vec<String>), [u32; 3]);
+
+impl TokenRecords {
+    fn write(&self, out: &mut Vec<u8>) {
+        let annotations = self.annotations.iter().map(|(&token, a)| {
+            let texts = (a.category.clone(), a.description.clone());
+            (token, (texts, (a.display_name.clone(), a.keywords.clone()), a.updated_at.words()))
+        });
+        put(out, annotations.collect::<BTreeMap<usize, TokenAnnotationRow>>());
+        put(out, &self.evm_contracts);
+        let requests = self.evm_requests.iter().map(|(&token, &(address, extra))| (token, (address, extra as u8)));
+        put(out, requests.collect::<BTreeMap<_, _>>());
+        put(out, (&self.deployer_labels, self.evm_requests_open));
+    }
+
+    fn read(input: &mut &[u8]) -> Result<Self, String> {
+        let mut out = Self::default();
+        for (token, ((category, description), (display_name, keywords), words)) in
+            take::<BTreeMap<usize, TokenAnnotationRow>>(input)?
+        {
+            let updated_at = ExchangeTime::from_words(words).ok_or("invalid token annotation time")?;
+            let row = Annotation { category, description, display_name, keywords, updated_at };
+            out.annotations.insert(token, row);
+        }
+        out.evm_contracts = take(input)?;
+        for (token, (address, extra)) in take::<BTreeMap<usize, (Address, u8)>>(input)? {
+            out.evm_requests.insert(token, (address, extra as i8));
+        }
+        (out.deployer_labels, out.evm_requests_open) = take(input)?;
+        Ok(out)
+    }
+}
 
 impl DeployInputs {
     fn write(&self, out: &mut Vec<u8>) {
@@ -186,15 +222,18 @@ impl Deployment {
         out
     }
 
-    /// The last section of the ledgers: the freeze sets of the spot tokens. Absent (0) without any,
-    /// as in checkpoints written before they were stored.
+    /// A section of the ledgers: the freeze sets and [`TokenRecords`] of the spot tokens. 0 without
+    /// either, 1 with freeze sets only, 2 with the records behind them.
     pub(crate) fn encode_tokens(state: Option<&Self>) -> Vec<u8> {
         let market = state.and_then(|state| state.spot_market.as_ref());
-        let Some(market) = market.filter(|market| !market.frozen.is_empty()) else {
+        let Some(market) = market.filter(|market| !market.frozen.is_empty() || market.records.is_some()) else {
             return vec![0];
         };
-        let mut out = vec![1];
+        let mut out = vec![1 + u8::from(market.records.is_some())];
         put(&mut out, &market.frozen);
+        if let Some(records) = &market.records {
+            records.write(&mut out);
+        }
         out
     }
 
@@ -203,12 +242,18 @@ impl Deployment {
         input: &mut &[u8],
         spot: &SpotClearinghouse,
     ) -> Result<(), String> {
-        if !take::<bool>(input)? {
+        let tag = take::<u8>(input)?;
+        if tag == 0 {
             return Ok(());
         }
         let market = state.and_then(|state| state.spot_market.as_mut());
-        let market = market.ok_or("freeze sets without a spot market")?;
+        let market = market.ok_or("token records without a spot market")?;
         market.frozen = take(input)?;
+        market.records = match tag {
+            1 => None,
+            2 => Some(TokenRecords::read(input)?),
+            _ => return Err("unknown form of the token records".into()),
+        };
         market.check_rows(spot)
     }
 
