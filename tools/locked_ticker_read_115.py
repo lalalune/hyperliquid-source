@@ -437,8 +437,18 @@ class Histogram:
                 + (other_buckets[index] & MASK64)) & MASK64
 
     def merge(self, other):
-        """0x606be40 + 0x606bdf0 + 0x606b1d0 (vtable slot 0x28)."""
-        if other.name() != self.name():
+        """0x606be40 + 0x606bdf0 + 0x606b1d0 (vtable slot 0x28).
+
+        0x606be85 calls strcmp@plt on other->Name() and this->Name(),
+        comparing the NUL-terminated C strings up to the first NUL byte.
+        """
+        other_name = other.name()
+        self_name = self.name()
+        if isinstance(other_name, str):
+            other_name = other_name.split("\x00", 1)[0]
+        if isinstance(self_name, str):
+            self_name = self_name.split("\x00", 1)[0]
+        if other_name != self_name:
             return False
         self._merge_inner(other)
         return True

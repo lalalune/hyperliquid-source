@@ -602,6 +602,34 @@ _hm_bad.min = True
 check_raises("Histogram.merge refuses non-exact-int field before mutating",
              lambda: Histogram().merge(_hm_bad), ValueError)
 
+# 0x606be85 (call strcmp@plt): Histogram.merge compares Name() as C strings
+# up to the first NUL byte.
+class _NulMatchHist(Histogram):
+    def name(self):
+        return "HistogramImpl\x00trailing"
+
+class _NulMismatchHist(Histogram):
+    def name(self):
+        return "Other\x00HistogramImpl"
+
+_nm_dst = Histogram()
+_nm_src = _NulMatchHist()
+_nm_src.add(17)
+check("Histogram.merge matches Name() up to first NUL (strcmp 0x606be85)",
+      _nm_dst.merge(_nm_src), True)
+check("Histogram.merge accumulates count after NUL-truncated match",
+      _nm_dst.count, 1)
+check("Histogram.merge accumulates sum after NUL-truncated match",
+      _nm_dst.sum, 17)
+
+_nmm_dst = Histogram()
+_nmm_src = _NulMismatchHist()
+_nmm_src.add(23)
+check("Histogram.merge rejects mismatch before NUL (strcmp 0x606be85)",
+      _nmm_dst.merge(_nmm_src), False)
+check("Histogram.merge leaves dst untouched on mismatch before NUL",
+      _nmm_dst.count, 0)
+
 
 class ModuleChecks(unittest.TestCase):
     # ExactTypeControls makes tools/run_tests.py import this file through
