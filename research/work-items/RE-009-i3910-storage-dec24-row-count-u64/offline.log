@@ -1,0 +1,59 @@
+OK 0x51eb190 1625 B, 1461 non-relocation bytes equal, 1466 raw-equal, 41 relocations
+    offset=88 destination=0x5c842e0 registered=node115-std-5c842e0
+    offset=106 destination=0x64e61a0 got=0x5d34c90 registered=node115-vendor-5d34c90
+    offset=122 destination=0x64e5bb8 got=0x5d34520 registered=node115-vendor-5d34520
+    offset=208 destination=0x57c48f0 registered=node115-fp-i3910-storage-prefix-u64-be-57c48f0
+    offset=239 destination=0x64e5bb0 got=0x5d34840 registered=node115-vendor-5d34840
+    offset=263 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=276 destination=0x57c4620 registered=node115-fp-storage-prefix-key-57c4620
+    offset=291 destination=0x64e20a8 got=0x5d34810 registered=node115-rocksdb-link-5d34810
+    offset=350 destination=0x64e20a8 got=0x5d34810 registered=node115-rocksdb-link-5d34810
+    offset=432 destination=0x64e50e0 got=0x5d348e0 registered=node115-rocksdb-link-5d348e0
+    offset=497 destination=0x64e20b0 got=0x5d34900 registered=node115-rocksdb-link-5d34900
+    offset=557 destination=0x64df9f8 got=bcmp registered=None
+    offset=771 destination=0x64f01d8 unchecked_data=True
+    offset=792 destination=0x5c842e0 registered=node115-std-5c842e0
+    offset=863 destination=0x5c84210 registered=node115-std-5c84210
+    offset=1055 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1064 destination=0x64e50a8 got=0x5d347e0 registered=node115-rocksdb-link-5d347e0
+    offset=1073 destination=0x64e5b88 got=0x5d34d20 registered=node115-vendor-5d34d20
+    offset=1155 destination=0x4c3b250 registered=node115-rsc-4c3b250
+    offset=1221 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1234 destination=0x51b9af0 registered=node115-upper-twin-51b9af0
+    offset=1273 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=1395 destination=0x649e8d0 unchecked_data=True
+    offset=1401 destination=0x64df830 got=0x1680c10 registered=node115-std-1680c10
+    offset=1419 destination=0x64df490 got=0x141e251 registered=node115-reserve-failure-141e251
+    offset=1426 destination=0x4585c0 unchecked_data=True
+    offset=1433 destination=0x649a4b0 unchecked_data=True
+    offset=1444 destination=0x64df730 got=0x1680e60 registered=node115-std-1680e60
+    offset=1451 destination=0x64f01c0 unchecked_data=True
+    offset=1482 destination=0x64f01d8 unchecked_data=True
+    offset=1489 destination=0x63fe250 unchecked_data=True
+    offset=1496 destination=0x63fe278 unchecked_data=True
+    offset=1515 destination=0x64df9f0 got=0x5c87d50 registered=node115-std-5c87d50
+    offset=1546 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1559 destination=0x51b9af0 registered=node115-upper-twin-51b9af0
+    offset=1567 destination=0x63f0a50 registered=None
+    offset=1583 destination=0x51b9af0 registered=node115-upper-twin-51b9af0
+    offset=1591 destination=0x63f0a50 registered=None
+    offset=1607 destination=0x4e50f70 registered=node115-upper-twin-4e50f70
+    offset=1615 destination=0x63f0a50 registered=None
+    offset=1621 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 1625, "relocations": 41}
+NEGATIVE 0x51eb190 bit 0 at +0x0 rejected: FAIL: 0x51eb190: non-relocation differences at [0]
+NEGATIVE 0x51eb190 bit 3 at +0xd rejected: FAIL: 0x51eb190: non-relocation differences at [13]
+NEGATIVE 0x51eb190 bit 1 at +0x20 rejected: FAIL: 0x51eb190: non-relocation differences at [32]
+NEGATIVE 0x51eb190 bit 5 at +0x48 rejected: FAIL: 0x51eb190: non-relocation differences at [72]
+NEGATIVE 0x51eb190 bit 7 at +0x70 rejected: FAIL: 0x51eb190: non-relocation differences at [112]
+NEGATIVE 0x51eb190 bit 2 at +0x90 rejected: FAIL: 0x51eb190: non-relocation differences at [144]
+NEGATIVE 0x51eb190 bit 4 at +0xc0 rejected: FAIL: 0x51eb190: non-relocation differences at [192]
+NEGATIVE 0x51eb190 bit 6 at +0xf3 rejected: FAIL: 0x51eb190: non-relocation differences at [243]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x51eb190: non-relocation differences at [88]
+SELF-TEST OK: 8 bit controls, 13 E8/E9 destinations at FDE starts
+NEGATIVE source control (literal None as second decoder) 0x51eb190 rejected: FAIL: 0x51eb190: compiled 1485 B, FDE 1625 B
+NEGATIVE source control (no second decoder) 0x51eb190 rejected: FAIL: 0x51eb190: compiled 1519 B, FDE 1625 B
+NEGATIVE source control (key parsed directly instead of over 0..count) 0x51eb190 rejected: FAIL: 0x51eb190: compiled 1492 B, FDE 1625 B
+NEGATIVE source control (key passed through or(None)) 0x51eb190 rejected: FAIL: 0x51eb190: non-relocation differences at [598, 599, 600, 601, 602, 603, 604, 606, 607, 608, 609, 610, 61
+NEGATIVE source control (limit tested with >= instead of >) 0x51eb190 rejected: FAIL: 0x51eb190: non-relocation differences at [756, 914]
+REBUILD OK: two identical builds, 0 registry crates

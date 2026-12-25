@@ -38,13 +38,18 @@ class DailyArchive115(unittest.TestCase):
             with self.subTest(start=hex(start)):
                 self.assertEqual((w["start"], w["end"]), (start, start+n))
                 self.assertEqual((r["start"], r["end"]), (start, start+n))
-                self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
+                pkt_ev = str((PACKET / "census.json").relative_to(ROOT))
+                orig = w
+                while orig["evidence"] != pkt_ev and "prior_candidate" in orig:
+                    orig = orig["prior_candidate"]
+                self.assertEqual(orig["evidence"], pkt_ev)
+                self.assertEqual(orig["relocations"]["pointer"], ["records", i, "relocations"])
                 self.assertEqual(elf.fdes[start], r["fde"])
-                self.assertEqual(r["source_offset"], w["source"]["offset"])
+                self.assertEqual(r["source_offset"], orig["source"]["offset"])
                 body = raw[r["source_offset"]:r["source_offset"]+n]
                 native = read(".text", start, n)
                 self.assertEqual(bp.digest(native), w["target_body_sha256"])
-                self.assertEqual(bp.digest(body), w["source"]["body_sha256"])
+                self.assertEqual(bp.digest(body), orig["source"]["body_sha256"])
                 rels = r["relocations"]
                 self.assertEqual(len(rels), count)
                 diff = bp.compare(body, native, rels)

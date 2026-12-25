@@ -49,9 +49,14 @@ filled body from the compiled one. It requires every other byte to be unchanged,
 filled field moved by +8.
 
 A window that another packet re-sourced in place under its own evidence (same id, extent and digest) is kept
-as it is and its record is not filled. Today that is only `node115-dcopy-3c6f090`, the Bridge2 `collect_seq`
-rebuild of RE-001-i3917-bridge-dispatcher-helpers. An hourly `--register` had overwritten it with the
-RE-010 source. It is restored here from 6c8f24d1d6.
+as it is. Its record also stays as it was, filled or not, because the archived row names the record's body and
+relocations. `--register`, `--fill` and `--place` write neither, even if the search now lists the function in the
+other group, and `--check` accepts that the packet which compiled the record's body has rebuilt that file since. The
+first one was `node115-dcopy-3c6f090`, the Bridge2 `collect_seq` rebuild of
+RE-001-i3917-bridge-dispatcher-helpers. An hourly `--register` had overwritten it with the RE-010 source. It is
+restored here from 6c8f24d1d6. Relocation packets such as RE-009-i3910-storage-relocations-wave5 place some fields of
+a filled copy and leave others open. The test accepts such a window when its open fields are also open in the copy,
+every other byte equals the target, and no equal byte is lost.
 
 | Group | Records | Bytes | Raw-equal, compiled body | Raw-equal, filled | Filled fields (windows) | Raw-equal windows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -79,7 +84,9 @@ row (`prior_candidate`), and that row names the record by index and the filled b
 had moved the records under 23 such rows, which now point at `RE-001-node115-exact-copy-archive`. So `--register` and
 `--fill` no longer move anything: a record keeps its index, a new one goes to the end, and `placed-*.bin` only
 grow. A record whose function another packet has taken stays too, marked `replaced`. It has no window and does
-not count in `summary` or in the tables here.
+not count in `summary` or in the tables here. The same holds for the old record of a copy that moved between
+`strict` and `differing`; its window is in the other shard. The test requires a window over the function of every
+record marked `replaced`.
 
 ## Owners
 

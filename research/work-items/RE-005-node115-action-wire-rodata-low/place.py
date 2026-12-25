@@ -40,7 +40,7 @@ def cover(refs):
 def main(paths):
     hits = json.load(open(HITS)) if HITS.exists() else {}
     before = {t for v in hits.values() for m in v for t in cover(m['refs'])}
-    step = os.environ.get('STEP', ''); unresolved = collections.Counter(); newpair = 0
+    step = os.environ.get('STEP', ''); unresolved = collections.Counter(); newpair = 0; near = {}
     pool = list(objects.load([Path(p) for p in paths])); defs = collections.defaultdict(list)
     for o1 in pool:
         for nme, i in o1.globals.items():
@@ -52,7 +52,10 @@ def main(paths):
                 rel = [[o-off, k, y, a] for o, k, y, a in obj.rela(s) if off <= o < off+size]
                 b, t = bytearray(obj.body(s)[off:off+size]), bytearray(rd(va, size))
                 for o, k, y, a in rel: b[o:o+width(k)] = t[o:o+width(k)] = bytes(width(k))
-                if b != t: continue
+                if b != t:
+                    d = sum(x != y for x, y in zip(b, t)); k = hex(va)
+                    if k not in hits and d*8 < size and d < near.get(k, (size,))[0]: near[k] = (d, size, f[0][:90])
+                    continue
                 refs = []
                 for o, k, y, a in rel:
                     if k != 2: continue
@@ -85,6 +88,8 @@ def main(paths):
     json.dump(hits, open(HITS, 'w'))
     now = {t for v in hits.values() for m in v for t in cover(m['refs'])}
     print(f'{len(pool)} objects, {newpair} new pairs, functions {len(hits)}/{len(INFO)}, wanted objects placed {len(before)} -> {len(now)} of {len(want)}', dict(unresolved.most_common(3)))
+    for va, v in near.items():
+        if va not in hits: print('  near, not used', va, *v)
     for va, ms in hits.items():
         for m in ms:
             if m['step'] == step and m['differ']: print('  not a full twin', va, m['differ'], 'of', m['checked'], m['symbol'][:100])

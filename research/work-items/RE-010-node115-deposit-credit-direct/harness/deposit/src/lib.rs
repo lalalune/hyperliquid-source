@@ -141,12 +141,12 @@ impl Dex {
 }
 
 impl State {
-    /// Stand-in for 0x2a8a8e0: add an amount to the user's totals.
+    /// Stand-in for 0x2a8a8e0: add an amount to both of the user's totals; `net` replaces it in the second one when present.
     #[inline(never)]
-    fn accrue(&mut self, user: &User, usd: u64, out: u64) {
+    fn accrue(&mut self, user: &User, usd: i64, net: Option<i64>) {
         let m = self.marks.entry(Addr(*user)).or_default();
-        m.deposited = add_i64(m.deposited, (usd / 10_000) as i64);
-        m.received = add_i64(m.received, (out / 10_000) as i64);
+        m.deposited = add_i64(m.deposited, usd / 10_000);
+        m.received = add_i64(m.received, net.unwrap_or(usd) / 10_000);
         unsafe { credit_rest() };
     }
     fn known(&self, user: &User) -> bool {
@@ -173,7 +173,7 @@ pub fn credit_deposit(s: &mut State, event: EthEvent, mut payload: Payload, now:
     let dex = s.dex_mut(0).unwrap();
     dex.deposit(payload.user, usd);
     record(&s.log, vec![payload.user], s.now, event.hash, delta);
-    s.accrue(&payload.user, usd, 0);
+    s.accrue(&payload.user, usd as i64, None);
 }
 
 /// Other users of the same maps, as in the node's crate.
@@ -202,8 +202,9 @@ pub fn company_d(s: &mut State, u: User) {
 }
 
 #[inline(never)]
-pub fn company_e(s: &mut State, u: User, x: u64) {
-    s.accrue(&u, x, x);
+pub fn company_e(s: &mut State, u: User, x: i64) {
+    s.accrue(&u, x, Some(1));
+    s.accrue(&u, x, None);
 }
 
 #[inline(never)]

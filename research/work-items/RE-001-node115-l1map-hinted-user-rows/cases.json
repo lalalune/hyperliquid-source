@@ -1,0 +1,60 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--config",
+    "profile.release.package.user_rows.codegen-units=8",
+    "--features",
+    "user_rows/perp user_rows/spot user_rows/md user_rows/fg user_rows/c2 user_rows/vault user_rows/x0 user_rows/x3 user_rows/x4 user_rows/v2 user_rows/v3 user_rows/d1 user_rows/d2 user_rows/d3 user_rows/f0 user_rows/f3 user_rows/f5"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Readers of the two maps from a user to a book user state, copies that keep the length hint",
+  "issues": "#3906",
+  "notes": "Observed: 0x5970100 and 0x597dba0 (1,471 bytes each) are the same code outside relocation fields. Each is a `visit_map` that rmp-serde calls (0x48e7150 and 0x4944230). The rows have 112 bytes and the first allocation holds at most 0x2492 of them (1 MiB divided by the row size). The key is read through 0x479cce0 as a newtype with the name `User`. The value is read through `any_inner` (0x4a20980 and 0x4c02160) in its serde form and then converted (0x58c25f0 and 0x58c2440, both known as the step from `UserStateSerde` to the book user state). When the vector is full it grows through `RawVec::grow_one` 0x43bc360; the rows go to `from_unique_rows` (0x4dbba70 and 0x4db3300), whose `None` gives the error \"duplicate key\". The rows that are left are dropped through a drop of the whole row (0x5b0b170 and 0x5b0b0a0). For a zero length hint the clamped hint is stored as the capacity without a second clear of the register, as in 0x596f890 (RE-001-node115-l1map-hinted-margin-rows).\nInferred: the names. Which of the two functions belongs to the perpetual book and which to the spot book is not claimed; both markets give the same body in the harness, and one of them stands for both.\nHarness: crate `r` (`user_rows`) holds the book user state, adapted from RE-001-node115-foundation-book-user-rows (this project), and reads the maps. The key type is in crate `family_b` (with its integer crate `u`) and the map in crate `state_map_b`; both are copies of the crates in RE-001-node115-l1map-hinted-margin-rows. All other crates come from crates.io.\nBuild devices, none of which says anything about the build of the node:\n- 8 codegen units for crate `user_rows`.\n- `#[inline(always)]` on `deserialize` of the state, and a second user of the conversion (`keep_into`, feature `c2`), so that the reader contains the first and calls the second. With `#[inline(never)]` on the conversion the call goes through a slot, which the node does not do.\n- The results of the reads are leaked (feature `fg`). A drop of the map in the same unit uses the drop of the state alone; then the drop of a row is opened in the reader and one `add rdi, 0x18` is left over.\n- Extra maps and drops (`vault`, `x0`, `x3`, `x4`, `v2`, `v3`, `d1`, `d2`, `d3`) and filler functions (`f0`, `f3`, `f5`), found by a search. They only decide which code shares a unit. The other features of the crate are off.\nNot claimed: the target of a call or data reference beyond the recorded bindings, and the callers. Open: 0x59bff80 (751 bytes), a sequence reader of the same band."
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_ZN105_\\$LT\\$\\$RF\\$mut\\$u20\\$rmp_serde\\.\\.decode\\.\\.Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$26deserialize_newtype_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x479cce0",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc360",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN66_\\$LT\\$rmp_serde\\.\\.decode\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$6custom17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4891b10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x5970100",
+   "build": "main",
+   "symbol": "^_ZN188_\\$LT\\$state_map_b\\.\\.read\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$state_map_b\\.\\.map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$GT\\$\\.\\.deserialize\\.\\.Rows\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_map17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "L1Map visit_map (MessagePack) of rows from a 20-byte user key to an 88-byte book user state",
+   "bindings": {
+    "^_ZN9rmp_serde6decode25Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$9any_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4a20980",
+    "^_ZN9user_rows4user21CurrentState\\$LT\\$M\\$GT\\$7convert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x58c25f0",
+    "^_ZN11state_map_b3map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$16from_unique_rows17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4dbba70",
+    "^_ZN4core3ptr145drop_in_place\\$LT\\$\\$LP\\$family_b\\.\\.User\\$C\\$user_rows\\.\\.user\\.\\.CurrentState\\$LT\\$user_rows\\.\\.user\\.\\.SizedMarket\\$LT\\$family_b\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$GT\\$\\$RP\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5b0b170",
+    "^_ZN4core3ptr120drop_in_place\\$LT\\$user_rows\\.\\.user\\.\\.CurrentState\\$LT\\$user_rows\\.\\.user\\.\\.SizedMarket\\$LT\\$family_b\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5957df0",
+    "^_ZN4core3ptr168drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$LP\\$family_b\\.\\.User\\$C\\$user_rows\\.\\.user\\.\\.CurrentState\\$LT\\$user_rows\\.\\.user\\.\\.SizedMarket\\$LT\\$family_b\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$GT\\$\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x59494a0"
+   }
+  },
+  {
+   "address": "0x597dba0",
+   "build": "main",
+   "symbol": "^_ZN188_\\$LT\\$state_map_b\\.\\.read\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$state_map_b\\.\\.map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$GT\\$\\.\\.deserialize\\.\\.Rows\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_map17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "L1Map visit_map (MessagePack) of rows from a 20-byte user key to an 88-byte book user state",
+   "bindings": {
+    "^_ZN9rmp_serde6decode25Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$9any_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4c02160",
+    "^_ZN9user_rows4user21CurrentState\\$LT\\$M\\$GT\\$7convert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x58c2440",
+    "^_ZN11state_map_b3map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$16from_unique_rows17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4db3300",
+    "^_ZN4core3ptr145drop_in_place\\$LT\\$\\$LP\\$family_b\\.\\.User\\$C\\$user_rows\\.\\.user\\.\\.CurrentState\\$LT\\$user_rows\\.\\.user\\.\\.SizedMarket\\$LT\\$family_b\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$GT\\$\\$RP\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5b0b0a0",
+    "^_ZN4core3ptr120drop_in_place\\$LT\\$user_rows\\.\\.user\\.\\.CurrentState\\$LT\\$user_rows\\.\\.user\\.\\.SizedMarket\\$LT\\$family_b\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5957d20",
+    "^_ZN4core3ptr168drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$LP\\$family_b\\.\\.User\\$C\\$user_rows\\.\\.user\\.\\.CurrentState\\$LT\\$user_rows\\.\\.user\\.\\.SizedMarket\\$LT\\$family_b\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$GT\\$\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x59493f0"
+   }
+  }
+ ]
+}
