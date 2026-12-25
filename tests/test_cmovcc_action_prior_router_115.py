@@ -168,6 +168,51 @@ class RouterCmovTests(unittest.TestCase):
         self.assertFalse(emu.of)
         self.assertFalse(emu.cf)
 
+    def test_adc_sbb_carry_in_overflow_feeding_cmovo(self):
+        # ADC a=0x80000000, b=0x7fffffff, CF=1: result 0, OF=0 on
+        # hardware (signed sum is exactly 0), so CMOVO is not taken
+        # and CMOVNO is.  Folding CF into the addend for OF would
+        # wrongly give OF=1 here.
+        # mov eax,0x80000000 ; adc eax,0x7fffffff ; cmovo edx,ecx ; cmovno ebx,ecx
+        emu = run_router(bytes.fromhex('b800000080' '15ffffff7f' '0f40d1' '0f41d9'),
+                         dict(c=1), regs={2: 7, 3: 9})
+        self.assertEqual(emu.r[0], 0)
+        self.assertFalse(emu.of)
+        self.assertTrue(emu.cf)
+        self.assertEqual(emu.r[2], 7)
+        self.assertEqual(emu.r[3], SRC & 0xFFFFFFFF)
+        # ADC a=0x7fffffff, b=0, CF=1: result 0x80000000, OF=1.
+        # mov eax,0x7fffffff ; adc eax,0 ; cmovo edx,ecx
+        emu = run_router(bytes.fromhex('b8ffffff7f' '83d000' '0f40d1'),
+                         dict(c=1), regs={2: 7})
+        self.assertEqual(emu.r[0], 0x80000000)
+        self.assertTrue(emu.of)
+        self.assertEqual(emu.r[2], SRC & 0xFFFFFFFF)
+        # SBB a=0x80000000, b=0, CF=1: result 0x7fffffff, OF=1.
+        # mov eax,0x80000000 ; sbb eax,0 ; cmovo edx,ecx
+        emu = run_router(bytes.fromhex('b800000080' '83d800' '0f40d1'),
+                         dict(c=1), regs={2: 7})
+        self.assertEqual(emu.r[0], 0x7FFFFFFF)
+        self.assertTrue(emu.of)
+        self.assertEqual(emu.r[2], SRC & 0xFFFFFFFF)
+        # SBB a=0, b=0x7fffffff, CF=1: result 0x80000000, OF=0
+        # (signed result is exactly -2**31), so CMOVNO is taken.
+        # mov eax,0 ; sbb eax,0x7fffffff ; cmovo edx,ecx ; cmovno ebx,ecx
+        emu = run_router(bytes.fromhex('b800000000' '1dffffff7f' '0f40d1' '0f41d9'),
+                         dict(c=1), regs={2: 7, 3: 9})
+        self.assertEqual(emu.r[0], 0x80000000)
+        self.assertFalse(emu.of)
+        self.assertEqual(emu.r[2], 7)
+        self.assertEqual(emu.r[3], SRC & 0xFFFFFFFF)
+
+    def test_not_taken_cmov_memory_source_not_read(self):
+        # Pinned behaviour: a not-taken CMOVcc does not read its
+        # memory source, so an unmapped source address does not
+        # fault here (hardware may fault); destination is unchanged.
+        emu = run_router(bytes.fromhex('0f4403'), dict(z=0), regs={3: 0x999999})
+        self.assertEqual(emu.r[0], DEST)
+        m = run_prior(bytes.fromhex('0f4403'), dict(z=0), regs={3: 0x999999})
+        self.assertEqual(m.r[0], DEST)
 
 if __name__ == '__main__':
     unittest.main()

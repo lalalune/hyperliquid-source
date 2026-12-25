@@ -276,6 +276,14 @@ class Emu:
         total &= mask
         self.zf = total == 0
         self.sf = bool(total >> (8 * size - 1) & 1)
+        # OF formulas use the original operands, not b +/- carry-in:
+        # they are already carry-correct for ADC/SBB (overflow iff
+        # a and b share a sign the result lacks, resp. a and b differ
+        # in sign and the result's sign differs from a's; the carry
+        # only moves the result).  Folding CF into an effective
+        # addend would be wrong: 32-bit ADC a=0x80000000,
+        # b=0x7fffffff, CF=1 gives result 0 with OF=0 on hardware
+        # (signed sum is exactly 0), while the folded form gives 1.
         if op in ('add', 'adc'):
             self.of = bool(((a ^ total) & (b ^ total)) >> (8 * size - 1) & 1)
         elif op in ('sub', 'cmp', 'sbb'):
@@ -436,6 +444,10 @@ class Emu:
                 # CMOVAE-only branch rewrote it at 32-bit size, which
                 # wrongly zero-extended it when CF was set); a taken
                 # 32-bit copy zero-extends.  No flag moves either way.
+                # A not-taken CMOVcc does not read its memory source
+                # here, so it cannot fault on an unmapped address the
+                # way hardware may; that divergence is intentional
+                # for these evaluators (exhibits do not rely on it).
                 p, reg, op = self.modrm(p, rex)
                 if self.cond(b2 & 15):
                     self.put(('r', reg), self.get(op, W), W)

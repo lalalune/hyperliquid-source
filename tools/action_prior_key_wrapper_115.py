@@ -467,7 +467,10 @@ class Machine:
             # bit-for-bit unchanged (in particular a 32-bit CMOVcc does
             # not zero-extend), a taken 32-bit copy zero-extends, a
             # taken 66h copy preserves the upper 48 bits, and no flag
-            # moves either way.
+            # moves either way.  A not-taken CMOVcc does not read its
+            # memory source here, so it cannot fault on an unmapped
+            # address the way hardware may; that divergence is
+            # intentional for these evaluators.
             _, reg, op = self.modrm(rex)
             if self.cond(b & 15):
                 self.setr(reg, size, self.read_rm(op, size))
