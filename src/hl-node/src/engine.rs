@@ -2497,6 +2497,42 @@ impl NodeEngine {
         Ok((output, ran))
     }
 
+    /// The part of `0x2c71eb0` for the EVM, at the end of an L1 block: a small block and then a big one,
+    /// each if its period has begun. hl-node has no transactions for the pools, so a block has only the
+    /// rows of the L1.
+    fn build_due_evm_blocks(&mut self) -> Result<(), EngineError> {
+        let time_ms = self.ledgers.replay.time_ms();
+        let refused = |reason: String| EngineError::BlockActions(reason);
+        for kind in [EvmBlockKind::Small, EvmBlockKind::Big] {
+            let Some(state) = &mut self.ledgers.l1_to_evm else {
+                return Ok(());
+            };
+            if !state.is_due(kind == EvmBlockKind::Big, time_ms) {
+                continue;
+            }
+            // `0x2c70160` compares the USDC of both sides after each block. The check fails at once
+            // if the contract has other decimals, which stops USDC.
+            match state.contracts.get(&0).map(|contract| contract.extra_decimals) {
+                None => {}
+                Some(-2) => return Err(refused("the check of USDC after a block of the EVM is not implemented".into())),
+                Some(_) => state.usdc_stopped = true,
+            }
+            let cfg = evm::ExecutorConfig { chain_id: 996 + self.chain as u64, ..Default::default() };
+            self.build_evm_block_from_pools(
+                kind,
+                time_ms / 1_000,
+                cfg,
+                &Default::default(),
+                &mut Default::default(),
+                None,
+                &|_, _| false,
+                &mut Vec::new(),
+            )
+            .map_err(|err| refused(format!("a block of the EVM failed: {err:?}")))?;
+        }
+        Ok(())
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn record_executed_evm_block(
         &mut self,
@@ -2667,7 +2703,8 @@ impl NodeEngine {
                         return Err(EngineError::BlockActions(err));
                     }
                 };
-                if let Err(err) = self.upsert_evm_kv_batch(&kv_writes) {
+                // A builder that fails leaves the EVM as it was.
+                if let Err(err) = self.upsert_evm_kv_batch(&kv_writes).and_then(|()| self.build_due_evm_blocks()) {
                     std::mem::swap(&mut before.evm, &mut self.ledgers.evm);
                     self.ledgers = before;
                     return Err(err);

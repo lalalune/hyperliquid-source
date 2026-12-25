@@ -12,6 +12,7 @@ use evm::gas::{ActionFeeError, ActionFeeParent, quote_action_fee};
 use evm::system_transactions::{Erc20Transfer, NativeTransfer, TransferData};
 use evm::u256::U256;
 use exchange::orchestrator::PerpDexClearinghouse;
+use node115_base::bucket_guard::BucketGuard;
 
 use crate::cum_ledger::{Move, Moves};
 use crate::ledgers::{put, take};
@@ -46,8 +47,8 @@ pub struct EvmContract {
     pub extra_decimals: i8,
 }
 
-/// What the L1 keeps for its transfers to the EVM.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// What the L1 keeps for its transfers to the EVM, and when it builds the blocks of the EVM.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct L1ToEvm {
     /// `evm_enabled`
     pub enabled: bool,
@@ -63,6 +64,26 @@ pub struct L1ToEvm {
     pub last_small_block: Option<ActionFeeParent>,
     pub native: Vec<NativeTransfer>,
     pub erc20: Vec<Erc20Transfer>,
+    /// `bucket_guard` of the small and of the big blocks. A period of 0 builds none.
+    pub small_guard: BucketGuard,
+    pub big_guard: BucketGuard,
+}
+
+impl Default for L1ToEvm {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            usdc_stopped: false,
+            usdc_limit: 0,
+            contracts: BTreeMap::new(),
+            remaining: BTreeMap::new(),
+            last_small_block: None,
+            native: Vec::new(),
+            erc20: Vec::new(),
+            small_guard: BucketGuard::new(0),
+            big_guard: BucketGuard::new(0),
+        }
+    }
 }
 
 type Row = (Address, ([u8; 32], (Address, Address)));
@@ -73,9 +94,17 @@ type Saved = (
         (Vec<(usize, (Address, u8))>, Vec<(Address, u64)>),
         (Vec<(Address, [u8; 32])>, Vec<(u64, (Row, Option<RowData>))>),
     ),
+    ((u64, u64), (u64, u64)),
 );
 
 impl L1ToEvm {
+    /// Whether the end of the L1 block at `time_ms` builds a block of this lane (`0x2c71eb0`), which
+    /// asks for the small ones first. Evidence: `research/work-items/RE-011-i3918-evm-block-cadence`.
+    pub fn is_due(&mut self, big: bool, time_ms: u64) -> bool {
+        let guard = if big { &mut self.big_guard } else { &mut self.small_guard };
+        self.enabled && guard.guard(time_ms)
+    }
+
     /// `remaining` after `amount` of token 0 has moved, for the account that it counts for.
     /// `0x2bfdc44..0x2bfde22`.
     pub(crate) fn count(
@@ -108,8 +137,9 @@ impl L1ToEvm {
                 let data = row.data.clone().map(|d| (d.data, (d.recipient, (d.gas_limit, (d.nonce, d.chain)))));
                 (row.token, ((row.user, (row.wei.to_be_bytes(), (row.system_address, row.contract))), data))
             });
+            let guards = (row_of(&s.small_guard), row_of(&s.big_guard));
             let remaining = s.remaining.iter().map(|(&user, &wei)| (user, wei)).collect();
-            (((s.enabled, s.usdc_stopped), (s.usdc_limit, parent)), ((contracts, remaining), (native, erc20.collect())))
+            (((s.enabled, s.usdc_stopped), (s.usdc_limit, parent)), ((contracts, remaining), (native, erc20.collect())), guards)
         });
         put(&mut out, saved);
         out
@@ -117,7 +147,7 @@ impl L1ToEvm {
 
     pub(crate) fn decode(input: &mut &[u8]) -> Result<Option<Self>, String> {
         let saved = take::<Option<Saved>>(input)?;
-        Ok(saved.map(|(((enabled, usdc_stopped), (usdc_limit, parent)), ((contracts, remaining), (native, erc20)))| Self {
+        Ok(saved.map(|(((enabled, usdc_stopped), (usdc_limit, parent)), ((contracts, remaining), (native, erc20)), (small, big))| Self {
             enabled,
             usdc_stopped,
             usdc_limit,
@@ -149,8 +179,14 @@ impl L1ToEvm {
                     user,
                 })
                 .collect(),
+            small_guard: BucketGuard { bucket_millis: small.0, last_bucket: small.1 },
+            big_guard: BucketGuard { bucket_millis: big.0, last_bucket: big.1 },
         }))
     }
+}
+
+fn row_of(guard: &BucketGuard) -> (u64, u64) {
+    (guard.bucket_millis, guard.last_bucket)
 }
 
 /// What a transfer reads and writes besides the balances. Without a `state` one to the EVM refuses
@@ -332,6 +368,8 @@ mod tests {
                 last_small_block: Some(ActionFeeParent { gas_used: 10, gas_limit: 11, base_fee_wei: 12 }),
                 native: vec![NativeTransfer { wei: U256::from_u64(13), user }],
                 erc20: vec![row(U256::from_u128(u128::MAX), Some(data)), row(U256::from_u64(0), None)],
+                small_guard: BucketGuard { bucket_millis: 14, last_bucket: 15 },
+                big_guard: BucketGuard { bucket_millis: 16, last_bucket: 17 },
             }
         }
     }
@@ -423,6 +461,7 @@ mod tests {
             }),
             native: vec![native; f[6].parse().unwrap()],
             erc20: vec![erc20; f[7].parse().unwrap()],
+            ..Default::default()
         };
         let price = list(f[13], ',').map(|pair| numbers(pair, ':')).find(|pair| pair[..2] == [3, 0]).map(|pair| pair[2]);
         Case {
@@ -546,5 +585,38 @@ mod tests {
             *counts.entry(if want.is_empty() { "within the L1" } else { "queued" }).or_default() += 1;
         }
         assert_eq!(counts, [("free account", 7), ("queued", 392), ("refused", 735), ("within the L1", 160)].into());
+    }
+
+    /// Every row of the packet: `0x2c71eb0` run from its entry until it leaves the EVM.
+    #[test]
+    fn evm_blocks_are_due_as_in_0x2c71eb0() {
+        let cases = include_str!("../../../research/work-items/RE-011-i3918-evm-block-cadence/cases.tsv");
+        let (mut built, mut skipped) = ([0; 2], 0);
+        for line in cases.lines().skip(1) {
+            let f: Vec<&str> = line.split('\t').collect();
+            if f[6] == "0" && f[5] == "1" {
+                // Without a genesis block of the EVM #115 panics.
+                assert_eq!(f[7], "panic");
+                skipped += 1;
+                continue;
+            }
+            // The target counts a time before 1970 as 0.
+            let time_ms = f[0].parse::<i64>().unwrap().max(0) as u64;
+            let guard = |at: usize| BucketGuard {
+                bucket_millis: f[at].parse().unwrap(),
+                last_bucket: f[at + 1].parse().unwrap(),
+            };
+            let mut state = L1ToEvm { enabled: f[5] == "1", small_guard: guard(1), big_guard: guard(3), ..Default::default() };
+            let mut lanes = Vec::new();
+            for big in [false, true] {
+                if state.is_due(big, time_ms) {
+                    built[usize::from(big)] += 1;
+                    lanes.push(format!("{}/{}/{}", u8::from(big), state.small_guard.last_bucket, state.big_guard.last_bucket));
+                }
+            }
+            assert_eq!(lanes.join(","), if f[8] == "-" { "" } else { f[8] }, "{line}");
+            assert_eq!([state.small_guard, state.big_guard].map(|g| g.last_bucket.to_string()), [f[9], f[10]], "{line}");
+        }
+        assert_eq!((built, skipped), ([287, 222], 1));
     }
 }

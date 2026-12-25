@@ -432,6 +432,62 @@ fn a_spot_send_to_the_evm_arrives_with_the_next_block() {
     assert!(build(&mut engine).is_empty());
 }
 
+/// RE-011-i3918-evm-block-cadence: the end of an L1 block builds the EVM blocks that are due, and
+/// they run what the block itself has queued.
+#[test]
+fn the_end_of_a_block_builds_the_due_evm_blocks() {
+    use hl_node::l1_to_evm::{EvmContract, L1ToEvm};
+    use node115_base::bucket_guard::BucketGuard;
+    const NATIVE: Address = [0x22; 20];
+    let dir = Dir::new("evm-cadence");
+    let mut engine = dir.start();
+    engine.register_spot_token(SpotTokenSpec { name: "HYPE".into(), sz_decimals: 2, wei_decimals: 8 });
+    engine.set_spot_token_id(1, [0x11; 16]);
+    engine.install_evm_system_contracts();
+    let mut supply = engine.evm_state_mut().account(&NATIVE).cloned().unwrap_or_default();
+    supply.balance = 10u128.pow(27);
+    engine.evm_state_mut().set_account(NATIVE, supply);
+    let guard = |bucket_millis, back| BucketGuard { bucket_millis, last_bucket: NOW / bucket_millis - back };
+    let state = L1ToEvm { enabled: true, small_guard: guard(1_000, 1), big_guard: guard(60_000, 0), ..Default::default() };
+    engine.set_l1_to_evm(Some(state.clone()));
+
+    let hype = format!("HYPE:0x{}", "11".repeat(16));
+    let bodies = [NOW, NOW + 1, NOW + 2].map(|time| {
+        encode(UserAction::SpotSend { destination: &format_hex_20(&NATIVE), token: &hype, amount: "1.5", time })
+    });
+    let users: Vec<_> = (0..3).map(|i| signer(&signed(&bodies[i], NOW + i as u64))).collect();
+    for &user in &users {
+        engine.credit_spot_user_balance(user, 1, 500_000_000).unwrap();
+    }
+    let on_evm = |engine: &mut NodeEngine, user| engine.evm_state_mut().account(&user).map_or(0, |a| a.balance);
+    let head = engine.evm_head();
+    assert_eq!(run(&mut engine, &bodies[0], NOW).unwrap(), APPLIED);
+    assert_eq!((engine.evm_head(), on_evm(&mut engine, users[0])), (head + 1, 15 * 10u128.pow(17)));
+    let block = engine.evm_block_at(head + 1).unwrap();
+    assert_eq!((block.timestamp, block.system_transactions.len()), (NOW / 1_000, 1));
+    // The same second: the row waits.
+    assert_eq!(run(&mut engine, &bodies[1], NOW + 1).unwrap(), APPLIED);
+    assert_eq!((engine.evm_head(), on_evm(&mut engine, users[1])), (head + 1, 0));
+    assert_eq!(engine.l1_to_evm().unwrap().native.len(), 1);
+
+    // Both lanes are due. The small block comes first and takes both rows.
+    let rows = engine.l1_to_evm().unwrap().native.clone();
+    let contracts = [(0, EvmContract { address: [0xc0; 20], extra_decimals: -2 })];
+    let both = L1ToEvm { big_guard: guard(60_000, 1), native: rows, contracts: contracts.into(), ..state };
+    engine.set_l1_to_evm(Some(both.clone()));
+    let root = engine.abci_state_root();
+    let error = run(&mut engine, &bodies[2], NOW + 2).unwrap_err().to_string();
+    assert_eq!(error, "block refused: the check of USDC after a block of the EVM is not implemented");
+    assert_eq!((engine.abci_state_root(), engine.l1_to_evm()), (root, Some(&both)));
+    let contracts = [(0, EvmContract { address: [0xc0; 20], extra_decimals: 0 })];
+    engine.set_l1_to_evm(Some(L1ToEvm { contracts: contracts.into(), ..both }));
+    assert_eq!(run(&mut engine, &bodies[2], NOW + 2).unwrap(), APPLIED);
+    assert_eq!(engine.evm_head(), head + 3);
+    let count = |n| engine.evm_block_at(head + n).unwrap().system_transactions.len();
+    assert_eq!([count(2), count(3)], [2, 0]);
+    assert!(engine.l1_to_evm().unwrap().usdc_stopped);
+}
+
 /// `webData2` and `webData3` report what each user moved in and out, also after a restart:
 /// RE-015-i3921-cum-ledger-writers-115 and RE-015-i3921-web-data-state-115.
 #[test]
