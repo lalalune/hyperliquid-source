@@ -242,7 +242,7 @@ def decode(image, va):
         return v
 
     kw = dict(va=va, w=w, size=size)
-    if rep and not (two and op == 0x0f6f):
+    if rep and not (two and op in (0x0f6f, 0x0fbd)):
         raise Reject('unsupported f3 form at 0x%x' % va)
     if not two and op in (0x01, 0x03, 0x09, 0x0b, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85, 0x89, 0x8b, 0x88, 0x8d, 0x63):
         reg, rm, _ = modrm()
@@ -346,6 +346,11 @@ def decode(image, va):
         kw.update(op='push', size=2 if (opsize16 and not w) else 8, reg=(op - 0x50) | (rex_b << 3))
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', size=2 if (opsize16 and not w) else 8, reg=(op - 0x58) | (rex_b << 3))
+    elif two and op == 0x0fbd and rep:
+        # LZCNT (F3 0F BD); without the F3 prefix 0F BD is BSR, which stays
+        # unsupported here.
+        reg, rm, _ = modrm()
+        kw.update(op='lzcnt', reg=reg, rm=rm)
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -488,6 +493,14 @@ class Machine:
                     self.put(('reg', ins.reg), self.get(ins.rm, size), size)
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
+            elif op == 'lzcnt':
+                # Leading zeros within the operand width; a zero source
+                # yields the width itself and sets CF, ZF marks a zero
+                # count.  OF is undefined for LZCNT.
+                v = self.get(ins.rm, size)
+                r = 8 * size - v.bit_length() if v else 8 * size
+                self.setflags(r, size, v == 0, False)
+                self.put(('reg', ins.reg), r, size)
             elif op == 'movimm':
                 self.put(('reg', ins.reg), ins.imm, size)
             elif op == 'lea':
