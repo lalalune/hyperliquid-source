@@ -326,7 +326,7 @@ def read(data, va, n):
     if type(data) not in (bytes, mmap.mmap) or type(va) is not int or type(n) is not int:
         raise ValueError('read requires exact bytes or mmap data and exact int va/n')
     matches = [s for s in sections(data) if s['type'] != 8
-               and (s['flags'] & 2) and s['address'] <= va and va + n <= s['address'] + s['size']]
+               and (s.get('flags', 2) & 2) and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('expected one file-backed mapping')
     s = matches[0]

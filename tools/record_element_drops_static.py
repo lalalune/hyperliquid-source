@@ -173,7 +173,7 @@ def read(data, va, n):
     if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
         raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
     for s in sections(data):
-        if s['type'] != 8 and (s['flags'] & 2) and s['address'] <= va < s['address'] + s['size']:
+        if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
             if off + n > s['offset'] + s['size']:
                 break

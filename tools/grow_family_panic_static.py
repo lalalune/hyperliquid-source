@@ -955,7 +955,7 @@ def behavioral(data=None):
         # non-allocated section (debug, symbol table) has address 0
         # and must never be smeared over the span.
         if section['type'] == 8 or not section['size'] or \
-                not (section['flags'] & 0x2) or not section['address']:
+                not (section.get('flags', 2) & 2) or not section['address']:
             continue
         lo = max(section['address'], span_lo)
         hi = min(section['address'] + section['size'], span_hi)

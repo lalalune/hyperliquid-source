@@ -268,7 +268,7 @@ def mapping(secs, address, length, executable=False):
     if type(address) is not int or type(length) is not int or type(executable) is not bool \
             or address < 0 or length <= 0:
         raise ValueError('invalid file mapping request')
-    matches = [s for s in secs if s['type'] != 8 and s['flags'] & 2
+    matches = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2
                and (not executable or s['flags'] & 4)
                and s['address'] <= address and address + length <= s['address'] + s['size']]
     if len(matches) != 1:

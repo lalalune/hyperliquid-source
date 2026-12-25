@@ -70,7 +70,7 @@ def read(data, va, n):
             or va + n > 0x10000000000000000:
         raise ValueError('read requires qword va/n extent')
     matches = [s for s in sections(data) if s['type'] != 8
-               and (s['flags'] & 2) and s['address'] <= va and va + n <= s['address'] + s['size']]
+               and (s.get('flags', 2) & 2) and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('expected one file-backed mapping')
     s = matches[0]

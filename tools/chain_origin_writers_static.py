@@ -353,7 +353,7 @@ def read(data, va, n):
     if n <= 0:
         raise ValueError('read requires positive n')
     for sec in sections(data):
-        if sec['type'] != 8 and (sec['flags'] & 2) and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
+        if sec['type'] != 8 and (sec.get('flags', 2) & 2) and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
             return data[sec['offset'] + va - sec['address']:sec['offset'] + va - sec['address'] + n]
     raise ValueError(f'unmapped read {va:#x}+{n}')
 
@@ -599,7 +599,10 @@ def registration_census(data, rels):
         if (w[0] == 8 and text['address'] <= w[1] < text['address'] + text['size']
                 and 0 < w[3] < 300 and (w[4] >> 32) < 10000
                 and 0 < (w[4] & 0xffffffff) < 100000):
-            fname = read(data, w[2], w[3])
+            try:
+                fname = read(data, w[2], w[3])
+            except ValueError:  # no file name: the third word is not an address
+                fname = b''
             if fname.endswith(b'.rs') and all(32 <= c < 127 for c in fname):
                 hits.append({'record': va, 'fn': w[1], 'file': fname.decode(),
                              'file_va': w[2], 'file_len': w[3],

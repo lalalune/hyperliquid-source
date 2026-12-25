@@ -465,7 +465,7 @@ def mapping(secs, addr, length, *, executable=False):
     _int(length, 'length', 1, _U64 + 1)
     _bool(executable, 'executable')
     require(addr + length <= _U64 + 1, 'address range wraps the address space')
-    matches = [s for s in _sections(secs) if s['type'] != 8 and s['flags'] & 2
+    matches = [s for s in _sections(secs) if s['type'] != 8 and s.get('flags', 2) & 2
                and (not executable or s['flags'] & 4)
                and s['address'] <= addr and addr + length <= s['address'] + s['size']]
     if len(matches) != 1:

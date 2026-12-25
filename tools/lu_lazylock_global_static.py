@@ -233,7 +233,7 @@ def require(cond, msg):
 
 def read(data, va, size):
     for s in sections(data):
-        if (s['type'] != 8 and (s['flags'] & 2) and s['address'] <= va
+        if (s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
                 and va + size <= s['address'] + s['size']):
             off = s['offset'] + va - s['address']
             return s['name'], data[off:off + size]

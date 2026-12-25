@@ -46,7 +46,7 @@ def image(blob):
     secs = sections(blob)
     need(len({s["name"] for s in secs}) == len(secs), "duplicate section")
     def read(va, size):
-        matches = [s for s in secs if s["type"] != 8 and s["flags"] & 2
+        matches = [s for s in secs if s["type"] != 8 and s.get("flags", 2) & 2
                    and s["address"] <= va and va + size <= s["address"] + s["size"]]
         need(len(matches) == 1, "ambiguous/outside VA range")
         off = matches[0]["offset"] + va - matches[0]["address"]

@@ -167,7 +167,7 @@ def read_va(data, secs, va, size):
     end = va + size
     if end > (1 << 64):
         raise ValueError('virtual-address range overflow')
-    hits = [s for s in secs if s['type'] != 8 and s['flags'] & 2
+    hits = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2
             and s['address'] <= va and end <= s['address'] + s['size']]
     if len(hits) != 1:
         raise ValueError('unmapped or ambiguous file-backed range')
