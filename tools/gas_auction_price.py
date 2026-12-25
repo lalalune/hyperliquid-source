@@ -841,9 +841,9 @@ class Machine:
         elif op == "bt":
             if row.b[0] == "r" and row.a[0] == "m":
                 # BT m, reg: the register is a signed bit offset into
-                # memory, not masked to the operand width.
-                index = self.regs[row.b[1]]
-                index -= (index >> 63) << 64
+                # memory, read at the operand width and not reduced modulo it.
+                index = self.get(row.b, width)
+                index -= (index >> (8 * width - 1)) << (8 * width)
                 self.cf = bool(self.memory.read(self.address(row.a) + (index >> 3), 1) >> (index & 7) & 1)
             else:
                 index = self.regs[row.b[1]] if row.b[0] == "r" else row.b[1]
