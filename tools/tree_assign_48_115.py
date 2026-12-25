@@ -214,17 +214,29 @@ def _teardown(node, events, seen):
     """0x5d4cba0: child subtree, string dispose, delete 0x48, next."""
     if type(events) is not list or type(seen) is not set:
         raise ValueError("teardown needs an exact events list and seen set")
-    while node is not None:
-        if type(node) is not Node:
+    # Explicit stack, not recursion on the child link: tearing
+    # down a child chain a few hundred deep used to raise
+    # RecursionError partway through the delete events. Frames
+    # are ("walk", node) to enter a node and ("finish", node)
+    # for its dispose/delete after its child subtree; the next
+    # sibling is entered only after the finish frame.
+    stack = [("walk", node)]
+    while stack:
+        kind, current = stack.pop()
+        if kind == "finish":
+            _dispose(current, events)
+            events.append(("delete", current.label, 0x48))
+            continue
+        if current is None:
+            continue
+        if type(current) is not Node:
             raise ValueError("teardown node is not an exact Node")
-        if id(node) in seen:
+        if id(current) in seen:
             raise ValueError("cyclic tree")
-        seen.add(id(node))
-        nxt = node.next
-        _teardown(node.child, events, seen)
-        _dispose(node, events)
-        events.append(("delete", node.label, 0x48))
-        node = nxt
+        seen.add(id(current))
+        stack.append(("walk", current.next))
+        stack.append(("finish", current))
+        stack.append(("walk", current.child))
 
 
 def rebuilder(src, link, pool, events, counter):
@@ -233,46 +245,45 @@ def rebuilder(src, link, pool, events, counter):
             or type(counter) is not list or len(counter) != 1 \
             or type(counter[0]) is not int:
         raise ValueError("rebuilder needs exact Node/events/counter shapes")
-    node = _pop(pool)
-    if node is None:
-        node = Node("fresh%d" % counter[0])
-        counter[0] += 1
-        events.append(("alloc", node.label, 0x48))
-        _build(node, src)
-    else:
-        _dispose(node, events)
-        _build(node, src)
-    node.tag = _exact("tag", src.tag, MASK32)
-    node.extra40 = _exact("extra40", src.extra40, MASK64)
-    node.link = link
-    node.next = None
-    node.child = None
-    if src.child is not None:
-        node.child = rebuilder(src.child, node, pool, events, counter)
-    prev = node
-    cur = src.next
-    while cur is not None:
-        sib = _pop(pool)
-        if sib is None:
-            sib = Node("fresh%d" % counter[0])
+    # Explicit stack, not recursion on the child link: rebuilding
+    # a child chain a few hundred deep used to raise
+    # RecursionError after assign had already detached the old
+    # destination tree. Each task is (source, link, parent,
+    # previous): a child head links from its parent copy, a
+    # sibling from the previous copy. Pushing the sibling task
+    # before the child task keeps the pool/alloc order head,
+    # child subtree, then siblings, exactly as the recursion did.
+    root = None
+    stack = [(src, link, None, None)]
+    while stack:
+        source, link_value, parent, previous = stack.pop()
+        if parent is not None and type(source) is not Node:
+            raise ValueError("rebuilder needs exact Node/events/counter shapes")
+        node = _pop(pool)
+        if node is None:
+            node = Node("fresh%d" % counter[0])
             counter[0] += 1
-            events.append(("alloc", sib.label, 0x48))
-            _build(sib, cur)
+            events.append(("alloc", node.label, 0x48))
+            _build(node, source)
         else:
-            _dispose(sib, events)
-            _build(sib, cur)
-        sib.tag = _exact("tag", cur.tag, MASK32)
-        sib.extra40 = _exact("extra40", cur.extra40, MASK64)
-        sib.link = prev
-        sib.next = None
-        sib.child = None
-        prev.next = sib
-        if cur.child is not None:
-            sib.child = rebuilder(cur.child, sib, pool, events, counter)
-        prev = sib
-        cur = cur.next
-    return node
-
+            _dispose(node, events)
+            _build(node, source)
+        node.tag = _exact("tag", source.tag, MASK32)
+        node.extra40 = _exact("extra40", source.extra40, MASK64)
+        node.link = link_value
+        node.next = None
+        node.child = None
+        if parent is not None:
+            parent.child = node
+        if previous is not None:
+            previous.next = node
+        if root is None:
+            root = node
+        if source.next is not None:
+            stack.append((source.next, node, None, node))
+        if source.child is not None:
+            stack.append((source.child, node, node, None))
+    return root
 
 def assign(dst, src, events):
     """Assign src's tree into dst, reusing dst's old nodes."""

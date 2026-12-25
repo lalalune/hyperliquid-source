@@ -2,9 +2,15 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry
+from replaced_rows import ReplacedRows
+
 PACKET = ROOT / "research/work-items/RE-002-node115-revm-create-candidates"
 spec = importlib.util.spec_from_file_location("revm_create_candidates", PACKET / "verify.py")
 packet = importlib.util.module_from_spec(spec)
@@ -29,9 +35,13 @@ class RevmCreateCandidatesTest(unittest.TestCase):
         packet.controls(self.image, self.compiled)
 
     def test_registry_rows(self):
-        shard = json.loads(packet.SHARD.read_text())
-        self.assertEqual(shard["windows"], packet.windows(self.recorded))
-        for w in shard["windows"]:
+        # RE-002-i11389-revm-create owns both windows with equal bodies and keeps these rows as prior candidates.
+        registry = load_registry(ROOT)
+        live = {w["start"]: w for w in registry["windows"] if w["target"] == "node115"}
+        rows, expected = ReplacedRows(ROOT, registry), packet.windows(self.recorded)
+        kept = [rows.pinned(live[w["start"]], w.__eq__) for w in expected]
+        self.assertEqual(kept, expected)
+        for w in kept:
             self.assertIn("unmatched same-extent candidate", w["label"])
             self.assertEqual((w["component"], w["dependency"]), ("evm", "vendored-crates"))
         index = json.loads((ROOT / "research/byte-windows.json").read_text())

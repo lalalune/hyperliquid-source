@@ -370,7 +370,30 @@ def test_refusals_do_not_repr_the_refused_value():
               "exploding-repr refusal side-effect free")
 
 
+def test_deep_child_chain_assign_and_teardown():
+    # A child chain far past the recursion limit assigns and
+    # tears down iteratively instead of raising RecursionError
+    # after the destination was detached.
+    deep = None
+    for index in reversed(range(5000)):
+        deep = Node(str(index), child=deep)
+    dst = Container()
+    assign(dst, Container(root=deep, count=5000), [])
+    depth = 0
+    cursor = dst.root
+    while cursor is not None:
+        depth += 1
+        cursor = cursor.child
+    check(depth == 5000 and dst.count == 5000, "deep assign complete")
+    events = []
+    _teardown(deep, events, set())
+    deletes = [event for event in events if event[0] == "delete"]
+    check(len(deletes) == 5000 and deletes[0][1] == "4999"
+          and deletes[-1][1] == "0", "deep teardown deepest-first")
+
+
 if __name__ == "__main__":
     main()
     test_tag_extra_and_count_at_native_width()
     test_refusals_do_not_repr_the_refused_value()
+    test_deep_child_chain_assign_and_teardown()
