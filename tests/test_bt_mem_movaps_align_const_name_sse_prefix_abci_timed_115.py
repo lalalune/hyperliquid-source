@@ -1,3 +1,4 @@
+import math
 import pathlib
 import struct
 import sys
@@ -118,6 +119,20 @@ class AbciTimedSsePrefixTests(unittest.TestCase):
         # Controls: f2 addsd low only, 66 subpd both lanes.
         self.assertEqual(self.run_sse(0x58, rep=0xF2)[1], (4.0, 2.0))
         self.assertEqual(self.run_sse(0x5C, wide16=True)[1], (-2.0, -2.0))
+
+    def test_divpd_zero_divisor_is_ieee_not_exception(self):
+        # divpd by a zero lane: signed infinity, not ZeroDivisionError.
+        self.assertEqual(self.run_sse(0x5E, wide16=True, dst=(6.0, 8.0), src=(2.0, 0.0))[1],
+                         (3.0, math.inf))
+        self.assertEqual(self.run_sse(0x5E, wide16=True, dst=(-6.0, 8.0), src=(0.0, -0.0))[1],
+                         (-math.inf, -math.inf))
+        # 0.0/0.0 is NaN in that lane; the other lane still computes.
+        lo, hi = self.run_sse(0x5E, wide16=True, dst=(0.0, 8.0), src=(0.0, 4.0))[1]
+        self.assertTrue(math.isnan(lo))
+        self.assertEqual(hi, 2.0)
+        # Scalar divsd shares the semantics, high lane preserved.
+        self.assertEqual(self.run_sse(0x5E, rep=0xF2, dst=(6.0, 7.0), src=(0.0, 1.0))[1],
+                         (math.inf, 7.0))
 
     def test_unpckhps_dword_interleave(self):
         m = timed.Machine.__new__(timed.Machine)

@@ -16,6 +16,7 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 import pathlib
 import struct
 import sys
@@ -163,6 +164,17 @@ def roles_for(image, start):
 
 
 # ---------------------------------------------------------------- evaluator with stubs
+
+def _ieee_div(a, b):
+    # Hardware divpd/divsd follow IEEE-754: a zero divisor yields a
+    # signed infinity (sign = xor of operand signs, so -0.0 counts)
+    # or NaN for 0.0/0.0, never an exception like Python's `/`.
+    if b == 0.0:
+        if a == 0.0 or math.isnan(a):
+            return math.nan
+        return math.copysign(math.inf, a) * math.copysign(1.0, b)
+    return a / b
+
 
 def f64_bits(x):
     if type(x) is not float:
@@ -364,9 +376,9 @@ class Machine(cpu.Machine):
             elif two == 0x58:                         # addsd
                 self.xmm[reg] = struct.pack("<d", d0 + s0) + dst[8:]
             elif two == 0x5E and packed66:            # divpd (66): both lanes
-                self.xmm[reg] = struct.pack("<dd", d0 / s0, d1 / s1)
+                self.xmm[reg] = struct.pack("<dd", _ieee_div(d0, s0), _ieee_div(d1, s1))
             elif two == 0x5E:                         # divsd
-                self.xmm[reg] = struct.pack("<d", d0 / s0) + dst[8:]
+                self.xmm[reg] = struct.pack("<d", _ieee_div(d0, s0)) + dst[8:]
             else:                                     # ucomisd: ZF set when equal or unordered
                 unordered = d0 != d0 or s0 != s0
                 self.flags = [d0 < s0 or unordered, d0 == s0 or unordered, False, False]
