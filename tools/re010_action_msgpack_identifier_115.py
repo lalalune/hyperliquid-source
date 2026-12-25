@@ -368,6 +368,10 @@ def decode(img, va):
     elif op == 0x0f:
         op2 = b[p]
         p += 1
+        if repne:
+            # No F2 form is modelled in this tool; refuse at the two-byte
+            # dispatch so e.g. F2 0F B6 / F2 0F C8 stay #UD, not decoded.
+            raise Fault(f'f2 prefix on 0f {op2:02x} at {va:#x}')
         if 0x80 <= op2 <= 0x8f:
             ins.rel = p
             ins.op, ins.a, ins.b = 'j', op2 & 15, sx(imm(4), 32)
