@@ -423,10 +423,11 @@ def decode(read, va):
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 != 4:
+            if reg & 7 not in (4, 6):
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("bt", rm, ("i", value), width)
+            return finish("bt" if reg & 7 == 4 else "btr", rm,
+                          ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -838,8 +839,17 @@ class Machine:
             self.cf = bool(value >> bit & 1)
             self.put(row.a, width, value | 1 << bit)
         elif op == "btr":
-            index = self.get(row.b, width)
-            if row.a[0] == "m":
+            if row.b[0] == "i":
+                # Immediate form (0f ba /6): the index is masked to
+                # the operand width and clears that bit within the
+                # operand at the base address, unlike the register
+                # form's signed bit offset for a memory destination.
+                bit = row.b[1] & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                self.put(row.a, width, value & ~(1 << bit))
+            elif row.a[0] == "m":
+                index = self.get(row.b, width)
                 # Memory destination: the index is a signed bit offset
                 # from the base address, not masked to the operand
                 # width; clear that single bit in its byte.
@@ -849,7 +859,7 @@ class Machine:
                 self.cf = bool(byte >> (signed & 7) & 1)
                 self.memory.write(addr, 1, byte & ~(1 << (signed & 7)))
             else:
-                bit = index & (8 * width - 1)
+                bit = self.get(row.b, width) & (8 * width - 1)
                 value = self.get(row.a, width)
                 self.cf = bool(value >> bit & 1)
                 self.put(row.a, width, value & ~(1 << bit))

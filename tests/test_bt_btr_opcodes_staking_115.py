@@ -122,6 +122,37 @@ class BtBtrOpcodeTests(unittest.TestCase):
                 self.assertTrue(machine.cf)
                 self.assertEqual(machine.regs[tool.RAX], 0xFF)
 
+    def test_btr_imm_mem_index_masked_to_width(self):
+        # 0f ba 30 28 = btr dword [rax], 40: the immediate index is
+        # masked to the operand width (40 & 31 = 8), unlike the
+        # register form's signed bit offset, so only bit 8 of the
+        # dword at rax is tested and cleared; the byte at rax + 5
+        # is outside the operand and must not be touched.
+        for tool in TOOLS:
+            with self.subTest(tool=tool.__name__):
+                data = [0x00, 0x01, 0x00, 0x00, 0x00, 0x01] + [0] * 10
+                machine = run_mem(tool, [0x0F, 0xBA, 0x30, 0x28], data, 0)
+                self.assertTrue(machine.cf)
+                self.assertEqual(machine.memory.read(tool.HEAP_BASE, 4), 0)
+                self.assertEqual(machine.memory.read(tool.HEAP_BASE + 5, 1), 0x01)
+                data[1] = 0x00
+                machine = run_mem(tool, [0x0F, 0xBA, 0x30, 0x28], data, 0)
+                self.assertFalse(machine.cf)
+                self.assertEqual(machine.memory.read(tool.HEAP_BASE + 5, 1), 0x01)
+
+    def test_btr_imm_reg_index_masked_to_width(self):
+        # 0f ba f0 28 = btr eax, 40 (bit 8); 48 0f ba f0 28 =
+        # btr rax, 40 (bit 40).
+        for tool in TOOLS:
+            with self.subTest(tool=tool.__name__):
+                machine = run(tool, [0x0F, 0xBA, 0xF0, 0x28], 0x1FF, 0)
+                self.assertTrue(machine.cf)
+                self.assertEqual(machine.regs[tool.RAX] & 0xFFFFFFFF, 0x0FF)
+                machine = run(tool, [0x48, 0x0F, 0xBA, 0xF0, 0x28],
+                              (1 << 40) | 0xFF, 0)
+                self.assertTrue(machine.cf)
+                self.assertEqual(machine.regs[tool.RAX], 0xFF)
+
 
 if __name__ == "__main__":
     unittest.main()
