@@ -1,0 +1,22 @@
+OK 0x2327610 500 B, 472 non-relocation bytes equal, 474 raw-equal, 7 relocations
+    offset=64 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=221 destination=0x24495b0 registered=node115-w20-sysroot-mono-24495b0
+    offset=247 destination=0x24495b0 registered=node115-w20-sysroot-mono-24495b0
+    offset=456 destination=0x230d290 registered=node115-w20-unattributed-a-230d290
+    offset=477 destination=0x230f200 registered=node115-dcopy-230f200
+    offset=490 destination=0x63f0a50 registered=None
+    offset=496 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 500, "relocations": 7}
+NEGATIVE 0x2327610 bit 0 at +0x0 rejected: FAIL: 0x2327610: non-relocation differences at [0]
+NEGATIVE 0x2327610 bit 3 at +0x17 rejected: FAIL: 0x2327610: non-relocation differences at [23]
+NEGATIVE 0x2327610 bit 1 at +0x34 rejected: FAIL: 0x2327610: non-relocation differences at [52]
+NEGATIVE 0x2327610 bit 5 at +0x79 rejected: FAIL: 0x2327610: non-relocation differences at [121]
+NEGATIVE 0x2327610 bit 7 at +0xc8 rejected: FAIL: 0x2327610: non-relocation differences at [200]
+NEGATIVE 0x2327610 bit 2 at +0x120 rejected: FAIL: 0x2327610: non-relocation differences at [288]
+NEGATIVE 0x2327610 bit 4 at +0x195 rejected: FAIL: 0x2327610: non-relocation differences at [405]
+NEGATIVE 0x2327610 bit 6 at +0x1d8 rejected: FAIL: 0x2327610: non-relocation differences at [472]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x2327610: non-relocation differences at [64]
+SELF-TEST OK: 8 bit controls, 5 E8/E9 destinations at FDE starts
+NEGATIVE source control (an entry owns two strings) 0x2327610 rejected: FAIL: 0x2327610: compiled 116 B, FDE 500 B
+NEGATIVE source control (no vector code beside the drop) 0x2327610 rejected: FAIL: 0x2327610: compiled 116 B, FDE 500 B
+REBUILD OK: two identical builds, 0 registry crates

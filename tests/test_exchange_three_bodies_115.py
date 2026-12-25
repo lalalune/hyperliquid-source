@@ -7,12 +7,19 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 ITEMS = ROOT / "research/work-items"
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 from bole_rate115 import load_image
 from byte_progress import compare, load_registry
+from replaced_rows import ReplacedRows
 
 
 class ExchangeThreeBodies(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
+        cls.rows = load_registry(ROOT)["windows"]
+        cls.chain = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_bytes()))
+
     def test_three_bodies(self):
         self.check("RE-010-node115-exchange-three-bodies", [0x2420b60, 0x2c59360, 0x36939f0], 1034)
 
@@ -109,16 +116,22 @@ class ExchangeThreeBodies(unittest.TestCase):
 
     def check(self, name, starts, size, code_size=None, registered=True):
         packet = ITEMS / name
-        image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
+        image = self.image
         code = bytes.fromhex((packet / "rebuilt.hex").read_text())
         records = json.loads((packet / "bindings.json").read_text())["records"]
-        # A later relocation packet can promote an excerpt. Audit this
-        # packet's original Rust bytes against the same live target range.
+        # Later relocation packets can promote an excerpt, more than once. Audit
+        # this packet's original Rust bytes against the same live target range,
+        # and every row above it against node #115.
         windows = {}
         evidence = str((packet / "bindings.json").relative_to(ROOT))
-        for live in load_registry(ROOT)["windows"]:
-            for candidate in (live, live.get("prior_candidate")):
-                if not candidate or candidate.get("evidence") != evidence:
+        for live in self.rows:
+            if live["start"] not in starts and evidence not in (
+                    live.get("evidence"), (live.get("prior_candidate") or {}).get("evidence")):
+                continue
+            later = []
+            for candidate in self.chain.chain(live):
+                if candidate.get("evidence") != evidence:
+                    later.append(candidate)
                     continue
                 for key in ("id", "target", "component", "start", "end", "target_body_sha256"):
                     self.assertEqual(candidate[key], live[key])
@@ -126,6 +139,9 @@ class ExchangeThreeBodies(unittest.TestCase):
                 self.assertEqual(candidate.get("dependency"), live.get("dependency"))
                 self.assertNotIn(live["start"], windows)
                 windows[live["start"]] = candidate
+                for row in later:
+                    self.chain.compare(row)
+                break
         self.assertEqual(sorted(windows), starts if registered else [])
         total = 0
         for row in records:
