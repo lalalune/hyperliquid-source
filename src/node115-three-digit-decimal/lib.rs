@@ -955,3 +955,33 @@ impl LiteralBuffer {
         Some(write_ordinary_header(Some(&name), value, allocation, out))
     }
 }
+
+impl LiteralBuffer {
+    /// Replace a static indexed status at 0x1798020. A malformed value
+    /// consumes its split and writes error 8, unlike literal :status (7).
+    /// None excludes other routes and leaves the buffer and output intact.
+    pub fn write_indexed_status(
+        &mut self,
+        input: &[u8],
+        incremental: bool,
+        ring: HeaderRing,
+        control: u64,
+        out: &mut [u8; 65],
+    ) -> Option<Result<u16, u8>> {
+        let (tail, HeaderLookup::Status(_), value) =
+            self.indexed_copy_input(input, incremental, ring, control)?
+        else {
+            return None;
+        };
+        *self = tail;
+        let status = parse_three_digit_ascii(value) as u16;
+        if status == 0 {
+            out[0] = 8;
+            out[64] = 8;
+            Some(Err(8))
+        } else {
+            SevenByteHeader::Status(status).write_fields(out);
+            Some(Ok(status))
+        }
+    }
+}
