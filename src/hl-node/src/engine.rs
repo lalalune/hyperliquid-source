@@ -103,6 +103,7 @@ use crate::client_block_sync::{
 };
 use crate::epochs::EpochTracker;
 use crate::evm_blocks::{EvmBlockStore, StoredEvmBlock, StoredEvmReceipt, StoredEvmTx};
+use crate::global_votes::DisabledNodes;
 use crate::l1_validators::L1Validators;
 use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
@@ -1811,6 +1812,15 @@ impl NodeEngine {
     /// there are none.
     pub fn l1_validators_mut(&mut self) -> LedgerMut<'_, L1Validators> {
         LedgerMut { engine: self, get: |l| &l.l1_validators, get_mut: |l| &mut l.l1_validators }
+    }
+
+    /// The validators and node IPs that the node of one of them ends for.
+    pub fn disabled_nodes_mut(&mut self) -> LedgerMut<'_, DisabledNodes> {
+        LedgerMut { engine: self, get: |l| &l.disabled_nodes, get_mut: |l| &mut l.disabled_nodes }
+    }
+
+    pub fn disabled_nodes(&self) -> &DisabledNodes {
+        &self.ledgers.disabled_nodes
     }
 
     /// `bridge2_withdraw_fee` in 10^-6 USD. Blocks take no `withdraw3` without it.
