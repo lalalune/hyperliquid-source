@@ -210,7 +210,8 @@ def decode(image, va):
                 raise Reject('legacy high-byte register at 0x%x' % va)
             v = imm(1)
         else:
-            v = sx(imm(1), 8) if op == 0x83 else sx(imm(4), 32)
+            v = (sx(imm(1), 8) if op == 0x83 else
+                 sx(imm(2), 16) if opsize16 and not w else sx(imm(4), 32))
         kw.update(op=GROUP1[sub], rm=rm, imm=v, ext='imm')
     elif not two and op == 0xc0:
         reg, rm, sub = modrm()
@@ -219,8 +220,9 @@ def decode(image, va):
         kw.update(op='shl', rm=rm, imm=imm(1), size=1)
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
-        v = imm(8) if w else imm(4)
-        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 4)
+        v = imm(8) if w else imm(2) if opsize16 else imm(4)
+        kw.update(op='movimm', reg=r, imm=v,
+                  size=8 if w else 2 if opsize16 else 4)
     elif not two and op in (0xc6, 0xc7):
         reg, rm, sub = modrm()
         if sub != 0:
@@ -228,7 +230,7 @@ def decode(image, va):
         if op == 0xc6:
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
-            n = 2 if opsize16 else 4
+            n = 4 if w else 2 if opsize16 else 4
             v = imm(n)
             if w:
                 v = u64(sx(v, 32))
