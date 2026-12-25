@@ -287,6 +287,71 @@ def test_str_subclass_keys_refuse():
     assert m.leaf550({"slot68": {"field_e0": 42}}) == 42
 
 
+def test_missing_fields_and_payload_refuse_before_refresh():
+    # A missing documented field leaked a raw KeyError, and in
+    # leaf560 a missing/malformed payload was only discovered
+    # after refresh had already run, contradicting the
+    # pre-refresh validation the shape check promises.
+    calls = []
+    for fn in (lambda: m.leaf550({}),
+               lambda: m.leaf550({"slot68": {}}),
+               lambda: m.leaf560({}, calls.append),
+               lambda: m.leaf560({"head_first": {}}, calls.append),
+               lambda: m.leaf560({"head_first": {"payload": "x"}},
+                                 calls.append),
+               lambda: m.getter_e("x", [None], {"ptr": 1}),
+               lambda: m.getter_e("x", [None], {"count": 1})):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing field not refused")
+    assert calls == []
+    # ptr stays unread on the non-positive arm, missing or not.
+    out = [None]
+    assert m.getter_e("x", out, {"count": 0}) == 1
+    assert out == [0]
+    # Exact records are unchanged.
+    assert m.leaf560({"head_first": {"payload": 7}},
+                     lambda _o: None) == 7
+
+
+def test_getter_d_out_survives_refresh_resize():
+    # out was validated before leaf560, but the refresh callee
+    # runs before the store: clearing out crashed raw with
+    # IndexError and extending it took the store into a longer
+    # list. The store target is rechecked after refresh.
+    def clear(obj):
+        out.clear()
+
+    out = [None]
+    try:
+        m.getter_d("x", out, {"head_first": {"payload": 7}}, clear)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cleared out accepted")
+    assert out == []
+
+    def extend(obj):
+        out.append("extra")
+
+    out = [None]
+    try:
+        m.getter_d("x", out, {"head_first": {"payload": 7}}, extend)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("extended out accepted")
+    assert out == [None, "extra"]
+    # An untouched out still stores and returns 1.
+    out = [None]
+    assert m.getter_d("x", out, {"head_first": {"payload": 7}},
+                      lambda _o: None) == 1
+    assert out == [7]
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
