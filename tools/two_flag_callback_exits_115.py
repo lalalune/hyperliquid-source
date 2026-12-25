@@ -178,7 +178,7 @@ def free_mem_with_cache(mem, log, this, size, lock_fail=None,
     if chain_call is None:
         def chain_call(fn, out, obj, total):
             return None
-    outer = this + 0x30
+    outer = (this + 0x30) & MASK64
     rc = _lock(log, lock_fail, outer)
     if rc != 0:
         log.append(("throw", rc))
@@ -197,12 +197,13 @@ def free_mem_with_cache(mem, log, this, size, lock_fail=None,
                 log.append(("vcall", fn, obj, total))
                 chain_call(fn, out, obj, total)
                 break
-            rc = _lock(log, lock_fail, obj + 0x18)
+            sub_mutex = (obj + 0x18) & MASK64
+            rc = _lock(log, lock_fail, sub_mutex)
             if rc != 0:
                 log.append(("throw", rc))
                 _unwind(log, held, outer)
                 raise ThrowSystemError(rc)
-            held.append(obj + 0x18)
+            held.append(sub_mutex)
             if depth == 4:
                 last = mem.q(obj + 0x40)
                 fn5 = mem.q(mem.q(last) + 0x10)
@@ -251,7 +252,7 @@ def maybe_end_write_stall(mem, log, this, local_head, lock_fail=None,
     # Validated only once the gates pass and a lock is actually
     # taken: a gated return never reads the map.
     lock_fail = _lock_fail_map(lock_fail)
-    mutex = this + 0x70
+    mutex = (this + 0x70) & MASK64
     rc = _lock(log, lock_fail, mutex)
     if rc != 0:
         log.append(("throw", rc))
@@ -260,20 +261,22 @@ def maybe_end_write_stall(mem, log, this, local_head, lock_fail=None,
         log.append(("unlock", mutex))
         return "idle"
     mem.setbyte(this + 0x99, 0)
-    sentinel = this + 0x58
+    sentinel = (this + 0x58) & MASK64
     node = mem.q(sentinel)
     try:
         while node != sentinel:
             elem = mem.q(node + 0x10)
             fn = mem.q(mem.q(elem) + 0x18)
             if fn == KNOWN_NOTIFY_FN:
-                log.append(("ncall", NOTIFY_CALLS[0], elem + 0x08))
-                direct_call(NOTIFY_CALLS[0], elem + 0x08)
-                mem.setdword(elem + 0x68, 1)
-                log.append(("ncall", NOTIFY_CALLS[1], elem + 0x08))
-                direct_call(NOTIFY_CALLS[1], elem + 0x08)
-                log.append(("ncall", NOTIFY_CALLS[2], elem + 0x30))
-                direct_call(NOTIFY_CALLS[2], elem + 0x30)
+                elem_mtx = (elem + 0x08) & MASK64
+                elem_cv = (elem + 0x30) & MASK64
+                log.append(("ncall", NOTIFY_CALLS[0], elem_mtx))
+                direct_call(NOTIFY_CALLS[0], elem_mtx)
+                mem.setdword((elem + 0x68) & MASK64, 1)
+                log.append(("ncall", NOTIFY_CALLS[1], elem_mtx))
+                direct_call(NOTIFY_CALLS[1], elem_mtx)
+                log.append(("ncall", NOTIFY_CALLS[2], elem_cv))
+                direct_call(NOTIFY_CALLS[2], elem_cv)
             else:
                 log.append(("vcall1", fn, elem))
                 notify_call(fn, elem)
