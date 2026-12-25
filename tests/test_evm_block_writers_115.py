@@ -2,11 +2,14 @@
 import hashlib
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-011-node115-evm-block-writers'
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 
 
 class BlockWriters(unittest.TestCase):
@@ -45,7 +48,7 @@ class BlockWriters(unittest.TestCase):
         self.assertEqual(att('const_hex::encode_inner::<false: bool, true: bool>', plan, []), ('foundation', 'vendored-crates'))
 
     def test_registered_rows_equal_the_packet(self):
-        rows = {w['start']: w for w in self.census.byte_progress.load_registry(ROOT)['windows']}
+        rows = {w['start']: w for w in as_registered(self.census.byte_progress.load_registry(ROOT)['windows'], PACKET.name)}
         for w in self.doc['windows']:
             row = rows[w['start']]
             # A row that moved to a relocated body keeps the packet's row as `prior_candidate`.

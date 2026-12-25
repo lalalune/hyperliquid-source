@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
 from elf_index import sections
+from packet_files import packet_row
 
 PACKET = ROOT / 'research/work-items/RE-009-i3923-state-rmp-result'
 
@@ -22,7 +23,8 @@ class StateRmpResult(unittest.TestCase):
         self.assertEqual(hashlib.sha256(node).hexdigest(), report["target_sha256"])
         text = next(s for s in sections(node) if s["name"] == ".text")
         shift = text["offset"] - text["address"]
-        rows = {w["start"]: w for w in load_registry(ROOT)["windows"]
+        rows = {w["start"]: packet_row(w, PACKET.relative_to(ROOT / "research/work-items"))
+                for w in load_registry(ROOT)["windows"]
                 if w["id"].startswith("node115-state-rmp-result-")}
         self.assertEqual(sorted(rows), sorted(r["start"] for r in report["records"]))
         self.assertEqual((len(rows), len(archive)), (2, 272))

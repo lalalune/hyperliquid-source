@@ -52,7 +52,7 @@ def read(data, va, n):
     if type(data) is not bytes or type(va) is not int or type(n) is not int:
         raise ValueError('read requires exact bytes data and int va/n')
     matches = [s for s in sections(data)
-               if s["type"] != 8 and s["address"] <= va and va + n <= s["address"] + s["size"]]
+               if s["type"] != 8 and (s['flags'] & 2) and s["address"] <= va and va + n <= s["address"] + s["size"]]
     if len(matches) != 1:
         raise ValueError("expected one file-backed mapping")
     s = matches[0]

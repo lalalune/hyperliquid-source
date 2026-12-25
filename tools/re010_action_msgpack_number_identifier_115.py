@@ -276,10 +276,14 @@ def decode(img, va):
         ins.op, ins.a, ins.b = 'movsxd', ('r', reg), rm
     elif op == 0xc7:
         reg, rm = modrm()
+        if reg & 7 != 0:
+            raise Fault(f'unsupported c7 /{reg & 7} form at {va:#x}')
         n = 2 if width == 16 else 4
         ins.op, ins.a, ins.b = 'mov', rm, ('i', sx(imm(n), n * 8) & ((1 << width) - 1))
     elif op == 0xc6:
         reg, rm = modrm()
+        if reg & 7 != 0:
+            raise Fault(f'unsupported c6 /{reg & 7} form at {va:#x}')
         ins.op, ins.a, ins.b, ins.w = 'mov', low8(rm), ('i', imm(1)), 8
     elif 0xb0 <= op <= 0xb7:
         ins.op, ins.a, ins.w = 'mov', reg8((op - 0xb0) | B << 3), 8

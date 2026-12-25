@@ -1,0 +1,98 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "target": {
+  "global_alloc_slots": {
+   "calloc": {
+    "slot": "0x64df598",
+    "function": "0x6355900",
+    "reads": {
+     "call": 56,
+     "load": 4
+    }
+   },
+   "malloc": {
+    "slot": "0x64df480",
+    "function": "0x6355830",
+    "reads": {
+     "call": 19402,
+     "jmp": 1,
+     "load": 271
+    }
+   },
+   "mallocx": {
+    "slot": "0x64df590",
+    "function": "0x63577f0",
+    "reads": {
+     "call": 282,
+     "jmp": 1
+    }
+   },
+   "rallocx": {
+    "slot": "0x64df580",
+    "function": "0x635a790",
+    "reads": {
+     "call": 45,
+     "jmp": 1
+    }
+   },
+   "realloc": {
+    "slot": "0x64df588",
+    "function": "0x635a7a0",
+    "reads": {
+     "call": 511,
+     "jmp": 1
+    }
+   },
+   "sdallocx": {
+    "slot": "0x64df4a0",
+    "function": "0x635de30",
+    "reads": {
+     "call": 98976,
+     "jmp": 17702,
+     "load": 8443
+    }
+   }
+  },
+  "other_jemalloc_got_slots": [
+   "0x64ee148",
+   "0x64ee150"
+  ],
+  "jemalloc_fdes": 1165,
+  "jemalloc_fde_bytes": 675903
+ },
+ "build": {
+  "sha256": "627ee5ac582a18be38f4d0971114da594a87365db1dcf2d5f7a48c6589e67bcc",
+  "tsd_offset": -3856,
+  "tls_fields": 119,
+  "global_alloc_slots": {
+   "calloc": {
+    "call": 49,
+    "load": 8
+   },
+   "malloc": {
+    "call": 4181,
+    "jmp": 1,
+    "load": 70
+   },
+   "mallocx": {
+    "call": 98,
+    "jmp": 1
+   },
+   "rallocx": {
+    "call": 44,
+    "jmp": 1
+   },
+   "realloc": {
+    "call": 98,
+    "jmp": 1
+   },
+   "sdallocx": {
+    "call": 16110,
+    "jmp": 2161,
+    "load": 2526
+   }
+  },
+  "jemalloc_functions_equal_outside_operands": 1165,
+  "jemalloc_bytes_equal_outside_operands": 675903
+ }
+}

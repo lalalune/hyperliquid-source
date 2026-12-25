@@ -9,7 +9,7 @@ use chrono::{Datelike, NaiveDate};
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use exchange::action_dispatch::set_referrer::Moment;
 use exchange::action_dispatch::vault::Vault;
-use info_api::response::extended::UserVaultEquityEntry;
+use info_api::response::extended::{LeadingVaultEntry, UserVaultEquityEntry};
 use info_api::response::vault_summaries::{VaultRelationship, VaultSummary, VaultSummarySource};
 use vaults::amount::vault_amount;
 use vaults::deposit::DepositorRecord;
@@ -47,6 +47,37 @@ impl Vaults {
             });
         }
         Ok(rows)
+    }
+
+    /// `leadingVaults` and `totalVaultEquity` of `webData2` and of the first row of
+    /// `webData3` (`0x2b80e80`, RE-015-i3921-web-data-state-115).
+    pub(crate) fn web_data(
+        &self,
+        user: &Address,
+        perps: &PerpLedger,
+        spot: &SpotClearinghouse,
+    ) -> Result<(Vec<LeadingVaultEntry>, f64), &'static str> {
+        let leading = self.rows.iter().filter(|(_, vault)| vault.leader == *user && !vault.closed);
+        let leading = leading.map(|(key, vault)| LeadingVaultEntry { address: *key, name: vault.name.clone() });
+        if !self.rows.is_empty() && perps.markets.is_empty() {
+            return Err("missing Main clearinghouse");
+        }
+        let mut total = 0_u64;
+        for vault in self.rows.values() {
+            let Some(entry) = vault.entries.get(user) else {
+                continue;
+            };
+            let value = standalone_vault_equity(vault, perps, spot)?;
+            let units = vaults::finite_clamp_i64(entry.weight * value as f64).max(0) as u64;
+            total = total.saturating_add(if units > u64::MAX / 100 {
+                // `0x2b81281` skips the price.
+                units
+            } else {
+                let price = perps.trading.as_ref().ok_or("missing trading data")?.terms.quote_price;
+                vaults::finite_clamp_i64(units as f64 * price).clamp(0, i64::MAX / 100) as u64
+            });
+        }
+        Ok((leading.collect(), total as f64 / 1e6))
     }
 
     /// The vault table length that the `num_vaults` stage reads (`[Exchange + 0x15a0]`).

@@ -8,6 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import load_registry  # noqa: E402
+from packet_files import as_registered  # noqa: E402
 
 REL = "research/work-items/RE-001-node115-foundation-slack-alert-futures"
 PACKET = ROOT / REL
@@ -27,7 +28,7 @@ class SlackAlertFutures(unittest.TestCase):
         self.assertIn("negative controls rejected: 5", out)
 
     def test_each_extent_has_one_window(self):
-        windows = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"]
+        windows = [w for w in as_registered(load_registry(ROOT)["windows"], PACKET.name) if w["target"] == "node115"]
         for start, size in SIZES.items():
             rows = [w for w in windows if w["start"] < start + size and start < w["end"]]
             self.assertEqual([(w["start"], w["end"], w["component"], w["evidence"]) for w in rows],

@@ -56,10 +56,20 @@ root. It begins the next hardfork on a frozen state, and then compares, in the o
   blocks of the validators in hardfork 2 from a local peer. After that the old release refuses the state without another step.
 - A build with version 3 refuses it too.
 
+Since 2026-12-25 `hl-node` takes the version from the signed `node_metadata.json`, if the data directory has it, in both modes.
+`the_signed_metadata_names_the_version_of_the_release` in `freeze_height` uses the file of #115 (version 109, signed for
+Mainnet) with real processes:
+
+- A state of version 1 is refused, with `unexpected state hardfork version: 1, expected hardfork version: 109`.
+- After 108 freezes the state has version 109, and the node starts.
+- With another version in the file, or on Testnet, the text is `failed to validate hardfork version: invalid signatures (a)`, the text
+  of the resolver `0x50d9c50` ([RE-009-node115-abci-version-resolver](../RE-009-node115-abci-version-resolver/README.md)).
+
 Still different:
 
-- The version of the release is a constant in `hl-node`. #115 reads it from the signed metadata. Only the non-default feature
-  `fault-injection` reads another one, from `HL_NODE_HARDFORK_VERSION`.
+- `hl-node` can start without `node_metadata.json`, as a local chain has no release: then the version is 1. #115 cannot. The
+  file is in the data directory of `hl-node`, and in `hyperliquid_data` of #115. Only the non-default feature
+  `fault-injection` reads a version from `HL_NODE_HARDFORK_VERSION`.
 - An older checkpoint has no such section. It reads as version 1 and height 0, which is what it was, so it is not refused.
 - #115 also resets the action delayer (`+0x40c0`) and the words `+0x3e28`, `+0x3ee0` and `+0x39b0`. `hl-node` does not store them.
 - `hl-node` does not compare its hardfork with that of its peers at the start, as `0x2adce40` does.

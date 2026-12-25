@@ -21,7 +21,7 @@ class LsdaWindows(unittest.TestCase):
     def test_corruptions_rejected(self):
         out = run('--self-test')
         self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertIn('5 corruptions rejected, uncorrupted control accepted', out.stdout)
+        self.assertIn('6 corruptions rejected, uncorrupted control accepted', out.stdout)
 
 
 if __name__ == '__main__':

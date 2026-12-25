@@ -263,10 +263,10 @@ def decode(image, va):
         elif op == 0x83:
             v = sx(imm(1), 8)
         else:
-            v = sx(imm(2), 16) if opsize16 else sx(imm(4), 32)
+            v = sx(imm(2), 16) if (opsize16 and not w) else sx(imm(4), 32)
         kw.update(op=names[sub], rm=rm, imm=v, ext='imm')
     elif not two and op in (0x05, 0x0d, 0x25, 0x2d, 0x35, 0x3d):
-        v = sx(imm(2), 16) if opsize16 else sx(imm(4), 32)
+        v = sx(imm(2), 16) if (opsize16 and not w) else sx(imm(4), 32)
         names = {0x05: 'add', 0x0d: 'or', 0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp'}
         kw.update(op=names[op], rm=('reg', 0), imm=v, ext='imm')
     elif not two and op == 0xf7:
@@ -299,7 +299,7 @@ def decode(image, va):
         if op == 0xc6:
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
-            n = 2 if opsize16 else 4
+            n = 2 if (opsize16 and not w) else 4
             v = imm(n)
             if w:
                 v = u64(sx(v, 32))

@@ -1,0 +1,14 @@
+$ python3 -B verify.py --snapshot --list
+counts: bytes 610104, different bytes in fields 44310, filled rows 1720, rebuild equal to the target 195, recorded addresses 3299, rows 14969, rows without a type 1206, windows 834, windows without a finding 830
+types: 2 4267, 22 11, 23 8, 4 5067, 41 396, 9 4014, None 1206
+reached: .bss 14, .data 257, .data.rel.ro 1533, .plt 626, .rodata 2211, .text 10009, import 300, thread-local 19
+global symbols: 73, at two addresses: none
+functions reached: 1829, without a window at the snapshot: 25 (41817 B)
+data reached: .data with a data window 4, .data without a data window 13, .data.rel.ro with a data window 380, .data.rel.ro without a data window 72, .rodata with a data window 512, .rodata without a data window 320
+rebuilt with another size: 3
+windows with a finding: 4
+0x2aaa360 3 +53 reaches 0x64df4a0 and has no row; +143 reaches 0x64df4a0 and has no row; +170 reaches 0x2aaf620 and has no row
+0x2aaf620 4 +39 reaches 0x6037cc and has no row; +80 reaches 0x64df4a0 and has no row; +129 reaches 0x64df4a0 and has no row
+0x2cbfc40 8 +18 reaches 0x64e6e88 and has no row; +30 reaches 0x432c30 and has no row; +37 reaches 0x644e428 and has no row
+0x2df6a20 4 +39 reaches 0x6159fc and has no row; +80 reaches 0x64df4a0 and has no row; +129 reaches 0x64df4a0 and has no row
+PASS, 8 of 8 changed inputs noticed

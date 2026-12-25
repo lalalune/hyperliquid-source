@@ -1,0 +1,57 @@
+# python3 research/work-items/RE-002-i11390-btree-set-bulk-push-3593650-115/verify.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+bulk_push 0x3593650..0x3593fac: 2396 bytes, 2296 outside 25 relocations all equal, 2296 equal as they stand
+  by name: 13unwrap_failed 0x1680c10, 18handle_alloc_error 0x141e251, 9panicking5panic 0x1680e60, _rjem_malloc 0x6355830, _rjem_sdallocx 0x635de30; imports _Unwind_Resume, memcpy, memmove
+  17 fields go through a slot; 7 referenced constants equal #115
+bulk_build 0x38ffff0..0x3900105: 277 bytes, 257 outside 5 relocations all equal, 257 equal as they stand
+  by name: 18handle_alloc_error 0x141e251, 9bulk_push 0x3593650, _rjem_malloc 0x6355830, _rjem_sdallocx 0x635de30; imports _Unwind_Resume
+  3 fields go through a slot; 0 referenced constants equal #115
+insert_tail 0x4363500..0x4363679: 377 bytes, 369 outside 2 relocations all equal, 369 equal as they stand
+  by name: ; imports memcmp
+  2 fields go through a slot; 0 referenced constants equal #115
+the matched caller 0x38ffff0 calls the registered body by its built name, and #115 has that call at 0x3593650
+control refused: one byte outside every relocation changed
+control refused: one relocation left out
+control refused: the body one byte short
+control refused: a call to the allocator named as the release
+control refused: memmove named as memcpy
+control refused: one byte of a referenced constant changed
+control refused: the caller's body against the registered function
+control refused: the registered body against the neighbouring bulk_push 0x3592d90
+registered: 2396 bytes in 1 function; support: 654 bytes in 2 functions registered elsewhere; 8 controls refused
+
+# python3 research/work-items/RE-002-i11390-btree-set-bulk-push-3593650-115/verify.py --rebuild
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+bulk_push 0x3593650..0x3593fac: 2396 bytes, 2296 outside 25 relocations all equal, 2296 equal as they stand
+  by name: 13unwrap_failed 0x1680c10, 18handle_alloc_error 0x141e251, 9panicking5panic 0x1680e60, _rjem_malloc 0x6355830, _rjem_sdallocx 0x635de30; imports _Unwind_Resume, memcpy, memmove
+  17 fields go through a slot; 7 referenced constants equal #115
+bulk_build 0x38ffff0..0x3900105: 277 bytes, 257 outside 5 relocations all equal, 257 equal as they stand
+  by name: 18handle_alloc_error 0x141e251, 9bulk_push 0x3593650, _rjem_malloc 0x6355830, _rjem_sdallocx 0x635de30; imports _Unwind_Resume
+  3 fields go through a slot; 0 referenced constants equal #115
+insert_tail 0x4363500..0x4363679: 377 bytes, 369 outside 2 relocations all equal, 369 equal as they stand
+  by name: ; imports memcmp
+  2 fields go through a slot; 0 referenced constants equal #115
+the matched caller 0x38ffff0 calls the registered body by its built name, and #115 has that call at 0x3593650
+rebuilt the harness from this directory: the same bodies and relocations as committed
+control refused: one byte outside every relocation changed
+control refused: one relocation left out
+control refused: the body one byte short
+control refused: a call to the allocator named as the release
+control refused: memmove named as memcpy
+control refused: one byte of a referenced constant changed
+control refused: the caller's body against the registered function
+control refused: the registered body against the neighbouring bulk_push 0x3592d90
+registered: 2396 bytes in 1 function; support: 654 bytes in 2 functions registered elsewhere; 8 controls refused
+
+# python3 -m unittest -v tests.test_btree_set_bulk_push_3593650_115
+test_controls_are_refused (tests.test_btree_set_bulk_push_3593650_115.BTreeSetBulkPush.test_controls_are_refused) ... ok
+test_key_layout_is_read_from_the_registered_body (tests.test_btree_set_bulk_push_3593650_115.BTreeSetBulkPush.test_key_layout_is_read_from_the_registered_body) ... ok
+test_manifest_and_lock (tests.test_btree_set_bulk_push_3593650_115.BTreeSetBulkPush.test_manifest_and_lock) ... ok
+test_registered_window_names_this_record (tests.test_btree_set_bulk_push_3593650_115.BTreeSetBulkPush.test_registered_window_names_this_record) ... ok
+test_the_matched_caller_calls_the_registered_body (tests.test_btree_set_bulk_push_3593650_115.BTreeSetBulkPush.test_the_matched_caller_calls_the_registered_body) ... ok
+test_three_bodies_equal_outside_relocations (tests.test_btree_set_bulk_push_3593650_115.BTreeSetBulkPush.test_three_bodies_equal_outside_relocations) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in N s
+
+OK
