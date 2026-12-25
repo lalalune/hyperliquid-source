@@ -5,8 +5,10 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import platform
 import re
 import struct
+import sys
 import subprocess
 import tempfile
 
@@ -21,6 +23,9 @@ require = d.require
 SOURCES = ("main.rs", "near.rs", "far.rs", "types.rs")
 FLAGS = ("--crate-type bin --edition 2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes "
          "-Ccodegen-units=16 -Clto=thin -Csave-temps --crate-name probe").split()
+# The compared objects are Linux x86-64 ELF. On that host the commands are unchanged; a compiler on
+# another host has to be told so, for the cargo dependency build as well as the rustc rebuild.
+CROSS_FLAGS = [] if (sys.platform, platform.machine()) == ("linux", "x86_64") else ["--target=x86_64-unknown-linux-gnu"]
 PLT, GOT = 4, 9
 # (marker, relocation kind, direct copy, timed copy). A GOT row names the slot and what it holds.
 MALLOC = ("malloc", GOT, (0x64df480, 0x6355830))
@@ -70,9 +75,15 @@ def compile_sources():
     work.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         tmp = Path(tmp)
-        subprocess.run(["cargo", "+1.95.0", "build", "--quiet", "--locked", "--release", "--offline", "-p", "probe"],
-                       cwd=HARNESS, check=True, env=dict(os.environ, CARGO_TARGET_DIR=str(tmp / "deps")))
-        deps = tmp / "deps/release/deps"
+        env = dict(os.environ, CARGO_TARGET_DIR=str(tmp / "deps"))
+        if CROSS_FLAGS and "X86_64_UNKNOWN_LINUX_GNU_JEMALLOC_OVERRIDE" not in env and "JEMALLOC_OVERRIDE" not in env:
+            # Only the Rust rlib is read; cross-compiling C jemalloc is unnecessary off Linux.
+            stub = tmp / "libjemalloc.a"
+            stub.write_bytes(b"!<arch>\n")
+            env["X86_64_UNKNOWN_LINUX_GNU_JEMALLOC_OVERRIDE"] = str(stub)
+        subprocess.run(["cargo", "+1.95.0", "build", "--quiet", "--locked", "--release", "--offline", "-p", "probe", *CROSS_FLAGS],
+                       cwd=HARNESS, check=True, env=env)
+        deps = tmp / "deps" / (CROSS_FLAGS[0].removeprefix("--target=") if CROSS_FLAGS else "") / "release/deps"
         lib, = deps.glob("libtikv_jemallocator-*.rlib")
         rows = {}
         # The two routers are separate compilations in the node, so each copy has its own build.
@@ -81,7 +92,7 @@ def compile_sources():
             out.mkdir()
             for name in SOURCES:
                 (out / name).write_bytes((HERE / name).read_bytes())
-            subprocess.run(["rustc", "+1.95.0", *FLAGS, "--cfg", copy, "-Awarnings", "-L", f"dependency={deps}",
+            subprocess.run(["rustc", "+1.95.0", *FLAGS, *CROSS_FLAGS, "--cfg", copy, "-Awarnings", "-L", f"dependency={deps}",
                             "--extern", f"tikv_jemallocator={lib}", "main.rs"], cwd=out, check=True)
             collect(rows, copy, [d.Object(p.read_bytes()) for p in sorted(out.glob("probe.*.rcgu.o"))
                                  if p.read_bytes()[:4] == b"\x7fELF"])

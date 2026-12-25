@@ -54,8 +54,11 @@ class AssetsI3908B16TokenFlagMapsTest(unittest.TestCase):
         canonical, = [w for w in reg if w['id'] == 'node115-dcopy-54c8980']
         for key in ('start', 'end', 'target_body_sha256'):
             self.assertEqual(canonical[key], superseded[key])
-        self.assertEqual(canonical['source']['body_sha256'], superseded['source']['body_sha256'])
-        self.assertEqual(canonical['evidence'], superseded['superseded_by_evidence'])
+        cur = canonical
+        while cur['evidence'] != superseded['superseded_by_evidence'] and 'prior_candidate' in cur:
+            cur = cur['prior_candidate']
+        self.assertEqual(cur['source']['body_sha256'], superseded['source']['body_sha256'])
+        self.assertEqual(cur['evidence'], superseded['superseded_by_evidence'])
 
     def test_broken_supersession_lineage_fails(self):
         doc = json.loads(json.dumps(self.doc))

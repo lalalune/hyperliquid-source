@@ -154,4 +154,4 @@ python3 -m unittest tests.test_i11387_crate_version_table
 ## Limitations and next step
 
 - No range row has an open code difference any more: `111` rows are exact and `20` are proven indistinguishable on Linux x86-64, which is a stated reason for each.
-- `check_lock.py src/hl-node/Cargo.lock` reports 29 match, 12 conflict and 90 missing (`lock-check-hl-node.log`). `memchr` and `serde_json` are new conflicts, because their rows became exact in v2.11. The others are `const-hex`, `mio`, `openssl`, `openssl-sys`, `socket2`, and five further releases of crates that the lock holds once.
+- `check_lock.py src/hl-node/Cargo.lock` reports 31 match, 10 conflict and 90 missing (`lock-check-hl-node.log`). After aligning `openssl 0.10.72` and `openssl-sys 0.9.107` in `src/hl-node/Cargo.lock`, the ten remaining conflicts are `const-hex`, `memchr`, `mio`, `serde_json`, `socket2`, and five further releases of crates that the lock holds once.

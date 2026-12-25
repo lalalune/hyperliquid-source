@@ -21,7 +21,14 @@ def match(cap, name, packet, out):
     for p in out.glob('*.json'):
         found |= {r['start'] for r in json.loads(p.read_text())['records']}
     m = X.Matcher(t, todo, found)
-    blobs = [p.read_bytes() for p in sorted(Path(cap).glob('*.o'))]
+    blobs = []
+    for p in sorted(Path(cap).glob('*.o')):
+        b = p.read_bytes()
+        try:
+            X.unwind.Object(b)
+        except Exception:  # truncated or foreign object left by a failed build
+            continue
+        blobs.append(b)
     t0 = time.time()
     res = m.add_objects(name, blobs)
     doc = dict(res, packet=packet, found=len(m.rows), seconds=round(time.time() - t0), records=[m.rows[s] for s in sorted(m.rows)])

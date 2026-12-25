@@ -1,0 +1,209 @@
+RE-012-peer-ingress #115. Listening follower source address.
+Tested on 9060087838183e22c94be0a851076a01c58796e9 + address patch
+d97c1c176242431aa51c95b24a783879f516ff37844bcd8b86156fcb4b96a96c  src/hl-node/src/loopback_sync.rs
+f4cf6e8b6147abcfd0998158dfbfa3d5aa4b237a303305990c9265cc54d7e167  src/hl-node/tests/observe_gossip.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+QEMU emulator version 11.1.0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0x4fac7e0	0x4fac94a	362	.text	0x1312ff8	0x103d604	0x3861d8	97695
+0x5a5dbc0	0x5a5e281	1729	.text	0x13a9a84	0x103d604	0x3e8364	117237
+0x5a5e290	0x5a60a43	10163	.text	0x13a9ad8	0x103d604	0x3e83a0	117238
+0x5a60a50	0x5a61e38	5096	.text	0x13a9b40	0x103d604	0x3e8694	117239
+23:    0x5a5dbe9: 0x4fac310, 0x5a5dc0e: 0x4fac7e0, 0x5a5de24: 0x5617370,
+39:    0x5a61539: (0x64ebfb0, 0x5a5dbc0),
+ 5a61527:	4c 8d b3 a8 11 00 00 	lea    r14,[rbx+0x11a8]
+ 5a6152e:	48 8d 8c 24 f0 00 00 00 	lea    rcx,[rsp+0xf0]
+ 5a61536:	4c 89 f7             	mov    rdi,r14
+ 5a61539:	ff 15 71 aa a8 00    	call   QWORD PTR [rip+0xa8aa71]        # 64ebfb0 <__register_atfork@plt+0xfa420>
+ 5a6153f:	41 83 3e 03          	cmp    DWORD PTR [r14],0x3
+ 5a5dc02:	49 89 f5             	mov    r13,rsi
+ 5a5dc05:	48 8d 7e 08          	lea    rdi,[rsi+0x8]
+ 5a5dc09:	89 d6                	mov    esi,edx
+ 5a5dc0b:	41 89 d4             	mov    r12d,edx
+ 5a5dc0e:	e8 cd eb 54 ff       	call   4fac7e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xd9bc50>
+ 5a5dc13:	44 89 e1             	mov    ecx,r12d
+ 5a5dc16:	41 81 fc 7f 00 00 01 	cmp    r12d,0x100007f
+ 5a5dc1d:	0f 94 c2             	sete   dl
+ 5a5dc20:	08 c2                	or     dl,al
+ 5a5dc22:	80 fa 01             	cmp    dl,0x1
+ 5a5dc25:	75 75                	jne    5a5dc9c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ea794>
+ 5a5dc27:	4c 89 7c 24 08       	mov    QWORD PTR [rsp+0x8],r15
+ 5a5dc2c:	41 be 01 00 00 00    	mov    r14d,0x1
+ 5a5dc32:	49 29 ef             	sub    r15,rbp
+ 5a5dc35:	0f 83 9c 00 00 00    	jae    5a5dcd7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ea759>
+ 5a5dc3b:	41 bc 01 00 00 00    	mov    r12d,0x1
+ 5a5dc41:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 5a5dc46:	e9 3b 02 00 00       	jmp    5a5de86 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ea5aa>
+ 5a5dc9c:	80 f9 0a             	cmp    cl,0xa
+ 5a5dc9f:	74 86                	je     5a5dc27 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ea809>
+ 5a5dca1:	0f b6 c1             	movzx  eax,cl
+ 5a5dca4:	41 be 01 00 00 00    	mov    r14d,0x1
+ 5a5dcaa:	3d c0 00 00 00       	cmp    eax,0xc0
+ 5a5dcaf:	0f 84 bc 01 00 00    	je     5a5de71 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ea5bf>
+ 5a5dcb5:	3d ac 00 00 00       	cmp    eax,0xac
+ 5a5dcba:	0f 85 c3 01 00 00    	jne    5a5de83 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ea5ad>
+ 5a5dcc0:	89 c8                	mov    eax,ecx
+ 5a5dcc2:	25 00 f0 00 00       	and    eax,0xf000
+ 5a5dcc7:	3d 00 10 00 00       	cmp    eax,0x1000
+ 5a5dccc:	0f 84 55 ff ff ff    	je     5a5dc27 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ea809>
+ 5a5dcd2:	e9 ac 01 00 00       	jmp    5a5de83 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ea5ad>
+ 5a5dcd7:	49 83 ff 63          	cmp    r15,0x63
+ 5a5de71:	89 c8                	mov    eax,ecx
+ 5a5de73:	25 00 ff 00 00       	and    eax,0xff00
+ 5a5de78:	3d 00 a8 00 00       	cmp    eax,0xa800
+ 5a5de7d:	0f 84 a4 fd ff ff    	je     5a5dc27 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ea809>
+ 5a5de83:	45 31 e4             	xor    r12d,r12d
+ 5a5de86:	4c 89 73 08          	mov    QWORD PTR [rbx+0x8],r14
+ 5a5de8a:	4c 89 63 10          	mov    QWORD PTR [rbx+0x10],r12
+0x5a5e392 be10000000ba02000000 ordinary total and per address
+0x5a5e3b6 be02000000ba02000000 reserved total and per address
+0x5a6247b be3c000000 block counter seconds
+0x5a5e353 be3c000000 connection counter seconds
+0x5a6000b ba01000000b9e8030000 charge one against 1000
+0x5a5de31 b910270000 charge rounds against 10000
+0x5a5dcd7 4983ff63 largest end minus start
+0x5a5dc16 4181fc7f000001 exact localhost
+0x5a60f4d 48c783400e0000e8030000 request limit
+57 bindings, 23 FDEs, 9 limit controls, 55 existing controls
+Linux x86-64 before implementation (test patch only)
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd routepre.cpio -nic none -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+7816d4a28041e2e76ab9c6b16048f598c118c9b646eb4af64f1836454d9c1ffd  /bin/hl-node
+9d911e5edfd8fe58916091e7e0b9443fab019769d6a4c304cbd4b684b63df2ff  /bin/test-observe
+running 2 tests
+test catch_up_after_admission_keeps_the_live_address_on_every_port ... gossip override loaded: chain=Testnet roots=1 reserved=0
+live=127.128.92.84 status, claim, blocks=[127.0.0.1, 127.0.0.1, 127.0.0.1]
+thread 'catch_up_after_admission_keeps_the_live_address_on_every_port' (93) panicked at tests/observe_gossip.rs:896:5:
+assertion `left == right` failed
+  left: [127.0.0.1, 127.0.0.1, 127.0.0.1]
+ right: [127.128.92.84, 127.128.92.84, 127.128.92.84]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test catch_up_before_admission_gets_the_peer_only_reply ... gossip built-in roots=2
+loopback peer 127.128.92.80: in sync
+thread 'catch_up_before_admission_gets_the_peer_only_reply' (363) panicked at tests/observe_gossip.rs:844:5:
+loopback peer 127.128.92.80: in sync
+FAILED
+failures:
+failures:
+    catch_up_after_admission_keeps_the_live_address_on_every_port
+    catch_up_before_admission_gets_the_peer_only_reply
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 11 filtered out; finished in 7.14s
+observe exit=101
+guest tests finished
+[   14.203060] reboot: Power down
+Linux x86-64 after implementation
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd routepost.cpio -netdev user,id=n0,ipv6=off -device virtio-net-pci,netdev=n0 -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+79d89e9fc4809448635150ae75d591f803809def6e4b1ceefb3a948144377f63  /bin/hl-node
+87cfa62a0fe2d97e2499a9df351492c928cb083b9f676d9d0f12dea04f986ac8  /bin/test-end
+93e857c0a9065dc3d7589a137c68015abba293dd0ddb9e37acc2706d80e992b0  /bin/test-live
+bc270ba2b71a7eb0365a4d1d8f6ed72345dbe769f84b2ddacdd5d1770265d67a  /bin/test-observe
+0b84c2de43ba805530e40f9eca0ad17292f2e14016f63725e7ccb38a2281f0a5  /bin/test-records
+d5ef74547a6b86d0192f63e04952da42291c6ca2d87416ec3b08dc6e169f9914  /bin/test-slice
+1b9bc634e98c865f1d13f7c58e80444d81d090e3fa5b3b720e900773e7824dce  /bin/test-sync
+9976c4b43236781ed425754b7e266179f816e35b4280d9123f7974d2b5909ecc  node_metadata.json
+aa0adbfcca5022490038d84f67af791dd3828e34a39e8478865ee8ea4840b449  node_artifact_2.json
+signed release index=1340 hardfork=1634
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011410821,"latest_height":827769115,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+first status exit=0
+signed release index=1340 hardfork=1634
+signed node-artifact-2 index=16 signers=92
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=true discovery=off state_limit=268435456 evm_limit=268435456
+bound dry run exit=0
+running 4 tests
+test catch_up_after_admission_keeps_the_live_address_on_every_port ... gossip override loaded: chain=Testnet roots=1 reserved=0
+live=127.128.108.84 status, claim, blocks=[127.128.108.84, 127.128.108.84, 127.128.108.84]
+ok
+test catch_up_before_admission_gets_the_peer_only_reply ... gossip built-in roots=2
+loopback peer 127.128.108.80: unavailable: Peer-only request
+ok
+test periodic_checks_publish_the_peer_flag_then_release_a_failed_stream ... admitted one unverified stream
+verified one stream after 10.054094s
+malformed periodic reply removed the stream after 20.077154s
+ok
+test the_reconstructed_listener_admits_an_observer_and_delivers_a_client ... selected non-default listener answered both return checks
+ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 30.14s
+observe exit=0
+running 4 tests
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+thread 'a_failed_peer_is_dialed_again_and_then_another_one' (951) panicked at tests/live_stream_processes.rs:312:9:
+21.710003 for 20
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test a_node_that_does_not_listen_opens_no_stream ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... gossip override loaded: chain=Testnet roots=1 reserved=0
+ok
+test two_nodes_follow_each_other ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+failures:
+failures:
+    a_failed_peer_is_dialed_again_and_then_another_one
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 81.51s
+live exit=101
+running 5 tests
+test a_record_changed_on_the_way_is_refused ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test each_limit_gives_the_answer_of_node_115 ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test more_blocks_than_one_request_holds_pass_between_processes ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test records_pass_between_processes_and_reach_a_live_stream ... gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+ok
+test the_state_gives_the_stakes_that_blocks_are_checked_against ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 100.42s
+records exit=0
+running 1 test
+test a_broken_stream_or_a_block_that_cannot_be_applied_ends_the_process ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.39s
+end exit=0
+running 1 test
+test dialer_handles_all_refusal_tags_malformed_stream_frames_and_multi_peer_failover ... gossip override loaded: chain=Testnet roots=1 reserved=0
+gossip built-in roots=2
+gossip override loaded: chain=Testnet roots=1 reserved=0
+gossip built-in roots=2
+gossip built-in roots=2
+ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 23.31s
+slice exit=0
+running 1 test
+test admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer ... checkpoint sync: requested_chain=Testnet roots=1 discovery=off dry_run=false
+127.0.0.1 TCP connected, awaiting live greeting
+127.0.0.1 callback on 4002
+127.0.0.1 answered Peers callback on 4002
+127.0.0.1 callback on 4001
+127.0.0.1 live greeting accepted
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0x03821e14ba97f31f425489f12d5710d6bfe58eabcf2e15f6ff584e8e92c58eed","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":2}
+ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 4.86s
+sync exit=0
+signed release index=1340 hardfork=1634
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011415205,"latest_height":827773238,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+second status exit=0
+guest tests finished
+[  292.951583] reboot: Power down
+macOS arm64
+     Running unittests src/lib.rs (<RAM>/target/debug/deps/hl_node-5d8348da63d92352)
+test result: ok. 507 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 78.04s
+     Running unittests src/main.rs (<RAM>/target/debug/deps/hl_node-ef1773e019ef9697)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.92s
+     Running tests/nonvalidator_startup.rs (<RAM>/target/debug/deps/nonvalidator_startup-60504a2c172cc456)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/observe_gossip.rs (<RAM>/target/debug/deps/observe_gossip-fd615cb87ffb892e)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.42s
+     Running tests/offline_run.rs (<RAM>/target/debug/deps/offline_run-ba00e8a2b8ea7f1d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.57s
+     Running tests/sync_gossip.rs (<RAM>/target/debug/deps/sync_gossip-f7dc1b2aa3688cd1)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.21s

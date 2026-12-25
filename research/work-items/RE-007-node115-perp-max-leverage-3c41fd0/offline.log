@@ -1,0 +1,30 @@
+# RE-007 (#3916) offline verification log for 0x3c41fd0..0x3c42125 (341 B)
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-007-node115-perp-max-leverage-3c41fd0/harness/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (/tmp/neon_764_hl/target_pkt/debug/deps/hl_risk_maxlev_l1-833a633e2bcf125f)
+
+running 5 tests
+test tests::asset_mod_10000_bounds_and_oob_payload ... ok
+test tests::multilevel_btree_returns_leftmost_leaf_leverage ... ok
+test tests::native_layouts_match_observed_offsets ... ok
+test tests::wrapped_flat_deque_returns_logical_front_leverage ... ok
+test tests::empty_flat_and_tree_tables_default_to_three ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests hl_risk_maxlev_l1
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -B research/work-items/RE-007-node115-perp-max-leverage-3c41fd0/verify.py --check --controls --rebuild
+OK: 0x3c41fd0..0x3c42125 (341 B) verified against a6e2897cd051... (raw_equal=337/341, non_reloc=337/337, relocation_qualified=True, 1/1 external witness 0x64e6dc0->0x3c43150, 3 GOT callers)
+OK: 6/6 single-byte tamper controls rejected:
+  - mod_10000_imm_0x2710: Missing imul rdx, rdx, 0x2710 at +0x01f
+  - asset_stride_shift_5: Missing 32-byte stride shift shl rax, 5 at +0x03a
+  - margin_table_id_off_0x18: Missing margin_table_id load [rcx+rax+0x18] at +0x03e
+  - oob_err_tag_0x64: Missing OOB error store ([rbx+8]=rcx, ax=0x64) at +0x0fa
+  - empty_default_lev_3: Missing empty-table fallback mov al, 3 at +0x063/+0x131
+  - compiled_ok_tag_0x1a2: relocation_qualified dropped to False (equal_non_reloc=336/337)

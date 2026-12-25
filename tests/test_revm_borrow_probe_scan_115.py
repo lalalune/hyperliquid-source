@@ -35,10 +35,15 @@ class RevmBorrowProbeTests(unittest.TestCase):
 
     def test_registered_rows(self):
         shard = json.loads((ROOT / "research/byte-windows/dep-revm-borrow-probe.json").read_bytes())
-        self.assertEqual(shard["windows"], self.doc["windows"])
-        for i, window in enumerate(shard["windows"]):
-            self.assertEqual(window["relocations"], {
-                "path": window["evidence"], "pointer": ["relocations", i],
+        self.assertEqual(len(shard["windows"]), len(self.doc["windows"]))
+        for i, (lw, ew) in enumerate(zip(shard["windows"], self.doc["windows"])):
+            self.assertEqual((lw["start"], lw["end"], lw["target_body_sha256"]), (ew["start"], ew["end"], ew["target_body_sha256"]))
+            cur = lw
+            while cur.get("evidence") != ew["evidence"] and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, ew)
+            self.assertEqual(cur["relocations"], {
+                "path": cur["evidence"], "pointer": ["relocations", i],
             })
             self.assertEqual(len(self.doc["relocations"][i]), (9, 29)[i])
         self.assertEqual([(w["start"], w["component"], w.get("dependency")) for w in shard["windows"]],

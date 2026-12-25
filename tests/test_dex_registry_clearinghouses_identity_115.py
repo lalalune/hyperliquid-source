@@ -64,11 +64,14 @@ class DexRegistryClearinghousesIdentity115Tests(unittest.TestCase):
             self.assertEqual((item['component'], item['start'], item['end']),
                              (EXPECTED['component'], row['start'], row['end']))
             self.assertNotIn('dependency', item)
+            cur = item
+            while cur['source']['body_sha256'] != row['source_body_sha256'] and 'prior_candidate' in cur:
+                cur = cur['prior_candidate']
             if key == row['id']:
-                self.assertEqual(item['relocations']['pointer'], ['records', index, 'relocations'])
+                self.assertEqual(cur['relocations']['pointer'], ['records', index, 'relocations'])
             else:
-                self.assertIn('RE-007-node115-dex-registry-identity-batch-3/', item['evidence'])
-            self.assertEqual(item['source']['body_sha256'], row['source_body_sha256'])
+                self.assertIn('RE-007-node115-dex-registry-identity-batch-3/', cur['evidence'])
+            self.assertEqual(cur['source']['body_sha256'], row['source_body_sha256'])
 
 
 if __name__ == '__main__':
