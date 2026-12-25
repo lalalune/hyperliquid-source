@@ -7,9 +7,11 @@
   likewise (each has one caller, in the node startup futures 0x2af0660 and 0x2cbbbe0, whose strings include
   node_startup_validator_config and consensus_rpc); 0x2a95520 and 0x2dd8f00 under `consensus` and their copy 0x2c83b40 under
   `node-runtime`, without a dependency tag (owner table: 0x2dd8f00 consensus lead, 0x2c83b40 node-runtime lead, 0x2a95520 unknown;
-  the glue is of one struct whose drop callers include node/src/consensus/state.rs 0x2af77f0 and 0x2e1b6b0, proved consensus)
+  the glue is of one struct whose drop callers include node/src/consensus/state.rs 0x2af77f0 and 0x2e1b6b0, proved consensus); 0x2a9e0f0 and 0x2a9fca0
+  under `node-runtime` without a dependency tag (owner table: sysroot:core by the drop-slot rule only; the poll in the same
+  vtable is proved node/src/connections.rs:192, node-runtime)
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Claim status: 18 complete compiled functions equal outside their relocation fields; the callees named in the Result table are not reproduced.
+- Claim status: 20 complete compiled functions equal outside their relocation fields; the callees named in the Result table are not reproduced.
   Not linked. Addresses are ELF VAs. The captured binary is read, never executed.
 
 ## Result
@@ -34,7 +36,9 @@
 | 0x2a95520 | 1,604 | 1,404 | nine stand-in field glues (0x2a96f10, 0x2aac880, 0x2abb930, 0x2ab8580, 0x2abc3f0, 0x2ab4880, 0x2abdc20, 0x2a93fd0 and the row glue 0x230bc90), the handle release 0x2ac76f0, four Arc::drop_slow (GOT 0x64e6f40, 0x64e7210, 0x64e7218, 0x64e7220), two dying_next (0x2448aa0, 0x2445350; 938 vs 922 bytes), BTreeMap::drop 0x247d7d0 and the row slice glue 0x24ae4a0 are not reproduced; sdallocx and the other references are equal (packet.py --list in offline.log) |
 | 0x2c83b40 | 1,604 | 1,406 | the same with the copies of the field glues |
 | 0x2dd8f00 | 1,604 | 1,404 | the same with the copies of the field glues |
-| **18** | **10,020** | **8,719** | |
+| 0x2a9e0f0 | 570 | 441 | the listener glue PollEvented::drop 0x26eace0 (tokio, different length here), the accept-future glue 0x2a9dcd0, the enum glue 0x2ab1370, the context glue 0x2ac7770, the four-Arc glue 0x2a96c30, the Registration glue 0x2abbe70, Arc::drop_slow and close (GOT) are not reproduced |
+| 0x2a9fca0 | 570 | 440 | the same with the context glue 0x2a94d30 |
+| **20** | **11,160** | **9,600** | |
 
 0x29dff80 (134 bytes) is no longer registered here: RE-001-i3929-row-budget-counter registered the same extent from its own
 compiled source first, so `--trim` dropped it (raw log in offline.log). `harness/src/bin/deq.rs` still builds it.
@@ -92,6 +96,23 @@ compiled source first, so `--trim` dropped it (raw log in offline.log). `harness
   @0x538 and @0x6d0, and an Option of the 0x2ab4880 type @0x9c8. Direct callers: 0x2af77f0 (node/src/consensus/state.rs:210),
   0x2a9f4a0 (a vtable drop slot) and the node startup future 0x2af0660 for 0x2a95520; 0x2cbbbe0 for 0x2c83b40; 0x2e1b6b0
   (node/src/consensus/state.rs:123) for 0x2dd8f00.
+- 0x2a9e0f0 and 0x2a9fca0 (one shape, differing only in the context glue they call) are the drop slots of the Box<dyn
+  Future> vtables 0x64478f0 and 0x64478d0 (size 0x340, align 8, read through their R_X86_64_RELATIVE entries); the polls in
+  the same vtables are 0x2ad5980 and 0x2ad6560, which the owner table proves are node/src/connections.rs:192
+  (node-runtime). The poll builds an "abci_stream" String, accepts connections and clones a per-connection context; it is
+  registered here under node-runtime without a dependency tag. Read from the target: state byte @0x33a (0, 3; nothing else
+  is dropped). Unresumed drops Arc @0xc8, Option<(Arc, Arc)> @0xd8/@0xe0, Arc @0xd0, an enum @0x28 (glue 0x2ab1370: u8 tag,
+  variant 0 with Arcs @+0x18/@+0x20 and two values), the listener @0 (inline TcpListener glue: PollEvented::drop, close of
+  the fd @0x18 unless -1, Registration glue) and the four-Arc value @0xa0 (glue 0x2a96c30, tail call). State 3 drops the
+  accept future @0x198 (glue 0x2a9dcd0; its poll 0x2afae20 keeps the listener address and reads a u32 at listener+0x20),
+  the context @0xe8 and then the enum, the listener and the four-Arc value. The captures stay in place in state 3, which
+  rustc 1.95 does for an async move block and not for async fn parameters (they are copied into new locals).
+- Layout reasoning for that future (rustc 1.95, -Zprint-type-sizes on the probe): drop order of the captures is their
+  capture order, and the coroutine fields sort as a start-biased struct. The listener goes first because tokio's
+  scheduler Handle tag widens to a word (niche 2^64-2, needs rt-multi-thread); the enum (u8 tag, niche 254 at offset 0)
+  precedes the four-Arc value (a trailing bool, niche 254 at offset 0x20), which precedes the Arcs (niche 1); the bool
+  @0x338 and the four-valued enum @0x339 (niche 252, a tie with the state byte that the capture wins) sit before the state
+  byte. With niche-bearing stand-ins for the context or the awaitee, rustc puts the suspended locals first instead.
 - Layout reasoning (rustc 1.95, start-biased univariant layout, checked with -Zprint-type-sizes on a small probe): fields of
   8 or more bytes sort by niche size, largest first, then by declaration order, so the Option-of-Arc record @0x78 (a small
   u32 niche) can only sit before the Vec @0x3c0 if every field before it carries a larger niche. The stand-in heads set
@@ -104,6 +125,10 @@ compiled source first, so `--trim` dropped it (raw log in offline.log). `harness
   Option test into it; other users of the two no-glue maps keep dying_next out of line.
 
 ## Method
+
+- `harness/src/bin/lsn.rs` builds the listener future as an async move block returned from a generic function (one
+  instance per twin), with tokio 1.53.1 (net, rt-multi-thread; vendored copies from src/net-utils/vendor) for the
+  listener and up crate payloads for the Arcs, so every Arc::drop_slow is a GOT call as in #115.
 
 - `harness/src/bin/small.rs` declares `enum E { A(Box<Big>), B(Box<Big>), C(Vec<u32>), D }` and two
   never-inlined functions that move the value out of a `&mut` record across a call that may unwind, so only the
