@@ -280,6 +280,9 @@ def decode_one(code, i, va):
         if b2 == 0xbc and rep == 'f3':
             reg, rm = modrm(width)
             return done('tzcnt', (gpr(reg | rr << 3, width), rm))
+        if b2 == 0xb8 and rep == 'f3':
+            reg, rm = modrm(width)
+            return done('popcnt', (gpr(reg | rr << 3, width), rm))
         if b2 == 0xc2 and rep == 'f2':
             reg, rm = modrm(64, True)
             pred = imm(1)[1] & 0xff
@@ -943,6 +946,11 @@ class Machine:
                 res = (a & -a).bit_length() - 1 if a else ins.width
                 self.cf, self.zf = a == 0, res == 0
                 self.wr(ops[0], res)
+            elif op == 'popcnt':
+                a = self.rd(ops[1])
+                self.cf = self.of = self.sf = self.pf = False
+                self.zf = a == 0
+                self.wr(ops[0], bin(a).count('1'))
             else:
                 self.do_sse(ins)
             rip = nxt
