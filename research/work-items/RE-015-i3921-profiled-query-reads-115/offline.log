@@ -1,0 +1,24 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-015-i3921-profiled-query-reads-115/verify.py --rebuild --controls
+rebuilt 3 bodies equal to bodies.bin
+0x2a55500 1561 bytes 1387 raw equal 44 fields 72 lsda
+0x2a50320 1547 bytes 1375 raw equal 44 fields 60 lsda
+0x2a430d0 1540 bytes 1366 raw equal 44 fields 60 lsda
+verified 3 functions 4648 bytes
+controls rejected: 24 not applicable: 3
+exit 0
+$ python3 -B research/work-items/RE-015-i3921-profiled-query-reads-115/near.py
+0x2a59e90 node 1528 bytes 327 instructions; built 1535 bytes 328 instructions; 32 differing runs, 50 node and 51 built instructions in them; unwind different ; exception table different
+  first difference at +0x11: node "mov r13,rsi", built "mov r12,rsi"
+0x2a41e60 node 1791 bytes 337 instructions; built 1836 bytes 342 instructions; 40 differing runs, 167 node and 172 built instructions in them; unwind different ; exception table different
+  first difference at +0x11: node "mov r15,rdi", built "mov QWORD PTR [rsp+0x68],rdi"
+0x2a41780 node 1753 bytes 362 instructions; built 1449 bytes 327 instructions; 51 differing runs, 178 node and 143 built instructions in them; unwind different ; exception table different
+  first difference at +0xa: node "sub rsp,0x138", built "sub rsp,0x88"
+exit 0
+$ python3 -B research/work-items/RE-015-i3921-profiled-query-reads-115/verify.py
+0x2a55500 1561 bytes 1387 raw equal 44 fields 72 lsda
+0x2a50320 1547 bytes 1375 raw equal 44 fields 60 lsda
+0x2a430d0 1540 bytes 1366 raw equal 44 fields 60 lsda
+verified 3 functions 4648 bytes
+exit 0
