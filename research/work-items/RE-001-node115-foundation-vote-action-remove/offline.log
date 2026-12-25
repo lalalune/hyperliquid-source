@@ -1,0 +1,103 @@
+RE-001 #3906 offline log. Linux x86-64 node #115, static comparison only; nothing built here is executed.
+
+$ python3 -B research/work-items/RE-001-node115-foundation-vote-action-remove/select.py $OUT
+rustc 1.95.0 (59807616e 2026-04-14)
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+research/work-items/RE-001-node115-foundation-vote-action-remove/src/bin/vote_maps_probe.rs 9b29e4fa83af448c8411884307c6463bc8ddccd321eee92cda9fd8bf6f2faf55
+research/work-items/RE-001-node115-foundation-vote-action-remove/src/l1_map.rs a8b5bf3a014abd51937ceca193de4942cfebda0a456a72cd7ddc14372037dbd6
+research/work-items/RE-001-node115-foundation-vote-action-remove/src/lib.rs 95f50dd4820f001a8c7b76c149306eb2ac916c669d52392d9acfae138dc9c73c
+research/work-items/RE-001-node115-foundation-vote-action-remove/Cargo.toml 1ccedd3b84870feff7fac79ee24d0d25f8021d5ee200b9ba87908993166e5f65
+research/work-items/RE-001-node115-foundation-vote-action-remove/Cargo.lock 4e11ec2486228e62e56bb2d96fca9750dce0ad1125e213b30fdfc89738907f1f
+$ cargo +1.95.0 build -q --release --locked --offline --manifest-path research/work-items/RE-001-node115-foundation-vote-action-remove/Cargo.toml --config profile.release.package."vote-maps-probe".codegen-units=4
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+$ cargo +1.95.0 build -q --release --locked --offline --manifest-path research/work-items/RE-001-node115-foundation-vote-action-remove/Cargo.toml --config profile.release.package."vote-maps-probe".codegen-units=4
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+0x4ddc220 0x4ddc572 length 850 fields 6 raw equal 830 outside fields 826 / 826 operands {'function': 4, 'got-external': 2}
+   +0x32 type 4 -> 0x51d8160 _RINvMsi_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB6_8BTreeMapNtNtCskoQDzvlib6r_9vote_maps6action21
+   +0x4c type 4 -> 0x57fb150 _RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtNtCskoQDzvlib6r_9vote_maps6action21V
+   +0xb0 type 9 -> 0x64df508 memcpy
+   +0x194 type 4 -> 0x580e9f0 _RNvMs1_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTNtNtCskoQDzvlib6r_9vote_maps6action21Va
+   +0x1da type 9 -> 0x64df508 memcpy
+   +0x2ce type 4 -> 0x4dfaa10 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCskoQDzvlib6r_9vote_maps6action21ValidatorL1VoteActionEBK_.ll
+$ cargo +1.95.0 build -q --release --locked --offline --manifest-path research/work-items/RE-001-node115-alt-vote-maps/Cargo.toml --config profile.release.package."vote-maps-probe".codegen-units=4
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+control RE-001-node115-alt-vote-maps (demote below 32 rows): 1262 bytes against 850
+census.json 036a0fabaea99f0a85fda8e09f50b3e37c825e423cfd9e1aca256cb98671c4f8
+bodies.bin dcb63da3e2f022fa37fb6fce76f837b53f9718de84f126e2d9a0772b86761dee
+
+$ python3 -B research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-001-node115-foundation-vote-action-remove --register
+registered {'research/byte-windows/fp-foundation.json': 1}
+$ python3 -B research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-001-node115-foundation-vote-action-remove --verify
+verified 1 windows 850 bytes 830 raw-equal
+$ overlaps.py
+275713 windows 0 overlaps
+
+== Exploration (scratch copies, transcribed)
+The same harness with the remove change at codegen units 2, 3, 5 and 8: 1163 bytes (BTreeMap::remove inlined).
+The unchanged RE-001-node115-alt-vote-maps harness at its default units: L1Map::remove 1664 bytes.
