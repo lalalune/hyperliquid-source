@@ -1,0 +1,19 @@
+[package]
+name = "wire"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+anyhow = "=1.0.86"
+lu = { path = "../lu" }
+lz4_flex = "=0.14.0"
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+node115-base = { path = "../../../../../src/node115-base" }
+tokio = { version = "=1.53.1", features = ["full"] }
+critical = { path = "../critical" }
+codec = { path = "../codec" }
