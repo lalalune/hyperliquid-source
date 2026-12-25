@@ -1,0 +1,32 @@
+{
+ "target": {
+  "start": "0x5201f30",
+  "end": "0x52037d0",
+  "bytes": 6304,
+  "sha256": "4cc6771a0d16fb167a6c2e07a61d881a40475ff4a695813a2d1285c56fd665f5",
+  "instructions": 1331
+ },
+ "build": {
+  "bytes": 6296,
+  "sha256": "6377684efbc66b3474b3926f096584b6e9883b6b35e57c40abb58136f5c2e6fc",
+  "instructions": 1330
+ },
+ "equal_masked_instructions": 1328,
+ "hunks": [
+  {
+   "op": "replace",
+   "build": [
+    "test r15, r15",
+    "jle N"
+   ],
+   "node": [
+    "lea rax, [r15*N]",
+    "test rax, rax",
+    "je N"
+   ],
+   "build_index": 1278,
+   "node_index": 1278
+  }
+ ],
+ "masking": "capstone x86-64 Intel syntax; every number in the operands replaced by N, then every + N / - N displacement dropped (a relocation field is zero in the object)"
+}
