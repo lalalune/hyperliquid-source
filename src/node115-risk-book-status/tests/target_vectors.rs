@@ -56,3 +56,29 @@ fn slot_index_out_of_bounds_panics() {
     let s = state();
     let _ = status(&s, 2);
 }
+
+#[test]
+fn unsigned_tree_edges_and_translated_row_key() {
+    // #115 0x3c0f6ca uses unsigned seta/sbb. Exercise both outer edges of
+    // an internal node and distinguish a held row id from a held slot key.
+    let mut s = state();
+    let top = u64::MAX;
+    s.slots[0].key = 0;
+    s.slots[1].key = top;
+    s.held.extend((1..100).map(|k| k << 56));
+    s.held.insert(1 << 63);
+    s.held.insert(top - 1);
+    s.book.ids.insert(0, top);
+    s.book.ids.insert(top, top - 1);
+    for id in [0, top - 1] {
+        s.book.rows.insert(id, Row { wide: 0, rest: [0; 16] });
+    }
+    assert_eq!(status(&s, 0), Status::Held); // row 0 cannot substitute for MAX
+    assert_eq!(status(&s, 1), Status::Live); // held id alone does not win
+    s.held.insert(top);
+    assert_eq!(status(&s, 1), Status::Held);
+    s.book.ids.swap_remove(&0);
+    assert_eq!(status(&s, 0), Status::NoId);
+    s.held.insert(0);
+    assert_eq!(status(&s, 0), Status::Held);
+}

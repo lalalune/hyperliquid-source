@@ -1,0 +1,152 @@
+{
+  "node115": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "builds": 2,
+  "inputs": {
+    "libcore-120cbae4e86ec454.rlib": "ab33e4effb345047ed8302d2d278518b04ab70d53f21cc9924066394bfc8d4e2",
+    "core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o": "d9de26ab4919f58f58b75e9030a0d3fe3e5e9a249cdb79aa9cfd1ab639b29cba",
+    "libstd-d1237ef7159db0a2.rlib": "2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95",
+    "std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o": "ed7c4fbd4b8f6874e87861bbd8c887d53a71384bad51eb78e2e0bc157ff9e87b"
+  },
+  "relocations": [
+    "Relocation section '.rela.text.unlikely._RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed' at offset 0xa769d8 contains 2 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n000000000000000a  0000072700000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.130 - 4\n0000000000000015  000013ab00000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic - 4",
+    "Relocation section '.rela.text.unlikely._RNvNtCsgEmfK2I1SDS_4core9panicking5panic' at offset 0xa76dc8 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n000000000000000e  000016c300000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt - 4",
+    "Relocation section '.rela.text.unlikely._RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt' at offset 0xa76de0 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000028  0000131a00000009 R_X86_64_GOTPCREL      0000000000000000 _RNvCsfLfy6EI15iL_7___rustc17rust_begin_unwind - 4",
+    "Relocation section '.rela.text._RINvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace26___rust_end_short_backtraceNCNvNtB6_9panicking13panic_handler0zEB6_' at offset 0xa84760 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000005  000002d400000004 R_X86_64_PLT32         0000000000000000 .text._RNCNvNtCsjrHSEGnQ3l9_3std9panicking13panic_handler0B5_ - 4",
+    "Relocation section '.rela.text._RNCNvNtCsjrHSEGnQ3l9_3std9panicking13panic_handler0B5_' at offset 0xa87388 contains 6 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n000000000000003a  00000b8100000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.126 - 4\n0000000000000044  0000157e00000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsjrHSEGnQ3l9_3std9panicking15panic_with_hook - 4\n000000000000006c  00000b8000000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.125 - 4\n0000000000000076  0000157e00000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsjrHSEGnQ3l9_3std9panicking15panic_with_hook - 4\n0000000000000091  0000135800000009 R_X86_64_GOTPCREL      0000000000000000 _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc - 4\n0000000000000099  000013f100000004 R_X86_64_PLT32         0000000000000000 _Unwind_Resume - 4",
+    "Relocation section '.rela.text._RNvCsfLfy6EI15iL_7___rustc17rust_begin_unwind' at offset 0xa885b8 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000019  0000151800000009 R_X86_64_GOTPCREL      0000000000000000 _RINvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace26___rust_end_short_backtraceNCNvNtB6_9panicking13panic_handler0zEB6_ - 4"
+  ],
+  "links": [
+    {
+      "caller": 23596048,
+      "got": 105772848,
+      "dest": 23596640,
+      "origin": 105771208,
+      "trial_slot": 105907816,
+      "trial": "554889e54889fa488d3d74dddefebe2b000000ff153ffae704",
+      "placed": "554889e54889fa488d3d74dddefebe2b000000ff1507ebe504",
+      "record": "30f74d06000000000800000000000000600e680100000000",
+      "word": "0000000000000000",
+      "shifted_dest": 23600736
+    },
+    {
+      "caller": 23596640,
+      "got": 105772728,
+      "dest": 23596672,
+      "origin": 105769016,
+      "trial_slot": 105909888,
+      "trial": "554889e5488d347501000000ff150e00e804",
+      "placed": "554889e5488d347501000000ff1546e8e504",
+      "record": "b8f64d06000000000800000000000000800e680100000000",
+      "word": "0000000000000000",
+      "shifted_dest": 23600768
+    },
+    {
+      "caller": 23596672,
+      "got": 105783088,
+      "dest": 97003200,
+      "origin": 105781816,
+      "trial_slot": 105907448,
+      "trial": "554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff154cf6e704",
+      "placed": "554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff158410e604",
+      "record": "301f4e06000000000800000000000000c026c80500000000",
+      "word": "0000000000000000",
+      "shifted_dest": 97007296
+    },
+    {
+      "caller": 97003200,
+      "got": 105825752,
+      "dest": 96961408,
+      "origin": 105823088,
+      "trial_slot": 105908840,
+      "trial": "554889e54883ec200f10070f1145e848897df8488d7de8ff158be38700",
+      "placed": "554889e54883ec200f10070f1145e848897df8488d7de8ff15fb9e8600",
+      "record": "d8c54e060000000008000000000000008083c70500000000",
+      "word": "0000000000000000",
+      "shifted_dest": 96965504
+    }
+  ],
+  "msg": "63616c6c656420604f7074696f6e3a3a756e77726170282960206f6e206120604e6f6e65602076616c7565",
+  "direct": "554889e5e8478f0000",
+  "fdes": [
+    [
+      "0x1680c10",
+      "0x1680c29",
+      "25",
+      ".text",
+      "0xcc3008"
+    ],
+    [
+      "0x1680e60",
+      "0x1680e72",
+      "18",
+      ".text",
+      "0xcc30e8"
+    ],
+    [
+      "0x1680e80",
+      "0x1680eac",
+      "44",
+      ".text",
+      "0xcc3104"
+    ],
+    [
+      "0x5c826c0",
+      "0x5c826dd",
+      "29",
+      ".text",
+      "0xfe1888"
+    ],
+    [
+      "0x5c78380",
+      "0x5c78389",
+      "9",
+      ".text",
+      "0xfe110c"
+    ]
+  ],
+  "windows": [
+    {
+      "address": 105772848,
+      "section": ".got",
+      "size": 8,
+      "offset": 0,
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "address": 1265952,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 8,
+      "target_body_sha256": "b9569b4ac9e1bf59107634a8a9471cbc95cfc30ae1a8d3cea73e21327e6842e5"
+    },
+    {
+      "address": 105783088,
+      "section": ".got",
+      "size": 8,
+      "offset": 32,
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "address": 1295496,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 40,
+      "target_body_sha256": "3aa1ae41813b91edc6225696020a2898fc0b879ad112110ed9fb5b893f350188"
+    },
+    {
+      "address": 105825752,
+      "section": ".got",
+      "size": 8,
+      "offset": 64,
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "address": 1421952,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 72,
+      "target_body_sha256": "099af247410ce05d3a1702fc2b2dfce87952dec86f36ebc37de02f36582e160d"
+    }
+  ],
+  "rejected_flips": 12
+}

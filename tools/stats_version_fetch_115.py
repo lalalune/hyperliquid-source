@@ -236,10 +236,17 @@ class ProduceResult:
         self.replacement = _bytes(replacement, "replacement")
 
 
-def apply_produce_result(result):
+def apply_produce_result(result, allow_aux=True):
     """The fetch's result protocol. Returns (Status, out_u64 or
     None). A parse failure raises, as in the binary (no handler
-    is pinned in the fetch)."""
+    is pinned in the fetch).
+
+    allow_aux models the default-produce vs custom-slot_e8 split in
+    0x606e3a0: the default path runs 0x606e521..0x606e530 (aux_flag
+    test and replacement at 0x606e830), whereas a custom slot 0xe8
+    (0x606e8f0..0x606e919) jumps straight to 0x606e55c and never
+    consults aux_flag or replacement.
+    """
     # The result is the modelled produce out-struct: a duck or
     # subclass result spells flag/aux/value through properties
     # that can answer differently per read.
@@ -250,7 +257,7 @@ def apply_produce_result(result):
     # plain value unread (and vice versa).
     if _exact(result.flag, "produce flag", 0xFF) != 0:
         return Status(NOT_FOUND, 0, None), None
-    if _exact(result.aux_flag, "aux flag", 0xFF) != 0:
+    if allow_aux and _exact(result.aux_flag, "aux flag", 0xFF) != 0:
         value = _bytes(result.replacement, "replacement")
     else:
         value = _bytes(result.value, "produce value")
@@ -259,10 +266,10 @@ def apply_produce_result(result):
     return Status(OK, 0, None), parse_u64(value)
 
 
-def apply_produce_result_with_message(result, key):
+def apply_produce_result_with_message(result, key, allow_aux=True):
     """apply_produce_result with the NotFound message composed
     for the fetched key."""
-    status, out = apply_produce_result(result)
+    status, out = apply_produce_result(result, allow_aux=allow_aux)
     if status.code == NOT_FOUND:
         status = Status(NOT_FOUND, 0, not_found_message(key))
     return status, out
@@ -385,13 +392,15 @@ def fetch(mode, source):
     if error is not None:
         return error, None
     slot_e8 = _source_field(source, "slot_e8")
-    if produce_path(slot_e8) == "custom":
+    is_custom = produce_path(slot_e8) == "custom"
+    if is_custom:
         result = slot_e8()
     else:
         result = default_produce(source)
     if type(result) is not ProduceResult:
         raise ValueError("produce must return a ProduceResult")
-    return apply_produce_result_with_message(result, key)
+    return apply_produce_result_with_message(
+        result, key, allow_aux=not is_custom)
 
 
 def caller_gate(status1, status2):

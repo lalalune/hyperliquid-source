@@ -1,0 +1,73 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+base 60f37a3dbb139b1a97a439870818732b3143ad35
+fde=fd7944 5bb9340..5bb9622 157 insns sha256=228247d48f29837191f445765792b6b4511f4f61df8232766bd1dc78b36942fb
+fde=104af3c 1501360..15016f0 218 insns sha256=0742202524bc7cc0854bc55db6ca2219d690564f21e9243698b1527c97557555
+fde=fd7aa8 5bba800..5bbb030 433 insns sha256=22a8929e34ff5d1e13f8829269ad2d630b597b9c34981312fddbc163866be0e0
+fde=fd7b4c 5bbb630..5bbb994 173 insns sha256=963fe9acf58718076c5a6fa97b4cfc297cd0b8d73719ac18d50b7242bf72a944
+15013aa 498d4610 lea rax, [r14 + 0x10]
+15013ae 498dbe20010000 lea rdi, [r14 + 0x120]
+15013df be06000000 mov esi, 6
+15013e4 4889c2 mov rdx, rax
+15013e7 ff1593f5fd04 call qword ptr [rip + 0x4fdf593]
+RELATIVE 64e0980 -> 5bba800
+5bba81a 0f8446070000 je 0x5bbaf66
+5bba820 6685c0 test ax, ax
+5bba823 0f885c070000 js 0x5bbaf85
+5bbaf92 e999060000 jmp 0x5bbb630
+5bbb630 c5f96f6f20 vmovdqa xmm5, xmmword ptr [rdi + 0x20]
+5bbb635 488b4720 mov rax, qword ptr [rdi + 0x20]
+5bbb8a9 c5f97f4720 vmovdqa xmmword ptr [rdi + 0x20], xmm0
+5bb944d 0f8545010000 jne 0x5bb9598
+5bb9471 bf70010000 mov edi, 0x170
+5bb947f 0f8441010000 je 0x5bb95c6
+5bb952c 48c7805001000000000100 mov qword ptr [rax + 0x150], 0x10000
+5bb9558 488903 mov qword ptr [rbx], rax
+5bb9453 0f28442440 movaps xmm0, xmmword ptr [rsp + 0x40]
+5bb9458 0f284c2450 movaps xmm1, xmmword ptr [rsp + 0x50]
+5bb945d 0f28542460 movaps xmm2, xmmword ptr [rsp + 0x60]
+5bb9462 0f11542428 movups xmmword ptr [rsp + 0x28], xmm2
+5bb9467 0f114c2418 movups xmmword ptr [rsp + 0x18], xmm1
+5bb946c 0f11442408 movups xmmword ptr [rsp + 8], xmm0
+5bb94fd 0f100424 movups xmm0, xmmword ptr [rsp]
+5bb9501 0f104c2410 movups xmm1, xmmword ptr [rsp + 0x10]
+5bb9506 0f10542420 movups xmm2, xmmword ptr [rsp + 0x20]
+5bb950b 0f118018010000 movups xmmword ptr [rax + 0x118], xmm0
+5bb9512 0f118828010000 movups xmmword ptr [rax + 0x128], xmm1
+5bb9519 0f119038010000 movups xmmword ptr [rax + 0x138], xmm2
+5bb9520 488b4c2430 mov rcx, qword ptr [rsp + 0x30]
+5bb9525 48898848010000 mov qword ptr [rax + 0x148], rcx
+5bbb675 c5fe6f27 vmovdqu ymm4, ymmword ptr [rdi]
+5bbb679 c5fe6f5f10 vmovdqu ymm3, ymmword ptr [rdi + 0x10]
+5bbb67e c4e35d38f401 vinserti128 ymm6, ymm4, xmm4, 1
+5bbb684 c4e36538fb01 vinserti128 ymm7, ymm3, xmm3, 1
+5bbb8bf c5a1fec4 vpaddd xmm0, xmm11, xmm4
+5bbb8c3 c5fa7f4210 vmovdqu xmmword ptr [rdx + 0x10], xmm0
+5bbb8c8 c5a9fec3 vpaddd xmm0, xmm10, xmm3
+5bbb8cc c5fa7f4220 vmovdqu xmmword ptr [rdx + 0x20], xmm0
+5bbb8fc c521fed4 vpaddd xmm10, xmm11, xmm4
+5bbb900 c57a7f5250 vmovdqu xmmword ptr [rdx + 0x50], xmm10
+5bbb905 c5d1feeb vpaddd xmm5, xmm5, xmm3
+5bbb909 c5fa7f6a60 vmovdqu xmmword ptr [rdx + 0x60], xmm5
+5bbb924 c5c9fec4 vpaddd xmm0, xmm6, xmm4
+5bbb928 c5fa7f8290000000 vmovdqu xmmword ptr [rdx + 0x90], xmm0
+5bbb930 c5c1fec3 vpaddd xmm0, xmm7, xmm3
+5bbb934 c5fa7f82a0000000 vmovdqu xmmword ptr [rdx + 0xa0], xmm0
+5bbb96c c5d1fed4 vpaddd xmm2, xmm5, xmm4
+5bbb970 c5fa7f92d0000000 vmovdqu xmmword ptr [rdx + 0xd0], xmm2
+5bbb978 c5f1fecb vpaddd xmm1, xmm1, xmm3
+5bbb97c c5fa7f8ae0000000 vmovdqu xmmword ptr [rdx + 0xe0], xmm1
+state tags 0..47 ordered; padding tags consumed=0
+feed addend tags -> box output 0..15->0x20 16..31->0x30 0..15->0x60 16..31->0x70 0..15->0xa0 16..31->0xb0 0..15->0xe0 16..31->0xf0
+5bb9512 0f118820010000 movups xmmword ptr [rax + 0x120], xmm1
+rejected staging mismatch at state byte 0
+5bbb67e c4e35d38f400 vinserti128 ymm6, ymm4, xmm4, 0
+rejected wrong upper lane in ymm6
+5bbb684 c4e36538fb00 vinserti128 ymm7, ymm3, xmm3, 0
+rejected wrong upper lane in ymm7
+67370d8d6e8b151775f4f57a93f9ea42557e41595582eca94fc50253ac688211 src/net-utils/vendor/zerocopy-0.8.66/Cargo.toml
+cea752d30deeae44e8e6715e844b361c3e7e42626f712b6d9f9dc56dcf0b8aba src/net-utils/vendor/zerocopy-0.8.66/src/macros.rs
+aa9337145bd03a6e76fd42c2ee5f07c5c23ff6b2eb73cfc35c3070d76c5bacb8 src/net-utils/vendor/ppv-lite86-0.2.21/Cargo.toml
+89827a9d6a310adf8825961df92e1476c4da5012ee46961f26c6bc498065cf27 src/net-utils/vendor/ppv-lite86-0.2.21/src/x86_64/mod.rs
+898fd129897fb44d15053044227307ee2bf416970adb8e63b4f5eabb7431aa1e src/net-utils/vendor/rand_chacha-0.3.1/src/guts.rs
+e7b85d281ba526acc29967d36a1420d54f4616c64cfdf22282ffa80aee30f0e3 layout.rs
+rustc 1.95.0 x86_64-unknown-linux-gnu metadata PASS FromBytes+IntoBytes slot=16/16 state=48/16 b,c,d=0,16,32

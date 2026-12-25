@@ -60,10 +60,18 @@ def cstr(blob, off):
     return blob[off:blob.index(0, off)].decode()
 
 
+def remap_std():
+    """Keep std paths at /rustc/COMMIT/ (as in 115) when the toolchain has rust-src installed."""
+    sysroot = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
+    info = subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True)
+    commit = next(line.split()[1] for line in info.splitlines() if line.startswith("commit-hash:"))
+    return "--remap-path-prefix=%s/lib/rustlib/src/rust=/rustc/%s" % (sysroot, commit)
+
+
 def build(crate, out):
     cmd = ["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "--manifest-path",
            str(crate / "Cargo.toml"), "--target-dir", str(out), "--lib", "--", "-C", "save-temps",
-           "-C", "symbol-mangling-version=v0"]
+           "-C", "symbol-mangling-version=v0", remap_std()]
     subprocess.run(cmd, check=True, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     objs = []
     found = sorted((out / "release/deps").glob("arb_probe.arb_probe.*.rcgu.o"))
@@ -80,7 +88,7 @@ def build(crate, out):
 def build_lto(crate, out):
     env = dict(os.environ, RUSTFLAGS="-C symbol-mangling-version=v0")
     cmd = ["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "--manifest-path",
-           str(crate / "Cargo.toml"), "--target-dir", str(out), "--bin", "arbmain", "--", "-C", "save-temps"]
+           str(crate / "Cargo.toml"), "--target-dir", str(out), "--bin", "arbmain", "--", "-C", "save-temps", remap_std()]
     subprocess.run(cmd, check=True, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     objs = []
     for obj in sorted((out / "release/deps").glob("arbmain-*.arb_probe-*.arb_probe.*.rcgu.o.rcgu.o")):

@@ -1,9 +1,9 @@
 $ git rev-parse --short HEAD  (working tree: HEAD plus this commit)
-715cf532a4
+ad09483ebf
 $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/calltargets.py
-{"counted_functions": 200, "counted_bytes": 306337, "edges": 4704, "edges_by_kind": {"call": 2156, "got": 2314, "lea": 201, "jmp": 33}, "distinct_targets": 668, "got_slots": 137, "got_sites": 2608, "got_slots_relative_to_function": 129, "got_imports": ["bcmp", "memcpy", "memmove"], "by_class": {"counted": {"targets": 104, "bytes": 90576}, "registered": {"targets": 539, "bytes": 291687}, "unregistered": {"targets": 25, "bytes": 80164}}, "by_compare_state": {"differs": 2, "raw-equal": 197, "relocation-only": 428, "uncompared": 41}}
+{"counted_functions": 192, "counted_bytes": 297814, "edges": 4638, "edges_by_kind": {"call": 2139, "got": 2264, "lea": 201, "jmp": 34}, "distinct_targets": 651, "got_slots": 133, "got_sites": 2553, "got_slots_relative_to_function": 125, "got_imports": ["bcmp", "memcpy", "memmove"], "by_class": {"counted": {"targets": 96, "bytes": 82053}, "registered": {"targets": 541, "bytes": 284617}, "unregistered": {"targets": 14, "bytes": 65667}}, "by_compare_state": {"differs": 2, "raw-equal": 189, "relocation-only": 429, "uncompared": 31}}
 $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/verify.py
-functions decoded 200, edges 2378, targets 668, got slots 137 (imports bcmp,memcpy,memmove), disagreements 0
+functions decoded 192, edges 2343, targets 651, got slots 133 (imports bcmp,memcpy,memmove), disagreements 0
 control drop caller of 0x141ca00: detected
 control move 0x141ca00 by 1: detected
 control drop got slot 0x64df480: detected
@@ -16,17 +16,17 @@ $ python3: summary.json registered_by_component
   consensus/rust-alloc                     3      280
   constants                                1      106
   evm                                      3     1015
-  evm-rpc/rust-alloc                       2      581
+  evm-rpc/rust-alloc                       3      935
   evm-rpc/rust-core                       12     4464
   evm-rpc/rust-std                         1     1002
-  evm-rpc/vendored-crates                 74    33695
+  evm-rpc/vendored-crates                 85    47064
   evm/vendored-crates                      1       57
-  foundation                              23    20353
-  foundation/native-libraries              4    20516
-  foundation/rust-alloc                   40    10512
-  foundation/rust-core                   106    19115
+  foundation                              24    21120
+  foundation/native-libraries              2      359
+  foundation/rust-alloc                   38     9728
+  foundation/rust-core                    99    18202
   foundation/rust-std                     16     6877
-  foundation/vendored-crates             219   159908
+  foundation/vendored-crates             217   157746
   info-api                                 2      602
   node-runtime                             1     1835
   node-runtime/rust-alloc                  1      100
@@ -35,7 +35,7 @@ $ python3: summary.json registered_by_component
   storage/rust-alloc                       1      173
   storage/rust-core                        9     2259
   storage/vendored-crates                  1      454
-  transport                                1      633
+  transport                                3     3089
   transport/rust-alloc                     1       30
   transport/rust-core                      1       96
   transport/rust-std                       2      540
@@ -49,31 +49,30 @@ $ python3: summary.json unregistered (target, size, how, RE-001 owners row)
   0x5bdbf30    4239 got   sysroot:alloc
   0x2a4c480    3162 call  component:node-runtime
   0x433dc40    2908 got   crate:alloy_evm
-  0x22d7a70    2660 call  crate:jsonrpsee_core
   0x1750060    2344 call  crate:http
   0x171fb30    2097 got   
-  0x1707010    1954 call  crate:serde_json
   0x150b310    1951 got   component:foundation
-  0x1f91a70    1932 call  crate:jsonrpsee_types
-  0x173edc0    1919 call  crate:itoa
-  0x154c700    1547 got   sysroot:std
   0x16bffa0    1526 got   
-  0x173f540    1127 call  crate:jsonrpsee_types
-  0x1548bb0     909 got   crate:chrono
-  0x29e8830     833 call  component:info-api
-  0x1508b00     767 got   sysroot:alloc
   0x16e5ba0     640 call  sysroot:std
   0x2e4af00     524 call  crate:tokio
-  0x2f1dfe0     498 got   crate:jsonrpsee_core
-  0x2f1e1e0     351 got   crate:jsonrpsee_core
 $ python3: summary.json by_compare_state
-  {"differs": 2, "raw-equal": 197, "relocation-only": 428, "uncompared": 41}
+  {"differs": 2, "raw-equal": 189, "relocation-only": 429, "uncompared": 31}
 $ python3: registered targets that are not equal outside relocations
-  0x17094b0 299 registered evm-rpc/vendored-crates uncompared
+  0x1700bd0 445 registered evm-rpc/vendored-crates uncompared
+  0x17023b0 295 registered evm-rpc/vendored-crates uncompared
+  0x173f540 1127 registered evm-rpc/vendored-crates uncompared
+  0x1d782c0 336 registered evm-rpc/vendored-crates uncompared
+  0x22d7a70 2660 registered evm-rpc/vendored-crates uncompared
+  0x234ae90 354 registered evm-rpc/rust-alloc uncompared
   0x298d2f0 1719 registered foundation/vendored-crates differs
   0x298e150 1710 registered foundation/vendored-crates differs
+  0x29f5f00 809 registered evm-rpc/vendored-crates uncompared
+  0x2a00be0 1207 registered evm-rpc/vendored-crates uncompared
+  0x2a18f20 433 registered evm-rpc/vendored-crates uncompared
+  0x2f1dfe0 498 registered evm-rpc/vendored-crates uncompared
+  0x2f1e1e0 351 registered evm-rpc/vendored-crates uncompared
 $ python3: summary.json by_class
-  {"counted": {"targets": 104, "bytes": 90576}, "registered": {"targets": 539, "bytes": 291687}, "unregistered": {"targets": 25, "bytes": 80164}}
+  {"counted": {"targets": 96, "bytes": 82053}, "registered": {"targets": 541, "bytes": 284617}, "unregistered": {"targets": 14, "bytes": 65667}}
 $ python3: unregistered targets by inventory set (library/open = rows the inventory reached but does not count)
   0x2962aa0   19117 library
   0x1e26230   11373 not-in-inventory
@@ -83,24 +82,13 @@ $ python3: unregistered targets by inventory set (library/open = rows the invent
   0x5bdbf30    4239 not-in-inventory
   0x2a4c480    3162 library
   0x433dc40    2908 not-in-inventory
-  0x22d7a70    2660 library
   0x1750060    2344 library
   0x171fb30    2097 not-in-inventory
-  0x1707010    1954 library
   0x150b310    1951 not-in-inventory
-  0x1f91a70    1932 library
-  0x173edc0    1919 library
-  0x154c700    1547 not-in-inventory
   0x16bffa0    1526 not-in-inventory
-  0x173f540    1127 library
-  0x1548bb0     909 not-in-inventory
-  0x29e8830     833 not-in-inventory
-  0x1508b00     767 not-in-inventory
   0x16e5ba0     640 open
   0x2e4af00     524 library
-  0x2f1dfe0     498 not-in-inventory
-  0x2f1e1e0     351 not-in-inventory
-  totals {"library": [10, 40312], "not-in-inventory": [14, 39212], "open": [1, 640]}
+  totals {"library": [5, 30720], "not-in-inventory": [8, 34307], "open": [1, 640]}
 $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/leads.py
 0x26e6df0 size 11831
   string 0x5f3e66 'cannot specify both blockHash and fromBlock/toBl'
@@ -126,7 +114,7 @@ $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/leads.py
 0x16bffa0 size 1526
   string 0x47c3cd 'Response is too big$serde_json::private::RawValu'
 $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/vtables.py
-data.rel.ro destinations 193, covered by a data window 72, gaps 121
-objects examined 176, code-pointer slots 61, distinct targets 41, data-pointer slots {'.rodata': 120}
-targets by class {'counted': 18, 'registered': 23}
-targets by compare state {'raw-equal': 19, 'relocation-only': 22}
+data.rel.ro destinations 191, covered by a data window 72, gaps 119
+objects examined 175, code-pointer slots 60, distinct targets 40, data-pointer slots {'.rodata': 120}
+targets by class {'counted': 18, 'registered': 22}
+targets by compare state {'raw-equal': 19, 'relocation-only': 21}

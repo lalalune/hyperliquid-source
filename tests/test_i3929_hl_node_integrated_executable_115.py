@@ -19,7 +19,7 @@ class TestI3929HlNodeIntegratedExecutable115(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, msg=res.stdout + "\n" + res.stderr)
         self.assertIn("PASS: RR-06 integrated executable verified", res.stdout)
-        self.assertIn("SELF-TEST PASS: 6/6 negative corruption controls rejected", res.stdout)
+        self.assertIn("SELF-TEST PASS: 9/9 negative corruption controls rejected", res.stdout)
 
     def test_manifest_hashes(self) -> None:
         res = subprocess.run(

@@ -3,8 +3,8 @@
  "summary": {
   "classes": {
    "callers (other components)": [
-    226,
-    760924
+    204,
+    735879
    ],
    "dependency": [
     13,
@@ -15,8 +15,8 @@
     654
    ],
    "registered:action-dispatch": [
-    1,
-    1557
+    4,
+    4325
    ],
    "registered:action-dispatch/dependency": [
     2,
@@ -39,12 +39,12 @@
     721
    ],
    "registered:dex-registry": [
-    576,
-    673524
+    583,
+    699389
    ],
    "registered:dex-registry/dependency": [
-    142,
-    75191
+    147,
+    79438
    ],
    "registered:exchange": [
     38,
@@ -59,8 +59,8 @@
     31382
    ],
    "registered:foundation/dependency": [
-    65,
-    51004
+    66,
+    51432
    ],
    "registered:info-api": [
     16,
@@ -71,12 +71,12 @@
     1309
    ],
    "registered:l1-shared": [
-    1,
-    66
+    3,
+    6792
    ],
    "registered:orderbook": [
-    36,
-    42639
+    40,
+    47261
    ],
    "registered:orderbook/dependency": [
     6,
@@ -90,21 +90,25 @@
     4,
     2253
    ],
-   "registered:vaults": [
+   "registered:staking": [
     1,
-    2468
+    692
+   ],
+   "registered:vaults": [
+    5,
+    8741
    ],
    "registry": [
-    3,
-    27325
+    1,
+    2681
    ]
   },
-  "registered_first_party": 576,
-  "open_registry": 3,
+  "registered_first_party": 583,
+  "open_registry": 1,
   "undecided": 0,
   "total_function_windows": [
-   579,
-   579
+   584,
+   584
   ]
  },
  "rows": [
@@ -349,8 +353,8 @@
   {
    "start": 29561456,
    "end": 29573778,
-   "decision": "registry",
-   "why": "RE-001 owners proved own-type MainOrHip3 (reviewed)",
+   "decision": "registered:dex-registry",
+   "why": "MainOrHip3 Hip3 MessagePack reader over borrowed bytes (0x1c31270)",
    "owners": "proved:own-type"
   },
   {
@@ -767,6 +771,13 @@
    "owners": "lead:callers-first-party"
   },
   {
+   "start": 36382544,
+   "end": 36383333,
+   "decision": "registered:dex-registry",
+   "why": "Vec<Option<u64>> collected as Some(key) from the keys of an L1Map<u64, 176-byte ",
+   "owners": "lead:callers-first-party"
+  },
+  {
    "start": 36389056,
    "end": 36390323,
    "decision": "registered:exchange/dependency",
@@ -1000,8 +1011,8 @@
   {
    "start": 37022512,
    "end": 37023514,
-   "decision": "callers:assets",
-   "why": "callers 0x2c44c50",
+   "decision": "registered:dex-registry/dependency",
+   "why": "alloc (rustc 1.95.0) <Vec<RawMarginTable> as SpecFromIterNested<_, I>>::from_ite",
    "owners": "lead:callers-first-party"
   },
   {
@@ -1833,15 +1844,15 @@
   {
    "start": 42640240,
    "end": 42643603,
-   "decision": "callers:abci",
-   "why": "callers 0x2760380",
+   "decision": "registered:l1-shared",
+   "why": "Vote tracker: votes that reach the stake and user quorums (0x28aa370)",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 42643616,
    "end": 42646979,
-   "decision": "callers:abci",
-   "why": "callers 0x2760230",
+   "decision": "registered:l1-shared",
+   "why": "Vote tracker: votes that reach the stake and user quorums (0x28ab0a0)",
    "owners": "lead:callers-first-party"
   },
   {
@@ -2034,10 +2045,17 @@
    "owners": "lead:inlined-location"
   },
   {
+   "start": 43297600,
+   "end": 43297954,
+   "decision": "registered:dex-registry",
+   "why": "L1Map values saturating u64 sum (Map<l1_map::Iter, F>::fold; 24-byte key, 32-byt",
+   "owners": "lead:inventory"
+  },
+  {
    "start": 43300096,
    "end": 43300450,
-   "decision": "callers:exchange",
-   "why": "callers 0x2a84e60",
+   "decision": "registered:dex-registry",
+   "why": "L1Map values saturating u64 sum (Map<l1_map::Iter, F>::fold; u64 key, 24-byte va",
    "owners": "lead:callers-first-party"
   },
   {
@@ -2078,7 +2096,7 @@
   {
    "start": 44576416,
    "end": 44579157,
-   "decision": "callers:action-dispatch+assets+exchange",
+   "decision": "callers:action-dispatch+assets+exchange+vaults",
    "why": "callers 0x2a83e50 0x2a83ef0 0x2a84e60 0x2becfd0 0x2bfd360 0x2c037a0",
    "owners": "lead:inlined-location"
   },
@@ -2099,7 +2117,7 @@
   {
    "start": 44580592,
    "end": 44583310,
-   "decision": "callers:action-dispatch+assets+exchange",
+   "decision": "callers:action-dispatch+assets+exchange+vaults",
    "why": "callers 0x2a84990 0x2a84e60 0x2a882a0 0x2a88380 0x2a88af0 0x2a88c90",
    "owners": "lead:inlined-location"
   },
@@ -2533,8 +2551,8 @@
   {
    "start": 45994928,
    "end": 45996722,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x283b2e0",
+   "decision": "registered:vaults",
+   "why": "vaults createVault handler: name/amount gates, address derivation, caller-vault,",
    "owners": "lead:inlined-location"
   },
   {
@@ -2743,14 +2761,14 @@
   {
    "start": 46385152,
    "end": 46386043,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x2bdd3b0",
+   "decision": "registered:vaults",
+   "why": "vaults createVault account wrapper: class, 0x7b8/0x7b9/0x42af flag gates, rate c",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 46388896,
    "end": 46393518,
-   "decision": "callers:action-dispatch",
+   "decision": "callers:vaults",
    "why": "callers 0x2c3c800",
    "owners": "lead:inlined-location"
   },
@@ -3009,8 +3027,8 @@
   {
    "start": 46733568,
    "end": 46733803,
-   "decision": "callers:action-dispatch+assets+exchange",
-   "why": "callers 0x2bf2ed0",
+   "decision": "registered:dex-registry/dependency",
+   "why": "core (rustc 1.95.0) drop_in_place of a vector of 0x58-byte enum values (layout s",
    "owners": "lead:callers-first-party"
   },
   {
@@ -3079,8 +3097,8 @@
   {
    "start": 47160352,
    "end": 47160954,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x2bf1e90",
+   "decision": "registered:action-dispatch",
+   "why": "L1Map<Key16, NonZeroU64>::extend over the per-kind list FlatMap ([Kind;3] zip th",
    "owners": "lead:callers-first-party"
   },
   {
@@ -3142,8 +3160,8 @@
   {
    "start": 47384624,
    "end": 47386286,
-   "decision": "callers:exchange+orderbook",
-   "why": "callers 0x2d2fa80 0x2dd34f0",
+   "decision": "registered:orderbook",
+   "why": "TWAP tracker, perpetual order after a slice: next due time, catch-up, finish or ",
    "owners": "lead:callers-first-party"
   },
   {
@@ -3156,8 +3174,8 @@
   {
    "start": 47390288,
    "end": 47391896,
-   "decision": "callers:exchange",
-   "why": "callers 0x2bee760",
+   "decision": "registered:orderbook",
+   "why": "TWAP market sweep, user looked up in place (0x2d31e50)",
    "owners": "lead:callers-first-party"
   },
   {
@@ -3184,15 +3202,15 @@
   {
    "start": 47404320,
    "end": 47404996,
-   "decision": "callers:foundation+orderbook",
-   "why": "callers 0x22e56a0 0x22e5c90 0x2c774c0 0x2d36860",
+   "decision": "registered:orderbook",
+   "why": "TWAP per-user count, user by reference (0x2d35520)",
    "owners": "lead:inventory"
   },
   {
    "start": 47405008,
    "end": 47405684,
-   "decision": "callers:foundation+orderbook",
-   "why": "callers 0x22e56a0 0x22e5c90 0x2c774c0 0x2d35a80",
+   "decision": "registered:orderbook",
+   "why": "TWAP per-user count, user by reference (0x2d357d0)",
    "owners": "unknown:none"
   },
   {
@@ -3331,7 +3349,7 @@
   {
    "start": 49198944,
    "end": 49200717,
-   "decision": "registered:dex-registry",
+   "decision": "registered:dex-registry/dependency",
    "why": "dex-registry per-perp record builder (0x2f14cd0, ext::mk of perp_dex.rs fold 0x2",
    "owners": "lead:library-location"
   },
@@ -4360,8 +4378,8 @@
   {
    "start": 68494720,
    "end": 68495412,
-   "decision": "callers:assets+exchange",
-   "why": "callers 0x3bf2350 0x3bfdb40 0x3d2f880 0x3d36840 0x41d3d00 0x4481380",
+   "decision": "registered:staking",
+   "why": "exact copy of node115-staking-write-set-owned-41516c0 (0x41516c0); every callee ",
    "owners": "lead:library-location"
   },
   {
@@ -5677,7 +5695,7 @@
    "start": 74048224,
    "end": 74050420,
    "decision": "registered:dex-registry",
-   "why": "HIP-3 sub-deployer change loop (0x469e2e0, unequal extents)",
+   "why": "HIP-3 sub-deployer change loop: deployer, repeat and limit checks (0x469e2e0)",
    "owners": "lead:library-location"
   },
   {
@@ -5942,8 +5960,8 @@
   {
    "start": 78543824,
    "end": 78556146,
-   "decision": "registry",
-   "why": "RE-001 owners proved own-type MainOrHip3 (reviewed)",
+   "decision": "registered:dex-registry",
+   "why": "MainOrHip3 Hip3 MessagePack reader over borrowed bytes (0x4ae7bd0)",
    "owners": "proved:own-type"
   },
   {
@@ -5970,8 +5988,8 @@
   {
    "start": 81078528,
    "end": 81079130,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x54cd990 0x54ce5a0",
+   "decision": "registered:action-dispatch",
+   "why": "L1Map<Key16, NonZeroU64>::extend over the per-kind list FlatMap ([Kind;3] zip th",
    "owners": "lead:callers-first-party"
   },
   {
@@ -6726,15 +6744,15 @@
   {
    "start": 88331456,
    "end": 88331810,
-   "decision": "callers:dependency",
-   "why": "callers 0x5a1e320",
+   "decision": "registered:dex-registry",
+   "why": "L1Map values saturating u64 sum (Map<l1_map::Iter, F>::fold; 24-byte key, 32-byt",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 88331824,
    "end": 88332178,
-   "decision": "callers:orderbook",
-   "why": "callers 0x5a1d7d0",
+   "decision": "registered:dex-registry",
+   "why": "L1Map values saturating u64 sum (Map<l1_map::Iter, F>::fold; 24-byte key, 32-byt",
    "owners": "lead:callers-first-party"
   },
   {
@@ -7062,15 +7080,15 @@
   {
    "start": 88753568,
    "end": 88755362,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x532e920",
+   "decision": "registered:vaults",
+   "why": "vaults createVault handler, second state layout (+0x1330) (RE-001-i3925 reconstr",
    "owners": "lead:inlined-location"
   },
   {
    "start": 88755376,
    "end": 88757170,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x532e770",
+   "decision": "registered:vaults",
+   "why": "vaults createVault handler, third instance (state layout +0x7c0, other callees) ",
    "owners": "lead:inlined-location"
   },
   {
@@ -7265,14 +7283,14 @@
   {
    "start": 88996128,
    "end": 88998867,
-   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+fees+risk",
+   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+fees+risk+vaults",
    "why": "callers 0x54c6c90 0x54e1260 0x54e9610 0x54f3980 0x557f2e0 0x5580d10",
    "owners": "lead:inlined-location"
   },
   {
    "start": 88998880,
    "end": 89001656,
-   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+fees+node-runtime+risk",
+   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+fees+node-runtime+risk+vaults",
    "why": "callers 0x54c6a10 0x54e11c0 0x54e6510 0x54f3b50 0x557df20 0x55806e0",
    "owners": "lead:inlined-location"
   },
@@ -7300,8 +7318,8 @@
   {
    "start": 89056912,
    "end": 89058476,
-   "decision": "callers:action-dispatch+exchange",
-   "why": "callers 0x54ca6b0 0x5869b50 0x58c2f60",
+   "decision": "registered:action-dispatch",
+   "why": "Action dispatch bridge deposit credit after a decided deposit vote (recording co",
    "owners": "lead:inlined-location"
   },
   {
@@ -7440,14 +7458,14 @@
   {
    "start": 89655008,
    "end": 89656583,
-   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+node-runtime+risk",
+   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+node-runtime+risk+vaults",
    "why": "callers 0x54cfa90 0x556a2a0 0x556bc00 0x556f580 0x55788e0 0x5581cb0",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89656592,
    "end": 89659353,
-   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+risk",
+   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+risk+vaults",
    "why": "callers 0x54d57b0 0x556ab20 0x556b3a0 0x556fdf0 0x557ac40 0x55817e0",
    "owners": "lead:inlined-location"
   },
@@ -7468,7 +7486,7 @@
   {
    "start": 89688384,
    "end": 89689476,
-   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+foundation+node-runtime+risk",
+   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+foundation+node-runtime+risk+vaults",
    "why": "callers 0x55806e0 0x55e4ad0",
    "owners": "lead:inlined-location"
   },
@@ -7545,7 +7563,7 @@
   {
    "start": 89717216,
    "end": 89718288,
-   "decision": "callers:action-dispatch",
+   "decision": "callers:vaults",
    "why": "callers 0x54a4cb0",
    "owners": "lead:inlined-location"
   },
@@ -7573,7 +7591,7 @@
   {
    "start": 89723392,
    "end": 89724464,
-   "decision": "callers:action-dispatch",
+   "decision": "callers:vaults",
    "why": "callers 0x54a45a0",
    "owners": "lead:inlined-location"
   },
@@ -7629,7 +7647,7 @@
   {
    "start": 89762832,
    "end": 89768544,
-   "decision": "callers:action-dispatch",
+   "decision": "callers:vaults",
    "why": "callers 0x5591200",
    "owners": "lead:inlined-location"
   },
@@ -7657,7 +7675,7 @@
   {
    "start": 89778432,
    "end": 89784179,
-   "decision": "callers:action-dispatch",
+   "decision": "callers:vaults",
    "why": "callers 0x558f9e0",
    "owners": "lead:inlined-location"
   },
@@ -8000,8 +8018,8 @@
   {
    "start": 90358512,
    "end": 90358747,
-   "decision": "callers:assets+exchange",
-   "why": "callers 0x54cfa90 0x54d57b0",
+   "decision": "registered:dex-registry/dependency",
+   "why": "core (rustc 1.95.0) drop_in_place of a vector of 0x58-byte enum values (layout s",
    "owners": "lead:callers-first-party"
   },
   {
@@ -8035,8 +8053,8 @@
   {
    "start": 90421632,
    "end": 90422060,
-   "decision": "callers:assets",
-   "why": "callers 0x55a72e0 0x55a8820",
+   "decision": "registered:foundation/dependency",
+   "why": "core::ptr::drop_in_place of a two-word enum, variant 0 = Box<0x710-byte record (",
    "owners": "lead:callers-first-party"
   },
   {
@@ -8607,6 +8625,13 @@
    "owners": "lead:callers-first-party"
   },
   {
+   "start": 95202064,
+   "end": 95202853,
+   "decision": "registered:dex-registry",
+   "why": "Vec<Option<u64>> collected as Some(key) from the keys of an L1Map<u64, 176-byte ",
+   "owners": "unknown:none"
+  },
+  {
    "start": 95217424,
    "end": 95218691,
    "decision": "registered:exchange/dependency",
@@ -8812,8 +8837,8 @@
   {
    "start": 95952064,
    "end": 95953066,
-   "decision": "callers:assets",
-   "why": "callers 0x55a72e0 0x55a8820",
+   "decision": "registered:dex-registry/dependency",
+   "why": "alloc (rustc 1.95.0) <Vec<RawMarginTable> as SpecFromIterNested<_, I>>::from_ite",
    "owners": "lead:callers-first-party"
   },
   {

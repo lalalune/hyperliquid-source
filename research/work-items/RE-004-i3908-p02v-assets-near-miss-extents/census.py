@@ -37,6 +37,8 @@ BUILDS = [
     # one harness, two functions: builds with a key share the build directory
     {'dir': 'close', 'key': 'close-a', 'bin': 'hl_i3908_p02y_bin', 'symbol': '7removal13close_54ef2c017h'},
     {'dir': 'close', 'key': 'close-b', 'bin': 'hl_i3908_p02y_bin', 'symbol': '7removal13close_54ef7b017h'},
+    {'dir': 'fee', 'key': 'fee-a', 'bin': 'hl_i3908_p02ab_bin', 'symbol': '3fee17fee_payer_54e46c017h'},
+    {'dir': 'fee', 'key': 'fee-b', 'bin': 'hl_i3908_p02ab_bin', 'symbol': '3fee17fee_payer_54e50b017h'},
 ]
 # Builds whose rebuilt extent equals the target extent: compared byte by byte with their relocation fields.
 WITH_RELOCATIONS = ('close', 'ptoken')
@@ -104,6 +106,14 @@ def relocations(binary, name, length):
     return sorted(rows, key=lambda r: r['offset'])
 
 
+def std_remap():
+    """A toolchain with rust-src writes its local library path into std panic Locations; map it to /rustc/<commit>."""
+    root = subprocess.run(['rustc', '+1.95.0', '--print', 'sysroot'], capture_output=True, text=True, check=True).stdout.strip()
+    vv = subprocess.run(['rustc', '+1.95.0', '-vV'], capture_output=True, text=True, check=True).stdout
+    commit = next(l.split(': ', 1)[1] for l in vv.splitlines() if l.startswith('commit-hash'))
+    return '--remap-path-prefix=%s/lib/rustlib/src/rust=/rustc/%s' % (root, commit)
+
+
 def rebuild():
     work = Path(os.environ.get('TMPDIR') or tempfile.gettempdir()) / 'p02v-build'
     blobs, offset, records = {}, 0, []
@@ -111,8 +121,10 @@ def rebuild():
 
     def build(d):
         env = dict(os.environ, CARGO_TARGET_DIR=str(work / d), CARGO_INCREMENTAL='0')
+        flags = [std_remap()]
         if d in WITH_RELOCATIONS:
-            env['RUSTFLAGS'] = '-Clink-arg=-Wl,--emit-relocs'
+            flags.append('-Clink-arg=-Wl,--emit-relocs')
+        env['RUSTFLAGS'] = ' '.join(flags)
         subprocess.run(['cargo', '+1.95.0', 'build', '-j', '4', '--release', '--offline', '--locked'],
                        cwd=HERE / d, env=env, check=True)
 

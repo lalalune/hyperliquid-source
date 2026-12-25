@@ -1,0 +1,65 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-001-node115-foundation-perpdex-slot-drop/rebuild.py --build WORK --callees   (fresh build, 2026-12-24)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /tmp/node115-re012-transport-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /tmp/node115-re012-transport-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+build reproduces the stored result
+{"bytes": 856, "callees_equal_size": 4, "callees_other_size": 12, "callees_unsized": 4, "functions": 2, "literal_operands_equal": 0, "raw_equal_bytes": 701}
+negative controls rejected: 5
+0x2ca0070 428 units16 _ZN4core3ptr44drop_in_place$LT$perpdex_slot_drop..Slot$GT$
+    _ZN65_$LT$perpdex_slot_drop..Book$u20$as$u20$core..ops..drop..Drop$GT$4drop 5 -> 0x2315540 1078 core::ptr::drop_in_place of Book on Exchange cleanup (0x2315540)
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN75_$LT$perpdex_slot_drop..FundingTracker$u20$as$u20$core..ops..drop..Drop$GT$4drop 5 -> 0x2c99040 1449 core::ptr::drop_in_place<trackers::FundingTracker> (0x2c99040) [layout-equivalent representative type: 3 direct callee(s) of the compiled body differ 
+    _ZN72_$LT$perpdex_slot_drop..TwapTracker$u20$as$u20$core..ops..drop..Drop$GT$4drop 5 -> 0x2c85d40 469 drop_in_place::<S469> (0x2c85d40)
+    _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 198 -> 0x2477d80 171 <alloc::collections::btree::map::BTreeMap<alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation> as core::ops::drop::Drop>::drop (0x2477d80
+    _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 278 -> 0x24f9a60 160 <alloc::collections::vec_deque::VecDeque<(alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation)> as core::ops::drop::Drop>::drop (0x24f9a6
+    _ZN70_$LT$perpdex_slot_drop..Record881$u20$as$u20$core..ops..drop..Drop$GT$4drop 5 -> 0x2c9f7f0 881 drop_in_place::<S881> (0x2c9f7f0)
+    _ZN4core3ptr88drop_in_place$LT$perpdex_slot_drop..L1Map$LT$u64$C$perpdex_slot_drop..Annotation$GT$$GT$ 102 -> 0x2c83960 102 core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::CValidator, alt_state_decode::CValidatorProfile>> (0x2c83960) [body matched at 16
+    _Unwind_Resume None -> 0x63f0a50 None no window
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x563b980 428 units16 _ZN4core3ptr44drop_in_place$LT$perpdex_slot_drop..Slot$GT$
+    _ZN65_$LT$perpdex_slot_drop..Book$u20$as$u20$core..ops..drop..Drop$GT$4drop 5 -> 0x5b28a00 554 core::ptr::drop_in_place<book::Book<M>> (compiled as Book<PerpMarket>; Book<SpotMarket> has the same body) (0x5b28a00) [layout-equivalent representati
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN75_$LT$perpdex_slot_drop..FundingTracker$u20$as$u20$core..ops..drop..Drop$GT$4drop 5 -> 0x5634580 1449 core::ptr::drop_in_place<trackers::FundingTracker> (0x5634580) [layout-equivalent representative type: 3 direct callee(s) of the compiled body differ 
+    _ZN72_$LT$perpdex_slot_drop..TwapTracker$u20$as$u20$core..ops..drop..Drop$GT$4drop 5 -> 0x5622d10 469 drop_in_place::<S469> (0x5622d10)
+    _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 198 -> 0x524cf90 171 <alloc::collections::btree::map::BTreeMap<alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation> as core::ops::drop::Drop>::drop (0x524cf90
+    _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 278 -> 0x585f990 160 <alloc::collections::vec_deque::VecDeque<(alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation)> as core::ops::drop::Drop>::drop (0x585f99
+    _ZN70_$LT$perpdex_slot_drop..Record881$u20$as$u20$core..ops..drop..Drop$GT$4drop 5 -> 0x563ad10 881 drop_in_place::<S881> (0x563ad10)
+    _ZN4core3ptr88drop_in_place$LT$perpdex_slot_drop..L1Map$LT$u64$C$perpdex_slot_drop..Annotation$GT$$GT$ 102 -> 0x5621cc0 102 core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::CValidator, alt_state_decode::CValidatorProfile>> (0x5621cc0) [body matched at 16
+    _Unwind_Resume None -> 0x63f0a50 None no window
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+$ python3 -B research/work-items/RE-001-node115-foundation-perpdex-slot-drop/rebuild.py   (replay of bodies.bin)
+{"bytes": 856, "callees_equal_size": 4, "callees_other_size": 12, "callees_unsized": 4, "functions": 2, "literal_operands_equal": 0, "raw_equal_bytes": 701}
+negative controls rejected: 5
+$ python3 research/work-items/RE-001-node115-foundation-perpdex-slot-drop/callers.py 2ca0070 563b980
+2ca0070 ['0x2c45ebc']
+563b980 ['0x55a8609', '0x55a9b49']
+$ objdump -d --start-address=0x2c45eb3 --stop-address=0x2c45ec1 (the only caller of 0x2ca0070, a landing pad of 0x2c44c50)
+ 2c45eb3:	mov    r13,rax
+ 2c45eb6:	mov    rdi,r15
+ 2c45eb9:	mov    rsi,r14
+ 2c45ebc:	call   2ca0070 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30a83c0>

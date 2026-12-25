@@ -532,6 +532,34 @@
    "object": {}
   },
   {
+   "start": "0x154ad50",
+   "size": 589,
+   "window": "node115-agy-bridge-b1-cache-lookup-154ad50",
+   "objdir": "RE-011-node115-agy-bridge-batch1",
+   "re002_bulk": null,
+   "symbol": "lookup_cached_bridge_address",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "410e10420e18420e20420e28410e30440e4083068c058e048f0386020327020e30410e28420e20420e18420e10410e08410e40",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
    "start": "0x154d390",
    "size": 5594,
    "window": "node115-i3917-bridge-arbitrum-contract-registry-154d390",
@@ -1286,6 +1314,34 @@
      ],
      "action_and_type_bytes": 2
     }
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x1802900",
+   "size": 945,
+   "window": "node115-i3917-bridge-eth-event-id-visit-seq-1802900",
+   "objdir": "RE-001-i3917-bridge-eth-event-id-visitor",
+   "re002_bulk": null,
+   "symbol": "_ZN148_$LT$eth.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$eth..EthEventId$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h7dfceaf1ce3f1321E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f0386020366010e38410e30420e28420e20420e18420e10410e08410ef001",
+    "lsda": null
    },
    "equal": {
     "cie": true,
@@ -4082,6 +4138,85 @@
    "object": {}
   },
   {
+   "start": "0x28641d0",
+   "size": 1429,
+   "window": "node115-fp-serde2-bridge-28641d0",
+   "objdir": "RE-001-i3917-bridge-eth-event-id-visitor",
+   "re002_bulk": "equal",
+   "symbol": "_ZN155_$LT$eth.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$eth..EthEventKind$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytes17h440236a07d333507E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zPLR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": true,
+     "augmentation_bytes": 7,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "420e10410e18440e5083038e02026f0e18410e10420e08410e500316010e18410e10420e08410e5002da0e18410e10420e08410e5002d20e18410e10420e08410e500348010e18410e10420e08410e5002750e18410e10420e08410e5002650e18410e10420e08410e50",
+    "lsda": {
+     "type_encoding": 255,
+     "call_sites": [
+      [
+       0,
+       1315,
+       0,
+       0
+      ],
+      [
+       1315,
+       26,
+       1398,
+       0
+      ],
+      [
+       1341,
+       88,
+       0,
+       0
+      ]
+     ],
+     "action_and_type_bytes": null
+    }
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x2864d00",
+   "size": 342,
+   "window": "node115-fp-bridge-event-rmp-2864d00",
+   "objdir": "RE-001-i3917-bridge-eth-event-id-visitor",
+   "re002_bulk": "equal",
+   "symbol": "_ZN155_$LT$eth.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$eth..EthEventKind$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h3fe3d3be7c4ccbf6E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "033c010e108302590e08",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
    "start": "0x2864e60",
    "size": 369,
    "window": "node115-fp-bridge-event-json-2864e60",
@@ -5490,6 +5625,34 @@
      ],
      "action_and_type_bytes": 2
     }
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x2f86dd0",
+   "size": 945,
+   "window": "node115-i3917-bridge-eth-event-id-visit-seq-2f86dd0",
+   "objdir": "RE-001-i3917-bridge-eth-event-id-visitor",
+   "re002_bulk": null,
+   "symbol": "_ZN148_$LT$eth.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$eth..EthEventId$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h7dfceaf1ce3f1321E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f0386020366010e38410e30420e28420e20420e18420e10410e08410ef001",
+    "lsda": null
    },
    "equal": {
     "cie": true,
@@ -8235,6 +8398,63 @@
       [
        636,
        216,
+       0,
+       0
+      ]
+     ],
+     "action_and_type_bytes": null
+    }
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x3675e90",
+   "size": 1273,
+   "window": "node115-agy-bridge-b1-validator-set-update-3675e90",
+   "objdir": "RE-011-node115-agy-bridge-batch1",
+   "re002_bulk": null,
+   "symbol": "_ZN3vsu23validator_set_to_update17h04fefcf720c585bdE",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zPLR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": true,
+     "augmentation_bytes": 7,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f038602033b040e38410e30420e28420e20420e18420e10410e08410ed001",
+    "lsda": {
+     "type_encoding": 255,
+     "call_sites": [
+      [
+       831,
+       175,
+       1143,
+       0
+      ],
+      [
+       1111,
+       13,
+       1271,
+       0
+      ],
+      [
+       1126,
+       13,
+       1141,
+       0
+      ],
+      [
+       1139,
+       134,
        0,
        0
       ]
@@ -14400,6 +14620,85 @@
    "object": {}
   },
   {
+   "start": "0x4445a30",
+   "size": 1429,
+   "window": "node115-fp-serde2-bridge-4445a30",
+   "objdir": "RE-001-i3917-bridge-eth-event-id-visitor",
+   "re002_bulk": "equal",
+   "symbol": "_ZN155_$LT$eth.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$eth..EthEventKind$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytes17h440236a07d333507E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zPLR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": true,
+     "augmentation_bytes": 7,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "420e10410e18440e5083038e02026f0e18410e10420e08410e500316010e18410e10420e08410e5002da0e18410e10420e08410e5002d20e18410e10420e08410e500348010e18410e10420e08410e5002750e18410e10420e08410e5002650e18410e10420e08410e50",
+    "lsda": {
+     "type_encoding": 255,
+     "call_sites": [
+      [
+       0,
+       1315,
+       0,
+       0
+      ],
+      [
+       1315,
+       26,
+       1398,
+       0
+      ],
+      [
+       1341,
+       88,
+       0,
+       0
+      ]
+     ],
+     "action_and_type_bytes": null
+    }
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x4446560",
+   "size": 342,
+   "window": "node115-fp-bridge-event-rmp-4446560",
+   "objdir": "RE-001-i3917-bridge-eth-event-id-visitor",
+   "re002_bulk": "equal",
+   "symbol": "_ZN155_$LT$eth.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$eth..EthEventKind$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h3fe3d3be7c4ccbf6E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "033c010e108302590e08",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
    "start": "0x44466c0",
    "size": 369,
    "window": "node115-fp-bridge-event-json-44466c0",
@@ -14756,6 +15055,118 @@
      "instructions": "0c07089001"
     },
     "fde_instructions": "410e10420e18420e20420e28410e30440e6083068c058e048f038602032c010e30410e28420e20420e18420e10410e08410e60",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x44d4c50",
+   "size": 429,
+   "window": "node115-unit-sweep-44d4c50",
+   "objdir": "unit-sweep-p02g-6",
+   "re002_bulk": null,
+   "symbol": "_ZN22trading_state_encoders6bridge1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..bridge..FinishedDeposit$GT$9serialize17h4ea2da5176cbaa07E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "420e10420e18420e20420e28410e30440e7083068c058d048e038f02036d010e30410e28420e20420e18420e10420e08410e70",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x44d4e00",
+   "size": 735,
+   "window": "node115-unit-sweep-44d4e00",
+   "objdir": "unit-sweep-p02g-6",
+   "re002_bulk": null,
+   "symbol": "_ZN22trading_state_encoders6bridge1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..bridge..FinishedDeposit$GT$9serialize17h0a9b015746de5485E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860203a5010e38410e30420e28420e20420e18420e10410e08410e8001",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x44d54a0",
+   "size": 750,
+   "window": "node115-unit-sweep-44d54a0",
+   "objdir": "unit-sweep-p02g-6",
+   "re002_bulk": null,
+   "symbol": "_ZN22trading_state_encoders6bridge1_101_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..bridge..DepositStats$GT$9serialize17h2b12294ba7528489E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f03860203db010e38410e30420e28420e20420e18420e10410e08410e70",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x44d5af0",
+   "size": 442,
+   "window": "node115-unit-sweep-44d5af0",
+   "objdir": "unit-sweep-p02g-6",
+   "re002_bulk": null,
+   "symbol": "_ZN22trading_state_encoders6bridge1_101_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..bridge..DepositStats$GT$9serialize17h931edfdd6fede262E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f03860203a1010e38410e30420e28420e20420e18420e10410e08",
     "lsda": null
    },
    "equal": {
@@ -16045,6 +16456,34 @@
      "instructions": "0c07089001"
     },
     "fde_instructions": "420e10420e18410e2083048e038f02730e18420e10420e08450e20560e18420e10420e08",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x44f9a70",
+   "size": 338,
+   "window": "node115-i3917-bridge-lfd-field-44f9a70",
+   "objdir": "unit-sweep-p02g-6",
+   "re002_bulk": null,
+   "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd9fe9de9240cf284E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "420e10420e18420e20410e28440e5083058c048e038f0202a20e28410e20420e18420e10420e08410e50",
     "lsda": null
    },
    "equal": {
@@ -17578,6 +18017,34 @@
      ],
      "action_and_type_bytes": 2
     }
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x47d9c10",
+   "size": 945,
+   "window": "node115-i3917-bridge-eth-event-id-visit-seq-47d9c10",
+   "objdir": "RE-001-i3917-bridge-eth-event-id-visitor",
+   "re002_bulk": null,
+   "symbol": "_ZN148_$LT$eth.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$eth..EthEventId$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h7dfceaf1ce3f1321E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f0386020366010e38410e30420e28420e20420e18420e10410e08410ef001",
+    "lsda": null
    },
    "equal": {
     "cie": true,
@@ -20788,6 +21255,85 @@
    "object": {}
   },
   {
+   "start": "0x5ae4080",
+   "size": 1429,
+   "window": "node115-fp-serde2-bridge-5ae4080",
+   "objdir": "RE-001-i3917-bridge-eth-event-id-visitor",
+   "re002_bulk": "equal",
+   "symbol": "_ZN155_$LT$eth.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$eth..EthEventKind$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytes17h440236a07d333507E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zPLR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": true,
+     "augmentation_bytes": 7,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "420e10410e18440e5083038e02026f0e18410e10420e08410e500316010e18410e10420e08410e5002da0e18410e10420e08410e5002d20e18410e10420e08410e500348010e18410e10420e08410e5002750e18410e10420e08410e5002650e18410e10420e08410e50",
+    "lsda": {
+     "type_encoding": 255,
+     "call_sites": [
+      [
+       0,
+       1315,
+       0,
+       0
+      ],
+      [
+       1315,
+       26,
+       1398,
+       0
+      ],
+      [
+       1341,
+       88,
+       0,
+       0
+      ]
+     ],
+     "action_and_type_bytes": null
+    }
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x5ae4620",
+   "size": 342,
+   "window": "node115-fp-bridge-event-rmp-5ae4620",
+   "objdir": "RE-001-i3917-bridge-eth-event-id-visitor",
+   "re002_bulk": "equal",
+   "symbol": "_ZN155_$LT$eth.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$eth..EthEventKind$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h3fe3d3be7c4ccbf6E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "033c010e108302590e08",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
    "start": "0x5ae4780",
    "size": 251,
    "window": "node115-fp-w4-5ae4780",
@@ -20844,6 +21390,90 @@
    "object": {}
   },
   {
+   "start": "0x5afc930",
+   "size": 320,
+   "window": "node115-unit-sweep-5afc930",
+   "objdir": "unit-sweep-p02g-6",
+   "re002_bulk": null,
+   "symbol": "_ZN22trading_state_encoders6bridge1_99_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..bridge..EthEventId$GT$9serialize17he7ee78669009a0b2E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "420e10420e18410e20440e5083048e038f020307010e20410e18420e10420e08410e50",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x5afca70",
+   "size": 501,
+   "window": "node115-unit-sweep-5afca70",
+   "objdir": "unit-sweep-p02g-6",
+   "re002_bulk": null,
+   "symbol": "_ZN22trading_state_encoders6bridge1_99_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..bridge..EthEventId$GT$9serialize17h020279c8883df9a2E",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "420e10420e18420e20410e28440e5083058c048e038f02036b010e28410e20420e18420e10420e08410e50",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x5afda20",
+   "size": 597,
+   "window": "node115-unit-sweep-5afda20",
+   "objdir": "unit-sweep-p02g-6",
+   "re002_bulk": null,
+   "symbol": "_ZN22trading_state_encoders6bridge1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..bridge..FinishedDeposit$GT$9serialize17h0496309dc58732abE",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "420e10420e18420e20410e28440e800183058c048e038f020390010e28410e20420e18420e10420e08410e8001",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
    "start": "0x5afe160",
    "size": 437,
    "window": "node115-p12-state-encode-5afe160",
@@ -20890,6 +21520,34 @@
      "instructions": "0c07089001"
     },
     "fde_instructions": "410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f03860203d6010e38410e30420e28420e20420e18420e10410e08410e60",
+    "lsda": null
+   },
+   "equal": {
+    "cie": true,
+    "fde_instructions": true,
+    "lsda": true
+   },
+   "object": {}
+  },
+  {
+   "start": "0x5afe610",
+   "size": 441,
+   "window": "node115-unit-sweep-5afe610",
+   "objdir": "unit-sweep-p02g-6",
+   "re002_bulk": null,
+   "symbol": "_ZN22trading_state_encoders6bridge1_101_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..bridge..DepositStats$GT$9serialize17h1adb716a18b7159aE",
+   "body_bytes_differing_outside_relocations": 0,
+   "node": {
+    "cie": {
+     "augmentation": "zR",
+     "code_align": 1,
+     "data_align_raw": 120,
+     "ra": 16,
+     "personality": false,
+     "augmentation_bytes": 1,
+     "instructions": "0c07089001"
+    },
+    "fde_instructions": "410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f0386020365010e38410e30420e28420e20420e18420e10410e08410e70",
     "lsda": null
    },
    "equal": {
