@@ -1279,6 +1279,13 @@ impl NodeEngine {
         self.ledgers.vaults.equities(user, &self.ledgers.perps, &self.ledgers.spot)
     }
 
+    pub(crate) fn web_data_vaults(
+        &self,
+        user: &[u8; 20],
+    ) -> Result<(Vec<info_api::response::extended::LeadingVaultEntry>, f64), &'static str> {
+        self.ledgers.vaults.web_data(user, &self.ledgers.perps, &self.ledgers.spot)
+    }
+
     /// Cents of `cumLedger`, or `None` if a move of this user may be missing.
     pub fn cum_ledger_cents(&self, user: &[u8; 20]) -> Option<i64> {
         self.ledgers.coverage.cents(&self.ledgers.claims, user)
@@ -2424,6 +2431,7 @@ impl NodeEngine {
         kind: EvmBlockKind,
         timestamp: u64,
         cfg: evm::ExecutorConfig,
+        system: &evm::system_transactions::SystemInputs,
         pools: &mut evm::block_nonces::EvmPools<evm::Transaction>,
         read_provider: Option<&dyn ReadPrecompileProvider>,
         is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
@@ -2439,6 +2447,7 @@ impl NodeEngine {
             &mut self.ledgers.evm,
             env,
             cfg.clone(),
+            system,
             pools,
             read_provider,
             is_core_writer_action_disabled,
