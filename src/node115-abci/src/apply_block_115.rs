@@ -657,6 +657,58 @@ pub struct ApplyBlockReturn115 {
     pub freeze_changed: bool,
 }
 
+/// Present checkpoint returned by 0x5a07ec0 and 0x5a08720. The first
+/// 56 bytes are opaque serializer output, including native descriptors.
+/// Copying this record does not transfer ownership of any backing storage.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PostApplyCheckpoint115 {
+    pub descriptors: [u8; 56],
+    pub height: u64,
+    pub linked_digest: Digest,
+    pub state_digest: Digest,
+}
+
+impl PostApplyCheckpoint115 {
+    const ABSENT: [u8; 8] = (1u64 << 63).to_le_bytes();
+
+    /// Decode the post-apply portion at apply output +0x78. Replay writes
+    /// only the niche word. No other byte has meaning on an absent return.
+    pub fn decode(bytes: &[u8; 128]) -> Option<Self> {
+        if bytes[..8] == Self::ABSENT {
+            return None;
+        }
+        Some(Self {
+            descriptors: bytes[..56].try_into().unwrap(),
+            height: u64::from_le_bytes(bytes[56..64].try_into().unwrap()),
+            linked_digest: bytes[64..96].try_into().unwrap(),
+            state_digest: bytes[96..].try_into().unwrap(),
+        })
+    }
+
+    /// Write only defined bytes. Reject a descriptor colliding with the
+    /// absence niche before modifying the output.
+    pub fn write(checkpoint: Option<&Self>, out: &mut [u8; 128]) -> Option<()> {
+        let Some(row) = checkpoint else {
+            out[..8].copy_from_slice(&Self::ABSENT);
+            return Some(());
+        };
+        if row.descriptors[..8] == Self::ABSENT {
+            return None;
+        }
+        out[..56].copy_from_slice(&row.descriptors);
+        out[56..64].copy_from_slice(&row.height.to_le_bytes());
+        out[64..96].copy_from_slice(&row.linked_digest);
+        out[96..].copy_from_slice(&row.state_digest);
+        Some(())
+    }
+}
+
+impl ApplyBlockReturn115 {
+    pub fn checkpoint(&self) -> Option<PostApplyCheckpoint115> {
+        PostApplyCheckpoint115::decode(&self.post_apply_out)
+    }
+}
+
 /// Diverging panic or allocation error triggered inside `0x5a04e40`.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ApplyBlockPanic115 {
