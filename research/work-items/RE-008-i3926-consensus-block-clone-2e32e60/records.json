@@ -1,0 +1,211 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "symbol": "_ZN50_$LT$node..Block$u20$as$u20$core..clone..Clone$GT$5clone",
+ "start": 48442976,
+ "end": 48444109,
+ "source_offset": 0,
+ "source_body_sha256": "a34bb0297862900080e73c3c6e4f7652cff7490170056558741eac5041905f8d",
+ "relocations": 16,
+ "source_sha256": {
+  "node.rs": "e9d68caddb15d9531c290248a99fbce149f6475c3862a341ddda48f5a124b0c7",
+  "rules.rs": "1a562e168f4fad3f55e5838d4162376bb2150e1471d25c9af0f47373720470c9"
+ },
+ "builds": [
+  "--edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=1 --crate-type=rlib --crate-name=rules --out-dir=out rules.rs",
+  "--edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin --crate-type=bin --crate-name=node -Csave-temps -Ccodegen-units=1 --extern=rules=out/librules.rlib -Clink-arg=-Wl,--unresolved-symbols=ignore-all --out-dir=out node.rs"
+ ],
+ "target_body_sha256": "215aadbc46498348c252176d97145a954ef1d71c674b5e62bcf3a2e789b1d27f",
+ "comparison": {
+  "bytes": 1133,
+  "relocation_field_bytes": 64,
+  "raw_equal_bytes": 1069,
+  "differing_bytes": 0,
+  "differing_runs": [],
+  "relocations": 16,
+  "relocations_resolved": 16,
+  "equal_outside_relocations": true
+ },
+ "records": [
+  {
+   "start": 48442976,
+   "end": 48444109,
+   "source_offset": 0,
+   "source_body_sha256": "a34bb0297862900080e73c3c6e4f7652cff7490170056558741eac5041905f8d",
+   "relocations": [
+    {
+     "offset": 52,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "expected_destination": "0x64df480",
+     "target_destination": "0x64df480",
+     "resolved": true
+    },
+    {
+     "offset": 81,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcpy",
+     "expected_destination": "0x64df508",
+     "target_destination": "0x64df508",
+     "resolved": true
+    },
+    {
+     "offset": 178,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree",
+     "expected_destination": "0x2467470",
+     "target_destination": "0x2467470",
+     "resolved": true
+    },
+    {
+     "offset": 233,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN48_$LT$rules..Tc$u20$as$u20$core..clone..Clone$GT$5clone",
+     "expected_destination": "0x2e30150",
+     "target_destination": "0x2e30150",
+     "resolved": true
+    },
+    {
+     "offset": 267,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone",
+     "expected_destination": "0x24ed2b0",
+     "target_destination": "0x24ed2b0",
+     "resolved": true
+    },
+    {
+     "offset": 399,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree",
+     "expected_destination": "0x2467470",
+     "target_destination": "0x2467470",
+     "resolved": true
+    },
+    {
+     "offset": 421,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone",
+     "expected_destination": "0x24ed2b0",
+     "target_destination": "0x24ed2b0",
+     "resolved": true
+    },
+    {
+     "offset": 1036,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".data.rel.ro..Lanon.f24aa51743e4403a7ee7e44afd1cfc9f.14",
+     "expected_destination": "0x64304c0",
+     "target_destination": "0x64304c0",
+     "resolved": true
+    },
+    {
+     "offset": 1042,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "expected_destination": "0x64df830",
+     "target_destination": "0x64df830",
+     "resolved": true
+    },
+    {
+     "offset": 1051,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".data.rel.ro..Lanon.f24aa51743e4403a7ee7e44afd1cfc9f.14",
+     "expected_destination": "0x64304c0",
+     "target_destination": "0x64304c0",
+     "resolved": true
+    },
+    {
+     "offset": 1057,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "expected_destination": "0x64df830",
+     "target_destination": "0x64df830",
+     "resolved": true
+    },
+    {
+     "offset": 1073,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "expected_destination": "0x64df498",
+     "target_destination": "0x64df498",
+     "resolved": true
+    },
+    {
+     "offset": 1089,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN4core3ptr30drop_in_place$LT$rules..Tc$GT$",
+     "expected_destination": "0x2df8f70",
+     "target_destination": "0x2df8f70",
+     "resolved": true
+    },
+    {
+     "offset": 1097,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "expected_destination": "0x64df4c0",
+     "target_destination": "0x64df4c0",
+     "resolved": true
+    },
+    {
+     "offset": 1121,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "expected_destination": "0x64df4a0",
+     "target_destination": "0x64df4a0",
+     "resolved": true
+    },
+    {
+     "offset": 1129,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "expected_destination": "0x63f0a50",
+     "target_destination": "0x63f0a50",
+     "resolved": true
+    }
+   ]
+  }
+ ],
+ "controls": {
+  "codegen_units_16": {
+   "codegen_units": 16,
+   "bytes": 1197,
+   "note": "sixteen node units retain a Vec capacity check that #115 omits"
+  },
+  "split_u64_u32_after_parent": {
+   "bytes": 1133,
+   "differing_bytes": 221,
+   "differing_runs": 30,
+   "note": "splitting 0x110..0x11c into u64+u32 after parent reproduces the 221-byte candidate diff"
+  }
+ }
+}
