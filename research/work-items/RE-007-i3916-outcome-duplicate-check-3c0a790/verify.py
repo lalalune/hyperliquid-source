@@ -498,6 +498,7 @@ def verify_or_generate(generate: bool, check_manifest: bool) -> dict:
         "start": FDE_START,
         "end": FDE_END,
         "bytes": FDE_SIZE,
+        "source_offset": 0,
         "raw_equal_bytes": cmp_placed["raw_equal_bytes"],
         "relocation_bytes": cmp_placed["relocation_bytes"],
         "compiled_symbol": sym_a,
@@ -551,6 +552,7 @@ def verify_or_generate(generate: bool, check_manifest: bool) -> dict:
         committed_doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
         require(
             committed_doc["summary"] == doc["summary"]
+            and committed_doc["records"][0]["source_offset"] == 0
             and committed_doc["records"][0]["source_body_sha256"] == placed_sha
             and committed_doc["records"][0]["target_body_sha256"] == target_sha
             and committed_doc["records"][0]["start"] == FDE_START
