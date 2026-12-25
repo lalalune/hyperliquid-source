@@ -829,29 +829,42 @@ def _eh_frame_record(data, target):
     _require_fields('_bin_path', 'struct', 'subprocess')
     out = subprocess.check_output(
         ["readelf", "-SW", str(_bin_path())]).decode()
+    eh_va = None
     off = None
     size = None
     for line in out.splitlines():
-        p = line.split()
-        if len(p) >= 6 and p[1] == ".eh_frame":
-            off = int(p[4], 16)
-            size = int(p[5], 16)
-    assert off is not None
+        if "]" not in line:
+            continue
+        p = line.split("]", 1)[1].split()
+        if len(p) >= 5 and p[0] == ".eh_frame":
+            eh_va = int(p[2], 16)
+            off = int(p[3], 16)
+            size = int(p[4], 16)
+            break
+    assert off is not None and eh_va is not None and size is not None
     i = 0
-    while i < size:
-        length, cie = struct.unpack_from("<II", data, off + i)
+    while i + 4 <= size:
+        length, = struct.unpack_from("<I", data, off + i)
         if length == 0:
             break
+        if i + 4 + length > size or length < 4:
+            raise ValueError("truncated .eh_frame record at offset 0x%x" % i)
+        cie, = struct.unpack_from("<I", data, off + i + 4)
         if cie != 0:
+            if length < 13:
+                raise ValueError("truncated .eh_frame FDE at offset 0x%x" % i)
             field = off + i + 8
+            field_va = eh_va + i + 8
             disp, = struct.unpack_from("<i", data, field)
             rng, = struct.unpack_from("<I", data, field + 4)
-            if field + disp == target:
+            if field_va + disp == target:
                 aug_len = data[field + 8]
+                if 13 + aug_len > length:
+                    raise ValueError("truncated .eh_frame FDE augmentation at offset 0x%x" % i)
                 lsda = None
                 if aug_len == 4:
                     d, = struct.unpack_from("<i", data, field + 9)
-                    lsda = field + 9 + d
+                    lsda = field_va + 9 + d
                 return (i, length, rng, aug_len, lsda)
         i += 4 + length
     raise ValueError("FDE not found for 0x%x" % target)
