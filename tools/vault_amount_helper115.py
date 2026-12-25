@@ -389,6 +389,9 @@ def decode(read, va):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrlq", rm, ("i", value), 16)
+        if two in (0xA3, 0xB3):
+            reg, rm = modrm()
+            return finish("bt" if two == 0xA3 else "btr", rm, ("r", reg), width)
         if two == 0xBA:
             reg, rm = modrm()
             if reg & 7 != 4:
@@ -751,8 +754,17 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
+        elif op == "btr":
+            bit = self.get(row.b, width) & (8 * width - 1)
+            value = self.get(row.a, width)
+            self.cf = bool(value >> bit & 1)
+            self.put(row.a, width, value & ~(1 << bit))
         elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            # BT copies the selected bit to CF without modifying the
+            # destination; the index is an immediate (0f ba /4) or a
+            # register (0f a3).
+            bit = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+            self.cf = bool(self.get(row.a, width) >> (bit & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
