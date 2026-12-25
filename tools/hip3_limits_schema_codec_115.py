@@ -323,6 +323,15 @@ def decode(image, va):
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                       size=2 if opsize16 and not w else 8)
+    elif not two and op in (0xaa, 0xab, 0xac, 0xad, 0xfc, 0xfd):
+        # STOS (AA/AB), LODS (AC/AD), CLD (FC), STD (FD): no ModRM;
+        # the byte forms are 1 byte, AB/AD take the operand size
+        # (66h word, REX.W quadword, else dword).  A REP prefix
+        # would need the RCX loop; F2/F3 prefixes are not parsed
+        # by this decoder, so those forms stay refused.
+        kw.update(op={0xaa: 'stos', 0xab: 'stos', 0xac: 'lods',
+                      0xad: 'lods', 0xfc: 'cld', 0xfd: 'std'}[op],
+                  size=1 if op in (0xaa, 0xac) else size)
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -339,7 +348,7 @@ def decode(image, va):
 
 
 class Machine:
-    """Interpreter for the decoded subset.  Flags kept: ZF and CF."""
+    """Interpreter for the decoded subset.  Flags kept: ZF, CF and DF."""
 
     def __init__(self, image, stubs):
         self.image = image
@@ -347,7 +356,7 @@ class Machine:
         self.regs = {n: 0 for n in range(16)}
         self.xmm = {n: 0 for n in range(16)}
         self.mem = {}
-        self.zf = self.cf = False
+        self.zf = self.cf = self.df = False
         self.calls = []
         self.jumps = []
         self.log = []
@@ -530,6 +539,21 @@ class Machine:
                     self.regs[0] = rax
                 if rdx is not None:
                     self.regs[2] = rdx
+            elif op in ('cld', 'std'):
+                self.df = op == 'std'
+            elif op in ('lods', 'stos'):
+                # RSI (6) is the LODS source, RDI (7) the STOS
+                # destination; DF picks the step direction and the
+                # accumulator write goes through put, so the dword
+                # form zero-extends while byte/word forms keep the
+                # upper bits.  Flags are untouched.
+                step = -size if self.df else size
+                if op == 'lods':
+                    self.put(('reg', 0), self.load(self.regs[6], size), size)
+                    self.regs[6] = u64(self.regs[6] + step)
+                else:
+                    self.store(self.regs[7], self.regs[0], size)
+                    self.regs[7] = u64(self.regs[7] + step)
             elif op == 'ret':
                 target = self.load(self.regs[4], 8)
                 self.regs[4] += 8
