@@ -32,6 +32,15 @@ class SetupPythonDepsTests(unittest.TestCase):
         self.assertIn('.venv/bin/python3 -m pip install ', setup)
         self.assertIn('$(wildcard .venv/bin/python3)', makefile)
 
+    def test_venv_bin_on_path_even_before_setup_creates_it(self):
+        # The PATH prepend used to sit behind an ifneq evaluated at parse
+        # time, so `make setup test` in one invocation ran the runner with
+        # the new venv python while tests starting python3 by name still
+        # found the system python without the pinned packages.
+        makefile = (ROOT / 'Makefile').read_text(encoding='utf-8')
+        self.assertIn('export PATH := $(CURDIR)/.venv/bin:$(PATH)', makefile)
+        self.assertNotIn('ifneq ($(wildcard .venv/bin/python3),)', makefile)
+
 
 if __name__ == '__main__':
     unittest.main()
