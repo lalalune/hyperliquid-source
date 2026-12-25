@@ -57,6 +57,29 @@ LIMITS = (
  'No Rust reconstruction is included or claimed.')
 
 
+def _is_fde_row(line, start, end):
+    """True only for a whole readelf FDE row for exactly start..end.
+
+    Searching for the pc= range as a substring also matches a row
+    whose end address merely starts with the wanted end (an extra
+    trailing hex digit makes it a different, larger frame) and any
+    non-FDE line carrying that text, so a wrong frame could satisfy
+    the native-FDE count check and be recorded in frames.txt.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return False
+    if parts[5] != "pc=%016x..%016x" % (start, end):
+        return False
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return False
+    hexdigits = "0123456789abcdef"
+    return all(field and all(c in hexdigits for c in field)
+               for field in parts[:3] + [parts[4][4:]])
+
+
+
+
 def read(data, va, n):
     # A bytearray/bytes-subclass data, va=True (bool address reads
     # at 1) or n=True (bool length reads one byte) passed
@@ -514,8 +537,7 @@ def generate(binary, output):
                                          text=True)
         wanted = []
         for a, b, _ in OWNERS.values():
-            needle = f'pc={a:016x}..{b:016x}'
-            wanted += [ln for ln in native.splitlines() if needle in ln]
+            wanted += [ln for ln in native.splitlines() if _is_fde_row(ln, a, b)]
         require(len(wanted) == len(OWNERS), 'owner frame lines missing')
         (output / 'frames.txt').write_text('\n'.join(wanted) + '\n')
         for role, (a, b, _) in OWNERS.items():
