@@ -171,3 +171,16 @@ def test_lying_subclasses_refused():
         else:
             raise AssertionError(
                 "lying dest/produced/capacity accepted")
+
+
+def test_self_assignment_frees_nothing():
+    # The produced temp aliasing the destination is the same
+    # string value: the heap move path used to free the old
+    # buffer (capacity + 1) and return that same buffer as the
+    # new destination, freeing what the field still points at.
+    value = heap(b"0123456789abcdef", 32)
+    dest, frees = refresh_string_field(value, value)
+    assert dest == heap(b"0123456789abcdef", 32) and frees == []
+    short = sso(b"old")
+    dest, frees = refresh_string_field(short, short)
+    assert dest == sso(b"old") and frees == []
