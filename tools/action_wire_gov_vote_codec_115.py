@@ -169,11 +169,13 @@ def decode(image, va):
     raw = image.read(va, 16)
     i = 0
     opsize16 = rep = False
+    mand = None  # last 66h/f3h seen: the mandatory SSE prefix
     while raw[i] in (0x66, 0xf3):
         if raw[i] == 0x66:
             opsize16 = True
         else:
             rep = True
+        mand = raw[i]
         i += 1
     rex = 0
     if 0x40 <= raw[i] <= 0x4f:
@@ -299,9 +301,12 @@ def decode(image, va):
     elif two and op in (0x0f10, 0x0f11) and not opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movups_load' if op == 0x0f10 else 'movups_store', reg=reg, rm=rm, size=16)
-    elif two and op == 0x0f6f and rep:
+    elif two and op == 0x0f6f and (rep or opsize16):
+        # Last mandatory prefix wins: 66h (incl. f3 66) is movdqa, the
+        # aligned form; f3h (incl. 66 f3) is movdqu, unaligned allowed.
         reg, rm, _ = modrm()
-        kw.update(op='movups_load', reg=reg, rm=rm, size=16)
+        kw.update(op='movdqa_load' if mand == 0x66 else 'movups_load',
+                  reg=reg, rm=rm, size=16)
     elif two and op == 0x0f6e and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movd', reg=reg, rm=rm, size=8 if w else 4)
@@ -314,22 +319,32 @@ def decode(image, va):
             raise Reject('pmovmskb from memory at 0x%x' % va)
         kw.update(op='pmovmskb', reg=reg, rm=rm, size=4)
     elif not two and op in JCC8:
+        if opsize16:
+            raise Reject('66h branch form not modelled at 0x%x' % va)
         rel = sx(imm(1), 8)
         kw.update(op=JCC8[op])
         kw['target'] = va + i + rel
     elif two and op in JCC32:
+        if opsize16:
+            raise Reject('66h branch form not modelled at 0x%x' % va)
         rel = sx(imm(4), 32)
         kw.update(op=JCC32[op])
         kw['target'] = va + i + rel
     elif not two and op in (0xe8, 0xe9):
+        if opsize16:
+            raise Reject('66h call/jmp form not modelled at 0x%x' % va)
         rel = sx(imm(4), 32)
         kw.update(op='call' if op == 0xe8 else 'jmp')
         kw['target'] = va + i + rel
     elif not two and op == 0xff:
         reg, rm, sub = modrm()
         if sub == 4:
+            if opsize16:
+                raise Reject('66h indirect jmp form not modelled at 0x%x' % va)
             kw.update(op='jmpind', rm=rm, size=8)
         elif sub == 2:
+            if opsize16:
+                raise Reject('66h indirect call form not modelled at 0x%x' % va)
             if rm[0] != 'mem' or not rm[5]:
                 raise Reject('indirect call not through a rip slot at 0x%x' % va)
             kw.update(op='callslot', rm=rm, size=8)
@@ -346,6 +361,9 @@ def decode(image, va):
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                   size=2 if opsize16 and not w else 8)
     elif not two and op == 0xc3:
+        if opsize16:
+            # 66 c3 is retw (16-bit pop), not the 64-bit ret modelled here.
+            raise Reject('66h ret form not modelled at 0x%x' % va)
         kw.update(op='ret')
     else:
         raise Reject('unsupported opcode 0x%x at 0x%x' % (op, va))
@@ -483,6 +501,10 @@ class Machine:
             elif op == 'movzx16':
                 self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
             elif op == 'movups_load':
+                self.xmm[ins.reg] = self.xget(ins.rm)
+            elif op == 'movdqa_load':
+                if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned movdqa memory operand at 0x%x' % pc)
                 self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movups_store':
                 if ins.rm[0] == 'reg':
