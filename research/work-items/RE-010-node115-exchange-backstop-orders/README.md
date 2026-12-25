@@ -2,7 +2,7 @@
 
 - Component: exchange; dependencies: none. Issues: #3919, #3916, #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `a0a6c7e434`.
+- Base: `origin/main` `97e772d72c`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -18,7 +18,7 @@ Builds: `main` is `harness/Cargo.toml`, units as in its profile.
 
 ## What the function does
 
-`0x276e8c0`, `0x5939610` and `0x5939bb0` are one function for three layouts of the exchange state. They differ only in the routing function they call (`0x22e7620`, `0x5af1060`, `0x5af14e0`) and in the copies of two drop functions. The only caller of each is one copy of the backstop order function (`0x2c75420`, `0x560b5f0`, `0x560b7f0`).
+`0x276e8c0`, `0x5939610` and `0x5939bb0` are one function in three copies for two layouts of the exchange state: `0x276e8c0` and `0x5939bb0` for the state with the order books at `+0x3ad8`, `0x5939610` for the one with `+0x4648`. They differ only in the routing function they call (`0x22e7620`, `0x5af1060`, `0x5af14e0`) and in the copies of two drop functions. The only caller of each is one copy of the backstop order function (`0x2c75420`, `0x560b5f0`, `0x560b7f0`).
 
 1. The size is multiplied by about `1 - exp(-interval / constant)`, computed as `1 - (1 + x + x*x/2)` with `x = -interval / constant`. Without a time constant, or with one shorter than the interval, it is the whole size. A result that is not a number from 0 to 1 counts as 1.
 2. The product is rounded towards zero, limited to the i64 range and to zero or more, and capped at `50,000,000,000,000 / price`.
