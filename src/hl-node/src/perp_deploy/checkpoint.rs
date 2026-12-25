@@ -34,8 +34,8 @@ const NO_ROWS: u8 = 1;
 const ROWS: u8 = 2;
 type AuctionRow = (u32, [u64; 2], [u64; 4]);
 
-/// Texts and time of a token annotation; the perp row above starts with its asset.
-type TokenAnnotationRow = (AnnotationText, [u32; 3]);
+/// Category, description, display name, keywords and time of a token annotation.
+type TokenAnnotationRow = ((String, String), (Option<String>, Vec<String>), [u32; 3]);
 
 impl TokenRecords {
     fn write(&self, out: &mut Vec<u8>) {
