@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-revm-load-account-optional-2971760",
+   "label": "revm-context (41.0.0) JournalInner<JournalEntry>::load_account_optional with runtime load_code/skip_cold_load; database with uninhabited error, rebuilt for stand-in up::Db (crate copy calling initialize 0x22f39c5)",
+   "component": "evm",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 43456352,
+   "end": 43456648,
+   "target_body_sha256": "e7441a0ea6f0f7d851438c442b67780816bf7d87e179f09324511b31a1830cda",
+   "source": {
+    "path": "research/work-items/RE-011-node115-revm-load-account-optional/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 296,
+    "body_sha256": "c72441cf382f2a54978f4ee8a1c81ba1b4bf14677e90dc4b8a3f3f91178d0582"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build of unmodified revm-context 41.0.0 (optional_* features, no -Zshare-generics, upstream crate harness/up holding load_account_mut_optional)",
+   "evidence": "research/work-items/RE-011-node115-revm-load-account-optional/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-revm-load-account-optional/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-revm-load-account-optional-5463860",
+   "label": "revm-context (41.0.0) JournalInner<JournalEntry>::load_account_optional with load_code=true, skip_cold_load=false constant-propagated; database with uninhabited error, rebuilt for stand-in up::Db (crate copy calling initialize 0x5b084ff)",
+   "component": "evm",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 88488032,
+   "end": 88488307,
+   "target_body_sha256": "65304f28c5cc9b80edf2e3a5495a23dc18f5fae75dccc9410149008269c82c2e",
+   "source": {
+    "path": "research/work-items/RE-011-node115-revm-load-account-optional/bodies.bin",
+    "encoding": "binary",
+    "offset": 296,
+    "length": 275,
+    "body_sha256": "d345706148c6cbd5aeb527ee6563967c4f7c27687b5765de4f9f9110b112e868"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build of unmodified revm-context 41.0.0 (optional_* features, no -Zshare-generics, upstream crate harness/up holding load_account_mut_optional)",
+   "evidence": "research/work-items/RE-011-node115-revm-load-account-optional/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-revm-load-account-optional/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
