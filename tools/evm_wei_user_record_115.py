@@ -210,6 +210,15 @@ def decode(code, va):
         form["r"] = (op & 7) | ((rex & 1) << 3)
     elif op in (0xc3, 0x90, 0x0f0b, 0xcc):
         pass
+    elif op == 0x0fae:
+        # LFENCE/MFENCE/SFENCE (0f ae e8/f0/f8): ordering only, no
+        # interpreter state in this single-threaded model. Other
+        # group-15 forms (fxsave, ldmxcsr, clflush, ...) and
+        # 66h/F2/F3-prefixed spellings stay undecodable.
+        if p66 or rep or f2 or code[p] not in (0xe8, 0xf0, 0xf8):
+            fail(f"unsupported 0fae form at {va:#x}")
+        form["fence"] = {0xe8: "lfence", 0xf0: "mfence", 0xf8: "sfence"}[code[p]]
+        p += 1
     elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
@@ -1037,6 +1046,8 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op == 0x0fae:  # lfence/mfence/sfence: ordering only
+            pass
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
