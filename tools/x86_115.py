@@ -309,8 +309,10 @@ def decode(read, va):
     if byte == 0x8D:
         reg, rm = modrm()
         return finish("lea", ("r", reg), rm, width)
-    if byte == 0x90:
+    if byte == 0x90 and not rex & 1:
         return finish("nop")
+    if 0x90 <= byte <= 0x97:
+        return finish("xchg", ("r", (byte & 7) | ((rex & 1) << 3)), ("r", RAX), width)
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
@@ -321,6 +323,20 @@ def decode(read, va):
         return finish("ret", target=immediate(2) & 0xFFFF)
     if byte == 0xC9:
         return finish("leave")
+    if byte == 0xC8:
+        alloc = immediate(2) & 0xFFFF
+        level = window[pos] & 31
+        pos += 1
+        return finish("enter", ("i", alloc), ("i", level), w=8)
+    if 0xE0 <= byte <= 0xE3:
+        rel = immediate(1)
+        return finish({0xE0: "loopne", 0xE1: "loope", 0xE2: "loop", 0xE3: "jrcxz"}[byte],
+                      target=va + pos + rel)
+    if byte == 0x8F:
+        reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("unsupported group 1a opcode at %#x" % va)
+        return finish("popm", rm, w=8)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0x99:
@@ -844,6 +860,17 @@ class Machine:
             self.put(row.a, width, self.get(row.b, width))
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
+        elif op in ("loop", "loope", "loopne", "jrcxz"):
+            if op in ("loope", "loopne"):
+                self.require_flags(("zf",))
+            if op != "jrcxz":
+                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+            taken = self.regs[RCX] == 0 if op == "jrcxz" else self.regs[RCX] != 0
+            if op == "loope":
+                taken = taken and self.zf
+            elif op == "loopne":
+                taken = taken and not self.zf
+            return row.target if taken else row.next
         elif op == "lea":
             self.put(row.a, width, self.address(row.b))
         elif op == "push":
@@ -910,6 +937,17 @@ class Machine:
         elif op == "leave":
             self.regs[RSP] = self.regs[RBP]
             self.regs[RBP] = self.pop()
+        elif op == "popm":
+            # The destination address is computed after RSP is incremented,
+            # so pop [rsp] writes above the popped slot, not into it.
+            value = self.pop()
+            self.put(row.a, 8, value)
+        elif op == "enter":
+            if row.b[1]:
+                raise Halt("unmodeled ENTER nesting level %d at %#x" % (row.b[1], row.va))
+            self.push(self.regs[RBP])
+            self.regs[RBP] = self.regs[RSP]
+            self.regs[RSP] = (self.regs[RSP] - row.a[1]) & MASK[8]
         elif op in ("bt", "btsr", "btr", "btc"):
             if row.b[0] == "r" and row.a[0] == "m" and self.get(row.b, width) >= 8 * width:
                 raise Halt("unmodeled memory bit-string offset")
