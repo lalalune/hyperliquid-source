@@ -2,8 +2,6 @@
 //! `clearinghouse::auto_deleverage`. The lines come from
 //! `research/work-items/RE-007-node115-i3916-adl-whole-call`: name | inputs | what the target left.
 
-// Only the fields that this call reads are used here.
-#[allow(dead_code)]
 mod risk_case_115;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use clearinghouse::auto_deleverage::{auto_deleverage, AdlFault, AdlInput, AdlOutcome};
 use clearinghouse::oracle_close::{ClearinghouseFault, OraclePriceRow};
 use clearinghouse::Address;
-use risk_case_115::{push, push_state, read_case, Case, Words};
+use risk_case_115::{push_deleveraging, push_state, read_case, Case, Words};
 
 const VECTORS: &str = include_str!(
     "../../../research/work-items/RE-007-node115-i3916-adl-whole-call/vectors.txt"
@@ -62,26 +60,8 @@ fn outcome(line: &str) -> String {
         Err(fault) => return format!("panic {}", location(fault)),
         Ok(done) => done,
     };
-    let trades: Vec<_> = done.trades.iter().flat_map(|(side, made)| made.iter().map(move |t| (side, t))).collect();
-    let mut out = format!("rounds {} trades {}", done.rounds, trades.len());
-    for ((asset, short), t) in trades {
-        push(&mut out, format_args!("{asset} {} {}", u8::from(*short), t.id));
-        push(&mut out, format_args!("{} {} {} {}", t.buyer[0], t.buyer_szi, t.seller[0], t.seller_szi));
-        push(&mut out, format_args!("{} {} {}", t.px, t.size, t.ntl));
-        push(&mut out, t.isolated.map_or(-1, i128::from));
-    }
-    push(&mut out, format_args!("closed {}", done.closed.len()));
-    for (asset, users) in &done.closed {
-        push(&mut out, format_args!("{asset} {}", users.len()));
-        users.iter().for_each(|user| push(&mut out, user[0]));
-    }
-    push(&mut out, format_args!("collected {}", collected.len()));
-    collected.iter().for_each(|v| push(&mut out, v));
-    push(&mut out, format_args!("recent {}", case.ch.recent_oi.len()));
-    case.ch.recent_oi.iter().for_each(|(asset, v)| push(&mut out, format_args!("{asset} {v}")));
-    push(&mut out, format_args!("checked {}", checked.len()));
-    checked.iter().for_each(|user| push(&mut out, user[0]));
-    push(&mut out, format_args!("id {}", case.next_id));
+    let mut out = String::new();
+    push_deleveraging(&mut out, &done, &collected, &case, &checked);
     // The counter of the takeover has no part in this call.
     push_state(&mut out, &Case { next_id: next_in(line), ..case }, saturated);
     out

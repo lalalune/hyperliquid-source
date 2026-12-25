@@ -52,6 +52,8 @@ def committed(node):
         unwind.require(index['evidence_sha256'].get(f'{register.PACKET}/{name}') == sha(register.encoded(files[name])),
                        f'{name}: pin')
     for crate, _ in rebuild.harnesses():
+        if crate.endswith('.rs'):
+            continue  # rustc alone, no dependencies
         unwind.require('registry+' not in (ROOT / crate / 'Cargo.lock').read_text(), f'{crate}: registry dependency')
     return rows, entries
 

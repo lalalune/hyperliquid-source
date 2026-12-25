@@ -65,7 +65,7 @@ valid prefix written               detected assertion `left == right` failed: fi
 only the first entry written       detected assertion `left == right` failed: two
 15/15 detected
 
-$ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/dex-registry/Cargo.toml   (this test, and totals of all suites)
+$ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/dex-registry/Cargo.toml   (set_margin_modes_emulated, and totals of all suites)
 test entry_bound_comes_first ... ok
 test set_margin_modes_matches_node115_dispatcher ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -73,31 +73,34 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 exit 0
 
 $ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/hl-node/Cargo.toml --lib   (deployment tests and result line)
+test engine::deployment_tests::corrupt_schema_and_noncanonical_tail_cannot_replace_live_rows ... ok
 test engine::deployment_tests::checkpoint_rejects_caps_outside_the_row_or_admissible_range ... ok
 test engine::deployment_tests::caps_on_main_and_a_wire_list_without_a_unique_key ... ok
 test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
-test engine::deployment_tests::corrupt_schema_and_noncanonical_tail_cannot_replace_live_rows ... ok
-test engine::deployment_tests::finalized_links_and_all_subaccount_volumes_precede_unknown_spot_data ... ok
+test engine::deployment_tests::info::rows_are_written_as_node115_writes_them ... ok
 test engine::deployment_tests::caps_count_is_checked_before_key_lookup ... ok
-test engine::deployment_tests::canonical_checkpoint_still_requires_distinct_owners_and_valid_spot_indices ... ok
 test engine::deployment_tests::admission_resolves_two_hops_before_selection_and_keeps_the_original_caller ... ok
-test engine::deployment_tests::signed_register_spot_links_the_pair_and_persists_its_book ... ok
+test engine::deployment_tests::canonical_checkpoint_still_requires_distinct_owners_and_valid_spot_indices ... ok
+test engine::deployment_tests::info::signed_blocks_change_the_replies_and_a_restart_keeps_them ... ok
+test engine::deployment_tests::finalized_links_and_all_subaccount_volumes_precede_unknown_spot_data ... ok
 test engine::deployment_tests::duplicate_unknown_and_unauthorized_attempts_keep_the_other_dex_unchanged ... ok
 test engine::deployment_tests::named_spot_quote_actions_share_the_checkpoint_and_collateral_map ... ok
-test engine::deployment_tests::dynamic_fee_at_the_bucket_edge_and_late_hold_rejection ... ok
 test engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry ... ok
+test engine::deployment_tests::signed_fee_recipient_is_checked_and_survives_restart ... ok
+test engine::deployment_tests::dynamic_fee_at_the_bucket_edge_and_late_hold_rejection ... ok
+test engine::deployment_tests::signed_create_append_halt_disable_and_disk_reload ... ok
+test engine::deployment_tests::signed_funding_values_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::signed_register_spot_links_the_pair_and_persists_its_book ... ok
 test engine::deployment_tests::signed_caps_group_before_authorization_and_resolve_before_writing ... ok
 test engine::deployment_tests::signed_token_late_fee_rejection_keeps_id_but_does_not_close_auction ... ok
-test engine::deployment_tests::signed_create_append_halt_disable_and_disk_reload ... ok
-test engine::deployment_tests::signed_fee_recipient_is_checked_and_survives_restart ... ok
-test engine::deployment_tests::signed_star_resolves_the_main_suffix_and_rebuilds_the_override ... ok
 test engine::deployment_tests::signed_margin_modes_apply_as_a_whole_and_survive_restart ... ok
-test engine::deployment_tests::signed_token_listing_fee_share_quote_and_dex_use_the_same_token ... ok
+test engine::deployment_tests::signed_star_resolves_the_main_suffix_and_rebuilds_the_override ... ok
 test engine::deployment_tests::signed_reserve_exhaustion_and_testnet_asset_limit_survive_disk ... ok
+test engine::deployment_tests::signed_token_listing_fee_share_quote_and_dex_use_the_same_token ... ok
 test engine::deployment_tests::last_permitted_pdi_and_first_refused_pdi_survive_restart ... ok
-test result: ok. 399 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.35s
+test result: ok. 414 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.65s
 exit 0
 
 $ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/hl-node/Cargo.toml --test block_actions   (result line)
-test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.89s
 exit 0

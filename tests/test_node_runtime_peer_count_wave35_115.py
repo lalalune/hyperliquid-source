@@ -38,12 +38,11 @@ class NodeRuntimePeerCountWave35(unittest.TestCase):
         self.assertFalse(r["lsda_equal"])
         self.assertEqual(r["masked_differing_bytes"], 322)
 
-    def test_registered_as_candidate(self):
-        shard = json.loads((ROOT / "research/byte-windows/node-runtime-peer-count-wave35.json").read_text())
-        (w,) = shard["windows"]
-        self.assertIn("unmatched same-extent candidate", w["label"])
-        self.assertEqual((w["start"], w["end"], w["source"]["offset"], w["source"]["length"]), (0x4fabf60, 0x4fac30f, 0, 943))
-        self.assertEqual(w["component"], "node-runtime")
+    def test_withdrawn_for_the_matched_body(self):
+        shards = ROOT / "research/byte-windows"
+        self.assertEqual(json.loads((shards / "node-runtime-peer-count-wave35.json").read_text())["windows"], [])
+        (w,) = json.loads((shards / "fp-node-runtime-3927-dec24-wave27.json").read_text())["windows"]
+        self.assertEqual((w["start"], w["end"], w["component"]), (0x4fabf60, 0x4fac30f, "node-runtime"))
 
     def test_changed_model_rejected(self):
         for m, c, want in zip(self.models, COMPARE.CASES["cases"], self.stored):

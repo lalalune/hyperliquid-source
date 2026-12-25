@@ -1,4 +1,4 @@
-$ frames.py 0 ... 45, 2026-12-24, objects of the builds in the offline.log of packet w1
+$ frames.py INDEX, all harnesses, 2026-12-24, objects of the builds in the offline.log of packet w1
 0 research/work-items/RE-002-node115-deps-wave-deployments: 196 FDEs, 11484 bytes
 1 research/work-items/RE-002-node115-elf-json-struct-readers: 4 FDEs, 136 bytes
 2 research/work-items/RE-001-node115-foundation-small-map-json-wave4: 40 FDEs, 2272 bytes
@@ -74,8 +74,92 @@ $ frames.py 0 ... 45, 2026-12-24, objects of the builds in the offline.log of pa
 72 research/work-items/RE-010-alt-action-deserializers/harness: 42 FDEs, 3428 bytes
 73 research/work-items/RE-001-node115-foundation-p07-seqmap-rmp-readers/harness: 8 FDEs, 672 bytes
 74 research/work-items/RE-002-node115-alloc-p03-unit-splits: 10 FDEs, 820 bytes
+75 research/work-items/RE-002-node115-trading-state-encoders/harness: 32 FDEs, 2596 bytes
+76 research/work-items/RE-002-node115-trading-state-encoders/harness: 30 FDEs, 2360 bytes
+77 research/work-items/RE-002-node115-alloc-p03-next-layouts: 17 FDEs, 1368 bytes
+78 research/work-items/RE-002-node115-rayon-bridge-jobs: 12 FDEs, 1032 bytes
+79 research/work-items/RE-001-i3926-str-u64-dedup-by/probe.rs: 35 FDEs, 1804 bytes
+80 research/work-items/RE-001-node115-base-l1map-from-iter/probe.rs: 30 FDEs, 1552 bytes
+81 research/work-items/RE-001-node115-p08-small-drops/probe/main.rs: 22 FDEs, 1484 bytes
+82 research/work-items/RE-001-node115-trailing-retracement-debug/i17price.rs: 25 FDEs, 1464 bytes
+83 research/work-items/RE-009-node115-abci-round-outcome-map/probe/outcomes.rs: 10 FDEs, 972 bytes
+84 research/work-items/RE-002-i3929-rust-core-drop-layouts/drops.rs: 11 FDEs, 824 bytes
+85 research/work-items/RE-002-node115-rust-core-drop-glue/probe/main.rs: 14 FDEs, 928 bytes
+86 research/work-items/RE-009-node115-abci-history-split-off/probe/round.rs: 6 FDEs, 620 bytes
+87 research/work-items/RE-001-node115-market-quantity-debug/qty.rs: 17 FDEs, 952 bytes
+88 research/work-items/RE-008-node115-staking-identity-batch-25/probe.rs: 16 FDEs, 804 bytes
+89 research/work-items/RE-002-node115-rust-core-enum-drops/probe/main.rs: 8 FDEs, 612 bytes
+90 research/work-items/RE-008-i3928-l1map-option-vec-row-115/probe.rs: 10 FDEs, 580 bytes
+91 research/work-items/RE-002-i3929-sysroot-sort-vdq-census/harness/sort_key.rs: 11 FDEs, 748 bytes
+92 research/work-items/RE-001-node115-foundation-seqmap-debug-direct/probe.rs: 8 FDEs, 456 bytes
+93 research/work-items/RE-009-node115-abci-round-outcome-map/probe/rounds.rs: 8 FDEs, 688 bytes
+94 research/work-items/RE-002-i3929-sysroot-sort-vdq-census/harness/sort_extra.rs: 10 FDEs, 664 bytes
+95 research/work-items/RE-002-node115-core-debug-partials/probe/main.rs: 9 FDEs, 612 bytes
+96 research/work-items/RE-001-node115-seqmap-debug/probe.rs: 6 FDEs, 360 bytes
+97 research/work-items/RE-008-staking-row208-3bcbc80/probe.rs: 6 FDEs, 312 bytes
+98 research/work-items/RE-008-i3928-l1map-dedup-by-115/probe.rs: 7 FDEs, 380 bytes
+99 research/work-items/RE-001-tier-clone-3921d90/lib.rs: 3 FDEs, 252 bytes
+100 research/work-items/RE-001-vector-drains-393bb00/state.rs: 5 FDEs, 384 bytes
+101 research/work-items/RE-008-node115-l1map-vote-dedup/probe.rs: 4 FDEs, 264 bytes
+102 research/work-items/RE-001-nested-clone-3924260/state.rs: 2 FDEs, 168 bytes
+103 research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/harness/probe.rs: 4 FDEs, 256 bytes
+104 research/work-items/RE-001-node115-first-party-debug-wave1-census/main.rs: 5 FDEs, 348 bytes
+105 research/work-items/RE-010-i3919-perp-row-iter/option.rs: 4 FDEs, 344 bytes
+106 research/work-items/RE-009-node115-abci-outcome-map-insert/probe/first.rs: 3 FDEs, 252 bytes
+107 research/work-items/RE-001-i3919-l1map-from-iter-more/probe.rs: 35 FDEs, 1804 bytes
+108 research/work-items/RE-008-i3928-try-process-collect-115/probe.rs: 3 FDEs, 228 bytes
+109 research/work-items/RE-010-i3912-user-outcome-match/outcome.rs: 2 FDEs, 320 bytes
+110 research/work-items/RE-010-node115-venue-name-handlers/main.rs: 3 FDEs, 252 bytes
+111 research/work-items/RE-007-node115-margin-comparison/probe.rs: 3 FDEs, 252 bytes
+112 research/work-items/RE-010-node115-pair-clone-handlers/main.rs: 3 FDEs, 252 bytes
+113 research/work-items/RE-010-node115-result-wrap-handlers/main.rs: 6 FDEs, 288 bytes
+114 research/work-items/RE-010-i3919-perp-map-unwind/probe.rs: 4 FDEs, 240 bytes
+115 research/work-items/RE-010-i3912-vecdeque-debug/main.rs: 4 FDEs, 288 bytes
+116 research/work-items/RE-009-node115-abci-outcome-map-conversions/probe/slots.rs: 2 FDEs, 208 bytes
+117 research/work-items/RE-010-node115-perp-notional-fold/probe.rs: 2 FDEs, 168 bytes
+118 research/work-items/RE-001-i3929-owned-map-row88/probe.rs: 2 FDEs, 200 bytes
+119 research/work-items/RE-001-foundation-range-2dbda10/probe.rs: 4 FDEs, 256 bytes
+120 research/work-items/RE-006-node115-orderbook-fde-rebuild/lib_jem.rs: 8 FDEs, 256 bytes
+121 research/work-items/RE-001-node115-alloc-btree-range-search/probe.rs: 4 FDEs, 256 bytes
+122 research/work-items/RE-001-i3929-pair104-second72/probe.rs: 2 FDEs, 184 bytes
+123 research/work-items/RE-012-node115-alloc-p02-vec-drops/probe/main.rs: 3 FDEs, 156 bytes
+124 research/work-items/RE-001-i3929-row-stride-registers/probe.rs: 2 FDEs, 168 bytes
+125 research/work-items/RE-010-node115-gossip-bid-validate/main.rs: 3 FDEs, 240 bytes
+126 research/work-items/RE-001-i3906-cache-iterator24/probe.rs: 2 FDEs, 164 bytes
+127 research/work-items/RE-002-i11390-sort48-quicksort-drift/src/lib.rs: 3 FDEs, 236 bytes
+128 research/work-items/RE-010-i3919-cursor-payload/probe.rs: 3 FDEs, 180 bytes
+129 research/work-items/RE-008-i3928-staking-user-state-115/enc.rs: 3 FDEs, 228 bytes
+130 research/work-items/RE-001-i3929-vector-count-offsets/probe.rs: 2 FDEs, 160 bytes
+131 research/work-items/RE-010-i3919-perp-row-iter/probe.rs: 3 FDEs, 224 bytes
+132 research/work-items/RE-009-node115-abci-outcome-map-insert/probe/second.rs: 9 FDEs, 912 bytes
+133 research/work-items/RE-001-node115-vote-reset-2db0900/probe.rs: 2 FDEs, 136 bytes
+134 research/work-items/RE-001-node115-alloc-vecdeque-insert-offset-variants/harness/probe.rs: 2 FDEs, 128 bytes
+135 research/work-items/RE-001-i3929-pair-clone-precondition/probe.rs: 2 FDEs, 160 bytes
+136 research/work-items/RE-010-node115-l1map-row224-collect/probe.rs: 2 FDEs, 104 bytes
+137 research/work-items/RE-008-node115-l1map-from-iter-batch-26/probe.rs: 3 FDEs, 160 bytes
+138 research/work-items/RE-008-node115-block-msg-drop-2df91e0/source/main.rs: 1 FDEs, 152 bytes
+139 research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-aligned/timed.rs: 6 FDEs, 192 bytes
+140 research/work-items/RE-010-node115-l1map-dedup-row104/probe.rs: 4 FDEs, 192 bytes
+141 research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-exm/timed.rs: 6 FDEs, 192 bytes
+142 research/work-items/RE-004-node115-stake-delta/probe.rs: 2 FDEs, 172 bytes
+143 research/work-items/RE-010-node115-l1map-dedup-rows/probe.rs: 3 FDEs, 172 bytes
+144 research/work-items/RE-004-node115-i3908-pair-a/side.rs: 2 FDEs, 128 bytes
+145 research/work-items/RE-004-i3908-perp-quantity-fmt/probe.rs: 3 FDEs, 168 bytes
+146 research/work-items/RE-004-i3908-assets-token-info-serializers-wave1/token_info_serializers.rs: 3 FDEs, 168 bytes
+147 research/work-items/RE-001-node115-residual-map-debug/mapfmt.rs: 3 FDEs, 120 bytes
+148 research/work-items/RE-011-i3918-precompile-routing/provider.rs: 2 FDEs, 104 bytes
+149 research/work-items/RE-001-i3906-deque-fold-width/probe.rs: 2 FDEs, 156 bytes
+150 research/work-items/RE-001-node115-foundation-io-diagnostics/formatters.rs: 3 FDEs, 156 bytes
+151 research/work-items/RE-002-node115-rust-core-l1map-struct-drops/probe/main.rs: 1 FDEs, 108 bytes
+152 research/work-items/RE-001-ring-clones-38dd950/optional.rs: 2 FDEs, 152 bytes
+153 research/work-items/RE-001-i3906-erased-rows/probe.rs: 2 FDEs, 120 bytes
+154 research/work-items/RE-001-node115-chain-hints/probe.rs: 3 FDEs, 140 bytes
+155 research/work-items/RE-001-node115-result-debug-lists/i17res.rs: 2 FDEs, 136 bytes
+156 research/work-items/RE-008-node115-agy-consensus-b2/source/config_clone/main.rs: 1 FDEs, 84 bytes
+157 research/work-items/RE-008-i3926-action-wire-try-collect-l1map/probe.rs: 5 FDEs, 272 bytes
+158 research/work-items/RE-001-node115-snapshot-slice-2315b70/main.rs: 1 FDEs, 104 bytes
 $ verify.py --self-test --built
-1734 records, 140700 bytes, 1279 windows equal to node #115; 0 owners changed since registration
+2087 records, 165696 bytes, 1562 windows equal to node #115; 0 owners changed since registration
 control ok: no table: intact record accepted
 control ok: no table: every bit of every byte
 control ok: no table: compiled bytes without link fields
@@ -140,3 +224,74 @@ harness 71: 5 records reproduced
 harness 72: 16 records reproduced
 harness 73: 8 records reproduced
 harness 74: 10 records reproduced
+harness 75: 32 records reproduced
+harness 76: 24 records reproduced
+harness 77: 14 records reproduced
+harness 78: 12 records reproduced
+harness 79: 31 records reproduced
+harness 81: 8 records reproduced
+harness 82: 25 records reproduced
+harness 83: 10 records reproduced
+harness 84: 10 records reproduced
+harness 86: 5 records reproduced
+harness 87: 4 records reproduced
+harness 88: 6 records reproduced
+harness 90: 10 records reproduced
+harness 92: 8 records reproduced
+harness 93: 7 records reproduced
+harness 95: 1 records reproduced
+harness 97: 6 records reproduced
+harness 98: 1 records reproduced
+harness 99: 3 records reproduced
+harness 100: 4 records reproduced
+harness 101: 4 records reproduced
+harness 102: 2 records reproduced
+harness 103: 4 records reproduced
+harness 104: 5 records reproduced
+harness 105: 2 records reproduced
+harness 106: 2 records reproduced
+harness 108: 3 records reproduced
+harness 109: 2 records reproduced
+harness 110: 3 records reproduced
+harness 111: 3 records reproduced
+harness 112: 3 records reproduced
+harness 113: 6 records reproduced
+harness 114: 4 records reproduced
+harness 115: 4 records reproduced
+harness 116: 2 records reproduced
+harness 117: 2 records reproduced
+harness 118: 2 records reproduced
+harness 119: 4 records reproduced
+harness 120: 6 records reproduced
+harness 122: 2 records reproduced
+harness 123: 3 records reproduced
+harness 124: 2 records reproduced
+harness 125: 3 records reproduced
+harness 126: 2 records reproduced
+harness 127: 3 records reproduced
+harness 128: 3 records reproduced
+harness 129: 3 records reproduced
+harness 130: 2 records reproduced
+harness 131: 3 records reproduced
+harness 132: 1 records reproduced
+harness 133: 2 records reproduced
+harness 134: 1 records reproduced
+harness 135: 2 records reproduced
+harness 136: 2 records reproduced
+harness 137: 2 records reproduced
+harness 138: 1 records reproduced
+harness 140: 4 records reproduced
+harness 144: 2 records reproduced
+harness 145: 3 records reproduced
+harness 146: 3 records reproduced
+harness 147: 3 records reproduced
+harness 148: 2 records reproduced
+harness 149: 2 records reproduced
+harness 150: 3 records reproduced
+harness 151: 1 records reproduced
+harness 152: 2 records reproduced
+harness 153: 2 records reproduced
+harness 155: 2 records reproduced
+harness 156: 1 records reproduced
+harness 157: 1 records reproduced
+harness 158: 1 records reproduced

@@ -22,7 +22,6 @@ use exchange::clock::ExchangeTime;
 use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
 use exchange::perp_order_ids::PerpInsertion;
 use exchange::perp_pretrade::PerpPretrade;
-use exchange::perp_rest_risk::RestCancelError;
 use exchange::perp_trade_limits::{TradeKind, TradeRequest, TradeTier};
 use exchange::placement::{Placement, PlacementRequest};
 use exchange::placement_gate::PlacementCounters;
@@ -461,19 +460,20 @@ pub(crate) fn cancel(
     id: OrderId,
 ) -> Result<Result<u64, CancelError>, String> {
     let asset = PerpAsset(asset.into());
-    let oid = match id {
-        OrderId::Numeric(oid) => oid,
-        OrderId::Client(cloid) => {
-            match ex.perp_books.get(&asset).and_then(|book| book.get_order_by_cloid(user, cloid)) {
-                Some(order) => order.oid,
-                None => return Ok(Err(CancelError::NotFound)),
-            }
-        }
+    let order = ex.perp_books.get(&asset).and_then(|book| match id {
+        OrderId::Numeric(oid) => book.get_order(oid),
+        OrderId::Client(cloid) => book.get_order_by_cloid(user, cloid),
+    });
+    let oid = match order {
+        Some(order) if &order.user == user => order.oid,
+        Some(_) => return Ok(Err(CancelError::WrongOwner)),
+        None => return Ok(Err(CancelError::NotFound)),
     };
-    match ex.cancel_perp_rest(asset, user, oid, &mut NoopOverflowSink, |_| {}) {
-        Ok(order) => Ok(Ok(order.oid)),
-        Err(RestCancelError::Book(error)) => Ok(Err(error)),
-        Err(RestCancelError::AfterUnlink(error)) => Err(format!("margin not released: {error:?}")),
+    // `0x23cdb30` takes the children of the order too and clears the links to it.
+    match ex.cancel_perp_order(asset, user, oid, &mut NoopOverflowSink, |_| {}) {
+        Ok(Some(_)) => Ok(Ok(oid)),
+        Ok(None) => Err("an order in the book was not removed".into()),
+        Err(error) => Err(format!("order not removed: {error:?}")),
     }
 }
 
