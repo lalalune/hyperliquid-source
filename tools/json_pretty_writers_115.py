@@ -199,6 +199,39 @@ class Emu(Machine):
 
     def step(self):
         insn = self.image.fetch(self.pc)
+        if insn.key == (0x0f, 0x60):
+            # 66 0F 60 /r PUNPCKLBW xmm1, xmm2/m128: interleave the low
+            # eight bytes of the destination and source, destination
+            # byte first; the high halves do not participate and
+            # EFLAGS are untouched.  The 66h prefix is mandatory (the
+            # unprefixed form is the MMX instruction and F2/F3 are
+            # #UD); F0 lock is #UD and 67h truncates the effective
+            # address, which operand() does not model.  An unaligned
+            # m128 source faults before the destination moves.
+            mand = insn.rep or (0x66 if insn.wide16 else 0)
+            p = insn.off
+            while self.image.data[p] in core.PREFIXES:
+                if self.image.data[p] in (0xF0, 0x67):
+                    core.fail(f"lock/address-size prefix on punpcklbw at {self.pc:#x}")
+                p += 1
+            if mand != 0x66:
+                core.fail(f"punpcklbw without mandatory 66h prefix at {self.pc:#x}")
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    core.fail(f"unaligned m128 source at {at:#x}")
+                low, high = self.load(at, 8), self.load(at + 8, 8)
+                src = None if low is None or high is None else struct.pack("<QQ", low, high)
+            dest = self.xmm[reg]
+            self.xmm[reg] = None if dest is None or src is None else bytes(
+                b for i in range(8) for b in (dest[i], src[i]))
+            self.seen.add(self.pc)
+            self.pc += insn.size
+            return
         if isinstance(insn.key, tuple) and len(insn.key) == 2 and 0xc8 <= insn.key[1] <= 0xcf:
             # BSWAP r32/r64 (0F C8+rd): the shared decoder lengths it
             # (PLAIN_TWO) but two_byte has no arm, so every bswap fell
