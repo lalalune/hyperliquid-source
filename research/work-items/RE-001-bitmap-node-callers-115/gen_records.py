@@ -472,7 +472,9 @@ def main():
                          "arg2+0x08 != 0",
         "empty_report": "otherwise: report call 0x61cf670 with message "
                        "{0x437514, 26} 'Cannot find the meta block' and "
-                       "location {0x4376fd, 0}, then copy the result",
+                       "location {0x4376fd, 0}, built in the caller's result "
+                       "slot (rdi = rbx, 0x618422f); both exits rejoin at "
+                       "0x61841f1, past the copy",
         "copied_fields": "out+0x00 (u16) = result+0x00; out+0x02 (u32) = "
                         "result+0x02; out+0x08 = result+0x08",
     }
