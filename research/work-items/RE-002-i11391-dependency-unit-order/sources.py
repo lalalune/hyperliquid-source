@@ -2,11 +2,13 @@
 """Unpack the crates of harness/Cargo.lock from local cargo caches into a cargo directory source.
 
     python3 sources.py OUT CACHE...    # CACHE: a registry/cache/<index> directory, read only
+    LOCK=FILE python3 sources.py ...   # another lock file
 
 Every archive must have the SHA-256 that the lock file names. Nothing is downloaded; a crate
 that no cache holds is an error."""
 import hashlib
 import json
+import os
 import sys
 import tarfile
 import tomllib
@@ -16,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def main(out, caches):
-    lock = tomllib.loads((HERE / "harness/Cargo.lock").read_text())["package"]
+    lock = tomllib.loads(Path(os.environ.get("LOCK", HERE / "harness/Cargo.lock")).read_text())["package"]
     for p in (p for p in lock if "checksum" in p):
         name = f"{p['name']}-{p['version']}"
         raw = next((r for c in caches for f in [Path(c, name + ".crate")] if f.is_file()

@@ -75,8 +75,10 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i,r in enumerate(records):
         a = r['start']
-        label = ('HIP-3' if a==A else 'Outcome')+' permission association MessagePack sequence loop'
-        row = dict(id=WINDOW_PREFIX+format(a,'x'), component='dex-registry', target='node115',
+        # The outcome loop belongs to exchange: RE-007-node115-dex-registry-outcome-owners.
+        owner, label = ('dex-registry','HIP-3') if a==A else ('exchange','exchange Outcome')
+        label += ' permission association MessagePack sequence loop'
+        row = dict(id=WINDOW_PREFIX+format(a,'x'), component=owner, target='node115',
                    label=f'{label} ({a:#x})', evidence=doc, start=a, end=r['end'],
                    target_body_sha256=r['target_body_sha256'],
                    source=dict(path=body, encoding='binary', offset=r['source_offset'], length=r['end']-a,
