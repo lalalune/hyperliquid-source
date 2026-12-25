@@ -257,7 +257,7 @@ class Image:
         if type(va) is not int or type(size) is not int or type(executable) is not bool or va < 0 or size <= 0:
             raise ValueError('exact int va/size and bool executable required')
         matches = [s for s in self.sections
-                   if s['type'] != 8 and (not executable or s['flags'] & 4)
+                   if s['type'] != 8 and (s.get('flags', 2) & 2) and (not executable or s['flags'] & 4)
                    and s['address'] <= va and va + size <= s['address'] + s['size']]
         if len(matches) != 1:
             raise ValueError('address is not uniquely file-backed')
