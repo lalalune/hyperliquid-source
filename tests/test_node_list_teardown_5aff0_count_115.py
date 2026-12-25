@@ -46,3 +46,19 @@ def test_span_size_wraps_at_qword_width():
 def test_normal_holder_unchanged():
     assert destroy(_holder([object()], 1000, 3)) == [
         ("free", 16), ("zero", 24), ("free_span", 24)]
+
+
+def test_null_begin_span_wrapping_to_zero_tears_down():
+    # 0x5d5b033 scales the count by 8 in qword arithmetic and the
+    # count is never tested: a multiple of 1 << 61 is a zero-byte
+    # memset at 0x5d5b03b and a zero-size delete of null.
+    for begin in (None, 0, 1 << 64):
+        for count in (1 << 61, 7 << 61, (1 << 64) + (1 << 61)):
+            assert destroy(_holder([object()], begin, count)) == [
+                ("free", 16), ("zero", 0), ("free_span", 0)]
+
+
+def test_null_begin_with_nonzero_wrapped_span_still_raises():
+    for begin in (None, 0, 1 << 64):
+        for count in (1, (1 << 61) + 1, (1 << 61) - 1, -1):
+            _raises(_holder([object()], begin, count))

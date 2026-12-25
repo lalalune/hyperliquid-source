@@ -74,6 +74,16 @@ def main():
     raises(lambda: Source([0] * 8, [], EvilInt(1)).count(),
            "subclass base refused")
 
+    # 0x5d52994/0x5d52998/0x5d52b13: 2 * (map_size + 1) wraps at 64 bits.
+    check(map_growth_slots((1 << 63) - 1) == 0, "map growth wraps to 0")
+    check(map_growth_slots((1 << 63) + 5) == 12, "map growth wraps below MAX_SIZE")
+    try:
+        map_growth_slots(0x8800000000000000)
+    except Exception as exc:
+        check(type(exc).__name__ == "BadAlloc", "wrapped >MAX_SIZE with >>61 == 0 raises BadAlloc")
+    else:
+        raise AssertionError("expected BadAlloc on wrapped 0x1000000000000002")
+
     print("%d checks pass" % CHECKS[0])
 
 

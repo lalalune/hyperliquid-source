@@ -211,6 +211,37 @@ def test_native_width_flag_byte_and_inline_first_dword():
     assert collection(obj)[-1] == (0x1_00000009, make_element(0, 9))
 
 
+def test_inline_overwrite_keeps_stale_high_dword():
+    # The inline arm writes only four bytes at slot+0x0 (movl $0,(%rax)
+    # at 0x5f6c0ef, mov %edx,(%rax) at 0x5f6c108), and the clear at
+    # 0x5f6bfff resets only the count, so a reused slot keeps the
+    # bytes at +0x4..+0x7 of its previous record.
+    stale = 0xAAAAAAAA_00000001
+    obj = make_obj(f28=10, f30=100, coll_size=1,
+                   coll_inline=[rec(3, first=stale), rec(4, first=stale)],
+                   scan_inline=[rec(5, first=0x1_00000005), rec(25)],
+                   scan_extra=2)
+    set_threshold(obj, 20)
+    assert collection(obj) == [rec(5, first=0xAAAAAAAA_00000005)]
+    # The slot past the new count is not written at all.
+    assert obj["coll_inline"][1] == rec(4, first=stale)
+    # A reused slot whose first qword cannot be read refuses before
+    # the collection or minimum is cleared; an unreached one is unread.
+    for bad in (("x", make_element(0, 3)), None):
+        obj = make_obj(f28=10, f30=20, coll_size=1, coll_inline=[bad],
+                       scan_inline=[rec(5)], scan_extra=1)
+        try:
+            recompute(obj)
+        except ThresholdStoreError:
+            pass
+        else:
+            raise AssertionError("unreadable reused slot accepted")
+        assert obj["coll_size"] == 1 and obj["f28"] == 10
+        obj["scan_inline"] = [rec(25)]
+        recompute(obj)
+        assert obj["coll_inline"] == [bad] and obj["f28"] == 25
+
+
 def test_native_width_qword_counts_and_minimum():
     # +0xdd8 (collection size), +0xd30 (scan extra count) and +0xf28
     # (minimum) are qwords (layout above: unsigned 64-bit unless

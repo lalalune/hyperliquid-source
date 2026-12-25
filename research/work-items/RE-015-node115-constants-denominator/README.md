@@ -56,8 +56,8 @@ above (11,205 B). Whether a window counts as `raw_equal` is the generated
   of the six relocated name pools of Chain (4) and AwsName (2), or one of the five name-pointer arrays of Chain. 66 FDEs:
   25 in `D`, 40 registered under `action-wire` (struct-hash functions that inline the Chain name lookup) and `0x3bc9b20`, one more of those
   that lost its window in RE-005-node115-wire-low-wave1-withdrawal and is disposed below.
-  **Unaccounted: 0.** Before `0x14c1cb0` was registered this census reported it as the only gap; the old census missed it The
-  earlier census missed it because it touches only its error text.
+  **Unaccounted: 0.** Before `0x14c1cb0` was registered this census reported it as the only gap; the earlier census missed it
+  because it touches only its error text.
 - **Decoder census** (`decoder_census`, from the records of RE-015-node115-chain-awsname-decoders): 21 functions reach a Chain or AwsName field visitor
   through a library enum adapter. 17 are in `D` and 4 are rmp-serde `deserialize_enum` generics. **Unaccounted: 0.** They hold no name
   or anchor themselves, so the two censuses above cannot see them; that is how `0x14bceb0` stayed without a window until 2026-12-23.
@@ -110,6 +110,10 @@ are named in RE-015-node115-chain-awsname-decoders. The 25-B
   (`85` total, `65` raw-equal + `20` normalized-only) plus the 2 `foundation`-lane CGU `serde_json` FDEs (`0x1775ee0`,
   `0x1776c20`).
 - The masked-twin check compares destinations by address, not by equivalence of the destination functions.
+- The count follows the tag rule of `tests/test_constants_cgu_attribution_115.py`: serde code in the constants unit is tagged. Rule 1 of issue #11362 (derived code
+  with a first-party visitor inlined belongs to the owner of the type) would drop the tag of two of the 27: the `expecting` function of StaticConfig
+  (`0x17785d0`, 25 B, holds "struct StaticConfig") and `deserialize_struct` with that visitor inlined (`0x17771b0`, 3,583 B, loads its vtable).
+  The first-party list would then have 60 windows, 40 of them raw-equal. The other 25 name no first-party type.
 - Source-level identity (the Rust crates compile to these bytes in one build) is not decided here; see the
   C1/C2 packets and the 40-FDE harness builds.
 

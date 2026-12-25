@@ -1,0 +1,1213 @@
+{
+ "schema_version": 1,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "ties": {
+  "ProposalCategory": [
+   {
+    "expecting": "0x24205b0",
+    "vtable": "0x642ed38",
+    "visit_u8": "0x241c860",
+    "through": [
+     "0x23429e0"
+    ],
+    "reader": "0x18344d0",
+    "holder": "struct Proposal with 7 elements",
+    "elements": {
+     "0x241c860": "enum ProposalCategory",
+     "0x241e080": "tuple struct VoteWeight",
+     "0x24a5980": "tuple struct User",
+     "0x264a960": "a string",
+     "0x269f010": "tuple struct Time",
+     "0x27269f0": "a map or a sequence of tuples"
+    }
+   },
+   {
+    "expecting": "0x3c4d830",
+    "vtable": "0x6475878",
+    "visit_u8": "0x3c319f0",
+    "through": [
+     "0x3b6b7c0"
+    ],
+    "reader": "0x2fba770",
+    "holder": "struct Proposal with 7 elements",
+    "elements": {
+     "0x3602ae0": "a map or a sequence of tuples",
+     "0x3809440": "a string",
+     "0x3c319f0": "enum ProposalCategory",
+     "0x3c334a0": "tuple struct VoteWeight",
+     "0x3d4f340": "tuple struct Time",
+     "0x421a320": "tuple struct User"
+    }
+   },
+   {
+    "expecting": "0x4d9c840",
+    "vtable": "0x649b838",
+    "visit_u8": "0x4e16b80",
+    "through": [],
+    "reader": "0x480c840",
+    "holder": "struct Proposal with 7 elements",
+    "elements": {
+     "0x480c840": "tuple struct VoteWeight",
+     "0x4e16b80": "enum ProposalCategory",
+     "0x4e36a50": "tuple struct Time",
+     "0x537f800": "tuple struct User",
+     "0x5891f90": "a string",
+     "0x5899770": "a map or a sequence of tuples"
+    }
+   }
+  ],
+  "BoleOperation": [
+   {
+    "expecting": "0x26a1c90",
+    "vtable": "0x6436c50",
+    "visit_u8": "0x269ba70",
+    "through": [],
+    "reader": "0x180c860",
+    "holder": "struct BoleAction with 3 elements",
+    "elements": {
+     "0x25d53e0": "tuple struct Unvalidated",
+     "0x2651fa0": "option",
+     "0x269ba70": "enum BoleOperation"
+    }
+   },
+   {
+    "expecting": "0x3d52900",
+    "vtable": "0x6479a88",
+    "visit_u8": "0x3d4f2c0",
+    "through": [],
+    "reader": "0x2f91610",
+    "holder": "struct BoleAction with 3 elements",
+    "elements": {
+     "0x3806860": "option",
+     "0x3d4f2c0": "enum BoleOperation",
+     "0x469ae60": "tuple struct Unvalidated"
+    }
+   },
+   {
+    "expecting": "0x57d1ab0",
+    "vtable": "0x64b0800",
+    "visit_u8": "0x57cc760",
+    "through": [],
+    "reader": "0x47e4010",
+    "holder": "struct BoleAction with 3 elements",
+    "elements": {
+     "0x50bb480": "tuple struct Unvalidated",
+     "0x57cc760": "enum BoleOperation",
+     "0x5896d00": "option"
+    }
+   }
+  ],
+  "SignatureTrackerName": [
+   {
+    "expecting": "0x292d570",
+    "vtable": "0x643de58",
+    "visit_u8": "0x28dc9e0",
+    "through": [],
+    "reader": "0x1870f80",
+    "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements",
+    "elements": {
+     "0x25d5710": "tuple struct Unvalidated",
+     "0x28dc9e0": "enum SignatureTrackerName"
+    }
+   },
+   {
+    "expecting": "0x46de310",
+    "vtable": "0x6491350",
+    "visit_u8": "0x46aef60",
+    "through": [],
+    "reader": "0x2ff9330",
+    "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements",
+    "elements": {
+     "0x469af00": "tuple struct Unvalidated",
+     "0x46aef60": "enum SignatureTrackerName"
+    }
+   },
+   {
+    "expecting": "0x53d6950",
+    "vtable": "0x64a60a0",
+    "visit_u8": "0x53a6cf0",
+    "through": [],
+    "reader": "0x48458e0",
+    "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements",
+    "elements": {
+     "0x50bb3c0": "tuple struct Unvalidated",
+     "0x53a6cf0": "enum SignatureTrackerName"
+    }
+   }
+  ],
+  "DexDisabledState": [
+   {
+    "expecting": "0x2c7ceb0",
+    "vtable": "0x644c8b8",
+    "visit_u8": "0x2bc4770",
+    "through": [],
+    "reader": "0x17fcbe0",
+    "holder": "struct Hip3State with 5 elements",
+    "elements": {
+     "0x26329b0": "a boolean",
+     "0x269f010": "tuple struct Time",
+     "0x2bc4770": "enum DexDisabledState"
+    }
+   },
+   {
+    "expecting": "0x44dc090",
+    "vtable": "0x648a140",
+    "visit_u8": "0x44a0e30",
+    "through": [],
+    "reader": "0x2f80f30",
+    "holder": "struct Hip3State with 5 elements",
+    "elements": {
+     "0x37ce890": "a boolean",
+     "0x3d4f340": "tuple struct Time",
+     "0x44a0e30": "enum DexDisabledState"
+    }
+   },
+   {
+    "expecting": "0x5616a10",
+    "vtable": "0x64a9838",
+    "visit_u8": "0x549f1c0",
+    "through": [],
+    "reader": "0x47d3dc0",
+    "holder": "struct Hip3State with 5 elements",
+    "elements": {
+     "0x4e36a50": "tuple struct Time",
+     "0x549f1c0": "enum DexDisabledState",
+     "0x586a260": "a boolean"
+    }
+   }
+  ]
+ },
+ "decoders": [
+  {
+   "start": "0x23c1930",
+   "end": "0x23c1bb3",
+   "bytes": 643,
+   "names": [
+    "accelerated",
+    "constitutional",
+    "ecosystem",
+    "electoral"
+   ],
+   "type": "ProposalCategory",
+   "basis": "shared name visitor",
+   "field_visitors": [
+    "0x23c2a40",
+    "0x23c2fb0"
+   ],
+   "target_body_sha256": "d6994051797f8b591651dd720045ffd25fbaf1f82fc39682c07deb248da017f6",
+   "readers": [
+    {
+     "through": [
+      "0x1ff9fd0"
+     ],
+     "reader": "0x20cd990",
+     "holder": "struct GovProposeAction with 6 elements"
+    }
+   ],
+   "shared": {
+    "0x23c2a40": [
+     "0x23c1d60"
+    ],
+    "0x23c2fb0": [
+     "0x23c1d60"
+    ]
+   }
+  },
+  {
+   "start": "0x23c1bc0",
+   "end": "0x23c1d56",
+   "bytes": 406,
+   "names": [
+    "accelerated",
+    "constitutional",
+    "ecosystem",
+    "electoral"
+   ],
+   "type": "ProposalCategory",
+   "basis": "shared name visitor",
+   "field_visitors": [
+    "0x23c2c90",
+    "0x23c2ed0"
+   ],
+   "target_body_sha256": "20be04f459a743a53424987a8310dc7ed5be291db14ba462ddf7a999d3f38496",
+   "readers": [
+    {
+     "through": [
+      "0x1ffaea0"
+     ],
+     "reader": "0x2031030",
+     "holder": "struct GovProposeAction with 6 elements"
+    }
+   ],
+   "shared": {
+    "0x23c2ed0": [
+     "0x241c5b0"
+    ]
+   }
+  },
+  {
+   "start": "0x23c1d60",
+   "end": "0x23c1f95",
+   "bytes": 565,
+   "names": [
+    "accelerated",
+    "constitutional",
+    "ecosystem",
+    "electoral"
+   ],
+   "type": "ProposalCategory",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x23c2a40",
+    "0x23c2fb0"
+   ],
+   "target_body_sha256": "ecb7f773c5a47fb928540301a846d82e8d771eb546d3312e3de57b19f2d3c213",
+   "readers": [
+    {
+     "through": [
+      "0x17b51d0"
+     ],
+     "reader": "0x1ad6690",
+     "holder": "struct Proposal with 7 elements"
+    },
+    {
+     "through": [
+      "0x17b51d0",
+      "0x18b9ae0"
+     ],
+     "reader": "0x1ad6690",
+     "holder": "struct Proposal with 7 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x241c5b0",
+   "end": "0x241c85c",
+   "bytes": 684,
+   "names": [
+    "accelerated",
+    "constitutional",
+    "ecosystem",
+    "electoral"
+   ],
+   "type": "ProposalCategory",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x23c2ed0"
+   ],
+   "target_body_sha256": "0b73e1a3794e6fd073d8522c7bf26fc55541805587f7b9f5e6cdcb7258a38176",
+   "readers": [
+    {
+     "through": [],
+     "reader": "0x1f3b910",
+     "holder": "struct Proposal with 7 elements"
+    },
+    {
+     "through": [
+      "0x1d70580"
+     ],
+     "reader": "0x1f3b910",
+     "holder": "struct Proposal with 7 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x2690330",
+   "end": "0x26904c6",
+   "bytes": 406,
+   "names": [
+    "borrow",
+    "supply",
+    "repay",
+    "withdraw"
+   ],
+   "type": "BoleOperation",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x2690e20",
+    "0x2691150"
+   ],
+   "target_body_sha256": "c34ba1e9eb1e3ab11177cbcc78217220de4e47fc435654f10453c50f833769ef",
+   "readers": [
+    {
+     "through": [
+      "0x1ff4ec0"
+     ],
+     "reader": "0x2021f80",
+     "holder": "struct BoleAction with 3 elements"
+    },
+    {
+     "through": [
+      "0x1ff4ec0"
+     ],
+     "reader": "0x206a130",
+     "holder": "struct SystemBoleAction with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x26904d0",
+   "end": "0x2690705",
+   "bytes": 565,
+   "names": [
+    "borrow",
+    "supply",
+    "repay",
+    "withdraw"
+   ],
+   "type": "BoleOperation",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x2690fb0",
+    "0x2691210"
+   ],
+   "target_body_sha256": "129839c9e251fbddafb793650e3decb8847ee81e6c522f22dc6ffdb53b058fc3",
+   "readers": [
+    {
+     "through": [
+      "0x17b16c0"
+     ],
+     "reader": "0x1bafad0",
+     "holder": "struct BoleAction with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x2690710",
+   "end": "0x2690993",
+   "bytes": 643,
+   "names": [
+    "borrow",
+    "supply",
+    "repay",
+    "withdraw"
+   ],
+   "type": "BoleOperation",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x2690fb0",
+    "0x2691210"
+   ],
+   "target_body_sha256": "fbdd29285e06e692a43e5df464197e9b47bb827895b62b4a87553f15c00e591c",
+   "readers": [
+    {
+     "through": [
+      "0x2003850"
+     ],
+     "reader": "0x20161b0",
+     "holder": "struct BoleAction with 3 elements"
+    },
+    {
+     "through": [
+      "0x2003850"
+     ],
+     "reader": "0x2069370",
+     "holder": "struct SystemBoleAction with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x269baf0",
+   "end": "0x269bd9c",
+   "bytes": 684,
+   "names": [
+    "borrow",
+    "supply",
+    "repay",
+    "withdraw"
+   ],
+   "type": "BoleOperation",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x2691150"
+   ],
+   "target_body_sha256": "68ab5b07f07795ba6ead063279e00ab4ef2e2677dcdac3a84523aa9ba2c2a3fe",
+   "readers": [
+    {
+     "through": [],
+     "reader": "0x1f073b0",
+     "holder": "struct BoleAction with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x2878430",
+   "end": "0x28785c6",
+   "bytes": 406,
+   "names": [
+    "d",
+    "v",
+    "l",
+    "a"
+   ],
+   "type": "SignatureTrackerName",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x1faa6c0",
+    "0x2882620"
+   ],
+   "target_body_sha256": "91ffa94df211d516e665d056c3b1fe2242bb241c9d9f70d7558443b27b09093a",
+   "readers": [
+    {
+     "through": [
+      "0x2000b40"
+     ],
+     "reader": "0x21489c0",
+     "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x28785d0",
+   "end": "0x2878853",
+   "bytes": 643,
+   "names": [
+    "d",
+    "v",
+    "l",
+    "a"
+   ],
+   "type": "SignatureTrackerName",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x1faaec0",
+    "0x2882700"
+   ],
+   "target_body_sha256": "0fb945c7e635c6796ca721e3db86d1eaa95824317b74b9b24f6aa43b300c4a70",
+   "readers": [
+    {
+     "through": [
+      "0x2000e70"
+     ],
+     "reader": "0x21bf9f0",
+     "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x2878860",
+   "end": "0x2878a95",
+   "bytes": 565,
+   "names": [
+    "d",
+    "v",
+    "l",
+    "a"
+   ],
+   "type": "SignatureTrackerName",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x2882700",
+    "0x28827f0"
+   ],
+   "target_body_sha256": "3750371c9e7d9cd238ee68e5ba21cbff5d9216f88cdeeec36eb8c2572cfa6651",
+   "readers": [
+    {
+     "through": [
+      "0x17b5a00"
+     ],
+     "reader": "0x1b609f0",
+     "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x28dca60",
+   "end": "0x28dcd0c",
+   "bytes": 684,
+   "names": [
+    "d",
+    "v",
+    "l",
+    "a"
+   ],
+   "type": "SignatureTrackerName",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x1deec00",
+    "0x1e1f460"
+   ],
+   "target_body_sha256": "c6409c6dcd5d864f59eba4c42247ea4c342f33e4d2f07f4b9bbde9f9c32a4d18",
+   "readers": [
+    {
+     "through": [],
+     "reader": "0x1e198b0",
+     "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x2b94dd0",
+   "end": "0x2b95005",
+   "bytes": 565,
+   "names": [
+    "Na",
+    "UserDisabled",
+    "ValidatorDisabled",
+    "m"
+   ],
+   "type": "DexDisabledState",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x2b95310",
+    "0x2b955c0"
+   ],
+   "target_body_sha256": "a3476bd3651cdfd93db287f87054f5225839ca3c1f88552323c658fe6bfdb98d",
+   "readers": [
+    {
+     "through": [
+      "0x17b2390"
+     ],
+     "reader": "0x19dd630",
+     "holder": "struct Hip3State with 5 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x2bc44a0",
+   "end": "0x2bc4766",
+   "bytes": 710,
+   "names": [
+    "Na",
+    "UserDisabled",
+    "ValidatorDisabled",
+    "m"
+   ],
+   "type": "DexDisabledState",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x2b954f0"
+   ],
+   "target_body_sha256": "3713bda3c81256a8eb3e89f6068f1ad869885d4b8af6a8738ab97382e97c33e2",
+   "readers": [
+    {
+     "through": [],
+     "reader": "0x1e53280",
+     "holder": "struct Hip3State with 5 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x3bd70a0",
+   "end": "0x3bd7323",
+   "bytes": 643,
+   "names": [
+    "accelerated",
+    "constitutional",
+    "ecosystem",
+    "electoral"
+   ],
+   "type": "ProposalCategory",
+   "basis": "shared name visitor",
+   "field_visitors": [
+    "0x3bd7710",
+    "0x3bd7c80"
+   ],
+   "target_body_sha256": "8c76df2c35b38019bb71ae60f607d60f4116771196561d0c8d981a1efdf389aa",
+   "readers": [
+    {
+     "through": [
+      "0x3980870"
+     ],
+     "reader": "0x3a4eaf0",
+     "holder": "struct GovProposeAction with 6 elements"
+    }
+   ],
+   "shared": {
+    "0x3bd7710": [
+     "0x3bd74d0"
+    ],
+    "0x3bd7c80": [
+     "0x3bd74d0"
+    ]
+   }
+  },
+  {
+   "start": "0x3bd7330",
+   "end": "0x3bd74c6",
+   "bytes": 406,
+   "names": [
+    "accelerated",
+    "constitutional",
+    "ecosystem",
+    "electoral"
+   ],
+   "type": "ProposalCategory",
+   "basis": "shared name visitor",
+   "field_visitors": [
+    "0x3bd7960",
+    "0x3bd7ba0"
+   ],
+   "target_body_sha256": "72e7928c2592f97790890b2e4d1799f7f17fdfd81a6e5141709d07b2aaf7329f",
+   "readers": [
+    {
+     "through": [
+      "0x397f3b0"
+     ],
+     "reader": "0x39c12b0",
+     "holder": "struct GovProposeAction with 6 elements"
+    }
+   ],
+   "shared": {
+    "0x3bd7ba0": [
+     "0x3c31740"
+    ]
+   }
+  },
+  {
+   "start": "0x3bd74d0",
+   "end": "0x3bd7705",
+   "bytes": 565,
+   "names": [
+    "accelerated",
+    "constitutional",
+    "ecosystem",
+    "electoral"
+   ],
+   "type": "ProposalCategory",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x3bd7710",
+    "0x3bd7c80"
+   ],
+   "target_body_sha256": "e2884db0b6ce68c89fb69474543cfcfa40e6ebcb5c5ad05c752044094159c90a",
+   "readers": [
+    {
+     "through": [
+      "0x2f36aa0"
+     ],
+     "reader": "0x30c6800",
+     "holder": "struct Proposal with 7 elements"
+    },
+    {
+     "through": [
+      "0x2f36aa0",
+      "0x3045790"
+     ],
+     "reader": "0x30c6800",
+     "holder": "struct Proposal with 7 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x3c31740",
+   "end": "0x3c319ec",
+   "bytes": 684,
+   "names": [
+    "accelerated",
+    "constitutional",
+    "ecosystem",
+    "electoral"
+   ],
+   "type": "ProposalCategory",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x3bd7ba0"
+   ],
+   "target_body_sha256": "dcb6f6d5f7cfc2de31830aed035f15f7b42621fa439f33a0993fc2e4d80d89ec",
+   "readers": [
+    {
+     "through": [],
+     "reader": "0x4009ad0",
+     "holder": "struct Proposal with 7 elements"
+    },
+    {
+     "through": [
+      "0x3eefbf0"
+     ],
+     "reader": "0x4009ad0",
+     "holder": "struct Proposal with 7 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x3d43700",
+   "end": "0x3d43896",
+   "bytes": 406,
+   "names": [
+    "borrow",
+    "supply",
+    "repay",
+    "withdraw"
+   ],
+   "type": "BoleOperation",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x3d43f10",
+    "0x3d44140"
+   ],
+   "target_body_sha256": "0e11fc04f812e916920b9f1f30a17e111a85d116ec0c889ef8f8509eef5cfb77",
+   "readers": [
+    {
+     "through": [
+      "0x39801f0"
+     ],
+     "reader": "0x39c05e0",
+     "holder": "struct BoleAction with 3 elements"
+    },
+    {
+     "through": [
+      "0x39801f0"
+     ],
+     "reader": "0x3a881b0",
+     "holder": "struct SystemBoleAction with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x3d438a0",
+   "end": "0x3d43ad5",
+   "bytes": 565,
+   "names": [
+    "borrow",
+    "supply",
+    "repay",
+    "withdraw"
+   ],
+   "type": "BoleOperation",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x3d43d70",
+    "0x3d440a0"
+   ],
+   "target_body_sha256": "8f8be8e3b85e545fbd1144dad8a453546c687a3171c9df2fe4cf56c090aca9ba",
+   "readers": [
+    {
+     "through": [
+      "0x2f34de0"
+     ],
+     "reader": "0x33582f0",
+     "holder": "struct BoleAction with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x3d43ae0",
+   "end": "0x3d43d63",
+   "bytes": 643,
+   "names": [
+    "borrow",
+    "supply",
+    "repay",
+    "withdraw"
+   ],
+   "type": "BoleOperation",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x3d43d70",
+    "0x3d440a0"
+   ],
+   "target_body_sha256": "67c70b73d26a4a66de56348f62ca37bd7969854a38b70961e02c74e95468a949",
+   "readers": [
+    {
+     "through": [
+      "0x39754e0"
+     ],
+     "reader": "0x39e1be0",
+     "holder": "struct BoleAction with 3 elements"
+    },
+    {
+     "through": [
+      "0x39754e0"
+     ],
+     "reader": "0x39ebde0",
+     "holder": "struct SystemBoleAction with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x3d4f010",
+   "end": "0x3d4f2bc",
+   "bytes": 684,
+   "names": [
+    "borrow",
+    "supply",
+    "repay",
+    "withdraw"
+   ],
+   "type": "BoleOperation",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x3d44140"
+   ],
+   "target_body_sha256": "c52e0dddd601ce8c2e8b807f7a07cc25ea157e2b94b0f8a4d0df2781c53213ea",
+   "readers": [
+    {
+     "through": [],
+     "reader": "0x4066bd0",
+     "holder": "struct BoleAction with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x4440630",
+   "end": "0x4440865",
+   "bytes": 565,
+   "names": [
+    "Na",
+    "UserDisabled",
+    "ValidatorDisabled",
+    "m"
+   ],
+   "type": "DexDisabledState",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x4446b40",
+    "0x4446d20"
+   ],
+   "target_body_sha256": "7b2045613e1e7ed526560882c8ba61fec2b4ea2fe4dc66898851f30dd227e358",
+   "readers": [
+    {
+     "through": [
+      "0x2f34720"
+     ],
+     "reader": "0x30d6480",
+     "holder": "struct Hip3State with 5 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x44a0eb0",
+   "end": "0x44a115c",
+   "bytes": 684,
+   "names": [
+    "Na",
+    "UserDisabled",
+    "ValidatorDisabled",
+    "m"
+   ],
+   "type": "DexDisabledState",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x4446dd0"
+   ],
+   "target_body_sha256": "5029afaf7a81b529d2d54280e73304c0c30279d629190dd08010e34a7cb1eedd",
+   "readers": [
+    {
+     "through": [],
+     "reader": "0x401ddd0",
+     "holder": "struct Hip3State with 5 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x468d150",
+   "end": "0x468d385",
+   "bytes": 565,
+   "names": [
+    "d",
+    "v",
+    "l",
+    "a"
+   ],
+   "type": "SignatureTrackerName",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x4691b40",
+    "0x4691d10"
+   ],
+   "target_body_sha256": "f5778cfb49ad5008c9a36d913b99a011cd4eaf8238ac775c9be6c33c4592cec2",
+   "readers": [
+    {
+     "through": [
+      "0x2f398f0"
+     ],
+     "reader": "0x339e820",
+     "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x468d390",
+   "end": "0x468d526",
+   "bytes": 406,
+   "names": [
+    "d",
+    "v",
+    "l",
+    "a"
+   ],
+   "type": "SignatureTrackerName",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x3945780",
+    "0x4691c30"
+   ],
+   "target_body_sha256": "416238f1fa679c0e2c0e9677d375cab20bc76fe0fce5757da5e8671abe0dca42",
+   "readers": [
+    {
+     "through": [
+      "0x397c3b0"
+     ],
+     "reader": "0x3b14bf0",
+     "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x468d530",
+   "end": "0x468d7b3",
+   "bytes": 643,
+   "names": [
+    "d",
+    "v",
+    "l",
+    "a"
+   ],
+   "type": "SignatureTrackerName",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x3951810",
+    "0x4691b40"
+   ],
+   "target_body_sha256": "7d23abb336619a0d798f5f423c493c3a7a572cb714c652c91778bbba2b2ec99c",
+   "readers": [
+    {
+     "through": [
+      "0x3983b90"
+     ],
+     "reader": "0x3afd390",
+     "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x46aefe0",
+   "end": "0x46af28c",
+   "bytes": 684,
+   "names": [
+    "d",
+    "v",
+    "l",
+    "a"
+   ],
+   "type": "SignatureTrackerName",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x3f7f4e0",
+    "0x3fba360"
+   ],
+   "target_body_sha256": "5bd4e3ca6d6fa395e80bc15264d609a42e77d33ebfca467758d92b75e7c0f5a4",
+   "readers": [
+    {
+     "through": [],
+     "reader": "0x3f9b5e0",
+     "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x4d69c50",
+   "end": "0x4d69e85",
+   "bytes": 565,
+   "names": [
+    "accelerated",
+    "constitutional",
+    "ecosystem",
+    "electoral"
+   ],
+   "type": "ProposalCategory",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x4d6a120",
+    "0x4d6a370"
+   ],
+   "target_body_sha256": "a3b56ec4182e6c75d70f24096e763226748fadf656beba1739d8dfe0157c3d1c",
+   "readers": [
+    {
+     "through": [
+      "0x478d220"
+     ],
+     "reader": "0x4aa3b80",
+     "holder": "struct Proposal with 7 elements"
+    },
+    {
+     "through": [
+      "0x478d220",
+      "0x48908c0"
+     ],
+     "reader": "0x4aa3b80",
+     "holder": "struct Proposal with 7 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x4d69e90",
+   "end": "0x4d6a113",
+   "bytes": 643,
+   "names": [
+    "accelerated",
+    "constitutional",
+    "ecosystem",
+    "electoral"
+   ],
+   "type": "ProposalCategory",
+   "basis": "shared name visitor",
+   "field_visitors": [
+    "0x4d6a120",
+    "0x4d6a370"
+   ],
+   "target_body_sha256": "f4bfa5965130cc6044dc9c96df535c61003ba11f2bc4703748ed77ada268d514",
+   "readers": [
+    {
+     "through": [
+      "0x5698310"
+     ],
+     "reader": "0x56f3d50",
+     "holder": "struct GovProposeAction with 6 elements"
+    }
+   ],
+   "shared": {
+    "0x4d6a120": [
+     "0x4d69c50"
+    ],
+    "0x4d6a370": [
+     "0x4d69c50"
+    ]
+   }
+  },
+  {
+   "start": "0x5355940",
+   "end": "0x5355bc3",
+   "bytes": 643,
+   "names": [
+    "d",
+    "v",
+    "l",
+    "a"
+   ],
+   "type": "SignatureTrackerName",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x5359670",
+    "0x5681060"
+   ],
+   "target_body_sha256": "9b8e90385f6b1a2fb356fed92559969c8e2065f33e08c8ee5319cbc3e11b95eb",
+   "readers": [
+    {
+     "through": [
+      "0x5698b90"
+     ],
+     "reader": "0x5753490",
+     "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x5355bd0",
+   "end": "0x5355e05",
+   "bytes": 565,
+   "names": [
+    "d",
+    "v",
+    "l",
+    "a"
+   ],
+   "type": "SignatureTrackerName",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x5359670",
+    "0x5359760"
+   ],
+   "target_body_sha256": "3f83a9799eedc6d424b19a540e7d966137fef9a997e820136432d379739941d4",
+   "readers": [
+    {
+     "through": [
+      "0x478b070"
+     ],
+     "reader": "0x4adbdc0",
+     "holder": "struct variant VoteGlobalAction::SetHardPolicy with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x5469f60",
+   "end": "0x546a195",
+   "bytes": 565,
+   "names": [
+    "Na",
+    "UserDisabled",
+    "ValidatorDisabled",
+    "m"
+   ],
+   "type": "DexDisabledState",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x546a1a0",
+    "0x546a380"
+   ],
+   "target_body_sha256": "83011ded7e75b93d48e1d37e025fa1b202d5b3b5cefca3b49d3eb6340b5fd048",
+   "readers": [
+    {
+     "through": [
+      "0x4790780"
+     ],
+     "reader": "0x4ac9920",
+     "holder": "struct Hip3State with 5 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x57c2bc0",
+   "end": "0x57c2df5",
+   "bytes": 565,
+   "names": [
+    "borrow",
+    "supply",
+    "repay",
+    "withdraw"
+   ],
+   "type": "BoleOperation",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x57c35c0",
+    "0x57c3760"
+   ],
+   "target_body_sha256": "1a93575155ee0dd69e5fcf2dad7f0d7bcc5e2b3150b03ce0155f4327d3facf3c",
+   "readers": [
+    {
+     "through": [
+      "0x478b650"
+     ],
+     "reader": "0x4af91d0",
+     "holder": "struct BoleAction with 3 elements"
+    }
+   ]
+  },
+  {
+   "start": "0x57c2e00",
+   "end": "0x57c3083",
+   "bytes": 643,
+   "names": [
+    "borrow",
+    "supply",
+    "repay",
+    "withdraw"
+   ],
+   "type": "BoleOperation",
+   "basis": "holder struct",
+   "field_visitors": [
+    "0x57c35c0",
+    "0x57c3760"
+   ],
+   "target_body_sha256": "741ff440bc054bda51e04da62f0a45257622886a8bdf7b538be83a3fef0816ef",
+   "readers": [
+    {
+     "through": [
+      "0x569cfa0"
+     ],
+     "reader": "0x56d7eb0",
+     "holder": "struct SystemBoleAction with 3 elements"
+    },
+    {
+     "through": [
+      "0x569cfa0"
+     ],
+     "reader": "0x5733c90",
+     "holder": "struct BoleAction with 3 elements"
+    }
+   ]
+  }
+ ]
+}

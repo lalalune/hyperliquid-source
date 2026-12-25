@@ -3442,6 +3442,9 @@ mod leading_vaults_tests;
 mod user_vault_equities_tests;
 
 #[cfg(test)]
+mod vault_blocks_tests;
+
+#[cfg(test)]
 mod vault_summaries_tests;
 
 #[cfg(test)]
