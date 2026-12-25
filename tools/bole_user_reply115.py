@@ -27,7 +27,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from x86_115 import (  # noqa: E402
-    HEAP_BASE, MARK_BASE, POISON, R8, RAX, RCX, RDI, RDX, RSI, SHA256, EvidenceError, Halt, Machine, Panicked, decode_range, load_image,
+    HEAP_BASE, MARK_BASE, POISON, R8, RAX, RCX, RDI, RDX, RSI, SHA256, EvidenceError, Halt, Machine, Panicked, decode, decode_range, load_image,
 )
 
 
@@ -637,11 +637,69 @@ def spec(case, layout, m=frozenset()):
 
 # ----- the bytes -----
 
+class _PmaxsbCache(dict):
+    """Decode cache that also recognizes PMAXSB (66 0F 38 3C), which the shared
+    decoder's vector table omits (it models PADDB 66 0F FC only). The operand
+    form is decoded via the PADDB spelling; MMX/F2/F3 forms fail closed."""
+
+    def __init__(self, machine):
+        super().__init__()
+        self.machine = machine
+
+    def get(self, va, default=None):
+        row = super().get(va, default)
+        if row is not None:
+            return row
+        raw = bytes(self.machine.read_code(va, 16))
+        if raw[0] == 0x66:
+            q = 1
+            if 0x40 <= raw[q] <= 0x4F:
+                q += 1
+            if raw[q:q + 3] == b"\x0f\x38\x3c":
+                # PADDB spelling is one byte shorter; fix size/next and
+                # a RIP-relative target computed from the shorter form.
+                fixed = bytearray(raw[:q + 1] + b"\xfc" + raw[q + 3:])
+                row = decode(lambda at, n: bytes(fixed[:n]), va)
+                row.op = "pmaxsb"
+                row.size += 1
+                row.next += 1
+                modrm = raw[q + 3]
+                if modrm >> 6 == 0 and modrm & 7 == 5 and row.b[0] == "m":
+                    row.b = row.b[:4] + (row.b[4] + 1,) + row.b[5:]
+                self[va] = row
+                return row
+        return default
+
+
+class UserMachine(Machine):
+    """The shared interpreter plus PADDSB, which it does not model."""
+
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        self.cache = _PmaxsbCache(self)
+
+    def step_vector(self, row, op):
+        if op == "pmaxsb":
+            # Signed packed byte maximum; EFLAGS untouched and an
+            # unaligned m128 source is allowed, as on the real CPU.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            result = 0
+            for lane in range(16):
+                shift = 8 * lane
+                a, b = (left >> shift) & 0xFF, (right >> shift) & 0xFF
+                a -= 256 if a & 0x80 else 0
+                b -= 256 if b & 0x80 else 0
+                result |= (max(a, b) & 0xFF) << shift
+            self.xmm[row.a[1]] = result
+            return
+        super().step_vector(row, op)
+
+
 class Harness:
     def __init__(self, image, patches=None):
         _require_fields('DROP_CODE', 'DROP_PARSE', 'FMT_A', 'MARK_BASE', 'MARK_DROP', 'Machine', 'PARSE', 'REAL', 'SLOT_ALLOC', 'SLOT_ALLOC_ERR', 'SLOT_BYTES', 'SLOT_DIV', 'SLOT_FMT_B', 'SLOT_FREE', 'SLOT_MEMCMP', 'SLOT_ONCE', 'TOKEN_SEARCH', 'UMAP_SEARCH', 'USER_SEARCH')
         self.image = image
-        machine = Machine(image, patches)
+        machine = UserMachine(image, patches)
         self.machine = machine
         machine.real = frozenset(REAL)
         for slot, hook in ((SLOT_ALLOC, self.on_alloc), (SLOT_FREE, self.on_free), (SLOT_ALLOC_ERR, self.on_alloc_error),

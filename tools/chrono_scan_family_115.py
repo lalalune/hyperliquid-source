@@ -457,8 +457,8 @@ SPEC_MUTANTS = (
 _DECODE = cpu.decode
 
 
-def _decode_psadbw(read, va):
-    """Decode PSADBW 66 0F F6, which the shared decoder lacks.
+def _decode_psadbw(read, va, opcode=0xF6, op="psadbw"):
+    """Decode PSADBW 66 0F F6 / PMAXSB 66 0F 38 3C, which the shared decoder lacks.
 
     Only the 66h (xmm) form is modelled; the unprefixed MMX form and
     F2/F3-prefixed bytes are left to the shared decoder, which fails
@@ -475,9 +475,14 @@ def _decode_psadbw(read, va):
     if 0x40 <= window[pos] <= 0x4F:
         rex = window[pos]
         pos += 1
-    if window[pos] != 0x0F or window[pos + 1] != 0xF6:
+    if op == "pmaxsb":
+        if window[pos:pos + 3] != b"\x0f\x38\x3c":
+            return None
+        pos += 3
+    elif window[pos] != 0x0F or window[pos + 1] != opcode:
         return None
-    pos += 2
+    else:
+        pos += 2
     modrm = window[pos]
     pos += 1
     mod, reg, rm = modrm >> 6, ((modrm >> 3) & 7) | ((rex & 4) << 1), modrm & 7
@@ -498,7 +503,7 @@ def _decode_psadbw(read, va):
             if sib & 7 == 5 and mod == 0:
                 disp = struct.unpack_from("<i", window, pos)[0]
                 pos += 4
-                return cpu.Insn(va, pos, "psadbw", ("x", reg), ("m", None, index, scale, disp, False), 16)
+                return cpu.Insn(va, pos, op, ("x", reg), ("m", None, index, scale, disp, False), 16)
         elif rm == 5 and mod == 0:
             rip = True
         else:
@@ -513,11 +518,11 @@ def _decode_psadbw(read, va):
         if rip:
             disp = va + pos + disp
         src = ("m", base, index, scale, disp, False)
-    return cpu.Insn(va, pos, "psadbw", ("x", reg), src, 16)
+    return cpu.Insn(va, pos, op, ("x", reg), src, 16)
 
 
 def decode_with_psadbw(read, va):
-    row = _decode_psadbw(read, va)
+    row = _decode_psadbw(read, va) or _decode_psadbw(read, va, 0x3C, "pmaxsb")
     return row if row is not None else _DECODE(read, va)
 
 
@@ -529,6 +534,19 @@ class Machine(cpu.Machine):
 
     def step(self, row):
         _require_fields('cpu')
+        if row.op == "pmaxsb":
+            # Signed packed byte maximum; EFLAGS untouched and an
+            # unaligned m128 source is allowed, as on the real CPU.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            result = 0
+            for lane in range(16):
+                shift = 8 * lane
+                a, b = (left >> shift) & 0xFF, (right >> shift) & 0xFF
+                a -= 256 if a & 0x80 else 0
+                b -= 256 if b & 0x80 else 0
+                result |= (max(a, b) & 0xFF) << shift
+            self.xmm[row.a[1]] = result
+            return row.next
         if row.op == "psadbw":
             # Sum of absolute differences of the unsigned bytes in each
             # 64-bit half into the low word of that half, all other bits
