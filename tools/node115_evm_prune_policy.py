@@ -204,7 +204,7 @@ class Image:
         _require_fields(self, 'secs', 'data')
         if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
             raise ValueError('invalid virtual address or size')
-        matches = [s for s in self.secs if s['type'] != 8 and s['flags'] & 2
+        matches = [s for s in self.secs if s['type'] != 8 and s.get('flags', 2) & 2
                    and (not executable or s['flags'] & 4)
                    and s['address'] <= va and va + size <= s['address'] + s['size']]
         if len(matches) != 1:

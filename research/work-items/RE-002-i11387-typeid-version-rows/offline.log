@@ -1,5 +1,6 @@
 hash module equal to typeid.py on plain types: True
-calibration types with arguments and repr equal to rustc 1.95.0: True
+calibration types with arguments, lifetimes and repr equal to rustc 1.95.0: True
+path dependencies equal to cargo 1.95.0: True
 chrono::format::ParseError metadata=8272f26f9c46ee74 typeid=78bbe174675dbde90898d8a72a684777 type_id_functions=1 first=0x14c5a00 equal=True
 lz4_flex::block::DecompressError metadata=b8becfde7a92c9d6 typeid=34f23469f1a226407bc36afcc088e067 type_id_functions=1 first=0x4775330 equal=True
 hex::error::FromHexError metadata=a7324ceb200ad7f2 typeid=e6955ca6f997b4c3cb00179268f49e2b type_id_functions=1 first=0x4234690 equal=True
@@ -15,8 +16,11 @@ anyhow::error::ErrorImpl<secp256k1::Error> metadata=4476ca55770fb53a typeid=5928
 anyhow::error::ErrorImpl<http::error::Error> metadata=4476ca55770fb53a typeid=61ceb25c1a170d2faa3ca558f5bd1358 type_id_functions=2 first=0x16cff30 equal=True
 anyhow::error::ErrorImpl<shlex::QuoteError> metadata=4476ca55770fb53a typeid=b4445c2462e9fd1b7ef12385ec424312 type_id_functions=1 first=0x14c5ad0 equal=True
 anyhow::error::ErrorImpl<rustc_hex::FromHexError> metadata=4476ca55770fb53a typeid=b808840930e458a4e6b14b11d7eac22a type_id_functions=1 first=0x14c59e0 equal=True
-version control: 109 units changed one at a time, wrong outcomes=0
-feature control: 109 units changed one at a time, wrong outcomes=0
-29 constants, 109 units, units without a constant=0
-z_vendor directories with a proven build: 31 of 131, record equal=True
+jsonrpsee_types::error::ErrorObject metadata=820af0f99e5da5b0 typeid=67ca9ee6b1fdc2c5df25dc7b1896b99d type_id_functions=2 first=0x16bb5d0 equal=True
+serde_path_to_error::Error<serde_json::error::Error> metadata=be6905caaf159db6 typeid=3375c13e8cedeebe0f6cabf1faefce81 type_id_functions=1 first=0x2cac740 equal=True
+hyper_tls::client::ForceHttpsButUriNotHttps metadata=eab94c3e9b36de6b typeid=95a727f1d3d72f57e8275279f5bf1507 type_id_functions=3 first=0x15e0e50 equal=True
+version control: 181 units changed one at a time, wrong outcomes=0
+feature control: 181 units changed one at a time, wrong outcomes=0
+41 constants, 181 units, units without a constant=0
+z_vendor directories with a proven build: 58 of 131, record equal=True
 PASS

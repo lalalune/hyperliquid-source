@@ -1,0 +1,21 @@
+1 harnesses built twice, registry-free, empty CARGO_HOME: records identical
+rebuilt records equal records.json
+4 transport windows, 12667 code bytes: range, CFA program, CIE, personality, LSDA, type entries and .eh_frame_hdr entry equal #115
+54 relocated direct calls and jumps: every #115 destination is an FDE start or a PLT entry
+control rejected: CFA program bit (0x2b7a290: cfa differs)
+control rejected: CIE bit (0x2b7a290: cie differs)
+control rejected: LSDA call-site bit (0x2b7a290: lsda differs)
+control rejected: LSDA header bit (0x2b7a290: lsda differs)
+control rejected: code bit (0x2b7a290: code outside relocation fields)
+control rejected: range (0x2b7a290: range)
+control rejected: personality (0x2b7a290: personality)
+control rejected: four DW_CFA_nop more (0x2b7a290: cfa differs)
+control rejected: branch field (0x2b7a290+0xc8: not a direct call or jump in #115)
+control rejected: .eh_frame_hdr entry bit (0x2b7a290: .eh_frame_hdr entry)
+rebuilt Locations equal locations.tsv
+56 operands name 30 lz4_flex Locations: path, line and column equal #115
+control rejected: Location field (locations.tsv: differs from #115)
+control rejected: Location address (locations.tsv: differs from #115)
+control rejected: Location line of 0.14.0 (locations.tsv: differs from #115)
+control rejected: Location column (locations.tsv: differs from #115)
+control rejected: Location row missing (locations.tsv: differs from #115)

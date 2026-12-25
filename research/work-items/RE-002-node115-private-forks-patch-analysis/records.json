@@ -191,7 +191,7 @@
       "vectorization": "loop and SLP enabled (rustc defaults)",
       "llvm_inliner_options": "LLVM defaults (no global/final-crate/instantiating-crate threshold overrides)",
       "lld_icf": "none (default); --icf=all and addrsig+--icf=safe excluded; --icf=safe without -addrsig is byte-identical",
-      "symbol-mangling-version": "unresolved (legacy vs v0 indistinguishable in stripped #115)",
+      "symbol-mangling-version": "legacy (inferred: RE-002-i11391-rustflags-pairs)",
       "native_cc_flags": "Ubuntu 24.04 GCC 13.3.0 cc-rs release defaults (-O3 -ffunction-sections -fdata-sections -fPIC -m64 -fomit-frame-pointer -fcf-protection=full -fstack-protector-strong -D_FORTIFY_SOURCE=3; C++ -fexceptions -frtti -DNDEBUG=1 -std=c++17 RocksDB / -std=c++11 Snappy; RE-002-i11391-native-cc-flag-pairs)"
     },
     "unified_workspace": "src/hl-node/Cargo.toml",

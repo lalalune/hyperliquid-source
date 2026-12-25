@@ -217,7 +217,10 @@ def prologue(img, start):
 
 
 def modrm(b, va):
-    """REX.W 89/8b/8d with rm = rsp+disp (SIB 0x24), rip+disp32, rsi/rdi+disp8, or register."""
+    """REX.W 89/8b/8d with rm = rsp+disp (SIB 0x24), rip+disp32, rsi/rdi+disp8, or register.
+
+    disp8 fields are sign-extended (mod=1), never zero-extended.
+    """
     if len(b) < 3 or b[0] != 0x48 or b[1] not in (0x89, 0x8b, 0x8d):
         return None
     m = b[2]
@@ -229,9 +232,9 @@ def modrm(b, va):
     elif mod == 0 and rm == 4 and b[3] == 0x24:
         n, mem = 4, ('stack', 0)
     elif mod == 1 and rm == 4 and b[3] == 0x24:
-        n, mem = 5, ('stack', b[4])
+        n, mem = 5, ('stack', struct.unpack_from('<b', b, 4)[0])
     elif mod == 1 and R64[rm] in ('rsi', 'rdi'):
-        n, mem = 4, ('reg', R64[rm], b[3])
+        n, mem = 4, ('reg', R64[rm], struct.unpack_from('<b', b, 3)[0])
     else:
         return None
     if b[1] == 0x8d and mem[0] != 'reg':
@@ -256,16 +259,16 @@ def step(b, va):
     if b[:4] == b'\x48\xc7\x04\x24':
         return 8, ('slotimm', 0, i32(4))
     if b[:4] == b'\x48\xc7\x44\x24':
-        return 9, ('slotimm', b[4], i32(5))
+        return 9, ('slotimm', struct.unpack_from('<b', b, 4)[0], i32(5))
     if b[:3] in (b'\x48\x83\xc6', b'\x48\x83\xc7'):
-        return 4, ('add', 'rsi' if b[2] == 0xc6 else 'rdi', b[3])
+        return 4, ('add', 'rsi' if b[2] == 0xc6 else 'rdi', struct.unpack_from('<b', b, 3)[0])
     if b[:1] in (b'\xb9', b'\xba'):
-        return 5, ('set', 'rcx' if b[0] == 0xb9 else 'rdx', ('imm', i32(1)))
+        return 5, ('set', 'rcx' if b[0] == 0xb9 else 'rdx', ('imm', i32(1) & 0xffffffff))
     for pre, width in NARROW_LOADS:
         k = len(pre)
         if b[:k] == pre and len(b) > k + 1 and b[k] in (0x76, 0x7f):
             reg = 'rsi' if b[k] == 0x76 else 'rdi'
-            return k + 2, ('load', reg, width, b[k + 1], reg)
+            return k + 2, ('load', reg, width, struct.unpack_from('<b', b, k + 1)[0], reg)
     if b[:1] == b'\xe8':
         return 5, ('call', va + 5 + i32(1))
     if b[:1] == b'\xe9':
@@ -273,7 +276,7 @@ def step(b, va):
     if b[:1] == b'\xeb':
         return 2, ('jmp', va + 2 + struct.unpack_from('<b', b, 1)[0])
     if b[:3] == b'\x48\x83\xc4':
-        return 4, ('frame', b[3])
+        return 4, ('frame', struct.unpack_from('<b', b, 3)[0])
     if b[:1] == b'\x5b':
         return 1, ('pop',)
     if b[:1] == b'\xc3':

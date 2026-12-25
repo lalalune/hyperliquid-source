@@ -14,6 +14,7 @@ import capstone
 sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 from elf_index import sections
+from packet_files import unchanged
 
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
@@ -184,15 +185,5 @@ files[index] = encode(db)
 for file, data in files.items():
     if emit:
         file.write_bytes(data)
-    elif file == shard:
-        live_doc = json.loads(file.read_bytes())
-        exp_doc = json.loads(data)
-        check(live_doc.get("schema_version") == exp_doc.get("schema_version") and len(live_doc["windows"]) == len(exp_doc["windows"]), file)
-        for live, exp in zip(live_doc["windows"], exp_doc["windows"]):
-            orig = live
-            while isinstance(orig.get("prior_candidate"), dict) and evidence.parent.name not in str(orig.get("evidence", "")):
-                orig = orig["prior_candidate"]
-            check((live["id"], live["start"], live["end"], live["target_body_sha256"]) == (exp["id"], exp["start"], exp["end"], exp["target_body_sha256"]), file)
-            check(orig == exp, file)
     else:
-        check(file.read_bytes() == data, file)
+        check(unchanged(file, data), file)

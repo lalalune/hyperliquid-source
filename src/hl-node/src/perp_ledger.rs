@@ -33,6 +33,7 @@ use node115_orderbook::{Book, Books, OrderRecord, would_cross};
 use node115_orderbook::matching::CancelError;
 use vaults::deposit::PROTECTED_VAULT_SET_B;
 
+use crate::global_prices::PriceLedger;
 use crate::ledgers::{put, take};
 use crate::leverage::Choice;
 use crate::trades::{Live, Trading, Venue, main_dex};
@@ -122,6 +123,10 @@ pub struct PerpLedger {
     pub trading: Option<Trading>,
     /// Stored in a section of its own.
     pub oi_caps: OiCaps,
+    /// Stored in a section of its own.
+    pub prices: PriceLedger,
+    /// Halted markets, `+0x4c8` of the main DEX. Stored in a section of its own.
+    pub halted: BTreeSet<u64>,
 }
 
 type MarketRow = ((String, u8), (u32, (u64, u64)));
@@ -191,6 +196,20 @@ impl PerpLedger {
         Ok(out)
     }
 
+    pub(crate) fn encode_halted(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        put(&mut out, self.halted.iter().copied().collect::<Vec<_>>());
+        out
+    }
+
+    pub(crate) fn decode_halted(&mut self, input: &mut &[u8]) -> Result<(), String> {
+        self.halted = take::<Vec<u64>>(input)?.into_iter().collect();
+        if self.halted.last().is_some_and(|&asset| asset >= self.markets.len() as u64) {
+            return Err("a halt of an unknown market".into());
+        }
+        Ok(())
+    }
+
     pub(crate) fn encode_leverages(&self) -> Vec<u8> {
         let mut out = Vec::new();
         let row = |(key, c): (&_, &Choice)| (*key, (c.is_cross, (c.leverage, c.margin_table)));
@@ -249,6 +268,7 @@ impl PerpLedger {
         }
         house.margin.trade_tiers = self.margin_tables.clone();
         house.order_caps.at_cap = self.oi_caps.markets.iter().copied().map(PerpAsset).collect();
+        house.halted_perps = self.halted.iter().copied().map(PerpAsset).collect();
         house.margin.leverage_index = std::mem::take(&mut self.margin);
         for (user, balance) in &self.balances {
             house.funding.accounts.entry(*user).or_default().cross_balance = *balance;
@@ -261,6 +281,7 @@ impl PerpLedger {
         // #115 divides by it also for a position of size 0, whose result it
         // does not change. `load` sets the one for other positions.
         house.margin.max_cross_leverage = u8::MAX;
+        let prices = self.prices.load(&mut house);
         let live = match &self.trading {
             Some(trading) => trading.load(&mut ex, &mut house)?,
             None => Live::default(),
@@ -276,14 +297,14 @@ impl PerpLedger {
         ex.placement_counters = self.counters;
         ex.open_orders.counts = std::mem::take(&mut self.open_orders);
 
-        let mut venue = Venue { ex, live };
+        let mut venue = Venue { ex, live, prices };
         let result = operation(&mut venue, self, books);
         let store_result = if result.is_ok() {
             self.trading.as_mut().map_or(Ok(()), |trading| trading.store(&mut venue))
         } else {
             Ok(())
         };
-        let mut ex = venue.ex;
+        let Venue { mut ex, prices, .. } = venue;
 
         for index in 0..self.markets.len() as u64 {
             if let Some(book) = ex.perp_books.get_mut(&PerpAsset(index)) {
@@ -299,7 +320,13 @@ impl PerpLedger {
         self.next_order_id = ex.next_order_id;
         self.counters = ex.placement_counters;
         let house = &mut ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?.clearinghouse;
+        for (index, market) in (0..).zip(&mut self.markets).filter(|_| !prices.history.is_empty()) {
+            market.oracle_px = house.order_caps.reference_prices[&PerpAsset(index)];
+            market.mark_px = house.oracle_prices[index as usize] as u64;
+        }
+        self.prices.store(house, prices);
         self.oi_caps.markets = house.order_caps.at_cap.iter().map(|asset| asset.0).collect();
+        self.halted = house.halted_perps.iter().map(|asset| asset.0).collect();
         self.balances =
             house.funding.accounts.iter().map(|(user, a)| (*user, a.cross_balance)).collect();
         for (user, account) in &house.funding.accounts {
@@ -323,6 +350,11 @@ impl PerpLedger {
     /// Margin held by the resting orders of `user`, in units of 10^-6 USD.
     pub fn reserved_margin(&self, user: &Address) -> u64 {
         self.margin.get(user).map_or(0, |state| state.aggregate)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn order_margin(&mut self) -> &mut Users {
+        &mut self.margin
     }
 
     #[cfg(test)]
@@ -539,6 +571,10 @@ pub(crate) fn cancel(
 
 #[cfg(test)]
 impl PerpLedger {
+    pub(crate) fn open_orders(&self) -> &BTreeMap<Address, u64> {
+        &self.open_orders
+    }
+
     pub(crate) fn open_orders_mut(&mut self) -> &mut BTreeMap<Address, u64> {
         &mut self.open_orders
     }
@@ -576,10 +612,12 @@ impl PerpLedger {
             ]
             .into(),
             trading: Some(Trading::sample()),
+            halted: [0].into(),
             oi_caps: OiCaps {
                 markets: [0].into(),
                 cancel_guard: BucketGuard { bucket_millis: 104, last_bucket: 105 },
             },
+            prices: PriceLedger::sample(),
         }
     }
 }
@@ -621,6 +659,7 @@ mod tests {
         perps.margin_tables = [(50, vec![TradeTier { margin, cap: None }])].into();
         perps.balances = [(USER, 1_500_000)].into();
         (perps.open_orders, perps.margin, perps.leverages) = Default::default();
+        perps.halted.clear();
         perps.trading = None;
         perps
     }

@@ -19,6 +19,9 @@ def load_census():
     spec.loader.exec_module(module)
     return module
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from replaced_rows import unfilled  # noqa: E402
+
 
 class FeesDayRatesTest(unittest.TestCase):
     def test_replay(self):
@@ -29,7 +32,7 @@ class FeesDayRatesTest(unittest.TestCase):
 
     def test_registry_entry(self):
         shard = json.loads((ROOT / "research/byte-windows/fp-fees.json").read_text())
-        hits = [w for w in shard["windows"] if w["start"] == 0x5497eb0]
+        hits = [unfilled(w) for w in shard["windows"] if w["start"] == 0x5497eb0]
         self.assertEqual(len(hits), 1)
         w = hits[0]
         self.assertEqual(w["id"], "node115-fees-day-rates-5497eb0")

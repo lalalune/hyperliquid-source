@@ -1,0 +1,49 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5,
+   "flags": [
+    "--cfg",
+    "a6",
+    "--cfg",
+    "a9",
+    "--cfg",
+    "c4",
+    "--cfg",
+    "c6",
+    "--cfg",
+    "g1",
+    "--cfg",
+    "q6"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Collector of tree rows with 32-byte keys and 88-byte values",
+  "issues": "#3906, #11390",
+  "notes": "One more instance of the `Vec::from_iter` family of RE-001-node115-ring-row-collectors and RE-001-node115-consuming-tree-pads (alloc of rustc 1.95.0): `btree_map::IntoIter` into a vector.\n\nObserved in the node code\n\n- 0x234cae0 walks a tree with 32-byte keys at +0 and 88-byte values at +0x168. Rows are 0x78 bytes. The walk ends early when the word at +0x10 of a value is 1 << 63.\n- A value has two plain words, then the 72-byte owner that 0x2438380 releases (the same cleanup as in 0x235c990, where the values are the owner alone).\n- Callers: 0x2dcc970 (removal from a ring-or-tree map that goes back to a ring), 0x2e157c0 (two sites), 0x2e1a120.\n- The landing pad for a failed first allocation holds the rest of the walk inline; the other two pads call 0x2481e80.\n\nInferred: all names and field types; they are stand-ins with the size, the free tag and the kind of cleanup that the code shows. The owner has an `inline(never)` destructor that may unwind in place of 0x2438380.\n\nBuild devices: the harness is that of RE-001-node115-ring-row-collectors with this value type; 5 units; its extra users of the same iterators and maps, filler functions behind the `--cfg` names in cases.json, its other row types, and the global allocator in a crate of its own. They say nothing about the node's own calls."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj20_NtNtCs[0-9A-Za-z]+_13ring_row_pads6digest3ValE10dying_nextB1h_(\\.llvm\\.\\d+)?$": "0x244ba90",
+  "^_RNvXs_NtCs[0-9A-Za-z]+_13ring_row_pads6digestNtB4_5OwnerNtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4drop(\\.llvm\\.\\d+)?$": "0x2438380",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_13ring_row_pads(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj20_NtNtCs[0-9A-Za-z]+_13ring_row_pads6digest3ValENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1h_(\\.llvm\\.\\d+)?$": "0x2481e80",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtBP_8IntoIterpppENtNtNtB4_3ops4drop4Drop4drop9DropGuardAhj20_NtNtCs[0-9A-Za-z]+_13ring_row_pads6digest3ValNtNtBV_5alloc6GlobalEEB2H_(\\.llvm\\.\\d+)?$": "0x24352b0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTAhj20_NtNtCs[0-9A-Za-z]+_13ring_row_pads6digest3ValEEEB1o_(\\.llvm\\.\\d+)?$": "0x2303cb0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x234cae0",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTAhj20_NtNtCs[0-9A-Za-z]+_13ring_row_pads6digest3ValEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterBV_B11_EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<([u8; 32], ring_row_pads::digest::Val)> as alloc::vec::spec_from_iter::SpecFromIter<([u8; 32], ring_row_pads::digest::Val), alloc::collections::btree::ma [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

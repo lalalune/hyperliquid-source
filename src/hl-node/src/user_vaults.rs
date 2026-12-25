@@ -9,8 +9,10 @@
 //! The leader trades for a vault through `vaultAddress` (`vault_address.rs`). A
 //! withdrawal may then cancel its orders and close a part of its positions
 //! (`RE-010-i3925-vaults-trading-whole-calls` and, for isolated positions,
-//! `RE-010-i3925-vaults-isolated-whole-calls`). A vault action on a vault with
-//! linked orders refuses the block. No vault is the parent of another one.
+//! `RE-010-i3925-vaults-isolated-whole-calls`). The children of a cancelled order
+//! go with it (`RE-010-i3925-vaults-linked-whole-calls`). A withdrawal that would
+//! cancel an order linked to a stored trigger order refuses the block. No vault is
+//! the parent of another one.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -32,6 +34,7 @@ use global_constants::ChainName;
 use l1_shared::chain_ext::ChainKind;
 use node115_assets::qtys::NoopOverflowSink;
 use node115_assets::{PerpAsset, Px, Side};
+use node115_orderbook::Book;
 use node115_orderbook::slab::OrderRecord;
 use node115_quantity_source::Context;
 use vaults::address::{CreateVaultRequest, caller_address};
@@ -60,7 +63,7 @@ const TAG_AMOUNT: u16 = 0x154;
 
 #[derive(Debug, Default)]
 pub struct Vaults {
-    rows: BTreeMap<Address, Vault>,
+    pub(crate) rows: BTreeMap<Address, Vault>,
     /// Time of the last `vaultTransfer` of anyone, at +0x42a0.
     last_transfer: Option<Moment>,
 }
@@ -112,6 +115,21 @@ struct VaultBook<'a> {
     stop: Option<String>,
 }
 
+/// Whether the cancel of an order finds every link of it and of its children in
+/// the book. Trigger orders are kept without their links. Children in a circle
+/// are not followed.
+fn links_are_known(book: &Book, oid: u64) -> bool {
+    let (mut pending, mut seen) = (vec![oid], BTreeSet::new());
+    while let Some(oid) = pending.pop() {
+        let Some(order) = book.get_order(oid) else { return false };
+        if !seen.insert(oid) || perp_ledger::links_leave_the_book(book, order) {
+            return false;
+        }
+        pending.extend(&order.child_oids);
+    }
+    true
+}
+
 impl VaultBook<'_> {
     fn reload(&mut self, ledger: &mut Context) -> Result<(), String> {
         *ledger = usd::perp_side(main_dex(&mut self.venue.ex)?, self.who)?;
@@ -120,6 +138,15 @@ impl VaultBook<'_> {
 
     fn try_cancel(&mut self, order: RestingOrder, ledger: &mut Context) -> Result<u8, String> {
         let asset = PerpAsset(order.asset);
+        match self.venue.ex.perp_books.get(&asset) {
+            Some(book) if book.get_order(order.id).is_some() => {
+                if !links_are_known(book, order.id) {
+                    return Err("cancelling an order of a vault with these links is not implemented".into());
+                }
+            }
+            // It went with its parent.
+            _ => return Ok(0),
+        }
         let cancelled = self.venue.ex.cancel_perp_order(asset, &self.vault, order.id, &mut NoopOverflowSink, |_| {});
         let cancelled = cancelled.map_err(|error| format!("an order of a vault: {error:?}"))?;
         self.reload(ledger)?;
@@ -140,7 +167,7 @@ impl VaultBook<'_> {
             client_id: None,
         };
         let request = PlacementRequest { index: 0, user: self.vault, order: &order, builder: None, bid: 0 };
-        let Venue { ex, live } = &mut *self.venue;
+        let Venue { ex, live, .. } = &mut *self.venue;
         let next_id = ex.next_order_id;
         if let Err(error) = perp_ledger::execute(ex, live, &request, inputs)? {
             // Without a tag, state is missing.
@@ -168,7 +195,9 @@ impl WithdrawalBook for VaultBook<'_> {
             id: order.oid,
             sell: order.side == Side::Ask,
         };
-        books.open_orders_for_user(&user).into_iter().map(row).collect()
+        let open = books.open_orders_for_user(&user).into_iter();
+        // `0x22bb4d1` leaves reduce-only orders out. They hold no margin.
+        open.filter(|(_, order)| !order.reduce_only).map(row).collect()
     }
 
     fn cancel(&mut self, _: Address, order: RestingOrder, _: u8, ledger: &mut Context) -> u8 {
@@ -290,10 +319,6 @@ impl Vaults {
             who.insert(routes.remainder);
         }
         let who: Vec<_> = who.into_iter().collect();
-        let orders = venue.ex.perp_books.open_orders_for_user(&vault);
-        if orders.iter().any(|(_, o)| o.parent_oid.is_some() || o.peer_oid.is_some() || !o.child_oids.is_empty()) {
-            return Err("a vault with linked orders is not implemented".into());
-        }
 
         let now = moment(now_ms).ok_or("block time out of range")?;
         let state = TradingState {
@@ -495,6 +520,10 @@ impl Vaults {
         out
     }
 
+    pub(crate) fn insert_row(&mut self, vault: Vault) {
+        self.rows.insert(vault.address, vault);
+    }
+
     pub(crate) fn insert(&mut self, address: Address, leader: Address, name: &str, closed: bool) {
         let row = Vault { address, leader, name: name.into(), closed, allow_deposits: true, ..Default::default() };
         self.rows.insert(address, row);
@@ -557,6 +586,7 @@ mod tests {
         let mut venue = Venue {
             ex: Exchange::new(),
             live: Live::default(),
+            prices: Default::default(),
         };
         venue
             .ex

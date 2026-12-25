@@ -204,16 +204,14 @@ def decode(image, va):
         to_reg = op in (0x03, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d, 0x63)
         if op == 0x88:
             kw['size'] = 1
-        if op == 0x63:
-            if not w:
-                raise Reject('movsxd without REX.W at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81):
         reg, rm, sub = modrm()
         names = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
         if sub not in names:
             raise Reject('unsupported group-1 form at 0x%x' % va)
-        v = sx(imm(1), 8) if op == 0x83 else sx(imm(4), 32)
+        # 81 /n takes an imm16 under a 66 prefix (no REX.W), an imm32 otherwise.
+        v = sx(imm(1), 8) if op == 0x83 else sx(imm(2), 16) if size == 2 else sx(imm(4), 32)
         kw.update(op=names[sub], rm=rm, imm=v, ext='imm')
     elif not two and op in (0x05, 0x0d, 0x25, 0x2d, 0x35, 0x3d):
         names = {0x05: 'add', 0x0d: 'or', 0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp'}
@@ -278,9 +276,9 @@ def decode(image, va):
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
     elif not two and 0x50 <= op <= 0x57:
-        kw.update(op='push', reg=(op - 0x50) | (rex_b << 3))
+        kw.update(op='push', size=2 if (opsize16 and not w) else 8, reg=(op - 0x50) | (rex_b << 3))
     elif not two and 0x58 <= op <= 0x5f:
-        kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3))
+        kw.update(op='pop', size=2 if (opsize16 and not w) else 8, reg=(op - 0x58) | (rex_b << 3))
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -401,7 +399,10 @@ class Machine:
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
-                self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                if size == 8:
+                    self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                else:
+                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
@@ -433,11 +434,16 @@ class Machine:
             elif op == 'jmpind':
                 nxt = self.get(ins.rm, 8)
             elif op == 'push':
-                self.regs[4] -= 8
-                self.store(self.regs[4], self.regs[ins.reg], 8)
+                value = self.regs[ins.reg]
+                self.regs[4] -= size
+                self.store(self.regs[4], value, size)
             elif op == 'pop':
-                self.regs[ins.reg] = self.load(self.regs[4], 8)
-                self.regs[4] += 8
+                value = self.load(self.regs[4], size)
+                if ins.reg == 4:
+                    self.regs[4] = value if size == 8 else (self.regs[4] & ~0xffff) | value
+                else:
+                    self.put(('reg', ins.reg), value, size)
+                    self.regs[4] += size
             elif op == 'call':
                 if ins.target not in self.stubs:
                     raise Reject('call to unmodelled target 0x%x at 0x%x' % (ins.target, pc))

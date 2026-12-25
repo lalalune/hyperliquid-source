@@ -9,6 +9,7 @@ use action_dispatch::outcome::{Outcome, Question, State, VoteStep};
 use action_dispatch::selection::DispatchError;
 use action_wire::user::nested::outcome::{self as wire, OutcomeOperation};
 
+use super::registration::{Counters, Spot, register};
 use crate::ledgers::{put, take};
 
 type Pair<'a> = (&'a str, &'a str);
@@ -124,27 +125,62 @@ pub(super) fn key(operation: OutcomeOperation<'_>) -> Option<OutcomeKey> {
 /// not have the venues of their deployers, so [`Self::new`] takes no
 /// [`State`].
 #[derive(Debug)]
-pub struct Outcomes(State);
+pub struct Outcomes {
+    state: State,
+    /// Without them, a decided vote for new outcomes refuses the block. The
+    /// other parts of a registration are in the spot ledgers.
+    counters: Option<Counters>,
+}
+
+/// The JSON row. A file from before the counters ends without them.
+#[derive(serde::Deserialize)]
+struct Row(bool, BTreeMap<u64, Outcome>, BTreeMap<u64, Question>, Vec<TemplateKey>, #[serde(default)] Option<[u64; 7]>);
 
 impl Outcomes {
     pub fn new(paused: bool, outcomes: BTreeMap<u64, Outcome>, questions: BTreeMap<u64, Question>, templates: Vec<TemplateKey>) -> Self {
         let templates = templates.into_iter().map(|template| (template.id.clone(), template)).collect();
-        Self(State { paused, outcomes, questions, templates, ..Default::default() })
+        // `+0x120`: an open question has its fallback and those that are left.
+        let with = |(&id, question): (&u64, &Question)| -> Vec<(u64, u64)> {
+            question.remaining.iter().chain([&question.fallback]).map(|&outcome| (outcome, id)).collect()
+        };
+        let associations = questions.iter().flat_map(with).filter(|(outcome, _)| outcomes.contains_key(outcome)).collect();
+        Self { state: State { paused, outcomes, questions, associations, templates, ..Default::default() }, counters: None }
+    }
+
+    pub fn with_counters(self, counters: Counters) -> Self {
+        Self { counters: Some(counters), ..self }
+    }
+
+    pub fn counters(&self) -> Option<Counters> {
+        self.counters
+    }
+
+    /// `0x2be5ebb`, in the begin-block work of the first block of a day.
+    pub(crate) fn new_day(&mut self) {
+        if let Some(counters) = &mut self.counters {
+            counters.outcomes_today = 0;
+        }
     }
 
     pub fn description(&self, outcome: u64) -> Option<&[u8]> {
-        self.0.outcomes.get(&outcome).map(|outcome| &outcome.description[..])
+        self.state.outcomes.get(&outcome).map(|outcome| &outcome.description[..])
     }
 
     pub fn templates(&self) -> impl Iterator<Item = &TemplateKey> {
-        self.0.templates.values()
+        self.state.templates.values()
     }
 
     /// `0x2c59960`. `Err` is where hl-node cannot follow #115.
-    pub(super) fn apply(&mut self, vote: &OutcomeKey) -> Result<Result<(), u16>, String> {
-        match (vote, self.0.apply_vote(vote)) {
-            (_, Ok(VoteStep::Applied)) => Ok(Ok(())),
-            (_, Ok(VoteStep::Register)) => Err("a decided vote on new outcome tokens is not implemented".into()),
+    pub(super) fn apply(&mut self, vote: &OutcomeKey, spot: Result<Spot<'_>, String>) -> Result<Result<(), u16>, String> {
+        let result = match self.state.apply_vote(vote) {
+            Ok(VoteStep::Register) => {
+                let counters = self.counters.as_mut().ok_or("the counters of the outcomes are not known")?;
+                register(&mut self.state, counters, &mut spot?, vote)?.map(|()| VoteStep::Applied)
+            }
+            result => result,
+        };
+        match (vote, result) {
+            (_, Ok(VoteStep::Applied | VoteStep::Register)) => Ok(Ok(())),
             (_, Ok(VoteStep::NotModelled)) => Err("a decided outcome vote is not implemented".into()),
             // It is refused here for a venue that is not there.
             (OutcomeKey::SetSubDeployers(_), Err(DispatchError::Rejected(0xef))) => Err("the outcome venues are not known".into()),
@@ -161,10 +197,25 @@ impl Outcomes {
     pub(crate) fn encode(outcomes: Option<&Self>) -> Vec<u8> {
         let mut out = Vec::new();
         put(&mut out, outcomes.is_some());
-        if let Some(Self(state)) = outcomes {
+        if let Some(Self { state, counters }) = outcomes {
             let templates: Vec<_> = state.templates.values().collect();
             let rows = (state.paused, &state.outcomes, &state.questions, templates);
-            put(&mut out, serde_json::to_vec(&rows).expect("outcomes encode to memory"));
+            let bytes = match counters {
+                None => serde_json::to_vec(&rows),
+                Some(c) => {
+                    let words = [
+                        c.next_outcome,
+                        c.next_question,
+                        c.outcomes_today,
+                        c.daily_limit,
+                        c.outcome_limit,
+                        c.question_limit,
+                        c.first_free_token,
+                    ];
+                    serde_json::to_vec(&(rows.0, rows.1, rows.2, rows.3, words))
+                }
+            };
+            put(&mut out, bytes.expect("outcomes encode to memory"));
         }
         out
     }
@@ -173,9 +224,43 @@ impl Outcomes {
         if !take::<bool>(input)? {
             return Ok(None);
         }
-        let (paused, outcomes, questions, templates) =
+        let Row(paused, outcomes, questions, templates, words) =
             serde_json::from_slice(&take::<Vec<u8>>(input)?).map_err(|error| error.to_string())?;
-        Ok(Some(Self::new(paused, outcomes, questions, templates)))
+        let counters = words.map(
+            |[next_outcome, next_question, outcomes_today, daily_limit, outcome_limit, question_limit, first_free_token]| Counters {
+                next_outcome,
+                next_question,
+                outcomes_today,
+                daily_limit,
+                outcome_limit,
+                question_limit,
+                first_free_token,
+            },
+        );
+        Ok(Some(Self { counters, ..Self::new(paused, outcomes, questions, templates) }))
+    }
+
+    /// In the form of RE-010-node115-outcome-registration-ledger.
+    #[cfg(test)]
+    pub fn rows(&self) -> serde_json::Value {
+        use serde_json::json;
+        let text = |bytes: &[u8]| String::from_utf8(bytes.to_vec()).unwrap();
+        let State { paused, outcomes, questions, associations, .. } = &self.state;
+        let outcome = |(id, row): (&u64, &Outcome)| {
+            let sides = row.sides.each_ref().map(|side| text(side));
+            let (name, description) = (text(&row.name), text(&row.description));
+            json!([id, {"name": name, "description": description, "sides": sides, "tokens": row.tokens, "scale": row.fee_scale}])
+        };
+        let question = |(id, row): (&u64, &Question)| {
+            let (name, description) = (text(&row.name), text(&row.description));
+            json!([id, {"name": name, "description": description, "fallback": row.fallback, "named": row.remaining}])
+        };
+        json!([
+            u8::from(*paused),
+            outcomes.iter().map(outcome).collect::<Vec<_>>(),
+            questions.iter().map(question).collect::<Vec<_>>(),
+            associations.iter().collect::<Vec<_>>(),
+        ])
     }
 
     #[cfg(test)]
@@ -186,6 +271,7 @@ impl Outcomes {
             description: b"text".into(),
             sides: [b"Yes".into(), b"No".into()],
             tokens: [117, 118],
+            fee_scale: 123,
         };
         let question = Question { name: b"q".into(), description: b"d".into(), fallback: 119, remaining: [120, 121].into() };
         let template = |id: &str, role| TemplateKey {
@@ -204,6 +290,15 @@ impl Outcomes {
                 template("three", TemplateRole::QuestionOutcome(text("two"))),
             ],
         )
+        .with_counters(Counters {
+            next_outcome: 125,
+            next_question: 126,
+            outcomes_today: 127,
+            daily_limit: 128,
+            outcome_limit: 129,
+            question_limit: 130,
+            first_free_token: 131,
+        })
     }
 }
 
@@ -237,16 +332,22 @@ mod tests {
         let read = Outcomes::decode(&mut &bytes[..]).unwrap();
         assert_eq!(Outcomes::encode(read.as_ref()), bytes);
         assert_eq!(Outcomes::encode(None), [0]);
+        // A file from before the counters reads as it did.
+        let old = Outcomes { counters: None, ..Outcomes::sample() };
+        let old = Outcomes::encode(Some(&old));
+        let read = Outcomes::decode(&mut &old[..]).unwrap();
+        assert_eq!(read.as_ref().unwrap().counters(), None);
+        assert_eq!(Outcomes::encode(read.as_ref()), old);
         assert!(Outcomes::decode(&mut &bytes[..bytes.len() - 1]).is_err());
     }
 
     #[test]
     fn a_vote_on_what_is_not_kept_is_no_reply() {
         let mut outcomes = Outcomes::new(false, BTreeMap::new(), BTreeMap::new(), vec![]);
-        assert!(outcomes.apply(&OutcomeKey::SetSubDeployers(vec![])).is_err());
+        assert!(outcomes.apply(&OutcomeKey::SetSubDeployers(vec![]), Err(String::new())).is_err());
         let args = OutcomeArgsKey { quote_token: 0, name_and_description: pair(("n", "")), side_names: pair(("a", "b")) };
-        assert!(outcomes.apply(&OutcomeKey::RegisterTokensAndStandaloneOutcome(args)).is_err());
+        assert!(outcomes.apply(&OutcomeKey::RegisterTokensAndStandaloneOutcome(args), Err(String::new())).is_err());
         let change = key(OutcomeOperation::ChangeOutcomeDescription(OutcomeDescription { outcome: 1, description: "" })).unwrap();
-        assert_eq!(outcomes.apply(&change), Ok(Err(0xfc)));
+        assert_eq!(outcomes.apply(&change, Err(String::new())), Ok(Err(0xfc)));
     }
 }

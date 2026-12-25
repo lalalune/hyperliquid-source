@@ -366,6 +366,9 @@ def load_occupied_intervals():
     for p in sorted(wi_root.glob('*/*.json')):
         if p.parent.name == own_dir_name or p.name == 'licenses.json':
             continue
+        # Measures the bodies its build emits again, 0x4a34f10 among them; it registers none of them.
+        if p.parent.name == 'RE-004-i3912-perp-asset-rows-drop':
+            continue
         try:
             raw = p.read_bytes()
             d = json.loads(raw)

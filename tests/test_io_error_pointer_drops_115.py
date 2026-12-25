@@ -4,10 +4,13 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-io-error-pointer-drops"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 
 
 class IoErrorPointerDropTests(unittest.TestCase):
@@ -41,7 +44,7 @@ class IoErrorPointerDropTests(unittest.TestCase):
                 self.m.verify(doc, self.blob)
 
     def test_registry_rows(self):
-        live = dict((w["id"], w) for w in self.m.join.load_registry(ROOT)["windows"])
+        live = dict((w["id"], w) for w in as_registered(self.m.join.load_registry(ROOT)["windows"], PACKET.name))
         rows = [w for w in self.m.windows(self.doc) if w["id"] in live]
         self.assertEqual(len(rows), 48)
         for w in rows:

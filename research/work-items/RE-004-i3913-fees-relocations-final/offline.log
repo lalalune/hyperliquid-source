@@ -1,0 +1,244 @@
+$ python3 research/work-items/RE-004-i3913-fees-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 354,
+ "bytes": 466160,
+ "raw_equal_windows": 323,
+ "raw_equal_bytes": 465755,
+ "fields": 8360,
+ "placed": 8240,
+ "predicted_independently": 674,
+ "read_from_115": 7566,
+ "left_open": {
+  "contradicted": 120
+ },
+ "by_rule": {
+  "got-import": 48,
+  "got-peer-symbol": 40,
+  "got-window-symbol": 323,
+  "jump-table": 68,
+  "plt": 61,
+  "read": 7566,
+  "unique-constant": 128,
+  "window-symbol": 6
+ },
+ "read_fields_also_checked_by": {
+  "body": 19,
+  "constant": 634,
+  "constant of another release": 6,
+  "instance": 2,
+  "nothing else": 6765,
+  "peer": 73,
+  "table": 67
+ },
+ "by_type": {
+  "GOTPCREL": 1792,
+  "GOTTPOFF": 8,
+  "PC32": 2811,
+  "PLT32": 3629
+ },
+ "by_destination": {
+  ".data": 137,
+  ".data.rel.ro": 1175,
+  ".rodata": 1227,
+  "function": 3625,
+  "got function": 1699,
+  "got import": 93,
+  "jump table": 132,
+  "plt": 144,
+  "thread-local": 8
+ },
+ "fields_with_addend_other_than_-4": 128
+}
+open alt-trading-json-1ea1a00 0x1ea1a00+1594: contradicted: #115 has the type name SubBuilder; the source of this body (RE-010-alt-trading-state-json-decoders) calls the type BuilderShare
+open alt-trading-json-1ea1a00 0x1ea1a00+1698: contradicted: #115 has the type name SubBuilder; the source of this body (RE-010-alt-trading-state-json-decoders) calls the type BuilderShare
+open alt-trading-json-1ea1a00 0x1ea1a00+1889: contradicted: #115 has the type name SubBuilder; the source of this body (RE-010-alt-trading-state-json-decoders) calls the type BuilderShare
+open node115-xcopy-22f06c0 0x22f06c0+346: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-rolling-window-twins) has no code there
+open node115-xcopy-22f06c0 0x22f06c0+624: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-rolling-window-twins) has no code there
+open node115-xcopy-276d1d0 0x276d1d0+346: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-rolling-window-twins) has no code there
+open node115-xcopy-276d1d0 0x276d1d0+624: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-rolling-window-twins) has no code there
+open node115-fees-fold-compact-2a8ae60 0x2a8ae60+247: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-fold-compact-2a8ae60 0x2a8ae60+294: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-fold-compact-2a8ae60 0x2a8ae60+491: contradicted: #115 has the Location l1/src/scaled_vlm.rs:16:21; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-fold-compact-2a8ae60 0x2a8ae60+528: contradicted: #115 has the Location l1/src/raw_vlm.rs:17:21; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-fold-extended-2a8b0a0 0x2a8b0a0+247: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-fold-extended-2a8b0a0 0x2a8b0a0+294: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-fold-extended-2a8b0a0 0x2a8b0a0+491: contradicted: #115 has the Location l1/src/scaled_vlm.rs:16:21; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-fold-extended-2a8b0a0 0x2a8b0a0+528: contradicted: #115 has the Location l1/src/raw_vlm.rs:17:21; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-update-triplets-2beafb0 0x2beafb0+1375: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-2beafb0 0x2beafb0+1414: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-2beafb0 0x2beafb0+1516: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-2beafb0 0x2beafb0+1640: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-2beafb0 0x2beafb0+1703: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-2beafb0 0x2beafb0+1730: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-2beafb0 0x2beafb0+2034: contradicted: #115 has the Location l1/src/scaled_vlm.rs:16:21; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-2beafb0 0x2beafb0+3885: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-2beafb0 0x2beafb0+3958: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-rolling-pair-3674670 0x3674670+404: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-rolling-pair) has no code there
+open node115-fees-rolling-pair-3674670 0x3674670+441: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-rolling-pair) has no code there
+open node115-fees-rolling-pair-3674670 0x3674670+865: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-rolling-pair) has no code there
+open node115-fees-rolling-pair-3674670 0x3674670+900: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-rolling-pair) has no code there
+open node115-node115-fees-solvency-leaf-3876290 0x3876290+1319: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:16:1; the source of this body (RE-004-node115-fees-solvency-leaf) has no code there
+open node115-node115-fees-solvency-leaf-3876290 0x3876290+1377: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:16:1; the source of this body (RE-004-node115-fees-solvency-leaf) has no code there
+open node115-node115-fees-solvency-leaf-3876290 0x3876290+1626: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:6:1; the source of this body (RE-004-node115-fees-solvency-leaf) has no code there
+open node115-node115-fees-solvency-leaf-3876290 0x3876290+2233: contradicted: #115 has the Location l1/src/qtys/mod.rs:847:1; the source of this body (RE-004-node115-fees-solvency-leaf) has no code there
+open node115-fees-stake-delta-3c154d0 0x3c154d0+649: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-stake-delta) has no code there
+open node115-fees-referrer-fraction-3c15810 0x3c15810+442: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-stake-delta) has no code there
+open node115-fees-perp-quote-3c15ba0 0x3c15ba0+2557: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:70:1; the source of this body (RE-004-node115-fees-perp-quote-exact) has no code there
+open node115-fees-perp-quote-3c15ba0 0x3c15ba0+2611: contradicted: #115 has the Location l1/src/qtys/mod.rs:833:1; the source of this body (RE-004-node115-fees-perp-quote-exact) has no code there
+open node115-fees-perp-quote-3c15ba0 0x3c15ba0+2686: contradicted: #115 has the Location l1/src/qtys/mod.rs:847:1; the source of this body (RE-004-node115-fees-perp-quote-exact) has no code there
+open node115-fees-spot-quote-3c16680 0x3c16680+2309: contradicted: #115 has the Location l1/src/qtys/mod.rs:847:1; the source of this body (RE-004-node115-fees-spot-quote-exact) has no code there
+open node115-fees-spot-quote-3c16680 0x3c16680+3136: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:70:1; the source of this body (RE-004-node115-fees-spot-quote-exact) has no code there
+open node115-fees-spot-quote-3c16680 0x3c16680+3163: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:70:1; the source of this body (RE-004-node115-fees-spot-quote-exact) has no code there
+open node115-fees-spot-quote-3c16680 0x3c16680+3204: contradicted: #115 has the Location l1/src/qtys/mod.rs:833:1; the source of this body (RE-004-node115-fees-spot-quote-exact) has no code there
+open node115-fees-referral-volume-3c17390 0x3c17390+442: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-referral-volume) has no code there
+open node115-fees-set-referrer-3c17590 0x3c17590+2524: contradicted: #115 has the Location base/src/l1_map/entry.rs:64:17; the source of this body (RE-004-node115-set-referrer) has no code there
+open node115-fees-reward-writer-3c17fc0 0x3c17fc0+480: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-node115-reward-writer) has no code there
+open node115-fees-register-referrer-3c193d0 0x3c193d0+557: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-register-referrer-exact) has no code there
+open node115-fees-register-referrer-3c193d0 0x3c193d0+3552: contradicted: #115 has the Location base/src/l1_map/entry.rs:64:17; the source of this body (RE-004-node115-fees-register-referrer-exact) has no code there
+open node115-fees-register-referrer-3c193d0 0x3c193d0+3577: contradicted: #115 has the Location base/src/l1_map/entry.rs:64:17; the source of this body (RE-004-node115-fees-register-referrer-exact) has no code there
+open node115-fees-credit-secondary-3c1a250 0x3c1a250+337: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-node115-indexed-fee-credit) has no code there
+open node115-fees-credit-secondary-3c1a250 0x3c1a250+377: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-node115-indexed-fee-credit) has no code there
+open node115-fees-credit-extra-3c1a3f0 0x3c1a3f0+249: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-indexed-fee-credit) has no code there
+open node115-fees-approve-builder-fee-3c1a510 0x3c1a510+2202: contradicted: #115 has the Location base/src/l1_map/entry.rs:64:17; the source of this body (RE-004-node115-approve-builder-fee) has no code there
+open node115-fees-indexed-distribution-3c1ae50 0x3c1ae50+288: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-fees-indexed-distribution) has no code there
+open node115-fees-indexed-distribution-3c1ae50 0x3c1ae50+510: contradicted: #115 has the Location l1/src/qtys/impl_wei.rs:6:1; the source of this body (RE-004-fees-indexed-distribution) has no code there
+open node115-fees-indexed-distribution-3c1ae50 0x3c1ae50+536: contradicted: #115 has the Location l1/src/qtys/impl_wei.rs:6:1; the source of this body (RE-004-fees-indexed-distribution) has no code there
+open node115-fees-indexed-distribution-3c1ae50 0x3c1ae50+569: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-fees-indexed-distribution) has no code there
+open node115-fees-indexed-distribution-3c1ae50 0x3c1ae50+1247: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-fees-indexed-distribution) has no code there
+open node115-fees-indexed-distribution-3c1ae50 0x3c1ae50+1283: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-fees-indexed-distribution) has no code there
+open node115-fees-token-volume-total-3c1ec40 0x3c1ec40+227: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-referral-total) has no code there
+open node115-node115-fees-volume-writer-44896f0 0x44896f0+2826: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-volume-writer) has no code there
+open node115-node115-fees-volume-writer-44896f0 0x44896f0+2860: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-volume-writer) has no code there
+open node115-node115-fees-volume-writer-44896f0 0x44896f0+2894: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-volume-writer) has no code there
+open node115-node115-fees-volume-writer-44896f0 0x44896f0+2945: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-volume-writer) has no code there
+open node115-node115-fees-volume-writer-44896f0 0x44896f0+2979: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-volume-writer) has no code there
+open node115-node115-fees-volume-writer-44896f0 0x44896f0+3019: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-volume-writer) has no code there
+open node115-node115-fees-volume-writer-44896f0 0x44896f0+3073: contradicted: #115 has the Location l1/src/qtys/mod.rs:847:1; the source of this body (RE-004-node115-fees-volume-writer) has no code there
+open node115-fees-owned-scale-46a6860 0x46a6860+271: contradicted: #115 has the Location l1/src/fees/compute.rs:45:42; the source of this body (RE-004-node115-owned-fee-scaling) has no code there
+open node115-fees-owned-scale-46a6860 0x46a6860+286: contradicted: #115 has the Location l1/src/fees/compute.rs:45:42; the source of this body (RE-004-node115-owned-fee-scaling) has no code there
+open node115-fees-owned-scale-46a6860 0x46a6860+301: contradicted: #115 has the Location l1/src/fees/compute.rs:45:42; the source of this body (RE-004-node115-owned-fee-scaling) has no code there
+open node115-fees-update-triplets-54c2af0 0x54c2af0+1375: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c2af0 0x54c2af0+1414: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c2af0 0x54c2af0+1516: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c2af0 0x54c2af0+1640: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c2af0 0x54c2af0+1703: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c2af0 0x54c2af0+1730: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c2af0 0x54c2af0+2034: contradicted: #115 has the Location l1/src/scaled_vlm.rs:16:21; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c2af0 0x54c2af0+3885: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c2af0 0x54c2af0+3958: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c4510 0x54c4510+1375: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c4510 0x54c4510+1414: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c4510 0x54c4510+1516: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c4510 0x54c4510+1640: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c4510 0x54c4510+1703: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c4510 0x54c4510+1730: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c4510 0x54c4510+2034: contradicted: #115 has the Location l1/src/scaled_vlm.rs:16:21; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c4510 0x54c4510+3885: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-fees-update-triplets-54c4510 0x54c4510+3958: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-fees-update-triplets) has no code there
+open node115-node115-fees-reassess-54c6f10 0x54c6f10+542: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-reassess) has no code there
+open node115-node115-fees-reassess-54c6f10 0x54c6f10+683: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-reassess) has no code there
+open node115-node115-fees-reassess-54c6f10 0x54c6f10+708: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-reassess) has no code there
+open node115-node115-fees-reassess-54c6f10 0x54c6f10+2039: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-node115-fees-reassess) has no code there
+open node115-node115-fees-reassess-54c6f10 0x54c6f10+2308: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-node115-fees-reassess) has no code there
+open node115-node115-fees-reassess-54c6f10 0x54c6f10+2901: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-node115-fees-reassess) has no code there
+open node115-node115-fees-reassess-54c7b10 0x54c7b10+542: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-reassess) has no code there
+open node115-node115-fees-reassess-54c7b10 0x54c7b10+683: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-reassess) has no code there
+open node115-node115-fees-reassess-54c7b10 0x54c7b10+708: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-fees-reassess) has no code there
+open node115-node115-fees-reassess-54c7b10 0x54c7b10+2039: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-node115-fees-reassess) has no code there
+open node115-node115-fees-reassess-54c7b10 0x54c7b10+2308: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-node115-fees-reassess) has no code there
+open node115-node115-fees-reassess-54c7b10 0x54c7b10+2901: contradicted: #115 has the Location l1/src/qtys/mod.rs:835:1; the source of this body (RE-004-node115-fees-reassess) has no code there
+open node115-fees-schedule-request-5569580 0x5569580+306: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-schedule-request) has no code there
+open node115-fees-schedule-request-5569580 0x5569580+356: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-schedule-request) has no code there
+open node115-fees-schedule-request-5569580 0x5569580+611: contradicted: #115 has the Location l1/src/scaled_vlm.rs:16:21; the source of this body (RE-004-node115-schedule-request) has no code there
+open node115-fees-schedule-request-5569580 0x5569580+649: contradicted: #115 has the Location l1/src/raw_vlm.rs:17:21; the source of this body (RE-004-node115-schedule-request) has no code there
+open node115-fees-schedule-request-5569c10 0x5569c10+306: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-schedule-request) has no code there
+open node115-fees-schedule-request-5569c10 0x5569c10+356: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-schedule-request) has no code there
+open node115-fees-schedule-request-5569c10 0x5569c10+611: contradicted: #115 has the Location l1/src/scaled_vlm.rs:16:21; the source of this body (RE-004-node115-schedule-request) has no code there
+open node115-fees-schedule-request-5569c10 0x5569c10+649: contradicted: #115 has the Location l1/src/raw_vlm.rs:17:21; the source of this body (RE-004-node115-schedule-request) has no code there
+open node115-fees-accumulate-extended-56195a0 0x56195a0+285: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-accumulate-extended-56195a0 0x56195a0+332: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-accumulate-extended-56195a0 0x56195a0+562: contradicted: #115 has the Location l1/src/scaled_vlm.rs:16:21; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-accumulate-extended-56195a0 0x56195a0+600: contradicted: #115 has the Location l1/src/raw_vlm.rs:17:21; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-accumulate-extended-56195a0 0x56195a0+632: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-accumulate-compact-561dba0 0x561dba0+285: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-accumulate-compact-561dba0 0x561dba0+332: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-accumulate-compact-561dba0 0x561dba0+562: contradicted: #115 has the Location l1/src/scaled_vlm.rs:16:21; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-accumulate-compact-561dba0 0x561dba0+600: contradicted: #115 has the Location l1/src/raw_vlm.rs:17:21; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-accumulate-compact-561dba0 0x561dba0+632: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-volume-folds) has no code there
+open node115-fees-rolling-spot-vlm-5b012a0 0x5b012a0+346: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-rolling-window-twins) has no code there
+open node115-fees-rolling-spot-vlm-5b012a0 0x5b012a0+624: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-rolling-window-twins) has no code there
+open node115-fees-rolling-perp-vlm-5b015a0 0x5b015a0+346: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-rolling-window-twins) has no code there
+open node115-fees-rolling-perp-vlm-5b015a0 0x5b015a0+624: contradicted: #115 has the Location l1/src/qtys/impl_ntl.rs:682:1; the source of this body (RE-004-node115-rolling-window-twins) has no code there
+exit 0
+$ python3 research/work-items/RE-004-i3913-fees-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 354,
+ "flipped code byte refused": 354,
+ "refuted window left unfilled": 130,
+ "moved destination refused (predicted)": 200,
+ "moved destination refused (function)": 54,
+ "moved destination refused (.data.rel.ro)": 25,
+ "moved destination refused (plt)": 25,
+ "moved destination refused (.rodata)": 25,
+ "moved destination refused (jump table)": 24,
+ "moved jump table NOT noticed": 1,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 27,
+ "moved witness refused": 32
+}
+exit 0
+$ python3 research/work-items/RE-004-i3913-fees-relocations-final/rebuild.py --content
+{
+ "Location: Location of another build": 24,
+ "Location: library": 643,
+ "object: library or serde derive message": 169,
+ "object: name in the packet's record": 30,
+ "object: name in the source": 89,
+ "object: text in the source": 23,
+ "text: core formatter": 15,
+ "text: in the source of a packet that it names": 15,
+ "text: library or serde derive message": 40,
+ "text: name in the packet's record": 7,
+ "text: name in the source": 252,
+ "text: part of a merged text": 83,
+ "text: text in the source": 394,
+ "visitor: name in the source": 9
+}
+{
+ "alloc/src/collections/btree/map.rs:306:46": 13,
+ "alloc/src/collections/btree/navigate.rs:173:36": 1,
+ "alloc/src/collections/btree/navigate.rs:560:47": 1,
+ "chrono/src/naive/date/mod.rs:1909:38": 2,
+ "chrono/src/naive/date/mod.rs:2061:38": 5,
+ "core/src/num/mod.rs:418:5": 1,
+ "hashbrown-0.15.2/src/raw/mod.rs:169:43": 9,
+ "hashbrown-0.15.2/src/raw/mod.rs:1886:29": 2,
+ "hashbrown-0.15.2/src/raw/mod.rs:2489:9": 9,
+ "hashbrown-0.15.2/src/raw/mod.rs:88:9": 2,
+ "hashbrown-0.15.2/src/raw/mod.rs:89:9": 2,
+ "indexmap/src/map.rs:762:26": 8,
+ "indexmap/src/map.rs:820:30": 1,
+ "indexmap/src/map/core.rs:59:35": 2,
+ "indexmap/src/map/core/entry.rs:202:26": 2,
+ "l1/src/qtys/impl_ntl.rs:682:1": 13,
+ "l1/src/raw_vlm.rs:17:21": 5,
+ "l1/src/scaled_vlm.rs:16:21": 6,
+ "rayon/src/iter/find_first_last/mod.rs:147:22": 1,
+ "rayon/src/iter/find_first_last/mod.rs:147:41": 1,
+ "rayon/src/range.rs:286:1": 1,
+ "rmp-serde/src/decode.rs:569:17": 98,
+ "rmp-serde/src/decode.rs:574:61": 17,
+ "rmp-serde/src/decode.rs:588:17": 98,
+ "rmp-serde/src/decode.rs:593:61": 15,
+ "rmp-serde/src/decode.rs:621:17": 98,
+ "rmp-serde/src/encode.rs:525:17": 6,
+ "serde_core/src/de/value.rs:1096:17": 57,
+ "serde_json/src/de.rs:1838:17": 14,
+ "serde_json/src/de.rs:1849:17": 14,
+ "serde_json/src/read.rs:570:9": 7,
+ "serde_json/src/ser.rs:2022:9": 53,
+ "serde_json/src/ser.rs:2032:9": 46,
+ "serde_json/src/ser.rs:664:42": 21,
+ "std/src/sync/once.rs:219:20": 36
+}
+exit 0

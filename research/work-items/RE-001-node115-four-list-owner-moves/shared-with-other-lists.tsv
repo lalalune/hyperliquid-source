@@ -1,0 +1,105 @@
+start	end	bytes	counted_by	also_counted_by	registered	evidence_of_the_other_list
+0x154d390	0x154e96a	5594	bridge	foundation	bridge	base/src/cid.rs:39, in the base part of .text
+0x155cd10	0x155cec7	439	bridge	foundation	bridge	base/src/cid.rs:28, in the base part of .text
+0x22f8fd0	0x22f8fe1	17	action-wire	assets	action-wire	newtype code that passes the type name SideMap
+0x23c1690	0x23c1792	258	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x23c17a0	0x23c18b0	272	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x23c2a40	0x23c2c83	579	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x23c2c90	0x23c2ec5	565	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x241c290	0x241c41a	394	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x241c420	0x241c5aa	394	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x241dab0	0x241dbe7	311	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x241dbf0	0x241dd27	311	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x241ddb0	0x241e080	720	action-wire	staking	action-wire	JSON reader of VoteChoice: it calls the variant reader with yes, no and abstain, and only the readers of Vote call it. The label on main says MarginMode
+0x245a590	0x245a938	936	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x25e1cf0	0x25e1e00	272	action-wire	assets	action-wire	derive text names PerpCoin (split in the type table, owner assets)
+0x27703f0	0x2770763	883	action-wire	staking	action-wire	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
+0x2770770	0x2770b1c	940	action-wire	staking	action-wire	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
+0x2770b20	0x2770f73	1107	action-wire	staking	action-wire	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
+0x2861210	0x2861365	341	action-wire	vaults	action-wire	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
+0x2861370	0x2861465	245	action-wire	vaults	action-wire	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
+0x28656c0	0x286577b	187	action-wire	vaults	action-wire	uses the names of VaultSpotMode: D U
+0x2865780	0x28657c0	64	action-wire	vaults	action-wire	uses the names of VaultSpotMode: D U
+0x28db770	0x28db9c2	594	action-wire	assets	action-wire	uses the field names of RegisterAssetRequest: coin szDecimals oraclePx marginTableId
+0x28db9d0	0x28dbce3	787	action-wire	assets	action-wire	uses the field names of RegisterAssetRequest: coin szDecimals oraclePx marginTableId
+0x28dd000	0x28dd252	594	action-wire	assets	action-wire	uses the field names of RegisterAssetRequest: coin szDecimals oraclePx marginTableId
+0x2927440	0x29275fa	442	action-wire	assets	action-wire	uses the field names of TokenSpec: name szDecimals weiDecimals
+0x2927760	0x2927ab3	851	action-wire	assets	action-wire	uses the field names of TokenSpec: name szDecimals weiDecimals
+0x2927e40	0x2928110	720	action-wire	assets	action-wire	uses the field names of TokenSpec: name szDecimals weiDecimals
+0x2b4c770	0x2b4cced	1405	fees	foundation	fees	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x1a4fdc0
+0x2b5a2f0	0x2b5a6bd	973	fees	foundation	fees	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x1e36670
+0x2bad540	0x2bad551	17	action-wire	l1-shared	action-wire	passes the type name Nonce
+0x2ee3cc0	0x2ee3df7	311	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x367d400	0x367d88a	1162	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x367d890	0x367db06	630	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x367db10	0x367df36	1062	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x367e750	0x367e9e8	664	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x367ee80	0x367f0f6	630	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x367f100	0x367f398	664	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x367f3a0	0x367f82a	1162	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x367f830	0x367fc56	1062	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x367fc60	0x3680086	1062	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x3680340	0x3680736	1014	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x3680740	0x3680a06	710	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x36811f0	0x3681466	630	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x3681470	0x36818fa	1162	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x3681900	0x3681cf6	1014	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x3682ea0	0x3683166	710	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x3683170	0x3683408	664	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x3bd6ce0	0x3bd6de2	258	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x3bd6df0	0x3bd6f00	272	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x3bd7710	0x3bd7953	579	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x3bd7960	0x3bd7b95	565	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x3c31230	0x3c31505	725	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x3c31510	0x3c3169a	394	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x3c316a0	0x3c3173c	156	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x3c32f80	0x3c330b7	311	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x3c330c0	0x3c3314c	140	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x3c33150	0x3c33420	720	action-wire	staking	action-wire	JSON reader of VoteChoice: it calls the variant reader with yes, no and abstain, and only the readers of Vote call it. The label on main says MarginMode
+0x3c44dc0	0x3c45113	851	action-wire	assets	action-wire	uses the field names of TokenSpec: name szDecimals weiDecimals
+0x3c45120	0x3c453f0	720	action-wire	assets	action-wire	uses the field names of TokenSpec: name szDecimals weiDecimals
+0x3c453f0	0x3c45544	340	action-wire	assets	action-wire	uses the field names of TokenSpec: name szDecimals weiDecimals
+0x3c45550	0x3c4570a	442	action-wire	assets	action-wire	uses the field names of TokenSpec: name szDecimals weiDecimals
+0x421ab40	0x421ac50	272	action-wire	assets	action-wire	derive text names PerpCoin (split in the type table, owner assets)
+0x4226b30	0x4226da6	630	action-wire	staking	action-wire	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
+0x4226db0	0x4227203	1107	action-wire	staking	action-wire	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
+0x4227210	0x4227583	883	action-wire	staking	action-wire	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
+0x4227790	0x4227bf4	1124	action-wire	staking	action-wire	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
+0x4440270	0x44403c5	341	action-wire	vaults	action-wire	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
+0x4440530	0x4440625	245	action-wire	vaults	action-wire	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
+0x4446840	0x44468fb	187	action-wire	vaults	action-wire	uses the names of VaultSpotMode: D U
+0x4446900	0x4446940	64	action-wire	vaults	action-wire	uses the names of VaultSpotMode: D U
+0x4469c00	0x4469c11	17	action-wire	l1-shared	action-wire	passes the type name Nonce
+0x46af7d0	0x46afc58	1160	action-wire	assets	action-wire	uses the field names of RegisterAssetRequest: coin szDecimals oraclePx marginTableId
+0x46e0d70	0x46e0d81	17	action-wire	assets	action-wire	newtype code that passes the type name SideMap
+0x4704a00	0x4704dbd	957	fees	foundation	fees	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x3fc6000
+0x470bc90	0x470c20d	1405	fees	foundation	fees	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x30809c0
+0x4d60f00	0x4d61055	341	action-wire	vaults	action-wire	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
+0x4d63350	0x4d6340b	187	action-wire	vaults	action-wire	uses the names of VaultSpotMode: D U
+0x4d63410	0x4d63450	64	action-wire	vaults	action-wire	uses the names of VaultSpotMode: D U
+0x4d69ac0	0x4d69bd0	272	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x4d6a120	0x4d6a363	579	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x4d7e460	0x4d7e570	272	action-wire	assets	action-wire	derive text names PerpCoin (split in the type table, owner assets)
+0x4d96e40	0x4d96fca	394	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x4d96fd0	0x4d972a5	725	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x4d972b0	0x4d9743a	394	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x4d97440	0x4d974dc	156	action-wire	staking	action-wire	uses the names of ProposalCategory: accelerated constitutional
+0x4d98720	0x4d98857	311	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x4d98a70	0x4d98afc	140	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x4d98b00	0x4d98c37	311	action-wire	staking	action-wire	uses the names of VoteChoice: yes no abstain
+0x4ed74f0	0x4ed787e	910	action-wire	foundation	action-wire	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x4ab4480
+0x50ecb40	0x50ecb51	17	action-wire	assets	action-wire	newtype code that passes the type name SideMap
+0x51a8cd0	0x51a9123	1107	action-wire	staking	action-wire	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
+0x51a9130	0x51a94dc	940	action-wire	staking	action-wire	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
+0x51a9760	0x51a9ad3	883	action-wire	staking	action-wire	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
+0x536a470	0x536a736	710	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x536a740	0x536ab36	1014	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x536b800	0x536ba98	664	bridge	l1-shared	bridge	holds the field names of UniqueKeyState: qst vts
+0x53a5a80	0x53a5d93	787	action-wire	assets	action-wire	uses the field names of RegisterAssetRequest: coin szDecimals oraclePx marginTableId
+0x53a5da0	0x53a5ff2	594	action-wire	assets	action-wire	uses the field names of RegisterAssetRequest: coin szDecimals oraclePx marginTableId
+0x53a6ee0	0x53a7132	594	action-wire	assets	action-wire	uses the field names of RegisterAssetRequest: coin szDecimals oraclePx marginTableId
+0x53a7140	0x53a734a	522	action-wire	assets	action-wire	uses the field names of RegisterAssetRequest: coin szDecimals oraclePx marginTableId
+0x5a29520	0x5a297f0	720	action-wire	assets	action-wire	uses the field names of TokenSpec: name szDecimals weiDecimals
+0x5a297f0	0x5a29944	340	action-wire	assets	action-wire	uses the field names of TokenSpec: name szDecimals weiDecimals
+0x5a29950	0x5a29b0a	442	action-wire	assets	action-wire	uses the field names of TokenSpec: name szDecimals weiDecimals
+0x5a29e90	0x5a2a1e3	851	action-wire	assets	action-wire	uses the field names of TokenSpec: name szDecimals weiDecimals

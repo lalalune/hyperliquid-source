@@ -1,0 +1,41 @@
+{
+ "id": "RE-010-i3912-action-wire-c-relocations-final",
+ "component": "action-wire",
+ "issue": 3912,
+ "from": "0x2914290",
+ "to": "0x35c1ff0",
+ "shard": null,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "excluded": [
+  [
+   "node115-dcopy-2921010",
+   "0x2921010",
+   "wrong instance: the reused body of 0x2d42650 has another text or table at +87, +222"
+  ],
+  [
+   "node115-dcopy-2935220",
+   "0x2935220",
+   "wrong instance: the compiled body belongs to 0x542bad0, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-dcopy-2940140",
+   "0x2940140",
+   "wrong instance: the reused body of 0x282ffe0 has another text or table at +20"
+  ],
+  [
+   "node115-dcopy-2edfcf0",
+   "0x2edfcf0",
+   "wrong instance: the reused body of 0x28bb280 has another text or table at +40, +76"
+  ],
+  [
+   "node115-fp-wst-w1-action-wire-2fac0c0",
+   "0x2fac0c0",
+   "wrong type name: the compiled source reads a struct Cancel, #115 a struct DelayedActionId (+163, +205)"
+  ],
+  [
+   "node115-alt-action-deserialize-302eba0",
+   "0x302eba0",
+   "wrong instance: the compiled body belongs to 0x18a66f0, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ]
+ ]
+}

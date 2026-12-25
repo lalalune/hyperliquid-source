@@ -1,0 +1,24 @@
+packet	windows	kind	flags	what	without	file
+RE-001-i3917-bridge-vote-tracker-serializers	0x3683980 0x3683bd0 0x36842c0 0x3685e30 0x36811f0 0x367ee80 0x3685970 0x420ccf0	an edited library source		rmp 0.8.15 with #[inline(never)] on write_str, write_array_len and write_map_len; rmp-serde 1.3.0 with it on serialize_f64 and serialize_newtype_variant	the unedited build gives 984 to 1,226 bytes instead of 585 to 645	README.md, records.json (field build)
+RE-001-i3917-bridge-vote-tracker-serializers	0x367e750 0x3680740 0x44d6240 0x3682ea0 0x44d39a0	an edited library source		rmp 0.8.15 with #[inline(never)] on write_str, write_array_len and write_map_len; rmp-serde 1.3.0 with it on serialize_f64	not recorded	README.md, records.json (field build)
+RE-002-node115-state-sequence-writers	all	an edited library source		rmp-serde 1.3.0 with #[inline(always)] on UnknownLengthCompound::from	fewer of the bodies match (control PLAIN_RMP_SERDE=1)	build.sh, README.md
+RE-011-i3917-bridge-withdrawal-json	all	an edited library source		serde_json 1.0.152 with #[inline(never)] on serialize_key	not recorded	verify.py, README.md
+RE-008-i3926-vote-payment-5afe850	all	an edited library source		rmp-serde 1.3.0 with #[inline(never)] on serialize_newtype_struct	not recorded	build.sh, README.md
+RE-008-i3926-user-usd	all	an edited library source		rmp-serde 1.3.0 with #[inline(never)] on serialize_newtype_struct	not recorded	verify.py
+RE-010-node115-i3917-step2-b	all	flag	-inlinehint-threshold=500	other inlining limit	1,895 bytes for the parent	build.sh, README.md
+RE-011-i3917-bridge-fde-wave7	all	flag	-inline-threshold=225 -import-instr-limit=72	import decisions of the whole node	not recorded	verify.py
+RE-011-i3917-bridge-fde-wave8	all	flag	-inline-threshold=225 -import-instr-limit=72	import decisions of the whole node	not recorded	verify.py
+RE-011-node115-bridge-identity-batch-7	all	flag	-no-stack-coloring	LLVM does not share stack slots	not recorded	verify.py, README.md
+RE-011-node115-bridge-identity-batch-16	all	flag	-import-instr-limit=40	import decisions of the whole node	not recorded	verify.py, README.md
+RE-011-node115-bridge-identity-batch-17	all	flag	-import-instr-limit=70	import decisions of the whole node	not recorded	verify.py, README.md
+RE-011-node115-bridge-identity-batch-20	all	flag	-import-instr-limit=71	import decisions of the whole node	not recorded	verify.py
+RE-001-node115-p11-newtype-content-shims	all	flag	-import-instr-limit=38	import decisions of the whole node	the forwarders are not 17-byte functions	rebuild.py, README.md
+RE-011-i3917-bridge-open-vote-counts	all	flag	-import-instr-limit=60	import decisions of the whole node	not recorded	verify.py
+RE-011-i3917-bridge-ready-rounds	all	flag	-import-instr-limit=60	import decisions of the whole node	not recorded	verify.py
+RE-011-i3917-bridge-validator-set-sign	all	flag	-import-instr-limit=60	import decisions of the whole node	not recorded	verify.py, README.md
+RE-011-i3917-bridge-deposit-report	all	flag	-import-instr-limit=40	import decisions of the whole node	not recorded	verify.py
+RE-011-i3917-bridge-deposit-step	all	flag	-import-instr-limit=40	import decisions of the whole node	not recorded	verify.py
+RE-011-i3917-bridge-deposit-finish	all	flag	-import-instr-limit=40	import decisions of the whole node	not recorded	verify.py
+RE-011-i3917-bridge-withdrawal-sign	all	flag	-import-instr-limit=40	import decisions of the whole node	not recorded	verify.py
+RE-011-i3917-bridge-stream-votes	all	none		a build without such a setting that replaced an older body of the row		
+RE-011-i3917-bridge-withdrawal-key	all	none		a build without such a setting that replaced an older body of the row		

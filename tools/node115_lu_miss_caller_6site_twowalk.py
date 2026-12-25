@@ -1143,7 +1143,7 @@ def _leb(data, p, signed):
         if p >= len(data):
             raise ValueError("LEB128 value is truncated")
     if signed:
-        if shift < 64 and byte & 0x40:
+        if byte & 0x40:
             result -= 1 << shift
         if not -(1 << 63) <= result < (1 << 63):
             raise ValueError("signed LEB128 value escapes i64")
@@ -1568,11 +1568,6 @@ def uleb(data, p):
 
 def sleb(data, p):
     return _sleb(data, p)
-
-
-ENC_SIZE = {0x01: 2, 0x02: 4, 0x03: 8, 0x04: 8, 0x05: 8, 0x06: 8,
-            0x07: 8, 0x08: 16, 0x09: 8, 0x0A: 8, 0x0B: 4, 0x0C: 4,
-            0x0D: 8, 0x0E: 8}
 
 
 def parse_eh_frame(data):

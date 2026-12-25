@@ -5,6 +5,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod account_check;
 pub mod annotation;
 pub mod aqav2;
 pub mod backstop_order;
@@ -18,14 +19,17 @@ pub mod bole_reserve;
 pub mod borrow_lend_step;
 pub mod builder_fees;
 pub mod clock;
+pub mod dex_risk;
 pub mod end_block;
 pub mod funding_events;
 pub mod funding_settlement;
 pub mod global_actions;
 pub mod hard_policy;
+pub mod house_sale;
 pub mod l1_vote_apply;
 pub mod global_vote;
 pub mod halt;
+pub mod halt_market;
 pub mod liquidation_plan;
 pub mod liquidation_scan;
 pub mod liquidation_step;
@@ -55,6 +59,7 @@ pub mod perp_match_size;
 pub mod perp_modify;
 pub mod perp_order_ids;
 pub mod perp_pretrade;
+pub mod perp_prices;
 pub mod perp_reduce_queue;
 pub mod perp_remainder;
 pub mod perp_removal;
@@ -77,7 +82,9 @@ pub mod question_settlement;
 pub mod reserve_vote;
 pub mod resting_priority;
 pub mod risk_step;
+pub mod risk_triggers;
 pub mod set_bole;
+pub mod set_global;
 pub mod spot_adjusted;
 pub mod spot_append;
 pub mod spot_batch;

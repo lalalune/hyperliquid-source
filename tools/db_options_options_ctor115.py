@@ -1174,7 +1174,7 @@ def _caller_scan(data, secs):
         return False
 
     sites = []
-    for i in range(len(text) - 5):
+    for i in range(len(text) - 4):
         if text[i] in (0xE8, 0xE9):
             rel = int.from_bytes(text[i + 1:i + 5], "little", signed=True)
             if tva + i + 5 + rel == CTOR_START:
@@ -1182,8 +1182,8 @@ def _caller_scan(data, secs):
                 if validated(tva + i, kind):
                     sites.append((tva + i, kind))
     lea_refs = []
-    for i in range(len(text) - 7):
-        if text[i] == 0x48 and text[i + 1] == 0x8D and \
+    for i in range(len(text) - 6):
+        if text[i] in (0x48, 0x4C) and text[i + 1] == 0x8D and \
                 (text[i + 2] & 0xC7) == 0x05:
             rel = int.from_bytes(text[i + 3:i + 7], "little", signed=True)
             if tva + i + 7 + rel == CTOR_START:

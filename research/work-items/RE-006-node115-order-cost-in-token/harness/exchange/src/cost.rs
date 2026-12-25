@@ -1,9 +1,9 @@
-//! What a list of orders costs in the token that pays for them.
+//! The balance that the priority bid of an order batch requires, in the special token (HYPE).
 use super::state::State;
 use l1::error::Error;
 use l1::qtys::{Ntl, Wei};
 
-/// Orders are pairs of a spot pair number and a notional.
+/// Rows are pairs of a spot pair number and a priority cost in the pair's quote token; `rate` is the bid in 1e-8.
 #[inline(never)]
 pub fn spot(state: &State, orders: &[(usize, Ntl)], rate: u32) -> Result<Wei, Error> {
     let token = state.token.ok_or(Error::NoToken)?;

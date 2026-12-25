@@ -1,0 +1,9 @@
+[package]
+name = "tikv-jemalloc-sys"
+version = "0.6.1"
+edition = "2021"
+
+[features]
+stats=[]
+background_threads_runtime_support=[]
+default=["background_threads_runtime_support"]

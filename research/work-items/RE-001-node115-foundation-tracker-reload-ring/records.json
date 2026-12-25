@@ -5,13 +5,14 @@
  },
  "rustc": "1.95.0 (59807616e 2026-04-14)",
  "flags": [
+  "cargo build --release --target x86_64-unknown-linux-gnu",
   "--edition=2021",
   "-Copt-level=3",
   "-Coverflow-checks=yes",
   "-Csymbol-mangling-version=v0",
   "-Awarnings",
   "-Clto=thin",
-  "-Ccodegen-units=256"
+  "-Ccodegen-units=10"
  ],
  "records": [
   {

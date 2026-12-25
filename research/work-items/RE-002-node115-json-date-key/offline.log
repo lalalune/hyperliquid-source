@@ -1,0 +1,22 @@
+OK 0x2c7f890 422 B, 390 non-relocation bytes equal, 391 raw-equal, 8 relocations
+    offset=54 destination=0x64e08f8 got=0x5c56b60 registered=node115-ovf-vendor-5c56b60
+    offset=280 destination=0x6405480 unchecked_data=True
+    offset=287 destination=0x6405540 unchecked_data=True
+    offset=300 destination=0x1620be0 registered=node115-ovf-vendor-1620be0
+    offset=335 destination=0x64e1b48 got=0x1627430 registered=node115-ovf-vendor-1627430
+    offset=397 destination=0x2e321a0 registered=node115-zforks-w3-vendored-crates-2e321a0
+    offset=412 destination=0x644f078 unchecked_data=True
+    offset=418 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+CHECK OK: {"windows": 1, "bytes": 422, "relocations": 8}
+NEGATIVE 0x2c7f890 bit 0 at +0x0 rejected: FAIL: 0x2c7f890: non-relocation differences at [0]
+NEGATIVE 0x2c7f890 bit 3 at +0x17 rejected: FAIL: 0x2c7f890: non-relocation differences at [23]
+NEGATIVE 0x2c7f890 bit 1 at +0x44 rejected: FAIL: 0x2c7f890: non-relocation differences at [68]
+NEGATIVE 0x2c7f890 bit 5 at +0x59 rejected: FAIL: 0x2c7f890: non-relocation differences at [89]
+NEGATIVE 0x2c7f890 bit 7 at +0x90 rejected: FAIL: 0x2c7f890: non-relocation differences at [144]
+NEGATIVE 0x2c7f890 bit 2 at +0x13e rejected: FAIL: 0x2c7f890: non-relocation differences at [318]
+NEGATIVE 0x2c7f890 bit 4 at +0x16e rejected: FAIL: 0x2c7f890: non-relocation differences at [366]
+NEGATIVE 0x2c7f890 bit 6 at +0x188 rejected: FAIL: 0x2c7f890: non-relocation differences at [392]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x2c7f890: non-relocation differences at [54]
+SELF-TEST OK: 8 bit controls, 2 E8/E9 destinations at FDE starts
+NEGATIVE source control (the map key is the date itself) 0x2c7f890 rejected: FAIL: 0x2c7f890: compiled 117 B, FDE 422 B
+REBUILD OK: two identical builds, 0 registry crates

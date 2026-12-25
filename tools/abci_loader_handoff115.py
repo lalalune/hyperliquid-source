@@ -499,7 +499,7 @@ def mapping(secs, va, size):
     _exact_section_rows(secs)
     if va + size > 1 << 64:
         raise ValueError('VA range overflow')
-    matches = [s for s in secs if s['type'] != 8 and s['flags'] & 2
+    matches = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2
                and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('VA range is not uniquely file-backed')

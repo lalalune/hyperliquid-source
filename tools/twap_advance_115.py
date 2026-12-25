@@ -215,7 +215,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {4: "shl", 5: "shr", 7: "sar"}
+SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 6: "shl", 7: "sar"}  # /6 is SAL, an alias of SHL
 
 
 def decode(read, va):
@@ -300,9 +300,12 @@ def decode(read, va):
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
     if 0x50 <= byte <= 0x57:
-        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        # 66h makes this push r16: a 2-byte stack slot (REX.W wins).
+        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)),
+                      w=2 if opsize and not wide else 8)
     if 0x58 <= byte <= 0x5F:
-        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)),
+                      w=2 if opsize and not wide else 8)
     if byte < 0x40 and byte & 7 < 4:
         name = GROUP1[byte >> 3]
         w = 1 if not byte & 1 else width
@@ -314,9 +317,9 @@ def decode(read, va):
         w = 1 if byte & 7 == 4 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish(GROUP1[byte >> 3], ("r", RAX), ("i", value), w)
-    if byte == 0x63 and wide:
+    if byte == 0x63:
         reg, rm = modrm()
-        return finish("movsxd", ("r", reg), rm, 8)
+        return finish("movsxd", ("r", reg), rm, width)
     if 0x70 <= byte <= 0x7F:
         rel = immediate(1)
         return finish("jcc", cc=byte & 15, target=va + pos + rel)
@@ -328,6 +331,9 @@ def decode(read, va):
     if byte in (0x84, 0x85):
         reg, rm = modrm()
         return finish("test", rm, ("r", reg), 1 if byte == 0x84 else width)
+    if byte in (0x86, 0x87):
+        reg, rm = modrm()
+        return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
     if byte in (0x88, 0x89, 0x8A, 0x8B):
         reg, rm = modrm()
         w = 1 if not byte & 1 else width
@@ -343,11 +349,21 @@ def decode(read, va):
         if rex & 1:
             return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
-    if byte == 0x98 and wide:
-        return finish("cdqe")
+    if 0x91 <= byte <= 0x97:
+        return finish("xchg", ("r", RAX), ("r", (byte & 7) | ((rex & 1) << 3)), width)
+    if byte == 0x99:
+        return finish("cqo" if wide else "cwd" if opsize else "cdq")
+    if byte == 0x98:
+        return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
+    if byte == 0xA9:
+        value = immediate(2 if width == 2 else 4)
+        return finish("test", ("r", RAX), ("i", value), width)
+    if byte in (0x68, 0x6A):
+        value = immediate(1 if byte == 0x6A else 2 if opsize and not wide else 4)
+        return finish("pushimm", w=2 if opsize and not wide else 8, target=value)
     if 0xB0 <= byte <= 0xB7:
         reg = (byte & 7) | ((rex & 1) << 3)
         value = immediate(1)
@@ -364,11 +380,11 @@ def decode(read, va):
         reg, rm = modrm()
         value = immediate(1)
         return finish("imul3", ("r", reg), rm, width, target=value)
-    if byte == 0xD3:
+    if byte in (0xD3, 0xD2):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
             raise EvidenceError("unsupported shift at %#x" % va)
-        return finish(SHIFTS[reg & 7], rm, ("r", RCX), width)
+        return finish(SHIFTS[reg & 7], rm, ("r", RCX), 1 if byte == 0xD2 else width)
     if byte in (0xD1, 0xD0):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
@@ -380,8 +396,10 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0xC3:
-        return finish("ret")
+    if byte in (0xC2, 0xC3):
+        if opsize and not wide:
+            raise EvidenceError("16-bit near branch at %#x" % va)  # Intel ignores 66 here, AMD does not
+        return finish("ret", target=immediate(2) & 0xFFFF if byte == 0xC2 else None)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -402,11 +420,11 @@ def decode(read, va):
         reg, rm = modrm()
         w = 1 if byte == 0xF6 else width
         kind = reg & 7
-        if kind == 0:
+        if kind in (0, 1):
             value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
-        if kind in (2, 3, 4, 5, 6):
-            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div"}[kind], rm, w=w)
+        if kind in (2, 3, 4, 5, 6, 7):
+            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div", 7: "idiv"}[kind], rm, w=w)
         raise EvidenceError("unsupported group 3 opcode at %#x" % va)
     if byte in (0xFE, 0xFF):
         reg, rm = modrm()
@@ -416,6 +434,12 @@ def decode(read, va):
             return finish("inc" if kind == 0 else "dec", rm, w=w)
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
+        if byte == 0xFF and kind == 4:
+            if opsize and not wide:
+                raise EvidenceError("16-bit near branch at %#x" % va)  # Intel ignores 66 here, AMD does not
+            return finish("jmpi", rm, w=8)
+        if byte == 0xFF and kind == 6:
+            return finish("pushrm", rm, w=2 if opsize and not wide else 8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
     if byte == 0x0F:
         two = window[pos]
@@ -425,6 +449,28 @@ def decode(read, va):
         if two == 0x1F:
             modrm()
             return finish("nop")
+        if two == 0x1E and rep and window[pos] == 0xFA:
+            pos += 1
+            return finish("nop")                                      # endbr64
+        if two == 0x18 and not (opsize or rep or repne):
+            # PREFETCHNTA/T0/T1/T2 m8: a cache hint only. The address is
+            # never dereferenced and a bad one faults nothing, so the
+            # interpreter state is untouched; /4-/7 are reserved hints.
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("prefetch register operand at %#x" % va)
+            return finish({0: "prefetchnta", 1: "prefetcht0",
+                           2: "prefetcht1", 3: "prefetcht2"}.get(reg & 7, "nop"))
+        if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
+            modrm()                                                   # hint nop
+            return finish("nop")
+        if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
+            # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
+            # in this single-threaded model. Other group-15 forms
+            # (fxsave, ldmxcsr, clflush, ...) stay undecodable.
+            fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
+            pos += 1
+            return finish(fence)
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)
             if two == 0x10:
@@ -443,12 +489,12 @@ def decode(read, va):
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
-        if (two, opsize) in vector:
-            reg, rm = modrm(True)
-            return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if (two, opsize) in vector:
+            reg, rm = modrm(True)
+            return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             value = immediate(1)
@@ -493,6 +539,11 @@ def decode(read, va):
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
                 raise EvidenceError("high byte register at %#x" % va)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
+        if two in (0xBE, 0xBF):
+            reg, rm = modrm()
+            if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
+            return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 
 
@@ -727,9 +778,19 @@ class Machine:
         elif op == "lea":
             self.put(row.a, width, self.address(row.b))
         elif op == "push":
-            self.push(self.regs[row.a[1]])
+            if width == 2:
+                value = self.regs[row.a[1]]
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, value)
+            else:
+                self.push(self.regs[row.a[1]])
         elif op == "pop":
-            self.regs[row.a[1]] = self.pop()
+            if width == 2:
+                value = self.memory.read(self.regs[RSP], 2)
+                self.regs[RSP] += 2
+                self.put(row.a, 2, value)
+            else:
+                self.regs[row.a[1]] = self.pop()
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
@@ -778,9 +839,28 @@ class Machine:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
         elif op == "ret":
-            return self.pop()
+            target = self.pop()
+            self.regs[RSP] += row.target or 0
+            return target
+        elif op == "jmpi":
+            return self.get(row.a, width)
+        elif op in ("pushimm", "pushrm"):
+            value = row.target if op == "pushimm" else self.get(row.a, width)
+            if width == 2:
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, value)
+            else:
+                self.push(value)
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
+        elif op == "movsx":
+            value = self.get(row.b, row.cc)
+            if value & SIGN[row.cc]:
+                value -= 1 << (8 * row.cc)
+            self.put(row.a, width, value)
+        elif op in ("cwd", "cdq", "cqo"):
+            src = {"cwd": 2, "cdq": 4, "cqo": 8}[op]
+            self.put(("r", RDX), src, MASK[src] if self.regs[RAX] & SIGN[src] else 0)
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
@@ -815,9 +895,39 @@ class Machine:
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.put(row.a, width, product)
-        elif op in ("shl", "shr", "sar"):
+        elif op in ("shl", "shr", "sar", "rol", "ror", "rcl", "rcr"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
+            if count == 0:
+                self.put(row.a, width, value)  # flags stay; a 32-bit register's upper half clears
+                return row.next
+            if op in ("rol", "ror", "rcl", "rcr"):
+                bits = 8 * width
+                if op in ("rol", "ror"):
+                    turn = count % bits
+                    if op == "rol":
+                        result = ((value << turn) | (value >> (bits - turn))) & MASK[width] if turn else value
+                        self.cf = bool(result & 1)
+                    else:
+                        result = ((value >> turn) | (value << (bits - turn))) & MASK[width] if turn else value
+                        self.cf = bool(result & SIGN[width])
+                else:
+                    period = bits + 1
+                    turn = count % period
+                    ring = value | (int(self.cf) << bits)
+                    if op == "rcl":
+                        ring = ((ring << turn) | (ring >> (period - turn))) & ((1 << period) - 1) if turn else ring
+                    else:
+                        ring = ((ring >> turn) | (ring << (period - turn))) & ((1 << period) - 1) if turn else ring
+                    result = ring & MASK[width]
+                    self.cf = bool(ring >> bits & 1)
+                if count == 1:
+                    if op in ("rol", "rcl"):
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    else:
+                        self.of = bool(result & SIGN[width]) != bool(result & (SIGN[width] >> 1))
+                self.put(row.a, width, result)
+                return row.next
             if op == "shl":
                 result = value << count
             elif op == "shr":
@@ -850,6 +960,10 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op == "cbw":
+            self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
+        elif op == "cwde":
+            self.regs[RAX] = (self.regs[RAX] & MASK[2]) | (MASK[4] ^ MASK[2] if self.regs[RAX] & SIGN[2] else 0)
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "imul2":
@@ -860,7 +974,9 @@ class Machine:
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.put(row.a, width, product)
-        elif op == "nop":
+        elif op in ("nop", "lfence", "mfence", "sfence",
+                    "prefetchnta", "prefetcht0",
+                    "prefetcht1", "prefetcht2"):
             pass
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
@@ -883,9 +999,38 @@ class Machine:
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
+        elif op == "idiv":
+            bits = 8 * width
+            divisor = self.get(row.a, width)
+            if divisor & SIGN[width]:
+                divisor -= 1 << bits
+            if divisor == 0:
+                raise Halt("division by zero at %#x" % row.va)
+            if width == 1:
+                dividend = self.regs[RAX] & MASK[2]
+                if dividend & SIGN[2]:
+                    dividend -= 1 << 16
+            else:
+                dividend = ((self.regs[RDX] & MASK[width]) << bits) | (self.regs[RAX] & MASK[width])
+                if dividend & (1 << (2 * bits - 1)):
+                    dividend -= 1 << (2 * bits)
+            quotient = abs(dividend) // abs(divisor)
+            if (dividend < 0) != (divisor < 0):
+                quotient = -quotient
+            remainder = dividend - quotient * divisor
+            if not -(1 << (bits - 1)) <= quotient < (1 << (bits - 1)):
+                raise Halt("division overflow at %#x" % row.va)
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((remainder & MASK[1]) << 8) | (quotient & MASK[1])
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
         elif op == "movsxd":
-            value = self.get(row.b, 4)
-            self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+            if width == 8:
+                value = self.get(row.b, 4)
+                self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+            else:
+                self.put(row.a, width, self.get(row.b, width))
         else:
             self.step_vector(row, op)
         return row.next

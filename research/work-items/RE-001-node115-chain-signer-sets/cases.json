@@ -1,0 +1,24 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^_ZN5alloc11collections5btree3map5entry28VacantEntry\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$12insert_entry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x156d9b0",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x15427e0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x14cd400",
+   "build": "main",
+   "symbol": "chain_ext.*signers",
+   "component": "foundation",
+   "label": "BTreeSet<[u8; 20]> of the signer addresses of one chain (base/src/chain_ext.rs)"
+  }
+ ]
+}

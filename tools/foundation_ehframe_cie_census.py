@@ -85,11 +85,14 @@ def _leb(buf, off, end, signed, what):
         shift += 7
         if not byte & 0x80:
             break
-    if result > MASK64:
-        raise CheckError('%s overflows 64 bits at 0x%x' % (what, start))
     value = result
     if signed and byte & 0x40:
         value = result - (1 << shift)
+    if signed:
+        if not -(1 << 63) <= value < (1 << 63):
+            raise CheckError('%s overflows 64 bits at 0x%x' % (what, start))
+    elif value > MASK64:
+        raise CheckError('%s overflows 64 bits at 0x%x' % (what, start))
     # Canonical (minimal) spelling only: re-encoding must reproduce the bytes.
     encoded = bytearray()
     rest = value

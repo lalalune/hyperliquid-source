@@ -1,0 +1,22 @@
+[package]
+name = "wrap_state"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[features]
+short = []
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+s1_deps = { path = "deps" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[workspace]
+members = ["deps"]

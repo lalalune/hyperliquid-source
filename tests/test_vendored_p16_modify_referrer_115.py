@@ -23,7 +23,8 @@ class VendoredP16ModifyReferrer(unittest.TestCase):
         self.assertEqual([(w["start"], w["end"]) for w in shard], [(w["start"], w["end"]) for w in census["windows"]])
         for w in census["windows"]:
             self.assertEqual(scope[w["start"]], w["end"])
-        self.assertEqual({w["start"]: (w["component"], w.get("dependency")) for w in shard}, {0x3f9f670: ("action-wire", "vendored-crates")})
+        # The type is first-party, so the window has no dependency tag (tag-moves.tsv of RE-001-node115-function-owners).
+        self.assertEqual({w["start"]: (w["component"], w.get("dependency")) for w in shard}, {0x3f9f670: ("action-wire", None)})
         self.assertIn("ModifyReferrer", shard[0]["label"])
 
     def test_patch_applies_once_to_the_harness(self):

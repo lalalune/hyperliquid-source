@@ -1,0 +1,18 @@
+1 harnesses built twice, registry-free, empty CARGO_HOME: records identical
+rebuilt records equal records.json
+11 transport windows, 5666 code bytes: range, CFA program, CIE, personality, LSDA, type entries and .eh_frame_hdr entry equal #115
+44 relocated direct calls and jumps: every #115 destination is an FDE start or a PLT entry
+control rejected: CFA program bit (0x2cee240: cfa differs)
+control rejected: CIE bit (0x2cee240: cie differs)
+control rejected: LSDA call-site bit (0x2cee240: lsda differs)
+control rejected: LSDA header bit (0x2cee240: lsda differs)
+control rejected: code bit (0x2cee240: code outside relocation fields)
+control rejected: range (0x2cee240: range)
+control rejected: personality (0x2cee240: personality)
+control rejected: four DW_CFA_nop more (0x2cee240: cfa differs)
+control rejected: branch field (0x2cee240+0x1cd: not a direct call or jump in #115)
+control rejected: .eh_frame_hdr entry bit (0x2cee240: .eh_frame_hdr entry)
+rebuilt stock difference equals stock.json
+unmodified Tokio, same layout: 11 constructors of the right size, each with 3 instructions in another place
+control rejected: stock: other instruction (0x2cee240: another difference than the moved failure path)
+control rejected: stock: no difference (0x2cee240: another difference than the moved failure path)

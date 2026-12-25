@@ -24,6 +24,12 @@ use node_runtime::{
     gossip_config::{GossipStartup, StartupReport},
 };
 
+/// Node #115 reaches exactly the six `_rjem_` functions that this allocator calls through `.got` slots, such as
+/// `_rjem_malloc` at `0x6355830` through `0x64df480`.
+#[cfg(target_os = "linux")]
+#[global_allocator]
+static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match parse_args(args) {
@@ -266,7 +272,17 @@ fn main() -> ExitCode {
                     }
                     match NodeEngine::inspect(cmd.chain, Path::new(in_fln)) {
                         Ok(eng) => {
-                            let summary = eng.state_summary_json();
+                            let summary = if eng.is_from_state_file() && out_fln.ends_with(".rmp") {
+                                match hl_node::state_start::write_state(&eng, Path::new(in_fln)) {
+                                    Ok(bytes) => bytes,
+                                    Err(err) => {
+                                        eprintln!("error: translate-abci-state failed: {err}");
+                                        return ExitCode::from(4);
+                                    }
+                                }
+                            } else {
+                                eng.state_summary_json().into_bytes()
+                            };
                             if let Err(err) = std::fs::write(out_fln, summary) {
                                 eprintln!("error: failed writing {out_fln}: {err}");
                                 return ExitCode::from(4);
@@ -546,6 +562,7 @@ fn run_offline(cmd: &ParsedCommand, bind: &str, signer: Option<[u8; 20]>) -> Exi
         subcommand: cmd.subcommand.as_str(),
         signer,
         data_dir: cmd.values.get("data-dir").map_or("hl/data", String::as_str).into(),
+        abci_state: cmd.values.get("abci-state").map(Into::into),
         bind_addr,
         serve_info: settings.serve_info,
         serve_evm_rpc: settings.serve_evm_rpc,

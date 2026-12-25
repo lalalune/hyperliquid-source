@@ -22,8 +22,8 @@ class TypeIdVersionRows(unittest.TestCase):
                 self.assertEqual(module.main(), 0, out.getvalue())
         finally:
             sys.argv = argv
-        self.assertIn("version control: 109 units changed one at a time, wrong outcomes=0", out.getvalue())
-        self.assertIn("feature control: 109 units changed one at a time, wrong outcomes=0", out.getvalue())
+        self.assertIn("version control: 181 units changed one at a time, wrong outcomes=0", out.getvalue())
+        self.assertIn("feature control: 181 units changed one at a time, wrong outcomes=0", out.getvalue())
 
     def test_type_argument_matters(self):
         module = load()
@@ -32,6 +32,16 @@ class TypeIdVersionRows(unittest.TestCase):
         for change in ({"wraps": "http::error::Error"}, {"repr": 0}, {"path": "error::ErrorImpk"}):
             changed = [*defs[:at], {**defs[at], **change}, *defs[at + 1:]]
             self.assertNotEqual(module.compute(rows, changed)[1][at], defs[at]["typeid"], change)
+
+    def test_lifetime_and_path_matter(self):
+        module = load()
+        rows, defs = module.lines(), module.types()
+        at = next(i for i, t in enumerate(defs) if t.get("lifetimes"))
+        changed = [*defs[:at], {**defs[at], "lifetimes": 0}, *defs[at + 1:]]
+        self.assertNotEqual(module.compute(rows, changed)[1][at], defs[at]["typeid"])
+        for path in ("@z_forks/hyper-tls-fork", "@z_forks/hyper-fork"):   # a registry package or another directory
+            for new in ("", path + "2"):
+                self.assertNotEqual(module.compute([r.replace(path, new) for r in rows], defs)[1][-1], defs[-1]["typeid"], path)
 
     def test_agrees_with_version_table(self):
         table = json.loads((PACKET.parent / "RE-002-i11387-crate-version-table/table.json").read_text())

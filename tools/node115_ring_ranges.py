@@ -155,6 +155,8 @@ def decode(code, start):
                 immediate = signed(4)
                 operands.append(str(immediate))
                 extra['immediate'] = immediate
+                if 'rip_target' in extra:  # RIP is the end of the instruction, after the imm32
+                    extra['rip_target'] = start + pos + displacement
         rows.append({'address': start + begin, 'size': pos - begin,
                      'bytes': code[begin:pos].hex(), 'mnemonic': mnemonic,
                      'operands': operands, **extra})
@@ -251,8 +253,7 @@ class Image:
 
     def offset(self, va, size):
         _require_fields(self, "sections")
-        matches = [s for s in self.sections if s['type'] != 8 and
-                   s['address'] <= va and va + size <= s['address'] + s['size']]
+        matches = [s for s in self.sections if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
         require(len(matches) == 1, 'Ambiguous or missing ELF mapping')
         s = matches[0]
         return s['offset'] + va - s['address']

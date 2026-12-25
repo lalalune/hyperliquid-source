@@ -303,7 +303,7 @@ LIMITS = (
 
 def read(va, data, size=None):
     for section in sections(data):
-        if section['type'] == 8:
+        if section.get('type') == 8 or not (section.get('flags', 2) & 2):
             continue
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
@@ -565,11 +565,17 @@ def reference_census(data):
 # ---------------- LSDA call-site tables ----------------
 
 def _uleb(buf, p):
+    if p < 0 or p >= len(buf):
+        raise ValueError("truncated ULEB128")
     r = 0
     s = 0
     while True:
+        if p >= len(buf):
+            raise ValueError("truncated ULEB128")
         b = buf[p]
         p += 1
+        if s >= 64 or (s == 63 and (b & 0x7F) > 1):
+            raise ValueError("ULEB128 overflow")
         r |= (b & 0x7F) << s
         s += 7
         if not (b & 0x80):

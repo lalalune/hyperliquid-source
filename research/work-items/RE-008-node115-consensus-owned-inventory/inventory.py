@@ -24,7 +24,7 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 OWN = "node/src/consensus/"
 SHARED = ("base/src/", "net_utils/src/", "global_constants/src/", "bincode_fork/src/", "db/src/")
 FIRST = re.compile(r"(?:^|/)((?:l1|node|base|net_utils|info_server|evm_rpc|db|bincode_fork|global_constants)/src/.+\.rs)$")
-BACKED = ("registered", "source-path", "type-strings", "emulated-entry", "pool-literal", "std-inlined")  # inventory.tsv; tools/catalogue.py counts it as module scope
+BACKED = ("registered", "source-path", "type-strings", "emulated-entry", "pool-literal", "std-inlined", "decided-consensus")  # inventory.tsv; tools/catalogue.py counts it as module scope
 UNDECIDED = ("caller-only", "lead", "library-instance", "lead-library")
 STD_CALLEES = 3  # distinct registered first-party consensus callees a std-inlined row must call
 COVER = 0.9  # share of a consensus type's variant names, or of its field names, a function must reference
@@ -149,6 +149,31 @@ def linked(g, registered, path=None):
     return out
 
 
+def decided(g, rows, frontier, table=None):
+    """Leads settled by hand in decisions.tsv. A consensus decision holds only if every caller is a consensus row or
+    another consensus decision, apart from the callers it lists; a decision for another owner holds only if each caller
+    it lists is a direct caller that is registered elsewhere or names a first-party file outside consensus."""
+    if table is None:
+        with (HERE / "decisions.tsv").open() as handle:
+            table = list(csv.DictReader(handle, delimiter="\t"))
+    ours = {int(r["start"], 16) for r in table if r["decision"] == "consensus"}
+    backed = {s for s, c in rows.items() if c in BACKED or c == "caller-only"} | ours
+    out = {}
+    for r in table:
+        start, listed = int(r["start"], 16), {int(x, 16) for x in r["other_callers"].split()}
+        callers = g.callers_of.get(start, set())
+        if start in ours:
+            ok = bool(callers) and callers - listed <= backed and listed <= callers and not listed & backed
+        else:
+            ok = bool(listed) and listed <= callers and all(
+                c in frontier or any(not p.startswith((OWN,) + SHARED) for p in paths(g, c)[0]) for c in listed)
+        if not ok:
+            raise SystemExit(f"decisions.tsv row {r['start']} does not hold")
+        if rows.get(start) in ("lead", "lead-library"):  # a rule above may place the row first
+            out[start] = "decided-consensus" if start in ours else "decided-elsewhere"
+    return out
+
+
 def pool_literals(g, rows):
     """Undecided rows with a .rodata literal no other function takes, whose nearest literals on both sides (skipping
     the row's own) are taken only by backed consensus rows: the literal sits inside a consensus string pool."""
@@ -204,7 +229,7 @@ def ancestry(g, start, consensus, frontier, depth=DEPTH):
     return "elsewhere" if hits and not level else None
 
 
-def classify(g, registered, frontier, leads, types=None, generics=None, proved=None, entries=None, pools=True, links=None):
+def classify(g, registered, frontier, leads, types=None, generics=None, proved=None, entries=None, pools=True, links=None, decisions=None):
     """registered: consensus windows. frontier: other registered starts. leads: extra rows to place."""
     users = sorted({s for t in g.data_users if t in g.rel for s in g.data_users[t]})
     source = {s for s in users if any(p.startswith(OWN) for p in paths(g, s)[0])}
@@ -262,11 +287,12 @@ def classify(g, registered, frontier, leads, types=None, generics=None, proved=N
     for s in [s for s, c in rows.items() if c == "lead"]:
         if ancestry(g, s, consensus, frontier) == "elsewhere":
             rows[s] = "ancestors-elsewhere"
+    rows.update(decided(g, rows, frontier, decisions))
     return rows
 
 
 def table(g, rows):
-    grown = {s for s, c in rows.items() if not c.startswith(("lead", "other", "inlined", "ancestors"))}
+    grown = {s for s, c in rows.items() if not c.startswith(("lead", "other", "inlined", "ancestors", "decided-elsewhere"))}
     out = []
     for s in sorted(rows):
         callers = g.callers_of.get(s, set())
@@ -321,8 +347,12 @@ def controls(g, registered, frontier, leads, rows):
     fewer.calls = {**g.calls, std: (g.calls[std] - registered) | set(keep)}
     yield "std-inlined row with fewer consensus callees", classify(fewer, registered, frontier, leads).get(std) != "std-inlined"
     yield "owner table withheld", classify(g, registered, frontier, leads, proved={}) != rows
-    yield "emulation list withheld", classify(g, registered, frontier, leads, entries={}) != rows
+    if "emulated-entry" in rows.values():
+        yield "emulation list withheld", classify(g, registered, frontier, leads, entries={}) != rows
+    else:
+        yield "emulation list withheld", classify(g, registered, frontier, leads, entries={inner: "probe"}).get(inner) == "emulated-entry"
     yield "linked table withheld", classify(g, registered, frontier, leads, links={}) != rows
+    yield "decisions withheld", classify(g, registered, frontier, leads, decisions=[]) != rows
     yield "pool literals withheld", classify(g, registered, frontier, leads, pools=False) != rows
 
 

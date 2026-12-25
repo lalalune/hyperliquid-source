@@ -1,15 +1,19 @@
-$ git rev-parse HEAD  (working tree: this commit plus the packet; catalogue regenerated first)
-f64066e84624aa14be005a9265030022b48b8ba1
-$ python3 -B inventory.py
-compared-raw	85	49727
-compared-relocation	160	100189
+Run on main ad833c7204 with this packet in place; states from the committed catalogue.
+
+$ python3 -B research/work-items/RE-012-node115-transport-function-inventory/inventory.py
+compared-raw	238	148917
+compared-relocation	0	0
 compared-differs	0	0
 extent-mismatch	0	0
 registered-not-in-catalogue	0	0
 uncompared-proved	0	0
 uncompared-lead	0	0
-total	245	149916
-excluded-registered-elsewhere	66	82120
+total	238	148917
+excluded-registered-elsewhere	75	83619
 excluded-reassigned-reviewed	13	24970
-$ python3 -B inventory.py --check
+exit 0
+
+$ python3 -B research/work-items/RE-012-node115-transport-function-inventory/inventory.py --check
 inventory files are current
+exit 0
+

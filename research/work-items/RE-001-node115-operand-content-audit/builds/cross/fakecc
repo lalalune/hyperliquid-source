@@ -1,0 +1,5 @@
+#!/bin/bash
+# C parts of dependencies are not needed for the Rust objects
+o=""; for a in "$@"; do [ "$p" = -o ] && o=$a; p=$a; done
+[ -n "$o" ] && { mkdir -p "$(dirname "$o")"; : > "$o"; }
+for a in "$@"; do case "$a" in --version|-v) echo "gcc (fake) 13.2.0";; -E) echo "# 1";; esac; done; exit 0

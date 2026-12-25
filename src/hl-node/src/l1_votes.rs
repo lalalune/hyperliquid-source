@@ -15,20 +15,31 @@ use action_dispatch::selection::DispatchError;
 use action_wire::Address;
 use action_wire::user::nested::NestedAction;
 use action_wire::user::nested::outcome::ValidatorL1Vote;
+use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use exchange::clock::ExchangeTime;
+use global_constants::ChainName;
 use l1_shared::chain_ext::{ChainKind, chain_wrapper_addresses};
 use node115_base::bucket_guard::BucketGuard;
+use node115_orderbook::Books;
 use node115_staking::StakingChain;
 use node115_staking::delegation::DelegationState;
 use node115_staking::jailing::JailingTime;
 use node115_staking::validator_lifecycle::ValidatorLifecycleState;
 
 use crate::ledgers::{put, take};
-use crate::perp_deploy::Deployment;
+use crate::l1_validators::L1Validators;
+use crate::perp_deploy::{Deployment, network};
 use crate::perp_ledger::PerpLedger;
+use crate::quote_tokens::QuoteTokenState;
+use crate::spot_send::TokenIds;
+use crate::trades::Venue;
+use crate::user_vaults::Vaults;
 
 mod outcomes;
+mod registration;
 pub use outcomes::Outcomes;
+pub use registration::Counters;
+pub(crate) use registration::Spot;
 
 /// `E` for a token that does not exist, and for one other than the first.
 const TAG_UNKNOWN_TOKEN: u16 = 0xfa;
@@ -89,8 +100,17 @@ pub(crate) struct Targets<'a> {
     pub deployment: Option<&'a mut Deployment>,
     pub outcomes: Option<&'a mut Outcomes>,
     pub perps: &'a PerpLedger,
-    /// How many spot tokens there are.
-    pub tokens: usize,
+    pub spot: &'a mut SpotClearinghouse,
+    pub ids: &'a mut TokenIds,
+    pub books: &'a mut Books<u32>,
+    pub quotes: Option<&'a QuoteTokenState>,
+    pub validators: &'a L1Validators,
+    pub vaults: &'a Vaults,
+    pub native: Option<usize>,
+    pub chain: ChainName,
+    pub venue: &'a mut Venue,
+    /// Whether there are orders that do not name their market.
+    pub unnamed_orders: bool,
     pub now: ExchangeTime,
 }
 
@@ -304,9 +324,17 @@ impl Targets<'_> {
                 }
                 Ok(Ok(()))
             }
-            VoteKey::D(coin) => deployment?.halt_by_vote(text(coin), self.perps, self.now),
+            VoteKey::D(coin) => match deployment?.halt_by_vote(text(coin), self.perps, self.now)? {
+                Err(tag) => Ok(Err(tag)),
+                Ok(None) => Ok(Ok(())),
+                // #115 also cancels the TWAP and trigger orders of the market.
+                Ok(Some(_)) if self.unnamed_orders => {
+                    Err("a halt with TWAP or trigger orders, whose market is not stored, is not implemented".into())
+                }
+                Ok(Some(asset)) => self.venue.halt_market(asset, self.now).map(Ok),
+            },
             VoteKey::P(dex, on) => deployment?.disable_by_vote(text(dex), *on, self.now),
-            VoteKey::G(coin, _) => deployment?.fee_mode_by_vote(text(coin), self.perps),
+            VoteKey::G(coin, lift) => deployment?.fee_mode_by_vote(text(coin), *lift, self.perps),
             // `+0x338`, the names that the registration at `0x3c48b40` keeps for a deployer.
             VoteKey::C(name, user) => {
                 let tokens = deployment?.spot_tokens.as_mut().ok_or("the reserved token names are not known")?;
@@ -314,12 +342,31 @@ impl Targets<'_> {
                 Ok(Ok(()))
             }
             VoteKey::E { token, technical_staker, treasury_staker, .. } => match *token {
-                token if token >= self.tokens as u64 => Ok(Err(TAG_UNKNOWN_TOKEN)),
+                token if token >= self.spot.tokens.len() as u64 => Ok(Err(TAG_UNKNOWN_TOKEN)),
                 1.. => Ok(Err(TAG_OTHER_TOKEN)),
                 0 if technical_staker == treasury_staker => Ok(Err(TAG_STAKER)),
                 0 => Err("a decided vote on the EVM rebalance is not implemented".into()),
             },
-            VoteKey::O(vote) => self.outcomes.ok_or("the outcome markets are not known")?.apply(vote),
+            VoteKey::O(vote) => {
+                let Targets { perps, spot, ids, books, quotes, validators, vaults, native, chain, now, .. } = self;
+                let parts = deployment.map_err(String::from).and_then(|deployment| {
+                    Ok(Spot {
+                        spot,
+                        market: deployment.spot_market.as_mut().ok_or("the spot market is not known")?,
+                        tokens: deployment.spot_tokens.as_mut().ok_or("the registered tokens are not known")?,
+                        ids,
+                        books,
+                        quotes: quotes.ok_or("quote_token_to_status is not known")?,
+                        validators,
+                        perps,
+                        vaults,
+                        native,
+                        chain: network(chain) as u8,
+                        now,
+                    })
+                });
+                self.outcomes.ok_or("the outcome markets are not known")?.apply(vote, parts)
+            }
         }
     }
 }

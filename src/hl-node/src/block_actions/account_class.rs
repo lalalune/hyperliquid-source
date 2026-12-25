@@ -185,6 +185,49 @@ pub fn transition(facts: &TransitionFacts, class: u8, mode: u8, flag: bool) -> (
     (written, reports)
 }
 
+/// One call that the pass `0x2c37ee0` makes for a perpetual DEX record
+/// (`research/work-items/RE-012-i11358-abstraction-pass-unified`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PassCall {
+    /// `0x2a83ef0(exchange, account, collateral, 1, dex, None, 0)`. A reply other
+    /// than `0x1a2` is dropped (`0x2aae850`) and the pass goes on.
+    Move { collateral: u64, dex: u64 },
+    /// `0x2a88380(exchange, account, collateral, 1, dex, impl_abstraction.rs:407:40)`.
+    Step { collateral: u64, dex: u64 },
+}
+
+/// Why [`dex_pass`] gives no calls.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PassFault {
+    /// A record's index (+0x50) is not below the record count: the unwrap at
+    /// `0x2c38a0c` (mode 3) or `0x2c389db` (mode 4) panics. Earlier calls have run.
+    Panic { before: usize },
+    /// Mode 2 and modes above 4 take paths that are not interpreted.
+    NotInterpreted,
+}
+
+/// `0x2c37ee0` with the last argument 5, which the class setter passes for mode 3.
+/// `dexes` are the perpetual DEX records (+0x7c8, count +0x7d0, stride 0x510) as
+/// (index +0x50, collateral +0x58). The selection `0x2c380bd` (through
+/// `0x23616f0`/`0x22b4d20`) yields every record's index for modes 3 and 4 and
+/// nothing below mode 2. Each index then selects the record whose collateral is used.
+pub fn dex_pass(mode: u8, dexes: &[(u64, u64)]) -> Result<Vec<PassCall>, PassFault> {
+    if mode < 2 {
+        return Ok(Vec::new());
+    }
+    if mode != 3 && mode != 4 {
+        return Err(PassFault::NotInterpreted);
+    }
+    let mut calls = Vec::with_capacity(dexes.len());
+    for &(dex, _) in dexes {
+        let Some(&(_, collateral)) = usize::try_from(dex).ok().and_then(|i| dexes.get(i)) else {
+            return Err(PassFault::Panic { before: calls.len() });
+        };
+        calls.push(if mode == 3 { PassCall::Move { collateral, dex } } else { PassCall::Step { collateral, dex } });
+    }
+    Ok(calls)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -289,5 +332,55 @@ mod tests {
         assert_eq!(admit(facts, 0, true), Outcome::Unchanged);
         assert_eq!(admit(facts, 1, false), Outcome::Rejected(TAG_TRANSITION));
         assert_eq!(admit(facts, 2, true), Outcome::Rejected(TAG_DEPLOYER));
+    }
+
+    #[test]
+    fn every_interpreted_dex_pass_of_node_115() {
+        const PASSES: &str =
+            include_str!("../../../../research/work-items/RE-012-i11358-abstraction-pass-unified/vectors.tsv");
+        let mut rows = 0;
+        for line in PASSES.lines().skip(1) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let mode: u8 = f[0].parse().unwrap();
+            let dexes: Vec<(u64, u64)> = match f[1] {
+                "-" => vec![],
+                list => list
+                    .split(',')
+                    .map(|r| {
+                        let (i, t) = r.split_once(':').unwrap();
+                        (i.parse().unwrap(), t.parse().unwrap())
+                    })
+                    .collect(),
+            };
+            let outcomes: Vec<bool> = f[2].chars().filter(|c| *c != '-').map(|c| c == '1').collect();
+            // The interpreted calls, with each dropped move error checked against its outcome.
+            let mut want = Vec::new();
+            for call in f[4].split(';').filter(|c| *c != "-") {
+                let v: Vec<&str> = call.split(':').collect();
+                let n = |i: usize| v[i].parse::<u64>().unwrap();
+                match v[0] {
+                    "move" => {
+                        assert_eq!((n(2), n(4), n(5)), (1, 0, 0), "{line}");
+                        want.push(PassCall::Move { collateral: n(1), dex: n(3) });
+                    }
+                    "step" => {
+                        assert_eq!(n(2), 1, "{line}");
+                        want.push(PassCall::Step { collateral: n(1), dex: n(3) });
+                    }
+                    "drop" => assert!(!outcomes[want.len() - 1], "{line}"),
+                    other => panic!("{other}"),
+                }
+            }
+            let got = dex_pass(mode, &dexes);
+            match f[3] {
+                "ok" => assert_eq!(got, Ok(want), "{line}"),
+                "panic" => assert_eq!(got, Err(PassFault::Panic { before: want.len() }), "{line}"),
+                other => panic!("{other}"),
+            }
+            rows += 1;
+        }
+        assert_eq!(rows, 101);
+        assert_eq!(dex_pass(2, &[(0, 1)]), Err(PassFault::NotInterpreted));
+        assert_eq!(dex_pass(5, &[]), Err(PassFault::NotInterpreted));
     }
 }

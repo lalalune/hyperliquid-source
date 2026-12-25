@@ -156,7 +156,9 @@ def audit(raw, objects):
 
 
 def registry_check(report, before):
-    windows = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"]
+    sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves"))
+    from owner_moves import before as owners_before  # the owners of the day this record was made
+    windows = [w for w in owners_before(load_registry(ROOT)["windows"]) if w["target"] == "node115"]
     for start in CALLEES:
         require(len([w for w in windows if w["start"] == start]) == 1, "callee without a window")
     rec, = report["records"]

@@ -1,0 +1,41 @@
++ python3 -B research/work-items/RE-002-i11389-typeid-rebuilt-rows/verify.py --rebuild --controls
+rebuilt 6 bodies equal to bodies.bin
+0x14da3d0 513 bytes 485 raw equal 8 fields 40 lsda
+0x16d0190 513 bytes 481 raw equal 8 fields 40 lsda
+0x29f6e50 513 bytes 481 raw equal 8 fields 40 lsda
+0x2a5f020 918 bytes 881 raw equal 10 fields 36 lsda
+0x2e5ef30 12084 bytes 11228 raw equal 241 fields 452 lsda
+0x2e7a850 5470 bytes 4914 raw equal 147 fields 0 lsda
+verified 6 functions 20011 bytes
+controls rejected: 44 not applicable: 10
++ echo 'exit 0'
+exit 0
++ python3 -B research/work-items/RE-002-i11389-typeid-rebuilt-rows/typeids.py
+cargo fixture for path dependencies: equal
+hyper-fork ext::HeaderCaseMap metadata=599b44bcd6482ea8 typeid=a0b6cf605cc1a8db60c4b0a171046df9 type_id_functions=1 equal=True
+hyper-fork error::Error metadata=599b44bcd6482ea8 typeid=936c04cb5d074c19d7715ab803c6ca9e type_id_functions=5 equal=True
+hyper-fork upgrade::OnUpgrade metadata=599b44bcd6482ea8 typeid=723a42afcefef6f89bee82a2d2328591 type_id_functions=3 equal=True
+hyper-fork client::connect::http::ConnectError metadata=599b44bcd6482ea8 typeid=fe2f9d5a324b17fec8a707c7d5fd629c type_id_functions=3 equal=True
+hyper-fork client::pool::CheckoutIsClosedError metadata=599b44bcd6482ea8 typeid=e1a2599a524255d5097adc6853029f24 type_id_functions=3 equal=True
+h2 ext::Protocol metadata=82ad4759a093441a typeid=57385430838578defb67b3c4dc85b252 type_id_functions=1 equal=True
+hyper ext::HeaderCaseMap metadata=3e2ce94a3159ca53 typeid=a45c96f236732c6e97e3be6009ba7250 type_id_functions=1 equal=True
+hyper ext::h1_reason_phrase::ReasonPhrase metadata=3e2ce94a3159ca53 typeid=f36d846024c1d55869477b24ee90af74 type_id_functions=0 equal=True
+hyper upgrade::OnUpgrade metadata=3e2ce94a3159ca53 typeid=a45a8e8cf49fa5a0f271f48eec1014af type_id_functions=1 equal=True
+axum-core extract::default_body_limit::DefaultBodyLimitKind metadata=c202e2340915aada typeid=9921ffba96803d615a490d083ec441df type_id_functions=0 equal=True
+control: 32 changed fork builds, constants still found=0
+row 0x14da3d0 holds h2 ext::Protocol: True
+row 0x16d0190 holds h2 ext::Protocol: True
+row 0x29f6e50 holds h2 ext::Protocol: True
+row 0x2a5f020 holds axum-core extract::default_body_limit::DefaultBodyLimitKind: True
+row 0x2e5ef30 holds hyper ext::HeaderCaseMap, hyper ext::h1_reason_phrase::ReasonPhrase: True
+row 0x2e7a850 holds hyper-fork ext::HeaderCaseMap: True
+PASS
++ echo 'exit 0'
+exit 0
++ echo '$ search/fork.rs'
+$ search/fork.rs
++ work/fork
+HIT 599b44bcd6482ea8 0.14.16 ["client", "default", "full", "http1", "http2", "runtime", "server", "stream", "tcp", "h2", "socket2"] itoa 1.0.11 socket2 0.4.10 [] extra  a0b6cf605cc1a8db60c4b0a171046df9
+builds 102453120
++ echo 'exit 0'
+exit 0

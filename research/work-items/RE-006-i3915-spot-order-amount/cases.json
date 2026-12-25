@@ -1,0 +1,45 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "flags": [],
+   "cargo": [
+    "--config",
+    "profile.release.package.l1.codegen-units=1"
+   ],
+   "units": 16
+  }
+ },
+ "bindings": {
+  "^_ZN2l19spot_meta8SpotMeta10ntl_to_wei17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c49220",
+  "^_ZN2l19spot_meta8SpotMeta12reference_px17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c49360",
+  "^_ZN2l19spot_meta4Spec10wei_per_sz17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c4b280",
+  "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$16binary_search_by17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x45547e0",
+  "^ceil(\\.llvm\\.\\d+)?$": "0x63f08e0",
+  "^__udivti3$": "0x63efec0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10"
+ },
+ "cases": [
+  {
+   "address": "0x57cc7e0",
+   "build": "main",
+   "symbol": "^_ZN8exchange6amount4spot17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "cost of one spot order in the token that pays for it, rounded up [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr37drop_in_place\\$LT\\$l1\\.\\.error\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57e1600"
+   }
+  },
+  {
+   "address": "0x57cd2c0",
+   "build": "main",
+   "symbol": "^_ZN8exchange6amount4spot17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "cost of one spot order in the token that pays for it, rounded up [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr37drop_in_place\\$LT\\$l1\\.\\.error\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57e1600"
+   }
+  }
+ ]
+}

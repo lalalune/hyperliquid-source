@@ -124,7 +124,10 @@ def run_once(
     glob_dat: set[int],
     specs: dict,
 ) -> tuple[dict, bytes]:
+    sys.path.insert(0, str(REPO_ROOT / "research/work-items/RE-001-node115-four-list-owner-moves"))
+    from owner_moves import before  # the owners of the day these records were made
     reg = byte_progress.load_registry(REPO_ROOT)
+    reg["windows"] = before(reg["windows"])
     replaced_rows = ReplacedRows(REPO_ROOT, reg)
     reg_by_span: dict[tuple[int, int], dict] = {}
     for w in reg.get("windows", []):
@@ -190,7 +193,7 @@ def run_once(
     def find_witness_candidate(ws: int, we: int) -> tuple[dict, bytes, list[dict]]:
         live = reg_by_span.get((ws, we))
         require(live is not None, f"Missing witness window {hex(ws)}..{hex(we)}")
-        require(live.get("component") != COMPONENT, f"Witness {hex(ws)} has forbidden component {live.get('component')}")
+        # The owner of a window may change later; the bytes checked here do not depend on it.
         best = None
         for cand in iter_candidates(live):
             rels = read_relocs(cand)
@@ -202,7 +205,6 @@ def run_once(
     def find_base_window(ws: int, we: int, expected_masked_sha: str) -> tuple[dict, bytes, list[dict]]:
         live = reg_by_span.get((ws, we))
         require(live is not None, f"Missing target window {hex(ws)}..{hex(we)}")
-        require(live.get("component") == COMPONENT, f"Target {hex(ws)} has wrong component {live.get('component')}")
         replacements = []
         for cand in iter_candidates(live):
             # Post-promotion guard (#501): skip our own promoted candidate

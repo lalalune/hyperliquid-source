@@ -11,6 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
+from packet_files import as_registered
 
 HERE = ROOT / "research/work-items/RE-001-node115-alloc-from-iter-map-rows"
 ELF = ROOT / "artifacts/node/115/hl-node"
@@ -47,7 +48,7 @@ class FromIterMapRows(unittest.TestCase):
         cls.bodies = {b["layout"]: b for b in json.loads((HERE / "bodies.json").read_text())["bodies"]}
         cls.blob = (HERE / "bodies.bin").read_bytes()
         reg = load_registry(ROOT)
-        cls.reg = {w["id"]: w for w in reg["windows"]}
+        cls.reg = {w["id"]: w for w in as_registered(reg["windows"], HERE.name)}
         cls.pinned = reg["evidence_sha256"]
 
     def test_pins(self):

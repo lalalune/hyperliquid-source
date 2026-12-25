@@ -4,10 +4,13 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import runpy
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-009-i3923-rayon-foreach-joins-115"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 
 
 class ForEachJoinTests(unittest.TestCase):
@@ -86,7 +89,7 @@ class ForEachJoinTests(unittest.TestCase):
         self.rejects(self.edited(lambda r: r.update(symbol="main")))
 
     def test_registered_rows(self):
-        shard = json.loads(self.m["SHARD"].read_bytes())["windows"]
+        shard = as_registered(json.loads(self.m["SHARD"].read_bytes())["windows"], PACKET.name)
         expected = {w["id"]: w for w in self.m["windows"](self.doc, self.image)}
         self.assertGreater(len(shard), 0)
         for w in shard:

@@ -24,3 +24,15 @@ $ python3 -m unittest tests.test_elf_layout_data_w1_lsda
 Ran 2 tests in 3.977s
 
 OK
+
+# 2026-12-25: zero bytes after Rust tables, Linux x86-64, Python 3.12.3
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/register.py --check
+33849 committed tables verified against the node; files, shard and pins reproduce
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/register.py --self-test
+rejected: flipped byte: table differs from the node
+rejected: zero byte after a table changed: table differs from the node
+rejected: type entry bound to another DW.ref slot: filled fields do not reproduce the source bytes
+rejected: table placed 4 bytes later: table is not at the node FDE LSDA address
+rejected: function .text window gone: function no longer registered with this extent
+rejected: function .text window one byte longer: function no longer registered with this extent
+self-test passed: 6 corruptions rejected, uncorrupted control accepted

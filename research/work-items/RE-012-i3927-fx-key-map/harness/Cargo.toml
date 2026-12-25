@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "node-runtime-fx-key-map"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[features]
+no-other-write = ["map/no-other-write"]
+
+[dependencies]
+map = { path = "map" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+# The copy already vendored in this repository.
+[patch.crates-io]
+rustc-hash = { path = "../../../../src/node115-base/vendor/rustc-hash-2.1.0" }

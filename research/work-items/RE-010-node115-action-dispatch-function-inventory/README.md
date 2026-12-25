@@ -31,16 +31,22 @@ function (rule `got`).
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 711 | 705,873 | 710: 37 raw-equal, 673 equal outside relocations |
+| A registered | 731 | 728,921 | 730 (38 raw-equal), 727,592 B |
 | B own-location | 0 | 0 | 0 |
-| M owner-inventory | 34 | 94,043 | 0 |
-| C private callee | 22 | 26,774 | 0 |
-| **Counted** | **767** | **826,690** | **710** |
-| library, only action-dispatch callers | 1 | 1,168 | not counted |
-| open, sysroot Locations only | 15 | 36,143 | not counted |
+| M owner-inventory | 25 | 74,736 | 0 |
+| C private callee | 7 | 11,961 | 0 |
+| **Counted** | **763** | **815,618** | **730** |
+| library, only action-dispatch callers | 0 | 0 | not counted |
+| open, sysroot Locations only | 11 | 33,247 | not counted |
 | open, router caller elsewhere | 2 | 32,654 | not counted |
 
-`total_function_windows` for action-dispatch is 767: 37 raw-equal, 673 equal only outside relocations, 0 differing
+`total_function_windows` for action-dispatch is 763: 38 raw-equal, 692 equal only outside relocation
+fields, 0 differing and 33 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
+the previous count was 767. New counted rows: `0x2c00e90`, `0x2cf9c20`, `0x3c122f0`, `0x4d52900`, `0x54ee690`. No longer counted: `0x2c2cb40`, `0x2c57b00`, `0x2c75620`, `0x36c8a10`, `0x3d29510`, `0x54c6f10`, `0x54c7b10`, `0x55cd180`, `0x55cd510`,
+because they are now registered to another component or as a dependency, or are no longer reached only from counted rows.
+Registered since the last run, already counted or listed before: `0x2484830`, `0x2befe20`, `0x2bfb830`, `0x2c5f370`, `0x420e150`, `0x44b7020`, `0x469dfb0`, `0x51a5e50`, `0x51a60b0`, `0x5439240`, `0x5439d70`, `0x54cc950`, `0x54ccc20`, `0x59daa80`, `0x59daf10`.
+
+The earlier runs, newest first. The previous count was 767: 37 raw-equal, 673 equal only outside relocations, 0 differing
 outside relocations, 57 not compared in the committed catalogue (1 A extent-mismatch row 0x4210fa0, 34 M, 22 C).
 `research/progress.json` stores 37 and 673, the compared A counts of this table.
 

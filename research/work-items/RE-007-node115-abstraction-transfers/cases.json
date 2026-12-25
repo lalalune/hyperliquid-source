@@ -1,0 +1,89 @@
+{
+ "builds": {
+  "long": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  },
+  "short": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "cargo": [
+    "--features",
+    "short"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Account mode wrappers of withdraw3 and vaultTransfer (0x558e030 0x558f390 0x5590bb0 0x55931c0)",
+  "issues": "#3920",
+  "notes": "**What the functions do**, read from the node code (1,607 bytes each, two actions times two state layouts; the perp DEX list lies at +0x1330 or +0x7c0):\n\n- Arguments: result pointer, state, account, asset (tag, DEX or token), kind, and the two captures of the action closure (account and action). Result: the 112-byte error enum, Ok niche 0x1a2.\n- The account's mode is the byte at +0x3c of its row (0x4ef4480, else the default row). Mode 4 with the switch at +0x7b8 set, another mode with the switch at +0x7b9 set, and the modes 0 and 1 run the action directly.\n- Mode 2 with a DEX, the switch at +0x4e1f (short layout +0x42af) on and a kind above 1: DEX 0 runs the action directly; else 0x55806e0 (short layout 0x5580d10) moves collateral to the DEX, the action runs, and the collateral moves back if the switch is still on. Errors of both moves are dropped. Mode 2 in every other case (no DEX, switch off, or kind 0 or 1) runs the action directly.\n- Mode 4 with the switch at +0x7b8 clear and mode 3 with the switch at +0x7b9 clear first pass the two period counters of the account (0x420bdc0, limits at +0x728); if both refuse, the error is 0x186. Then the count of the account and of the exchange go up by one, 0x5588f30 (0x5588d90) prepares, the action runs, and 0x55883a0 (0x5588670) or the collateral move finishes.\n- The action is 0x5597a60 (0x558e030), 0x5594f60 (0x558f390), 0x559e320 (0x5590bb0) and 0x55988f0 (0x55931c0).\n\n**What the code showed about the source** (inferred): the source is that of RE-007-i3920-dex-registry-abstraction-wave4 (0x5591630) with another action. One difference was needed: the move back is a method of its own that contains the test of the switch, and the result of the move is a local that is passed by value to an inlined function. rustc then emits no storage markers for the local; the end of its lifetime comes from the inlined method, behind the test of the switch. With markers in the `if` block, register allocation of the whole function differs. Whether the node's source has exactly this helper is not known.\n\n**Stand-ins and build devices**: the maps, the row types, the actions and all callees are stand-ins with the node's sizes, offsets, tags and calling convention; callees are `#[inline(never)]` and may panic. The address of each wrapper is taken so that LLVM keeps its arguments. The clearinghouse lookup is in the crate `s1_deps`, because the node drops its error with another copy of the drop glue; `discard` keeps that copy. The feature `short` selects the second state layout. 16 units."
+ },
+ "bindings": {
+  "^_RNvMCs[0-9A-Za-z]+_10wrap_stateNtB2_13UserStatesMap3get(\\.llvm\\.\\d+)?$": "0x4ef4480",
+  "^_ZN7s1_deps18DEFAULT_USER_STATE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64fd9b0",
+  "^_RNvMs0_Cs[0-9A-Za-z]+_10wrap_stateNtB5_15RateLimitersMap5entry(\\.llvm\\.\\d+)?$": "0x4ef46d0",
+  "^_RNvMs_Cs[0-9A-Za-z]+_10wrap_stateNtB4_7RlEntry10or_default(\\.llvm\\.\\d+)?$": "0x582c0a0",
+  "^_ZN7s1_deps11RateLimiter5check17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x420bdc0",
+  "^_ZN4core3ptr35drop_in_place\\$LT\\$s1_deps\\.\\.L1Err\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_ZN7s1_deps8PerpDexs7get_ref17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x446b370",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_7s1_deps5L1ErrECs[0-9A-Za-z]+_10wrap_state(\\.llvm\\.\\d+)?$": "0x5630000",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x558e030",
+   "build": "long",
+   "symbol": "^_RINvMs2_Cs[0-9A-Za-z]+_10wrap_stateNtB6_5State14with_asset_nrlNCNvB2_8withdraw0EB6_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "<wrap_state::State>::with_asset_nrl::<<wrap_state::State>::withdraw::{closure#0}> [probe names]",
+   "bindings": {
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state8withdraw(\\.llvm\\.\\d+)?$": "0x5597a60",
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state8begin_fn(\\.llvm\\.\\d+)?$": "0x5588f30",
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state6end_fn(\\.llvm\\.\\d+)?$": "0x55883a0",
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state8transfer(\\.llvm\\.\\d+)?$": "0x55806e0"
+   }
+  },
+  {
+   "address": "0x558f390",
+   "build": "long",
+   "symbol": "^_RINvMs2_Cs[0-9A-Za-z]+_10wrap_stateNtB6_5State14with_asset_nrlNCNvB2_14vault_transfer0EB6_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "<wrap_state::State>::with_asset_nrl::<<wrap_state::State>::vault_transfer::{closure#0}> [probe names]",
+   "bindings": {
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state14vault_transfer(\\.llvm\\.\\d+)?$": "0x5594f60",
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state8begin_fn(\\.llvm\\.\\d+)?$": "0x5588f30",
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state6end_fn(\\.llvm\\.\\d+)?$": "0x55883a0",
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state8transfer(\\.llvm\\.\\d+)?$": "0x55806e0"
+   }
+  },
+  {
+   "address": "0x5590bb0",
+   "build": "short",
+   "symbol": "^_RINvMs2_Cs[0-9A-Za-z]+_10wrap_stateNtB6_5State14with_asset_nrlNCNvB2_8withdraw0EB6_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "<wrap_state::State>::with_asset_nrl::<<wrap_state::State>::withdraw::{closure#0}> [probe names]",
+   "bindings": {
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state8withdraw(\\.llvm\\.\\d+)?$": "0x559e320",
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state8begin_fn(\\.llvm\\.\\d+)?$": "0x5588d90",
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state6end_fn(\\.llvm\\.\\d+)?$": "0x5588670",
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state8transfer(\\.llvm\\.\\d+)?$": "0x5580d10"
+   }
+  },
+  {
+   "address": "0x55931c0",
+   "build": "short",
+   "symbol": "^_RINvMs2_Cs[0-9A-Za-z]+_10wrap_stateNtB6_5State14with_asset_nrlNCNvB2_14vault_transfer0EB6_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "<wrap_state::State>::with_asset_nrl::<<wrap_state::State>::vault_transfer::{closure#0}> [probe names]",
+   "bindings": {
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state14vault_transfer(\\.llvm\\.\\d+)?$": "0x55988f0",
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state8begin_fn(\\.llvm\\.\\d+)?$": "0x5588d90",
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state6end_fn(\\.llvm\\.\\d+)?$": "0x5588670",
+    "^_RNvCs[0-9A-Za-z]+_10wrap_state8transfer(\\.llvm\\.\\d+)?$": "0x5580d10"
+   }
+  }
+ ]
+}

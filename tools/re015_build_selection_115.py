@@ -302,7 +302,7 @@ def authenticate(data, expected=SHA115):
 def file_offset(secs, va, size):
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid address or span')
-    found = [s for s in secs if s['type'] != 8 and s['flags'] & 2
+    found = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2
              and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(found) != 1:
         raise ValueError('address does not have one file-backed allocated section')
@@ -381,7 +381,20 @@ def relocations(data, secs, required):
             symbol, symbol_meta = None, None
         elif typ == 6 and symbol_index > 0 and addend == 0:
             dyn = next(s for s in secs if s['name'] == '.dynsym' and s['type'] == 11)
-            strings = next(s for s in secs if s['name'] == '.dynstr' and s['type'] == 3)
+            if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+                _ds_idx = next((_i for _i, _s in enumerate(secs) if _s is dyn or (_s['name'] == '.dynsym' and _s['offset'] == dyn['offset'])), None)
+                if _ds_idx is None:
+                    raise ValueError('missing .dynsym section index')
+                _shoff = struct.unpack_from('<Q', data, 40)[0]
+                _entsize = struct.unpack_from('<H', data, 58)[0]
+                if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+                    raise ValueError('invalid ELF section header table')
+                _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+                if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
+                    raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+                strings = secs[_sh_link]
+            else:
+                strings = next(s for s in secs if s['name'] == '.dynstr' and s['type'] == 3)
             if symbol_index * 24 + 24 > dyn['size']:
                 raise ValueError('dynamic symbol outside table')
             sym_off = dyn['offset'] + symbol_index * 24

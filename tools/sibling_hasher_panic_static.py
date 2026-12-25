@@ -317,10 +317,16 @@ def _direct_call(site, target):
 
 
 def _uleb(blob, pos):
+    if pos < 0 or pos >= len(blob):
+        raise ValueError("truncated ULEB128")
     result, shift = 0, 0
     while True:
+        if pos >= len(blob):
+            raise ValueError("truncated ULEB128")
         byte = blob[pos]
         pos += 1
+        if shift >= 64 or (shift == 63 and (byte & 0x7f) > 1):
+            raise ValueError("ULEB128 overflow")
         result |= (byte & 0x7f) << shift
         if not byte & 0x80:
             return result, pos

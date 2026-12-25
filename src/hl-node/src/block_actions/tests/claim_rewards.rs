@@ -46,6 +46,7 @@ fn run(
     Plan {
         chain: ChainName::Testnet,
         time_ms: TIME,
+        sub_ms_ns: 0,
         actions: vec![action],
     }
     .run_with_claims(ledgers, (1, 1), events)

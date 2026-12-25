@@ -51,7 +51,7 @@ def digest(data):
 
 def file_offset(secs, va, size):
     demand(size > 0, 'Empty VA read')
-    matches = [s for s in secs if s['type'] != 8 and s['address'] <= va
+    matches = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
                and va + size <= s['address'] + s['size']]
     demand(len(matches) == 1, 'Ambiguous or missing VA mapping')
     s = matches[0]

@@ -13,10 +13,13 @@ import json
 import re
 import struct
 from pathlib import Path, PurePosixPath
+import sys
 
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
 PACKET_REL = "research/work-items/RE-002-node115-result-drop-glue"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 WRAPPER_SOURCE_SHA256 = "0507600f76104b1df483cd00f63c62d3f29eb78d5d614518c2180281357342af"
@@ -629,7 +632,7 @@ def check_window_uniqueness(windows):
         ):
             matches = [row for row in windows if row.get("id") == identifier]
             require(len(matches) == 1, f"registry: {identifier} occurs {len(matches)} times")
-            row = matches[0]
+            row, = as_registered([matches[0]], Path(PACKET_REL).name)
             require(row.get("start") == start and row.get("end") == start + length,
                     f"registry: {identifier} has wrong extent")
             extent_matches = [item for item in windows

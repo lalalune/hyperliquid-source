@@ -1,0 +1,8 @@
+{
+ "title": "L1Map entry of an outstanding request",
+ "builds": {"one": {"driver": "request_entry", "codegen_units": 1}},
+ "windows": [
+  {"start": "0x24240b0", "build": "one", "role": "request registration entry", "symbol": "Entry.*14or_insert_with",
+   "label": "L1Map Entry::or_insert_with that logs, counts and creates an outstanding request record", "component": "foundation"}
+ ]
+}

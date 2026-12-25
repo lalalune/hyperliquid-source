@@ -1,0 +1,69 @@
+component	start	what it does	packet that shows it
+staking	0x3691520	vote of a validator in ValidatorL1VoteTracker with the weights by signer	RE-001-node115-open-lead-rulings
+staking	0x36c8430	is_active_validator	RE-008-node115-staking-closure
+staking	0x36c8780	newest_epoch: largest key of the snapshot history L1Map<u64, Snapshot>	RE-008-i3928-staking-bound-relocations-115
+staking	0x36c8a10	register_validator: key signature, typed signature of the signer, new row of the validator map	RE-009-i3928-staking-relocations-wave3
+staking	0x36c93c0	force_increase_epoch: bounded signature map, typed signature per validator, quorum and epoch step	RE-008-node115-force-increase-epoch
+staking	0x36ca5b0	signer_key	RE-008-node115-staking-closure
+staking	0x36ca940	validator snapshot store: key to 20-byte address query, Err 155 on epoch miss, Err 152 on key miss	RE-009-i3928-staking-relocations-wave2-115
+staking	0x36cab90	snapshot step: history insert, LazyLock force and 1000-row trim	RE-008-i3928-staking-bound-relocations-115
+staking	0x36cb770	enqueue	RE-008-node115-staking-closure
+staking	0x37141b0	validator snapshot store: key membership in the snapshot of the epoch at store+0x58, error tag 155 on epoch miss	RE-009-i3928-staking-relocations-wave2-115
+staking	0x37c1f00	Protected retirement owner conflict	RE-008-staking-retired-37c1f00
+staking	0x3be6f50	Newest stake history row at or before the lagged round	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c33520	prune	RE-008-node115-staking-closure
+staking	0x3c33f10	vote	RE-008-node115-staking-closure
+staking	0x3c348b0	propose	RE-008-node115-staking-closure
+staking	0x3c34fd0	change_delegation	RE-008-node115-staking-closure
+staking	0x3c35a10	jail_signer	RE-008-node115-staking-closure
+staking	0x3c36ba0	retire_signer: jail the old signer and record round and owner in the retired-signer L1Map	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c374e0	Restore staking jail membership after loading state	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c377b0	Protected signer change guard	RE-008-staking-guard-3c377b0
+staking	0x3c37ae0	delegate_rewards: add each reward row to the (user, flag) totals and delegate it through the ledger	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c38360	reward_rate	RE-008-node115-staking-closure
+staking	0x3c3a0b0	register_time	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c3a290	all_validators	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c3a3f0	is_foundation_signer	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c3a700	validate_profile	RE-008-node115-staking-closure
+staking	0x3c3ae00	delegator summary: delegated total, undelegated balance, pending withdrawal wei and count	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c3b2b0	validator signer gate over the allowlist or the eligible signers	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c3b790	CStaking::withdrawal_queue_drain	RE-008-node115-staking-closure
+staking	0x3c3b8e0	balance	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c3bbd0	request_withdrawal	RE-008-node115-staking-closure
+staking	0x3c3bf50	free_balance	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c3cfc0	batch_gate	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c3d240	owner_of	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c3d480	validator lifecycle: register, change of the profile or signer, unregister, jail on unregister	RE-008-node115-staking-closure
+staking	0x3c3f420	lock_account	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c3f5a0	signer_of	RE-008-i3928-staking-bound-relocations-115
+staking	0x3c3f780	end_block	RE-008-node115-staking-closure
+staking	0x3d3b020	Current protected signer conflict	RE-008-staking-guard-3c377b0
+staking	0x3d5d540	validator eligibility collector	RE-008-i3928-staking-bound-relocations-115
+staking	0x3d5dfb0	Withdrawal balance filter and in-place collection	RE-008-i3928-staking-bound-relocations-115
+staking	0x3d66500	stage_reward	RE-008-node115-staking-closure
+staking	0x3d6eee0	Restore keys missing from active and retired signers	RE-008-staking-restore-collect-3d6eee0
+staking	0x3d70460	Withdrawal batch collection before balance debits	RE-008-staking-drain-collect-3d70460
+staking	0x3d70a50	Active owner minimum stake projection	RE-008-staking-owner-minima-3d70a50
+staking	0x3daca10	Current stake by owner filtered by active signer	RE-008-i3928-staking-bound-relocations-115
+staking	0x3dbfff0	Snapshot signer projection with profile lookup and owner fallback	RE-008-i3928-staking-bound-relocations-115
+staking	0x3dc9ec0	Restore active signer projection from profile values	RE-008-i3928-staking-bound-relocations-115
+staking	0x420bba0	End-block jailed signer history snapshot and retention	RE-008-i3928-staking-bound-relocations-115
+staking	0x4221510	undelegate	RE-008-node115-staking-closure
+staking	0x4221a90	delegated_wei	RE-008-i3928-staking-bound-relocations-115
+staking	0x4221ca0	Governance vote extends every user delegation lock	RE-008-i3928-staking-bound-relocations-115
+staking	0x4221f40	delegate	RE-008-node115-staking-closure
+staking	0x4224130	Current stake by active owner	RE-009-i3928-staking-relocations-wave3
+staking	0x4224b30	Validator weights by signer, with the protected top-up	RE-009-i3928-staking-relocations-wave3
+staking	0x42258d0	CStaking::debit_delegation_epoch_min	RE-008-node115-staking-closure
+staking	0x4225a30	CStaking::credit_delegation_epoch_balance	RE-008-node115-staking-closure
+staking	0x4225b80	register_active_validator: L1Map vacant insert of a default stake, AlreadyRegistered on occupied	RE-008-node115-staking-closure
+staking	0x422a630	decay_staking_guard	RE-008-node115-staking-closure
+staking	0x422abf0	distribution of the staged validator rewards in its timed bucket guard	RE-008-node115-staking-closure
+staking	0x422c320	stage_reward_guard	RE-008-node115-staking-closure
+staking	0x42302d0	Current stake filter by active signer	RE-009-i3928-staking-relocations-wave3
+staking	0x4230920	Restore filter for absent signer keys	RE-008-staking-restore-filter-4230920
+staking	0x434f110	checked_sum_stakes	RE-008-i3928-staking-bound-relocations-115
+staking	0x434f290	checked_sum_epoch_stakes	RE-008-i3928-staking-bound-relocations-115
+staking	0x434f410	checked_sum	RE-009-i3928-staking-relocations-wave2-115
+staking	0x469b540	ValidatorProfile::validate	RE-008-node115-staking-closure
+staking	0x46f40b0	exempt_set	RE-008-i3928-staking-bound-relocations-115

@@ -1,0 +1,316 @@
+{
+ "settle": {
+  "harness": "RE-001-i3925-vaults-share-split-match/harness",
+  "functions": [
+   "0x44af2f0"
+  ],
+  "unwind": [
+   "0x44af2f0"
+  ],
+  "owner": "RE-001-i3925-vaults-share-split-match"
+ },
+ "distribute": {
+  "harness": "RE-001-i3925-vaults-distribute-match/harness",
+  "functions": [
+   "0x44a97b0",
+   "0x44ab4a0",
+   "0x44ae810"
+  ],
+  "unwind": [
+   "0x44a97b0"
+  ],
+  "owner": "RE-001-i3925-vaults-distribute-match"
+ },
+ "vault-json": {
+  "harness": "RE-001-node115-state-json-readers/harness",
+  "functions": [
+   "0x1ec1710",
+   "0x1f368f0"
+  ],
+  "unwind": [
+   "0x1ec1710",
+   "0x1f368f0"
+  ],
+  "owner": "RE-001-node115-l1-vault-json",
+  "flags": [
+   "-Csymbol-mangling-version=v0"
+  ],
+  "units": {
+   "alt_state_decode": 12
+  },
+  "edits": [
+   [
+    "Cargo.toml",
+    "node-runtime/vendor/serde_json-1.0.154",
+    "global-constants/vendor/serde_json-1.0.152"
+   ],
+   [
+    "Cargo.lock",
+    "1.0.154",
+    "1.0.152"
+   ],
+   [
+    "l/Cargo.toml",
+    "1.0.154",
+    "1.0.152"
+   ],
+   [
+    "b/Cargo.toml",
+    "1.0.154",
+    "1.0.152"
+   ],
+   [
+    "l/src/trackers.rs",
+    "    #[serde(default = \"default_lockup\")]\n",
+    ""
+   ]
+  ]
+ },
+ "second-band": {
+  "harness": "RE-001-node115-vendored-p05-json-access/harness",
+  "functions": [
+   "0x3feb630"
+  ],
+  "unwind": [],
+  "owner": "RE-010-i3925-vaults-json-second-band",
+  "flags": [
+   "-Csymbol-mangling-version=v0"
+  ],
+  "units": {
+   "p05_json": 16
+  },
+  "args": [
+   "--features",
+   "second"
+  ],
+  "edits": [
+   [
+    "Cargo.toml",
+    "node-runtime/vendor/serde_json-1.0.154",
+    "global-constants/vendor/serde_json-1.0.152"
+   ],
+   [
+    "Cargo.lock",
+    "1.0.154",
+    "1.0.152"
+   ],
+   [
+    "l/Cargo.toml",
+    "1.0.154",
+    "1.0.152"
+   ],
+   [
+    "b/Cargo.toml",
+    "1.0.154",
+    "1.0.152"
+   ],
+   [
+    "l/src/trackers.rs",
+    "    #[serde(default = \"default_lockup\")]\n",
+    ""
+   ]
+  ]
+ },
+ "vault-rmp": {
+  "harness": "RE-001-i3925-vaults-vault-rmp-serialize/harness",
+  "functions": [
+   "0x28b9990"
+  ],
+  "unwind": [
+   "0x28b9990"
+  ],
+  "owner": "RE-010-i3925-vaults-vec-placement",
+  "patches": [
+   "RE-010-i3925-vaults-vec-time/time.patch",
+   "RE-010-i3925-vaults-states/map.patch",
+   "RE-010-i3925-vaults-records/bn.patch"
+  ]
+ },
+ "json-state": {
+  "harness": "RE-007-node115-vaults-identity-batch-8/harness",
+  "functions": [
+   "0x44a7170",
+   "0x4d7f660",
+   "0x28ba160",
+   "0x44a6320",
+   "0x4d7ea60"
+  ],
+  "unwind": [
+   "0x44a7170",
+   "0x4d7f660"
+  ],
+  "owner": "RE-010-i3925-vaults-json-state",
+  "patches": [
+   "RE-010-i3925-vaults-json-state/state.patch"
+  ],
+  "flags": [
+   "-Ccodegen-units=256"
+  ],
+  "edits": [
+   [
+    "Cargo.toml",
+    "../../../../src/node-runtime/vendor/serde_core-1.0.229",
+    "../core"
+   ],
+   [
+    "Cargo.toml",
+    "../../../../src/node-runtime/vendor/serde_json-1.0.154",
+    "../json"
+   ]
+  ]
+ },
+ "rename": {
+  "harness": "RE-001-i3925-vaults-subaccount-modify-cleanup/harness",
+  "functions": [
+   "0x366b0d0"
+  ],
+  "unwind": [
+   "0x366b0d0"
+  ],
+  "owner": "RE-010-i3925-vaults-rename-exits",
+  "edits": [
+   [
+    "l1/src/sub_account.rs",
+    "action.name.as_deref()",
+    "action.name.as_ref()"
+   ],
+   [
+    "l1/src/sub_account.rs",
+    "self.validate_name(*master, name)?;",
+    "let name = name.as_str();\n            self.validate_name(*master, name)?;"
+   ],
+   [
+    "Cargo.toml",
+    "codegen-units = 256",
+    "codegen-units = 3"
+   ]
+  ]
+ },
+ "create-row": {
+  "harness": "RE-010-i3925-vaults-create-row",
+  "functions": [
+   "0x366a620",
+   "0x366aca0"
+  ],
+  "unwind": [
+   "0x366a620",
+   "0x366aca0"
+  ],
+  "owner": "RE-010-i3925-vaults-create-row",
+  "edits": [
+   [
+    "src/err.rs",
+    "SubAccountExists = 231",
+    "SubAccountExists(User) = 231"
+   ]
+  ]
+ },
+ "staking-deposit": {
+  "harness": "RE-001-i3925-vaults-staking-deposit/harness",
+  "functions": [
+   "0x5597270"
+  ],
+  "unwind": [],
+  "owner": "RE-001-i3925-vaults-staking-deposit"
+ },
+ "perp-dex-json": {
+  "harness": "RE-001-i3925-vaults-perp-dex-state-json/harness",
+  "functions": [
+   "0x2f13010"
+  ],
+  "unwind": [],
+  "owner": "RE-001-i3925-vaults-perp-dex-state-json"
+ },
+ "batch-2": {
+  "harness": "RE-007-node115-vaults-identity-batch-2/harness",
+  "functions": [
+   "0x44ae320"
+  ],
+  "unwind": [],
+  "owner": "RE-007-node115-vaults-identity-batch-2"
+ },
+ "batch-5": {
+  "harness": "RE-007-node115-vaults-identity-batch-5/harness",
+  "functions": [
+   "0x44abfb0"
+  ],
+  "unwind": [],
+  "owner": "RE-007-node115-vaults-identity-batch-5"
+ },
+ "add-deposit": {
+  "harness": "RE-001-node115-vaults-add-deposit/harness",
+  "functions": [
+   "0x44ad9e0"
+  ],
+  "unwind": [
+   "0x44ad9e0"
+  ],
+  "owner": "RE-001-node115-vaults-add-deposit",
+  "units": {
+   "hl_i3925_dep_bin": 5
+  }
+ },
+ "pvs-pretty": {
+  "harness": "RE-008-node115-staking-pretty-json-pair/harness",
+  "functions": [
+   "0x5b064c0"
+  ],
+  "unwind": [
+   "0x5b064c0"
+  ],
+  "owner": "RE-010-i3925-pvs-pretty",
+  "edits": [
+   [
+    "src/main.rs",
+    "pub struct Delegations { pub user_to_delegations: HM<[u64; 5]>, pub validator_to_state: HM<[u64; 6]> }",
+    "pub struct Delegations { pub mptc: u64, pub ptc: u64 }"
+   ]
+  ],
+  "flags": [
+   "--remap-path-prefix=ROOT/src/node-runtime/vendor/serde_json-1.0.154=/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json"
+  ]
+ },
+ "debug": {
+  "functions": [
+   "0x44dbab0",
+   "0x44e5c60"
+  ],
+  "unwind": [],
+  "owner": "RE-001-i3925-vaults-debug-literals",
+  "rustc": "RE-007-node115-stream-e2-debug-byte-matches/main.rs",
+  "flags": [
+   "--edition=2021",
+   "--crate-name=stream_e2_dbg",
+   "-Copt-level=3",
+   "-Coverflow-checks=yes",
+   "-Clto=thin"
+  ]
+ },
+ "serialize-2": {
+  "harness": "RE-001-node115-first-party-serialize-wave2-census/harness",
+  "functions": [
+   "0x2ed8510"
+  ],
+  "unwind": [],
+  "owner": "RE-001-i3925-vaults-remaining-relocations"
+ },
+ "serialize-3": {
+  "harness": "RE-001-node115-first-party-serialize-wave3-census/harness",
+  "functions": [
+   "0x2bc6fd0",
+   "0x44a3bd0",
+   "0x54a1170"
+  ],
+  "unwind": [],
+  "owner": "RE-001-i3925-vaults-remaining-relocations"
+ },
+ "serialize-4": {
+  "harness": "RE-001-node115-first-party-serialize-wave4-census/harness",
+  "functions": [
+   "0x2ed7b10",
+   "0x2f135d0"
+  ],
+  "unwind": [],
+  "owner": "RE-001-i3925-vaults-remaining-relocations"
+ }
+}

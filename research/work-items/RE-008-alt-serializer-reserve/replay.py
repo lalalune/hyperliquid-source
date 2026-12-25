@@ -146,7 +146,8 @@ def replay(write):
         r, code = sources[start]
         i = indices[start]
         current = windows[i]
-        while "relocations-wave" in current.get("evidence", "") and "prior_candidate" in current:
+        while (("relocations-wave" in current.get("evidence", "") or current.get("evidence", "").endswith("-relocations-final/comparison.json"))
+               and "prior_candidate" in current):
             nxt = current["prior_candidate"]
             check((nxt["start"], nxt["end"], nxt["target_body_sha256"]) ==
                   (current["start"], current["end"], current["target_body_sha256"]), "wave identity")

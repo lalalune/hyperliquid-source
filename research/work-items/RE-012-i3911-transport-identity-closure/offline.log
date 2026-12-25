@@ -1,0 +1,102 @@
+Run on main ad833c7204 with the files and the 22 labels of this change in place.
+
+$ python3 -B research/work-items/RE-012-i3911-transport-identity-closure/closure.py --check
+238 functions, 148917 bytes; 238 raw-equal, 0 equal outside fields
+point 1 extents              pass
+point 2 raw-equal            FAIL; equal only with a library release that #115 contradicts: 2 (0x2b7a290 0x5ab5be0); equal only with an added compiler pass: 1 (0x2ce1590); equal only with an edited library source: 13 (0x26a71c0 0x2cee240 0x2cee450 0x2cee660 0x2cee870 0x2ceea80 0x2ceec90 0x2ceeea0)
+point 3 relocation operands  pass
+point 4 code destinations    pass
+point 5 data destinations    FAIL; operand whose compiled content differs or names something not compared: 20 (0x26fe940+1281 0x26ff210+821 0x2700010+782 0x27005e0+946 0x2b788e0+5046 0x47721f0+651 0x477dea0+699 0x477dea0+763); operand without recorded compiled content: 472 (0x24b8a80+137 0x24b8a80+203 0x24b8a80+248 0x24b8a80+271 0x24b8a80+35 0x24b8a80+82 0x26a0fe0+140 0x26a0fe0+206); packet never rebuilt from start to end: 1 (RE-012-node115-transport-named-data); panic Location that only a probe compiled: 36 (0x64375a8 0x644aaa8 0x644af18 0x644af48 0x644af60 0x644aff0 0x644b008 0x644b020)
+point 6 unwind records       pass
+point 7 limits named         pass
+operands: 4343 leave their function, 4343 have a compiled relocation record; all recorded fields: 4435
+compiled names: 217 on 1237 code operands; 205 reach one body each, 12 generic ones several
+support: {'placed blind': 2324, 'placed without reading, says its packet': 966, 'predicted': 83, 'read, import': 31, 'read, nothing else': 624, 'read, the compiled content is equal': 182, 'read, the compiled name is placed there elsewhere': 117, 'read, the compiled name is the import': 16}
+thread-local immediates: 117, of these 32 recorded only by the compiled load
+data operands: {'differs': 20, 'equal': 580, 'not recorded in the evidence': 458, 'only a path or line difference': 205, 'window not in the audit': 14}
+panic Locations [objects, operands]: {'emitted by a transport build': [23, 83], 'emitted by matched source laid out at the position of #115': [21, 76], 'operation compiled by the packet of the window': [28, 90], 'probe only': [36, 119], 'probe; the library source has the panic there': [29, 87]}
+pointers to functions in the data windows used: {'matched': 75}
+windows with an unusual build: {'a library release that #115 contradicts': 2, 'an added compiler pass': 1, 'an edited library source': 13, 'flag': 6}
+destinations: {'.bss, named': 1, '.data, equal': 26, '.data.rel.ro, equal': 190, '.data.rel.ro, pointers only, compared there': 1, '.rodata, equal': 256, 'function, equal outside fields': 182, 'function, raw-equal': 434, 'import, named': 8}
+check passed; the committed files are current
+exit 0
+
+$ python3 -B research/work-items/RE-012-i3911-transport-identity-closure/closure.py --self-test
+refused at point 1: a function one byte longer than its unwind entry (extent is not that of its unwind entry, no single registered window of this extent)
+refused at point 1: a function counted twice (counted twice)
+refused at point 1: a function without a window (no single registered window of this extent)
+refused at point 1: a second window over its first bytes (overlaps another window)
+refused at point 2: one changed byte in the registered body (equal outside fields)
+refused at point 2: a body that needs an edited library (equal only with an edited library source)
+refused at point 2: a body that needs another library release (equal only with a library release that #115 contradicts)
+refused at point 7: a flag that the row does not name (unusual build not named in the registry row)
+refused at point 3: a call moved by one byte (reaches the inside of a function)
+refused at point 4: a call moved by one byte (inside a function)
+refused at point 3: a call recorded as a GOT load (operand cannot hold the recorded type)
+refused at point 3: a recorded field one byte off (recorded field is not an operand)
+refused at point 4: a GOT operand moved by half a slot (GOT slot to no function)
+refused at point 4: the window of a callee removed (function without a window)
+refused at point 4: the window of a callee with another size (its window has another size)
+refused at point 3: one compiled name on calls of two different functions (one compiled name, functions with different code)
+refused at point 5: the data window of a constant removed (no data window)
+refused at point 5: a data packet without a rebuild, and one with a section less
+refused at point 5: a library Location one line off
+refused at point 6: an unwind verdict for another record (no equal verdict for the record of #115)
+refused at point 6: no unwind verdict (no equal verdict for the record of #115)
+refused at point 3: a thread-local operand without the compiled load (thread-local operand without a compiled record)
+refused at point 5: an operand whose compiled content is not recorded (operand without recorded compiled content, panic Location that only a probe compiled)
+refused at point 5: an operand whose compiled content differs (operand whose compiled content differs or names something not compared, panic Location that only a probe compiled)
+refused at point 5: a Location without the source at its position (panic Location that only a probe compiled)
+refused: a measurement that is worse than the committed one
+all controls refused, clean measurement unchanged
+exit 0
+
+$ python3 -B research/work-items/RE-012-i3911-transport-identity-closure/sources.py --check --self-test
+wrong predictions: {'an equal object': 8, 'another closure': 3, 'another compiled form': 12, 'another copy': 18, 'another function': 5}
+operands to objects whose function has another body in the harness; the function of #115 is: {'equal outside fields': 4, 'raw-equal': 16}
+bodies of wave 1: 3 equal to #115, no field read
+refused: another compiled form without a known name
+refused: a drop of another type for Observer
+refused: a closure at a call without a recorded text
+refused: two constants with other bytes
+refused: one changed byte in a body of wave 1
+exit 0
+
+The checks of the cited packets, run on main 1d3dfb2815 for the version before; not run again.
+
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-transport-wave5/verify.py   # last lines
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+exit 0
+$ python3 -B research/work-items/RE-012-i3911-transport-relocations-final/rebuild.py --check   # last lines
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+130: in a refuted window: see +19
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+160: in a refuted window: see +19
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+180: in a refuted window: see +19
+open node115-i3911-rateconfig-50df4c0 0x50df4c0+194: in a refuted window: see +19
+exit 0
+$ python3 -B research/work-items/RE-012-i3911-transport-last-six-rows/verify.py --check --self-test   # last lines
+check passed: {"windows": 6, "raw_equal_bytes": 2475, "fields": 101, "read_from_115": {"0x4784130": [37, 400, 846]}, "derived_again_here": 54}
+self-test: 98 corruptions rejected
+exit 0
+$ python3 -B research/work-items/RE-012-i3911-transport-binary-inventory/decide.py --check   # last lines
+ok    control: a changed size is noticed
+ok    control: a missing row is noticed
+ok    control: a missing recorded owner is an error
+note  registry now: 9 owners changed 0x2a430d0 0x2a50320 0x2a55500 0x4783530 0x4f122c0 0x4f152a0 0x50de520 0x59825e0 0x5a628d0; 7 compare states of counted functions changed 0x1505980 0x17409d0 0x4773ef0 0x4783530 0x4784130 0x480c6f0 0x50df4c0; 0 new transport windows not in the list 
+exit 0
+$ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-data-wave8/verify.py --self-test   # last lines
+control rejected: function size (0x64c6ef8[0]: not a function of this size)
+control rejected: function code bit (0x64c6ef8[3]: code)
+control rejected: one entry more (0x64c6ef8[4]: not a function of this size)
+control rejected: use one byte late (0x26fe940+0x1da: use)
+exit 0
+$ python3 -B research/work-items/RE-012-node115-transport-named-data/verify.py --self-test   # last lines
+control rejected: pointer missing (0x644ac38: pointers differ from .rela.dyn)
+control rejected: unregistered function (0x64965c8: names an unregistered function)
+control rejected: basis missing (one basis per pointer)
+control rejected: parts (parts)
+exit 0
+$ python3 -B tools/unwind_registry.py --summary   # all of #115; it has no row per component, closure.py counts transport
+by_verdict {"call-site-ranges": 14, "cfa-and-table": 4, "equal": 128281, "padding": 277}

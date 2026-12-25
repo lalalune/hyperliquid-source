@@ -104,7 +104,7 @@ fn address_word(address: &Address) -> B256 {
     word
 }
 
-fn call_data(selector: [u8; 4], words: &[B256]) -> Vec<u8> {
+pub(crate) fn call_data(selector: [u8; 4], words: &[B256]) -> Vec<u8> {
     let mut out = selector.to_vec();
     out.extend(words.iter().flatten());
     out
@@ -169,7 +169,7 @@ impl<'a> SystemRun<'a> {
         }
         for row in &inputs.erc20 {
             if let Some(token) = inputs.aligned.get(&row.token) {
-                let amount = self.balance_of(token, &token.reserve)?.map(|balance| balance.min(row.wei));
+                let amount = balance_of(self.state, &token.erc20, &token.reserve)?.map(|balance| balance.min(row.wei));
                 if let Some(amount) = amount.filter(|amount| !amount.is_zero()) {
                     self.transfer_aligned(token, token.reserve, &row.contract, amount)?;
                 }
@@ -191,8 +191,8 @@ impl<'a> SystemRun<'a> {
     /// balance cannot be read or 90 times the sum does not fit.
     fn fill_reserve(&mut self, token: &AlignedToken) -> Result<(), ExecError> {
         let Some(contract) = token.evm_contract else { return Ok(()) };
-        let Some(outside) = self.balance_of(token, &contract)? else { return Ok(()) };
-        let Some(reserve) = self.balance_of(token, &token.reserve)? else { return Ok(()) };
+        let Some(outside) = balance_of(self.state, &token.erc20, &contract)? else { return Ok(()) };
+        let Some(reserve) = balance_of(self.state, &token.erc20, &token.reserve)? else { return Ok(()) };
         let scaled = outside.checked_add(reserve).and_then(|sum| sum.checked_mul(U256::from_u64(90)));
         let Some(scaled) = scaled else { return Ok(()) };
         let target = scaled.div_rem(U256::from_u64(100)).0;
@@ -244,32 +244,36 @@ impl<'a> SystemRun<'a> {
         self.out.transactions.push(SystemTransaction { tx, receipt });
         Ok(success)
     }
+}
 
-    /// `0x4345480`: `balanceOf(who)`, called by the zero address. The context is not the block's but the default of
-    /// revm: Osaka, chain 1, block 0 at time 1 without a gas limit, and no read precompiles. What the call writes is
-    /// dropped.
-    fn balance_of(&mut self, token: &AlignedToken, who: &Address) -> Result<Option<U256>, ExecError> {
-        let spec = HyperEvmSpecId::Osaka;
-        let env = HyperEvmBlockEnv {
-            block_number: 0,
-            timestamp: 1,
-            kind: EvmBlockKind::Small,
-            block_gas_limit: u64::MAX,
-            base_fee_wei: 0,
-            spec_id: spec,
-            tx_gas_limit_cap: spec.tx_gas_limit_cap(),
-            scaled_precompiles_active: false,
-        };
-        let input = call_data(BALANCE_OF, &[address_word(who)]);
-        let (caller, to) = ([0; 20], TxKind::Call(token.erc20));
-        let tx = Transaction::legacy(caller, to, 0, U256::ZERO, input, OSAKA_TX_GAS_LIMIT_CAP, U256::ZERO);
-        let mut precompiles = HyperEvmPrecompiles { spec, read_provider: None };
-        let warm = precompiles.warm_addresses();
-        let cfg = ExecutorConfig { chain_id: 1, ..ExecutorConfig::default() };
-        match BlockExecutor::new(self.state, env, cfg).execute(&tx, &mut precompiles, &warm) {
-            Ok((receipt, _)) if receipt.success() => Ok(receipt.output.get(..32).map(U256::from_be_slice)),
-            Ok(_) | Err(ExecError::Rejected(_)) => Ok(None),
-            Err(e) => Err(e),
-        }
+/// `0x4345480`: `balanceOf(who)`.
+pub(crate) fn balance_of(state: &mut EvmStateAdapter, erc20: &Address, who: &Address) -> Result<Option<U256>, ExecError> {
+    let output = view(state, erc20, call_data(BALANCE_OF, &[address_word(who)]))?;
+    Ok(output.and_then(|output| output.get(..32).map(U256::from_be_slice)))
+}
+
+/// The output of a successful call by the zero address. The context is not the block's but the default of revm:
+/// Osaka, chain 1, block 0 at time 1 without a gas limit, and no read precompiles. What the call writes is dropped.
+pub(crate) fn view(state: &mut EvmStateAdapter, to: &Address, input: Vec<u8>) -> Result<Option<Vec<u8>>, ExecError> {
+    let spec = HyperEvmSpecId::Osaka;
+    let env = HyperEvmBlockEnv {
+        block_number: 0,
+        timestamp: 1,
+        kind: EvmBlockKind::Small,
+        block_gas_limit: u64::MAX,
+        base_fee_wei: 0,
+        spec_id: spec,
+        tx_gas_limit_cap: spec.tx_gas_limit_cap(),
+        scaled_precompiles_active: false,
+    };
+    let (caller, to) = ([0; 20], TxKind::Call(*to));
+    let tx = Transaction::legacy(caller, to, 0, U256::ZERO, input, OSAKA_TX_GAS_LIMIT_CAP, U256::ZERO);
+    let mut precompiles = HyperEvmPrecompiles { spec, read_provider: None };
+    let warm = precompiles.warm_addresses();
+    let cfg = ExecutorConfig { chain_id: 1, ..ExecutorConfig::default() };
+    match BlockExecutor::new(state, env, cfg).execute(&tx, &mut precompiles, &warm) {
+        Ok((receipt, _)) => Ok(receipt.success().then_some(receipt.output)),
+        Err(ExecError::Rejected(_)) => Ok(None),
+        Err(e) => Err(e),
     }
 }

@@ -1,0 +1,26 @@
+//! Reading a map as a sequence of rows or as a serde map.
+use crate::{prealloc, L1Map};
+use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
+use std::fmt;
+use std::marker::PhantomData;
+
+pub struct Rows<K, V>(pub PhantomData<(K, V)>);
+impl<'de, K: Deserialize<'de> + Ord, V: Deserialize<'de>> Visitor<'de> for Rows<K, V> {
+    type Value = L1Map<K, V>;
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str("a map") }
+    fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<L1Map<K, V>, A::Error> {
+        let mut rows = prealloc::rows_with_hint::<(K, V)>(a.size_hint());
+        while let Some(row) = a.next_element::<(K, V)>()? { rows.push(row); }
+        L1Map::from_unique_rows(rows).ok_or_else(|| de::Error::custom("duplicate key"))
+    }
+    fn visit_map<A: MapAccess<'de>>(self, mut a: A) -> Result<L1Map<K, V>, A::Error> {
+        let mut rows = prealloc::rows_with_hint::<(K, V)>(a.size_hint());
+        while let Some(row) = a.next_entry::<K, V>()? { rows.push(row); }
+        L1Map::from_unique_rows(rows).ok_or_else(|| de::Error::custom("duplicate key"))
+    }
+}
+impl<'de, K: Deserialize<'de> + Ord, V: Deserialize<'de>> Deserialize<'de> for L1Map<K, V> {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        if d.is_human_readable() { d.deserialize_any(Rows(PhantomData)) } else { d.deserialize_seq(Rows(PhantomData)) }
+    }
+}

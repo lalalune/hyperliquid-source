@@ -61,9 +61,11 @@ program and the exception table of 21 of the 23 functions with the compiled obje
 
 ## Not placed
 
-0x46d4190, the tagged pretty JSON writer of the trailing stop action, stays an unequal candidate in the registry. The body in
+0x46d4190, the tagged pretty JSON writer of the trailing stop action, is not part of this packet. The body in
 [RE-005-i3912-trailing-json](../RE-005-i3912-trailing-json) equals #115 outside its fields only after separate LLVM `opt` and `llc` passes
-over the rustc bitcode. rustc alone gives 2,687 bytes for that source; #115 has 2,667.
+over the rustc bitcode; rustc alone gives 2,687 bytes for that source, and #115 has 2,667. Another model gives the 2,667 bytes with
+ordinary rustc and no extra pass: [RE-005-i3912-trailing-stop-plain-rustc](../RE-005-i3912-trailing-stop-plain-rustc), which holds the
+registered body.
 
 ## Functions that need an unusual rustc flag
 

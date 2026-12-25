@@ -11,6 +11,9 @@ SHARD = ROOT / "research/byte-windows/agy-fees-solvency-rayon-helper.json"
 REGISTRY = ROOT / "research/byte-windows.json"
 TARGET = ROOT / "artifacts/node/115/hl-node"
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from replaced_rows import unfilled  # noqa: E402
+
 
 class AgyFeesSolvencyRayonHelper3ebfdb0Test(unittest.TestCase):
     def test_manifest_and_lockfile(self) -> None:
@@ -24,7 +27,7 @@ class AgyFeesSolvencyRayonHelper3ebfdb0Test(unittest.TestCase):
         shard = json.loads(SHARD.read_text())
         self.assertEqual(shard.get("schema_version"), 1)
         self.assertEqual(len(shard["windows"]), 1)
-        win = shard["windows"][0]
+        win = unfilled(shard["windows"][0])
         self.assertEqual(win["component"], "fees")
         self.assertNotIn("dependency", win)
         self.assertEqual(win["start"], 0x3EBFDB0)

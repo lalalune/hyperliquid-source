@@ -1,0 +1,51 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  }
+ },
+ "auto_readme": {
+  "title": "Rayon bridge helper over borrowed (user, orders) pairs, two copies (0x29fa380, 0x29fbe00)",
+  "issues": "#11389",
+  "notes": "`rayon::iter::plumbing::bridge_producer_consumer::helper` over `rayon::vec::DrainProducer<(&User, &Orders)>` with a `filter_map` folder on\n`ListVecFolder<User>`: the first step of `refs.into_par_iter().filter_map(..).collect::<BTreeSet<User>>()` and of `par_extend` on such a set. The two node bodies are equal.\n\nObserved in the node code: 16-byte items of two references; an item is kept if the words at +0x38 and +0x50 of the second reference are both zero (two empty maps);\nthe 20-byte value behind the first reference is copied into a list, which grows through the shared `RawVec::grow_one`; the finished folder is passed to\n0x229b890 as it lies in the frame, with the reference to the filter closure still stored behind the list at `[rsp+0x20]`.\n\nInferred: the names `User` and `Orders`, that the two words are map lengths, and the outer collects (the node's callers are not rebuilt here).\n\n**What decided the match.** `FilterMapFolder::complete` makes a 24-byte temporary of its inner folder. LLVM removes it, and so keeps the stored closure reference,\nonly if it knows that `ListVecFolder::complete` just reads its argument. It knows that if the `Drop` code of `Vec<User>` and `RawVec<User>` lies in the\nsame codegen unit as `ListVecFolder::complete`, and `filter_map` lies in another unit than the helper. This fits the node: 0x229b890 stands between code of `alloc::vec` and `alloc::raw_vec`.\n\n**Build devices, not claims about the node.** `src/glue.rs` steers the partition into three units: helper, `rayon::vec`, job and registry; `filter_map` and the closures;\n`rayon::iter::extend`, `alloc::vec` and `alloc::raw_vec`. It holds fillers that compile to nothing and extra users (`Long`, `Prod`, `Plumb`). `User` lies in a crate of its own\nwith one user of `push`, because the node calls a shared `grow_one` through the global offset table."
+ },
+ "bindings": {
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc600",
+  "^_ZN4core3ops8function6FnOnce9call_once17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbd780",
+  "^_RNvXs0_NtNtCs[0-9A-Za-z]+_5rayon4iter6extendINtB5_13ListVecFolderNtCs[0-9A-Za-z]+_10user_state4UserEINtNtB7_8plumbing6FolderB10_E8completeCs[0-9A-Za-z]+_17rayon_ref_filters(\\.llvm\\.\\d+)?$": "0x229b890",
+  "^_ZN10rayon_core8registry15global_registry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbc210",
+  "^_ZN10rayon_core8registry19WORKER_THREAD_STATE29_\\$u7b\\$\\$u7b\\$constant\\$u7d\\$\\$u7d\\$28_\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$23__RUST_STD_INTERNAL_VAL17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "tls:-1160",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x29fa380",
+   "build": "main",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_3vec13DrainProducerTRNtCs[0-9A-Za-z]+_10user_state4UserRNtNtCs[0-9A-Za-z]+_17rayon_ref_filters4rows6OrdersEEINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB2g_11empty_userss_0EEB2i_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<(&user_state::User, &rayon_ref_filters::rows::Orders)>, rayon::iter::filter_map::Filte [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_3vec13DrainProducerTRNtCs[0-9A-Za-z]+_10user_state4UserRNtNtCs[0-9A-Za-z]+_17rayon_ref_filters4rows6OrdersEEINtNtBY_10filter_map17FilterMapConsumerNtNtBY_6extend15ListVecConsumerNCNvB39_11empty_userss_0EE0NCBR_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB5K_3vec3VecB2z_EEB5D_E0B3b_(\\.llvm\\.\\d+)?$": "0x2951590",
+    "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry14in_worker_coldNCINvNtB8_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1P_3vec13DrainProducerTRNtCs[0-9A-Za-z]+_10user_state4UserRNtNtCs[0-9A-Za-z]+_17rayon_ref_filters4rows6OrdersEEINtNtB1N_10filter_map17FilterMapConsumerNtNtB1N_6extend15ListVecConsumerNCNvB3Y_11empty_userss_0EE0NCB1G_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB6C_3vec3VecB3o_EEB6v_E0TB6v_B6v_EEB40_(\\.llvm\\.\\d+)?$": "0x295c560",
+    "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry15in_worker_crossNCINvNtB8_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1Q_3vec13DrainProducerTRNtCs[0-9A-Za-z]+_10user_state4UserRNtNtCs[0-9A-Za-z]+_17rayon_ref_filters4rows6OrdersEEINtNtB1O_10filter_map17FilterMapConsumerNtNtB1O_6extend15ListVecConsumerNCNvB3Z_11empty_userss_0EE0NCB1H_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB6D_3vec3VecB3p_EEB6w_E0TB6w_B6w_EEB41_(\\.llvm\\.\\d+)?$": "0x295c770"
+   }
+  },
+  {
+   "address": "0x29fbe00",
+   "build": "main",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_3vec13DrainProducerTRNtCs[0-9A-Za-z]+_10user_state4UserRNtNtCs[0-9A-Za-z]+_17rayon_ref_filters4rows6OrdersEEINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB2g_11empty_userss_0EEB2i_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<(&user_state::User, &rayon_ref_filters::rows::Orders)>, rayon::iter::filter_map::Filte [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_3vec13DrainProducerTRNtCs[0-9A-Za-z]+_10user_state4UserRNtNtCs[0-9A-Za-z]+_17rayon_ref_filters4rows6OrdersEEINtNtBY_10filter_map17FilterMapConsumerNtNtBY_6extend15ListVecConsumerNCNvB39_11empty_userss_0EE0NCBR_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB5K_3vec3VecB2z_EEB5D_E0B3b_(\\.llvm\\.\\d+)?$": "0x2955920",
+    "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry14in_worker_coldNCINvNtB8_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1P_3vec13DrainProducerTRNtCs[0-9A-Za-z]+_10user_state4UserRNtNtCs[0-9A-Za-z]+_17rayon_ref_filters4rows6OrdersEEINtNtB1N_10filter_map17FilterMapConsumerNtNtB1N_6extend15ListVecConsumerNCNvB3Y_11empty_userss_0EE0NCB1G_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB6C_3vec3VecB3o_EEB6v_E0TB6v_B6v_EEB40_(\\.llvm\\.\\d+)?$": "0x2959930",
+    "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry15in_worker_crossNCINvNtB8_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1Q_3vec13DrainProducerTRNtCs[0-9A-Za-z]+_10user_state4UserRNtNtCs[0-9A-Za-z]+_17rayon_ref_filters4rows6OrdersEEINtNtB1O_10filter_map17FilterMapConsumerNtNtB1O_6extend15ListVecConsumerNCNvB3Z_11empty_userss_0EE0NCB1H_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB6D_3vec3VecB3p_EEB6w_E0TB6w_B6w_EEB41_(\\.llvm\\.\\d+)?$": "0x295d700"
+   }
+  }
+ ]
+}

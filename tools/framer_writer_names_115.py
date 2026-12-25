@@ -146,12 +146,29 @@ def field_at(raw, i):
         # silently answered None, as if that byte sat in no field.
         raise ValueError('field at requires exact bytes raw and int i in range')
     """Start of the rel32 / RIP disp32 field covering byte i, or None."""
+    # A rel32/disp32 field is fixed by its encoding alone: E8/E9 carry a
+    # rel32, 0F8x a jcc rel32, FF /2,/4,/6 with mod=00 rm=101 a slot
+    # disp32, and any ModRM opcode (with an optional REX, or the 0F
+    # escape) with mod=00 rm=101 a RIP disp32.  Recognising only E8,
+    # FF15 and 48/4C 8B/8D rejected twin bytes in every other form.
+    modrm_ops = (0x01, 0x03, 0x09, 0x0b, 0x21, 0x23, 0x29, 0x2b, 0x31, 0x33,
+                 0x39, 0x3b, 0x63, 0x80, 0x81, 0x83, 0x84, 0x85, 0x87, 0x88,
+                 0x89, 0x8a, 0x8b, 0x8d, 0xc6, 0xc7, 0xd1, 0xd3, 0xf6, 0xf7, 0xff)
     for k in range(max(0, i - 3), i + 1):
-        if k >= 1 and raw[k - 1] == 0xe8:
+        if k >= 1 and raw[k - 1] in (0xe8, 0xe9):
             return k, 'call'
-        if k >= 2 and raw[k - 2:k] == b'\xff\x15':
+        if k >= 2 and raw[k - 2] == 0x0f and 0x80 <= raw[k - 1] <= 0x8f:
+            return k, 'jcc'
+        if k >= 2 and raw[k - 2] == 0xff and raw[k - 1] & 0xc7 == 0x05 \
+                and (raw[k - 1] >> 3) & 7 in (2, 4, 6):
             return k, 'slot'
-        if k >= 3 and raw[k - 3] in (0x48, 0x4c) and raw[k - 2] in (0x8b, 0x8d) and raw[k - 1] & 0xc7 == 0x05:
+        if k >= 2 and raw[k - 2] in modrm_ops and raw[k - 1] & 0xc7 == 0x05:
+            return k, 'rip'
+        if k >= 3 and 0x40 <= raw[k - 3] <= 0x4f and raw[k - 2] in modrm_ops \
+                and raw[k - 1] & 0xc7 == 0x05:
+            return k, 'rip'
+        if k >= 3 and raw[k - 3] == 0x0f and raw[k - 2] in (0xb6, 0xb7, 0xbe, 0xbf, 0x1f) \
+                and raw[k - 1] & 0xc7 == 0x05:
             return k, 'rip'
     return None
 
@@ -181,6 +198,8 @@ def twin(data, frame, a, b, n):
         size = FIELD_LENGTHS.get(ta, 6)
         if kind == 'rip' and read_va(data, ta, size) != read_va(data, tb, size):
             raise ValueError(f'rip field at {a + k:#x} reaches different bytes')
+        if kind == 'jcc' and ta - a != tb - b:
+            raise ValueError(f'jcc field at {a + k:#x} reaches different offsets')
         if kind == 'call' and ta != tb:
             fa, fb = frame(ta), frame(tb)
             if fa[0] != ta or fb[0] != tb or fa[1] - fa[0] != fb[1] - fb[0]:

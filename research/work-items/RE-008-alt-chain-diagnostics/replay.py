@@ -3,10 +3,12 @@ import argparse
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
+import platform
 import re
 import runpy
 import struct
 import subprocess
+import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
@@ -23,6 +25,27 @@ STAKING_OWNERS = runpy.run_path(str(HERE.parent / "RE-008-i3928-staking-owner-co
 def OWNERS(registry):
     """The registry as this packet was built: owner moves made since then are undone, newest first."""
     return CONSENSUS_OWNERS(dict(registry, windows=MOVED(STAKING_OWNERS(registry["windows"]))))
+
+
+def own_rows(registry):
+    """The registry with this packet's 289 rows on top again.
+
+    A later packet may have replaced one. It is passed over only if it equals every #115 byte without a relocation mask and keeps
+    this packet's row, over the same function and owner, as prior_candidate.
+    """
+    starts = {r["start"] for r in json.loads((HERE / "records.json").read_bytes())["records"]}
+    windows = []
+    for row in registry["windows"]:
+        while row["target"] == "node115" and row["start"] in starts and row["evidence"] != REPORT:
+            old = row.get("prior_candidate", {})
+            check(row["source"]["body_sha256"] == row["target_body_sha256"] and not row.get("relocations")
+                  and all(old.get(k) == row.get(k) for k in ("id", "target", "start", "end", "target_body_sha256", "component", "dependency")),
+                  "replaced by another kind of row: " + row["id"])
+            row = old
+        windows.append(row)
+    return dict(registry, windows=windows)
+
+
 sha = ELF["sha256"]
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 REPORT = str((HERE / "records.json").relative_to(ROOT))
@@ -34,13 +57,20 @@ def check(ok, why):
         raise ValueError(why)
 
 
+# The compared object is Linux x86-64. A compiler on another host has to be told so and has no linker for that target; only the
+# compiler object is read, never the linked file.
+TRIPLE = "x86_64-unknown-linux-gnu"
+NATIVE = (sys.platform, platform.machine()) == ("linux", "x86_64")
+
+
 def compile_methods():
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as build:
         subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked",
                         "--manifest-path", CRATE / "Cargo.toml", "--target-dir", build,
-                        "--", "-Csave-temps"], check=True, cwd=ROOT)
-        path, = (Path(build) / "release/deps").glob("node115_alt_chain_visitors-*.node115_alt_chain_visitors.*.rcgu.o")
+                        *([] if NATIVE else ["--target", TRIPLE]), "--", "-Csave-temps",
+                        *([] if NATIVE else ["-Clinker=true"])], check=True, cwd=ROOT)
+        path, = (Path(build) / ("." if NATIVE else TRIPLE) / "release/deps").glob("node115_alt_chain_visitors-*.node115_alt_chain_visitors.*.rcgu.o")
         obj = ELF["Object"](path.read_bytes())
     tables = {}
     for i, sec in enumerate(obj.sections):
@@ -150,7 +180,7 @@ def replay(write):
     image = (ROOT / ELF["TARGET_REL"]).read_bytes()
     check(sha(image) == DIGEST, "wrong target")
     target = ELF["Target"](image)
-    registry = json.loads(REGISTRY.read_bytes()) if write else OWNERS(ELF["byte_progress"].load_registry(ROOT))
+    registry = json.loads(REGISTRY.read_bytes()) if write else OWNERS(own_rows(ELF["byte_progress"].load_registry(ROOT)))
     methods = compile_methods()
     if write:
         check(compile_methods() == methods, "independent rebuild")

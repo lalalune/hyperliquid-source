@@ -215,6 +215,19 @@ gained). With all four reverted, the rebuild reproduces comparison.json and bodi
 decoder crate therefore keeps the earlier readers; its tests now pin that behaviour. Which of the 8 windows each
 edit breaks was not separated.
 
+## Source edit of 2026-12-25
+
+`SetGlobalOracleKindMap` holds `[Option<DecimalString>; 2]`, no longer a tuple: the node's buffered readers say "an array
+of length 2" ([oracle-array](../RE-005-oracle-array-21d57a0/)) and its clones match only for the array
+([set-global-px-array](../RE-010-i3912-set-global-px-array/)). The five builds give the same functions and the same bodies
+with either type. Ten records differ, in the name of one 89 B drop only.
+
+Independently of this edit, the current crate no longer reproduces the stored result: it gives 9,618 functions, the stored
+9,568 and 50 more, all 50 registered by other packets. `rebuild.py --build` therefore stops. The stored result is kept,
+since a new comparison.json would exceed the repository's 8 MB limit for committed files.
+[source-edits-2026-12-25.log](source-edits-2026-12-25.log) lists both. Other packets that compile this crate were not all
+rebuilt; [direct-action-decoders](../RE-010-i3912-direct-action-decoders/) was, with 81 of 81 records equal.
+
 ## Build
 
 rustc 1.95.0 for x86_64-unknown-linux-gnu, `opt-level=3`, overflow checks, ThinLTO, at most 24, 16, 5, 4 and 3 codegen

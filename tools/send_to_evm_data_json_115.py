@@ -98,11 +98,28 @@ class Image:
 
     def import_name(self, slot):
         _require_fields(self, 'secs', 'data', 'imports')
-        dynsym = next(s for s in self.secs if s["name"] == ".dynsym")
-        dynstr = next(s for s in self.secs if s["name"] == ".dynstr")
-        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * self.imports[slot])[0]
-        end = self.data.index(b"\0", dynstr["offset"] + name_off)
-        return self.data[dynstr["offset"] + name_off:end].decode("ascii")
+        ds_idx = next((i for i, s in enumerate(self.secs) if s["name"] == ".dynsym"), None)
+        if ds_idx is None:
+            raise ValueError("missing .dynsym section")
+        dynsym = self.secs[ds_idx]
+        sym_idx = self.imports[slot]
+        if sym_idx < 0 or (sym_idx + 1) * 24 > dynsym["size"]:
+            raise ValueError(f"dynsym index {sym_idx} out of range")
+        shoff = struct.unpack_from("<Q", self.data, 40)[0]
+        entsize = struct.unpack_from("<H", self.data, 58)[0]
+        sh_link = struct.unpack_from("<I", self.data, shoff + ds_idx * entsize + 40)[0]
+        if sh_link >= len(self.secs) or self.secs[sh_link]["type"] != 3:
+            raise ValueError(f"invalid .dynsym sh_link {sh_link}")
+        st = self.secs[sh_link]
+        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * sym_idx)[0]
+        if name_off >= st["size"]:
+            raise ValueError(f"dynsym name offset {name_off} outside string table")
+        start = st["offset"] + name_off
+        limit = st["offset"] + st["size"]
+        end = self.data.find(b"\0", start, limit)
+        if end < 0:
+            raise ValueError("unterminated dynamic symbol name in string table")
+        return self.data[start:end].decode("ascii")
 
     def section_of(self, va):
         _require_fields(self, 'mapped')
@@ -207,14 +224,15 @@ def decode(code, va):
 
     if 0x50 <= op <= 0x5f:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-    elif op in (0xc3, 0x90, 0x0f0b, 0xcc):
+    elif op in (0xc3, 0x90, 0x0f0b, 0xcc, 0x98, 0x99):
         pass
-    elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
+    elif op in (0x00, 0x02, 0x10, 0x12, 0x18, 0x1a, 0x2a, 0x30, 0x32, 0x3a, 0x86, 0x8a, 0x8f, 0xd0, 0xd2,
+                0x0fbe, 0x0fbf, 0x0fab, 0x0fb3, 0x0fbb, 0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
                 0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0faf, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
-    elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac):
+    elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac, 0x0fba):
         p = modrm(p)
         form["imm"] = code[p]
         p += 1
@@ -230,14 +248,14 @@ def decode(code, va):
         p = modrm(p)
         form["imm"] = struct.unpack_from("<b", code, p)[0]
         p += 1
-    elif op in (0x3d, 0x05, 0xa9):
+    elif op in (0x3d, 0x05, 0xa9, 0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35):
         if opsize == 16:
             form["imm"] = struct.unpack_from("<h", code, p)[0]
             p += 2
         else:
             form["imm"] = struct.unpack_from("<i", code, p)[0]
             p += 4
-    elif op in (0x0c, 0x1c, 0x3c, 0x24, 0x34):
+    elif op in (0x0c, 0x1c, 0x3c, 0x24, 0x34, 0x04, 0x14, 0x2c):
         form["imm"] = code[p]
         p += 1
     elif op == 0xc6:
@@ -246,10 +264,9 @@ def decode(code, va):
         p += 1
     elif op == 0xf6:
         p = modrm(p)
-        if form["reg"] & 7 != 0:
-            fail(f"unsupported f6 form at {va:#x}")
-        form["imm"] = code[p]
-        p += 1
+        if form["reg"] & 7 in (0, 1):  # only test carries an imm8
+            form["imm"] = code[p]
+            p += 1
     elif 0xb0 <= op <= 0xb7:
         form["r"] = (op & 7) | ((rex & 1) << 3)
         form["imm"] = code[p]
@@ -283,6 +300,21 @@ def decode(code, va):
         n = 8 if rex & 8 else 2 if opsize == 16 else 4
         form["imm"] = int.from_bytes(code[p:p + n], "little")
         p += n
+    elif op == 0x68:
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
+    elif op == 0x6a:
+        form["imm"] = struct.unpack_from("<b", code, p)[0]
+        p += 1
+    elif op == 0xc2:
+        form["imm"] = struct.unpack_from("<H", code, p)[0]
+        p += 2
+    elif 0x91 <= op <= 0x97:
+        form["r"] = (op & 7) | ((rex & 1) << 3)
     elif 0x70 <= op <= 0x7f or op == 0xeb:
         form["rel"] = struct.unpack_from("<b", code, p)[0]
         p += 1
@@ -497,13 +529,13 @@ class Machine:
             return not (less or self.zf)
         fail(f"unsupported condition {code} at {va:#x}")
 
-    def push(self, value):
-        self.regs[4] = (self.regs[4] - 8) & M64
-        self.store(self.regs[4], 8, value)
+    def push(self, value, size=8):
+        self.regs[4] = (self.regs[4] - size) & M64
+        self.store(self.regs[4], size, value)
 
-    def pop(self):
-        value = self.load(self.regs[4], 8)
-        self.regs[4] = (self.regs[4] + 8) & M64
+    def pop(self, size=8):
+        value = self.load(self.regs[4], size)
+        self.regs[4] = (self.regs[4] + size) & M64
         return value
 
     def transfer(self, target, call, va):
@@ -529,13 +561,250 @@ class Machine:
             pc = self.step(pc)
         return self.steps
 
+
+    def _extra_forms(self, f, va, nxt):
+        """Forms the base step chain refused or decoded wrongly (#115).
+
+        Group-2 rotates/SAL and byte/CL shifts, group-3 mul/imul/div/idiv
+        and not (byte and wider), the missing byte ALU/mov/xchg forms,
+        accumulator immediates, push imm, ret imm16, pop r/m, xchg rAX,
+        cbw/cwd family, movsx and bt/bts/btr/btc.  Returns the next pc,
+        or None when the base chain owns the opcode.
+        """
+        op, size = f["op"], f["size"]
+
+        def sx(v, bits):
+            return v - (1 << bits) if v >> (bits - 1) else v
+
+        if op in (0xc0, 0xc1, 0xd0, 0xd1, 0xd2, 0xd3):  # group-2 shifts/rotates
+            w = 8 if op in (0xc0, 0xd0, 0xd2) else size
+            raw = f["imm"] if op in (0xc0, 0xc1) else 1 if op in (0xd0, 0xd1) else self.regs[1] & 0xFF
+            count = raw & (63 if w == 64 else 31)
+            a, kind, mask = self.get(f["rm"], w, f, va), f["reg"] & 7, (1 << w) - 1
+            if kind in (0, 1):  # rol / ror: ZF/SF/PF preserved
+                turn = count % w
+                if kind == 0:
+                    res = ((a << turn) | (a >> (w - turn))) & mask if turn else a
+                else:
+                    res = ((a >> turn) | (a << (w - turn))) & mask if turn else a
+                if count:
+                    self.cf = bool(res & 1) if kind == 0 else bool(res >> (w - 1))
+                    self.of = (bool(res >> (w - 1)) != self.cf if kind == 0
+                               else bool(res >> (w - 1)) != bool(res >> (w - 2))) if count == 1 else None
+            elif kind in (2, 3):  # rcl / rcr through CF, period w + 1
+                turn = count % (w + 1)
+                val = a | ((1 if self.cf else 0) << w)
+                full = (1 << (w + 1)) - 1
+                if turn and kind == 2:
+                    val = ((val << turn) | (val >> (w + 1 - turn))) & full
+                elif turn:
+                    val = ((val >> turn) | (val << (w + 1 - turn))) & full
+                res = val & mask
+                if count:
+                    self.cf = bool(val >> w)
+                    self.of = (bool(res >> (w - 1)) != self.cf if kind == 2
+                               else bool(res >> (w - 1)) != bool(res >> (w - 2))) if count == 1 else None
+            elif kind in (4, 6):  # shl / sal
+                res = (a << count) & mask
+                if count:
+                    self.flags_logic(res, w)
+                    self.cf = bool(a >> (w - count) & 1) if count <= w else False
+                    self.of = bool(res >> (w - 1)) != self.cf if count == 1 else None
+            elif kind == 5:  # shr
+                res = a >> count
+                if count:
+                    self.flags_logic(res, w)
+                    self.cf = bool(a >> (count - 1) & 1) if count <= w else False
+                    self.of = bool(a >> (w - 1)) if count == 1 else None
+            else:  # sar
+                res = (sx(a, w) >> count) & mask
+                if count:
+                    self.flags_logic(res, w)
+                    self.cf = bool(a >> (count - 1) & 1) if count <= w else bool(a >> (w - 1))
+                    self.of = False if count == 1 else None
+            self.put(f["rm"], w, res, f, va)
+            return nxt
+        if op in (0xf6, 0xf7):  # group-3 test/not/neg/mul/imul/div/idiv
+            w = 8 if op == 0xf6 else size
+            kind, mask = f["reg"] & 7, (1 << w) - 1
+            a = self.get(f["rm"], w, f, va)
+            if kind in (0, 1):
+                self.flags_logic(a & (f["imm"] & mask), w)
+            elif kind == 2:
+                self.put(f["rm"], w, ~a & mask, f, va)
+            elif kind == 3:
+                res = self.flags_sub(0, a, w)
+                self.cf = a != 0
+                self.put(f["rm"], w, res, f, va)
+            elif kind in (4, 5):  # mul / imul: CF=OF iff the high half is not the sign/zero extension
+                acc = self.regs[0] & mask
+                prod = sx(acc, w) * sx(a, w) if kind == 5 else acc * a
+                if w == 8:
+                    self.regs[0] = (self.regs[0] & ~0xFFFF) | (prod & 0xFFFF)
+                else:
+                    self.set_reg(0, w, prod, f)
+                    self.set_reg(2, w, prod >> w, f)
+                self.cf = self.of = prod != sx(prod & mask, w) if kind == 5 else prod >> w != 0
+            else:  # div / idiv, truncating toward zero, #DE on zero/overflow
+                if a == 0:
+                    fail(f"divide by zero at {va:#x}")
+                if w == 8:
+                    num, den = self.regs[0] & 0xFFFF, a
+                    if kind == 7:
+                        num, den = sx(num, 16), sx(a, 8)
+                    q = abs(num) // abs(den)
+                    if (num < 0) != (den < 0):
+                        q = -q
+                    r = num - q * den
+                    if not (-128 <= q <= 127 if kind == 7 else q <= 0xFF):
+                        fail(f"divide overflow at {va:#x}")
+                    self.regs[0] = (self.regs[0] & ~0xFFFF) | (q & 0xFF) | ((r & 0xFF) << 8)
+                else:
+                    num = ((self.regs[2] & mask) << w) | (self.regs[0] & mask)
+                    den = a
+                    if kind == 7:
+                        num, den = sx(num, 2 * w), sx(a, w)
+                    q = abs(num) // abs(den)
+                    if (num < 0) != (den < 0):
+                        q = -q
+                    r = num - q * den
+                    if not (-(1 << (w - 1)) <= q < (1 << (w - 1)) if kind == 7 else q <= mask):
+                        fail(f"divide overflow at {va:#x}")
+                    self.set_reg(0, w, q, f)
+                    self.set_reg(2, w, r, f)
+                self.cf = self.of = None
+            return nxt
+        byte_alu = {0x00: 0, 0x10: 2, 0x18: 3, 0x30: 6}        # add/adc/sbb/xor r/m8, r8
+        byte_alu_r = {0x02: 0, 0x12: 2, 0x1A: 3, 0x2A: 5, 0x32: 6, 0x3A: 7}
+        acc_imm = {0x04: 0, 0x14: 2, 0x2C: 5}                  # add/adc/sub al, imm8
+        acc_imm_w = {0x0D: 1, 0x15: 2, 0x1D: 3, 0x25: 4, 0x2D: 5, 0x35: 6}
+        if op in byte_alu or op in byte_alu_r or op in acc_imm or op in acc_imm_w:
+            if op in acc_imm or op in acc_imm_w:
+                w = 8 if op in acc_imm else size
+                kind = (acc_imm if op in acc_imm else acc_imm_w)[op]
+                a, b, dst = self.regs[0] & ((1 << w) - 1), f["imm"] & ((1 << w) - 1), ("r", 0)
+            elif op in byte_alu:
+                w, kind = 8, byte_alu[op]
+                a, b, dst = self.get(f["rm"], 8, f, va), self.reg(f["reg"], 8, f), f["rm"]
+            else:
+                w, kind = 8, byte_alu_r[op]
+                a, b, dst = self.reg(f["reg"], 8, f), self.get(f["rm"], 8, f, va), ("r", f["reg"])
+            if kind == 0:
+                res = self.flags_add(a, b, w)
+            elif kind == 2:
+                res = self.flags_adc(a, b, w)
+            elif kind == 3:
+                res = self.flags_sbb(a, b, w)
+            elif kind in (5, 7):
+                res = self.flags_sub(a, b, w)
+            else:
+                res = self.flags_logic({1: a | b, 4: a & b, 6: a ^ b}[kind], w)
+            if kind != 7:
+                self.put(dst, w, res, f, va)
+            return nxt
+        if op == 0x8A:  # mov r8, r/m8
+            self.set_reg(f["reg"], 8, self.get(f["rm"], 8, f, va), f)
+            return nxt
+        if op == 0x86:  # xchg r/m8, r8
+            a, b = self.get(f["rm"], 8, f, va), self.reg(f["reg"], 8, f)
+            self.put(f["rm"], 8, b, f, va)
+            self.set_reg(f["reg"], 8, a, f)
+            return nxt
+        if 0x91 <= op <= 0x97:  # xchg rAX, r (REX.B reaches r8-r15)
+            a, b = self.reg(0, size, f), self.reg(f["r"], size, f)
+            self.set_reg(0, size, b, f)
+            self.set_reg(f["r"], size, a, f)
+            return nxt
+        if op in (0x68, 0x6A):  # push imm: sign-extended; 66h pushes a 2-byte slot
+            if size == 16:
+                self.push(f["imm"] & 0xFFFF, 2)
+            else:
+                self.push(f["imm"] & M64)
+            return nxt
+        if op == 0xC2:  # ret imm16: pop the return address, then drop imm bytes
+            target = self.pop()
+            self.regs[4] = (self.regs[4] + f["imm"]) & M64
+            return target
+        if op == 0x8F:  # pop r/m (only /0)
+            if f["reg"] & 7:
+                fail(f"unsupported 8f form at {va:#x}")
+            value = self.pop(2 if size == 16 else 8)
+            self.put(f["rm"], 16 if size == 16 else 64, value, f, va)
+            return nxt
+        if op == 0xFF and f["reg"] & 7 == 6:  # push r/m at operand width
+            if size == 16:
+                self.push(self.get(f["rm"], 16, f, va), 2)
+            else:
+                self.push(self.get(f["rm"], 64, f, va))
+            return nxt
+        if op == 0x98:  # cbw / cwde / cdqe
+            if size == 16:
+                self.regs[0] = (self.regs[0] & ~0xFFFF) | (sx(self.regs[0] & 0xFF, 8) & 0xFFFF)
+            elif size == 32:
+                self.regs[0] = sx(self.regs[0] & 0xFFFF, 16) & 0xFFFFFFFF
+            else:
+                self.regs[0] = sx(self.regs[0] & 0xFFFFFFFF, 32) & M64
+            return nxt
+        if op == 0x99:  # cwd / cdq / cqo: DX/EDX/RDX = sign of AX/EAX/RAX
+            if size == 16:
+                self.regs[2] = (self.regs[2] & ~0xFFFF) | (0xFFFF if self.regs[0] >> 15 & 1 else 0)
+            elif size == 32:
+                self.regs[2] = 0xFFFFFFFF if self.regs[0] >> 31 & 1 else 0
+            else:
+                self.regs[2] = M64 if self.regs[0] >> 63 else 0
+            return nxt
+        if op in (0x0FBE, 0x0FBF):  # movsx r, r/m8 / r/m16
+            src = 8 if op == 0x0FBE else 16
+            self.set_reg(f["reg"], size, sx(self.get(f["rm"], src, f, va), src), f)
+            return nxt
+        if op in (0x0FA3, 0x0FAB, 0x0FB3, 0x0FBB, 0x0FBA):  # bt/bts/btr/btc, register forms
+            if f["rm"][0] != "r":
+                fail(f"unsupported bt-family memory form at {va:#x}")
+            kind = f["reg"] & 7 if op == 0x0FBA else {0x0FA3: 4, 0x0FAB: 5, 0x0FB3: 6, 0x0FBB: 7}[op]
+            if kind < 4:
+                fail(f"unsupported 0fba form at {va:#x}")
+            idx = (f["imm"] if op == 0x0FBA else self.reg(f["reg"], size, f)) % size
+            a = self.get(f["rm"], size, f, va)
+            self.cf = bool(a >> idx & 1)
+            if kind == 5:
+                self.put(f["rm"], size, a | (1 << idx), f, va)
+            elif kind == 6:
+                self.put(f["rm"], size, a & ~(1 << idx), f, va)
+            elif kind == 7:
+                self.put(f["rm"], size, a ^ (1 << idx), f, va)
+            return nxt
+
+        if op == 0x90 and f["rex"] & 1:  # xchg rAX, r8 (plain 90 is nop)
+            a, b = self.reg(0, size, f), self.reg(8, size, f)
+            self.set_reg(0, size, b, f)
+            self.set_reg(8, size, a, f)
+            return nxt
+        if op == 0x0FAF or op in (0x69, 0x6B):  # imul r, r/m[, imm]: CF=OF on signed overflow
+            a = self.get(f["rm"], size, f, va)
+            b = f["imm"] if op in (0x69, 0x6B) else self.reg(f["reg"], size, f)
+            prod = sx(a, size) * sx(b & ((1 << size) - 1), size)
+            res = prod & ((1 << size) - 1)
+            self.set_reg(f["reg"], size, res, f)
+            self.cf = self.of = prod != sx(res, size)
+            return nxt
+        return None
+
     def step(self, va):
         f = self.fetch(va)
         op, size, nxt = f["op"], f["size"], (va + f["len"]) & M64
+        extra = self._extra_forms(f, va, nxt)
+        if extra is not None:
+            return extra
         if 0x50 <= op <= 0x57:
-            self.push(self.regs[f["r"]])
+            if size == 16:
+                self.push(self.regs[f["r"]] & 0xFFFF, 2)
+            else:
+                self.push(self.regs[f["r"]])
         elif 0x58 <= op <= 0x5f:
-            self.regs[f["r"]] = self.pop()
+            if size == 16:
+                self.set_reg(f["r"], 16, self.pop(2), f)
+            else:
+                self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
             return self.pop()
         elif op == 0x90 or op == 0x0f1f or (op == 0x0f1e and f["rep"]):
@@ -612,10 +881,11 @@ class Machine:
             a, b = self.reg(f["reg"], size, f), self.get(f["rm"], size, f, va)
             self.set_reg(f["reg"], size, self.flags_sbb(a, b, size), f)
         elif op == 0x63:
-            if size != 64:
-                fail("movsxd without REX.W")
-            v = self.get(f["rm"], 32, f, va)
-            self.set_reg(f["reg"], 64, v - (1 << 32) if v >> 31 else v, f)
+            if size == 64:
+                v = self.get(f["rm"], 32, f, va)
+                self.set_reg(f["reg"], 64, v - (1 << 32) if v >> 31 else v, f)
+            else:
+                self.set_reg(f["reg"], size, self.get(f["rm"], size, f, va), f)
         elif 0x0f90 <= op <= 0x0f9f:
             self.put(f["rm"], 8, 1 if self.cond(op & 15, va) else 0, f, va)
         elif op == 0xc6:
@@ -631,7 +901,7 @@ class Machine:
         elif op == 0xa9:
             self.flags_logic(self.regs[0] & f["imm"] & ((1 << size) - 1), size)
         elif 0xb8 <= op <= 0xbf:
-            self.set_reg(f["r"], 64 if f["rex"] & 8 else 32, f["imm"], f)
+            self.set_reg(f["r"], 64 if f["rex"] & 8 else size, f["imm"], f)
         elif op == 0xc7:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
@@ -642,16 +912,23 @@ class Machine:
             count = (f["imm"] if op != 0xd1 else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
             if kind == 0:
-                res = ((a << count) | (a >> (size - count))) & mask if count else a
+                rot = count % size
+                res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
+                if count:
+                    self.cf = bool(res & 1)
+                    self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
             elif kind == 7:
-                res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-                self.flags_logic(res, size)
-            elif kind == 4:
-                res = (a << count) & mask
-                self.flags_logic(res, size)
-            elif kind == 5:
-                res = a >> count
-                self.flags_logic(res, size)
+                res = ((a - (1 << size) if a >> (size - 1) else a) >> count) & mask
+                if count:
+                    self.flags_logic(res, size)
+                    self.cf = bool(a >> (count - 1) & 1) if count <= size else bool(a >> (size - 1))
+                    self.of = False if count == 1 else None
+            elif kind in (4, 5):
+                res = ((a << count) & mask) if kind == 4 else (a >> count)
+                if count:
+                    self.flags_logic(res, size)
+                    self.cf = (bool(a >> (size - count) & 1) if kind == 4 else bool(a >> (count - 1) & 1)) if count <= size else False
+                    self.of = (bool(res >> (size - 1)) != self.cf if kind == 4 else bool(a >> (size - 1))) if count == 1 else None
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
@@ -765,11 +1042,17 @@ class Machine:
             a = a - (1 << size) if a >> (size - 1) else a
             prod = a * f["imm"]
             self.set_reg(f["reg"], size, prod & mask, f)
-            self.of = None  # flags of imul are not modelled; reading them fails
-        elif op == 0x0faf:  # imul r, r/m (two-operand, low half)
+            self.cf = self.of = not -(1 << (size - 1)) <= prod < 1 << (size - 1)  # set iff the signed product overflows
+        elif op == 0x0faf:  # imul r, r/m: CF=OF set iff the signed product overflows the width
             mask = (1 << size) - 1
-            self.set_reg(f["reg"], size, (self.get(("r", f["reg"]), size, f, va) * self.get(f["rm"], size, f, va)) & mask, f)
-            self.of = None  # flags of imul are not modelled; reading them fails
+            a = self.get(("r", f["reg"]), size, f, va)
+            b = self.get(f["rm"], size, f, va)
+            sa = a - (1 << size) if a >> (size - 1) else a
+            sb = b - (1 << size) if b >> (size - 1) else b
+            prod = sa * sb
+            res = prod & mask
+            self.set_reg(f["reg"], size, res, f)
+            self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
@@ -807,6 +1090,17 @@ class Machine:
                 self.xmm[f["reg"]] = (self.xmm[f["reg"]] & ~0xffffffff) | (self.xmm[rm[1]] & 0xffffffff)
             else:
                 self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
+        elif op in (0x0f10, 0x0f11) and (f["f2"] or f["rep"]):
+            # movsd/movss move 8/4 bytes: a load clears the rest, a register form keeps it
+            rm, count = f["rm"], 8 if f["f2"] else 4
+            low = (1 << (8 * count)) - 1
+            if rm[0] == "r":
+                dst, src = (f["reg"], rm[1]) if op == 0x0f10 else (rm[1], f["reg"])
+                self.xmm[dst] = (self.xmm[dst] & ~low) | (self.xmm[src] & low)
+            elif op == 0x0f10:
+                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), count)
+            else:
+                self.store(self.ea(rm, f, va), count, self.xmm[f["reg"]] & low)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
             value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)

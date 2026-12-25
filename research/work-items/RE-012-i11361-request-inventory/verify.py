@@ -21,18 +21,18 @@ ANSWERS = {"answer", "null", "refused", "missing", "-"}
 I = "RE-012-i11361-"
 EVIDENCE = {
     "webData2": "RE-015-i3921-web-data-state-115", "webData3": "RE-015-i3921-cum-ledger-writers-115",
-    "fileSnapshot": I + "l4-snapshot-replies", "meta": I + "main-meta",
-    "clearinghouseState": I + "dex-refusals", "openOrders": I + "dex-refusals",
-    "frontendOpenOrders": I + "dex-refusals", "activeAssetData": "RE-015-i3921-active-asset-data-115",
+    "fileSnapshot": I + "l4-snapshot-replies", "meta": I + "deployed-dex-meta",
+    "clearinghouseState": I + "deployed-dex-meta", "openOrders": I + "dex-refusals",
+    "frontendOpenOrders": I + "dex-refusals", "activeAssetData": I + "active-asset-data",
     "exchangeStatus": "RE-012-info-exchange-status-115", "vaultSummaries": I + "vault-summaries",
     "userVaultEquities": I + "user-vault-equities", "leadingVaults": I + "leading-vaults",
     "extraAgents": "RE-012-info-extra-agents-fold-115", "subAccounts": I + "sub-accounts",
     "subAccounts2": I + "sub-accounts2", "userFees": I + "user-fees-state",
     "userRateLimit": I + "action-usage-charge", "delegations": I + "delegations",
-    "userToMultiSigSigners": I + "user-to-multi-sig-signers", "userRole": I + "user-role",
+    "userToMultiSigSigners": I + "user-to-multi-sig-signers", "userRole": I + "user-table-role",
     "perpDexLimits": I + "deployed-dex-replies", "perpDexs": I + "deployed-dex-replies",
-    "marginTable": I + "built-in-margin-tables", "allPerpMetas": I + "all-perp-metas",
-    "perpDexStatus": I + "main-perp-dex-status",
+    "marginTable": I + "deployed-dex-meta", "allPerpMetas": I + "deployed-dex-meta",
+    "perpDexStatus": I + "deployed-dex-meta",
     "perpsAtOpenInterestCap": I + "capped-perps",
     **{name: I + "oi-cap-and-auction-replies" for name in (
         "gossipPriorityAuctionStatus", "aqav2InterestHistory")},
@@ -49,20 +49,22 @@ EVIDENCE = {
     **{name: I + "empty-reserve-replies" for name in (
         "borrowLendUserState", "borrowLendReserveState", "allBorrowLendReserveStates")},
     **{name: I + "block-reads" for name in (
-        "eth_feeHistory", "eth_getBlockReceipts", "eth_getLogs", "eth_getSystemTxsByBlockHash",
+        "eth_getBlockReceipts", "eth_getSystemTxsByBlockHash",
         "eth_getSystemTxsByBlockNumber", "eth_getTransactionReceipt")},
-    "eth_call": I + "simulation-context",
+    "eth_call": I + "simulated-transaction",
+    **{name: I + "evm-simulation-params" for name in (
+        "eth_estimateGas", "eth_feeHistory", "eth_getLogs", "eth_sendRawTransaction")},
     **{name: I + "evm-state-replies" for name in (
         "eth_chainId", "eth_gasPrice", "eth_bigBlockGasPrice", "eth_maxPriorityFeePerGas", "eth_syncing",
         "eth_getBalance", "eth_getCode", "eth_getStorageAt", "eth_getTransactionCount", "eth_usingBigBlocks",
         "net_version", "web3_clientVersion")},
     "eth_getBlockByHash": "RE-011-i3922-block-hash-missing",
     "eth_getBlockByNumber": "RE-011-i3922-block-number-missing",
-    "eth_estimateGas": I + "estimate-gas-search", "eth_blockNumber": I + "evm-head",
+    "eth_blockNumber": I + "evm-head",
     **{name: I + "evm-core-and-tx-replies" for name in (
         "eth_getBlockTransactionCountByHash", "eth_getBlockTransactionCountByNumber",
         "eth_getTransactionByBlockHashAndIndex", "eth_getTransactionByBlockNumberAndIndex",
-        "eth_getTransactionByHash", "eth_sendRawTransaction")},
+        "eth_getTransactionByHash")},
 }
 
 

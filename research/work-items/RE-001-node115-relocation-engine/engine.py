@@ -281,6 +281,37 @@ def one_per_program(name):
         re.match(r"_RNv([MX](s\w*?_)?)?(Nt|Nv)*Cs\w*?_(4core|5alloc|3std)", name) is not None
 
 
+def source_path(name):
+    """`<Type as core::...::Trait>::method` behind a legacy-mangled or demangled name, or None.
+
+    ThinLTO can leave several forms of one function, each with its own hash. These traits have no generic method, so for a
+    type without parameters the path alone names the source function.
+    """
+    if name.startswith("_ZN"):
+        rest, parts = name[3:], []
+        while m := re.match(r"\d+", rest):
+            parts.append(rest[m.end():m.end() + int(m[0])])
+            rest = rest[m.end() + int(m[0]):]
+        name = "::".join(parts).replace("..", "::").removeprefix("_")
+        for code, text in (("$LT$", "<"), ("$GT$", ">"), ("$u20$", " "), ("$RF$", "&"), ("$C$", ",")):
+            name = name.replace(code, text)
+    m = re.fullmatch(r"(<[a-z_]\w*(?:::\w+)+ as core::(?:clone|cmp|fmt|default|ops::drop)::\w+>::\w+)::h[0-9a-f]{16}", name)
+    return m and m[1]
+
+
+def instance_key(name):
+    """The name without its crate disambiguators: one function compiled from two builds of the same crates. For a method of a
+    core trait without type parameters the source path."""
+    return source_path(name) or re.sub(r"Cs[0-9A-Za-z]*_(?=\d)", "Cs_", name)
+
+
+def names_type(name, text):
+    """Whether a text quoted by hand holds the type of a `<Type as core::...>::method` symbol as a mangled identifier."""
+    path = source_path(name)
+    kind = path and re.match(r"<(?:\w+::)*(\w+) as ", path)[1]
+    return bool(kind) and re.search(r"(?<!\d)%d%s(?![a-z_])" % (len(kind), kind), text) is not None
+
+
 def field_names(files, row):
     """offset -> (symbol keys, the compiled constants) recorded for a window's fields by it and its predecessors."""
     names, constants = defaultdict(set), {}
@@ -485,6 +516,8 @@ def predict(image, start, listing, x, blocks, names, want, witnesses):
             hit = witnesses["symbols"].get(name, {})
             for rule, key in (("window-symbol", "windows"), ("peer-symbol", "peers")):
                 places = {w[0] for w in hit.get(key, [])}
+                if key == "windows":
+                    places |= {w[0] for w in hit.get("instances", [])}
                 copies = image.copies(min(places)) if places else set()
                 if not places or not places <= copies:
                     continue  # the name stands for more than one function
@@ -549,6 +582,12 @@ def judge(image, start, listing, x, form, tail, blocks):
                 return "jump table entry outside the window's instructions"
             return va, va, "jump table" if count or run > 3 else "jump table of unknown length"
     return va, va, section
+
+
+def instance_windows(witnesses, names):
+    """Windows of the functions the names stand for, where #115 holds instances of one that differ in code."""
+    hits = [witnesses["symbols"].get(name, {}) for name in names]
+    return {w[0] for hit in hits if "instances" in hit for w in hit.get("windows", []) + hit["instances"]}
 
 
 def place_window(image, files, row, witnesses, code=None):
@@ -621,6 +660,8 @@ def place_window(image, files, row, witnesses, code=None):
                 tail = op[1] - off
                 if all(p + off + tail + struct.unpack_from("<i", b, off)[0] == va for p, b in zip(row["peers"], peers)):
                     note = "peer"
+        if not guess and not note and not isinstance(result, str) and result[1] in instance_windows(witnesses, names.get(off, ())):
+            note = "instance"
         if str(off) in row.get("contradicted", {}):
             result = "contradicted: " + row["contradicted"][str(off)]
         if isinstance(result, str):
@@ -708,25 +749,26 @@ def select(packet, component, issue, low, high, shard, limit):
         for w in doc.get("windows", []):
             if w["target"] != "node115" or w.get("comparison_mode") == "extent-mismatch":
                 continue
-            refs, old = [], w
-            while old:
-                if isinstance(ref := old.get("relocations"), dict):
-                    refs.append((sys.intern(ref["path"]), tuple(ref["pointer"])))
-                old = old.get("prior_candidate")
-            others.append((w["start"], w["end"], refs))
+            others.append((w["start"], w["end"], refs_of(w)))
             if w["component"] != component or "dependency" in w or not w.get("relocations") or shard not in (None, path) or not low <= w["start"] < high:
                 continue
             if files.fields(w["relocations"])[0]:
                 rows.append({"shard": path, **w})
     rows.sort(key=lambda w: w["start"])
-    rows, excluded = rows[:limit], []
+    rows, excluded, equal = rows[:limit], [], set()
+    skip = packet / "skipped.json"
+    skip = json.loads(skip.read_text()) if skip.exists() else {}
     for w in rows:
         size = w["end"] - w["start"]
         fields = files.fields(w["relocations"])[0]
         result = byte_progress.compare(files.body(w["source"], size), image.read(w["start"], size), fields)
-        if not result["relocation_qualified"]:
+        if result["raw_equal"]:  # nothing to fill; the row stays as it is
+            equal.add(w["id"])
+        elif w["id"] in skip:
+            excluded.append([w["id"], hex(w["start"]), skip[w["id"]]])
+        elif not result["relocation_qualified"]:
             excluded.append([w["id"], hex(w["start"]), "%d bytes differ outside the relocation fields" % len(result["non_relocation_difference_offsets"])])
-    rows = [w for w in rows if w["id"] not in {e[0] for e in excluded}]
+    rows = [w for w in rows if w["id"] not in equal | {e[0] for e in excluded}]
     chosen = {w["start"] for w in rows}
     others = [o for o in others if o[0] not in chosen]
     keep = ("id", "shard", "start", "end", "target_body_sha256", "evidence", "source", "source_kind", "relocations", "prior_candidate")
@@ -755,7 +797,12 @@ def select(packet, component, issue, low, high, shard, limit):
         for names in field_names(files, row)[0].values():
             needed |= names
     packet.mkdir(parents=True, exist_ok=True)
-    witnesses = harvest(image, needed, others)
+    witnesses = harvest(image, needed, others, [(w["start"], w["end"], refs_of(w)) for w in rows])
+    more = packet / "instances.json"
+    for name, items in (json.loads(more.read_text()) if more.exists() else {}).items():
+        need(name in witnesses, "instances.json: no other witness of " + name)
+        hit = witnesses[name]
+        hit["instances"] = sorted(hit.get("instances", []) + items)
     dump_lines(packet / "previous.json", {}, "windows", rows)
     dump_lines(packet / "witnesses.json", {}, "symbols", witnesses)
     (packet / "packet.json").write_text(json.dumps({"id": packet.name, "component": component, "issue": issue,
@@ -776,9 +823,20 @@ def lineage(files, row):
     return out - {None}
 
 
+def own_symbols(files, row):
+    """The compiled functions that the evidence of a row, or of a candidate it replaced, names as the source of the body."""
+    owners = [files.fields(old.get("relocations"))[1] or {} for old in files.chain(row)]
+    return frozenset(o[k] for o in owners for k in ("symbol", "compiled_symbol", "rebuilt_symbol") if isinstance(o.get(k), str))
+
+
 def shared_names(files, rows):
-    """Symbols that other windows record for the same compiled body: copies often keep the body and drop its names."""
+    """Symbols that other windows record for the same compiled body: copies often keep the body and drop its names.
+
+    Two instances of one generic function can compile to the same bytes and still call different instances. So a row whose
+    evidence names its own compiled function takes generic names only from windows with that same function.
+    """
     mine = {row["id"]: lineage(files, row) for row in rows}
+    own = {row["id"]: own_symbols(files, row) for row in rows}
     wanted, names = set().union(*mine.values()), defaultdict(lambda: defaultdict(set))
     for _, doc in shards():
         for w in doc.get("windows", []):
@@ -788,16 +846,18 @@ def shared_names(files, rows):
                     break
                 digest = old.get("source", {}).get("body_sha256")
                 if digest in wanted:
+                    donor = own_symbols(files, w)
                     for off, found in field_names(files, w)[0].items():
                         for name in found:
-                            names[digest][name].add(off)
+                            names[digest][name, donor].add(off)
                 old = old.get("prior_candidate")
     out = {}
     for row in rows:
-        own, merged = field_names(files, row)[0], defaultdict(set)
+        known, merged, me = field_names(files, row)[0], defaultdict(set), own[row["id"]]
         for digest in mine[row["id"]]:
-            for name, offsets in names[digest].items():
-                merged[name] |= {o for o in offsets if not own.get(o)}
+            for (name, donor), offsets in names[digest].items():
+                if not me or me & donor or name in C_NAMES or one_per_program(name):
+                    merged[name] |= {o for o in offsets if not known.get(o)}
         out[row["id"]] = {n: sorted(o) for n, o in sorted(merged.items()) if o}
     return {k: v for k, v in out.items() if v}
 
@@ -809,20 +869,38 @@ def masked(code, spans):
     return bytes(code)
 
 
-def harvest(image, needed, others):
+def refs_of(row):
+    """Where the relocation records of a registry row and of the candidates it replaced are stored."""
+    refs = []
+    while row:
+        if isinstance(ref := row.get("relocations"), dict):
+            refs.append((sys.intern(ref["path"]), tuple(ref["pointer"])))
+        row = row.get("prior_candidate")
+    return refs
+
+
+def harvest(image, needed, others, selected=()):
     """Where the relocation records of other registered windows put each needed symbol.
+
+    The selected windows themselves count only as further instances: they show that a name stands for more than one body.
 
     Only records a registry row points at count: the registry comparison has tied those to their window.
     """
-    found = defaultdict(lambda: {"windows": {}, "peers": {}})
+    found = defaultdict(lambda: {"windows": {}, "peers": {}, "instances": {}})
+    generic = defaultdict(set)
+    for name in needed:
+        if name.startswith("_R") and not one_per_program(name) or source_path(name):
+            generic[instance_key(name)].add(name)
     token = re.compile(rb'"((?:\.text\.)?_[RZ_r][\w.$]+|[a-z]+)"')
     by_path = defaultdict(list)
-    for start, end, refs in others:
+    chosen = {start for start, *_ in selected}
+    for start, end, refs in [*others, *selected]:
         for path, pointer in refs:
             by_path[path].append((start, end, pointer))
     for path in sorted(by_path):
         raw = (ROOT / path).read_bytes()
-        if not any(symbol_key(t.decode()) in needed for t in set(token.findall(raw))):
+        keys = {symbol_key(t.decode()) for t in set(token.findall(raw))} - {None}
+        if not any(k in needed or instance_key(k) in generic for k in keys) and not any(k[0] == "<" and k.encode() in raw for k in generic):
             continue
         doc = json.loads(raw)
         for start, end, pointer in sorted(by_path[path], key=repr):
@@ -830,9 +908,12 @@ def harvest(image, needed, others):
             if not isinstance(owner, dict) or "start" not in owner or number(owner["start"]) != start:
                 continue
             name = symbol_key(owner.get("symbol"))
-            if name in needed and name not in C_NAMES:
+            if name in needed and name not in C_NAMES and start not in chosen:
                 found[name]["windows"].setdefault(start, [start, path, pointer[:-1]])
-            rows = owner[pointer[-1]]
+            for twin in generic.get(instance_key(name or str(owner.get("symbol"))), ()):
+                if twin != name or start in chosen:
+                    found[twin]["instances"].setdefault(start, [start, path, pointer[:-1]])
+            rows = owner[pointer[-1]] if start not in chosen else ()
             for i, x in enumerate(rows if isinstance(rows, list) else ()):
                 name = symbol_key(x.get("symbol"))
                 if name in needed and one_per_program(name) and kind_of(x) in (2, 4, 9) and "relaxation" not in x:
@@ -841,6 +922,8 @@ def harvest(image, needed, others):
                         found[name]["peers"].setdefault(final, [final, path, [*pointer, i], start, end])
     out = {}
     for name, hit in sorted(found.items()):
+        if not hit["windows"] and set(hit["instances"]) <= chosen:  # a selected window alone is no witness
+            hit["instances"] = {}
         out[name] = {k: [v[p] for p in sorted(v)] for k, v in hit.items() if v and len(v) <= 64}
     return {k: v for k, v in out.items() if v}
 
@@ -861,6 +944,14 @@ def check_witnesses(image, files, witnesses, selected):
         for start, path, pointer in hit.get("windows", []):
             node = follow(files.json(path), pointer)
             need(symbol_key(node["symbol"]) == name and number(node["start"]) == start and start in image.starts, "witness window of " + name)
+        for start, path, pointer, *named in hit.get("instances", []):
+            node = follow(files.json(path), pointer)
+            if named:  # from instances.json: another place of the evidence names the function, by hand
+                need(names_type(name, named[1]) and named[1] in follow(files.json(path), named[0])
+                     and number(node.get("start", node.get("address"))) == start and start in image.starts, "named instance of " + name)
+                continue
+            need(instance_key(symbol_key(node["symbol"]) or node["symbol"]) == instance_key(name) and number(node["start"]) == start and start in image.starts,
+                 "witness instance of " + name)
         for final, path, pointer, start, end in hit.get("peers", []):
             x, owner = follow(files.json(path), pointer), follow(files.json(path), pointer[:-2])
             need((start, end) not in selected, "witness of %s is a window of this packet" % name)

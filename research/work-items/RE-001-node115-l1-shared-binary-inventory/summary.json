@@ -1,0 +1,224 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "issue": 3914,
+ "component": "l1-shared",
+ "registry_commit": "f96cf1e4d12105fe85f1b507fdf5ea9becd22b13",
+ "functions_in_text": 135313,
+ "candidates": 9499,
+ "import_calls": 236,
+ "owned": {
+  "functions": 815,
+  "bytes": 1461050
+ },
+ "owned_by_rule": {
+  "by-hand": {
+   "functions": 10,
+   "bytes": 19638
+  },
+  "derive-text": {
+   "functions": 196,
+   "bytes": 595664
+  },
+  "derive-text-held": {
+   "functions": 164,
+   "bytes": 464488
+  },
+  "keys": {
+   "functions": 91,
+   "bytes": 55471
+  },
+  "keys-held": {
+   "functions": 158,
+   "bytes": 118319
+  },
+  "location": {
+   "functions": 36,
+   "bytes": 105843
+  },
+  "owner-on-main": {
+   "functions": 112,
+   "bytes": 92612
+  },
+  "type-name": {
+   "functions": 44,
+   "bytes": 7505
+  },
+  "type-name-held": {
+   "functions": 4,
+   "bytes": 1510
+  }
+ },
+ "owned_by_compare": {
+  "no window": {
+   "functions": 12,
+   "bytes": 62739
+  },
+  "raw": {
+   "functions": 58,
+   "bytes": 4514
+  },
+  "relocations": {
+   "functions": 745,
+   "bytes": 1393797
+  }
+ },
+ "owned_held_types_only": {
+  "functions": 326,
+  "bytes": 584317
+ },
+ "owned_registered_l1_shared": {
+  "functions": 539,
+  "bytes": 827253
+ },
+ "owned_registered_elsewhere": {
+  "functions": 264,
+  "bytes": 571058
+ },
+ "owned_registered_elsewhere_by_owner": {
+  "abci": {
+   "functions": 13,
+   "bytes": 8765
+  },
+  "action-wire": {
+   "functions": 2,
+   "bytes": 34
+  },
+  "bridge": {
+   "functions": 24,
+   "bytes": 20749
+  },
+  "consensus": {
+   "functions": 23,
+   "bytes": 15585
+  },
+  "exchange": {
+   "functions": 14,
+   "bytes": 7049
+  },
+  "foundation": {
+   "functions": 58,
+   "bytes": 54100
+  },
+  "foundation/vendored-crates": {
+   "functions": 116,
+   "bytes": 426320
+  },
+  "l1-shared/vendored-crates": {
+   "functions": 8,
+   "bytes": 35834
+  },
+  "orderbook": {
+   "functions": 6,
+   "bytes": 2622
+  }
+ },
+ "owned_without_window": {
+  "functions": 12,
+  "bytes": 62739
+ },
+ "not_owned": {
+  "foreign": {
+   "functions": 1150,
+   "bytes": 993867
+  },
+  "library": {
+   "functions": 7475,
+   "bytes": 3138469
+  },
+  "undecided": {
+   "functions": 59,
+   "bytes": 121236
+  }
+ },
+ "registered_l1_shared_but_foreign": {
+  "functions": 12,
+  "bytes": 27387
+ },
+ "registered_l1_shared_but_undecided": {
+  "functions": 23,
+  "bytes": 27237
+ },
+ "undecided_by_registration": {
+  "registered": {
+   "functions": 28,
+   "bytes": 30426
+  },
+  "no window": {
+   "functions": 31,
+   "bytes": 90810
+  }
+ },
+ "unwind": {
+  "equal": {
+   "functions": 748,
+   "bytes": 1255714
+  },
+  "no-verdict": {
+   "functions": 67,
+   "bytes": 205336
+  }
+ },
+ "unwind_records_in_data_windows": {
+  "fde": {
+   "no": {
+    "functions": 76,
+    "bytes": 240762
+   },
+   "yes": {
+    "functions": 739,
+    "bytes": 1220288
+   }
+  },
+  "lsda": {
+   "no": {
+    "functions": 57,
+    "bytes": 223108
+   },
+   "none": {
+    "functions": 466,
+    "bytes": 240898
+   },
+   "yes": {
+    "functions": 292,
+    "bytes": 997044
+   }
+  }
+ },
+ "targets": {
+  "named-no-window": {
+   "functions": 12,
+   "bytes": 181070
+  },
+  "open": {
+   "functions": 2,
+   "bytes": 728
+  },
+  "owned-no-window": {
+   "functions": 4,
+   "bytes": 10647
+  },
+  "registered": {
+   "functions": 2856,
+   "bytes": 1640519
+  }
+ },
+ "functions_with_every_target_registered": 797,
+ "indirect_calls": {
+  "functions": 368,
+  "sites": 763
+ },
+ "objects": {
+  ".rodata": {
+   "addresses": 788,
+   "in_a_data_window": 683,
+   "open": 105,
+   "functions_with_an_open_address": 48
+  },
+  ".data.rel.ro": {
+   "addresses": 294,
+   "in_a_data_window": 280,
+   "open": 14,
+   "functions_with_an_open_address": 29
+  }
+ }
+}

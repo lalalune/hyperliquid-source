@@ -12,6 +12,8 @@ REJECTED ark-bn254 0.5.0-alpha.0 kept despite binary witness
 REJECTED itoa 1.0.17 kept despite binary witness
 REJECTED range row missing resolution reason
 REJECTED tokio 1.53.0 kept despite its TypeId build
+REJECTED memchr 2.8.2 instead of the TypeId build
+REJECTED serde_json 1.0.152 kept despite its TypeId build
 REJECTED openssl 0.10.73 instead of the TypeId build
 REJECTED h2 unstable from a module declared with and without it
 REJECTED feature closure without a TypeId build
@@ -52,4 +54,4 @@ REJECTED anyhow 0x1456899 flipped ErrorVTable object_backtrace offset 0x28 -> 0x
 REJECTED serde_json 0x158f635 flipped quote check in next_key_seed
 REJECTED alloy-primitives 0x3efa2fe flipped unbounded alloc mov %r15,%rdi
 REJECTED alloy-primitives 0x144c50a flipped B256 quicksort mov $0x20,%edx
-PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'exact': 101, 'range': 30, 'range_proven_indistinguishable': 29, 'range_open_code_diff': 1, 'unknown': 0, 'with_evidenced_features': 18, 'with_typeid_proven_build': 31, 'total_published_releases_scored': 7269} 131/131 directories TABLE bd820e600606e13e8f90d3247d74b431e052e01bfe2612d2b1065fa2f04f7afe
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'exact': 111, 'range': 20, 'range_proven_indistinguishable': 20, 'range_open_code_diff': 0, 'unknown': 0, 'with_evidenced_features': 18, 'with_typeid_proven_build': 58, 'total_published_releases_scored': 7269} 131/131 directories TABLE 184b1ad620c85307b935f0d1b325215e44fadb33811f3166e569b4bed01c08fd

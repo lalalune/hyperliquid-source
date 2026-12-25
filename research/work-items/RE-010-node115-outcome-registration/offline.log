@@ -1,0 +1,15 @@
+$ python3 research/work-items/RE-010-node115-outcome-registration/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+central: apply 0x2913750, outcome 0x2c5d4b0, books 0x3ae0, 111 callees interpreted
+  served: register_token 0x2c54de0, user_genesis 0x2c55a20, genesis 0x2c52480, register_pair 0x2c53850, liquidity 0x2c57090, events 0x241a3c0, send 0x2bfd360
+timed: apply 0x50d3f40, outcome 0x55d8810, books 0x3ae0, 111 callees interpreted
+  served: register_token 0x55c78a0, user_genesis 0x55c8fe0, genesis 0x55c2510, register_pair 0x55c4cc0, liquidity 0x55cc610, events 0x593cad0, send 0x54e9610
+recording: apply 0x50d3530, outcome 0x55d7010, books 0x4650, 111 callees interpreted
+  served: register_token 0x55c7640, user_genesis 0x55c9dd0, genesis 0x55c2db0, register_pair 0x55c5530, liquidity 0x55cbcc0, events 0x593be40, send 0x54e6510
+268 scenarios with 392 votes, identical in the three copies
+conditional jumps: 417, killed 317, unreached 88, survived 12
+PASS
+
+$ (cd src/action-dispatch && cargo test --offline --test l1_vote_register_115)
+test a_decided_vote_makes_the_outcomes_of_the_interpreted_code ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

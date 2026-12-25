@@ -1,0 +1,25 @@
+{
+ "builds": {
+  "rows": {
+   "codegen_units": 7,
+   "driver": "rows_bin"
+  }
+ },
+ "windows": [
+  {
+   "role": "visit-seq-reader",
+   "start": "0x5996930",
+   "build": "rows",
+   "symbol": "4Rows.*6NodeIpy.*9visit_seqQ.*9SeqAccess",
+   "label": "L1Map<NodeIp, u64> row visitor over the MessagePack reader"
+  },
+  {
+   "role": "visit-seq-bytes",
+   "start": "0x59c6ff0",
+   "build": "rows",
+   "symbol": "4Rows.*6NodeIpy.*9visit_seq.*15SeqDeserializer",
+   "label": "L1Map<NodeIp, u64> row visitor over a replayed byte string"
+  }
+ ],
+ "title": "L1Map<NodeIp, u64> MessagePack row visitors"
+}

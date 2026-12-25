@@ -173,7 +173,7 @@ def need(condition, message):
 def file_offset(blob, secs, va, size):
     need(type(va) is int and type(size) is int and va >= 0 and size > 0 and
          va + size <= 1 << 64, 'invalid address or size')
-    found = [s for s in secs if s['type'] != 8 and s['flags'] & 2 and s['size'] and
+    found = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['size'] and
              s['address'] <= va and va + size <= s['address'] + s['size']]
     need(len(found) == 1, 'address is unmapped, non-file-backed, or ambiguous')
     sec = found[0]

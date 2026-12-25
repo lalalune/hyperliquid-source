@@ -76,7 +76,7 @@ class Image:
             raise ValueError('image requires an exact bytes blob')
         self.parts = []
         for s in sections(data):
-            if s['type'] != 8 and s['flags'] & 2 and s['size']:
+            if s['type'] != 8 and s.get('flags', 2) & 2 and s['size']:
                 self.parts.append((s['address'], data[s['offset']:s['offset'] + s['size']]))
         self.patches = {}
 
@@ -117,13 +117,13 @@ class EmuError(Exception):
 
 
 class Emu:
-    """Interpreter for the router's instruction subset (flags: CF and ZF only)."""
+    """Interpreter for the router's instruction subset (flags: CF, ZF and PF)."""
 
     def __init__(self, image, tag, flag, nows, ptrs):
         self.img = image
         self.mem = {}
         self.r = [0] * 16
-        self.cf = self.zf = False
+        self.cf = self.zf = self.pf = False
         self.trace = []
         self.visited = set()
         self.flag = flag
@@ -184,8 +184,11 @@ class Emu:
             p += 1
             base, idx, sc = (sib & 7) | ((rex & 1) << 3), ((sib >> 3) & 7) | ((rex & 2) << 2), sib >> 6
             if (sib & 7) == 5 and mod == 0:
-                raise EmuError('sib without base')
-            addr = self.r[base] + (0 if idx == 4 else self.r[idx] << sc)
+                # SIB with no base: disp32 follows (sign-extended).
+                addr = self.s32(p) + (0 if idx == 4 else self.r[idx] << sc)
+                p += 4
+            else:
+                addr = self.r[base] + (0 if idx == 4 else self.r[idx] << sc)
         elif rm == 5 and mod == 0:
             disp = self.s32(p)
             p += 4
@@ -216,12 +219,54 @@ class Emu:
         else:
             self.wn(op[1], val, size)
 
+    def addflags(self, a, b, size):
+        mask = (1 << (8 * size)) - 1
+        total = (a & mask) + (b & mask)
+        self.cf = total > mask
+        self.zf = (total & mask) == 0
+        self.pf = bin(total & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
+
     def cmpflags(self, a, b, size):
         mask = (1 << (8 * size)) - 1
         a &= mask
         b &= mask
         self.cf = a < b
         self.zf = a == b
+        self.pf = bin((a - b) & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
+
+    def alu(self, op, a, b, size):
+        # CF/ZF only (the flags this interpreter models).  ADC/SBB
+        # consume the incoming CF; logic ops clear it.
+        mask = (1 << (8 * size)) - 1
+        a &= mask
+        b &= mask
+        if op == 'add':
+            total = a + b
+            self.cf = total > mask
+        elif op == 'adc':
+            total = a + b + (1 if self.cf else 0)
+            self.cf = total > mask
+        elif op in ('sub', 'cmp'):
+            total = a - b
+            self.cf = a < b
+        elif op == 'sbb':
+            borrow = b + (1 if self.cf else 0)
+            total = a - borrow
+            self.cf = a < borrow
+        elif op == 'or':
+            total = a | b
+            self.cf = False
+        elif op == 'and':
+            total = a & b
+            self.cf = False
+        elif op == 'xor':
+            total = a ^ b
+            self.cf = False
+        else:
+            raise EmuError('alu %s' % op)
+        total &= mask
+        self.zf = total == 0
+        return total
 
     def call(self, target, ret):
         kind = ('now' if target == NOW_FN else 'record' if target == RECORD_FN else
@@ -280,50 +325,75 @@ class Emu:
             imm = self.s32(p) if n == 4 else self.s8(p)
             p += n
             sub = reg & 7
+            ops = ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp')
             a = self.get(op, W)
-            if sub == 0:
-                self.put(op, a + imm, W)
-            elif sub == 5:
-                self.cmpflags(a, imm, W)
-                self.put(op, a - imm, W)
-            elif sub == 7:
-                self.cmpflags(a, imm, W)
-            else:
-                raise EmuError('group1 /%d' % sub)
-        elif b in (0x89, 0x8b, 0x8d, 0x01, 0x63, 0x84):
+            res = self.alu(ops[sub], a, imm, W)
+            if sub != 7:
+                self.put(op, res, W)
+        elif b in (0x89, 0x8b, 0x8d, 0x63, 0x84, 0x85, 0x01, 0x03, 0x09, 0x0b,
+                   0x11, 0x13, 0x19, 0x1b, 0x21, 0x23, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b):
             p, reg, op = self.modrm(p, rex)
             if b == 0x89:
                 self.put(op, self.get(('r', reg), W), W)
             elif b == 0x8b:
                 self.put(('r', reg), self.get(op, W), W)
             elif b == 0x8d:
+                if op[0] != 'm':
+                    raise EmuError('lea register operand')
                 self.put(('r', reg), op[1], W)
-            elif b == 0x01:
-                self.put(op, self.get(op, W) + self.get(('r', reg), W), W)
+            elif b == 0x85:
+                self.alu('and', self.get(op, W), self.get(('r', reg), W), W)
+            elif b not in (0x84, 0x63):
+                names = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or',
+                         0x11: 'adc', 0x13: 'adc', 0x19: 'sbb', 0x1b: 'sbb',
+                         0x21: 'and', 0x23: 'and', 0x29: 'sub', 0x2b: 'sub',
+                         0x31: 'xor', 0x33: 'xor', 0x39: 'cmp', 0x3b: 'cmp'}
+                name = names[b]
+                if b & 2:   # reg destination: op reg, r/m
+                    res = self.alu(name, self.get(('r', reg), W), self.get(op, W), W)
+                    if name != 'cmp':
+                        self.put(('r', reg), res, W)
+                else:       # r/m destination: op r/m, reg
+                    res = self.alu(name, self.get(op, W), self.get(('r', reg), W), W)
+                    if name != 'cmp':
+                        self.put(op, res, W)
             elif b == 0x63:
                 v = self.get(op, 4)
-                self.put(('r', reg), v - (1 << 32) if v >> 31 else v, 8)
+                if rex & 8:
+                    self.put(('r', reg), v - (1 << 32) if v >> 31 else v, 8)
+                else:
+                    # MOVSXD r32, r/m32 without REX.W zero-extends into bits 32..63.
+                    self.put(('r', reg), v, 4)
             else:
+                if not rex and (reg in (4, 5, 6, 7) or
+                                (op[0] == 'r' and op[1] in (4, 5, 6, 7))):
+                    raise EmuError('high-byte register not modelled')
                 self.zf = (self.get(op, 1) & self.get(('r', reg), 1)) == 0
                 self.cf = False
-        elif b == 0x3d or b == 0x2d:
+                self.pf = bin(self.get(op, 1) & self.get(('r', reg), 1)).count("1") % 2 == 0
+        elif b in (0x05, 0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35, 0x3d):
             imm = self.s32(p)
             p += 4
-            a = self.get(('r', 0), W)
-            self.cmpflags(a, imm, W)
-            if b == 0x2d:
-                self.put(('r', 0), a - imm, W)
+            names = {0x05: 'add', 0x0d: 'or', 0x15: 'adc', 0x1d: 'sbb',
+                     0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp'}
+            res = self.alu(names[b], self.get(('r', 0), W), imm, W)
+            if b != 0x3d:
+                self.put(('r', 0), res, W)
         elif b == 0x3c:
             self.cmpflags(r[0], self.u8(p), 1)
             p += 1
         elif 0xb8 <= b <= 0xbf:
-            r[(b - 0xb8) | B] = struct.unpack('<I', self.img.read(p, 4))[0]
-            p += 4
+            # REX.W makes this MOVABS r64, imm64: eight immediate bytes, not four.
+            n = 8 if rex & 8 else 4
+            r[(b - 0xb8) | B] = int.from_bytes(self.img.read(p, n), 'little')
+            p += n
         elif b == 0x0f:
             b2 = self.u8(p)
             p += 1
             if b2 == 0xb6:
                 p, reg, op = self.modrm(p, rex)
+                if not rex and op[0] == 'r' and op[1] in (4, 5, 6, 7):
+                    raise EmuError('high-byte register not modelled')
                 self.put(('r', reg), self.get(op, 1), 4)
             elif b2 == 0x43:
                 p, reg, op = self.modrm(p, rex)
@@ -331,11 +401,21 @@ class Emu:
                 self.put(('r', reg), v, W)
             elif b2 == 0xa3:
                 p, reg, op = self.modrm(p, rex)
-                self.cf = bool((self.get(op, W) >> (self.get(('r', reg), W) % (8 * W))) & 1)
+                off = self.get(('r', reg), W)
+                if op[0] == 'm':
+                    # Memory BT addresses a bit string: the offset is not
+                    # masked to the operand width, it selects a byte too.
+                    if off >> (8 * W - 1):
+                        off -= 1 << (8 * W)
+                    self.cf = bool((self.rn(op[1] + off // 8, 1) >> (off % 8)) & 1)
+                else:
+                    self.cf = bool((self.get(op, W) >> (off % (8 * W))) & 1)
             elif b2 in (0x28, 0x29):
                 p, reg, op = self.modrm(p, rex)
                 if op[0] != 'm':
                     raise EmuError('movaps reg-reg')
+                if op[1] % 16:
+                    raise EmuError('movaps unaligned')
                 xmm = self.xmm.setdefault(reg, 0) if hasattr(self, 'xmm') else None
                 if not hasattr(self, 'xmm'):
                     self.xmm = {}
@@ -345,11 +425,12 @@ class Emu:
                     self.wn(op[1], self.xmm.get(reg, 0), 16)
             else:
                 raise EmuError('0f %02x' % b2)
-        elif b in (0x73, 0x74, 0x75, 0x77, 0xeb):
+        elif b in (0x73, 0x74, 0x75, 0x77, 0x7a, 0x7b, 0xeb):
             d = self.s8(p)
             p += 1
             take = {0x73: not self.cf, 0x74: self.zf, 0x75: not self.zf,
-                    0x77: (not self.cf) and not self.zf, 0xeb: True}[b]
+                    0x77: (not self.cf) and not self.zf,
+                    0x7a: self.pf, 0x7b: not self.pf, 0xeb: True}[b]
             if take:
                 p += d
         elif b == 0xe9:

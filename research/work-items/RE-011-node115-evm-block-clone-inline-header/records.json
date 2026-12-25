@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-block-clone-inline-header",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "records": [
+    {
+      "id": "node115-evm-block-clone-inline-header-2a1ec90",
+      "label": "clone of a sealed block with the header clone inlined (0x2a1ec90)",
+      "component": "evm",
+      "start": 44166288,
+      "end": 44168104,
+      "features": "",
+      "source_offset": 0,
+      "target_body_sha256": "f5acb6e3722b0f2061e39627e49c5fa328af520aa8a5e113e96ade5b4e38506c",
+      "source_body_sha256": "65e3c0f5e42772794bc57124defbcf2ae45fd9734ed289f4f2353c478caf0449",
+      "operand_targets": {
+        ".text._ZN4core3ptr77drop_in_place$LT$alloc..vec..Vec$LT$evm_block_clone_inline_header..Tx$GT$$GT$E#1": "0x29e5db0",
+        ".text._ZN4core3ptr82drop_in_place$LT$alloc..vec..Vec$LT$alloy_consensus..block..header..Header$GT$$GT$E#1": "0x29f26d0",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1": "0x64df4c0",
+        "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1": "0x64df498",
+        "_Unwind_Resume#1": "0x63f0a50",
+        "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5cloneE#1": "0x2322710",
+        "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5cloneE#2": "0x2322f80",
+        "_rjem_malloc#1": "0x64df480",
+        "memcpy#1": "0x64df508"
+      },
+      "callee_facts": {
+        "T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5cloneE#1": "0x2322710",
+        "T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5cloneE#2": "0x2322f80",
+        "Vec$LT$evm_block_clone_inline_header..Tx": "0x29e5db0",
+        "Vec$LT$alloy_consensus..block..header..Header": "0x29f26d0",
+        "_rjem_malloc": "0x6355830",
+        "handle_error": "0x141e264",
+        "panic_in_cleanup": "0x1680cab",
+        "memcpy": "memcpy",
+        "_Unwind_Resume": "0x63f0a50"
+      },
+      "call_sites": [
+        "0x29a939e",
+        "0x29a95a3",
+        "0x29a95f1"
+      ],
+      "relocations": [
+        {
+          "offset": 299,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 1163,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 1439,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5cloneE#1"
+        },
+        {
+          "offset": 1459,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5cloneE#2"
+        },
+        {
+          "offset": 1521,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc#1"
+        },
+        {
+          "offset": 1548,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 1630,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 1719,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1"
+        },
+        {
+          "offset": 1737,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr82drop_in_place$LT$alloc..vec..Vec$LT$alloy_consensus..block..header..Header$GT$$GT$E#1"
+        },
+        {
+          "offset": 1752,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr77drop_in_place$LT$alloc..vec..Vec$LT$evm_block_clone_inline_header..Tx$GT$$GT$E#1"
+        },
+        {
+          "offset": 1760,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        },
+        {
+          "offset": 1806,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        },
+        {
+          "offset": 1812,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 1816,
+        "raw_equal_bytes": 1764,
+        "relocation_bytes": 52,
+        "non_relocation_bytes": 1764,
+        "equal_non_relocation_bytes": 1764,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          299,
+          300,
+          301,
+          302,
+          1163,
+          1164,
+          1165,
+          1166,
+          1439,
+          1440,
+          1441,
+          1442,
+          1459,
+          1460,
+          1461,
+          1462,
+          1521,
+          1522,
+          1523,
+          1524,
+          1548,
+          1549,
+          1550,
+          1551,
+          1630,
+          1631,
+          1632,
+          1633,
+          1719,
+          1720,
+          1721,
+          1722,
+          1737,
+          1738,
+          1739,
+          1740,
+          1752,
+          1753,
+          1754,
+          1755,
+          1760,
+          1761,
+          1762,
+          1763,
+          1806,
+          1807,
+          1808,
+          1809,
+          1812,
+          1813,
+          1814,
+          1815
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-evm-block-clone-inline-header-430aad0",
+      "label": "clone of a sealed block with the header clone inlined late (0x430aad0)",
+      "component": "evm",
+      "start": 70298320,
+      "end": 70300295,
+      "features": "late_header",
+      "source_offset": 1816,
+      "target_body_sha256": "cf7230cf28a3e6551df06283264a0ebb1b2a6147717ad30f611251ee6741280e",
+      "source_body_sha256": "ee33936e5846a33475f89628bac398d52d289b6687a633e952cadb12379675ea",
+      "operand_targets": {
+        ".text._ZN4core3ptr77drop_in_place$LT$alloc..vec..Vec$LT$evm_block_clone_inline_header..Tx$GT$$GT$E#1": "0x4231800",
+        ".text._ZN4core3ptr82drop_in_place$LT$alloc..vec..Vec$LT$alloy_consensus..block..header..Header$GT$$GT$E#1": "0x4234030",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1": "0x64df4c0",
+        "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1": "0x64df498",
+        "_Unwind_Resume#1": "0x63f0a50",
+        "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5cloneE#1": "0x3da0cd0",
+        "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5cloneE#2": "0x3da2320",
+        "_rjem_malloc#1": "0x64df480",
+        "memcpy#1": "0x64df508"
+      },
+      "callee_facts": {
+        "T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5cloneE#1": "0x3da0cd0",
+        "T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5cloneE#2": "0x3da2320",
+        "Vec$LT$evm_block_clone_inline_header..Tx": "0x4231800",
+        "Vec$LT$alloy_consensus..block..header..Header": "0x4234030",
+        "_rjem_malloc": "0x6355830",
+        "handle_error": "0x141e264",
+        "panic_in_cleanup": "0x1680cab",
+        "memcpy": "memcpy",
+        "_Unwind_Resume": "0x63f0a50"
+      },
+      "call_sites": [
+        "0x42127a2",
+        "0x4212b6d"
+      ],
+      "relocations": [
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 1087,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 1555,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5cloneE#1"
+        },
+        {
+          "offset": 1572,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5cloneE#2"
+        },
+        {
+          "offset": 1639,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1"
+        },
+        {
+          "offset": 1662,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc#1"
+        },
+        {
+          "offset": 1697,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 1789,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 1906,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr82drop_in_place$LT$alloc..vec..Vec$LT$alloy_consensus..block..header..Header$GT$$GT$E#1"
+        },
+        {
+          "offset": 1916,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr77drop_in_place$LT$alloc..vec..Vec$LT$evm_block_clone_inline_header..Tx$GT$$GT$E#1"
+        },
+        {
+          "offset": 1959,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        },
+        {
+          "offset": 1965,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        },
+        {
+          "offset": 1971,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 1975,
+        "raw_equal_bytes": 1923,
+        "relocation_bytes": 52,
+        "non_relocation_bytes": 1923,
+        "equal_non_relocation_bytes": 1923,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          311,
+          312,
+          313,
+          314,
+          1087,
+          1088,
+          1089,
+          1090,
+          1555,
+          1556,
+          1557,
+          1558,
+          1572,
+          1573,
+          1574,
+          1575,
+          1639,
+          1640,
+          1641,
+          1642,
+          1662,
+          1663,
+          1664,
+          1665,
+          1697,
+          1698,
+          1699,
+          1700,
+          1789,
+          1790,
+          1791,
+          1792,
+          1906,
+          1907,
+          1908,
+          1909,
+          1916,
+          1917,
+          1918,
+          1919,
+          1959,
+          1960,
+          1961,
+          1962,
+          1965,
+          1966,
+          1967,
+          1968,
+          1971,
+          1972,
+          1973,
+          1974
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

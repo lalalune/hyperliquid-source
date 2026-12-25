@@ -10,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare, load_registry
+from packet_files import as_registered
 
 HERE = ROOT / 'research/work-items/RE-001-node115-foundation-tokio-cell-variants'
 WAVE3 = HERE.parent / 'RE-001-i3906-foundation-relocations-wave3'
@@ -30,7 +31,7 @@ class TokioCellVariants(unittest.TestCase):
         cls.wave = json.loads((WAVE3 / 'comparison.json').read_bytes())
         cls.placed = (WAVE3 / 'placed.bin').read_bytes()
         reg = load_registry(ROOT)
-        cls.reg = {w['id']: w for w in reg['windows']}
+        cls.reg = {w['id']: w for w in as_registered(reg['windows'], WAVE3.name)}
         cls.pinned = reg['evidence_sha256']
 
     def rd(self, va, n):
@@ -111,6 +112,8 @@ class TokioCellVariants(unittest.TestCase):
         total = 0
         for i, r in enumerate(self.doc['records']):
             w = self.reg[r['id']]
+            if r['start'] not in PLACEMENTS:
+                w, = as_registered([w], HERE.name)
             b = by_symbol[r['body']]
             target = self.rd(r['start'], r['end'] - r['start'])
             if r['start'] in PLACEMENTS:

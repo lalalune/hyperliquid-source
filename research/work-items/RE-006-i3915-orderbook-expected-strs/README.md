@@ -25,8 +25,8 @@ each constant as its own 16-byte `.data.rel.ro` input section with one `R_X86_64
   `.data.rel.ro` that some function refers to (the reference graph of RE-001-node115-fde-component-ownership), keeps
   the ones whose text matches `struct|tuple struct|struct variant|tuple variant <T> with <N> element(s)`, and keeps
   only those whose referencing functions are all registered code windows of `orderbook` (`functions` and
-  `function_windows` in [target.json](target.json); 15 objects have one such function, 48 two, 40 four). Apart from
-  the two moved objects below, none of the referencing windows carries a `dependency` tag. Binary-wide the scan finds 2,098 such objects; those with any
+  `function_windows` in [target.json](target.json); 15 objects have one such function, 48 two, 40 four). None of
+  the referencing windows carries a `dependency` tag. Binary-wide the scan finds 2,098 such objects; those with any
   referencing function that is unregistered or registered to another component are left out.
 - The type names (`PerpData`, `OrderBuilderInfo`, `TwapTracker`, ...) come from the texts. The windows follow the
   owner of the referencing code windows; if those windows move to another component, these should move with them.
@@ -38,11 +38,13 @@ each constant as its own 16-byte `.data.rel.ro` input section with one `R_X86_64
   pointer packet (`node115-ob-ptr-*` in `research/data-windows/ob-pointers.json`) and are listed in
   [withdrawn.json](withdrawn.json), not registered again; 0x647d120 (`struct OrderCore with 9 elements`) is new.
   Two earlier objects, 0x6421da8 (`struct Half with 1 element`) and 0x6422148 (`struct TwapTracker with 3 elements`),
-  are now referenced only by code windows registered `foundation` / `vendored-crates` (the serde_json
+  were then referenced only by code windows registered `foundation` / `vendored-crates` (the serde_json
   `deserialize_struct` readers 0x1e53e00, 0x1f47e20, 0x1f14f70, 0x1f7ae10 of RE-001 part 5); the scan keeps an earlier
   object whose referencing windows all share one other owner and registers it under that owner, so these two
   windows follow the code windows. Whether those readers are library or orderbook code is the code windows' question
   (their orderbook siblings, such as the Book readers 0x1827e00, are registered `orderbook`).
+- 2026-12-25: the four readers had been moved to `orderbook` by review (`moved-windows.tsv` of RE-001-node115-function-owners); 7f5a88f2ca had undone
+  that when it wrote back an older registry file. They are `orderbook` again, so both objects are too.
 - Limit: the texts and their addresses were read from #115 and the relocation addends are #115 `.rela.dyn` values.
   Equality confirms the object layout (pointer word, length) and the text; the texts themselves sit in merged
   `.rodata` and are not registered here.

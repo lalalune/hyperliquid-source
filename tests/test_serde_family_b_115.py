@@ -1,12 +1,14 @@
 """Check the saved serde decoder packet of node #115: digests, windows, shard and offline lock file."""
 import hashlib
 import json
+import runpy
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py'))['before']  # owners of that packet's rows before it moved them
 PKT = ROOT / 'research/work-items/RE-002-node115-serde-family-b'
 
 
@@ -21,7 +23,7 @@ class SerdeFamilyB115(unittest.TestCase):
 
     def test_windows_and_shard(self):
         doc = json.loads((PKT / 'census.json').read_text())
-        shard = json.loads((ROOT / 'research/byte-windows/serde-family-b.json').read_text())['windows']
+        shard = before(json.loads((ROOT / 'research/byte-windows/serde-family-b.json').read_text())['windows'])
         def census_entry(w):
             # A later link packet may re-point a window and keep this packet's entry as prior_candidate.
             while w and 'RE-002-node115-serde-family-b/' not in w['evidence']:

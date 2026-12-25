@@ -213,6 +213,7 @@ class Machine:
         self.zf = 0
         self.sf = 0
         self.cf = 0
+        self.pf = 0
         self.events = []
         self.heap = HEAP_BASE
         self.allocs = 0
@@ -330,6 +331,7 @@ class Machine:
         self.zf = int(result == 0)
         self.sf = result >> (bits - 1)
         self.cf = carry
+        self.pf = 1 - bin(result & 0xFF).count('1') % 2  # PF: even parity of low byte
 
     def alu(self, op, a, b, size):
         bits = 8 * size
@@ -340,6 +342,13 @@ class Machine:
         elif op in ('sub', 'cmp'):
             r = a - b
             self.flags(r, size, int(a < b))
+        elif op == 'adc':
+            r = a + b + self.cf
+            self.flags(r, size, int(r > mask))
+        elif op == 'sbb':
+            borrow = b + self.cf
+            r = a - borrow
+            self.flags(r, size, int(a < borrow))
         elif op == 'xor':
             r = a ^ b
             self.flags(r, size)
@@ -367,6 +376,10 @@ class Machine:
             return self.zf == 1
         if cc == 5:
             return self.zf == 0
+        if cc == 10:
+            return self.pf == 1
+        if cc == 11:
+            return self.pf == 0
         raise Unsupported('condition %d' % cc)
 
     # one instruction ------------------------------------------------------
@@ -398,7 +411,7 @@ class Machine:
             n = 8 if rex & 8 else 4
             self.regs[r] = int.from_bytes(self.fetch(rip + p, n), 'little')
             return rip + p + n
-        if b in (0x89, 0x8b, 0x8d, 0x01, 0x03, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85, 0x21, 0x23, 0x09, 0x0b):
+        if b in (0x89, 0x8b, 0x8d, 0x01, 0x03, 0x11, 0x13, 0x19, 0x1b, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85, 0x21, 0x23, 0x09, 0x0b):
             reg, kind, loc, q = self.modrm(rip, p, rex, 0)
             if b == 0x89:
                 self.set_rm(kind, loc, w, self.regs[reg] & ((1 << (8 * w)) - 1))
@@ -409,10 +422,11 @@ class Machine:
                     raise Unsupported('lea reg')
                 self.regs[reg] = self.ea(loc) & (MASK64 if w == 8 else 0xffffffff)
             else:
-                names = {0x01: 'add', 0x03: 'add', 0x29: 'sub', 0x2b: 'sub', 0x31: 'xor', 0x33: 'xor', 0x39: 'cmp',
+                names = {0x01: 'add', 0x03: 'add', 0x11: 'adc', 0x13: 'adc', 0x19: 'sbb', 0x1b: 'sbb',
+                         0x29: 'sub', 0x2b: 'sub', 0x31: 'xor', 0x33: 'xor', 0x39: 'cmp',
                          0x3b: 'cmp', 0x85: 'test', 0x21: 'and', 0x23: 'and', 0x09: 'or', 0x0b: 'or'}
                 op = names[b]
-                mem_dst = b in (0x01, 0x29, 0x31, 0x39, 0x85, 0x21, 0x09)
+                mem_dst = b in (0x01, 0x11, 0x19, 0x29, 0x31, 0x39, 0x85, 0x21, 0x09)
                 rv = self.regs[reg] & ((1 << (8 * w)) - 1)
                 mv = self.get_rm(kind, loc, w)
                 if op == 'test':
@@ -430,7 +444,7 @@ class Machine:
             isz = 4 if b == 0x81 else 1
             reg, kind, loc, q = self.modrm(rip, p, rex, isz)
             imm = int.from_bytes(self.fetch(rip + q, isz), 'little', signed=True) & ((1 << (8 * w)) - 1)
-            ops = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
+            ops = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
             op = ops.get(reg & 7)
             if op is None:
                 raise Unsupported('group1 %d' % (reg & 7))
@@ -438,6 +452,14 @@ class Machine:
             if op != 'cmp':
                 self.set_rm(kind, loc, w, res)
             return rip + q + isz
+        if b in (0x05, 0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35, 0x3d):
+            imm = int.from_bytes(self.fetch(rip + p, 4), 'little', signed=True) & ((1 << (8 * w)) - 1)
+            names = {0x05: 'add', 0x0d: 'or', 0x15: 'adc', 0x1d: 'sbb',
+                     0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp'}
+            res = self.alu(names[b], self.regs[0] & ((1 << (8 * w)) - 1), imm, w)
+            if b != 0x3d:
+                self.regs[0] = res
+            return rip + p + 4
         if b == 0xc7:
             reg, kind, loc, q = self.modrm(rip, p, rex, 4)
             if reg & 7:
@@ -493,6 +515,8 @@ class Machine:
                 return rip + p + 4 + (rel if self.cond(b2 & 15) else 0)
             if b2 in (0x10, 0x11, 0x28, 0x29):
                 reg, kind, loc, q = self.modrm(rip, p, rex, 0)
+                if b2 in (0x28, 0x29) and kind == 'mem' and self.ea(loc) % 16:
+                    raise Unsupported('movaps unaligned memory operand')
                 if b2 in (0x10, 0x28):
                     self.xmm[reg] = self.get_rm(kind, loc, 16) if kind == 'mem' else self.xmm[loc]
                 else:

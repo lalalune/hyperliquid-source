@@ -112,17 +112,17 @@ def todo_of(todo, va):
 def merge():
     want=sorted(int(t,16) for t in json.load(open(H/'wanted.json')))
     objs,owners,builds={}, {}, set()
+    node=Node()
     for f in sorted(CAPS.glob('*.json'),key=lambda f:(f.stem!='display',f.stem)):
         d=json.load(open(f))
         for r in d['objects'].values():
             r['build']=d['name']; o=objs.get(r['start'])
+            slots={o1 for o1 in range(r['size']) if r['start']+o1 in node.rel}
+            if slots!={s[0] for s in r['links']}:   # a vtable with other pointer slots belongs to another type
+                print('dropped',d['name'],hex(r['start']),'pointer slots differ:',sorted(slots),sorted(s[0] for s in r['links'])); continue
             if o is None or (r['size']>o['size'] and r['users']): objs[r['start']]=r
             elif o and not o['users'] and r['users'] : objs[r['start']]=r
         for v,o in d['owners'].items(): owners.setdefault((d['name'],v),o)
-    node=Node()                                      # a vtable with other pointer slots belongs to another type
-    for a in sorted(objs):
-        slots={o for o in range(objs[a]['size']) if a+o in node.rel}
-        if slots!={s[0] for s in objs[a]['links']}: print('dropped',hex(a),'pointer slots differ:',sorted(slots),sorted(s[0] for s in objs[a]['links'])); del objs[a]
     keep={a for a,r in objs.items() if any(a<=t<a+r['size'] for t in want)}
     todo=list(keep)
     while todo:

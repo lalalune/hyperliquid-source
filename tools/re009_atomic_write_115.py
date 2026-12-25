@@ -157,7 +157,7 @@ class Machine(cpu.Machine):
             self.put(reg, 64, None)
         if ret is not None:
             self.set_reg(cpu.RAX, ret)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         self.pc = where + self.image.fetch(where).size
 
     # opaque path normaliser A(out, req): req = {ptr, len, tag 6, word 0x201, absolute flag}

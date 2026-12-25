@@ -268,13 +268,39 @@ fn signed_release_checks_only_the_version_and_never_authenticates_the_status() {
 
 #[test]
 fn status_rejects_empty_and_other_variants() {
+    use std::io::{BufRead, BufReader};
     let dir = Dir::new("observe-status");
     #[cfg(target_os = "linux")]
     let ip = node_processes::ip(5);
     #[cfg(not(target_os = "linux"))]
     let ip = Ipv4Addr::LOCALHOST;
-    let listener = TcpListener::bind((ip, 4002)).unwrap();
     configure(&dir, ip, false);
+    // INFERRED #115 RE-012-peer-ingress. Make 4002 available only after
+    // the first refusal. One successful connect gets exactly one request.
+    let start = Instant::now();
+    let mut child = node(&dir).arg("status").spawn().unwrap();
+    let mut log = BufReader::new(child.stderr.take().unwrap());
+    let mut trace = String::new();
+    while !trace.contains("Status dial failed") {
+        if log.read_line(&mut trace).unwrap() == 0 {
+            let code = child.wait().unwrap();
+            panic!("no status retry ({code}): {trace}");
+        }
+    }
+    let listener = TcpListener::bind((ip, 4002)).unwrap();
+    let mut peer = accept(&listener);
+    assert_eq!(read_frame(&mut peer), wire("sync/status", "dialer"));
+    println!("Status request after {:?}", start.elapsed());
+    assert!(start.elapsed() >= Duration::from_millis(1900));
+    drop(peer);
+    let result = child.wait_with_output().unwrap();
+    assert_eq!(result.status.code(), Some(4));
+    assert!(result.stdout.is_empty());
+    assert_eq!(
+        listener.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+
     for (response, valid) in [
         (frame(&[2, 0]), false),
         (frame(&[1, 0]), false),
@@ -415,6 +441,15 @@ fn split_and_default_greetings_fragmentation_lz4_and_corruption() {
     let child = node(&dir).arg("2").spawn().unwrap();
     let mut peer = accept(&listener);
     assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
+    // INFERRED #115 RE-012-peer-ingress. A decode error drops this
+    // connection at 0x5a66fb1 before the two-second wait at 0x5a66fbe.
+    let start = Instant::now();
+    peer.write_all(&frame(&[6])).unwrap();
+    assert_eq!(peer.read(&mut [0]).unwrap(), 0);
+    let closed = start.elapsed();
+    let mut peer = accept(&listener);
+    let redial = start.elapsed();
+    assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
     peer.write_all(&wire("live/greeting", "listener")).unwrap();
     for name in ["live/stream-split-tx-two", "live/stream-split-4"] {
         for part in wire(name, "listener").chunks(3) {
@@ -422,6 +457,9 @@ fn split_and_default_greetings_fragmentation_lz4_and_corruption() {
         }
     }
     let data = rows(child.wait_with_output().unwrap());
+    eprintln!("failed greeting EOF at {closed:?}, redial at {redial:?}");
+    assert!(closed < Duration::from_millis(1500));
+    assert!(redial >= Duration::from_millis(1900));
     assert_eq!(data.len(), 2);
     assert_eq!(data[0]["tx_bytes"], 3);
     assert_eq!(data[1]["round"], 4);
@@ -518,6 +556,79 @@ fn follow_retries_the_old_list_on_refusal_and_reloads_after_disconnect() {
 
 #[cfg(target_os = "linux")]
 #[test]
+fn callbacks_cover_discovery_but_switch_to_the_new_peer_before_its_greeting() {
+    use bincode_fork::{encode_to_vec, standard};
+    use net_utils::{GossipRpcResponse, PeerEntry};
+    use node_processes::{dial, exchange, ip};
+    let dir = Dir::new("callback-discovery");
+    let root = TcpListener::bind((ip(31), 4001)).unwrap();
+    let rpc = TcpListener::bind((ip(31), 4002)).unwrap();
+    let next = TcpListener::bind((ip(32), 4001)).unwrap();
+    configure(&dir, ip(31), true);
+    let mut child = Follower(
+        node(&dir)
+            .args([
+                "1",
+                "--discover-gossip",
+                "--gossip-bind",
+                &ip(30).to_string(),
+            ])
+            .spawn()
+            .unwrap(),
+    );
+    let mut peer = accept(&root);
+    assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
+    peer.write_all(&frame(&[4])).unwrap();
+    drop(peer);
+    let mut lookup = accept(&rpc);
+    assert_eq!(read_frame(&mut lookup), frame(&[1]));
+    let check = |from| {
+        let mut s = dial(Some(from), 30, 4002);
+        s.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        exchange(&mut s, &[1])
+    };
+    // The state of the outbound exchange determines exactly which peer
+    // can make a return check. No dependence on polling a sleep interval.
+    println!("selected root lost the greeting, outbound Peers is pending");
+    assert_eq!(check(31), Some(frame(&[1, 0])));
+    assert_eq!(check(32), None);
+    drop(dial(Some(31), 30, 4001));
+    let referrals = GossipRpcResponse::Peers(vec![PeerEntry {
+        ip: ip(32),
+        is_validator: true,
+        value: 0,
+    }]);
+    lookup
+        .write_all(&frame(&encode_to_vec(referrals, standard()).unwrap()))
+        .unwrap();
+    drop(lookup);
+    let mut peer = accept(&next);
+    assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
+    assert_eq!(check(31), None);
+    assert_eq!(check(32), Some(frame(&[1, 0])));
+    println!("callback source changed from the root to the selected referral");
+    peer.write_all(&wire("live/greeting", "listener")).unwrap();
+    peer.write_all(&wire("live/stream-split-tx-two", "listener"))
+        .unwrap();
+    assert!(child.0.wait().unwrap().success());
+    let mut line = String::new();
+    child
+        .0
+        .stdout
+        .take()
+        .unwrap()
+        .read_to_string(&mut line)
+        .unwrap();
+    let row: Value = serde_json::from_str(&line).unwrap();
+    assert_eq!(row["peer"], ip(32).to_string());
+    assert_eq!(row["tx_bytes"], 3);
+    for port in [4001, 4002] {
+        assert!(TcpStream::connect((ip(30), port)).is_err());
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
 fn only_the_selected_root_can_check_both_ports_and_follow_reconnects() {
     use node_processes::{dial, ip};
     let dir = Dir::new("observe-callback");
@@ -537,10 +648,17 @@ fn only_the_selected_root_can_check_both_ports_and_follow_reconnects() {
             }
         }
     });
+    let mut pending = None::<TcpStream>;
     for round in [3, 4] {
         let mut peer = accept(&listener);
         assert_eq!(peer.peer_addr().unwrap().ip(), ip(1));
         assert_eq!(read_frame(&mut peer), wire("sync/greeting-0", "dialer"));
+        if let Some(mut call) = pending.take() {
+            // This RPC started before the live socket disconnected.
+            call.write_all(&[1]).unwrap();
+            assert_eq!(read_frame(&mut call), frame(&[1, 0]));
+            println!("completed a partial Peers request across a live reconnect");
+        }
         let mut other = dial(Some(3), 1, 4002);
         other
             .set_read_timeout(Some(Duration::from_secs(2)))
@@ -559,6 +677,12 @@ fn only_the_selected_root_can_check_both_ports_and_follow_reconnects() {
         check.write_all(&frame(&[1])).unwrap();
         assert_eq!(read_frame(&mut check), frame(&[1, 0]));
         drop(dial(Some(2), 1, 4001));
+        if round == 3 {
+            let mut call = dial(Some(2), 1, 4002);
+            call.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+            call.write_all(&[0, 0, 0, 1, 0]).unwrap();
+            pending = Some(call);
+        }
         peer.write_all(&frame(&[3])).unwrap();
         peer.write_all(&wire(&format!("live/stream-default-{round}"), "listener"))
             .unwrap();
@@ -580,10 +704,11 @@ fn the_reconstructed_listener_admits_an_observer_and_delivers_a_client() {
     let cluster = cluster();
     let source = genesis("observe-source", &cluster);
     let engine = Arc::new(RwLock::new(source.open()));
-    // The kernel chooses 127.0.0.1 for the server's return connections.
-    let relay = hl_node::loopback_sync::serve(Ipv4Addr::LOCALHOST, &engine).unwrap();
+    // Use a distinct listener address. A return dial from the kernel's
+    // default loopback address would be an unselected source.
+    let relay = hl_node::loopback_sync::serve(ip(8), &engine).unwrap();
     let observer = Dir::new("observe-real");
-    configure(&observer, Ipv4Addr::LOCALHOST, false);
+    configure(&observer, ip(8), false);
     let mut child = node(&observer)
         .args(["1", "--gossip-bind", &ip(7).to_string()])
         .spawn()
@@ -598,6 +723,7 @@ fn the_reconstructed_listener_admits_an_observer_and_delivers_a_client() {
         );
     }
     assert!(trace.contains("answered Peers callback on 4002"), "{trace}");
+    println!("selected non-default listener answered both return checks");
     let (clients, _) = cluster.build_qc_chain(
         cluster.genesis_qc(),
         vec![vec![b"one".to_vec()], vec![]],
@@ -615,6 +741,85 @@ fn the_reconstructed_listener_admits_an_observer_and_delivers_a_client() {
     assert_eq!(observed[0]["round"], 1);
     assert_eq!(observed[0]["trailing_bytes"], 0);
     assert!(!observer.0.join("data").exists());
+}
+
+// #115 0x4fac710, 0x2ad42b3, 0x4fac629, 0x4fb52e0. Initial membership
+// is distinct from the bit published by the first periodic verification.
+#[cfg(target_os = "linux")]
+#[test]
+fn periodic_checks_publish_the_peer_flag_then_release_a_failed_stream() {
+    use bincode_fork::{encode_to_vec, standard};
+    use net_utils::{GossipRpcResponse, PeerEntry};
+    use node_processes::{cluster, dial, exchange, genesis, ip};
+    use std::sync::{Arc, RwLock};
+
+    let source = genesis("return-checks", &cluster());
+    let engine = Arc::new(RwLock::new(source.open()));
+    let _relay = hl_node::loopback_sync::serve(ip(34), &engine).unwrap();
+    let rpc = TcpListener::bind((ip(35), 4002)).unwrap();
+    let gossip = TcpListener::bind((ip(35), 4001)).unwrap();
+    let mut stream = dial(Some(35), 34, 4001);
+    stream
+        .write_all(&wire("sync/greeting-0", "dialer"))
+        .unwrap();
+    let check = || {
+        let mut request = accept(&rpc);
+        assert_eq!(request.peer_addr().unwrap().ip(), ip(34));
+        assert_eq!(read_frame(&mut request), frame(&[1]));
+        request.write_all(&frame(&[1, 0])).unwrap();
+        let mut connection = accept(&gossip);
+        assert_eq!(connection.peer_addr().unwrap().ip(), ip(34));
+        assert_eq!(connection.read(&mut [0]).unwrap(), 0);
+    };
+    let peers = || {
+        let mut query = dial(Some(36), 34, 4002);
+        exchange(&mut query, &[1]).unwrap()
+    };
+    let listed = |verified| {
+        let entry = PeerEntry {
+            ip: ip(35),
+            is_validator: verified,
+            value: 1,
+        };
+        frame(&encode_to_vec(GossipRpcResponse::Peers(vec![entry]), standard()).unwrap())
+    };
+    let wait_for = |expected| {
+        let deadline = Instant::now() + Duration::from_secs(2);
+        loop {
+            let actual = peers();
+            if actual == expected {
+                return;
+            }
+            assert!(Instant::now() < deadline, "stale peer table: {actual:?}");
+            thread::sleep(Duration::from_millis(20));
+        }
+    };
+    check();
+    assert_eq!(read_frame(&mut stream), frame(&[3]));
+    assert_eq!(peers(), listed(false));
+    println!("admitted one unverified stream");
+    let start = Instant::now();
+    check();
+    assert!(start.elapsed() >= Duration::from_secs(9));
+    wait_for(listed(true));
+    println!("verified one stream after {:?}", start.elapsed());
+    let mut request = accept(&rpc);
+    assert_eq!(request.peer_addr().unwrap().ip(), ip(34));
+    assert_eq!(read_frame(&mut request), frame(&[1]));
+    request.write_all(&frame(&[255])).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
+    assert_eq!(stream.read(&mut [0]).unwrap(), 0);
+    wait_for(frame(&[1, 0]));
+    assert_eq!(
+        gossip.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+    println!(
+        "malformed periodic reply removed the stream after {:?}",
+        start.elapsed()
+    );
 }
 
 #[cfg(target_os = "linux")]

@@ -261,25 +261,36 @@ def direct_calls(data, target):
 
 
 def disp32_stores(data, disp):
-    """mov/movb [reg+disp32], src|imm without SIB, with or without REX. One entry per instruction."""
+    """mov/movb [reg+disp32], src|imm without SIB, with optional 0x66/REX prefixes. One entry per instruction."""
     if type(data) is not bytes or type(disp) is not int or not 0 <= disp < 1 << 32:
         raise ValueError('store census requires exact bytes data and a u32 displacement')
     base, code = text(data)
     found = set()
     for m in re.finditer(re.escape(struct.pack('<I', disp)), code):
         i = m.start()
-        for j in (i - 2, i - 3):
+        # Prefixes before the opcode: an optional 0x66 operand-size
+        # prefix, then an optional REX (REX must sit immediately
+        # before the opcode to take effect). 66 89 / 66 48 89 word
+        # stores carry the same disp32 as the unprefixed forms.
+        starts = []
+        for j in (i - 2, i - 3, i - 4):
             if j < 0:
                 continue
-            k = j + (1 if j == i - 3 else 0)
-            if j == i - 3 and not 0x40 <= code[j] <= 0x4f:
+            k = i - 2
+            prefixes = code[j:k]
+            if prefixes not in (b'', b'\x66') and not (
+                    len(prefixes) == 1 and 0x40 <= prefixes[0] <= 0x4f) and not (
+                    len(prefixes) == 2 and prefixes[0] == 0x66
+                    and 0x40 <= prefixes[1] <= 0x4f):
                 continue
             op, modrm = code[k], code[k + 1]
             if op in (0x88, 0x89, 0xc6, 0xc7) and modrm >> 6 == 2 and modrm & 7 != 4:
-                found.add(base + (j if j == i - 3 else j))
-    starts = sorted(found)
-    # a REX-prefixed instruction also matches one byte later without its prefix
-    return [v for v in starts if v - 1 not in found]
+                starts.append(base + j)
+        if starts:
+            # The prefixed instruction also matches at its inner
+            # starts; keep only the earliest (full) start.
+            found.add(min(starts))
+    return sorted(found)
 
 
 def bind(data, fdes):

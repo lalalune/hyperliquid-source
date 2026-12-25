@@ -421,7 +421,7 @@ def compute_wave5(repo_root: Path):
     _require(len(blob) == TARGET_SIZE, f"target size mismatch: {len(blob)}")
     _require(hashlib.sha256(blob).hexdigest() == TARGET_SHA256, "target SHA-256 mismatch")
     smap = {s["name"]: s for s in sections(blob)}
-    reg = bp.load_registry(repo_root)
+    reg = registry_before(repo_root)
 
     oracles = build_zero_peeking_oracles(repo_root, blob, smap, reg)
     plt_map = oracles["plt_map"]
@@ -922,9 +922,18 @@ def check_committed(repo_root: Path) -> tuple[bytes, dict]:
     return comm_bin, comm_json
 
 
+def registry_before(root: Path) -> dict:
+    """The registry with the owners of the day these records were made (RE-001-node115-four-list-owner-moves moved some rows)."""
+    sys.path.insert(0, str(root / "research/work-items/RE-001-node115-four-list-owner-moves"))
+    from owner_moves import before
+    reg = bp.load_registry(root)
+    reg["windows"] = before(reg["windows"])
+    return reg
+
+
 def stage_check(repo_root: Path, placed_bytes: bytes, summary: dict) -> dict:
     """Verify staged byte_progress.compare() accepts all upgraded windows cleanly."""
-    reg = bp.load_registry(repo_root)
+    reg = registry_before(repo_root)
     by_start = {_iv(r["start"]): r for r in summary["records"]}
     work_dir = repo_root / "work/i3911"
     work_dir.mkdir(parents=True, exist_ok=True)

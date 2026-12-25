@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import unfilled  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-010-i3912-ordertype-rmp"
 
 
@@ -22,7 +24,7 @@ class OrderTypeRmp(unittest.TestCase):
     def test_registered_window_is_the_packet_window(self):
         shard = json.loads((ROOT / "research/byte-windows/action-wire-ordertype-rmp.json").read_text())
         doc = json.loads((PACKET / "census.json").read_text())
-        mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
+        mine = [w for w in map(unfilled, shard["windows"]) if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
         self.assertEqual([(w["start"], w["end"], w["component"]) for w in mine],
                          [(w["start"], w["end"], w["component"]) for w in doc["windows"]])
 

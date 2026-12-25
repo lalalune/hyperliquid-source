@@ -1,19 +1,17 @@
-$ python3 -B research/work-items/RE-012-i3921-spot-event-convert-2f14860/verify.py --generate
-(records.json and bodies.bin written; output as below)
-
-$ python3 -B research/work-items/RE-012-i3921-spot-event-convert-2f14860/verify.py --rebuild --self-test
+$ python3 -B research/work-items/RE-012-i3921-spot-event-convert-2f14860/verify.py --rebuild --self-test   (compiler messages omitted)
+constructor 0x2f145c0: 662 B, 0 bytes differ outside relocations
 rebuild: identical bodies and records
 rejected: target digest (target identity)
-rejected: flipped body byte (recorded differences)
-rejected: dropped relocation (recorded differences)
-rejected: moved relocation (recorded differences)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
 rejected: shorter extent (FDE bounds)
 rejected: changed source (source digests)
 rejected: missing record (claimed FDEs)
 rejected: callee renamed (one address per symbol, constants and anchors)
 rejected: changed constant (one address per symbol, constants and anchors)
 9 negative controls rejected
-0x2f14860..0x2f14cc8 1128 B, 1014 raw-equal, 64 relocation bytes, record_from
+0x2f14860..0x2f14cc8 1128 B, 1064 raw-equal, 64 relocation bytes, record_from
 symbol 0x2f14860 record_from
 symbol 0x63f0a50 _Unwind_Resume
 symbol 0x64df480 _rjem_malloc
@@ -21,5 +19,4 @@ symbol 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
 symbol 0x64df4a0 _rjem_sdallocx
 symbol 0x64df508 memcpy
 constants compared: 3
-0x2f14860 unmatched same-extent candidate: 50 bytes differ outside relocations at offsets [401, 425, 434, 462, 473, 479, 551, 562, 568, 631, 651, 657, 668, 769, 782, 783, 784, 785, 786, 789, 791, 792, 793, 799, 821, 829, 873, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890, 891, 892, 893, 894, 895, 896, 897, 898, 899, 984]
-PASS: 1 FDEs, 1128 B compared, 1014 raw-equal, 64 relocation bytes, 50 other differences
+PASS: 1 FDEs, 1128 B compared, 1064 raw-equal, 64 relocation bytes, 0 other differences

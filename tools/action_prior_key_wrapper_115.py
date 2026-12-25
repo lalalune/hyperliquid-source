@@ -94,7 +94,7 @@ class Machine:
         self.code, self.stubs = code, stubs
         self.r = [0] * 16
         self.x = [0] * 16
-        self.f = dict(z=0, s=0, c=0, o=0)
+        self.f = dict(z=0, s=0, c=0, o=0, p=0)
         self.m = {}
         self.rip = 0
         self.steps = 0
@@ -152,15 +152,14 @@ class Machine:
             self.f['c'] = self.f['o'] = 0
         self.f['z'] = int(res == 0)
         self.f['s'] = res >> (bits - 1) & 1
+        self.f['p'] = 1 - bin(res & 0xFF).count('1') % 2  # PF: even parity of low byte
         return res
 
     def cond(self, cc):
         _require_fields('Fail')
         f = self.f
-        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], 0,
+        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), f['z'] | int(f['s'] != f['o'])][cc >> 1]
-        if cc >> 1 == 5:
-            raise Fail('parity condition not modelled')
         return bool(v) != bool(cc & 1)
 
     # decoding helpers
@@ -175,9 +174,13 @@ class Machine:
             v -= 1 << (8 * n)
         return v
 
-    def modrm(self, rex):
+    def modrm(self, rex, byte_reg=False, byte_rm=False):
         b = self.fetch()
         mod, reg, rm = b >> 6, (b >> 3 & 7) | (rex >> 2 & 1) << 3, b & 7
+        if not rex and ((byte_reg and 4 <= (b >> 3 & 7) <= 7) or (byte_rm and mod == 3 and 4 <= rm <= 7)):
+            # Without any REX, byte registers 4-7 are AH/CH/DH/BH, not
+            # SPL/BPL/SIL/DIL; this interpreter models only low bytes.
+            raise Fail('high-byte register not modelled')
         if mod == 3:
             return mod, reg, ('r', rm | (rex & 1) << 3)
         base = index = None
@@ -222,15 +225,15 @@ class Machine:
         else:
             self.wr(self.addr(op), size, v)
 
-    def push(self, v):
+    def push(self, v, size=8):
         _require_fields('M64')
-        self.r[4] = (self.r[4] - 8) & M64
-        self.wr(self.r[4], 8, v)
+        self.r[4] = (self.r[4] - size) & M64
+        self.wr(self.r[4], size, v)
 
-    def pop(self):
+    def pop(self, size=8):
         _require_fields('M64')
-        v = self.rd(self.r[4], 8)
-        self.r[4] = (self.r[4] + 8) & M64
+        v = self.rd(self.r[4], size)
+        self.r[4] = (self.r[4] + size) & M64
         return v
 
     def do_call(self, key):
@@ -259,9 +262,18 @@ class Machine:
         w = bool(rex & 8)
         size = 8 if w else (2 if p66 else 4)
         if 0x50 <= b <= 0x57:
-            return self.push(self.r[b - 0x50 | (rex & 1) << 3])
+            # 66h without REX.W pushes a 2-byte slot (low 16 bits only);
+            # the source value is captured before rsp moves (push rsp).
+            return self.push(self.r[b - 0x50 | (rex & 1) << 3], 2 if p66 and not w else 8)
         if 0x58 <= b <= 0x5f:
-            self.r[b - 0x58 | (rex & 1) << 3] = self.pop()
+            dst = b - 0x58 | (rex & 1) << 3
+            if p66 and not w:
+                # 2-byte slot; upper 48 bits of the destination survive
+                # (for pop sp, of the already-incremented rsp).
+                v = self.pop(2)
+                self.r[dst] = (self.r[dst] & ~0xffff & M64) | v
+            else:
+                self.r[dst] = self.pop()
             return
         if b == 0xc3:
             self.rip = self.pop()
@@ -274,6 +286,14 @@ class Machine:
             if w:
                 v = self.getr(0, 4)
                 self.r[0] = (v - (1 << 32) if v >> 31 else v) & M64
+            elif p66:
+                # cbw: ax = sign-extended al, upper bits of rax preserved.
+                v = self.getr(0, 1)
+                self.setr(0, 2, v - (1 << 8) if v >> 7 else v)
+            else:
+                # cwde: eax = sign-extended ax, upper bits of rax zeroed.
+                v = self.getr(0, 2)
+                self.setr(0, 4, (v - (1 << 16) if v >> 15 else v) & 0xffffffff)
             return
         if b == 0xe8:
             d = self.imm(4)
@@ -303,9 +323,11 @@ class Machine:
             return
         if b in (0x01, 0x03, 0x09, 0x0b, 0x21, 0x23, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85,
                  0x00, 0x28, 0x30, 0x38, 0x84, 0x88, 0x89, 0x8a, 0x8b, 0x8d):
-            _, reg, op = self.modrm(rex)
             sz = 1 if b in (0x00, 0x28, 0x30, 0x38, 0x84, 0x88, 0x8a) else size
+            _, reg, op = self.modrm(rex, byte_reg=sz == 1, byte_rm=sz == 1)
             if b == 0x8d:
+                if op[0] == 'r':
+                    raise Fail('lea with mod=3 (#UD) not modelled')
                 self.setr(reg, size, self.addr(op))
                 return
             if b in (0x88, 0x89):
@@ -329,7 +351,7 @@ class Machine:
                     self.write_rm(op, sz, res)
             return
         if b in (0x80, 0x81, 0x83):
-            _, reg, op = self.modrm(rex)
+            _, reg, op = self.modrm(rex, byte_rm=b == 0x80)
             sz = 1 if b == 0x80 else size
             iv = self.imm(1 if b != 0x81 else (2 if sz == 2 else 4))
             nm = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}[reg & 7]
@@ -338,12 +360,31 @@ class Machine:
                 self.write_rm(op, sz, res)
             return
         if b in (0xc6, 0xc7):
-            _, reg, op = self.modrm(rex)
+            _, reg, op = self.modrm(rex, byte_rm=b == 0xc6)
             if reg & 7:
                 raise Fail('bad c6/c7 form')
             sz = 1 if b == 0xc6 else size
             iv = self.imm(1 if sz == 1 else (2 if sz == 2 else 4))
             self.write_rm(op, sz, iv)
+            return
+        if b in (0xf6, 0xf7):
+            # Group 3: /0 TEST r/m, imm; /2 NOT r/m; /3 NEG r/m.  TEST
+            # clears CF/OF; NOT writes the ones' complement and leaves
+            # every flag unchanged; NEG is 0 - operand, so CF is set
+            # unless the operand is zero and OF only for the most
+            # negative value.  Only /0 carries an immediate.
+            sz = 1 if b == 0xf6 else size
+            _, reg, op = self.modrm(rex, byte_rm=b == 0xf6)
+            ext = reg & 7
+            if ext == 0:
+                self.arith('test', self.read_rm(op, sz),
+                           self.imm(1 if sz == 1 else (2 if sz == 2 else 4)), sz)
+            elif ext == 2:
+                self.write_rm(op, sz, ~self.read_rm(op, sz))
+            elif ext == 3:
+                self.write_rm(op, sz, self.arith('sub', 0, self.read_rm(op, sz), sz))
+            else:
+                raise Fail('f6/f7 form not modelled')
             return
         if b == 0xc1:
             _, reg, op = self.modrm(rex)
@@ -368,6 +409,7 @@ class Machine:
                 self.f['o'] = int(bool(res >> (bits - 1) & 1) != bool(self.f['c']))
             self.f['z'] = int(res == 0)
             self.f['s'] = res >> (bits - 1) & 1
+            self.f['p'] = 1 - bin(res & 0xFF).count('1') % 2
             return
         if b == 0xff:
             _, reg, op = self.modrm(rex)
@@ -376,6 +418,7 @@ class Machine:
                 bits = 8 * size
                 res = (v + 1) & ((1 << bits) - 1)
                 self.f['z'], self.f['s'] = int(res == 0), res >> (bits - 1) & 1
+                self.f['p'] = 1 - bin(res & 0xFF).count('1') % 2
                 self.f['o'] = int(res == 1 << (bits - 1))
                 self.write_rm(op, size, res)
                 return
@@ -401,14 +444,20 @@ class Machine:
                 self.rip = (self.rip + d) & M64
             return
         if 0x90 <= b <= 0x9f:
-            _, _, op = self.modrm(rex)
+            _, _, op = self.modrm(rex, byte_rm=True)
             self.write_rm(op, 1, int(self.cond(b & 15)))
             return
         if b in (0xb6, 0xb7):
-            _, reg, op = self.modrm(rex)
+            _, reg, op = self.modrm(rex, byte_rm=b == 0xb6)
             self.setr(reg, size, self.read_rm(op, 1 if b == 0xb6 else 2))
             return
         mod, reg, op = self.modrm(rex)
+        # MOVAPS/MOVAPD (0f 28/29) and MOVDQA (66 0f 6f/7f) fault on an
+        # unaligned memory operand; MOVUPS/MOVDQU (0f 10/11, f3 0f 6f)
+        # do not.  Refuse instead of silently performing the access.
+        if op[0] != 'r' and (b in (0x28, 0x29) or (b in (0x6f, 0x7f) and p66 and not pf3)) \
+                and self.addr(op) % 16:
+            raise Fail('unaligned aligned-SSE memory operand not modelled')
         if b in (0x10, 0x28, 0x6f) and not (b == 0x6f and not (p66 or pf3)):
             self.x[reg] = self.xread(op)
         elif b in (0x11, 0x29, 0x7f):
@@ -424,6 +473,8 @@ class Machine:
         elif b == 0xdb and p66:
             self.x[reg] &= self.xread(op)
         elif b == 0xd7 and p66:
+            if op[0] != 'r':
+                raise Fail('pmovmskb from memory at %#x' % self.rip)
             self.setr(reg, 4, sum((self.x[op[1]] >> (8 * i + 7) & 1) << i for i in range(16)))
         else:
             raise Fail('0f %#x not modelled' % b)

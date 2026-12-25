@@ -65,7 +65,7 @@ pub fn spot_deploy<const P: usize>(action: &Action, user: &User, state: &mut Sta
             Ok(Reply::Done) }
         Action::A14(token) => { let token = *token; enable_quote(state, user, state.spot_meta.check_token(token)?, false)?;
             Ok(Reply::Done) }
-        Action::A15(token) => { let token = *token; enable_aligned(state, state.spot_meta.check_token(token)?)?;
+        Action::A15(token) => { let token = *token; disable_quote(state, state.spot_meta.check_token(token)?)?;
             Ok(Reply::Done) }
     }
 }

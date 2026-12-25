@@ -1,0 +1,63 @@
+{
+ "windows": [
+  {
+   "id": "node115-info-token-annotation-collect-2381930",
+   "component": "info-api",
+   "dependency": "rust-alloc",
+   "label": "tokenConciseAnnotations row collection, Vec<80-byte row> from the token index (0x2381930)",
+   "target": "node115",
+   "start": 37230896,
+   "end": 37231575,
+   "target_body_sha256": "74b6310c739a9c962d7123f191cea4fb56e06900cc20a4dc5ec06b266373fecb",
+   "evidence": "research/work-items/RE-015-i3921-annotation-and-order-collectors-115/records.json",
+   "source_kind": "Independent Rust 1.95.0 rebuild, unlinked object; 12 relocation fields filled with destinations named in verify.py and checked against node #115",
+   "boundary_basis": "Complete #115 .text FDE, sole caller 0x2cfa3f0 (sole caller 0x2a5b250, info-api), rustc 1.95.0 STT_FUNC, equal unwind program and LSDA",
+   "source": {
+    "path": "research/work-items/RE-015-i3921-annotation-and-order-collectors-115/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 679,
+    "body_sha256": "74b6310c739a9c962d7123f191cea4fb56e06900cc20a4dc5ec06b266373fecb"
+   }
+  },
+  {
+   "id": "node115-info-token-annotations-read-2cfa3f0",
+   "component": "info-api",
+   "label": "tokenConciseAnnotations reader: collect, sort, last-wins dedup, flat or tree map (0x2cfa3f0)",
+   "target": "node115",
+   "start": 47162352,
+   "end": 47162916,
+   "target_body_sha256": "51a64c62c1e0540593ab1353caa78701cee3a5a9960e0115d2765ae3c2558a35",
+   "evidence": "research/work-items/RE-015-i3921-annotation-and-order-collectors-115/records.json",
+   "source_kind": "Independent Rust 1.95.0 rebuild, unlinked object; 11 relocation fields filled with destinations named in verify.py and checked against node #115",
+   "boundary_basis": "Complete #115 .text FDE, sole caller 0x2a5b250 (info-api), rustc 1.95.0 STT_FUNC, equal unwind program and LSDA",
+   "source": {
+    "path": "research/work-items/RE-015-i3921-annotation-and-order-collectors-115/placed.bin",
+    "encoding": "binary",
+    "offset": 679,
+    "length": 564,
+    "body_sha256": "51a64c62c1e0540593ab1353caa78701cee3a5a9960e0115d2765ae3c2558a35"
+   }
+  },
+  {
+   "id": "node115-info-open-orders-collect-23477a0",
+   "component": "info-api",
+   "dependency": "rust-alloc",
+   "label": "ALL_DEXS open order collection, Vec<168-byte order> from the limited per-DEX iterator (0x23477a0)",
+   "target": "node115",
+   "start": 36992928,
+   "end": 36993941,
+   "target_body_sha256": "1be767fd5045179a48c815552bc2be7f43022ba5eafd2e848d695e62eed918f7",
+   "evidence": "research/work-items/RE-015-i3921-annotation-and-order-collectors-115/records.json",
+   "source_kind": "Independent Rust 1.95.0 rebuild, unlinked object; 27 relocation fields filled with destinations named in verify.py and checked against node #115; codegen-unit context functions in the probe crate",
+   "boundary_basis": "Complete #115 .text FDE, sole caller 0x2b7c4b0 (info-api), rustc 1.95.0 STT_FUNC, equal unwind program and LSDA",
+   "source": {
+    "path": "research/work-items/RE-015-i3921-annotation-and-order-collectors-115/placed.bin",
+    "encoding": "binary",
+    "offset": 1243,
+    "length": 1013,
+    "body_sha256": "1be767fd5045179a48c815552bc2be7f43022ba5eafd2e848d695e62eed918f7"
+   }
+  }
+ ]
+}

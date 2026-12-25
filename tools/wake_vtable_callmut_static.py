@@ -130,10 +130,22 @@ class Elf:
             secs.append(struct.unpack_from('<IIQQQQIIQQ', data,
                                            shoff + i * shentsize))
         shstr = secs[shstrndx]
+        shstr_off, shstr_sz = shstr[4], shstr[5]
+        if shstr_off + shstr_sz > len(data):
+            raise ValueError('.shstrtab escapes ELF image')
         self.sections = {}
-        for nm, _ty, _fl, addr, off, sz, *_rest in secs:
-            end = data.index(b'\0', shstr[4] + nm)
-            self.sections[data[shstr[4] + nm:end].decode()] = (addr, off, sz)
+        self._section_headers = {}
+        self._raw_sections = secs
+        for row in secs:
+            nm, _ty, _fl, addr, off, sz, *_rest = row
+            if nm >= shstr_sz:
+                raise ValueError(f'section name offset {nm} outside .shstrtab')
+            end = data.find(b'\0', shstr_off + nm, shstr_off + shstr_sz)
+            if end < 0:
+                raise ValueError('unterminated section name in .shstrtab')
+            sname = data[shstr_off + nm:end].decode()
+            self.sections[sname] = (addr, off, sz)
+            self._section_headers[sname] = row
         self.rela = {}
         for name in ('.rela.dyn', '.rela.plt'):
             if name not in self.sections:
@@ -196,10 +208,24 @@ class Elf:
         return None
 
     def dynsym_name(self, idx):
-        _va, off, _sz = self.sections['.dynsym']
-        _va2, off2, _sz2 = self.sections['.dynstr']
+        ds = self._section_headers.get('.dynsym')
+        if ds is None:
+            raise ValueError('missing .dynsym section')
+        off, sz, sh_link = ds[4], ds[5], ds[6]
+        if type(idx) is not int or idx < 0 or (idx + 1) * 24 > sz:
+            raise ValueError(f'dynsym index {idx} out of range')
+        if sh_link >= len(self._raw_sections) or self._raw_sections[sh_link][1] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+        st = self._raw_sections[sh_link]
+        off2, sz2 = st[4], st[5]
+        if off2 + sz2 > len(self.data):
+            raise ValueError('dynsym string table escapes ELF image')
         st_name = struct.unpack_from('<I', self.data, off + idx * 24)[0]
-        end = self.data.index(b'\0', off2 + st_name)
+        if st_name >= sz2:
+            raise ValueError(f'dynsym name offset {st_name} outside string table')
+        end = self.data.find(b'\0', off2 + st_name, off2 + sz2)
+        if end < 0:
+            raise ValueError('unterminated dynsym name in string table')
         return self.data[off2 + st_name:end].decode()
 
     def text(self):

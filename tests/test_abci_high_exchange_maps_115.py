@@ -2,6 +2,7 @@
 from copy import deepcopy
 import importlib.util
 import json
+import sys
 from pathlib import Path
 import unittest
 
@@ -10,6 +11,9 @@ PACKET = ROOT / 'research/work-items/RE-009-node115-abci-high-exchange-maps'
 SPEC = importlib.util.spec_from_file_location('exchange_maps', PACKET / 'verify.py')
 v = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(v)
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from replaced_rows import unfilled  # noqa: E402
 
 
 class ExchangeMaps(unittest.TestCase):
@@ -25,7 +29,7 @@ class ExchangeMaps(unittest.TestCase):
         shard = json.loads((ROOT / 'research/byte-windows/fp-abci.json').read_text())
         for r in rows:
             a = r['start']
-            w, = [w for w in shard['windows'] if w['start'] == a]
+            w, = [unfilled(w) for w in shard['windows'] if w['start'] == a]
             self.assertEqual(self.node.fdes[a], r['fde'])
             if a in v.FIELDS:
                 _, key, literal, seq = v.FIELDS[a]

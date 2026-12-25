@@ -9,6 +9,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-010-node115-agent-approve-partial"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 EXPECTED = dict(identical=226, instructions=230, other=4, rebuild_bytes=1073, target_bytes=1073)
 
 
@@ -40,7 +42,7 @@ class AgentApprovePartial115Tests(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools"))
         from byte_progress import load_registry
         spans = ((0x3be8990, 0x3be8dc1),)
-        rows = [w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"
+        rows = [w for w in as_registered(load_registry(ROOT)["windows"], "RE-001-agent-approve-3be8990") if w.get("target") == "node115"
                 and any(w["start"] < end and w["end"] > start for start, end in spans)]
         self.assertEqual(sorted((w["start"], w["end"]) for w in rows), list(spans))
         for row in rows:

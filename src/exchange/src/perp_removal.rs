@@ -98,6 +98,15 @@ impl<S: OverflowSink> RemovalPass<'_, S> {
         }
     }
 
+    /// One order, resting or stored, whose children stay open.
+    pub fn close(&mut self, user: &Address, oid: u64, code: u8) -> Result<(), OrderError> {
+        if self.book.get_order(oid).is_some_and(|order| &order.user == user) {
+            self.remove(user, oid, code)
+        } else {
+            self.remove_stored(user, oid, code)
+        }
+    }
+
     // 0x23ce3e0 / 0x58e2a80 detaches the children that are still present,
     // including stored trigger children in the owner's off-book map (book +0xe8).
     // A fill leaves those children live with parent_oid cleared, unlike a

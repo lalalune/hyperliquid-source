@@ -122,7 +122,7 @@ fn scaled_perp_volume_opens_the_next_resting_slot() {
     ex.open_orders.volumes.perpetual.push(Default::default());
     assert!(!ex.open_orders.allows_rest(user, false));
     let mut sink = RecordingOverflowSink::default();
-    ex.credit_perp_fill(&mut accounts, &fill, &settled, &mut sink)
+    ex.credit_perp_fill(&mut accounts, &fill, &settled.applied, &mut sink)
         .unwrap();
     assert_eq!(accounts.referrals.volume_rows[&user][&17], 1_250);
     assert!(ex.open_orders.allows_rest(user, false));
@@ -143,7 +143,7 @@ fn scaled_perp_volume_opens_the_next_resting_slot() {
 fn named_dex_counts_the_fee_exempt_side_and_keeps_raw_separate() {
     let (mut ex, mut accounts, fill, settled) = fixture(PerpAsset(10_000));
     let mut sink = RecordingOverflowSink::default();
-    ex.credit_perp_fill(&mut accounts, &fill, &settled, &mut sink)
+    ex.credit_perp_fill(&mut accounts, &fill, &settled.applied, &mut sink)
         .unwrap();
     assert_eq!(accounts.referrals.volume_rows[&fill.sides[0].user][&17], 75);
     assert!(!accounts
@@ -182,7 +182,7 @@ fn saturation_reports_both_overflows_even_for_an_exempt_side() {
         .into(),
     ];
     let mut sink = RecordingOverflowSink::default();
-    ex.credit_perp_fill(&mut accounts, &fill, &settled, &mut sink)
+    ex.credit_perp_fill(&mut accounts, &fill, &settled.applied, &mut sink)
         .unwrap();
     assert_eq!(sink.events, [OverflowKind::UnsignedAdd; 2]);
     assert_eq!(

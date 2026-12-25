@@ -83,7 +83,7 @@ class Image:
 
     def offset(self, address, size):
         require(type(address) is int and type(size) is int and address >= 0 and size > 0 and address + size <= 1 << 64, 'invalid byte range')
-        matches = [s for s in self.sections if s['type'] != 8 and s['flags'] & 2 and
+        matches = [s for s in self.sections if s['type'] != 8 and s.get('flags', 2) & 2 and
                    s['address'] <= address and address + size <= s['address'] + s['size']]
         require(len(matches) == 1, 'byte range has no unique file-backed section')
         return matches[0]['offset'] + address - matches[0]['address']
@@ -491,10 +491,12 @@ def decode(body, base):
         elif op in (0xa8,0xa9):
             row['kind']='test'; row['reg']='rax'; row['width']=8 if op==0xa8 else width
             imm=1 if op==0xa8 else (2 if width==16 else 4)
+            signed=op==0xa9 and width==64
         elif op in (0x04,0x05,0x0c,0x0d,0x24,0x25,0x2c,0x2d,0x34,0x35,0x3c,0x3d):
             row['kind']={0:'add',8:'or',0x20:'and',0x28:'sub',0x30:'xor',0x38:'cmp'}[op&0xf8]
             row['reg']='rax';row['width']=8 if op&1==0 else width
             imm=1 if op&1==0 else (2 if width==16 else 4)
+            signed=op&1==1 and width==64
         elif op==0x0f:
             op2=take(1)[0];row['opcode2']=op2
             if 0x80<=op2<=0x8f:

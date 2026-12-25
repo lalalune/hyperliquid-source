@@ -233,16 +233,31 @@ def sections(data):
     e_shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     e_shnum = struct.unpack_from('<H', data, 0x3c)[0]
     e_shstrndx = struct.unpack_from('<H', data, 0x3e)[0]
+    if e_shoff and (e_shnum == 0 or e_shstrndx == 0xffff):
+        if e_shentsize < 64 or e_shoff + e_shentsize > len(data):
+            raise ValueError('Invalid or unsupported ELF section table')
+        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = struct.unpack_from('<IIQQQQIIQQ', data, e_shoff)
+        if e_shnum == 0:
+            e_shnum = _sh0_size
+        if e_shstrndx == 0xffff:
+            e_shstrndx = _sh0_link
     raw = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
         name, typ, flags, addr, offset, size = struct.unpack_from(
             '<IIQQQQ', data, off)
         raw.append((name, typ, flags, addr, offset, size))
-    strbase = raw[e_shstrndx][4]
+    strbase, strsize = raw[e_shstrndx][4], raw[e_shstrndx][5]
+    if strbase + strsize > len(data):
+        raise ValueError('.shstrtab escapes ELF image')
+    strend = strbase + strsize
     out = {}
     for name, typ, flags, addr, offset, size in raw:
-        end = data.index(b'\x00', strbase + name)
+        if name >= strsize:
+            raise ValueError(f'section name offset {name} outside .shstrtab')
+        end = data.find(b'\x00', strbase + name, strend)
+        if end < 0:
+            raise ValueError('unterminated section name in .shstrtab')
         sname = data[strbase + name:end].decode()
         out[sname] = {'type': typ, 'addr': addr,
                       'offset': offset, 'size': size}

@@ -27,7 +27,7 @@ pub struct Event {
     pub time: u64,
     pub amount2: f64,
     pub kind: String,
-    pub z0: f64, pub z1: u64, pub z2: u64, pub z3: u64, pub z4: u64,
+    pub z0: f64, pub hash: Hash,
     pub extra: u64,
     pub b1: bool,
     pub cloid: Option<[u8; 16]>,
@@ -607,7 +607,7 @@ pub struct Liquidation { pub liquidated_user: Option<[u8; 20]>, pub mark_px: f64
 pub struct Record {
     pub coin: String, pub px: f64, pub amount: f64, pub b0: bool, pub time: u64, pub amount2: f64,
     pub kind: String,
-    pub z0: f64, pub z1: u64, pub z2: u64, pub z3: u64, pub z4: u64,
+    pub z0: f64, pub hash: Hash,
     pub extra: u64, pub b1: bool, pub y0: f64, pub y2: f64, pub y1: u64, pub cloid: Option<[u8; 16]>,
     pub liquidation: Option<Liquidation>, pub token: String, pub bz: bool,
     pub o0: Option<f64>, pub y3: f64, pub w: f64, pub o1: Option<u64>,
@@ -627,9 +627,19 @@ pub fn record_from(ev: &Event) -> Record {
         coin: ev.coin.clone(),
         px: ev.px, amount: ev.amount, b0: ev.b0, time: ev.time, amount2: ev.amount2,
         kind: ev.kind.clone(),
-        z0: ev.z0, extra: ev.extra, b1: ev.b1, y0: ev.y0, y2: ev.y2, y1: ev.y1, cloid: ev.cloid,
-        token: ev.os.clone().unwrap_or_else(|| "USDC".to_string()),
-        y3: ev.y3, z1: ev.z1, z2: ev.z2, z3: ev.z3, z4: ev.z4,
-        liquidation, bz: false, o0: None, w: 0.0, o1: None,
+        z0: ev.z0, hash: ev.hash, extra: ev.extra, b1: ev.b1, y0: ev.y0, y2: ev.y2, y1: ev.y1, cloid: ev.cloid,
+        liquidation, token: ev.os.clone().unwrap_or_else(|| "USDC".to_string()),
+        bz: false, o0: None, y3: ev.y3, w: 0.0, o1: None,
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct Hash(pub [u8; 32]);
+impl Hash {
+    pub const ZERO: Hash = Hash([0; 32]);
+}
+impl Default for Hash {
+    fn default() -> Hash {
+        Hash::ZERO
     }
 }

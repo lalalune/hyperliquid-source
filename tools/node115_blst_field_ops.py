@@ -279,7 +279,7 @@ class Cpu:
     def __init__(self, code, mem):
         self.code, self.mem = code, mem
         self.regs = [0] * 16
-        self.cf = self.zf = self.sf = self.of = 0
+        self.cf = self.zf = self.sf = self.of = self.pf = 0
         self.rip = 0
         self.steps = 0
         self.executed = set()
@@ -318,6 +318,7 @@ class Cpu:
         self.cf = self.of = 0
         self.zf = int(r == 0)
         self.sf = r >> (w - 1) & 1
+        self.pf = 1 - bin(r & 0xFF).count("1") % 2  # PF: even parity of low byte
 
     def alu(self, name, a, b, w):
         mask = (1 << w) - 1
@@ -340,6 +341,7 @@ class Cpu:
             return r
         self.zf = int(r == 0)
         self.sf = r >> top & 1
+        self.pf = 1 - bin(r & 0xFF).count("1") % 2  # PF: even parity of low byte
         return r
 
     def cond(self, cc):
@@ -354,12 +356,14 @@ class Cpu:
             t = self.cf | self.zf
         elif base == 4:
             t = self.sf
+        elif base == 5:
+            t = self.pf
         elif base == 6:
             t = self.sf ^ self.of
         elif base == 7:
             t = self.zf | (self.sf ^ self.of)
         else:
-            raise Fault('parity condition is outside the subset')
+            raise Fault('bad condition')
         return bool(t) != bool(cc & 1)
 
     def push(self, v):
@@ -422,6 +426,7 @@ class Cpu:
                     r = (sv >> n) & ((1 << w) - 1)
                 self.zf = int(r == 0)
                 self.sf = r >> (w - 1) & 1
+                self.pf = 1 - bin(r & 0xFF).count("1") % 2
                 if n == 1:
                     if name == 'shl':
                         self.of = self.sf ^ self.cf
@@ -430,6 +435,8 @@ class Cpu:
                     else:
                         self.of = 0
                 self.put(rm, w, r)
+            elif rm[0] == 'r':
+                self.put(rm, w, v)  # a masked count of 0 keeps flags but still zero-extends r32
         elif op == 'unary':
             name, rm, w = a
             v, mask = self.get(rm, w), (1 << w) - 1
@@ -440,6 +447,7 @@ class Cpu:
                 self.cf = int(v != 0)
                 self.zf = int(r == 0)
                 self.sf = r >> (w - 1) & 1
+                self.pf = 1 - bin(r & 0xFF).count("1") % 2
                 self.of = int(v == 1 << (w - 1))
                 self.put(rm, w, r)
             else:
@@ -447,6 +455,7 @@ class Cpu:
                 self.of = int(r == (1 << (w - 1))) if name == 'inc' else int(r == (1 << (w - 1)) - 1)
                 self.zf = int(r == 0)
                 self.sf = r >> (w - 1) & 1
+                self.pf = 1 - bin(r & 0xFF).count("1") % 2
                 self.put(rm, w, r)
         elif op == 'push':
             self.push(self.regs[a[0]])
@@ -478,7 +487,7 @@ class Cpu:
         self.regs = [0] * 16
         for k, v in regs.items():
             self.regs[REGS.index(k)] = v & M64
-        self.cf = self.zf = self.sf = self.of = 0
+        self.cf = self.zf = self.sf = self.of = self.pf = 0
         top = self.regs[4]
         self.push(SENTINEL)
         self.rip = entry

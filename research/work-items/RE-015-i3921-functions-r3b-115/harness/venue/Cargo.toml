@@ -1,0 +1,14 @@
+[package]
+name = "venue_r3b"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[workspace]
+[dependencies]
+ext_types = { path = "ext_types" }
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = false
+codegen-units = 16

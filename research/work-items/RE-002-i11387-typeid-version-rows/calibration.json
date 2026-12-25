@@ -1,6 +1,15 @@
-{"crate": "anyhow", "metadata": "0123456789abcdef", "rustc": "1.95.0", "types": [
-{"path": "Probe", "arguments": 0, "repr": 0, "variants": [["Probe", "const", []]], "typeid": "ed78eb1e7e1aa0f5797581a3b079ac4c"},
-{"path": "error::ErrorImpl", "arguments": 1, "repr": 1, "variants": [["ErrorImpl", "", [["vtable", "error"], ["backtrace", "error"], ["_object", "error"]]]], "typeid": "12619685234454894c98e9f238fa200c"},
-{"path": "error::ContextError", "arguments": 2, "repr": 1, "variants": [["ContextError", "", [["context", null], ["error", null]]]], "typeid": "4602305a2d1f73a013a1b95b237a6014"},
-{"path": "wrapper::MessageError", "arguments": 1, "repr": 4, "variants": [["MessageError", "fn", [["0", null]]]], "typeid": "24b9d60d77ac5571c9e6a618ca5cac19"}
-]}
+{
+ "crate": "anyhow", "metadata": "0123456789abcdef", "rustc": "1.95.0",
+ "types": [
+  {"path": "Probe", "arguments": 0, "repr": 0, "variants": [["Probe", "const", []]], "typeid": "ed78eb1e7e1aa0f5797581a3b079ac4c"},
+  {"path": "error::ErrorImpl", "arguments": 1, "repr": 1, "variants": [["ErrorImpl", "", [["vtable", "error"], ["backtrace", "error"], ["_object", "error"]]]], "typeid": "12619685234454894c98e9f238fa200c"},
+  {"path": "error::ContextError", "arguments": 2, "repr": 1, "variants": [["ContextError", "", [["context", null], ["error", null]]]], "typeid": "4602305a2d1f73a013a1b95b237a6014"},
+  {"path": "wrapper::MessageError", "arguments": 1, "repr": 4, "variants": [["MessageError", "fn", [["0", null]]]], "typeid": "24b9d60d77ac5571c9e6a618ca5cac19"},
+  {"path": "error::Borrowed", "arguments": 0, "lifetimes": 1, "variants": [["Borrowed", "", [["code", null], ["text", "error"]]]], "typeid": "4cfc9f467588e3f64f443c25494b1cb5"},
+  {"path": "error::Both", "arguments": 1, "lifetimes": 1, "variants": [["Both", "", [["text", null], ["value", null]]]], "typeid": "e3fb74e6b6ba0fcc7f4103e962ceafd2"}
+ ],
+ "path_packages": [
+  ["inn", "1.2.3@z_forks/in", "", "", "32918c1976b9585d"],
+  ["hyper", "0.14.16@z_forks/hy", "a", "dep", "45281fbc548b8fb4"]
+ ]
+}

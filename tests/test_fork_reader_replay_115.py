@@ -3,10 +3,12 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
 PACKET = ROOT / "research/work-items/RE-002-node115-fork-reader-replay"
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
@@ -26,6 +28,7 @@ class ForkReaderReplay(unittest.TestCase):
         shift = text["offset"] - text["address"]
         frames = {f["start"]: f["end"] for f in fde_extents(node)[1] if f["section"] == ".text"}
         registry = load_registry(ROOT)
+        registry["windows"] = before(registry["windows"])
         with (PACKET / "comparisons.tsv").open() as source:
             rows = list(csv.DictReader(source, delimiter="\t"))
         self.assertEqual(len(rows), 234)
@@ -79,7 +82,7 @@ class ForkReaderReplay(unittest.TestCase):
         groups = {}
         for tag in {r["shard"] for r in rows}:
             file = ROOT / "research/byte-windows" / (tag + ".json")
-            candidates = json.loads(file.read_bytes())["windows"]
+            candidates = before(json.loads(file.read_bytes())["windows"])
             if tag == "alt-trading-state-json-w2":
                 # The census records all 198 compiler candidates. Registration
                 # deliberately excludes the 25 equivalent SmallMap-owned ranges.

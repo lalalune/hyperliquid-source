@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""the GNU sed forms the packet scripts use, on macOS: -i, -E, one-line i/a/c"""
+import re, subprocess, sys
+a = sys.argv[1:]; inplace = False; ext = []; scripts = []; files = []; n = False
+i = 0
+while i < len(a):
+    x = a[i]
+    if x in ('-i', '-Ei', '-iE'): inplace = True; ext += ['-E'] if 'E' in x else []
+    elif x in ('-E', '-r'): ext.append('-E')
+    elif x in ('-n', '-ne', '-nE'): n = True; ext += ['-E'] if 'E' in x else []; 
+    elif x == '-e': i += 1; scripts.append(a[i])
+    elif x == '-z': sys.exit('sed shim: -z')
+    elif not scripts: scripts.append(x)
+    else: files.append(x)
+    i += 1
+def fix(s):
+    out = []
+    for line in s.split('\n'):
+        m = re.match(r'^(\s*(?:\d+|\$|/(?:\\.|[^/])*/)?(?:,(?:\d+|\$|/(?:\\.|[^/])*/))?\s*)([iac])\\?(.+)$', line)
+        out.append(m[1]+m[2]+'\\\n'+m[3].replace('\\n', '\\\n') if m and not line.strip().startswith('s') else line)
+    return '\n'.join(out)
+# GNU "0,/re/{ /re/i\text }" and "0,/re/s/a/b/": only the first line that matches
+rest = []
+for s in scripts:
+    m = re.match(r'^0,/(.*?)/\s*(?:\{\s*/\1/i\\(.*?)\n?\s*\}|s(.)(.*?)\3(.*?)\3)\s*$', s, re.S)
+    if not m or not inplace: rest.append(s); continue
+    for f in files:
+        L = open(f).read().split('\n'); k = next((i for i, l in enumerate(L) if re.search(m[1].replace('(', r'\(').replace(')', r'\)'), l)), None)
+        if k is None: continue
+        if m[2] is not None: L[k:k] = m[2].lstrip('\n').split('\n')
+        else: L[k] = L[k].replace(m[4], m[5], 1)
+        open(f, 'w').write('\n'.join(L))
+if len(rest) < len(scripts) and not rest: sys.exit(0)
+scripts = rest
+cmd = ['/usr/bin/sed'] + sorted(set(ext)) + (['-n'] if n else [])
+for s in scripts: cmd += ['-e', fix(s)]
+if inplace: cmd[1:1] = ['-i', '']
+sys.exit(subprocess.run(cmd + files).returncode)

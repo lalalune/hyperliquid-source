@@ -42,15 +42,31 @@ const MESSAGE_TIMEOUT: Duration = Duration::from_secs(20);
 
 struct Timed<'a>(&'a TcpStream, Instant);
 
-impl Read for Timed<'_> {
-    fn read(&mut self, bytes: &mut [u8]) -> io::Result<usize> {
-        let timeout = self
-            .1
+impl Timed<'_> {
+    fn remaining(&self) -> io::Result<Duration> {
+        self.1
             .checked_duration_since(Instant::now())
             .filter(|t| !t.is_zero())
-            .ok_or(io::ErrorKind::TimedOut)?;
-        self.0.set_read_timeout(Some(timeout))?;
+            .ok_or_else(|| io::ErrorKind::TimedOut.into())
+    }
+}
+
+impl Read for Timed<'_> {
+    fn read(&mut self, bytes: &mut [u8]) -> io::Result<usize> {
+        self.0.set_read_timeout(Some(self.remaining()?))?;
         self.0.read(bytes)
+    }
+}
+
+// INFERRED #115 RE-012-peer-ingress. A short write does not renew the timer.
+impl Write for Timed<'_> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.0.set_write_timeout(Some(self.remaining()?))?;
+        self.0.write(bytes)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.0.flush()
     }
 }
 
@@ -89,8 +105,12 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
             key != option
                 && key != "gossip-bind"
                 && !(key == "gossip-release" && !sync)
+                && !(matches!(key.as_str(), "gossip-state-bytes" | "verify-batches")
+                    && (output.is_some() || verify.is_some()))
+                && !(output.is_some() && key == "bootstrap-evm-bytes")
                 && !(option == "sync-gossip" && key == "data-dir")
-                && !(option == "verify-gossip" && (key == "tip-digest" || key == "checkpoint-root"))
+                && !(option == "verify-gossip"
+                    && matches!(key.as_str(), "tip-digest" | "checkpoint-root" | "replay-root"))
         })
     {
         eprintln!(
@@ -103,9 +123,28 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
         eprintln!("--sync-gossip requires --data-dir with a trusted checkpoint");
         return ExitCode::from(2);
     }
+    // INFERRED #115 RE-012-peer-ingress. A fixed named checkpoint has
+    // no execution worker, so only finite verification requests are allowed.
+    let batches = match cmd.values.get("verify-batches") {
+        Some(_) if cmd.flags.contains("verify-first-batch") => {
+            eprintln!("choose either --verify-batches or --verify-first-batch");
+            return ExitCode::from(2);
+        }
+        Some(value) => match value.parse::<NonZeroU64>() {
+            Ok(n) => Some(n),
+            Err(_) => {
+                eprintln!("--verify-batches expects a positive batch count");
+                return ExitCode::from(2);
+            }
+        },
+        None => cmd
+            .flags
+            .contains("verify-first-batch")
+            .then_some(NonZeroU64::MIN),
+    };
     let mode = match cmd.values[option].as_str() {
         _ if output.is_some() => Mode::Bootstrap,
-        _ if verify.is_some() => Mode::Stream(Some(NonZeroU64::MIN)),
+        _ if verify.is_some() => Mode::Stream(Some(batches.unwrap_or(NonZeroU64::MIN))),
         "status" if !sync => Mode::Status,
         "watch" if !sync => Mode::Watch,
         "latest" if !sync => Mode::Latest,
@@ -171,25 +210,60 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
         return ExitCode::from(2);
     }
     if discover
-        && (!matches!(mode, Mode::Stream(_))
+        && (!matches!(mode, Mode::Stream(_) | Mode::Bootstrap)
             || !matches!(chain, Chain::Local | Chain::Mainnet | Chain::Testnet)
             || !config.try_new_peers)
     {
-        eprintln!(
-            "--discover-gossip requires a Local, Testnet or Mainnet stream with try_new_peers enabled"
-        );
+        eprintln!("--discover-gossip requires a stream or bootstrap with try_new_peers enabled");
         return ExitCode::from(2);
     }
     config.try_new_peers = discover;
     let discovery = if discover { "one-hop" } else { "off" };
     let dry = cmd.flags.contains("dry-run");
     let selection = cmd.values.get("gossip-release").map(String::as_str);
+    // INFERRED #115 RE-012-peer-ingress. The in-memory allowance belongs
+    // to this invocation, independent of peer data and saved receipts.
+    let state_limit = match cmd.values.get("gossip-state-bytes") {
+        None => bootstrap::DEFAULT_STATE_BYTES,
+        Some(value) => match value.parse::<u64>() {
+            Ok(n @ 1..=bootstrap::MAX_STATE_BYTES) => n,
+            _ => {
+                eprintln!(
+                    "--gossip-state-bytes expects 1 through {}",
+                    bootstrap::MAX_STATE_BYTES
+                );
+                return ExitCode::from(2);
+            }
+        },
+    };
     if let Some(output) = output {
-        let first = cmd
-            .flags
-            .contains("verify-first-batch")
-            .then_some(cmd.chain);
-        return match bootstrap::run(config, bind, Path::new(output), dry, selection, first) {
+        // INFERRED #115 RE-012-peer-ingress. Only the operator can
+        // raise the local disk budget, never a peer or a saved receipt.
+        let evm_limit = match cmd.values.get("bootstrap-evm-bytes") {
+            None => bootstrap::DEFAULT_EVM_BYTES,
+            Some(value) => match value.parse::<u64>() {
+                Ok(n @ 1..=bootstrap::MAX_EVM_BYTES) => n,
+                _ => {
+                    eprintln!(
+                        "--bootstrap-evm-bytes expects 1 through {}",
+                        bootstrap::MAX_EVM_BYTES
+                    );
+                    return ExitCode::from(2);
+                }
+            },
+        };
+        return match bootstrap::run(
+            config,
+            bind,
+            Path::new(output),
+            dry,
+            selection,
+            batches.map(|count| (cmd.chain, count)),
+            bootstrap::Limits {
+                state: state_limit,
+                evm: evm_limit,
+            },
+        ) {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => {
                 eprintln!("gossip bootstrap failed: {error}");
@@ -237,14 +311,21 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
                 })
                 .transpose()
         };
-        let (Ok(digest), Ok(root)) = (parse("tip-digest"), parse("checkpoint-root")) else {
+        let (Ok(digest), Ok(root), Ok(replay)) =
+            (parse("tip-digest"), parse("checkpoint-root"), parse("replay-root"))
+        else {
             return ExitCode::from(2);
         };
         let path = Path::new(file);
         let verifier = if path.is_dir() {
-            bootstrap::resume(cmd.chain, path, digest, root, remote, index)
+            bootstrap::resume(cmd.chain, path, digest, root, remote, index, state_limit, replay)
+        } else if cmd.values.contains_key("gossip-state-bytes") {
+            eprintln!(
+                "--gossip-state-bytes requires a saved startup directory for --verify-gossip"
+            );
+            return ExitCode::from(2);
         } else {
-            NamedVerifier::open_at_release(cmd.chain, path, digest, root, index)
+            NamedVerifier::open_with_replay(cmd.chain, path, digest, root, index, replay)
         };
         let verifier = verifier.and_then(|state| {
             let plan = state.status_plan(&config)?;
@@ -256,6 +337,9 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
         match verifier {
             Ok(state) => {
                 let (round, pair) = state.tip();
+                if replay.is_some() {
+                    eprintln!("in-memory execution limited to state_start actions; final root comparison requires the requested batches");
+                }
                 eprintln!(
                     "native checkpoint verification: requested_chain={} checkpoint_round={round} hardfork={pair:?} read_only=true dry_run={dry} discovery={discovery} checkpoint_root_checked={} signed_snapshot={} parent_from_qc={} release_index={index}",
                     chain.as_str(),
@@ -298,11 +382,18 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
     if dry {
         return ExitCode::SUCCESS;
     }
+    let listeners = match callbacks::Listeners::open(bind) {
+        Ok(listeners) => listeners,
+        Err(error) => {
+            eprintln!("gossip bind: {error}");
+            return ExitCode::from(4);
+        }
+    };
     match observe(
         &config,
         tracker,
         mode,
-        bind,
+        &listeners,
         checkpoint,
         release.as_ref(),
         &mut io::stdout().lock(),
@@ -334,7 +425,16 @@ fn rpc(
     let timeout = node_runtime::STATUS_QUERY_TIMEOUT;
     let deadline = Instant::now() + timeout;
     let limit = request.response_limit();
-    let socket = dial(addr, bind, timeout).map_err(gossip_error)?;
+    // INFERRED #115 RE-012-peer-ingress. Peers (0x2adacc4) and local
+    // Status (0x2adee64) both call 0x2ae0100. Use the same exchange for
+    // the read-only observer. Block queries have a separate transport.
+    let socket = match request {
+        GossipRpcRequest::Peers | GossipRpcRequest::Status => {
+            discovery::connect(addr, bind, deadline, &request)
+        }
+        GossipRpcRequest::ClientBlocks { .. } => dial(addr, bind, timeout),
+    }
+    .map_err(gossip_error)?;
     let mut stream = FramedTcpStream::new(socket, limit, limit).map_err(gossip_error)?;
     stream
         .exchange_until(request, limit, deadline)
@@ -402,22 +502,19 @@ fn dial(addr: SocketAddrV4, bind: Option<Ipv4Addr>, left: Duration) -> io::Resul
 fn connect(
     ip: Ipv4Addr,
     greeting: net_utils::gossip::TcpGreeting,
-    bind: Option<Ipv4Addr>,
-) -> Result<(TcpStream, Option<tokio::runtime::Runtime>), NodeError> {
-    let callbacks = bind
-        .map(|local| callbacks::listen(local, ip))
-        .transpose()
-        .map_err(|err| NodeError::Config(format!("gossip bind: {err}")))?;
+    listeners: &callbacks::Listeners,
+) -> Result<TcpStream, NodeError> {
+    listeners.select(ip);
+    let bind = listeners.local();
     let addr = SocketAddrV4::new(ip, NodePort::Gossip.port());
-    let mut reader = None;
-    NvStreamCandidates::connect_live(greeting, |left| {
-        reader = None;
+    // INFERRED #115 RE-012-peer-ingress. A clone would keep a failed
+    // connection alive across the drop at 0x5a66fb1 and the retry wait.
+    let stream = NvStreamCandidates::connect_live(greeting, |left| {
         let socket = dial(addr, bind, left).map_err(gossip_error)?;
         eprintln!("{ip} TCP connected, awaiting live greeting");
-        reader = Some(socket.try_clone().map_err(gossip_error)?);
         FramedTcpStream::new(socket, MESSAGE_LIMIT, MESSAGE_LIMIT).map_err(gossip_error)
     })?;
-    Ok((reader.ok_or(NodeError::PeerTimeout)?, callbacks))
+    Ok(stream.into_inner())
 }
 
 // 0x5a806f0. Use the same absolute deadline, size limits and typed reader as
@@ -530,6 +627,7 @@ fn check_roots(config: &GossipConfigInner, chain: Chain, loopback_only: bool) ->
 fn follow_snapshot(
     initial: &GossipConfigInner,
     replacement: &GossipConfigInner,
+    checkpoint: bool,
 ) -> io::Result<GossipConfigInner> {
     check_roots(
         replacement,
@@ -537,7 +635,11 @@ fn follow_snapshot(
         initial.root_ips().all(|ip| ip.is_loopback()),
     )?;
     let mut snapshot = replacement.clone();
-    snapshot.try_new_peers &= initial.try_new_peers;
+    // The startup gate refuses public discovery for a checkpoint stream
+    // whose roots are all loopback; a reload to loopback-only roots must
+    // not keep discovery the startup check would have refused.
+    snapshot.try_new_peers &= initial.try_new_peers
+        && !(checkpoint && snapshot.root_ips().all(|ip| ip.is_loopback()));
     Ok(snapshot)
 }
 
@@ -545,7 +647,7 @@ fn observe(
     initial: &GossipConfigInner,
     mut tracker: Option<GossipConfigReloader>,
     mode: Mode,
-    bind: Option<Ipv4Addr>,
+    listeners: &callbacks::Listeners,
     mut checkpoint: Option<Source>,
     release: Option<&Release>,
     out: &mut impl Write,
@@ -596,12 +698,14 @@ fn observe(
     // #115 0x5a84ae9 polls on entry to each search. The greeting retry
     // edge at 0x5a86a77 stays inside that search. Preserve the command's
     // opt-in and referral budget across all searches.
+    let bind = listeners.local();
+    let checkpoint_stream = checkpoint.is_some();
     let mut next_search = |config: &mut GossipConfigInner| -> io::Result<_> {
         if limit.is_none()
             && let Some(file) = tracker.as_mut()
             && file.poll_override_at(node115_base::time::utc_now())
         {
-            *config = follow_snapshot(initial, file.current())?;
+            *config = follow_snapshot(initial, file.current(), checkpoint_stream)?;
         }
         Ok(NvStreamCandidates::new(config))
     };
@@ -616,7 +720,7 @@ fn observe(
             .attempt(
                 || RandomState::new().build_hasher().finish(),
                 |ip, _, greeting| {
-                    let connected = connect(ip, greeting, bind);
+                    let connected = connect(ip, greeting, listeners);
                     skip.set(matches!(
                         connected,
                         Err(NodeError::Config(_) | NodeError::PeerRateLimit)
@@ -632,7 +736,7 @@ fn observe(
                 },
             )
             .ok_or_else(|| io::Error::other("no roots"))?;
-        let (ip, (socket, callbacks)) = match result {
+        let (ip, socket) = match result {
             Ok(peer) => peer,
             Err(failure) => {
                 eprintln!("{} greeting: {}", failure.ip, failure.error);
@@ -681,7 +785,7 @@ fn observe(
                 }
             }
         }
-        drop((socket, callbacks));
+        drop(socket);
         thread::sleep(NvReceiver::RECONNECT_DELAY);
         candidates = next_search(&mut config)?;
     }
@@ -702,27 +806,36 @@ mod tests {
             initial.try_new_peers = consent;
             for enabled in [false, true] {
                 update.try_new_peers = enabled;
-                let active = follow_snapshot(&initial, &update).unwrap();
+                let active = follow_snapshot(&initial, &update, false).unwrap();
                 assert_eq!(active.try_new_peers, consent && enabled);
                 assert!(active.split_client_blocks);
             }
         }
         update.chain = Chain::Mainnet;
-        assert!(follow_snapshot(&initial, &update).is_err());
+        assert!(follow_snapshot(&initial, &update, false).is_err());
         update.chain = initial.chain;
         update.root_node_ips.clear();
-        assert!(follow_snapshot(&initial, &update).is_err());
+        assert!(follow_snapshot(&initial, &update, false).is_err());
         let external =
             GossipConfigInner::default_for_chain(initial.chain, vec![Ipv4Addr::new(192, 0, 2, 1)])
                 .unwrap();
-        assert!(follow_snapshot(&initial, &external).is_err());
+        assert!(follow_snapshot(&initial, &external, false).is_err());
         for ip in [
             Ipv4Addr::UNSPECIFIED,
             Ipv4Addr::BROADCAST,
             Ipv4Addr::new(224, 0, 0, 1),
         ] {
             let invalid = GossipConfigInner::default_for_chain(initial.chain, vec![ip]).unwrap();
-            assert!(follow_snapshot(&external, &invalid).is_err());
+            assert!(follow_snapshot(&external, &invalid, false).is_err());
         }
+        // Reloading a checkpoint stream from a public root to a
+        // loopback-only list disables discovery, matching the startup
+        // gate; a plain observation stream keeps it.
+        let mut public = external.clone();
+        public.try_new_peers = true;
+        let mut local = initial.clone();
+        local.try_new_peers = true;
+        assert!(!follow_snapshot(&public, &local, true).unwrap().try_new_peers);
+        assert!(follow_snapshot(&public, &local, false).unwrap().try_new_peers);
     }
 }
