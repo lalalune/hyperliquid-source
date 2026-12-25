@@ -30,6 +30,7 @@ use node115_orderbook::twap_advance::{Moment, Order as TwapOrder, QueueEntry};
 use node115_orderbook::Books;
 use node115_orderbook::trigger::{Tpsl, TriggerBook, TriggerCondition, TriggerOrder};
 use node115_staking::delegation::DelegationState;
+use node115_staking::end_block::RewardCycle;
 use node115_staking::jailing::JailingTime;
 use node115_staking::link_staking_state::Link;
 use node115_staking::validator_lifecycle::ValidatorLifecycleState;
@@ -53,6 +54,7 @@ use crate::funding::Funding;
 use crate::schedule_cancel::{self, Tracker};
 use crate::trades::{ReferralLinks, Trading};
 use crate::spot_send::TokenIds;
+use crate::staking_rewards;
 use crate::sub_accounts::SubAccounts;
 use crate::user_vaults::Vaults;
 use crate::multi_sig_users::MultiSigUsers;
@@ -153,6 +155,8 @@ pub(crate) struct Ledgers {
     pub deployment: Option<crate::perp_deploy::Deployment>,
     /// `validator_l1_vote_tracker`. `None` until a state gives it.
     pub l1_votes: Option<L1Votes>,
+    /// When stakers get rewards, and what is left to pay them.
+    pub rewards: RewardCycle,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -478,6 +482,7 @@ impl Ledgers {
             disabled_nodes: DisabledNodes::default(),
             deployment: None,
             l1_votes: None,
+            rewards: RewardCycle::default(),
         }
     }
 
@@ -631,8 +636,9 @@ impl Ledgers {
         ];
         let zeros = |bytes: &Vec<u8>| bytes.iter().all(|&byte| byte == 0);
         // No file at all is the state before the first block, which counts every move.
-        if !sections.iter().all(zeros) {
-            sections.push(self.coverage.encode());
+        let rewards = staking_rewards::encode(&self.rewards);
+        if !sections.iter().chain([&rewards]).all(zeros) {
+            sections.extend([self.coverage.encode(), rewards]);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -870,6 +876,9 @@ impl Ledgers {
         if !input.is_empty() {
             out.coverage = Coverage::decode(input)?;
         }
+        if !input.is_empty() {
+            out.rewards = staking_rewards::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -1025,6 +1034,7 @@ mod tests {
         l.disabled_nodes.ips = [[94, 95, 96, 97].into(), [94, 95, 96, 98].into()].into();
         l.l1_votes = Some(L1Votes::sample());
         l.bridge.r = StateR::C { i: 95, a: 96 };
+        l.rewards = staking_rewards::sample();
         l
     }
 
@@ -1158,7 +1168,12 @@ mod tests {
 
     /// The state before it was stored for whom `cumLedger` is right.
     fn without_coverage() -> Ledgers {
-        Ledgers { coverage: Coverage::default(), ..full() }
+        Ledgers { coverage: Coverage::default(), ..without_rewards() }
+    }
+
+    /// The state before rewards of stakers were stored.
+    fn without_rewards() -> Ledgers {
+        Ledgers { rewards: RewardCycle::default(), ..full() }
     }
 
     /// The state before votes of the L1 were stored.
@@ -1384,6 +1399,7 @@ mod tests {
         assert_eq!(after.begin_block, before.begin_block);
         assert_eq!((&after.delegations, &after.validators), (&before.delegations, &before.validators));
         assert_eq!(after.epochs.encode(), before.epochs.encode());
+        assert_eq!(after.rewards, before.rewards);
         assert_eq!(after.scheduled_cancels, before.scheduled_cancels);
         assert_eq!(after.l1_validators, before.l1_validators);
         assert_eq!(after.withdraw_fee, before.withdraw_fee);
@@ -1448,6 +1464,7 @@ mod tests {
             without_hardforks(),
             without_oi_caps(),
             without_coverage(),
+            without_rewards(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

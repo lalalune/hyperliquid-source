@@ -79,13 +79,14 @@ use node115_orderbook::slab::OrderRecord;
 use node115_orderbook::trigger::{TriggerBook, TriggerOrder};
 use node115_orderbook::twap::TwapEngine;
 use node115_staking::delegation::{DelegationState, StakingChain};
+use node115_staking::end_block::RewardCycle;
 use node115_staking::jailing::{Address as StakingAddress, JailingTime};
 use node115_staking::validator_lifecycle::ValidatorLifecycleState;
 use node115_staking::stake_requirement::{
     StakeRequirementCategory, StakeRequirementError, category_required_stake,
     unit_stake_requirement,
 };
-use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError};
+use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError, WithdrawalQueueState};
 
 use crate::quote_tokens::{QuoteCandidate, QuoteRefusal, QuoteTokenState};
 use crate::block_actions::{self, ActionResult};
@@ -105,6 +106,7 @@ use crate::global_votes::DisabledNodes;
 use crate::l1_validators::L1Validators;
 use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
+use crate::staking_rewards;
 
 #[cfg(test)]
 mod deployment_tests;
@@ -1975,6 +1977,24 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.l1_votes, get_mut: |l| &mut l.l1_votes }
     }
 
+    /// Rewards of stakers. Blocks pay none while the periods are 0.
+    pub fn staking_rewards_mut(&mut self) -> LedgerMut<'_, RewardCycle> {
+        LedgerMut { engine: self, get: |l| &l.rewards, get_mut: |l| &mut l.rewards }
+    }
+
+    pub fn staking_rewards(&self) -> &RewardCycle {
+        &self.ledgers.rewards
+    }
+
+    /// Free stake of users, what they withdraw, and until when they are locked.
+    pub fn staking_balances_mut(&mut self) -> LedgerMut<'_, WithdrawalQueueState> {
+        LedgerMut { engine: self, get: |l| &l.withdrawals, get_mut: |l| &mut l.withdrawals }
+    }
+
+    pub fn staking_balances(&self) -> &WithdrawalQueueState {
+        &self.ledgers.withdrawals
+    }
+
     pub fn disabled_nodes(&self) -> &DisabledNodes {
         &self.ledgers.disabled_nodes
     }
@@ -2600,7 +2620,10 @@ impl NodeEngine {
                 let mut before = Ledgers::decode(self.chain, &self.ledgers.encode())
                     .map_err(EngineError::BlockActions)?;
                 self.ledgers.epochs.begin_block(block.round);
-                let results = match plan.run_with_claims(&mut self.ledgers, (block.height, block.round), &mut reward_claims) {
+                let results = plan
+                    .run_with_claims(&mut self.ledgers, (block.height, block.round), &mut reward_claims)
+                    .and_then(|results| staking_rewards::end_block(&mut self.ledgers, self.chain).map(|()| results));
+                let results = match results {
                     Ok(results) => results,
                     Err(err) => {
                         // Actions do not reach the adapter, and a copy lacks its warm slots.
@@ -2609,9 +2632,6 @@ impl NodeEngine {
                         return Err(EngineError::BlockActions(err));
                     }
                 };
-                // Other staking work at the end of a block, such as rewards, is missing.
-                let Ledgers { epochs, validators, delegations, .. } = &mut self.ledgers;
-                epochs.end_block(validators, delegations);
                 if let Err(err) = self.upsert_evm_kv_batch(&kv_writes) {
                     std::mem::swap(&mut before.evm, &mut self.ledgers.evm);
                     self.ledgers = before;
@@ -2622,7 +2642,7 @@ impl NodeEngine {
             None => {
                 self.upsert_evm_kv_batch(&kv_writes)?;
                 self.ledgers.epochs.begin_block(block.round);
-                // Other staking work at the end of a block, such as rewards, is missing.
+                // The payload has no time, so no reward gets due.
                 let Ledgers { epochs, validators, delegations, .. } = &mut self.ledgers;
                 epochs.end_block(validators, delegations);
                 Vec::new()

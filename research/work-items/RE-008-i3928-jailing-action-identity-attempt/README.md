@@ -87,8 +87,9 @@ The recorded probe was built with the source of `0x3c35a10` from [batch 15](../R
 place of the stub `jail`: signer by value or by reference, tree entry direct or through the stub, with and without `#[inline(never)]`,
 4 units and no unit option (16 builds). The best has 773 instructions, 48 calls and 701 of 739 equal with registers and slots blanked,
 against 730 for the recorded build with the stub. Without a unit option the recorded probe itself falls to 691. So neither the stub nor
-the unit count explains the last 9 instructions.
+leaving out the unit count explains the last 9 instructions.
 
 ## Next step
 
-None for identity in this packet. The attempt stops here.
+None in this packet. [Another packet](../RE-008-node115-staking-jailing-identity/README.md) has since matched `0x3c3c260` at its full extent,
+from a source with other codegen units. This one stays as a record of what did not work.

@@ -105,8 +105,12 @@ This does not settle the function. About 100 lifecycle builds were compared:
 
 **Unit count.** The node was built without a `codegen-units` setting. rustc then merges small units, which an explicit 16 does not.
 Without the option the reward probe is the same (1,143), the stub probe is further away (1,123 instead of 1,306), and the probe with
-bodies is the same. So the setting does not explain the remaining differences.
+bodies is the same. So leaving it out does not explain the remaining differences.
 
 ## Next step
 
-None for identity in this packet. The attempt stops here.
+[Another packet](../RE-008-node115-staking-reward-distribution-identity/README.md) has since matched `0x422abf0` at its full extent, so the
+reward probe here is only a record of what did not work. `0x3c3d480` still has no match. That packet and the
+[jailing one](../RE-008-node115-staking-jailing-identity/README.md) got theirs from what this packet did not try: `L1Map` methods without
+`#[inline]`, `VecDeque::binary_search_by` in a codegen unit of its own, and a library crate under a small final crate. Try those
+three on `lifecycle_bodies.rs` next.

@@ -53,6 +53,7 @@ mod schedule_cancel;
 pub mod send_signed;
 pub mod send_slack_alert;
 mod signers;
+mod staking_rewards;
 pub mod spot_deploy;
 pub mod spot_deployment;
 mod spot_token_actions;
