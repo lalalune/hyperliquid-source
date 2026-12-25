@@ -24,7 +24,8 @@ class T(unittest.TestCase):
         # ZeroDivisionError before the fix.
         self.assertEqual(run(1.0, 0.0), (math.inf, b"\xAA" * 8))
         self.assertEqual(run(1.0, -0.0)[0], -math.inf)
-        self.assertTrue(math.isnan(run(0.0, 0.0)[0]))
+        zero = run(0.0, 0.0)[0]  # the default NaN of x86 is negative
+        self.assertEqual((math.isnan(zero), math.copysign(1.0, zero)), (True, -1.0))
         self.assertEqual(run(6.0, 3.0)[0], 2.0)
 if __name__ == "__main__":
     unittest.main()
