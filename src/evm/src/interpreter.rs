@@ -667,6 +667,12 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             0x1d => bin(f, 3, |s, v| {
                 shift(s, |n| v.sar(n), if v.is_negative() { U256::MAX } else { U256::ZERO })
             })?,
+            // CLZ (`0x2998790`), an unknown opcode before Osaka.
+            0x1e if self.ctx.block.spec >= HyperEvmSpecId::Osaka => {
+                f.charge(5)?;
+                let a = f.pop()?;
+                f.push(U256::from_u64(256 - a.bits() as u64))?;
+            }
             // ---- keccak ----
             0x20 => {
                 let (off, len) = (f.pop()?, f.pop()?);

@@ -135,11 +135,8 @@ impl EvmDatabaseCommit for EvmStateAdapter {
         }
         for change in changes.accounts {
             let Some(info) = change.info else {
-                if change.clear_storage {
-                    self.remove_account_and_storage(&change.address);
-                } else {
-                    self.remove_account(&change.address);
-                }
+                // 0x38c2a40 and 0x38c3240 both delete everything under the address.
+                self.remove_account_and_storage(&change.address);
                 continue;
             };
             if change.clear_storage {
