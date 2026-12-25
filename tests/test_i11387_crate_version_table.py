@@ -23,14 +23,16 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         self.assertIn("REJECTED hyper 0x2e2f00c flipped from ChunkedState::Size(1) to Start(0)", proc.stdout)
         self.assertIn("REJECTED want 0x5d0df80 flipped byte in Giver::poll_want", proc.stdout)
         self.assertIn("REJECTED k256 0x64f3cd8 flipped byte in GEN_LOOKUP_TABLE", proc.stdout)
+        self.assertIn("REJECTED icu_normalizer_data 0x62b2ac flipped byte in uts46d_v1[0]", proc.stdout)
+        self.assertIn("REJECTED alloy-consensus 0x22df45e flipped byte in fallback UnexpectedType(0)", proc.stdout)
         self.assertIn("131/131 directories", proc.stdout)
 
     def test_table_invariants_and_manifest(self):
         table = json.loads((WORK / "table.json").read_text())
         self.assertEqual(table["directories"], 131)
         self.assertEqual(table["summary"]["unknown"], 0)
-        self.assertEqual(table["summary"]["exact"], 79)
-        self.assertEqual(table["summary"]["range"], 52)
+        self.assertEqual(table["summary"]["exact"], 82)
+        self.assertEqual(table["summary"]["range"], 49)
         self.assertGreaterEqual(table["summary"]["total_published_releases_scored"], 7269)
 
         by_dir = {r["directory"]: r for r in table["rows"]}
@@ -55,8 +57,14 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         self.assertEqual(by_dir["want"]["versions"], ["0.3.1", "0.3.2"])
         self.assertEqual(by_dir["want"]["range_resolution"]["classification"], "proven_indistinguishable_on_linux_x86_64")
         self.assertIn("precomputed-tables", by_dir["k256"]["features"]["evidenced"])
-        self.assertEqual(table["summary"]["range_proven_indistinguishable"], 18)
-        self.assertEqual(table["summary"]["range_open_code_diff"], 34)
+        self.assertEqual(by_dir["icu_normalizer"]["versions"], ["1.5.0"])
+        self.assertEqual(by_dir["icu_collections"]["versions"], ["1.5.0"])
+        self.assertEqual(by_dir["alloy-consensus"]["versions"], ["2.3.0"])
+        self.assertNotIn("2.2.0", by_dir["alloy-eips"]["versions"])
+        self.assertEqual(by_dir["smallvec"]["range_resolution"]["classification"], "proven_indistinguishable_on_linux_x86_64")
+        self.assertEqual(by_dir["iana-time-zone"]["range_resolution"]["classification"], "proven_indistinguishable_on_linux_x86_64")
+        self.assertEqual(table["summary"]["range_proven_indistinguishable"], 20)
+        self.assertEqual(table["summary"]["range_open_code_diff"], 29)
         self.assertIn("net", by_dir["tokio"]["features"]["evidenced"])
         self.assertEqual(by_dir["tokio"]["features"]["closure"], "unrecovered")
         self.assertEqual(
