@@ -1,5 +1,6 @@
 """What belongs to vaults, stated by scope (docs/COMPONENTS.md, issue #3925, the closure of vaults). Same form as the lists of the fees, bridge,
-action-wire and transport inventories; rules.py, features.py and scan.py are their files, unchanged.
+action-wire and transport inventories; rules.py and features.py are their files, unchanged; scan.py is the version of the assets inventory with one-letter
+names added (see README.md).
 
 files    source files of the component, as they occur in panic Locations. l1/src/exchange/impl_vault.rs is a file of exchange, and
          l1/src/action/vault_transfer.rs one of action-wire: the path decides, as in RE-001-node115-function-owners
@@ -14,8 +15,9 @@ SPEC = {
         'roots': {'Vault': 'l1/src/vault/mod.rs', 'SubAccount': 'l1/src/sub_account.rs', 'SubAccountTracker': 'l1/src/sub_account.rs, by name and by its map of SubAccount',
                   'Ownership': 'share of a user in a Vault; decoded only inside the user state of a Vault', 'ParentVaultState': 'name; field pvs of a Vault holder',
                   'VaultRelationship': 'name; field of Vault', 'VaultSpotMode': 'name; field of Vault'},
-        'shared': {'UserState': 'types with 2, 4 and 6 fields have this name; inventory.py takes the one with 4, which holds an Ownership',
-                   'Time': 'base/src/time.rs; a Vault holds a Time', 'VoteGlobalVaultModification': 'payload of VoteGlobalAction; it holds a VaultSpotMode'},
+        'shared': {'VoteGlobalVaultModification': 'type-owners.tsv gives it to action-wire: read only inside VoteGlobalAction. It holds a VaultSpotMode',
+                   'UserState': 'types with 2, 4 and 6 fields have this name; inventory.py takes the one with 4, which holds an Ownership',
+                   'Time': 'base/src/time.rs; a Vault holds a Time'},
         'names': [r'leader_commission', r'lockup_duration', r'user_states', r'childAddresses', r'NormalChild', r'allow_deposits', r'vault_user',
                   r'sub_account_user\w*', r'\w*always_close\w*', r'vault_equity', r'parent_vault\w*', r'\w*sub_accounts?\w*', r'VaultSpotMode', r'pnl_history\w*'],
     },
