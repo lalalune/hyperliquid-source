@@ -376,24 +376,66 @@ def strict_lines(text):
     _text(text, "objdump text")
     out = []
     last_addr = 0
-    for line in text.split("\n"):
+    prev_end = None
+    prev_full = False
+    banner = 0
+    label_addr = None
+    lines = text.split("\n")
+    if lines and not lines[-1]:
+        lines.pop()
+    for line in lines:
         if not line:
+            if out:
+                raise ValueError(
+                    "objdump blank line after first instruction")
             continue
-        if line.endswith(":     file format elf64-x86-64") \
-                or re.match(r"Disassembly of section \S+:\Z", line) \
-                or _LABEL_RE.match(line):
-            continue
+        if not out:
+            if banner == 0 and line.endswith(
+                    ":     file format elf64-x86-64"):
+                banner = 1
+                continue
+            if banner <= 1 and re.match(
+                    r"Disassembly of section \S+:\Z", line):
+                banner = 2
+                continue
+            if banner <= 2 and _LABEL_RE.match(line):
+                banner = 3
+                label_addr = int(line.split(" ", 1)[0], 16)
+                continue
         cont = _CONT_RE.match(line)
         if cont:
+            if len(cont.group(1)) > 1 \
+                    and cont.group(1).startswith("0"):
+                raise ValueError(
+                    "continuation address is not canonical: %r" % line)
             addr = _va(int(cont.group(1), 16), "continuation address")
-            if addr <= last_addr:
-                raise ValueError("objdump addresses are not increasing")
+            size = len(line.split("\t")[1].strip().split(" "))
+            if not prev_full or addr != prev_end or size > 7:
+                raise ValueError(
+                    "objdump continuation line does not continue "
+                    "the preceding instruction: %r" % line)
             last_addr = addr
+            prev_end = addr + size
+            prev_full = size == 7
             continue
         addr, _mnemonic, _operands = _insn_line(line)
+        size = len(line.split("\t")[1].strip().split(" "))
+        if size > 7:
+            raise ValueError(
+                "not a strict objdump instruction line: %r" % line)
+        if not out and label_addr is not None and addr != label_addr:
+            raise ValueError(
+                "objdump label address %#x does not match "
+                "first instruction %#x" % (label_addr, addr))
         if addr <= last_addr:
             raise ValueError("objdump addresses are not increasing")
+        if prev_end is not None and addr < prev_end:
+            raise ValueError(
+                "objdump address inside preceding instruction: "
+                "%#x before %#x" % (addr, prev_end))
         last_addr = addr
+        prev_end = addr + size
+        prev_full = size == 7
         out.append(line)
     return out
 
@@ -708,7 +750,14 @@ def main(argv=()):
 
     obj = _decode_text(read(os.path.join(
         PACKET, NAME + ".objdump.txt")), "objdump exhibit")
-    lines = strict_lines(obj)
+    try:
+        lines = strict_lines(obj)
+    except ValueError as exc:
+        check("strict lines 369", False, str(exc))
+        print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
+        for f in FAILURES:
+            print("FAILED: " + f)
+        return 1
     check("strict lines 369", len(lines) == 369, str(len(lines)))
     calls = [l for l in lines if re.search(r"\tcall\s", l)]
     check("call lines 6", len(calls) == 6, str(len(calls)))
