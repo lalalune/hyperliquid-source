@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,285,128 | 1,202 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,203,933 | 1,694 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 995,638 | 952 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,116,409 | 1,025 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,122,083 | 1,029 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 728,298 | 486 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 4/4 | 100% | 401,584 | 252 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 485,852 | 387 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **74/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17344 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17349 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 5/23 | 21.74% |
-| Target .text bytes compared | 78,627,613/83,719,936 | 93.91743% |
-| Target .text bytes raw-equal | 77,187,469/83,719,936 | 92.19724% |
-| Target .text bytes relocation-qualified | 78,579,430/83,719,936 | 93.85988% |
+| Target .text bytes compared | 78,633,287/83,719,936 | 93.92421% |
+| Target .text bytes raw-equal | 77,192,877/83,719,936 | 92.20370% |
+| Target .text bytes relocation-qualified | 78,585,104/83,719,936 | 93.86666% |
 | Non-.text file-backed bytes compared | 20,428,511/22,176,096 | 92.11951% |
 | Non-.text file-backed bytes raw-equal | 20,428,511/22,176,096 | 92.11951% |
-| Whole-ELF bytes compared | 99,056,124/105,896,032 | 93.54092% |
-| Whole-ELF bytes raw-equal | 97,615,980/105,896,032 | 92.18096% |
-| First-party .text bytes compared | 29,937,892/83,719,936 | 35.75957% |
-| Indexed unwind starts with a comparison window at the same address | 134,233/135,313 | 99.20185% |
+| Whole-ELF bytes compared | 99,061,798/105,896,032 | 93.54628% |
+| Whole-ELF bytes raw-equal | 97,621,388/105,896,032 | 92.18607% |
+| First-party .text bytes compared | 29,943,566/83,719,936 | 35.76635% |
+| Indexed unwind starts with a comparison window at the same address | 134,237/135,313 | 99.20481% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,242/17,344 | 99.41% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,247/17,349 | 99.41% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -123,11 +123,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,627,613/83,719,936 bytes (93.91743%). Raw-equal positions: 77,187,469/83,719,936 (92.19724%). Whole ELF reproduced: no.
+Compared .text: 78,633,287/83,719,936 bytes (93.92421%). Raw-equal positions: 77,192,877/83,719,936 (92.20370%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,428,511/22,176,096 bytes (92.11951%). Raw-equal positions: 20,428,511/22,176,096 (92.11951%).
 
-Of 135,313 node #115 unwind-index entries, 134,233 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,237 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2754,6 +2754,10 @@ Of 135,313 node #115 unwind-index entries, 134,233 start at the address of a com
 | [Spot order status: total size and average price of the fills, or resting (0x2d3aeb0)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x2d3aeb0..0x2d3b1ab` | first-party clean-room rebuild | 763/763 (100.00%) |
 | [A user's spot balance less hold for modes 1 and 2, no amount for modes 0 and 3 (0x57cbe30)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x57cbe30..0x57cc17a` | first-party clean-room rebuild | 842/842 (100.00%) |
 | [A user's spot balance less hold for modes 1 and 2, no amount for modes 0 and 3 (0x269b140)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x269b140..0x269b48a` | first-party clean-room rebuild | 842/842 (100.00%) |
+| [Second part of a found pair, or the default (0x3703f00)](../research/work-items/RE-004-i3908-map-row-helpers/windows.json) | `0x3703f00..0x3704061` | first-party clean-room rebuild | 327/353 (92.63%) |
+| [Row of the perp universe reply from asset, token record and dex (0x2f18430)](../research/work-items/RE-004-i3908-perp-universe-row/windows.json) | `0x2f18430..0x2f186aa` | first-party clean-room rebuild | 618/634 (97.48%) |
+| [Store a custom margin table under the next id of the perp metadata (0x3c42880)](../research/work-items/RE-004-i3908-margin-table-insert/windows.json) | `0x3c42880..0x3c43141` | first-party clean-room rebuild | 2,115/2,241 (94.38%) |
+| [Maximum, total and circulating supply of a spot token, with its holders that do not circulate (0x3c47b60)](../research/work-items/RE-004-i3908-coin-supply/windows.json) | `0x3c47b60..0x3c484ee` | first-party clean-room rebuild | 2,348/2,446 (95.99%) |
 | [Perpetual name and signed size fold with zero fast path and full u8 scale (0x37bf640)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x37bf640..0x37bf82b` | first-party clean-room rebuild | 491/491 (100.00%) |
 | [Vec collector for the perpetual name and signed size fold (0x3d6edd0)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x3d6edd0..0x3d6eed1` | first-party clean-room rebuild | 257/257 (100.00%) |
 | [assets IndexMap<20-byte key, 80-byte V, std RandomState>::entry(k).or_default() helper, map at +0x3f0 of the caller state (IndexMap::entry and Entry::or_default out of line) (0x4e37220)](../research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json) | `0x4e37220..0x4e37244` | rustc 1.95.0 ThinLTO rebuild from the packet probe | 36/36 (100.00%) |
@@ -127878,8 +127882,8 @@ Of 135,313 node #115 unwind-index entries, 134,233 start at the address of a com
 | [open order tracker, sequence of (perp, PerpData) (0x52dac60)](../research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json) | `0x52dac60..0x52db1df` | audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified | 1,407/1,407 (100.00%) |
 | [client order ids, buffered sequence of (oid, cloid) (0x52dea10)](../research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json) | `0x52dea10..0x52ded09` | audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified | 761/761 (100.00%) |
 | [votes, sequence of (hash, value state) (0x52e3ef0)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x52e3ef0..0x52e454f` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 1,631/1,631 (100.00%) |
-| [(time, event id) element of a sequence of unknown length (0x5305ca0)](../research/work-items/RE-011-i3917-bridge-relocations-final/comparison.json) | `0x5305ca0..0x530625e` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 1,470/1,470 (100.00%) |
-| [(time, event id) element of a sequence of unknown length (0x53067a0)](../research/work-items/RE-011-i3917-bridge-relocations-final/comparison.json) | `0x53067a0..0x5306d5e` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 1,470/1,470 (100.00%) |
+| [(time, event id) element of a sequence of unknown length (0x5305ca0)](../research/work-items/RE-011-i3917-bridge-plain-sequence-writers/records.json) | `0x5305ca0..0x530625e` | Rust 1.95.0 ThinLTO rebuild of a committed harness with the published rmp-serde 1.3.0; relocation fields read from #115 | 1,470/1,470 (100.00%) |
+| [(time, event id) element of a sequence of unknown length (0x53067a0)](../research/work-items/RE-011-i3917-bridge-plain-sequence-writers/records.json) | `0x53067a0..0x5306d5e` | Rust 1.95.0 ThinLTO rebuild of a committed harness with the published rmp-serde 1.3.0; relocation fields read from #115 | 1,470/1,470 (100.00%) |
 | [outcome Template record (0x547be00)](../research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json) | `0x547be00..0x547c27b` | clean-room rebuild with audited relocation-field placement (placed operands) | 1,147/1,147 (100.00%) |
 | [outcome Template, pretty JSON (0x547c280)](../research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json) | `0x547c280..0x547c443` | clean-room rebuild with audited relocation-field placement (placed operands) | 451/451 (100.00%) |
 | [book UserState through the byte-sequence probe (0x5916630)](../research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json) | `0x5916630..0x5916801` | audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified | 465/465 (100.00%) |

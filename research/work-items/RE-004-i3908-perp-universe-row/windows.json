@@ -1,0 +1,69 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-perp-universe-row",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "d1d4bd91987191e8b254cd5bda5fc8ca064b9893ae68d5fb6262336810e181ad",
+ "windows": [
+  {
+   "id": "node115-i3908-perp-universe-row-2f18430",
+   "label": "Row of the perp universe reply from asset, token record and dex (0x2f18430)",
+   "component": "assets",
+   "target": "node115",
+   "start": 49382448,
+   "end": 49383082,
+   "target_body_sha256": "6ab0b9764369b2a68ec14e177578bafa61894c249464d040efa931c0a348a571",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-perp-universe-row/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 634,
+    "body_sha256": "d1d4bd91987191e8b254cd5bda5fc8ca064b9893ae68d5fb6262336810e181ad"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-perp-universe-row/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-perp-universe-row/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 77,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN7helpers6lookup35_$LT$impl$u20$helpers..dex..Dex$GT$5table"
+   },
+   {
+    "offset": 443,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN7helpers6lookup40_$LT$impl$u20$helpers..dex..Settings$GT$3get"
+   },
+   {
+    "offset": 622,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 630,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   }
+  ]
+ ],
+ "raw_equal_bytes": [
+  618
+ ]
+}
