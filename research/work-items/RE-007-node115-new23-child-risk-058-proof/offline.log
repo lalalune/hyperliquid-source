@@ -1,0 +1,32 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+CFG 447fe90 bytes=4671 reachable=1010
+CFG 4483860 bytes=189 reachable=62
+CFG 44831a0 bytes=851 reachable=242
+peer Location 648ba68 file=43df4b l1/src/qtys/impl_ntl.rs:26:1
+peer Location 648bb70 file=446e52 l1/src/qtys/impl_sz.rs:9:1
+peer Location 6493b30 file=449ca9 indexmap/src/map.rs:762:26
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 rustc -j2 -q --release --locked --offline -p side_margin_l1 -- --emit=obj
+.text._ZN14side_margin_l114swapped_margin17hf1ef8c7a33d5e7c5E 554157415641554154534883ec1889cb4989d74989f64989fc48895424104889f7ff150000000084c00f85050200004c89e74c89f6e8000000004885c00f84f10100004c8b70104d85f60f840a0100004983fe0175144c8b68084d3b7d400f85f60000004c8b7048eb54488b7838488b70404c89fa4989c7e800000000488d5424104c89ff4889c6e8000000004889c14c89f8f6c1010f84be0000004c39f20f83cf010000488b48084c8b70484885c90f84e7000000488d04d24c8d2cc1458b7d300fb6c3498b44c5084889c148c1e9200f848c00000031d249f7f74989c44d01f40f828c000000498b452831c94885c0498b55084d8b75104889d3490f4ede0f9fc14c0f4ef2498b6ccd184889c148f7d9480f48c84889c849f76500400f90c6488d55ff4c39f20f83c600000048bffeffffffffffff7f4989c54839f80f97c04008c64c89f04809e848c1e82074554c89f031d248f7f5eb52488b4048e9d300000031d241f7f74989c44d01f40f8374ffffff488d350000000031ff4889c3ff15000000004c01f349c7c4ffffffff4c0f43e3458b7d30e94bffffff4c89f0e9910000004489f031d2f7f54c39f50f97c24008f2753d4885c90f88850000004801c94829cd0f92c14d01ed4d29ee0f92c208ca751e48f7e50f90c14839f80f97c208ca750e4939c6490f42c64839d8480f47d84489f94889d848c1e82074154889d831d248f7f14889c14c89e04829c87212eb2189d831d2f7f189c14c89e04829c87311488d350000000031ffff150000000031c04883c4185b415c415d415e415f5dc3488d350000000031ff4889442408ff150000000048bffeffffffffffff7f488b44240848c7c1ffffffffe94fffffff488d05000000004889d74c89f64889c2ff1500000000
+CFG 4483920 bytes=650 reachable=184
+helper 8reserved17 421a520 FDE=347 external
++023 type=9 A=-4 S=64e5ae8 predicted=a1210602 _ZN16side_margin_sink8reserved17hbd488a9f998d8b3eE
+helper 3get17 47171f0 FDE=205 local_section=794
++036 type=4 A=-4 S=47171f0 predicted=96382900 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h4038a8e156f8664dE
+helper 4hash17 47172c0 FDE=371 local_section=371
++079 type=4 A=-4 S=47172c0 predicted=23392900 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h612eedf3ee33c1ebE
+helper 12get_index_of17 3ed2d10 FDE=244 local_section=244
++089 type=4 A=-4 S=3ed2d10 predicted=63f3a4ff .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hb87b72263e167033E
++177 type=2 A=-4 S=648ba68 predicted=cd7f0002 ('l1/src/qtys/impl_ntl.rs', 26, 1)
+helper 14quantity_alert17 4524e40 FDE=369 external
++182 type=9 A=-4 S=64e4ea8 predicted=02140602 _ZN16side_margin_sink14quantity_alert17hdb0013a6d6833688E
++228 type=2 A=-4 S=648ba68 predicted=1c7f0002 ('l1/src/qtys/impl_ntl.rs', 26, 1)
++230 type=9 A=-4 S=64e4ea8 predicted=54130602 _ZN16side_margin_sink14quantity_alert17hdb0013a6d6833688E
++248 type=2 A=-4 S=648bb70 predicted=04800002 ('l1/src/qtys/impl_sz.rs', 9, 1)
++255 type=9 A=-4 S=64e4ea8 predicted=2f130602 _ZN16side_margin_sink14quantity_alert17hdb0013a6d6833688E
++277 type=2 A=-4 S=6493b30 predicted=95ff0002 ('indexmap/src/map.rs', 762, 26)
+helper 18panic_bounds_check 1680cbf FDE=61 external
++286 type=9 A=-4 S=64df620 predicted=76ba0502 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+raw_diff=42 nonfield_equal=602/602 predicted_fields=12/12 residual=0
+rejected 3/3 corrupt object Location lines with unchanged caller text
+rejected 12/12 individual displacement corruptions and 1/1 opcode corruption

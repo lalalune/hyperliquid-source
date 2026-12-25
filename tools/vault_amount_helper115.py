@@ -463,7 +463,7 @@ def decode(read, va):
             return finish("imul2", ("r", reg), rm, width)
         if two == 0xBD:
             reg, rm = modrm()
-            return finish("bsr", ("r", reg), rm, width)
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two == 0xA4:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -794,7 +794,12 @@ class Machine:
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
-            self.put(row.a, width, self.get(row.b, width) * row.target)
+            bits = 8 * width
+            left = self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            product = left * row.target
+            self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
+            self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
@@ -821,7 +826,13 @@ class Machine:
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "imul2":
-            self.put(row.a, width, self.get(row.a, width) * self.get(row.b, width))
+            bits = 8 * width
+            left, right = self.get(row.a, width), self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
+            self.put(row.a, width, product)
         elif op == "nop":
             pass
         elif op == "bswap":
@@ -831,6 +842,12 @@ class Machine:
             if source == 0:
                 raise Halt("bsr of zero at %#x" % row.va)
             self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            count = 8 * width - source.bit_length() if source else 8 * width
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op in ("shld", "shrd", "shrdi"):
             bits = 8 * width
             count = (self.regs[RCX] if op == "shrd" else row.target) & (bits - 1)

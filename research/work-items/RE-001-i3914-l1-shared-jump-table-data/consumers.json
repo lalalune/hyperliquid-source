@@ -160,5 +160,65 @@
   "packet": "RE-010-alt-trading-state-json-decoders",
   "objdir": "trading-second",
   "build": "cd research/work-items/RE-010-alt-trading-state-json-decoders/harness; CARGO_TARGET_DIR=TARGET RUSTFLAGS=\"-C save-temps\" cargo +1.95.0 build --release --offline --locked -p alt_trading_json_decode_bin --features alt_trading_json_decode/second; mkdir -p OBJDIR/trading-second; cp TARGET/release/deps/*alt_trading_json_decode.*rcgu.o.rcgu.o OBJDIR/trading-second/"
+ },
+ {
+  "start": "0x1f48870",
+  "size": 3973,
+  "symbol": "read7StrRead",
+  "window": "node115-re010-signature-tracker-json-1f48870",
+  "packet": "RE-010-node115-signature-tracker-json",
+  "objdir": "stj-one",
+  "build": "bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; mkdir -p OBJDIR/stj-one OBJDIR/stj-second; cp TARGET/one/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-one/; cp TARGET/second/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-second/",
+  "dependency": "vendored-crates"
+ },
+ {
+  "start": "0x3f82010",
+  "size": 3993,
+  "symbol": "read7StrRead",
+  "window": "node115-re010-signature-tracker-json-3f82010",
+  "packet": "RE-010-node115-signature-tracker-json",
+  "objdir": "stj-second",
+  "build": "bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; mkdir -p OBJDIR/stj-one OBJDIR/stj-second; cp TARGET/one/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-one/; cp TARGET/second/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-second/",
+  "dependency": "vendored-crates"
+ },
+ {
+  "start": "0x3f80c30",
+  "size": 4352,
+  "symbol": "read7StrRead",
+  "window": "node115-re010-signature-tracker-json-3f80c30",
+  "packet": "RE-010-node115-signature-tracker-json",
+  "objdir": "stj-second",
+  "build": "bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; mkdir -p OBJDIR/stj-one OBJDIR/stj-second; cp TARGET/one/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-one/; cp TARGET/second/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-second/",
+  "dependency": "vendored-crates"
+ },
+ {
+  "start": "0x3f83c50",
+  "size": 4192,
+  "symbol": "read7StrRead",
+  "window": "node115-re010-signature-tracker-json-3f83c50",
+  "packet": "RE-010-node115-signature-tracker-json",
+  "objdir": "stj-second",
+  "build": "bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; mkdir -p OBJDIR/stj-one OBJDIR/stj-second; cp TARGET/one/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-one/; cp TARGET/second/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-second/",
+  "dependency": "vendored-crates"
+ },
+ {
+  "start": "0x3f84de0",
+  "size": 4207,
+  "symbol": "read7StrRead",
+  "window": "node115-re010-signature-tracker-json-3f84de0",
+  "packet": "RE-010-node115-signature-tracker-json",
+  "objdir": "stj-second",
+  "build": "bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; mkdir -p OBJDIR/stj-one OBJDIR/stj-second; cp TARGET/one/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-one/; cp TARGET/second/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-second/",
+  "dependency": "vendored-crates"
+ },
+ {
+  "start": "0x3f86a60",
+  "size": 4347,
+  "symbol": "read7StrRead",
+  "window": "node115-re010-signature-tracker-json-3f86a60",
+  "packet": "RE-010-node115-signature-tracker-json",
+  "objdir": "stj-second",
+  "build": "bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; mkdir -p OBJDIR/stj-one OBJDIR/stj-second; cp TARGET/one/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-one/; cp TARGET/second/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-second/",
+  "dependency": "vendored-crates"
  }
 ]

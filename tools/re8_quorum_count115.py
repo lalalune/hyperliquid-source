@@ -475,10 +475,10 @@ def decode(read, va):
             return finish("movq", rm, ("x", reg), 8)
         if two == 0x16 and not opsize:
             reg, rm = modrm(True)
-            return finish("movhps", ("x", reg), rm, 8)
+            return finish("movlhps" if rm[0] == "x" else "movhps", ("x", reg), rm, 8)
         if two == 0x12 and not opsize and not rep and not repne:
             reg, rm = modrm(True)
-            return finish("movlps", ("x", reg), rm, 8)
+            return finish("movhlps" if rm[0] == "x" else "movlps", ("x", reg), rm, 8)
         if two == 0x7E and opsize and not wide:
             reg, rm = modrm()
             return finish("movdout", rm, ("x", reg), 4)
@@ -821,16 +821,25 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
-        elif op == "ror":
+        elif op in ("rol", "ror"):
             bits = 8 * width
-            count = row.b[1] % bits
+            count = self.get(row.b, 1) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
-            self.put(row.a, width, (value >> count | value << (bits - count)) & MASK[width])
-        elif op == "rol":
-            bits = 8 * width
-            count = row.b[1] % bits
-            value = self.get(row.a, width)
-            self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
+            rotate = count % bits
+            if op == "rol":
+                result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
+            else:
+                result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+            self.put(row.a, width, result)
+            if count:
+                # CF is the last bit rotated; OF is defined for count 1.
+                # SF/ZF/PF are not affected by rotates.
+                self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
+                if count == 1:
+                    if op == "rol":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    else:
+                        self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
         elif op == "calli":
@@ -1085,6 +1094,10 @@ class Machine:
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | self.get(row.b, 8) << 64
         elif op == "movlps":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.get(row.b, 8)
+        elif op == "movhlps":
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.xmm[row.b[1]] >> 64
+        elif op == "movlhps":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.xmm[row.b[1]] & MASK[8]) << 64
         elif op == "movdout":
             self.put(row.a, 4, self.xmm[row.b[1]] & MASK[4])
         elif op == "punpcklqdq":

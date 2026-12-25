@@ -1,0 +1,76 @@
+RE-009 #3910 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.32
+FDE 1376ac8 [57c6530,57c70b4) a1ace7e2946a8fcdfd8ad948615eeb3e45dbda9b10b54c03697edd0e0245e412
+FDE f9cdc0 [5828940,5828a2e) f30ad863f01aa698dc431abd7efe2566589ef9b23e34bb932e6b32bb84fd7dec
+FDE f6393c [52487b0,5248874) 81b331112d8751a006b4942e44435ba6202b4750403b2059097de3cb026a2335
+FDE 132edb8 [51df460,51df80a) f064a234ec6ff43e90267637667c45f280cec2494023bf4bbf65c1df3c641611
+core raw unequal 281 of 2948
+57c69b4 PLT32 -4 00000000 vs 871f0600 3 unequal .text._ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$8open_raw17h04fc416e55c8fdafE
+57c6fdc PLT32 -4 00000000 vs cf17a8ff 4 unequal _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17he42186c6cfa84ce9E
+linked peers _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1d2ae510d13d6571E _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h098f427cacbe7008E
+LSDA 0x57c69a7 0x57c69b9 0x57c6fd1 0x0
+open_raw output writes (VA,offset,width) [('0x58289b3', 8, 8), ('0x58289b7', 0, 8), ('0x58289c1', 16, 8), ('0x58289ca', 0, 16), ('0x58289fe', 0, 8), ('0x5828a01', 8, 8), ('0x5828a05', 16, 8)]
+57c6987 48c784242801000000000000 mov qword ptr [rsp + 0x128], 0
+57c6993 48c784243801000000000000 mov qword ptr [rsp + 0x138], 0
+57c699f 488bb42498000000 mov rsi, qword ptr [rsp + 0x98]
+57c69a7 488dbc24a0000000 lea rdi, [rsp + 0xa0]
+57c69af 488b542408 mov rdx, qword ptr [rsp + 8]
+57c69b4 e8871f0600 call 0x5828940
+57c6fd1 4889c3 mov rbx, rax
+57c6fd4 488dbc2428010000 lea rdi, [rsp + 0x128]
+57c6fdc e8cf17a8ff call 0x52487b0
+52487b0 4157 push r15
+52487b2 4156 push r14
+52487b4 53 push rbx
+52487b5 4883ec60 sub rsp, 0x60
+52487b9 488b0f mov rcx, qword ptr [rdi]
+52487bc 4885c9 test rcx, rcx
+52487bf 7435 je 0x52487f6
+52487f6 31c9 xor ecx, ecx
+52487f8 31c0 xor eax, eax
+52487fa 48894c2418 mov qword ptr [rsp + 0x18], rcx
+52487ff 48894c2438 mov qword ptr [rsp + 0x38], rcx
+5248804 4889442458 mov qword ptr [rsp + 0x58], rax
+5248809 4889e7 mov rdi, rsp
+524880c 488d742418 lea rsi, [rsp + 0x18]
+5248811 e84a6cf9ff call 0x51df460
+51df460 55 push rbp
+51df461 4157 push r15
+51df463 4156 push r14
+51df465 4155 push r13
+51df467 4154 push r12
+51df469 53 push rbx
+51df46a 50 push rax
+51df46b 4989fd mov r13, rdi
+51df46e 488b4640 mov rax, qword ptr [rsi + 0x40]
+51df472 4885c0 test rax, rax
+51df475 0f848e000000 je 0x51df509
+51df509 488b16 mov rdx, qword ptr [rsi]
+51df50c 488b4e08 mov rcx, qword ptr [rsi + 8]
+51df510 4c8b7610 mov r14, qword ptr [rsi + 0x10]
+51df514 488b4618 mov rax, qword ptr [rsi + 0x18]
+51df518 48c70600000000 mov qword ptr [rsi], 0
+51df51f 4883fa01 cmp rdx, 1
+51df523 7569 jne 0x51df58e
+51df58e 49c7450000000000 mov qword ptr [r13], 0
+51df596 e982010000 jmp 0x51df71d
+51df71d 4883c408 add rsp, 8
+51df721 5b pop rbx
+51df722 415c pop r12
+51df724 415d pop r13
+51df726 415e pop r14
+51df728 415f pop r15
+51df72a 5d pop rbp
+51df72b c3 ret
+5248816 488b0424 mov rax, qword ptr [rsp]
+524881a 4885c0 test rax, rax
+524881d 744b je 0x524886a
+524886a 4883c460 add rsp, 0x60
+524886e 5b pop rbx
+524886f 415e pop r14
+5248871 415f pop r15
+5248873 c3 ret
+scratch reads=+128 nested calls=1 iterator result=null releases=0 join=57c6fe6
+reject 57c6987 48c784242801000001000000 root not initialized empty
+reject 57c6993 48c784243801000001000000 length not initialized empty
+reject 57c6fd4 488dbc2429010000 wrong scratch address
+reject 51df58e 49c7450001000000 entered nonempty arm

@@ -1,0 +1,125 @@
+# RE-002 #11364 elf-layout-data w3: unwind records of matched functions, from their own harnesses
+
+- Component ID: per window, the owner of the function's current `.text` window (mostly `foundation` dependencies)
+- Target release and full SHA-256: Linux x86-64 `hl-node` #115,
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
+- Claim status: observation. Each registered FDE and exception table is the record that rustc 1.95.0 emitted for a
+  compiled function whose code equals a registered `.text` window outside relocation fields. Link-time fields are
+  computed from addresses. Every registered byte equals the node.
+- Scope included: `.eh_frame` FDEs and `.gcc_except_table` tables of functions whose `.text` window is registered
+  with the FDE's extent and no non-relocation difference, and whose FDE no data window covered at planning time.
+- Scope excluded: the CIEs, padding between tables, functions whose harness is not a buildable crate in its packet,
+  and any whole-section or whole-ELF claim.
+
+## Why this packet
+
+[RE-002-node115-unwind-data-windows](../RE-002-node115-unwind-data-windows/README.md) registers unwind records only
+for windows that [the unwind comparison](../RE-002-node115-unwind-comparison/README.md) bound. That comparison ran
+before most of today's `.text` windows existed, and its extraction plan is used up (102,463 of its 104,487 windows
+are registered). A census at `3ec973d625a` found 30,307 node FDEs (2,112,280 B) whose function has a matched
+`.text` window but whose FDE was not registered data. About 600 of them have a code twin with a registered FDE, so
+copying from twins is not the way forward. This packet rebuilds the harnesses behind those `.text` windows instead.
+
+## Result (waves 1 and 2)
+
+| | Records | Windows | Bytes | Filled link-field bytes |
+|---|---:|---:|---:|---:|
+| `.eh_frame` FDEs | 9,910 | 7,835 | 686,732 | 99,608 |
+| `.gcc_except_table` tables | 3,810 | 3,733 | 198,529 | 0 |
+| `.eh_frame_hdr` entries, wave 1 ([hdr/](hdr/)) | 6,483 | 5,010 | 51,864 | — |
+| `.eh_frame_hdr` entries, wave 2 ([hdr-w2/](hdr-w2/)) | 3,427 | 2,928 | 27,416 | — |
+
+Wave 1 came from 176 harness builds and wave 2 from 740 (all crates of the plan, default profile). Six wave 1 FDEs
+left again in wave 2 because another packet registered their bytes in the meantime. Their hdr entries stay in
+wave 1, because the FDE is still a registered raw-equal window.
+
+[hdr.py](hdr.py) runs the w2 method
+([RE-002-i11364-elf-layout-data-w2-eh-frame-hdr](../RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/README.md)) unchanged.
+It uses this packet's records as its only input and writes one folder and shard per wave
+(`research/data-windows/elf-layout-data-w3-eh-frame-hdr.json`, `...-hdr-w2.json`), so published shards keep their lines.
+Each entry is computed from a registered raw-equal FDE window and a `.text` window start.
+
+Left out at registration (`summary.json`, `left_out`): 147 FDEs and 1,327 tables whose bytes another packet had
+already registered. When only the table is taken, the FDE is still registered here.
+
+Catalogue on `03343081657` with waves 1 and 2 (`make catalogue`): non-`.text` raw-equal 17,010,109 of 22,176,096 B
+(76.70%); whole-ELF raw-equal 90,458,028 of 105,896,032 B (85.42%). The four w3 shards hold 964,541 B, of which
+wave 2 adds 346,536 B. Rerun `make catalogue` for the exact figure on a later main.
+
+## Method
+
+[extract.py](extract.py) `--plan` lists the open functions: node FDEs whose function's `.text` window is
+relocation-qualified, has no non-relocation difference and has the FDE's extent, and whose FDE bytes meet no
+registered data window. It groups them by the packet that registered the `.text` window. `--run` builds every crate of
+those packets that has a `[package]` manifest and a `Cargo.lock`. It uses `compare.build` of the comparison:
+`cargo +1.95.0 build --release --offline --locked`, `-C save-temps`, never linked or run. It then reads every ELF
+object. A compiled function is taken for an open node function, from any packet, if:
+
+1. its size is the function's size;
+2. its code equals the node's code outside the relocation fields, and the linker relaxations are allowed ones
+   (`unwind.same_code`, `Object.relaxed`);
+3. at least `compare.WEAK` (8) code bytes lie outside relocation fields;
+4. its unwind record equals the node's under `unwind.cause` (same CFA program, CIE content, personality and
+   exception table).
+
+The FDE, its CIE and its table are kept as they are in the object, with their relocations. The row format is RE-002's
+extract.py, written to `work/unwind-data/w3-extract/` (ignored).
+
+[register.py](register.py) uses the functions of RE-002's register.py unchanged, with this packet's paths:
+
+| Field | Value | Address used |
+| --- | --- | --- |
+| CIE pointer (+4) | P − C | C: the node CIE whose bytes and personality equal the compiled CIE's |
+| pc_begin (+8) | S − P | S: the start of the function's registered `.text` window |
+| LSDA pointer (+17) | L − P | L: the table address the node FDE names |
+| type entry | D − P | D: the DW.ref slot that the node's dynamic relocations bind to the compiled symbol |
+
+The filled FDE and table must equal the node. The node's bytes are never copied: a wrong S, C or D gives other bytes.
+L only repeats the node's address, and the table at L is compared on its own. Adjacent records with one section and
+owner form one window. A record that meets a data window of another shard is left out, per section.
+Later imports keep the committed records that still reproduce, in their committed order and at their offsets in
+`fde.bin` and `lsda.bin`, and append the new extracted ones by address. A new wave therefore adds shard lines and
+does not move published ones (the pre-push guard refuses mass line deletions).
+
+## Controls
+
+`register.py --self-test` rebuilds compiled records from the committed files. Then it requires each of these to be
+refused:
+- a flipped CFA program byte;
+- a flipped table byte;
+- a record bound to another function;
+- another node CIE;
+- the function's `.text` window gone;
+- that window one byte longer;
+- a type entry bound to the next DW.ref slot, when a committed table has type entries (none in wave 1).
+
+`hdr.py --self-test` runs the seven w2 controls on these entries.
+
+The uncorrupted records are accepted. `register.py --check` recomputes every committed record against the node. It
+also checks the shards, the pins and the absence of overlap with other shards. Two imports from the same extract
+snapshot, the first without committed records and the second over them, gave identical files
+([offline.log](offline.log)).
+
+## Reproduce
+
+```sh
+p=research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds
+python3 $p/extract.py --plan                 # work/unwind-data/w3-plan.tsv
+JOBS=8 python3 $p/extract.py --run --limit 6600
+JOBS=8 python3 $p/extract.py --variants --limit 25000
+python3 $p/register.py                       # import
+python3 $p/register.py --check
+python3 $p/register.py --self-test
+python3 $p/hdr.py && python3 $p/hdr.py --check && python3 $p/hdr.py --self-test
+python3 -m unittest tests.test_elf_layout_data_w3_unwind_rebuilds -v
+python3 tools/byte_window_overlaps.py
+(cd $p && sha256sum -c MANIFEST.sha256)
+```
+
+## Next
+
+After wave 2, 20,076 open functions (1,403,824 FDE bytes) are left in 4,231 packets, and 932 of those packets have
+crates. `extract.py --variants` builds the profiles that the rematch packets' `sweep.tsv` files list (codegen units N
+as `X@N`), then every planned crate with the rematch profile (`X@16`). Each new wave re-runs register.py and hdr.py
+after adding the wave to `hdr.py`'s `WAVES`. Open functions whose packet has no crate need the harness of the packet that the `.text` window
+reused, for example the source windows of RE-001-node115-exact-copy-registration. 

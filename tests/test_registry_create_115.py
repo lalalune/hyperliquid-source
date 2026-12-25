@@ -602,6 +602,19 @@ _prefix[7:15] = (0x2064616F6C20746F).to_bytes(8, "little")
 check("could-not-load message matches the stored immediates",
       MSG_COULD_NOT_LOAD.encode(), bytes(_prefix) + b"Statistics")
 
+# 0x6071a85 -> 0x60716d0 (0x60716fc..0x6071713): signed int32 shard_bits loop
+for _hw, _want_bits in ((0, 3), (1, 3), (8, 3), (9, 4), (16, 4),
+                        (17, 5), (32, 5), (33, 6), (64, 6),
+                        (0x40000000, 30), (0x80000000, 3), (0xFFFFFFFF, 3)):
+    _st = StatisticsImpl(hardware_concurrency=_hw)
+    check("shard_bits(%#x)" % _hw, (_st.shard_bits, _st.shard_count),
+          (_want_bits, 1 << _want_bits))
+try:
+    StatisticsImpl(hardware_concurrency=0x40000001)
+    check("shard_bits(0x40000001) non-terminating raises ValueError", False, True)
+except ValueError:
+    check("shard_bits(0x40000001) non-terminating raises ValueError", True, True)
+
 print("%d checks, %d failed" % (CHECKS, len(FAILED)))
 for line in FAILED:
     print("FAIL: " + line)

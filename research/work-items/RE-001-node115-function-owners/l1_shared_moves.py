@@ -65,6 +65,8 @@ def main():
     check_callers(blob, live)
     check_locations(blob, rd, live)
     check_fields(rd, owners, md, live)
+    check_verdicts(live)
+    check_instances(rd, live)
 
 
 def check_derived(blob, segs, rd, owners, md, live):
@@ -229,6 +231,58 @@ def check_fields(rd, owners, md, live):
         assert row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == 'exchange'
         assert FIELD_TYPE in w['label'] and 'Hyperliquidity' not in w['label']
     print('field moves', len(FIELD_MOVES), 'checked')
+
+
+VERDICT_MOVES = {0x2a8ccc0: 'node115-due-users-collect-2a8ccc0'}
+RESIDUAL = ROOT / 'research/work-items/RE-001-i3914-l1-shared-residual-ownership'
+
+
+def check_verdicts(live):
+    """2026-12-24: windows that the residual-ownership verdicts give to another component. The anchors themselves are
+    rechecked against the binary by that packet's verify.py; here the registry must agree with the verdict. 0x2a8ccc0
+    (the parallel collect of users the agent sweep keeps) is called from the exchange block start and its filter
+    closure queries clearinghouse and spot balances (seventh pass, grade callee-location)."""
+    with (HERE / 'moved-windows.tsv').open() as fh:
+        moved = {r['window_id']: r for r in csv.DictReader(fh, delimiter='	')}
+    with (RESIDUAL / 'verdicts.tsv').open() as fh:
+        verdicts = {int(r['start_va'], 16): r for r in csv.DictReader(fh, delimiter='	')}
+    for start, wid in sorted(VERDICT_MOVES.items()):
+        w, v, row = live[wid], verdicts[start], moved[wid]
+        print(f'{start:#x} {wid}: verdict {v["owner"]} ({v["grade"]}: {v["anchors"]}); moved {row["old_component"]} -> '
+              f'{row["new_component"]}; registry now {w["component"]}')
+        assert w['start'] == start and w['end'] == int(v['end_va'], 16)
+        assert row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == v['owner']
+    print('verdict moves', len(VERDICT_MOVES), 'checked')
+
+
+INSTANCE_MOVES = {0x368c5b0: 'node115-i3917-bridge-withdrawal-final-votes-368c5b0'}
+INSTANCE_SIBLINGS = ['node115-i3914-l1-shared-tracker-add-368eeb0', 'node115-i3914-l1-shared-tracker-add-368fa30',
+                     'node115-i3917-signature-trackers-368acd0', 'node115-i3917-signature-trackers-368b9d0',
+                     'node115-i3917-signature-trackers-368e2e0']
+TRACKER_LOCATION = ('l1/src/raw_signature_tracker.rs', 231)
+
+
+def check_instances(rd, live):
+    """2026-12-24: instances of the generic RawSignatureTracker add step go to l1-shared like their siblings. The owner
+    table proves each one by its own Location (raw_signature_tracker.rs:231); the five registered siblings (Raw signature tracker add) are l1-shared and proved there."""
+    import gzip
+    with (HERE / 'moved-windows.tsv').open() as fh:
+        moved = {r['window_id']: r for r in csv.DictReader(fh, delimiter='	')}
+    with gzip.open(HERE.parent / 'RE-001-node115-function-owners/owners.tsv.gz', 'rt') as fh:
+        owners = {int(r['start_va'], 16): r for r in csv.DictReader(fh, delimiter='	')}
+    loc = '%s:%d' % TRACKER_LOCATION
+    for wid in INSTANCE_SIBLINGS:
+        w = live[wid]
+        o = owners[w['start']]
+        assert w['component'] == 'l1-shared' and o['owner'] == 'component:l1-shared' and o['class'] == 'proved', wid
+        assert 'tracker add' in w['label'], wid
+    for start, wid in sorted(INSTANCE_MOVES.items()):
+        w, o, row = live[wid], owners[start], moved[wid]
+        print(f'{start:#x} {wid}: owner table {o["owner"]} {o["class"]} ({o["rule"]}: {o["evidence"]}); moved '
+              f'{row["old_component"]} -> {row["new_component"]}; registry now {w["component"]}')
+        assert o['owner'] == 'component:l1-shared' and o['class'] == 'proved' and o['evidence'] == loc
+        assert w['end'] - w['start'] == int(o['size']) and row['new_component'] == w['component'] == 'l1-shared'
+    print('instance moves', len(INSTANCE_MOVES), 'checked; siblings', len(INSTANCE_SIBLINGS), 'l1-shared')
 
 
 if __name__ == '__main__':

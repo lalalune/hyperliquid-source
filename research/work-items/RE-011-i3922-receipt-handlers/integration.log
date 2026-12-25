@@ -1,0 +1,134 @@
+RE-011 #3922 non-UI integration. Linux x86-64 hl-node #115
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base e10d0b93297546a78de53f4675311a8e9db5cca0 plus receipt, bloom and height changes.
+Offline, synthetic inputs. Lines selected from test output. Trailing spaces stripped.
+
+Base handlers.rs with new receipt and bloom tests, before the change
+test block_bloom_covers_only_its_own_receipts_in_both_transaction_views ... FAILED
+test position_and_both_rows_must_exist ... FAILED
+test block_receipts_take_the_block_locator_and_position ... FAILED
+
+Offline replay of receipt FDEs and traces
+test_coverage (__main__.ReceiptHandlers.test_coverage) ... ok
+test_manifest (__main__.ReceiptHandlers.test_manifest) ... ok
+test_offline_replay (__main__.ReceiptHandlers.test_offline_replay) ... ok
+test_vectors (__main__.ReceiptHandlers.test_vectors) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.503s
+
+OK
+
+Boat Linux integration, followed by SHA-256 of the changed Rust files and vector inputs
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
+cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml
+rpc OK
+cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test evm_blocks_and_rpc --test evm_block_seal
+view OK
+cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib http_server::
+http OK
+cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test evm_simulation_context --test evm_rpc_tx_index_0x_prefix --test evm_call_and_estimate_gas --test evm_rpc_batch_duplicate_keys --test evm_rpc_malformed_json --test s7_bridge_evm_rpc_integration
+call OK
+cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test e2e_node_runtime --test offline_server_and_state_api --test evm_blocks_and_rpc --test evm_rpc_earliest_tag --test evm_rpc_synchronized_ops_w2
+rpc-all OK
+DONE
+view25b-call.log
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.55s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+view25b-http.log
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 316 filtered out; finished in 0.18s
+view25b-rpc-all.log
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_restart ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+view25b-rpc.log
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test block_bloom_covers_only_its_own_receipts_in_both_transaction_views ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test position_and_both_rows_must_exist ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test block_receipts_take_the_block_locator_and_position ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test tags_use_live_state_even_when_the_archive_disagrees ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+view25b-view.log
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.19s
+test executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_restart ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+e2c4e6baf6b5afebe16627fabca406912940270fae52549ab034c82bb029d6a2  research/work-items/RE-011-i3922-receipt-handlers/vectors.jsonl
+7729c546a1018faceac238d9a6355a80dfb15f90821b9df89e53eb152ac21609  research/work-items/RE-011-i3922-shared-tip/vectors.jsonl
+e3c81337ceb1346530ccc0efb2f4a0d52207356d594200d0db9284004650e9bc  src/evm-rpc/src/handlers.rs
+8301483f38f178123dd48d514047c21cbbf670e1382ad27975d01c4d735ae694  src/evm-rpc/tests/handlers_and_routing.rs
+0b2313a440c9ffb5d5291295f56d18c70d3ac2ec8fc265efd42ba7da6e7878f2  src/evm-rpc/tests/receipt_block_read_115.rs
+fff43082246fdab275bb0e5d7d1b15b8eb57d3c75ef293783521612de5d56b3e  src/evm-rpc/tests/receipt_logs_115.rs
+c3285626e07c413a88f5459ef0fe58dd3277b0c245cca01c8210ce1a1dc2a8b9  src/evm-rpc/tests/shared_tip_115.rs
+560e7e056e240417823864eacc7b2438b551f591a652991ead2f048c47a8cafa  src/hl-node/tests/evm_blocks_and_rpc.rs

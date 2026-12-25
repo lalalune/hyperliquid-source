@@ -37,6 +37,7 @@ struct ReferenceOracle {
     ktm: Map<[u64; 2], [u64; 7]>,
     utl: Map<[u8; 20], Time>,
     roc: ReferenceOracleConfigs,
+    #[serde(skip_serializing_if = "Map::is_empty")]
     pxdg: Map<[u64; 2], ErrDurGuard>,
 }
 #[derive(Serialize)]
@@ -124,5 +125,85 @@ impl Serialize for Dynamic {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         keep(begin::<S> as *const ());
         begin(s, self.0, self.1)?.end()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn reference(pxdg: Map<[u64; 2], ErrDurGuard>) -> Ror {
+        Ror(ReferenceOracle {
+            ktm: Map::Small(Default::default()),
+            utl: Map::Small(Default::default()),
+            roc: ReferenceOracleConfigs {
+                d: [0; 3],
+                kto: Map::Small(Default::default()),
+            },
+            pxdg,
+        })
+    }
+
+    #[test]
+    fn reference_guard_count_and_payload() {
+        for tree in [false, true] {
+            let mut guards = if tree {
+                Map::Large(Default::default())
+            } else {
+                Map::Small(std::collections::VecDeque::with_capacity(4))
+            };
+            let mut empty = Vec::new();
+            for count in 0..=2 {
+                let row = reference(guards);
+                for named in [false, true] {
+                    let borrowed = if named {
+                        rmp_serde::to_vec_named(&row).unwrap()
+                    } else {
+                        rmp_serde::to_vec(&row).unwrap()
+                    };
+                    let mut sink = rmp_serde::Serializer::new(Vec::new());
+                    let owned = if named {
+                        let mut sink = sink.with_struct_map();
+                        row.serialize(&mut sink).unwrap();
+                        sink.into_inner()
+                    } else {
+                        row.serialize(&mut sink).unwrap();
+                        sink.into_inner()
+                    };
+                    assert_eq!(owned, borrowed);
+                    let header = if named { 0x83 } else { 0x93 };
+                    if count == 0 {
+                        assert_eq!(owned[0], header);
+                        assert!(!owned.windows(4).any(|w| w == b"pxdg"));
+                        empty.push(owned);
+                    } else {
+                        let mut expected = empty[named as usize].clone();
+                        expected[0] = header + 1;
+                        if named {
+                            expected.extend_from_slice(b"\xa4pxdg");
+                        }
+                        expected.extend(if named {
+                            rmp_serde::to_vec_named(&row.0.pxdg).unwrap()
+                        } else {
+                            rmp_serde::to_vec(&row.0.pxdg).unwrap()
+                        });
+                        assert_eq!(owned, expected);
+                    }
+                }
+                guards = row.0.pxdg;
+                let key = [count, 0];
+                let guard = ErrDurGuard {
+                    err_duration: 1.0,
+                    first_err_time: None,
+                    last_err_time: None,
+                };
+                match &mut guards {
+                    Map::Small(d) => d.push_back((key, guard)),
+                    Map::Large(m) => {
+                        m.insert(key, guard);
+                    }
+                }
+            }
+        }
     }
 }

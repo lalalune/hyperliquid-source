@@ -405,6 +405,7 @@ fn executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_r
         assert_eq!(rpc_b1_hashes["result"]["number"], "0x1");
         assert_eq!(rpc_b1_hashes["result"]["hash"], format_hex_32(&b1.hash));
         assert_eq!(rpc_b1_hashes["result"]["parentHash"], format_hex_32(&[0; 32]));
+        assert_eq!(rpc_b1_hashes["result"]["logsBloom"], format!("0x{}", "00".repeat(256)));
         assert_eq!(rpc_b1_hashes["result"]["timestamp"], format!("0x{:x}", 1_700_000_100u64));
         assert_eq!(rpc_b1_hashes["result"]["gasLimit"], format!("0x{:x}", 3_000_000u64));
         assert_eq!(rpc_b1_hashes["result"]["gasUsed"], format!("0x{:x}", out1.gas_used));
@@ -509,6 +510,12 @@ fn executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_r
             expected_bloom.iter().map(|b| format!("{b:02x}")).collect::<String>()
         );
         assert_eq!(rcpt_emit["result"]["logsBloom"], expected_bloom_hex);
+        // Only the first transaction committed logs. The reverted log must leave no bits.
+        let rpc_b2_full = post_rpc(
+            addr,
+            r#"{"jsonrpc":"2.0","id":35,"method":"eth_getBlockByNumber","params":["0x2",true]}"#,
+        );
+        assert_eq!(rpc_b2_full["result"]["logsBloom"], expected_bloom_hex);
 
         // Reverted tx receipt: status 0x0, empty logs, accurate per-tx gasUsed delta!
         let rcpt_rev = post_rpc(
@@ -618,6 +625,7 @@ fn executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_r
             alice_nonce,
             rpc_b1_hashes,
             rpc_b1_by_hash_full,
+            rpc_b2_full,
             b2_receipts_by_num,
             all_logs,
             fh,
@@ -656,6 +664,7 @@ fn executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_r
             post_rpc(addr, &format!(r#"{{"jsonrpc":"2.0","id":4,"method":"eth_getTransactionCount","params":["{}","latest"]}}"#, format_hex_20(&alice))),
             post_rpc(addr, r#"{"jsonrpc":"2.0","id":10,"method":"eth_getBlockByNumber","params":["0x1",false]}"#),
             post_rpc(addr, &format!(r#"{{"jsonrpc":"2.0","id":11,"method":"eth_getBlockByHash","params":["{}",true]}}"#, format_hex_32(&b1_hash))),
+            post_rpc(addr, r#"{"jsonrpc":"2.0","id":35,"method":"eth_getBlockByNumber","params":["0x2",true]}"#),
             post_rpc(addr, r#"{"jsonrpc":"2.0","id":23,"method":"eth_getBlockReceipts","params":["0x2"]}"#),
             post_rpc(addr, r#"{"jsonrpc":"2.0","id":30,"method":"eth_getLogs","params":[{"fromBlock":"0x1","toBlock":"0x3"}]}"#),
             post_rpc(addr, r#"{"jsonrpc":"2.0","id":31,"method":"eth_feeHistory","params":[3,"latest",[0,50,100]]}"#),

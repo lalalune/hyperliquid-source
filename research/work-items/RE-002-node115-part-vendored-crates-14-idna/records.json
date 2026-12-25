@@ -11,17 +11,8 @@
    "type": null,
    "source_offset": 0,
    "source_body_sha256": "894260ef4dbe3f0daaf6a807edc7cde291c51d2db8c3292bb0c4edf29fc56868",
-   "callee_sizes_equal": 31,
-   "callee_sizes_differ": [
-    {
-     "offset": 2881,
-     "symbol": "_ZN14icu_normalizer22Decomposition$LT$I$GT$24delegate_next_no_pending",
-     "compiled": [
-      650
-     ],
-     "target": 651
-    }
-   ],
+   "callee_sizes_equal": 32,
+   "callee_sizes_differ": [],
    "relocations": [
     {
      "offset": 162,
@@ -1491,7 +1482,7 @@
     ],
     [
      "symbol",
-     "_ZN4core3ptr190drop_in_place$LT$core..iter..adapters..map..Map$LT$icu_normalizer..Composition$LT$utf8_iter..basic..Utf8Chars$GT$$C$idna..uts46..Uts46..process_innermost..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$"
+     "_ZN4core3ptr183drop_in_place$LT$core..iter..adapters..map..Map$LT$icu_normalizer..Composition$LT$utf8_iter..Utf8Chars$GT$$C$idna..uts46..Uts46..process_innermost..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$"
     ],
     [
      "symbol",
@@ -1499,7 +1490,7 @@
     ],
     [
      "symbol",
-     "_ZN4core3ptr190drop_in_place$LT$core..iter..adapters..map..Map$LT$icu_normalizer..Composition$LT$utf8_iter..basic..Utf8Chars$GT$$C$idna..uts46..Uts46..process_innermost..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$"
+     "_ZN4core3ptr183drop_in_place$LT$core..iter..adapters..map..Map$LT$icu_normalizer..Composition$LT$utf8_iter..Utf8Chars$GT$$C$idna..uts46..Uts46..process_innermost..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$"
     ],
     [
      "symbol",
@@ -1864,7 +1855,7 @@
     ],
     [
      "symbol",
-     "_ZN4core3ptr190drop_in_place$LT$core..iter..adapters..map..Map$LT$icu_normalizer..Composition$LT$utf8_iter..basic..Utf8Chars$GT$$C$idna..uts46..Uts46..process_innermost..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$"
+     "_ZN4core3ptr183drop_in_place$LT$core..iter..adapters..map..Map$LT$icu_normalizer..Composition$LT$utf8_iter..Utf8Chars$GT$$C$idna..uts46..Uts46..process_innermost..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$"
     ],
     [
      "symbol",
@@ -2022,6 +2013,91 @@
     [
      "symbol",
      "_ZN14icu_normalizer22Decomposition$LT$I$GT$31attach_supplementary_trie_value"
+    ],
+    [
+     "symbol",
+     "_ZN15icu_collections13codepointtrie6cptrie22CodePointTrie$LT$T$GT$11small_index"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+    ]
+   ]
+  },
+  {
+   "start": 48924240,
+   "end": 48924891,
+   "symbol": "_ZN14icu_normalizer22Decomposition$LT$I$GT$24delegate_next_no_pending",
+   "build": "idna",
+   "type": null,
+   "source_offset": 14886,
+   "source_body_sha256": "f16d7caf69426f6e3bdf35bfcfa3559d31b66c912f8572d31967df28a9a399cd",
+   "callee_sizes_equal": 1,
+   "callee_sizes_differ": [],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 31,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 265,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 355,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 501,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 641,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 647,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "refers": [
+    [
+     "symbol",
+     "_ZN9utf8_iter9Utf8Chars13next_fallback"
+    ],
+    [
+     "symbol",
+     "_ZN14icu_normalizer22Decomposition$LT$I$GT$31attach_supplementary_trie_value"
+    ],
+    [
+     "symbol",
+     "_ZN9utf8_iter9UTF8_DATA"
+    ],
+    [
+     "symbol",
+     "_ZN9utf8_iter9UTF8_DATA"
     ],
     [
      "symbol",

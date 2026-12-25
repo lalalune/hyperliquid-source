@@ -1,4 +1,4 @@
-"""RE-004 (#3908): assets-p02 rebuilds: one match, two same-extent near misses, six extent mismatches."""
+"""RE-004 (#3908): assets-p02 rebuilds: one match, two same-extent near misses, eight extent mismatches."""
 import hashlib
 import importlib.util
 import io
@@ -31,13 +31,13 @@ class P02vExtentMismatch(unittest.TestCase):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(load().verify(), 0)
-        self.assertIn('functions 9, 6 extent-mismatch, 2 same-extent unmatched, 1 matched, checks passed: True', buf.getvalue())
+        self.assertIn('functions 11, 8 extent-mismatch, 2 same-extent unmatched, 1 matched, checks passed: True', buf.getvalue())
 
     def test_registry_matches_records(self):
         records = json.loads((PACKET / 'records.json').read_text())['records']
         shard = json.loads((ROOT / 'research/byte-windows/assets-p02.json').read_text())['windows']
         mine = dict((w['start'], w) for w in shard if w['id'].startswith('node115-fp-i3908-p02v-'))
-        self.assertEqual(len(mine), 9)
+        self.assertEqual(len(mine), 11)
         pins = json.loads((ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
         for n in ('records.json', 'bodies.bin'):
             self.assertEqual(pins[REL + '/' + n], hashlib.sha256((PACKET / n).read_bytes()).hexdigest())

@@ -1,0 +1,82 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e0bb9cdbad7180ed974917b4eaa85d9ff9d314f246587191a353f16007de08e5  research/work-items/RE-016-node115-raw-response-translation/exponent-peer-differential/probe.rs
+replayed exponent-diagnostics byte-for-byte
+indexed FDE 0x16ffcf0 0x1700032 728b6d27a0b2a79856a86ea394e6ffdbd2d471bda30c822a0fc0fa1f4be00cf2
+0x16ffd34 e8e7060000 call 0x1700420
+0x16ffe81 e89a050000 call 0x1700420
+indexed FDE 0x5c52460 0x5c525b3 72148a651f5a7c11e5924a8ca33c63ee01e79581ce5e968e9cb8d4c605a8658f
+0x5c524b5 e836f1ffff call 0x5c515f0
+indexed FDE 0x5c525c0 0x5c52667 0d3d2cd3f4ba11b12afff36c4b274a5495911262334e50bcadbb47ec8351189b
+0x5c525c0 53 push rbx
+0x5c525c1 4883ec20 sub rsp, 0x20
+0x5c525c5 4889f8 mov rax, rdi
+0x5c525c8 4180f001 xor r8b, 1
+0x5c525cc 4108c8 or r8b, cl
+0x5c525cf 4180f801 cmp r8b, 1
+0x5c525d3 755e jne 0x5c52633
+0x5c525d5 488b4e20 mov rcx, qword ptr [rsi + 0x20]
+0x5c525d9 488b7e28 mov rdi, qword ptr [rsi + 0x28]
+0x5c525dd 4839cf cmp rdi, rcx
+0x5c525e0 7332 jae 0x5c52614
+0x5c52633 48c74424080e000000 mov qword ptr [rsp + 8], 0xe
+0x5c5263c 488d4c2408 lea rcx, [rsp + 8]
+0x5c52641 4889f7 mov rdi, rsi
+0x5c52644 4889ce mov rsi, rcx
+0x5c52647 4889c3 mov rbx, rax
+0x5c5264a e821000000 call 0x5c52670
+0x5c5264f 4889c1 mov rcx, rax
+0x5c52652 4889d8 mov rax, rbx
+0x5c52655 48894b08 mov qword ptr [rbx + 8], rcx
+0x5c52659 b901000000 mov ecx, 1
+0x5c5265e 488908 mov qword ptr [rax], rcx
+indexed FDE 0x17480e0 0x174bd5e c7493b4712d3cb0a1c0e5ed05e5ee62f1cd8e8fe2743c21de4d9f45f354977a6
+0x174ab57 e87460fbff call 0x1700bd0
+0x174ab5c 488b842470010000 mov rax, qword ptr [rsp + 0x170]
+0x174ab64 498d4c2401 lea rcx, [r12 + 1]
+0x174ab69 4839c8 cmp rax, rcx
+0x174ab6c 0f850f020000 jne 0x174ad81
+0x174acd1 c684247003000002 mov byte ptr [rsp + 0x370], 2
+0x174acd9 488d7c2468 lea rdi, [rsp + 0x68]
+0x174acde 488db42470030000 lea rsi, [rsp + 0x370]
+0x174ace6 31d2 xor edx, edx
+0x174ace8 e8c31a0000 call 0x174c7b0
+0x174aced 48c744245002000000 mov qword ptr [rsp + 0x50], 2
+0x174acf6 48c744245800000000 mov qword ptr [rsp + 0x58], 0
+0x174acff 0f10442460 movups xmm0, xmmword ptr [rsp + 0x60]
+0x174ad04 0f104c2470 movups xmm1, xmmword ptr [rsp + 0x70]
+0x174ad09 0f29842440030000 movaps xmmword ptr [rsp + 0x340], xmm0
+0x174ad11 0f298c2450030000 movaps xmmword ptr [rsp + 0x350], xmm1
+0x174ad19 48b8070000000083ffff movabs rax, 0xffff830000000007
+0x170043c 48894628 mov qword ptr [rsi + 0x28], rax
+0x170046a 4c894e28 mov qword ptr [rsi + 0x28], r9
+0x1700474 0f8392010000 jae 0x170060c
+0x1700487 4c897628 mov qword ptr [rsi + 0x28], r14
+0x1700493 0f83de010000 jae 0x1700677
+0x17004c0 48894628 mov qword ptr [rsi + 0x28], rax
+0x17004de 0f8772010000 ja 0x1700656
+0x17005e2 7451 je 0x1700635
+00000000064e1348  0000000000000008 R_X86_64_RELATIVE                         5c525c0
+0x5c5160c 48894628 mov qword ptr [rsi + 0x28], rax
+0x5c5163a 4c894e28 mov qword ptr [rsi + 0x28], r9
+0x5c51644 0f8392010000 jae 0x5c517dc
+0x5c51657 4c897628 mov qword ptr [rsi + 0x28], r14
+0x5c51663 0f83de010000 jae 0x5c51847
+0x5c51690 48894628 mov qword ptr [rsi + 0x28], rax
+0x5c516ae 0f8772010000 ja 0x5c51826
+0x5c517b2 7451 je 0x5c51805
+00000000064e1348  0000000000000008 R_X86_64_RELATIVE                         5c525c0
+tag 2 category 7 code -32000 no data 496e76616c6964207472616e73616374696f6e20726573706f6e73652e
+a323ff47e9cfd8590a7ed263a320d039e56f520ca7fbce5f1ca1bd9b429814a5  Cargo.lock
+Cargo.lock: OK
+debug
+2 Counts { eof: 12, invalid: 1432, range: 48, valid: 60, peek_differences: 1480, lag_differences: 1492 }
+-2.5 Counts { eof: 12, invalid: 1432, range: 48, valid: 60, peek_differences: 1480, lag_differences: 1492 }
+18446744073709551616 Counts { eof: 12, invalid: 1432, range: 56, valid: 52, peek_differences: 1488, lag_differences: 1500 }
+9.9999999999999999999999999 Counts { eof: 12, invalid: 1432, range: 48, valid: 60, peek_differences: 1480, lag_differences: 1492 }
+release
+2 Counts { eof: 12, invalid: 1432, range: 48, valid: 60, peek_differences: 1480, lag_differences: 1492 }
+-2.5 Counts { eof: 12, invalid: 1432, range: 48, valid: 60, peek_differences: 1480, lag_differences: 1492 }
+18446744073709551616 Counts { eof: 12, invalid: 1432, range: 56, valid: 52, peek_differences: 1488, lag_differences: 1500 }
+9.9999999999999999999999999 Counts { eof: 12, invalid: 1432, range: 48, valid: 60, peek_differences: 1480, lag_differences: 1492 }

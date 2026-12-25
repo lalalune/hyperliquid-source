@@ -1,0 +1,29 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+node115-noop-permutation-adapter ../../node115-sponge-permutation/lib.rs
+FDE cb4a78 1536a90..1536f6f bytes=1247 ins=210 sha256=ac047dc176fdd876c26af3e448e1b391be9e71e9a922c906fba6ac51c5ff1c89
+FDE 117cb50 2af8be0..2af9c09 bytes=4137 ins=727 sha256=f934e72e86a9044763bded66ebe7cbc9bc3adc3a1a53830f4c5bab0d805a5ceb
+FDE 11efb48 36abb10..36ac1f4 bytes=1764 ins=333 sha256=fcbe429d08be91f51d924e54a5187d8b33223183f32c8b3d57e86208204a9364
+FDE e01658 36ac200..36ac41c bytes=540 ins=106 sha256=3eb276a9b595a879895e2905147d651e07b94e1f6703c18c69121baebf0253df
+external 0x38f6454 jmp 0x38f6c90
+external 0x38f64a5 jmp 0x38f6c90
+external 0x38f6511 jmp 0x38fcfe0
+external 0x38f661f jmp 0x38fcfe0
+FDE 122284c 38f6320..38f666a bytes=842 ins=235 sha256=05f6180fe72c13ceec36e9381d389413144ec56534f8f81a6795251c1320675c
+FDE fe5558 5cda380..5cda902 bytes=1410 ins=354 sha256=15d45b717ea70b1633e3d7972ca6a4dcc1240cc9e0518cfbfcbff4efc11838e8
+FDE fe55a4 5cda910..5cdad3a bytes=1066 ins=269 sha256=e24dbc47639c217bb45897e746eb069fe9e323e4098cd53fda92d4b95afb390f
+FDE fe55f0 5cdad40..5cdb03d bytes=765 ins=171 sha256=94b1e9200106a1fc11ecd749e7eb693d22687fe87059406140f79c6bfdd53596
+listener 0x64e7518 -> 0x36ac200
+36ac352/36abc6b ff15f03de302/ff15d744e302 diff=[2, 3] slot=64e0148
+36ac36b/36abc84 ff159731e302/ff157e38e302 diff=[2, 3] slot=64df508
+36ac37c/36abc9a ff15ce3de302/ff15b044e302 diff=[2, 3] slot=64e0150
+36ac3aa/36abcd5 ff152847e302/ff15fd4de302 diff=[2, 3] slot=64e0ad8
+update/full and finalize/pad -> 0x64ecb70 0x5cda380
+node115-vendor-5cda380 registered equal/total 1410 1410
+node115-ovf-vendor-5cda910 registered equal/total 1066 1066
+node115-ovf-vendor-5cdad40 registered equal/total 765 765
+rejected minimum 0x36ac211 cmp rdx, 0x87 cmp rdx, 0x86
+rejected prefix 0x36ac224 lea r14, [rdx - 0x42] lea r14, [rdx - 0x41]
+rejected second-half 0x36ac279 mov rax, qword ptr [r15 + r12 - 0x22] mov rax, qword ptr [r15 + r12 - 0x21]
+rejected digest-length 0x36ac374 mov edx, 0x21 mov edx, 0x20
+rejected result-offset 0x36ac3f3 mov word ptr [rbx + 0x15], cx mov word ptr [rbx + 0x14], cx
+PASS

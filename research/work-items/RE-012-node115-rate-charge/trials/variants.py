@@ -59,6 +59,16 @@ VARIANTS = [
     ('charge internal: three direct callers passing (end - start + 1, 10000), (1, 1000), (1, 1)', [(MAIN, CALLERS)]),
 ]
 
+NODE_FORM = '        // The node keeps both the plain sum and the saturated value and selects on the\n        // overflow flag (cmovb then cmovae at 0x59db4d1). A bare saturating_add folds to\n        // one cmovb. `if sum < row.amount` in place of the flag gives the same instructions.\n        let (sum, overflow) = row.amount.overflowing_add(amount);\n        let saturated = row.amount.saturating_add(amount);\n        row.amount = if overflow { saturated } else { sum };\n'
+PLAIN = "        row.amount = row.amount.saturating_add(amount);\n"
+
+
+def plain(text):
+    """The probe with the earlier one-line saturating_add, as these trials used."""
+    assert text.count(NODE_FORM) == 1
+    return text.replace(NODE_FORM, PLAIN)
+
+
 def main():
     out = os.path.realpath(sys.argv[1])
     work = os.path.join(out, 'x', 'y', 'rc')
@@ -68,7 +78,7 @@ def main():
     if not os.path.lexists(link):
         os.symlink(os.path.join(REPO, 'src'), link)
     src = os.path.join(work, 'src', 'main.rs')
-    orig = open(src).read()
+    orig = plain(open(src).read())
     cmp = open(os.path.join(work, 'compare.py')).read().replace("'RateBuckets6charge' in n", "'6charge17h' in n")
     open(os.path.join(work, 'compare.py'), 'w').write(cmp)
     for name, edits in VARIANTS:

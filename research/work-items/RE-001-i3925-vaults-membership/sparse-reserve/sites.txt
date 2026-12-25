@@ -1,0 +1,14 @@
+00000000064e6320  0000000000000008 R_X86_64_RELATIVE                         3edb5d0
+ 3ec8400:	ff 15 1a df 61 02    	call   QWORD PTR [rip+0x261df1a]        # 64e6320 <__register_atfork@plt+0xf4790>
+0x3edb5d0	0x3edbd71	1953	.text	0x1270d10	0x103d604	0x30f8a0	71138
+ 3edb623:	76 1d                	jbe    3edb642 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e6cdee>
+ 3edb642:	49 bc fe ff ff ff ff ff ff 1f 	movabs r12,0x1ffffffffffffffe
+ 3edb724:	66 0f 64 0c 3e       	pcmpgtb xmm1,XMMWORD PTR [rsi+rdi*1]
+ 3edb782:	ff 15 e0 3d 60 02    	call   QWORD PTR [rip+0x2603de0]        # 64df568 <__register_atfork@plt+0xed9d8>
+ 3edb7d1:	48 c1 ea 39          	shr    rdx,0x39
+ 3edb847:	49 8b 54 07 78       	mov    rdx,QWORD PTR [r15+rax*1+0x78]
+ 3edb8cc:	48 83 f9 10          	cmp    rcx,0x10
+ 3edb900:	48 c1 ea 39          	shr    rdx,0x39
+ 3edb924:	49 89 4c f5 00       	mov    QWORD PTR [r13+rsi*8+0x0],rcx
+ 3edb977:	4a 89 44 dd 00       	mov    QWORD PTR [rbp+r11*8+0x0],rax
+ 3edb9ba:	48 89 4b 10          	mov    QWORD PTR [rbx+0x10],rcx

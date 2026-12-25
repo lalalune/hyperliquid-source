@@ -131,6 +131,7 @@ EMBEDDED_ALIGNED_OFF = 0x810       # of the sub-object (arena+0x870)
 SMALL_INIT = 0x605E810
 HUGE_ALIGN = 0x605CFA0
 ARENA_STAT_GETTER = 0x5F04DA0      # slot 4: returns *(arena+0x870)
+COUNTER_ADD = 0x605E830            # header+0x08 += size, when armed
 
 # Vtable slot tables (offsets from the vtable address; values from
 # the RELATIVE records in relocations.txt).
@@ -376,12 +377,26 @@ def round_up_to(value, unit):
     return ((value - 1) // unit + 1) * unit
 
 
+def counter_add(mem, header, size):
+    """0x605e830: the +0x80 header's conditional add. The head is
+    *(header); when *(head) and *(head+0x20) are both zero nothing
+    is written, else header+0x08 += size (lock add %rsi,0x8(%rdi)).
+    The tail jump to 0x606a0c0 with the head is by contract only
+    and has no effect here."""
+    head = mem.read_qword(header)
+    if mem.read_qword(head) == 0 and mem.read_qword(head + 0x20) == 0:
+        return
+    mem.write_qword(header + 0x08, mem.read_qword(header + 0x08) + size)
+
+
 def arena_subinit(mem, sub, rsi, rdx, rcx):
     """0x605dd90: install the embedded Arena vtable at +0x60 and
     build the two block pairs plus the stat fields. `sub` is
     arena+0x60; rsi is the block-size input, rdx is &owner+0x80
     (kept at +0x948 of the arena), rcx is the rounding unit for
-    +0x938. Returns the sub-object address."""
+    +0x938. A non-null rdx is then charged 0x800 through
+    0x605e830 (0x605df80..0x605df8d). Returns the sub-object
+    address."""
     mem.write_qword(sub, EMBEDDED_ARENA_VTABLE)
     aligned = huge_align(rsi)
     mem.write_qword(sub + EMBEDDED_ALIGNED_OFF, aligned)
@@ -427,6 +442,8 @@ def arena_subinit(mem, sub, rsi, rdx, rcx):
     mem.write_qword(sub + 0x8D8, rounded)
     mem.write_qword(sub + 0x8E0, ARENA_STAT_VALUE)
     mem.write_qword(sub + 0x8E8, rdx)
+    if rdx & 0xFFFFFFFFFFFFFFFF != 0:
+        counter_add(mem, rdx, ARENA_STAT_VALUE)
     return sub
 
 
@@ -447,12 +464,25 @@ def build_holder(mem, holder, a):
     """0x6064440 (re-shipped from PR #3272): install the
     SkipListFactory vtable, zero the record vector triple, store
     `a` at +0x20 and register the single record
-    {"SkipListFactoryOptions", a, 0x6505c40}. The record key is a
-    22-char heap string; the vector triple holds one record, so
-    begin/end/cap are (rec, rec + 0x30, rec + 0x30)."""
+    {"SkipListFactoryOptions", &holder+0x20, 0x6505c40} (rdx = lea
+    0x20(%rbx) at 0x60644ca, rcx at 0x60644e9). The record key is
+    a 22-char heap string {ptr, len, cap}; the vector triple holds
+    one record, so begin/end/cap are (rec, rec + 0x30, rec + 0x30)."""
     mem.write_qword(holder, SKIPLIST_FACTORY_VTABLE)
     mem.write_qword(holder + 0x20, a)
     rec = mem.alloc(0x30)
+    # The append 0x6099ce0 (empty vector -> grow path 0x6099790)
+    # copies the key into its own heap buffer (22 > 15, not SSO): +0x00 = buffer, +0x08 = length,
+    # +0x10 = capacity.
+    key = HOLDER_RECORD_KEY.encode("ascii")
+    key_buf = mem.alloc(len(key) + 1)
+    for i, byte in enumerate(key + b"\0"):
+        mem.write_byte(key_buf + i, byte)
+    mem.write_qword(rec, key_buf)
+    mem.write_qword(rec + 0x08, len(key))
+    mem.write_qword(rec + 0x10, len(key))
+    mem.write_qword(rec + 0x20, holder + 0x20)
+    mem.write_qword(rec + 0x28, HOLDER_RECORD_B)
     mem.write_qword(holder + 0x08, rec)
     mem.write_qword(holder + 0x10, rec + 0x30)
     mem.write_qword(holder + 0x18, rec + 0x30)
@@ -461,8 +491,10 @@ def build_holder(mem, holder, a):
 
 def destroy_holder(mem, holder):
     """The owner-window teardown: reset the holder vptr to the
-    Configurable vtable, free the heap key (len+1 bytes) and free
-    the record-vector buffer when non-null. Returns the list of
+    Configurable vtable, free each record's heap key (the pointer
+    stored at record+0x00, capacity+1 bytes; an inline key at
+    record+0x10 is skipped) and free the record-vector buffer
+    when non-null. Returns the list of
     (address, size) frees, in order."""
     frees = []
     mem.write_qword(holder, TEARDOWN_VTABLE)
@@ -471,8 +503,13 @@ def destroy_holder(mem, holder):
     cap = mem.read_qword(holder + 0x18)
     rec = begin
     while rec != end:
-        # A 22-char key is heap-allocated (SSO holds at most 15).
-        frees.append((rec, len(HOLDER_RECORD_KEY) + 1))
+        # 0x5f10560 mov (%r15),%rdi; 0x5f10563..0x5f1056a skip the
+        # free when the pointer is the inline buffer record+0x10;
+        # 0x5f10570..0x5f1057c free it with *(record+0x10) + 1.
+        key_ptr = mem.read_qword(rec)
+        if key_ptr != rec + 0x10:
+            size = (mem.read_qword(rec + 0x10) + 1) & 0xFFFFFFFFFFFFFFFF
+            frees.append((key_ptr, size))
         rec += 0x30
     if begin != 0:
         frees.append((begin, cap - begin))

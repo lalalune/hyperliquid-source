@@ -102,7 +102,8 @@ check(s.name() == "BasicStatistics", "Name is BasicStatistics")
 check(s.nickname() == "", "NickName is empty")
 check(s.get_id() == "BasicStatistics", "GetId is the Name")
 check(s.is_instance_of("BasicStatistics"), "IsInstanceOf(Name)")
-check(s.is_instance_of(""), "IsInstanceOf(NickName)")
+check(not s.is_instance_of(""),
+      "IsInstanceOf(empty) is 0 (0x5d2e774 cmpq $0,0x8(%rsi); je 0x5d2e810)")
 check(not s.is_instance_of("Statistics"), "IsInstanceOf(other)")
 check(not s.is_instance_of("BasicStatisticsX"),
       "IsInstanceOf(wrong length)")

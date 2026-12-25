@@ -20,8 +20,8 @@ def build_delta(records, bodies_sha, census_sha):
     row, = records
     assert row['comparison']['relocation_qualified'] and (row['start'], row['end']) == (DROP, DROP+83)
     code, evidence = [str(PACKET/name) for name in ('bodies.bin', 'census.json')]
-    window = dict(id=WINDOW_PREFIX+'1c5cfb0', component='foundation', dependency='rust-alloc',
-                  label='alloc DedupSortedIter drop for unit key and 272-byte vote state (0x1c5cfb0)',
+    window = dict(id=WINDOW_PREFIX+'1c5cfb0', component='foundation', dependency='rust-core',
+                  label='core drop_in_place glue for alloc DedupSortedIter, unit key and 272-byte vote state (0x1c5cfb0)',
                   target='node115', start=DROP, end=DROP+83, target_body_sha256=row['target_body_sha256'],
                   evidence=evidence, source_kind='rustc 1.95.0 sysroot-crate rebuild',
                   source=dict(path=code, encoding='binary', offset=0, length=83, body_sha256=bodies_sha),

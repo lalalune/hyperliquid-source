@@ -234,12 +234,15 @@ def build_key(part1, part2, keypart, typ, width):
     """Mirror the key build in 0x5f0e890: varint(L1+8) +
     part1 + trailer + varint(L2) + part2 + width zero bytes.
     The trailer is (keypart << 8 | type) as 8 little-endian
-    bytes; the tail is where the resolve step stores."""
+    bytes; the tail is where the resolve step stores. The
+    shift is shl $0x8,%rax (0x5f0e9f6), so the key-part's top
+    byte is discarded."""
     length1 = len(part1) + 8
     out = bytearray()
     out += encode_varint32(length1)
     out += part1
-    out += ((keypart << 8) | (typ & 0xFF)).to_bytes(8, "little")
+    out += (((keypart << 8) & MASK64) | (typ & 0xFF)).to_bytes(
+        8, "little")
     out += encode_varint32(len(part2))
     out += part2
     out += bytes(width)
@@ -434,6 +437,15 @@ def get_buffer(product, size):
     return out[0]
 
 
+def _call_slot38(slots, keybuf):
+    """The ungated call *0x38(%rax) at 0x5f0eb07. There is no
+    canonical compare on this slot; "canonical" marks a product
+    whose slot body is not supplied."""
+    if slots[0x38] != "canonical":
+        slots[0x38](keybuf)
+    return ("ok", 0x38)
+
+
 def dispatch_commit(product, context, keybuf, map_value=None):
     """Mirror the product slot dispatch. `product` maps slot
     offsets to 'canonical' or a callable returning a bool
@@ -443,11 +455,12 @@ def dispatch_commit(product, context, keybuf, map_value=None):
     on the map path; a false result builds the TryAgain
     status. The context pointer being null selects the
     slot-0x40 arm; otherwise slots 0x30, then 0x28, then
-    0x38 are tried in order."""
+    0x38 are tried in order. Both arms share the slot-0x38
+    call at 0x5f0eb07, whose result is not tested."""
     slots = product["slots"]
     if _is_null_pointer(context):
         if slots[0x40] == "canonical":
-            return ("ok", 0x38)
+            return _call_slot38(slots, keybuf)
         result = slots[0x40](keybuf)
         return ("ok" if result else "try_again", 0x40)
     if slots[0x30] != "canonical":
@@ -456,7 +469,7 @@ def dispatch_commit(product, context, keybuf, map_value=None):
     if slots[0x28] != "canonical":
         slots[0x28](keybuf, context)
         return ("ok", 0x28)
-    return ("ok", 0x38)
+    return _call_slot38(slots, keybuf)
 
 
 def dispatch_flag0_direct(product, keybuf):
@@ -566,10 +579,13 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     # Validate, only when a protection object is present.
     # The validated length is total - width (0x5f0ea61):
     # the width-byte tail holding the resolved value is
-    # not part of the ProtectionInfo record.
+    # not part of the ProtectionInfo record. The minimum key
+    # length comes from *(*(owner+0x10)+0x28) (0x5f09b77,
+    # 0x5f09b7d), the same qword 0x5f0ea9e..0x5f0eaa6 subtracts
+    # for pair2 below: one field, "cap_offset".
     if protection is not None:
         ok, message = validate_key(
-            bytes(keybuf[:total - width]), owner.get("capacity", 0),
+            bytes(keybuf[:total - width]), owner.get("cap_offset", 0),
             protection, hash64)
         if not ok:
             events.append("validate_fail")

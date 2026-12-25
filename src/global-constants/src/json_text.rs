@@ -257,12 +257,24 @@ impl<'a> JsonParser<'a> {
                     }
                 }
                 0x00..=0x1F => return Err(StaticConfigParseError::InvalidJsonValue),
+                _ if b.is_ascii() => out.push(b as char),
                 _ => {
-                    // Decode full UTF-8 char starting at `self.pos - 1`.
+                    // Decode the full UTF-8 char starting at `self.pos - 1`,
+                    // validating only that char's bytes. Validating the whole
+                    // remaining suffix here (as this used to) re-scans the rest
+                    // of the document for every character, so a long key or a
+                    // document with many fields parses in quadratic time;
+                    // serde_json and `skip_string` below are both linear.
                     let start = self.pos - 1;
-                    let rest = std::str::from_utf8(&self.bytes[start..])
+                    let width = match b {
+                        0xC0..=0xDF => 2,
+                        0xE0..=0xEF => 3,
+                        _ => 4,
+                    };
+                    let end = (start + width).min(self.bytes.len());
+                    let text = std::str::from_utf8(&self.bytes[start..end])
                         .map_err(|_| StaticConfigParseError::InvalidJsonValue)?;
-                    let ch = rest
+                    let ch = text
                         .chars()
                         .next()
                         .ok_or(StaticConfigParseError::InvalidJsonValue)?;
@@ -460,5 +472,35 @@ mod tests {
         }
         let unclosed = format!("{{\"aws_name\":\"Ec\",\"x\":{}1}}", "[".repeat(500));
         assert!(parse_static_config_json(&unclosed, || AwsName::Ec).is_err());
+    }
+
+    #[test]
+    fn long_and_multibyte_strings_parse_char_by_char() {
+        // `parse_string` used to validate the whole remaining suffix for
+        // every character, making long keys (and many-field documents)
+        // quadratic. It now examines each character once; results must be
+        // unchanged for long ASCII, multibyte, and mixed strings.
+        let long_key = "k".repeat(100_000);
+        let doc = format!("{{\"{long_key}\":1,\"aws_name\":\"Ec\"}}");
+        assert_eq!(parse_static_config_json(&doc, || AwsName::Ea), Ok(AwsName::Ec));
+
+        let mut many = String::from("{");
+        for i in 0..5_000 {
+            many.push_str(&format!("\"k{i}\":1,"));
+        }
+        many.push_str("\"aws_name\":\"Ec\"}");
+        assert_eq!(parse_static_config_json(&many, || AwsName::Ea), Ok(AwsName::Ec));
+
+        // Multibyte keys are unknown fields; a multibyte aws_name value is
+        // still an unknown variant, and escaped keys still decode.
+        let doc = "{\"caf\\u00e9\":1,\"\\u0061ws_name\":\"Ec\"}";
+        assert_eq!(parse_static_config_json(doc, || AwsName::Ea), Ok(AwsName::Ec));
+        let doc = "{\"aws_name\":\"caf\u{e9}\u{1f600}\"}";
+        assert_eq!(
+            parse_static_config_json(doc, || AwsName::Ea),
+            Err(StaticConfigParseError::UnknownVariant)
+        );
+        let doc = "{\"caf\u{e9}\u{1f600}\":1,\"aws_name\":\"Ec\"}";
+        assert_eq!(parse_static_config_json(doc, || AwsName::Ea), Ok(AwsName::Ec));
     }
 }

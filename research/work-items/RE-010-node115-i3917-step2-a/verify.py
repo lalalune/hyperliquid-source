@@ -24,7 +24,15 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TRACK, LEAF, RESERVE = 0x4d33d30, 0x4d22a10, 0x5963a10
 MD = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 MD.detail = True
-RUST = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3']
+def remap_std():
+    """Keep std paths at /rustc/COMMIT/ (as in 115) when the toolchain has rust-src installed."""
+    sysroot = subprocess.check_output(['rustc', '+1.95.0', '--print', 'sysroot'], text=True).strip()
+    info = subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True)
+    commit = next(line.split()[1] for line in info.splitlines() if line.startswith('commit-hash:'))
+    return '--remap-path-prefix=%s/lib/rustlib/src/rust=/rustc/%s' % (sysroot, commit)
+
+
+RUST = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3', remap_std()]
 
 
 def sha(b):

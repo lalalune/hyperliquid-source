@@ -239,6 +239,41 @@ def main():
     respell(src, "link")
     check(clone_tree(src).tag == 7, "respelled unread link stays unread")
 
+    # Deep well-formed chains clone/count/tag iteratively: a
+    # 5000-level child chain and a 5000-node sibling chain are
+    # past the default recursion limit, where the recursive
+    # walkers died with RecursionError instead of answering.
+    depth = 5000
+    deep = TreeNode(0)
+    cursor = deep
+    for tag in range(1, depth):
+        cursor.child = TreeNode(tag)
+        cursor = cursor.child
+    cloned = clone_tree(deep)
+    walked = 0
+    cursor = cloned
+    while cursor is not None:
+        check(cursor.tag == walked, "deep clone tag in order")
+        if cursor.child is not None:
+            check(cursor.child.link is cursor,
+                  "deep clone child link is the new parent")
+        walked += 1
+        cursor = cursor.child
+    check(walked == depth, "deep child chain clones whole")
+    check(node_count(deep) == depth, "deep child chain counts")
+    check(preorder_tags(deep) == list(range(depth)),
+          "deep child chain tags in pre-order")
+    wide = TreeNode(0)
+    cursor = wide
+    for tag in range(1, depth):
+        cursor.next = TreeNode(tag)
+        cursor = cursor.next
+    check(node_count(wide) == depth, "deep sibling chain counts")
+    check(preorder_tags(wide) == list(range(depth)),
+          "deep sibling chain tags in pre-order")
+    check(node_count(clone_tree(wide)) == depth,
+          "deep sibling chain clones whole")
+
     print("%d checks pass" % CHECKS[0])
 
 
