@@ -51,15 +51,15 @@ class Group2ShiftTest(unittest.TestCase):
             # rcr eax, cl (cl=1) with CF=1: 0 -> 0x80000000, CF=0
             m, row = run(mod, [0xD3, 0xD8], rax=0, rcx=1, cf=True)
             self.assertEqual((row.op, m.regs[mod.RAX], m.cf), ("rcr", 0x80000000, False))
-            # rcl eax, 33 == rotate by 33 % 33 == identity incl. CF
+            # rcl eax, 33: the count is masked to 5 bits, so this rotates by 1
             m, _ = run(mod, [0xC1, 0xD0, 33], rax=0x12345678, cf=True)
-            self.assertEqual((m.regs[mod.RAX], m.cf), (0x12345678, True))
+            self.assertEqual((m.regs[mod.RAX], m.cf), (0x2468ACF1, False))
 
     def test_sal_alias_and_d2_byte_by_cl(self):
         for mod in MODULES:
             # sal eax, 3 == shl eax, 3
             m, row = run(mod, [0xC1, 0xF0, 3], rax=0x10000001)
-            self.assertEqual((row.op, m.regs[mod.RAX], m.cf), ("sal", 8, False))
+            self.assertEqual((row.op, m.regs[mod.RAX], m.cf), ("sal", 0x80000008, False))
             # D2: rcl al, cl (cl=1), CF=0: 0x81 -> 0x02, CF=1, upper kept
             m, row = run(mod, [0xD2, 0xD0], rax=0xFF00FF81, rcx=1)
             self.assertEqual((row.op, row.width, m.regs[mod.RAX], m.cf),
@@ -68,11 +68,11 @@ class Group2ShiftTest(unittest.TestCase):
             m, row = run(mod, [0xD2, 0xF0], rax=0x41, rcx=2)
             self.assertEqual((row.op, m.regs[mod.RAX] & 0xFF, m.cf), ("sal", 0x04, True))
 
-    def test_masked_count_zero_is_noop(self):
+    def test_masked_count_zero_keeps_flags_clears_upper_half(self):
         for mod in MODULES:
             for code in ([0xC1, 0xE0, 0], [0xC1, 0xC0, 0], [0xC1, 0xD0, 0], [0xC1, 0xF0, 32]):
                 m, _ = run(mod, code, rax=0xDEADBEEF12345678, cf=True)
-                self.assertEqual(m.regs[mod.RAX], 0xDEADBEEF12345678, code)
+                self.assertEqual(m.regs[mod.RAX], 0x12345678, code)
                 self.assertTrue(m.cf and m.zf and m.sf and m.pf, code)
 
 
