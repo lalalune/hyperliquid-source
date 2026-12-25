@@ -6,6 +6,9 @@
 - Claim status: observation (static byte comparison) for the two windows; names and meanings are inferences.
   No gate is requested. Neither window is byte-identical.
 
+Both functions are matched since then: 0x55c2510 in `RE-004-node115-spot-deploy-genesis`, 0x55c2db0 in
+`RE-004-node115-spot-deploy-genesis-55c2db0`. This packet keeps the earlier partial bodies as a record.
+
 # Result
 
 | Target FDE | Size | Frame | Built | Built frame | Raw-equal B | Equal instr. (exact / regs masked / regs+stack masked) |
