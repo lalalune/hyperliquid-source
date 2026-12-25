@@ -363,24 +363,44 @@
       "start": 40518288,
       "end": 40520040,
       "label": "State writer write_value<T> with T inlined, T = (u64, &map), 80-byte rows, L4 snapshot (0x26a4290)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
       "target_body_sha256": "fb0a8f129584d87032699fa5800c2cabdfa6893800dd2fc92dee41f4b67f29c9",
       "boundary_basis": "Complete node #115 .text FDE body (1752 B before int3 padding) and whole rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-009-node115-abci-collection-state-writers/records.json",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-collection-state-writers/bodies.bin",
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 477,
+        "offset": 35556,
         "length": 1752,
-        "body_sha256": "86f7748bb5415bd60aaf5fd35a69c0a18d577a1618abcc579c825f76b22246ec"
+        "body_sha256": "fb0a8f129584d87032699fa5800c2cabdfa6893800dd2fc92dee41f4b67f29c9"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-collection-state-writers/records.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-collection-state-writer-26a4290",
+        "component": "info-api",
+        "target": "node115",
+        "start": 40518288,
+        "end": 40520040,
+        "label": "State writer write_value<T> with T inlined, T = (u64, &map), 80-byte rows, L4 snapshot (0x26a4290)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "fb0a8f129584d87032699fa5800c2cabdfa6893800dd2fc92dee41f4b67f29c9",
+        "boundary_basis": "Complete node #115 .text FDE body (1752 B before int3 padding) and whole rustc 1.95.0 function section",
+        "evidence": "research/work-items/RE-009-node115-abci-collection-state-writers/records.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-collection-state-writers/bodies.bin",
+          "encoding": "binary",
+          "offset": 477,
+          "length": 1752,
+          "body_sha256": "86f7748bb5415bd60aaf5fd35a69c0a18d577a1618abcc579c825f76b22246ec"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-collection-state-writers/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -390,24 +410,44 @@
       "start": 40520048,
       "end": 40521229,
       "label": "State writer write_value<T> with T inlined, T = &map, 80-byte rows, L4 snapshot (0x26a4970)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
       "target_body_sha256": "a72e5a9a926212a5fb557c8ef2baec7552702e90f9314c2138201311443047b7",
       "boundary_basis": "Complete node #115 .text FDE body (1181 B before int3 padding) and whole rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-009-node115-abci-collection-state-writers/records.json",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-collection-state-writers/bodies.bin",
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 5162,
+        "offset": 37308,
         "length": 1181,
-        "body_sha256": "ef18f3dbc4263ed19ed901c6cea0841687efba2f0389253c4b4e46d3f3eb3052"
+        "body_sha256": "a72e5a9a926212a5fb557c8ef2baec7552702e90f9314c2138201311443047b7"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-collection-state-writers/records.json",
-        "pointer": [
-          "records",
-          5,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-collection-state-writer-26a4970",
+        "component": "info-api",
+        "target": "node115",
+        "start": 40520048,
+        "end": 40521229,
+        "label": "State writer write_value<T> with T inlined, T = &map, 80-byte rows, L4 snapshot (0x26a4970)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "a72e5a9a926212a5fb557c8ef2baec7552702e90f9314c2138201311443047b7",
+        "boundary_basis": "Complete node #115 .text FDE body (1181 B before int3 padding) and whole rustc 1.95.0 function section",
+        "evidence": "research/work-items/RE-009-node115-abci-collection-state-writers/records.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-collection-state-writers/bodies.bin",
+          "encoding": "binary",
+          "offset": 5162,
+          "length": 1181,
+          "body_sha256": "ef18f3dbc4263ed19ed901c6cea0841687efba2f0389253c4b4e46d3f3eb3052"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-collection-state-writers/records.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
       }
     },
     {
