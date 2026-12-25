@@ -102276,23 +102276,15 @@
       "end": 32492148,
       "target_body_sha256": "283b65d8f18ce04e4878575755385b0c1a33b7e99f65864ab726344b1878ffad",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 18356,
+        "offset": 28618,
         "length": 1828,
-        "body_sha256": "9050db636e667b8b068c0d9d3c7df5e4db87941844dbb8d114402731c931dc61"
+        "body_sha256": "283b65d8f18ce04e4878575755385b0c1a33b7e99f65864ab726344b1878ffad"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
-      "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          9,
-          "relocations"
-        ]
-      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 48 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-fp-elf-json-struct-reader-1efc350",
         "label": "JSON struct reader (0x1efc350) (node #115 instance: ValidatorHardPolicy) [relabelled by RE-002-node115-data-objects: node has \"struct ValidatorHardPolicy with 2 elements\"; \"struct HardQuorum with 2 elements\" of the labelled build is absent from the node]",
@@ -102302,22 +102294,49 @@
         "end": 32492148,
         "target_body_sha256": "283b65d8f18ce04e4878575755385b0c1a33b7e99f65864ab726344b1878ffad",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 362947,
+          "offset": 18356,
           "length": 1828,
-          "body_sha256": "20506f97bae546244b2a300378270090cd50ad03b4b229088c501b8191465cf5"
+          "body_sha256": "9050db636e667b8b068c0d9d3c7df5e4db87941844dbb8d114402731c931dc61"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
-            "models",
-            321,
-            "fields"
+            "records",
+            9,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp-elf-json-struct-reader-1efc350",
+          "label": "JSON struct reader (0x1efc350) (node #115 instance: ValidatorHardPolicy) [relabelled by RE-002-node115-data-objects: node has \"struct ValidatorHardPolicy with 2 elements\"; \"struct HardQuorum with 2 elements\" of the labelled build is absent from the node]",
+          "component": "consensus",
+          "target": "node115",
+          "start": 32490320,
+          "end": 32492148,
+          "target_body_sha256": "283b65d8f18ce04e4878575755385b0c1a33b7e99f65864ab726344b1878ffad",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 362947,
+            "length": 1828,
+            "body_sha256": "20506f97bae546244b2a300378270090cd50ad03b4b229088c501b8191465cf5"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+            "pointer": [
+              "models",
+              321,
+              "fields"
+            ]
+          }
         }
       }
     },
@@ -102687,23 +102706,15 @@
       "end": 32678282,
       "target_body_sha256": "8849406f92aaf825ca924cb7845d2bded7b1c8609279de014506000d57f811e6",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 20184,
+        "offset": 30446,
         "length": 1482,
-        "body_sha256": "08f738e3f1828c09663959f12de79cd7620de5152388a7ea968d56b5398063fb"
+        "body_sha256": "8849406f92aaf825ca924cb7845d2bded7b1c8609279de014506000d57f811e6"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
-      "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          10,
-          "relocations"
-        ]
-      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 43 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-fp-elf-json-struct-reader-1f29bc0",
         "label": "JSON struct reader (0x1f29bc0) (node #115 instance: MakeQuorumState) [relabelled by RE-002-node115-data-objects: node has \"struct MakeQuorumState with 1 element\"; \"struct HeightTime with 1 element\" of the labelled build is absent from the node]",
@@ -102713,22 +102724,49 @@
         "end": 32678282,
         "target_body_sha256": "8849406f92aaf825ca924cb7845d2bded7b1c8609279de014506000d57f811e6",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 289513,
+          "offset": 20184,
           "length": 1482,
-          "body_sha256": "180b8924062a858ef798324e00028d598c8983334bf55d2e86a224c8946b98b1"
+          "body_sha256": "08f738e3f1828c09663959f12de79cd7620de5152388a7ea968d56b5398063fb"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
-            "models",
-            283,
-            "fields"
+            "records",
+            10,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp-elf-json-struct-reader-1f29bc0",
+          "label": "JSON struct reader (0x1f29bc0) (node #115 instance: MakeQuorumState) [relabelled by RE-002-node115-data-objects: node has \"struct MakeQuorumState with 1 element\"; \"struct HeightTime with 1 element\" of the labelled build is absent from the node]",
+          "component": "consensus",
+          "target": "node115",
+          "start": 32676800,
+          "end": 32678282,
+          "target_body_sha256": "8849406f92aaf825ca924cb7845d2bded7b1c8609279de014506000d57f811e6",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 289513,
+            "length": 1482,
+            "body_sha256": "180b8924062a858ef798324e00028d598c8983334bf55d2e86a224c8946b98b1"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+            "pointer": [
+              "models",
+              283,
+              "fields"
+            ]
+          }
         }
       }
     },
@@ -105913,23 +105951,15 @@
       "end": 67262815,
       "target_body_sha256": "1158a47f55d5c62510939479412bc2d90a22be248fcbae4fd6b7a2ebe604a46a",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 102832,
+        "offset": 146998,
         "length": 1647,
-        "body_sha256": "e52a413ecfcc2b3381e6c210bdeb856d0d90e1504b9956eafc872134e6746c06"
+        "body_sha256": "1158a47f55d5c62510939479412bc2d90a22be248fcbae4fd6b7a2ebe604a46a"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
-      "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          167,
-          "relocations"
-        ]
-      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 46 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-fp-elf-json-struct-reader-40252f0",
         "label": "JSON struct reader of MakeQuorumState (0x40252f0)",
@@ -105939,22 +105969,49 @@
         "end": 67262815,
         "target_body_sha256": "1158a47f55d5c62510939479412bc2d90a22be248fcbae4fd6b7a2ebe604a46a",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 293029,
+          "offset": 102832,
           "length": 1647,
-          "body_sha256": "f77eb20479c88cb5b7faddf3bae5b650a7b1f1ef41a706990c87236f9205288a"
+          "body_sha256": "e52a413ecfcc2b3381e6c210bdeb856d0d90e1504b9956eafc872134e6746c06"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
-            "models",
-            285,
-            "fields"
+            "records",
+            167,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp-elf-json-struct-reader-40252f0",
+          "label": "JSON struct reader of MakeQuorumState (0x40252f0)",
+          "component": "consensus",
+          "target": "node115",
+          "start": 67261168,
+          "end": 67262815,
+          "target_body_sha256": "1158a47f55d5c62510939479412bc2d90a22be248fcbae4fd6b7a2ebe604a46a",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 293029,
+            "length": 1647,
+            "body_sha256": "f77eb20479c88cb5b7faddf3bae5b650a7b1f1ef41a706990c87236f9205288a"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+            "pointer": [
+              "models",
+              285,
+              "fields"
+            ]
+          }
         }
       }
     },
@@ -106287,23 +106344,15 @@
       "end": 67413089,
       "target_body_sha256": "9ebcdc65d3e698d4dfd43ed316d3246fdbb3cfef789ddbab76c4ee97e8b2d33c",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 104479,
+        "offset": 148645,
         "length": 1969,
-        "body_sha256": "93586c7d577b853110231cd06530132fbef83fc4a8f6ece30301f1c88b3aabd7"
+        "body_sha256": "9ebcdc65d3e698d4dfd43ed316d3246fdbb3cfef789ddbab76c4ee97e8b2d33c"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
-      "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          168,
-          "relocations"
-        ]
-      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 52 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-fp-elf-json-struct-reader-4049cb0",
         "label": "JSON struct reader of ValidatorHardPolicy (0x4049cb0)",
@@ -106313,22 +106362,49 @@
         "end": 67413089,
         "target_body_sha256": "9ebcdc65d3e698d4dfd43ed316d3246fdbb3cfef789ddbab76c4ee97e8b2d33c",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 360978,
+          "offset": 104479,
           "length": 1969,
-          "body_sha256": "bca2255d584fc91e1e8f800b85e602ccb75a69df3bd39cb8d487c5abe7707c1b"
+          "body_sha256": "93586c7d577b853110231cd06530132fbef83fc4a8f6ece30301f1c88b3aabd7"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
-            "models",
-            320,
-            "fields"
+            "records",
+            168,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp-elf-json-struct-reader-4049cb0",
+          "label": "JSON struct reader of ValidatorHardPolicy (0x4049cb0)",
+          "component": "consensus",
+          "target": "node115",
+          "start": 67411120,
+          "end": 67413089,
+          "target_body_sha256": "9ebcdc65d3e698d4dfd43ed316d3246fdbb3cfef789ddbab76c4ee97e8b2d33c",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 360978,
+            "length": 1969,
+            "body_sha256": "bca2255d584fc91e1e8f800b85e602ccb75a69df3bd39cb8d487c5abe7707c1b"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+            "pointer": [
+              "models",
+              320,
+              "fields"
+            ]
+          }
         }
       }
     },
@@ -108612,22 +108688,41 @@
       "end": 25480602,
       "target_body_sha256": "007508971d9966b4107618d2d0b2f38043be2c8da32c8ce805083ba02eb95e37",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 60798,
+        "offset": 658,
         "length": 170,
-        "body_sha256": "bfcd60fb1a8100b951948a3ba590fb60f057da4cc7b3a26f2d7b7b45908c147f"
+        "body_sha256": "007508971d9966b4107618d2d0b2f38043be2c8da32c8ce805083ba02eb95e37"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
-      "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-        "pointer": [
-          "models",
-          175,
-          "fields"
-        ]
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 6 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-fp-elf-rmp-struct-reader-184ccf0",
+        "label": "MessagePack struct reader of MakeQuorumState (0x184ccf0)",
+        "component": "consensus",
+        "target": "node115",
+        "start": 25480432,
+        "end": 25480602,
+        "target_body_sha256": "007508971d9966b4107618d2d0b2f38043be2c8da32c8ce805083ba02eb95e37",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 60798,
+          "length": 170,
+          "body_sha256": "bfcd60fb1a8100b951948a3ba590fb60f057da4cc7b3a26f2d7b7b45908c147f"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "pointer": [
+            "models",
+            175,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -112201,22 +112296,41 @@
       "end": 50148810,
       "target_body_sha256": "09fa49e6ecefdc497a2ff86bc5302193ab37eef29c3ba45c720df8325e744f59",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 60798,
+        "offset": 129941,
         "length": 170,
-        "body_sha256": "bfcd60fb1a8100b951948a3ba590fb60f057da4cc7b3a26f2d7b7b45908c147f"
+        "body_sha256": "09fa49e6ecefdc497a2ff86bc5302193ab37eef29c3ba45c720df8325e744f59"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
-      "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-        "pointer": [
-          "models",
-          175,
-          "fields"
-        ]
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 6 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-fp-elf-rmp-struct-reader-2fd3520",
+        "label": "MessagePack struct reader of MakeQuorumState (0x2fd3520)",
+        "component": "consensus",
+        "target": "node115",
+        "start": 50148640,
+        "end": 50148810,
+        "target_body_sha256": "09fa49e6ecefdc497a2ff86bc5302193ab37eef29c3ba45c720df8325e744f59",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 60798,
+          "length": 170,
+          "body_sha256": "bfcd60fb1a8100b951948a3ba590fb60f057da4cc7b3a26f2d7b7b45908c147f"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "pointer": [
+            "models",
+            175,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -115979,22 +116093,41 @@
       "end": 75645850,
       "target_body_sha256": "6f6eb1f1bd2c1a5955be2e0eedf1ccec0ae91eb018c472b77c98e4b105e2afa1",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 60798,
+        "offset": 150819,
         "length": 170,
-        "body_sha256": "bfcd60fb1a8100b951948a3ba590fb60f057da4cc7b3a26f2d7b7b45908c147f"
+        "body_sha256": "6f6eb1f1bd2c1a5955be2e0eedf1ccec0ae91eb018c472b77c98e4b105e2afa1"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
-      "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-        "pointer": [
-          "models",
-          175,
-          "fields"
-        ]
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 6 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-fp-elf-rmp-struct-reader-48242f0",
+        "label": "MessagePack struct reader of MakeQuorumState (0x48242f0)",
+        "component": "consensus",
+        "target": "node115",
+        "start": 75645680,
+        "end": 75645850,
+        "target_body_sha256": "6f6eb1f1bd2c1a5955be2e0eedf1ccec0ae91eb018c472b77c98e4b105e2afa1",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 60798,
+          "length": 170,
+          "body_sha256": "bfcd60fb1a8100b951948a3ba590fb60f057da4cc7b3a26f2d7b7b45908c147f"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "pointer": [
+            "models",
+            175,
+            "fields"
+          ]
+        }
       }
     },
     {
