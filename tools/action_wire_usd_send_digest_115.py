@@ -265,7 +265,11 @@ def _relocations(data: bytes, secs: list[dict]) -> dict[int, int]:
     result: dict[int, int] = {}
     for pos in range(sec["offset"], sec["offset"] + sec["size"], 24):
         offset, info, addend = struct.unpack_from("<QQq", data, pos)
-        if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
+        if (info & 0xFFFFFFFF) == 8:
+            if info >> 32 != 0:
+                raise ValueError(f'R_X86_64_RELATIVE relocation at {offset:#x} has non-zero symbol index')
+            if offset in result:
+                raise ValueError(f'duplicate R_X86_64_RELATIVE relocation at {offset:#x}')
             result[offset] = addend & MASK
     return result
 
