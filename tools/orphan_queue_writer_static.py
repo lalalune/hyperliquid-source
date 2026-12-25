@@ -161,10 +161,17 @@ def sections(data):
     for i in range(e_shnum):
         raw.append(struct.unpack_from(
             '<IIQQQQ', data, e_shoff + i * e_shentsize))
-    strbase = raw[e_shstrndx][4]
+    strbase, strsize = raw[e_shstrndx][4], raw[e_shstrndx][5]
+    if strbase + strsize > len(data):
+        raise ValueError('.shstrtab escapes ELF image')
+    strend = strbase + strsize
     out = {}
     for name, typ, flags, addr, offset, size in raw:
-        end = data.index(b'\x00', strbase + name)
+        if name >= strsize:
+            raise ValueError(f'section name offset {name} outside .shstrtab')
+        end = data.find(b'\x00', strbase + name, strend)
+        if end < 0:
+            raise ValueError('unterminated section name in .shstrtab')
         out[data[strbase + name:end].decode()] = {
             'type': typ, 'addr': addr, 'offset': offset,
             'size': size}
