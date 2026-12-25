@@ -822,6 +822,86 @@ fn periodic_checks_publish_the_peer_flag_then_release_a_failed_stream() {
     );
 }
 
+// INFERRED #115 RE-012-peer-ingress. The listener at 0x5a5dc16 exempts
+// exactly 127.0.0.1. A listening follower on another address must first
+// be admitted, even when its operating system would choose localhost.
+#[cfg(target_os = "linux")]
+#[test]
+fn catch_up_before_admission_gets_the_peer_only_reply() {
+    use hl_node::loopback_sync::serve_client_blocks;
+    use node_processes::{Node, cluster, extend, genesis, ip};
+    use std::sync::{Arc, RwLock};
+    let cluster = cluster();
+    let source = genesis("before-admission", &cluster);
+    let target = genesis("unadmitted", &cluster);
+    extend(&source, &cluster, cluster.genesis_qc(), vec![vec![]]);
+    let engine = Arc::new(RwLock::new(source.open()));
+    // No 4001 server or child registry on this peer.
+    let _server = serve_client_blocks(ip(80), &engine).unwrap();
+    let node = Node::start(&target, Some(81), &[80]);
+    let line = node.wait_for(&format!("loopback peer {}: ", ip(80)));
+    println!("{line}");
+    assert!(line.ends_with("unavailable: Peer-only request"), "{line}");
+    drop(node);
+    assert_eq!(target.open().latest_height(), 0);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn catch_up_after_admission_keeps_the_live_address_on_every_port() {
+    use hl_node::loopback_sync::serve_client_blocks;
+    use node_processes::{Node, cluster, dial, extend, genesis, ip};
+    use std::sync::{Arc, RwLock};
+    let cluster = cluster();
+    let source = genesis("admission-source", &cluster);
+    let target = genesis("admission-target", &cluster);
+    let (root, ..) = extend(&source, &cluster, cluster.genesis_qc(), vec![vec![]]);
+    let engine = Arc::new(RwLock::new(source.open()));
+    let _server = serve_client_blocks(ip(82), &engine).unwrap();
+    let listen = |port| TcpListener::bind((ip(83), port)).unwrap();
+    let (gossip, rpc, claim) = (listen(4001), listen(4002), listen(3999));
+    // Keep the concurrent fallback probe off the live peer. The override
+    // selects the stream, while the fixed list supplies only fallback probes.
+    let config = serde_json::json!({"chain":"Testnet","root_node_ips":[{"Ip":ip(83)}],
+        "split_client_blocks":false,"try_new_peers":false,"reserved_peer_ips":[]});
+    fs::write(
+        target.0.join("override_gossip_config.json"),
+        config.to_string(),
+    )
+    .unwrap();
+    let node = Node::start(&target, Some(84), &[85]);
+    let mut stream = accept(&gossip);
+    let from = stream.peer_addr().unwrap().ip();
+    assert_eq!(from, ip(84));
+    read_frame(&mut stream);
+    stream.write_all(&frame(&[3])).unwrap();
+    let mut sources = Vec::new();
+    for (listener, port, expected) in [
+        (&rpc, 4002, Some(frame(&[2]))),
+        (&claim, 3999, None),
+        (&rpc, 4002, Some(frame(&[0, 1, 1]))),
+    ] {
+        let mut client = accept(listener);
+        sources.push(client.peer_addr().unwrap().ip());
+        let request = read_frame(&mut client);
+        if let Some(expected) = expected {
+            assert_eq!(request, expected);
+        }
+        // Use the fixture's own node to encode the responses.
+        let mut fixture = dial(None, 82, port);
+        fixture.write_all(&request).unwrap();
+        client.write_all(&read_frame(&mut fixture)).unwrap();
+    }
+    println!("live={from} status, claim, blocks={sources:?}");
+    assert_eq!(sources, [from; 3]);
+    node.wait_for(&format!(
+        "synced to height=1 abci_root={root} from {}",
+        ip(83)
+    ));
+    drop(node);
+    assert_eq!(target.open().verified_client_bounds(), Some((0, 1)));
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn only_opted_in_streams_use_one_hop_after_a_failed_greeting() {

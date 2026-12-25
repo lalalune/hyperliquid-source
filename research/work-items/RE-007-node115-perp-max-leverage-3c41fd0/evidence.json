@@ -1,0 +1,93 @@
+{
+  "work_item": "RE-007-node115-perp-max-leverage-3c41fd0",
+  "issue": "#3916",
+  "component": "risk",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x3c41fd0",
+    "va_end": "0x3c42125",
+    "file_offset": "0x3c40fd0",
+    "bytes": 341,
+    "body_sha256": "20f820b1027c04a18c0f8a34c4b3c0d68f4d274271588f4370c9984158cfbbdf",
+    "fde_index": 66848,
+    "fde_va": "0xe538e0",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "got_slot": "0x64e6b78",
+    "got_callers": [
+      "0x28d37c9",
+      "0x5392890",
+      "0x539d6b0"
+    ],
+    "got_caller_count": 3
+  },
+  "external_witnesses": [
+    {
+      "offset": 71,
+      "insn_offset": 69,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "got_slot": "0x64e6dc0",
+      "target_va": "0x3c43150",
+      "target_window_id": "node115-risk-margin-resolver-3c43150",
+      "role": "PerpMeta::margin_table borrowed built-in/custom margin table resolver"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "source": "harness/src/lib.rs",
+    "source_sha256": "87c109a524dc2c729ea6491fc02995b6f78916c3de590fd671bb67428ab7c96e",
+    "body_path": "body.bin",
+    "body_sha256": "f0848aab203d5e28e2b46f051f3d7c7c390446cb2e8a493cc59c3b6f1ab16c32",
+    "symbol": "_ZN17hl_risk_maxlev_l18PerpMeta12max_leverage17h8ac51f36de678519E",
+    "bytes": 341,
+    "build_command": [
+      "rustc",
+      "+1.95.0",
+      "--crate-type=lib",
+      "--crate-name=hl_risk_maxlev_l1",
+      "--edition=2021",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=on",
+      "-C",
+      "relocation-model=pic",
+      "--emit=obj",
+      "harness/src/lib.rs"
+    ],
+    "relocations": [
+      {
+        "offset": 71,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN17hl_risk_maxlev_l18PerpMeta12margin_table17hce7c2d512990daaaE"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 341,
+    "raw_equal_bytes": 337,
+    "relocation_bytes": 4,
+    "non_relocation_bytes": 337,
+    "equal_non_relocation_bytes": 337,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      71,
+      72,
+      73,
+      74
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": false,
+  "notes": "Exact 341/341 B extent and 337/337 non-relocation byte match (98.83% raw-equal, relocation_qualified=True) across the single 4-byte GOTPCREL call slot to 0x3c43150. MaxLeverageOutcome flattens the native Result<u8, l1::Error> niche layout (0x64=UnknownAsset(u64) at +8, 0x1a2=Ok(u8) at +2) into a single #![forbid(unsafe_code)] enum. No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+}

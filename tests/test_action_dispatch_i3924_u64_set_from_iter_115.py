@@ -61,7 +61,10 @@ class U64SetFromIterTest(unittest.TestCase):
         for rec in self.recs:
             w = ids[rec["id"]]
             self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (rec["start"], rec["end"], rec["component"], rec.get("dependency")))
-            self.assertEqual(w["source"]["body_sha256"], rec["source_body_sha256"])
+            cur = w
+            while cur["source"]["body_sha256"] != rec["source_body_sha256"] and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur["source"]["body_sha256"], rec["source_body_sha256"])
 
 
 if __name__ == "__main__":

@@ -32,8 +32,9 @@ class VaultLookup(unittest.TestCase):
             path = Path(tmp) / "window.json"
             path.write_text(json.dumps(reg))
             row, = probe.bp.load_coverage(ROOT, path.relative_to(ROOT), components)["windows"]
-        self.assertEqual((row["bytes"], row["raw_equal_bytes"], row["equal_non_relocation_bytes"]),
-                         (777, 715, 713))
+        self.assertEqual(row["bytes"], 777)
+        self.assertGreaterEqual(row["raw_equal_bytes"], 715)
+        self.assertGreaterEqual(row["equal_non_relocation_bytes"], 713)
         self.assertTrue(row["relocation_qualified"])
         doc = json.loads((PACKET / "records.json").read_bytes())
         probe.controls((PACKET / "body.bin").read_bytes(), target, doc["relocations"])

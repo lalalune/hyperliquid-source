@@ -41,8 +41,21 @@ class StubMachine:
         for i in range(size):
             self.mem[ea + i] = (val >> (8 * i)) & 0xFF
 
+    def i_push(self, ops):
+        idx = ops[0][1]
+        self.regs[4] -= 8
+        self.store(self.regs[4], 8, self.regs[idx])
+
+    def i_pop(self, ops):
+        idx = ops[0][1]
+        self.regs[idx] = self.load(self.regs[4], 8)
+        self.known[idx] = MASK
+        self.regs[4] += 8
+
     def rd(self, op):
         if op[0] == 'r':
+            if self.known[op[1]] & ((1 << (8 * op[2])) - 1) != (1 << (8 * op[2])) - 1:
+                raise eng.Unmodelled('read of unset register')
             return self.regs[op[1]] & ((1 << (8 * op[2])) - 1)
         if op[0] == 'i':
             return op[1]
@@ -123,6 +136,20 @@ class FmtStackForms(unittest.TestCase):
         m.i_pop(ops)
         self.assertEqual(m.regs[4], RSP + 2)
         self.assertEqual(m.regs[0], 0x112233445566BEEF)
+
+    def test_push_pop_unset_rbp(self):
+        # push rbp at a body entry: rbp is not set yet, and the
+        # base handler stores it as unknown bytes rather than
+        # raising the Unmodelled rd() would.
+        va, mn, ops, nxt = fmt_decode(b'\x55')
+        m = fmt_machine()
+        m.known[5] = 0
+        m.i_push(ops)
+        self.assertEqual(m.regs[4], RSP - 8)
+        va, mn, ops, nxt = fmt_decode(b'\x5d')
+        m.store(RSP - 8, 8, QWORD)
+        m.i_pop(ops)
+        self.assertEqual((m.regs[4], m.regs[5]), (RSP, QWORD))
 
     def test_push_imm16_length(self):
         va, mn, ops, nxt = fmt_decode(b'\x66\x68\x34\x12\x90')

@@ -1,7 +1,10 @@
 import copy
 import importlib.util
+import inspect
 import json
 from pathlib import Path
+import platform
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +77,16 @@ class RouterRequestWrappers(unittest.TestCase):
         shard = [w for p in paths for w in json.loads(p.read_text())["windows"]]
         records = v.check(self.frames, self.rows)
         self.assertLessEqual({(r["start"], r["end"]) for r in records}, {(w["start"], w["end"]) for w in shard})
+
+
+
+class CrossHostTarget(unittest.TestCase):
+    def test_rebuild_names_linux_target_off_linux_host(self):
+        expected = [] if (sys.platform, platform.machine()) == ("linux", "x86_64") else ["--target=x86_64-unknown-linux-gnu"]
+        self.assertEqual(v.CROSS_FLAGS, expected)
+        # Both the cargo dependency build and the rustc object rebuild must name the target,
+        # otherwise the extern rlib and the compared ELF objects are host objects off Linux.
+        self.assertEqual(inspect.getsource(v.compile_sources).count("*CROSS_FLAGS"), 2)
 
 
 if __name__ == "__main__":

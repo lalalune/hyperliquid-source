@@ -345,6 +345,13 @@ def decode(read, va):
         if rm[0] == "r":
             raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
+    if byte == 0x8F:
+        # POP r/m: only /0 is defined. The stack operand is 64-bit, or
+        # 16-bit under 66 (REX.W wins); there is no 32-bit stack form.
+        reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("pop r/m group reg field at %#x" % va)
+        return finish("poprm", rm, w=2 if opsize and not wide else 8)
     if byte == 0x90:
         if rex & 1:
             return finish("xchg", ("r", RAX), ("r", 8), width)
@@ -471,6 +478,14 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if two == 0x71 and opsize:
+            reg, rm = modrm(True)
+            if reg & 7 not in (2, 4, 6):
+                raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish({2: "psrlw", 4: "psraw", 6: "psllw"}[reg & 7], rm, ("i", value), 16)
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)
             if two == 0x10:
@@ -844,6 +859,13 @@ class Machine:
             return target
         elif op == "jmpi":
             return self.get(row.a, width)
+        elif op == "poprm":
+            # The popped value is read and rsp moves before the
+            # destination is written, so pop [rsp] addresses the slot
+            # above the popped one and pop rsp ends at the popped value.
+            value = self.memory.read(self.regs[RSP], width)
+            self.regs[RSP] += width
+            self.put(row.a, width, value)
         elif op in ("pushimm", "pushrm"):
             value = row.target if op == "pushimm" else self.get(row.a, width)
             if width == 2:
@@ -1118,6 +1140,16 @@ class Machine:
         elif op == "punpckldq":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             self.xmm[row.a[1]] = (left & MASK[4]) | (right & MASK[4]) << 32 | ((left >> 32) & MASK[4]) << 64 | ((right >> 32) & MASK[4]) << 96
+        elif op in ("psllw", "psrlw", "psraw"):
+            value, lanes = self.xmm[row.a[1]], 0
+            for shift in range(0, 128, 16):
+                lane = (value >> shift) & 0xFFFF
+                if op == "psraw":
+                    lane = ((lane - (1 << 16) if lane & 0x8000 else lane) >> row.b[1]) & 0xFFFF
+                else:
+                    lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
+                lanes |= lane << shift
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 

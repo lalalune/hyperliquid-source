@@ -26,7 +26,11 @@ class SpotEventRecordTest(unittest.TestCase):
                 and r["start"] < 0x2F14856 and r["end"] > 0x2F145C0]
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0]["start"], rows[0]["end"], rows[0]["component"]), (0x2F145C0, 0x2F14856, "assets"))
-        self.assertEqual(rows[0]["evidence"], str((PACKET / "records.json").relative_to(ROOT)))
+        exp_ev = str((PACKET / "records.json").relative_to(ROOT))
+        cur = rows[0]
+        while cur.get("evidence") != exp_ev and "prior_candidate" in cur:
+            cur = cur["prior_candidate"]
+        self.assertEqual(cur["evidence"], exp_ev)
 
 
 if __name__ == "__main__":

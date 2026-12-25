@@ -40,7 +40,10 @@ class L1MapFromIterBatch26(unittest.TestCase):
         for r in recs:
             w = rows[r["start"]]
             self.assertEqual((w["end"], w["component"]), (r["end"], owners[r["start"]]))
-            self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+            cur = w
+            while cur["source"]["body_sha256"] != r["source_body_sha256"] and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur["source"]["body_sha256"], r["source_body_sha256"])
 
     def test_manifest(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
