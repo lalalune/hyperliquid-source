@@ -523,6 +523,12 @@ def decode(read, va):
         if two == 0xBC and not repne:
             reg, rm = modrm()
             return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
+        if two == 0xB8 and rep and not repne:
+            reg, rm = modrm()
+            return finish("popcnt", ("r", reg), rm, width)
+        if two in (0xC0, 0xC1):
+            reg, rm = modrm()
+            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
@@ -852,6 +858,12 @@ class Machine:
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
             self.put(row.b, width, first)
+        elif op == "xadd":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
+            # An aliased register keeps the sum.
+            if row.a != row.b:
+                self.put(row.b, width, first)
         elif op == "call":
             self.push(row.next)
             if row.target in self.real:
@@ -1192,6 +1204,11 @@ class Machine:
             self.zf = source == 0
             if source:
                 self.put(row.a, row.width, (source & -source).bit_length() - 1)
+        elif op == "popcnt":
+            source = self.get(row.b, row.width)
+            self.cf = self.of = self.sf = self.pf = self.af = False
+            self.zf = source == 0
+            self.put(row.a, row.width, bin(source).count("1"))
         elif op == "movhps":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | self.get(row.b, 8) << 64
         elif op == "movlhps":
