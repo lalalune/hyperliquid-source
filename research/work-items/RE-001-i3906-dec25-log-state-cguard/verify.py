@@ -3,13 +3,17 @@
   verify.py               static obligations against the target (default)
   verify.py --self-test   the same, then corruption controls that must each be rejected
   verify.py --rebuild     two clean rustc 1.95.0 builds of harness/ under an empty CARGO_HOME. Requires
-                          identical output, the helper FDEs equal outside relocations, and the body still
-                          at its recorded near-match size. The body is NOT claimed as matched.
+                          identical output equal to records.json/bodies.bin: the body 0x1544b00 equal
+                          outside relocations with every destination resolved, the helper FDEs equal
+                          outside relocations, and both source controls rejected.
+  verify.py --write       rebuild and rewrite records.json and bodies.bin.
 
 The target is parsed as data and never executed.
 """
 import argparse
+import copy
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -93,9 +97,19 @@ CALL_SITES = [
 LSDA = 0x1794c8
 # mov rax,rdi; movabs rcx,MIN+1; mov [rdi],rcx; mov qword [rdi+0x50],0; mov byte [rdi+0x58],0; mov [rdi+0x60],rcx; ret
 INIT_BYTES = bytes.fromhex("4889f848b9010000000000008048890f48c7475000000000c647580048894f60c3")
-# Near-match state of the rebuild (README): compiled size of the body, and helper FDEs that must be equal
-# outside relocations. Each helper pattern names a compiled symbol.
-NEAR_SIZE = 2200
+# The matched body and its named callees: compiled symbol pattern -> #115 destination (FDE start, or the
+# RELATIVE target of a GOT slot).
+WINDOW = dict(va=BODY[0], symbol=r"7Tracked\w*3log5State\w*9configure0E4call", callees={
+    r"^parking_lot_lock_slow$": 0x5bb59d0, r"^parking_lot_unlock_slow$": 0x5bb5650,
+    r"11LogSettings\w*9PartialEq2eq": 0x1552ab0, r"6Logger3new": 0x15a6510,
+    r"8RawTable\w*5Entry\w*4Drop4drop": 0x1553530, r"13assert_failedNt\w*11LogSettings": 0x15e0ef7,
+    r"13assert_failedINt\w*6Option\w*11LogSettings": 0x15e0e91, r"9panicking9panic_fmt": 0x1680e80,
+    r"_Unwind_Resume": fp.UNWIND_RESUME})
+# Source controls (README): each builds with one cfg and must be rejected.
+CONTROLS = [("Option<T> value, Option::eq expanded by MIR inlining", "neg_option_val"),
+            ("owner loaded before the closure copy (call through with)", "neg_owner_first")]
+BITS = [(0, 0), (0x11, 3), (0x3d, 1), (0x438, 5), (0x44c, 7), (0x4ff, 2), (0x6c0, 4), (0x880, 6)]
+# Helper FDEs that must also compile equal outside relocations. Each pattern names a compiled symbol.
 HELPERS = [(0x154f450, 109, r"13drop_in_place\w*11LogSettings"),
            (0x1552ab0, 311, r"11LogSettings\w*9PartialEq2eq"),
            (0x15528b0, 505, r"NtB5_11LogSettings\w*5Debug3fmt"),
@@ -225,19 +239,36 @@ def self_test(data):
     print(f"SELF-TEST OK: {rejected}/{len(controls)} corruptions rejected (digest guard bypassed)")
 
 
+class Obj(fp.Obj):
+    def operand(self, code, sym, add):
+        """In a mergeable constant section a field addresses one entry, not the rest of the section."""
+        d, sec = super().operand(code, sym, add), sym[2]
+        if d and not sym[4] and self.sh[sec][2] & 0x10 and self.sh[sec][9]:
+            d["bytes"] = d["bytes"][:2 * self.sh[sec][9]]
+        return d
+
+
+def named(obj):
+    """Calls to local functions use section symbols; with one function per section, give them its name."""
+    owner = {s[2]: s[0] for s in obj.syms if s[1] == 2 and s[4]}
+    obj.syms = [(owner.get(s[2], ""), *s[1:]) if s[1] == 3 else s for s in obj.syms]
+    return obj
+
+
 def rustc(tmp, *args):
     cmd = ["rustc", "+1.95.0", *fp.FLAGS, *map(str, args)]
     r = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True)
     fp.check(r.returncode == 0, "rustc failed: " + r.stderr[-1500:])
 
 
-def build():
+def build(cfg=None):
+    cfg = ["--cfg", cfg] if cfg else []
     with tempfile.TemporaryDirectory() as tmp:
         tmp, ext = Path(tmp), ["-L", tmp]
         rustc(tmp, "--crate-type=rlib", "--crate-name=jem_shim", "-Ccodegen-units=16", HERE / "harness/jem_shim.rs")
         ext += ["--extern", f"jem_shim={tmp}/libjem_shim.rlib"]
         # Two units: the hashbrown table drop shares the unit of the payload, as 0x1553530 does.
-        rustc(tmp, "--crate-type=rlib", "--crate-name=crit", "-Ccodegen-units=2", *ext, HERE / "harness/crit.rs")
+        rustc(tmp, "--crate-type=rlib", "--crate-name=crit", "-Ccodegen-units=2", *cfg, *ext, HERE / "harness/crit.rs")
         ext += ["--extern", f"crit={tmp}/libcrit.rlib"]
         rustc(tmp, "--crate-type=bin", "--crate-name=app", "-Clto=thin", "-Csave-temps",
               "-Clink-arg=-Wl,--unresolved-symbols=ignore-all", *ext, HERE / "harness/main.rs")
@@ -245,22 +276,88 @@ def build():
         for o in sorted(tmp.glob("*.o")):
             b = o.read_bytes()
             if b[:4] == b"\x7fELF":
-                out += list(fp.Obj(b).functions())
+                out += list(named(Obj(b)).functions())
         return out
 
 
-def rebuild(img):
+def document(recs, blob):
+    total = dict(windows=len(recs), bytes=len(blob), relocations=sum(len(r["relocations"]) for r in recs))
+    return dict(target=dict(path=fp.TARGET, sha256=fp.SHA256), rustc="1.95.0 (59807616e 2026-04-14)",
+                flags=[*fp.FLAGS, "-Ccodegen-units=2", "-Clto=thin"], records=recs, total=total)
+
+
+def committed(blob, recs):
+    def get(w):
+        r = next(x for x in recs if x["start"] == w["va"])
+        body = blob[r["source_offset"]:r["source_offset"] + r["source_length"]]
+        return r["compiled_symbol"], body, [dict(x, data=d) for x, d in zip(r["relocations"], r["operand_data"])]
+    return get
+
+
+def check_records(t):
+    """The committed body against the target: equal outside relocations, every destination resolved."""
+    old, blob = json.loads((HERE / "records.json").read_text()), (HERE / "bodies.bin").read_bytes()
+    recs, out = fp.records(t, [WINDOW], committed(blob, old["records"]))
+    fp.check(fp.stable(document(recs, out)) == fp.stable(old) and out == blob, "records differ")
+    r = recs[0]
+    fp.check(r["end"] == BODY[1] and t.ends[BODY[0]] == BODY[1], "exact .eh_frame extent")
+    print(f"RECORD OK {r['start']:#x} {r['bytes']} B, {r['non_relocation_bytes']} non-relocation bytes equal, "
+          f"{r['raw_equal_bytes']} raw-equal, {len(r['relocations'])} relocations")
+    return old, blob
+
+
+def records_self_test(t):
+    old, blob = check_records(t)
+    r = old["records"][0]
+    fields = {o for x in r["relocations"] for o in range(x["offset"], x["offset"] + x["width"])}
+    n = 0
+    for off, bit in BITS:
+        fp.check(off not in fields, f"control +{off:#x} is a relocation field")
+        bad = bytearray(blob)
+        bad[r["source_offset"] + off] ^= 1 << bit
+        try:
+            fp.records(t, [WINDOW], committed(bytes(bad), old["records"]))
+        except SystemExit:
+            n += 1
+            continue
+        raise SystemExit(f"FAIL: body bit {bit} at +{off:#x} accepted")
+    bad = copy.deepcopy(old["records"])
+    bad[0]["relocations"][0]["offset"] += 1
+    try:
+        fp.records(t, [WINDOW], committed(blob, bad))
+    except SystemExit:
+        n += 1
+    else:
+        raise SystemExit("FAIL: relocation shifted by one byte accepted")
+    print(f"RECORD SELF-TEST OK: {n}/{len(BITS) + 1} body corruptions rejected")
+
+
+def rebuild(img, write=False):
+    t = fp.Target()
     with tempfile.TemporaryDirectory() as home:
         os.environ["CARGO_HOME"] = home
         a, b = build(), build()
+        ctl = [build(c) for _, c in CONTROLS]
         fp.check(not any(Path(home).iterdir()), "CARGO_HOME stayed empty")
     key = lambda fs: sorted((n, bytes(c)) for n, c, _ in fs)
     fp.check(key(a) == key(b), "two builds differ")
-    body = [f for f in a if re.search(r"7Tracked\w*3log5State\w*4call", f[0])]
-    fp.check(len(body) == 1, "one compiled body")
-    size = len(body[0][1])
-    fp.check(size == NEAR_SIZE, f"compiled body is {size} B, recorded near match {NEAR_SIZE} B")
-    print(f"BODY OPEN: compiled {size} B, FDE {BODY[1] - BODY[0]} B; not matched")
+    outs = [fp.records(t, [WINDOW], lambda w, f=f: fp.pick(f, w)) for f in (a, b)]
+    fp.check(outs[0][1] == outs[1][1], "two builds differ")
+    if write:
+        (HERE / "records.json").write_text(json.dumps(document(*outs[0]), indent=1) + "\n")
+        (HERE / "bodies.bin").write_bytes(outs[0][1])
+    old = json.loads((HERE / "records.json").read_text())
+    for recs, blob in outs:
+        fp.check(fp.stable(document(recs, blob)) == fp.stable(old), "rebuild differs from the committed records")
+        fp.check(blob == (HERE / "bodies.bin").read_bytes(), "rebuild differs from bodies.bin")
+    print(f"BODY OK {BODY[0]:#x}: compiled {len(outs[0][1])} B, equal outside relocations")
+    for (label, _), funcs in zip(CONTROLS, ctl):
+        try:
+            fp.records(t, [WINDOW], lambda w: fp.pick(funcs, w))
+        except SystemExit as e:
+            print(f"NEGATIVE source control ({label}) rejected: {str(e)[:100]}")
+            continue
+        raise SystemExit(f"FAIL: source control ({label}) accepted")
     for va, n, rx in HELPERS:
         fp.check(img.ends.get(va) == va + n, f"{va:#x}: FDE of {n} B")
         cands = [f for f in a if re.search(rx, f[0]) and len(f[1]) == n]
@@ -281,13 +378,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
     data = (ROOT / fp.TARGET).read_bytes()
+    if a.write:
+        rebuild(Image(data), write=True)
     if a.self_test:
         self_test(data)
+        records_self_test(fp.Target())
     else:
         n, rows = check(Image(data))
         print(f"CHECK OK: {n} instructions, {rows} call sites")
+        check_records(fp.Target())
     if a.rebuild:
         rebuild(Image(data))
 

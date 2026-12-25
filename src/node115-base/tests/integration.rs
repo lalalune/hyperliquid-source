@@ -87,14 +87,14 @@ fn time_unix_day_conversion_and_boundaries() {
 
 #[test]
 fn guards_enforce_node115_invariants() {
-    let mut guard = CGuard::new();
-    assert_eq!(guard.get(), None);
+    let mut guard = CGuard::new(None);
+    assert_eq!(guard.get(), &None);
     guard.set(None);
     assert_eq!(guard.n_set(), 0);
     guard.set(Some(42u32));
-    assert_eq!((guard.get(), guard.n_set()), (Some(&42), 1));
+    assert_eq!((guard.get(), guard.n_set()), (&Some(42), 1));
     guard.set(Some(42u32));
-    assert_eq!((guard.get(), guard.n_set()), (Some(&42), 1));
+    assert_eq!((guard.get(), guard.n_set()), (&Some(42), 1));
 
     let mut set = SingletonSet::new();
     assert!(set.try_register("abci").is_ok());

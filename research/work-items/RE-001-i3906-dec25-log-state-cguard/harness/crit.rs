@@ -1,5 +1,5 @@
-//! Near-match model of the log-state configure payload, node #115 0x1544b00. Names are inferred.
-//! Research only: the compiled body is 2,200 B against the 2,184-byte FDE (see README).
+//! Model of the log-state configure payload, node #115 0x1544b00 (2,184 B, equal outside relocations).
+//! Names are inferred. Research only: the cfgs `neg_*` select the source controls of verify.py.
 
 /// base/src/lazy_mutex.rs stand-in: a parking_lot mutex around an optional value created on first use.
 pub mod lazy_mutex {
@@ -98,9 +98,14 @@ pub mod lazy_mutex {
     }
 
     impl<T, F: FnOnce(&mut T)> Tracked<'_, T, F> {
-        /// 0x15444d0 for the crit_msg configure closure, 0x1544b00 for the log one.
+        /// 0x15444d0 for the crit_msg configure closure, 0x1544b00 for the log one. The callee is
+        /// evaluated first, so the 0x50-byte closure is copied (0x1544b11..0x1544b3d) before the owner
+        /// is loaded (0x1544b3d). Going through `with` loads the owner first; 0x15444d0 is equal either way.
         #[inline(never)]
         pub fn call(self) {
+            #[cfg(not(neg_owner_first))]
+            (self.payload)(self.owner.value.lock().get_or_insert_with(self.owner.init));
+            #[cfg(neg_owner_first)]
             self.owner.with(self.payload)
         }
     }
@@ -114,16 +119,42 @@ pub mod lazy_mutex {
 }
 
 /// base/src/c_guard.rs stand-in; the same semantics are in src/node115-base/src/guards.rs.
+///
+/// The guarded value is a plain `T` (`Option<LogSettings>` here), so `set` compares `T` with `T`. Inside
+/// the generic `set` that is an unresolved `<T as PartialEq>::eq` that MIR inlining cannot expand. The
+/// `Option` comparison is therefore inlined later by LLVM, as the branch-free `sete; sete; or; and` at
+/// 0x1544f36..0x1544f4c whose flags the second comparison reuses (0x1544f99, 0x1544fa6).
 pub mod c_guard {
     use std::fmt::Debug;
 
     pub struct CGuard<T> {
-        pub val: Option<T>,
+        pub val: T,
         pub n_set: u64,
         pub frozen: bool,
     }
 
+    #[cfg(not(neg_option_val))]
     impl<T: PartialEq + Debug> CGuard<T> {
+        #[inline]
+        pub fn set(&mut self, val: T) {
+            if val == self.val {
+                return;
+            }
+            assert!(!self.frozen, "{}, {:?}", self.n_set, self.val);
+            if self.n_set != 0 {
+                assert_eq!(val, self.val, "{:?}, {:?}", val, self.val);
+            } else {
+                self.val = val;
+            }
+            self.n_set += 1;
+            assert!(self.n_set <= 100, "CGuard was set too many times");
+        }
+    }
+
+    /// Control: the earlier model, `set` on an `Option<T>` value. `Option<T>::eq` then resolves in the
+    /// generic body, and MIR inlining expands it into branches (2,200 B).
+    #[cfg(neg_option_val)]
+    impl<T: PartialEq + Debug> CGuard<Option<T>> {
         #[inline]
         pub fn set(&mut self, val: Option<T>) {
             if val == self.val {
@@ -205,7 +236,7 @@ pub mod log {
 
     /// The 0xe8-byte state value; initializer 0x150c1e0 writes None, 0, false and None.
     pub struct State {
-        pub settings: CGuard<LogSettings>,
+        pub settings: CGuard<Option<LogSettings>>,
         pub logger: Option<Logger>,
     }
 

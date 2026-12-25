@@ -1,10 +1,15 @@
-# 2026-12-25T00:13:56Z rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 python 3.12.3
+# 2026-12-25T01:25:55Z rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 python 3.12.3
 $ python3 -B verify.py --self-test
 CHECK OK: 42 instructions, 8 slots, 2 literals, 5 locations, 19 call sites, 2 FDE extents
 SELF-TEST OK: 59/59 corruptions rejected (digest guard bypassed)
+RECORD OK 0x1544b00 2184 B, 1952 non-relocation bytes equal, 1975 raw-equal, 58 relocations
+RECORD SELF-TEST OK: 9/9 body corruptions rejected
 $ python3 -B verify.py --rebuild
 CHECK OK: 42 instructions, 19 call sites
-BODY OPEN: compiled 2200 B, FDE 2184 B; not matched
+RECORD OK 0x1544b00 2184 B, 1952 non-relocation bytes equal, 1975 raw-equal, 58 relocations
+BODY OK 0x1544b00: compiled 2184 B, equal outside relocations
+NEGATIVE source control (Option<T> value, Option::eq expanded by MIR inlining) rejected: FAIL: 0x1544b00: compiled 2200 B, FDE 2184 B
+NEGATIVE source control (owner loaded before the closure copy (call through with)) rejected: FAIL: 0x1544b00: non-relocation differences at [17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 
 HELPER OK 0x154f450 109 B, equal outside 3 relocation fields
 HELPER OK 0x1552ab0 311 B, equal outside 3 relocation fields
 HELPER OK 0x15528b0 505 B, equal outside 17 relocation fields
@@ -14,36 +19,38 @@ HELPER OK 0x15e0ef7 51 B, equal outside 2 relocation fields
 HELPER OK 0x15e0e91 51 B, equal outside 2 relocation fields
 REBUILD OK: two identical builds, 0 registry crates
 $ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml --test c_guard --test integration
-     Running tests/c_guard.rs (work/target-base/debug/deps/c_guard-291a2a65cb5a9d76)
+running 9 tests
 test first_changing_set_stores_and_counts ... ok
 test equal_sets_return_before_any_check ... ok
-test limit_constant_matches_the_compiled_comparison ... ok
 test initial_state_matches_initializer_0x150c1e0 ... ok
+test limit_constant_matches_the_compiled_comparison ... ok
 test a_failed_set_leaves_the_guard_unchanged ... ok
-test negative_controls_reject_onceloc_like_semantics ... ok
+test guard_holds_a_plain_value ... ok
 test frozen_guard_rejects_a_change_with_count_and_value ... ok
+test negative_controls_reject_onceloc_like_semantics ... ok
 test later_change_fails_assert_eq_with_both_values ... ok
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-     Running tests/integration.rs (work/target-base/debug/deps/integration-31d4e29e671222a7)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 15 tests
 test api_url_and_build_mode_match_node115_literals ... ok
+test bucket_guard_and_hour_from_secs_match_node115_bounds ... ok
 test base_debug_structs_and_enums_format_binary_verified_fields ... ok
 test cid_hex_and_bytes_match_node115_rodata ... ok
-test bucket_guard_and_hour_from_secs_match_node115_bounds ... ok
-test ema_is_positive_zero_before_the_first_sample ... ok
 test cid_rows_decode_the_four_embedded_addresses ... ok
+test ema_is_positive_zero_before_the_first_sample ... ok
 test linked_foundation_micro_crates_compose_cleanly ... ok
 test guards_enforce_node115_invariants ... ok
 test log_settings_distinguish_absent_and_empty_paths ... ok
-test runtime_utils_cover_remaining_foundation_subsystems ... ok
 test short_string_pack_rec_matches_node115_little_endian_contract ... ok
+test runtime_utils_cover_remaining_foundation_subsystems ... ok
 test time_unix_day_conversion_and_boundaries ... ok
 test short_string_first_nonzero_excess_byte_overflows - should panic ... ok
 test short_string_past_end_takes_the_bounds_edge - should panic ... ok
 test hybrid_map_changes_shape_only_at_the_entry_thresholds ... ok
 test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 $ cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml   (full suite)
-62 test binaries: 289 passed, 0 failed
+62 test binaries: 290 passed, 0 failed
+CARGO_HOME registry/git after the runs: 0 directories
 $ python3 -m unittest tests/test_foundation_i3906_dec25_log_state_cguard_115.py
-Ran 4 tests in 48.218s
+Ran 4 tests in 51.475s
 
-FAILED (failures=1)
+OK

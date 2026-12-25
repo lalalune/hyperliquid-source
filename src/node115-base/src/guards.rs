@@ -7,9 +7,13 @@ use std::fmt::Debug;
 pub const CGUARD_MAX_SETS: u64 = 100;
 
 /// Value guard of `base/src/c_guard.rs`. In node #115 its `set` is inlined into the log-settings
-/// configure payload `0x1544b00`, which holds it at +0x00 of the log state. The value is an
-/// `Option<T>` at +0x00, the set count a `u64` at +0x50 and the frozen flag a `bool` at +0x58.
+/// configure payload `0x1544b00`, which holds a `CGuard<Option<LogSettings>>` at +0x00 of the log
+/// state: the value at +0x00, the set count a `u64` at +0x50 and the frozen flag a `bool` at +0x58.
 /// The initializer `0x150c1e0` writes None, 0 and false.
+///
+/// The guarded value is a plain `T`, so `set` compares `T` with `T`. The rebuild of `0x1544b00`
+/// (RE-001-i3906-dec25-log-state-cguard) is equal outside relocations only with this shape; an
+/// `Option<T>` field gives a different `Option` comparison (2,200 B against the 2,184-byte FDE).
 ///
 /// A set equal to the held value does nothing. Otherwise the guard must not be frozen. The first
 /// changing set stores the value and counts it. Any later changing set reaches the `assert_eq!`
@@ -17,22 +21,24 @@ pub const CGUARD_MAX_SETS: u64 = 100;
 /// 100-set check (kept as compiled) cannot fire on this path.
 #[derive(Debug, Default)]
 pub struct CGuard<T> {
-    val: Option<T>,
+    val: T,
     n_set: u64,
     frozen: bool,
 }
 
 impl<T> CGuard<T> {
-    pub const fn new() -> Self {
+    /// Assumption: #115 shows only the log state, created with `None`; a general initial value is
+    /// not observed.
+    pub const fn new(val: T) -> Self {
         Self {
-            val: None,
+            val,
             n_set: 0,
             frozen: false,
         }
     }
 
-    pub fn get(&self) -> Option<&T> {
-        self.val.as_ref()
+    pub fn get(&self) -> &T {
+        &self.val
     }
 
     /// Changing sets accepted so far.
@@ -55,7 +61,7 @@ impl<T: PartialEq + Debug> CGuard<T> {
     /// The checks keep the order of `0x1544eed..0x1545013`. The panic locations are c_guard.rs
     /// 25:9, 27:13, 31:9 and 32:9. The messages use the template `"{}, {}"` at `0x43565c` and
     /// the literal at `0x466fc5`.
-    pub fn set(&mut self, val: Option<T>) {
+    pub fn set(&mut self, val: T) {
         if val == self.val {
             return;
         }

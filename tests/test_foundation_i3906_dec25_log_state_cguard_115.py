@@ -22,20 +22,29 @@ class LogStateCGuardTests(unittest.TestCase):
         self.assertIn("src/node115-base/src/guards.rs", pinned)
         self.assertIn("src/node115-base/tests/c_guard.rs", pinned)
 
-    def test_body_is_not_registered(self):
-        # The rebuild is a near match only; no window may claim the body.
+    def test_body_is_registered_once(self):
+        # The rebuild is equal outside relocations; exactly one window, in this packet's shard, claims it.
         registry = json.loads((ROOT / "research/byte-windows.json").read_text())
         windows = list(registry.get("windows", []))
         for shard in registry.get("shards", []):
             path = shard if isinstance(shard, str) else shard.get("path")
             windows += json.loads((ROOT / path).read_text()).get("windows", [])
-        hits = [w.get("id") for w in windows
+        hits = [w for w in windows
                 if isinstance(w.get("start"), int) and w["start"] < BODY[1] and BODY[0] < w.get("end", 0)]
-        self.assertEqual(hits, [])
+        self.assertEqual([(w["id"], w["start"], w["end"]) for w in hits],
+                         [("node115-foundation-3906-dec25-1544b00", BODY[0], BODY[1])])
+        rel = "research/work-items/RE-001-i3906-dec25-log-state-cguard/"
+        for name in ("bodies.bin", "records.json"):
+            self.assertEqual(registry["evidence_sha256"][rel + name],
+                             hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), name)
+        rec = json.loads((PACKET / "records.json").read_text())["records"][0]
+        self.assertEqual((rec["start"], rec["end"], rec["bytes"]), (BODY[0], BODY[1], 2184))
+        self.assertEqual(rec["non_relocation_bytes"], 1952)
+        self.assertEqual(len(rec["relocations"]), 58)
 
     def test_reconstruction_keeps_the_target_order(self):
         src = (ROOT / "src/node115-base/src/guards.rs").read_text()
-        body = src[src.index("pub fn set(&mut self, val: Option<T>)"):]
+        body = src[src.index("pub fn set(&mut self, val: T)"):]
         order = ["if val == self.val", "assert!(!self.frozen", "if self.n_set != 0", "assert_eq!(val, self.val",
                  "self.val = val", "self.n_set += 1", "CGuard was set too many times"]
         positions = [body.index(x) for x in order]
@@ -48,6 +57,7 @@ class LogStateCGuardTests(unittest.TestCase):
                              capture_output=True, text=True, check=True).stdout
         self.assertIn("CHECK OK: 42 instructions, 8 slots, 2 literals, 5 locations, 19 call sites", out)
         self.assertIn("SELF-TEST OK: 59/59 corruptions rejected", out)
+        self.assertIn("RECORD SELF-TEST OK: 9/9 body corruptions rejected", out)
 
 
 if __name__ == "__main__":
