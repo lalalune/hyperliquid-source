@@ -103,15 +103,18 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
     .unwrap();
     let (checkpoint, cluster) = named::checkpoint(BLOB);
     let bytes = checkpoint.encode().unwrap();
-    let (clients, _) = cluster.build_qc_chain(
+    let (clients, qc) = cluster.build_qc_chain(
         cluster.genesis_qc(),
         vec![vec![b"one".to_vec()], vec![b"two".to_vec()]],
         &[0, 1, 2, 3, 4],
     );
     let live = encode_replay_block(&clients[1].block, Some(&clients[1].attachments)).unwrap();
     let last = format_hex_32(&client_block_digest(&clients[1].block.header));
+    let (next, _) = cluster.build_qc_chain(qc, vec![vec![]], &[0, 1, 2, 3, 4]);
+    let following = encode_replay_block(&next[0].block, Some(&next[0].attachments)).unwrap();
     let out = std::env::temp_dir().join(format!("hl-handoff-{}", std::process::id()));
-    for fault in ["stale", "bad-parent", "valid"] {
+    for fault in ["stale", "bad-parent", "valid", "two"] {
+        let count = NonZeroU64::new(if fault == "two" { 2 } else { 1 }).unwrap();
         let state = admitted_at(&bytes, 11);
         let linked = state.l1_hash;
         let expected = format_hex_32(&state.abci_digest);
@@ -188,6 +191,9 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
                     4002,
                 )
                 .unwrap();
+                if fault == "two" {
+                    write_frame(&mut socket, &following, 4001).unwrap();
+                }
             });
             let published = restore_from_roots(
                 config.clone(),
@@ -209,7 +215,7 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
                 &out,
                 &config,
                 bind,
-                Some((ChainName::Mainnet, release.index())),
+                Some((ChainName::Mainnet, release.index(), count)),
                 &mut output,
             )
         });
@@ -223,9 +229,9 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
             .collect();
         assert_eq!(rows[0]["kind"], "startup_checkpoint");
         assert_eq!(rows[0]["abci_digest"], expected);
-        if fault == "valid" {
+        if matches!(fault, "valid" | "two") {
             result.unwrap();
-            assert_eq!(rows.len(), 2);
+            assert_eq!(rows.len(), count.get() as usize + 1);
             let batch = &rows[1];
             assert_eq!(batch["kind"], "verified_batch");
             assert_eq!(batch["matched_checkpoint_root"], expected);
@@ -236,6 +242,16 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
             assert_eq!(batch["batch_verified"], true);
             assert_eq!(batch["network_root_verified"], false);
             assert_eq!(batch["executed"], false);
+            if fault == "two" {
+                let next = &rows[2];
+                assert_eq!(next["checkpoint_height"], 11);
+                assert_eq!(next["checkpoint_round"], 50);
+                assert_eq!(next["verified_height"], 14);
+                assert_eq!(next["last_round"], 53);
+                assert_eq!(next["first_parent_digest"], last);
+                assert_eq!(next["signed_snapshot"], true);
+                assert_eq!(next["executed"], false);
+            }
         } else {
             let error = result.unwrap_err().to_string();
             assert!(

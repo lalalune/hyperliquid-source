@@ -59,6 +59,22 @@ fn first_batch_requires_bootstrap_and_an_independent_signed_release() {
             "115",
         ],
         &["--verify-first-batch=false", "--gossip-release", "115"],
+        &["--verify-batches", "2"],
+        &["--gossip-release", "115", "--verify-batches"],
+        &["--gossip-release", "115", "--verify-batches=0"],
+        &["--gossip-release", "115", "--verify-batches=follow"],
+        &[
+            "--gossip-release",
+            "115",
+            "--verify-batches=1",
+            "--verify-batches=2",
+        ],
+        &[
+            "--gossip-release",
+            "115",
+            "--verify-first-batch",
+            "--verify-batches=2",
+        ],
     ] {
         let out = node(&dir, "Mainnet")
             .args(flags)
@@ -84,6 +100,18 @@ fn first_batch_requires_bootstrap_and_an_independent_signed_release() {
         .output()
         .unwrap();
     assert_eq!(unpaired.status.code(), Some(2), "{unpaired:?}");
+    let multi = node(&dir, "Mainnet")
+        .args([
+            "--verify-batches",
+            "3",
+            "--gossip-release",
+            "115",
+            "--dry-run",
+        ])
+        .output()
+        .unwrap();
+    assert!(multi.status.success(), "{multi:?}");
+    assert!(!dir.0.join("snapshot").exists());
     for (index, code) in [("115", 0), ("116", 4)] {
         let out = node(&dir, "Mainnet")
             .args([

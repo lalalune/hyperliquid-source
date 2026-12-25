@@ -30,19 +30,25 @@ use node115_abci::state::{
 use node115_consensus::BlockProposerProvider;
 use std::{collections::BTreeMap, io, ops::ControlFlow, path::Path, sync::Mutex, time::Duration};
 
-/// This verifier deliberately ends at the first complete batch. Further
-/// batches can depend on execution updates absent from a fixed snapshot.
+/// INFERRED #115. Keep the last proof separate from the immutable
+/// checkpoint. Delivery at 0x5a82670 does not advance execution history.
 pub struct NamedVerifier {
     position: LocalAbciCheckpoint,
     time: AdmittedTimestamp,
     parent: ParentAnchor,
+    verified: Option<Verified>,
     signed_snapshot: bool,
     matched: Option<([u8; 32], Box<node115_abci::lt_hash::LtHashes>)>,
     consensus: Mutex<NvExecution<NvProposers>>,
 }
 
+#[derive(Clone, Copy)]
 pub struct Verified {
     pub checkpoint_height: u64,
+    pub checkpoint_round: u64,
+    pub verified_height: u64,
+    pub frozen: bool,
+    pub parent_from_qc: bool,
     pub count: usize,
     pub first_round: u64,
     pub first_parent_digest: [u8; 32],
@@ -273,6 +279,7 @@ impl NamedVerifier {
                 nanoseconds: ctx.time.nanos,
             },
             parent,
+            verified: None,
             signed_snapshot: signed_height.is_some(),
             matched,
             consensus: Mutex::new(execution),
@@ -285,7 +292,7 @@ impl NamedVerifier {
 
     pub fn tip(&self) -> (u64, [u64; 2]) {
         (
-            self.position.round,
+            self.verified.map_or(self.position.round, |v| v.last_round),
             self.consensus.lock().unwrap().context.pair,
         )
     }
@@ -295,7 +302,7 @@ impl NamedVerifier {
     }
 
     pub fn uses_parent_certificate(&self) -> bool {
-        matches!(self.parent, ParentAnchor::Certified)
+        self.verified.is_none() && matches!(self.parent, ParentAnchor::Certified)
     }
 
     pub fn matched_root(&self) -> Option<[u8; 32]> {
@@ -308,30 +315,61 @@ impl NamedVerifier {
     }
 
     pub fn step<'a>(
-        &self,
+        &mut self,
         replay: NvReplay<'a>,
         query: impl FnOnce(u64, u64, Duration) -> Result<BootstrapReply, NodeError>,
     ) -> io::Result<(ControlFlow<ReplayOutcome, NvReplay<'a>>, Option<Verified>)> {
-        let (flow, rows) = admit(replay, query, &self.consensus, self.parent)?;
+        // Only the first parent can be supplied by the checkpoint's QC.
+        // Later batches must extend the actual verified block, including
+        // when both proofs arrived in a single gap response.
+        let (height, round, parent) = match self.verified {
+            None => (self.position.height, self.position.round, self.parent),
+            Some(prev) => (
+                prev.verified_height,
+                prev.last_round,
+                ParentAnchor::Digest(prev.last_digest),
+            ),
+        };
+        let warnings = self.consensus.get_mut().unwrap().history.warnings.get();
+        let (flow, rows) = admit(replay, query, &self.consensus, parent)?;
         let Some(last) = rows.last() else {
             return Ok((flow, None));
         };
-        if client_parent_round(&rows[0].block.header.parent) != self.position.round {
+        if client_parent_round(&rows[0].block.header.parent) != round {
             return Err(io::Error::other(
                 "batch does not extend the checkpoint round",
             ));
         }
-        Ok((
-            flow,
-            Some(Verified {
-                checkpoint_height: self.position.height,
-                count: rows.len(),
-                first_round: client_block_round(&rows[0].block.header.parent),
-                first_parent_digest: client_parent_hash(&rows[0].block.header.parent),
-                last_round: client_block_round(&last.block.header.parent),
-                last_digest: client_block_digest(&last.block.header),
-            }),
-        ))
+        // INFERRED local policy. Unlike a running execution worker, a
+        // fixed checkpoint cannot refresh a stale stake or jailed lookup.
+        // The target counts these warnings. Do not publish a result on one.
+        if self.consensus.get_mut().unwrap().history.warnings.get() != warnings {
+            return Err(io::Error::other("batch needs newer checkpoint history"));
+        }
+        let verified_height = height
+            .checked_add(rows.len() as u64)
+            .ok_or_else(|| io::Error::other("verified height overflow"))?;
+        if self
+            .position
+            .scheduled_freeze_height
+            .is_some_and(|freeze| verified_height > freeze)
+        {
+            return Err(io::Error::other("batch exceeds scheduled freeze"));
+        }
+        let batch = Verified {
+            checkpoint_height: self.position.height,
+            checkpoint_round: self.position.round,
+            verified_height,
+            frozen: self.position.scheduled_freeze_height == Some(verified_height),
+            parent_from_qc: self.uses_parent_certificate(),
+            count: rows.len(),
+            first_round: client_block_round(&rows[0].block.header.parent),
+            first_parent_digest: client_parent_hash(&rows[0].block.header.parent),
+            last_round: client_block_round(&last.block.header.parent),
+            last_digest: client_block_digest(&last.block.header),
+        };
+        self.verified = Some(batch);
+        Ok((flow, self.verified))
     }
 }
 

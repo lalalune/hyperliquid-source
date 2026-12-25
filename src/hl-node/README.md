@@ -219,6 +219,8 @@ The first JSON line (`startup_checkpoint`) confirms publication. The node
 releases the state connection, checks the saved EVM rows against the
 admitted state, checks peer status and requests a fresh live stream.
 Successful verification emits a second line (`verified_batch`) and exits.
+For several batches in this same run use `--verify-batches 3` in place of
+`--verify-first-batch`. Both options require a signed release at bootstrap.
 The batch can include missing parents fetched by round. It leaves the
 engine and checkpoint height unchanged. If a later check fails, keep
 `new-checkpoint/verified` and use `--verify-gossip` with the original
@@ -272,7 +274,7 @@ directory again, use `--chain Mainnet check-reachability /path/to/trusted-copy`.
 The metadata authenticates a version. Checkpoint trust is a separate input.
 Live public block sync and native state-root parity remain unverified.
 
-## Checking one batch from a named checkpoint
+## Checking batches from a named checkpoint
 
 The [RE-012 verifier](../../research/work-items/RE-012-peer-ingress/named.md)
 is inferred integration code. It reads the canonical named subset of the
@@ -331,16 +333,27 @@ with a valid quorum certificate for a nonzero parent digest. The verifier
 still requires the complete commit proof. An optional block digest adds an
 independent check on that parent.
 
-A dry run checks local inputs and the proposer schedule. With
-network access authorized, remove `--dry-run` to verify the first complete
-batch, including any missing parents fetched from the same peer.
-The process then exits. A `verified_batch` line means the batch passed
+A dry run checks local inputs and the proposer schedule. With network
+access authorized, remove `--dry-run` to verify one complete batch by
+default. Add the [inferred batch limit](../../research/work-items/RE-012-peer-ingress/advance.md)
+`--verify-batches N` to check a positive number of complete batches.
+The count includes proofs in missing parents fetched from the same peer.
+Each subsequent batch must extend the preceding verified round and digest.
+The node stops on a scheduled freeze or insufficient validator history.
+If the requested count cannot be reached it exits with an error. Earlier
+results remain valid for the supplied inputs.
+
+A `verified_batch` line means the batch passed
 the reconstructed consensus checks against the supplied state.
 `matched_checkpoint_root` gives the checked root or `null` if skipped.
 `signed_snapshot` identifies a reauthenticated directory. `parent_from_qc`
 indicates whether the initial parent came from the certificate alone and
 `first_parent_digest` reports the value. `executed` and
-`network_root_verified` remain false.
+`network_root_verified` remain false. `verified_height` counts blocks from
+the original height, including when a timeout skips rounds. The verifier
+leaves checkpoint files, execution history and the checkpoint position
+unchanged. A new invocation restarts from the supplied checkpoint.
+
 The file form of `check-reachability` reports the decoded position and
 reconstructs the root using a paired sidecar or adjacent EVM shard.
 Success means the local state reduced to an ABCI root. The output marks

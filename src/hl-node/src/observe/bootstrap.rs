@@ -195,7 +195,7 @@ pub(super) fn run(
     out: &Path,
     dry: bool,
     selection: Option<&str>,
-    verify_first: Option<ChainName>,
+    verify: Option<(ChainName, NonZeroU64)>,
     limits: Limits,
 ) -> Result<(), NodeError> {
     let Limits {
@@ -219,8 +219,8 @@ pub(super) fn run(
     let release = selection
         .map(|s| release::Release::load(chain, s, remote))
         .transpose()?;
-    let next = match (verify_first, release.as_ref()) {
-        (Some(chain), Some(record)) => Some((chain, record.index())),
+    let next = match (verify, release.as_ref()) {
+        (Some((chain, count)), Some(record)) => Some((chain, record.index(), count)),
         (Some(_), None) => return Err(gossip_error("first batch requires a signed release")),
         (None, _) => None,
     };
@@ -293,12 +293,12 @@ fn finish(
     out: &Path,
     config: &GossipConfigInner,
     bind: Option<Ipv4Addr>,
-    next: Option<(ChainName, u64)>,
+    next: Option<(ChainName, u64, NonZeroU64)>,
     writer: &mut impl Write,
 ) -> io::Result<()> {
     writeln!(writer, "{}", snapshot.receipt)?;
     writer.flush()?;
-    let Some((chain, index)) = next else {
+    let Some((chain, index, count)) = next else {
         return Ok(());
     };
     // The launch selected the signed index. Neither the receipt nor an
@@ -315,7 +315,7 @@ fn finish(
     super::observe(
         config,
         None,
-        super::Mode::Stream(Some(NonZeroU64::MIN)),
+        super::Mode::Stream(Some(count)),
         bind,
         Some(super::Source::Native(Box::new(state))),
         None,

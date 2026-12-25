@@ -1,0 +1,168 @@
+RE-012-peer-ingress #115. Fixed checkpoint verification and proof boundaries. Source builds only.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+42a18547e13fe562ad85cdf0a57da6b433b385120738b7ccd42e2811cb78fcdb  src/hl-node/README.md
+a8a198d1767a559371b561d5d88d6ca62bd0788fff87021221376d4f98d5fc55  src/hl-node/src/cli.rs
+ba131dfbb2225a48134d0be09eb5818ec03eb533076f303a9e3b21b09d9e0f2d  src/hl-node/src/observe.rs
+79853cfbe4c598ec6cbb5fa8a9002320f6a97172fa89827a975eada2a94b49c7  src/hl-node/src/observe/bootstrap.rs
+cf84130f7dfa4c0d46a94983b6a4b6d499ba485961b2c6f05fb264caa4f13696  src/hl-node/src/observe/sync.rs
+b5d06681102e2a114f21522e01a9d6f27cf2fe7c5c4443eeb38faac6f16618c7  src/hl-node/src/observe/bootstrap/tests/handoff.rs
+c784bb82975b958d0495b14d5c98b4859433cc7c6076d2b0e11c5b020318d860  src/hl-node/src/loopback_sync/ingress/named.rs
+b69c06b646b2516e9be28ae38be70c908301ca523a093ea3440be288e51edc5e  src/hl-node/tests/bootstrap_gossip.rs
+24317350ae725f8c8f3886a7bd1837834ba3e1e44ccae73df3fb32e9c3c8b665  src/hl-node/tests/verify_gossip.rs
+540b9ada7f393469559649334bd9f704d40939adf7804a2cb34a4c96bb4398d1  src/node-runtime/src/peer_sync/bootstrap.rs
+d1afd9164107e4b606c6443b9656a1dfc376d79b816a74ef2abe62ca130dbb3f  src/node-runtime/src/peer_sync/nv.rs
+5d3af377282a02ddf79858f79d6f41091d2f31a1e0db113528ff0c54558a5e53  src/node-runtime/src/peer_sync/batch.rs
+24c08c970a287e2e7998916f24b9d7eb32a11b81f1b3375571d21eafb6487a03  work/observe/hl-node-advance-darwin-arm64
+5c4042336d4ffbc3d4417c41b85fbc346f14a48320929795e3b98cf9854c6757  work/observe/hl-node-advance-linux-amd64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils) 2.47.20260726
+Capstone 5.0.7
+Linked addresses in artifacts/node/115/hl-node, selected instructions, no masks
+start_va	end_va	size	section	fde_va	cie_va	lsda_va	unwind_index
+0x4facd10	0x4fad2fe	1518	.text	0x1313034	0x103d604	0x3861fc	97698
+0x5a81650	0x5a81ec8	2168	.text	0x13aa840	0x103d604	0x3ea4f8	117302
+0x5a82670	0x5a89535	28357	.text	0x13aa93c	0x103d604	0x3ea640	117305
+0x5a897e0	0x5a8a1cc	2540	.text	0x13aa9f0	0x103d604	0x3ead84	117307
+ 5a8182c:	49 8b 4d 38          	mov    rcx,QWORD PTR [r13+0x38]
+ 5a81833:	48 2d 30 f8 ff ff    	sub    rax,0xfffffffffffff830
+ 5a81842:	48 81 c1 d0 07 00 00 	add    rcx,0x7d0
+ 5a81850:	48 0f 43 c1          	cmovae rax,rcx
+ 5a8185c:	49 8b 55 78          	mov    rdx,QWORD PTR [r13+0x78]
+ 5a81863:	48 81 ee 38 ff ff ff 	sub    rsi,0xffffffffffffff38
+ 5a8186c:	48 81 c2 c8 00 00 00 	add    rdx,0xc8
+ 5a8187a:	48 0f 43 f2          	cmovae rsi,rdx
+ 5a8187e:	48 ff c6             	inc    rsi
+ 5a81888:	48 0f 45 d6          	cmovne rdx,rsi
+ 5a8188c:	48 39 c2             	cmp    rdx,rax
+ 5a8188f:	48 0f 46 d0          	cmovbe rdx,rax
+ 5a81893:	48 39 d1             	cmp    rcx,rdx
+ 5a81896:	0f 83 ec 01 00 00    	jae    5a81a88 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2c69a8>
+ 5a81a41:	49 8d 86 10 01 00 00 	lea    rax,[r14+0x110]
+ 5a81a48:	4c 89 28             	mov    QWORD PTR [rax],r13
+ 5a81a4b:	4c 39 e5             	cmp    rbp,r12
+ 5a82d3c:	e8 9f 6a 00 00       	call   5a897e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2bec50>
+ 5a83ca1:	4c 8d b3 d9 02 00 00 	lea    r14,[rbx+0x2d9]
+ 5a8438a:	e8 51 54 00 00       	call   5a897e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2bec50>
+ 5a8982e:	ff 15 9c 27 a6 00    	call   QWORD PTR [rip+0xa6279c]        # 64ebfd0 <__register_atfork@plt+0xfa440>
+ 5a89b16:	ff 15 ac 24 a6 00    	call   QWORD PTR [rip+0xa624ac]        # 64ebfc8 <__register_atfork@plt+0xfa438>
+Static checks
+test_instruction_source_relocation_and_unwind_corruption_guards (__main__.NativeEvidence.test_instruction_source_relocation_and_unwind_corruption_guards) ... ok
+test_native_body_source_locations_call_bindings_and_incoming_sites (__main__.NativeEvidence.test_native_body_source_locations_call_bindings_and_incoming_sites) ... ok
+test_operand_derived_relations_and_counterfactuals (__main__.NativeEvidence.test_operand_derived_relations_and_counterfactuals) ... ok
+test_whole_image_body_and_native_export_guards_are_independent (__main__.NativeEvidence.test_whole_image_body_and_native_export_guards_are_independent) ... ok
+----------------------------------------------------------------------
+Ran 4 tests in 7.926s
+OK
+test_committed_bytes_controls_and_overlaps (__main__.TestTransportNvStreamExecState5a820d0.test_committed_bytes_controls_and_overlaps) ... ok
+test_manifest_and_hygiene (__main__.TestTransportNvStreamExecState5a820d0.test_manifest_and_hygiene) ... ok
+test_verify_cli_check (__main__.TestTransportNvStreamExecState5a820d0.test_verify_cli_check) ... ok
+----------------------------------------------------------------------
+Ran 3 tests in 4.532s
+OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'cases': 632, 'unique': 129, 'timer_polls': 498, 'tags': {'1': 240, '2': 15, '30': 15, '45': 36, '46': 1, '48': 8, '57': 144, '68': 173}} 1648593 steps 2040 visited 14 controls
+macOS node-runtime, targeted suites
+     Running tests/gossip_batch.rs (<RAM>/target/debug/deps/gossip_batch-0f96fe6ba54e092b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/nv_bootstrap.rs (<RAM>/target/debug/deps/nv_bootstrap-7c9273557343bba6)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+     Running tests/nv_execution.rs (<RAM>/target/debug/deps/nv_execution-a90f80b70ecc2a31)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/nv_reader.rs (<RAM>/target/debug/deps/nv_reader-ba2edb4c762adcfd)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/nv_session.rs (<RAM>/target/debug/deps/nv_session-5c016fc08ec06a19)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.48s
+     Running tests/nv_stream.rs (<RAM>/target/debug/deps/nv_stream-709a5ff78ccdbcbf)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+macOS hl-node, targeted suites including large state
+     Running unittests src/main.rs (<RAM>/target/debug/deps/hl_node-ef1773e019ef9697)
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.1","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":13}
+synthetic admission two {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.1","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":13}
+{"batch_verified":true,"blocks":1,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x9cb29af0bef7155e43932e0259ba726d01cf5514f186cfe675b7013a22cd4d82","last_round":53,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.1","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":14}
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.44s
+     Running tests/bootstrap_gossip.rs (<RAM>/target/debug/deps/bootstrap_gossip-113b686dfe9b411b)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.68s
+     Running tests/gossip_override.rs (<RAM>/target/debug/deps/gossip_override-66b91778e1256967)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+     Running tests/nonvalidator_startup.rs (<RAM>/target/debug/deps/nonvalidator_startup-60504a2c172cc456)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/observe_gossip.rs (<RAM>/target/debug/deps/observe_gossip-fd615cb87ffb892e)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.76s
+     Running tests/sync_gossip.rs (<RAM>/target/debug/deps/sync_gossip-f7dc1b2aa3688cd1)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.45s
+     Running tests/verify_gossip.rs (<RAM>/target/debug/deps/verify_gossip-a72062f96b129299)
+test native_batches_chain_across_proofs_in_one_gap_page_and_the_retained_live_row ... reconstructed Mainnet 0xc392b09ecb9d9d78d761d5ae52c6fe73dc9528eab442b59846a0586ead76949e
+native default emitted=1 exit=exit status: 0 expected=
+native bounded emitted=2 exit=exit status: 0 expected=
+native full emitted=3 exit=exit status: 0 expected=
+native sibling emitted=1 exit=exit status: 4 expected=checkpoint digest
+native invalid emitted=1 exit=exit status: 4 expected=NV admission
+native cross emitted=0 exit=exit status: 4 expected=exceeds scheduled freeze
+native freeze emitted=2 exit=exit status: 4 expected=frozen before batch limit
+test native_batches_do_not_advance_execution_history_on_timeout ... native wait stake=2049 committed=2049 emitted=3 exit status: 0
+native wait stake=2049 committed=2050 emitted=1 exit status: 4
+native wait stake=2050 committed=2049 emitted=2 exit status: 4
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xa42eb9c82faad2e6f6d50e5bc2b50c8d8e74afb49122d46b03967ca674476c1c","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.1","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":13}
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.32s
+macOS Testnet, public bound live greeting with configured roots
++0.027s read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
++0.154s peer-1 TCP connected, awaiting live greeting
++5.029s peer-1 greeting: Timed out connecting to peer
++10.176s peer-2 TCP connected, awaiting live greeting
++15.042s peer-2 greeting: Timed out connecting to peer
++15.042s gossip observation failed: no root accepted the live greeting
++15.043s observer exit 4
+Linux x86-64 QEMU. Source-built Testnet admission, loopback tests and public status
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+5c4042336d4ffbc3d4417c41b85fbc346f14a48320929795e3b98cf9854c6757  /bin/hl-node
+a8c23669048622a4507c567ab2f5a7bb1c9ca81dac1c4b03de4680757c3f4d91  /bin/hl-node-unit
+8530a08da81e224eaf8bdd01d367a3e492ded7cd933257ea9dee4f7bb3b958f7  /bin/hl-node-process
+aa0adbfcca5022490038d84f67af791dd3828e34a39e8478865ee8ea4840b449  node_artifact_2.json
+9976c4b43236781ed425754b7e266179f816e35b4280d9123f7974d2b5909ecc  node_metadata.json
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=true discovery=one-hop state_limit=4000000000 evm_limit=99999999999
+dry-run exit=0
+922d1d44b5455cc2cc73cbb5f2795d011e705a80d0d437b5993feb9e32f56c24  stale/state.rmp
+c5ea8c8f4123e9d6d50de94e143e7572bb1a3cec797120e050a02e8e6bc0e4b5  stale/lt_hashes.json
+native checkpoint verification: requested_chain=Testnet checkpoint_round=50 hardfork=[1634, 50] read_only=true dry_run=true discovery=off checkpoint_root_checked=true signed_snapshot=false parent_from_qc=false release_index=1340
+local synthetic admission exit=0
+native checkpoint admission failed: local height is too far behind
+live stale rejection exit=4
+922d1d44b5455cc2cc73cbb5f2795d011e705a80d0d437b5993feb9e32f56c24  stale/state.rmp
+c5ea8c8f4123e9d6d50de94e143e7572bb1a3cec797120e050a02e8e6bc0e4b5  stale/lt_hashes.json
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011317560,"latest_height":827679734,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+status exit=0
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":13}
+synthetic admission two {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":13}
+{"batch_verified":true,"blocks":1,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x9cb29af0bef7155e43932e0259ba726d01cf5514f186cfe675b7013a22cd4d82","last_round":53,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":14}
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 64.23s
+unit exit=0
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.82s
+process exit=0
+592dd80368b130d649c7df1b353af359929b966c67dfa6008d6030a8631ed675  /bin/hl-node-observe
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.66s
+observer exit=0
+2164112ce8df20247d6e3f26b921b2172abb6436ec7735c227daaf63c2a88094  /bin/hl-node-verify
+test native_batches_chain_across_proofs_in_one_gap_page_and_the_retained_live_row ... reconstructed Mainnet 0xc392b09ecb9d9d78d761d5ae52c6fe73dc9528eab442b59846a0586ead76949e
+native default emitted=1 exit=exit status: 0 expected=
+native bounded emitted=2 exit=exit status: 0 expected=
+native full emitted=3 exit=exit status: 0 expected=
+native sibling emitted=1 exit=exit status: 4 expected=checkpoint digest
+native invalid emitted=1 exit=exit status: 4 expected=NV admission
+native cross emitted=0 exit=exit status: 4 expected=exceeds scheduled freeze
+native freeze emitted=2 exit=exit status: 4 expected=frozen before batch limit
+test native_batches_do_not_advance_execution_history_on_timeout ... native wait stake=2049 committed=2049 emitted=3 exit status: 0
+native wait stake=2049 committed=2050 emitted=1 exit status: 4
+native wait stake=2050 committed=2049 emitted=2 exit status: 4
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xa42eb9c82faad2e6f6d50e5bc2b50c8d8e74afb49122d46b03967ca674476c1c","network_root_verified":false,"parent_from_qc":false,"peer":"127.132.155.25","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":13}
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 84.72s
+verification exit=0
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011321200,"latest_height":827683248,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+second status exit=0
+guest tests finished

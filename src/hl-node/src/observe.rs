@@ -105,7 +105,8 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
             key != option
                 && key != "gossip-bind"
                 && !(key == "gossip-release" && !sync)
-                && !(key == "gossip-state-bytes" && (output.is_some() || verify.is_some()))
+                && !(matches!(key.as_str(), "gossip-state-bytes" | "verify-batches")
+                    && (output.is_some() || verify.is_some()))
                 && !(output.is_some() && key == "bootstrap-evm-bytes")
                 && !(option == "sync-gossip" && key == "data-dir")
                 && !(option == "verify-gossip" && (key == "tip-digest" || key == "checkpoint-root"))
@@ -121,9 +122,28 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
         eprintln!("--sync-gossip requires --data-dir with a trusted checkpoint");
         return ExitCode::from(2);
     }
+    // INFERRED #115 RE-012-peer-ingress. A fixed named checkpoint has
+    // no execution worker, so only finite verification requests are allowed.
+    let batches = match cmd.values.get("verify-batches") {
+        Some(_) if cmd.flags.contains("verify-first-batch") => {
+            eprintln!("choose either --verify-batches or --verify-first-batch");
+            return ExitCode::from(2);
+        }
+        Some(value) => match value.parse::<NonZeroU64>() {
+            Ok(n) => Some(n),
+            Err(_) => {
+                eprintln!("--verify-batches expects a positive batch count");
+                return ExitCode::from(2);
+            }
+        },
+        None => cmd
+            .flags
+            .contains("verify-first-batch")
+            .then_some(NonZeroU64::MIN),
+    };
     let mode = match cmd.values[option].as_str() {
         _ if output.is_some() => Mode::Bootstrap,
-        _ if verify.is_some() => Mode::Stream(Some(NonZeroU64::MIN)),
+        _ if verify.is_some() => Mode::Stream(Some(batches.unwrap_or(NonZeroU64::MIN))),
         "status" if !sync => Mode::Status,
         "watch" if !sync => Mode::Watch,
         "latest" if !sync => Mode::Latest,
@@ -231,17 +251,13 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
                 }
             },
         };
-        let first = cmd
-            .flags
-            .contains("verify-first-batch")
-            .then_some(cmd.chain);
         return match bootstrap::run(
             config,
             bind,
             Path::new(output),
             dry,
             selection,
-            first,
+            batches.map(|count| (cmd.chain, count)),
             bootstrap::Limits {
                 state: state_limit,
                 evm: evm_limit,
