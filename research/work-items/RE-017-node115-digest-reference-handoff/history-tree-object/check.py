@@ -17,7 +17,7 @@ flags = 'rustc --crate-type=lib --emit=obj -Copt-level=3 -Clink-dead-code layout
 run = lambda *cmd: subprocess.check_output(cmd,text=True)
 
 
-def build():
+def build(populated=False):
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         p = Path(tmp)
         src = (root/'history-iterators/layout.rs').read_bytes()
@@ -39,13 +39,17 @@ def build():
             sym, = [r[4] for r in built[N][2] if int(r[0],16)==off]
             assert 'IntoIter' in sym and '4drop' in sym
             built[a] = extract(sym)
+            if populated:
+                child, = [r[4] for r in built[a][2] if int(r[0],16)==0x2e]
+                assert 'deallocating_next_unchecked' in child
+                built[a+0x10000000] = extract(child)
         return built,sha(src)
 
 
 def program(built=None):
     # Section-local PCs. Object call edges are resolved from RELA only.
     result = {}
-    for a in (N,L,S):
+    for a in (built or (N,L,S)):
         raw = body(a) if not built else built[a][1]
         rels = {} if not built else {int(r[0],16):r for r in built[a][2]}
         rows = {}
@@ -73,6 +77,9 @@ def program(built=None):
                     if kind=='R_X86_64_PLT32':
                         assert op=='call' and i.imm_size==4
                         args = [next((v for v,b in built.items() if b[0]==sym),sym)]
+                    elif kind=='R_X86_64_PC32':
+                        assert op=='lea' and args[-1][0]=='slot'
+                        args[-1] = ('unresolved',sym)
                     else:
                         assert kind=='R_X86_64_GOTPCREL' and args[-1][0]=='slot'
                         args[-1] = ('slot',GOT if sym=='release' else sym)
@@ -82,7 +89,7 @@ def program(built=None):
     return result
 
 
-def trace(code,source,m):
+def trace(code,source,m,steps=None,expected=None):
     reads,calls,cursors,seen = [],[],[],set()
     def enter(a,arg,out,sp):
         r = {None:0,'rsp':sp,'rdi':arg,'rsi':out}
@@ -121,7 +128,14 @@ def trace(code,source,m):
             elif op=='ret':
                 assert r['rsp']==sp
                 return
-            elif op in ('mov','movabs'):
+            elif op=='xorps':
+                assert x==y=='xmm0'
+                r[x] = 0
+            elif op=='movups':
+                assert y=='xmm0' and val(y)==0
+                put(x,0)
+                put((*x[:3],x[3]+8),0)
+            elif op in ('mov','movabs','movzx'):
                 put(x,val(y))
             elif op=='lea':
                 put(x,ea(y))
@@ -133,13 +147,13 @@ def trace(code,source,m):
                 ov = val(x)==1<<63
                 c = val(x)!=0
                 put(x,-val(x))
-            elif op in ('add','sub','and','inc'):
+            elif op in ('add','sub','and','inc','dec'):
                 v = val(x)
-                w = 1 if op=='inc' else val(y)
-                t = v+w if op in ('inc','add') else v-w if op=='sub' else v&w
+                w = 1 if op in ('inc','dec') else val(y)
+                t = v+w if op in ('inc','add') else v-w if op in ('sub','dec') else v&w
                 put(x,t)
                 z = (t&mask)==0
-                if op!='inc':
+                if op not in ('inc','dec'):
                     c = t<0 or t>mask
             elif op in ('cmp','test'):
                 u,v = val(x),val(y)
@@ -151,6 +165,11 @@ def trace(code,source,m):
                 dest = val(x)
                 if dest==GOT:
                     calls.append((r['rdi'],r['rsi'],r['rdx']))
+                elif a in (L,S):
+                    assert source and dest==a+0x10000000
+                    buf,ptr = r['rdi'],r['rsi']
+                    enter(dest,buf,ptr,r['rsp']-8)
+                    record(a,buf,ptr)
                 else:
                     assert a==N and dest in (L,S)
                     ptr = r['rdi' if source else 'rsi']
@@ -160,6 +179,8 @@ def trace(code,source,m):
                             m.setdefault(ptr+off,0xbadc0de)
                     cursors.append((dest,tuple(m[ptr+j] for j in offsets)))
                     enter(dest,r['rdi'],r.get('rsi'),r['rsp']-8)
+                    if not source and steps is not None and m[r['rdi']]:
+                        record(dest,r['rdi'],ptr)
                 for reg in 'rax rcx rdx rdi rsi r8 r9 r10 r11'.split():
                     r.pop(reg,None)
                 z=c=ov=None
@@ -173,6 +194,11 @@ def trace(code,source,m):
                 assert op=='nop',(hex(a),hex(pc),op)
             pc = nxt
         raise AssertionError('loop bound')
+    def record(owner,buf,ptr):
+        steps.append((owner,*(m[buf+i] for i in (0,8,16)),
+                      *(m[ptr+i] for i in (8,16,24,64)),len(calls)))
+        if expected is not None:
+            assert len(steps)<=len(expected) and steps[-1]==expected[len(steps)-1]
     enter(N,row,None,stack)
     return (reads,calls,cursors),seen
 

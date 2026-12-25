@@ -350,6 +350,28 @@ def main():
     it8b.prev()
     check((it8b.frag, it8b.seq_idx) == (1, 3),
           "prev() after top_prev past first frag steps to last seqnum")
+    # 0x5f32740 compares frag with frag_begin only: from the end position
+    # TopPrev lands on the last fragment, as SeekToTopLast does.
+    it8e = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, arg6=0)
+    it8e.seek_to_top_last()
+    last = (it8e.frag, it8e.seq_idx)
+    it8e.top_next()
+    check(not it8e.valid(), "top_next leaves the last fragment")
+    it8e.top_prev()
+    check(it8e.valid() and (it8e.frag, it8e.seq_idx) == last,
+          "top_prev from the end returns to the last fragment")
+    it8f = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, arg6=28)
+    it8f.top_prev()
+    check((it8f.frag, it8f.seq_idx) == (0, 0),
+          "top_prev from the end scans back past an invisible last fragment")
+    # An empty list has frag_end == frag_begin: the je at 0x5f32743 stores
+    # (frag_end, seq_end) to the position and the shadow (0x5f327e8).
+    it8g = m.FragmentedRangeTombstoneIterator(make_list([], []), bw, 100)
+    it8g.shadow_frag, it8g.shadow_seq_idx = 7, 7
+    it8g.top_prev()
+    check((it8g.frag, it8g.seq_idx) == (None, 0)
+          and (it8g.shadow_frag, it8g.shadow_seq_idx) == (None, 0),
+          "top_prev on an empty list stores the end and syncs the shadow")
     # End-position shadow sync on scan_forward / scan_backward / seek_to_top_first / seek_to_top_last / seek / seek_for_prev.
     it8s = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, arg6=100)
     it8s.seek_to_first()

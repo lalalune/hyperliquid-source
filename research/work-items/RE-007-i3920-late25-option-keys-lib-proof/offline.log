@@ -1,0 +1,25 @@
+RE-007 #3920 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x22b2750 source=d7a298527026d294611a665413f0ae15642a8c026fc71f938ccb5f7660641cbc target=945d7e2c878f9d1247a1b5584f169150f90506a94becf1072b9d90eb980830c2
+diff [96, 97, 98, 234, 235, 236, 237, 251, 252, 253, 254, 484, 485, 486, 630, 631, 632, 747, 748, 749, 750, 777, 778, 779, 780, 785, 786, 787, 788] outside=0 tags 48c70001000000 49c7441df801000000
+0x5acab10 source=d7a298527026d294611a665413f0ae15642a8c026fc71f938ccb5f7660641cbc target=9dd4807d0ee46e93be2684889c9e2f6c2a3f46c328c70da5716c779312d43e83
+diff [96, 97, 98, 99, 234, 235, 236, 251, 252, 253, 484, 485, 486, 487, 630, 631, 632, 633, 747, 748, 749, 777, 778, 779, 785, 786, 787] outside=0 tags 48c70001000000 49c7441df801000000
+0x2c37ee0 table=0x60a78c[6]->0x2c38125 tree/ring=0x2c38134/0x2c38164 join=0x2c38948 call=0x2c38992:e8b99d67ff->0x22b2750
+  slices=0x2c3891d stride=184 empty=0x2c38912 contiguous=0x2c38199
+  <2 drop=0x2c37f9d gate=0x2c381ce other=0x2c382a3 tag-skip=0x2c387dd:803b0075ee->0x2c387d0 end=0x2c388e5
+  mode=3 loop=0x2c386bd direct=0x2c38701 xor=4983f701 call=0x2c3872e:e8bdb7e4ff->0x2a83ef0 rcx/r8/r9=key/0/key
+  mode=4 loop=0x2c38220 direct=0x2c38263 xor=4983f701 call=0x2c38290:e8eb00e5ff->0x2a88380 rdx/rcx/r8=key/0/key
+  control 0x2c387e0 jne->je rejected
+0x5589950 table=0x926bd0[6]->0x5589b93 tree/ring=0x5589ba2/0x5589bd2 join=0x558a37d call=0x558a3c7:e844075400->0x5acab10
+  slices=0x558a352 stride=184 empty=0x558a34c contiguous=0x5589c07
+  <2 drop=0x5589a0b gate=0x5589c3c other=0x5589d10 tag-skip=0x558a21d:803b0075ee->0x558a210 end=0x558a31f
+  mode=3 loop=0x558a0fd direct=0x558a13e xor=4983f701 call=0x558a169:e87265ffff->0x55806e0 rcx/r8/r9=key/0/key
+  mode=4 loop=0x5589c90 direct=0x5589cd4 xor=4983f701 call=0x5589cf8:e8a3e6ffff->0x55883a0 rdx/rcx/r8=key/0/key
+  control 0x558a220 jne->je rejected
+0x558a600 table=0x926bec[6]->0x558a843 tree/ring=0x558a852/0x558a882 join=0x558b050 call=0x558b0a0:e86bfa5300->0x5acab10
+  slices=0x558b025 stride=184 empty=0x558b01f contiguous=0x558a8b7
+  <2 drop=0x558a6bb gate=0x558a8ec other=0x558a9c3 tag-skip=0x558aeed:803b0075ee->0x558aee0 end=0x558aff2
+  mode=3 loop=0x558adcd direct=0x558ae0e xor=4983f701 call=0x558ae39:e8d25effff->0x5580d10 rcx/r8/r9=key/0/key
+  mode=4 loop=0x558a940 direct=0x558a984 xor=4983f701 call=0x558a9ab:e8c0dcffff->0x5588670 rdx/rcx/r8=key/0/key
+  control 0x558aef0 jne->je rejected
+cargo +1.95.0 test --offline --locked -j1 --manifest-path src/node115-dex-registry-l1map-option-keys/l/Cargo.toml
+PASS wrapped ring all 256 mode bytes, ordered tree snapshot, both empty forms

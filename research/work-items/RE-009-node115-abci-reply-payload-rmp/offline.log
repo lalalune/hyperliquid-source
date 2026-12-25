@@ -1,0 +1,97 @@
+RE-009 #3923 ABCI MessagePack success payloads, Linux x86-64 node #115, static only
+Reference checkout 3ec973d625a1aced38545d4d46000651ed099323
+$ uname -srm
+Linux 7.0.0-44-generic x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -V
+Python 3.12.3
+Capstone 5.0.7
+GNU c++filt (GNU Binutils for Ubuntu) 2.42
+$ python3 -B research/work-items/RE-009-node115-abci-reply-payload-rmp/verify.py
+RE-009 #3923 Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4d8ead0 instructions=1022 raw=4306/4600 stable=4232/4232 PC32=19 PLT32=73 arms=15 FDEs of this length=1 qualified=1 unwind=equal
+0x4d8fcd0 instructions=618 raw=2440/2790 stable=2366/2366 PC32=32 PLT32=74 arms=15 FDEs of this length=1 qualified=1 unwind=equal
+uncredited context 29 of 33 qualified, unmatched 0x57ce100 0x57ceba0 0x57cf5d0 0x57cf860
+rejected same_address_type 4569 2773 extent
+rejected single_bool_key 4588 2778 extent
+rejected wrong_key 4600 2790 15 wrong key references
+rejected swap_variants 4600 2790 non-relocation bytes
+18d5ab9d2f5e538e4fd7592a726f718577241a4ebc43c219f00abe64ae867940 bodies.bin
+3a343c41b9e458c08b01a9e7572a8ac825a3ca762237090b597b734442cfa364 context.bin
+44d24e5f6df664004c6593f3556c36ec9ab29d4448e73beb7a7552afbc88077e controls.bin
+5142b4354ad8ead6a82eebf386151d66bf968d4394bdc565f235afc9233c963d records.json
+7c23101ab12afb7864b08ad8b4b431ecf2bc5dce41692666840d0232d953c16e abci-reply-payload-rmp.json
+$ python3 -B research/work-items/RE-009-node115-abci-reply-payload-rmp/verify.py --build
+RE-009 #3923 Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+two clean builds agree on both writers and context
+warning: struct `Address` is never constructed
+  --> src/main.rs:13:16
+   |
+13 |     pub struct Address(pub H160);
+   |                ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: type alias `Other` is never used
+   --> src/main.rs:176:10
+    |
+176 |     type Other = Vec<reply::OtherBoolKeys>;
+    |          ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+0x4d8ead0 instructions=1022 raw=4306/4600 stable=4232/4232 PC32=19 PLT32=73 arms=15 FDEs of this length=1 qualified=1 unwind=equal
+0x4d8fcd0 instructions=618 raw=2440/2790 stable=2366/2366 PC32=32 PLT32=74 arms=15 FDEs of this length=1 qualified=1 unwind=equal
+uncredited context 29 of 33 qualified, unmatched 0x57ce100 0x57ceba0 0x57cf5d0 0x57cf860
+rejected same_address_type 4569 2773 extent
+rejected single_bool_key 4588 2778 extent
+rejected wrong_key 4600 2790 15 wrong key references
+rejected swap_variants 4600 2790 non-relocation bytes
+18d5ab9d2f5e538e4fd7592a726f718577241a4ebc43c219f00abe64ae867940 bodies.bin
+3a343c41b9e458c08b01a9e7572a8ac825a3ca762237090b597b734442cfa364 context.bin
+44d24e5f6df664004c6593f3556c36ec9ab29d4448e73beb7a7552afbc88077e controls.bin
+5142b4354ad8ead6a82eebf386151d66bf968d4394bdc565f235afc9233c963d records.json
+7c23101ab12afb7864b08ad8b4b431ecf2bc5dce41692666840d0232d953c16e abci-reply-payload-rmp.json
+$ python3 -B -m unittest discover -s tests -p test_abci_reply_payload_rmp_115.py -v
+test_all_table_entries_and_permutation (test_abci_reply_payload_rmp_115.ReplyPayload115.test_all_table_entries_and_permutation) ... ok
+test_archives_and_source_controls (test_abci_reply_payload_rmp_115.ReplyPayload115.test_archives_and_source_controls) ... ok
+test_complete_windows (test_abci_reply_payload_rmp_115.ReplyPayload115.test_complete_windows) ... ok
+test_each_field_rejects_wrong_metadata_and_destination (test_abci_reply_payload_rmp_115.ReplyPayload115.test_each_field_rejects_wrong_metadata_and_destination) ... ok
+test_non_relocation_bytes_and_truncation (test_abci_reply_payload_rmp_115.ReplyPayload115.test_non_relocation_bytes_and_truncation) ... ok
+test_swap_valid_address_writers (test_abci_reply_payload_rmp_115.ReplyPayload115.test_swap_valid_address_writers) ... ok
+test_unmatched_primitives_against_separate_linked_build (test_abci_reply_payload_rmp_115.ReplyPayload115.test_unmatched_primitives_against_separate_linked_build) ... ok
+test_unwind_and_caller_identity (test_abci_reply_payload_rmp_115.ReplyPayload115.test_unwind_and_caller_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.163s
+
+OK
+rejected same_address_type 4569 2773 extent
+rejected single_bool_key 4588 2778 extent
+rejected wrong_key 4600 2790 15 wrong key references
+0x4d8ead0 instructions=1022 raw=4306/4600 stable=4232/4232 PC32=19 PLT32=73 arms=15 FDEs of this length=1 qualified=1 unwind=equal
+0x4d8fcd0 instructions=618 raw=2440/2790 stable=2366/2366 PC32=32 PLT32=74 arms=15 FDEs of this length=1 qualified=1 unwind=equal
+uncredited context 29 of 33 qualified, unmatched 0x57ce100 0x57ceba0 0x57cf5d0 0x57cf860
+rejected same_address_type 4569 2773 extent
+rejected single_bool_key 4588 2778 extent
+rejected wrong_key 4600 2790 15 wrong key references
+rejected swap_variants 4600 2790 non-relocation bytes
+$ sha256sum tests/test_abci_reply_payload_rmp_115.py research/byte-windows/abci-reply-payload-rmp.json
+ed209f495e770c6e8a3e2801a3e4c6b4af6bdaea75f79629e1aa719e04e70df7  tests/test_abci_reply_payload_rmp_115.py
+7c23101ab12afb7864b08ad8b4b431ecf2bc5dce41692666840d0232d953c16e  research/byte-windows/abci-reply-payload-rmp.json

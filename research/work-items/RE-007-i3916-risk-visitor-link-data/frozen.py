@@ -122,15 +122,55 @@ def shard(rows):
     return dict(schema_version=1, windows=[], data_windows=out)
 
 
+def check_recorded(rows):
+    """Verify all 137 #115 candidate measurements and every registered section against #115, placed.bin and the shard.
+
+    Holds when later commits register unrelated data windows or move other code windows to risk;
+    any change to a candidate's #115 bytes/consumers or any conflict/owner loss on a registered section fails.
+    """
+    saved_doc = json.loads((HERE / 'records.json').read_text())
+    if saved_doc['target_sha256'] != jt.SHA or saved_doc['source_sha256'] != sha((ROOT / SRC).read_bytes()):
+        raise SystemExit('records.json header differs from the recomputation')
+    saved_rows = saved_doc['sections']
+    if len(saved_rows) != len(rows):
+        raise SystemExit('candidate count differs from records.json')
+    live_by_key = {(r['address'], r['size']): r for r in rows}
+    node = jt.Node()
+    blob = (HERE / 'placed.bin').read_bytes()
+    expected_offset = 0
+    for sr in saved_rows:
+        lr = live_by_key.get((sr['address'], sr['size']))
+        if lr is None:
+            raise SystemExit('missing candidate %s (%d B)' % (sr['address'], sr['size']))
+        for field in ('address', 'size', 'kind', 'case_offsets', 'compiled_sha256', 'consumers', 'equal'):
+            if lr[field] != sr[field]:
+                raise SystemExit('candidate %s field %s differs from recomputation' % (sr['address'], field))
+        if sr['registered']:
+            if not (lr['equal'] and lr['covered_by'] is None and lr['risk_only']):
+                raise SystemExit('registered section %s no longer satisfies #115/ownership/disjointness' % sr['address'])
+            if sr['source_offset'] != expected_offset:
+                raise SystemExit('registered section %s source_offset drift' % sr['address'])
+            part = blob[expected_offset:expected_offset + sr['size']]
+            if len(part) != sr['size'] or sha(part) != sr['compiled_sha256'] or node.read(int(sr['address'], 16), sr['size']) != part:
+                raise SystemExit('registered section %s bytes differ from placed.bin or #115' % sr['address'])
+            expected_offset += sr['size']
+    if expected_offset != len(blob):
+        raise SystemExit('placed.bin length differs from registered sections')
+    expected_shard = json.dumps(shard(saved_rows), indent=1) + '\n'
+    if (ROOT / SHARD).read_text() != expected_shard:
+        raise SystemExit('shard differs from records.json')
+    return saved_rows
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     rows, blob = compute()
-    records = json.dumps(dict(target_sha256=jt.SHA, issue=3916, source=SRC, source_sha256=sha((ROOT / SRC).read_bytes()),
-                              minimum_literal_bytes=MIN, sections=rows), indent=1) + '\n'
-    doc = json.dumps(shard(rows), indent=1) + '\n'
     if args.write:
+        records = json.dumps(dict(target_sha256=jt.SHA, issue=3916, source=SRC, source_sha256=sha((ROOT / SRC).read_bytes()),
+                                  minimum_literal_bytes=MIN, sections=rows), indent=1) + '\n'
+        doc = json.dumps(shard(rows), indent=1) + '\n'
         (HERE / 'records.json').write_text(records)
         (HERE / 'placed.bin').write_bytes(blob)
         (ROOT / SHARD).write_text(doc)
@@ -141,8 +181,11 @@ def main():
         for name in ('records.json', 'placed.bin'):
             reg['evidence_sha256'][REL + '/' + name] = sha((HERE / name).read_bytes())
         path.write_text(json.dumps(reg, indent=2) + '\n')
+        report_rows = rows
+    else:
+        report_rows = check_recorded(rows)
     c = collections.Counter()
-    for r in rows:
+    for r in report_rows:
         k = r['kind']
         c[k + ' candidates'] += 1
         c[k + ' equal'] += r['equal']
@@ -152,13 +195,9 @@ def main():
         c[k + ' registered bytes'] += r['size'] if r['registered'] else 0
     for k in sorted(c):
         print(k, c[k])
-    for r in rows:
+    for r in report_rows:
         if not r['equal']:
             print('differs', r['kind'], r['address'], r['size'], r['consumers'][:2])
-    if (HERE / 'records.json').read_text() != records or (HERE / 'placed.bin').read_bytes() != blob:
-        raise SystemExit('records.json or placed.bin differs from the recomputation')
-    if (ROOT / SHARD).read_text() != doc:
-        raise SystemExit('shard differs from the recomputation')
 
 
 if __name__ == '__main__':

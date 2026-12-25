@@ -1,0 +1,17 @@
+[package]
+name = "reply_probe"
+version = "0.0.0"
+publish = false
+license = "MIT"
+edition = "2021"
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp-serde = "=1.3.0"
+impl-serde = "=0.4.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
