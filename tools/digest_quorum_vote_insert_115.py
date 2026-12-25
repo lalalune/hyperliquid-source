@@ -134,7 +134,11 @@ def relocations(data):
         if sec['type'] != 4:
             continue
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
-            if info & 0xffffffff == 8:
+            if info & 0xFFFFFFFF == 8:
+                if info >> 32 != 0:
+                    raise ValueError(f'R_X86_64_RELATIVE relocation at {va:#x} has non-zero symbol index')
+                if va in rel:
+                    raise ValueError(f'duplicate R_X86_64_RELATIVE relocation at {va:#x}')
                 rel[va] = addend
     return rel
 
