@@ -38,6 +38,9 @@ EVIDENCE = {
         "outcomeDeployerLimits", "settledOutcome", "settledQuestion", "outcomeTemplates", "userStarState")},
     **{name: I + "votes-auctions-and-outcome-meta" for name in (
         "votes", "outcomeMeta", "perpDeployAuctionStatus", "spotPairDeployAuctionStatus", "spotDeployState")},
+    **{name: I + "core-info-replies" for name in (
+        "maxMarketOrderNtls", "spotMeta", "spotClearinghouseState", "delegatorSummary", "maxBuilderFee",
+        "approvedBuilders")},
     **{name: I + "refused-writer-replies" for name in (
         "validatorL1Votes", "userDexAbstraction", "userAbstraction", "perpAnnotation", "perpCategories",
         "perpConciseAnnotations", "tokenAnnotation", "tokenConciseAnnotations")},
@@ -51,6 +54,12 @@ EVIDENCE = {
     "eth_getBlockByHash": "RE-011-i3922-block-hash-missing",
     "eth_getBlockByNumber": "RE-011-i3922-block-number-missing",
     "eth_estimateGas": I + "estimate-gas-search", "eth_blockNumber": I + "evm-head",
+    **{name: I + "evm-core-and-tx-replies" for name in (
+        "eth_chainId", "eth_gasPrice", "eth_getBlockTransactionCountByHash",
+        "eth_getBlockTransactionCountByNumber", "eth_getTransactionByBlockHashAndIndex",
+        "eth_getTransactionByBlockNumberAndIndex", "eth_getTransactionByHash",
+        "eth_maxPriorityFeePerGas", "eth_syncing", "eth_bigBlockGasPrice",
+        "eth_usingBigBlocks", "net_version", "web3_clientVersion", "eth_sendRawTransaction")},
 }
 
 

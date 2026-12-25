@@ -977,7 +977,7 @@ impl Encode for crate::de::BlockParentWire {
 
 // #115 0x4ecaba0 / 0x4ecacb0. Use the admitted calendar word directly.
 // Euclidean division counts complete Gregorian cycles even before year one.
-fn header_seconds(packed_date: u32, second_of_day: u32) -> i64 {
+pub(crate) fn header_seconds(packed_date: u32, second_of_day: u32) -> i64 {
     let years = i64::from((packed_date as i32) >> 13) - 1;
     let ordinal = i64::from((packed_date >> 4) & 511);
     let days =

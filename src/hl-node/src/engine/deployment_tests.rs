@@ -1562,6 +1562,283 @@ fn signed_margin_modes_apply_as_a_whole_and_survive_restart() {
 }
 
 #[test]
+fn signed_funding_values_apply_as_a_whole_and_survive_restart() {
+    use dex_registry::registry::funding::FundingSetting::{self, Clamp, InterestRate, Multiplier};
+    let set = |setting, entries: &[(&'static str, &'static str)]| {
+        let entries = entries.to_vec();
+        wire(match setting {
+            Multiplier => PerpDeploy::SetFundingMultipliers(entries),
+            InterestRate => PerpDeploy::SetFundingInterestRates(entries),
+            Clamp => PerpDeploy::SetFundingClamps(entries),
+        })
+    };
+    let values = |node: &NodeEngine, dex: &str, setting: FundingSetting| {
+        let row = node.deployment().unwrap().dex(dex).unwrap();
+        row.clearinghouse.funding.entries(setting).to_vec()
+    };
+    let home = Home::new("funding-values");
+    let mut node = home.engine();
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:ONE", true),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OWNER,
+        START + 1,
+        append("xyz:TWO", "8", None),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OTHER,
+        START + 2,
+        register("abc", "abc:NEW", true),
+        Applied,
+    );
+    node.ledgers
+        .perps
+        .markets
+        .push(crate::perp_ledger::PerpMarket {
+            name: "BTC".into(),
+            sz_decimals: 2,
+            margin_table: 1,
+            oracle_px: 10,
+            mark_px: 10,
+        });
+    let before = rows(&node);
+    let refused: [(Address, FundingSetting, &[(&str, &str)], u16); 15] = [
+        (OWNER, Multiplier, &[], 0xf8),
+        (OWNER, Clamp, &[("xyz:ONE", "0"), ("abc:NEW", "0")], 0xf8),
+        (OWNER, Clamp, &[("zzz:ONE", "0")], 0x156),
+        (OWNER, InterestRate, &[("BTC", "0")], 0xf4),
+        (OWNER, InterestRate, &[("ETH", "0")], 0x68),
+        (OTHER, Multiplier, &[("xyz:MISSING", "x")], 0x68),
+        // The permission comes before the texts.
+        (OTHER, Multiplier, &[("xyz:ONE", "x")], 0xf4),
+        (OWNER, Multiplier, &[("xyz:ONE", "x")], 0xb0),
+        (OWNER, Multiplier, &[("xyz:ONE", "")], 0xb0),
+        (OWNER, Multiplier, &[("xyz:ONE", "10.0000001")], 0xf0),
+        (OWNER, Multiplier, &[("xyz:ONE", "-0.01")], 0xf0),
+        (OWNER, InterestRate, &[("xyz:ONE", "-0.0100000001")], 0xf0),
+        (OWNER, Clamp, &[("xyz:ONE", "0.011")], 0xf0),
+        // The entry of xyz:ONE passes first, and is still not written.
+        (OWNER, Clamp, &[("xyz:TWO", "1"), ("xyz:ONE", "0.01")], 0xf0),
+        (
+            OWNER,
+            Clamp,
+            &[("xyz:TWO", LONG_ZERO), ("xyz:ONE", "0.01")],
+            0x158,
+        ),
+    ];
+    for (index, (caller, setting, entries, tag)) in refused.into_iter().enumerate() {
+        apply(
+            &mut node,
+            caller,
+            START + 3 + index as u64,
+            set(setting, entries),
+            Rejected(tag),
+        );
+        assert_eq!(rows(&node), before, "row {index}");
+    }
+    let mut now = START + 20;
+    let mut send = |node: &mut NodeEngine, setting, entries: &[(&'static str, &'static str)]| {
+        now += 1;
+        apply(node, OWNER, now, set(setting, entries), Applied);
+    };
+    send(&mut node, Multiplier, &[("xyz:TWO", "10")]);
+    send(
+        &mut node,
+        Multiplier,
+        &[("xyz:ONE", "0"), ("xyz:TWO", "1.5")],
+    );
+    send(&mut node, InterestRate, &[("xyz:ONE", "-0.01")]);
+    send(&mut node, Clamp, &[("xyz:TWO", "1e-3")]);
+    let mut node = home.reopen(node);
+    // The native maps keep the order of the first insertion.
+    assert_eq!(
+        values(&node, "xyz", Multiplier),
+        [(10_001, 1.5), (10_000, 0.0)]
+    );
+    assert_eq!(values(&node, "xyz", InterestRate), [(10_000, -0.01)]);
+    assert_eq!(values(&node, "xyz", Clamp), [(10_001, 0.001)]);
+    assert!(
+        FundingSetting::ALL
+            .iter()
+            .all(|&s| values(&node, "abc", s).is_empty())
+    );
+
+    // A checkpoint cannot carry a value that no action can set.
+    let ledger = node.ledgers.encode();
+    for (asset, value, known) in [
+        (10_002, 0.0, false),
+        (20_000, 0.0, false),
+        (10_000, -1.0, false),
+        (10_000, 0.0, true),
+    ] {
+        let deployment = node.ledgers.deployment.as_mut().unwrap();
+        let row = deployment.funding_for_test("xyz");
+        let kept = std::mem::take(row);
+        row.insert(Clamp, asset, value);
+        let mut bytes = node.ledgers.encode();
+        if known {
+            // Repeat the only entry: the row lengths 0, 0, 1 become 0, 0, 2.
+            let entry = [251, 0x10, 0x27, 0];
+            let row = [&[0, 0, 1], &entry[..]].concat();
+            let found: Vec<_> = (0..bytes.len())
+                .filter(|&at| bytes[at..].starts_with(&row))
+                .collect();
+            let [at] = found[..] else { panic!("{found:?}") };
+            bytes[at + 2] = 2;
+            bytes.splice(at + 3..at + 3, entry);
+        }
+        let error = Ledgers::decode(CHAIN, &bytes).err();
+        assert_eq!(
+            error.as_deref(),
+            Some("invalid HIP-3 funding value"),
+            "{asset} {value}"
+        );
+        *node
+            .ledgers
+            .deployment
+            .as_mut()
+            .unwrap()
+            .funding_for_test("xyz") = kept;
+    }
+    assert_eq!(node.ledgers.encode(), ledger);
+    assert!(Ledgers::decode(CHAIN, &ledger).is_ok());
+
+    // A disabled DEX refuses the values, also from its deployer.
+    for (step, coin) in ["xyz:ONE", "xyz:TWO"].into_iter().enumerate() {
+        apply(
+            &mut node,
+            OWNER,
+            START + 300_000 * (step as u64 + 1),
+            halt(coin, true),
+            Applied,
+        );
+    }
+    apply(&mut node, OWNER, START + 600_001, disable("xyz"), Applied);
+    let late = set(Clamp, &[("xyz:ONE", "0")]);
+    apply(&mut node, OWNER, START + 600_002, late, Rejected(0x178));
+}
+
+/// 101 bytes.
+const LONG_ZERO: &str = concat!(
+    "0.000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000"
+);
+
+#[test]
+fn signed_margin_table_ids_apply_as_a_whole_and_survive_restart() {
+    let set =
+        |entries: &[(&'static str, u32)]| wire(PerpDeploy::SetMarginTableIds(entries.to_vec()));
+    let ids = |node: &NodeEngine| {
+        let row = node.deployment().unwrap().dex("xyz").unwrap();
+        let records = &row.clearinghouse.house.metadata.assets.records;
+        records.iter().map(|r| r.key).collect::<Vec<_>>()
+    };
+    let home = Home::new("margin-table-ids");
+    let mut node = home.engine();
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:ONE", true),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OWNER,
+        START + 1,
+        append("xyz:TWO", "8", None),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OTHER,
+        START + 2,
+        register("abc", "abc:NEW", true),
+        Applied,
+    );
+    node.ledgers
+        .perps
+        .markets
+        .push(crate::perp_ledger::PerpMarket {
+            name: "BTC".into(),
+            sz_decimals: 2,
+            margin_table: 1,
+            oracle_px: 10,
+            mark_px: 10,
+        });
+    let before = rows(&node);
+    let first = ids(&node);
+    let refused: [(Address, &[(&str, u32)], u16); 10] = [
+        (OWNER, &[], 0xf8),
+        (OWNER, &[("xyz:ONE", 3), ("abc:NEW", 3)], 0xf8),
+        (OWNER, &[("zzz:ONE", 3)], 0x156),
+        (OWNER, &[("BTC", 3)], 0xf4),
+        (OWNER, &[("ETH", 3)], 0x68),
+        (OTHER, &[("xyz:MISSING", 51)], 0x68),
+        // The permission comes before the table.
+        (OTHER, &[("xyz:ONE", 51)], 0xf4),
+        (OWNER, &[("xyz:ONE", 51)], 0x16a),
+        (OWNER, &[("xyz:ONE", 3), ("xyz:TWO", u32::MAX)], 0x16a),
+        (OWNER, &[("xyz:ONE", 0), ("xyz:TWO", 51)], 0x16a),
+    ];
+    for (index, (caller, entries, tag)) in refused.into_iter().enumerate() {
+        apply(
+            &mut node,
+            caller,
+            START + 3 + index as u64,
+            set(entries),
+            Rejected(tag),
+        );
+        assert_eq!(rows(&node), before, "row {index}");
+    }
+    apply(
+        &mut node,
+        OWNER,
+        START + 20,
+        set(&[("xyz:TWO", 49)]),
+        Applied,
+    );
+    assert_eq!(ids(&node), [first[0], 49]);
+    let both = set(&[("xyz:ONE", 1), ("xyz:TWO", 50)]);
+    apply(&mut node, OWNER, START + 21, both, Applied);
+    let mut node = home.reopen(node);
+    assert_eq!(ids(&node), [1, 50]);
+    apply(
+        &mut node,
+        OWNER,
+        START + 22,
+        set(&[("xyz:ONE", 50)]),
+        Applied,
+    );
+    assert_eq!(ids(&node), [50, 50]);
+
+    // The target panics when a table without tiers meets one with tiers, so
+    // the block has no result here.
+    let bytes = set(&[("xyz:ONE", 0), ("xyz:TWO", 3)]);
+    let next = block(&mut node, OWNER, START + 23, &bytes);
+    let ledger = node.ledgers.encode();
+    let error = node.apply_block(next).unwrap_err();
+    assert!(format!("{error:?}").contains("margin table 0"), "{error:?}");
+    assert_eq!(node.ledgers.encode(), ledger);
+    apply(
+        &mut node,
+        OWNER,
+        START + 24,
+        set(&[("xyz:ONE", 3)]),
+        Applied,
+    );
+    assert_eq!(ids(&node), [3, 50]);
+}
+
+#[test]
 fn caps_on_main_and_a_wire_list_without_a_unique_key() {
     let home = Home::new("caps-main");
     let mut node = home.engine();

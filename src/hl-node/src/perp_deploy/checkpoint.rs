@@ -10,7 +10,9 @@ use dex_registry::reload::decode_exact;
 
 type Price = (u64, [u8; 12]);
 type Asset = ((Vec<u8>, u32), (u8, u8, bool), Price);
-type SlotRow = (Vec<u8>, u64, Vec<Asset>);
+/// The bits of each funding value, in the order of the native map.
+type FundingRow = [Vec<(u64, u64)>; 3];
+type SlotRow = (Vec<u8>, u64, (Vec<Asset>, FundingRow));
 type AuctionRow = (u32, [u64; 2], [u64; 4]);
 
 impl DeployInputs {
@@ -119,7 +121,13 @@ fn slot_row(slot: &PerpDexSlot<Market>) -> SlotRow {
             )
         })
         .collect();
-    (metadata, market.collateral, assets)
+    let funding = FundingSetting::ALL.map(|setting| {
+        let entries = market.funding.entries(setting).iter();
+        entries
+            .map(|&(asset, value)| (asset, value.to_bits()))
+            .collect()
+    });
+    (metadata, market.collateral, (assets, funding))
 }
 
 impl Deployment {
@@ -185,7 +193,7 @@ impl Deployment {
 
     fn restore(
         &mut self,
-        (bytes, collateral, assets): SlotRow,
+        (bytes, collateral, (assets, funding_row)): SlotRow,
         chain: ChainName,
         main: &PerpLedger,
         spot: &SpotClearinghouse,
@@ -306,6 +314,24 @@ impl Deployment {
         }) {
             return Err("invalid HIP-3 open interest cap".into());
         }
+        let mut funding = FundingValues::default();
+        for (setting, row) in FundingSetting::ALL.into_iter().zip(funding_row) {
+            for (asset, bits) in row {
+                let value = f64::from_bits(bits);
+                let known = funding
+                    .entries(setting)
+                    .iter()
+                    .any(|&(key, _)| key == asset);
+                if asset / 10_000 != pdi.0 as u64
+                    || asset % 10_000 >= entries.len() as u64
+                    || known
+                    || !setting.allows(value)
+                {
+                    return Err("invalid HIP-3 funding value".into());
+                }
+                funding.insert(setting, asset, value);
+            }
+        }
         if state.disabled_state == DisabledState::UserDisabled && halted.len() != entries.len() {
             return Err("user-disabled DEX has a live asset".into());
         }
@@ -313,6 +339,7 @@ impl Deployment {
             house,
             halted,
             collateral,
+            funding,
         };
         self.registry
             .register_hip3(metadata, market)

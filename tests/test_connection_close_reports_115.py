@@ -87,22 +87,31 @@ class ConnectionReports(unittest.TestCase):
         from byte_progress import load_registry
         data = load_registry(ROOT)
         path = (HERE / "records.json").relative_to(ROOT).as_posix()
-        selected = [w for w in data["windows"] if w.get("evidence") == path]
-        self.assertEqual({w["start"] for w in selected}, set(m.NEW))
-        self.assertEqual(sum(w["end"]-w["start"] for w in selected), 9985)
-        for w in selected:
+        def _find_orig(w):
+            cur = w
+            while isinstance(cur, dict):
+                if cur.get("evidence") == path:
+                    return cur
+                cur = cur.get("prior_candidate")
+            return None
+        selected = [(w, orig) for w in data["windows"] if (orig := _find_orig(w)) is not None]
+        self.assertEqual({w["start"] for w, _ in selected}, set(m.NEW))
+        self.assertEqual(sum(w["end"]-w["start"] for w, _ in selected), 9985)
+        for w, orig in selected:
             a = w["start"]
             only, = [v for v in data["windows"] if v["target"] == "node115" and
                      v["start"] < w["end"] and a < v["end"]]
             self.assertEqual(w, only)
+            self.assertEqual((orig["start"], orig["end"], orig["target_body_sha256"]),
+                             (w["start"], w["end"], w["target_body_sha256"]))
             item = self.by_addr[a]
             self.assertEqual((w["component"], w.get("dependency")), ("foundation", None))
-            self.assertEqual(w["source"]["offset"], item["source_offset"])
-            self.assertEqual(w["source"]["body_sha256"], ref.sha(self.body(item)))
+            self.assertEqual(orig["source"]["offset"], item["source_offset"])
+            self.assertEqual(orig["source"]["body_sha256"], ref.sha(self.body(item)))
             self.assertEqual(w["target_body_sha256"], ref.sha(ref.body(a)))
             pointer = ["records", self.rows.index(item), "relocations"]
-            self.assertEqual(w["relocations"], dict(path=path, pointer=pointer))
-            for file in (w["source"]["path"], path):
+            self.assertEqual(orig["relocations"], dict(path=path, pointer=pointer))
+            for file in (orig["source"]["path"], path):
                 self.assertEqual(data["evidence_sha256"][file], ref.sha((ROOT / file).read_bytes()))
 
     def test_bounds_frames_and_placements(self):

@@ -8,6 +8,8 @@
 pub mod admission;
 pub mod asset;
 pub mod decimal;
+pub mod funding;
+pub mod margin_table_ids;
 pub mod oracle;
 pub mod tables;
 
@@ -794,9 +796,9 @@ impl OiCapError {
     }
 }
 
-/// Rejections of raw 12 (`setMarginModes`), see [`DexRegistry::set_margin_modes`].
+/// Rejections of [`DexRegistry::coins_of_one_dex`].
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum MarginModeError {
+pub enum CoinListError {
     /// More than 10,000 entries (0x158 at 0x2c672e4).
     TooManyEntries,
     /// Coin longer than 100 bytes (0x158 at 0x2c6664c).
@@ -807,6 +809,23 @@ pub enum MarginModeError {
     UnknownCoin(String),
     /// No entry, or entries of two DEXes (0xf8 at 0x2c67410 and 0x2c674ea).
     NotOneDex,
+}
+
+impl CoinListError {
+    pub const fn tag(&self) -> u16 {
+        match self {
+            Self::TooManyEntries | Self::CoinTooLong => 0x158,
+            Self::UnknownDex => 0x156,
+            Self::UnknownCoin(_) => 0x68,
+            Self::NotOneDex => 0xf8,
+        }
+    }
+}
+
+/// Rejections of raw 12 (`setMarginModes`), see [`DexRegistry::set_margin_modes`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum MarginModeError {
+    Coins(CoinListError),
     /// Main, a disabled row or a caller without the permission.
     Registry(RegistryError),
     /// Mode 0 while `hip3_no_cross` (+0x42ae) is set (0xf0 at 0x2c4edbe).
@@ -1396,6 +1415,39 @@ impl<C> DexRegistry<C> {
         Ok(())
     }
 
+    /// The group step of the actions that take a map from coins: `0x2c672c0`
+    /// for one-byte values, `0x2c66730` for texts and `0x2c66a20` for IDs. `coins` is in byte
+    /// order. Every coin must exist, all in one DEX. Returns that DEX and the
+    /// place of each asset. It runs before the authorization.
+    fn coins_of_one_dex<'a>(
+        &mut self,
+        coins: impl ExactSizeIterator<Item = &'a str>,
+        assets: impl Fn(&mut C) -> &mut AssetMetadata,
+    ) -> Result<(Pdi, Vec<usize>), CoinListError> {
+        use CoinListError as E;
+        if coins.len() > 10_000 {
+            return Err(E::TooManyEntries);
+        }
+        let mut selected = None;
+        let mut found = Vec::with_capacity(coins.len());
+        for coin in coins {
+            if coin.len() > 100 {
+                return Err(E::CoinTooLong);
+            }
+            let pdi = self.pdi_by_symbol(coin).ok_or(E::UnknownDex)?;
+            let index = assets(&mut self.slots[pdi.0].clearinghouse)
+                .records
+                .iter()
+                .position(|record| record.name == coin.as_bytes())
+                .ok_or_else(|| E::UnknownCoin(coin.to_owned()))?;
+            if *selected.get_or_insert(pdi) != pdi {
+                return Err(E::NotOneDex);
+            }
+            found.push(index);
+        }
+        Ok((selected.ok_or(E::NotOneDex)?, found))
+    }
+
     /// Raw 12 (`setMarginModes`) of the #115 deploy dispatcher `0x2c47660`
     /// from its entry (RE-007-i3920-set-margin-modes). `modes` holds each coin
     /// once, in byte order, with the mode byte 0 (normal), 1 (no cross) or 2
@@ -1412,31 +1464,12 @@ impl<C> DexRegistry<C> {
         assets: impl Fn(&mut C) -> &mut AssetMetadata,
     ) -> Result<(), MarginModeError> {
         use MarginModeError as E;
-        if modes.len() > 10_000 {
-            return Err(E::TooManyEntries);
-        }
-        let mut selected = None;
-        let mut found = Vec::with_capacity(modes.len());
-        for &(coin, mode) in modes {
-            if coin.len() > 100 {
-                return Err(E::CoinTooLong);
-            }
-            let pdi = self.pdi_by_symbol(coin).ok_or(E::UnknownDex)?;
-            let index = assets(&mut self.slots[pdi.0].clearinghouse)
-                .records
-                .iter()
-                .position(|record| record.name == coin.as_bytes())
-                .ok_or_else(|| E::UnknownCoin(coin.to_owned()))?;
-            if *selected.get_or_insert(pdi) != pdi {
-                return Err(E::NotOneDex);
-            }
-            found.push((index, mode));
-        }
-        let pdi = selected.ok_or(E::NotOneDex)?;
+        let coins = modes.iter().map(|&(coin, _)| coin);
+        let (pdi, found) = self.coins_of_one_dex(coins, &assets).map_err(E::Coins)?;
         self.authorize_hip3_action(pdi, Hip3DeployAction::SetMarginModes, caller)
             .map_err(E::Registry)?;
         let records = &mut assets(&mut self.slots[pdi.0].clearinghouse).records;
-        for &(index, mode) in &found {
+        for (&index, &(_, mode)) in found.iter().zip(modes) {
             if mode == 0 && hip3_no_cross {
                 return Err(E::CrossNotSupported);
             }
@@ -1444,7 +1477,7 @@ impl<C> DexRegistry<C> {
                 return Err(E::NormalModeFixed);
             }
         }
-        for (index, mode) in found {
+        for (index, &(_, mode)) in found.into_iter().zip(modes) {
             records[index].flag = mode;
         }
         Ok(())

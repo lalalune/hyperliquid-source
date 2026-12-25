@@ -20,8 +20,8 @@ MUTATIONS = [
      "a small block prunes its own pool"),
     (NONCES, "            self.count = self.count.saturating_sub(removed);", "",
      "count not lowered"),
-    (EXEC, "                nonce_by_sender.record(tx.caller, tx.nonce);",
-     "                if receipt.exit == ExitKind::Success { nonce_by_sender.record(tx.caller, tx.nonce); }",
+    (EXEC, "                self.nonce_by_sender.record(tx.caller, tx.nonce);",
+     "                if receipt.exit == ExitKind::Success { self.nonce_by_sender.record(tx.caller, tx.nonce); }",
      "reverted transactions not recorded"),
 ]
 

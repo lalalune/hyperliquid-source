@@ -122,5 +122,19 @@ class HxExactGuardTests(unittest.TestCase):
         self.assertEqual(mod.hx(0x1234), '0x1234')
 
 
+class PairAddBeforeBoundaryTests(unittest.TestCase):
+    def test_add_ending_exactly_at_limit_is_found(self):
+        # 7-byte `add rax, 0x1f8` at 0x1009..0x1010, immediately
+        # before the copy call at the limit VA 0x1010.
+        data = bytearray(0x1020)
+        data[0x1009:0x1010] = bytes(
+            [0x48, 0x81, 0xc0, 0xf8, 0x01, 0x00, 0x00])
+        segs = [(0x1000, 0x1000, 0x20)]
+        self.assertEqual(
+            packet.pair_add_before(
+                bytes(data), segs, (0x1000, 0x1010), 0x1010),
+            0x1009)
+
+
 if __name__ == '__main__':
     unittest.main()
