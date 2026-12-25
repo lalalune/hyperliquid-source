@@ -393,10 +393,10 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0xC3:
-        return finish("ret", w=2 if opsize and not wide else 8)
-    if byte == 0xC2:
-        return finish("ret", w=2 if opsize and not wide else 8, target=immediate(2) & 0xFFFF)
+    if byte in (0xC2, 0xC3):
+        if opsize and not wide:
+            raise EvidenceError("16-bit near branch at %#x" % va)  # Intel ignores 66 here, AMD does not
+        return finish("ret", target=immediate(2) & 0xFFFF if byte == 0xC2 else None)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -432,7 +432,9 @@ def decode(read, va):
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
         if byte == 0xFF and kind == 4:
-            return finish("jmpi", rm, w=2 if opsize and not wide else 8)
+            if opsize and not wide:
+                raise EvidenceError("16-bit near branch at %#x" % va)  # Intel ignores 66 here, AMD does not
+            return finish("jmpi", rm, w=8)
         if byte == 0xFF and kind == 6:
             return finish("pushrm", rm, w=2 if opsize and not wide else 8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
@@ -820,12 +822,8 @@ class Machine:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
         elif op == "ret":
-            if width == 2:  # 66 C2/C3: pop a 16-bit IP (REX.W wins)
-                target = self.memory.read(self.regs[RSP], 2)
-                self.regs[RSP] += 2 + (row.target or 0)
-            else:
-                target = self.pop()
-                self.regs[RSP] += row.target or 0
+            target = self.pop()
+            self.regs[RSP] += row.target or 0
             return target
         elif op == "jmpi":
             return self.get(row.a, width)
@@ -884,7 +882,8 @@ class Machine:
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
             if count == 0:
-                return row.next  # masked count 0: no write, flags untouched
+                self.put(row.a, width, value)  # flags stay; a 32-bit register's upper half clears
+                return row.next
             if op in ("rol", "ror", "rcl", "rcr"):
                 bits = 8 * width
                 if op in ("rol", "ror"):

@@ -63,12 +63,12 @@ class BothEvaluators(unittest.TestCase):
                 m, row, _ = run(module, [0xD1, 0xF0], {RAX: 0x40000000})
                 self.assertEqual((row.op, m.regs[RAX]), ("shl", 0x80000000))  # sal
 
-    def test_shift_count_zero_no_write(self):
+    def test_shift_count_zero_clears_upper_half(self):
         for module in MODULES:
             with self.subTest(module=module.__name__):
                 m, _, _ = run(module, [0xC1, 0xE0, 0x00],
                               {RAX: 0xDEADBEEF00000001}, {"cf": True, "zf": True})
-                self.assertEqual(m.regs[RAX], 0xDEADBEEF00000001)
+                self.assertEqual(m.regs[RAX], 1)
                 self.assertTrue(m.cf and m.zf)
 
     def test_idiv_and_movsx(self):
@@ -140,16 +140,11 @@ class BothEvaluators(unittest.TestCase):
                 m, row, _ = run(module, [0x66, 0x48, 0x6A, 0xFF])
                 self.assertEqual((row.size, row.width), (4, 8))
                 self.assertEqual(m.memory.read(m.regs[RSP], 8), 0xFFFFFFFFFFFFFFFF)
-                # 66 FF E3 jmp bx: zero-extended 16-bit target.
-                m, row, nxt = run(module, [0x66, 0xFF, 0xE3], {RBX: 0x1122334455667788})
-                self.assertEqual((row.width, nxt), (2, 0x7788))
-                # 66 C2 08 00: pop 16-bit IP, RSP += 2 + imm16.
+                for code in ([0x66, 0xFF, 0xE3], [0x66, 0xC3], [0x66, 0xC2, 0x08, 0x00]):
+                    with self.assertRaises(module.EvidenceError):  # Intel and AMD differ
+                        run(module, code, {RBX: 0x4000})
                 m, row, _ = run(module, [0x66, 0x68, 0x34, 0x12])
                 self.assertEqual(m.regs[RSP], module.STACK_TOP - 0x102)
-                blob = bytes([0x66, 0xC2, 0x08, 0x00]) + b"\x90" * 16
-                nxt = m.step(module.decode(lambda va, count: blob[:count], 0x1000))
-                self.assertEqual(nxt, 0x1234)
-                self.assertEqual(m.regs[RSP], module.STACK_TOP - 0x100 + 8)
 
     def test_slice_push_pop_r16(self):
         m, row, _ = run(SLICE, [0x66, 0x50], {RAX: 0x1122334455667788})
