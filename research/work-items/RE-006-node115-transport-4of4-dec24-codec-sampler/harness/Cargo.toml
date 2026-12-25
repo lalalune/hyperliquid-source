@@ -1,0 +1,26 @@
+[workspace]
+[package]
+name = "sampler"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+[[bin]]
+name = "sampler"
+path = "main.rs"
+[dependencies]
+recorder = { path = "recorder" }
+heap = { path = "heap" }
+[profile.release]
+lto = "thin"
+overflow-checks = true
+[profile.release.package.recorder]
+codegen-units = 16
+[patch.crates-io]
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
