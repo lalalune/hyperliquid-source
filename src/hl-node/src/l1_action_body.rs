@@ -21,8 +21,8 @@ pub fn encode(action: &r::Action) -> Option<Vec<u8>> {
 }
 
 /// Indices (into the 92-entry tables) of the payloads `encode` covers.
-pub const COVERED: [usize; 62] = [
-    2, 3, 4, 6, 7, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 28, 30, 31, 32, 33, 35, 36, 37, 38, 39,
+pub const COVERED: [usize; 64] = [
+    2, 3, 4, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 33, 35, 36, 37, 38, 39,
     41, 42, 43, 44, 45, 46, 47, 55, 56, 57, 58, 59, 60, 64, 65, 66, 67, 70, 71, 74, 78, 79, 80, 81, 82, 83, 84, 86,
     87, 88, 89, 91,
 ];
@@ -378,6 +378,10 @@ fn convert(action: &r::Action) -> Option<w::Action> {
                 }
             },
         }),
+        A::EvmRawTx(a) => w::Action::EvmRawTx(p::EvmRawTxAction {
+            data: w::unvalidated::Unvalidated(w::types::EvmBytes { bytes: a.data.0.0.to_vec(), shared: 0 }),
+        }),
+        A::SpotDeploy(a) => w::Action::SpotDeploy(spot_deploy(a)),
         _ => return None,
     })
 }
@@ -453,6 +457,88 @@ fn c_validator(a: &r::validator::CValidatorAction) -> w::validator::CValidatorAc
             }
         }
         R::Unregister => W::Unregister,
+    }
+}
+
+fn spot_deploy(a: &r::deploy::SpotDeployAction) -> w::deploy::SpotDeployAction {
+    use r::deploy::SpotDeployAction as R;
+    use w::deploy::SpotDeployAction as W;
+    use w::unvalidated::Unvalidated as U;
+    let token = |t: &r::unvalidated::Unvalidated<r::vote_global::Token>| U(w::vote_global::Token(t.0.0 as u64));
+    let spec = |s: &r::deploy::TokenSpec| w::deploy::TokenSpec {
+        name: w::vote_global::TokenName(s.name.0.clone()),
+        sz_decimals: s.sz_decimals,
+        wei_decimals: s.wei_decimals,
+    };
+    let list = |v: &r::unvalidated::UnvalidatedVec<r::types::UnvalidatedString>| {
+        w::unvalidated::UnvalidatedVec(w::unvalidated::UnvalidatedCollection(v.0.0.iter().map(unvalidated_string).collect()))
+    };
+    let pairs = |v: &r::unvalidated::UnvalidatedVec<(r::vote_global::User, r::types::UnvalidatedString)>| {
+        w::unvalidated::UnvalidatedVec(w::unvalidated::UnvalidatedCollection(
+            v.0.0.iter().map(|(u, s)| (user(u), unvalidated_string(s))).collect(),
+        ))
+    };
+    let decimal_u = |d: &r::unvalidated::Unvalidated<r::types::DecimalString>| U(decimal(&d.0));
+    match a {
+        R::RegisterToken(s) => W::RegisterToken(spec(&s.0)),
+        R::RegisterToken2 { spec: s, max_gas, full_name } => W::RegisterToken2 {
+            spec: U(spec(s)),
+            max_gas: U(max_gas.0),
+            full_name: full_name.as_ref().map(unvalidated_string),
+        },
+        R::UserGenesis { token: t, user_and_wei, existing_token_and_wei, blacklist_users } => W::UserGenesis {
+            token: token(t),
+            user_and_wei: pairs(user_and_wei),
+            existing_token_and_wei: w::unvalidated::UnvalidatedVec(w::unvalidated::UnvalidatedCollection(
+                existing_token_and_wei.0.0.iter().map(|(t, s)| (token(t), unvalidated_string(s))).collect(),
+            )),
+            blacklist_users: blacklist_users.as_ref().map(|v| {
+                w::unvalidated::UnvalidatedVec(w::unvalidated::UnvalidatedCollection(
+                    v.0.0.iter().map(|(u, b)| (user(u), *b)).collect(),
+                ))
+            }),
+        },
+        R::Genesis { token: t, max_supply, no_hyperliquidity } => W::Genesis {
+            token: token(t),
+            max_supply: unvalidated_string(max_supply),
+            no_hyperliquidity: *no_hyperliquidity,
+        },
+        R::RegisterSpot { tokens } => W::RegisterSpot {
+            tokens: w::outcome::SideMap((token(&tokens.0.0), token(&tokens.0.1))),
+        },
+        R::RegisterHyperliquidity { spot, start_px, order_sz, n_orders, n_seeded_levels } => W::RegisterHyperliquidity {
+            spot: U(spot.0),
+            start_px: decimal_u(start_px),
+            order_sz: decimal_u(order_sz),
+            n_orders: U(n_orders.0),
+            n_seeded_levels: n_seeded_levels.as_ref().map(|n| U(n.0)),
+        },
+        R::RequestEvmContract { token: t, address: a, evm_extra_wei_decimals } => W::RequestEvmContract {
+            token: token(t),
+            address: address(a),
+            evm_extra_wei_decimals: *evm_extra_wei_decimals,
+        },
+        R::SetFullName { token: t, full_name } => {
+            W::SetFullName { token: token(t), full_name: unvalidated_string(full_name) }
+        }
+        R::SetTokenAnnotation { token: t, annotation } => W::SetTokenAnnotation {
+            token: token(t),
+            annotation: w::deploy::UnvalidatedAnnotation {
+                category: unvalidated_string(&annotation.category),
+                description: unvalidated_string(&annotation.description),
+                display_name: annotation.display_name.as_ref().map(unvalidated_string),
+                keywords: list(&annotation.keywords),
+            },
+        },
+        R::SetDeployerTradingFeeShare { token: t, share } => {
+            W::SetDeployerTradingFeeShare { token: token(t), share: unvalidated_string(share) }
+        }
+        R::SetDeployerLabel { label } => W::SetDeployerLabel { label: unvalidated_string(label) },
+        R::EnableFreezePrivilege { token: t } => W::EnableFreezePrivilege { token: token(t) },
+        R::FreezeUser { token: t, user: u, freeze } => W::FreezeUser { token: token(t), user: user(u), freeze: *freeze },
+        R::RevokeFreezePrivilege { token: t } => W::RevokeFreezePrivilege { token: token(t) },
+        R::EnableQuoteToken { token: t } => W::EnableQuoteToken { token: token(t) },
+        R::DisableQuoteToken { token: t } => W::DisableQuoteToken { token: token(t) },
     }
 }
 
@@ -743,8 +829,8 @@ mod tests {
             assert_eq!(hex(&digest), cols[5], "index {index} case {}", cols[2]);
             rows += 1;
         }
-        // 61 covered indices with a readable probe, cases 0 and 3 each.
-        assert_eq!(rows, 122);
+        // 63 covered indices with a readable probe, cases 0 and 3 each.
+        assert_eq!(rows, 126);
     }
 
     #[test]
@@ -925,11 +1011,97 @@ mod tests {
         }
     }
 
+    /// Wave 5 (RE-012-i11358-send-signed-l1-bodies-wave5): the target rows
+    /// only hold `setTokenAnnotation` with empty strings and an empty
+    /// `evmRawTx`. The other 15 `spotDeploy` variants and filled values
+    /// are checked here against the writer crate's forms (optional fields
+    /// that it skips when absent, `bool` defaults skipped when false, pairs
+    /// as 2-arrays, raw bytes), not against target rows.
+    #[test]
+    fn filled_wave5_spot_deploys_keep_the_writer_forms() {
+        let a1 = format!("0x{}", "1".repeat(40));
+        let cases = [
+            (r#"{"type":"evmRawTx","data":"0x0102ff"}"#.to_string(), r#"{"type":"evmRawTx","data":"0x0102ff"}"#.to_string()),
+            (
+                r#"{"type":"spotDeploy","registerToken":{"name":"TK","szDecimals":2,"weiDecimals":8}}"#.to_string(),
+                r#"{"type":"spotDeploy","registerToken":{"name":"TK","szDecimals":2,"weiDecimals":8}}"#.to_string(),
+            ),
+            (
+                r#"{"type":"spotDeploy","registerToken2":{"spec":{"name":"TK","szDecimals":2,"weiDecimals":8},"maxGas":7}}"#.to_string(),
+                r#"{"type":"spotDeploy","registerToken2":{"spec":{"name":"TK","szDecimals":2,"weiDecimals":8},"maxGas":7}}"#.to_string(),
+            ),
+            (
+                r#"{"type":"spotDeploy","registerToken2":{"spec":{"name":"TK","szDecimals":2,"weiDecimals":8},"maxGas":7,"fullName":"Token"}}"#.to_string(),
+                r#"{"type":"spotDeploy","registerToken2":{"spec":{"name":"TK","szDecimals":2,"weiDecimals":8},"maxGas":7,"fullName":"Token"}}"#.to_string(),
+            ),
+            (
+                format!(r#"{{"type":"spotDeploy","userGenesis":{{"token":3,"userAndWei":[["{a1}","10"]],"existingTokenAndWei":[[1,"5"]]}}}}"#),
+                format!(r#"{{"type":"spotDeploy","userGenesis":{{"token":3,"userAndWei":[["{a1}","10"]],"existingTokenAndWei":[[1,"5"]]}}}}"#),
+            ),
+            (
+                format!(r#"{{"type":"spotDeploy","userGenesis":{{"token":3,"userAndWei":[],"existingTokenAndWei":[],"blacklistUsers":[["{a1}",true]]}}}}"#),
+                format!(r#"{{"type":"spotDeploy","userGenesis":{{"token":3,"userAndWei":[],"existingTokenAndWei":[],"blacklistUsers":[["{a1}",true]]}}}}"#),
+            ),
+            (
+                r#"{"type":"spotDeploy","genesis":{"token":3,"maxSupply":"100","noHyperliquidity":false}}"#.to_string(),
+                r#"{"type":"spotDeploy","genesis":{"token":3,"maxSupply":"100"}}"#.to_string(),
+            ),
+            (
+                r#"{"type":"spotDeploy","genesis":{"token":3,"maxSupply":"100","noHyperliquidity":true}}"#.to_string(),
+                r#"{"type":"spotDeploy","genesis":{"token":3,"maxSupply":"100","noHyperliquidity":true}}"#.to_string(),
+            ),
+            (
+                r#"{"type":"spotDeploy","registerSpot":{"tokens":[4,0]}}"#.to_string(),
+                r#"{"type":"spotDeploy","registerSpot":{"tokens":[4,0]}}"#.to_string(),
+            ),
+            (
+                r#"{"type":"spotDeploy","registerHyperliquidity":{"spot":2,"startPx":"1.5","orderSz":"3","nOrders":4}}"#.to_string(),
+                r#"{"type":"spotDeploy","registerHyperliquidity":{"spot":2,"startPx":"1.5","orderSz":"3","nOrders":4}}"#.to_string(),
+            ),
+            (
+                r#"{"type":"spotDeploy","registerHyperliquidity":{"spot":2,"startPx":"1.5","orderSz":"3","nOrders":4,"nSeededLevels":1}}"#.to_string(),
+                r#"{"type":"spotDeploy","registerHyperliquidity":{"spot":2,"startPx":"1.5","orderSz":"3","nOrders":4,"nSeededLevels":1}}"#.to_string(),
+            ),
+            (
+                format!(r#"{{"type":"spotDeploy","requestEvmContract":{{"token":3,"address":"{a1}","evmExtraWeiDecimals":-2}}}}"#),
+                format!(r#"{{"type":"spotDeploy","requestEvmContract":{{"token":3,"address":"{a1}","evmExtraWeiDecimals":-2}}}}"#),
+            ),
+            (
+                r#"{"type":"spotDeploy","setFullName":{"token":3,"fullName":"Token"}}"#.to_string(),
+                r#"{"type":"spotDeploy","setFullName":{"token":3,"fullName":"Token"}}"#.to_string(),
+            ),
+            (
+                r#"{"type":"spotDeploy","setTokenAnnotation":{"token":3,"annotation":{"category":"c","description":"d","displayName":null,"keywords":["k","l"]}}}"#.to_string(),
+                r#"{"type":"spotDeploy","setTokenAnnotation":{"token":3,"annotation":{"category":"c","description":"d","displayName":null,"keywords":["k","l"]}}}"#.to_string(),
+            ),
+            (
+                r#"{"type":"spotDeploy","setDeployerTradingFeeShare":{"token":3,"share":"50%"}}"#.to_string(),
+                r#"{"type":"spotDeploy","setDeployerTradingFeeShare":{"token":3,"share":"50%"}}"#.to_string(),
+            ),
+            (
+                r#"{"type":"spotDeploy","setDeployerLabel":{"label":"L"}}"#.to_string(),
+                r#"{"type":"spotDeploy","setDeployerLabel":{"label":"L"}}"#.to_string(),
+            ),
+            (
+                format!(r#"{{"type":"spotDeploy","freezeUser":{{"token":3,"user":"{a1}","freeze":true}}}}"#),
+                format!(r#"{{"type":"spotDeploy","freezeUser":{{"token":3,"user":"{a1}","freeze":true}}}}"#),
+            ),
+        ];
+        for (input, expected) in &cases {
+            let body = encode(&read(input)).unwrap_or_else(|| panic!("{input}"));
+            assert_eq!(json_of(&body), *expected, "{input}");
+        }
+        for variant in ["enableFreezePrivilege", "revokeFreezePrivilege", "enableQuoteToken", "disableQuoteToken"] {
+            let input = format!(r#"{{"type":"spotDeploy","{variant}":{{"token":9}}}}"#);
+            assert_eq!(json_of(&encode(&read(&input)).unwrap()), input);
+        }
+    }
+
     #[test]
     fn uncovered_payloads_stay_unsigned() {
         for json in [
             r#"{"type":"noop"}"#,
-            r#"{"type":"evmRawTx","data":"0x00"}"#,
+            r#"{"type":"perpDeploy","registerAsset":{"maxGas":null,"assetRequest":{"coin":"","szDecimals":0,"oraclePx":"","marginTableId":1,"onlyIsolated":false},"dex":"","schema":null}}"#,
             r#"{"type":"perpDeploy","setOracle":{"dex":"","oraclePxs":[],"markPxs":[],"externalPerpPxs":[]}}"#,
         ] {
             if let Ok(action) = serde_json::from_str::<r::Action>(json) {
