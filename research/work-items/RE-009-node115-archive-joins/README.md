@@ -53,8 +53,10 @@ a shorter limit message. Its original evidence is retained. The signed
 offsets at 0x47b390 lead from 0x16940b0 to +0x1b, +0xf3, +0x87, +0xbd
 and +0x51 in tag order. The five formats are at 0x44112c, 0x44e538,
 0x431809, 0x447e15 and 0x43ef2c. Tag 1 displays the daily limit and
-tag 4 displays decode text. Tag 2 takes a single-word error, consistent
-with the 0x1695cd0 adapter and the anyhow result. The display table,
+tag 4 displays decode text. Tag 2 takes a single-word error. Its
+adapter 0x1695cd0 jumps to 0x14566a0, the Debug formatter of anyhow::Error, so
+the text includes the causes of the error (corrected by
+[RE-009-i3910-storage-reference-check](../RE-009-i3910-storage-reference-check/README.md)). The display table,
 complete strings and output are tested separately. This establishes
 no enforcement policy or daily counter. The two text payloads use
 String as a projection. Exact upstream payload type names remain open.

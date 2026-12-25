@@ -2,7 +2,7 @@
 
 - Component: foundation; dependencies: vendored-crates. Issues: #11389, #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `1e06244e54`.
+- Base: `origin/main` `9ed2a0bf52`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -25,8 +25,11 @@ that of RE-002-node115-abci-prune-helpers, which holds the copies of a second cr
   0x29fa380 and 0x29fbe00 call them. They were registered before as unequal rows; this packet replaces those rows.
 - 0x29552b0 and 0x29570e0 (1,634 bytes) join the two slices of the ring buffer (`Chain::drive_unindexed`, 0x2e41e50 and 0x2e41cf0 in
   RE-002-node115-rayon-deque-chain). Each half calls the slice helper 0x29f8bc0 or 0x29fb660 with a split count read from the registry.
-- All four return two `LinkedList<Vec<key>>`, take a flag that says whether the caller was injected, and contain `StackJob::run_inline` and the
-  drop of the job result. `Worker::pop`, `Stealer::steal`, `Worker::resize` and `LinkedList::drop` stay calls.
+- All four return two `LinkedList<Vec<key>>` and contain `StackJob::run_inline` and the drop of the job result.
+- 0x2951590 and 0x2955920 also take a flag (ecx, stored at +0x11) that says whether the caller was injected: the helpers 0x29fa380 and
+  0x29fbe00 pass 0, the queued jobs 0x2a11100, 0x2a18b40, 0x2a14e20 and 0x2a167f0 pass 1. 0x29552b0 and 0x29570e0 take no such flag:
+  they overwrite rcx at +0x23 without reading it.
+- `Worker::pop`, `Stealer::steal`, `Worker::resize` and `LinkedList::drop` stay calls.
 
 Observed: offsets, sizes, call targets, panic locations. Inferred: the names, and that the two words tested by the filter are table lengths.
 
@@ -49,10 +52,10 @@ Callees whose harness body is not the one in the node (the harness types are lay
 
 | Symbol | Node address | What the registry has there | Harness body |
 | --- | --- | --- | --- |
-| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<(&[u8;` | `0x29fa380` | nothing | different body: 997 bytes built, 1079 in the node |
-| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<(&[u8;` | `0x29fbe00` | nothing | different body: 997 bytes built, 1079 in the node |
-| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<([u8;` | `0x29f8bc0` | nothing | same length, 137 fixed bytes differ |
-| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<([u8;` | `0x29fb660` | nothing | same length, 137 fixed bytes differ |
+| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<(&[u8;` | `0x29fa380` | bound to symbol /^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_produce (RE-002-node115-chain-joins-shared-unit) | different body: 997 bytes built, 1079 in the node |
+| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<(&[u8;` | `0x29fbe00` | bound to symbol /^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_produce (RE-002-node115-chain-joins-shared-unit) | different body: 997 bytes built, 1079 in the node |
+| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<([u8;` | `0x29f8bc0` | bound to symbol /^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_produce (RE-002-node115-chain-joins-shared-unit) | same length, 137 fixed bytes differ |
+| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<([u8;` | `0x29fb660` | bound to symbol /^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_produce (RE-002-node115-chain-joins-shared-unit) | same length, 137 fixed bytes differ |
 | `<crossbeam_deque::deque::Worker<rayon_core::job::JobRef>>::resize` | `0x2d0ecc0` | crossbeam-deque (0.8.5) _ZN15crossbeam_deque5deque15Worker$LT$T$GT$6resize17hde8 (RE-002-node115-rust-tls-runtime-census) | different body: 644 bytes built, 547 in the node |
 
 Panic locations in crates that the node builds from its own `z_vendor` copy (`crossbeam-deque/src/deque.rs`, `rayon-core/src/job.rs`, `rayon-core/src/sleep/counters.rs`, `rayon/src/iter/plumbing/mod.rs`) have the file, line and column of the published version used here.

@@ -207,22 +207,50 @@
       "end": 72532752,
       "target_body_sha256": "5a26ac7f6da9173396d9a3612ea762efbdcdb1397c61fddd202111ab5a04de66",
       "source": {
-        "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 3965,
+        "offset": 1850533,
         "length": 176,
-        "body_sha256": "d502cf5ba071e266320336a601aac08bc4452a8af8e5b9aa776a683d50d0eb3c"
+        "body_sha256": "5b3a2e84a3ff459d13ba327db94327f2479a76344650d9e316b728bbaac07383"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent stand-in types)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body",
-      "evidence": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          7,
+          4796,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p07drop-452c260",
+        "label": "core (rustc 1.95.0) drop_in_place::<Row>, Row a layout-equivalent stand-in: a 0x18-byte field at 0x58 dropped first and out of line, a Vec<u64> at 0x18, an L1Map-shaped enum { VecDeque<0xe0-byte rows>, BTreeMap } at 0x38; the field, VecDeque and BTreeMap drop callees are stand-in bodies, checked only to start complete FDEs; called from an L1Map row drop (0x452c260)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 72532576,
+        "end": 72532752,
+        "target_body_sha256": "5a26ac7f6da9173396d9a3612ea762efbdcdb1397c61fddd202111ab5a04de66",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 3965,
+          "length": 176,
+          "body_sha256": "d502cf5ba071e266320336a601aac08bc4452a8af8e5b9aa776a683d50d0eb3c"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent stand-in types)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body",
+        "evidence": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+          "pointer": [
+            "records",
+            7,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -570,22 +598,50 @@
       "end": 85674977,
       "target_body_sha256": "64dbe9ba1db9d4d6dc72da550b4545800ce6df9cb5408387b90a9a5a161bbb22",
       "source": {
-        "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 5262,
+        "offset": 2195190,
         "length": 225,
-        "body_sha256": "26705c674f6c52daa97eda6ba28328635fded7ff236929d00bf6d032f1a0032e"
+        "body_sha256": "d00f36e06b7d9cc4a6a3302e959ff8d3e82aa4664efa302a646579305412ed60"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent stand-in types)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body",
-      "evidence": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          20,
+          5855,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p07drop-51b4b00",
+        "label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0xf8-byte row layout (stand-in: 8 plain bytes, a byte buffer at 0x8, a 0xb0-byte field at 0x20 dropped out of line, 0x28 plain bytes); the field drop callee is a stand-in body, checked only to start a complete FDE; called from Vec from_iter (0x51b4b00)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 85674752,
+        "end": 85674977,
+        "target_body_sha256": "64dbe9ba1db9d4d6dc72da550b4545800ce6df9cb5408387b90a9a5a161bbb22",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 5262,
+          "length": 225,
+          "body_sha256": "26705c674f6c52daa97eda6ba28328635fded7ff236929d00bf6d032f1a0032e"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent stand-in types)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body",
+        "evidence": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+          "pointer": [
+            "records",
+            20,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -598,22 +654,50 @@
       "end": 85688370,
       "target_body_sha256": "1f7ea0f6ae5e74ede01bd439d5e821abe2556f4ec8a23cc2d1bd594171d530d5",
       "source": {
-        "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 5487,
+        "offset": 2198000,
         "length": 226,
-        "body_sha256": "ecfb7ef55a808e2905b94c22b591f532173c3ada5b9578b364daebaa3f237a46"
+        "body_sha256": "d376706216348311270008b0bd49800374212533400a82617c1d560a4760a72b"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent stand-in types)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body",
-      "evidence": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          21,
+          5866,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p07drop-51b7f50",
+        "label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0x198-byte row layout (stand-in: 0x20 plain bytes, a buffer of 32-byte elements at 0x20, a 0x160-byte field at 0x38 dropped out of line); the field drop callee is a stand-in body, checked only to start a complete FDE; called from Vec from_iter (0x51b7f50)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 85688144,
+        "end": 85688370,
+        "target_body_sha256": "1f7ea0f6ae5e74ede01bd439d5e821abe2556f4ec8a23cc2d1bd594171d530d5",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 5487,
+          "length": 226,
+          "body_sha256": "ecfb7ef55a808e2905b94c22b591f532173c3ada5b9578b364daebaa3f237a46"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent stand-in types)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body",
+        "evidence": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+          "pointer": [
+            "records",
+            21,
+            "relocations"
+          ]
+        }
       }
     },
     {

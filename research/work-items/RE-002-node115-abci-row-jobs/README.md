@@ -2,7 +2,7 @@
 
 - Component: foundation; dependencies: rust-core, vendored-crates. Issues: #11389, #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `60f37a3dbb`.
+- Base: `origin/main` `eddbee914b`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -36,9 +36,9 @@ group. It compares the rayon-core code around their recursive helpers, which oth
   groups) and 0x29e5b10 (300 bytes, drop of the queued half of a group join).
 - Group joins. 0x54511c0 and 0x544a360 (1,536 bytes) are the `join_context` closures of the helper over the drained groups (32-byte rows);
   0x544f810 and 0x544c400 (1,667 bytes) are those of the helper over the zipped, counted actions of one group. Each pair is one body with
-  two sets of call targets (two maps over the same types). They differ from the row joins above in two ways: the producer owns its items, so
-  a panic drops the queued half (0x5b54fd0 for groups, 0x5b54f40 for prior results), and the unused part of the collect result is dropped
-  through 0x5b6d220 and 0x5b6d0b0. These four bodies were left open at first because the thread-local field check of
+  two sets of call targets (two maps over the same types). They differ from the row joins above in one way: the producer owns its items, so
+  a panic also drops the queued half (0x5b54fd0 for groups, 0x5b54f40 for prior results). As in the row joins (0x5b6d160), the rows that
+  the left half has already written are dropped through `CollectResult::drop`, here 0x5b6d220 and 0x5b6d0b0. These four bodies were left open at first because the thread-local field check of
   `tools/byte_progress.py` knew only `mov r12, rdx` between the two panic-count instructions; it now accepts `mov rcx, rdx` as well.
   `StackJob::execute` 0x5663700, 0x566c6c0 and 0x56670d0 (836 bytes) of the row jobs are equal in the same builds and are held by
   `research/byte-windows/dep-vendored-crates-p04-rayon-jobs.json`.
@@ -62,8 +62,8 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | Symbol | Node address | What the registry has there | Harness body |
 | --- | --- | --- | --- |
 | `core::ptr::drop_in_place::<node115_abci_row_jobs::Status>` | `0x5b1b250` | ABCI action status error destruction, outer tag dispatch (RE-009-abci-status-drop) | different body: 205 bytes built, 488 in the node |
-| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::iter::enumerate::Enumerat` | `0x5b35f80` | nothing | different body: 2191 bytes built, 2552 in the node |
-| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::iter::enumerate::Enumerat` | `0x5b3c230` | nothing | different body: 2191 bytes built, 2552 in the node |
+| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::iter::enumerate::Enumerat` | `0x5b35f80` | bound to symbol /^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_produce (RE-002-node115-abci-row-jobs) | different body: 2191 bytes built, 2552 in the node |
+| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::iter::enumerate::Enumerat` | `0x5b3c230` | bound to symbol /^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_produce (RE-002-node115-abci-row-jobs) | different body: 2191 bytes built, 2552 in the node |
 | `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<[u8; 2` | `0x5b355d0` | Rayon recursive row bridge from (RE-009-abci-row-bridge) | different body: 553 bytes built, 1025 in the node |
 | `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<[u8; 2` | `0x5b37760` | Rayon recursive row bridge from (RE-009-abci-row-bridge) | different body: 553 bytes built, 1025 in the node |
 | `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<[u8; 2` | `0x5b3a940` | Rayon recursive row bridge from (RE-009-abci-row-bridge) | different body: 553 bytes built, 1025 in the node |

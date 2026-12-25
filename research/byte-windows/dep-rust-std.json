@@ -41853,48 +41853,76 @@
       "end": 22412567,
       "target_body_sha256": "e22f760d6ef612ea4798f29b5b38df74275142a0d16b96913a2c06390b072579",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1999,
-        "body_sha256": "8068abe8bf76758aa6a085abd4e952f939b4803ae7f786d06f8812f08f169766"
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 22643,
+        "length": 87,
+        "body_sha256": "b7faa1e3125d116c2a9b941cf363e1d5603946f40f750eb5ef1f93d3dc029109"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-occurrences/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-occurrences/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          5,
+          108,
           "relocations"
         ]
       },
       "dependency": "rust-std",
       "prior_candidate": {
-        "id": "node115-rsc-155fcc0",
-        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<..>>::force::{closure#0}>::{closure#0} _RNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtB8_4Once15call_once_forceNCNvMNtBa_9lazy_lockINtB1a_8LazyLockAyj5_E5force0E0CsUpEA0pM1x8_17hl_rsc_f_lazy_lib",
+        "id": "node115-foundation-occurrences-155fcc0",
+        "label": "foundation counter table Once callback (0x155fcc0)",
         "component": "foundation",
-        "dependency": "rust-std",
         "target": "node115",
         "start": 22412480,
         "end": 22412567,
         "target_body_sha256": "e22f760d6ef612ea4798f29b5b38df74275142a0d16b96913a2c06390b072579",
         "source": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
-          "encoding": "binary",
-          "offset": 15773,
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1999,
           "body_sha256": "8068abe8bf76758aa6a085abd4e952f939b4803ae7f786d06f8812f08f169766"
         },
         "source_kind": "sysroot-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
-        "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-occurrences/records.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "path": "research/work-items/RE-001-node115-foundation-occurrences/records.json",
           "pointer": [
             "records",
-            66,
+            5,
             "relocations"
           ]
+        },
+        "dependency": "rust-std",
+        "prior_candidate": {
+          "id": "node115-rsc-155fcc0",
+          "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<..>>::force::{closure#0}>::{closure#0} _RNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtB8_4Once15call_once_forceNCNvMNtBa_9lazy_lockINtB1a_8LazyLockAyj5_E5force0E0CsUpEA0pM1x8_17hl_rsc_f_lazy_lib",
+          "component": "foundation",
+          "dependency": "rust-std",
+          "target": "node115",
+          "start": 22412480,
+          "end": 22412567,
+          "target_body_sha256": "e22f760d6ef612ea4798f29b5b38df74275142a0d16b96913a2c06390b072579",
+          "source": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 15773,
+            "body_sha256": "8068abe8bf76758aa6a085abd4e952f939b4803ae7f786d06f8812f08f169766"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
+          "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+            "pointer": [
+              "records",
+              66,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -42610,23 +42638,51 @@
       "end": 22888429,
       "target_body_sha256": "ffd22b972193bf9416b7fb94f7707f42438e4b3dda5b5030ab462a50e658d313",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1501,
-        "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 41542,
+        "length": 1501,
+        "body_sha256": "0998b77e115bbd02b841ed9a7946c06415ab81c08328dde217e3324e86daadcd"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          2,
+          206,
           "relocations"
         ]
       },
-      "dependency": "rust-std"
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-foundation-lock-acquire-15d3a10",
+        "label": "foundation lock acquisition LocalKey::with (0x15d3a10)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22886928,
+        "end": 22888429,
+        "target_body_sha256": "ffd22b972193bf9416b7fb94f7707f42438e4b3dda5b5030ab462a50e658d313",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1501,
+          "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-std"
+      }
     },
     {
       "id": "node115-foundation-lock-acquire-15d40f0",
@@ -42637,23 +42693,51 @@
       "end": 22890189,
       "target_body_sha256": "449698fd8433fe889c7ba3267142763b6a09e26f41431e4796e78e1ffef92bb3",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 3002,
-        "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 43043,
+        "length": 1501,
+        "body_sha256": "921dec946cdd533b191616147813a24e2226743041480a67388efa6536ff764c"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          3,
+          207,
           "relocations"
         ]
       },
-      "dependency": "rust-std"
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-foundation-lock-acquire-15d40f0",
+        "label": "foundation lock acquisition LocalKey::with (0x15d40f0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22888688,
+        "end": 22890189,
+        "target_body_sha256": "449698fd8433fe889c7ba3267142763b6a09e26f41431e4796e78e1ffef92bb3",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 3002,
+          "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-std"
+      }
     },
     {
       "id": "node115-foundation-lock-acquire-15d46d0",
@@ -42664,23 +42748,51 @@
       "end": 22891693,
       "target_body_sha256": "1a05c50a75a03a311c20ea8ebfdaed109aa5cfd30029309d8fcbe3c104c108cd",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 4503,
-        "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 44544,
+        "length": 1501,
+        "body_sha256": "f8de41a7ae051b5c097c662f1b4c818039d56a31aacc82421be193d5457907de"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          4,
+          208,
           "relocations"
         ]
       },
-      "dependency": "rust-std"
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-foundation-lock-acquire-15d46d0",
+        "label": "foundation lock acquisition LocalKey::with (0x15d46d0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22890192,
+        "end": 22891693,
+        "target_body_sha256": "1a05c50a75a03a311c20ea8ebfdaed109aa5cfd30029309d8fcbe3c104c108cd",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 4503,
+          "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-std"
+      }
     },
     {
       "id": "node115-foundation-lock-acquire-476a390",
@@ -42772,48 +42884,76 @@
       "end": 22412406,
       "target_body_sha256": "289662dcc525709ab8250449b45cde65f19c2109fb743b57a347f145e5a4edec",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-restart/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 244,
-        "body_sha256": "dec70225ad2a98355b4453447d5865d34c2ff3afb78d62d085c3bf084870f720"
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 22541,
+        "length": 102,
+        "body_sha256": "4f92e0d0e7ed975344ea6c858245bb23d8c92f4d4c6aa36dac65fb33aea086cf"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-restart/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-restart/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          3,
+          107,
           "relocations"
         ]
       },
       "dependency": "rust-std",
       "prior_candidate": {
-        "id": "node115-rsc-155fc10",
-        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<..>>::force::{closure#0}>::{closure#0} _RNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtB8_4Once15call_once_forceNCNvMNtBa_9lazy_lockINtB1a_8LazyLockAyja_E5force0E0CsUpEA0pM1x8_17hl_rsc_f_lazy_lib",
+        "id": "node115-foundation-restart-155fc10",
+        "label": "foundation config Once callback (0x155fc10)",
         "component": "foundation",
-        "dependency": "rust-std",
         "target": "node115",
         "start": 22412304,
         "end": 22412406,
         "target_body_sha256": "289662dcc525709ab8250449b45cde65f19c2109fb743b57a347f145e5a4edec",
         "source": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
-          "encoding": "binary",
-          "offset": 20997,
+          "path": "research/work-items/RE-001-node115-foundation-restart/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 244,
           "body_sha256": "dec70225ad2a98355b4453447d5865d34c2ff3afb78d62d085c3bf084870f720"
         },
         "source_kind": "sysroot-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
-        "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-restart/records.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "path": "research/work-items/RE-001-node115-foundation-restart/records.json",
           "pointer": [
             "records",
-            64,
+            3,
             "relocations"
           ]
+        },
+        "dependency": "rust-std",
+        "prior_candidate": {
+          "id": "node115-rsc-155fc10",
+          "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<..>>::force::{closure#0}>::{closure#0} _RNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtB8_4Once15call_once_forceNCNvMNtBa_9lazy_lockINtB1a_8LazyLockAyja_E5force0E0CsUpEA0pM1x8_17hl_rsc_f_lazy_lib",
+          "component": "foundation",
+          "dependency": "rust-std",
+          "target": "node115",
+          "start": 22412304,
+          "end": 22412406,
+          "target_body_sha256": "289662dcc525709ab8250449b45cde65f19c2109fb743b57a347f145e5a4edec",
+          "source": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 20997,
+            "body_sha256": "dec70225ad2a98355b4453447d5865d34c2ff3afb78d62d085c3bf084870f720"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
+          "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+            "pointer": [
+              "records",
+              64,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -42980,48 +43120,76 @@
       "end": 93586646,
       "target_body_sha256": "54298626365f90e59330d1362bc3f3b191663f41a0050bf5aba0e1fea1cad30c",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-cache-path/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 48,
-        "body_sha256": "dec70225ad2a98355b4453447d5865d34c2ff3afb78d62d085c3bf084870f720"
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 2352270,
+        "length": 102,
+        "body_sha256": "8ffed9d006362fc623a75286a43b7df660d842ea5cb792b31cd761a3be8b95bf"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-cache-path/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-cache-path/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          1,
+          6290,
           "relocations"
         ]
       },
       "dependency": "rust-std",
       "prior_candidate": {
-        "id": "node115-rsc-5940470",
-        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<..>>::force::{closure#0}>::{closure#0} _RNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtB8_4Once15call_once_forceNCNvMNtBa_9lazy_lockINtB1a_8LazyLockAyja_E5force0E0CsUpEA0pM1x8_17hl_rsc_f_lazy_lib",
+        "id": "node115-foundation-cache-path-5940470",
+        "label": "foundation config Once callback (0x5940470)",
         "component": "foundation",
-        "dependency": "rust-std",
         "target": "node115",
         "start": 93586544,
         "end": 93586646,
         "target_body_sha256": "54298626365f90e59330d1362bc3f3b191663f41a0050bf5aba0e1fea1cad30c",
         "source": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
-          "encoding": "binary",
-          "offset": 20997,
+          "path": "research/work-items/RE-001-node115-foundation-cache-path/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 48,
           "body_sha256": "dec70225ad2a98355b4453447d5865d34c2ff3afb78d62d085c3bf084870f720"
         },
         "source_kind": "sysroot-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
-        "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-cache-path/records.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "path": "research/work-items/RE-001-node115-foundation-cache-path/records.json",
           "pointer": [
             "records",
-            3081,
+            1,
             "relocations"
           ]
+        },
+        "dependency": "rust-std",
+        "prior_candidate": {
+          "id": "node115-rsc-5940470",
+          "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<..>>::force::{closure#0}>::{closure#0} _RNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtB8_4Once15call_once_forceNCNvMNtBa_9lazy_lockINtB1a_8LazyLockAyja_E5force0E0CsUpEA0pM1x8_17hl_rsc_f_lazy_lib",
+          "component": "foundation",
+          "dependency": "rust-std",
+          "target": "node115",
+          "start": 93586544,
+          "end": 93586646,
+          "target_body_sha256": "54298626365f90e59330d1362bc3f3b191663f41a0050bf5aba0e1fea1cad30c",
+          "source": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 20997,
+            "body_sha256": "dec70225ad2a98355b4453447d5865d34c2ff3afb78d62d085c3bf084870f720"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
+          "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+            "pointer": [
+              "records",
+              3081,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -46759,23 +46927,51 @@
       "end": 74779982,
       "label": "std::io::default_write_fmt::Adapter<T> fmt::Write::write_str (0x4750d10)",
       "target_body_sha256": "426ea283c85afca6ce7728946c28b7742028e1a430da699d4f955a2ffed6c127",
-      "evidence": "research/work-items/RE-001-node115-write-str-io/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-write-str-io/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1940466,
         "length": 62,
-        "body_sha256": "b5fb38512d4c2ba7ce38f367fccfd35da83cb860db26b9a168b25ae25c793ef8"
+        "body_sha256": "dfd9021267df8c20ea2a4417c9409c79a18341d9971f34b6af323c5ec9aa8f9f"
       },
       "source_kind": "rustc 1.95.0 std::io::Write::write_fmt, File representative, shared adapter",
       "boundary_basis": "Full FDE and STT_FUNC, CFI and LSDA, vtable +24, writer confirmed by +32",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-write-str-io/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          1,
+          5033,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-write-str-io-4750d10",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 74779920,
+        "end": 74779982,
+        "label": "std::io::default_write_fmt::Adapter<T> fmt::Write::write_str (0x4750d10)",
+        "target_body_sha256": "426ea283c85afca6ce7728946c28b7742028e1a430da699d4f955a2ffed6c127",
+        "evidence": "research/work-items/RE-001-node115-write-str-io/census.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-write-str-io/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 62,
+          "body_sha256": "b5fb38512d4c2ba7ce38f367fccfd35da83cb860db26b9a168b25ae25c793ef8"
+        },
+        "source_kind": "rustc 1.95.0 std::io::Write::write_fmt, File representative, shared adapter",
+        "boundary_basis": "Full FDE and STT_FUNC, CFI and LSDA, vtable +24, writer confirmed by +32",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-write-str-io/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {

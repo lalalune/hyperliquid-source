@@ -67,22 +67,50 @@
       "end": 64648935,
       "target_body_sha256": "f1dfaef36f0474c6ddaf039f9a48700796e2508c51b6e99639d3345e21053cbe",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 31243,
+        "offset": 1676018,
         "length": 119,
-        "body_sha256": "e936abdc4240bded19d281d17e278909d9f85190a574ed57dc740d55d9a3fa1f"
+        "body_sha256": "f3e3cc9413ccea9dc04dbe3eb78f776c52fba0fddcbed9bb2f8639f0d246542b"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          2,
+          4363,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-ring-row-units-3da7670",
+        "label": "alloc (rustc-1.95.0-sysroot) <Vec<T> as Drop>::drop (element loop) for a probe element layout [stand-in types; owner unknown] (0x3da7670)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 64648816,
+        "end": 64648935,
+        "target_body_sha256": "f1dfaef36f0474c6ddaf039f9a48700796e2508c51b6e99639d3345e21053cbe",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+          "encoding": "binary",
+          "offset": 31243,
+          "length": 119,
+          "body_sha256": "e936abdc4240bded19d281d17e278909d9f85190a574ed57dc740d55d9a3fa1f"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -647,22 +675,50 @@
       "end": 64712343,
       "target_body_sha256": "ace0276a5cef2563eb62d1454307be0321f6e1fc38fb0c36f3f6f58205c2562b",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 12064,
+        "offset": 1685078,
         "length": 759,
-        "body_sha256": "a23da94dcb50e3acd03f64c80772988b27393fd9afa118090c15fc5dec73cdb0"
+        "body_sha256": "eb2d8ee8fdf1d9b8cf074be415d88ce872a188050ac64dbfc674257bd77c8e71"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          22,
+          4378,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-ring-row-units-3db6ba0",
+        "label": "alloc (rustc-1.95.0-sysroot) Vec<row>::from_iter(vec_deque::IntoIter<row>) for a probe row layout [stand-in types; owner unknown] (0x3db6ba0)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 64711584,
+        "end": 64712343,
+        "target_body_sha256": "ace0276a5cef2563eb62d1454307be0321f6e1fc38fb0c36f3f6f58205c2562b",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+          "encoding": "binary",
+          "offset": 12064,
+          "length": 759,
+          "body_sha256": "a23da94dcb50e3acd03f64c80772988b27393fd9afa118090c15fc5dec73cdb0"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+          "pointer": [
+            "records",
+            22,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -923,22 +979,50 @@
       "end": 64726887,
       "target_body_sha256": "5e63acc70b6f4f7db085816f65a44f208be8d6f84b0c90e96fc6e83cb51cddb4",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 12064,
+        "offset": 1686478,
         "length": 759,
-        "body_sha256": "a23da94dcb50e3acd03f64c80772988b27393fd9afa118090c15fc5dec73cdb0"
+        "body_sha256": "a5e8ff6ad5e74c3452149a5b73dc04f7bd1738ed163624f0e06bdda8abf8df3b"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          29,
+          4380,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-ring-row-units-3dba470",
+        "label": "alloc (rustc-1.95.0-sysroot) Vec<row>::from_iter(vec_deque::IntoIter<row>) for a probe row layout [stand-in types; owner unknown] (0x3dba470)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 64726128,
+        "end": 64726887,
+        "target_body_sha256": "5e63acc70b6f4f7db085816f65a44f208be8d6f84b0c90e96fc6e83cb51cddb4",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+          "encoding": "binary",
+          "offset": 12064,
+          "length": 759,
+          "body_sha256": "a23da94dcb50e3acd03f64c80772988b27393fd9afa118090c15fc5dec73cdb0"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+          "pointer": [
+            "records",
+            29,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2403,22 +2487,50 @@
       "end": 95728503,
       "target_body_sha256": "1b2b54910757b4c2e10e717ad32313e5ec6f2db1e3b4fa6383f38777c5bedc4c",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 31124,
+        "offset": 2384122,
         "length": 119,
-        "body_sha256": "55340841a6755fbd91c7015648eca9b50ade3d9e8c8d16a15abcfc164e700442"
+        "body_sha256": "daf675fb172c841e8d47e518dd133fcf470e71a2771b43745f476452dc730981"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          74,
+          6432,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-ring-row-units-5b4b300",
+        "label": "alloc (rustc-1.95.0-sysroot) <Vec<T> as Drop>::drop (element loop) for a probe element layout [stand-in types; owner unknown] (0x5b4b300)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 95728384,
+        "end": 95728503,
+        "target_body_sha256": "1b2b54910757b4c2e10e717ad32313e5ec6f2db1e3b4fa6383f38777c5bedc4c",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+          "encoding": "binary",
+          "offset": 31124,
+          "length": 119,
+          "body_sha256": "55340841a6755fbd91c7015648eca9b50ade3d9e8c8d16a15abcfc164e700442"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+          "pointer": [
+            "records",
+            74,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2431,22 +2543,50 @@
       "end": 95744823,
       "target_body_sha256": "cf1e17ec8f8c41ccbf93b9cafffcda2a72d042d0a26e57991ee78d23f55da239",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 31362,
+        "offset": 2385340,
         "length": 119,
-        "body_sha256": "a8a9ba5e5857d4e15b49afbddf2208f09c5ab8f9e37856052577c7ea746d148a"
+        "body_sha256": "959ae73edab614a5c2049f36267aa31654e7452776aa8b9b6f8919998663ef20"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          75,
+          6440,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-ring-row-units-5b4f2c0",
+        "label": "alloc (rustc-1.95.0-sysroot) <Vec<T> as Drop>::drop (element loop) for a probe element layout [stand-in types; owner unknown] (0x5b4f2c0)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 95744704,
+        "end": 95744823,
+        "target_body_sha256": "cf1e17ec8f8c41ccbf93b9cafffcda2a72d042d0a26e57991ee78d23f55da239",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+          "encoding": "binary",
+          "offset": 31362,
+          "length": 119,
+          "body_sha256": "a8a9ba5e5857d4e15b49afbddf2208f09c5ab8f9e37856052577c7ea746d148a"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+          "pointer": [
+            "records",
+            75,
+            "relocations"
+          ]
+        }
       }
     },
     {
