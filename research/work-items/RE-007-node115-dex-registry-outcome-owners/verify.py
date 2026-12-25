@@ -131,6 +131,10 @@ for fn in sorted((ROOT / "research/byte-windows").glob("*.json")):
         if w.get("target") == "node115" and w.get("component") == "dex-registry" and LABEL.search(w["label"]) \
                 and "Hip3" not in w["label"]:
             W.append((fn.name, w))
+# A pinned row that a later packet replaced is still derived, from its own extent and label.
+have = {w["id"] for _, w in W}
+W += [(r["shard"], {k: r[k] for k in ("id", "start", "end", "label")})
+      for r in json.loads((HERE / "decisions.json").read_text())["rows"] if r["id"] not in have]
 W.sort(key=lambda t: t[1]["start"])
 
 rows = []
@@ -409,16 +413,15 @@ pinned = {r["id"]: (r["type"], r["owner"]) for r in old["rows"]}
 print("rows %d (pinned %d)" % (len(rows), len(old["rows"])))
 live = {r["id"]: (r["type"], r["owner"]) for r in rows}
 moved = {i for i, (t, o) in pinned.items() if o and o != "dex-registry"}
-bad = [
-    i for i in pinned
-    if i in live and live[i] != pinned[i]
-    and not (i == "node115-dex-upper-associations-5274280" and pinned[i] == ([], "dex-registry") and live[i] == ([], "exchange"))
-]
+bad = [i for i in pinned if live.get(i) != pinned[i]]
 now = {}
 for fn in (ROOT / "research/byte-windows").glob("*.json"):
     for w in json.loads(fn.read_text()).get("windows", []):
-        if w["id"] in moved:
-            now[w["id"]] = w["component"]
+        row = w
+        while row:  # a row that replaced a moved one keeps it as prior_candidate; its own owner counts
+            if row.get("id") in moved:
+                now[row["id"]] = w["component"]
+            row = row.get("prior_candidate")
 for i in sorted(moved):
     if now.get(i) != pinned[i][1]:
         bad.append(i)
