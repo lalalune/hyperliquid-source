@@ -75,7 +75,8 @@ impl ForkCondition {
             // `activation_block_number` is the first post-merge block; `fork_block`
             // is only the EIP-2124 `FORK_NEXT` advertisement block (e.g. Sepolia's
             // post-merge upgrade weeks after Paris activated), so it must not
-            // delay activation.
+            // delay activation. #115 0x47357f3 compares the block with +0x10
+            // (activation_block_number) for both TTD tags.
             Self::TTD {
                 activation_block_number,
                 ..

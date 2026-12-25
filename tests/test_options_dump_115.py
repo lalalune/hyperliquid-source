@@ -314,6 +314,29 @@ class TestDumpLines(unittest.TestCase):
         self.assertIn("blob_cache prepopulated: flush only", lines)
 
 
+class TestStringArgumentsStopAtNul(unittest.TestCase):
+    # "%s" gets a bare char pointer: 0x60b5269 loads the table_factory
+    # options std::string data pointer into %rcx, 0x60b7086 the
+    # blob_cache one, and the name lines pass slot 0x70 / 0x10 results.
+    def test_percent_s_stops_at_first_nul(self):
+        lines = model.dump_lines({
+            "table_factory_options": "  a: 1\n\x00  b: 2\n",
+            "blob_cache": "Cache\x00x",
+            "blob_cache_options": "cap: 8\x00junk",
+            "comparator": "cmp\x00tail",
+        })
+        self.assertIn("table_factory options:   a: 1\n", lines)
+        self.assertIn("Options.blob_cache: Cache", lines)
+        self.assertIn("blob_cache options: cap: 8", lines)
+        self.assertIn("Options.comparator: cmp", lines)
+        self.assertFalse(any("\x00" in line for line in lines))
+
+    def test_nul_free_strings_unchanged(self):
+        lines = model.dump_lines({"table_factory_options": "  a: 1\n"})
+        self.assertIn("table_factory options:   a: 1\n", lines)
+        self.assertIn("table_factory options: ", model.dump_lines({}))
+
+
 class TestTablePropertiesCollectors(unittest.TestCase):
     PREFIX = "Options.table_properties_collectors: "
 
