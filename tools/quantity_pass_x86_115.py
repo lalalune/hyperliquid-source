@@ -436,12 +436,12 @@ def decode(read, va):
             return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
-            if reg & 7 not in (4, 6):
+            if reg & 7 not in (2, 4, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             if rm[0] != "x":
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("psrad" if reg & 7 == 4 else "pslld", rm, ("i", value), 16)
+            return finish({2: "psrld", 4: "psrad", 6: "pslld"}[reg & 7], rm, ("i", value), 16)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
             if reg & 7 != 2:
@@ -1315,12 +1315,14 @@ class Machine:
             self.put(row.a, 4, self.xmm[row.b[1]] & MASK[4])
         elif op == "punpcklqdq":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
-        elif op in ("pslld", "psrad"):
+        elif op in ("pslld", "psrad", "psrld"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in (0, 32, 64, 96):
                 lane = (value >> shift) & MASK[4]
                 if op == "pslld":
                     lane = (lane << row.b[1]) & MASK[4]
+                elif op == "psrld":
+                    lane = 0 if row.b[1] > 31 else lane >> row.b[1]
                 else:
                     lane = ((lane - (1 << 32) if lane & SIGN[4] else lane) >> row.b[1]) & MASK[4]
                 lanes |= lane << shift
