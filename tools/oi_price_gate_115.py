@@ -326,7 +326,7 @@ def decode(read, va):
         return finish("lea", ("r", reg), rm, width)
     if byte == 0x6A:
         value = immediate(1)
-        return finish("pushi", ("i", value), w=8)
+        return finish("pushi", ("i", value), w=2 if opsize and not wide else 8)
     if byte == 0x90:
         if rex & 1:
             return finish("xchg", ("r", RAX), ("r", 8), width)
@@ -848,7 +848,7 @@ class Machine:
             # a 2-byte slot (REX.W wins over 66h).
             self.push(self.regs[row.a[1]], width)
         elif op == "pushi":
-            self.push(self.get(row.a, 8))
+            self.push(self.get(row.a, width), width)
         elif op == "pop":
             value = self.pop(width)
             if row.a[1] == RSP:
@@ -935,8 +935,10 @@ class Machine:
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
-            value = self.get(row.b, width)
-            self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
+            # A not-taken CMOV writes nothing: a 32-bit destination
+            # keeps bits 63:32 instead of being zero-extended.
+            if self.condition(row.cc):
+                self.put(row.a, width, self.get(row.b, width))
         elif op in ("inc", "dec"):
             carry = self.cf
             value = self.add_sub(self.get(row.a, width), 1, 0, width, op == "dec")
