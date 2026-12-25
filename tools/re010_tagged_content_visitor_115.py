@@ -400,9 +400,6 @@ def decode(img, va):
         elif op2 in (0x11, 0x29) and not rep and opsz is None:
             reg, rm = modrm()  # movups / movaps store
             ins.op, ins.a, ins.b = ('xstore_a' if op2 == 0x29 else 'xstore'), rm, reg
-        elif op2 == 0xfc and opsz == 16 and not rep:
-            reg, rm = modrm()  # paddb xmm, xmm/m128 (66 0f fc; mem operand aligned)
-            ins.op, ins.a, ins.b = 'paddb', reg, rm
         elif 0xc8 <= op2 <= 0xcf:
             ins.op, ins.a, ins.w = 'bswap', ('r', (op2 - 0xc8) | B << 3), (64 if W else 32)
         elif op2 == 0x0b:
@@ -651,6 +648,8 @@ class Machine:
 
     def cond(self, cc):
         f = self.flags
+        if f['o'] is None and cc in (0, 1, 12, 13, 14, 15):
+            raise Fault('overflow flag not modelled')
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
@@ -730,11 +729,6 @@ class Machine:
             if op == 'xstore_a' and self.addr(ins.a, nxt) % 16:
                 raise Fault('misaligned movaps store at %#x' % self.addr(ins.a, nxt))
             self.store(self.addr(ins.a, nxt), self.x[ins.b])
-        elif op == 'paddb':
-            if ins.b[0] == 'm' and self.addr(ins.b, nxt) % 16:
-                raise Fault('misaligned paddb operand at %#x' % self.addr(ins.b, nxt))
-            src = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
-            self.x[ins.a] = bytes((x + y) & 0xff for x, y in zip(self.x[ins.a], src))
         elif op == 'nop':
             pass
         else:
