@@ -1,0 +1,33 @@
+$ python3 research/work-items/RE-010-node115-vote-tracker-add-5378220/verify.py --write
+mode extent-mismatch
+target_bytes 10297
+source_bytes 10305
+target_instructions 2080
+source_instructions 2084
+masked_equal_instructions 1509
+masked_ratio 0.7248
+mnemonic_ratio 0.8967
+register_masked_ratio 0.865
+OK: extent-mismatch candidate, 10305 against 10297 bytes
+
+$ python3 research/work-items/RE-010-node115-vote-tracker-add-5378220/verify.py
+mode extent-mismatch
+target_bytes 10297
+source_bytes 10305
+target_instructions 2080
+source_instructions 2084
+masked_equal_instructions 1509
+masked_ratio 0.7248
+mnemonic_ratio 0.8967
+register_masked_ratio 0.865
+OK: extent-mismatch candidate, 10305 against 10297 bytes
+
+$ owners.tsv.gz row for 0x5378220
+0x5378220	0x537aa59	10297	0	proved	component:l1-shared	own-location	l1/src/raw_signature_tracker.rs:231		abci l1-shared
+
+$ grep -n 5378220 research/work-items/RE-001-node115-raw-signature-tracker-owner/links.py
+34:    ('Exchange', 0x3d40, ((0x2c6bee0, None, 0x5480950), (0x2c6c800, None, 0x55fcdf0)), 0x5378220,
+35-     [(0x54cd440, 0x54cd586, 'lea rbx, [rax + 0x3d40]'), (0x54cd440, 0x54cd5db, 'mov qword ptr [rsp + 0x138], rbx'), (0x54cd440, 0x54cd60f, 'mov r12, qword ptr [rsp + 0x138]'),
+36:      (0x54cd440, 0x54cd642, 'mov rsi, r12'), (0x54cd440, 0x54cd64e, 'call 0x57c8f60'), (0x57c8f60, 0x57c8f77, 'call 0x5378220')]),
+37-]
+38-# The two HashSignatureTracker fields hold their RawSignatureTracker at offset 0.

@@ -1,0 +1,121 @@
+RE-007 #3916 · bash research/work-items/RE-007-risk-prune-115/run.sh
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+a791cdf951f99508d192ba93e32ca2e3c7ffc953baefbc758f2c2dc46fb22893  research/work-items/RE-007-risk-prune-115/borrowed.rs
+7da506c4616d224ce3bdb607444519a30eadb2416b640d46c487af9e0ff375a2  research/work-items/RE-007-risk-prune-115/genesis.rs
+fee93e7d0f030ef8c2db23eec067b709f169f803d01e5ac91492043edea7cf21  research/work-items/RE-007-risk-prune-115/prune.rs
+0e1ba4678c9d9eea7b1e7a1c80c32e3e10031d82d4aa87159413c3bd94cf5fef  research/work-items/RE-015-node115-par-filter-map-warning/harness/pfm/src/lib.rs
+66464a3c722b98828efa34149de3fe80d89833be8ba18a0a1f193778bbf5bde0  research/work-items/RE-015-node115-par-filter-map-warning/harness/pfm/src/limited_display.rs
+53ab7c43045d8d8c977c194eaa3935eb771123089d4e1aac8297d4da1fdf3399  src/node115-risk-spot-keyed-refresh/Cargo.toml
+ce244d819a20d67fd5d4a02ec93391ee8b46885c266eaf33bb54a42dbdd894c3  src/node115-risk-spot-keyed-refresh/Cargo.lock
+2463c41685ad25727a0250b16369da946c43b06e71fa9cbe381497958d7ce7e6  src/global-constants/Cargo.toml
+d9fae0bdd16faf076be035c2ad8c1e54f37e91eebb6cc8e9fd0b1489803e4575  src/global-constants/Cargo.lock
+92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2  src/node115-base/src/l1_map.rs
+warning: unused import: `read_aws_name_fallback`
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+warning: creating a shared reference to mutable static
+warning: creating a mutable reference to mutable static
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+linked a
+
+running 6 tests
+test tests::chosen_users_are_unique_and_sorted ... ok
+test tests::clean_before_membership ... ok
+test tests::cutover ... ok
+test tests::singleton_last_byte_decides_membership ... ok
+test tests::vetoes_and_swaps ... ok
+test tests::wrapped_selection_visits_miss_then_both_ends ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+test tests::demote_below_32_before_lookup ... ok
+test tests::layout_and_empty_input ... ok
+test tests::ordered_writes_and_guard ... ok
+test tests::promote_only_on_miss_and_preserve_neighbours ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+linked b
+0x3bf6520 998/1061 raw, 993 outside 17 fields, 224 instructions, LSDA 68 B
+  +0x41 kind=4 add=-4 0x3c6d7b0 .text._ZN97_$LT$main..Map$LT$K$C$V$GT$$u20$as$u20$rayon..iter..FromParallelIterator$LT$$LP$K$C$V$RP$$GT$$GT$13from_par_iter17h9c209c59d87f2f34E
+  +0x55 kind=9 add=-4 0x64e95e8 _ZN3pfm24check_par_filter_map_res17h27f9d1c8fcc80a8bE
+  +0x179 kind=4 add=-4 0x39094e0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h6435b31f453a4681E.llvm.16356669928925073810
+  +0x1cc kind=4 add=-4 0x4715d00 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11swap_remove17h819c7c34e955f298E
+  +0x202 kind=9 add=-4 0x64df4a0 _rjem_sdallocx
+  +0x287 kind=4 add=-4 0x3905a40 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h356be23592582aecE.llvm.16356669928925073810
+  +0x31d kind=9 add=-4 0x64df4a0 _rjem_sdallocx
+  +0x367 kind=4 add=-4 0x390e190 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h5d7fce8602b6c148E.llvm.16356669928925073810
+  +0x39d kind=9 add=-4 0x64df4a0 _rjem_sdallocx
+  +0x3b7 kind=4 add=-4 0x39094e0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h6435b31f453a4681E.llvm.16356669928925073810
+  +0x3e4 kind=4 add=-4 0x46ee9d0 .text._ZN4core3ptr58drop_in_place$LT$main..Map$LT$main..Key$C$$LP$$RP$$GT$$GT$17h802601ea1ca6c203E
+  +0x3ec kind=9 add=-4 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  +0x403 kind=4 add=-4 0x3d0f040 .text._ZN4core3ptr68drop_in_place$LT$main..Map$LT$u32$C$$u5b$u64$u3b$$u20$2$u5d$$GT$$GT$17h3a0307dd1f9414ebE
+  +0x40d kind=4 add=-4 0x3d02c90 .text._ZN4core3ptr31drop_in_place$LT$main..Iter$GT$17h36124fdfeded774dE
+  +0x415 kind=4 add=-4 0x63f0a50 _Unwind_Resume
+  +0x41b kind=9 add=-4 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  +0x421 kind=9 add=-4 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  unique among 30 same-length FDEs, 3 callers, flipped every byte, shifted every referent and both boundaries rejected
+0x3c6d7b0 unmatched 396 / 394 bytes unequal extent
+0x46dc2d0 319/383 raw, 319 outside 16 fields, 89 instructions, LSDA 20 B
+0x39094e0 unmatched 938 / 938 bytes 766
+0x4715d00 unmatched 932 / 550 bytes unequal extent
+0x3905a40 unmatched 938 / 938 bytes 769
+0x390e190 unmatched 958 / 938 bytes unequal extent
+0x46ee9d0 163/171 raw, 163 outside 2 fields, 43 instructions, LSDA 0 B
+0x3d0f040 163/171 raw, 163 outside 2 fields, 43 instructions, LSDA 0 B
+0x3d02c90 82/90 raw, 82 outside 2 fields, 28 instructions, LSDA 0 B
+0x3bf9360 503/555 raw, 499 outside 14 fields, 133 instructions, LSDA 0 B
+  +0x6f kind=4 add=-4 0x4547210 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h98083b60f4fc2c58E
+  +0x9e kind=4 add=-4 0x3cccb60 _ZN7genesis3map18L1Map$LT$K$C$V$GT$5entry17ha76bd4c0dc0e6928E.llvm.17717397021559626250
+  +0xa6 kind=4 add=-4 0x3f18ca0 _ZN7genesis3map18Entry$LT$K$C$V$GT$10or_default17hd93cad0ab035087cE.llvm.17717397021559626250
+  +0xb4 kind=4 add=-4 0x3cd71f0 _ZN7genesis3map41L1Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$V$GT$10user_entry17h01879ba79384554cE
+  +0x139 kind=4 add=-4 0x370eae0 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h25646f5f45bc2b13E
+  +0x1a1 kind=2 add=20 0x64f01c0 .data._ZN7genesis5GUARD17h8efa5388a87dd7f6E
+  +0x1bc kind=2 add=-4 0x64f01c0 .data._ZN7genesis5GUARD17h8efa5388a87dd7f6E
+  +0x1d2 kind=2 add=20 0x64f01c0 .data._ZN7genesis5GUARD17h8efa5388a87dd7f6E
+  +0x1e1 kind=2 add=-4 0x63fe250 .data.rel.ro..Lanon.dbb710b78bdb323b86e44884e14d5366.0
+  +0x1e8 kind=2 add=-4 0x63fe278 .data.rel.ro..Lanon.dbb710b78bdb323b86e44884e14d5366.2
+  +0x1ee kind=9 add=-4 0x64df9f0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+  +0x215 kind=2 add=-4 0x7c624d anon.69fe03d5007e9cae8b2401546b11c471.1.llvm.17717397021559626250
+  +0x21c kind=2 add=-4 0x647dc88 anon.69fe03d5007e9cae8b2401546b11c471.2.llvm.17717397021559626250
+  +0x227 kind=9 add=-4 0x64df770 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
+  unique among 48 same-length FDEs, 3 callers, flipped every byte, shifted every referent and both boundaries rejected
+0x4547210 unmatched 253 / 254 bytes unequal extent
+0x3cccb60 719/756 raw, 716 outside 10 fields, 191 instructions, LSDA 40 B
+0x3f18ca0 unmatched 430 / 424 bytes unequal extent
+0x3cd71f0 1069/1103 raw, 1067 outside 9 fields, 252 instructions, LSDA 36 B
+0x370eae0 271/295 raw, 271 outside 6 fields, 72 instructions, LSDA 0 B
+Prior prune 1103 vs 1061. Writer with owned key 597 vs 555. Extent mismatches, no masks.
+Two matching builds. Two selected FDEs, 1501/1616 raw, 1492/1492 outside 31 fields.
+Fresh report 9805d6b721c2c89f64bb7b1ff6cc7005d242ccc09aeb596de14d7cf9df75ad0a
+  path-sensitive .text._ZN97_$LT$main..Map$LT$K$C$V$GT$$u20$as$u20$rayon..iter..FromParallelIterator$LT$$LP$K$C$V$RP$$GT$$GT$13from_par_iter17h9c209c59d87f2f34E
+  path-sensitive _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11swap_remove17h819c7c34e955f298E
+  path-sensitive _ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17he14baf88c82278c2E
+  path-sensitive _ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h56f1ebc0235e03e9E
+  path-sensitive _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hef76ea4731a338ceE
+  path-sensitive _ZN4core5slice4sort6stable14driftsort_main17h124dcb20cd738182E
+  path-sensitive _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$3pop17he0c64ad551770357E
+  path-sensitive _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$16swap_remove_full17hbe44471b1064d756E
+  path-sensitive _ZN16global_constants13static_config13STATIC_CONFIG17h12f3284d43e9d165E
+  path-sensitive .text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hacb2497bc2efe938E
+  path-sensitive .text._ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h7b50ebbe563f9152E
+Same data and symbol stems across checkout paths 66c137933d84f35dbdf1f2a43e4b75aafcafe8cd8635ed517815acf2e98312de
+9805d6b721c2c89f64bb7b1ff6cc7005d242ccc09aeb596de14d7cf9df75ad0a records.json
+8b8bcaec61320aa750752a7ba550096dcbe13902850d6e3795e82229b6788a45 bodies.bin
+a42c29a1a0e93c40d9c35243d972f43bcd0b8b79f4e489cfa3daa14573028a85 helpers.bin

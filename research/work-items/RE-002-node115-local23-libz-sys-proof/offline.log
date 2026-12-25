@@ -1,0 +1,38 @@
+RE-002 #3929 node #115 Linux x86-64 ec24eb22a5a00d1adcfd3087caaeaef3f46f8582
+python3 -B research/work-items/RE-002-node115-local23-libz-sys-proof/verify.py
+src/node115-db/vendor/libz-sys-1.1.33/src/lib.rs 8f9f42e8c80e134fa6f5724c677a341689e2e16cbe93a15495a1b4d8bfa90c49
+src/node115-db/vendor/libz-sys-1.1.33/src/zlib/zlib.h 2c404dcaa08709c2a129aea18f3dad4fb5acc5cb52ef12b6223bf8e78c195801
+src/node115-db/vendor/libz-sys-1.1.33/src/zlib/inflate.c c91ab7595ba8ef11030af76a614fc3138d0ec4cf995f171a9f435e19b1e6d7bc
+src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/util/compression.h c0f49950161c93c0ba7ffa937812ff0520629fdfbf3818eed9acd478fb2b4184
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PLT 0x63f0a60 ff251ad70f00 -> 0x64ee180 R_X86_64_JUMP_SLOT memcpy
+caller literal 0x433f30 1.3.1 vs vendor header 1.4
+callee 0x6305940..0x6307c34 e691746ab7c5247518e38ddf05bf567f4a7332530bb29477e5309c90fe820090
+callee 0x6307c40..0x6307cd6 6d94613734861c10884b5a5094a9676cf441147f71e4e12780835f8af16492b4
+0x6305970..0x6305973 4989fc
+0x63059cf..0x63059d3 488b5f18
+0x6305a02..0x6305a07 418b7c2420
+stream rbp-0xb0 next_out=qword[rbp-0x98] avail_out=dword[rbp-0x90]
+0x5db13a4 488dbd50ffffffb90e00000031c0bef2ffffff4989fa4889bdc0feffff488d15682b68faf348abb9700000004c89d7e838445500
+0x5db1458..0x5db1486 488bbdc0feffffbe02000000e8d744550085c00f84eb06000083f8010f8493060000488bbdc0feffffe8ba675500
+0x5db1b0d..0x5db1b27 488bbdc0feffff448bb5dcfeffff442bb570ffffffe819615500
+0x5db1b5c..0x5db1bed 448bb5dcfeffffb8cdccccccba0a0000004c89e7490fafc64d89f548c1e82239d00f42c2428d3430498b042489b5dcfeffffff9098000000488bb5c8feffff4c89f24889c748898598feffffe8b3ee6300498b0424488bb5c8feffff4c89e7ff90a0000000488b8d98feffff8b85dcfeffff4901ce4429e848898dc8feffff4c89b568ffffff898570ffffffe96bf8ffff
+rejected XOR 1 at 0x5db1465 0x5db1458 instruction 2: call 0x630593f expected call 0x6305940
+rejected XOR 1 at 0x5db1be4 0x5db1b5c instruction 28: mov dword[rbp-0x8f],eax expected mov dword[rbp-0x90],eax
+stream rbp-0xd0 next_out=qword[rbp-0xb8] avail_out=dword[rbp-0xb0]
+0x616c5fc 488dbd30ffffff31c0b90e000000bef2ffffff4989fa4889bdf0feffff488d1510792cfaf348abb9700000004c89d7e8e0911900
+0x616c698..0x616c6c6 488bbdf0feffffbe02000000e89792190085c00f848f04000083f8010f8436040000488bbdf0feffffe87ab51900
+0x616caf0..0x616cb0f 488bbdf0feffff8b9520ffffff2b9550ffffff48899510ffffffe831b11900
+0x616cb40..0x616cbea 8b8520ffffffba0a0000004c89f74889c1b8cdcccccc480fafc148898d10ffffff898d00ffffff48c1e82239d00f42c28d3408498b0689b520ffffffff9098000000488b9510ffffff488bb508ffffff4889c7488985e8feffffe8c13e2800498b06488bb508ffffff4c89f7ff90a0000000488b8de8feffff488b8510ffffff8b9500ffffff4801c848898d08ffffff48898548ffffff8b8520ffffff29d0898550ffffffe9aefaffff
+rejected XOR 1 at 0x616c6a5 0x616c698 instruction 2: call 0x630593f expected call 0x6305940
+rejected XOR 1 at 0x616cbe1 0x616cb40 instruction 32: mov dword[rbp-0xaf],eax expected mov dword[rbp-0xb0],eax
+capacity 0 -> 10 avail_out 10
+capacity 1 -> 11 avail_out 10
+capacity 49 -> 59 avail_out 10
+capacity 50 -> 60 avail_out 10
+capacity 54 -> 64 avail_out 10
+capacity 55 -> 66 avail_out 11
+capacity 56 -> 67 avail_out 11
+capacity 4096 -> 4915 avail_out 819
+capacity 1000000 -> 1200000 avail_out 200000
+PASS 2 dispatches, 2 complete retry blocks, 4 inflateEnd calls, 4 corruptions rejected

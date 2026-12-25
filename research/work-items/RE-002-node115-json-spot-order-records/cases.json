@@ -1,0 +1,78 @@
+{
+ "builds": {
+  "spot": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "flags": [
+    "--cfg=ent",
+    "--cfg=ent2",
+    "--cfg=ent4",
+    "--cfg=fill",
+    "--cfg=othv"
+   ]
+  },
+  "cancel": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "flags": [
+    "--cfg=ent2"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Pretty JSON writers of the spot state and of the cancel action row",
+  "issues": [
+   3929,
+   3919,
+   3912
+  ],
+  "notes": "## What the functions do\n\nBoth functions write one record as an object through serde_json 1.0.154's `PrettyFormatter` into a `Vec<u8>`.\n\nObserved in the node (keys, order, offsets, callees):\n\n| Function | Bytes | Fields: key at offset |\n| --- | ---: | --- |\n| 0x22e6ba0 | 870 | meta 0x10 (0x2925f90), user_states 0x370 (0x2546f80, serializer first), daily_exchange_scaled_and_raw_vlms 0x4d0, token_to_genesis 0x4f0, token_to_max_supply 0x510, token_fees_collected 0x530 (both 0x25a5470), native_token 0, spot_dusting_opted_out_users 0x5c8, evm_transfer_escrows 0x550, eec 0x5b0, eebl 0x5e0, token_to_pending_evm_contract 0x570, pmr 0x590, soh 0x3b8 |\n| 0x3c24830 | 661 | a at 8 (0x4647740), o u64 at 0 (0x37be790) |\n\n0x22e6ba0 is the first copy of the spot state writer: 0x5af02c0 (RE-010-node115-spot-state-pretty-5af02c0) has the same keys and offsets.\nThe only difference in shape is spot_dusting_opted_out_users, which is a call of its own function here and an entry with the key as an\nargument there. Its caller is 0x2a8b400 (the exchange record).\n\n0x3c24830 is reached only from the sequence writer 0x463b150, and that only from 0x3c25160, the writer of `CancelAction`: it writes one\ncancel, the asset `a` first and the order id `o` second, although the order id comes first in memory.\n\nInferred: the type names, and the types of the fields whose writers are separate functions. Those are stand-ins (`Far`, `Seq`, `List`) with\nthe size of the gap in the node's record; only the addresses of their writers are tied to the node. Both records are `repr(C)` in the node's\nmemory order with a writer in the node's key order in the form of `derive(Serialize)`.\n\n## What decided the match\n\n- `spot`: 2 codegen units with the optional parts `ent`, `ent2`, `ent4`, `othv` and `fill`. They are further users of\n  `SerializeMap::serialize_entry`, an enum with struct variants and generic users of `Vec`; without them `SerializeStruct::end` stays a call\n  (842 bytes) or the first length update is `inc [mem]` (867 bytes).\n- `cancel`: 4 codegen units with `ent2`.\n- The parts were found by `hlm search` and reduced to what is needed. They are a build device and say nothing about the node's own calls.\n- The module that a type is declared in matters, because it moves the partition: with the same types in one module nothing was equal.\n"
+ },
+ "bindings": {
+  "^_RINvXNtCs[0-9A-Za-z]+_9json_spot5partsINtB3_3FarKj6c_Km16_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x2925f90",
+  "^_RINvNtCs[0-9A-Za-z]+_9json_spot5parts8sequenceQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtBL_15PrettyFormatterEKj9_Km17_EB4_(\\.llvm\\.\\d+)?$": "0x2546f80",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_9json_spot5parts4ListKj4_Km19_EEB2R_(\\.llvm\\.\\d+)?$": "0x259dbc0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_9json_spot5parts4ListKj4_Km1a_EEB2R_(\\.llvm\\.\\d+)?$": "0x258fdd0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_9json_spot5parts4ListKj4_Km1b_EEB2R_(\\.llvm\\.\\d+)?$": "0x25a5470",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_9json_spot5parts4ListKj2_Km15_EEB2Z_(\\.llvm\\.\\d+)?$": "0x2338830",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_9json_spot5parts3SeqKj3_Km20_EEB2Z_(\\.llvm\\.\\d+)?$": "0x2338870",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_9json_spot5parts4ListKj4_Km1c_EEB2Z_(\\.llvm\\.\\d+)?$": "0x2339080",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_9json_spot5parts3FarKj3_Km1f_EEB2Z_(\\.llvm\\.\\d+)?$": "0x2339660",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_9json_spot5parts4ListKj1_Km21_EEB2Z_(\\.llvm\\.\\d+)?$": "0x2339620",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_9json_spot5parts4ListKj4_Km1d_EEB2Z_(\\.llvm\\.\\d+)?$": "0x2338c30",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_9json_spot5parts3FarKj4_Km1e_EEB2Z_(\\.llvm\\.\\d+)?$": "0x2339370",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_9json_spot5parts3FarKj23_Km18_EEB2Z_(\\.llvm\\.\\d+)?$": "0x2338fb0",
+  "^_RINvXse_NtCs[0-9A-Za-z]+_10serde_json3serNtB6_15PrettyFormatterNtB6_9Formatter10end_objectQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_9json_spot(\\.llvm\\.\\d+)?$": "0x232b070",
+  "^_ZN10serde_json5error5Error6syntax17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54800",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_9json_spot5parts4ListKj3_Km38_EEB2R_(\\.llvm\\.\\d+)?$": "0x4647740",
+  "^_RINvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB6_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_newtype_structyECs[0-9A-Za-z]+_9json_spot(\\.llvm\\.\\d+)?$": "0x37be790",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40"
+ },
+ "cases": [
+  {
+   "address": "0x22e6ba0",
+   "build": "spot",
+   "symbol": "^_RINvXNtCs[0-9A-Za-z]+_9json_spot4spotNtB3_4SpotNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1E_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "<json_spot::spot::Spot as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> [probe names]",
+   "bindings": {
+    "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_9json_spot(\\.llvm\\.\\d+)?$": "0x26077c0",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_9json_spot(\\.llvm\\.\\d+)?$": "0x231e050"
+   }
+  },
+  {
+   "address": "0x3c24830",
+   "build": "cancel",
+   "symbol": "^_RINvXsd_NtCs[0-9A-Za-z]+_9json_spot5stateNtB6_6CancelNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1K_15PrettyFormatterEEB8_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "<json_spot::state::Cancel as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> [probe names]",
+   "bindings": {
+    "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_9json_spot(\\.llvm\\.\\d+)?$": "0x4713ba0",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_9json_spot(\\.llvm\\.\\d+)?$": "0x43bd910"
+   }
+  }
+ ]
+}

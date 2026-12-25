@@ -1,7 +1,7 @@
 //! spotDeploy's handler `0x2948700`: the checks every one of its sixteen actions passes first, and
 //! its `registerSpot` arm. Evidence: `research/work-items/RE-004-i3908-spot-deploy-admission`.
 //!
-//! hl-node's blocks do not decode `spotDeploy`, so they do not reach this yet.
+//! Signed actions enter via `spot_deployment` and `spot_token_deployment` when their inputs are known.
 
 use std::collections::{BTreeMap, BTreeSet};
 

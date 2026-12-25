@@ -1,0 +1,267 @@
+{
+ "work_item": "RE-007-i3926-dex-registry-l1map-option-keys",
+ "task": "RE-007",
+ "component": "dex-registry",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-dex-registry-l1map-option-keys",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--offline",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0",
+   "-A",
+   "warnings"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 4
+  },
+  "locked": {
+   "serde": "1.0.229",
+   "serde_core": "1.0.229",
+   "serde_json": "1.0.154",
+   "rmp": "0.8.14",
+   "rmp-serde": "1.3.0",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 2,
+  "target_bytes": 1578,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 2,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 1522,
+  "relocation_bytes": 64,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-dexreg-l1map-option-keys-22b2750",
+   "function": "<Vec<Option<u64>> as SpecFromIterNested<Option<u64>, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
+   "component": "dex-registry",
+   "role": "Vec<Option<u64>> collected as Some(key) from the keys of an L1Map<u64, 176-byte value> (rows 184 bytes): VecDeque slices inline, BTreeMap Iter::next out of line",
+   "attribution": "No string or data in this body. Owner from the direct caller 0x2c37ee0, the dex-registry pdi lookup / name length <= 100 guard / submit functions (part lists, nearest compared label l1/dex_registry). The 176-byte value type is a size stand-in; only its size reaches this code. Option<u64> is inferred from the 16-byte element with the constant 1 in its first word; any 16-byte, 8-aligned element whose first word is the constant 1 would compile alike.",
+   "dependency": null,
+   "start": 36382544,
+   "end": 36383333,
+   "start_hex": "0x22b2750",
+   "end_hex": "0x22b2a65",
+   "target_fde_bytes": 789,
+   "built_bytes": 789,
+   "source_offset": 0,
+   "source_body_sha256": "d7a298527026d294611a665413f0ae15642a8c026fc71f938ccb5f7660641cbc",
+   "target_body_sha256": "945d7e2c878f9d1247a1b5584f169150f90506a94becf1072b9d90eb980830c2",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 96,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCs2vxkNlOuP1q_24dex_registry_option_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB18_",
+     "data": null,
+     "resolved": "0x238aaf0"
+    },
+    {
+     "offset": 234,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 251,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "data": null,
+     "resolved": "0x64df480",
+     "function": "0x6355830"
+    },
+    {
+     "offset": 484,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCs2vxkNlOuP1q_24dex_registry_option_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB18_",
+     "data": null,
+     "resolved": "0x238aaf0"
+    },
+    {
+     "offset": 630,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs2vxkNlOuP1q_24dex_registry_option_keys",
+     "data": null,
+     "resolved": "0x231e050"
+    },
+    {
+     "offset": 747,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 777,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "data": null,
+     "resolved": "0x64df4a0",
+     "function": "0x635de30"
+    },
+    {
+     "offset": 785,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "data": null,
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 789,
+   "raw_equal_bytes": 760,
+   "relocation_bytes": 32,
+   "non_relocation_bytes": 757,
+   "equal_non_relocation_bytes": 757,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-dexreg-l1map-option-keys-5acab10",
+   "function": "<Vec<Option<u64>> as SpecFromIterNested<Option<u64>, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
+   "component": "dex-registry",
+   "role": "Vec<Option<u64>> collected as Some(key) from the keys of an L1Map<u64, 176-byte value> (rows 184 bytes): VecDeque slices inline, BTreeMap Iter::next out of line (copy)",
+   "attribution": "No string or data in this body. Owner from the direct callers 0x5589950 and 0x558a600, the dex-registry pdi lookup / name length <= 100 guard / submit functions (part lists, nearest compared label l1/dex_registry). The 176-byte value type is a size stand-in; only its size reaches this code. Option<u64> is inferred from the 16-byte element with the constant 1 in its first word; any 16-byte, 8-aligned element whose first word is the constant 1 would compile alike.",
+   "dependency": null,
+   "start": 95202064,
+   "end": 95202853,
+   "start_hex": "0x5acab10",
+   "end_hex": "0x5acae25",
+   "target_fde_bytes": 789,
+   "built_bytes": 789,
+   "source_offset": 789,
+   "source_body_sha256": "d7a298527026d294611a665413f0ae15642a8c026fc71f938ccb5f7660641cbc",
+   "target_body_sha256": "9dd4807d0ee46e93be2684889c9e2f6c2a3f46c328c70da5716c779312d43e83",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 96,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCs2vxkNlOuP1q_24dex_registry_option_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB18_",
+     "data": null,
+     "resolved": "0x51380a0"
+    },
+    {
+     "offset": 234,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 251,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "data": null,
+     "resolved": "0x64df480",
+     "function": "0x6355830"
+    },
+    {
+     "offset": 484,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCs2vxkNlOuP1q_24dex_registry_option_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB18_",
+     "data": null,
+     "resolved": "0x51380a0"
+    },
+    {
+     "offset": 630,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs2vxkNlOuP1q_24dex_registry_option_keys",
+     "data": null,
+     "resolved": "0x5963a10"
+    },
+    {
+     "offset": 747,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 777,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "data": null,
+     "resolved": "0x64df4a0",
+     "function": "0x635de30"
+    },
+    {
+     "offset": 785,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "data": null,
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 789,
+   "raw_equal_bytes": 762,
+   "relocation_bytes": 32,
+   "non_relocation_bytes": 757,
+   "equal_non_relocation_bytes": 757,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

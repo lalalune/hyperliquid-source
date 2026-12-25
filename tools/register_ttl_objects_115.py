@@ -361,20 +361,34 @@ class PatternEntry:
     def _elem_match(self, pos, query, mode, element):
         """Per-element matcher 0x61f8280. Returns the new position,
         or -1 on failure. Mode 2: the element must occur AT pos.
-        Modes 0/1: string::find from pos+1. Mode 3: like 0/1 but
-        the gap (after an optional '-') must be all digits.
-        Mode 4: like 3 but the gap may contain at most one '.'
-        and must hold at least one digit."""
+        Modes 0/1: string::find from pos+1 (or pos+1 directly when
+        element is empty, 0x61f82b6). Mode 3: like 0/1 but the gap
+        (after an optional '-') must be all ASCII digits. Mode 4:
+        like 3 but the gap may contain at most one '.' and must
+        hold at least one ASCII digit."""
         mode = _u32_mode(mode)
-        if mode == 2:
-            if query[pos:pos + len(element)] == element:
-                return pos + len(element)
+        qlen = len(query)
+        elen = len(element)
+        # 0x61f8290..0x61f8297: lea (%rsi,%rbp,1),%rbx; cmp %rbx,%r8; jb -1
+        if ((pos & MASK64) + elen) & MASK64 > qlen:
             return -1
-        found = query.find(element, pos + 1)
+        if mode == 2:
+            # 0x61f83c2..0x61f83c5: cmp %r12,%r13; jb __throw_out_of_range_fmt
+            if pos > qlen:
+                raise ValueError("pos out of range")
+            if query[pos:pos + elen] == element:
+                return pos + elen
+            return -1
+        # 0x61f82af..0x61f82b9: empty element skips string::find -> pos + 1
+        start = pos + 1
+        if elen == 0:
+            found = start
+        else:
+            found = query.find(element, start)
         if found < 0:
             return -1
-        gap = query[pos:found]
         if mode in (3, 4):
+            gap = query[pos:found]
             body = gap[1:] if gap.startswith("-") else gap
             if mode == 3:
                 if not body or not body.isascii() or not body.isdigit():
@@ -382,47 +396,64 @@ class PatternEntry:
             else:  # mode 4
                 if not body or body.count(".") > 1:
                     return -1
-                if not body.replace(".", "").isascii() \
-                        or not body.replace(".", "").isdigit():
+                digits = body.replace(".", "", 1)
+                if not digits or not digits.isascii() or not digits.isdigit():
                     return -1
-                if not any("0" <= c <= "9" for c in body):
-                    return -1
-        return found + len(element)
+        return found + elen
 
-    def _match_candidate(self, candidate, name):
+    def _match_candidate(self, candidate, name, plen=None):
         """Per-candidate matcher 0x61f8430 + elem-match 0x61f8280:
-        an empty +0x58 vector means exact match only; otherwise
-        the query must start with candidate, every element must
-        match in sequence, and the tail is decided by the last
-        element's mode (2: reach the end; 3/4: remainder after
-        an optional '-' is digits / digits with at most one '.'
-        and at least one digit; 1: a non-empty remainder; 0:
-        accept)."""
+        - Empty +0x58 vector (0x61f8580): plen == len(name) and
+          candidate == name, without checking flag.
+        - Non-empty +0x58 vector with plen == len(name) (0x61f845c
+          -> 0x61f8550): requires (flag & 0xFF) != 0 and
+          candidate == name, skipping element matching.
+        - Otherwise (0x61f8465..0x61f84d1): requires
+          len(name) >= ((pointer & MASK64) + plen) & MASK64, prefix
+          comparison over r12 = min(len(name), plen) with r12 ==
+          len(candidate), then every element in sequence from
+          pos = plen, and the tail decided by the last element's
+          mode (2: pos == len(name); else pos <= len(name), mode != 0
+          requires pos < len(name), modes 3/4 check optional '-' +
+          ASCII digits / at most one '.' and at least one digit)."""
+        qlen = len(name)
+        clen = len(candidate)
+        plen = clen if plen is None else (plen & MASK64)
         if not self.elements:
-            return name == candidate
-        if not name.startswith(candidate):
+            return plen == qlen and clen == qlen and name == candidate
+        if plen == qlen:
+            # 0x61f845c..0x61f845f -> 0x61f8550..0x61f8579: cmpb $0, 0x48(%rdi)
+            if (int(self.flag) & 0xFF) == 0:
+                return False
+            return clen == qlen and name == candidate
+        # 0x61f8465..0x61f846f: qlen >= (pointer + plen) mod 2^64
+        if qlen < (((self.pointer & MASK64) + plen) & MASK64):
             return False
-        # Element 0 is governed by the initial mode 2; the mode
-        # stored in element i governs element i+1 (elem-match
-        # 0x61f8280, as in register_encryption_builtins_115):
-        # mode 2 requires the element at pos, modes 0/1 find it
-        # later (search from pos+1), and modes 3/4 additionally
-        # require the gap to be digits / dotted digits.
-        pos = len(candidate)
+        # 0x61f8475..0x61f84d1: prefix memcmp over min(min(qlen, plen), clen)
+        r12 = qlen if qlen < plen else plen
+        cmp_len = r12 if r12 < clen else clen
+        if cmp_len and name[:cmp_len] != candidate[:cmp_len]:
+            return False
+        if r12 != clen:
+            return False
+        # 0x61f8444: pos starts at plen; element 0 uses initial mode 2.
+        pos = plen
         mode = 2
         for text, elem_mode in self.elements:
             pos = self._elem_match(pos, name, mode, text)
             if pos < 0:
                 return False
             mode = elem_mode
-        tail = name[pos:]
         last_mode = _u32_mode(self.elements[-1][1])
         if last_mode == 2:
-            return tail == ""
-        # 0x61f85a8..0x61f85b2: with the query exhausted, every
-        # mode other than 0 fails (mode 1 included).
-        if last_mode != 0 and pos >= len(name):
+            return pos == qlen
+        # 0x61f85a3..0x61f85b2: pos > qlen always fails; pos == qlen
+        # fails for every mode other than 0.
+        if qlen < pos:
             return False
+        if last_mode != 0 and pos == qlen:
+            return False
+        tail = name[pos:]
         if last_mode in (3, 4):
             if tail.startswith("-"):
                 tail = tail[1:]
@@ -432,19 +463,19 @@ class PatternEntry:
             # byte must be a digit, and at least one digit is
             # needed; the '.' may lead or trail.
             digits = tail.replace(".", "", 1)
-            return digits.isascii() and digits.isdigit()
+            return digits.isascii() and digits.isdigit() and tail.count(".") <= 1
         return True
 
     def matches(self, name):
         """PatternEntry::Matches 0x61f8670: first checks the
-        primary pattern at +0x08 via 0x61f8430 (0x61f869a); on
-        a miss, walks the +0x30 sub_patterns vector
-        (0x61f86a3..0x61f86da) calling 0x61f8430 on each
-        alternate prefix and returning True on the first hit."""
-        if self._match_candidate(self.pattern, name):
+        primary pattern at +0x08 with stored +0x28 pattern_length
+        (0x61f868f..0x61f869a); on a miss, walks the +0x30
+        sub_patterns vector (0x61f86a3..0x61f86da) calling
+        0x61f8430 on each alternate prefix with its own length."""
+        if self._match_candidate(self.pattern, name, self.pattern_length):
             return True
         for sub in self.sub_patterns:
-            if self._match_candidate(sub, name):
+            if self._match_candidate(sub, name, len(sub)):
                 return True
         return False
 

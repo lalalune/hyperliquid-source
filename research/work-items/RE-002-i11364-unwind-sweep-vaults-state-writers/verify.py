@@ -1,9 +1,9 @@
-"""RE-002 #11364 / #3925: unwind records of seven vaults rmp writer windows built by RE-002-node115-state-sequence-writers.
+"""RE-002 #11364 / #3925: unwind records of nine vaults rmp writer windows built by RE-002-node115-state-sequence-writers.
 
 No unwind ledger carried a verdict for these windows. The owning packets either keep no compilable source (RE-010) or
 build through a script the sweeps do not run (build.sh of RE-002-node115-state-sequence-writers, which copies rmp-serde
-1.3.0 from the cargo registry). This script runs that build.sh in two of its recorded configurations (state 16, agents 12),
-binds every object it leaves to #115 windows with the relocation-qualified binding of
+1.3.0 from the cargo registry). This script runs that build.sh in three of its recorded configurations (state 16, agents 12, records 10),
+binds every ELF object it leaves to #115 windows with the relocation-qualified binding of
 RE-002-node115-unwind-comparison/compare.py, and compares the .eh_frame record and LSDA of each vaults window.
 
   verify.py           recheck results.tsv / records.jsonl against #115 (offline, no compiler) + controls
@@ -35,11 +35,12 @@ SSW = 'RE-002-node115-state-sequence-writers'
 REL = 'RE-010-i3925-vaults-relationship'
 SUB = 'RE-010-i3925-vaults-sub-writers'
 SEQ, FIELD, SUBACC = '11collect_seq', '15serialize_field', 'SubAccount'
-BUILDS = (('state', 16), ('agents', 12))
+BUILDS = (('state', 16), ('agents', 12), ('records', 10))
 WINDOWS = {
     0x2248b10: (SSW, 'state', SEQ), 0x413fd30: (SSW, 'agents', SEQ),
     0x293f740: (REL, 'state', FIELD), 0x44f8060: (REL, 'state', FIELD), 0x4e0cbf0: (REL, 'state', FIELD),
     0x366b850: (SUB, 'agents', SUBACC), 0x4d6df50: (SUB, 'agents', SUBACC),
+    0x366b9f0: (SUB, 'records', SUBACC), 0x4d6e440: (SUB, 'records', SUBACC),
 }
 HEADER = 'start\tpacket\tprior\tresult\trecord\tseen\tliteral\tbuild\tsymbol'
 BUILD = str(BUILDSH.relative_to(ROOT))
@@ -69,7 +70,9 @@ def compile_objects(td, mode, units):
     subprocess.check_call(['bash', str(BUILDSH), str(out), mode, str(units)], env=env)
     objs = sorted((out / 'objects').glob('*.o'))
     unwind.require(len(objs) > 0, f'{mode} {units}: no objects')
-    return [p.read_bytes() for p in objs]
+    blobs = [b for b in (p.read_bytes() for p in objs) if b[:4] == bytes([0x7f]) + b'ELF']
+    unwind.require(len(blobs) > 0, f'{mode} {units}: no ELF objects')
+    return blobs
 
 
 def build(target):

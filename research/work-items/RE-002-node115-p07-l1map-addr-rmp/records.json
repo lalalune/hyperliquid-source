@@ -1,0 +1,294 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "refused": [],
+ "records": [
+  {
+   "start": 86831360,
+   "end": 86833007,
+   "crate": "rmp_serde",
+   "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17he6b4c0fc1555d658E",
+   "shard": "h0",
+   "operands": [
+    {
+     "offset": 160,
+     "destination": 92072864,
+     "role": "rmp::encode::write_array_len",
+     "label_role": "same"
+    },
+    {
+     "offset": 206,
+     "destination": 104159280,
+     "slot": 105772160,
+     "role": "_rjem_malloc"
+    },
+    {
+     "offset": 521,
+     "destination": 85147024,
+     "role": "<alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 607,
+     "destination": 87103904,
+     "role": "section symbol"
+    },
+    {
+     "offset": 774,
+     "destination": 87162496,
+     "role": "section symbol"
+    },
+    {
+     "offset": 838,
+     "destination": 92072864,
+     "role": "rmp::encode::write_array_len",
+     "label_role": "same"
+    },
+    {
+     "offset": 898,
+     "destination": 92078256,
+     "role": "rmp::encode::uint::write_uint",
+     "label_role": "same"
+    },
+    {
+     "offset": 943,
+     "destination": 104193584,
+     "slot": 105772192,
+     "role": "_rjem_sdallocx"
+    },
+    {
+     "offset": 981,
+     "destination": 9657952,
+     "role": "anon.0a435a361664188f6e5a834babcf252c.1"
+    },
+    {
+     "offset": 989,
+     "destination": 87013888,
+     "role": "<&mut rmp_serde::encode::Serializer<W,C> as serde_core::ser::Serializer>::serialize_newtype_struct",
+     "label_role": "same"
+    },
+    {
+     "offset": 1025,
+     "destination": 87183184,
+     "role": "section symbol"
+    },
+    {
+     "offset": 1188,
+     "destination": 104193584,
+     "slot": 105772192,
+     "role": "_rjem_sdallocx"
+    },
+    {
+     "offset": 1238,
+     "destination": 93730384,
+     "role": "alloc::raw_vec::RawVecInner<A>::finish_grow",
+     "label_role": "same"
+    },
+    {
+     "offset": 1303,
+     "destination": 93731344,
+     "role": "alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle",
+     "label_role": "same"
+    },
+    {
+     "offset": 1362,
+     "destination": 87060112,
+     "role": "section symbol"
+    },
+    {
+     "offset": 1488,
+     "destination": 104193584,
+     "slot": 105772192,
+     "role": "_rjem_sdallocx"
+    },
+    {
+     "offset": 1516,
+     "destination": 105531080,
+     "location": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs",
+      525,
+      17
+     ]
+    },
+    {
+     "offset": 1522,
+     "destination": 23600544,
+     "slot": 105772320,
+     "role": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 1540,
+     "destination": 21095012,
+     "slot": 105772184,
+     "role": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 1578,
+     "destination": 104794704,
+     "role": "_Unwind_Resume"
+    },
+    {
+     "offset": 1594,
+     "destination": 104193584,
+     "slot": 105772192,
+     "role": "_rjem_sdallocx"
+    },
+    {
+     "offset": 1635,
+     "destination": 104193584,
+     "slot": 105772192,
+     "role": "_rjem_sdallocx"
+    },
+    {
+     "offset": 1643,
+     "destination": 104794704,
+     "role": "_Unwind_Resume"
+    }
+   ],
+   "function": "<&mut rmp_serde::encode::Serializer<W,C> as serde_core::ser::Serializer>::collect_seq",
+   "relocations": [
+    {
+     "offset": 160,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 521,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 607,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 774,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 838,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 898,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 943,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 981,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 989,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1025,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1188,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1238,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1303,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1362,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1488,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1516,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1522,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1540,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1578,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1594,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1635,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1643,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "1b77540f8a9444aac1808916c6d2e6abebd6951ab9d2064c3bf5eb4e64935893",
+   "target_body_sha256": "e1f033059fb6e564530194970911891200907eacf27e59df5df4726fe310adaa",
+   "raw_equal_bytes": 1565,
+   "relocation_bytes": 92
+  }
+ ]
+}

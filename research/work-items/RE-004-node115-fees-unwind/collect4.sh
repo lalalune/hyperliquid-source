@@ -48,3 +48,24 @@ mkdir -p $O/lw6
 rustc +1.95.0 --edition=2021 --target=x86_64-unknown-linux-gnu --crate-type=lib -C opt-level=3 -C overflow-checks=true \
     -C codegen-units=1 --emit=obj $W/RE-009-i3923-abci-exchange-locus-wave6/exchange_locus_wave6.rs -o $O/lw6/lw6.o
 echo "locus-wave6 rc=$?"; feed locus-wave6 $O/lw6
+mkdir -p $O/obj; export PATH=$PWD/$P/collect_rustc:$PATH
+for x in cached-fee-state indexed-fee-credit reward-rows reward-writer owned-fee-scaling; do
+    rm -rf $O/obj/$x; COLLECT=$O/obj/$x python3 -B $W/RE-004-node115-$x/verify.py > $O/obj/$x.log 2>&1
+    echo "$x rc=$? objects=$(ls $O/obj/$x 2>/dev/null | wc -l)"; feed $x $O/obj/$x
+done
+mkdir -p $O/exact
+for x in perp-quote spot-quote register-referrer; do
+    CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --locked --offline \
+        --manifest-path $W/RE-004-node115-fees-$x-exact/harness/Cargo.toml --target-dir $O/exact/$x > $O/exact/$x.log 2>&1
+    echo "$x rc=$?"; feed $x-exact $O/exact/$x/release
+done
+mkdir -p $O/rw/obj
+(cd $W/RE-004-node115-owned-fee-scaling && cargo +1.95.0 build --release --offline --locked --target-dir $O/rw/t) > $O/rw/b.log 2>&1
+L=$(ls $O/rw/t/release/deps/libtikv_jemallocator-*.rlib)
+rustc +1.95.0 --crate-type=lib --crate-name=fees_probe --edition=2021 --emit=obj --out-dir $O/rw/obj -Copt-level=3 \
+    -Coverflow-checks=on -Ccodegen-units=16 -L dependency=$O/rw/t/release/deps --extern tikv_jemallocator=$L \
+    $W/RE-004-node115-reward-writer/probe.rs
+echo "reward-writer by hand rc=$?"; feed reward-writer $O/rw/obj
+(cd src/node115-fees/segments && CARGO_TARGET_DIR=$O/segpie RUSTFLAGS="-C save-temps -Crelocation-model=pie" \
+    cargo +1.95.0 build --release --locked --offline -j3) > $O/segpie.log 2>&1
+echo "b-segments pie rc=$?"; feed b-segments-pie $O/segpie/release

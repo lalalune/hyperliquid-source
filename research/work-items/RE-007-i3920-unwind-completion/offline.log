@@ -1,0 +1,99 @@
+RE-007 #3920 offline verification on Linux x86-64 node #115
+Pinned registry revision 40f329ca2ad8ed0e4ccdc754648acb81fec17af8
+Static target parsing only. No captured target execution.
+Compiler host information from the Linux build sessions
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Commands below use p for this packet and OUT for a scratch object directory.
+Verification transcript groups use the measured recipe names and preserve stdout.
+Groups 1–3 and 6 use retained objects, including recompiled control variants.
+Groups 4–5 use independent rebuilds after the original working directories were lost.
+Group 6 is a local static replay of the Linux compiler object.
+
+Group 1
+python3 -B "$p/verify.py" --self-test --objects "$OUT" 12 12-75 asset-flags chain charge clearinghouses-identity deployer-label deployer-label-st1 dexreg-asset-settings dexreg-user-flags dexreg-within-day disabled hip3-dispatch hip3-low hip3-schema indexmap-u64-limit-update limits name-to-pdi pdi-sweep-pool perp-in-dex RE-010-node115-dex-par-collect-wrapper register-main-asset registry request-forward serialize4 slot-apply slot-set spot time-gate upper-vault
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+135313 FDE/header pairs verified, 432 prior DEX results rebound
+147 registered exact placed CIE/FDE/LSDA comparisons plus 8 supplementary
+579 registered windows accounted for, 689580 code bytes
+text-matched alternate records rejected {"call-site ranges":3,"terminal padding":13}
+corruption controls rejected 2193 {"CFI":155,"CIE":155,"CIE-link":155,"LSDA":98,"LSDA-PC32":98,"LSDA-alignment":91,"PC32":155,"canceller-binding":3,"canceller-target":3,"final-byte":155,"header":155,"initial-location":155,"missing-text-RELA":154,"personality":98,"personality-PC32":98,"range":155,"record-length":155,"source-hash":155}
+object replay passed {"functions":61,"profiles":30}
+
+Group 2
+python3 -B "$p/verify.py" --self-test --objects "$OUT" approval-3-legacy book caps central check check-layout-1-legacy deploy deployer-label-layout-4-legacy freeze generic generic-1-v0 hip3-json identity-batch-10 label-collision label-search logic-byte-matches median median-stream name-guard pdi-dispatch perpdex-json perpdex-rmp perp-fold pretty px-time-1-legacy register-asset reserve-2-v0 slot-lifecycle
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+135313 FDE/header pairs verified, 432 prior DEX results rebound
+147 registered exact placed CIE/FDE/LSDA comparisons plus 8 supplementary
+579 registered windows accounted for, 689580 code bytes
+text-matched alternate records rejected {"call-site ranges":3,"terminal padding":13}
+corruption controls rejected 2193 {"CFI":155,"CIE":155,"CIE-link":155,"LSDA":98,"LSDA-PC32":98,"LSDA-alignment":91,"PC32":155,"canceller-binding":3,"canceller-target":3,"final-byte":155,"header":155,"initial-location":155,"missing-text-RELA":154,"personality":98,"personality-PC32":98,"range":155,"record-length":155,"source-hash":155}
+object replay passed {"functions":56,"profiles":28}
+
+Group 3
+python3 -B "$p/verify.py" --self-test --objects "$OUT" cancel-user-orders cancel-user-orders-16-v0-bridge cancel-user-orders-1-legacy-bridge json-moh moh st1-cancel-twins st1-cancel-twins-16-v0-bridge st1-cancel-twins-1-legacy-bridge
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+135313 FDE/header pairs verified, 432 prior DEX results rebound
+147 registered exact placed CIE/FDE/LSDA comparisons plus 8 supplementary
+579 registered windows accounted for, 689580 code bytes
+text-matched alternate records rejected {"call-site ranges":3,"terminal padding":13}
+corruption controls rejected 2193 {"CFI":155,"CIE":155,"CIE-link":155,"LSDA":98,"LSDA-PC32":98,"LSDA-alignment":91,"PC32":155,"canceller-binding":3,"canceller-target":3,"final-byte":155,"header":155,"initial-location":155,"missing-text-RELA":154,"personality":98,"personality-PC32":98,"range":155,"record-length":155,"source-hash":155}
+object replay passed {"functions":12,"profiles":8}
+
+Group 4
+python3 -B "$p/build.py" "$OUT" codec margin-summary set-price-pair rmp-key-tracker
+python3 -B "$p/verify.py" --self-test --registry --objects "$OUT" codec margin-summary set-price-pair rmp-key-tracker
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+135313 FDE/header pairs verified, 432 prior DEX results rebound
+147 registered exact placed CIE/FDE/LSDA comparisons plus 8 supplementary
+579 registered windows accounted for, 689580 code bytes
+text-matched alternate records rejected {"call-site ranges":3,"terminal padding":13}
+corruption controls rejected 2193 {"CFI":155,"CIE":155,"CIE-link":155,"LSDA":98,"LSDA-PC32":98,"LSDA-alignment":91,"PC32":155,"canceller-binding":3,"canceller-target":3,"final-byte":155,"header":155,"initial-location":155,"missing-text-RELA":154,"personality":98,"personality-PC32":98,"range":155,"record-length":155,"source-hash":155}
+object replay passed {"functions":23,"profiles":4}
+
+Group 5
+python3 -B "$p/build.py" "$OUT" main12-low main12-high
+python3 -B "$p/verify.py" --self-test --objects "$OUT" main12-low main12-high
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+135313 FDE/header pairs verified, 432 prior DEX results rebound
+147 registered exact placed CIE/FDE/LSDA comparisons plus 8 supplementary
+579 registered windows accounted for, 689580 code bytes
+text-matched alternate records rejected {"call-site ranges":3,"terminal padding":13}
+corruption controls rejected 2193 {"CFI":155,"CIE":155,"CIE-link":155,"LSDA":98,"LSDA-PC32":98,"LSDA-alignment":91,"PC32":155,"canceller-binding":3,"canceller-target":3,"final-byte":155,"header":155,"initial-location":155,"missing-text-RELA":154,"personality":98,"personality-PC32":98,"range":155,"record-length":155,"source-hash":155}
+object replay passed {"functions":2,"profiles":2}
+
+Group 6
+python3 -B "$p/verify.py" --self-test --registry --objects "$OUT" main8
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+135313 FDE/header pairs verified, 432 prior DEX results rebound
+147 registered exact placed CIE/FDE/LSDA comparisons plus 8 supplementary
+579 registered windows accounted for, 689580 code bytes
+text-matched alternate records rejected {"call-site ranges":3,"terminal padding":13}
+corruption controls rejected 2193 {"CFI":155,"CIE":155,"CIE-link":155,"LSDA":98,"LSDA-PC32":98,"LSDA-alignment":91,"PC32":155,"canceller-binding":3,"canceller-target":3,"final-byte":155,"header":155,"initial-location":155,"missing-text-RELA":154,"personality":98,"personality-PC32":98,"range":155,"record-length":155,"source-hash":155}
+object replay passed {"functions":1,"profiles":1}
+
+Disjoint groups verified 155 addresses using 73 profiles.
+Separate replay against src/dex-registry from 9a2a6afe921c4a56ff61f620fda1fd5f4cac156f
+python3 -B "$p/build.py" "$OUT" registry
+python3 -B "$p/verify.py" --self-test --registry --objects "$OUT" registry
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+135313 FDE/header pairs verified, 432 prior DEX results rebound
+147 registered exact placed CIE/FDE/LSDA comparisons plus 8 supplementary
+579 registered windows accounted for, 689580 code bytes
+text-matched alternate records rejected {"call-site ranges":3,"terminal padding":13}
+corruption controls rejected 2193 {"CFI":155,"CIE":155,"CIE-link":155,"LSDA":98,"LSDA-PC32":98,"LSDA-alignment":91,"PC32":155,"canceller-binding":3,"canceller-target":3,"final-byte":155,"header":155,"initial-location":155,"missing-text-RELA":154,"personality":98,"personality-PC32":98,"range":155,"record-length":155,"source-hash":155}
+object replay passed {"functions":3,"profiles":1}
+
+Reviewed sibling source packet MANIFEST.sha256 digests at capture review
+1a0dcccc1e535570822d5d711912e991b83612fd7f60299b5c8c21a223fe0157 research/work-items/RE-007-i3920-main-hip3-single/MANIFEST.sha256
+29c2b497cbe3d2e5520de7b1396bd95d7170e0994fc4f32911be22f8efcffa66 research/work-items/RE-007-i3920-main-hip3-twins/MANIFEST.sha256
+206140758bab9039258505fd81018713840c17a8e649ca5ddd98e00888dee0e0 research/work-items/RE-007-i3920-deploy-check/MANIFEST.sha256
+280f6cb1468436f8afa1a79dc83c36d190772d8a4bac568cc5db49665f8a3acc research/work-items/RE-007-i3920-reserve-gate/MANIFEST.sha256

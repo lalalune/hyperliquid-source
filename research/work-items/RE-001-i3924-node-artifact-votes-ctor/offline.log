@@ -1,0 +1,11 @@
+$ python3 -B verify.py --rebuild   (HLM_TARGET scratch dir)
+rebuilt 1 bodies equal to bodies.bin
+0x1506c80 447 bytes 421 raw equal 7 fields 28 lsda
+verified 1 functions 447 bytes
+$ python3 -B verify.py --controls
+0x1506c80 447 bytes 421 raw equal 7 fields 28 lsda
+verified 1 functions 447 bytes
+controls rejected: 6 not applicable: 3
+$ python3 -B control.py <scratch>
+packet from_unique_rows body [447] bytes (node FDE 447)
+windows-2-scan from_unique_rows body [453] bytes (node FDE 447)

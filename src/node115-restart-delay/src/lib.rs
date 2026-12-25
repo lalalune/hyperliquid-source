@@ -2,8 +2,10 @@
 pub mod budget;
 pub mod child;
 pub mod completion;
+pub mod detach;
 pub mod output;
 pub mod readiness;
+pub mod spawn;
 use std::time::Duration;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -110,4 +112,58 @@ pub async fn timed_receive<P, R, F: Future<Output = Option<R>>>(
     let result = receive(payload).await;
     drop(result);
     node115_restart_threshold::ReadyInputs::from_stamps(start, clock(), setting, message_allocated)
+}
+
+/// A successful clock sample or deadline, with normalized nanoseconds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ClockTime {
+    seconds: i64,
+    nanos: u32,
+}
+
+impl ClockTime {
+    pub fn new(seconds: i64, nanos: u32) -> Option<Self> {
+        (nanos < 1_000_000_000).then_some(Self { seconds, nanos })
+    }
+
+    pub fn parts(self) -> (i64, u32) {
+        (self.seconds, self.nanos)
+    }
+
+    fn after(self, delay: Duration) -> Option<Self> {
+        let seconds = self.seconds.checked_add_unsigned(delay.as_secs())?;
+        let nanos = self.nanos + delay.subsec_nanos();
+        Some(Self {
+            seconds: seconds.checked_add(i64::from(nanos / 1_000_000_000))?,
+            nanos: nanos % 1_000_000_000,
+        })
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Deadline {
+    Immediate,
+    At(ClockTime),
+    DurationOutOfRange,
+    /// Even the replacement deadline overflowed (native panic path).
+    InstantOverflow,
+}
+
+impl WaitPlan {
+    /// Resolve a first wait up to the timer driver lookup. The caller supplies
+    /// successful monotonic clock reads in the order requested by the constructor.
+    pub fn deadline(&self, mut now: impl FnMut() -> ClockTime) -> Deadline {
+        match self {
+            Self::Immediate => Deadline::Immediate,
+            Self::OutOfRange => Deadline::DurationOutOfRange,
+            Self::Timer(delay) => {
+                // 0x5cf21b6 reads the clock again on either seconds or carry overflow.
+                let fallback = Duration::from_secs(946_080_000);
+                now()
+                    .after(*delay)
+                    .or_else(|| now().after(fallback))
+                    .map_or(Deadline::InstantOverflow, Deadline::At)
+            }
+        }
+    }
 }

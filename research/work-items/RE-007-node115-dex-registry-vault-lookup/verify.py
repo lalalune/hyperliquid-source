@@ -189,7 +189,7 @@ def main():
         require((HERE / name).read_bytes() == value
                 and registry["evidence_sha256"][f"{base}/{name}"] == digest(value), name)
     w, = overlaps
-    require((w["id"], w["start"], w["end"], w["component"]) == (ID, START, END, "dex-registry")
+    require((w["id"], w["start"], w["end"], w["component"]) == (ID, START, END, "vaults")
             and w["source"]["path"] == f"{base}/body.bin" and w["source"]["offset"] == 0
             and w["source"]["body_sha256"] == digest(body) and w["target_body_sha256"] == digest(target)
             and w["relocations"] == dict(path=f"{base}/records.json", pointer=["relocations"]), "registry")

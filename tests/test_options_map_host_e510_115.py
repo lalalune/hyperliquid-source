@@ -174,21 +174,25 @@ def test_delimiter_forced_to_semicolon():
     assert copied["sanity"] == 255 and copied["readahead"] == 524288
 
 
-def test_serialize_error_propagates():
+def test_serialize_error_returns_ok_and_skips_merge():
+    # 0x609e80f..0x609e82b -> 0x609e93e -> 0x609ea03: stack temp Status at
+    # 0x70(%rsp) is discarded; caller sret (%rbx) stays kOk from 0x609e637.
     status, out, m, note = configure_host(
         "MyOptions", OPTS, obj(), {"a": "1"}, DEFAULT,
         serialize_fail, parse_kv_text)
-    assert status == INVALID_ARGUMENT and note == "serialize error"
+    assert status == OK and note == "serialize error"
     assert m == {"a": "1"}
 
 
-def test_parse_error_propagates():
+def test_parse_error_returns_ok_and_skips_merge():
+    # 0x609e896..0x609e8b2 -> 0x609e934 -> 0x609ea03: stack temp Status at
+    # 0x60(%rsp) is discarded; caller sret (%rbx) stays kOk from 0x609e637.
     def bad_parse(text):
         return INVALID_ARGUMENT, {}, "Mismatched key value pair, '=' expected"
     status, out, m, note = configure_host(
         "MyOptions", OPTS, obj(), {"a": "1"}, DEFAULT,
         serialize_ok, bad_parse)
-    assert status == INVALID_ARGUMENT and note == "parse error"
+    assert status == OK and note == "parse error"
     assert m == {"a": "1"}
 
 

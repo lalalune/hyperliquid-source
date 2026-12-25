@@ -58,3 +58,10 @@ The real names of the map field and of Row, what 0x2f14cd0 builds around this ma
     python3 research/work-items/RE-012-node115-alloc-p03-asset-name-rows/verify.py --objects BUILD/changed    (expected FAIL, negative control)
     python3 research/work-items/RE-012-node115-alloc-p03-asset-name-rows/verify.py --check                    (no build; committed body vs node)
     python3 tools/run_tests.py --only tests/test_i11390_p03_asset_name_rows_115.py
+
+## Registry (lead review, 2026-12-24)
+
+The shard research/byte-windows/rust-alloc-p03-asset-name-rows.json was written but not listed in
+research/byte-windows.json when it landed (57e872cce4); main lists it as of 3ec973d625. The window also carries
+dependency rust-alloc (the body is the alloc Vec SpecFromIter instantiated for the row type; the closure it
+inlines is first-party), matching how other component-owned alloc collectors are tagged.

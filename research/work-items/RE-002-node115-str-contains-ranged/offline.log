@@ -1,0 +1,29 @@
+$ python3 -B research/work-items/RE-002-node115-str-contains-ranged/check.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1531e30 1186 bytes, 1152 raw equal, 1138 outside fields, all equal; 12 fields; CFI, CIE, personality, LSDA equal
+Location 0x63fd7d8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/str/pattern.rs 1811 73
+callees 4 compiled here 4 equal outside their fields 4
+  equal 0x15322e0 431 here 431 _RNvXsv_NtNtCsgEmfK2I1SDS_4core3str7patternNtB5_11StrSearcherNtB5_8Searcher10next_match
+  equal 0x15399f0 241 here 241 _ZN4core3str7pattern13simd_contains28_$u7b$$u7b$closure$u7d$$u7d$17h587f5b27a10dc876E
+  equal 0x167ff90 1380 here 1380 _RNvMsu_NtNtCsgEmfK2I1SDS_4core3str7patternNtB5_11StrSearcher3new
+  equal 0x1680cbf 61 here 61 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+called at 0x153501e 0x15360e5 ; value type literal &str needles of 4 and 26 bytes
+bytes 1186 controls rejected 14
+exit 0
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-node115-str-contains-ranged/check.py --build $TMPDIR/sc2   (second clean build; must equal the stored records.json and body.bin)
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1531e30 1186 bytes, 1152 raw equal, 1138 outside fields, all equal; 12 fields; CFI, CIE, personality, LSDA equal
+Location 0x63fd7d8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/str/pattern.rs 1811 73
+callees 4 compiled here 4 equal outside their fields 4
+  equal 0x15322e0 431 here 431 _RNvXsv_NtNtCsgEmfK2I1SDS_4core3str7patternNtB5_11StrSearcherNtB5_8Searcher10next_match
+  equal 0x15399f0 241 here 241 _ZN4core3str7pattern13simd_contains28_$u7b$$u7b$closure$u7d$$u7d$17h587f5b27a10dc876E
+  equal 0x167ff90 1380 here 1380 _RNvMsu_NtNtCsgEmfK2I1SDS_4core3str7patternNtB5_11StrSearcher3new
+  equal 0x1680cbf 61 here 61 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+called at 0x153501e 0x15360e5 ; value type literal &str needles of 4 and 26 bytes
+bytes 1186 controls rejected 14
+exit 0
+$ python3 -B research/work-items/RE-002-node115-str-contains-ranged/check.py --control $TMPDIR/sc3
+control -Ccodegen-units=16: is_contained_in bodies of 2105 2132 bytes
+exit 0

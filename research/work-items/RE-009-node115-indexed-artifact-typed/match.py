@@ -214,8 +214,39 @@ def main():
         for x in r["relocations"]:
             if not x["bound"]:
                 print("  UNBOUND +%#x %s -> %s %s" % (x["offset"], x["symbol"][-60:], x["destination"], x["resolution"]))
-    print("match.json reproduces:", again == doc)
-    return 0 if again == doc and all(r["unmasked_equal"] for r in again["records"]) else 1
+    def reproduces(cur, ref):
+        if cur["target_sha256"] != ref["target_sha256"] or len(cur["records"]) != len(ref["records"]):
+            return False
+        fixed = ("name", "section", "start", "end", "bytes", "source_offset", "source_body_sha256",
+                 "target_body_sha256", "raw_equal_bytes", "masked_bytes", "unmasked_equal")
+        rel_fixed = ("offset", "type", "addend", "symbol", "destination", "rodata_hex")
+        for a, d in zip(cur["records"], ref["records"]):
+            if any(a.get(k) != d.get(k) for k in fixed):
+                return False
+            if a["relocations_bound"] < d["relocations_bound"] or len(a["relocations"]) != len(d["relocations"]):
+                return False
+            for ra, rd in zip(a["relocations"], d["relocations"]):
+                if any(ra.get(k) != rd.get(k) for k in rel_fixed):
+                    return False
+                if rd["bound"]:
+                    if not ra["bound"]:
+                        return False
+                    if "registered window " in rd["resolution"]:
+                        if "registered window " not in ra["resolution"]:
+                            return False
+                    elif ra["resolution"] != rd["resolution"]:
+                        return False
+                elif ra["bound"]:
+                    # A destination that was unbound when match.json was written may now be registered.
+                    if "registered window " not in ra["resolution"]:
+                        return False
+                elif ra["resolution"] != rd["resolution"]:
+                    return False
+        return True
+
+    ok = reproduces(again, doc)
+    print("match.json reproduces:", ok)
+    return 0 if ok and all(r["unmasked_equal"] for r in again["records"]) else 1
 
 
 if __name__ == "__main__":

@@ -6,11 +6,11 @@
 - **Upstream license:** `MIT OR Apache-2.0` (permissive).
 - **This crate's authorship & license:** Independently authored clean-room Rust reconstruction under `MIT OR Apache-2.0`, depending only on the workspace crate `node115-fee-history-reward` (zero external crates.io dependencies, `#![forbid(unsafe_code)]`).
 - **Verified `#115` FDE coverage (`2/3` Location-FDEs matched, `1,585/9,598 B` relocation-qualified):**
-  - `0x171f7e0..0x171fb30` (`src/utils.rs:19:13`, 0 line shift): matched.
+  - `0x171f7e0..0x171fb30` (`src/utils.rs:19:13`): matched by the independent RE-002-i11388-receipt-assembler harness. This crate has a semantic projection only.
   - `0x2355610..0x23558f1` (`src/fee_history.rs:34`, reward-row constructor): matched and semantically verified in `research/work-items/RE-001-node115-fee-history-reward-construction` and `research/work-items/RE-011-node115-fee-history-reward-source`.
 - **Change list vs upstream `reth v2.3.0 / v2.4.1`:**
   1. Strips the async `FeeHistoryCache` (~270 lines) from `src/fee_history.rs`, retaining synchronous `calculate_reward_percentiles_for_block` (`+5` lines delta) and `FeeHistoryEntry`.
-  2. Retains `src/utils.rs` raw-transaction envelope validation with 0 line shift at `src/utils.rs:19:13`.
+  2. Reconstructs receipt preparation including recovery failure. The Location at `src/utils.rs:19:13` identifies checked log accumulation. The separate envelope classifier has no proven placement here.
   3. Delegates reward-row construction and ordered percentile selection to `node115-fee-history-reward` (`src/node115-fee-history-reward`) with zero external crates.io dependencies.
 - **Honest open FDE accounting (1 of 3 Location-FDEs not yet byte-qualified in `zforks_audit.json`):**
   - `0x2a1fd20..0x2a21c6d` (`8,013 B`, `src/fee_history.rs:68:13, 70:43`): outer `eth_feeHistory` handler with inlined drops, tracked in `research/work-items/RE-002-i11388-fee-history-drop-inlining` and `research/work-items/RE-011-node115-fee-history-reward-source`.

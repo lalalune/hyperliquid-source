@@ -221,3 +221,117 @@ impl WithdrawalKeys {
 pub mod word_layout;
 
 pub mod invalidation;
+
+/// Which aggregate addition reaches the encoder overflow call at 0x169e50c.
+/// These are diagnostics for a detached layout, not wire errors.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CapacityOverflow {
+    Head,
+    Tail,
+    Total,
+}
+
+/// Initial word slots reserved by the common request encoder at 0x169e350.
+/// The sum of byte projections is used directly as a count of 32-byte slots.
+/// Individual descriptor overflows still panic in the recursive projections.
+pub fn encoder_word_capacity(layouts: &[word_layout::WordLayout]) -> Result<u32, CapacityOverflow> {
+    let (mut head, mut tail) = (0u32, 0u32);
+    for layout in layouts {
+        head = head
+            .checked_add(layout.head_bytes())
+            .ok_or(CapacityOverflow::Head)?;
+        tail = tail
+            .checked_add(layout.tail_bytes())
+            .ok_or(CapacityOverflow::Tail)?;
+    }
+    head.checked_add(tail).ok_or(CapacityOverflow::Total)
+}
+
+/// Length and class projection of the 40-byte records consumed by the
+/// request encoder. This is an internal descriptor tree, not a wire parser.
+pub mod normalization {
+    extern crate alloc;
+    use super::word_layout::WordLayout;
+    use alloc::vec::Vec;
+
+    /// Only tags 1, 2 and 6 read byte_len. Tags 7 through 9 instead use
+    /// the child slice length and require initialized child descriptors.
+    #[derive(Debug)]
+    pub struct Token {
+        pub tag: u8,
+        pub byte_len: u64,
+        pub children: Vec<Token>,
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Error {
+        /// Outside the ten-entry dispatch table. Local guard only.
+        UnsupportedTag,
+        FixedPadding,
+        DynamicPadding,
+        LengthWord,
+    }
+
+    impl Token {
+        /// Project ELF VA 0x169dcc0 onto the input of encoder_word_capacity.
+        /// Assumes allocatable trees. The native length is narrowed *after*
+        /// rounding and *before* adding the dynamic length word.
+        pub fn layout(&self) -> Result<WordLayout, Error> {
+            normalize(
+                self.tag,
+                self.byte_len,
+                self.children.iter().map(Self::layout),
+            )
+        }
+    }
+
+    // The encoder can project payload-bearing values directly. Materializing
+    // a second tree of 40-byte input records adds allocations absent at 0x169c190.
+    pub(super) fn normalize(
+        tag: u8,
+        byte_len: u64,
+        nodes: impl ExactSizeIterator<Item = Result<WordLayout, Error>>,
+    ) -> Result<WordLayout, Error> {
+        use WordLayout::*;
+        match tag {
+            0 | 3..=5 => Ok(Static(1)),
+            1 | 2 | 6 => {
+                let fixed = tag == 1;
+                let padding = if fixed {
+                    Error::FixedPadding
+                } else {
+                    Error::DynamicPadding
+                };
+                let words = (byte_len.checked_add(31).ok_or(padding)? >> 5) as u32;
+                if fixed {
+                    Ok(Static(words))
+                } else {
+                    Ok(Dynamic(words.checked_add(1).ok_or(Error::LengthWord)?))
+                }
+            }
+            7..=9 => {
+                // #115 releases exactly one 32-byte layout slot per child.
+                // Fallible iterator collection can reserve extra slots.
+                let mut children = Vec::with_capacity(nodes.len());
+                for child in nodes {
+                    children.push(child?);
+                }
+                // The two group predicates at 0x169da90 and 0x169db30
+                // agree on valid tags. Reuse the converted child classes.
+                if tag == 8 {
+                    Ok(Array(children))
+                } else if children
+                    .iter()
+                    .any(|c| matches!(c, Dynamic(_) | DynamicGroup(_) | Array(_)))
+                {
+                    Ok(DynamicGroup(children))
+                } else {
+                    Ok(StaticGroup(children))
+                }
+            }
+            _ => Err(Error::UnsupportedTag),
+        }
+    }
+}
+
+pub mod words;

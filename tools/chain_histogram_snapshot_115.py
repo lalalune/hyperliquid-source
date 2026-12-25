@@ -361,9 +361,10 @@ class Index38:
 
     count/divisor/step mirror the struct fields; array A holds
     count+1 zeroed head slots, array B holds count tail pointers all
-    starting at A; insert appends keys to per-bucket chains ordered by
-    the injected comparator, advancing the shared thread seed and
-    growing the arrays exactly as the binary's arithmetic dictates.
+    starting at A; insert splices keys into the one level-0 list headed
+    at A, ordered by the injected comparator, advancing the shared
+    thread seed and growing the arrays exactly as the binary's
+    arithmetic dictates.
     """
 
     SIZE = 0x38
@@ -379,16 +380,19 @@ class Index38:
         self.array_b = [self.array_a] * count  # tails, all start at A
         self.capacity = 1  # +0x20
         self.size_marker = 1  # +0x30
-        self.chains = {}  # bucket -> ordered list of keys
-
-    def _bucket_for(self, key):
-        return (key * 0x41A7) % 0x7FFFFFFF % max(self.count, 1)
+        self.chains = {0: []}  # level 0: every key, in comparator order
 
     def insert(self, key, comparator):
-        """Insert one key; returns the bucket it landed in."""
-        bucket = self._bucket_for(key)
-        chain = self.chains.setdefault(bucket, [])
-        # Ordered insert by the comparator (negative => key sorts first).
+        """Insert one key into the single comparator-ordered list."""
+        # 0x605f340 never hashes the key: it only reaches the comparator
+        # (0x605f36c, 0x605f3a0, 0x605f3ee) and the new node (0x605f547,
+        # 0x605f552). The 0x41a7 multiply at 0x605f4f3 takes the thread
+        # seed loaded at 0x605f4d5. The full search starts at the one head
+        # (+0x18); the shortcut at 0x605f450 reuses the predecessors saved
+        # at +0x28, which lie in the same list. Each node has height >= 1,
+        # so the splice at 0x605f560..0x605f587 always links level 0.
+        chain = self.chains[0]
+        # Advance while the listed key compares below the new key.
         pos = 0
         while pos < len(chain) and comparator(chain[pos], key) < 0:
             pos += 1
@@ -405,7 +409,6 @@ class Index38:
             self.capacity = new_size
         # 0x605f590: mov %r12d,0x30(%rbx) writes the new height unconditionally.
         self.size_marker = new_size
-        return bucket
 
 
 # ---------------------------------------------------------------------------
@@ -474,6 +477,14 @@ def rebuild_and_report(rep, allocator, thread_seed, comparator):
     for head in rep.buckets:
         count = 0
         node = head
+        if head is not None and head.next is head:
+            # 0x60600ec/0x60600ef: a head linked to itself is a sub-index
+            # block, so 0x6060130..0x6060169 walks level 0 of the index
+            # embedded at +0x10 instead of the +0x00 links.
+            for key in head.index.chains[0]:
+                index.insert(key, comparator)
+                count += 1
+            node = None
         while node is not None:
             index.insert(node.key, comparator)
             count += 1
@@ -494,6 +505,15 @@ class ChainNode:
     def __init__(self, key, nxt=None):
         self.key = key
         self.next = nxt
+
+
+class IndexBucket:
+    """A converted bucket head: the 0x48-byte block whose +0x00 link is
+    itself (0x605fb9a) and whose +0x10 is an embedded Index38."""
+
+    def __init__(self, index):
+        self.next = self
+        self.index = index
 
 
 class FakeLogger:

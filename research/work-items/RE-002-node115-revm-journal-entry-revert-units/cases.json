@@ -1,0 +1,45 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: functions of node #115 from the revm-journal-entry-revert harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "hl_node115_revm_w18_bin-u4": {
+   "manifest": "../RE-002-node115-revm-journal-entry-revert/harness/Cargo.toml",
+   "package": "hl_node115_revm_w18_bin",
+   "target": "hl_node115_revm_w18_bin",
+   "cargo": [
+    "--bin",
+    "hl_node115_revm_w18_bin",
+    "--config",
+    "profile.release.package.hl_node115_revm_w18_bin.codegen-units=4",
+    "--config",
+    "profile.release.package.hl_node115_revm_w18_lib.codegen-units=4",
+    "--config",
+    "profile.release.package.revm_revert_cdylib.codegen-units=4"
+   ],
+   "own_units": 4
+  }
+ },
+ "bindings": {
+  "^_ZN9hashbrown3map28HashMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$C\\$A\\$GT\\$7get_mut17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3ed7e80",
+  "^_ZN12revm_context7journal5inner25JournalInner\\$LT\\$ENTRY\\$GT\\$17checkpoint_revert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4322f30",
+  "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bde820",
+  "^_ZN12revm_context7journal5inner25JournalInner\\$LT\\$ENTRY\\$GT\\$20eip7708_transfer_log17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4323270",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc980",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x43234e0",
+   "build": "hl_node115_revm_w18_bin-u4",
+   "symbol": "^_ZN12revm_context7journal5inner25JournalInner\\$LT\\$ENTRY\\$GT\\$25create_account_checkpoint17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm_context::journal::inner::JournalInner<ENTRY>::create_account_checkpoint",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

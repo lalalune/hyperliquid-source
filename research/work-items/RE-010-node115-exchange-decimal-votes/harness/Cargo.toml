@@ -1,0 +1,21 @@
+[package]
+name = "node115_exchange_decimal_votes"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+errm = { path = "errm" }
+l1 = { path = "l1" }
+rust_decimal = { version = "=1.36.0", default-features = false }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[workspace]
+members = ["errm", "l1"]

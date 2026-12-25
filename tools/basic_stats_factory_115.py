@@ -460,18 +460,20 @@ class FactoryEntry:
         self.creator = CREATOR
         self.functor_slots_zero = True
 
-    def create(self, slot):
+    def create(self, slot, hardware_concurrency=8):
         """Creator 0x6071ba0: build a fresh StatisticsImpl, install
         it into the caller's Statistics* slot, deleting any old
         occupant through 0x6070ea0. The name/unique_ptr arguments
-        are ignored."""
+        are ignored. The ctor call at 0x6071bda reaches the shard
+        store (0x6071a85), which reads the machine's concurrency
+        itself (0x60716ed), exactly as on the host's direct path."""
         # Slot and old occupant validate before building/installing.
         if type(slot) is not _Slot:
             raise ValueError("slot must be a Statistics slot")
         old = slot.get()
         if old is not None and type(old) is not StatisticsImpl:
             raise ValueError("old occupant must be an exact StatisticsImpl")
-        obj = StatisticsImpl()
+        obj = StatisticsImpl(hardware_concurrency=hardware_concurrency)
         slot.set(obj)
         if old is not None:
             old.destroy()
@@ -596,7 +598,7 @@ def create_by_name(name, hardware_concurrency=8):
             raise ValueError("registry entry must hold an exact PatternEntry")
         if entry.pattern.matches(name):
             slot = _Slot()
-            entry.create(slot)
+            entry.create(slot, hardware_concurrency)
             return "ok", CountedPtr(slot.get(), COUNTED_IMPL_VPTR)
     return "not_found", None
 
