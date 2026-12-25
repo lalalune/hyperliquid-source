@@ -47,6 +47,27 @@ linker whose configured default reproduces all text in the node's LLD stamp.
 The same Rust release's Apple Silicon linker includes a different repository
 string when linking Linux ELF. See the [distribution hashes and controlled fixture links](../research/work-items/RE-002-node115-linker-stamp/README.md).
 
+### Native C/C++/asm libraries and C/C++ build flags
+
+All **12,353** `native-libraries` windows (**7,132,888 / 7,132,888 bytes**, including all **9,094** `endbr64` FDEs in the image and zero uncompared FDEs across `0x5d0ed60..0x63f0a00`) are raw-equal to Ubuntu 24.04 `GCC 13.3.0-6ubuntu2~24.04.1` source builds (`RE-002-node115-native-text-link` matches all 7,220,800 consecutive bytes of `[0x5d0ed60, 0x63f1ba0)`).
+
+Controlled one-setting-at-a-time pair builds across five vendored native libraries ([native C/C++ flag pairs](../research/work-items/RE-002-i11391-native-cc-flag-pairs/README.md)) infer the C/C++ object flag set as `cc-rs` release defaults under Ubuntu 24.04 GCC 13.3.0: `-O3`, `-ffunction-sections -fdata-sections`, `-fPIC`, `-m64`, `-fomit-frame-pointer`, baseline `x86-64` (no `-mpopcnt`, `-march=x86-64-v2/v3`, or RocksDB `-msse4.2 -DHAVE_SSE42=1`), Ubuntu default hardening `-fcf-protection=full`, `-fstack-protector-strong`, and `-D_FORTIFY_SOURCE=3` (distinguished from `=2` and `=0` in both RocksDB and jemalloc), and C++ `-fexceptions`, `-frtti`, `-DNDEBUG=1`, `-std=c++17` (RocksDB) / `-std=c++11` (Snappy).
+
+| Native library | Reproducing source / version & features | Linkage & notes |
+| --- | --- | --- |
+| RocksDB + Snappy | `librocksdb-sys 0.11.0+8.1.1` (`rocksdb 0.21.0`: `snappy`, `lz4`, `zstd`, `zlib`, `bzip2`) | Static C++ (`-std=c++17` / Snappy `-std=c++11`); sole C++ caller of dynamic `libstdc++.so.6` (`GLIBCXX_3.4.30`, `CXXABI_1.3.11`) and all 7 fortified `__*_chk` imports |
+| jemalloc | `tikv-jemalloc-sys 0.6.1` (or `0.6.0`, identical code; `5.3.0-1-ge13ca99...`; `stats`, `profiling`, default `background_threads_runtime_support`, `background_threads` off, initial-exec TLS on, `_rjem_` prefix) | Static C (`_rjem_` prefix confirmed by glibc `malloc`/`free`/`calloc`/`realloc`/`posix_memalign` dynamic imports) |
+| Zstandard | `zstd-sys 2.0.13+zstd.1.5.6` (`legacy`, `zdict_builder`) | Static C + asm (`huf_decompress_amd64.S`, runtime BMI2 variants) |
+| LZ4 | `lz4-sys 1.9.4` | Static C |
+| zlib | `libz-sys 1.1.22` (`zlib 1.3.1`, header literal `1.3.1` at `0x433f30`) | Static C |
+| bzip2 | `bzip2-sys 0.1.13+1.0.8` (`-DBZ_NO_STDIO`) | Static C |
+| secp256k1 | `secp256k1-sys 0.10.0` + `0.11.0` (`recovery`, default window 15) | Static C (both semver-incompatible versions linked) |
+| BLST | `blst 0.3.17` (`portable`) | Static C + asm (runtime ADX/SHA-NI dispatch) |
+| BLAKE3 | `blake3 1.8.5` | Static x86-64 `.S` SIMD assembly (SSE2, SSE4.1, AVX2, AVX-512) |
+| Keccak / SHA3 | `sha3-asm` / `keccak-asm` `0.1.8` or `0.1.9` (byte-identical generated asm; indistinguishable from native bytes, `RE-002-node115-keccak-version-compare`) | Static asm |
+| OpenSSL | `libssl.so.3` + `libcrypto.so.3` (`OPENSSL_3.0.0`, 57 dynamic imports) | Dynamic (`DT_NEEDED`); zero static OpenSSL code in `.text` |
+| CRT & runtime | Ubuntu 24.04 glibc 2.39 (`Scrt1.o`, `atexit.oS`, `pthread_atfork.oS`) + GCC 13.3.0 (`crtbeginS.o`) + `libstdc++.so.6`, `libgcc_s.so.1`, `libc.so.6`, `libm.so.6` | CRT static + system runtime dynamic (`DT_NEEDED`); `popcountdi2.o` from Rust 1.95.0 `compiler-builtins` |
+
 ### Replaying the ThinLTO Debug formatter comparisons
 
 The storage/ABCI, consensus/staking and Stream E2 Debug packet verifiers build

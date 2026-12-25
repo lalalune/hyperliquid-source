@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-006-i3915-orderbook-filter-collect-237b930",
+  "issue": "#3915",
+  "component": "orderbook",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_text_reads_during_prediction": 0,
+  "summary": {
+    "windows": 1,
+    "bytes": 637,
+    "raw_equal_bytes": 637,
+    "relocation_bytes": 0,
+    "surviving_relocations": 0,
+    "placed_relocations": 9,
+    "bodies_bin_sha256": "15b3c5db11a203181963da4ea9e09093e82c548263605ba3f6d84ef2fa630ca3"
+  },
+  "zero_peeking_oracles": {
+    "call_mut": {
+      "anchor": "node115-fp-i3908-b12-assets-2427190",
+      "component": "assets",
+      "va": 37908880
+    },
+    "do_reserve_and_handle": {
+      "anchor": "node115-coll-w12-231e050",
+      "component": "foundation",
+      "va": 36823120
+    },
+    "_Unwind_Resume": {
+      "source": ".rela.plt/.plt",
+      "va": 104794704
+    },
+    "_rjem_malloc": {
+      "anchor": "node115-native-w3-tls-0315",
+      "got_reloc": "R_X86_64_RELATIVE",
+      "va": 105772160
+    },
+    "handle_error": {
+      "anchor": "node115-std-141e264",
+      "got_reloc": "R_X86_64_RELATIVE",
+      "va": 105772184
+    },
+    "_rjem_sdallocx": {
+      "anchor": "node115-native-w3-tls-0320",
+      "got_reloc": "R_X86_64_RELATIVE",
+      "va": 105772192
+    }
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3915-orderbook-filter-collect-237b930",
+      "label": "orderbook Vec<u64> SpecFromIterNested Filter<Copied<vec_deque::Iter<u64>>>::from_iter (0x237b930, 637 B)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 37206320,
+      "end": 37206957,
+      "bytes": 637,
+      "raw_equal_bytes": 637,
+      "relocation_bytes": 0,
+      "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hdce7a71d053e12b1E",
+      "unlinked_body_sha256": "2957a28d8c07b90817d3d1de1e0b5da0f6fb9e86a09012c15ed0d816485c0c1e",
+      "source_body_sha256": "15b3c5db11a203181963da4ea9e09093e82c548263605ba3f6d84ef2fa630ca3",
+      "target_body_sha256": "15b3c5db11a203181963da4ea9e09093e82c548263605ba3f6d84ef2fa630ca3",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-orderbook-filter-collect-237b930/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 637,
+        "body_sha256": "15b3c5db11a203181963da4ea9e09093e82c548263605ba3f6d84ef2fa630ca3"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored MIT #![forbid(unsafe_code)] rustc 1.95.0 orderbook reconstruction with 100% zero-peeking relocation placement (RE-006 #3915)",
+      "evidence": "research/work-items/RE-006-i3915-orderbook-filter-collect-237b930/README.md",
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "call_mut",
+          "target_va": 37908880
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "call_mut",
+          "target_va": 37908880
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_malloc",
+          "target_va": 105772160
+        },
+        {
+          "offset": 381,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "call_mut",
+          "target_va": 37908880
+        },
+        {
+          "offset": 445,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "call_mut",
+          "target_va": 37908880
+        },
+        {
+          "offset": 497,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "do_reserve_and_handle",
+          "target_va": 36823120
+        },
+        {
+          "offset": 591,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "handle_error",
+          "target_va": 105772184
+        },
+        {
+          "offset": 625,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "target_va": 105772192
+        },
+        {
+          "offset": 633,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "target_va": 104794704
+        }
+      ],
+      "caller_xref": {
+        "caller_fde_start": 37685888,
+        "caller_fde_end": 37704787,
+        "call_site": 37700405
+      }
+    }
+  ]
+}

@@ -135,8 +135,8 @@ the visor capture or to any other release.
 ## Results and limitations
 
 Machine-readable result: `build-plan.json` holds one row per field, and every row
-marked `exact` carries the key that `verify.py` re-derives. The plan has 34 rows:
-17 `exact`, 13 `inferred` and 4 `unresolved`.
+marked `exact` carries the key that `verify.py` re-derives. The plan has 36 rows:
+17 `exact`, 15 `inferred` and 4 `unresolved`.
 
 What passed: all 17 exact rows match the artifact, at the digest in the plan, and
 the corruption control is detected.
@@ -260,6 +260,20 @@ crates stay open.
 
 This adds `profile.llvm_inliner_options` as inferred LLVM defaults. The
 thresholds in harness packets compensate for missing harness context.
+
+The [native C/C++ flag pair study](../RE-002-i11391-native-cc-flag-pairs/README.md)
+compiles 28 Suite A variants (RocksDB, Snappy, bzip2, secp256k1) and 17 Suite B
+variants (tikv-jemalloc-sys) twice under Ubuntu 24.04 GCC 13.3.0 (90 builds,
+byte-identical across two independent roots). Every non-default codegen or
+hardening change loses #115 FDEs, settling `-O3`, `-ffunction-sections
+-fdata-sections`, `-fPIC`, `-fomit-frame-pointer`, baseline `x86-64` (no
+`-mpopcnt`/`-msse4.2`), `-fcf-protection=full`, `-fstack-protector-strong`,
+`-D_FORTIFY_SOURCE=3` (distinguished from `=2` and `=0` in both RocksDB and
+jemalloc), C++ `-fexceptions`, `-frtti`, `-DNDEBUG=1`, `-std=c++17` (RocksDB),
+and `tikv-jemalloc-sys` `stats` + `profiling` + default
+`background_threads_runtime_support` + initial-exec TLS + `_rjem_` prefix.
+This settles `hardening.cxx_objects`, `allocator.crate`, adds `native.cc_flags`,
+and removes `the C and C++ object flag set` from `reproduce.unresolved_inputs`.
 
 The [clang stamp packet](../RE-001-i11391-r6w11-clang-stamp-origin/README.md)
 shows that the `clang version 22.1.0-rc2` stamp comes with Rust 1.95.0's
