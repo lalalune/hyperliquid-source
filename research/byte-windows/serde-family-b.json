@@ -10,22 +10,42 @@
       "end": 24130443,
       "target_body_sha256": "e75ce53549ab73b36207bc719ca1d987b3e81fdd4d77dffaba814cfef56befdd",
       "source": {
-        "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 54173,
         "length": 1835,
-        "body_sha256": "0c9c58576cc91b024575019f93e324b90693038a3741a6b8b1f55ece93561a03"
+        "body_sha256": "e75ce53549ab73b36207bc719ca1d987b3e81fdd4d77dffaba814cfef56befdd"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
-        "pointer": [
-          "windows",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "serde-family-b-1702c60",
+        "label": "<core::marker::PhantomData<family_b::spot_evm::AlloyBytes> as serde_core::de::DeserializeSeed>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> (0x1702c60)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 24128608,
+        "end": 24130443,
+        "target_body_sha256": "e75ce53549ab73b36207bc719ca1d987b3e81fdd4d77dffaba814cfef56befdd",
+        "source": {
+          "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1835,
+          "body_sha256": "0c9c58576cc91b024575019f93e324b90693038a3741a6b8b1f55ece93561a03"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
+          "pointer": [
+            "windows",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

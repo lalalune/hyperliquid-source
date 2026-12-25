@@ -826,38 +826,58 @@
       "end": 94558088,
       "target_body_sha256": "eec912f65577a85838b8e434c28c154baa448aed9e80d78cf2f517b8e58ff216",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 542996,
         "length": 584,
-        "body_sha256": "6a9fb4263d8fc1a94e1315af895bb18874ebc9ce69372f6f6aa1600e47910f71"
+        "body_sha256": "eec912f65577a85838b8e434c28c154baa448aed9e80d78cf2f517b8e58ff216"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "id": "node115-fp-w7-transport-5a2d540",
+        "label": "node::nv_stream <&ClientBlocksError as core::fmt::Debug>::fmt (inlined first-party Debug body, 0x5a2d540) (RE-005-node115-transport-runtime-logic-byte-matches)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94557504,
+        "end": 94558088,
+        "target_body_sha256": "eec912f65577a85838b8e434c28c154baa448aed9e80d78cf2f517b8e58ff216",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 8489,
-          "body_sha256": "12aca3a2ef8ede327737277ff7e33c1787d1cb8fcbfb1d0f602225b717d28c6c"
+          "offset": 0,
+          "length": 584,
+          "body_sha256": "6a9fb4263d8fc1a94e1315af895bb18874ebc9ce69372f6f6aa1600e47910f71"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            29,
+            0,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+            "encoding": "binary",
+            "offset": 8489,
+            "body_sha256": "12aca3a2ef8ede327737277ff7e33c1787d1cb8fcbfb1d0f602225b717d28c6c"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+            "pointer": [
+              "records",
+              29,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -870,38 +890,58 @@
       "end": 94562835,
       "target_body_sha256": "ab59a525adf788f1618f756790a50d8e0da0f8dd3fe3ec08a3bb0c5217fea145",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 584,
+        "offset": 543790,
         "length": 739,
-        "body_sha256": "879148c009554d9c3efc5218b5eb23d180b376d1c8a5bc2654aac5a4c2ecb51d"
+        "body_sha256": "ab59a525adf788f1618f756790a50d8e0da0f8dd3fe3ec08a3bb0c5217fea145"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "id": "node115-fp-w7-transport-5a2e730",
+        "label": "node::gossip_rpc <&GossipRpcResponse as core::fmt::Debug>::fmt (inlined first-party 3-variant niche Debug body, 0x5a2e730) (RE-005-node115-transport-runtime-logic-byte-matches)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94562096,
+        "end": 94562835,
+        "target_body_sha256": "ab59a525adf788f1618f756790a50d8e0da0f8dd3fe3ec08a3bb0c5217fea145",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 9073,
-          "body_sha256": "22eaf77349aee1e798216b9cd250cc741331c50f30df4b3fba2349e602e94294"
+          "offset": 584,
+          "length": 739,
+          "body_sha256": "879148c009554d9c3efc5218b5eb23d180b376d1c8a5bc2654aac5a4c2ecb51d"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            30,
+            1,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+            "encoding": "binary",
+            "offset": 9073,
+            "body_sha256": "22eaf77349aee1e798216b9cd250cc741331c50f30df4b3fba2349e602e94294"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+            "pointer": [
+              "records",
+              30,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -914,38 +954,58 @@
       "end": 95068746,
       "target_body_sha256": "351c11c2052e69d82e5ba0e5fa35b4776afa903e6af843fa2ceef1b42fabbfcd",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1323,
+        "offset": 597043,
         "length": 394,
-        "body_sha256": "cb18286f41df00b8a9910b4aee0e3100a623cd9389fcf8ffc3915c890b9a3b81"
+        "body_sha256": "351c11c2052e69d82e5ba0e5fa35b4776afa903e6af843fa2ceef1b42fabbfcd"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "id": "node115-fp-w7-transport-5aaa0c0",
+        "label": "node::nv_stream <ClientBlocksError as core::fmt::Display>::fmt (7-variant wire error Display, 0x5aaa0c0) (RE-005-node115-transport-runtime-logic-byte-matches)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 95068352,
+        "end": 95068746,
+        "target_body_sha256": "351c11c2052e69d82e5ba0e5fa35b4776afa903e6af843fa2ceef1b42fabbfcd",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 11422,
-          "body_sha256": "e85c347b95798d80902963859e1cdde318e6c505f6bdd95d39e2fe4c34f64692"
+          "offset": 1323,
+          "length": 394,
+          "body_sha256": "cb18286f41df00b8a9910b4aee0e3100a623cd9389fcf8ffc3915c890b9a3b81"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            32,
+            2,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+            "encoding": "binary",
+            "offset": 11422,
+            "body_sha256": "e85c347b95798d80902963859e1cdde318e6c505f6bdd95d39e2fe4c34f64692"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+            "pointer": [
+              "records",
+              32,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -7010,22 +7070,42 @@
       "end": 40541288,
       "target_body_sha256": "606caef508451aa13fb858b4ead5696cc42033724944e86c207739fc7812f1c6",
       "source": {
-        "path": "research/work-items/RE-012-node115-transport-response-decode/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1568,
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 118234,
         "length": 56,
-        "body_sha256": "4c224b613165d19f0787aeeb2c89bad6c44996625ad1a4c185fe51ea31637c76"
+        "body_sha256": "606caef508451aa13fb858b4ead5696cc42033724944e86c207739fc7812f1c6"
       },
-      "source_kind": "first-party rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE and Rust ThinLTO STT_FUNC from a comparison driver (6 driver, 64 dependency codegen units). Relocation fields masked.",
-      "evidence": "research/work-items/RE-012-node115-transport-response-decode/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-transport-response-decode/records.json",
-        "pointer": [
-          "callees",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3911-response-decode-26a9c30",
+        "label": "node::gossip_rpc drop_in_place<Result<GossipRpcResponse, DecodeError>> (0x26a9c30)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 40541232,
+        "end": 40541288,
+        "target_body_sha256": "606caef508451aa13fb858b4ead5696cc42033724944e86c207739fc7812f1c6",
+        "source": {
+          "path": "research/work-items/RE-012-node115-transport-response-decode/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1568,
+          "length": 56,
+          "body_sha256": "4c224b613165d19f0787aeeb2c89bad6c44996625ad1a4c185fe51ea31637c76"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete #115 FDE and Rust ThinLTO STT_FUNC from a comparison driver (6 driver, 64 dependency codegen units). Relocation fields masked.",
+        "evidence": "research/work-items/RE-012-node115-transport-response-decode/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-transport-response-decode/records.json",
+          "pointer": [
+            "callees",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -7037,22 +7117,42 @@
       "end": 92109256,
       "target_body_sha256": "05df95aa64a9a2b6f98205afe4127de7c96b63a610e9d4acdadd1748049bb4e6",
       "source": {
-        "path": "research/work-items/RE-012-node115-transport-response-decode/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1568,
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 536234,
         "length": 56,
-        "body_sha256": "4c224b613165d19f0787aeeb2c89bad6c44996625ad1a4c185fe51ea31637c76"
+        "body_sha256": "05df95aa64a9a2b6f98205afe4127de7c96b63a610e9d4acdadd1748049bb4e6"
       },
-      "source_kind": "first-party rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE and Rust ThinLTO STT_FUNC from a comparison driver (6 driver, 64 dependency codegen units). Relocation fields masked.",
-      "evidence": "research/work-items/RE-012-node115-transport-response-decode/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-transport-response-decode/records.json",
-        "pointer": [
-          "callees",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3911-response-decode-57d7990",
+        "label": "node::gossip_rpc drop_in_place<Result<GossipRpcResponse, DecodeError>> (0x57d7990)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 92109200,
+        "end": 92109256,
+        "target_body_sha256": "05df95aa64a9a2b6f98205afe4127de7c96b63a610e9d4acdadd1748049bb4e6",
+        "source": {
+          "path": "research/work-items/RE-012-node115-transport-response-decode/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1568,
+          "length": 56,
+          "body_sha256": "4c224b613165d19f0787aeeb2c89bad6c44996625ad1a4c185fe51ea31637c76"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete #115 FDE and Rust ThinLTO STT_FUNC from a comparison driver (6 driver, 64 dependency codegen units). Relocation fields masked.",
+        "evidence": "research/work-items/RE-012-node115-transport-response-decode/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-transport-response-decode/records.json",
+          "pointer": [
+            "callees",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -8889,21 +8989,41 @@
       "end": 94638535,
       "target_body_sha256": "3352dc35b8385ae2a048f9e6c96742a4aa81052ab82d3a1792755d25ae6e05bd",
       "source": {
-        "path": "research/work-items/RE-012-i3911-exchange-future-drops/rebuilt.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "7edb21617223b598bd44e0ec666d60276b9084fd6e3f53e2af531565192d34db"
+        "offset": 551843,
+        "length": 455,
+        "body_sha256": "3352dc35b8385ae2a048f9e6c96742a4aa81052ab82d3a1792755d25ae6e05bd"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-exchange-5a41000",
+        "label": "Gossip RPC exchange future drop (0x5a41000)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94638080,
+        "end": 94638535,
+        "target_body_sha256": "3352dc35b8385ae2a048f9e6c96742a4aa81052ab82d3a1792755d25ae6e05bd",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-exchange-future-drops/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "7edb21617223b598bd44e0ec666d60276b9084fd6e3f53e2af531565192d34db"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -9105,21 +9225,41 @@
       "end": 45526687,
       "target_body_sha256": "5b854640e07f22fdce4262d719e531d12d68014e9518b7f848b2dcb4c13069ba",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-exchange-poll/rebuilt.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "c4986b288f16245b2b0579af1105716a46501926e708c95ce09034c46d136c4a"
+        "offset": 167854,
+        "length": 4479,
+        "body_sha256": "5b854640e07f22fdce4262d719e531d12d68014e9518b7f848b2dcb4c13069ba"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-gossip-exchange-poll/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-exchange-poll/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-exchange-2b69d20",
+        "label": "Timed gossip RPC exchange poll (0x2b69d20)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 45522208,
+        "end": 45526687,
+        "target_body_sha256": "5b854640e07f22fdce4262d719e531d12d68014e9518b7f848b2dcb4c13069ba",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-exchange-poll/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "c4986b288f16245b2b0579af1105716a46501926e708c95ce09034c46d136c4a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-i3911-gossip-exchange-poll/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-exchange-poll/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -9203,21 +9343,41 @@
       "end": 44960023,
       "target_body_sha256": "17ba33c03bd1b37e26619290295566665c7d760d7de93ebb1929f4fb7311a5f9",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "d7f6fb9c814e17ef6c68d82b45c49cf42851da2c36788e3965c489271a8eaa5a"
+        "offset": 154710,
+        "length": 2071,
+        "body_sha256": "17ba33c03bd1b37e26619290295566665c7d760d7de93ebb1929f4fb7311a5f9"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-exchange-2ae0100",
+        "label": "Gossip RPC request poll, timeout setup inlined (0x2ae0100)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 44957952,
+        "end": 44960023,
+        "target_body_sha256": "17ba33c03bd1b37e26619290295566665c7d760d7de93ebb1929f4fb7311a5f9",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "d7f6fb9c814e17ef6c68d82b45c49cf42851da2c36788e3965c489271a8eaa5a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -9229,21 +9389,41 @@
       "end": 46867811,
       "target_body_sha256": "4606344649429fe2625ca1780a562e7049d7ec4281aac77199715c2a0ecfb7d0",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2071,
-        "body_sha256": "6370229102f4c4bfdfb9850d39a30dca0a43c9a786eab3f02d2dc359ec96cc4b"
+        "offset": 199038,
+        "length": 1715,
+        "body_sha256": "4606344649429fe2625ca1780a562e7049d7ec4281aac77199715c2a0ecfb7d0"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-exchange-2cb1eb0",
+        "label": "Gossip RPC request poll, timeout setup called (0x2cb1eb0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 46866096,
+        "end": 46867811,
+        "target_body_sha256": "4606344649429fe2625ca1780a562e7049d7ec4281aac77199715c2a0ecfb7d0",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 2071,
+          "body_sha256": "6370229102f4c4bfdfb9850d39a30dca0a43c9a786eab3f02d2dc359ec96cc4b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -9255,21 +9435,41 @@
       "end": 46704119,
       "target_body_sha256": "a4e13d71aa28e6079940e9306ab68fb2dc62e4025b44b925d40829375547c39d",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3786,
-        "body_sha256": "486f96e6503c2d9b0c3f920f79a5a0534f07e4900a88504b8c21bd860433899f"
+        "offset": 183306,
+        "length": 711,
+        "body_sha256": "a4e13d71aa28e6079940e9306ab68fb2dc62e4025b44b925d40829375547c39d"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-exchange-2c8a330",
+        "label": "Gossip RPC exchange future drop, retry drop inlined (0x2c8a330)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 46703408,
+        "end": 46704119,
+        "target_body_sha256": "a4e13d71aa28e6079940e9306ab68fb2dc62e4025b44b925d40829375547c39d",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 3786,
+          "body_sha256": "486f96e6503c2d9b0c3f920f79a5a0534f07e4900a88504b8c21bd860433899f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -9281,21 +9481,41 @@
       "end": 94814122,
       "target_body_sha256": "24b644822cfac0aad7bea4dfb9f819f70101780c0e9bd563122908f6e13d894a",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-inlined/rebuilt.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "db9f18679941dfad76065aa8e205e9d954727a64e6d1c0b81edd9a83ab36de40"
+        "offset": 569859,
+        "length": 6506,
+        "body_sha256": "24b644822cfac0aad7bea4dfb9f819f70101780c0e9bd563122908f6e13d894a"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-gossip-request-inlined/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-inlined/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-exchange-5a6a640",
+        "label": "Gossip RPC request poll with the exchange inlined (0x5a6a640)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94807616,
+        "end": 94814122,
+        "target_body_sha256": "24b644822cfac0aad7bea4dfb9f819f70101780c0e9bd563122908f6e13d894a",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-inlined/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "db9f18679941dfad76065aa8e205e9d954727a64e6d1c0b81edd9a83ab36de40"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-i3911-gossip-request-inlined/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-inlined/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

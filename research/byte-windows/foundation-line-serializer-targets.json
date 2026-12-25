@@ -158,22 +158,42 @@
       "label": "Replica record, compact JSON (0x4d6d740)",
       "target_body_sha256": "0add0b170951a92b20146a46a30214d02062d0dd340ff1036370e95b371f48af",
       "source": {
-        "path": "research/work-items/RE-001-i3906-line-serializer-targets/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 281,
+        "offset": 315405,
         "length": 326,
-        "body_sha256": "9447762b6597c2af1f3858437ecdd0499d7c77881376a8637ed55eb111178bee"
+        "body_sha256": "0add0b170951a92b20146a46a30214d02062d0dd340ff1036370e95b371f48af"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact JSON projection",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete STT_FUNC and #115 .text FDE with matching unwind and 9 verified operands",
-      "evidence": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-line-serializer-4d6d740",
+        "target": "node115",
+        "component": "node-runtime",
+        "start": 81188672,
+        "end": 81188998,
+        "label": "Replica record, compact JSON (0x4d6d740)",
+        "target_body_sha256": "0add0b170951a92b20146a46a30214d02062d0dd340ff1036370e95b371f48af",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-line-serializer-targets/bodies.bin",
+          "encoding": "binary",
+          "offset": 281,
+          "length": 326,
+          "body_sha256": "9447762b6597c2af1f3858437ecdd0499d7c77881376a8637ed55eb111178bee"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact JSON projection",
+        "boundary_basis": "Complete STT_FUNC and #115 .text FDE with matching unwind and 9 verified operands",
+        "evidence": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -185,22 +205,42 @@
       "label": "Full and Hash response payloads, compact JSON (0x4d6d170)",
       "target_body_sha256": "72f6a390ca7d2b285990e9e9913947b14095227d187ed6465a6a421eb45249e5",
       "source": {
-        "path": "research/work-items/RE-001-i3906-line-serializer-targets/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 607,
+        "offset": 314315,
         "length": 736,
-        "body_sha256": "8a01dc32376d32bf91c4a78cfaf288ec94f4d0c7fbcb951df8d5636550367e0e"
+        "body_sha256": "72f6a390ca7d2b285990e9e9913947b14095227d187ed6465a6a421eb45249e5"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact JSON projection",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete STT_FUNC and #115 .text FDE with matching unwind and 15 verified operands",
-      "evidence": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
-        "pointer": [
-          "records",
-          3,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-line-serializer-4d6d170",
+        "target": "node115",
+        "component": "node-runtime",
+        "start": 81187184,
+        "end": 81187920,
+        "label": "Full and Hash response payloads, compact JSON (0x4d6d170)",
+        "target_body_sha256": "72f6a390ca7d2b285990e9e9913947b14095227d187ed6465a6a421eb45249e5",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-line-serializer-targets/bodies.bin",
+          "encoding": "binary",
+          "offset": 607,
+          "length": 736,
+          "body_sha256": "8a01dc32376d32bf91c4a78cfaf288ec94f4d0c7fbcb951df8d5636550367e0e"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact JSON projection",
+        "boundary_basis": "Complete STT_FUNC and #115 .text FDE with matching unwind and 15 verified operands",
+        "evidence": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {

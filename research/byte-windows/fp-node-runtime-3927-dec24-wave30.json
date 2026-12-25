@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w30-2cbfd10",
-   "label": "round tracker built from the state and filled from one snapshot (layout stand-in) (0x2cbfd10)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 46923024,
-   "end": 46923966,
-   "target_body_sha256": "b3f394a8fe63e6c27b10b459902ba090597f8c739a84b224f2f5fb94a807a503",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave30/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 942,
-    "body_sha256": "7bac269eb7d845c2df03838665a9492ef3dc437d80da04fcab882c8a63d5b12b"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave30/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave30/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w30-2cbfd10",
+      "label": "round tracker built from the state and filled from one snapshot (layout stand-in) (0x2cbfd10)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 46923024,
+      "end": 46923966,
+      "target_body_sha256": "b3f394a8fe63e6c27b10b459902ba090597f8c739a84b224f2f5fb94a807a503",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 200753,
+        "length": 942,
+        "body_sha256": "b3f394a8fe63e6c27b10b459902ba090597f8c739a84b224f2f5fb94a807a503"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w30-2cbfd10",
+        "label": "round tracker built from the state and filled from one snapshot (layout stand-in) (0x2cbfd10)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 46923024,
+        "end": 46923966,
+        "target_body_sha256": "b3f394a8fe63e6c27b10b459902ba090597f8c739a84b224f2f5fb94a807a503",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave30/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 942,
+          "body_sha256": "7bac269eb7d845c2df03838665a9492ef3dc437d80da04fcab882c8a63d5b12b"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave30/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave30/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }
