@@ -216,6 +216,9 @@ def decode(image, va):
     elif two and op == 0x0fb6:
         reg, rm, _ = modrm()
         kw.update(op='movzx8', reg=reg, rm=rm)
+    elif two and op == 0x0fb7:
+        reg, rm, _ = modrm()
+        kw.update(op='movzx16', reg=reg, rm=rm)
     elif not two and op in (0x74, 0x75, 0x72, 0x73, 0x76, 0x77, 0xeb):
         rel = sx(imm(1), 8)
         kw.update(op={0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0xeb: 'jmp'}[op])
@@ -365,6 +368,8 @@ class Machine:
                 self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+            elif op == 'movzx16':
+                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
             elif op == 'inc':
                 r = (self.get(ins.rm, size) + 1) & m
                 self.zf = r == 0
