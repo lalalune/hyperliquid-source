@@ -274,6 +274,38 @@ pub fn timed_lock(
     stats.peak = stats.peak.max(queued);
 }
 
+/// Inputs read by the spin prefix at #115 0x63bf680. Pause samples the
+/// busy byte after a pause. Try returns a pthread status. Limit reads the
+/// signed spin limit afresh after each unsuccessful or skipped attempt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SpinStep {
+    Pause,
+    Try,
+    Limit,
+}
+
+/// Returns true on acquisition, false when the caller must run timed_lock.
+/// A persistent -1 limit requires eventual success for this to terminate.
+#[must_use]
+pub fn spin_lock(cpus: u32, stats: &mut SlowStats, mut step: impl FnMut(SpinStep) -> i64) -> bool {
+    use SpinStep::*;
+    if cpus == 1 {
+        return false;
+    }
+    let mut index = 0i64;
+    loop {
+        if step(Pause) as u8 == 0 && step(Try) as i32 == 0 {
+            stats.retries_won = stats.retries_won.wrapping_add(1);
+            return true;
+        }
+        let limit = step(Limit);
+        if limit != -1 && limit <= index {
+            return false;
+        }
+        index = index.wrapping_add(1);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{

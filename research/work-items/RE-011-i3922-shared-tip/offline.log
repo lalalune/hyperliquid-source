@@ -1,0 +1,34 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3
+Verified two complete poll extents, both wrappers, callback, four calls and 11 sites
+fee-latest tip 12 ranges [[11, 12]] pending [[3, 3, 3]] value [111, 112, 112]
+fee-finalized tip 12 ranges [[11, 12]] pending [[3, 3, 3]] value [111, 112, 112]
+fee-safe tip 12 ranges [[11, 12]] pending [[3, 3, 3]] value [111, 112, 112]
+fee-earliest tip 12 ranges [[11, 12]] pending [[3, 3, 3]] value [111, 112, 112]
+fee-pending tip 12 ranges [[12, 12]] pending [[3, 3, 3]] value [112, 112]
+fee-archive-behind tip 16 ranges [[15, 16]] pending [[3, 3, 3]] value {'error': 9}
+fee-genesis tip 0 ranges [[0, 0]] pending [[3, 3, 3]] value [100, 100]
+fee-explicit-ahead tip 12 ranges [[14, 15]] pending [[3, 3, 3]] value [114, 115, 115]
+fee-no-tip tip 18446744073709551615 ranges [[3, 4]] pending [[3, 3, 3]] value [103, 104, 104]
+fee-overflow tip 18446744073709551615 ranges [] pending [] value {'error': 9}
+fee-pending-one tip 12 ranges [] pending [] value {'error': 9}
+fee-pending-capped tip 12 ranges [[9, 12]] pending [[3, 3, 3]] value [109, 110, 111, 112, 112]
+fee-invalid-rewards tip 12 ranges [] pending [] value {'error': 23}
+fee-zero tip 12 ranges [] pending [] value []
+logs-default tip 12 ranges [[12, 12]] pending [[3, 4]] value [12]
+logs-last-two tip 12 ranges [[11, 12]] pending [[3, 4]] value [11, 12]
+logs-archive-behind tip 16 ranges [[16, 16]] pending [[3, 4]] value {'code': -32602, 'message': 'invalid block range'}
+logs-explicit-ahead tip 12 ranges [[14, 15]] pending [[3, 4]] value [14, 15]
+logs-chunks tip 12 ranges [[0, 4], [5, 9], [10, 12]] pending [[3, 3], [3, 4], [3, 4], [3, 4]] value [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+logs-permit-edge tip 12 ranges [[7, 11], [12, 12]] pending [[3, 3], [3, 4], [3, 4]] value [7, 8, 9, 10, 11, 12]
+logs-no-permit-edge tip 12 ranges [[8, 12]] pending [[3, 4]] value [8, 9, 10, 11, 12]
+logs-reversed tip 12 ranges [] pending [] value {'code': -32602, 'message': 'invalid block range'}
+logs-earliest tip 12 ranges [[0, 1]] pending [[3, 4]] value [0, 1]
+logs-pending tip 12 ranges [] pending [] value {'code': -32001, 'message': 'block not found: pending'}
+Rejected fee-latest mutation {'0x2a3ec40': '0xd0'}
+Rejected fee-latest mutation {'0x2a3ed29': '0xd0'}
+Rejected logs-default mutation {'0x2a3ec40': '0xd0'}
+Rejected logs-default mutation {'0x2a3ed29': '0xd0'}
+Rejected fee-pending-capped mutation {'0x2a1febd': '0xfe'}
+Rejected logs-chunks mutation {'0x2a2dbb8': '0x3'}
+24 requests across four schedules 23 suspensions per suspended pass
+vectors sha256 7729c546a1018faceac238d9a6355a80dfb15f90821b9df89e53eb152ac21609

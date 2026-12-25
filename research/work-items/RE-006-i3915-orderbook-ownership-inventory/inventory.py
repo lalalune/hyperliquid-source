@@ -89,6 +89,9 @@ def load():
             if text.startswith("caller:"):  # a direct caller the reason relies on, checked against the call graph
                 if int(text[7:], 16) not in callers.get(start, ()):
                     raise ValueError(f"read.tsv: {text[7:]} does not call {start:#x}")
+            elif text.startswith("callee:"):  # a direct callee the reason relies on, checked against the call graph
+                if int(text[7:], 16) not in callees.get(start, ()):
+                    raise ValueError(f"read.tsv: {start:#x} does not call {text[7:]}")
             elif not loads(start, text):
                 raise ValueError(f"read.tsv: {start:#x} does not load {text!r}")
     return extent, files, callers, callees, pointed, reviewed, wanted

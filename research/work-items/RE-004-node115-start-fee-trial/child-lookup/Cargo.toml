@@ -1,0 +1,25 @@
+[package]
+name = "trial_child_probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "probe"
+path = "lookup.rs"
+
+[dependencies]
+indexmap = "=2.10.0"
+
+[patch.crates-io]
+indexmap = { path = "../../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 1
+
+[workspace]

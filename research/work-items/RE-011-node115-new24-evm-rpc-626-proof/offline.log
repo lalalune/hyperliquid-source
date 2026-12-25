@@ -1,0 +1,65 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 13c88a4 5bda990+301 insns=84 jumps=10 0b1131a25f36e614371928cd8ecf32635a6fe911addf4b6fbca3a596277dcab7
+FDE 13c8810 5bda010+331 insns=88 jumps=12 80349f65891d9f7ada33bc6d7f736c0f4b1e4256b31b044a07aa65b59ebfc844
+FDE fd95ec 5bdad70+624 insns=164 jumps=19 a057eaec0ca63e01e77e524471a805f61c4fd3dcf7a629dc5dcacad14e9f0a76
+wave5 +49 PLT32 -4 -> 5bdb900
+wave5 +64 PLT32 -4 -> 5bda010
+wave5 +102 GOTPCREL -4 -> 64df4a0 RELATIVE 635de30
+wave5 +128 PLT32 -4 -> 5bdbdd0
+wave5 +158 PC32 -4 -> 9418a3
+wave5 +165 PC32 -4 -> 64bee88 RELATIVE 5bdaae0
+wave5 +172 PC32 -4 -> 64bee70 RELATIVE 43804f
+wave5 +186 GOTPCREL -4 -> 64df6a0 RELATIVE 1680c30
+wave5 +219 PLT32 -4 -> 5bdaae0
+wave5 +247 PLT32 -4 -> 63f0a50
+wave5 +260 GOTPCREL -4 -> 64df4a0 RELATIVE 635de30
+wave5 +283 GOTPCREL -4 -> 64df4a0 RELATIVE 635de30
+wave5 +291 PLT32 -4 -> 63f0a50
+wave5 +297 GOTPCREL -4 -> 64df4c0 RELATIVE 1680cab
+wave5 object 2ca9104ba474653db7e41602e9bf7b33e60fb0e56b4c7ddf8f32a0e0e147a689 raw differences [49, 50, 64, 65, 66, 67, 102, 103, 104, 128, 129, 158, 159, 160, 161, 165, 166, 167, 172, 173, 174, 186, 187, 188, 219, 247, 248, 249, 260, 261, 262, 283, 284, 285, 291, 292, 293, 297, 298, 299]
+5bda026 bf80000000 mov edi, 0x80
+5bda065 4c89f2 mov rdx, r14
+5bda068 4c89f9 mov rcx, r15
+5bda06b e8000d0000 call 0x5bdad70
+5bda9b0 4885c9 test rcx, rcx
+5bda9b3 7447 je 0x5bda9fc
+5bda9b5 488d7c2418 lea rdi, [rsp + 0x18]
+5bda9ba 4889ce mov rsi, rcx
+5bda9bd 4c89c2 mov rdx, r8
+5bda9c0 e83b0f0000 call 0x5bdb900
+5bda9c5 488d7c2408 lea rdi, [rsp + 8]
+5bda9ca 488d742418 lea rsi, [rsp + 0x18]
+5bda9cf e83cf6ffff call 0x5bda010
+5bdaa0f e8bc130000 call 0x5bdbdd0
+5bdad9d 42c6043022 mov byte ptr [rax + r14], 0x22
+5bdada2 49ffc6 inc r14
+5bdada5 4c897110 mov qword ptr [rcx + 0x10], r14
+5bdada9 488b3d28669000 mov rdi, qword ptr [rip + 0x906628]
+5bdadb0 488b1529669000 mov rdx, qword ptr [rip + 0x906629]
+5bdadce 0fb65d00 movzx ebx, byte ptr [rbp]
+5bdadd2 440fb62c1f movzx r13d, byte ptr [rdi + rbx]
+5bdadd7 48ffc5 inc rbp
+5bdadda 49ffcc dec r12
+5bdaddd 4584ed test r13b, r13b
+5bdade0 74de je 0x5bdadc0
+5bdae2e 4180fd75 cmp r13b, 0x75
+5bdae32 753c jne 0x5bdae70
+5bdae34 89d8 mov eax, ebx
+5bdae36 83e00f and eax, 0xf
+5bdae39 c1eb04 shr ebx, 4
+5bdae3c 0fb61c1a movzx ebx, byte ptr [rdx + rbx]
+5bdae40 440fb62402 movzx r12d, byte ptr [rdx + rax]
+5bdae55 42c704305c753030 mov dword ptr [rax + r14], 0x3030755c
+5bdae5d 42885c3004 mov byte ptr [rax + r14 + 4], bl
+5bdae62 4688643005 mov byte ptr [rax + r14 + 5], r12b
+5bdae67 4983c606 add r14, 6
+5bdae80 42c604305c mov byte ptr [rax + r14], 0x5c
+5bdae85 46886c3001 mov byte ptr [rax + r14 + 1], r13b
+5bdae8a 4983c602 add r14, 2
+5bdaf5c 42c6043022 mov byte ptr [rax + r14], 0x22
+RELATIVE 64e13d8 -> 946dcc 757575757575757562746e7566727575757575757575757575757575757575750000220000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+RELATIVE 64e13e0 -> 946ecc 30313233343536373839616263646566
+base 08 b'"\\u0008"' target b'"\\b"'
+base 0c b'"\\u000c"' target b'"\\f"'
+matched 16524 including raw output lengths 127/128/129 and rpc None separately
+corrupt ESCAPE[8]=u rejected 261 cases

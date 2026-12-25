@@ -74,6 +74,22 @@ class CheckedRead32Callers(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.jne_target(0x1000, bytes.fromhex('7400'))
 
+    def test_jne_target_rel32_displacement_with_75_byte(self):
+        # A rel32 tag-test window whose disp32 carries 0x75 at
+        # byte -2 was decoded as a short JNE with disp8 0x00.
+        window = bytes.fromhex('807c2408010f8500007500')
+        self.assertEqual(subject.jne_target(0x1000, window),
+                         0x1000 + 11 + 0x750000)
+        # The short tag-test window and bare forms are unchanged.
+        short = bytes.fromhex('807c240801751f')
+        self.assertEqual(subject.jne_target(0x1000, short),
+                         0x1000 + 7 + 0x1f)
+        self.assertEqual(subject.jne_target(0x1000, bytes.fromhex('75fe')),
+                         0x1000)
+        self.assertEqual(
+            subject.jne_target(0x1000, bytes.fromhex('0f85faffffff')),
+            0x1000)
+
     def test_jne_target_refuses_non_qword_address_and_window(self):
         class Evil(int):
             def __add__(self, other):

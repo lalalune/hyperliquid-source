@@ -339,7 +339,7 @@ pub fn write_ordinary_header<'a>(
         (0x6403fc0, 1, 0)
     } else {
         let ptr = allocation.get();
-        let table = if ptr & 1 == 0 { 0x64040e8 } else { 0x64040c0 };
+        let table = CopyTable::for_allocation(ptr).address();
         (table, ptr, ptr | 1)
     };
     out[..32].copy_from_slice(name);
@@ -471,7 +471,7 @@ pub fn write_named_header<'n, 'v>(
         None
     } else {
         let ptr = name_allocation.get();
-        let table: u64 = if ptr & 1 == 0 { 0x64040e8 } else { 0x64040c0 };
+        let table = CopyTable::for_allocation(ptr).address();
         scratch[..8].copy_from_slice(&table.to_le_bytes());
         scratch[8..16].copy_from_slice(&ptr.to_le_bytes());
         scratch[16..24].copy_from_slice(&(name.len() as u64).to_le_bytes());
@@ -482,4 +482,188 @@ pub fn write_named_header<'n, 'v>(
         copied,
         write_ordinary_header(Some(&scratch), value, value_allocation, out),
     )
+}
+
+/// Descriptor tables selected by the custom name and nonempty value copies.
+/// Addresses are linked VAs. Data and owner words are opaque address tokens.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CopyTable {
+    Even,
+    Odd,
+}
+
+/// Normal calls to 0x635de30 have a zero third argument. Pairs are
+/// (address, size), in call order. Failure variants stop at the error edge.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CopyRelease {
+    Direct(u64, u64),
+    Retained,
+    Last {
+        payload: (u64, u64),
+        control: (u64, u64),
+    },
+    LengthCarry,
+    NegativeSize,
+}
+
+/// Snapshot at an even owner token, before the locked decrement.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SharedCopy {
+    pub data: u64,
+    pub capacity: u64,
+    pub references: u64,
+}
+
+impl CopyTable {
+    fn for_allocation(ptr: u64) -> Self {
+        if ptr & 1 == 0 { Self::Even } else { Self::Odd }
+    }
+
+    pub fn address(self) -> u64 {
+        match self {
+            Self::Even => 0x64040e8,
+            Self::Odd => 0x64040c0,
+        }
+    }
+
+    /// Slot +32 at 0x161c4c0 / 0x161c3f0. Supply the corresponding
+    /// snapshot for an even owner, otherwise it is ignored. None means
+    /// missing shared state. Projects one transition without racing writers.
+    pub fn release(
+        self,
+        owner: u64,
+        data: u64,
+        length: u64,
+        shared: Option<&mut SharedCopy>,
+    ) -> Option<CopyRelease> {
+        use CopyRelease::*;
+        if owner & 1 == 0 {
+            let state = shared?;
+            state.references = state.references.wrapping_sub(1);
+            return Some(if state.references != 0 {
+                Retained
+            } else if state.capacity > i64::MAX as u64 {
+                NegativeSize
+            } else {
+                Last {
+                    payload: (state.data, state.capacity),
+                    control: (owner, 24),
+                }
+            });
+        }
+        let base = match self {
+            Self::Even => owner & !1,
+            Self::Odd => owner,
+        };
+        Some(match data.wrapping_sub(base).checked_add(length) {
+            None => LengthCarry,
+            Some(size) if size > i64::MAX as u64 => NegativeSize,
+            Some(size) => Direct(base, size),
+        })
+    }
+}
+
+impl OrdinaryResult<'_> {
+    /// Follow the call at 0x1798731 using the copy and name allocation
+    /// from the same write_named_header invocation. A fresh copy is unshared.
+    pub fn rejected_name_release(
+        &self,
+        copied: Option<&[u8]>,
+        allocation: core::num::NonZeroU64,
+    ) -> Option<CopyRelease> {
+        if !matches!(
+            self,
+            Self::Rejected {
+                release_parsed_name: true
+            }
+        ) {
+            return None;
+        }
+        let ptr = allocation.get();
+        CopyTable::for_allocation(ptr).release(ptr | 1, ptr, copied?.len() as u64, None)
+    }
+}
+
+/// Prefix widths used by the literal and string readers at 0x177bb00
+/// and 0x177be90.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum HeaderPrefix {
+    Four,
+    Six,
+    Seven,
+}
+
+/// Decode the integer at 0x177b320. Consumed bytes stay consumed on
+/// error, including the fifth byte if it still requests continuation.
+pub fn header_integer(input: &[u8], cursor: &mut usize, prefix: HeaderPrefix) -> Result<u64, u8> {
+    let mut next = || {
+        let byte = *input.get(*cursor).ok_or(1u8)?;
+        *cursor += 1;
+        Ok::<_, u8>(byte)
+    };
+    let mask = match prefix {
+        HeaderPrefix::Four => 15,
+        HeaderPrefix::Six => 63,
+        HeaderPrefix::Seven => 127,
+    };
+    let mut value = u64::from(next()? & mask);
+    if value == u64::from(mask) {
+        for shift in [0, 7, 14, 21] {
+            let byte = next()?;
+            value += u64::from(byte & 127) << shift;
+            if byte < 128 {
+                return Ok(value);
+            }
+        }
+        return Err(11);
+    }
+    Ok(value)
+}
+
+/// The literal reader either identifies both raw slices for 0x17985c0,
+/// requests a table lookup, or needs the encoded-string helper.
+/// At the encoded boundary the cursor points to the payload.
+#[derive(Debug, Eq, PartialEq)]
+pub enum LiteralInput<'a> {
+    Raw {
+        name: &'a [u8],
+        value: &'a [u8],
+    },
+    Indexed(u64),
+    Encoded {
+        name: Option<&'a [u8]>,
+        length: usize,
+    },
+}
+
+/// Follow 0x177bb00 through the two unencoded string reads. Errors
+/// carry the byte stored at output +0 with tag 8 at +64. This projects
+/// the scan offset before the rewind at 0x177bd51 and descriptor construction.
+pub fn literal_input<'a>(
+    input: &'a [u8],
+    cursor: &mut usize,
+    incremental: bool,
+) -> Result<LiteralInput<'a>, u8> {
+    use HeaderPrefix::*;
+    let index = header_integer(input, cursor, if incremental { Six } else { Four })?;
+    if index != 0 {
+        return Ok(LiteralInput::Indexed(index));
+    }
+    let mut name = None;
+    loop {
+        let first = *input.get(*cursor).ok_or(0u8)?;
+        let length = header_integer(input, cursor, Seven)? as usize;
+        if length > input.len() - *cursor {
+            return Err(2);
+        }
+        if first & 128 != 0 {
+            return Ok(LiteralInput::Encoded { name, length });
+        }
+        let bytes = &input[*cursor..*cursor + length];
+        *cursor += length;
+        if let Some(name) = name {
+            return Ok(LiteralInput::Raw { name, value: bytes });
+        }
+        name = Some(bytes);
+    }
 }

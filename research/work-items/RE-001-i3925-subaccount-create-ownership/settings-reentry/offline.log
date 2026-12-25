@@ -1,0 +1,135 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+560282194cadc6a123c759f04e29898e22f9f1c6200d07f610061fc94e086eb8
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+00000000064df750  0000000a00000006 R_X86_64_GLOB_DAT      0000000000000000 memset@GLIBC_2.2.5 + 0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3
+0x3c18260 0x3c18389
+0x4716f00 0x4716fd3
+0x285c7e0 0x285d19b
+0x26f6360 0x26f67f0
+0x26fe590 0x26fe6cc
+000000000000f03f000000000000004000000000000008400000000000001040000000000000144000000000000018400000000000001c40000000000000204000000000000022400000000000002440000000000000264000000000000028400000000000002a4007000000ffefcdab0000000000002c40
+000000000000f03f000000000000004000000000000008400000000000001040000000000000144000000000000018400000000000001c40000000000000204000000000000022400000000000002440000000000000264000000000000028400000000000002a4000000000000000000000000000002c40
+000000000000f03f00000000000000400000000000000840000000000000104000000000000014400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002c40
+000000000000f03f00000000000000400000000000000840000000000000104000000000000014400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000000ffefcdab0000000000002c40
+000000000000f03f000000000000004000000000000008400000000000001040000000000000144000000000000018400000000000001c40000000000000204000000000000022400000000000002440000000000000264000000000000028400000000000002a4007000000ffefcdab0000000000002c40
+000000000000f03f000000000000004000000000000008400000000000001040000000000000144000000000000018400000000000001c40000000000000204000000000000022400000000000002440000000000000264000000000000028400000000000002a4007000000ffefcdab0000000000002c40
+4 0 False [0, 1, 0, 1, 1, 0]
+4 0 True [0, 1, 0, 1, 1, 0]
+4 1 False [0, 1, 0, 1, 1, 0]
+4 1 True [0, 1, 0, 1, 1, 0]
+8 0 False [0, 1, 0, 1, 1, 0]
+8 0 True [0, 1, 0, 1, 1, 0]
+8 1 False [0, 1, 0, 1, 1, 0]
+8 1 True [0, 1, 0, 1, 1, 0]
+16 0 False [0, 1, 0, 1, 1, 0]
+16 0 True [0, 1, 0, 1, 1, 0]
+16 1 False [0, 1, 0, 1, 1, 0]
+16 1 True [0, 1, 0, 1, 1, 0]
+32 0 False [0, 1, 0, 1, 1, 0]
+32 0 True [0, 1, 0, 1, 1, 0]
+32 1 False [0, 1, 0, 1, 1, 0]
+32 1 True [0, 1, 0, 1, 1, 0]
+64 0 False [0, 1, 0, 1, 1, 0]
+64 0 True [0, 1, 0, 1, 1, 0]
+64 1 False [0, 1, 0, 1, 1, 0]
+64 1 True [0, 1, 0, 1, 1, 0]
+rejected 0x3c18357 read
+rejected 0x285cd15 decision
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003c182b7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2130179>:
+ 3c182b7:	49 89 f6             	mov    r14,rsi
+ 3c182ba:	48 8d be b0 00 00 00 	lea    rdi,[rsi+0xb0]
+ 3c182c1:	48 89 d6             	mov    rsi,rdx
+ 3c182c4:	e8 37 ec af 00       	call   4716f00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1631530>
+ 3c182c9:	48 85 c0             	test   rax,rax
+ 3c182cc:	74 53                	je     3c18321 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213010f>
+ 3c182ce:	80 38 00             	cmp    BYTE PTR [rax],0x0
+ 3c182d1:	74 4e                	je     3c18321 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213010f>
+ 3c182d3:	f3 0f 6f 40 08       	movdqu xmm0,XMMWORD PTR [rax+0x8]
+ 3c182d8:	f3 0f 6f 48 18       	movdqu xmm1,XMMWORD PTR [rax+0x18]
+ 3c182dd:	f3 0f 7e 50 28       	movq   xmm2,QWORD PTR [rax+0x28]
+ 3c182e2:	8b 48 70             	mov    ecx,DWORD PTR [rax+0x70]
+ 3c182e5:	85 c9                	test   ecx,ecx
+ 3c182e7:	74 6a                	je     3c18353 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21300dd>
+ 3c182e9:	0f 10 58 30          	movups xmm3,XMMWORD PTR [rax+0x30]
+ 3c182ed:	0f 10 60 40          	movups xmm4,XMMWORD PTR [rax+0x40]
+ 3c182f1:	0f 10 68 50          	movups xmm5,XMMWORD PTR [rax+0x50]
+ 3c182f5:	0f 10 70 60          	movups xmm6,XMMWORD PTR [rax+0x60]
+ 3c182f9:	eb 58                	jmp    3c18353 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21300dd>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003c18353 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21300dd>:
+ 3c18353:	f2 0f 10 78 78       	movsd  xmm7,QWORD PTR [rax+0x78]
+ 3c18358:	f3 0f 7f 03          	movdqu XMMWORD PTR [rbx],xmm0
+ 3c1835c:	f3 0f 7f 4b 10       	movdqu XMMWORD PTR [rbx+0x10],xmm1
+ 3c18361:	66 0f d6 53 20       	movq   QWORD PTR [rbx+0x20],xmm2
+ 3c18366:	0f 11 5b 28          	movups XMMWORD PTR [rbx+0x28],xmm3
+ 3c1836a:	0f 11 63 38          	movups XMMWORD PTR [rbx+0x38],xmm4
+ 3c1836e:	0f 11 6b 48          	movups XMMWORD PTR [rbx+0x48],xmm5
+ 3c18372:	0f 11 73 58          	movups XMMWORD PTR [rbx+0x58],xmm6
+ 3c18376:	89 4b 68             	mov    DWORD PTR [rbx+0x68],ecx
+ 3c18379:	f2 0f 11 7b 70       	movsd  QWORD PTR [rbx+0x70],xmm7
+ 3c1837e:	48 89 d8             	mov    rax,rbx
+ 3c18381:	48 83 c4 08          	add    rsp,0x8
+ 3c18385:	5b                   	pop    rbx
+ 3c18386:	41 5e                	pop    r14
+ 3c18388:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000285cd0b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x34eb725>:
+ 285cd0b:	8b 84 24 18 02 00 00 	mov    eax,DWORD PTR [rsp+0x218]
+ 285cd12:	8b 8c 24 f8 00 00 00 	mov    ecx,DWORD PTR [rsp+0xf8]
+ 285cd19:	85 c0                	test   eax,eax
+ 285cd1b:	0f 84 e2 01 00 00    	je     285cf03 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x34eb52d>
+ 285cd21:	85 c9                	test   ecx,ecx
+ 285cd23:	0f 84 da 01 00 00    	je     285cf03 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x34eb52d>
+ 285cd29:	f2 0f 10 84 24 d8 01 	movsd  xmm0,QWORD PTR [rsp+0x1d8]
+ 285cd30:	00 00
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000285cfab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x34eb485>:
+ 285cfab:	e8 b0 93 e9 ff       	call   26f6360 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x36520d0>
+ 285cfb0:	48 c7 00 01 00 00 00 	mov    QWORD PTR [rax],0x1
+ 285cfb7:	0f 10 84 24 b0 01 00 	movups xmm0,XMMWORD PTR [rsp+0x1b0]
+ 285cfbe:	00
+ 285cfbf:	f3 0f 6f 8c 24 c0 01 	movdqu xmm1,XMMWORD PTR [rsp+0x1c0]
+ 285cfc6:	00 00
+ 285cfc8:	f3 0f 6f 94 24 d0 01 	movdqu xmm2,XMMWORD PTR [rsp+0x1d0]
+ 285cfcf:	00 00
+ 285cfd1:	0f 10 9c 24 e0 01 00 	movups xmm3,XMMWORD PTR [rsp+0x1e0]
+ 285cfd8:	00
+ 285cfd9:	0f 11 40 08          	movups XMMWORD PTR [rax+0x8],xmm0
+ 285cfdd:	f3 0f 7f 48 18       	movdqu XMMWORD PTR [rax+0x18],xmm1
+ 285cfe2:	f3 0f 7f 50 28       	movdqu XMMWORD PTR [rax+0x28],xmm2
+ 285cfe7:	0f 11 58 38          	movups XMMWORD PTR [rax+0x38],xmm3
+ 285cfeb:	0f 10 84 24 f0 01 00 	movups xmm0,XMMWORD PTR [rsp+0x1f0]
+ 285cff2:	00
+ 285cff3:	0f 11 40 48          	movups XMMWORD PTR [rax+0x48],xmm0
+ 285cff7:	0f 10 84 24 00 02 00 	movups xmm0,XMMWORD PTR [rsp+0x200]
+ 285cffe:	00
+ 285cfff:	0f 11 40 58          	movups XMMWORD PTR [rax+0x58],xmm0
+ 285d003:	66 0f 10 84 24 10 02 	movupd xmm0,XMMWORD PTR [rsp+0x210]
+ 285d00a:	00 00
+ 285d00c:	66 0f 11 40 68       	movupd XMMWORD PTR [rax+0x68],xmm0
+ 285d011:	48 8b 8c 24 20 02 00 	mov    rcx,QWORD PTR [rsp+0x220]
+ 285d018:	00
+ 285d019:	48 89 48 78          	mov    QWORD PTR [rax+0x78],rcx
