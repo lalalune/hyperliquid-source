@@ -1,0 +1,41 @@
+{
+ "auto_readme": {
+  "title": "RE-006 #3929: functions of node #115 from the order-core-clone harness at other codegen-unit counts",
+  "issues": "#3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "order_core_clone_bin-u2": {
+   "manifest": "../RE-006-node115-order-core-clone/Cargo.toml",
+   "package": "order_core_clone_bin",
+   "target": "order_core_clone_bin",
+   "cargo": [
+    "--bin",
+    "order_core_clone_bin",
+    "--config",
+    "profile.release.package.clones.codegen-units=2",
+    "--config",
+    "profile.release.package.order.codegen-units=2",
+    "--config",
+    "profile.release.package.order_core_clone_bin.codegen-units=2"
+   ],
+   "own_units": 2
+  }
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x59678c0",
+   "build": "order_core_clone_bin-u2",
+   "symbol": "^_ZN55_\\$LT\\$order\\.\\.OrderCore\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "<order::OrderCore as core::clone::Clone>::clone [probe names]"
+  }
+ ]
+}

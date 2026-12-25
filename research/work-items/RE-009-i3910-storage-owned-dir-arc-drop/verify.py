@@ -363,6 +363,7 @@ def compare_and_place(
             reloc_records.append({
                 "offset": off,
                 "kind": rel["kind"],
+                "width": 4,
                 "addend": rel["addend"],
                 "role": role,
                 "symbol": normalize_symbol(rel["symbol"]),
@@ -382,6 +383,7 @@ def compare_and_place(
             reloc_records.append({
                 "offset": off,
                 "kind": rel["kind"],
+                "width": 4,
                 "addend": rel["addend"],
                 "role": role,
                 "symbol": normalize_symbol(rel["symbol"]),
@@ -563,6 +565,7 @@ def main() -> None:
                     "lsda_sha256": sha256_bytes(lsda1),
                     "lsda_exact_match": True,
                     "relocations": res["reloc_records"],
+                    "surviving_relocations": [r for r in res["reloc_records"] if not r["placed"]],
                 },
                 "source_negative_control": {
                     "cfg": "ctl_inline_once",
@@ -590,6 +593,19 @@ def main() -> None:
         # Re-run strict zero-peeking placement and check against stored placed.bin and target
         res = compare_and_place(body, rels, lsda, target_body, target_lsda, tables)
         check(res["placed_bytes"] == placed_stored, "recomputed placed.bin != stored placed.bin")
+        # Validate byte_progress.compare compatibility for both placed.bin (surviving_relocations)
+        # and bodies.bin (all relocations).
+        import byte_progress
+        cmp_placed = byte_progress.compare(placed_stored, target_body, w["surviving_relocations"])
+        check(
+            cmp_placed["relocation_qualified"] and cmp_placed["raw_equal_bytes"] == 219 and cmp_placed["relocation_bytes"] == 12,
+            f"byte_progress.compare(placed.bin, surviving_relocations) failed: {cmp_placed}",
+        )
+        cmp_raw = byte_progress.compare(body, target_body, w["relocations"])
+        check(
+            cmp_raw["relocation_qualified"] and cmp_raw["raw_equal_bytes"] == 175 and cmp_raw["relocation_bytes"] == 56,
+            f"byte_progress.compare(bodies.bin, relocations) failed: {cmp_raw}",
+        )
 
     print(
         f"PASS 0x{WIN_START:x}..0x{WIN_END:x} ({WIN_SIZE} B): "
