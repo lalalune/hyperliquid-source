@@ -57,15 +57,18 @@ def run_prior(code, regs=None, flags=None, mem=None):
 
 
 class FakeImage:
+    """The interpreter fetches from the image, not from the regions."""
+
+    def __init__(self, code):
+        self.code = code.ljust(0x40, b"\x90")
+
     def read(self, va, n):
-        raise ValueError("outside regions %#x" % va)
+        return self.code[va - CODE:va - CODE + n]
 
 
 def run_tables(code, regs=None, cf=0, zf=0, mem=None):
-    mem_obj = TABLES.Mem(FakeImage())
-    mem_obj.add(CODE, 0x100)
+    mem_obj = TABLES.Mem(FakeImage(code))
     mem_obj.add(DATA, 0x100)
-    mem_obj.write(CODE, code)
     if mem is not None:
         mem_obj.w(DATA, 8, mem)
     emu = TABLES.Emu(mem_obj)
