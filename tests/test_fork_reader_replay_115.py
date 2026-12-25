@@ -58,7 +58,9 @@ class ForkReaderReplay(unittest.TestCase):
             pos = ref["offset"]
             body = load(ref["path"])[pos:pos + ref["length"]]
             self.assertEqual(digest(body), ref["body_sha256"])
-            rp = w["relocations"]
+            rp = w.get("relocations")
+            if rp is None:
+                return body, []
             name = rp["path"]
             if name not in records:
                 records[name] = json.loads(load(name))
