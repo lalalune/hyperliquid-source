@@ -95,10 +95,11 @@ def list_sum(header, nodes, per_element):
     _exact_dict(header, "header", {"first"})
     total = 0
     node = _ptr(_field(header, "first", "header"), "first")
-    steps = 0
+    seen = set()
     while node != HEADER:
-        if node is None or steps > len(nodes):
+        if node is None or node in seen:
             raise ValueError("list walk never reaches its header")
+        seen.add(node)
         # A link naming no stored node is a walk that never
         # reaches its header: refuse it like the null and
         # overlong walks instead of crashing raw with KeyError.
@@ -119,7 +120,6 @@ def list_sum(header, nodes, per_element):
         total = (total + _exact_qword(per_element(payload),
                                       "per-element result")) & MASK64
         node = next_node
-        steps += 1
     return total
 
 
