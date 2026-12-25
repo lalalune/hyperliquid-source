@@ -662,15 +662,24 @@ pub enum UnitNumber {
 /// the triggering byte unread. Fraction length must fit a signed i32.
 pub fn read_unit_number(input: &str, cursor: &mut usize, negative: bool) -> UnitNumber {
     use UnitNumber::*;
-    let mut value = match read_unit_magnitude(input, cursor) {
+    let value = match read_unit_magnitude(input, cursor) {
         UnitMagnitude::Short(n) => n,
         UnitMagnitude::Long(n) => return LongInteger(n),
         UnitMagnitude::Eof => return Eof,
         UnitMagnitude::InvalidFirstByte => return Invalid,
         UnitMagnitude::LeadingZero => return LeadingZero,
     };
-    let bytes = input.as_bytes();
-    let mut scale = 0i32;
+    number_suffix(input.as_bytes(), cursor, negative, value, 0)
+}
+
+fn number_suffix(
+    bytes: &[u8],
+    cursor: &mut usize,
+    negative: bool,
+    mut value: u64,
+    mut scale: i32,
+) -> UnitNumber {
+    use UnitNumber::*;
     let decimal = bytes.get(*cursor) == Some(&b'.');
     if decimal {
         *cursor += 1;
@@ -702,7 +711,7 @@ pub fn read_unit_number(input: &str, cursor: &mut usize, negative: bool) -> Unit
             scale,
         };
     }
-    if !decimal {
+    if !decimal && scale == 0 {
         if !negative {
             return Unsigned(value);
         }
@@ -713,14 +722,25 @@ pub fn read_unit_number(input: &str, cursor: &mut usize, negative: bool) -> Unit
     scale_number(value, scale, negative)
 }
 
-/// Like read_unit_number, also finishing exponent syntax. A long integer
-/// still stops at the first digit that did not fit in the significand.
+/// Finish the numeric diagnostic, including discarded integer digits
+/// and exponent syntax. Integer and fraction lengths must fit i32.
 pub fn read_unit_numeric_payload(input: &str, cursor: &mut usize, negative: bool) -> UnitNumber {
-    let parsed = read_unit_number(input, cursor, negative);
+    let bytes = input.as_bytes();
+    let parsed = match read_unit_number(input, cursor, negative) {
+        UnitNumber::LongInteger(prefix) => {
+            // The rejected digit still contributes one decimal place.
+            let start = *cursor;
+            while bytes.get(*cursor).is_some_and(u8::is_ascii_digit) {
+                *cursor += 1;
+            }
+            let places = i32::try_from(*cursor - start).expect("integer scale overflow");
+            number_suffix(bytes, cursor, negative, prefix, places)
+        }
+        other => other,
+    };
     let UnitNumber::Exponent { significand, scale } = parsed else {
         return parsed;
     };
-    let bytes = input.as_bytes();
     *cursor += 1;
     let decreasing = bytes.get(*cursor) == Some(&b'-');
     if matches!(bytes.get(*cursor), Some(b'+' | b'-')) {

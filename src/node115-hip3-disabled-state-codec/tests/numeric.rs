@@ -58,3 +58,32 @@ fn exponent_errors_and_tail_consumption() {
         );
     }
 }
+
+#[test]
+fn discarded_integer_places_survive_suffixes() {
+    use node115_hip3_disabled_state_codec::{read_unit_numeric_payload, UnitNumber as N};
+    for (s, expected, end) in [
+        ("18446744073709551616}", N::Float(0x43f0000000000000), 20),
+        (
+            "-200000000000000000099e-2!",
+            N::Float((-2e18f64).to_bits()),
+            25,
+        ),
+        (
+            "20000000000000000000.99E-1",
+            N::Float(2e18f64.to_bits()),
+            26,
+        ),
+        ("20000000000000000000.", N::Eof, 21),
+        ("20000000000000000000.e", N::Invalid, 21),
+        ("20000000000000000000e289", N::OutOfRange, 24),
+    ] {
+        let neg = s.starts_with('-');
+        let mut n = usize::from(neg);
+        assert_eq!(
+            (read_unit_numeric_payload(s, &mut n, neg), n),
+            (expected, end),
+            "{s}"
+        );
+    }
+}
