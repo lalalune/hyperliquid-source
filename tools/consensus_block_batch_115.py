@@ -853,6 +853,16 @@ class Machine:
                 raise Halt("callee-saved register changed")
         return self.regs[RAX]
 
+    def bit_index(self, row, width):
+        """Register bit index of BT/BTS/BTR/BTC, masked for a register operand.
+
+        With a memory operand it is a signed offset from the address; one
+        outside the addressed word is not modelled."""
+        index = self.get(row.b, width)
+        if row.a[0] == "m" and index >= 8 * width:
+            raise Halt("bit offset outside the memory operand at %#x" % row.va)
+        return index & (8 * width - 1)
+
     def step(self, row):
         op = row.op
         width = row.width
@@ -918,14 +928,14 @@ class Machine:
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
         elif op == "btsr":
-            bit = self.get(row.b, width) & (8 * width - 1)
+            bit = self.bit_index(row, width)
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
             self.put(row.a, width, value | 1 << bit)
         elif op == "btr":
-            self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
+            self.cf = bool(self.get(row.a, width) >> self.bit_index(row, width) & 1)
         elif op in ("btrc", "btc"):
-            bit = self.get(row.b, width) & (8 * width - 1)
+            bit = self.bit_index(row, width)
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
             self.put(row.a, width, value & ~(1 << bit) if op == "btrc" else value ^ 1 << bit)

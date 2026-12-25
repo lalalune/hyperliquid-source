@@ -81,5 +81,14 @@ class BtrBtcTests(unittest.TestCase):
             self.assertTrue(m.cf)
 
 
+    def test_register_index_outside_a_memory_word_refused(self):
+        # bt/bts/btr/btc [rax], rbx: rbx is a signed bit offset there, not masked.
+        for target in TARGETS:
+            for opcode in (0xA3, 0xAB, 0xB3, 0xBB):
+                for index in (64, (1 << 64) - 1):
+                    with self.assertRaises(target.Halt):
+                        self.step_bytes(target, bytes([0x48, 0x0F, opcode, 0x18]), rbx=index)
+
+
 if __name__ == "__main__":
     unittest.main()
