@@ -358,6 +358,46 @@ def test_invoker_null_slot():
           len(calls) == 1 and calls[0][3] is None)
 
 
+def test_zero_pointer_qwords():
+    for z in (0, 1 << 64):
+        check("Status(state=%r) is empty" % (z,), m.Status(0, 0, z).is_empty())
+        check("SharedPtr(obj=%r, control=%r) is null" % (z, z),
+              m.SharedPtr(z, z).is_null())
+        # 0x6078114: test %rbp,%rbp treats zero control qword as null
+        slot = m.SharedPtr("obj", z)
+        out = m.Status(5, 1, "old")
+        m.invoker(out, None, b"id", b"", [slot], lambda *a: None,
+                  selector_zero="unread")
+        check("invoker id fast path clears zero-control slot (%r)" % (z,),
+              slot.is_null() and out.is_empty())
+        # 0x6078109: zero slot pointer qword faults on id fast path
+        out2 = m.Status(9, 9, "x")
+        try:
+            m.invoker(out2, None, b"id", b"", [z], lambda *a: None)
+        except ValueError:
+            check("invoker id path refuses zero slot qword %r" % (z,), True)
+        else:
+            check("invoker id path refuses zero slot qword %r" % (z,), False)
+        # 0x6077bac: create_host_contract skips release on zero previous control
+        slot2 = m.SharedPtr("old", z)
+        out3 = m.Status(4, 0, "err")
+        arm = m.create_host_contract(out3, None, b"", slot2)
+        check("create_host_contract installs over zero control (%r)" % (z,),
+              arm == "default" and out3.is_empty()
+              and slot2.obj == "StatisticsImpl" and slot2.control is not None)
+    # bool False must not alias a null pointer qword
+    check("Status(state=False) is not empty", not m.Status(0, 0, False).is_empty())
+    check("SharedPtr(obj=False, control=False) is not null",
+          not m.SharedPtr(False, False).is_null())
+    try:
+        m.invoker(m.Status(), None, b"id", b"", [m.SharedPtr("o", False)],
+                  lambda *a: None)
+    except ValueError:
+        check("invoker refuses bool control", True)
+    else:
+        check("invoker refuses bool control", False)
+
+
 def main():
     test_builder_layout()
     test_builder_manager_call_noop()
@@ -371,6 +411,7 @@ def main():
     test_invoker_cold_release_0x5d35070()
     test_create_host_releases_previous_control()
     test_invoker_null_slot()
+    test_zero_pointer_qwords()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0
