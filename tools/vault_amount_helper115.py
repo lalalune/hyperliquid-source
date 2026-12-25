@@ -410,17 +410,15 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrlq", rm, ("i", value), 16)
-        if two in (0xA3, 0xB3, 0xBB):
+        if two in (0xA3, 0xB3):
             reg, rm = modrm()
-            return finish({0xA3: "bt", 0xB3: "btr", 0xBB: "btc"}[two],
-                          rm, ("r", reg), width)
+            return finish("bt" if two == 0xA3 else "btr", rm, ("r", reg), width)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 not in (4, 5, 6, 7):
+            if reg & 7 != 4:
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7],
-                          rm, ("i", value), width)
+            return finish("bt", rm, ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -521,6 +519,18 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38:
+            three = window[pos]
+            pos += 1
+            if three in (0xF0, 0xF1) and not rep and not repne:
+                # MOVBE (0F38 F0 load, F1 store) is memory-only.
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("movbe register operand at %#x" % va)
+                if three == 0xF0:
+                    return finish("movbe", ("r", reg), rm, width)
+                return finish("movbe", rm, ("r", reg), width)
+            raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -555,9 +565,6 @@ def decode(read, va):
         if two in (0xB0, 0xB1):
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
-        if two in (0xC0, 0xC1):
-            reg, rm = modrm()
-            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -846,35 +853,11 @@ class Machine:
             self.cf = bool(byte & mask)
             if op == "btr":
                 self.memory.write(addr, 1, byte & ~mask)
-        elif op in ("btsr", "btr", "btc"):
-            raw = self.get(row.b, width)
-            if row.a[0] == "m" and row.b[0] == "r":
-                # Register index into a memory destination is a signed
-                # bit offset from the base address, not masked.
-                bits = 8 * width
-                offset = raw - (1 << bits) if raw & SIGN[width] else raw
-                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
-                bit = offset & 7
-                byte = self.memory.read(addr, 1)
-                self.cf = bool(byte >> bit & 1)
-                if op == "btsr":
-                    byte |= 1 << bit
-                elif op == "btr":
-                    byte &= ~(1 << bit)
-                else:
-                    byte ^= 1 << bit
-                self.memory.write(addr, 1, byte)
-            else:
-                bit = raw & (8 * width - 1)
-                value = self.get(row.a, width)
-                self.cf = bool(value >> bit & 1)
-                if op == "btsr":
-                    value |= 1 << bit
-                elif op == "btr":
-                    value &= ~(1 << bit)
-                else:
-                    value ^= 1 << bit
-                self.put(row.a, width, value)
+        elif op == "btr":
+            bit = self.get(row.b, width) & (8 * width - 1)
+            value = self.get(row.a, width)
+            self.cf = bool(value >> bit & 1)
+            self.put(row.a, width, value & ~(1 << bit))
         elif op == "bt":
             # BT copies the selected bit to CF without modifying the
             # destination; the index is an immediate (0f ba /4) or a
@@ -898,6 +881,9 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
+        elif op == "movbe":
+            self.put(row.a, width,
+                     int.from_bytes(self.get(row.b, width).to_bytes(width, "little"), "big"))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
@@ -1009,12 +995,6 @@ class Machine:
                 self.put(row.a, width, self.get(row.b, width))
             else:
                 self.put(("r", RAX), width, current)
-        elif op == "xadd":
-            first, second = self.get(row.a, width), self.get(row.b, width)
-            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
-            # An aliased register keeps the sum. For memory, use its address before updating the register.
-            if row.a != row.b:
-                self.put(row.b, width, first)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)

@@ -520,6 +520,18 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38:
+            three = window[pos]
+            pos += 1
+            if three in (0xF0, 0xF1) and not rep and not repne:
+                # MOVBE (0F38 F0 load, F1 store) is memory-only.
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("movbe register operand at %#x" % va)
+                if three == 0xF0:
+                    return finish("movbe", ("r", reg), rm, width)
+                return finish("movbe", rm, ("r", reg), width)
+            raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -547,12 +559,6 @@ def decode(read, va):
             reg, rm = modrm()
             return finish("shld" if two == 0xA5 else "shrd",
                           rm, ("r", reg), width)
-        if two in (0xB0, 0xB1):
-            reg, rm = modrm()
-            return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
-        if two in (0xC0, 0xC1):
-            reg, rm = modrm()
-            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -865,6 +871,9 @@ class Machine:
             target = self.pop()
             self.regs[RSP] += row.target
             return target
+        elif op == "movbe":
+            self.put(row.a, width,
+                     int.from_bytes(self.get(row.b, width).to_bytes(width, "little"), "big"))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "movsx":
@@ -1018,20 +1027,6 @@ class Machine:
             self.zf = source == 0
             if source:
                 self.put(row.a, width, (source & -source).bit_length() - 1)
-        elif op == "cmpxchg":
-            current = self.get(row.a, width)
-            wanted = self.regs[RAX] & MASK[width]
-            self.add_sub(wanted, current, 0, width, True)
-            if wanted == current:
-                self.put(row.a, width, self.get(row.b, width))
-            else:
-                self.put(("r", RAX), width, current)
-        elif op == "xadd":
-            first, second = self.get(row.a, width), self.get(row.b, width)
-            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
-            # An aliased register keeps the sum. For memory, use its address before updating the register.
-            if row.a != row.b:
-                self.put(row.b, width, first)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
