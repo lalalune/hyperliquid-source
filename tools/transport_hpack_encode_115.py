@@ -318,16 +318,20 @@ def decode(read, va):
         return finish("mov", rm, ("r", reg), w)
     if byte == 0x8D:
         reg, rm = modrm()
+        if rm[0] == "r":
+            raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
     if byte == 0x90:
+        if rex & 1:
+            return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
     if byte == 0x98:
-        return finish("cdqe" if wide else "cwde")
+        return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0xA9:
-        value = immediate(4)
+        value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
     if byte == 0xA8:
         value = immediate(1)
@@ -370,6 +374,8 @@ def decode(read, va):
         return finish("int3")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("mov imm group reg field at %#x" % va)
         w = 1 if byte == 0xC6 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
@@ -425,6 +431,8 @@ def decode(read, va):
             return finish("cmppd", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
@@ -446,6 +454,8 @@ def decode(read, va):
             return finish("bt" if two == 0xA3 else "btr", rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
+            if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
@@ -987,6 +997,8 @@ class Machine:
             self.xmm[row.a[1]] ^= self.vector(row.b)
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
+        elif op == "cbw":
+            self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
             self.regs[RAX] = ((self.regs[RAX] & 0xFFFF) ^ 0x8000) - 0x8000 & MASK[4]
         elif op == "cdqe":
@@ -1005,9 +1017,9 @@ class Machine:
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "bsr":
             source = self.get(row.b, width)
-            if source == 0:
-                raise Halt("bsr of zero at %#x" % row.va)
-            self.put(row.a, width, source.bit_length() - 1)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
             source = self.get(row.b, width)
             count = 8 * width - source.bit_length() if source else 8 * width

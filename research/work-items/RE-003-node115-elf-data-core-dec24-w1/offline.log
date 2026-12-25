@@ -171,8 +171,38 @@ $ rebuild.py INDEX, one process per harness, 2026-12-24. Harnesses 0 1 2 4 5 6 7
 168 research/work-items/RE-002-node115-vendored-p16-indexmap-retain/harness (-): two equal builds, 228 objects, 2309 functions bound, 22 data ranges, 605 bytes
 169 research/work-items/RE-001-node115-l1map-rmp-visitors-evm/harness (-): two equal builds, 234 objects, 41769 functions bound, 245 data ranges, 8118 bytes
 170 research/work-items/RE-002-node115-render-children-fold/harness (-): two equal builds, 224 objects, 2096 functions bound, 22 data ranges, 614 bytes
+171 research/work-items/RE-002-i3920-p01-half-row-fold-plain (-): two equal builds, 222 objects, 2024 functions bound, 20 data ranges, 538 bytes
+172 research/work-items/RE-001-node115-foundation-tracker-load-paths/harness (-): two equal builds, 320 objects, 29732 functions bound, 52 data ranges, 1582 bytes
+173 research/work-items/RE-011-i3921-info-api-json-serializers-wave2-115 (-): two equal builds, 280 objects, 2261 functions bound, 70 data ranges, 1326 bytes
+174 research/work-items/RE-004-i3908-p02l-journal-writer/harness (-): two equal builds, 316 objects, 2564 functions bound, 22 data ranges, 648 bytes
+175 research/work-items/RE-005-node115-wave20-serde-core-census/harness (-): two equal builds, 223 objects, 30892 functions bound, 21 data ranges, 631 bytes
+176 research/work-items/RE-005-i3907-serialization-drops-and-decoders-wave2 (-): two equal builds, 210 objects, 1975 functions bound, 20 data ranges, 534 bytes
+177 research/work-items/RE-001-node115-foundation-remove-dir-if-dir (-): two equal builds, 227 objects, 2330 functions bound, 31 data ranges, 924 bytes
+178 research/work-items/RE-001-node115-lu-boxed-spawn/probe (-): two equal builds, 218 objects, 1979 functions bound, 23 data ranges, 689 bytes
+179 research/work-items/RE-002-node115-l1map-wrap-collect (-): two equal builds, 232 objects, 2163 functions bound, 22 data ranges, 936 bytes
+180 research/work-items/RE-006-i3915-orderbook-vecdeque-btree-wave6 (-): two equal builds, 250 objects, 2135 functions bound, 48 data ranges, 1039 bytes
+181 research/work-items/RE-001-i3906-foundation-core-logic-wave2/harness (-): two equal builds, 210 objects, 2061 functions bound, 26 data ranges, 701 bytes
+182 research/work-items/RE-001-node115-foundation-boxed-file-reader/probe (-): two equal builds, 322 objects, 27636 functions bound, 29 data ranges, 691 bytes
+183 research/work-items/RE-009-node115-orderbook-user-order-filter/probe (-): two equal builds, 227 objects, 2062 functions bound, 22 data ranges, 564 bytes
+184 research/work-items/RE-009-node115-abci-checkpoint-fields/probe (-): two equal builds, 345 objects, 3042 functions bound, 93 data ranges, 1167 bytes
+185 research/work-items/RE-001-i3917-bridge-request-dispatcher/probe (-): two equal builds, 221 objects, 1944 functions bound, 25 data ranges, 791 bytes
+186 research/work-items/RE-004-node115-address-ntl-totals/harness (-): two equal builds, 239 objects, 2133 functions bound, 19 data ranges, 527 bytes
+187 research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3 (-): two equal builds, 223 objects, 1979 functions bound, 21 data ranges, 532 bytes
+188 research/work-items/RE-001-i3925-p01-deposit-shares-narrow2/harness (-): two equal builds, 213 objects, 2606 functions bound, 21 data ranges, 611 bytes
+189 research/work-items/RE-001-bridge-vote-finish-53758a0/harness (-): two equal builds, 215 objects, 2434 functions bound, 23 data ranges, 729 bytes
+190 research/work-items/RE-011-i3922-permit-wait/harness (-): two equal builds, 265 objects, 3098 functions bound, 22 data ranges, 740 bytes
+191 research/work-items/RE-002-node115-l1map-row208-collect (-): two equal builds, 232 objects, 2140 functions bound, 21 data ranges, 565 bytes
+192 research/work-items/RE-010-node115-nonce-admit-wrapper-identity/probe (-): two equal builds, 35 objects, 712 functions bound, 6 data ranges, 96 bytes
+193 research/work-items/RE-001-node115-exchange-l1map-retain-reset/probe (-): two equal builds, 54 objects, 2082 functions bound, 33 data ranges, 565 bytes
+194 research/work-items/RE-001-node115-l1map-json-readers/harness (-): two equal builds, 283 objects, 3786 functions bound, 30 data ranges, 863 bytes
+195 research/work-items/RE-001-i3917-bridge2-rmp-state-serialize/harness (-): two equal builds, 228 objects, 2764 functions bound, 37 data ranges, 687 bytes
+196 research/work-items/RE-004-fees-referrer-stage/harness (-): two equal builds, 227 objects, 2112 functions bound, 29 data ranges, 896 bytes
+197 research/work-items/RE-010-i3919-approve-agent/probe (-): two equal builds, 246 objects, 2091 functions bound, 48 data ranges, 983 bytes
+198 research/work-items/RE-004-i3908-p02n-history-window/harness (-): two equal builds, 305 objects, 2115 functions bound, 22 data ranges, 609 bytes
+199 research/work-items/RE-001-i3925-vaults-deposit-core-narrow/harness (-): two equal builds, 225 objects, 2089 functions bound, 31 data ranges, 649 bytes
+200 research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/harness (-): two equal builds, 246 objects, 29220 functions bound, 107 data ranges, 1911 bytes
 $ verify.py --self-test --built
-8488 records, 504739 bytes, 8312 windows equal to node #115; 0 owners changed since registration
+8723 records, 509912 bytes, 8546 windows equal to node #115; 0 owners changed since registration
 control ok: jump: intact record accepted
 control ok: jump: every byte, one bit
 control ok: jump: address moved by one
@@ -374,3 +404,33 @@ harness 167: 7 records reproduced
 harness 168: 3 records reproduced
 harness 169: 3 records reproduced
 harness 170: 4 records reproduced
+harness 171: 2 records reproduced
+harness 172: 16 records reproduced
+harness 173: 48 records reproduced
+harness 174: 4 records reproduced
+harness 175: 3 records reproduced
+harness 176: 0 records reproduced
+harness 177: 3 records reproduced
+harness 178: 5 records reproduced
+harness 179: 4 records reproduced
+harness 180: 4 records reproduced
+harness 181: 8 records reproduced
+harness 182: 6 records reproduced
+harness 183: 4 records reproduced
+harness 184: 26 records reproduced
+harness 185: 7 records reproduced
+harness 186: 0 records reproduced
+harness 187: 3 records reproduced
+harness 188: 3 records reproduced
+harness 189: 4 records reproduced
+harness 190: 4 records reproduced
+harness 191: 3 records reproduced
+harness 192: 6 records reproduced
+harness 193: 5 records reproduced
+harness 194: 2 records reproduced
+harness 195: 15 records reproduced
+harness 196: 8 records reproduced
+harness 197: 4 records reproduced
+harness 198: 3 records reproduced
+harness 199: 12 records reproduced
+harness 200: 23 records reproduced

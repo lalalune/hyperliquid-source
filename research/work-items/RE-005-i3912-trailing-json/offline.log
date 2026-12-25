@@ -1,0 +1,87 @@
+$ export CARGO_TARGET_DIR="$PWD/work/trailing-a/deps"
+$ bash research/work-items/RE-005-i3912-trailing-json/build.sh work/trailing-b
+RE-005-i3912-trailing-json
+artifacts/node/115/hl-node: OK
+  LLVM version 22.1.2-rust-1.95.0-stable
+  LLVM version 22.1.2-rust-1.95.0-stable
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+0a56f6b2a0cc02a59e56894b4a5e0ac1c240301cc1ba1b67d0059833a5313c80  research/work-items/RE-005-i3912-trailing-json/driver.rs
+ec967a3ceaacc08de267acaf9f04bdf5768afd1e2faab403a8c1f839e3beb2a4  research/work-items/RE-005-i3912-trailing-json/link.sh
+18aebbc3668279f08cb144c74d91c07803f9cc382889a99325f05050fe7df57e  research/work-items/RE-005-i3912-pretty-trailing-stop/profile.py
+1265e229c712b3fb5c0fe259c30858b04b6eb12ef89edc9cb794175a3c010840  research/work-items/RE-005-i3912-pretty-trailing-stop/../RE-005-i3912-pretty-force-epoch/profile.py
+work/trailing-b/json/src/ser.rs: OK
+b2c018bf9d8adad16698be647558013296e9b78fe0a0b2c9fdf853e2dcda17f4  work/trailing-b/serde/src/private/ser.rs
+f9a8908d0f449fe70ac2c3b773b8531b0744ca054e558cc3f9c1dac5e5fa5d14  work/trailing-b/json/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/trailing-b/json/src/error.rs
+tagged_arm_rmp.tagged_arm_rmp.5840797e3620cbc-cgu.0.rcgu.thin-lto-after-pm.bc
+tagged_arm_rmp.tagged_arm_rmp.5840797e3620cbc-cgu.1.rcgu.thin-lto-after-pm.bc
+0000000000407888 0000000000002687 t <tagged_arm_rmp::TrailingStopOrderAction as serde_core::ser::Serialize>::serialize
+0000000000407888 0000000000002667 t <tagged_arm_rmp::TrailingStopOrderAction as serde_core::ser::Serialize>::serialize
+
+running 2 tests
+test payload_layout ... ok
+test tagged_wire ... synthetic writer cases 11160
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+$ bash research/work-items/RE-005-i3912-trailing-json/build.sh work/trailing-c
+RE-005-i3912-trailing-json
+artifacts/node/115/hl-node: OK
+  LLVM version 22.1.2-rust-1.95.0-stable
+  LLVM version 22.1.2-rust-1.95.0-stable
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+0a56f6b2a0cc02a59e56894b4a5e0ac1c240301cc1ba1b67d0059833a5313c80  research/work-items/RE-005-i3912-trailing-json/driver.rs
+ec967a3ceaacc08de267acaf9f04bdf5768afd1e2faab403a8c1f839e3beb2a4  research/work-items/RE-005-i3912-trailing-json/link.sh
+18aebbc3668279f08cb144c74d91c07803f9cc382889a99325f05050fe7df57e  research/work-items/RE-005-i3912-pretty-trailing-stop/profile.py
+1265e229c712b3fb5c0fe259c30858b04b6eb12ef89edc9cb794175a3c010840  research/work-items/RE-005-i3912-pretty-trailing-stop/../RE-005-i3912-pretty-force-epoch/profile.py
+work/trailing-c/json/src/ser.rs: OK
+b2c018bf9d8adad16698be647558013296e9b78fe0a0b2c9fdf853e2dcda17f4  work/trailing-c/serde/src/private/ser.rs
+f9a8908d0f449fe70ac2c3b773b8531b0744ca054e558cc3f9c1dac5e5fa5d14  work/trailing-c/json/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/trailing-c/json/src/error.rs
+tagged_arm_rmp.tagged_arm_rmp.5840797e3620cbc-cgu.0.rcgu.thin-lto-after-pm.bc
+tagged_arm_rmp.tagged_arm_rmp.5840797e3620cbc-cgu.1.rcgu.thin-lto-after-pm.bc
+0000000000407888 0000000000002687 t <tagged_arm_rmp::TrailingStopOrderAction as serde_core::ser::Serialize>::serialize
+0000000000407888 0000000000002667 t <tagged_arm_rmp::TrailingStopOrderAction as serde_core::ser::Serialize>::serialize
+
+running 2 tests
+test payload_layout ... ok
+test tagged_wire ... synthetic writer cases 11160
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit 0
+$ python3 -B research/work-items/RE-005-i3912-trailing-json/compare.py --builds work/trailing-b work/trailing-c --candidate
+RE-005-i3912-trailing-json node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two rebuilt body sets and full reports identical
+Registered control 1534/2667 raw, 25 shifted fields. Pre-pass control 2687
+Object 8af9c0e2e0a070d2a5b43db021721109b44210d945c709fcd22d48f01a28b9b6 2432/2667 raw, 2423/2423 fixed
+Target 04816dcb5b110b69011e539ff5feafe272836f72eac25a1b334ced73a0554b50 2667/2667 after placement, zero masks
+634 instructions, 83 branches, 61 ELF fields, 25 distinct destinations, CIE/CFI agree
+helper SerializeStruct$GT$3end 0x4719120 323 vs 330 extent differs
+helper digits 0x46ef430 352 vs 321 extent differs
+helper do_reserve_and_handle 0x43bd910 127 vs 142 extent differs
+helper format_escaped_str_contents 0x46708b0 552 vs 552 [31, 32, 33, 34, 35, 36, 37, 38, 39, 72, 74, 75, 77]
+helper panic 0x1680e60 18 vs 18 []
+helper panic_const_add_overflow 0x1681da0 25 vs 25 []
+helper panic_const_sub_overflow 0x1681e40 25 vs 25 []
+helper serialize_key 0x4713ba0 494 vs 520 extent differs
+helper serialize_struct 0x471ba50 781 vs 784 extent differs
+helper syntax 0x5c54800 121 vs 121 []
+helper variant 0x4598b80 936 vs 977 extent differs
+Rejected 2423 fixed-byte flips, 244 displacement flips, 61 destination shifts, 61 omitted fields, 3 wrong extents
+$ python3 -B tests/test_action_wire_trailing_json_115.py -v
+test_compiler_bytes_and_placement (__main__.TrailingJson.test_compiler_bytes_and_placement) ... ok
+test_controls (__main__.TrailingJson.test_controls) ... ok
+test_digest_frame_and_caller (__main__.TrailingJson.test_digest_frame_and_caller) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.853s
+
+OK

@@ -1,0 +1,13 @@
+[package]
+name = "home"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+base = { path = "../base" }
+critical = { path = "../critical" }
+net_utils = { path = "../net_utils" }
+parking_lot = "=0.12.3"
+chrono = { version = "=0.4.38", default-features = false, features = ["now"] }

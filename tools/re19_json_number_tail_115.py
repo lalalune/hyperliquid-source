@@ -315,8 +315,12 @@ def decode(read, va):
         return finish("mov", rm, ("r", reg), w)
     if byte == 0x8D:
         reg, rm = modrm()
+        if rm[0] == "r":
+            raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
     if byte == 0x90:
+        if rex & 1:
+            return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
     if byte == 0x6A:
         value = immediate(1)
@@ -367,6 +371,8 @@ def decode(read, va):
         return finish("int3")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("mov imm group reg field at %#x" % va)
         w = 1 if byte == 0xC6 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
@@ -867,12 +873,30 @@ class Machine:
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
         elif op == "btsr":
-            bit = self.get(row.b, width) & (8 * width - 1)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value | 1 << bit)
+            raw = self.get(row.b, width)
+            if row.a[0] == "m":
+                bits = 8 * width
+                offset = raw - (1 << bits) if raw & SIGN[width] else raw
+                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
+                bit = offset & 7
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> bit & 1)
+                self.memory.write(addr, 1, byte | 1 << bit)
+            else:
+                bit = raw & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                self.put(row.a, width, value | 1 << bit)
         elif op == "btr":
-            self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
+            raw = self.get(row.b, width)
+            if row.a[0] == "m":
+                bits = 8 * width
+                offset = raw - (1 << bits) if raw & SIGN[width] else raw
+                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
+                bit = offset & 7
+                self.cf = bool(self.memory.read(addr, 1) >> bit & 1)
+            else:
+                self.cf = bool(self.get(row.a, width) >> (raw & (8 * width - 1)) & 1)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)

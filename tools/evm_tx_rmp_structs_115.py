@@ -411,7 +411,7 @@ class Machine:
 
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
-        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
+        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
@@ -536,7 +536,13 @@ class Machine:
             self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
             return self.pop()
-        elif op == 0x90 or op == 0x0f1f or (op == 0x0f1e and f["rep"]):
+        elif op == 0x90:
+            if f["rex"] & 1:
+                a = self.reg(0, size, f)
+                b = self.reg(8, size, f)
+                self.set_reg(0, size, b, f)
+                self.set_reg(8, size, a, f)
+        elif op == 0x0f1f or (op == 0x0f1e and f["rep"]):
             pass
         elif op in (0x01, 0x09, 0x21, 0x29, 0x31, 0x39, 0x85, 0x89):
             a, b = self.get(f["rm"], size, f, va), self.reg(f["reg"], size, f)
@@ -663,6 +669,8 @@ class Machine:
                     if count == 1:  # OF is undefined for count > 1 (flags_logic left None)
                         self.of = (bool(res >> (size - 1)) != self.cf if kind == 4
                                    else bool(a >> (size - 1)) if kind == 5 else False)
+                    else:
+                        self.of = None
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
@@ -843,6 +851,17 @@ class Machine:
                 fail(f"unsupported d3 form at {va:#x}")
             if count:
                 self.flags_logic(res, size)
+                if kind == 4:
+                    self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                elif kind == 5:
+                    self.cf = bool(a >> (count - 1) & 1) if count <= size else False
+                else:
+                    self.cf = bool(a >> (count - 1) & 1) if count < size else bool(a >> (size - 1))
+                self.of = (
+                    (bool(res >> (size - 1)) != self.cf if kind == 4
+                     else bool(a >> (size - 1)) if kind == 5 else False)
+                    if count == 1 else None
+                )
             self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)
@@ -905,6 +924,8 @@ class Machine:
             res = ((a << count) | (b >> (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.cf = bool((a >> (64 - count)) & 1)
+                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op in (0x0fa4, 0x0fac, 0x0fad):  # shld imm / shrd imm / shrd cl
             if size != 64:
@@ -917,6 +938,8 @@ class Machine:
                 res = ((a >> count) | (b << (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
+                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op == 0x0fbd:  # bsr: a zero source sets ZF and leaves the destination unchanged
             if f["rep"]:

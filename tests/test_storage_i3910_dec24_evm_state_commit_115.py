@@ -22,7 +22,11 @@ class StorageEvmStateCommitTests(unittest.TestCase):
         windows = json.loads(SHARD.read_text())["windows"]
         self.assertEqual([(w["start"], w["end"]) for w in windows], EXTENTS)
         for window, record in zip(windows, rec["records"]):
-            self.assertEqual(window["source"]["body_sha256"], record["source_body_sha256"])
+            self.assertEqual(window["target_body_sha256"], record["target_body_sha256"])
+            orig = window
+            while orig["source"]["body_sha256"] != record["source_body_sha256"] and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["source"]["body_sha256"], record["source_body_sha256"])
 
     @unittest.skipUnless(TARGET.exists(), "target binary not present")
     def test_self_test(self):

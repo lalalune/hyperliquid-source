@@ -70,3 +70,67 @@ $ python3 tools/byte_window_overlaps.py
 Raw-equal of the same records with the compiled bodies:
 strict compiled raw-equal on the same records 606694 filled 637662 raw windows compiled 27
 differing compiled raw-equal on the same records 948609 filled 985774 raw windows compiled 0
+
+Reviewed moves that reruns had undone (rule recorded-move), base origin/main f64066e846:
+$ python3 search.py --place strict
+strict {'dependency': 848, 'inherited': 391, 'callers': 190, 'own-type': 4, 'vtable': 17, 'own-name': 13, 'recorded-move': 3, 'owner-audit': 3}
+0x5b691e0 foundation vendored-crates | without it: evm/- by callers
+0x2abfc90 node-runtime rust-core | without it: node-runtime/- by callers
+0x2ca3ab0 node-runtime rust-core | without it: node-runtime/- by callers
+$ python3 search.py --place differing
+differing {'inherited': 633, 'dependency': 733, 'own-type': 11, 'callers': 295, 'recorded-move': 11, 'vtable': 4, 'own-name': 30, 'reviewed': 9, 'enum-names': 24}
+0x277eab0 action-wire - | without it: action-dispatch/- by callers
+0x26a4e10 foundation - | without it: evm/- by inherited
+0x50dd6e0 foundation - | without it: evm/- by inherited
+0x50df110 foundation - | without it: evm/- by inherited
+0x4210800 evm - | without it: abci/- by inherited
+0x44fc880 foundation vendored-crates | without it: evm/- by callers
+0x154f790 foundation - | without it: transport/- by inherited
+0x43cb780 foundation vendored-crates | without it: abci/- by inherited
+0x43cc2d0 foundation vendored-crates | without it: evm/- by callers
+0x43cc970 foundation vendored-crates | without it: abci/- by inherited
+0x44fa5c0 foundation vendored-crates | without it: evm/- by callers
+The checks of these records, without the unrelated record 0x1768680, and two controls (wrong owner, no recorded move):
+strict records 59 replaced 0 bytes 26760 raw-equal bytes 26010 controls rejected 171
+strict ((59, 171), 3)
+strict wrong owner rejected 0x5b691e0
+strict no recorded move rejected 0x5b691e0
+differing records 25 replaced 0 bytes 17936 raw-equal bytes 17221 controls rejected 63
+differing ((25, 63), 11)
+differing wrong owner rejected 0x277eab0
+differing no recorded move rejected 0x277eab0
+--check strict as a whole stops at 0x1768680, as it does on the base: RE-009-i3910-storage-relocations-wave5 re-sourced that
+window with a body that is not equal to the target in every byte.
+
+Copies that another packet refreshed in place with open fields, base origin/main 1bcb6dba76:
+$ python3 search.py --check strict
+strict records 1469 replaced 0 bytes 694567 raw-equal bytes 669221 controls rejected 3819
+$ python3 search.py --check differing
+differing records 1750 replaced 0 bytes 1065625 raw-equal bytes 1013337 controls rejected 4444
+Dry run of the rerun step on a copy of the records: the old fill() puts 9 of them back to the compiled body (8 strict,
+1 differing; 0x1768680 from 1004 to 939 equal bytes), although the archived rows name the filled ones. The new one
+changes none.
+Rows of the differing shard that 1d2b848e30 had put back to an older state, taken from their records again (equal to
+de3c047b3a):
+0x23cb230 label
+0x4d74af0 label
+0x55883a0 action-dispatch -> dex-registry, label
+0x5588670 action-dispatch -> dex-registry, label
+
+Refreshed copies when the search, an owner move or a rebuild changes, base origin/main 83081e2ec9:
+$ python3 search.py --check strict
+strict records 1469 replaced 0 bytes 694567 raw-equal bytes 669221 controls rejected 3819
+strict refreshed in place 50 | compiled body no longer in the tree, of these and the replaced 0
+$ python3 search.py --check differing
+differing records 1750 replaced 0 bytes 1065625 raw-equal bytes 1013337 controls rejected 4444
+differing refreshed in place 9 | compiled body no longer in the tree, of these and the replaced 0
+Replays in a clone, script of cbac23ee69 -> this one:
+0x5860570 listed in the other group by the search, --register of both groups: its raw-equal window dropped for a plain
+  copy node115-dcopy-5860570 -> window and record unchanged
+a recorded move of 0x5860570, --place strict: label and owner of the other packet's window overwritten -> unchanged
+RE-002-node115-tokio-alloy-trie-bufmut/linked.bin moved by 16 bytes with its registry rows, --search, --register strict,
+  --check strict: AssertionError 0x43bdc90 -> passes, 3 compiled bodies no longer in the tree
+
+A copy that changed group: records of 0x3d839f0 and 0x452c850 from d92c6f0bb1^ put back into differing.json as replaced:
+$ python3 search.py --fill differing        (before: 1752 windows, node115-dcopy-3d839f0 and -452c850 overlap their strict windows)
+1750 windows; tools/byte_window_overlaps.py: none

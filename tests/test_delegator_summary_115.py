@@ -9,7 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-008-i3928-delegator-summary-115"
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tests"))
 import byte_progress  # noqa: E402
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 class DelegatorSummary(unittest.TestCase):
@@ -27,7 +29,9 @@ class DelegatorSummary(unittest.TestCase):
             self.assertTrue(r["comparison"]["relocation_qualified"])
 
     def test_registry_rows(self):
-        rows = {w["start"]: w for w in byte_progress.load_registry(ROOT)["windows"]
+        registry = byte_progress.load_registry(ROOT)
+        chains = ReplacedRows(ROOT, registry)
+        rows = {w["start"]: w for w in registry["windows"]
                 if w["id"].startswith("node115-i3928-delegator-summary-")}
         recs = json.loads((PACKET / "records.json").read_text())["records"]
         self.assertEqual(sorted(rows), sorted(r["start"] for r in recs))
@@ -35,7 +39,7 @@ class DelegatorSummary(unittest.TestCase):
         for r in recs:
             w = rows[r["start"]]
             self.assertEqual((w["end"], w["component"]), (r["end"], owners[r["start"]]))
-            self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+            chains.pinned(w, lambda row: row["source"]["body_sha256"] == r["source_body_sha256"])
 
     def test_manifest(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():

@@ -11,13 +11,13 @@
 
 ## Question
 
-The function inventory (RE-008-i3928-staking-function-inventory-115, 709 counted rows since its 2026-12-24 rerun) fixes the staking
-denominator. Identity needs the unwind data of those functions too. How many of the 709 have an .eh_frame
+The function inventory (RE-008-i3928-staking-function-inventory-115, 731 counted rows since its 2026-12-25 rerun) fixes the staking
+denominator. Identity needs the unwind data of those functions too. How many of the 731 have an .eh_frame
 record (FDE, CIE, personality) and exception table equal to a compiled function, and what is open?
 
 ## Method
 
-1. Join the 709 counted rows (sets A, B, C, M, P, T) with the bulk ledger
+1. Join the 731 counted rows (sets A, B, C, M, P, T) with the bulk ledger
    RE-002-node115-unwind-comparison/results.tsv and its open.tsv, and with the supplement
    RE-002-i11364-build-variants/results.tsv.
 2. For rows those files lack or leave open, collect the packets that registered them
@@ -42,18 +42,18 @@ record (FDE, CIE, personality) and exception table equal to a compiled function,
    record has the same compared fields as its source and the source record is equal. No row needed this rule:
    the three open copies bound directly to compiled functions in the eleventh pass.
 
-## Result (709 counted rows, eleventh pass 2026-12-25)
+## Result (731 counted rows, thirteenth pass 2026-12-25)
 
 | Source | Result | Rows |
 | --- | --- | ---: |
-| bulk ledger | equal | 381 |
+| bulk ledger | equal | 391 |
 | bulk ledger | padding (end-of-object DW_CFA_nop only) | 4 |
 | build-variants supplement | equal | 31 |
-| **this packet** | **equal** | **262** |
-| this packet | padding | 27 |
-| not a compared window over one complete FDE | - | 4 |
+| **this packet** | **equal** | **273** |
+| this packet | padding | 29 |
+| not a compared window over one complete FDE | - | 3 |
 
-674 of 709 rows (1,059,366 of 1,106,714 code bytes) have an equal unwind record; 31 more (26,441 B) differ only
+695 of 731 rows (1,079,638 of 1,121,965 code bytes) have an equal unwind record; 33 more (27,356 B) differ only
 by end-of-object padding; no row differs otherwise. One row needed a build variant: 0x3c35fe0 (expire,
 RE-008-node115-staking-identity-batch-21) has equal code but its first call-site range starts at +434 in #115
 and at +466 in the probe build, because the probe stub for its callee 0x3689390 (Tracker::take, called at +453)
@@ -62,7 +62,7 @@ runs; the code still compares 2893/2893 and the record is then equal (inference:
 Each this-packet equal row stores the compiled record digest, which equals the node record digest (results.tsv
 columns node_record, compiled_record, harness, symbol).
 
-Open (observation; 4 rows, 20,907 code bytes): 0x3c3c260, 0x3c3d480, 0x4224b30 and 0x422abf0. No registered window
+Open (observation; 3 rows, 14,971 code bytes): 0x3c3c260, 0x3c3d480 and 0x4224b30. No registered window
 covers them, so no compiled function has the same code and there is no record to compare. Each closes when its code
 is matched over the complete FDE and the building packet is added to capture/builds.json.
 
@@ -113,10 +113,27 @@ added to capture/builds.json and one corrected); all other rows keep their commi
   report takes a binding from the current ledger first.
 Headline: 635 of 709 -> 674 of 709.
 
+Twelfth pass (2026-12-25): 0x422abf0 has a registered window now (RE-008-node115-staking-reward-distribution-identity)
+and its record is equal. capture.py ran that packet only, with this checkout as WORKTREE because its verify.py
+builds in a temporary folder. The ledger reads its windows from research/catalogue/byte-coverage.json, so
+make catalogue must run after a window is registered and before capture.py. No other row changed.
+Headline: 674 of 709 -> 675 of 709.
+
+Thirteenth pass (2026-12-25): the inventory reran to 731 counted rows (5b26cdeaec): 23 rows joined and 0x3689390
+(padding) left. Of the 23, 10 are equal in the bulk ledger, 10 are equal and 3 are padding (0x36c8780, 0x3be6f50,
+0x55f4020) in seven builds that ran for this pass; six of them are new in capture/builds.json. Five of the equal
+rows are exact copies (0x4152580, 0x4161ca0, 0x4161f60, 0x416bc40, 0x416d5b0); they bind directly to compiled
+functions. No earlier verdict changed. Headline: 675 of 709 -> 695 of 731.
+
+Fourteenth pass (2026-12-25, #3929): the inventory reran to 734 counted rows. `0x241d410`, `0x36c8a10` and `0x4159450` joined, and
+`0x3c3c260`, `0x4224b30` and `0x422abf0` are registered now. No earlier verdict changed: 695 of 734 rows are equal and 33 differ only in
+padding. Five rows are complete compared windows whose compiled object is not bound here yet (`0x241d410`, `0x36c8a10`, `0x3c3c260`,
+`0x4159450`, `0x4224b30`); nothing was compiled for this pass. The counts in the sections above are from the thirteenth pass.
+
 ## Reproduce
 
     p=research/work-items/RE-002-i11364-staking-unwind-115
-    python3 $p/run.py --check            (no compiler: rows, node digests, bulk verdicts, 524 mutated-record controls)
+    python3 $p/run.py --check            (no compiler: rows, node digests, bulk verdicts, 546 mutated-record controls)
     python3 $p/run.py --plan             (crates and probes it builds)
     python3 $p/run.py --build
     git worktree add --detach "$TMPDIR/wt" HEAD && (cd "$TMPDIR/wt" && make fde-index) && python3 $p/capture/capture.py "$TMPDIR/wt"

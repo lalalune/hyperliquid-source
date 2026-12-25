@@ -1,0 +1,70 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x38daf80",
+   "end": "0x38db206",
+   "label": "token_holder_row::scans::holders::{closure#1} [probe names]",
+   "symbol": "^_RNCNvNtCs[0-9A-Za-z]+_16token_holder_row5scans7holderss_0B5_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "bytes": 646,
+   "raw_equal": 631,
+   "fields": [
+    {
+     "offset": 54,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp",
+     "target": "memcmp",
+     "slot": "0x64dfb50"
+    },
+    {
+     "offset": 285,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6ledger7Staking13delegated_wei17hac510c734ba37e29E",
+     "target": "0x4221a90",
+     "slot": "0x64e7980"
+    },
+    {
+     "offset": 457,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTyNtCsjGeIFA4HwIv_6ledger7BalanceEE16binary_search_byNCNvMs_B1a_INtB1a_5L1MapyB18_E3get0ECsbobzOnARyAS_16token_holder_row",
+     "target": "0x45584b0"
+    },
+    {
+     "offset": 572,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI13_0",
+     "target": "0x453b70",
+     "data": "ffffffff000000000000000000000000"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f038602036d020e38410e30420e28420e20420e18420e10410e08",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "ee4da8bdb765c7d0d9c2294c899039c813cd390af1dca5f14b1a429dcc4acbce",
+   "body_sha256": "0b271a177c0d9f48e65b7b31d1e9e1315022fb6a5ecd2a9b90572c66e5f21de4",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTyNtCsjGeIFA4HwIv_6ledger7BalanceEE16binary_search_byNCNvMs_B1a_INtB1a_5L1MapyB18_E3get0ECsbobzOnARyAS_16token_holder_row",
+   "target": "0x45584b0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN6ledger7Staking13delegated_wei17hac510c734ba37e29E",
+   "target": "0x4221a90",
+   "basis": "different body: 88 bytes built, 523 in the node"
+  },
+  {
+   "symbol": "memcmp",
+   "target": "memcmp",
+   "basis": "import"
+  }
+ ]
+}

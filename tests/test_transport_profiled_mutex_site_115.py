@@ -8,6 +8,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-012-node115-profiled-mutex-site-constructors'
+sys.path.insert(0, str(ROOT / 'tests'))
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 class ProfiledMutexSiteConstructors(unittest.TestCase):
@@ -24,8 +26,10 @@ class ProfiledMutexSiteConstructors(unittest.TestCase):
         for path, expected in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / path).read_bytes()).hexdigest(), expected, path)
         shard = json.loads((ROOT / 'research/byte-windows/fp-transport.json').read_text())['windows']
-        rows = sorted((w['start'], w['end'], w['component']) for w in shard
-                      if w['source']['path'].startswith('research/work-items/RE-012-node115-profiled-mutex-site-constructors/'))
+        chain = ReplacedRows(ROOT, json.loads((ROOT / 'research/byte-windows.json').read_text()))
+        ours = lambda w: w['source']['path'].startswith('research/work-items/RE-012-node115-profiled-mutex-site-constructors/')
+        pinned = [chain.pinned(w, ours) for w in shard if any(map(ours, chain.chain(w, ())))]
+        rows = sorted((w['start'], w['end'], w['component']) for w in pinned)
         self.assertEqual(rows, [(0x5ab1ce0, 0x5ab20c6, 'transport'), (0x5ab20d0, 0x5ab24f6, 'transport')])
 
 

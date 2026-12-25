@@ -7,6 +7,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import ReplacedRows  # noqa: E402
 PKT = ROOT / "research/work-items/RE-001-node115-p06-multisig-hash-bytes"
 SHARD = ROOT / "research/byte-windows/p06-multisig-hash-bytes.json"
 
@@ -26,7 +28,9 @@ class TestP06MultiSigHashBytes(unittest.TestCase):
         self.assertNotIn("registry+", (PKT / "Cargo.lock").read_text(encoding="utf-8"))
         shard = json.loads(SHARD.read_text(encoding="utf-8"))
         self.assertEqual([(w["start"], w["end"], w["component"]) for w in shard["windows"]], [(0x3D37E80, 0x3D3852D, "action-wire")])
-        self.assertTrue(shard["windows"][0]["label"].startswith("unmatched same-extent candidate: "))
+        *_, first = ReplacedRows(ROOT, {"evidence_sha256": {}}).chain(shard["windows"][0])
+        self.assertEqual(first["evidence"], PKT.relative_to(ROOT).as_posix() + "/records.json")
+        self.assertTrue(first["label"].startswith("unmatched same-extent candidate: "))
         self.assertNotIn("dependency", shard["windows"][0])
 
 

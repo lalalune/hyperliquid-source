@@ -298,8 +298,12 @@ def decode(read, va):
         return finish("mov", rm, ("r", reg), w)
     if byte == 0x8D:
         reg, rm = modrm()
+        if rm[0] == "r":
+            raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
     if byte == 0x90:
+        if rex & 1:
+            return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
     if byte == 0x6A:
         value = immediate(1)
@@ -350,6 +354,8 @@ def decode(read, va):
         return finish("int3")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("mov imm group reg field at %#x" % va)
         w = 1 if byte == 0xC6 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
@@ -1012,6 +1018,9 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+            elif width == 4 and row.a[0] == "r":
+                # A 32-bit register destination is zero-extended even when the masked count is 0.
+                self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:

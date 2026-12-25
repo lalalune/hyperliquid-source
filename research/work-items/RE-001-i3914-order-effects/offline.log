@@ -1,0 +1,9 @@
+$ CARGO_HOME=<empty> python3 -B research/work-items/RE-001-i3914-order-effects/check.py --rebuild work/oe2   # work/oe3 gave the same output
+0x3d84b60 function, compiled 1045 B, target 1045 B: equal outside fields 0x3d97650 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsqlTZiLxNVB_13order_effects7effects6EffectEBK_
+0x7bda00 constant, 32 B: equal outside pointers 0x3d84b60 .rodata._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsqlTZiLxNVB_13order_effects7effects6EffectEBK_+0x0
+0x3d84600 function, compiled 185 B, target 185 B: DIFFERS 0x3d84b60 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsqlTZiLxNVB_13order_effects7effects4FillEBK_.llvm.3525987013375490125
+0x3d8fc80 function, compiled 297 B, target 297 B: equal outside fields 0x3d84b60 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsqlTZiLxNVB_13order_effects7effects9OpenOrderEBK_.llvm.352598701337549
+0x3d94d60 function, compiled 213 B, target 213 B: equal outside fields 0x3d84b60 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsqlTZiLxNVB_13order_effects7effects8QuestionEBK_.llvm.3525987013375490
+0x3904b80 function, compiled 938 B, target 938 B: DIFFERS 0x3d84b60 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtNtBb_3vec3VecyEE10dying_nextCsqlTZiLxNV
+0x3d97650 572 B raw-equal 552 relocated 20 fields 5 all destinations resolved
+0x3d84b60 1045 B raw-equal 979 relocated 72 fields 18 all destinations resolved

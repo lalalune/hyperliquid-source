@@ -417,12 +417,19 @@ where
         } else {
             raw_name
         };
-        if flags_for(sub).contains(&name) {
+        if flags_for(sub).contains(&name)
+            // INFERRED #115 RE-012-peer-ingress. Local network opt-ins.
+            || (cfg!(unix) && sub == Subcommand::RunNonValidator
+                && matches!(name, "discover-gossip" | "verify-first-batch") && inline_val.is_none())
+        {
             if !flags.insert(name.to_string()) {
                 repeated_flag.get_or_insert(name);
             }
             idx += 1;
-        } else if optional_values_for(sub).contains(&name) {
+        } else if optional_values_for(sub).contains(&name)
+            // INFERRED #115 RE-012-peer-ingress: local non-validator extension.
+            || (cfg!(unix) && sub == Subcommand::RunNonValidator && matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release" | "bootstrap-evm-bytes"))
+        {
             let val = match inline_val {
                 Some(v) => v,
                 None => {
@@ -467,7 +474,9 @@ where
     // The pending EOF check at 0x164eefb reads this key's entire
     // value vector. Bare occurrences still count at 0x1651a06.
     for &name in &interrupted {
-        let local = matches!(name, "data-dir" | "http-bind" | "loopback-listen" | "loopback-peers");
+        let local = matches!(name, "data-dir" | "http-bind" | "loopback-listen" | "loopback-peers")
+            // INFERRED #115 RE-012-peer-ingress. Require a value every time.
+            || matches!(name, "observe-gossip" | "sync-gossip" | "verify-gossip" | "bootstrap-gossip" | "tip-digest" | "checkpoint-root" | "gossip-bind" | "gossip-release" | "bootstrap-evm-bytes");
         if local || !values.contains_key(name) {
             return Err(CliError::MissingOptionValue(name.to_string()));
         }
@@ -539,6 +548,27 @@ where
         .or_else(|| interrupted.first().copied())
     {
         return Err(CliError::RepeatedOption(name.to_string()));
+    }
+
+    // INFERRED #115 RE-012-peer-ingress. No implicit listener on other launches.
+    if values.contains_key("bootstrap-evm-bytes") && !values.contains_key("bootstrap-gossip") {
+        return Err(CliError::MissingRequiredOption("bootstrap-gossip"));
+    }
+    if flags.contains("verify-first-batch") {
+        for required in ["bootstrap-gossip", "gossip-release"] {
+            if !values.contains_key(required) {
+                return Err(CliError::MissingRequiredOption(required));
+            }
+        }
+    }
+    if (values.contains_key("gossip-bind") || values.contains_key("gossip-release") || flags.contains("discover-gossip"))
+        && !values.contains_key("observe-gossip") && !values.contains_key("sync-gossip") && !values.contains_key("verify-gossip")
+        && !values.contains_key("bootstrap-gossip") {
+        return Err(CliError::MissingRequiredOption("observe-gossip"));
+    }
+
+    if (values.contains_key("tip-digest") || values.contains_key("checkpoint-root")) && !values.contains_key("verify-gossip") {
+        return Err(CliError::MissingRequiredOption("verify-gossip"));
     }
 
     let output_settings = if sub.uses_common_run_options() {
@@ -637,8 +667,15 @@ pub fn help_text() -> String {
          \x20   --http-bind <IP:PORT> (serve local state, no live peers), --data-dir <DIR>,\n\
          \x20   --loopback-listen <127.x.x.x>, --loopback-peers <127.x.x.x,...>\n",
     );
+    // INFERRED #115 RE-012-peer-ingress.
+    #[cfg(unix)]
+    out.push_str(OBSERVE_HELP);
     out
 }
+
+// INFERRED #115 RE-012-peer-ingress. This switch is outside the recovered CLI.
+#[cfg(unix)]
+const OBSERVE_HELP: &str = "    --observe-gossip <status|watch|latest|COUNT|follow> (run-non-validator only, read-only, uses override_gossip_config.json or Testnet defaults)\n    --sync-gossip <BATCHES|follow> --data-dir <DIR> (run-non-validator only, advances a trusted checkpoint after verification)\n    --bootstrap-gossip <NEW_DIR> (request a signed startup checkpoint from Testnet or Mainnet roots)\n    --bootstrap-evm-bytes <N> (limit charged EVM bytes with --bootstrap-gossip, default 268435456, maximum 99999999999)\n    --verify-first-batch (after --bootstrap-gossip with --gossip-release, check the first live batch without executing it)\n    --verify-gossip <FILE.rmp|VERIFIED_DIR> [--tip-digest <HEX>] [--checkpoint-root <HEX>] (verify one batch using a trusted named checkpoint, read-only)\n    --gossip-release <active|INDEX> (check signed release for status, watch or bootstrap, numeric local pin for read-only verification)\n    --discover-gossip (opt in to at most four new peers from configured roots after a failed stream greeting)\n    --gossip-bind <IPv4> (optional return connections from the selected stream peer on 4001 and 4002)\n";
 
 /// Show the option scope that the reconstructed parser accepts for this command.
 pub fn command_help_text(sub: Subcommand) -> String {
@@ -659,6 +696,11 @@ pub fn command_help_text(sub: Subcommand) -> String {
     }
     for arg in optional_values_for(sub) {
         writeln!(out, "    --{arg} <VALUE>").unwrap();
+    }
+    // INFERRED #115 RE-012-peer-ingress.
+    #[cfg(unix)]
+    if sub == Subcommand::RunNonValidator {
+        out.push_str(OBSERVE_HELP);
     }
     if !required_options_for(sub).is_empty() {
         out.push_str("\nARGS:\n");

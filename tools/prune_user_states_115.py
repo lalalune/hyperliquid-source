@@ -306,11 +306,15 @@ def decode(read, va):
         return finish("mov", rm, ("r", reg), w)
     if byte == 0x8D:
         reg, rm = modrm()
+        if rm[0] == "r":
+            raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
     if byte == 0x90:
+        if rex & 1:
+            return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
     if byte == 0x98 and wide:
         return finish("cdqe")
@@ -353,6 +357,8 @@ def decode(read, va):
         return finish("ret")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("mov imm group reg field at %#x" % va)
         w = 1 if byte == 0xC6 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
@@ -404,6 +410,11 @@ def decode(read, va):
         if two == 0x13 and not opsize:
             reg, rm = modrm(True)
             return finish("movsd", rm, ("x", reg), 8)
+        if two in (0x10, 0x11) and rep:
+            reg, rm = modrm(True)
+            if two == 0x10:
+                return finish("movss", ("x", reg), rm, 4)
+            return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
@@ -883,6 +894,10 @@ class Machine:
             self.put(row.a, width, product)
         elif op == "nop":
             pass
+        elif op == "xchg":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, second)
+            self.put(row.b, width, first)
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
@@ -916,6 +931,15 @@ class Machine:
         self.xmm[register] = (self.xmm[register] & ~MASK[8]) | bits
 
     def step_vector(self, row, op):
+        if op == "movss":
+            if row.a[0] == "x":
+                if row.b[0] == "x":
+                    self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | (self.xmm[row.b[1]] & MASK[4])
+                else:
+                    self.xmm[row.a[1]] = self.memory.read(self.address(row.b), 4)
+            else:
+                self.memory.write(self.address(row.a), 4, self.xmm[row.b[1]] & MASK[4])
+            return
         if op == "movsd":
             if row.a[0] == "x":
                 if row.b[0] == "x":

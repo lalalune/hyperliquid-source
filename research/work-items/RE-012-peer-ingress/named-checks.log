@@ -1,0 +1,852 @@
+RE-012 #115, evidence extracts in run order by feature
+Source 6ae2551ea8b2b45f2f3d18705d2dad9cd07f36fd and 52b010e238965b421e0a6bdd0670e820b240d7d3 for the runtime lock
+730355967fb837c191246d317cfdbfa691e7cb8879ddeca9230e3f2bb07eb6b3  src/hl-node/Cargo.lock
+71ee7e18fb521bece603e8026348d159c3b9f51e69740a86adb821222be863c6  src/hl-node/README.md
+c1749465ebc6ea74fe717f914069a89a8c86689116b8ddc3d344fc33c7c14008  src/hl-node/src/abci_state_file.rs
+d433a381eb4e84b9f7cfb7a82b5e257cb5724e21287dc3d80e47fcc9995652f6  src/hl-node/src/cli.rs
+efeb95688814070f0175d34fde9d1176ebd073390f814f9365d091074aa951c4  src/hl-node/src/loopback_sync/ingress.rs
+af6ededc74eab9ef8f334093535f15fd8aec515f3046827f5ea8dd950d02ec35  src/hl-node/src/loopback_sync/ingress/named.rs
+2d76cb91d313e6592070f7e6c11610f2b116957db1ed35fedd8fbb5f8f24c4af  src/hl-node/src/main.rs
+f58d424e6cfa8711a47303559deb6f00d546ef505604c940401c2e1b619349eb  src/hl-node/src/observe.rs
+442f1504eb2767decfd380949c018057059c5d4b8a9dcb2f5ca003a9156d257a  src/hl-node/src/observe/sync.rs
+5dd94bab3228a32fb0a017bcdfa6816396f874183b28b401e13a07004e923a31  src/hl-node/tests/abci_state_file.rs
+c75549b63a1eb12569271dc7fe804fb8524bdc3ab419ba43202dc64d0a19d4e2  src/hl-node/tests/verify_gossip.rs
+4621a5ec3e25097b39c7e0aa99bd11d1af0f44dcd68b843e5f4496b261db10c9  src/node-runtime/Cargo.lock
+Source a878a6883c8aa42c3b232544bdf356800c15405f additional changes
+25a06267e29942f19e027397ddc4bc68e67ca05f59e89df5866d57958aa40691  src/hl-node/README.md
+de989785602a70e750f893a00a60e881b4c2cc5cb3a38e84f3d057686dc9a1a2  src/hl-node/src/cli.rs
+3432b439e460248d98994f72f2c3f45a7859dbf4102ceb63c2a257d9591723f3  src/hl-node/src/observe.rs
+7a71ada1ed4e6903f76ccc2626d079b18cb8c03f503a3f8eff687e32dd168c45  src/hl-node/src/observe/discovery.rs
+27cca5f9ec1395aeba205c71c928acd8decdbe816daf4158c332e92f9c2ef2ab  src/hl-node/tests/observe_gossip.rs
+make doctor (selected fields)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+make verify, initial inherited failures followed by integrated checks
+verify_packets: Packet file digest mismatch: src/node115-exchange-perp-dex-rmp/src/main.rs
+verify_packets: Packet file digest mismatch: tools/byte_progress.py
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 18183 evidence-packet manifests and 143046 entries (15 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 -B research/work-items/RE-012-node115-gossip-execution-startup/verify.py
+137 Counter({'jailed': 1201, 'projected': 1018, 'stakes': 952, 'empty_stake_rows': 357, 'signers': 283, 'tree_signers': 74, 'base_wins': 68, 'ring_signers': 62, 'tag3': 56, 'tag1': 40, 'tag2': 40, 'tag0': 1})
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 7313 visited 2018847 steps 8 controls
+python3 -B research/work-items/RE-012-node115-gossip-stake-projection/verify.py
+333 Counter({'weights': 4752, 'members': 1892, 'output_ring': 306, 'signer_ring': 305, 'bonus': 260, 'weight_ring': 224, 'weight_collisions': 168, 'tag3': 112, 'tag1': 110, 'tag2': 110, 'weight_tree': 108, 'empty_bonus': 40, 'unit': 36, 'signer_tree': 27, 'output_tree': 26, 'sum_overflow': 9, 'negative_difference': 8, 'nonempty_zero': 6, 'prefix_only': 6, 'multiply_overflow': 3, 'tag0': 1})
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 12919 visited 10531094 steps 10 controls
+Offline Linux builder (Docker amd64, Rosetta, network disabled)
+rust:1.95.0-bookworm@sha256:6258907abe69656e41cd992e0b705cdcfabcbbe3db374f92ed2d47121282d4a1
+x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Before restoring the dependency edges with cargo metadata --offline
+error: cannot update the lock file /build/src/hl-node/Cargo.lock because --locked was passed to prevent this
+error: cannot update the lock file /build/src/node-runtime/Cargo.lock because --locked was passed to prevent this
+Initial HOME cache interference, then stale Linux target before a clean package build
+thread 'writer_fixture_is_framed_and_then_refused' (1387) panicked at tests/abci_state_file.rs:71:5:
+assertion `left == right` failed
+  left: ["abci_state.rmp", ".cache"]
+ right: ["abci_state.rmp"]
+thread 'canonical_checkpoint_admission_is_read_only_and_fail_closed' (1582) panicked at tests/verify_gossip.rs:140:5:
+native checkpoint admission failed: failed to validate hardfork version: native verification requires node_metadata.json
+cargo clean --offline --locked --manifest-path src/hl-node/Cargo.toml -p hl-node
+cargo build --locked --offline --manifest-path src/hl-node/Cargo.toml --bin hl-node
+    Finished `dev` profile [unoptimized] target(s) in 0.56s
+cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml --test named_checkpoint_typed --test startup_hardfork --test named_checkpoint --no-fail-fast -- --test-threads=1
+     Running tests/named_checkpoint.rs (target/debug/deps/named_checkpoint-126c9dcad85135f9)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/named_checkpoint_typed.rs (target/debug/deps/named_checkpoint_typed-812582e57be156df)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.28s
+     Running tests/startup_hardfork.rs (target/debug/deps/startup_hardfork-4e34e4611633f43b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+cargo test --locked --offline --manifest-path src/hl-node/Cargo.toml --test verify_gossip --test abci_state_file --test checkpoint_state_file_inputs --test exchange_status_checkpoint --test sync_metadata --test sync_gossip --test checkpoint_payload_decode --test checkpoint_commit_watermark --test checkpoint_inspect_interrupted --test observe_gossip --test cli_and_workspace --test gossip_override --test offline_run --test client_blocks_qc_sync --test gossip_execution --test live_stream_processes --test live_stream_exit --test client_records_processes --no-fail-fast -- --test-threads=1 --nocapture
+     Running tests/abci_state_file.rs (target/debug/deps/abci_state_file-849a2186bcece590)
+
+running 12 tests
+test absent_fields_are_defaulted_or_rejected_as_115_does ... ok
+test address_keyed_maps_are_read_as_115_does ... ok
+test chain_is_read_from_locus ... ok
+test gas_auction_fields_are_read_as_115_does ... ok
+test guard_fields_are_read_as_115_does ... ok
+test json_names_and_corrupt_files_fail_without_framing ... ok
+test locus_ust_rows_are_read_as_115_does ... ok
+test record_and_address_fields_are_read_as_115_does ... ok
+test scalar_fields_are_read_as_115_does ... ok
+test time_fields_are_read_as_115_does ... ok
+test trackers_are_read_as_115_does ... ok
+test writer_fixture_is_framed_and_then_refused ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.83s
+
+     Running tests/checkpoint_commit_watermark.rs (target/debug/deps/checkpoint_commit_watermark-7dc0cec0285f4864)
+
+running 2 tests
+test checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate ... ok
+test restart_reads_the_fields_of_formatted_checkpoint_sidecars ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/checkpoint_inspect_interrupted.rs (target/debug/deps/checkpoint_inspect_interrupted-69e4c871c9d0566b)
+
+running 2 tests
+test inspect_prefers_replaced_newer_height_over_older_live ... ok
+test inspect_reads_sole_checkpoint_left_as_replaced ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/checkpoint_payload_decode.rs (target/debug/deps/checkpoint_payload_decode-bb63ef887e7492d8)
+
+running 3 tests
+test selected_corrupt_payload_is_an_error_not_older_state ... ok
+test selected_truncated_payload_is_an_error_not_older_state ... ok
+test selected_unsupported_hardfork_is_an_error_not_older_state ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/checkpoint_state_file_inputs.rs (target/debug/deps/checkpoint_state_file_inputs-6e761b4ce3264a68)
+
+running 2 tests
+test framing_reports_only_decoded_root_inputs ... ok
+test named_inputs_retain_unknown_slots_and_refuse_to_reduce ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cli_and_workspace.rs (target/debug/deps/cli_and_workspace-a107b391d6cd7e0f)
+
+running 9 tests
+test address_options_use_the_same_fixed_width_reader_as_the_runtime ... ok
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test independent_component_probes_do_not_count_as_startup ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_reports_only_direct_common_run_inputs ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/client_blocks_qc_sync.rs (target/debug/deps/client_blocks_qc_sync-c5ee133604ac120c)
+
+running 14 tests
+test direct_gossip_decode_stream_apply_tc_sink_sync_and_direct_voter_canonicalization ... ok
+test loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer ... ok
+test loopback_tcp_sync_server_follower_peer_loopback_and_consensus_hook ... ok
+test negative_controls_0x5a81650_commit_proof_round_and_stake_history_bounds ... ok
+test negative_controls_corrupt_payload_and_no_fallback_to_unsigned_local_blocks ... ok
+test negative_controls_duplicate_voter_stuffing_and_last_row_overwrite ... ok
+test negative_controls_missing_voter_sub_quorum_exact_two_thirds_fraction_and_unknown_voter ... ok
+test negative_controls_signed_action_bundle_and_verified_clients_persistence ... ok
+test negative_controls_skipped_height_wrong_round_hash_hardfork_and_tampered_tx ... ok
+test negative_controls_wrong_signature_domain_and_wrong_proposer_rejected_before_execution ... ok
+test positive_multi_validator_quorum_acceptance_execution_chaining_and_timeout_skip ... ok
+test post_checkpoint_restart_commit_progression_hardfork_restore_and_fork_rejection ... ok
+test real_signed_action_bundle_sync_execution_restart_and_relay ... ok
+test wire_roundtrip_multi_validator_qc_batch_and_node115_fixture_byte_for_byte ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+
+     Running tests/client_records_processes.rs (target/debug/deps/client_records_processes-971612df9d475d3d)
+
+running 5 tests
+test a_record_changed_on_the_way_is_refused ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test each_limit_gives_the_answer_of_node_115 ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test more_blocks_than_one_request_holds_pass_between_processes ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test records_pass_between_processes_and_reach_a_live_stream ... gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+ok
+test the_state_gives_the_stakes_that_blocks_are_checked_against ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.11s
+
+     Running tests/exchange_status_checkpoint.rs (target/debug/deps/exchange_status_checkpoint-44a11ddfa83c83db)
+
+running 8 tests
+test chain_and_height_must_match_before_any_update ... ok
+test exchange_and_locus_layouts_keep_the_status_clock_pair ... ok
+test map_omissions_follow_the_context_completion_guards ... ok
+test missing_duplicate_and_negative_context_inputs_are_rejected ... ok
+test named_exchange_with_map_or_sequence_context_keeps_the_last_nanosecond ... ok
+test positional_clock_errors_leave_the_last_response_intact ... ok
+test sequence_may_end_after_next_lid_without_losing_the_deadline ... ok
+test wrong_clock_types_malformed_dates_and_incomplete_documents_preserve_the_reply ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/gossip_execution.rs (target/debug/deps/gossip_execution-0342dc5445aff911)
+
+running 4 tests
+test history_lookups_after_execution_updates_match_both_target_providers ... ok
+test independent_base_rounds_and_wrapped_stakes_drive_the_same_proposer ... ok
+test missing_jailed_stops_before_the_second_warning ... ok
+test projected_stakes_feed_the_checkpoint_and_the_next_proposer_lookup ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/gossip_override.rs (target/debug/deps/gossip_override-c0f63bf205eb1ee8)
+
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+
+     Running tests/live_stream_exit.rs (target/debug/deps/live_stream_exit-e81060672da10737)
+
+running 1 test
+test a_broken_stream_or_a_block_that_cannot_be_applied_ends_the_process ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.12s
+
+     Running tests/live_stream_processes.rs (target/debug/deps/live_stream_processes-f7d0acfea7390c24)
+
+running 4 tests
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+ok
+test a_node_that_does_not_listen_opens_no_stream ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... gossip override loaded: chain=Testnet roots=1 reserved=0
+ok
+test two_nodes_follow_each_other ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 74.56s
+
+     Running tests/observe_gossip.rs (target/debug/deps/observe_gossip-c3a00786cbe6b6db)
+
+running 6 tests
+test only_explicit_non_validator_observation_with_matching_config ... ok
+test only_the_selected_root_can_check_both_ports_and_follow_reconnects ... ok
+test split_and_default_greetings_fragmentation_lz4_and_corruption ... ok
+test status_falls_back_to_the_next_configured_root ... ok
+test status_rejects_empty_and_other_variants ... ok
+test the_reconstructed_listener_admits_an_observer_and_delivers_a_client ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.40s
+
+     Running tests/offline_run.rs (target/debug/deps/offline_run-511472eb20efbf82)
+
+running 3 tests
+test killed_node_serves_the_same_checkpoint_after_restart ... ok
+test live_and_incomplete_invocations_are_refused ... ok
+test running_node_follows_the_gossip_override ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.78s
+
+     Running tests/sync_gossip.rs (target/debug/deps/sync_gossip-ed30afd9651a3cea)
+
+running 4 tests
+test admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer ... checkpoint sync: requested_chain=Testnet roots=1 discovery=off dry_run=false
+127.0.0.1 TCP connected, awaiting live greeting
+127.0.0.1 answered Peers callback on 4002
+127.0.0.1 callback on 4001
+127.0.0.1 live greeting accepted
+
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0xd40149a5a8bbbd54338e49144f50b2045f19a9541457561ad05c9b2c30589731","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":2}
+ok
+test follow_discards_pending_blocks_on_reconnect_and_advances_from_the_durable_tip ... ok
+test recover_a_missing_parent_verify_split_payloads_and_restart_at_the_saved_digest ... {"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0xbb2949ce57cd161f19d2b1ad9478a79c2466db6550a22c42469a57d3730b7514","network_root_verified":false,"peer":"127.153.68.10","requested_chain":"Testnet","round":2}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":3,"kind":"checkpoint","local_abci_root":"0x554b651d449d31311c8a45a2999dd8f99ea7e2b004af2ec39caee982ba30971b","network_root_verified":false,"peer":"127.153.68.10","requested_chain":"Testnet","round":3}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":4,"kind":"checkpoint","local_abci_root":"0xce87b45d157b1f59bd8f5ae0ac922e22a4f5f7e89f708a1a7333feb23f430c01","network_root_verified":false,"peer":"127.153.68.10","requested_chain":"Testnet","round":4}
+ok
+test sync_requires_a_trusted_checkpoint_and_explicit_exclusive_mode ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.74s
+
+     Running tests/sync_metadata.rs (target/debug/deps/sync_metadata-8bd3c1c890569b77)
+
+running 3 tests
+test ordered_release_payload_requires_both_signer_sets_and_the_correct_chain_and_index ... ok
+test public_roots_require_local_signed_metadata_even_when_a_loopback_root_is_first ... ok
+test signed_startup_preserves_fork_109_through_replay_persistence_and_restart ... {"batch_verified":true,"frozen":false,"hardfork":[109,50],"height":1,"kind":"checkpoint","local_abci_root":"0x7475a5094be1863964c938f898a6efbdd2ac9560c35db4f7ddf0d2d59fb44665","network_root_verified":false,"peer":"127.155.57.11","requested_chain":"Mainnet","round":51}
+{"batch_verified":true,"frozen":false,"hardfork":[109,50],"height":2,"kind":"checkpoint","local_abci_root":"0xd4fea0a1c1f0bfe8a7968f23dbfa7b88a2abf3a20aec2fe2b205cee4536ebffb","network_root_verified":false,"peer":"127.155.57.11","requested_chain":"Mainnet","round":52}
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.71s
+
+     Running tests/verify_gossip.rs (target/debug/deps/verify_gossip-33c06574fe4e5676)
+
+running 2 tests
+test canonical_checkpoint_admission_is_read_only_and_fail_closed ... canonical bytes=36144 chain=Testnet height=14 round=15 pair=Hardfork { version: 12, round: 13 }
+canonical bytes=15570 chain=Mainnet height=14 round=15 pair=Hardfork { version: 12, round: 13 }
+ok
+test signed_native_snapshot_verifies_gap_then_checks_an_explicit_nonzero_tip ... {"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_round":51,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"network_root_verified":false,"peer":"127.155.142.17","requested_chain":"Mainnet"}
+{"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":false,"first_round":53,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x9cb29af0bef7155e43932e0259ba726d01cf5514f186cfe675b7013a22cd4d82","last_round":53,"network_root_verified":false,"peer":"127.155.142.17","requested_chain":"Mainnet"}
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.33s
+
+cargo test --locked --offline --manifest-path src/node-runtime/Cargo.toml --test gossip_signed_artifact --test gossip_artifact_envelope --test indexed_node_metadata --test gossip_artifact --test gossip_artifact_cache --test gossip_artifact_retry --test artifact_and_streams --test gossip_candidates --test nv_bootstrap --test nv_session --test nv_execution --test nv_stream --test nv_execution_ring_bounds --no-fail-fast -- --test-threads=1
+     Running tests/artifact_and_streams.rs (target/debug/deps/artifact_and_streams-8d1cccf1f6dbcf3a)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/gossip_artifact.rs (target/debug/deps/gossip_artifact-d458ef61673cffdf)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/gossip_artifact_cache.rs (target/debug/deps/gossip_artifact_cache-dfa1d9abf35d4863)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/gossip_artifact_envelope.rs (target/debug/deps/gossip_artifact_envelope-9a55e23cafb1c1db)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/gossip_artifact_retry.rs (target/debug/deps/gossip_artifact_retry-56e1f6204109223b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/gossip_candidates.rs (target/debug/deps/gossip_candidates-b8d6b2b687de7a65)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.15s
+     Running tests/gossip_signed_artifact.rs (target/debug/deps/gossip_signed_artifact-f6250cd19a744046)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/indexed_node_metadata.rs (target/debug/deps/indexed_node_metadata-5569a8088d3cd0a8)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/nv_bootstrap.rs (target/debug/deps/nv_bootstrap-5346b80608b8d5ed)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/nv_execution.rs (target/debug/deps/nv_execution-2b163e5dc976f7e4)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+     Running tests/nv_execution_ring_bounds.rs (target/debug/deps/nv_execution_ring_bounds-d4405258869818be)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/nv_session.rs (target/debug/deps/nv_session-530442f3f456ff07)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.00s
+     Running tests/nv_stream.rs (target/debug/deps/nv_stream-89629abec01caf94)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+Discovery changes
+cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --bin hl-node --test observe_gossip --test cli_and_workspace --test sync_gossip --test verify_gossip --no-fail-fast -- --nocapture --test-threads=1
+     Running unittests src/main.rs (target/debug/deps/hl_node-962378e6e0345fcd)
+
+running 1 test
+test observe::discovery::tests::referrals_are_bounded_and_cannot_change_network_scope ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cli_and_workspace.rs (target/debug/deps/cli_and_workspace-a107b391d6cd7e0f)
+
+running 9 tests
+test address_options_use_the_same_fixed_width_reader_as_the_runtime ... ok
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test independent_component_probes_do_not_count_as_startup ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_reports_only_direct_common_run_inputs ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/observe_gossip.rs (target/debug/deps/observe_gossip-c3a00786cbe6b6db)
+
+running 7 tests
+test only_explicit_non_validator_observation_with_matching_config ... ok
+test only_opted_in_streams_use_one_hop_after_a_failed_greeting ... read-only gossip: requested_chain=Local roots=1 discovery=one-hop verified=false
+127.156.219.21 TCP connected, awaiting live greeting
+127.156.219.21 Peers: decoded=4 queued=1
+127.156.219.21 greeting: Peer full
+127.156.219.22 TCP connected, awaiting live greeting
+127.156.219.22 live greeting accepted
+
+ok
+test only_the_selected_root_can_check_both_ports_and_follow_reconnects ... ok
+test split_and_default_greetings_fragmentation_lz4_and_corruption ... ok
+test status_falls_back_to_the_next_configured_root ... ok
+test status_rejects_empty_and_other_variants ... ok
+test the_reconstructed_listener_admits_an_observer_and_delivers_a_client ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.21s
+
+     Running tests/sync_gossip.rs (target/debug/deps/sync_gossip-ed30afd9651a3cea)
+
+running 4 tests
+test admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer ... checkpoint sync: requested_chain=Testnet roots=1 discovery=off dry_run=false
+127.0.0.1 TCP connected, awaiting live greeting
+127.0.0.1 answered Peers callback on 4002
+127.0.0.1 callback on 4001
+127.0.0.1 live greeting accepted
+
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0xd40149a5a8bbbd54338e49144f50b2045f19a9541457561ad05c9b2c30589731","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":2}
+ok
+test follow_discards_pending_blocks_on_reconnect_and_advances_from_the_durable_tip ... ok
+test recover_a_missing_parent_verify_split_payloads_and_restart_at_the_saved_digest ... {"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0xbb2949ce57cd161f19d2b1ad9478a79c2466db6550a22c42469a57d3730b7514","network_root_verified":false,"peer":"127.157.57.10","requested_chain":"Testnet","round":2}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":3,"kind":"checkpoint","local_abci_root":"0x554b651d449d31311c8a45a2999dd8f99ea7e2b004af2ec39caee982ba30971b","network_root_verified":false,"peer":"127.157.57.10","requested_chain":"Testnet","round":3}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":4,"kind":"checkpoint","local_abci_root":"0xce87b45d157b1f59bd8f5ae0ac922e22a4f5f7e89f708a1a7333feb23f430c01","network_root_verified":false,"peer":"127.157.57.10","requested_chain":"Testnet","round":4}
+ok
+test sync_requires_a_trusted_checkpoint_and_explicit_exclusive_mode ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.15s
+
+     Running tests/verify_gossip.rs (target/debug/deps/verify_gossip-33c06574fe4e5676)
+
+running 2 tests
+test canonical_checkpoint_admission_is_read_only_and_fail_closed ... canonical bytes=36144 chain=Testnet height=14 round=15 pair=Hardfork { version: 12, round: 13 }
+canonical bytes=15570 chain=Mainnet height=14 round=15 pair=Hardfork { version: 12, round: 13 }
+ok
+test signed_native_snapshot_verifies_gap_then_checks_an_explicit_nonzero_tip ... {"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_round":51,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"network_root_verified":false,"peer":"127.159.46.17","requested_chain":"Mainnet"}
+{"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":false,"first_round":53,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x9cb29af0bef7155e43932e0259ba726d01cf5514f186cfe675b7013a22cd4d82","last_round":53,"network_root_verified":false,"peer":"127.159.46.17","requested_chain":"Mainnet"}
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.11s
+
+cargo build --locked --offline --manifest-path src/hl-node/Cargo.toml --bin hl-node
+    Finished `dev` profile [unoptimized] target(s) in 1.07s
+python3 -B -m unittest -v tests.test_hl_node_workspace_115 tests.test_i3929_hl_node_integrated_executable_115 tests.test_i3929_hl_node_sync_and_validation_115 tests.test_node_runtime_hl_node_arguments_115
+test_cargo_lock_has_zero_external_sources (tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources) ... ok
+test_cargo_manifest_is_offline_zero_external_deps_with_overflow_checks (tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_manifest_is_offline_zero_external_deps_with_overflow_checks) ... ok
+test_cli_covers_all_14_node115_subcommands (tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cli_covers_all_14_node115_subcommands) ... ok
+test_dockerfile_is_pinned_linux_amd64_source_build_and_unprivileged (tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_dockerfile_is_pinned_linux_amd64_source_build_and_unprivileged) ... ok
+test_manifest_hashes (tests.test_i3929_hl_node_integrated_executable_115.TestI3929HlNodeIntegratedExecutable115.test_manifest_hashes) ... ok
+test_verify_and_negative_controls (tests.test_i3929_hl_node_integrated_executable_115.TestI3929HlNodeIntegratedExecutable115.test_verify_and_negative_controls) ... ok
+test_manifest_hashes (tests.test_i3929_hl_node_sync_and_validation_115.TestI3929HlNodeSyncAndValidation115.test_manifest_hashes) ... ok
+test_verify_and_negative_controls (tests.test_i3929_hl_node_sync_and_validation_115.TestI3929HlNodeSyncAndValidation115.test_verify_and_negative_controls) ... ok
+test_changed_chain_id_is_not_matched (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_changed_chain_id_is_not_matched) ... ok
+test_changed_chain_name_is_not_matched (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_changed_chain_name_is_not_matched) ... ok
+test_manifest (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_manifest) ... ok
+test_rebuild_reproduces_committed_evidence (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_rebuild_reproduces_committed_evidence) ... ok
+test_redirected_operands_are_rejected (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_redirected_operands_are_rejected) ... ok
+test_strings (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_strings) ... ok
+test_unchanged_operands_pass (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_unchanged_operands_pass) ... ok
+test_wallet_columns (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_wallet_columns) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 3.073s
+
+OK
+Targeted rerun of separate repository controls
+python3 -B -m unittest -v tests.test_abci_call_target_closure_115 tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_staged_coverage_and_post_merge_idempotency
+FAIL: test_evm_writers_survive_reader_registration (tests.test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_evm_writers_survive_reader_registration)
+AssertionError: 1 != 0 : b'byte registry index lists nested shards: only the registry index may [trace omitted]
+FAIL: test_staged_coverage_and_post_merge_idempotency (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_staged_coverage_and_post_merge_idempotency)
+AssertionError: 1014936 != 1014930
+Ran 7 tests in 66.371s
+FAILED (failures=2)
+Paired root integration f4a1488424c3dc4238a9b8380024f098b8cc20ff
+57ba352ad883532173501d277102cd1b32806a9cf14732bbd4bfd5b9f4090f6f  src/hl-node/README.md
+e53949d264fd918f4efe48925a8110c16cb33213d424525a3e1a82365c069745  src/hl-node/src/abci_state_file.rs
+d75201f43daa3db659df483e7ec1fe890eaadcb8a425ce95637fce4f5af3a61b  src/hl-node/src/cli.rs
+b01f3875471ac220f957dae07098d7ec691417a11c6377f5f5b9c55994c053ad  src/hl-node/src/loopback_sync/ingress/named.rs
+b3f5b8babd6ed6d69c71feb93767da6898b047d9d758c632f7f9e91f6ffa5806  src/hl-node/src/main.rs
+1f400317f7486441203e03e797fbbe3f768f0db074f19fbc896566685ee15766  src/hl-node/src/observe.rs
+8de63fc9a7b660898939b406ee40331bcf75bfcc0660b7d01d3291f90a0f4e1e  src/hl-node/src/observe/sync.rs
+c5ad5b05c16e0e308bd705da23684ad30eb3b7740950b8e425bc776b147bf894  src/hl-node/tests/verify_gossip.rs
+Upstream commits imported in order with -x, all touched paths agree with 3e6d83b58e
+552852edbb9f441de167148f0e53648fe24d7d98
+307c95cb0abf2d4516b6d4d273b11c9f0f82f86b
+c3bb929ef96055b2e46512a6892e550f1aade549
+4ae915e610d9f7e90e98b14af717a062923cd537
+59c4f64520aa14984f83cdb51ea733bc29e25837
+3cf7c0799e52d13b5c006eff0f962df0f31c9d99
+1abbe7727570733660ea47ac3d1e0720cc03c6e1
+d0cee82e61f63658e55e5367faf8709bcbd42e33
+683425833c7bba219e8343f85d96d6e3003ee05a
+5580ca8559b2876871630d5e65977f26f43e511c
+73c2dad4916a9219eed541973f74f6002ceff205
+3e6d83b58ee8f61926fb2cd8649416cecab3b916
+python3 -B research/work-items/RE-009-node115-checkpoint-to-root-slots/verify.py
+verified 606 original instruction pins
+59 named Exchange slots, with matching compact and expanded checkpoint writers
+slot 0: 16 shared Locus inputs; on-wire aux adds a constant empty array
+negative controls: shifted Bridge offset, blanket layout shift and fabricated aux slot rejected
+Initial alternate-sample attempt (nonfinite scalar)
+ error: check-reachability failed: checkpoint projection failed: UnsupportedField("max_order_distance_from_anchor")
+cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml --test state_file --test state_file_excess --test state_file_extended_inputs_115 --test state_file_forms --test state_file_inputs --test named_checkpoint_typed --test startup_hardfork --test named_checkpoint --no-fail-fast -- --test-threads=1
+     Running tests/named_checkpoint.rs (target/debug/deps/named_checkpoint-126c9dcad85135f9)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/named_checkpoint_typed.rs (target/debug/deps/named_checkpoint_typed-812582e57be156df)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.26s
+     Running tests/startup_hardfork.rs (target/debug/deps/startup_hardfork-4e34e4611633f43b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_file.rs (target/debug/deps/state_file-869c845841f64550)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/state_file_excess.rs (target/debug/deps/state_file_excess-7bb63fa63e5a1850)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_file_extended_inputs_115.rs (target/debug/deps/state_file_extended_inputs_115-b0f6d2de509e6582)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+     Running tests/state_file_forms.rs (target/debug/deps/state_file_forms-ff2f85d2954db149)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_file_inputs.rs (target/debug/deps/state_file_inputs-292448b3c1ca6212)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+cargo clean --offline --locked --manifest-path src/hl-node/Cargo.toml -p hl-node
+cargo test --locked --offline --manifest-path src/hl-node/Cargo.toml --bin hl-node --test checkpoint_extended_cross_format_115 --test checkpoint_evm_rocksdb_root_115 --test checkpoint_compact_roots --test checkpoint_root --test verify_gossip --test abci_state_file --test checkpoint_state_file_inputs --test exchange_status_checkpoint --test sync_metadata --test sync_gossip --test checkpoint_payload_decode --test checkpoint_commit_watermark --test checkpoint_inspect_interrupted --test observe_gossip --test cli_and_workspace --test gossip_override --test offline_run --test client_blocks_qc_sync --test gossip_execution --test live_stream_processes --test live_stream_exit --test client_records_processes --no-fail-fast -- --test-threads=1 --nocapture
+     Running unittests src/main.rs (target/debug/deps/hl_node-962378e6e0345fcd)
+
+running 1 test
+test observe::discovery::tests::referrals_are_bounded_and_cannot_change_network_scope ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/abci_state_file.rs (target/debug/deps/abci_state_file-849a2186bcece590)
+
+running 12 tests
+test absent_fields_are_defaulted_or_rejected_as_115_does ... ok
+test address_keyed_maps_are_read_as_115_does ... ok
+test chain_is_read_from_locus ... ok
+test gas_auction_fields_are_read_as_115_does ... ok
+test guard_fields_are_read_as_115_does ... ok
+test json_names_and_corrupt_files_fail_without_framing ... ok
+test locus_ust_rows_are_read_as_115_does ... ok
+test record_and_address_fields_are_read_as_115_does ... ok
+test scalar_fields_are_read_as_115_does ... ok
+test time_fields_are_read_as_115_does ... ok
+test trackers_are_read_as_115_does ... ok
+test writer_fixture_is_framed_and_then_refused ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.23s
+
+     Running tests/checkpoint_commit_watermark.rs (target/debug/deps/checkpoint_commit_watermark-7dc0cec0285f4864)
+
+running 2 tests
+test checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate ... ok
+test restart_reads_the_fields_of_formatted_checkpoint_sidecars ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/checkpoint_compact_roots.rs (target/debug/deps/checkpoint_compact_roots-33c731d36b57ca22)
+
+running 3 tests
+test all_inputs_match_with_a_cached_header_and_two_absent_headers ... ok
+test all_inputs_match_with_uninitialized_header_caches ... ok
+test all_slots_match_with_92_actions_in_a_wrapping_schedule_or_tree ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/checkpoint_evm_rocksdb_root_115.rs (target/debug/deps/checkpoint_evm_rocksdb_root_115-f227ab7fb62c6a9b)
+
+running 3 tests
+test evm_lt_hashes_sidecar_rejects_corrupt_and_non_regular_files_and_rebuilds_from_rocksdb ... ok
+test evm_rocksdb_checkpoint_restore_rebuilds_lt_hashes_and_computes_59_of_59_state_root ... ok
+test evm_rocksdb_mutations_and_malformed_rows_follow_node115_semantics ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+     Running tests/checkpoint_extended_cross_format_115.rs (target/debug/deps/checkpoint_extended_cross_format_115-09c6c3c1c4fa4d77)
+
+running 7 tests
+test populated_action_delayer_and_complete_59_of_59_root_match_compact_exchange_visitors ... ok
+test populated_bridge2_and_c_staking_match_compact_exchange_visitors ... ok
+test populated_locus_cls_scl_and_full_slot_zero_match_compact_exchange_visitors ... ok
+test populated_named_state_file_matches_compact_exchange_visitors_across_all_twentysix_slots ... ok
+test populated_spot_books_and_perp_dexs_match_compact_exchange_visitors ... ok
+test populated_validator_votes_and_hyper_evm_match_compact_exchange_visitors ... ok
+test populated_vtg_matches_compact_exchange_visitor ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/checkpoint_inspect_interrupted.rs (target/debug/deps/checkpoint_inspect_interrupted-69e4c871c9d0566b)
+
+running 2 tests
+test inspect_prefers_replaced_newer_height_over_older_live ... ok
+test inspect_reads_sole_checkpoint_left_as_replaced ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/checkpoint_payload_decode.rs (target/debug/deps/checkpoint_payload_decode-bb63ef887e7492d8)
+
+running 3 tests
+test selected_corrupt_payload_is_an_error_not_older_state ... ok
+test selected_truncated_payload_is_an_error_not_older_state ... ok
+test selected_unsupported_hardfork_is_an_error_not_older_state ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/checkpoint_root.rs (target/debug/deps/checkpoint_root-ee5c0da1988911d1)
+
+running 57 tests
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows ... ok
+test all_three_gas_auctions_share_the_nested_option_and_six_group_layout ... ok
+test both_address_sets_stream_all_twenty_bytes_in_tree_order ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test both_compact_signature_trackers_match_the_independent_raw_oracle ... ok
+test bridge2_keeps_all_fifteen_children_and_zero_child_branches ... ok
+test bridge2_populated_trackers_keep_unit_keys_and_raw_record_columns_distinct ... ok
+test c_staking_follows_each_nested_map_and_both_variant_tables ... ok
+test c_staking_keeps_twenty_six_positions_and_historical_sets_distinct ... ok
+test compact_agents_visit_five_dense_tables_and_fan_out_optional_times ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test compact_sub_accounts_hash_dense_members_and_each_separate_vector_length ... ok
+test default_hip3_limits_order_is_not_memory_order ... ok
+test delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags ... ok
+test dexes_reduce_four_groups_and_share_book_values_without_losing_per_dex_lengths ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test empty_address_sets_are_count_only_but_missing_nodes_stay_unknown ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test exchange_msc_preserves_all_twelve_children_and_a_fixed_array_of_three_vectors ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test hil_modes_keep_a_single_nested_child_before_the_optional_half_life ... ok
+test hyperliquidity_nested_ranges_preserve_both_option_levels_and_real_empty_vectors ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test multi_sig_map_concatenates_members_but_counts_each_tree_individually ... ok
+test names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data ... ok
+test oh_keeps_row_counts_vector_lengths_triples_and_two_quantity_streams_separate ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+test partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest ... ok
+test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+test pt_missing_vector_ignores_payload_and_differs_from_a_present_empty_vector ... ok
+test pt_permutations_preserve_sparse_options_and_zero_word_partners ... ok
+test remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary ... ok
+test remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers ... ok
+test reserve_accumulators_reorder_all_eight_word_columns_and_handle_absent_clocks ... ok
+test signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation ... ok
+test signature_tracker_tree_and_ring_mixtures_reproduce_the_oracle_inputs ... ok
+test signature_tracker_tree_rejects_corrupt_columns_and_cross_collection_reuse ... ok
+test spot_books_keep_paired_side_wrapper_and_dense_indices_across_books ... ok
+test spot_twap_tracker_keeps_two_map_shapes_and_seven_common_children_distinct ... ok
+test staking_traverses_three_map_levels_with_a_separate_clocked_map_and_wide_set ... ok
+test two_visited_rows_with_one_address_do_not_materialize_a_map ... ok
+test user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally ... ok
+test validator_stream_preserves_its_single_child_and_reverse_ordered_clock_fields ... ok
+test validator_vote_tracker_keeps_sparse_keys_and_traverses_both_member_columns ... ok
+test vtg_fixture::action_child_twenty_matches_all_119_preserved_p_cases ... ok
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test vtg_fixture::low_word_vtg_variants_and_invalid_outer_inputs_are_distinguished ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test vtg_fixture::vtg_tree_cases_preserve_all_record_and_candidate_oracles ... ok
+test wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts ... ok
+test wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.75s
+
+     Running tests/checkpoint_state_file_inputs.rs (target/debug/deps/checkpoint_state_file_inputs-6e761b4ce3264a68)
+
+running 2 tests
+test framing_reports_only_decoded_root_inputs ... ok
+test named_inputs_retain_unknown_slots_and_refuse_to_reduce ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/cli_and_workspace.rs (target/debug/deps/cli_and_workspace-a107b391d6cd7e0f)
+
+running 9 tests
+test address_options_use_the_same_fixed_width_reader_as_the_runtime ... ok
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test independent_component_probes_do_not_count_as_startup ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_reports_only_direct_common_run_inputs ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+     Running tests/client_blocks_qc_sync.rs (target/debug/deps/client_blocks_qc_sync-c5ee133604ac120c)
+
+running 14 tests
+test direct_gossip_decode_stream_apply_tc_sink_sync_and_direct_voter_canonicalization ... ok
+test loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer ... ok
+test loopback_tcp_sync_server_follower_peer_loopback_and_consensus_hook ... ok
+test negative_controls_0x5a81650_commit_proof_round_and_stake_history_bounds ... ok
+test negative_controls_corrupt_payload_and_no_fallback_to_unsigned_local_blocks ... ok
+test negative_controls_duplicate_voter_stuffing_and_last_row_overwrite ... ok
+test negative_controls_missing_voter_sub_quorum_exact_two_thirds_fraction_and_unknown_voter ... ok
+test negative_controls_signed_action_bundle_and_verified_clients_persistence ... ok
+test negative_controls_skipped_height_wrong_round_hash_hardfork_and_tampered_tx ... ok
+test negative_controls_wrong_signature_domain_and_wrong_proposer_rejected_before_execution ... ok
+test positive_multi_validator_quorum_acceptance_execution_chaining_and_timeout_skip ... ok
+test post_checkpoint_restart_commit_progression_hardfork_restore_and_fork_rejection ... ok
+test real_signed_action_bundle_sync_execution_restart_and_relay ... ok
+test wire_roundtrip_multi_validator_qc_batch_and_node115_fixture_byte_for_byte ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+
+     Running tests/client_records_processes.rs (target/debug/deps/client_records_processes-971612df9d475d3d)
+
+running 5 tests
+test a_record_changed_on_the_way_is_refused ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test each_limit_gives_the_answer_of_node_115 ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test more_blocks_than_one_request_holds_pass_between_processes ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test records_pass_between_processes_and_reach_a_live_stream ... gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+ok
+test the_state_gives_the_stakes_that_blocks_are_checked_against ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.51s
+
+     Running tests/exchange_status_checkpoint.rs (target/debug/deps/exchange_status_checkpoint-44a11ddfa83c83db)
+
+running 8 tests
+test chain_and_height_must_match_before_any_update ... ok
+test exchange_and_locus_layouts_keep_the_status_clock_pair ... ok
+test map_omissions_follow_the_context_completion_guards ... ok
+test missing_duplicate_and_negative_context_inputs_are_rejected ... ok
+test named_exchange_with_map_or_sequence_context_keeps_the_last_nanosecond ... ok
+test positional_clock_errors_leave_the_last_response_intact ... ok
+test sequence_may_end_after_next_lid_without_losing_the_deadline ... ok
+test wrong_clock_types_malformed_dates_and_incomplete_documents_preserve_the_reply ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/gossip_execution.rs (target/debug/deps/gossip_execution-0342dc5445aff911)
+
+running 4 tests
+test history_lookups_after_execution_updates_match_both_target_providers ... ok
+test independent_base_rounds_and_wrapped_stakes_drive_the_same_proposer ... ok
+test missing_jailed_stops_before_the_second_warning ... ok
+test projected_stakes_feed_the_checkpoint_and_the_next_proposer_lookup ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/gossip_override.rs (target/debug/deps/gossip_override-c0f63bf205eb1ee8)
+
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+
+     Running tests/live_stream_exit.rs (target/debug/deps/live_stream_exit-e81060672da10737)
+
+running 1 test
+test a_broken_stream_or_a_block_that_cannot_be_applied_ends_the_process ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.77s
+
+     Running tests/live_stream_processes.rs (target/debug/deps/live_stream_processes-f7d0acfea7390c24)
+
+running 4 tests
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+ok
+test a_node_that_does_not_listen_opens_no_stream ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... gossip override loaded: chain=Testnet roots=1 reserved=0
+ok
+test two_nodes_follow_each_other ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 75.19s
+
+     Running tests/observe_gossip.rs (target/debug/deps/observe_gossip-c3a00786cbe6b6db)
+
+running 7 tests
+test only_explicit_non_validator_observation_with_matching_config ... ok
+test only_opted_in_streams_use_one_hop_after_a_failed_greeting ... read-only gossip: requested_chain=Local roots=1 discovery=one-hop verified=false
+127.179.242.21 TCP connected, awaiting live greeting
+127.179.242.21 Peers: decoded=4 queued=1
+127.179.242.21 greeting: Peer full
+127.179.242.22 TCP connected, awaiting live greeting
+127.179.242.22 live greeting accepted
+
+ok
+test only_the_selected_root_can_check_both_ports_and_follow_reconnects ... ok
+test split_and_default_greetings_fragmentation_lz4_and_corruption ... ok
+test status_falls_back_to_the_next_configured_root ... ok
+test status_rejects_empty_and_other_variants ... ok
+test the_reconstructed_listener_admits_an_observer_and_delivers_a_client ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.56s
+
+     Running tests/offline_run.rs (target/debug/deps/offline_run-511472eb20efbf82)
+
+running 3 tests
+test killed_node_serves_the_same_checkpoint_after_restart ... ok
+test live_and_incomplete_invocations_are_refused ... ok
+test running_node_follows_the_gossip_override ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.61s
+
+     Running tests/sync_gossip.rs (target/debug/deps/sync_gossip-ed30afd9651a3cea)
+
+running 4 tests
+test admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer ... checkpoint sync: requested_chain=Testnet roots=1 discovery=off dry_run=false
+127.0.0.1 TCP connected, awaiting live greeting
+127.0.0.1 answered Peers callback on 4002
+127.0.0.1 callback on 4001
+127.0.0.1 live greeting accepted
+
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0xd40149a5a8bbbd54338e49144f50b2045f19a9541457561ad05c9b2c30589731","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":2}
+ok
+test follow_discards_pending_blocks_on_reconnect_and_advances_from_the_durable_tip ... ok
+test recover_a_missing_parent_verify_split_payloads_and_restart_at_the_saved_digest ... {"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0xbb2949ce57cd161f19d2b1ad9478a79c2466db6550a22c42469a57d3730b7514","network_root_verified":false,"peer":"127.180.217.10","requested_chain":"Testnet","round":2}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":3,"kind":"checkpoint","local_abci_root":"0x554b651d449d31311c8a45a2999dd8f99ea7e2b004af2ec39caee982ba30971b","network_root_verified":false,"peer":"127.180.217.10","requested_chain":"Testnet","round":3}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":4,"kind":"checkpoint","local_abci_root":"0xce87b45d157b1f59bd8f5ae0ac922e22a4f5f7e89f708a1a7333feb23f430c01","network_root_verified":false,"peer":"127.180.217.10","requested_chain":"Testnet","round":4}
+ok
+test sync_requires_a_trusted_checkpoint_and_explicit_exclusive_mode ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.18s
+
+     Running tests/sync_metadata.rs (target/debug/deps/sync_metadata-8bd3c1c890569b77)
+
+running 3 tests
+test ordered_release_payload_requires_both_signer_sets_and_the_correct_chain_and_index ... ok
+test public_roots_require_local_signed_metadata_even_when_a_loopback_root_is_first ... ok
+test signed_startup_preserves_fork_109_through_replay_persistence_and_restart ... {"batch_verified":true,"frozen":false,"hardfork":[109,50],"height":1,"kind":"checkpoint","local_abci_root":"0x7475a5094be1863964c938f898a6efbdd2ac9560c35db4f7ddf0d2d59fb44665","network_root_verified":false,"peer":"127.182.206.11","requested_chain":"Mainnet","round":51}
+{"batch_verified":true,"frozen":false,"hardfork":[109,50],"height":2,"kind":"checkpoint","local_abci_root":"0xd4fea0a1c1f0bfe8a7968f23dbfa7b88a2abf3a20aec2fe2b205cee4536ebffb","network_root_verified":false,"peer":"127.182.206.11","requested_chain":"Mainnet","round":52}
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.22s
+
+     Running tests/verify_gossip.rs (target/debug/deps/verify_gossip-33c06574fe4e5676)
+
+running 3 tests
+test canonical_checkpoint_admission_is_read_only_and_fail_closed ... canonical bytes=36144 chain=Testnet height=14 round=15 pair=Hardfork { version: 12, round: 13 }
+canonical bytes=15570 chain=Mainnet height=14 round=15 pair=Hardfork { version: 12, round: 13 }
+ok
+test paired_root_requires_the_exact_state_and_three_external_evm_records ... reconstructed Testnet 0x3341f4cd09b0b32758323eb595d4a217a1e1375f7445a2fa6bda8313a0121369
+reconstructed Mainnet 0xa42eb9c82faad2e6f6d50e5bc2b50c8d8e74afb49122d46b03967ca674476c1c
+ok
+test signed_native_snapshot_verifies_gap_then_checks_an_explicit_nonzero_tip ... reconstructed Mainnet 0xa42eb9c82faad2e6f6d50e5bc2b50c8d8e74afb49122d46b03967ca674476c1c
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_round":51,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xa42eb9c82faad2e6f6d50e5bc2b50c8d8e74afb49122d46b03967ca674476c1c","network_root_verified":false,"peer":"127.183.35.17","requested_chain":"Mainnet"}
+{"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":false,"first_round":53,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x9cb29af0bef7155e43932e0259ba726d01cf5514f186cfe675b7013a22cd4d82","last_round":53,"matched_checkpoint_root":null,"network_root_verified":false,"peer":"127.183.35.17","requested_chain":"Mainnet"}
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.01s
+
+cargo build --locked --offline --manifest-path src/hl-node/Cargo.toml --bin hl-node
+    Finished `dev` profile [unoptimized] target(s) in 2.07s
+python3 -B -m unittest -v tests.test_hl_node_workspace_115 tests.test_i3929_hl_node_integrated_executable_115 tests.test_i3929_hl_node_sync_and_validation_115 tests.test_node_runtime_hl_node_arguments_115
+test_cargo_lock_has_zero_external_sources (tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources) ... ok
+test_cargo_manifest_is_offline_zero_external_deps_with_overflow_checks (tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_manifest_is_offline_zero_external_deps_with_overflow_checks) ... ok
+test_cli_covers_all_14_node115_subcommands (tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cli_covers_all_14_node115_subcommands) ... ok
+test_dockerfile_is_pinned_linux_amd64_source_build_and_unprivileged (tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_dockerfile_is_pinned_linux_amd64_source_build_and_unprivileged) ... ok
+test_manifest_hashes (tests.test_i3929_hl_node_integrated_executable_115.TestI3929HlNodeIntegratedExecutable115.test_manifest_hashes) ... ok
+test_verify_and_negative_controls (tests.test_i3929_hl_node_integrated_executable_115.TestI3929HlNodeIntegratedExecutable115.test_verify_and_negative_controls) ... ok
+test_manifest_hashes (tests.test_i3929_hl_node_sync_and_validation_115.TestI3929HlNodeSyncAndValidation115.test_manifest_hashes) ... ok
+test_verify_and_negative_controls (tests.test_i3929_hl_node_sync_and_validation_115.TestI3929HlNodeSyncAndValidation115.test_verify_and_negative_controls) ... ok
+test_changed_chain_id_is_not_matched (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_changed_chain_id_is_not_matched) ... ok
+test_changed_chain_name_is_not_matched (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_changed_chain_name_is_not_matched) ... ok
+test_manifest (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_manifest) ... ok
+test_rebuild_reproduces_committed_evidence (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_rebuild_reproduces_committed_evidence) ... ok
+test_redirected_operands_are_rejected (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_redirected_operands_are_rejected) ... ok
+test_strings (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_strings) ... ok
+test_unchanged_operands_pass (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_unchanged_operands_pass) ... ok
+test_wallet_columns (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_wallet_columns) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 4.688s
+
+OK
+verify_packets: Packet file digest mismatch: ../../../src/node115-db/rocksdb-checkpoint/owned.rs

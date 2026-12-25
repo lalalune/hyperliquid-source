@@ -1,0 +1,696 @@
+#![cfg(unix)]
+//! INFERRED #115 RE-012-peer-ingress. Process-level integration controls.
+//! These bytes were checked by the #115 reader/writer harnesses in both packets.
+
+use serde_json::Value;
+use std::{
+    fs,
+    io::{Read, Write},
+    net::{Ipv4Addr, TcpListener, TcpStream},
+    process::{Command, Output, Stdio},
+    thread,
+    time::{Duration, Instant},
+};
+
+mod node_processes;
+use node_processes::{Dir, frame, read_frame};
+
+const LIVE: &str =
+    include_str!("../../../research/work-items/RE-012-i11360-live-stream-dialer/wire.tsv");
+const RPC: &str = include_str!(
+    "../../../research/work-items/RE-012-i11360-client-records-between-processes/wire.tsv"
+);
+
+fn wire(name: &str, side: &str) -> Vec<u8> {
+    let raw = LIVE
+        .lines()
+        .chain(RPC.lines())
+        .find_map(|line| {
+            let mut parts = line.split('\t');
+            (parts.next()? == name && parts.nth(1)? == side).then(|| parts.next().unwrap())
+        })
+        .expect("fixture");
+    (0..raw.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&raw[i..i + 2], 16).unwrap())
+        .collect()
+}
+
+fn node(dir: &Dir) -> Command {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_hl-node"));
+    cmd.current_dir(&dir.0)
+        .env("HOME", &dir.0)
+        .args(["--chain", "Local", "run-non-validator", "--observe-gossip"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    cmd
+}
+
+fn configure(dir: &Dir, ip: Ipv4Addr, split: bool) {
+    let config = serde_json::json!({"chain":"Local","root_node_ips":[{"Ip":ip}],
+        "split_client_blocks":split,"try_new_peers":true});
+    fs::write(
+        dir.0.join("override_gossip_config.json"),
+        config.to_string(),
+    )
+    .unwrap();
+}
+
+fn accept(listener: &TcpListener) -> TcpStream {
+    listener.set_nonblocking(true).unwrap();
+    let end = Instant::now() + Duration::from_secs(12);
+    loop {
+        match listener.accept() {
+            Ok((stream, _)) => {
+                stream.set_nonblocking(false).unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(5)))
+                    .unwrap();
+                return stream;
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::WouldBlock && Instant::now() < end => {
+                thread::sleep(Duration::from_millis(10))
+            }
+            Err(err) => panic!("observer did not connect: {err}"),
+        }
+    }
+}
+
+fn rows(out: Output) -> Vec<Value> {
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .map(|line| {
+            let row: Value = serde_json::from_str(line).unwrap();
+            assert_eq!(row["verified"], false);
+            assert_eq!(row["requested_chain"], "Local");
+            row
+        })
+        .collect()
+}
+
+#[test]
+fn only_explicit_non_validator_observation_with_matching_config() {
+    let dir = Dir::new("observe-config");
+    let defaults = Command::new(env!("CARGO_BIN_EXE_hl-node"))
+        .current_dir(&dir.0)
+        .env("HOME", &dir.0)
+        .args([
+            "--chain",
+            "Testnet",
+            "run-non-validator",
+            "--observe-gossip",
+            "watch",
+            "--dry-run",
+        ])
+        .output()
+        .unwrap();
+    assert!(defaults.status.success());
+    assert!(String::from_utf8_lossy(&defaults.stderr).contains("roots=2"));
+    assert_eq!(node(&dir).arg("1").output().unwrap().status.code(), Some(4));
+    configure(&dir, Ipv4Addr::LOCALHOST, false);
+    for args in [
+        vec!["0"],
+        vec!["-1"],
+        vec!["1", "--serve-info"],
+        vec!["status", "--gossip-bind", "127.0.0.1"],
+        vec!["1", "--data-dir", "data"],
+        vec!["1", "--loopback-peers", "127.0.0.1"],
+        vec!["1", "--observe-gossip", "2"],
+        vec!["1", "--gossip-bind", "0.0.0.0"],
+        vec!["--dry-run"],
+    ] {
+        assert_eq!(
+            node(&dir).args(&args).output().unwrap().status.code(),
+            Some(2),
+            "{args:?}"
+        );
+    }
+    for args in [
+        vec!["--chain", "Local", "run-validator", "--observe-gossip", "1"],
+        vec![
+            "--chain",
+            "Local",
+            "--key",
+            "unused",
+            "run-non-validator",
+            "--observe-gossip",
+            "1",
+        ],
+        vec![
+            "--chain",
+            "Local",
+            "run-non-validator",
+            "--gossip-bind",
+            "127.0.0.1",
+        ],
+    ] {
+        let out = Command::new(env!("CARGO_BIN_EXE_hl-node"))
+            .current_dir(&dir.0)
+            .env("HOME", &dir.0)
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(2));
+    }
+    let mismatch = Command::new(env!("CARGO_BIN_EXE_hl-node"))
+        .current_dir(&dir.0)
+        .env("HOME", &dir.0)
+        .args([
+            "--chain",
+            "Mainnet",
+            "run-non-validator",
+            "--observe-gossip",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(mismatch.status.code(), Some(4));
+    assert!(String::from_utf8_lossy(&mismatch.stderr).contains("expected Mainnet"));
+    configure(&dir, Ipv4Addr::new(192, 0, 2, 1), false);
+    assert_eq!(
+        node(&dir).arg("status").output().unwrap().status.code(),
+        Some(4)
+    );
+    assert!(!dir.0.join("data").exists());
+}
+
+#[test]
+fn signed_release_checks_only_the_version_and_never_authenticates_the_status() {
+    let dir = Dir::new("release-status");
+    #[cfg(target_os = "linux")]
+    let ip = node_processes::ip(18);
+    #[cfg(not(target_os = "linux"))]
+    let ip = Ipv4Addr::LOCALHOST;
+    let listener = TcpListener::bind((ip, 4002)).unwrap();
+    let config = serde_json::json!({"chain":"Mainnet","root_node_ips":[{"Ip":ip}],
+        "split_client_blocks":false,"try_new_peers":false});
+    fs::write(
+        dir.0.join("override_gossip_config.json"),
+        config.to_string(),
+    )
+    .unwrap();
+    let doc = include_bytes!("../../../artifacts/node/115/node_metadata.json");
+    fs::write(dir.0.join("node_metadata.json"), doc).unwrap();
+    let command = || {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_hl-node"));
+        c.current_dir(&dir.0)
+            .env("HOME", &dir.0)
+            .args(["--chain", "Mainnet", "run-non-validator"])
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        c
+    };
+    for (args, expected) in [
+        (&["--gossip-release", "115"][..], 2),
+        (
+            &[
+                "--sync-gossip",
+                "1",
+                "--data-dir",
+                "engine",
+                "--gossip-release",
+                "115",
+            ],
+            2,
+        ),
+        (
+            &["--observe-gossip", "follow", "--gossip-release", "115"],
+            2,
+        ),
+        (
+            &["--observe-gossip", "status", "--gossip-release", "active"],
+            4,
+        ),
+        (
+            &["--bootstrap-gossip", "fresh", "--gossip-release", "115"],
+            0,
+        ),
+        (
+            &["--bootstrap-gossip", "fresh", "--gossip-release", "116"],
+            4,
+        ),
+    ] {
+        let result = command().args(args).arg("--dry-run").output().unwrap();
+        assert_eq!(result.status.code(), Some(expected), "{args:?} {result:?}");
+    }
+    assert!(!dir.0.join("fresh").exists());
+    assert!(!dir.0.join("engine").exists());
+    for version in [108, 109, 110] {
+        let child = command()
+            .args(["--observe-gossip", "status", "--gossip-release", "115"])
+            .spawn()
+            .unwrap();
+        let mut peer = accept(&listener);
+        assert_eq!(read_frame(&mut peer), wire("sync/status", "dialer"));
+        peer.write_all(&frame(&[2, 1, 0, 3, version, 0, 1, 3]))
+            .unwrap();
+        drop(peer);
+        let out = child.wait_with_output().unwrap();
+        if version == 109 {
+            assert!(out.status.success(), "{out:?}");
+            let row: Value = serde_json::from_slice(&out.stdout).unwrap();
+            assert_eq!(row["release_index"], 115);
+            assert_eq!(row["release_hardfork"], 109);
+            assert_eq!(row["verified"], false);
+        } else {
+            assert_eq!(out.status.code(), Some(4));
+            assert!(out.stdout.is_empty());
+            assert!(String::from_utf8_lossy(&out.stderr).contains("signed release mismatch"));
+        }
+    }
+}
+
+#[test]
+fn status_rejects_empty_and_other_variants() {
+    let dir = Dir::new("observe-status");
+    #[cfg(target_os = "linux")]
+    let ip = node_processes::ip(5);
+    #[cfg(not(target_os = "linux"))]
+    let ip = Ipv4Addr::LOCALHOST;
+    let listener = TcpListener::bind((ip, 4002)).unwrap();
+    configure(&dir, ip, false);
+    for (response, valid) in [
+        (frame(&[2, 0]), false),
+        (frame(&[1, 0]), false),
+        (vec![0, 0, 0, 121, 0], false),
+        (vec![0, 0, 0, 1, 2, 0], false),
+        (wire("sync/status", "listener"), true),
+    ] {
+        let child = node(&dir).arg("status").spawn().unwrap();
+        let mut peer = accept(&listener);
+        assert_eq!(read_frame(&mut peer), wire("sync/status", "dialer"));
+        peer.write_all(&response).unwrap();
+        drop(peer);
+        let out = child.wait_with_output().unwrap();
+        if !valid {
+            assert_eq!(out.status.code(), Some(4));
+            assert!(out.stdout.is_empty());
+        } else {
+            let data = rows(out);
+            assert_eq!(data.len(), 1);
+            assert_eq!(data[0]["latest_height"], 3);
+            assert_eq!(data[0]["latest_consensus_round"], 3);
+            // #115 now reports the local checkpoint pair. The listener's
+            // sync/status frame ends in 03 01 00 01 03.
+            assert_eq!(data[0]["hardfork"], serde_json::json!([1, 0]));
+            assert_eq!(data[0]["hardfork_height"], 0);
+        }
+    }
+    // Feed one round through the recovered ClientBlocks reader. Reject a
+    // peer-only refusal, extra records, the wrong round and the wrong fork.
+    let (body, _) = net_utils::tcp::read_frame(
+        &mut wire("sync/blocks-1-3", "listener").as_slice(),
+        30_000_000,
+        30_000_000,
+    )
+    .unwrap();
+    let clients = hl_node::client_block_sync::decode_client_blocks_reply_exact(&body, 30_000_000)
+        .unwrap()
+        .unwrap();
+    let last = clients.last().unwrap();
+    let parent =
+        node_runtime::gossip_rpc::wire::replay_parent_projection(&last.block.header.parent);
+    assert_eq!(parent.successor, 3);
+    let response =
+        |client| frame(&hl_node::client_block_sync::encode_client_blocks_reply(&[client]).unwrap());
+    for (reply, wrong_fork, success) in [
+        (wire("limits/stranger", "listener"), false, false),
+        (wire("sync/blocks-1-3", "listener"), false, false),
+        (response(&clients[0]), false, false),
+        (response(last), true, false),
+        (response(last), false, true),
+    ] {
+        let child = node(&dir).arg("latest").spawn().unwrap();
+        let mut peer = accept(&listener);
+        assert_eq!(read_frame(&mut peer), wire("sync/status", "dialer"));
+        let [version, round] = parent.comparison_words;
+        let head = net_utils::GossipRpcResponse::GossipStatus(Some(net_utils::GossipStatus {
+            latest_height: 500,
+            hardfork_height: 0,
+            hardfork: net_utils::gossip::Hardfork {
+                version: version ^ u64::from(wrong_fork),
+                round,
+            },
+            latest_consensus_round: Some(3),
+        }));
+        peer.write_all(&frame(
+            &bincode_fork::encode_to_vec(head, bincode_fork::standard()).unwrap(),
+        ))
+        .unwrap();
+        drop(peer);
+        let mut rpc = accept(&listener);
+        assert_eq!(read_frame(&mut rpc), frame(&[0, 3, 3]));
+        rpc.write_all(&reply).unwrap();
+        drop(rpc);
+        let out = child.wait_with_output().unwrap();
+        if success {
+            let rows = rows(out);
+            assert_eq!(rows.len(), 2);
+            assert_eq!(rows[1]["kind"], "client_block");
+            assert_eq!(rows[1]["round"], 3);
+        } else {
+            assert_eq!(out.status.code(), Some(4));
+            assert_eq!(String::from_utf8(out.stdout).unwrap().lines().count(), 1);
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn status_falls_back_to_the_next_configured_root() {
+    use node_processes::ip;
+    let dir = Dir::new("observe-fallback");
+    let first = TcpListener::bind((ip(8), 4002)).unwrap();
+    let second = TcpListener::bind((ip(9), 4002)).unwrap();
+    let config = serde_json::json!({"chain":"Local","root_node_ips":[{"Ip":ip(8)},{"Ip":ip(9)}],
+        "try_new_peers":true});
+    fs::write(
+        dir.0.join("override_gossip_config.json"),
+        config.to_string(),
+    )
+    .unwrap();
+    let child = node(&dir).arg("status").spawn().unwrap();
+    for (listener, reply) in [
+        (first, frame(&[2, 0])),
+        (second, wire("sync/status", "listener")),
+    ] {
+        let mut peer = accept(&listener);
+        assert_eq!(read_frame(&mut peer), wire("sync/status", "dialer"));
+        peer.write_all(&reply).unwrap();
+    }
+    let data = rows(child.wait_with_output().unwrap());
+    assert_eq!(data.len(), 1);
+    assert_eq!(data[0]["latest_height"], 3);
+    assert_eq!(data[0]["peer"], ip(9).to_string());
+}
+
+#[test]
+fn split_and_default_greetings_fragmentation_lz4_and_corruption() {
+    let dir = Dir::new("observe-stream");
+    #[cfg(target_os = "linux")]
+    let ip = node_processes::ip(5);
+    #[cfg(not(target_os = "linux"))]
+    let ip = Ipv4Addr::LOCALHOST;
+    let listener = TcpListener::bind((ip, 4001)).unwrap();
+    listener.set_nonblocking(true).unwrap();
+    configure(&dir, ip, true);
+    assert!(
+        node(&dir)
+            .args(["1", "--dry-run"])
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    assert_eq!(
+        listener.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+    let child = node(&dir).arg("2").spawn().unwrap();
+    let mut peer = accept(&listener);
+    assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
+    peer.write_all(&wire("live/greeting", "listener")).unwrap();
+    for name in ["live/stream-split-tx-two", "live/stream-split-4"] {
+        for part in wire(name, "listener").chunks(3) {
+            peer.write_all(part).unwrap();
+        }
+    }
+    let data = rows(child.wait_with_output().unwrap());
+    assert_eq!(data.len(), 2);
+    assert_eq!(data[0]["tx_bytes"], 3);
+    assert_eq!(data[1]["round"], 4);
+    assert_eq!(data[1]["lz4"], true);
+    assert!(data[1]["attachments"].is_null());
+    assert_eq!(data[1]["trailing_bytes"], 0);
+    assert_eq!(peer.read(&mut [0]).unwrap(), 0);
+    configure(&dir, ip, false);
+    for invalid in [
+        frame(&[9]),
+        vec![0, 0, 0, 5, 0, 1],
+        vec![0, 0, 0, 1, 1, 0],
+        [10_000_001u32.to_be_bytes().as_slice(), &[0]].concat(),
+        [
+            4u32.to_be_bytes().as_slice(),
+            &[1],
+            &10_000_001u32.to_le_bytes(),
+        ]
+        .concat(),
+        vec![],
+    ] {
+        let child = node(&dir).arg("1").spawn().unwrap();
+        let mut peer = accept(&listener);
+        assert_eq!(read_frame(&mut peer), wire("sync/greeting-0", "dialer"));
+        if invalid.is_empty() {
+            peer.write_all(&frame(&[4])).unwrap();
+        } else {
+            peer.write_all(&frame(&[3])).unwrap();
+            peer.write_all(&invalid).unwrap();
+        }
+        drop(peer);
+        let out = child.wait_with_output().unwrap();
+        assert_eq!(out.status.code(), Some(4));
+        assert!(out.stdout.is_empty());
+    }
+    assert!(!dir.0.join("data").exists());
+}
+
+// Always reap follow, even when an assertion or a deadline fails.
+#[cfg(target_os = "linux")]
+struct Follower(std::process::Child);
+
+#[cfg(target_os = "linux")]
+impl Drop for Follower {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn follow_retries_the_old_list_on_refusal_and_reloads_after_disconnect() {
+    use node_processes::ip;
+    let dir = Dir::new("observe-reload");
+    let first = TcpListener::bind((ip(25), 4001)).unwrap();
+    let replacement = TcpListener::bind((ip(26), 4001)).unwrap();
+    let rpc = TcpListener::bind((ip(26), 4002)).unwrap();
+    rpc.set_nonblocking(true).unwrap();
+    configure(&dir, ip(25), false);
+    let _guard = Follower(node(&dir).arg("follow").spawn().unwrap());
+    let mut peer = accept(&first);
+    assert_eq!(read_frame(&mut peer), wire("sync/greeting-0", "dialer"));
+    let path = dir.0.join("override_gossip_config.json");
+    let stamp = fs::metadata(&path).unwrap().modified().unwrap();
+    configure(&dir, ip(26), true);
+    fs::File::open(path)
+        .unwrap()
+        .set_modified(stamp + Duration::from_secs(2))
+        .unwrap();
+    peer.write_all(&frame(&[4])).unwrap();
+    drop(peer);
+    // The refusal wait alone outlasts the file gate. The old root and
+    // greeting must survive it until a connected session finishes.
+    let mut peer = accept(&first);
+    assert_eq!(read_frame(&mut peer), wire("sync/greeting-0", "dialer"));
+    peer.write_all(&frame(&[3])).unwrap();
+    drop(peer);
+    let mut peer = accept(&replacement);
+    assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
+    peer.write_all(&frame(&[4])).unwrap();
+    drop(peer);
+    // try_new_peers is true in the replacement, but the command did
+    // not request discovery. A second greeting brackets the RPC check.
+    assert_eq!(
+        read_frame(&mut accept(&replacement)),
+        wire("live/greeting", "dialer")
+    );
+    assert_eq!(
+        rpc.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn only_the_selected_root_can_check_both_ports_and_follow_reconnects() {
+    use node_processes::{dial, ip};
+    let dir = Dir::new("observe-callback");
+    let listener = TcpListener::bind((ip(2), 4001)).unwrap();
+    configure(&dir, ip(2), false);
+    let mut child = node(&dir)
+        .args(["follow", "--gossip-bind", &ip(1).to_string()])
+        .spawn()
+        .unwrap();
+    let input = std::io::BufReader::new(child.stdout.take().unwrap());
+    let _follower = Follower(child);
+    let (send, lines) = std::sync::mpsc::channel();
+    thread::spawn(move || {
+        for line in std::io::BufRead::lines(input) {
+            if send.send(line).is_err() {
+                break;
+            }
+        }
+    });
+    for round in [3, 4] {
+        let mut peer = accept(&listener);
+        assert_eq!(peer.peer_addr().unwrap().ip(), ip(1));
+        assert_eq!(read_frame(&mut peer), wire("sync/greeting-0", "dialer"));
+        let mut other = dial(Some(3), 1, 4002);
+        other
+            .set_read_timeout(Some(Duration::from_secs(2)))
+            .unwrap();
+        assert!(matches!(other.read(&mut [0]), Ok(0)));
+        let mut wrong = dial(Some(2), 1, 4002);
+        wrong
+            .set_read_timeout(Some(Duration::from_secs(2)))
+            .unwrap();
+        wrong.write_all(&wire("sync/status", "dialer")).unwrap();
+        assert_eq!(wrong.read(&mut [0]).unwrap(), 0);
+        let mut check = dial(Some(2), 1, 4002);
+        check
+            .set_read_timeout(Some(Duration::from_secs(2)))
+            .unwrap();
+        check.write_all(&frame(&[1])).unwrap();
+        assert_eq!(read_frame(&mut check), frame(&[1, 0]));
+        drop(dial(Some(2), 1, 4001));
+        peer.write_all(&frame(&[3])).unwrap();
+        peer.write_all(&wire(&format!("live/stream-default-{round}"), "listener"))
+            .unwrap();
+        drop(peer);
+        let line = lines.recv_timeout(Duration::from_secs(8)).unwrap().unwrap();
+        let row: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(row["round"], round);
+        assert_eq!(row["verified"], false);
+    }
+}
+
+// Both ends run the reconstructed code. Unlike a scripted greeting, this server
+// actually verifies the caller on 4002 and 4001 before it will send a block.
+#[cfg(target_os = "linux")]
+#[test]
+fn the_reconstructed_listener_admits_an_observer_and_delivers_a_client() {
+    use node_processes::{cluster, genesis, ip};
+    use std::sync::{Arc, RwLock};
+    let cluster = cluster();
+    let source = genesis("observe-source", &cluster);
+    let engine = Arc::new(RwLock::new(source.open()));
+    // The kernel chooses 127.0.0.1 for the server's return connections.
+    let relay = hl_node::loopback_sync::serve(Ipv4Addr::LOCALHOST, &engine).unwrap();
+    let observer = Dir::new("observe-real");
+    configure(&observer, Ipv4Addr::LOCALHOST, false);
+    let mut child = node(&observer)
+        .args(["1", "--gossip-bind", &ip(7).to_string()])
+        .spawn()
+        .unwrap();
+    let mut log = std::io::BufReader::new(child.stderr.take().unwrap());
+    let mut trace = String::new();
+    while !trace.contains("live greeting accepted") {
+        assert_ne!(
+            std::io::BufRead::read_line(&mut log, &mut trace).unwrap(),
+            0,
+            "{trace}"
+        );
+    }
+    assert!(trace.contains("answered Peers callback on 4002"), "{trace}");
+    let (clients, _) = cluster.build_qc_chain(
+        cluster.genesis_qc(),
+        vec![vec![b"one".to_vec()], vec![]],
+        &[0, 1, 2],
+    );
+    engine
+        .write()
+        .unwrap()
+        .apply_verified_clients(clients.clone(), &cluster.execution())
+        .unwrap();
+    relay.block(&clients[0]).unwrap();
+    let observed = rows(child.wait_with_output().unwrap());
+    assert_eq!(observed.len(), 1);
+    assert_eq!(observed[0]["kind"], "block");
+    assert_eq!(observed[0]["round"], 1);
+    assert_eq!(observed[0]["trailing_bytes"], 0);
+    assert!(!observer.0.join("data").exists());
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn only_opted_in_streams_use_one_hop_after_a_failed_greeting() {
+    use bincode_fork::{encode_to_vec, standard};
+    use net_utils::{GossipRpcResponse, PeerEntry};
+    use node_processes::ip;
+    let dir = Dir::new("observe-discovery");
+    let root = ip(21);
+    let other = ip(22);
+    let listener = TcpListener::bind((root, 4001)).unwrap();
+    let rpc = TcpListener::bind((root, 4002)).unwrap();
+    let stream = TcpListener::bind((other, 4001)).unwrap();
+    configure(&dir, root, true);
+    let run = |args: &[&str]| node(&dir).args(args).output().unwrap().status.code();
+    for args in [
+        vec!["status", "--discover-gossip", "--dry-run"],
+        vec!["1", "--discover-gossip=false", "--dry-run"],
+        vec!["1", "--discover-gossip", "--discover-gossip", "--dry-run"],
+    ] {
+        assert_eq!(run(&args), Some(2));
+    }
+    assert_eq!(run(&["1", "--discover-gossip", "--dry-run"]), Some(0));
+    rpc.set_nonblocking(true).unwrap();
+    // Server full without opt-in, then rate-limited even with opt-in.
+    for kind in [4, 5] {
+        let mut command = node(&dir);
+        command.arg("1");
+        if kind == 5 {
+            command.arg("--discover-gossip");
+        }
+        let child = command.spawn().unwrap();
+        let mut peer = accept(&listener);
+        assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
+        peer.write_all(&frame(&[kind])).unwrap();
+        drop(peer);
+        assert_eq!(child.wait_with_output().unwrap().status.code(), Some(4));
+        assert_eq!(
+            rpc.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+    }
+    let child = node(&dir).args(["1", "--discover-gossip"]).spawn().unwrap();
+    let mut peer = accept(&listener);
+    assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
+    peer.write_all(&frame(&[4])).unwrap();
+    drop(peer);
+    let mut peer = accept(&rpc);
+    assert_eq!(read_frame(&mut peer), frame(&[1]));
+    let row = |ip, is_validator| PeerEntry {
+        ip,
+        is_validator,
+        value: 0,
+    };
+    let peers = GossipRpcResponse::Peers(vec![
+        row(root, true),
+        row(ip(23), true),
+        row(ip(23), false),
+        row(Ipv4Addr::new(192, 0, 2, 1), true),
+        row(other, true),
+    ]);
+    peer.write_all(&frame(&encode_to_vec(peers, standard()).unwrap()))
+        .unwrap();
+    drop(peer);
+    let mut peer = accept(&stream);
+    assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
+    peer.write_all(&wire("live/greeting", "listener")).unwrap();
+    peer.write_all(&wire("live/stream-split-tx-two", "listener"))
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("Peers: decoded=4 queued=1"), "{err}");
+    println!("{err}");
+    let data = rows(out);
+    assert_eq!(data.len(), 1);
+    assert_eq!(data[0]["peer"], other.to_string());
+    assert_eq!(data[0]["tx_bytes"], 3);
+}

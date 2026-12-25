@@ -1,0 +1,28 @@
+[package]
+name = "node115_abci_hvs_state_writer"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth", "preserve_order"] }
+anyhow = "=1.0.86"
+rmp-serde = "=1.3.0"
+fu = { path = "fu" }
+
+[lints.rust]
+unexpected_cfgs = "allow"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[profile.release.package.zmij]
+codegen-units = 1
+
+[workspace]

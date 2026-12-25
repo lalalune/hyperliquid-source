@@ -1,0 +1,39 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--config",
+    "profile.release.package.user_rows.codegen-units=12",
+    "--features",
+    "user_rows/vault user_rows/perp user_rows/spot user_rows/lev user_rows/opt user_rows/md user_rows/x0 user_rows/x1 user_rows/x2 user_rows/x3 user_rows/x4 user_rows/x5 user_rows/v1 user_rows/v2 user_rows/d1 user_rows/d2 user_rows/d3 user_rows/f0 user_rows/f1 user_rows/f2 user_rows/f3 user_rows/f4 user_rows/f5 user_rows/g0 user_rows/g1 user_rows/fg"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Sequence reader of a sorted map with rows of 40 bytes",
+  "issues": "#3906",
+  "notes": "Observed: 0x59bff80 (751 bytes) is a `visit_seq` that the rmp-serde `any_inner` at 0x48be2f0 calls. It walks a slice of buffered `u8` values (serde's `SeqDeserializer`, panic location serde_core value.rs:1096:17). The first allocation holds at most 0x6666 rows (1 MiB divided by 40). Each buffered `u8` goes to the default `Visitor::visit_u8` (0x5897510), which refuses it. When the vector is full it grows through `RawVec::grow_one` 0x43bbc60. The rows go to `from_unique_rows` (0x4db2f80); its `None` gives the error \"duplicate key\". The rows that are left are dropped through 0x5949200.\nInferred: the names. The row type in the harness is a spot id with an optional range; it is an example that compiles to the same bytes. Another row of the same size and the same drop would do as well.\nHarness: crate `r` (`user_rows`) reads several of these maps; `family_b`, its integer crate `u` and `state_map_b` hold the key and value types and the map. All are copies of the crates in RE-001-node115-l1map-hinted-user-rows (this project). All other crates come from crates.io.\nBuild devices, none of which says anything about the build of the node:\n- 12 codegen units for crate `user_rows`.\n- `#[inline(never)]` on the conversion of the book user state.\n- Extra maps, readers and drops (`vault`, `perp`, `lev`, `opt`, `md`, `x0` to `x5`, `v1`, `v2`, `d1` to `d3`), leaked results (`fg`) and filler functions (`f0` to `f5`, `g0`, `g1`). They only decide which code shares a unit. The set was not reduced: it is the first one that gave the equal body.\nNot claimed: the target of a call or data reference beyond the recorded bindings, and the type of the rows."
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_ZN10serde_core2de7Visitor8visit_u817h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5897510",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bbc60",
+  "^_ZN11state_map_b3map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$16from_unique_rows17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4db2f80",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN66_\\$LT\\$rmp_serde\\.\\.decode\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$6custom17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4891b10",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_ZN4core3ptr124drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$LP\\$family_b\\.\\.exch\\.\\.Spot\\$C\\$core\\.\\.option\\.\\.Option\\$LT\\$family_b\\.\\.misc\\.\\.Range\\$GT\\$\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5949200",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x59bff80",
+   "build": "main",
+   "symbol": "^_ZN188_\\$LT\\$state_map_b\\.\\.read\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$state_map_b\\.\\.map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$GT\\$\\.\\.deserialize\\.\\.Rows\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "L1Map visit_seq over serde SeqDeserializer, rows of 40 bytes (example type: spot id to optional range)"
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 
 - Component: foundation; dependencies: rust-alloc. Issues: #11390, #3916.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `f1295aee66`.
+- Base: `origin/main` `b7f0403463`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -10,9 +10,9 @@
 
 | Node function | Bytes | Build | Compiled function |
 | --- | ---: | --- | --- |
-| `0x3d72aa0` | 815 | main-u3 | `<alloc::vec::Vec<([u8; 20], u64)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<([u8; 20], u64), core::iter::adapters::map::Map<address_amo` |
+| `0x3d72aa0` | 815 | main-u8 | `<alloc::vec::Vec<([u8; 20], u64)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<([u8; 20], u64), core::iter::adapters::map::Map<address_amo` |
 
-Builds: `main-u3` is `harness/Cargo.toml`, 3 units.
+Builds: `main-u8` is `harness/Cargo.toml`, 8 units.
 
 `0x3d72aa0` (815 bytes) is `map.iter().map(|(a, v)| (*a, *v)).collect::<Vec<_>>()` over a map that is either a ring of rows or a tree. Its only caller is `0x3bfaec0`.
 
@@ -20,7 +20,7 @@ Observed in the node code: the iterator is a tagged union (first word 2 = ring w
 
 Inferred: that the 20 bytes are an address and the word is an amount; the names. `l1_map.rs` is a small model of the map type with only the borrowed iterator.
 
-Build devices (not claims about the node): 3 codegen units, `addresses` (a second collector over the same iterator) and `Filler`, which only gives the unit of `Vec` weight. Without them the tree step is inlined and the function has 1,209 to 1,280 bytes. The set of parts was found with `hlm search`.
+Build device (not a claim about the node): 8 codegen units. At 3 and at 16 units the same source has the tree step inlined and the function is about 1,225 bytes long.
 
 ## What is compared
 

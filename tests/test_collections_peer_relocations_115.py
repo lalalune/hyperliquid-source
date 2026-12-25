@@ -104,14 +104,18 @@ class CollectionReferences(unittest.TestCase):
                         <= set(superseded))
         # Later placements also completed disjoint witnesses and unchanged trials.
         # Rebuild their original input using the same compiler archive and mask.
+        checker = ReplacedRows(ROOT, db)
         candidates = {a for a, _, _, _ in report["witnesses"]}
         candidates.update(r["start"] for r in report["unchanged"])
         for a in candidates:
             w = live[a]
             prior = w.get("prior_candidate", {})
             if prior.get("evidence") in report["sources"]:
-                self.assertEqual(w["target_body_sha256"], w["source"]["body_sha256"])
-                self.assertIsNone(w.get("relocations"))
+                if w.get("relocations"):
+                    # A later packet placed some fields only; its stored body must still compare.
+                    checker.compare(w)
+                else:
+                    self.assertEqual(w["target_body_sha256"], w["source"]["body_sha256"])
                 unlinked = w.copy()
                 unlinked.update(unlinked.pop("prior_candidate"))
                 self.assertEqual(unlinked["start"], a)
@@ -164,6 +168,7 @@ class CollectionReferences(unittest.TestCase):
         # name another donor on a rerun, so read the donor from the record and
         # compare it, like the copy, with the compiler bodies pinned above.
         strict = str(PACKET.parent / "RE-001-node115-exact-copy-registration/strict.json")
+        archive = str(PACKET.parent / "RE-001-node115-exact-copy-archive/records.json")
         data = (ROOT / strict).read_bytes()
         self.assertEqual(digest(data), db["evidence_sha256"][strict])
         copies = json.loads(data)
@@ -230,10 +235,20 @@ class CollectionReferences(unittest.TestCase):
                       and w["start"] < row["end"] and a < w["end"]]
             self.assertEqual(len(owners), 1)
             self.assertEqual(owners[0], original[a])
-            # A better body may replace this copy. It keeps the copy's row.
-            w = rows.pinned(original[a], lambda x: x["evidence"] == strict)
+            # A better body may replace this copy. It keeps the copy's row. When a rerun has put a record for another body at
+            # that index, the row's own record is in the archive.
+            w = rows.pinned(original[a], lambda x: x["evidence"] in (strict, archive))
             self.assertEqual(w["id"], f"node115-xcopy-{a:x}")
-            self.assertEqual(w["relocations"], dict(path=strict, pointer=["records", index, "relocations"]))
+            if w["evidence"] == strict:
+                self.assertEqual(w["relocations"], dict(path=strict, pointer=["records", index, "relocations"]))
+            else:
+                key, i, name = w["relocations"]["pointer"]
+                self.assertEqual((w["relocations"]["path"], key, name), (archive, "records", "relocations"))
+                old = rows.record(dict(path=archive, pointer=[key, i]))
+                self.assertEqual([old[k] for k in ("id", "start", "end", "target_body_sha256", "source_body_sha256")],
+                                 [w[k] for k in ("id", "start", "end", "target_body_sha256")] + [w["source"]["body_sha256"]])
+                self.assertEqual(shape(old["relocations"]), shape(row["relocations"]))
+                rows.compare(w)
             if w is original[a]:
                 self.assertEqual(w["source"], row["source"])
             check_copy(a, fde, row, w)

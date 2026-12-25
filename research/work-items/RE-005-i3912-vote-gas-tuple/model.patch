@@ -1,0 +1,249 @@
+--- a/action/src/vote_global.rs
++++ b/action/src/vote_global.rs
+@@ -11 +11 @@
+-use crate::validator::{CSigner, CValidator, CValidatorAction, NodeIp};
++use crate::validator::{CValidator, CValidatorAction, NodeIp};
+@@ -53 +53 @@
+-    pub d: Option<Unvalidated<u32>>,
++    pub d: Option<Unvalidated<NonZeroU64>>,
+@@ -55 +55 @@
+-    pub i: Option<Unvalidated<u32>>,
++    pub i: Option<Unvalidated<NonZeroU64>>,
+@@ -61,2 +61,2 @@
+-    D(GasAuctionChangeParams),
+-    E,
++    D,
++    E(GasAuctionChangeParams),
+@@ -77 +77 @@
+-#[derive(Serialize)]
++#[derive(Serialize, Clone, Copy)]
+@@ -109 +109 @@
+-    pub lower_bound: u64,
++    pub lower_bound: Unvalidated<u64>,
+@@ -214,0 +215,8 @@
++/// Payload of `ValidatorL1VoteAction::D`: a string. With feature `l1-vote-text` it is a type of its own, so that no other
++/// enum shares its tagged newtype-variant writer; its name is not known.
++#[cfg(feature = "l1-vote-text")]
++#[derive(Serialize)]
++pub struct L1VoteText(pub String);
++#[cfg(not(feature = "l1-vote-text"))]
++pub type L1VoteText = Text;
++
+@@ -217 +225 @@
+-    D(Text),
++    D(L1VoteText),
+@@ -225 +233 @@
+-        token: Unvalidated<Token>,
++        token: VoteToken<Token>,
+@@ -257 +264,0 @@
+-#[derive(Serialize)]
+@@ -259 +266 @@
+-    pub n: crate::types::Plain<u64>,
++    pub n: u64,
+@@ -352 +359 @@
+-    A_(Title),
++    A_(VoteTitle),
+@@ -372 +379 @@
+-    L_(BTreeSet<u32>),
++    L_(UnvalidatedCollection<BTreeSet<AssetWire>>),
+@@ -378 +385 @@
+-    O_(NonZeroU64),
++    O_(WholeWire),
+@@ -396 +403 @@
+-    X_(Vec<Index>),
++    X_(UnvalidatedVec<Index>),
+@@ -402 +409 @@
+-    B(User, Option<Unvalidated<u32>>),
++    B(User, Option<AssetWire>),
+@@ -426,2 +433,2 @@
+-        s: Option<Unvalidated<u32>>,
+-        j: Option<Unvalidated<u32>>,
++        s: Option<Unvalidated<NonZeroU64>>,
++        j: Option<Unvalidated<NonZeroU64>>,
+@@ -434 +441 @@
+-    Q(Option<u64>),
++    Q(Option<Quantity>),
+@@ -436 +443 @@
+-        o: Unvalidated<u64>,
++        o: VoteAmount,
+@@ -441 +448 @@
+-        s: CSigner,
++        s: VoteSigner,
+@@ -443 +450 @@
+-    T(Quantity),
++    T(u64),
+@@ -451 +458 @@
+-    Bb_(NonZeroU64),
++    Bb_(WholeWire),
+@@ -463 +470 @@
+-        s: Unvalidated<u64>,
++        s: VoteWord<u64>,
+@@ -473 +480 @@
+-    Jj_(u8),
++    Jj_(crate::types::Plain<u8>),
+@@ -475 +482 @@
+-    Kk_(Quantity),
++    Kk_(u64),
+@@ -477 +484 @@
+-    Mm_(Quantity),
++    Mm_(u64),
+@@ -490,2 +497,2 @@
+-        t: Unvalidated<u64>,
+-        u: Unvalidated<u64>,
++        t: VoteAmount,
++        u: VoteAmount,
+@@ -496 +503 @@
+-        o: Unvalidated<u64>,
++        o: VoteAmount,
+@@ -501 +508 @@
+-        o: Unvalidated<u64>,
++        o: VoteAmount,
+@@ -506 +513 @@
+-        r: Unvalidated<u64>,
++        r: VoteWord<u64>,
+@@ -511 +518 @@
+-        m: Unvalidated<u64>,
++        m: VoteAmount,
+@@ -522 +529 @@
+-        a: Unvalidated<u64>,
++        a: VoteAmount,
+@@ -534 +541 @@
+-        m: Option<Hip3BackstopLiquidatorMode>,
++        m: LiquidatorOption,
+@@ -542 +549 @@
+-    JJ(Hip3CrossMarginTradingMode),
++    JJ(ModeWire),
+@@ -548 +555 @@
+-    RR(Quantity),
++    RR(u64),
+@@ -606 +613 @@
+-    Nnn_(Option<Quantity>),
++    Nnn_(Option<u64>),
+@@ -608 +615 @@
+-    Ooo_(NonZeroU64),
++    Ooo_(WholeWire),
+@@ -612 +619 @@
+-    Qqq_(Option<Window>),
++    Qqq_(WindowOption),
+@@ -618,0 +626,74 @@
++}
++pub struct VoteToken<T>(pub T);
++impl<T: Serialize> Serialize for VoteToken<T> {
++    #[inline(never)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        s.serialize_newtype_struct("Unvalidated", &self.0)
++    }
++}
++
++#[derive(Serialize)]
++#[serde(rename = "CSigner")]
++pub struct VoteSigner(pub Address);
++pub struct ModeWire(pub Hip3CrossMarginTradingMode);
++impl Serialize for ModeWire {
++    #[inline(never)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        let write =
++            std::hint::black_box(Hip3CrossMarginTradingMode::serialize::<S> as fn(&_, _) -> _);
++        write(&self.0, s)
++    }
++}
++
++#[derive(Serialize)]
++#[serde(transparent)]
++pub struct VoteTitle(pub UnvalidatedString);
++#[derive(Serialize)]
++#[serde(transparent)]
++pub struct WholeWire(pub NonZeroU64);
++pub struct WindowOption(pub Option<Window>);
++impl Serialize for WindowOption {
++    #[inline(never)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        self.0.serialize(s)
++    }
++}
++pub struct LiquidatorOption(pub Option<Hip3BackstopLiquidatorMode>);
++#[inline(never)]
++fn liquidator<S: serde::Serializer>(
++    v: Option<Hip3BackstopLiquidatorMode>,
++    s: S,
++) -> Result<S::Ok, S::Error> {
++    v.serialize(s)
++}
++impl Serialize for LiquidatorOption {
++    #[inline(always)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        liquidator(self.0, s)
++    }
++}
++pub struct VoteWord<T>(pub T);
++impl<T: Serialize> Serialize for VoteWord<T> {
++    #[inline(always)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        s.serialize_newtype_struct("Unvalidated", &self.0)
++    }
++}
++
++pub struct VoteAmount(pub u64);
++impl Serialize for VoteAmount {
++    #[inline(always)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        s.serialize_newtype_struct("Unvalidated", &self.0)
++    }
++}
++
++impl Serialize for Window {
++    #[inline(always)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        use serde::ser::SerializeStruct;
++        let mut w = s.serialize_struct("Window", 2)?;
++        w.serialize_field("n", &self.n)?;
++        w.serialize_field("m", &self.m.get())?;
++        w.end()
++    }
+--- a/harness/src/separate.rs
++++ b/harness/src/separate.rs
+@@ -6 +6 @@
+-use node115_alt_trading_action_serialize::{unvalidated::Unvalidated, vote_global::Token};
++use node115_alt_trading_action_serialize::vote_global::Token;
+@@ -16 +16,3 @@
+-    A { token: Direct<Unvalidated<Token>> },
++    A {
++        token: Direct<node115_alt_trading_action_serialize::vote_global::VoteToken<Token>>,
++    },
+@@ -20,0 +23 @@
++    Other(Retain),
+@@ -24,0 +28,8 @@
++    type Sink<'a> =
++        &'a mut serde_json::Serializer<&'a mut Vec<u8>, serde_json::ser::PrettyFormatter<'static>>;
++    std::hint::black_box(
++        node115_alt_trading_action_serialize::vote_global::ModeWire::serialize::<Sink> as *const (),
++    );
++    let mut owned = rmp_serde::Serializer::new(Vec::new()).with_struct_map();
++    std::hint::black_box(held.serialize(&mut owned)).ok();
++    std::hint::black_box(owned.into_inner());
+@@ -57,0 +69,25 @@
++
++pub struct Retain;
++impl Serialize for Retain {
++    #[inline(never)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        std::hint::black_box(S::serialize_struct_variant as fn(_, _, _, _, _) -> _);
++        use node115_alt_trading_action_serialize::types::{L1Map, Text};
++        use serde::ser::SerializeStructVariant;
++        std::hint::black_box(
++            S::serialize_newtype_variant::<L1Map<Text, u32>> as fn(_, _, _, _, &_) -> _,
++        );
++        std::hint::black_box(
++            S::serialize_newtype_variant::<L1Map<Text, Text>> as fn(_, _, _, _, &_) -> _,
++        );
++        std::hint::black_box(
++            S::SerializeStructVariant::serialize_field::<Option<bool>> as fn(&mut _, _, &_) -> _,
++        );
++        std::hint::black_box(
++            S::SerializeStructVariant::serialize_field::<
++                node115_alt_trading_action_serialize::vote_global::VoteAmount,
++            > as fn(&mut _, _, &_) -> _,
++        );
++        s.serialize_unit_struct("Retain")
++    }
++}

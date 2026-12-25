@@ -1,0 +1,42 @@
+Python 3.12.3
+pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ar (GNU Binutils for Ubuntu) 2.42
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rust object 5c7fae151d55d4a152ed45bdd8408cd9ee20154a65a89953e690ec458340336d rebuilds 2
+object.json 16215 667fd044f127ab7b766b51677562711735c8ee4f63cdcd30573a6c755c133e53
+placement.json 12450 5f1b4fbc8f3c98393cc0271cae219a521649867e52aea8b475f3d0eb6c91c307
+dispatch.bin 8648 2b6d6d6293927da5830faf3be215d723214127459e83b22fec10509dc14e8406
+table.bin 368 364096024d8b68b0f3b5708d0e861d798585b7bc63a6e48ec46e51e141fbe80f
+Unplaced 8561 raw, 8560 fixed
+0x64e8120 -> 0x36c3180 -> 0x3703e90 -> 0x421bb70
+20 typed receivers by object, wrapper and GOT. 00/ff holdouts agree.
+Placed 8648 code bytes, 368 switch bytes. CIE and both FDEs reproduced.
+Rejected 22 operand shifts, 20 typed redirects, 92 wrong cells
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rust object 5c7fae151d55d4a152ed45bdd8408cd9ee20154a65a89953e690ec458340336d rebuilds 0
+object.json 16215 667fd044f127ab7b766b51677562711735c8ee4f63cdcd30573a6c755c133e53
+placement.json 12450 5f1b4fbc8f3c98393cc0271cae219a521649867e52aea8b475f3d0eb6c91c307
+dispatch.bin 8648 2b6d6d6293927da5830faf3be215d723214127459e83b22fec10509dc14e8406
+table.bin 368 364096024d8b68b0f3b5708d0e861d798585b7bc63a6e48ec46e51e141fbe80f
+Unplaced 8561 raw, 8560 fixed
+0x64e8120 -> 0x36c3180 -> 0x3703e90 -> 0x421bb70
+20 typed receivers by object, wrapper and GOT. 00/ff holdouts agree.
+Placed 8648 code bytes, 368 switch bytes. CIE and both FDEs reproduced.
+Rejected 22 operand shifts, 20 typed redirects, 92 wrong cells
+test_ambiguous_or_wrong_slot (tests.test_action_wire_payload_link_115.PayloadLink.test_ambiguous_or_wrong_slot) ... ok
+test_held_out_reads_and_frame_damage (tests.test_action_wire_payload_link_115.PayloadLink.test_held_out_reads_and_frame_damage) ... ok
+test_holdout_and_archives (tests.test_action_wire_payload_link_115.PayloadLink.test_holdout_and_archives) ... ok
+test_same_code_needs_the_typed_wrapper (tests.test_action_wire_payload_link_115.PayloadLink.test_same_code_needs_the_typed_wrapper) ... ok
+test_wrong_rela_and_switch (tests.test_action_wire_payload_link_115.PayloadLink.test_wrong_rela_and_switch) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.539s
+
+OK

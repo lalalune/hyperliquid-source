@@ -152,7 +152,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {4: "shl", 5: "shr", 7: "sar"}
+SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 
 
 def decode(read, va):
@@ -273,8 +273,12 @@ def decode(read, va):
         return finish("mov", rm, ("r", reg), w)
     if byte == 0x8D:
         reg, rm = modrm()
+        if rm[0] == "r":
+            raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
     if byte == 0x90:
+        if rex & 1:
+            return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
     if byte == 0x98 and wide:
         return finish("cdqe")
@@ -297,11 +301,11 @@ def decode(read, va):
         reg, rm = modrm()
         value = immediate(1)
         return finish("imul3", ("r", reg), rm, width, target=value)
-    if byte == 0xD3:
+    if byte in (0xD2, 0xD3):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
             raise EvidenceError("unsupported shift at %#x" % va)
-        return finish(SHIFTS[reg & 7], rm, ("r", RCX), width)
+        return finish(SHIFTS[reg & 7], rm, ("r", RCX), 1 if byte == 0xD2 else width)
     if byte in (0xD1, 0xD0):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
@@ -317,6 +321,8 @@ def decode(read, va):
         return finish("ret")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("mov imm group reg field at %#x" % va)
         w = 1 if byte == 0xC6 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
@@ -363,6 +369,11 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movsd", ("x", reg), rm, 8)
             return finish("movsd", rm, ("x", reg), 8)
+        if two in (0x10, 0x11) and rep:
+            reg, rm = modrm(True)
+            if two == 0x10:
+                return finish("movss", ("x", reg), rm, 4)
+            return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
@@ -411,7 +422,11 @@ def decode(read, va):
             rel = immediate(4)
             return finish("jcc", cc=two & 15, target=va + pos + rel)
         if 0x90 <= two <= 0x9F:
-            _, rm = modrm()
+            reg, rm = modrm()
+            if reg & 7:
+                # SETcc is 0F 90-9F /0: the ModRM reg field is reserved
+                # (REX.R does not extend it), so a non-zero field is not SETcc.
+                raise EvidenceError("setcc reg field at %#x" % va)
             return finish("set", rm, w=1, cc=two & 15)
         if two == 0xAF:
             reg, rm = modrm()
@@ -426,6 +441,11 @@ def decode(read, va):
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
+            if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                # Without a REX prefix, r/m8 codes 4-7 name AH/CH/DH/BH, not
+                # SPL/BPL/SIL/DIL; like MOVSX above, refuse the high byte
+                # instead of silently reading the low byte of RSP-RDI.
+                raise EvidenceError("high byte register at %#x" % va)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 
@@ -770,6 +790,42 @@ class Machine:
             product = left * row.target
             self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
             self.put(row.a, width, product)
+        elif op in ("rol", "ror", "rcl", "rcr"):
+            bits = 8 * width
+            count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
+            value = self.get(row.a, width)
+            if op in ("rol", "ror"):
+                rotate = count % bits
+                if op == "rol":
+                    result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
+                else:
+                    result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+                if count:
+                    # CF is the last bit rotated; OF is defined for count 1.
+                    # SF/ZF/PF are not affected by rotates.
+                    self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
+                    if count == 1:
+                        if op == "rol":
+                            self.of = bool(result & SIGN[width]) != self.cf
+                        else:
+                            self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+            else:
+                # Rotate through carry: the ring is bits + 1 wide.
+                rotate = count % (bits + 1)
+                ring = value | int(self.cf) << bits
+                if op == "rcl":
+                    ring = (ring << rotate | ring >> (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1) if rotate else ring
+                else:
+                    ring = (ring >> rotate | ring << (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1) if rotate else ring
+                result = ring & MASK[width]
+                if count:
+                    self.cf = bool(ring >> bits & 1)
+                    if count == 1:
+                        if op == "rcl":
+                            self.of = bool(result & SIGN[width]) != self.cf
+                        else:
+                            self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+            self.put(row.a, width, result)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
@@ -817,6 +873,10 @@ class Machine:
             self.put(row.a, width, product)
         elif op == "nop":
             pass
+        elif op == "xchg":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, second)
+            self.put(row.b, width, first)
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
@@ -859,6 +919,15 @@ class Machine:
         self.xmm[register] = (self.xmm[register] & ~MASK[8]) | bits
 
     def step_vector(self, row, op):
+        if op == "movss":
+            if row.a[0] == "x":
+                if row.b[0] == "x":
+                    self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | (self.xmm[row.b[1]] & MASK[4])
+                else:
+                    self.xmm[row.a[1]] = self.memory.read(self.address(row.b), 4)
+            else:
+                self.memory.write(self.address(row.a), 4, self.xmm[row.b[1]] & MASK[4])
+            return
         if op == "movsd":
             if row.a[0] == "x":
                 if row.b[0] == "x":

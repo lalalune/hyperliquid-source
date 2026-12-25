@@ -23,7 +23,7 @@
 | Packet | What it has | What this packet adds |
 |---|---|---|
 | [clearinghouse-fields](../RE-008-clearinghouse-fields-115/) | the 19 names and offsets, read from a serializer | which the reader needs and which it fills in, and with what |
-| [clearinghouse-json-first](../RE-007-node115-clearinghouse-json-first/), [-second](../RE-007-node115-clearinghouse-json-second/) | the JSON readers, statically: elements 8, 13 and 18 have a default (empty map, default time, zero), a repeated key is an error, an unknown key is skipped, an array needs its first 18 elements | the same for the MessagePack reader, run, and the 16 fields with a default inside the nested structs |
+| [clearinghouse-json-first](../RE-007-node115-clearinghouse-json-first/), [-second](../RE-007-node115-clearinghouse-json-second/) | the JSON readers, statically: elements 8, 13 and 18 have a default (empty map, default time, zero), a repeated key is an error, an unknown key is skipped, an array needs its first 18 elements | the same for the MessagePack reader, run, and 16 fields with a default inside the nested structs |
 | [i11362-pair-a](../RE-001-node115-i11362-pair-a/) | the default of `kto` in a reader of `ReferenceOracleConfigs`, statically | the value written for it |
 | [risk-clearinghouse-seq-read](../RE-007-risk-clearinghouse-seq-read/), [fee-field-owners](../RE-004-node115-fee-field-owners/) | callers and the text `struct Clearinghouse with 19 elements` of `0x1beb080` | the reader run end to end |
 | user-states-struct, user-row-round-trip | the writer `0x4481380` on hand-laid memory, for `user_states` | the writer on a whole `Clearinghouse` that the reader built |
@@ -71,7 +71,8 @@ whether the reader needs it. From the model it builds 252 inputs:
   `daily_exchange_scaled_and_raw_vlms` (empty), `lnsgt`
   (`1970-01-01T00:00:00`) and `znfn` (0). These are the three that
   clearinghouse-json-first found for the JSON reader.
-- Inside the nested structs it fills in 16 more:
+- Inside the nested structs it fills in at least 16 more (see Limits for
+  three that the model does not hold):
 
 | Struct | Filled in | Value written |
 |---|---|---|
@@ -108,7 +109,7 @@ whether the reader needs it. From the model it builds 252 inputs:
 
 | Measure | Result |
 |---|---|
-| Model | 63 fields: 43 needed, 19 filled in, 1 variant name |
+| Model (not every field, see Limits) | 63 fields: 43 needed, 19 filled in, 1 variant name |
 | Inputs | 252, each as the model says |
 | Read | 48 (6 whole, 1 short, 19 without, 4 nil, 18 other) |
 | Refused | 204 (38 ask, 3 short, 43 without, 62 twice, 58 nil) |
@@ -118,6 +119,13 @@ whether the reader needs it. From the model it builds 252 inputs:
 
 ## Limits
 
+- The model does not hold every field of two nested structs. The binary's
+  own texts are `struct ReferenceOracle with 4 elements` (`0x5cb9d6`) and
+  `struct ReferenceOracleConfig with 5 elements` (`0x5cbd5d`); the model
+  has 3 of each. The reader does not refuse an input without the other
+  three, and the writer's bytes here do not show them.
+  [reference-oracle-messagepack](../RE-007-risk-reference-oracle-messagepack/)
+  names the fourth field of `ReferenceOracle`: `pxdg`, with a default.
 - The model's values and flags are typed in from what the reader and the
   writer gave. The first full run differed from the model on 5 inputs:
   four fields of filled-in structs were marked as filled in and are needed
@@ -133,7 +141,7 @@ whether the reader needs it. From the model it builds 252 inputs:
   most of the sample. With the jump for `meta` inverted the reader returns
   a value without `meta`; the harness reports it as `error kind 165`, which
   is a byte of the fill and no error of the reader.
-- The seventh changes the 1 of `cmp dword [rsp+0x40],1` at `0x1bec316` to
+- The seventh changes the 1 of `cmp qword [rsp+0x40],1` at `0x1bec315` to
   2: only `znfn` given twice changes, and it is then read.
 - For the 58 `nil` inputs and two of the `short` ones the model has no
   text; the reader's text is recorded.

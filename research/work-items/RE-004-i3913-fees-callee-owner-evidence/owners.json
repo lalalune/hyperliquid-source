@@ -1,0 +1,466 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "functions": [
+  {
+   "address": "0x4472010",
+   "owner": "risk",
+   "strength": "proof",
+   "basis": "own-location",
+   "evidence": "clearinghouse.rs:1545 is its own Location; all callers have Locations of the same file or of clearinghouse/cl_trait.rs. It calls the registered risk function 0x42040f0.",
+   "quoted": [
+    [
+     "0x447255b",
+     "call 0x42040f0"
+    ]
+   ],
+   "bytes": 2946,
+   "locations": [
+    "l1/src/clearinghouse/clearinghouse.rs:1545:110",
+    "l1/src/clearinghouse/oracle/oracle.rs:433:18",
+    "l1/src/qtys/impl_ntl.rs:70:1",
+    "l1/src/qtys/mod.rs:834:1",
+    "l1/src/qtys/mod.rs:847:1",
+    "l1/src/qtys/mod.rs:848:1"
+   ],
+   "callers": [
+    "0x446c200",
+    "0x4473440",
+    "0x44859a0"
+   ]
+  },
+  {
+   "address": "0x4e386d0",
+   "owner": "foundation",
+   "strength": "strong",
+   "basis": "library function",
+   "evidence": "rmp write_sint for a Vec writer: range tests at -0x20, -0x80, -0x8000 and -0x80000000, each followed by one marker byte (0xe0 family, 0xd0, 0xd1, 0xd2) and the big-endian value. Its 17 callers belong to nine components; the registered functions around it are rmp encoders.",
+   "quoted": [
+    [
+     "0x4e386e0",
+     "cmp rdx, -0x21"
+    ],
+    [
+     "0x4e38720",
+     "cmp rdx, -0x81"
+    ],
+    [
+     "0x4e38749",
+     "mov byte ptr [rcx + rsi], 0xd0"
+    ],
+    [
+     "0x4e387ad",
+     "mov byte ptr [rcx + rsi], 0xd1"
+    ],
+    [
+     "0x4e38896",
+     "mov byte ptr [rcx + rsi], 0xd2"
+    ]
+   ],
+   "dependency": "vendored-crates",
+   "bytes": 2193,
+   "locations": [],
+   "callers": [
+    "0x4d705e0",
+    "0x4d7f3b0",
+    "0x50da6c0",
+    "0x5106bf0",
+    "0x517d660",
+    "0x51a2f70",
+    "0x5271f10",
+    "0x528f9b0",
+    "0x52c60e0",
+    "0x531c260",
+    "0x5320570",
+    "0x547a880",
+    "0x54a8880",
+    "0x5678310",
+    "0x5a2a370",
+    "0x5aec940",
+    "0x5aee620"
+   ]
+  },
+  {
+   "address": "0x54df920",
+   "owner": "exchange",
+   "strength": "lead",
+   "basis": "type of the first argument",
+   "evidence": "One collateral leg of a perp DEX: method of the state type Locus (type owner table: exchange). It reads the DEX vector at +0x7c8 (stride 0x510), the vault map at +0xa18 and the spot balances. Its Locations travel: clearinghouses.rs is inlined into functions of several components, so they prove no owner.",
+   "quoted": [
+    [
+     "0x54df966",
+     "mov r12, qword ptr [rsi + 0x7c8]"
+    ],
+    [
+     "0x54df972",
+     "imul r14, rdx, 0x510"
+    ],
+    [
+     "0x54df9b2",
+     "mov rbx, qword ptr [r13 + 0xa18]"
+    ]
+   ],
+   "twin": "0x54e03e0",
+   "bytes": 2739,
+   "locations": [
+    "l1/src/dex_registry/clearinghouses.rs:11:29",
+    "l1/src/dex_registry/clearinghouses.rs:17:33",
+    "l1/src/qtys/impl_ntl.rs:683:1",
+    "l1/src/qtys/impl_ntl.rs:70:1",
+    "l1/src/qtys/mod.rs:834:1",
+    "l1/src/qtys/mod.rs:847:1"
+   ],
+   "callers": [
+    "0x54c6c90",
+    "0x54e1260",
+    "0x54e9610",
+    "0x54f3980",
+    "0x557f2e0",
+    "0x5580d10",
+    "0x5582180",
+    "0x55cc610"
+   ],
+   "twin_same_shape": false
+  },
+  {
+   "address": "0x54e03e0",
+   "owner": "exchange",
+   "strength": "lead",
+   "basis": "type of the first argument",
+   "evidence": "The same leg for the larger state layout: DEX vector at +0x1338, vault map at +0x1588, spot balances at +0x80.",
+   "quoted": [
+    [
+     "0x54e0420",
+     "mov r12, qword ptr [rsi + 0x1338]"
+    ],
+    [
+     "0x54e046c",
+     "mov rbx, qword ptr [r13 + 0x1588]"
+    ],
+    [
+     "0x54e06d5",
+     "lea rdi, [r13 + 0x80]"
+    ]
+   ],
+   "twin": "0x54df920",
+   "bytes": 2776,
+   "locations": [
+    "l1/src/dex_registry/clearinghouses.rs:11:29",
+    "l1/src/dex_registry/clearinghouses.rs:17:33",
+    "l1/src/qtys/impl_ntl.rs:683:1",
+    "l1/src/qtys/impl_ntl.rs:70:1",
+    "l1/src/qtys/mod.rs:834:1",
+    "l1/src/qtys/mod.rs:847:1"
+   ],
+   "callers": [
+    "0x54c6a10",
+    "0x54e11c0",
+    "0x54e6510",
+    "0x54f3b50",
+    "0x557df20",
+    "0x55806e0",
+    "0x5585290",
+    "0x55cbcc0"
+   ],
+   "twin_same_shape": false
+  },
+  {
+   "address": "0x58dd1e0",
+   "owner": "exchange",
+   "strength": "strong",
+   "basis": "type of the rows",
+   "evidence": "Row type ReserveAccumulator: the loop reads spot at +0x30, order_ntl at +0x38 and max_px at +0x40 of each 72-byte row and updates the average at +0 to +0x2c. The writer 0x58de5a0 (registered under exchange) writes the same fields under the keys spot, order_ntl, max_px and ema. The only caller is the begin-block step 0x54c6a10, which passes the reserve map at +0x4ba8 of its state. books.rs:19 and spot_meta.rs are accessors that are inlined elsewhere too.",
+   "quoted": [
+    [
+     "0x58dd3c6",
+     "mov rbx, qword ptr [rdx + 0x30]"
+    ],
+    [
+     "0x58dd3d5",
+     "mov rax, qword ptr [rdx + 0x38]"
+    ],
+    [
+     "0x58dd3e3",
+     "movsd xmm0, qword ptr [rdx + 0x40]"
+    ],
+    [
+     "0x58dd522",
+     "cmp dword ptr [r15 + 0x20], 0"
+    ],
+    [
+     "0x58de638",
+     "mov rdx, qword ptr [r15 + 0x30]"
+    ],
+    [
+     "0x58de67d",
+     "mov rdx, qword ptr [r15 + 0x38]"
+    ],
+    [
+     "0x58de69d",
+     "movsd xmm0, qword ptr [r15 + 0x40]"
+    ],
+    [
+     "0x54c6bef",
+     "lea rdi, [rbx + 0x4ba8]"
+    ]
+   ],
+   "twin": "0x58ddbc0",
+   "bytes": 2522,
+   "locations": [
+    "l1/src/books.rs:19:47",
+    "l1/src/spot_meta.rs:1055:9",
+    "l1/src/spot_meta.rs:119:33",
+    "l1/src/spot_meta.rs:590:25"
+   ],
+   "callers": [
+    "0x54c6a10"
+   ],
+   "twin_same_shape": true
+  },
+  {
+   "address": "0x58ddbc0",
+   "owner": "exchange",
+   "strength": "strong",
+   "basis": "type of the rows",
+   "evidence": "Copy of 0x58dd1e0 for the other state layout. The only caller is the begin-block step 0x54c6c90, which passes the reserve map at +0x4038 of its state.",
+   "quoted": [],
+   "twin": "0x58dd1e0",
+   "bytes": 2522,
+   "locations": [
+    "l1/src/books.rs:19:47",
+    "l1/src/spot_meta.rs:1055:9",
+    "l1/src/spot_meta.rs:119:33",
+    "l1/src/spot_meta.rs:590:25"
+   ],
+   "callers": [
+    "0x54c6c90"
+   ],
+   "twin_same_shape": true
+  },
+  {
+   "address": "0x593be40",
+   "owner": "exchange",
+   "strength": "lead",
+   "basis": "type of the arguments",
+   "evidence": "Takes the vector of spot book events (0x2c8-byte rows) out of its first argument and applies each to the state in the second: fee pass 0x3c0e500 and settlement 0x3c10000 of the spot clearinghouse, then Recorders::record_spot. No first-party Location of its own; callers in exchange, orderbook, dex-registry and the begin-block step.",
+   "quoted": [
+    [
+     "0x593be7b",
+     "imul rdi, rcx, 0x2c8"
+    ],
+    [
+     "0x593beac",
+     "lea rax, [rsi + 0x1330]"
+    ],
+    [
+     "0x593c914",
+     "call 0x51fa7a0"
+    ]
+   ],
+   "twin": "0x593cad0",
+   "bytes": 3206,
+   "locations": [],
+   "callers": [
+    "0x54a9c70",
+    "0x54c6a10",
+    "0x54c9200",
+    "0x54db710",
+    "0x54dd4f0",
+    "0x5551d00",
+    "0x5554660",
+    "0x55581e0",
+    "0x555bee0",
+    "0x555f0d0",
+    "0x556e360",
+    "0x5573680",
+    "0x55c49c0",
+    "0x55c7b00",
+    "0x55d6d60",
+    "0x55d7010",
+    "0x55deb20",
+    "0x5af1de0",
+    "0x5af2180"
+   ],
+   "twin_same_shape": true
+  },
+  {
+   "address": "0x593cad0",
+   "owner": "exchange",
+   "strength": "lead",
+   "basis": "type of the arguments",
+   "evidence": "Copy of 0x593be40 for the other state layout.",
+   "quoted": [],
+   "twin": "0x593be40",
+   "bytes": 3206,
+   "locations": [],
+   "callers": [
+    "0x54b66b0",
+    "0x54c6c90",
+    "0x54c8bf0",
+    "0x54db480",
+    "0x54dcfe0",
+    "0x5552cc0",
+    "0x5554e80",
+    "0x55556a0",
+    "0x555ad20",
+    "0x555d440",
+    "0x556eb10",
+    "0x5573bb0",
+    "0x55c46c0",
+    "0x55c7e10",
+    "0x55d6ab0",
+    "0x55d8810",
+    "0x55dea90",
+    "0x5af1fb0",
+    "0x5af3990"
+   ],
+   "twin_same_shape": true
+  },
+  {
+   "address": "0x297b000",
+   "owner": "info-api",
+   "strength": "strong",
+   "basis": "only caller and place",
+   "evidence": "Reader behind the userFees reply. Its only caller is the info request 0x2a41e60, and it lies between functions with Locations of info_server/src/abci_state_info_handler.rs (0x297abc0 and 0x297cc60). It uses the fee tracker at +0x1348 but writes nothing.",
+   "quoted": [
+    [
+     "0x297b092",
+     "lea rbp, [r14 + 0x1348]"
+    ]
+   ],
+   "bytes": 1880,
+   "locations": [
+    "l1/src/spot_meta.rs:119:33"
+   ],
+   "callers": [
+    "0x2a41e60"
+   ]
+  },
+  {
+   "address": "0x237c590",
+   "owner": "info-api",
+   "strength": "strong",
+   "basis": "only caller",
+   "evidence": "Collects the 15 daily rows of the userFees reply (32 bytes each); called by 0x297b000 only and calls the row closure.",
+   "quoted": [
+    [
+     "0x237c65b",
+     "call 0x2c81080"
+    ]
+   ],
+   "bytes": 340,
+   "locations": [],
+   "callers": [
+    "0x297b000"
+   ]
+  },
+  {
+   "address": "0x2c81080",
+   "owner": "info-api",
+   "strength": "strong",
+   "basis": "closure of its caller",
+   "evidence": "The closure of 0x297b000 that makes one daily row, called only by the collecting loop 0x237c590.",
+   "quoted": [],
+   "bytes": 2880,
+   "locations": [
+    "l1/src/qtys/impl_ntl.rs:682:1"
+   ],
+   "callers": [
+    "0x237c590"
+   ]
+  },
+  {
+   "address": "0x2ed6590",
+   "owner": "fees",
+   "strength": "strong",
+   "basis": "type of the argument",
+   "evidence": "Conversion of the fee tracker (vip rows, maker rows, staking rows, base rates, referral share) into the fee schedule of the replies. FeeTracker is a fees type, and the writers of the result (0x2ed6910 and the following functions) are registered under fees. The only caller is 0x297b000. The inventory of info-api (RE-015-node115-info-api-mapped-inventory) lists it too, by its caller.",
+   "quoted": [
+    [
+     "0x297b092",
+     "lea rbp, [r14 + 0x1348]"
+    ],
+    [
+     "0x2ed65a7",
+     "movups xmm0, xmmword ptr [rsi + 0x68]"
+    ],
+    [
+     "0x2ed67f8",
+     "movsd xmm0, qword ptr [r14 + 0x88]"
+    ]
+   ],
+   "bytes": 888,
+   "locations": [],
+   "callers": [
+    "0x297b000"
+   ]
+  },
+  {
+   "address": "0x54c6a10",
+   "owner": "exchange",
+   "strength": "strong",
+   "basis": "gate and purpose",
+   "registered": "fees",
+   "evidence": "Runs only if the reserve map at +0x4ba8 of the state is not empty (length word at +0x4bc0). It moves the balance of the account 0xfe..fe above 1,000,000,000 units from every perp DEX to spot (0x54e03e0, leg 1), lets the liquidity step run, then gives the reserve map to 0x58dd1e0 and the resulting events to the spot event function. Every part serves the ReserveAccumulator rows, an exchange type. No fees Location, type or key.",
+   "quoted": [
+    [
+     "0x54c6a31",
+     "cmp qword ptr [rdi + 0x4bc0], 0"
+    ],
+    [
+     "0x54c6ab7",
+     "sub rax, 0x3b9aca00"
+    ],
+    [
+     "0x54c6b23",
+     "call 0x54e03e0"
+    ],
+    [
+     "0x54c6bef",
+     "lea rdi, [rbx + 0x4ba8]"
+    ],
+    [
+     "0x54c6c08",
+     "call 0x58dd1e0"
+    ],
+    [
+     "0x54c6c32",
+     "call 0x593be40"
+    ]
+   ],
+   "twin": "0x54c6c90",
+   "bytes": 637,
+   "locations": [],
+   "callers": [
+    "0x5439240",
+    "0x54a9c70"
+   ],
+   "twin_same_shape": true
+  },
+  {
+   "address": "0x54c6c90",
+   "owner": "exchange",
+   "strength": "strong",
+   "basis": "gate and purpose",
+   "registered": "fees",
+   "evidence": "Runs only if the reserve map at +0x4038 of the state is not empty (length word at +0x4050). It moves the balance of the account 0xfe..fe above 1,000,000,000 units from every perp DEX to spot (0x54df920, leg 1), lets the liquidity step run, then gives the reserve map to 0x58ddbc0 and the resulting events to the spot event function. Every part serves the ReserveAccumulator rows, an exchange type. No fees Location, type or key.",
+   "quoted": [
+    [
+     "0x54c6cb1",
+     "cmp qword ptr [rdi + 0x4050], 0"
+    ],
+    [
+     "0x54c6e6f",
+     "lea rdi, [rbx + 0x4038]"
+    ]
+   ],
+   "twin": "0x54c6a10",
+   "bytes": 637,
+   "locations": [],
+   "callers": [
+    "0x5439d70",
+    "0x54b66b0"
+   ],
+   "twin_same_shape": true
+  }
+ ]
+}

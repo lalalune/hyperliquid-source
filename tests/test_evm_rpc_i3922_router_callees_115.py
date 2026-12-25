@@ -38,11 +38,16 @@ class RouterCallees(unittest.TestCase):
                           lock["comparison"]["equal_non_relocation_bytes"], len(lock["relocations"]), None),
                          expected.pop(lock["start"]))
         self.assertEqual(lock["target_fde"]["cfi"], lock["source_fde"]["cfi"])
+        pkt_ev = (HERE / "records.json").relative_to(ROOT).as_posix()
         for win in windows:
-            row = doc["records"][win["relocations"]["pointer"][1]]
+            orig = win
+            while orig["evidence"] != pkt_ev and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["evidence"], pkt_ev)
+            row = doc["records"][orig["relocations"]["pointer"][1]]
             self.assertEqual((row["start"], row["end"]), (win["start"], win["end"]))
             size = row["end"] - row["start"]
-            source = win["source"]
+            source = orig["source"]
             off = source["offset"]
             self.assertEqual((off, size), (row["source_offset"], source["length"]))
             self.assertEqual(hashlib.sha256(bodies[off:off+size]).hexdigest(), source["body_sha256"])

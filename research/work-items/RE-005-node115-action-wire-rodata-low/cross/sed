@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""the GNU sed forms the packet scripts use, on macOS: -i, -E, one-line i/a/c"""
+import re, subprocess, sys
+a = sys.argv[1:]; inplace = False; ext = []; scripts = []; files = []; n = False
+i = 0
+while i < len(a):
+    x = a[i]
+    if x in ('-i', '-Ei', '-iE'): inplace = True; ext += ['-E'] if 'E' in x else []
+    elif x in ('-E', '-r'): ext.append('-E')
+    elif x in ('-n', '-ne', '-nE'): n = True; ext += ['-E'] if 'E' in x else []; 
+    elif x == '-e': i += 1; scripts.append(a[i])
+    elif x == '-z': sys.exit('sed shim: -z')
+    elif not scripts: scripts.append(x)
+    else: files.append(x)
+    i += 1
+def fix(s):
+    out = []
+    for line in s.split('\n'):
+        m = re.match(r'^(\s*(?:\d+|\$|/(?:\\.|[^/])*/)?(?:,(?:\d+|\$|/(?:\\.|[^/])*/))?\s*)([iac])\\?(.+)$', line)
+        out.append(m[1]+m[2]+'\\\n'+m[3].replace('\\n', '\\\n') if m and not line.strip().startswith('s') else line)
+    return '\n'.join(out)
+cmd = ['/usr/bin/sed'] + sorted(set(ext)) + (['-n'] if n else [])
+for s in scripts: cmd += ['-e', fix(s)]
+if inplace: cmd[1:1] = ['-i', '']
+sys.exit(subprocess.run(cmd + files).returncode)

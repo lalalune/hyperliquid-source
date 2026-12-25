@@ -62,7 +62,9 @@ impl EvmCheckpointHome {
         )
     }
 
-    pub(super) fn receive_from(
+    // INFERRED #115 RE-012-peer-ingress. Expose the unchanged receiver to
+    // the CLI for per-frame deadlines and a smaller local storage budget.
+    pub fn receive_from(
         &self,
         height: u64,
         read: impl FnMut(u64) -> Result<net_utils::EvmKvsMsg, String>,

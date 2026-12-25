@@ -994,7 +994,7 @@ def kind_dispatch(out, value, node, found, str_a, str_b,
         # flags and its +0xb1 flag is the node's +0xd9 byte.
         desc = Desc(found.sub_first, found.flags,
                     found.flag_b1)
-        return entry(out, value, node, desc, str_b, str_b,
+        return entry(out, value, node, desc, str_a, str_b,
                      arg7, extra)
     if str_a == str_b:
         return node.slot_0x50(out, node, value, found, str_b,
@@ -2348,6 +2348,13 @@ def stod_parse(text):
         raise InvalidArgument("stod")
     value = float(m.group(0))
     if value == float("inf") or value == float("-inf"):
+        raise OutOfRange("stod")
+    # strtod also sets ERANGE when a nonzero result underflows to
+    # zero or a subnormal, and std::stod throws for that too; a
+    # zero mantissa ("0e-400") is exact and does not.
+    mantissa = re.split(r"[eE]", m.group(0), maxsplit=1)[0]
+    if abs(value) < 2.2250738585072014e-308 and any(
+            "1" <= ch <= "9" for ch in mantissa):
         raise OutOfRange("stod")
     return value
 

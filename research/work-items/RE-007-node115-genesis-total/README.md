@@ -2,7 +2,7 @@
 
 - Component: risk; dependencies: none. Issues: #3916.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `e0bcaa46d8`.
+- Base: `origin/main` `c5a664dec7`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -14,7 +14,7 @@
 
 Builds: `main-u3` is `harness/Cargo.toml`, 3 units.
 
-One function of the risk module, 1,017 bytes. Its caller 0x3bf5120 (still open) handles the spot genesis.
+One function of the risk module, 1,017 bytes. Its callers are 0x3bf5120 (spot genesis, call at 0x3bf545a) and 0x2a918f0 (call at 0x2a92014); both are still open.
 
 Observed in the bytes: the token is looked up in a map of the state at +0x4f0 (ring rows of 0x60 bytes, tree values of 0x58 bytes). A token without a row gives (1, 0). Otherwise the
 u64 amounts of two maps of the row are added, the one at +0 with 20-byte keys and the one at +0x20 with 8-byte keys; the result is (1, sum), or (0, _) when an addition overflows.

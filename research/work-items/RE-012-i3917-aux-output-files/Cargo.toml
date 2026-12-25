@@ -1,0 +1,21 @@
+[workspace]
+
+[package]
+name = "output-files"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "output-files"
+path = "probe.rs"
+
+[dependencies]
+base-files = { path = "map" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"

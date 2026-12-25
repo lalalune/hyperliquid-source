@@ -56,7 +56,8 @@ per element, the matched element's `+0x20` field stored into
 found_out), and on a null scan reports code 1 `"Could not find
 option: " + key6`, else runs `kind_dispatch` `0x609b700`. The
 dispatcher reads the kind at `found+0xa8` (the matched node's
-`+0xd0`): kind 0x16 recurses into the entry (passing `str_b` twice,
+`+0xd0`): kind 0x16 recurses into the entry (passing `str_a` as
+`name5` and `str_b` as `key6`,
 the matched record as the descriptor and the element's `+0x20`
 field as `base8`); equal names or kinds 0x13/0x15 take the node's
 slot-0x50; any other kind reports code 1 `"Could not find option:

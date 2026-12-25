@@ -1,15 +1,16 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "inventory_rows": 709,
+ "inventory_rows": 734,
  "by_source_result": {
-  "-:not-a-compared-complete-fde-window": 4,
-  "bulk:equal": 381,
+  "-:no-compiled-binding": 5,
+  "-:not-a-compared-complete-fde-window": 1,
+  "bulk:equal": 391,
   "bulk:padding": 4,
-  "this-packet:equal": 262,
-  "this-packet:padding": 27,
+  "this-packet:equal": 273,
+  "this-packet:padding": 29,
   "variants:equal": 31
  },
- "unwind_equal": 674,
+ "unwind_equal": 695,
  "harnesses": [
   {
    "name": "research/work-items/RE-001-i3917-bridge-retain-predicates/probe",
@@ -1236,12 +1237,6 @@
    "note": "exit 0; 432 objects"
   },
   {
-   "name": "capture:RE-007-i3916-clearinghouse-pretty",
-   "bound": 11080,
-   "new_windows": 757,
-   "note": "exit 0; 1238 objects"
-  },
-  {
    "name": "capture:RE-002-i11389-p18-staking-link",
    "bound": 1265,
    "new_windows": 111,
@@ -1480,6 +1475,54 @@
    "bound": 13993,
    "new_windows": 249,
    "note": "exit 1: REJECT ^_RINvXs0_NvXNvNtCs[0-9A-Za-z]+_15cstaking_decode5typessF_1__NtBb_8CStakingNtNtCs[0-9A-Za-z]+_10serde_core2de11De; 654 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-reward-distribution-identity",
+   "bound": 10871,
+   "new_windows": 3245,
+   "note": "exit 0; 1080 objects"
+  },
+  {
+   "name": "capture:RE-007-i3916-clearinghouse-pretty",
+   "bound": 18348,
+   "new_windows": 2184,
+   "note": "exit 0; 2136 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-staking-newest-epoch-115",
+   "bound": 10,
+   "new_windows": 4,
+   "note": "exit 0; 16 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-history-row-identity",
+   "bound": 5252,
+   "new_windows": 2,
+   "note": "exit 0; 368 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-address-set-writers",
+   "bound": 13156,
+   "new_windows": 1004,
+   "note": "exit 0; 1012 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-token-delegate-record",
+   "bound": 12,
+   "new_windows": 1,
+   "note": "exit 0; 8 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-withdrawal-queue-split-off",
+   "bound": 13505,
+   "new_windows": 32,
+   "note": "exit 0; 1055 objects"
+  },
+  {
+   "name": "capture:RE-008-node115-staking-state-json-copy",
+   "bound": 14205,
+   "new_windows": 358,
+   "note": "exit 0; 1422 objects"
   }
  ]
 }

@@ -1,0 +1,28 @@
+RE-005-i3912-asset-neighbors alternate owners a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+0x44b7020 parse 3 calls, target 1720, compiler 1720, 33 RELAs
+  1592 raw and 1588 fixed bytes, full placement and CIE/FDE/LSDA equal
+  all 33 reference roles agree, explicit empty rejection bypassed by three callers
+0x50a8630 perp 14 calls, target 1239, compiler 1269, 10 RELAs
+  extent mismatch, matching static definitions on 110 normal and 44 allocation-error paths
+0x50a8b10 spot 26 calls, target 1279, compiler 1306, 10 RELAs
+  extent mismatch, matching static definitions on 220 normal and 88 allocation-error paths
+
+[1/1] test_action_wire_asset_neighbors_115.py
+test_all_exception_table_bytes_and_frame_controls (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_all_exception_table_bytes_and_frame_controls) ... ok
+test_all_fixed_bytes_and_shifted_operands (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_all_fixed_bytes_and_shifted_operands) ... ok
+test_alternate_owners (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_alternate_owners) ... ok
+test_complete_replay (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_complete_replay) ... ok
+test_corrupt_parser_and_operand_bytes (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_corrupt_parser_and_operand_bytes) ... ok
+test_cursor_length_guard_references_and_unwind (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_cursor_length_guard_references_and_unwind) ... ok
+test_no_parser_placement_read (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_no_parser_placement_read) ... ok
+test_placement_ignores_both_subjects (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_placement_ignores_both_subjects) ... ok
+test_rejects_forged_elf (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_rejects_forged_elf) ... ok
+test_rejects_other_callee_or_literal (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_rejects_other_callee_or_literal) ... ok
+test_unregistered_candidate_sources (test_action_wire_asset_neighbors_115.AssetNeighbors115.test_unregistered_candidate_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 3.856s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

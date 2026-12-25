@@ -2,7 +2,7 @@
 
 - Component: foundation; dependencies: vendored-crates. Issues: #11389, #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `a746340141`.
+- Base: `origin/main` `c40be66039`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -52,13 +52,13 @@ Callees whose harness body is not the one in the node (the harness types are lay
 
 | Symbol | Node address | What the registry has there | Harness body |
 | --- | --- | --- | --- |
-| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<index` | `0x29fada0` | nothing | different body: 693 bytes built, 997 in the node |
-| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<index` | `0x29fc240` | nothing | different body: 693 bytes built, 978 in the node |
+| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<index` | `0x29fada0` | rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProd (RE-002-node115-rayon-collect-joins) | different body: 693 bytes built, 997 in the node |
+| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<index` | `0x29fc240` | rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProd (RE-002-node115-rayon-collect-joins) | different body: 693 bytes built, 978 in the node |
 | `<rayon::iter::filter_map::FilterMapFolder<rayon::iter::extend::ListVecFolder<(rayon_collec` | `0x24e61b0` | ReassessFees Rayon folder consume_iter (RE-010-node115-reassess-fold) | different body: 463 bytes built, 520 in the node |
-| `<rayon::iter::filter_map::FilterMapFolder<rayon::iter::extend::ListVecFolder<(rayon_collec` | `0x24e57b0` | nothing | different body: 534 bytes built, 552 in the node |
-| `<rayon::iter::filter::FilterFolder<rayon::iter::extend::ListVecFolder<(rayon_collect_joins` | `0x24e5f90` | nothing | different body: 347 bytes built, 543 in the node |
-| `rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<r` | `0x2952250` | nothing | different body: 1758 bytes built, 1806 in the node |
-| `rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<r` | `0x2952960` | nothing | different body: 1726 bytes built, 1790 in the node |
+| `<rayon::iter::filter_map::FilterMapFolder<rayon::iter::extend::ListVecFolder<(rayon_collec` | `0x24e57b0` | bound to symbol /^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter10filter_map15FilterMap (RE-002-node115-rayon-collect-joins) | different body: 534 bytes built, 552 in the node |
+| `<rayon::iter::filter::FilterFolder<rayon::iter::extend::ListVecFolder<(rayon_collect_joins` | `0x24e5f90` | bound to symbol /^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter6filter12FilterFolderIN (RE-002-node115-rayon-collect-joins) | different body: 347 bytes built, 543 in the node |
+| `rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<r` | `0x2952250` | rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer (RE-002-node115-rayon-collect-joins) | different body: 1758 bytes built, 1806 in the node |
+| `rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<r` | `0x2952960` | rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer (RE-002-node115-rayon-collect-joins) | different body: 1726 bytes built, 1790 in the node |
 | `rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<r` | `0x29587b0` | rayon-core 1.12.1 join_context closure for the due-user collect (RE-002-i3914-due-users-join) | different body: 1602 bytes built, 1666 in the node |
 | `<crossbeam_deque::deque::Worker<rayon_core::job::JobRef>>::resize` | `0x2d0ecc0` | crossbeam-deque (0.8.5) _ZN15crossbeam_deque5deque15Worker$LT$T$GT$6resize17hde8 (RE-002-node115-rust-tls-runtime-census) | different body: 1173 bytes built, 547 in the node |
 | `<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal` | `0x2d0eef0` | crossbeam-deque (0.8.5,0.8.6,0.8.8) _ZN15crossbeam_deque5deque16Stealer$LT$T$GT$ (RE-002-node115-rust-tls-runtime-census) | different body: 480 bytes built, 482 in the node |

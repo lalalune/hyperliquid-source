@@ -1,18 +1,18 @@
-$ git rev-parse HEAD   (base: main; make catalogue run locally first so byte-coverage.json includes the latest registrations; refreshes inventory.tsv, summary.json, README counts and progress.json)
-ad09483ebf257d462224e00d1cf76c1eee5067f3
-$ python3 inventory.py --write
+$ git rev-parse HEAD  (working tree: this commit plus the packet; catalogue regenerated first)
+10aff042f75a2c24e366a69ada44e4cae45e6e16
+$ python3 -B inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 802,
-   "bytes": 555330,
-   "compared": 796,
-   "raw_equal": 197,
-   "compared_bytes": 543088
+   "functions": 837,
+   "bytes": 617801,
+   "compared": 834,
+   "raw_equal": 195,
+   "compared_bytes": 610104
   },
   "B own-location": {
-   "functions": 33,
-   "bytes": 191794,
+   "functions": 24,
+   "bytes": 167808,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -32,44 +32,36 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 10,
-   "bytes": 16198,
+   "functions": 7,
+   "bytes": 12604,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open only-node-runtime-callers": {
-   "functions": 6,
-   "bytes": 46420,
+   "functions": 2,
+   "bytes": 41567,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 866,
-  "bytes": 1025421,
-  "compared": 796,
-  "raw_equal": 197,
-  "normalized_only": 599,
-  "compared_bytes": 543088
+  "functions": 889,
+  "bytes": 1060312,
+  "compared": 834,
+  "raw_equal": 195,
+  "normalized_only": 639,
+  "compared_bytes": 610104
  }
 }
-$ python3 checks.py
-closure FDEs 99 {'A': 41, 'B': 54, 'absent': 4}
-  closure FDE outside A/B 0x2b69d20 4479 absent  ['node/src/gossip_rpc_client.rs']
-  closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
-  closure FDE outside A/B 0x5961a30 1026 absent  ['node/src/visor_time_lock.rs']
-  closure FDE outside A/B 0x5a6a640 6506 absent  ['node/src/gossip_rpc_client.rs']
-A windows whose owners.tsv proved owner is not node-runtime 15 842
-  13 572 ('component:foundation', 'copy')
-  2 270 ('sysroot:core', 'copy')
-$ python3 verify.py
+[rc 0]
+$ python3 -B verify.py
 {
- "rows": 872,
+ "rows": 891,
  "counted": {
-  "functions": 866,
-  "bytes": 1025421
+  "functions": 889,
+  "bytes": 1060312
  },
  "failures": [],
  "failure_count": 0,
@@ -80,3 +72,12 @@ $ python3 verify.py
   "shift_C_start_rejected": true
  }
 }
+[rc 0]
+$ python3 -B checks.py
+closure FDEs 99 {'A': 52, 'B': 45, 'absent': 2}
+  closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
+  closure FDE outside A/B 0x5961a30 1026 absent  ['node/src/visor_time_lock.rs']
+A windows whose owners.tsv proved owner is not node-runtime 15 1712
+  13 572 ('component:foundation', 'copy')
+  2 1140 ('sysroot:core', 'drop-slot')
+[rc 0]

@@ -1,0 +1,105 @@
+Linux x86-64, static #115 writer. No captured execution.
+$ git rev-parse HEAD
+8707c1e5ddce4c6bedd22ad23cd6d958c9df8bab
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 --version
+Python 3.12.3
+$ python3 -B "$prior"/tools/candidate.py "$prior" --check  (pin5 prior)
+check: 1 function, 1709 bytes, 1467 raw-equal, 102 bytes differ outside 38 relocation fields (offsets 0x183..0x1f0)
+operands: equal=30, registered=7, stand-in=1
+$ python3 -B "$prior"/tools/xrefs.py 3d37e80
+R_X86_64_RELATIVE slots with addend 0x3d37e80: ['0x64e8f88']
+call [rip+disp32] sites through those slots: ['0x36c5944']
+direct call/jmp rel32 sites to 0x3d37e80: []
+$ bash "$d"/build.sh work/repeat  (selected build lines and complete test results)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Fresh build a
+warning: `rmp` (lib) generated 1 warning
+warning: `primitive-types` (lib) generated 6 warnings
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `node115_multi_array` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 11s
+51ae0ef5d2fb0ac488cfc7773a280a847858cb49641bbe81fa967693c7ef8538
+Fresh build b
+warning: `rmp` (lib) generated 1 warning
+warning: `primitive-types` (lib) generated 6 warnings
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `node115_multi_array` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 10s
+f63b16d484c30b952935b2b56563d164470fe108f6e812ed1d0eec36d93f3ec3
+warning: `rmp` (lib) generated 1 warning
+warning: `primitive-types` (lib) generated 6 warnings
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `node115_multi_array` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 6.58s
+     Running unittests src/lib.rs (work/repeat/b/release/deps/node115_multi_array-e63f53ae9a362546)
+running 4 tests
+test tests::compact_five_fields_and_binary_boundaries ... ok
+test tests::layouts_used_by_the_writer ... ok
+test tests::nested_double_error_returns_before_encoding ... ok
+test tests::synthetic_records_are_cloned_and_ordered ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Build and test exited 0. Warnings in vendored crates and dead fields in the reused error layout.
+$ python3 -B "$d"/writer.py --builds work/repeat --write --candidate work/candidate-helper.json
+build a  object c739382959c20c6adac553df28c1b32f7e68503d503317a90b07fe07e6d2ae0a  body 09f8a19afa0a3a6bf6dbba78b8d812578a099458fad987382f5735c3c8d7d891
+build b  object c739382959c20c6adac553df28c1b32f7e68503d503317a90b07fe07e6d2ae0a  body 09f8a19afa0a3a6bf6dbba78b8d812578a099458fad987382f5735c3c8d7d891
+proposal sha256 b33146c2db7efebff645c157cb18038e29dd057a43367ad1f898d0aa4f051fda
+prior extent 1709 raw 1467 fixed 1455 / 1557 qualified False
+fresh extent 1709 raw 1569 fixed 1557 / 1557 qualified True
+CIE/CFI/personality/LSDA equal, call-site rows 6
+38 compiler fields {2: 6, 4: 20, 9: 12}
+referents {'equal': 30, 'registered': 7, 'stand-in': 1}
+$ python3 -B "$d"/flow.py
+Capstone 5.0.7 image file offset 0x3d36e80
+writer and #115 agree on 355 instruction starts, 44 local branch edges, 38 operand spans and 6 LSDA rows
+$ python3 -B -m unittest discover -s tests -p test_action_wire_multi_array_115.py -v
+test_cfi_and_landing_pad (test_action_wire_multi_array_115.TestMultiArray115.test_cfi_and_landing_pad) ... ok
+test_data_literal (test_action_wire_multi_array_115.TestMultiArray115.test_data_literal) ... ok
+test_full_extent_and_source (test_action_wire_multi_array_115.TestMultiArray115.test_full_extent_and_source) ... ok
+test_manifest_and_local_dependencies (test_action_wire_multi_array_115.TestMultiArray115.test_manifest_and_local_dependencies) ... ok
+test_missing_or_overclaimed_referent (test_action_wire_multi_array_115.TestMultiArray115.test_missing_or_overclaimed_referent) ... ok
+test_no_mask_widening_or_placed_operands (test_action_wire_multi_array_115.TestMultiArray115.test_no_mask_widening_or_placed_operands) ... ok
+test_target_call_corruption_survives_mask_but_fails_referent (test_action_wire_multi_array_115.TestMultiArray115.test_target_call_corruption_survives_mask_but_fails_referent) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.380s
+
+OK
+$ python3 -B - <<PY  (optional archive diagnostics using pyelftools)
+import sys, io
+sys.path.insert(0,'research/work-items/RE-005-i3912-multi-array')
+from writer import *
+from elftools.elf.elffile import ELFFile
+def get(b):
+ d={}
+ for o in members(Path('work/repeat')/b/'release'/ARCHIVE):
+  if o.name.split(':')[-1].startswith('node115_multi_array-') and any(demangle(n)==SYMBOL for _,n,_,_ in o.funcs()):
+   print(b,digest(o.d),digest(extract(o.d)[1]))
+  d[o.name]=o.d
+ return d
+a,b=get('a'),get('b')
+diff=sorted(k for k in a.keys() | b.keys() if a.get(k)!=b.get(k))
+print('member hashes',len(a),len(b),len(diff),'different',sum('pic.o' in name for name in diff),'*.pic.o')
+def sections(raw):return [(s.name,digest(s.data()))for s in ELFFile(io.BytesIO(raw)).iter_sections() if s.name]
+from collections import Counter
+c=Counter()
+for n in diff:
+ for s,t in zip(sections(a[n]), sections(b[n])):
+  if s!=t:c[s[0]]+=1
+print(c)
+PY
+a c739382959c20c6adac553df28c1b32f7e68503d503317a90b07fe07e6d2ae0a 09f8a19afa0a3a6bf6dbba78b8d812578a099458fad987382f5735c3c8d7d891
+b c739382959c20c6adac553df28c1b32f7e68503d503317a90b07fe07e6d2ae0a 09f8a19afa0a3a6bf6dbba78b8d812578a099458fad987382f5735c3c8d7d891
+member hashes 434 434 62 different 62 *.pic.o
+Counter({'.debug_line_str': 62, '.rela.debug_info': 9})
