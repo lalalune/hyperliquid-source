@@ -399,7 +399,7 @@ pub(crate) fn plan(
             {
                 Step::VoteGlobal(choice)
             }
-            // Arm 21, without its choice `O`.
+            // Arm 21.
             ("validatorL1Vote", _)
                 if ledgers.l1_votes.is_some()
                     && ledgers.epochs.is_set()
@@ -730,7 +730,7 @@ impl Plan {
         let native_token = native_token(&ledgers.spot);
         let has_twaps = !ledgers.twaps.tracker.queue.is_empty() || !ledgers.twaps.tracker.users.is_empty()
             || !ledgers.twaps.meta.is_empty();
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, outcomes, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -787,6 +787,7 @@ impl Plan {
                 freeze,
                 disabled_nodes,
                 l1_votes,
+                outcomes,
                 deployment,
                 has_twaps,
                 chain: self.chain,
@@ -896,6 +897,7 @@ struct State<'a> {
     freeze: &'a mut Freeze,
     disabled_nodes: &'a mut DisabledNodes,
     l1_votes: &'a mut Option<L1Votes>,
+    outcomes: &'a mut Option<l1_votes::Outcomes>,
     chain: ChainName,
     staking: Staking<'a>,
 }
@@ -1309,6 +1311,7 @@ impl Planned {
                 let targets = l1_votes::Targets {
                     restricted: state.restricted,
                     deployment: state.deployment.as_mut(),
+                    outcomes: state.outcomes.as_mut(),
                     perps: state.perps,
                     tokens: spot.tokens.len(),
                     now: perp_ledger::exchange_time(state.time_ms).ok_or("invalid vote clock")?,

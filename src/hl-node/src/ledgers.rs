@@ -46,7 +46,7 @@ use crate::epochs::EpochTracker;
 use crate::global_votes::{DisabledNodes, Freeze};
 use crate::hardfork::HardforkStart;
 use crate::l1_validators::L1Validators;
-use crate::l1_votes::L1Votes;
+use crate::l1_votes::{L1Votes, Outcomes};
 use crate::perp_ledger::{OiCaps, PerpLedger};
 use crate::fee_tiers::FeeTiers;
 use crate::funding::Funding;
@@ -153,6 +153,8 @@ pub(crate) struct Ledgers {
     pub deployment: Option<crate::perp_deploy::Deployment>,
     /// `validator_l1_vote_tracker`. `None` until a state gives it.
     pub l1_votes: Option<L1Votes>,
+    /// `None` until a state gives them.
+    pub outcomes: Option<Outcomes>,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -478,6 +480,7 @@ impl Ledgers {
             disabled_nodes: DisabledNodes::default(),
             deployment: None,
             l1_votes: None,
+            outcomes: None,
         }
     }
 
@@ -630,9 +633,10 @@ impl Ledgers {
             self.perps.oi_caps.encode(),
         ];
         let zeros = |bytes: &Vec<u8>| bytes.iter().all(|&byte| byte == 0);
+        let outcomes = Outcomes::encode(self.outcomes.as_ref());
         // No file at all is the state before the first block, which counts every move.
-        if !sections.iter().all(zeros) {
-            sections.push(self.coverage.encode());
+        if !sections.iter().chain([&outcomes]).all(zeros) {
+            sections.extend([self.coverage.encode(), outcomes]);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -870,6 +874,9 @@ impl Ledgers {
         if !input.is_empty() {
             out.coverage = Coverage::decode(input)?;
         }
+        if !input.is_empty() {
+            out.outcomes = Outcomes::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -1025,6 +1032,7 @@ mod tests {
         l.disabled_nodes.ips = [[94, 95, 96, 97].into(), [94, 95, 96, 98].into()].into();
         l.l1_votes = Some(L1Votes::sample());
         l.bridge.r = StateR::C { i: 95, a: 96 };
+        l.outcomes = Some(Outcomes::sample());
         l
     }
 
@@ -1158,7 +1166,12 @@ mod tests {
 
     /// The state before it was stored for whom `cumLedger` is right.
     fn without_coverage() -> Ledgers {
-        Ledgers { coverage: Coverage::default(), ..full() }
+        Ledgers { coverage: Coverage::default(), ..without_outcomes() }
+    }
+
+    /// The state before outcomes were stored.
+    fn without_outcomes() -> Ledgers {
+        Ledgers { outcomes: None, ..full() }
     }
 
     /// The state before votes of the L1 were stored.
@@ -1448,6 +1461,7 @@ mod tests {
             without_hardforks(),
             without_oi_caps(),
             without_coverage(),
+            without_outcomes(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

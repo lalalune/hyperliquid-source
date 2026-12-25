@@ -1975,6 +1975,11 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.l1_votes, get_mut: |l| &mut l.l1_votes }
     }
 
+    /// The outcome markets. Without them blocks take no vote that decides on one.
+    pub fn outcomes_mut(&mut self) -> LedgerMut<'_, Option<crate::l1_votes::Outcomes>> {
+        LedgerMut { engine: self, get: |l| &l.outcomes, get_mut: |l| &mut l.outcomes }
+    }
+
     pub fn disabled_nodes(&self) -> &DisabledNodes {
         &self.ledgers.disabled_nodes
     }
