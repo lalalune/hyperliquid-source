@@ -907,3 +907,81 @@ impl LiteralBuffer {
         result
     }
 }
+
+impl LiteralBuffer {
+    // Stage the split so callers can decline other dispatch arms. Both
+    // ordinary exits release the frozen input at 0x17981f6. The live tail
+    // keeps the owner alive, including when the remaining length is zero.
+    fn indexed_copy_input<'a>(
+        mut self,
+        input: &'a [u8],
+        incremental: bool,
+        ring: HeaderRing,
+        control: u64,
+    ) -> Option<(Self, HeaderLookup, &'a [u8])> {
+        let IndexedValue::Dispatch { header, value, .. } =
+            self.indexed_value(input, incremental, ring, control)?
+        else {
+            return None;
+        };
+        let end = input.len() - self.length as usize;
+        let start = end - value.descriptor[2] as usize;
+        self.references -= 1;
+        Some((self, header, &input[start..end]))
+    }
+
+    /// Static ordinary indexed names at 0x1797e41, normal returns only.
+    /// On success bytes 9..32 of the name are unspecified scratch, modeled
+    /// by retaining those output bytes. The allocation token represents a
+    /// successful nonempty copy. Other routes leave both arguments intact.
+    pub fn write_indexed_ordinary<'a>(
+        &mut self,
+        input: &'a [u8],
+        incremental: bool,
+        ring: HeaderRing,
+        control: u64,
+        allocation: core::num::NonZeroU64,
+        out: &mut [u8; 65],
+    ) -> Option<OrdinaryResult<'a>> {
+        let (tail, HeaderLookup::Ordinary { id, .. }, value) =
+            self.indexed_copy_input(input, incremental, ring, control)?
+        else {
+            return None;
+        };
+        let mut name = [0; 32];
+        name[8] = id;
+        name[9..].copy_from_slice(&out[9..32]);
+        *self = tail;
+        Some(write_ordinary_header(Some(&name), value, allocation, out))
+    }
+}
+
+impl LiteralBuffer {
+    /// Replace a static indexed status at 0x1798020. A malformed value
+    /// consumes its split and writes error 8, unlike literal :status (7).
+    /// None excludes other routes and leaves the buffer and output intact.
+    pub fn write_indexed_status(
+        &mut self,
+        input: &[u8],
+        incremental: bool,
+        ring: HeaderRing,
+        control: u64,
+        out: &mut [u8; 65],
+    ) -> Option<Result<u16, u8>> {
+        let (tail, HeaderLookup::Status(_), value) =
+            self.indexed_copy_input(input, incremental, ring, control)?
+        else {
+            return None;
+        };
+        *self = tail;
+        let status = parse_three_digit_ascii(value) as u16;
+        if status == 0 {
+            out[0] = 8;
+            out[64] = 8;
+            Some(Err(8))
+        } else {
+            SevenByteHeader::Status(status).write_fields(out);
+            Some(Ok(status))
+        }
+    }
+}

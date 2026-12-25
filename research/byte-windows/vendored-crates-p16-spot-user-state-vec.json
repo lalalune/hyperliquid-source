@@ -2,33 +2,6 @@
  "schema_version": 1,
  "windows": [
   {
-   "id": "node115-vendored-p16-spot-user-state-vec-3bff1d0",
-   "component": "abci",
-   "target": "node115",
-   "start": 62910928,
-   "end": 62912264,
-   "label": "<SpotUserState as Serialize>::serialize, rmp-serde struct writer over Vec<u8>; unmatched same-extent candidate, partial: 2 bytes differ (is_named check before key b: cmp 0/je vs cmp 1/jne) (0x3bff1d0)",
-   "target_body_sha256": "8ceb33361673148ba563e83d274cd75c1a6b288d926d450c6985d1dfee65577b",
-   "source": {
-    "path": "research/work-items/RE-002-node115-vendored-p16-spot-user-state-vec/rebuilt.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1336,
-    "body_sha256": "a36c79350e4a3eb2d62a06012d36363705cc5e89e4138d3f514b99736c47444b"
-   },
-   "source_kind": "Rust 1.95.0 rebuild of the bin target of the committed RE-002-node115-outcome-spec-pretty harness with this packet probe.rs, 8 codegen units",
-   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a ThinLTO save-temps object (same extent, not byte-identical)",
-   "evidence": "research/work-items/RE-002-node115-vendored-p16-spot-user-state-vec/README.md",
-   "relocations": {
-    "path": "research/work-items/RE-002-node115-vendored-p16-spot-user-state-vec/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
    "id": "node115-vendored-p16-spot-user-state-vec-4d786d0",
    "component": "abci",
    "target": "node115",

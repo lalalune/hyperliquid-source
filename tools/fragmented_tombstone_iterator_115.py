@@ -497,8 +497,12 @@ class FragmentedRangeTombstoneIterator:
         self.scan_forward_to_visible_tombstone()
 
     def top_prev(self):
+        # 0x5f32740: `cmp (%rdi),%rax; je` tests only frag == frag_begin.
+        # There is no frag_end check, so the end position steps back to
+        # the last fragment (0x5f32751: lea -0x30(%rax),%r9); on an empty
+        # list the end is frag_begin and takes the je.
         if self.frag is None:
-            return
+            self.frag = len(self.frag_list.fragments)
         if self.frag == 0:
             # 0x5f327e8..0x5f32800: movdqu 0x18(%rdi),%xmm0;
             # movlpd 0x8(%rdi),%xmm0 -> (frag_end, seq_end) stored to

@@ -657,6 +657,38 @@ pub struct ApplyBlockReturn115 {
     pub freeze_changed: bool,
 }
 
+/// Trailing 32 bytes of the inner save result at 0x4e35f72 / 0x4e364a2.
+/// The first helper's 24 bytes are opaque. Its backing storage, if any,
+/// must remain live in the host. The final word is the pre-save height.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SnapshotTail115 {
+    pub auxiliary: [u8; 24],
+    pub height: u64,
+}
+
+impl ApplyBlockEngine115 {
+    /// Writer portion of SnapshotPublisher::write for 0x4e35e90 / 0x4e363c0.
+    /// The host binds the auxiliary helper to state +0x1108 / +0x1c78.
+    /// Child codecs and the file sink see the same state and periodic path
+    /// used by the publisher. Failures propagate here instead of unwinding.
+    pub fn write_named_snapshot<E>(
+        &self,
+        periodic: &str,
+        auxiliary: impl FnOnce(u64) -> [u8; 24],
+        encode: impl FnMut(
+            crate::state::named_checkpoint::CheckpointField,
+            &mut Vec<u8>,
+        ) -> Result<(), E>,
+        write: impl FnOnce(&[u8], &str) -> Result<(), E>,
+    ) -> Result<(Vec<u8>, SnapshotTail115), E> {
+        let height = self.state_height;
+        let auxiliary = auxiliary(height);
+        let bytes = crate::state::named_checkpoint::encode_named_checkpoint(encode)?;
+        write(&bytes, periodic)?;
+        Ok((bytes, SnapshotTail115 { auxiliary, height }))
+    }
+}
+
 /// Present checkpoint returned by 0x5a07ec0 and 0x5a08720. The first
 /// 56 bytes are opaque serializer output, including native descriptors.
 /// Copying this record does not transfer ownership of any backing storage.

@@ -1,0 +1,24 @@
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 bytes 105896032 capstone 5.0.7
+baseline 579 leads 27 open direct 42 overlap 9 unique 60
+deferred 903 [(('plt', '_Unwind_Resume'), 315), (('register-call', '0x33f9800'), 3), (('register-call', 'bcmp'), 2), (('register-call', 'memcmp'), 4), (('register-call', 'memcpy'), 47), (('relative-table', '-'), 348), (('rip-call', 'bcmp'), 9), (('rip-call', 'memcmp'), 2), (('rip-call', 'memcpy'), 104), (('vtable+24', '-'), 69)] local tables 348
+direct 1499 callees 7393 sites 79 previously open sites
+median 26 checks recorded
+approval 40 checks recorded
+trackers 80 checks recorded
+oracle 51 checks recorded
+freeze 36 checks recorded
+vaults 96 checks recorded
+bool_consumer 20 checks recorded
+admission 70 checks recorded
+specializations 26 checks recorded
+review 81 FDEs 234319 bytes [('caller', 9), ('compiler', 1), ('dependency', 10), ('field', 15), ('open', 10), ('shared', 36)]
+inbound 1026 outbound to other FDEs 2307 Locations 177 witness rows 594
+negative controls 25 cli-donor,swapped-setters,wrong-limit,tracker-swap,wrong-tracker-field,wrong-oracle-offset,wrong-freeze-layout,wrong-panic-origin,vault-key,swapped-vault,vault-receiver,mislabelled-user-cap,foreign-oracle-key,missing-price-caller,median-parent-swap,wrong-rust-type,misrouted-mode,marker-alias,library-alias,register-callee,non-FDE-pointer,bad-table-range,bad-index-scale,bad-vtable-offset,incomplete-edges
+3a3c96a5a24225bb4296f78ed2538fdcf02b97fcdc2e96dc56516241ac757b8b callees.tsv 2307
+cfcea7b55b2add08d6d5cf5865cb1368d9bbf9963651cd0ef020190ecb5124d9 decisions.tsv 81
+d9201f050a5ae3746f357dc474e1c59fa8bca7eafbf8ffca248843a4ea58d98f jump-tables.tsv 348
+24a374b9cb2637bb2426a9c02271bee653e8e67776f1775faaf2389eb4b8d905 locations.tsv 177
+f044984f998f83c102cf239f0d8d45e3f67abe98903e40b460d231450c34043f parents.tsv 1026
+bbf43f9020ef9dfafd88a1feb9215f5b2a8669d2625b89d5ada5679f569ab0f7 transfers.tsv 903
+b97a310573467e0134bd6deda2dd001b739283a068c97f46fd150b88bd7ec615 witnesses.tsv 594
+static review passed
