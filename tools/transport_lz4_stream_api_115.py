@@ -365,9 +365,12 @@ def decode_uncached(img, va):
         if rm[0] == 'r':
             raise Fault('lea register operand')
         return done('lea', bits=wide, dst=('r', reg), src=rm)
-    if b == 0x69:
+    if b in (0x69, 0x6b):
+        # 69 = imul r, r/m, imm16/32; 6b = imul r, r/m, imm8
+        # (sign-extended). Only 69 decoded, so the imm8 form
+        # faulted as an unsupported opcode.
         _, reg, rm, p = modrm(img, p, rex)
-        n = 2 if wide == 16 else 4
+        n = 1 if b == 0x6b else 2 if wide == 16 else 4
         imm = int.from_bytes(img.window(p, n), 'little', signed=True)
         p += n
         return done('imul3', bits=wide, dst=('r', reg), src=rm, imm=imm)
