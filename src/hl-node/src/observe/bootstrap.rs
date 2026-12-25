@@ -55,7 +55,6 @@ pub(super) const DEFAULT_EVM_BYTES: u64 = 256 << 20;
 pub(super) const MAX_EVM_BYTES: u64 = 99_999_999_999;
 struct Continuation {
     socket: TcpStream,
-    _callbacks: Option<tokio::runtime::Runtime>,
 }
 
 // INFERRED #115 RE-012-peer-ingress. The state (0x2ad7d5f -> 0x2b68770)
@@ -104,8 +103,8 @@ impl Continuation {
     }
 }
 
-// INFERRED #115 RE-012-peer-ingress. The caller owns one return listener
-// pair and deadline per selected root. Only a decoded reply keeps the socket.
+// INFERRED #115 RE-012-peer-ingress. One deadline per selected root.
+// Only a decoded reply keeps the outbound socket.
 fn state_attempt(
     req: CatchUpRequest,
     bind: Option<Ipv4Addr>,
@@ -126,12 +125,10 @@ fn state_attempt(
 
 fn exchange(
     req: CatchUpRequest,
-    bind: Option<Ipv4Addr>,
+    listeners: &callbacks::Listeners,
 ) -> Result<(AbciStreamGreeting, Continuation), NodeError> {
-    let runtime = bind
-        .map(|local| callbacks::listen(local, *req.peer.ip()))
-        .transpose()
-        .map_err(|e| NodeError::Config(format!("gossip bind: {e}")))?;
+    listeners.select(*req.peer.ip());
+    let bind = listeners.local();
     let deadline = Instant::now() + req.timeout;
     // 0x2b68281, 0x2b68690, 0x2b68843 and 0x2b68975. Decoded
     // refusals go back to admission, never through transport retry.
@@ -160,13 +157,7 @@ fn exchange(
         eprintln!("{} state greeting exchange failed: {error}", req.peer);
         std::thread::sleep(remaining.min(Duration::from_secs(2)));
     };
-    Ok((
-        greeting,
-        Continuation {
-            socket,
-            _callbacks: runtime,
-        },
-    ))
+    Ok((greeting, Continuation { socket }))
 }
 
 // Share the live and saved Kind0 admission decisions. The policy comes
@@ -255,6 +246,8 @@ pub(super) fn run(
     }
     let curve = &node115_consensus::verification_primitives().curve;
     let mut search = super::discovery::Search::default();
+    let listeners = callbacks::Listeners::open(bind)
+        .map_err(|e| NodeError::Config(format!("gossip bind: {e}")))?;
     let snapshot = restore_from_roots(
         config.clone(),
         out,
@@ -263,7 +256,7 @@ pub(super) fn run(
         |ip| search.from_root(&config, ip, bind),
         |mut req| {
             req.reply_limit = req.reply_limit.min(state_limit);
-            exchange(req, bind)
+            exchange(req, &listeners)
         },
         quorum(chain, curve, maps.as_ref()),
         std::thread::sleep,
@@ -271,7 +264,15 @@ pub(super) fn run(
     // The opt-in here covers state transfer. A follow-up live check
     // starts with the original roots and no second referral allowance.
     config.try_new_peers = false;
-    finish(snapshot, out, &config, bind, next, &mut io::stdout().lock()).map_err(|error| {
+    finish(
+        snapshot,
+        out,
+        &config,
+        &listeners,
+        next,
+        &mut io::stdout().lock(),
+    )
+    .map_err(|error| {
         gossip_error(format!(
             "checkpoint already published at {}: {error}",
             out.join("verified").display()
@@ -280,8 +281,8 @@ pub(super) fn run(
 }
 
 // INFERRED #115 RE-012-peer-ingress. Preserve the quorum-admitted payload
-// across the state-to-stream handoff. The state socket and return listeners
-// must be gone before checking status or opening the new live connection.
+// across the state-to-stream handoff. Release the state socket first.
+// Return checks run independently across admission and the new greeting.
 #[derive(Debug)]
 struct Published {
     receipt: serde_json::Value,
@@ -292,7 +293,7 @@ fn finish(
     snapshot: Published,
     out: &Path,
     config: &GossipConfigInner,
-    bind: Option<Ipv4Addr>,
+    listeners: &callbacks::Listeners,
     next: Option<(ChainName, u64, NonZeroU64)>,
     writer: &mut impl Write,
 ) -> io::Result<()> {
@@ -312,12 +313,12 @@ fn finish(
         index,
         None,
     )?;
-    super::check_status(state.status_plan(config)?, bind, false)?;
+    super::check_status(state.status_plan(config)?, listeners.local(), false)?;
     super::observe(
         config,
         None,
         super::Mode::Stream(Some(count)),
-        bind,
+        listeners,
         Some(super::Source::Native(Box::new(state))),
         None,
         writer,
@@ -391,8 +392,8 @@ fn restore_from_roots(
                 None
             }
         };
-        // Admission can reject a fully decoded greeting. Release that
-        // socket and its callback listeners before the Peers exchange.
+        // Admission can reject a fully decoded greeting. Release the
+        // outgoing socket before the Peers exchange.
         drop(continuation);
         // 0x2adac5f..0x2adacc4 sends tag 1 to the failed peer. Only
         // configured roots can supply candidates under the CLI policy.
@@ -699,7 +700,6 @@ mod tests {
             let mut sender = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
             let reader = Continuation {
                 socket: listener.accept().unwrap().0,
-                _callbacks: None,
             };
             sender.write_all(wire).unwrap();
             drop(sender);
@@ -867,7 +867,7 @@ mod tests {
                 timeout: Duration::from_secs(5),
                 reply_limit: EvmCheckpointHome::STATE_GREETING_LIMIT,
             },
-            None,
+            &callbacks::Listeners::default(),
         )
         .unwrap();
         let state = EvmCheckpointHome::admit_state_reply(reply, |vote, evidence| {
@@ -1040,7 +1040,7 @@ mod tests {
                     write_bincode_frame(&mut socket, page, 4001).unwrap();
                 }
             });
-            let reply = exchange(req, None);
+            let reply = exchange(req, &callbacks::Listeners::default());
             sender.join().unwrap();
             reply
         };
