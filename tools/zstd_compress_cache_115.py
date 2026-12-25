@@ -144,6 +144,8 @@ def free_cdict(cdict):
     backing pointer is not freed (0x6218830), and a CDict that lies
     inside its backing allocation (0x62187cc jae, then 0x6218835 or
     0x6218862) is released with it, not freed a second time."""
+    # 0x62187a0: test %rdi,%rdi treats any 64-bit zero pointer qword as null.
+    cdict = _null_to_none(cdict)
     if cdict is None:
         return 0
     if type(cdict) is not CDict:
@@ -190,12 +192,9 @@ def reset_cctx(ctx, free=_default_free):
     # cannot half-release the workspace and then fail on the CDict.
     # The zeroed region reads back as 0, which is the null pointer
     # the binary's second reset sees: it must free nothing.
-    workspace = ctx.get(0xE48)
-    if workspace == 0:
-        workspace = None
-    cdict = ctx.get(0xE68)
-    if cdict == 0:
-        cdict = None
+    # 0x62188a0: test %reg,%reg treats exact 64-bit zero qwords (0, 1<<64) as null, never bool/float.
+    workspace = _null_to_none(ctx.get(0xE48))
+    cdict = _null_to_none(ctx.get(0xE68))
     if cdict is not None and (type(cdict) is not CDict or cdict.freed):
         raise ValueError('reset CDict slot must hold a live exact CDict or null')
     # 0x62188be test %rax,%rax; je 0x6218910: a zero +0x370 qword
@@ -212,9 +211,7 @@ def reset_cctx(ctx, free=_default_free):
             free(workspace)
         freed.append(workspace)
     # 0x62188c5 reloads 0xe68(%rbx) after freeing the workspace.
-    cdict = ctx.get(0xE68)
-    if cdict == 0:
-        cdict = None
+    cdict = _null_to_none(ctx.get(0xE68))
     if cdict is not None:
         if type(cdict) is not CDict or cdict.freed:
             raise ValueError('reset CDict slot must hold a live exact CDict or null')
