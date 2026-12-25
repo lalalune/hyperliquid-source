@@ -30,17 +30,22 @@ Only two settings differ from evm-rpc:
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered (storage, no dependency tag) | 131 | 103,072 | 131 (41 raw-equal) |
-| C private callee | 3 | 5,162 | 0 |
-| C typed callee | 1 | 231 | 0 |
-| **Counted** | **135** | **108,465** | **131** |
+| A registered (storage, no dependency tag) | 145 | 115,773 | 145 (143 raw-equal) |
+| C private callee | 0 | 0 | 0 |
+| C typed callee | 0 | 0 | 0 |
+| **Counted** | **145** | **115,773** | **145** |
 | library, only storage callers (rocksdb crate) | 1 | 1,625 | not counted |
 
-`total_function_windows` for storage is 135. 131 are compared (103,072 B): 41 raw-equal and 90 equal
-outside relocation fields. Not compared: the three C private callees 0x57c49f0 (1,840 B), 0x57c5120
-(1,967 B) and 0x5828a30 (1,355 B), whose only caller is the archive forwarder 0x5b57860, and the
-typed callee 0x1696780 (231 B, `drop_in_place<ArcInner<OwnedDbDir>>`: only caller the
-`OwnedDbDir::new` landing pad 0x16961b0, calls the foundation window 0x1570bf0).
+`total_function_windows` for storage is 145 and all 145 are compared: 143 raw-equal and 2 equal only outside
+relocation fields, 0x2ddea30 (153 B) and 0x5828a30 (1,355 B).
+
+Refresh 2026-12-25 on main 0b5f178f3a: `research/progress.json` still said 135 while the registry already held more
+storage windows than that. The four C rows of the last count (0x1696780, 0x57c49f0, 0x57c5120, 0x5828a30) are registered
+and compared now, so they are A rows. Twelve functions join A: 0x15024a0, 0x15028f0, 0x1505a50, 0x1535fd0, 0x22b6070,
+0x22b6220, 0x2698000 and 0x41d5d90 (`node115-storage-3910-dec24-*`), and the copies 0x277fc00, 0x2ddea30, 0x2ee7a10 and
+0x3d8fc80. Two left it because the registry gives them to another owner: 0x3d48680 (121 B) and 0x5a2ee00 (61 B). Raw-equal rises from 41
+to 143 because later packets placed the relocation fields. With no C row left, `verify.py` tests its C controls on an A
+row that satisfies the C rule (no Location, only counted callers).
 
 Refresh 2026-12-24: the first count (130) was made before
 [RE-009-i3910-table-entry-count](../RE-009-i3910-table-entry-count/README.md) registered five
@@ -51,32 +56,22 @@ is not registered and stays a library row, so it is not counted.
 
 ## Cross-check ([checks.py](checks.py))
 
-Against the owner-checked [storage inventory](../RE-009-i3910-storage-inventory-owners/README.md): all 27
-`proved` rows and 99 of its 112 `lead` rows are A rows here, and 2 `lead` rows are C rows. The five
-tracker-entry A rows and the typed callee are outside its proved and lead sets. No A window
-has an owners-table `proved` owner other than storage. 11 `lead` rows (9,634 B) are **not counted**,
-because no rule here admits them: 0x1505de0, 0x22b6070, 0x22b6220, 0x231bc30, 0x231e880, 0x231eb90,
-0x231ef30, 0x2698000, 0x2b3ddb0, 0x38c3240 and 0x41d5d90. They carry no `db/src` Location, and they have
-no callers or have callers outside the counted set. For example, 0x2698000 (the block range scan) has
-one decoded caller, the vendored tokio blocking-task poll 0x2b230d0, which nothing calls directly.
+Against the owner-checked [storage inventory](../RE-009-i3910-storage-inventory-owners/README.md): all 27 `proved` rows and 103 of its
+112 `lead` rows are A rows here. 15 A rows (13,311 B) are outside its proved and lead sets. No A window has an owners-table `proved`
+owner other than storage. The 9 other `lead` rows (6,474 B) are **not counted**: 0x231bc30, 0x231e880, 0x231eb90, 0x231ef30 and
+0x2b3ddb0 are registered under storage with a dependency tag, 0x1505de0 is registered as foundation, 0x38c3240 and 0x3d48680 as evm, and
+0x5a2ee00 as consensus. All nine are registered.
 
-GOT-edge control (checks.py): the caller graph above has no edge for a call through a `.got` slot.
-Adding all 419,235 such edges and rerunning the rules changes one row: 0x15028f0 (648 B, unregistered)
-would become a C private callee, because its only caller is the storage restore 0x44681e0 through the
-GOT. It lies in the `base` crate segment (0x14ffda0..0x15a0290, foundation) and is on the foundation
-part lists, so it is not counted here. Of the uncounted leads, 0x38c3240 and 0x38c40f0 are called only
-through the GOT, from 0x433e7a0 (unregistered) and the abci maintenance dispatch 0x4d98c40; 0x41d5d90
-only from EVM block decoders (evm, foundation and storage 0x1968f20). 0x2698000 is reached from the
-tokio blocking-task poll 0x2b230d0, whose task vtable 0x64494c0 is referenced only by the evm-rpc
-spawn_blocking 0x2b3daa0.
+GOT-edge control (checks.py): the caller graph above has no edge for a call through a `.got` slot. Adding all 419,235 such edges and
+rerunning the rules changes no row.
 
 ## Limits
 
 - Observation: the count includes only functions that rules A to C reach. Generic storage code
-  instantiated and called from other components, task bodies reached through tokio vtables, and the 11
-  rows above are outside it. The true storage total is at least 135 and probably about 146.
-- Inference: the 3 library rows are rocksdb crate instances that only storage calls. They stay dependency
-  code and are not counted, as in RE-011.
+  instantiated and called from other components, task bodies reached through tokio vtables, and the 9
+  rows above are outside it. The true storage total is at least 145.
+- Inference: the library row is a rocksdb crate instance that only storage calls. It stays dependency
+  code and is not counted, as in RE-011.
 - Unknown: functions inlined entirely into callers of other components leave no FDE and cannot be counted.
 
 ## Reproduce

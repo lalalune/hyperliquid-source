@@ -78,6 +78,20 @@ def check(rows, F, callers):
     return bad
 
 
+def with_c_row(rows, F, callers):
+    """rows, or, once every private callee is registered and no C row is left, rows with one A row relabelled C: an A row
+    without a Location that a B seed calls and whose callers are all counted, so that the C controls still test the rule."""
+    if any(r['set'] == 'C' for r in rows):
+        return rows
+    counted = {int(r['start_va'], 16) for r in rows if r['set'] in COUNTED}
+    seeds = {int(r['start_va'], 16) for r in rows if r['set'] == 'B' and r['rule'] == 'own-location'}
+    for r in rows:
+        va = int(r['start_va'], 16)
+        if r['set'] == 'A' and not F.locations[va] and callers[va] & seeds and callers[va] | GOT[va] <= counted - {va}:
+            return [dict(r, set='C', rule='private-callee;control') if x is r else x for x in rows]
+    raise SystemExit('no row can stand in for the C controls')
+
+
 def main():
     F, callers = F_and_callers()
     rows = load()
@@ -88,6 +102,8 @@ def main():
     if {k: summary[k] for k in recount} != recount:
         bad.append(('summary differs', recount))
     controls = {}
+    rows = with_c_row(rows, F, callers)
+    controls['unchanged_rows_pass'] = not check(rows, F, callers)
     seed = next(r for r in rows if r['set'] == 'B' and r['rule'] == 'own-location')
     dropped = [r for r in rows if r is not seed]
     controls['drop_one_B_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
