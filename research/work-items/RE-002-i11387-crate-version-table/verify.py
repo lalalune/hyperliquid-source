@@ -60,7 +60,7 @@ ITOA_DEC_DIGITS_LUT = ''.join(f'{i:02d}' for i in range(100)).encode('ascii')
 # Explicit, audited explanation for remaining range rows.
 RANGE_EXPLANATIONS = {
     'alloy-consensus': ('open_code_diff', '2.2.0 vs 2.3.0 differ in src/receipt/envelope.rs (custom Deserialize) and src/signed.rs:549 (fallback_decode UnexpectedType check)'),
-    'alloy-eips': ('open_code_diff', '2.2.0..2.4.2 differ in eip4844/eip7594/eip7910/eip8282 modules; no distinguishing Location or witness matched yet'),
+    'alloy-eips': ('open_code_diff', '2.2.0 excluded by alloy-consensus 2.3.0 (^2.3.0); 2.3.0..2.4.2 differ in eip4844/eip7594/eip7910/eip8282 modules; no distinguishing Location or witness matched yet'),
     'alloy-evm': ('open_code_diff', 'constrained to 0.37.0/0.37.1 by revm 41.0.0; differ only in BlockEnvironment trait bound and reserve() helper'),
     'alloy-primitives': ('open_code_diff', '1.6.0..1.8.1 fit all 3 Locations and alloy-consensus ^1.6.0; 1.8.0/1.8.1 differ only in fixed-hash feature rename'),
     'alloy-rlp': ('proven_indistinguishable_on_linux_x86_64', '0.3.15 vs 0.3.16 differ only by adding #[inline] pub fn decode_append'),
@@ -82,7 +82,7 @@ RANGE_EXPLANATIONS = {
     'futures-util': ('open_code_diff', '0.3.27..0.3.31 fit all 12 Locations'),
     'httparse': ('open_code_diff', '1.9.0..1.9.2, 1.9.4, 1.9.5 fit all 10 Locations; standalone rustc 1.95.0 probe matches identical 6 functions (1,993 B) across all 5'),
     'httpdate': ('open_code_diff', '1.0.2..1.0.4 fit all 5 Locations; standalone rustc 1.95.0 probe matches identical functions across all 3'),
-    'iana-time-zone': ('open_code_diff', '0.1.57..0.1.65 fit all 4 Locations (mostly non-Linux platform updates)'),
+    'iana-time-zone': ('proven_indistinguishable_on_linux_x86_64', '0.1.57..0.1.65 fit all 4 Locations; sole Linux x86-64 source diff (tz_linux.rs:92 ok_or_else -> ok_or in 0.1.62) compiles to byte-identical 12,616 B .text under rustc 1.95.0 -C opt-level=3 (sha256 0a2b4f67...c6f8f3)'),
     'icu_collections': ('open_code_diff', '1.4.0 vs 1.5.0 fit all 19 Locations; coupled to icu_normalizer 1.4.3 (~1.4.0) vs 1.5.0 (~1.5.0)'),
     'icu_normalizer': ('open_code_diff', '1.4.3 vs 1.5.0 fit all 6 Locations and idna_adapter 1.2.0 ^1.4.3; differ in properties.rs singleton check'),
     'impl-serde': ('proven_indistinguishable_on_linux_x86_64', '0.4.0 vs 0.5.0 have identical src/serialize.rs; primitive-types 0.12.x requires ^0.4.0 when optional impl-serde feature is used'),
@@ -108,7 +108,7 @@ RANGE_EXPLANATIONS = {
     'serde_json': ('open_code_diff', '1.0.149 excluded by #115 MapAccess::next_key_seed 0x158f530 (checks 0x22/0x7d added in 1.0.150); 1.0.150..1.0.152 differ only in RawValue::from_string_unchecked, arbitrary_precision buf!="-0", and Number::as_f32 is_finite()'),
     'serde_path_to_error': ('open_code_diff', '0.1.12..0.1.19 fit the single Location'),
     'sha2': ('open_code_diff', 'constrained to 0.10.0..0.10.9 by k256 ^0.10 (0.11.0-pre.* excluded)'),
-    'smallvec': ('open_code_diff', '1.13.1 vs 1.13.2 differ only by adding panic!("index exceeds length") in Drain/insert (absent in #115 .rodata)'),
+    'smallvec': ('proven_indistinguishable_on_linux_x86_64', '1.13.1 vs 1.13.2 differ only in SmallVec::insert (reordering panic!("index exceeds length")); that panic message is absent from #115 .rodata, proving SmallVec::insert is uninstantiated'),
     'socket2': ('open_code_diff', 'constrained to 0.6.3..0.6.7 by tokio 1.53.x evidenced net feature (^0.6.3) and sibling exclusion of 0.4.10/0.5.7'),
     'tokio': ('proven_indistinguishable_on_linux_x86_64', '1.53.0 vs 1.53.1 differ only in cfg(tokio_unstable) src/runtime/time_alt/* (absent in #115) and Windows src/signal/windows/sys.rs'),
     'want': ('proven_indistinguishable_on_linux_x86_64', '0.3.0 excluded by raw-equal 274 B want::Giver::poll_want at 0x5d0df80 (no log::trace! calls/strings); 0.3.1 vs 0.3.2 differ only by adding #[inline] pub fn unwant(&mut self), uncalled by hyper 0.14.29'),
@@ -417,6 +417,65 @@ def verify_binary_refinements(node, found_positions):
         'init_fn_va': '0x2f265e0',
         'evidenced_feature': 'precomputed-tables',
         'meaning': '31,704-byte k256::arithmetic::mul::GEN_LOOKUP_TABLE in .data with Lazy initializer 0x2f265e0 proves precomputed-tables feature',
+    }
+
+    # 10. icu_normalizer 1.4.3 vs 1.5.0 (and coupled icu_collections 1.4.0 vs 1.5.0):
+    #     #115 .rodata carries both verbatim compiled uts46d_v1 tables from icu_normalizer_data 1.5.0
+    #     (6,224 B at 0x62b2ac and 35,024 B at 0x62cafc; 1.4.0 has 2,524 B and 25,452 B, 0/2 present).
+    #     icu_normalizer 1.4.3 requires icu_normalizer_data ~1.4.0; only 1.5.0 uses ~1.5.0 (and
+    #     requires icu_collections ~1.5.0, pinning icu_collections to exact 1.5.0 as well).
+    uts46_0_sha = 'cfdd4cc7226c449b1dd920747215905bb4dd7cd08a15551ff6f5aaaf6b88cbb3'
+    uts46_1_sha = '8a97cfde3e477df053b726cd8cf11c7d5296aa61074e7461959aa29f3c2faa99'
+    need(sha(node.read(0x62B2AC, 6224)) == uts46_0_sha, 'icu_normalizer_data 1.5.0 uts46d_v1[0] mismatch at 0x62b2ac')
+    need(sha(node.read(0x62CAFC, 35024)) == uts46_1_sha, 'icu_normalizer_data 1.5.0 uts46d_v1[1] mismatch at 0x62cafc')
+    exclusions['icu_normalizer'] = {
+        '1.4.3': 'binary_witness:0x62b2ac,0x62cafc:icu_normalizer_data_1.5.0_uts46d_v1_tables'
+    }
+    witnesses['icu_normalizer'] = {
+        'uts46d_v1_table0_va': '0x62b2ac..0x62cafc',
+        'uts46d_v1_table0_size': 6224,
+        'uts46d_v1_table0_sha256': uts46_0_sha,
+        'uts46d_v1_table1_va': '0x62cafc..0x6353cc',
+        'uts46d_v1_table1_size': 35024,
+        'uts46d_v1_table1_sha256': uts46_1_sha,
+        'meaning': '41,248 B verbatim icu_normalizer_data 1.5.0 uts46d_v1 tables in #115 .rodata prove icu_normalizer 1.5.0 (excluding 1.4.3 which requires ~1.4.0) and cascade to icu_collections 1.5.0 (~1.5.0)',
+    }
+
+    # 11. alloy-consensus 2.2.0 vs 2.3.0:
+    #     2.3.0 added `if decoded.ty() != 0 { return Err(Eip2718Error::UnexpectedType(0)); }` in
+    #     Signed::fallback_decode (src/signed.rs:549). In #115's EthereumTxEnvelope::decode_2718
+    #     fallback_decode (0x22df05d..0x22df470), after Legacy fails, each non-legacy decoder
+    #     (Eip7702 0x2987a00, Eip1559 0x2987130, Eip4844 0x29875e0, Eip2930 0x2986c90) unconditionally
+    #     drops its decoded tx (0x22fb3f0/0x22fb2f0/0x230fe00/0x230fec0) and returns
+    #     Err(Eip2718Error::UnexpectedType(0)) at 0x22df45e (impossible in 2.2.0).
+    for va, expected_hex, label in (
+        (0x22DF0A6, 'e855896a00', 'fallback Eip7702 decode call'),
+        (0x22DF169, 'e882c20100', 'fallback Eip7702 unconditional drop'),
+        (0x22DF18B, 'e8a07f6a00', 'fallback Eip1559 decode call'),
+        (0x22DF25A, 'e891c00100', 'fallback Eip1559 unconditional drop'),
+        (0x22DF27C, 'e85f836a00', 'fallback Eip4844 decode call'),
+        (0x22DF31A, 'e8e10a0300', 'fallback Eip4844 unconditional drop'),
+        (0x22DF35D, 'e82e796a00', 'fallback Eip2930 decode call'),
+        (0x22DF442, 'e8790a0300', 'fallback Eip2930 unconditional drop'),
+        (0x22DF45E, '41be0500000041bc0a00000031d2', 'fallback Err(UnexpectedType(0))'),
+    ):
+        got = node.read(va, len(expected_hex) // 2).hex()
+        need(got == expected_hex, f'alloy-consensus 2.3.0 witness mismatch at {hex(va)} ({label}): {got}')
+    exclusions['alloy-consensus'] = {
+        '2.2.0': 'binary_witness:0x22df05d..0x22df470:Signed_fallback_decode_ty_ne_0_drop_UnexpectedType_0'
+    }
+    witnesses['alloy-consensus'] = {
+        'fallback_decode_va': '0x22df05d..0x22df470',
+        'unexpected_type_0_va': '0x22df45e',
+        'drop_calls': ['0x22df169->0x22fb3f0', '0x22df25a->0x22fb2f0', '0x22df31a->0x230fe00', '0x22df442->0x230fec0'],
+        'meaning': 'Signed::fallback_decode unconditionally drops non-legacy txs and returns Err(UnexpectedType(0)), proving alloy-consensus 2.3.0 (src/signed.rs:549 guard) and excluding 2.2.0; cascades to exclude alloy-eips 2.2.0',
+    }
+
+    # 12. smallvec 1.13.1 vs 1.13.2: sole non-test diff is SmallVec::insert panic!("index exceeds length").
+    need(b'index exceeds length' not in node.data, 'unexpected smallvec::insert panic string in #115')
+    witnesses['smallvec'] = {
+        'absent_literal': 'index exceeds length',
+        'meaning': 'SmallVec::insert panic string absent from #115 .rodata; sole 1.13.1 vs 1.13.2 non-test diff is uninstantiated',
     }
 
     return exclusions, witnesses
@@ -759,6 +818,9 @@ def controls(t):
         ('range row missing resolution reason', lambda d: row(d, 'tokio').update(range_resolution=None)),
         ('want 0.3.0 kept despite binary witness', lambda d: row(d, 'want').update(versions=['0.3.0', '0.3.1', '0.3.2'], status='range')),
         ('sec1 0.3.0 kept despite k256/elliptic-curve requirement', lambda d: row(d, 'sec1').update(versions=['0.3.0', '0.7.3'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('icu_normalizer 1.4.3 kept despite 1.5.0 uts46d_v1 table witness', lambda d: row(d, 'icu_normalizer').update(versions=['1.4.3', '1.5.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('icu_collections 1.4.0 kept despite icu_normalizer 1.5.0 coupling', lambda d: row(d, 'icu_collections').update(versions=['1.4.0', '1.5.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('alloy-consensus 2.2.0 kept despite 2.3.0 fallback_decode witness', lambda d: row(d, 'alloy-consensus').update(versions=['2.2.0', '2.3.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
     ]
     for label, mutate in mutations:
         d = copy.deepcopy(t)
@@ -806,6 +868,8 @@ def controls(t):
         ('hyper 0x2e2f00c flipped from ChunkedState::Size(1) to Start(0)', 0x2E2F00C, 0x00),
         ('want 0x5d0df80 flipped byte in Giver::poll_want', 0x5D0DF80, node.read(0x5D0DF80, 1)[0] ^ 0xFF),
         ('k256 0x64f3cd8 flipped byte in GEN_LOOKUP_TABLE', 0x64F3CD8, node.read(0x64F3CD8, 1)[0] ^ 0xFF),
+        ('icu_normalizer_data 0x62b2ac flipped byte in uts46d_v1[0]', 0x62B2AC, node.read(0x62B2AC, 1)[0] ^ 0xFF),
+        ('alloy-consensus 0x22df45e flipped byte in fallback UnexpectedType(0)', 0x22DF45E, node.read(0x22DF45E, 1)[0] ^ 0xFF),
     ):
         try:
             verify_binary_refinements(FakeNode(node, flip_va, new_byte), versions.positions(node))

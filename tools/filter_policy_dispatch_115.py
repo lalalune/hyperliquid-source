@@ -274,6 +274,8 @@ def _elem_match(pos, name, mode, elem):
     additionally requires the gap (after an optional '-') to be all
     digits; mode 4 allows at most one '.' in that digit gap.
     """
+    # 0x61f82a0..0x61f82cf compares mode as a 32-bit register (%edx/%r13d).
+    mode &= 0xFFFFFFFF
     if pos + len(elem) > len(name):
         return -1
     if mode == 2:
@@ -309,30 +311,31 @@ def pattern_matches(pattern, elements, name):
             or type(elem[0]) is not str or type(elem[1]) is not int
             for elem in elements):
         raise ValueError("elements must be exact (text, mode) pairs")
+    # The native std::string lengths and offsets are UTF-8 byte counts
+    # (0x61f845c cmp %r8,%rdx compares byte sizes before the element loop).
+    pattern_b = pattern.encode("utf-8")
+    name_b = name.encode("utf-8")
     if not elements:
-        return name == pattern
-    if len(name) == len(pattern):
-        return name == pattern
-    if not name.startswith(pattern):
+        return name_b == pattern_b
+    if len(name_b) == len(pattern_b):
+        return name_b == pattern_b
+    if not name_b.startswith(pattern_b):
         return False
-    # The native std::string offsets are byte counts. This text model
-    # represents strings as UTF-8, including when an empty element
-    # advances one byte (0x61f82af..0x61f82bf).
-    name = name.encode("utf-8")
-    pos = len(pattern.encode("utf-8"))
+    pos = len(pattern_b)
     mode = 2
     for elem, elem_mode in elements:
-        pos = _elem_match(pos, name, mode, elem.encode("utf-8"))
+        pos = _elem_match(pos, name_b, mode, elem.encode("utf-8"))
         if pos == -1:
             return False
-        mode = elem_mode
+        # 0x61f84f6: mov 0x20(%r12),%edx loads element mode at 32-bit width.
+        mode = elem_mode & 0xFFFFFFFF
     if mode == 2:
-        return pos == len(name)
+        return pos == len(name_b)
     # 0x61f85a3..0x61f85b2 refuses overshoot even for mode 0.
-    if pos > len(name) or (mode != 0 and pos == len(name)):
+    if pos > len(name_b) or (mode != 0 and pos == len(name_b)):
         return False
     if mode in (3, 4):
-        return _numeric_part(name[pos:], mode)
+        return _numeric_part(name_b[pos:], mode)
     return True
 
 

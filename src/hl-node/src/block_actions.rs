@@ -62,7 +62,7 @@ use crate::epochs::EpochTracker;
 use crate::fee_tiers;
 use crate::force_epoch;
 use crate::engine::chain_to_staking_chain;
-use crate::global_votes::{self, Freeze};
+use crate::global_votes::{Choice, DisabledNodes, Freeze};
 use crate::l1_validators::{self, L1Validators};
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::isolated_margin;
@@ -170,8 +170,8 @@ enum Step {
     WithdrawalVote(withdrawal_votes::Request),
     ValidatorSetVote(validator_set_votes::Request),
     ForceEpoch(force_epoch::Request),
-    /// The choice `G` of `VoteGlobalAction`.
-    VoteFreeze(u64),
+    /// A `VoteGlobalAction`.
+    VoteGlobal(Choice),
     SubAccount(sub_accounts::Request),
     Vault(user_vaults::Request),
     /// The signers, or the tag of a text that does not give them.
@@ -378,9 +378,9 @@ pub(crate) fn plan(
             // Arm 20.
             ("VoteGlobalAction", _)
                 if ledgers.l1_validators.store.is_some()
-                    && let Some(height) = global_votes::freeze_height(record.action) =>
+                    && let Some(choice) = Choice::decode(record.action) =>
             {
-                Step::VoteFreeze(height)
+                Step::VoteGlobal(choice)
             }
             ("VoteEthFinalizedValidatorSetUpdateAction", _) if ledgers.l1_validators.store.is_some() => {
                 Step::ValidatorSetVote(
@@ -699,7 +699,7 @@ impl Plan {
         let native_token = native_token(&ledgers.spot);
         let has_twaps = !ledgers.twaps.tracker.queue.is_empty() || !ledgers.twaps.tracker.users.is_empty()
             || !ledgers.twaps.meta.is_empty();
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, staking_links, restricted, freeze, deployment, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, staking_links, restricted, freeze, disabled_nodes, deployment, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -750,6 +750,7 @@ impl Plan {
                 multi_sig,
                 quote_tokens,
                 freeze,
+                disabled_nodes,
                 deployment,
                 has_twaps,
                 chain: self.chain,
@@ -856,6 +857,7 @@ struct State<'a> {
     deployment: &'a mut Option<perp_deploy::Deployment>,
     has_twaps: bool,
     freeze: &'a mut Freeze,
+    disabled_nodes: &'a mut DisabledNodes,
     chain: ChainName,
     staking: Staking<'a>,
 }
@@ -1111,7 +1113,7 @@ impl Planned {
             | Step::ValidatorSetVote(_)
             // `0x36c5a80` weighs arm 9 as one.
             | Step::ForceEpoch(_)
-            | Step::VoteFreeze(_) => ActionWeight::ONE,
+            | Step::VoteGlobal(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
             // 1 for a `modify`.
@@ -1211,9 +1213,9 @@ impl Planned {
                 force_epoch::run(state.l1_validators, state.bridge, state.chain, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
-            Step::VoteFreeze(freeze) => state
+            Step::VoteGlobal(choice) => state
                 .freeze
-                .vote(state.l1_validators, state.chain, state.height, signer, freeze)
+                .vote(state.disabled_nodes, state.l1_validators, state.chain, state.height, signer, choice)
                 .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
             Step::SubAccount(request) => {
                 match state.sub_accounts.run(state.venue, state.staking.spot, signer, state.time_ms, &request)? {

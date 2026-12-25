@@ -15,10 +15,12 @@ mod proposal_time;
 pub mod register;
 pub mod request;
 pub mod size_stats;
+pub mod vote_tracker;
 use proposal_order::ProposalBatch;
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::admission::vote::{SignedVote, VoteAdmissionError, admit_signed_vote};
 use crate::block_rules::{BlockJustification, BlockProposerProvider, ConsensusBlock};
 use crate::nested_certificate::Certificate;
 use crate::round_progression::{
@@ -393,6 +395,10 @@ pub struct HotStuffVoteState {
     /// (dword +0x10) whose qword +0x38 equals the qword at state+0x330 (the value held here),
     /// passes without either set (trace I of RE-008-node115-consensus-multistep-trace).
     pub broadcaster_fast_path: Option<u64>,
+    /// State+0x0: signatures of received votes by round and item.
+    pub vote_tracker: vote_tracker::VoteTracker,
+    /// State+0x6d0: when this node formed each round's QC.
+    pub qc_times: vote_tracker::QcTimes,
 }
 
 /// Batch value fields read on the transaction path: nonce (+0x18), broadcaster (+0x20) and, in the
@@ -488,22 +494,97 @@ impl HotStuffVoteState {
         qc_times: &BTreeMap<u64, PackedDateTime>,
         admit: impl FnOnce(&crate::VoteSigningPayload) -> Result<(), E>,
     ) -> Result<Option<u64>, E> {
-        // BPL survives admission. A recent row bypasses both round checks.
-        let recent = qc_times
-            .get(&vote.round)
-            .is_some_and(|&time| rounds.clock < packed_add_subsecond(time, 20_000_000));
+        let recent = Self::vote_is_recent(rounds, vote.round, qc_times);
         if !recent && vote.round < rounds.round {
             return Ok(None);
         }
         admit(vote)?;
-
-        // 0x2e0e9bf stores even when the second guard discards the vote.
-        let seen = self.signer_rounds.entry(vote.voter).or_default();
-        *seen = (*seen).max(rounds.round.min(vote.round));
-        if !recent && vote.round < rounds.last_voted_round {
+        if !self.note_voter(rounds, vote, recent) {
             return Ok(None);
         }
         Ok(Some(vote.validator_set_round))
+    }
+
+    /// The flag in BPL, which survives admission: a row less than 20 ms old for the vote's round
+    /// bypasses both round checks.
+    fn vote_is_recent<Q>(
+        rounds: &RoundState<Q>,
+        round: u64,
+        qc_times: &BTreeMap<u64, PackedDateTime>,
+    ) -> bool {
+        qc_times
+            .get(&round)
+            .is_some_and(|&time| rounds.clock < packed_add_subsecond(time, 20_000_000))
+    }
+
+    /// 0x2e0e97c..0x2e0e9d2. The store at 0x2e0e9bf happens even when the second guard
+    /// discards the vote.
+    fn note_voter<Q>(
+        &mut self,
+        rounds: &RoundState<Q>,
+        vote: &crate::VoteSigningPayload,
+        recent: bool,
+    ) -> bool {
+        let seen = self.signer_rounds.entry(vote.voter).or_default();
+        *seen = (*seen).max(rounds.round.min(vote.round));
+        recent || vote.round >= rounds.last_voted_round
+    }
+
+    /// The vote arm from the admitted vote (0x2e0dea7) to the QC it completes, if any
+    /// (RE-008-node115-vote-signature-tracker). The QC is recorded in `qc_times` and not yet
+    /// processed. A missing stake set drops the vote.
+    pub fn record_admitted_vote<Q>(
+        &mut self,
+        rounds: &RoundState<Q>,
+        signed: &SignedVote,
+        recent: bool,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+    ) -> Option<Certificate> {
+        let vote = &signed.vote;
+        if !self.note_voter(rounds, vote, recent) {
+            return None;
+        }
+        let set = stakes.stake_set(context, vote.validator_set_round)?;
+        let item = vote_tracker::VoteItem {
+            block_hash: vote.block_hash,
+            parent_round: vote.parent_round,
+            validator_set_round: vote.validator_set_round,
+        };
+        let sigs =
+            self.vote_tracker.record(set, vote.round, item, vote.voter, signed.signature)?;
+        self.qc_times.insert(vote.round, rounds.clock);
+        // 0x2e10191..0x2e10206: the pair comes from the vote, the rest from the tracker's key.
+        Some(Certificate {
+            sigs,
+            pair: [vote.hardfork_version, vote.hardfork_round],
+            f30: vote.round,
+            f38: vote.parent_round,
+            f40: vote.validator_set_round,
+            hash: vote.block_hash,
+        })
+    }
+
+    /// The whole vote arm 0x2e0b61c: staleness, admission (0x27865d0), collection, and for a
+    /// completed QC its processing (0x2e08750). `None` means no QC. After an advancing QC the
+    /// target attempts a proposal (0x2e10258); it does not commit here.
+    pub fn handle_signed_vote(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        signed: SignedVote,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        primitives: &impl crate::AdmissionPrimitives,
+        proposers: &impl ProposerProvider,
+    ) -> Result<Option<ProcessQcOutcome>, VoteAdmissionError> {
+        let recent = Self::vote_is_recent(rounds, signed.vote.round, &self.qc_times.rows);
+        if !recent && signed.vote.round < rounds.round {
+            return Ok(None);
+        }
+        let signed = admit_signed_vote(signed, context, stakes, primitives)?;
+        Ok(self
+            .record_admitted_vote(rounds, &signed, recent, context, stakes)
+            .map(|qc| self.process_certificate(rounds, proposers, qc)))
     }
 
     /// Follow the synchronous call at 0x2e11a27 through the two exits

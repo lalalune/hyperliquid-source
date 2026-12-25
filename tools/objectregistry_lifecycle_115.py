@@ -138,7 +138,9 @@ class ControlBlock:
         control block's own typeinfo) return None."""
         if typeinfo_name.startswith("*"):
             return None
-        return self if typeinfo_name == MAKE_SHARED_TAG else None
+        # 0x61f81a7 calls strcmp@plt against 0x96c770 ("St19_Sp_make_shared_tag"),
+        # stopping at the first NUL byte.
+        return self if typeinfo_name.split("\x00", 1)[0] == MAKE_SHARED_TAG else None
 
 
 class SharedPtr:

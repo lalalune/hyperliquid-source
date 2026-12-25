@@ -104,6 +104,16 @@ class TestPatternMatches(unittest.TestCase):
         # ASCII digits only: isdigit() accepts non-ASCII digits.
         self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13:\uff14\uff12"))
 
+    def test_pattern_mode_u32_and_utf8_byte_length(self):
+        # 0x61f84f6 loads element mode as 32-bit %edx; upper bits are ignored.
+        self.assertFalse(pattern_matches("CTR", [("://test", (1 << 32) | 2)], "CTR://testX"))
+        self.assertTrue(pattern_matches("CTR", [("://test", (1 << 32) | 2)], "CTR://test"))
+        self.assertFalse(pattern_matches("ROT13", [(":", (1 << 32) | 3)], "ROT13:abc"))
+        self.assertTrue(pattern_matches("ROT13", [(":", (1 << 32) | 3)], "ROT13:42"))
+        self.assertTrue(pattern_matches("P", [(":", (1 << 32) | 0)], "P:"))
+        self.assertFalse(pattern_matches("P", [(":", (1 << 32) | 4)], "P:1.2.3"))
+        self.assertTrue(pattern_matches("P", [(":", (1 << 32) | 4)], "P:-1.25"))
+
 
 class TestLookup(unittest.TestCase):
     def test_hit(self):

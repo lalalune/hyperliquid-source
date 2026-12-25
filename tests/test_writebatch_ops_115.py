@@ -497,6 +497,7 @@ def main():
     test_native_width_fields()
     test_deleted_modelled_fields_refused()
     test_respelled_modelled_fields_refused()
+    test_guard_strdup_nul_and_resolve_u16_code()
     print("all %d checks passed" % CHECKS[0])
     return 0
 
@@ -584,6 +585,29 @@ def test_respelled_modelled_fields_refused():
     out, batch, _rec, _path = run_operation("put", g, r, b"k", b"v")
     check(out.ok and batch.count == 1,
           "respelled messages stay unread")
+
+
+def test_guard_strdup_nul_and_resolve_u16_code():
+    # All six wrappers deep-copy non-null guard_status.message via 0x61cf610
+    # (strlen@plt + __strncpy_chk), truncating at the first NUL byte.
+    for op in ("put", "delete", "singledelete", "deleterange", "merge", "putentity"):
+        val = b"v" if op in ("put", "merge", "putentity", "deleterange") else None
+        out, batch, rec, path = run_operation(
+            op, Status(INVALID_ARGUMENT, 7, "guard err\x00hidden"),
+            CfResolve(), b"k", val)
+        check(out.code == INVALID_ARGUMENT and out.subcode == 7
+              and out.message == "guard err" and batch is None
+              and rec is None and path is None,
+              "%s wrapper 0x61cf610 truncates guard message at NUL" % op)
+    # All six middles load 16-bit (code_, subcode_) via movzwl and store
+    # mov %r8w/%r9w,(%rbx) on non-OK resolve status.
+    for op in ("put", "delete", "singledelete", "deleterange", "merge", "putentity"):
+        val = b"v" if op in ("put", "merge", "putentity", "deleterange") else None
+        out, batch, rec, path = run_operation(
+            op, Status(), CfResolve(code=0x0304, message="cf err"), b"k", val)
+        check(out.code == 0x0304 and out.message == "cf err"
+              and batch is None and rec is None and path is None,
+              "%s middle preserves full 16-bit resolve code word" % op)
 
 
 if __name__ == "__main__":

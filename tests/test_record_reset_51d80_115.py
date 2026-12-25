@@ -334,6 +334,31 @@ def main():
         check(calls == [] and events in (
             [], ["read object flag 0x333"]),
             label + " refuses before build/emit")
+    # BaseException emit unwinds take the same landing pad:
+    # the temp is disposed, the record stays untouched, and
+    # the identical exception propagates.
+    for failure in (KeyboardInterrupt(), SystemExit(3)):
+        record = make_record(1, "old-ptr")
+        events = []
+
+        def build_base(slot, rec):
+            return TempString("heap-ptr", 41, False)
+
+        def emit_base(level, field, fmt, file, ptr, failure=failure):
+            raise failure
+
+        try:
+            record_reset(make_obj(0), record, build_base,
+                         emit_base, events)
+            check("base-exception emit propagates", False)
+        except BaseException as caught:
+            check("base-exception emit propagates",
+                  caught is failure)
+        check(events == ["read object flag 0x333", "build called",
+                         "delete temp pointer size 42"],
+              "base-exception emit disposes the temp")
+        check(record == {"byte_0x00": 1, "ptr_0x08": "old-ptr"},
+              "base-exception emit leaves the record untouched")
     print("%d checks pass" % CHECKS[0])
 
 
