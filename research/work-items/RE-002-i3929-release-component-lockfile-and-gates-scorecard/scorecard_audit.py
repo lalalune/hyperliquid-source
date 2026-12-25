@@ -245,7 +245,7 @@ def build_scorecard(repo_root: Path) -> dict:
                 'Approved by verifier (e2f3def23c+3b97347786, RE-002-i3929-release-source-license-bom): 0 unlinked compatible src/ libs, '
                 f'{len(first_party) - len(unlicensed)}/{len(first_party)} first-party MIT manifests, '
                 f'{len(vendored)}/{len(vendored)} permissive vendored crates, 1,132 compiled C/C++ files (0 GPL-only), '
-                '63/63 container notices verified, 8/8 z_forks permissive upstream bases; 0 production include_bytes!/binary refs.'
+                '64/64 container notices verified, 8/8 z_forks permissive upstream bases; 0 production include_bytes!/binary refs.'
             ),
         },
         {
@@ -264,7 +264,7 @@ def build_scorecard(repo_root: Path) -> dict:
             'status': 'approved',
             'summary': (
                 'Approved by verifier (3eb5cd7ef7, RE-012-i3929-hl-node-docker-delivery); repeated with native RocksDB and OpenSSL: '
-                'two --no-cache --network=none linux/amd64 builds give the same hl-node and notices (63 packages + MIT + 7 Rust files), '
+                'two --no-cache --network=none linux/amd64 builds give the same hl-node and notices (64 packages + MIT + 7 Rust files), '
                 'UID 10000, live /health+/info+/evm, SIGKILL recovery, and block sync between two containers.'
             ),
         },
