@@ -71,7 +71,9 @@ pub struct ParamSequence<'a>(pub &'a str);
 
 impl<'a> ParamSequence<'a> {
     fn next_inner<T: Element, R: Rejection>(&mut self) -> Option<Result<T, R>> {
-        let mut json = self.0;
+        // JSON whitespace may precede the params array (e.g. `"params": [1]`
+        // copied verbatim); later reads already trim after each value.
+        let mut json = self.0.trim_start();
         match json.as_bytes().first()? {
             b']' => {
                 self.0 = "";

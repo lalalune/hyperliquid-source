@@ -134,11 +134,41 @@ def _load_read():
 class ReadExactTests(_ut.TestCase):
     def test_read_exact(self):
         ns = _load_read()
-        for args in [(bytearray(b"\x01\x02\x03\x04"), 0, 2),
+        for args in [("\x01\x02\x03\x04", 0, 2),
                      (_B(b"\x01\x02\x03\x04"), 0, 2),
                      (b"\x01\x02\x03\x04", True, 2),
                      (b"\x01\x02\x03\x04", 0, True)]:
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["read"](*args)
         ns["read"](b"\x01\x02\x03\x04", 0, 2)
+        ns["read"](bytearray(b"\x01\x02\x03\x04"), 0, 2)
 
+
+
+class StableTagWidthTests(_ut.TestCase):
+    def test_parameter_widths(self):
+        src = (_Path(__file__).resolve().parents[1] / "tools" / "runtime_tag_static.py").read_text()
+        tree = _ast.parse(src)
+        nodes = [n for n in tree.body
+                 if (isinstance(n, _ast.Assign)
+                     and getattr(n.targets[0], "id", "") == "U64")
+                 or (isinstance(n, _ast.FunctionDef) and n.name == "stable_tag")]
+        ns = {}
+        exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                     "runtime_tag_static.py", "exec"), ns)
+        base = {'first_mask': 1 << 19, 'second_mask': 1 << 25,
+                'word_sign_condition': 0x78, 'fallback_shift': 10,
+                'fallback_mask': 1, 'high_tag': 4, 'word_sign_tag': 3}
+        self.assertEqual(ns["stable_tag"](base, 1), 1)
+        self.assertEqual(ns["stable_tag"](base, (1 << 19) | (1 << 25)), 4)
+        for name, bad, mask in [
+                ('first_mask', 1 << 40, (1 << 19) | (1 << 25)),
+                ('first_mask', -1, (1 << 19) | (1 << 25)),
+                ('second_mask', 1 << 32, (1 << 19) | (1 << 25)),
+                ('high_tag', 0x104, (1 << 19) | (1 << 25)),
+                ('word_sign_tag', 0x103, 1 << 15),
+                ('word_sign_tag', -1, 1 << 15),
+                ('fallback_mask', 0x1FF, 0xFFFFFFFF),
+                ('fallback_shift', 256, 1 << 10)]:
+            with self.assertRaisesRegex(ValueError, "exact integers"):
+                ns["stable_tag"](dict(base, **{name: bad}), mask)

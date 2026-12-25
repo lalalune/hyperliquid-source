@@ -1,0 +1,12 @@
+[package]
+name = "hl_i3908_p02x_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+hl_i3908_p02x_l1 = { path = "../l1" }
+tikv-jemallocator = "=0.6.0"
+rmp-serde = "=1.3.0"
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }

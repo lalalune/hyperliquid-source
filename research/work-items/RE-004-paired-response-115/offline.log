@@ -6,10 +6,9 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 3.12.3 0.33 5.0.7
-a71edc2ea7e3ac254e601f9ab577731e4e2d663ecd64c55df500dcece81de6ed  research/work-items/RE-004-paired-response-115/paired.rs
+3a7d0583c80357957f23818b7e3995d831abbe933bb63a6c4cd228a778ff0ad4  research/work-items/RE-004-paired-response-115/paired.rs
 560f2851736a6f53e0fe60aa25e3599c895cc89f4a2b511d53683454186e29b4  src/node115-risk-spot-hold-reserve/Cargo.lock
-078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf  src/node115-base/src/l1_map.rs
-    Finished `release` profile [optimized] target(s) in 0.01s
+92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2  src/node115-base/src/l1_map.rs
 RE-004 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 0x3c4a9b0 571/613 raw, 565/565 outside 12 fields, 613/613 placed, CFI agrees, no LSDA
 masked hits 1 of 35 equal-size .text FDEs
@@ -20,7 +19,7 @@ prior 28 residual bytes, now zero. Rejected 613 source and 12 destination mutati
 0x3ed2280 244 vs 244 support only
 0x469f430 927 vs 991 support only
 bodies.bin 3ee73856e6977d9b9d849628b1002cf5dcafd08b8ceb28e4788d612f4b486efb
-census.json 605d168160cccf8fe48f52c04e8045694f6f9a103055b89bffec2d03ba7a163b
+census.json 16eeca531bed109a9ab8b2f05e035f2e503fe978006df63c0b137dc288cf9e79
 RE-004 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 0x3c4a9b0 571/613 raw, 565/565 outside 12 fields, 613/613 placed, CFI agrees, no LSDA
 masked hits 1 of 35 equal-size .text FDEs
@@ -31,7 +30,7 @@ prior 28 residual bytes, now zero. Rejected 613 source and 12 destination mutati
 0x3ed2280 244 vs 244 support only
 0x469f430 927 vs 991 support only
 bodies.bin 3ee73856e6977d9b9d849628b1002cf5dcafd08b8ceb28e4788d612f4b486efb
-census.json 605d168160cccf8fe48f52c04e8045694f6f9a103055b89bffec2d03ba7a163b
+census.json 16eeca531bed109a9ab8b2f05e035f2e503fe978006df63c0b137dc288cf9e79
 
 running 10 tests
 test map::tests::insert_transfers_vector_ownership_across_promotion ... ok
@@ -46,3 +45,4 @@ test tests::peer_bounds ... ok
 test tests::unsigned_extremes_and_empty_levels ... ok
 
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

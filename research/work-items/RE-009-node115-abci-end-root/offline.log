@@ -1,0 +1,46 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+96d274aecf9f3dd08bc0ff1e087f04662573f92088087a0ed284205900d313e9  research/work-items/RE-009-node115-abci-checkpoint-execution/operands.tsv
+ff314f402ba737d9639389955da7117c913fd841cd896bda87eb64424f52886c  research/work-items/RE-009-node115-abci-checkpoint-execution/verify.py
+24c8fe6712f63a4fdca237b8922b71ce6dd3629b91e266bcad4ed69994a0a0c6  research/work-items/RE-009-node115-abci-maintenance-thread/probe/alloc.rs
+e85c751db1a169ffb6c98c4bc7f9200f7b72711005a2653336d4b1363e1f83af  research/work-items/RE-009-node115-abci-maintenance-thread/record.py
+5be26dddf7e444a682286dc7f6b9ce2c52ead03fe0ea9f9145c19dcf9be62f66  research/work-items/RE-009-node115-abci-round-outcome-map/record.py
+a29e766ea5a54284e84f0ce173593f92564bb27319b6037d627f9d174b18570f  tools/byte_progress.py
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+da560661f9272690d346b7d604f75241cfffb09b7ef0fd4a1c9e65df19264a4e  tests/test_abci_end_root_115.py
+python3 -B research/work-items/RE-009-node115-abci-end-root/record.py
+Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+compiler rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes
+up --crate-type=rlib --crate-name=up -Ccodegen-units=16
+end_root --crate-type=staticlib --crate-name=end_root -Ccodegen-units=4 -Clto=thin -Crelocation-model=pie -Csave-temps
+0x5a07ec0 _ZN8end_root8selector17hfc367574b563b087E 2140 bytes, 1920 raw equal, 1872 outside RELA equal, 67 destinations, 17 LSDA ranges
+0x5a08720 _ZN8end_root8selector17h24c154365ffb248dE 2140 bytes, 1920 raw equal, 1872 outside RELA equal, 67 destinations, 17 LSDA ranges
+0x5a07ec0 _ZN8end_root8selector17hfc367574b563b087E 2140 bytes, 1920 raw equal, 1872 outside RELA equal, 67 destinations, 17 LSDA ranges
+0x5a08720 _ZN8end_root8selector17h24c154365ffb248dE 2140 bytes, 1920 raw equal, 1872 outside RELA equal, 67 destinations, 17 LSDA ranges
+Two independent builds agree on both bodies, relocations, bindings and unwind records
+rejected hour by body comparison
+rejected reused_time by body comparison
+rejected swapped_history by callee roles
+c071b82f417558ecb77a0ddca4c8ce3a665bc24e97242d1e054e47284d2bb1e6 research/work-items/RE-009-node115-abci-end-root/compiled.json
+3fd1047de8af97052d9e061ece0aa049fb16c18c9dfc02a14e86830022593505 research/work-items/RE-009-node115-abci-end-root/bodies.bin
+10aa761c960927910ad636d5dc7a8c08030ec34492da8f9574ca7aa44e0776d0 research/byte-windows/abci-end-root.json
+python3 -B tests/test_abci_end_root_115.py -v
+test_complete_compiler_sections_and_fdes (__main__.EndRoot115.test_complete_compiler_sections_and_fdes) ... ok
+test_decode_each_relocation_independently (__main__.EndRoot115.test_decode_each_relocation_independently) ... ok
+test_history_swap_is_invisible_to_byte_masks (__main__.EndRoot115.test_history_swap_is_invisible_to_byte_masks) ... ok
+test_twin_calls_and_state_shift (__main__.EndRoot115.test_twin_calls_and_state_shift) ... ok
+test_unwind_pointers_instructions_and_call_sites (__main__.EndRoot115.test_unwind_pointers_instructions_and_call_sites) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.390s
+
+OK

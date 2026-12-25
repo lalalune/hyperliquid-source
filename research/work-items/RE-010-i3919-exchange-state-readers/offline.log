@@ -1,0 +1,10 @@
+components {'assets': 6, 'exchange': 4, 'foundation': 26, 'orderbook': 6}
+verified 42 windows 144512 bytes 133031 raw-equal against fresh objects
+unmodified order harness, 16 units:
+control reproduces 0 of 42 windows, 0 bytes
+
+2026-12-23, after the UserStates record moved to component risk (plan.json, census.json; registered with replay.py --register):
+$ python3 -B replay.py --verify
+components {'assets': 6, 'exchange': 3, 'foundation': 26, 'orderbook': 6, 'risk': 1}
+verified 42 windows 144512 bytes 133031 raw-equal from the saved packet
+exit 0

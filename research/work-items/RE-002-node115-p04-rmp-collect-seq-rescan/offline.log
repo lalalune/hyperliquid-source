@@ -1,0 +1,22 @@
+$ git rev-parse HEAD
+22f7ac86f15802a47b5c4add6d34407c0832afc7
+$ bash research/work-items/RE-002-node115-vendored-p20-rmp-containers/build.sh $SCRATCH/dp20   (toolchain and Finished lines)
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 30.48s
+    Finished `release` profile [optimized] target(s) in 26.90s
+    Finished `release` profile [optimized] target(s) in 27.78s
+$ bash research/work-items/RE-002-node115-vendored-p20-rmp-containers/build.sh $SCRATCH/dp20b   (toolchain and Finished lines)
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 21.88s
+    Finished `release` profile [optimized] target(s) in 23.87s
+    Finished `release` profile [optimized] target(s) in 27.00s
+$ python3 research/work-items/RE-002-node115-p04-rmp-collect-seq-rescan/rescan.py --write $SCRATCH/dp20 $SCRATCH/dp20b
+2 identical builds; excluded {}
+verified {"fdes": 1, "bytes": 799, "raw_equal_bytes": 754, "shapes": 1}
+$ python3 research/work-items/RE-002-node115-p04-rmp-collect-seq-rescan/rescan.py --register
+verified {"fdes": 1, "bytes": 799, "raw_equal_bytes": 754, "shapes": 1}
+registered 1 windows in research/byte-windows/p04-rmp-rescan.json
+$ python3 research/work-items/RE-002-node115-p04-rmp-collect-seq-rescan/rescan.py
+verified {"fdes": 1, "bytes": 799, "raw_equal_bytes": 754, "shapes": 1}

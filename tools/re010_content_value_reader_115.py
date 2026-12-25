@@ -115,6 +115,8 @@ class Image:
                 self.relative[off] = add
 
     def off(self, va, n=1):
+        if type(va) is not int or type(n) is not int:
+            raise ValueError('Image.off requires exact int va and n')
         _require_fields(self, "secs")
         for s in self.secs:
             if s['address'] <= va and va + n <= s['address'] + s['size']:

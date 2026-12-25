@@ -1,0 +1,33 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ DROPGLUE_OUT=$TMPDIR/dgw python3 research/work-items/RE-001-node115-p06-dropglue-byval/match.py --build (summary lines of its output)
+15288 150
+    Finished `release` profile [optimized] target(s) in 1m 21s
++ python3 research/work-items/RE-001-node115-p06-dropglue-byval/match.py --match
+{
+ "windows": 9,
+ "bytes": 3391,
+ "raw_equal_bytes": 3103,
+ "distinct_bodies": 7,
+ "destinations": {
+  "allocator window": 26,
+  "callee registered under another label": 26,
+  "jump table equal": 1,
+  "plt import equal": 9,
+  "registered callee of the same family": 20
+ },
+ "refused_contradicted_reference": 0,
+ "refused_bytes": 0
+}
+bodies.bin 5553632ea57916b1e559ce3a07130ceae8d1d88401e40d2d6579dac60e07d74d
++ python3 research/work-items/RE-001-node115-p06-dropglue-byval/match.py --register
+registered 9
++ python3 research/work-items/RE-001-node115-p06-dropglue-byval/match.py --check
+rechecked 9 windows 3391 bytes
++ overlaps.py (must print nothing)

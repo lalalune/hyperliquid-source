@@ -1,0 +1,93 @@
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "recipe": "cargo build --release --offline --locked of probe/ (bin, jemalloc, thin LTO, overflow-checks, opt-level 3, codegen-units 2), RUSTFLAGS -C save-temps -C symbol-mangling-version=v0; post-ThinLTO objects of the bin",
+ "bodies": [
+  {
+   "key": "slice_for_each_helper",
+   "symbol": "_RINvNvNtNtCsevFtcRqJVNf_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerNtNtCsaaaGRs4VJC4_17rayon_slice_probe5slice4ItemEINtNtB6_8for_each15ForEachConsumerNCNCNvB1H_7slice_a00EEB1J_",
+   "offset": 0,
+   "length": 423,
+   "body_sha256": "ff7d422dd9b64fdad249c7167662fc1b926cd2ba749aeaadba4d8cb9368d5afd",
+   "relocations": [
+    {
+     "offset": 87,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvXs_NtNtNtCsgEmfK2I1SDS_4core3ops8function5implsRNCNCNvNtCsaaaGRs4VJC4_17rayon_slice_probe5slice7slice_a00INtB6_5FnMutTRNtBT_4ItemEE8call_mutBV_"
+    },
+    {
+     "offset": 129,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvYNCNKNvNtCs6RGeuutHVLz_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTINtNtB1f_6option6OptionQIB1U_INtNtB1f_4cell4CellPNtB8_12WorkerThreadEEEEE9call_onceBa_.llvm.2631743019338103419"
+    },
+    {
+     "offset": 161,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCs6RGeuutHVLz_10rayon_core8registry15global_registry"
+    },
+    {
+     "offset": 297,
+     "kind": 22,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNCNKNvNtCs6RGeuutHVLz_10rayon_core8registry19WORKER_THREAD_STATE0s_023___RUST_STD_INTERNAL_VAL",
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 312,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCs6RGeuutHVLz_10rayon_core8registry15global_registry"
+    },
+    {
+     "offset": 345,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNCINvNtCs6RGeuutHVLz_10rayon_core4join12join_contextNCINvNvNtNtCsevFtcRqJVNf_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_5slice12IterProducerNtNtCsaaaGRs4VJC4_17rayon_slice_probe5slice4ItemEINtNtBY_8for_each15ForEachConsumerNCNCNvB2A_7slice_a00EE0NCBR_s_0uuE0B2C_.llvm.3008076528453547016"
+    },
+    {
+     "offset": 369,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.132e5b940a4e9afd6b96f5a3263ec49e.16.llvm.3008076528453547016"
+    },
+    {
+     "offset": 376,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.132e5b940a4e9afd6b96f5a3263ec49e.26.llvm.3008076528453547016"
+    },
+    {
+     "offset": 387,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 401,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RINvMs4_NtCs6RGeuutHVLz_10rayon_core8registryNtB6_8Registry14in_worker_coldNCINvNtB8_4join12join_contextNCINvNvNtNtCsevFtcRqJVNf_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1P_5slice12IterProducerNtNtCsaaaGRs4VJC4_17rayon_slice_probe5slice4ItemEINtNtB1N_8for_each15ForEachConsumerNCNCNvB3p_7slice_a00EE0NCB1G_s_0uuE0TuuEEB3r_.llvm.3008076528453547016"
+    },
+    {
+     "offset": 417,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RINvMs4_NtCs6RGeuutHVLz_10rayon_core8registryNtB6_8Registry15in_worker_crossNCINvNtB8_4join12join_contextNCINvNvNtNtCsevFtcRqJVNf_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1Q_5slice12IterProducerNtNtCsaaaGRs4VJC4_17rayon_slice_probe5slice4ItemEINtNtB1O_8for_each15ForEachConsumerNCNCNvB3q_7slice_a00EE0NCB1H_s_0uuE0TuuEEB3s_.llvm.3008076528453547016"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+# Offline checks for RE-012-i3911-rate-charge-replay, 2026-12-23T08:37:27Z, base origin/main db07ba54a8 + this change; rustc 1.95.0 (59807616e 2026-04-14), Python 3.12.3
+# The captured executable was not run; 0x59db3a0 and its helpers were interpreted by tools/x86_115.py.
+
+## verify.py
+static: 3 charge callers and 5 Stream::new callers key on IPv4 octets OK
+charge rows=78 instructions=191/205 controls_killed=11/11 vectors_sha256=cec24093557d5b5854d5a8be6b32a3f01d90a41d0ce5f8b3660c062cf55a0556
+
+## src/net-utils: cargo test --offline --all-features (rc=0)
+30 test binaries, 303 passed, 0 failed
+
+## src/net-utils: cargo test --offline (rc=0)
+30 test binaries, 121 passed, 0 failed
+
+## src/node-runtime: cargo check --offline (rc=0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.40s
+
+## replay tests repeated for 30 s after giving outbound_replay_115 its own endpoints
+failed runs 0/170 (before the fix 3044/7414)
+earlier 60 s run with the same endpoint change, before connect_replay_115 was added: failed runs 0/6773
+
+## rw-observers flow with lock-profiles at 14 units and the negative build at 10
+dep rc=0
+lock rc=0
+0x47721f0 824 119 extent mismatch
+0x4772530 1203 725 extent mismatch
+0x4780430 1039 1080 extent mismatch
+neg rc=0
+supporting 0x47735c0 19 19 (15, 15, 0) 
+variants 0x47721f0 824 824 (645, 716, 73) 
+variants 0x47721f0 824 834 extent mismatch 
+variants 0x4770c90 675 671 extent mismatch 
+negative control rejected a read draw while held

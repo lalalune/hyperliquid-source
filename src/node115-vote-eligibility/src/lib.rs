@@ -1,7 +1,7 @@
 //! Logical lookup for the selected 32-byte vote candidate in a current history row.
 //! Sorted, unique keys and valid ring geometry are input premises; the native
-//! routines do not establish those properties. Missing-row diagnostics are outside
-//! this model. Upstream signature verification is a caller-owned boundary.
+//! routines do not establish those properties. The outer row miss in membership drops tag 0x9b
+//! via a return-only arm. Upstream signature verification is a caller-owned boundary.
 use std::collections::BTreeMap;
 
 pub type Key = [u8; 32];
@@ -103,8 +103,7 @@ impl History {
     }
 }
 /// Owner's stored selector corresponds to native E+0x58. It is not the
-/// incoming vote height. An absent selected row returns false after the native
-/// diagnostic boundary; this model does not represent that diagnostic.
+/// incoming vote height. An absent selected row returns false.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Snapshot {
     pub selector: u64,
@@ -113,7 +112,13 @@ pub struct Snapshot {
 impl Snapshot {
     /// Same selected history row; native raw tags 0x9b / 0x2b / 0x1a2.
     pub fn key_for_address(&self, address: &Address) -> Lookup {
-        match self.history.row(self.selector) {
+        self.key_for_address_at(self.selector, address)
+    }
+
+    /// The reverse helper takes an explicit selector in RCX. This does not
+    /// change the stored selector used by membership.
+    pub fn key_for_address_at(&self, selector: u64, address: &Address) -> Lookup {
+        match self.history.row(selector) {
             None => Lookup::MissingHistory,
             Some(row) => row
                 .reverse_lookup(address)
@@ -131,6 +136,25 @@ pub enum Lookup {
     MissingHistory,
     MissingAddress,
     Found(Key),
+}
+
+impl Lookup {
+    /// Apply the stores of #115 0x36ca5b0 to the observed result prefix.
+    /// This is a scratch-buffer view, not a wire encoding or a claim about
+    /// the full enum size. Bytes outside each variant's stores stay intact.
+    pub fn write_result_prefix(&self, out: &mut [u8; 34]) {
+        match self {
+            Self::MissingHistory => {
+                out[..2].copy_from_slice(&0x9bu16.to_le_bytes());
+                out[8..16].fill(0);
+            }
+            Self::MissingAddress => out[..2].copy_from_slice(&0x2bu16.to_le_bytes()),
+            Self::Found(key) => {
+                out[2..].copy_from_slice(key);
+                out[..2].copy_from_slice(&0x1a2u16.to_le_bytes());
+            }
+        }
+    }
 }
 
 #[cfg(test)]

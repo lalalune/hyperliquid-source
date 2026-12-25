@@ -31,6 +31,12 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA115 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 MASK = (1 << 64) - 1
@@ -41,6 +47,7 @@ class Reject(Exception):
 
 
 def u64(x):
+    _require_fields('MASK')
     if type(x) is not int:
         raise ValueError('u64 requires exact int operand')
     return x & MASK
@@ -55,6 +62,7 @@ def sx(value, bits):
 
 class Image:
     def __init__(self, data):
+        _require_fields('Reject', 'elf_index')
         self.data = data
         self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['address']]
         rela = [s for s in elf_index.sections(data) if s['type'] == 4 and s['name'] == '.rela.dyn']
@@ -64,12 +72,14 @@ class Image:
         self.cache = {}
 
     def section_of(self, va):
+        _require_fields('Reject')
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
             raise Reject('VA 0x%x is not in exactly one file-backed section' % va)
         return hits[0]
 
     def read(self, va, n):
+        _require_fields('Reject')
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
@@ -77,6 +87,7 @@ class Image:
         return self.data[off:off + n]
 
     def relative_addends(self, wanted):
+        _require_fields('Reject', 'struct')
         out = {}
         base, size = self.rela['offset'], self.rela['size']
         for pos in range(base, base + size - size % 24, 24):
@@ -101,6 +112,7 @@ GROUP1 = {0: 'add', 1: 'or', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
 
 def decode(image, va):
     """Decode one instruction of the supported subset; raise Reject otherwise."""
+    _require_fields('GROUP1', 'Insn', 'Reject', 'struct', 'sx', 'u64')
     if va in image.cache:
         return image.cache[va]
     raw = image.read(va, 16)
@@ -304,6 +316,7 @@ class Machine:
         self.steps = 0
 
     def load(self, addr, n):
+        _require_fields('Reject')
         out = bytearray()
         for k in range(n):
             a = addr + k
@@ -316,12 +329,14 @@ class Machine:
         return int.from_bytes(out, 'little')
 
     def store(self, addr, value, n):
+        _require_fields('Reject')
         if not (0x1000_0000 <= addr and addr + n <= 0x8000_0000):
             raise Reject('store outside scratch memory at 0x%x' % addr)
         for k, b in enumerate(int(value & ((1 << (8 * n)) - 1)).to_bytes(n, 'little')):
             self.mem[addr + k] = b
 
     def ea(self, rm):
+        _require_fields('u64')
         _, base, index, scale, disp, riprel = rm
         if riprel:
             return disp
@@ -338,6 +353,7 @@ class Machine:
         return self.load(self.ea(rm), size)
 
     def put(self, rm, value, size):
+        _require_fields('MASK')
         value &= (1 << (8 * size)) - 1
         if rm[0] == 'reg':
             r = rm[1]
@@ -355,6 +371,7 @@ class Machine:
         self.cf = cf
 
     def run(self, entry, limit=2000):
+        _require_fields('MASK', 'RETURN_SENTINEL', 'Reject', 'STACK_TOP', 'decode', 'sx', 'u64')
         self.regs[4] = STACK_TOP
         self.regs[4] -= 8
         self.store(self.regs[4], RETURN_SENTINEL, 8)
@@ -411,8 +428,13 @@ class Machine:
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'shl':
-                r = (self.get(ins.rm, 1) << (ins.imm & 31)) & 0xff
-                self.zf = r == 0
+                a, n = self.get(ins.rm, 1), ins.imm & 31
+                r = (a << n) & 0xff
+                if n:
+                    # CF is the last bit shifted out (0 once the count
+                    # passes the byte width); a zero count leaves the
+                    # flags unchanged.
+                    self.setflags(r, 1, bool((a >> (8 - n)) & 1) if n <= 8 else False)
                 self.put(ins.rm, r, 1)
             elif op == 'setne':
                 self.put(ins.rm, 0 if self.zf else 1, 1)
@@ -476,6 +498,7 @@ class Machine:
 
 
 def linear(image, entry, end):
+    _require_fields('Reject', 'decode')
     rows = []
     pc = entry
     while pc < end:
@@ -537,6 +560,7 @@ class PImage(Image):
 
 
 def check_digest(data):
+    _require_fields('Reject', 'SHA115', 'hashlib')
     if type(data) is not bytes:
         raise ValueError('check_digest requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != SHA115:
@@ -604,6 +628,7 @@ JSON_KEYS = dict(tracker=b'tracker', qrs=b'qrs', u64=b'highest_quorum_height', h
 
 
 def on_stack(x):
+    _require_fields('STACK_TOP')
     if type(x) is not int:
         raise ValueError('on_stack requires exact int operand')
     return STACK_TOP - 0x1000 <= x < STACK_TOP
@@ -622,6 +647,7 @@ class Script:
 
 
 def desc_value(p):
+    _require_fields('IN_BASE', 'Reject')
     if type(p) is not int:
         raise ValueError('desc_value requires exact int operand')
     if not IN_BASE <= p < IN_BASE + 0x200:
@@ -630,6 +656,7 @@ def desc_value(p):
 
 
 def desc_word(x):
+    _require_fields('Reject', 'WORD_TAG')
     if type(x) is not int:
         raise ValueError('desc_word requires exact int operand')
     if x >> 48 != WORD_TAG >> 48:
@@ -639,6 +666,7 @@ def desc_word(x):
 
 # ---------------------------------------------------------------- stubs: MessagePack bodies
 def rmp_stubs(body, script, seed):
+    _require_fields('OK2', 'OK_WORD', 'RMP_KINDS', 'Reject', 'SER_BASE', 'desc_value', 'desc_word', 'err_words', 'image_of', 'on_stack')
     err3, err2 = err_words(seed)
     f64form = body['f64']
 
@@ -713,6 +741,7 @@ def image_of(m):
 
 # ---------------------------------------------------------------- stubs: JSON bodies
 def json_stubs(body, script):
+    _require_fields('ERRCTOR_TOKEN', 'Halt', 'Reject', 'SER_BASE', 'SLOT_ERRCTOR', 'SLOT_FMT', 'SLOT_OVERFLOW', 'VEC_BASE', 'desc_value', 'on_stack')
     k_key = [0]
 
     def grow(m, args):
@@ -801,6 +830,7 @@ def json_stubs(body, script):
 # ---------------------------------------------------------------- reconstruction
 def recon_rmp(body, flag, fail_at, seed, v=None):
     """Pure model of one MessagePack struct body: (call log, three result words)."""
+    _require_fields('FIELDS', 'FIELD_COUNT', 'NICHE', 'OK_WORD', 'PATTERN', 'TAIL_DESC', 'err_words')
     v = v or {}
     err3, err2 = err_words(seed)
     log, counter = [], [0]
@@ -852,6 +882,7 @@ def recon_json(body, depth, cap, length, fail_at, mode, v=None):
     """Pure model of one JSON struct body.
 
     Returns (result tag, call log, appended bytes, end length, depth word, flag byte)."""
+    _require_fields('FLAG_INIT', 'JSON_DESC', 'JSON_KEYS', 'MASK', 'SLOT_FMT', 'SLOT_OVERFLOW')
     v = v or {}
     log = []
     counter = [0]
@@ -913,6 +944,7 @@ def recon_json(body, depth, cap, length, fail_at, mode, v=None):
 
 def recon_jsonc(body, depth, cap, length, fail_at, mode, v=None):
     """Pure model of the third-family JSON body (keyed adu helper, state bytes, conditional end call)."""
+    _require_fields('FLAG_INIT', 'JSON_DESC', 'MASK', 'SLOT_FMT', 'SLOT_OVERFLOW')
     v = v or {}
     log = []
     counter = [0]
@@ -979,12 +1011,14 @@ def recon_jsonc(body, depth, cap, length, fail_at, mode, v=None):
 
 
 def recon_j(body, depth, cap, length, fail_at, mode, v=None):
+    _require_fields('recon_json', 'recon_jsonc')
     if body['style'] == 'jsonc':
         return recon_jsonc(body, depth, cap, length, fail_at, mode, v)
     return recon_json(body, depth, cap, length, fail_at, mode, v)
 
 
 def run_j(image, body, depth, cap, length, fail_at, mode):
+    _require_fields('run_json')
     return run_json(image, body, depth, cap, length, fail_at, mode)
 
 
@@ -1044,6 +1078,7 @@ JSONC_FAILS = ((None, 'rax'), (0, 'state')) + tuple((k, 'rax') for k in range(1,
 
 
 def rmp_inputs(seeds=SEEDS):
+    _require_fields('RMP', 'RMP_FLAGS', 'recon_rmp')
     for seed in range(seeds):
         for flag in RMP_FLAGS:
             n = len(recon_rmp(RMP[0], flag, None, seed)[0])
@@ -1052,6 +1087,7 @@ def rmp_inputs(seeds=SEEDS):
 
 
 def json_inputs(style='json'):
+    _require_fields('JSONC_FAILS', 'JSON_DEPTHS', 'JSON_FAILS', 'JSON_LENGTHS', 'JSON_SLACKS')
     fails = JSONC_FAILS if style == 'jsonc' else JSON_FAILS
     for depth in JSON_DEPTHS:
         for length in JSON_LENGTHS:
@@ -1061,6 +1097,7 @@ def json_inputs(style='json'):
 
 
 def run_rmp(image, body, flag, fail_at, seed):
+    _require_fields('IN_BASE', 'Machine', 'OUT_BASE', 'PATTERN', 'Reject', 'SER_BASE', 'Script', 'WORD_TAG', 'rmp_stubs')
     script = Script(fail_at)
     m = Machine(image, rmp_stubs(body, script, seed))
     for k in range(3):
@@ -1077,6 +1114,7 @@ def run_rmp(image, body, flag, fail_at, seed):
 
 
 def run_json(image, body, depth, cap, length, fail_at, mode):
+    _require_fields('DATA_BASE', 'ERRCTOR_TOKEN', 'FLAG_INIT', 'Halt', 'IN_BASE', 'Machine', 'Reject', 'SER_BASE', 'STACK_FILL', 'STACK_TOP', 'Script', 'VEC_BASE', 'json_stubs')
     script = Script(fail_at, mode)
     m = Machine(image, json_stubs(body, script))
     m.store(VEC_BASE, cap, 8)
@@ -1127,6 +1165,7 @@ def fmt_tag(tag):
 
 # ---------------------------------------------------------------- static facts from the bytes
 def body_rows(image, by_start, body):
+    _require_fields('Reject', 'linear')
     va = body['entry']
     if va not in by_start:
         raise Reject('0x%x is not an FDE start' % va)
@@ -1135,6 +1174,7 @@ def body_rows(image, by_start, body):
 
 def static_checks(image, body, rows):
     """Cross-check the declared role table and constants against the decoded body."""
+    _require_fields('ADDITIONAL_FIELD_KEYS', 'FIELD_COUNT', 'Reject', 'SLOT_ERRCTOR', 'SLOT_FMT', 'SLOT_OVERFLOW', 'key_rows')
     r = body['roles']
     declared = set(r.values())
     if body['style'] in ('json', 'jsonc'):
@@ -1177,6 +1217,7 @@ HELPER_KEYS = (
 
 def first_key(image, by_start, entry):
     """First `lea rsi,[rip+disp]` followed by `mov edx,imm32` in the body of a helper, found by byte pattern."""
+    _require_fields('Reject', 'struct')
     if entry not in by_start:
         raise Reject('0x%x is not an FDE start' % entry)
     end = by_start[entry]['end']
@@ -1225,6 +1266,7 @@ def corruption_sites(rows, style):
 
 
 def pick_sites(rows, style, per_kind=1):
+    _require_fields('corruption_sites')
     seen, out = {}, []
     for s in corruption_sites(rows, style):
         if seen.get(s[0], 0) < per_kind:
@@ -1234,12 +1276,14 @@ def pick_sites(rows, style, per_kind=1):
 
 
 def control_inputs(style):
+    _require_fields('json_inputs', 'rmp_inputs')
     if style == 'rmp':
         return [(f, k, s) for f, k, s in rmp_inputs(3)]
     return [x for i, x in enumerate(json_inputs(style)) if i % 7 == 0]
 
 
 def corrupted_detected(data, body, site):
+    _require_fields('Halt', 'PImage', 'Reject', 'control_inputs', 'recon_j', 'recon_rmp', 'run_json', 'run_rmp')
     kind, va, off, new = site
     image = PImage(data, {va + off: new})
     try:
@@ -1261,6 +1305,7 @@ def corrupted_detected(data, body, site):
 
 def range_controls(data, image, by_start):
     """Inputs outside the claimed range must be refused."""
+    _require_fields('IN_BASE', 'Machine', 'OUT_BASE', 'RMP', 'Reject', 'SER_BASE', 'Script', 'body_rows', 'check_digest', 'rmp_stubs')
     rows = []
 
     def refuses(fn):
@@ -1296,6 +1341,7 @@ def range_controls(data, image, by_start):
 
 # ---------------------------------------------------------------- build
 def build(data, seeds=SEEDS):
+    _require_fields('ADDITIONAL_FIELD_KEYS', 'BODIES', 'FIELD_COUNT', 'HELPER_KEYS', 'JSON', 'JSONC', 'PImage', 'RMP', 'Reject', 'SAMPLE', 'SHA115', 'SLOT_ERRCTOR', 'SLOT_FMT', 'SLOT_OVERFLOW', 'WRONG_JSON', 'WRONG_JSONC', 'WRONG_RMP', 'body_rows', 'check_digest', 'collect', 'corrupted_detected', 'fde_extents', 'first_key', 'hashlib', 'json_inputs', 'key_rows', 'pick_sites', 'range_controls', 'recon_json', 'recon_jsonc', 'recon_rmp', 'rmp_inputs', 'static_checks')
     check_digest(data)
     image = PImage(data)
     _, recs, _ = fde_extents.fde_extents(data)
@@ -1396,6 +1442,7 @@ SAMPLE = 3
 
 def collect(image, seeds):
     """The full case stream, one row at a time."""
+    _require_fields('BODIES', 'fmt_log', 'fmt_tag', 'json_inputs', 'recon_j', 'recon_rmp', 'rmp_inputs', 'run_json', 'run_rmp')
     for body in BODIES:
         if body['style'] == 'rmp':
             for flag, fail_at, seed in rmp_inputs(seeds):
@@ -1419,7 +1466,30 @@ def tsv(header, rows):
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(x) for x in r) + '\n' for r in rows)
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # instead of refusing.
+    _require_fields('_refuse_surrogate_text')
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _require_fields('_refuse_surrogate_text', 'json', 'tsv')
+    _refuse_surrogate_text(result)
     s = result['summary']
     measure = dict(cases=s['cases'], negative_controls=s['negative_controls'],
                    negative_detected=s['negative_detected'], mismatches=s['mismatches'])

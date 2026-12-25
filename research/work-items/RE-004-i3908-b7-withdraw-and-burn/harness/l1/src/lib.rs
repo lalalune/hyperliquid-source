@@ -6,6 +6,7 @@ pub mod err;
 pub mod ledger;
 pub mod names;
 pub mod qtys;
+pub mod spot_meta;
 pub mod totals;
 pub mod withdraw;
 

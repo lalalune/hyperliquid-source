@@ -1,0 +1,119 @@
+$ python3 research/work-items/RE-010-node115-template-keyword/rebuild.py --build $TMPDIR/tk3   (fresh directory, no --write: must reproduce comparison.json)
+compiled functions 499 matched FDEs 1
+build reproduces the stored result
+{"functions": 1, "bytes": 358, "raw_equal": 346, "checked_literals": 1, "callee_extent_equal": 0, "callee_extent_differs": 0, "negative_controls_failed_as_expected": 2, "distinct_bodies": 1}
+
+$ python3 research/work-items/RE-010-node115-template-keyword/rebuild.py   (replay against artifacts/node/115/hl-node)
+{"functions": 1, "bytes": 358, "raw_equal": 346, "checked_literals": 1, "callee_extent_equal": 0, "callee_extent_differs": 0, "negative_controls_failed_as_expected": 2, "distinct_bodies": 1}
+
+$ readelf -rW artifacts/node/115/hl-node | grep "^00000000064df4a0"   (GOT slot of both free calls)
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+
+$ python3 callers.py 0x44b8050   (rel32 call scan of .text)
+0x44b8050 ['0x44c12e3', '0x44c294f']
+
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x44b8050 --stop-address=0x44b81b6 artifacts/node/115/hl-node
+00000000044b8050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18903e0>:
+ 44b8050:	push   r14
+ 44b8052:	push   rbx
+ 44b8053:	push   rax
+ 44b8054:	mov    rcx,rsi
+ 44b8057:	mov    rsi,QWORD PTR [rsi]
+ 44b805a:	mov    rax,QWORD PTR [rcx+0x8]
+ 44b805e:	mov    rbx,QWORD PTR [rcx+0x10]
+ 44b8062:	cmp    rbx,0x1f
+ 44b8066:	jb     44b808f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18903a1>
+ 44b8068:	test   rsi,rsi
+ 44b806b:	je     44b807e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18903b2>
+ 44b806d:	mov    r14,rdi
+ 44b8070:	mov    rdi,rax
+ 44b8073:	xor    edx,edx
+ 44b8075:	call   QWORD PTR [rip+0x2027425]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 44b807b:	mov    rdi,r14
+ 44b807e:	mov    QWORD PTR [rdi+0x18],rbx
+ 44b8082:	mov    WORD PTR [rdi],0x158
+ 44b8087:	add    rsp,0x8
+ 44b808b:	pop    rbx
+ 44b808c:	pop    r14
+ 44b808e:	ret
+ 44b808f:	test   rbx,rbx
+ 44b8092:	je     44b816a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18902c6>
+ 44b8098:	lea    rcx,[rax+rbx*1]
+ 44b809c:	mov    rdx,rax
+ 44b809f:	nop
+ 44b80a0:	cmp    rdx,rcx
+ 44b80a3:	je     44b819d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1890293>
+ 44b80a9:	movzx  r8d,BYTE PTR [rdx]
+ 44b80ad:	test   r8b,r8b
+ 44b80b0:	js     44b80d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1890360>
+ 44b80b2:	inc    rdx
+ 44b80b5:	lea    r9d,[r8-0x7b]
+ 44b80b9:	cmp    r9d,0x3
+ 44b80bd:	jae    44b8160 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18902d0>
+ 44b80c3:	jmp    44b816a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18902c6>
+ 44b80c8:	nop    DWORD PTR [rax+rax*1+0x0]
+ 44b80d0:	mov    r9d,r8d
+ 44b80d3:	and    r9d,0x1f
+ 44b80d7:	movzx  r11d,BYTE PTR [rdx+0x1]
+ 44b80dc:	and    r11d,0x3f
+ 44b80e0:	cmp    r8b,0xdf
+ 44b80e4:	jbe    44b8127 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1890309>
+ 44b80e6:	movzx  r10d,BYTE PTR [rdx+0x2]
+ 44b80eb:	shl    r11d,0x6
+ 44b80ef:	and    r10d,0x3f
+ 44b80f3:	or     r10d,r11d
+ 44b80f6:	cmp    r8b,0xf0
+ 44b80fa:	jb     44b8141 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18902ef>
+ 44b80fc:	movzx  r8d,BYTE PTR [rdx+0x3]
+ 44b8101:	add    rdx,0x4
+ 44b8105:	and    r9d,0x7
+ 44b8109:	shl    r9d,0x12
+ 44b810d:	shl    r10d,0x6
+ 44b8111:	and    r8d,0x3f
+ 44b8115:	or     r8d,r10d
+ 44b8118:	or     r8d,r9d
+ 44b811b:	lea    r9d,[r8-0x7b]
+ 44b811f:	cmp    r9d,0x3
+ 44b8123:	jae    44b8160 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18902d0>
+ 44b8125:	jmp    44b816a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18902c6>
+ 44b8127:	add    rdx,0x2
+ 44b812b:	shl    r9d,0x6
+ 44b812f:	or     r9d,r11d
+ 44b8132:	mov    r8d,r9d
+ 44b8135:	lea    r9d,[r8-0x7b]
+ 44b8139:	cmp    r9d,0x3
+ 44b813d:	jae    44b8160 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18902d0>
+ 44b813f:	jmp    44b816a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18902c6>
+ 44b8141:	add    rdx,0x3
+ 44b8145:	shl    r9d,0xc
+ 44b8149:	or     r10d,r9d
+ 44b814c:	mov    r8d,r10d
+ 44b814f:	lea    r9d,[r8-0x7b]
+ 44b8153:	cmp    r9d,0x3
+ 44b8157:	jb     44b816a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18902c6>
+ 44b8159:	nop    DWORD PTR [rax+0x0]
+ 44b8160:	cmp    r8d,0x3a
+ 44b8164:	jne    44b80a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1890390>
+ 44b816a:	mov    WORD PTR [rdi],0x191
+ 44b816f:	lea    rcx,[rip+0xfffffffffc31aa4a]        # 7d2bc0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5575870>
+ 44b8176:	mov    QWORD PTR [rdi+0x8],rcx
+ 44b817a:	mov    QWORD PTR [rdi+0x10],0x18
+ 44b8182:	test   rsi,rsi
+ 44b8185:	je     44b8087 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18903a9>
+ 44b818b:	mov    rdi,rax
+ 44b818e:	xor    edx,edx
+ 44b8190:	add    rsp,0x8
+ 44b8194:	pop    rbx
+ 44b8195:	pop    r14
+ 44b8197:	jmp    QWORD PTR [rip+0x2027303]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 44b819d:	mov    QWORD PTR [rdi+0x8],rsi
+ 44b81a1:	mov    QWORD PTR [rdi+0x10],rax
+ 44b81a5:	mov    QWORD PTR [rdi+0x18],rbx
+ 44b81a9:	mov    WORD PTR [rdi],0x1a2
+ 44b81ae:	add    rsp,0x8
+ 44b81b2:	pop    rbx
+ 44b81b3:	pop    r14
+ 44b81b5:	ret
+
+$ python3 -c (bytes at 0x7d2bc0, the literal the 0x191 path loads; length 0x18 is stored with it)
+.rodata b'invalid template keyword'

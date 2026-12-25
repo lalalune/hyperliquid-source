@@ -56,7 +56,7 @@
     "big_route": "size > (block hint >> 2): big counter (+0x8b8) += 1, then tail-jump to the block callee 0x605d3c0 with (object, size); its return is the result and no fields are installed",
     "grow_route": "gate nonzero: block = grow(object, gate) via 0x605d000; nonzero block installs with hint = gate; zero block reloads the block hint and falls through to the block callee",
     "block_route": "gate zero, or grow returned zero: block = block_callee(object, block hint) via 0x605d3c0; installs with hint = block hint",
-    "install": "remaining = hint - size; consume set: cursor = block + size, end = block + hint; consume clear: cursor = block, end = block + remaining; return value is the block start in both arms"
+    "install": "remaining = hint - size; consume set: cursor = block + size, end = block + hint, return block; consume clear (0x605d750..0x605d769): cursor = block, %rax += remaining (0x605d757), end = block + remaining, return block + remaining"
   },
   "report": {
     "callee": "0x5fceda0",

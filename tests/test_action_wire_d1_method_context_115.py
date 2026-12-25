@@ -28,7 +28,7 @@ class D1MethodContextTests(unittest.TestCase):
 
     def test_relocation_target_corruption_rejects(self):
         changed = bytearray(self.original)
-        rela = next(s for s in sections(changed) if s['name'] == '.rela.dyn')
+        rela = next(s for s in sections(bytes(changed)) if s['name'] == '.rela.dyn')
         for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
             slot = struct.unpack_from('<Q', changed, pos)[0]
             if slot == 0x64e8e48:
@@ -58,7 +58,7 @@ class D1MethodContextTests(unittest.TestCase):
     def test_fde_boundary_corruption_rejects(self):
         changed = bytearray(self.original)
         # FDEs are parsed from .eh_frame; corrupt the FDE's initial-location encoding.
-        frame = next(s for s in sections(changed) if s['name'] == '.eh_frame')
+        frame = next(s for s in sections(bytes(changed)) if s['name'] == '.eh_frame')
         changed[frame['offset'] + 8] ^= 1
         with self.assertRaises(ValueError):
             subject.extract(bytes(changed), expected_digest=None)
@@ -142,5 +142,30 @@ class ExactTypeControls(unittest.TestCase):
             [{'slot': '0x1000', 'relocation_type': 'R_X86_64_RELATIVE',
               'addend': '0x2000'}])
 
+
+class Surrogate0945Test(unittest.TestCase):
+    def test_refuses_malformed_input_0945(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "require"):
+            subject.require(True, '\ud800')
+        with self.assertRaisesRegex(ValueError, "require"):
+            subject.require(False, '\ud800')
+        with self.assertRaisesRegex(ValueError, "section"):
+            subject.file_offset(b"1234", {'name': '\ud800', 'address': 0x1000, 'size': 4, 'offset': 0}, 0x1000, 1)
+        with self.assertRaisesRegex(ValueError, "extract"):
+            subject.extract(b"", expected_digest='\ud800')
+        with self.assertRaisesRegex(ValueError, "main"):
+            subject.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            subject.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            subject.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            subject.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertIsNone(subject.require(True, 'ok'))
+        self.assertEqual(subject.file_offset(b"1234", {'name': '.text', 'address': 0x1000, 'size': 4, 'offset': 0}, 0x1001, 2), 1)
 if __name__ == '__main__':
     unittest.main()

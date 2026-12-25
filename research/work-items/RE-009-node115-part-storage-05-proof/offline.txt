@@ -1,0 +1,72 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x105467c -> 0x1590700+300 instructions=81
+FDE 0xcb1168 -> 0x1500470+293 instructions=75
+FDE 0xcb9258 -> 0x159abc0+139 instructions=29
+FDE 0xcbc9f8 -> 0x15ebba0+19 instructions=5
+1590729 call 0x1500470
+150047b ja 0x1500567
+1500568 lea r8, [rip + 0x4efba21] => 0x63fbf90
+150056f mov ecx, 5
+1500574 mov rdi, rsi
+1500577 mov rsi, rdx
+150057a mov rdx, r8
+1500580 call 0x159abc0
+159abce test rcx, rcx
+159abd1 jne 0x159abff
+159abff mov qword ptr [rsp + 0x38], rdx
+159ac04 mov qword ptr [rsp + 0x40], rcx
+159ac13 lea rax, [rip + 0x50f86] => 0x15ebba0
+15ebbad jmp qword ptr [rip + 0x4ef3b6d] => 0x64df720
+159ac29 mov rax, qword ptr [rip + 0x4f452b0] => 0x64dfee0
+159ac35 lea rdi, [rip - 0x116467e] => 0x4365be
+159ac41 call 0x15b0e30
+0x63fbf90 [b'NodeMetadata', b'VisorMetadata', b'HotfixMetadata', b'NodeArtifact', b'PublisherBinaryMetadata'] b'\x11unknown variant `\xc0\x0c`, expected \xc0\x00'
+FDE 0x13089cc -> 0x4ee4e90+300 instructions=81
+FDE 0xf92574 -> 0x57c41a0+293 instructions=75
+FDE 0xf35c30 -> 0x4effa40+139 instructions=29
+FDE 0xf87a0c -> 0x5616320+19 instructions=5
+4ee4eb9 call 0x57c41a0
+57c41ab ja 0x57c4297
+57c4298 lea r8, [rip + 0xcec789] => 0x64b0a28
+57c429f mov ecx, 5
+57c42a4 mov rdi, rsi
+57c42a7 mov rsi, rdx
+57c42aa mov rdx, r8
+57c42b0 call 0x4effa40
+4effa4e test rcx, rcx
+4effa51 jne 0x4effa7f
+4effa7f mov qword ptr [rsp + 0x38], rdx
+4effa84 mov qword ptr [rsp + 0x40], rcx
+4effa93 lea rax, [rip + 0x716886] => 0x5616320
+561632d jmp qword ptr [rip + 0xec93ed] => 0x64df720
+4effaa9 mov rax, qword ptr [rip + 0x15e0430] => 0x64dfee0
+4effab5 lea rdi, [rip - 0x4ac94fe] => 0x4365be
+4effac1 call 0x4fb3e30
+0x64b0a28 [b'NodeMetadata', b'VisorMetadata', b'HotfixMetadata', b'NodeArtifact', b'PublisherBinaryMetadata'] b'\x11unknown variant `\xc0\x0c`, expected \xc0\x00'
+FDE 0xfdf0d0 -> 0x5c4f1a0+393 instructions=98
+FDE 0xfdf080 -> 0x5c4f120+22 instructions=6
+FDE 0xcc2ec0 -> 0x167fa70+1065 instructions=298
+5c4f130 jmp qword ptr [rip + 0x8905ea] => 0x64df720
+167fa88 test r14d, 0x18000000
+167fa8f je 0x167fde0
+167fde7 mov rcx, qword ptr [rcx + 0x18]
+167fdee mov rdx, r13
+167fdff jmp rcx
+5c4f1b5 cmp r12, 1
+5c4f1bf cmp r12, 2
+5c4f1c5 test r12, r12
+5c4f1d9 lea rsi, [rip - 0x530a00b] => 0x9451d5
+5c4f1e0 mov edx, 7
+5c4f203 lea rax, [rip - 0xea] => 0x5c4f120
+5c4f20f lea rdx, [rip - 0x5809099] => 0x44617d
+5c4f297 shl r12, 4
+5c4f29b add rbp, 0x10
+5c4f2bc lea rsi, [rip - 0x530a0e7] => 0x9451dc
+5c4f2b4 mov edx, 2
+5c4f2d6 lea rax, [rip - 0x1bd] => 0x5c4f120
+5c4f2e8 lea rdx, [rip - 0x5809172] => 0x44617d
+5c4f2ff add rbp, 0x10
+5c4f309 jne 0x5c4f2b0
+b'one of ' b'\x01`\xc0\x01`\x00' b', '
+Rust b'unknown variant `\xc3\xa9`\n`, expected one of `NodeMetadata`, `VisorMetadata`, `HotfixMetadata`, `NodeArtifact`, `PublisherBinaryMetadata`'
+5 successes, 8 diagnostics per pool; separator and reversed-order controls each rejected 8/8 per pool

@@ -1,0 +1,130 @@
+RE-005 RE-010 #3912 Linux x86-64 node #115, base ef9306fec7ccbfb09972f4f3b5f2fad4c40f883a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash research/work-items/RE-010-node115-action-signer-entry/build.sh (only the entry-proof output directory changed to a fresh ignored directory)
+Build excerpts. Vendored cfg and C initializer warnings omitted.
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 1.31s
+    Finished `release` profile [optimized] target(s) in 7.80s
+34baf349b44ea7dd3cd99734aacc63cb60cf1accb69b1aa797ba7b2cb2c0eba2  1/signing
+34baf349b44ea7dd3cd99734aacc63cb60cf1accb69b1aa797ba7b2cb2c0eba2  2/signing
+python3 -B research/work-items/RE-010-node115-action-signer-entry/compare_entries.py (BUILD set to that fresh directory)
+RE-010-node115-action-signer-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records.json a4caf7be40a1839b192e076bc4096289e64331d691f9182fb93de2812a1e7659
+rebuilt.hex 2a75d7bfaa5518a81b9b0f3af81a595f15942fe9bfdc76b7d4089d032600bf83
+unmatched.json a790d9650e48f3baf0997900690f6fb22f5f9151ef0513528fdfb4110a0c6f8a
+unmatched.hex 9ec6a8c57b95d78ed4521b9ecf9593e7e5653c49d1302b5c04f8f251a796d783
+0x36aadf0 259 / 286 raw, 258 / 258 unmasked, 7 fields, 20 LSDA bytes
+0x421bb70 1202 / 1300 raw, 1196 / 1196 unmasked, 26 fields, 76 LSDA bytes
+0x3d38530 311 / 325 raw, 309 / 309 unmasked, 4 fields, 0 LSDA bytes
+0x46e1cb0 1226 / 1380 raw, 1220 / 1220 unmasked, 40 fields, 88 LSDA bytes
+0x46e2460 480 / 564 raw, 476 / 476 unmasked, 22 fields, 48 LSDA bytes
+0x14cef90 493 / 561 raw, 493 / 493 unmasked, 17 fields, 64 LSDA bytes
+0x3bca050 556 / 636 raw, 548 / 548 unmasked, 22 fields, 68 LSDA bytes
+0x3bcae80 788 / 870 raw, 786 / 786 unmasked, 21 fields, 52 LSDA bytes
+0x169f720 601 / 671 raw, 595 / 595 unmasked, 19 fields, 48 LSDA bytes
+0x46ee670 82 / 90 raw, 82 / 82 unmasked, 2 fields, 0 LSDA bytes
+0x3d11260 82 / 90 raw, 82 / 82 unmasked, 2 fields, 0 LSDA bytes
+0x46ee560 146 / 166 raw, 146 / 146 unmasked, 5 fields, 16 LSDA bytes
+0x4233e10 146 / 166 raw, 146 / 146 unmasked, 5 fields, 16 LSDA bytes
+0x4232760 62 / 70 raw, 62 / 62 unmasked, 2 fields, 0 LSDA bytes
+0x43021e0 709 / 796 raw, 704 / 704 unmasked, 23 fields, 0 LSDA bytes
+0x4303370 143 / 167 raw, 143 / 143 unmasked, 6 fields, 28 LSDA bytes
+0x14c49c0 103 / 119 raw, 99 / 99 unmasked, 5 fields, 28 LSDA bytes
+0x3cefe90 114 / 132 raw, 112 / 112 unmasked, 5 fields, 28 LSDA bytes
+0x14c51c0 242 / 268 raw, 240 / 240 unmasked, 7 fields, 40 LSDA bytes
+0x3d0f570 242 / 268 raw, 240 / 240 unmasked, 7 fields, 40 LSDA bytes
+0x14c5700 32 / 40 raw, 32 / 32 unmasked, 2 fields, 0 LSDA bytes
+0x3d15ab0 32 / 40 raw, 32 / 32 unmasked, 2 fields, 0 LSDA bytes
+0x16a22a0 16 / 20 raw, 16 / 16 unmasked, 1 fields, 0 LSDA bytes
+0x46dd7f0 15 / 19 raw, 15 / 15 unmasked, 1 fields, 0 LSDA bytes
+0x46ec7c0 17 / 21 raw, 17 / 17 unmasked, 1 fields, 0 LSDA bytes
+0x4592d30 266 / 270 raw, 266 / 266 unmasked, 1 fields, 0 LSDA bytes
+0x44dcd70 12 / 19 raw, 11 / 11 unmasked, 2 fields, 0 LSDA bytes
+0x4592ab0 21 / 25 raw, 21 / 21 unmasked, 1 fields, 0 LSDA bytes
+0x16a0ff0 321 / 347 raw, 315 / 315 unmasked, 8 fields, 16 LSDA bytes
+0x169e930 16 / 20 raw, 16 / 16 unmasked, 1 fields, 0 LSDA bytes
+0x44dbc00 17 / 20 raw, 16 / 16 unmasked, 1 fields, 0 LSDA bytes
+0x46dcb90 15 / 19 raw, 15 / 15 unmasked, 1 fields, 0 LSDA bytes
+0x168aa10 11 / 19 raw, 11 / 11 unmasked, 2 fields, 0 LSDA bytes
+0x4302fa0 8 / 12 raw, 8 / 8 unmasked, 1 fields, 0 LSDA bytes
+0x4302fc0 7 / 11 raw, 7 / 7 unmasked, 1 fields, 0 LSDA bytes
+0x4303090 29 / 33 raw, 29 / 29 unmasked, 1 fields, 0 LSDA bytes
+0x3f46d80 57 / 72 raw, 56 / 56 unmasked, 4 fields, 12 LSDA bytes
+0x4302fb0 3 / 3 raw, 3 / 3 unmasked, 0 fields, 0 LSDA bytes
+0x1539230 232 / 268 raw, 232 / 232 unmasked, 9 fields, 40 LSDA bytes
+0x3d91810 232 / 268 raw, 232 / 232 unmasked, 9 fields, 40 LSDA bytes
+0x41c5490 838 / 852 raw, 836 / 836 unmasked, 4 fields, 16 LSDA bytes
+Unmatched 0x14ceb60 1068 source, 1068 target, 53 non-relocation differences
+Unmatched 0x3bc9b20 1326 source, 1326 target, 83 non-relocation differences
+Unmatched 0x41d4870 1197 source, 702 target, unequal extents
+Unmatched 0x169f9c0 2505 source, 2467 target, unequal extents
+Two links. Rejected 41 opcode changes, 300 shifted bindings and 53 changed jump entries
+python3 -B research/work-items/RE-010-node115-action-signer-entry/names.py and python3 -B research/work-items/RE-010-node115-action-signer-entry/entries.py (same BUILD)
+RE-010-node115-action-signer-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x41c5490 100 field names 193fd2476f99232bd3eb64b55916068f1b77b6d3ef435cb21271176355cf3097
+RE-010-node115-action-signer-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x36aadf0 0x36aaf0e
+FDE 0x421bb70 0x421c084
+FDE 0x3d38530 0x3d38675
+FDE 0x1536a90 0x1536f6f
+FDE 0x14ceb60 0x14cef8c
+FDE 0x3bc9b20 0x3bca04e
+FDE 0x4303490 0x43034ee
+FDE 0x3c267e0 0x3c26bec
+FDE 0x44e5db0 0x44e5f3d
+98 triples, 294 recoveries, 153 addresses, 141 failures, 18 additional instruction-mode digests
+Three injected struct failures, three chain/nonce guard probes
+entries.tsv 3e89d2cd08eb0f3fbd636a815b8d0295d31a05b1a80a93f90ed93fe7fe2233b6
+After registry change, old expectation in tests/test_action_wire_i3912_relocations_wave1_115.py
+    self.assertIn('Target span [0x14cef90, 0x14cf1c1) missing from live registry', res.stderr)
+RuntimeError: Masked source SHA-256 mismatch for 0x14cef90 (node115-fp-action-wire-entry-14cef90)\n'
+First replay failure assuming each operand changes all four bytes
+FAIL: test_placed_operands_are_diagnostics_only (tests.test_action_wire_signer_entries_115.SignerEntries.test_placed_operands_are_diagnostics_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_signer_entries_115.py", line 137, in test_placed_operands_are_diagnostics_only
+    self.assertEqual({i for i, pair in enumerate(zip(previous, placed)) if pair[0] != pair[1]},
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     changed)
+                     ^^^^^^^^
+AssertionError: Items in the second set but not the first:
+566
+743
+
+----------------------------------------------------------------------
+Ran 15 tests in 10.113s
+python3 -B -m unittest -v tests/test_action_wire_signer_entries_115.py tests/test_action_wire_i3912_relocations_wave1_115.py tests/test_action_wire_low_wave1_withdrawal_115.py tests/test_action_wire_i3912_remaining_relocations_115.py tests/test_first_party_byte_census_115.py
+test_placed_operands_are_diagnostics_only (tests.test_action_wire_signer_entries_115.SignerEntries.test_placed_operands_are_diagnostics_only) ... ok
+test_relocation_destinations_and_complete_callees (tests.test_action_wire_signer_entries_115.SignerEntries.test_relocation_destinations_and_complete_callees) ... ok
+test_unlinked_signer_registry (tests.test_action_wire_signer_entries_115.SignerEntries.test_unlinked_signer_registry) ... ok
+test_live_replay_rejects_withdrawn_placed_source (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_live_replay_rejects_withdrawn_placed_source) ... ok
+test_manifest_and_hygiene (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_manifest_and_hygiene) ... ok
+test_post_promotion_safe_staged_byte_progress_coverage (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_post_promotion_safe_staged_byte_progress_coverage) ... ok
+test_schema_zero_peeking_and_negative_controls (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_schema_zero_peeking_and_negative_controls) ... ok
+test_empty_placement_claim (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_empty_placement_claim) ... ok
+test_extent (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_extent) ... ok
+test_mutated_operand_even_with_rehashed_source (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_mutated_operand_even_with_rehashed_source) ... ok
+test_partition (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_partition) ... ok
+test_replay (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_replay) ... ok
+test_committed_artifacts_match_fresh_blind_derivation (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_committed_artifacts_match_fresh_blind_derivation) ... ok
+test_negative_controls_shift_bitflip_and_wrong_digest (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_negative_controls_shift_bitflip_and_wrong_digest) ... ok
+test_staged_byte_progress_load_coverage_passes (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_staged_byte_progress_load_coverage_passes) ... ok
+test_btree_ancestor_repair_and_cleanup_calls (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_ancestor_repair_and_cleanup_calls) ... ok
+test_btree_removal_layouts_and_disjoint_references (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_removal_layouts_and_disjoint_references) ... ok
+test_btree_strides_and_separate_drop_witness (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_strides_and_separate_drop_witness) ... ok
+test_btree_tracking_layouts_and_caller_collisions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_tracking_layouts_and_caller_collisions) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_map_entry_pairs_and_collection_helpers (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_map_entry_pairs_and_collection_helpers) ... ok
+test_map_recursive_insert_placements_and_search_exclusions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_map_recursive_insert_placements_and_search_exclusions) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_nested_map_drops_and_rejected_iterator_predictions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_nested_map_drops_and_rejected_iterator_predictions) ... ok
+test_occupied_replacement_cleanup_and_bindings (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_occupied_replacement_cleanup_and_bindings) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_rejected_map_drops_with_alternate_iterator_layouts (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_rejected_map_drops_with_alternate_iterator_layouts) ... ok
+test_visitor_literal_addresses_and_negative_controls (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_visitor_literal_addresses_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 30.604s
+
+OK
+PASS #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 74 withdrawn windows / 100206 bytes / 879 placed fields

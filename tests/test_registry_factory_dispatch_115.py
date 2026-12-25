@@ -99,6 +99,39 @@ class TestPatternMatches(unittest.TestCase):
         self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13:"))
         self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13X"))
 
+    def test_rot13_optional_minus(self):
+        # 0x61f85cc cmpb $0x2d,(%rcx,%rbx,1): one leading '-' is
+        # skipped; 0x61f8619/0x61f861b then need at least one digit.
+        rot13 = ("ROT13", [(":", 3)])
+        self.assertTrue(pattern_matches(*rot13, "ROT13:-5"))
+        self.assertFalse(pattern_matches(*rot13, "ROT13:-"))
+        self.assertFalse(pattern_matches(*rot13, "ROT13:--5"))
+        self.assertEqual(
+            lookup(registry_with_encryption(), "ROT13:-5").invoker, 0x5FF7120)
+
+    def test_every_element_is_required(self):
+        # 0x61f852e/0x61f8534: one failed element fails the match.
+        elements = [("a", 2), ("b", 2)]
+        self.assertTrue(pattern_matches("X", elements, "X"))
+        self.assertTrue(pattern_matches("X", elements, "Xab"))
+        self.assertFalse(pattern_matches("X", elements, "Xa"))
+        # 0x61f84f6: a mode-3 element validates the digits up to the
+        # next separator, found from one past the start (0x61f82af).
+        elements = [(":", 3), (":", 3)]
+        self.assertTrue(pattern_matches("X", elements, "X:1:-2"))
+        self.assertFalse(pattern_matches("X", elements, "X:1"))
+        self.assertFalse(pattern_matches("X", elements, "X::2"))
+
+    def test_other_tail_modes(self):
+        # 0x61f8598..0x61f85be (modes 0 and 1), 0x61f8623 (mode 4).
+        for mode, tail, want in (
+                (0, "", True), (0, "zz", True), (1, "", False),
+                (1, "z", True), (4, "-1.5", True), (4, "1.5.2", False),
+                (4, ".", False)):
+            self.assertIs(
+                pattern_matches("X", [(":", mode)], "X:" + tail), want,
+                (mode, tail))
+
 
 class TestLookup(unittest.TestCase):
     def test_hit_rot13(self):
@@ -130,6 +163,28 @@ class TestLookup(unittest.TestCase):
         entry = lib.entries[TYPE_BLOCK_CIPHER][2]
         self.assertIsNot(rec, entry.record)
         self.assertEqual(rec, entry.record)
+
+    def test_null_manager_match_steps_to_next_library(self):
+        # 0x5ff9db3..0x5ff9dba: a null manager skips the clone, so
+        # 0x5ff9de1 sees an empty record and 0x5ff9def moves to the
+        # next library; later candidates of this one are not tried.
+        for null in (None, 0, 1 << 64):
+            library = ObjectLibrary("empty")
+            library.entries[TYPE_BLOCK_CIPHER] = [
+                FactoryEntry("ROT13", [], 0x1111, null),
+                FactoryEntry("ROT13", [], 0x2222, 0x5FEFAB0),
+            ]
+            reg = ObjectRegistry()
+            reg.add_library(library)
+            self.assertIsNone(lookup(reg, "ROT13"))
+            status, _ = dispatch(reg, "ROT13", SharedSlot(), {})
+            self.assertEqual(status.code, K_NOT_SUPPORTED)
+            child = ObjectRegistry(parent=registry_with_encryption())
+            child.add_library(library)
+            self.assertEqual(lookup(child, "ROT13").invoker, 0x5FF7120)
+            reg = registry_with_encryption()
+            reg.add_library(library)  # walked before "encryption"
+            self.assertEqual(lookup(reg, "ROT13").invoker, 0x5FF7120)
 
     def test_first_match_wins_in_registration_order(self):
         # "CTR://test" matches the CTR entry first; the 1://test entry
@@ -441,6 +496,74 @@ class RespelledStoredFieldKeysTest(unittest.TestCase):
         slot.__dict__[self.Resp("object")] = \
             slot.__dict__.pop("object")
         self.assertIsNone(slot.release())
+
+
+
+
+class TestReleaseControl0x5d350c0(unittest.TestCase):
+    def test_fast_path_1_1_zeroes_counts_before_dispose(self):
+        seen = []
+        cb = ControlBlock("p")
+        cb.on_dispose = lambda c: seen.append((c.use_count, c.weak_count))
+        slot = SharedSlot()
+        slot.store("p", cb)
+        slot.release()
+        self.assertEqual(seen, [(0, 0)])
+        self.assertTrue(cb.disposed and cb.destroyed)
+
+    def test_dword_wrap_use_count(self):
+        cb = ControlBlock("p")
+        cb.use_count = (1 << 32) + 2
+        cb.weak_count = 1
+        slot = SharedSlot()
+        slot.store("p", cb)
+        slot.release()
+        self.assertEqual(cb.use_count, 1)
+        self.assertFalse(cb.disposed)
+
+    def test_post_dispose_weak_count_reload(self):
+        cb = ControlBlock("p")
+        cb.use_count = 1
+        cb.weak_count = 2
+        cb.on_dispose = lambda c: setattr(c, "weak_count", c.weak_count - 1)
+        slot = SharedSlot()
+        slot.store("p", cb)
+        slot.release()
+        self.assertEqual((cb.use_count, cb.weak_count), (0, 0))
+        self.assertTrue(cb.disposed and cb.destroyed)
+
+
+    def test_zero_pointer_qwords_treated_as_null(self):
+        # 0x5ff9e0f / 0x5ffa08e / 0x5ffa0f4 / 0x5ffa146 / 0x5ffa178:
+        # 64-bit zero pointer qwords (0 and 1<<64) act as null pointers.
+        for null_ptr in (0, 1 << 64):
+            slot = SharedSlot()
+            slot.control = null_ptr
+            self.assertEqual(slot.release(), null_ptr)
+            slot.control = null_ptr
+            cb = ControlBlock("c")
+            self.assertEqual(slot.store("c", cb), null_ptr)
+
+            reg = ObjectRegistry(parent=null_ptr)
+            self.assertIsNone(lookup(reg, "ROT13"))
+
+            def zero_raw_creator(record, name, raw_slot, message_slot, _np=null_ptr):
+                raw_slot[0] = _np
+                return _np
+
+            st, _ = dispatch(registry_with_encryption(), "ROT13", SharedSlot(),
+                             {k: zero_raw_creator for k in DEFAULT_INVOKERS})
+            self.assertEqual(st.code, K_INVALID_ARGUMENT)
+            self.assertIn("Could not load BlockCipher", st.message)
+
+            def zero_slot_creator(record, name, raw_slot, message_slot, _np=null_ptr):
+                raw_slot[0] = _np
+                return ("OrphanCipher", name)
+
+            st2, _ = dispatch(registry_with_encryption(), "ROT13", SharedSlot(),
+                              {k: zero_slot_creator for k in DEFAULT_INVOKERS})
+            self.assertEqual(st2.code, K_INVALID_ARGUMENT)
+            self.assertIn("Cannot make a shared BlockCipher from unguarded one ", st2.message)
 
 
 if __name__ == "__main__":

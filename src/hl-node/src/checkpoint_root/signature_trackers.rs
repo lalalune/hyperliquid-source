@@ -1,6 +1,9 @@
 //! #115 0x5ad0690 and 0x5ad07c0. The existing tracker reducer accepts
 //! collections in logical iteration order. Here the caller supplies the
 //! backing images and the descriptor words determine that order.
+//! The alternate tree representation splits the key and value columns.
+mod columns;
+pub(super) use columns::Collection;
 use node115_abci::abci_hash::{
     ReductionRow,
     signature_tracker::{
@@ -33,7 +36,7 @@ impl<'a> Reader<'a> {
 
     // Claim each nonempty owned allocation once per tracker. A repeated
     // ID must not amplify a small fixture into unrelated nested maps.
-    fn buffer(&mut self, id: u64, size: usize) -> Option<&'a [u8]> {
+    pub(super) fn buffer(&mut self, id: u64, size: usize) -> Option<&'a [u8]> {
         if size == 0 {
             return Some(&[]);
         }
@@ -70,13 +73,13 @@ impl<'a> Reader<'a> {
     fn map<K: Ord + Clone, V>(
         &mut self,
         field: &[u8],
-        stride: usize,
-        mut decode: impl FnMut(&mut Self, &[u8]) -> Option<(K, V)>,
+        layout: Collection,
+        mut decode: impl FnMut(&mut Self, &[u8], &[u8]) -> Option<(K, V)>,
     ) -> Option<Vec<(K, V)>> {
         let mut entries = Vec::new();
         let mut keys = BTreeSet::new();
-        for raw in self.records(field, stride)? {
-            let (key, value) = decode(self, raw)?;
+        for (k, v) in layout.rows(self, field)? {
+            let (key, value) = decode(self, k, v)?;
             if !keys.insert(key.clone()) {
                 return None;
             }
@@ -86,30 +89,32 @@ impl<'a> Reader<'a> {
     }
 
     fn by_address(&mut self, b: &[u8]) -> Option<Vec<([u8; 20], Signature)>> {
-        self.map(b, 0x60, |_, r| Some((fixed(r, 0), signature(&r[0x18..]))))
+        self.map(b, Collection::Signers, |_, k, v| {
+            Some((fixed(k, 0), signature(v)))
+        })
     }
 
     fn votes(&mut self, b: &[u8]) -> Option<Vec<([u8; 32], SignatureSet)>> {
-        self.map(b, 0x60, |reader, r| {
-            let keyed = reader.map(&r[0x20..], 0x68, |_, s| {
-                Some((fixed(s, 0), signature(&s[0x20..])))
+        self.map(b, Collection::Digests, |reader, key, set| {
+            let keyed = reader.map(set, Collection::Keyed, |_, k, v| {
+                Some((fixed(k, 0), signature(v)))
             })?;
-            let by_address = reader.by_address(&r[0x40..])?;
-            Some((fixed(r, 0), SignatureSet { keyed, by_address }))
+            let by_address = reader.by_address(&set[0x20..])?;
+            Some((fixed(key, 0), SignatureSet { keyed, by_address }))
         })
     }
 
     fn tracker(&mut self, b: &[u8]) -> Option<SignatureTrackerRootInput> {
         let name = self.vector(b, 1)?;
         std::str::from_utf8(name).ok()?;
-        let heights = self.map(&b[0x18..], 0x50, |reader, r| {
-            let state = match r[0x28] {
-                0 => RecordState::Digest(fixed(r, 0x29)),
+        let heights = self.map(&b[0x18..], Collection::Heights, |reader, key, value| {
+            let state = match value[0x20] {
+                0 => RecordState::Digest(fixed(value, 0x21)),
                 1 => RecordState::Unresolved,
                 _ => return None,
             };
-            let votes = reader.votes(&r[8..])?;
-            Some((word(r, 0), HeightRecord { state, votes }))
+            let votes = reader.votes(value)?;
+            Some((word(key, 0), HeightRecord { state, votes }))
         })?;
         let mut quorum_records = Vec::new();
         for r in self.vector(&b[0x48..], 0x68)?.chunks_exact(0x68) {
@@ -120,13 +125,13 @@ impl<'a> Reader<'a> {
                 second: self.by_address(&r[0x28..])?,
             });
         }
-        let height_times = self.map(&b[0x60..], 0x18, |_, r| {
+        let height_times = self.map(&b[0x60..], Collection::Times, |_, k, v| {
             Some((
-                word(r, 0),
+                word(k, 0),
                 PackedDateTime {
-                    date: i32::from_le_bytes(fixed(r, 8)),
-                    secs: u32::from_le_bytes(fixed(r, 12)),
-                    frac: u32::from_le_bytes(fixed(r, 16)),
+                    date: i32::from_le_bytes(fixed(v, 0)),
+                    secs: u32::from_le_bytes(fixed(v, 4)),
+                    frac: u32::from_le_bytes(fixed(v, 8)),
                 },
             ))
         })?;

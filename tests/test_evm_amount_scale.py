@@ -148,5 +148,110 @@ class SignedTests(unittest.TestCase):
                 engine.signed(val, bits)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = engine.Image.__new__(engine.Image)
+        img.data = b"12345678"
+        img.sec = {".text": (0x1000, 0, 8), ".rodata": (0x2000, 0, 8)}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().read(0x1000, 8), b"12345678")
+        self.assertEqual(self._image().off(0x1000, 8), 0)
+        self.assertEqual(self._image().text(), (0x1000, b"12345678"))
+        self.assertTrue(self._image().in_rodata(0x2000, 8))
+        for field, call in (("data", lambda i: i.read(0x1000, 8)),
+                            ("sec", lambda i: i.off(0x1000, 8)),
+                            ("sec", lambda i: i.section(".text")),
+                            ("data", lambda i: i.text())):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
+
+class DeletedFieldControls_pr15865(unittest.TestCase):
+    def _image(self):
+        img = engine.Image.__new__(engine.Image)
+        img.data = bytes(0x200)
+        img.sec = {".text": (0x1000, 0, 0x100),
+                   ".rodata": (0x2000, 0x100, 0x100),
+                   ".rela.dyn": (0, 0, 0), ".dynsym": (0, 0, 0),
+                   ".dynstr": (0, 0, 0), ".got": (0x3000, 0, 0)}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().off(0x1000), 0)
+        self.assertEqual(self._image().read(0x1000, 4), bytes(4))
+        self.assertEqual(self._image().section(".text"), (0x1000, 0, 0x100))
+        self.assertEqual(self._image().text(), (0x1000, bytes(0x100)))
+        self.assertTrue(self._image().in_rodata(0x2000, 4))
+        self.assertEqual(self._image().slots(), {})
+        self.assertEqual(self._image().relative_relocs(), {})
+        for field, call in (("sec", lambda i: i.off(0x1000)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("sec", lambda i: i.read(0x1000, 4)),
+                            ("sec", lambda i: i.section(".text")),
+                            ("data", lambda i: i.text()),
+                            ("sec", lambda i: i.text()),
+                            ("sec", lambda i: i.in_rodata(0x2000, 4)),
+                            ("data", lambda i: i.slots()),
+                            ("sec", lambda i: i.slots()),
+                            ("data", lambda i: i.relative_relocs()),
+                            ("sec", lambda i: i.relative_relocs())):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+class ByteMulDivTests(unittest.TestCase):
+    # mul/div r/m8 are the odd width out: AX = AL * src, and
+    # AL = AX / src with AH = AX % src. RDX plays no part, unlike the
+    # DX:AX / EDX:EAX / RDX:RAX forms used at wider operand sizes.
+
+    def _run(self, mnemonic, size, rax, rbx, rdx=0xA5):
+        machine = _machine([
+            (0x1000, mnemonic, (('r', engine.RBX, size),), 0x1001),
+        ])
+        machine.setreg(engine.RAX, rax)
+        machine.setreg(engine.RBX, rbx)
+        machine.setreg(engine.RDX, rdx)
+        machine.run(0x1000, stop=(0x1001,))
+        return machine
+
+    def test_byte_mul_writes_ah_not_dl(self):
+        machine = self._run('mul', 1, 0xDEADBEEF00001234, 0x10)
+        self.assertEqual(machine.regs[engine.RAX], 0xDEADBEEF00000340)
+        self.assertEqual(machine.regs[engine.RDX], 0xA5)
+        self.assertTrue(machine.cf)
+        self.assertTrue(machine.of)
+
+    def test_byte_mul_small_clears_cf_of(self):
+        machine = self._run('mul', 1, 0x123403, 4)
+        self.assertEqual(machine.regs[engine.RAX], 0x12000C)
+        self.assertEqual(machine.regs[engine.RDX], 0xA5)
+        self.assertFalse(machine.cf)
+        self.assertFalse(machine.of)
+
+    def test_byte_div_reads_ax_and_writes_ah(self):
+        machine = self._run('div', 1, 0xDEADBEEF00000105, 16)
+        self.assertEqual(machine.regs[engine.RAX], 0xDEADBEEF00000510)
+        self.assertEqual(machine.regs[engine.RDX], 0xA5)
+
+    def test_byte_div_faults_raise(self):
+        with self.assertRaises(engine.Unmodelled):
+            self._run('div', 1, 0x0105, 0)
+        with self.assertRaises(engine.Unmodelled):
+            self._run('div', 1, 0x0100, 1)
+
+    def test_word_mul_div_still_use_dx_ax(self):
+        machine = self._run('mul', 2, 0x1234, 0x10, rdx=0)
+        self.assertEqual(machine.regs[engine.RAX] & 0xFFFF, 0x2340)
+        self.assertEqual(machine.regs[engine.RDX] & 0xFFFF, 0x1)
+        machine = self._run('div', 2, 5, 16, rdx=1)
+        self.assertEqual(machine.regs[engine.RAX] & 0xFFFF, 0x1000)
+        self.assertEqual(machine.regs[engine.RDX] & 0xFFFF, 5)
+
+
 if __name__ == '__main__':
     unittest.main()

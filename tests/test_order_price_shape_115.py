@@ -481,6 +481,40 @@ class ExactFieldKeysTests(unittest.TestCase):
 
 
 
+class ExactCaseShapeTests(unittest.TestCase):
+    def test_subclass_and_duck_case_refused(self):
+        # The domain check validates the stored __dict__ fields,
+        # but spec() reads attributes: a subclass property spells
+        # blocked=1 to spec() while the stored field validated
+        # here is 0, and a duck-typed object with a copied valid
+        # __dict__ is not a Case at all. Both must refuse; the
+        # exact Case control still runs.
+        class Spelled(T.Case):
+            @property
+            def blocked(self):
+                return 1
+
+            @blocked.setter
+            def blocked(self, value):
+                self.__dict__["blocked"] = value
+
+        spelled = Spelled()
+        self.assertEqual(spelled.__dict__["blocked"], 0)
+        with self.assertRaises(ValueError):
+            T.spec(spelled)
+
+        class Duck:
+            pass
+
+        duck = Duck()
+        duck.__dict__.update(T.Case().__dict__)
+        with self.assertRaises(ValueError):
+            T.spec(duck)
+
+        out, _rax, _log = T.spec(T.Case())
+        self.assertEqual(len(out), 0x100)
+
+
 class DeletedFieldControls(unittest.TestCase):
     def test_deleted_fields_refuse_before_mutating(self):
         # del memory.heap crashed reset() with AttributeError only
@@ -498,6 +532,17 @@ class DeletedFieldControls(unittest.TestCase):
         memory = T.Memory(None)
         memory.write(T.STACK_TOP - 8, 8, 0x1122334455667788)
         self.assertEqual(memory.read(T.STACK_TOP - 8, 8), 0x1122334455667788)
+
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(T.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
 
 
 if __name__ == "__main__":

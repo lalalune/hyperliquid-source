@@ -1,0 +1,23 @@
+{
+ "id_prefix": "node115-p06-flatmap-drops-",
+ "shard": "research/byte-windows/p06-flatmap-drops.json",
+ "source_kind": "Rust 1.95.0 drop glue (core::ptr::drop_in_place) for a layout-equivalent probe type",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x3d8d210": {
+   "component": "foundation",
+   "instance": "core::ptr::drop_in_place::<FlatMap<L1Map IntoIter<K, Vec<T>>, Vec<T>, closure>>: L1Map owning iterator (tag word 3 = fused None, 2 = VecDeque arm with 40-byte rows, else B-tree arm), front and back vec::IntoIter<T> at +0x48 and +0x68 of 0x148-byte elements with drop glue (layout stand-in K = [u8; 12], T = Row328; the body fixes only the 40-byte row)"
+  },
+  "0x3d8d720": {
+   "component": "foundation",
+   "instance": "core::ptr::drop_in_place::<FlatMap<L1Map IntoIter<[u8; 20], Vec<[u64; 6]>>, Vec<[u64; 6]>, closure>>: L1Map owning iterator (tag word 3 = fused None, 2 = VecDeque arm with 48-byte rows, else B-tree arm), all row drops inline, front and back vec::IntoIter of 48-byte Copy rows at +0x48 and +0x68 (layout stand-in)"
+  },
+  "0x3d8e4e0": {
+   "component": "assets",
+   "instance": "core::ptr::drop_in_place::<FlatMap<vec::IntoIter<Item80>, Vec<[u64; 9]>, closure>>: fused vec::IntoIter of 80-byte items each owning a Vec of 72-byte Copy rows at +0, front and back vec::IntoIter of 72-byte rows at +0x20 and +0x40 (layout stand-in)"
+  }
+ }
+}

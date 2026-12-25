@@ -211,10 +211,10 @@ def get(data, secs, va, size, executable=False):
 
 
 def require(data, secs, va, expected, executable=True):
-    # Malformed operands (bool va, bytearray data/expected,
+    # Malformed operands (bool va, bytearray expected,
     # non-canonical/empty expected) passed unchecked, so the
     # pin could match the wrong bytes or no bytes at all.
-    if type(data) is not bytes or type(va) is not int or type(expected) is not str or not expected or len(expected) % 2 or any(c not in '0123456789abcdef' for c in expected) or type(executable) is not bool:
+    if type(data) not in (bytes, bytearray) or type(va) is not int or type(expected) is not str or not expected or len(expected) % 2 or any(c not in '0123456789abcdef' for c in expected) or type(executable) is not bool:
         raise ValueError('require requires exact bytes data, int va, canonical hex str expected and bool executable')
     expected = bytes.fromhex(expected)
     if get(data, secs, va, len(expected), executable) != expected:
@@ -596,7 +596,28 @@ def tsv(header, rows):
     return out.getvalue().encode('utf-8')
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # instead of refusing.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def encode_json(value):
+    _refuse_surrogate_text(value)
     return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('utf-8')
 
 

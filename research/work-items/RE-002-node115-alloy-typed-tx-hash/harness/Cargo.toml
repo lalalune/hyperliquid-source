@@ -1,0 +1,24 @@
+[package]
+name = "alloy_typed_tx_hash"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+jem_abi = { path = "../../RE-002-node115-deps-wave-join/jem" }
+uses = { path = "uses" }
+
+[features]
+t2930 = ["uses/t2930"]
+t1559 = ["uses/t1559"]
+t4844 = ["uses/t4844"]
+t7702 = ["uses/t7702"]
+
+[workspace]
+members = ["uses"]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

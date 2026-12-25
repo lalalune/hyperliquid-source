@@ -1,0 +1,544 @@
+RE-002-i11389-spawn-forever-stage-p09 raw log: bash run of the commands marked + below, from the repository root, 2026-12-23 (cargo compiler warnings included as printed).
++ P=research/work-items/RE-002-i11389-spawn-forever-stage-p09
++ rustc -V
+rustc 1.95.0 (59807616e 2026-04-14)
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ rm -rf work/i11389-sfs-target
++ python3 research/work-items/RE-002-i11389-spawn-forever-stage-p09/build.py --build --match
+warning: patch `bitflags v2.13.2 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-l1-block-number-precompile/vendor/bitflags-2.13.2)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling libc v0.2.191 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/libc-0.2.191)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling find-msvc-tools v0.1.18
+   Compiling parking_lot_core v0.9.12 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/parking_lot_core-0.9.12)
+   Compiling shlex v2.0.1
+   Compiling cc v1.15.0
+   Compiling num-traits v0.2.19 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling cfg-if v1.0.5 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling pin-project-lite v0.2.19 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/pin-project-lite-0.2.19)
+   Compiling zmij v1.0.23 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node-runtime/vendor/zmij-1.0.23)
+   Compiling scopeguard v1.2.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/scopeguard-1.2.0)
+   Compiling smallvec v1.16.6 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/smallvec-1.16.6)
+   Compiling lock_api v0.4.14 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/lock_api-0.4.14)
+   Compiling errno v0.3.15
+   Compiling syn v3.0.10
+   Compiling once_cell v1.21.4 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-db/vendor/once_cell-1.21.4)
+   Compiling anyhow v1.0.86 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling node115-date-time-display v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-date-time-display)
+   Compiling node115-time-producer v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-time-producer)
+   Compiling node115-checkpoint-clock-text v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-checkpoint-clock-text)
+   Compiling tracing-core v0.1.36 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-db/vendor/tracing-core-0.1.36)
+   Compiling signal-hook-registry v1.4.9
+   Compiling parking_lot v0.12.3 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/parking_lot-0.12.3)
+   Compiling tokio-macros v2.7.2
+   Compiling mio v1.2.6
+   Compiling socket2 v0.6.7
+   Compiling node115-nonce-ring v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-nonce-ring)
+   Compiling node115-rng-refill v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-rng-refill)
+   Compiling node115-owned-cstring v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-owned-cstring)
+   Compiling futures-core v0.3.34 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/futures-core-0.3.34)
+   Compiling pin-utils v0.1.1 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/pin-utils-0.1.1)
+   Compiling bytes v1.12.2
+   Compiling futures-task v0.3.34 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/futures-task-0.3.34)
+   Compiling futures-util v0.3.31 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/futures-util-0.3.31)
+   Compiling tokio v1.53.1 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/tokio-1.53.1)
+warning: trait `Fn1` is never used
+  --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/futures-util-0.3.31/src/fns.rs:34:11
+   |
+34 | pub trait Fn1<A>: FnMut1<A> {
+   |           ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `futures-util` (lib) generated 1 warning
+   Compiling node115-command-construction v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-command-construction)
+   Compiling node115-rng-buffer-selection v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-rng-buffer-selection)
+   Compiling node115-nonce-text v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-nonce-text)
+   Compiling node115-latency-ema-projection v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-latency-ema-projection)
+   Compiling chrono v0.4.38 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling tracing v0.1.41 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/tracing-0.1.41)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+   Compiling node115-json-error-position v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-json-error-position)
+   Compiling node115-gated-byte-consume v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-gated-byte-consume)
+   Compiling node115-daycount-date v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-daycount-date)
+   Compiling node115-newline-requests v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-newline-requests)
+   Compiling node115-buffer-hash32 v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-buffer-hash32)
+   Compiling node115-numeric-selector v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-numeric-selector)
+   Compiling node115-elf-build-id v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-elf-build-id)
+   Compiling node115-host-ip-gates v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-host-ip-gates)
+   Compiling node115-reverse-word256 v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-reverse-word256)
+   Compiling node115-shortstring-intern v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-shortstring-intern)
+   Compiling node115-reverse-path-components v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-reverse-path-components)
+   Compiling node115-billion-remainder v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-billion-remainder)
+   Compiling node115-json-string-scanner v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-json-string-scanner)
+   Compiling node115-byte-prefix-step-projection v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-byte-prefix-step-projection)
+   Compiling rustc-hash v2.1.1 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/rustc-hash-2.1.1)
+   Compiling node115-ready-identity v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-ready-identity)
+   Compiling node115-f64-powi-leaf v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-f64-powi-leaf)
+   Compiling node115-timespec-difference v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-timespec-difference)
+   Compiling node115-utf8-admission v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-utf8-admission)
+   Compiling node115-two-span-projection v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-two-span-projection)
+   Compiling node115-three-digit-decimal v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-three-digit-decimal)
+   Compiling node115-cpu-quota v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-cpu-quota)
+   Compiling node115-file-write-lifecycle v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-file-write-lifecycle)
+   Compiling node115-tagged-count v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-tagged-count)
+   Compiling node115-recursive-directory-create v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-recursive-directory-create)
+   Compiling node115-scalar-reduction v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-scalar-reduction)
+   Compiling node115-iso-week-date v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-iso-week-date)
+   Compiling node115-bounded-offset v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-bounded-offset)
+   Compiling node115-stable-record-insertion v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-stable-record-insertion)
+   Compiling node115-u128-binary64 v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-u128-binary64)
+   Compiling node115-wide-byte-select v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-wide-byte-select)
+   Compiling node115-base v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_fsup v0.0.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-harness)
+    Finished `release` profile [optimized] target(s) in 1m 10s
+objects 4 bodies 362 bytes 132624 roles {('other', 56): 1, ('other', 189): 1, ('other', 237): 1, ('other', 378): 1, ('other', 756): 1, ('other', 292): 1, ('other', 355): 1, ('other', 1065): 1, ('other', 1458): 1, ('other', 1443): 1, ('other', 821): 2, ('other', 3806): 1, ('other', 953): 1, ('other', 202): 1, ('other', 71): 1, ('other', 87): 3, ('other', 75): 2, ('other', 291): 1, ('other', 344): 1, ('other', 155): 2, ('other', 928): 1, ('other', 57): 2, ('other', 118): 2, ('other', 126): 1, ('other', 114): 1, ('other', 130): 3, ('other', 66): 1, ('other', 99): 1, ('other', 210): 3, ('other', 174): 1, ('other', 149): 4, ('other', 707): 1, ('other', 712): 1, ('other', 702): 1, ('other', 197): 1, ('other', 169): 14, ('other', 138): 6, ('other', 164): 1, ('other', 62): 1, ('other', 201): 1, ('other', 253): 2, ('stage_drop', 218): 1, ('other', 483): 2, ('other', 419): 1, ('other', 715): 1, ('other', 94): 2, ('other', 314): 5, ('other', 342): 2, ('other', 369): 2, ('other', 338): 1, ('other', 370): 2, ('other', 357): 13, ('other', 486): 1, ('other', 204): 2, ('other', 379): 10, ('other', 230): 4, ('other', 316): 2, ('other', 376): 1, ('other', 123): 5, ('other', 173): 1, ('other', 96): 1, ('other', 477): 1, ('other', 127): 1, ('other', 162): 1, ('other', 111): 3, ('other', 135): 1, ('other', 268): 1, ('other', 190): 1, ('other', 142): 1, ('other', 205): 1, ('other', 236): 4, ('other', 91): 1, ('other', 49): 1, ('other', 134): 1, ('other', 113): 1, ('other', 254): 1, ('other', 515): 3, ('other', 579): 1, ('other', 865): 1, ('other', 58): 28, ('other', 346): 10, ('other', 337): 2, ('other', 67): 1, ('other', 377): 4, ('other', 432): 2, ('other', 339): 6, ('other', 335): 2, ('other', 278): 2, ('other', 284): 6, ('other', 272): 3, ('other', 390): 2, ('other', 315): 2, ('other', 458): 2, ('other', 404): 6, ('other', 490): 2, ('other', 410): 6, ('other', 567): 2, ('other', 395): 3, ('other', 443): 4, ('other', 498): 1, ('other', 401): 1, ('other', 365): 2, ('other', 364): 6, ('other', 421): 8, ('other', 406): 2, ('other', 415): 4, ('other', 1063): 4, ('other', 1046): 4, ('other', 1016): 2, ('other', 1007): 2, ('other', 994): 1, ('other', 1013): 1, ('other', 644): 8, ('other', 648): 4, ('other', 613): 2, ('other', 256): 4, ('other', 262): 8, ('other', 247): 2, ('other', 351): 6, ('other', 399): 4, ('other', 454): 2, ('other', 227): 7, ('other', 627): 3, ('other', 570): 3, ('other', 585): 1, ('other', 678): 1, ('other', 517): 1, ('other', 64): 2, ('other', 1074): 1, ('other', 207): 1, ('other', 185): 1, ('other', 143): 1, ('other', 1264): 1, ('other', 1112): 1, ('other', 112): 1, ('other', 200): 1, ('other', 389): 1, ('other', 327): 1, ('other', 855): 1, ('other', 213): 1, ('other', 2358): 1}
+{
+ "windows": 1,
+ "replaced": 0,
+ "new": 1,
+ "bytes": 218,
+ "raw_equal_bytes": 188,
+ "replaced_non_relocation_differences": 0,
+ "by_role_length": {
+  "stage_drop/218": 1
+ },
+ "compiled_bodies": 362,
+ "rejected": 0,
+ "callee_conflicts": 0,
+ "relocation_fields": 8
+}
++ sha256sum research/work-items/RE-002-i11389-spawn-forever-stage-p09/bodies.bin research/work-items/RE-002-i11389-spawn-forever-stage-p09/bodies.json
+ef220b187a7780687295ee5d2829446e71436ed5f583959e7abd4573067fb316  research/work-items/RE-002-i11389-spawn-forever-stage-p09/bodies.bin
+0bf2c6109317ee7aa45993b2a1a56102718011f8c8997da8a4562c64652117d4  research/work-items/RE-002-i11389-spawn-forever-stage-p09/bodies.json
++ rm -rf work/i11389-sfs-target
++ python3 research/work-items/RE-002-i11389-spawn-forever-stage-p09/build.py --build --match
+warning: patch `bitflags v2.13.2 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-l1-block-number-precompile/vendor/bitflags-2.13.2)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling libc v0.2.191 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/libc-0.2.191)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling autocfg v1.5.1 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling parking_lot_core v0.9.12 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/parking_lot_core-0.9.12)
+   Compiling num-traits v0.2.19 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling cc v1.15.0
+   Compiling scopeguard v1.2.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/scopeguard-1.2.0)
+   Compiling cfg-if v1.0.5 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling pin-project-lite v0.2.19 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/pin-project-lite-0.2.19)
+   Compiling smallvec v1.16.6 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/smallvec-1.16.6)
+   Compiling zmij v1.0.23 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node-runtime/vendor/zmij-1.0.23)
+   Compiling lock_api v0.4.14 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/lock_api-0.4.14)
+   Compiling errno v0.3.15
+   Compiling syn v3.0.10
+   Compiling anyhow v1.0.86 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86)
+   Compiling node115-date-time-display v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-date-time-display)
+   Compiling once_cell v1.21.4 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-db/vendor/once_cell-1.21.4)
+   Compiling node115-time-producer v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-time-producer)
+   Compiling node115-checkpoint-clock-text v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-checkpoint-clock-text)
+   Compiling tracing-core v0.1.36 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-db/vendor/tracing-core-0.1.36)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling signal-hook-registry v1.4.9
+   Compiling parking_lot v0.12.3 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/parking_lot-0.12.3)
+   Compiling tokio-macros v2.7.2
+   Compiling socket2 v0.6.7
+   Compiling mio v1.2.6
+   Compiling node115-rng-refill v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-rng-refill)
+   Compiling futures-core v0.3.34 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/futures-core-0.3.34)
+   Compiling node115-nonce-ring v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-nonce-ring)
+   Compiling pin-utils v0.1.1 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/pin-utils-0.1.1)
+   Compiling futures-task v0.3.34 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/futures-task-0.3.34)
+   Compiling bytes v1.12.2
+   Compiling node115-owned-cstring v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-owned-cstring)
+   Compiling node115-command-construction v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-command-construction)
+   Compiling tokio v1.53.1 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/tokio-1.53.1)
+   Compiling futures-util v0.3.31 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/futures-util-0.3.31)
+warning: trait `Fn1` is never used
+  --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/net-utils/vendor/futures-util-0.3.31/src/fns.rs:34:11
+   |
+34 | pub trait Fn1<A>: FnMut1<A> {
+   |           ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `futures-util` (lib) generated 1 warning
+   Compiling node115-nonce-text v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-nonce-text)
+   Compiling node115-rng-buffer-selection v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-rng-buffer-selection)
+   Compiling node115-latency-ema-projection v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-latency-ema-projection)
+   Compiling chrono v0.4.38 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+   Compiling tracing v0.1.41 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/tracing-0.1.41)
+   Compiling node115-elf-build-id v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-elf-build-id)
+   Compiling node115-newline-requests v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-newline-requests)
+   Compiling node115-shortstring-intern v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-shortstring-intern)
+   Compiling node115-iso-week-date v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-iso-week-date)
+   Compiling node115-cpu-quota v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-cpu-quota)
+   Compiling node115-utf8-admission v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-utf8-admission)
+   Compiling node115-stable-record-insertion v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-stable-record-insertion)
+   Compiling node115-timespec-difference v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-timespec-difference)
+   Compiling node115-f64-powi-leaf v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-f64-powi-leaf)
+   Compiling node115-json-error-position v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-json-error-position)
+   Compiling node115-reverse-word256 v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-reverse-word256)
+   Compiling rustc-hash v2.1.1 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base/vendor/rustc-hash-2.1.1)
+   Compiling node115-two-span-projection v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-two-span-projection)
+   Compiling node115-tagged-count v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-tagged-count)
+   Compiling node115-u128-binary64 v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-u128-binary64)
+   Compiling node115-reverse-path-components v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-reverse-path-components)
+   Compiling node115-bounded-offset v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-bounded-offset)
+   Compiling node115-file-write-lifecycle v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-file-write-lifecycle)
+   Compiling node115-billion-remainder v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-billion-remainder)
+   Compiling node115-buffer-hash32 v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-buffer-hash32)
+   Compiling node115-numeric-selector v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-numeric-selector)
+   Compiling node115-wide-byte-select v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-wide-byte-select)
+   Compiling node115-daycount-date v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-daycount-date)
+   Compiling node115-ready-identity v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-ready-identity)
+   Compiling node115-scalar-reduction v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-scalar-reduction)
+   Compiling node115-three-digit-decimal v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-three-digit-decimal)
+   Compiling node115-host-ip-gates v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-host-ip-gates)
+   Compiling node115-gated-byte-consume v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-gated-byte-consume)
+   Compiling node115-recursive-directory-create v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-recursive-directory-create)
+   Compiling node115-byte-prefix-step-projection v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-byte-prefix-step-projection)
+   Compiling node115-json-string-scanner v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-json-string-scanner)
+   Compiling node115-base v0.1.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-src/node115-base)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_fsup v0.0.0 (/home/user/w/vendored-crates-p09/work/i11389-sfs-harness)
+    Finished `release` profile [optimized] target(s) in 1m 02s
+objects 4 bodies 362 bytes 132624 roles {('other', 56): 1, ('other', 189): 1, ('other', 237): 1, ('other', 378): 1, ('other', 756): 1, ('other', 292): 1, ('other', 355): 1, ('other', 1065): 1, ('other', 1458): 1, ('other', 1443): 1, ('other', 821): 2, ('other', 3806): 1, ('other', 953): 1, ('other', 202): 1, ('other', 71): 1, ('other', 87): 3, ('other', 75): 2, ('other', 291): 1, ('other', 344): 1, ('other', 155): 2, ('other', 928): 1, ('other', 57): 2, ('other', 118): 2, ('other', 126): 1, ('other', 114): 1, ('other', 130): 3, ('other', 66): 1, ('other', 99): 1, ('other', 210): 3, ('other', 174): 1, ('other', 149): 4, ('other', 707): 1, ('other', 712): 1, ('other', 702): 1, ('other', 197): 1, ('other', 169): 14, ('other', 138): 6, ('other', 164): 1, ('other', 62): 1, ('other', 201): 1, ('other', 253): 2, ('stage_drop', 218): 1, ('other', 483): 2, ('other', 419): 1, ('other', 715): 1, ('other', 94): 2, ('other', 314): 5, ('other', 342): 2, ('other', 369): 2, ('other', 338): 1, ('other', 370): 2, ('other', 357): 13, ('other', 486): 1, ('other', 204): 2, ('other', 379): 10, ('other', 230): 4, ('other', 316): 2, ('other', 376): 1, ('other', 123): 5, ('other', 173): 1, ('other', 96): 1, ('other', 477): 1, ('other', 127): 1, ('other', 162): 1, ('other', 111): 3, ('other', 135): 1, ('other', 268): 1, ('other', 190): 1, ('other', 142): 1, ('other', 205): 1, ('other', 236): 4, ('other', 91): 1, ('other', 49): 1, ('other', 134): 1, ('other', 113): 1, ('other', 254): 1, ('other', 515): 3, ('other', 579): 1, ('other', 865): 1, ('other', 58): 28, ('other', 346): 10, ('other', 337): 2, ('other', 67): 1, ('other', 377): 4, ('other', 432): 2, ('other', 339): 6, ('other', 335): 2, ('other', 278): 2, ('other', 284): 6, ('other', 272): 3, ('other', 390): 2, ('other', 315): 2, ('other', 458): 2, ('other', 404): 6, ('other', 490): 2, ('other', 410): 6, ('other', 567): 2, ('other', 395): 3, ('other', 443): 4, ('other', 498): 1, ('other', 401): 1, ('other', 365): 2, ('other', 364): 6, ('other', 421): 8, ('other', 406): 2, ('other', 415): 4, ('other', 1063): 4, ('other', 1046): 4, ('other', 1016): 2, ('other', 1007): 2, ('other', 994): 1, ('other', 1013): 1, ('other', 644): 8, ('other', 648): 4, ('other', 613): 2, ('other', 256): 4, ('other', 262): 8, ('other', 247): 2, ('other', 351): 6, ('other', 399): 4, ('other', 454): 2, ('other', 227): 7, ('other', 627): 3, ('other', 570): 3, ('other', 585): 1, ('other', 678): 1, ('other', 517): 1, ('other', 64): 2, ('other', 1074): 1, ('other', 207): 1, ('other', 185): 1, ('other', 143): 1, ('other', 1264): 1, ('other', 1112): 1, ('other', 112): 1, ('other', 200): 1, ('other', 389): 1, ('other', 327): 1, ('other', 855): 1, ('other', 213): 1, ('other', 2358): 1}
+{
+ "windows": 1,
+ "replaced": 0,
+ "new": 1,
+ "bytes": 218,
+ "raw_equal_bytes": 188,
+ "replaced_non_relocation_differences": 0,
+ "by_role_length": {
+  "stage_drop/218": 1
+ },
+ "compiled_bodies": 362,
+ "rejected": 0,
+ "callee_conflicts": 0,
+ "relocation_fields": 8
+}
++ sha256sum research/work-items/RE-002-i11389-spawn-forever-stage-p09/bodies.bin research/work-items/RE-002-i11389-spawn-forever-stage-p09/bodies.json
+ef220b187a7780687295ee5d2829446e71436ed5f583959e7abd4573067fb316  research/work-items/RE-002-i11389-spawn-forever-stage-p09/bodies.bin
+0bf2c6109317ee7aa45993b2a1a56102718011f8c8997da8a4562c64652117d4  research/work-items/RE-002-i11389-spawn-forever-stage-p09/bodies.json
++ python3 research/work-items/RE-002-i11389-spawn-forever-stage-p09/build.py --controls
+control probe=False hl_fsup codegen-units=4 objects=4 stage_drop (length, qualifies vs 0x15dcfd0 218 B): [(216, False)]
+control probe=True hl_fsup codegen-units=3 objects=3 stage_drop (length, qualifies vs 0x15dcfd0 218 B): [(218, True)]
+control probe=True hl_fsup codegen-units=4 objects=4 stage_drop (length, qualifies vs 0x15dcfd0 218 B): [(218, True)]
+control probe=True hl_fsup codegen-units=6 objects=6 stage_drop (length, qualifies vs 0x15dcfd0 218 B): [(249, False)]
+control probe=True hl_fsup codegen-units=8 objects=8 stage_drop (length, qualifies vs 0x15dcfd0 218 B): [(249, False)]
+control probe=True hl_fsup codegen-units=16 objects=16 stage_drop (length, qualifies vs 0x15dcfd0 218 B): [(249, False)]
++ python3 research/work-items/RE-002-i11389-spawn-forever-stage-p09/build.py --register
+replaced 0 new 1
+{
+ "windows": 1,
+ "replaced": 0,
+ "new": 1,
+ "bytes": 218,
+ "raw_equal_bytes": 188,
+ "replaced_non_relocation_differences": 0,
+ "by_role_length": {
+  "stage_drop/218": 1
+ },
+ "compiled_bodies": 362,
+ "rejected": 0,
+ "callee_conflicts": 0,
+ "relocation_fields": 8
+}
++ python3 research/work-items/RE-002-i11389-spawn-forever-stage-p09/verify.py
+{"records_verified": 1, "raw_equal_bytes": 188, "relocation_fields": 8, "other_body_rejections": 0, "mutation_rejections": 3, "replaced_candidates_still_partial": 0, "data_checks": 0, "confirmed_other_packet_windows": 0, "caller_checks": 1, "bytes": 218}

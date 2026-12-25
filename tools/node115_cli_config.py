@@ -42,6 +42,25 @@ def unique(pairs):
     return result
 
 
+_MISSING = object()
+
+
+def _require_va(value, name):
+    # Native VAs/slots are exact u64; bool/int-subclass must not alias
+    # address 1 (True == 1) or a relocation slot key.
+    require(type(value) is int and 0 <= value <= 0xffffffffffffffff,
+            name + ' must be exact u64')
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = bytes(data)
@@ -68,6 +87,8 @@ class Image:
         self.md.detail = True
 
     def offset(self, va, length):
+        _require_fields(self, "sections")
+        _require_va(va, 'va')
         require(type(length) is int and length > 0, 'nonpositive read')
         hits = [s['offset'] + va - s['address'] for s in self.sections
                 if s['type'] != 8 and s['address'] <= va and va + length <= s['address'] + s['size']]
@@ -75,16 +96,22 @@ class Image:
         return hits[0]
 
     def read(self, va, length):
+        _require_fields(self, "data", "sections")
         off = self.offset(va, length)
         return self.data[off:off + length]
 
     def owner(self, va):
+        _require_va(va, 'va')
+        _require_fields(self, "starts", "fdes")
         index = bisect.bisect_right(self.starts, va) - 1
         if index >= 0 and va < self.fdes[index]['end']:
             return self.fdes[index]
         return None
 
     def decode(self, start, end):
+        _require_va(start, 'start')
+        _require_va(end, 'end')
+        _require_fields(self, "data", "sections", "md")
         raw = self.read(start, end - start)
         decoded = list(self.md.disasm(raw, start))
         require(bool(decoded) and sum(i.size for i in decoded) == len(raw), 'incomplete decode')
@@ -96,6 +123,8 @@ class Image:
         return decoded
 
     def binding(self, slot):
+        _require_va(slot, 'slot')
+        _require_fields(self, "data", "by_name", "relocations", "starts", "fdes")
         row = self.relocations.get(slot)
         if row is None:
             return None

@@ -9,3 +9,15 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node
    Compiling hl_i3908_b1_bin v0.0.0 (/home/shaw/Work/hl-swarm-main/research/work-items/RE-004-i3908-spot-meta-and-px-diff/harness/bin)
     Finished `release` profile [optimized] target(s) in 10.19s
 Verified 8 complete first-party assets FDEs (2640 B, raw_equal=2441 B / 92.46%)
+
+== 2026-12-19 operand-content audit (spot index on spot_meta.rs:590:25)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-spot-meta-and-px-diff/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-spot-meta-and-px-diff $T/x86_64-unknown-linux-gnu/release/deps
+0x3c49220 305 node115-i3908-b1-assets-3c49220 ok _ZN14hl_i3908_b1_l19spot_meta8SpotMeta27token_scale_clamped_3c4922017h8bf400f32e35fdfcE 3
+0x3c49540 446 node115-i3908-b1-assets-3c49540 ok _ZN14hl_i3908_b1_l19spot_meta8SpotMeta25token_id_to_token_3c4954017h19dc2495f2b66514E 2
+0x3c4a040 331 node115-i3908-b1-assets-3c4a040 ok _ZN14hl_i3908_b1_l19spot_meta8SpotMeta25quote_token_scale_3c4a04017hb1f945844d18ea57E 5
+0x3d4e450 264 node115-i3908-b1-assets-3d4e450 ok _ZN14hl_i3908_b1_l19spot_meta8SpotMeta24base_token_class_3d4e45017hf52ef43df059e35fE 4
+windows 4 checked 4 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-spot-meta-and-px-diff/census.py --verify --rebuild
+Verified 8 complete first-party assets FDEs (2640 B, raw_equal=2441 B / 92.46%)

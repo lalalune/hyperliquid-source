@@ -1,0 +1,45 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3906-tracker-reload-candidate-2c7e9d0",
+   "label": "FileModTimeTracker<FirewallIps>::reload_if_changed (base file_mod_time_tracker.rs; value a layout stand-in); unmatched same-extent candidate, partial: 1176 B vs 1207 B, same instruction sequence except register choice and two extra spills (0x2c7e9d0)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 46655952,
+   "end": 46657159,
+   "target_body_sha256": "40c89fd7a7456dc35cdb60482b29a90a2f2e34aa81a5b8af0236131b5189cbc2",
+   "source": {
+    "path": "research/work-items/RE-001-node115-foundation-tracker-load-paths/candidate.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "0a1ad358d759991a97ab1067c4daf0de012f2fc4e793ac3152c109b8f65fbf1c",
+    "length": 1176
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO save-temps object (same extent, not byte-identical)",
+   "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-paths/README.md",
+   "comparison_mode": "extent-mismatch"
+  },
+  {
+   "id": "node115-i3906-tracker-reload-candidate-57d27d0",
+   "label": "FileModTimeTracker<FirewallIps>::reload_if_changed (base file_mod_time_tracker.rs; value a layout stand-in, second copy in another unit (reader 0x50dc3d0)); unmatched same-extent candidate, partial: 1176 B vs 1207 B, same instruction sequence except register choice and two extra spills (0x57d27d0)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 92088272,
+   "end": 92089479,
+   "target_body_sha256": "f2c432bbd9547607fa952df966df30bbbf7b5ccfe99fe4894405dbfbb4435bcd",
+   "source": {
+    "path": "research/work-items/RE-001-node115-foundation-tracker-load-paths/candidate.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "0a1ad358d759991a97ab1067c4daf0de012f2fc4e793ac3152c109b8f65fbf1c",
+    "length": 1176
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO save-temps object (same extent, not byte-identical)",
+   "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-paths/README.md",
+   "comparison_mode": "extent-mismatch"
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+$ CARGO_TARGET_DIR=T CARGO_INCREMENTAL=0 RUSTFLAGS="-Csave-temps -Cllvm-args=-import-instr-limit=400" cargo +1.95.0 build --release --offline --locked   (codegen-units = 16 in Cargo.toml)
+    Finished `release` profile [optimized] target(s) in 25.86s
+$ python3 record.py --write T
+0x298aa60 b64 464 raw-equal 437 operands {'got-other': 1, 'plt-or-data': 1, 'got-function': 1, 'function': 4} literals []
+   callees [('_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E', '0x2a31790'), ('_ZN10serde_json3ser27format_escaped_str_contents17heb1d14316', '0x25bf330'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050')]
+0x298c1c0 bloom 328 raw-equal 297 operands {'got-external': 1, 'got-other': 1, 'plt-or-data': 1, 'got-function': 1, 'function': 4} literals []
+   callees [('_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E', '0x2a31790'), ('_ZN10serde_json3ser27format_escaped_str_contents17heb1d14316', '0x25bf330'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050')]
+0x3d3fb40 bloom 328 raw-equal 300 operands {'got-external': 1, 'got-other': 1, 'plt-or-data': 1, 'got-function': 1, 'function': 4} literals []
+   callees [('_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E', '0x47358a0'), ('_ZN10serde_json3ser27format_escaped_str_contents17heb1d14316', '0x46708b0'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910')]
+0x3d40e80 b64 464 raw-equal 440 operands {'got-other': 1, 'plt-or-data': 1, 'got-function': 1, 'function': 4} literals []
+   callees [('_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E', '0x47358a0'), ('_ZN10serde_json3ser27format_escaped_str_contents17heb1d14316', '0x46708b0'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910')]
+0x4e2d620 b64 464 raw-equal 440 operands {'got-other': 1, 'plt-or-data': 1, 'got-function': 1, 'function': 4} literals []
+   callees [('_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E', '0x4ef75a0'), ('_ZN10serde_json3ser27format_escaped_str_contents17heb1d14316', '0x50a3510'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10')]
+0x4e2e5c0 bloom 328 raw-equal 300 operands {'got-external': 1, 'got-other': 1, 'plt-or-data': 1, 'got-function': 1, 'function': 4} literals []
+   callees [('_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E', '0x4ef75a0'), ('_ZN10serde_json3ser27format_escaped_str_contents17heb1d14316', '0x50a3510'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10')]
+0x4e2eb60 bloom 328 raw-equal 300 operands {'got-external': 1, 'got-other': 1, 'plt-or-data': 1, 'got-function': 1, 'function': 4} literals []
+   callees [('_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E', '0x4ef75a0'), ('_ZN10serde_json3ser27format_escaped_str_contents17heb1d14316', '0x50a3510'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10')]
+0x4e2f020 b64 464 raw-equal 440 operands {'got-other': 1, 'plt-or-data': 1, 'got-function': 1, 'function': 4} literals []
+   callees [('_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E', '0x4ef75a0'), ('_ZN10serde_json3ser27format_escaped_str_contents17heb1d14316', '0x50a3510'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10')]
+windows 8 bytes 3168 raw-equal 2954 distinct compiled bodies 2
+$ python3 record.py --check T
+0x298aa60 b64 464 candidate sizes [324, 328, 464, 814] qualifying 1
+0x298c1c0 bloom 328 candidate sizes [324, 328, 464, 814] qualifying 1
+0x3d3fb40 bloom 328 candidate sizes [324, 328, 464, 814] qualifying 1
+0x3d40e80 b64 464 candidate sizes [324, 328, 464, 814] qualifying 1
+0x4e2d620 b64 464 candidate sizes [324, 328, 464, 814] qualifying 1
+0x4e2e5c0 bloom 328 candidate sizes [324, 328, 464, 814] qualifying 1
+0x4e2eb60 bloom 328 candidate sizes [324, 328, 464, 814] qualifying 1
+0x4e2f020 b64 464 candidate sizes [324, 328, 464, 814] qualifying 1
+
+Controls: this crate rebuilt with the codegen-unit count and import limit overridden; each line is target, kind, size, candidate sizes, qualifying bodies.
+$ control: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4, -Cllvm-args=-import-instr-limit=400 (100 is LLVM's default)
+0x298aa60 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x298c1c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d3fb40 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d40e80 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2d620 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2e5c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2eb60 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2f020 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+$ control: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=6, -Cllvm-args=-import-instr-limit=400 (100 is LLVM's default)
+0x298aa60 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x298c1c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d3fb40 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d40e80 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2d620 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2e5c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2eb60 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2f020 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+$ control: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=8, -Cllvm-args=-import-instr-limit=400 (100 is LLVM's default)
+0x298aa60 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x298c1c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d3fb40 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d40e80 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2d620 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2e5c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2eb60 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2f020 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+$ control: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=12, -Cllvm-args=-import-instr-limit=400 (100 is LLVM's default)
+0x298aa60 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x298c1c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d3fb40 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d40e80 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2d620 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2e5c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2eb60 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2f020 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+$ control: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=8, -Cllvm-args=-import-instr-limit=100 (100 is LLVM's default)
+0x298aa60 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x298c1c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d3fb40 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d40e80 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2d620 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2e5c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2eb60 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2f020 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+$ control: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=8, -Cllvm-args=-import-instr-limit=600 (100 is LLVM's default)
+0x298aa60 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x298c1c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d3fb40 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d40e80 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2d620 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2e5c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2eb60 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2f020 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+$ control: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=8, -Cllvm-args=-import-instr-limit=1000 (100 is LLVM's default)
+0x298aa60 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x298c1c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d3fb40 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x3d40e80 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2d620 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0
+0x4e2e5c0 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2eb60 bloom 328 candidate sizes [173, 187, 324, 328] qualifying 1
+0x4e2f020 b64 464 candidate sizes [173, 187, 324, 328] qualifying 0

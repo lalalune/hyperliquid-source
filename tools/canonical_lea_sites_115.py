@@ -97,6 +97,18 @@ SITE_DEPTHS = {
 SCALE = 0x431BDE82D7B634DB
 
 
+
+def _pinned(name, expected):
+    # SCALE/SITE_DEPTHS/WRAPPER_VTABLE are the pinned
+    # scaled-add constant, lea-site walk depths and
+    # wrapper vtable: rebound, the scaled add, the
+    # compared-level count or the installed vptr spelled
+    # another routine; deleted, they crashed raw.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def scaled_add(v40):
     """Mirror the imul/sar sequence at 0x6025f92..0x6025fae.
 
@@ -105,6 +117,7 @@ def scaled_add(v40):
     the sign (2**63 is -2**63, 2**64 is 0). A bool/float/
     str is not an i64 spelling and is refused.
     """
+    _pinned('SCALE', 0x431BDE82D7B634DB)
     if type(v40) is not int:
         raise ValueError("v40 must be an exact integer: %r" % (v40,))
     v40 &= (1 << 64) - 1
@@ -196,6 +209,8 @@ def walk_dispatch(chain, head, site, out=None, value=None):
     called; all matching advances one more node and calls
     ITS slot 24. Returns (how, node_id, invoked) where how
     is 'mismatch' or 'terminal'."""
+    _pinned('SITE_DEPTHS', {"A": (11, 12), "B": (9, 10),
+                            "C": (11, 12), "D": (11, 12)})
     compared, _terminal = SITE_DEPTHS[site]
     if out is None:
         out = fresh_out()
@@ -300,6 +315,7 @@ def install_wrapper_vtable(obj):
     0x6029110, 0x6029230, 0x6029500, 0x6029620): lea the
     vtable header 0x64cdd78, add 0x10, store the result as
     the object's vptr."""
+    _pinned('WRAPPER_VTABLE', 0x64CDD88)
     obj["vptr"] = WRAPPER_VTABLE
     return obj
 
@@ -319,5 +335,7 @@ def entry_install(mode, obj, src_ptr, vtable):
 
 def resolver_fast_path(owner):
     """Mirror the resolver's first read (#3322): a cb8
-    other than -1 returns at once without walking."""
-    return owner["cb8"] != 0xFFFFFFFFFFFFFFFF
+    other than -1 returns at once without walking. The
+    compare at 0x5f074fe is a qword compare, so -1 and
+    0xffffffffffffffff are the same sentinel."""
+    return owner["cb8"] & 0xFFFFFFFFFFFFFFFF != 0xFFFFFFFFFFFFFFFF

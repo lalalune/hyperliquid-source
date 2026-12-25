@@ -448,13 +448,12 @@ fn pending(request: &BridgeRequestKey, vote: WithdrawalVote, signed: bool) -> Pe
     }
 }
 
-/// Crate state holding `rows`, if the crate can hold them: at most one vote per request, with
-/// signatures, and a quorum vote equal to it.
+/// Crate state holding `rows`, if the crate can hold them: one vote per request, and a quorum vote
+/// equal to it.
 fn crate_state(mut s: Bridge2State, rows: &SignatureRows) -> Option<Bridge2State> {
     for (request, row) in rows {
         let vote = match (&row.qst, row.vts.as_slice()) {
-            (q, []) => q.unwrap_or(WithdrawalVote { destination: [0x42; 20], usd: 17 }),
-            (q, [(v, sigs)]) if !sigs.is_empty() && q.is_none_or(|q| q == *v) => *v,
+            (q, [(v, _)]) if q.is_none_or(|q| q == *v) => *v,
             _ => return None,
         };
         let signatures = row.vts.first().map(|(_, sigs)| sigs.iter().copied().collect()).unwrap_or_default();
@@ -495,7 +494,7 @@ fn withdrawal_signature_rows_match_interpreted_115_bytes() {
             whole += 1;
         }
     }
-    assert_eq!(whole, 54);
+    assert_eq!(whole, 46);
     assert!(rows.iter().any(|r| r.full && !r.rows.is_empty()));
 }
 
@@ -649,8 +648,8 @@ fn validator_set_vote_map_rows_match_interpreted_115_bytes() {
         }
         let segment = encode_epochs(row, row.named);
         assert_eq!(spliced(&empty, &row.msgpack, &segment, name), row.msgpack, "{name}");
-        // Crate state: a vts row always has a value (signature or voter).
-        if row.rows.iter().all(|(_, _, values)| values.as_ref().is_none_or(|v| !v.is_empty())) {
+        // Crate state: every epoch has its vts row.
+        if row.rows.iter().all(|(_, _, values)| values.is_some()) {
             let mut state = base;
             for (epoch, decided, values) in &row.rows {
                 let values = values.clone().unwrap_or_default();
@@ -671,7 +670,7 @@ fn validator_set_vote_map_rows_match_interpreted_115_bytes() {
             whole += 1;
         }
     }
-    assert_eq!(whole, 106);
+    assert_eq!(whole, 86);
 }
 
 #[test]

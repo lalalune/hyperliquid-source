@@ -148,6 +148,56 @@ class ExactTypeControls(unittest.TestCase):
                     fn(*args)
 
 
+class FrameBindRenderExactTypeControls(unittest.TestCase):
+    def test_relocations_frame_bind_render_exact(self):
+        from unittest import mock
+        class FdesList(list):
+            pass
+        class ResultDict(dict):
+            pass
+        data = bytes(64)
+        with mock.patch.object(packet, 'sections', lambda data: []):
+            self.assertEqual(packet.relocations(data), [])
+        self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.relocations, (bytearray(data),)),
+                         (packet.frame, (FdesList([{'start': 0, 'end': 16}]), 5)),
+                         (packet.frame, ([ResultDict(start=0, end=16)], 5)),
+                         (packet.frame, ([{'start': True, 'end': 16}], 5)),
+                         (packet.frame, ([{'start': 0, 'end': 16}], 5.0)),
+                         (packet.bind, (bytearray(data), [])),
+                         (packet.bind, (data, FdesList())),
+                         (packet.render, (ResultDict(a=1),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
+
+class RenderExactEvidenceTest(unittest.TestCase):
+    def test_nested_fabricated_and_cyclic_evidence_refuses(self):
+        # No exactness check ran: a non-dict top level, nested floats,
+        # tuples, bytes and non-text keys were emitted as evidence,
+        # and cyclic exact containers reached json.dumps. Exact
+        # acyclic evidence (including a shared sub-record) renders
+        # the same.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        for bad in ([1], {'a': float('nan')}, {'a': (1,)}, {'a': b'x'}, {1: 'a'},
+                    {'a': [{'b': float('inf')}]}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                packet.render(bad)
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+
 class AbciStepObserverWindowSurrogateRenderTest(unittest.TestCase):
     def test_render_refuses_surrogate_text(self):
         # Exact str keys/values were accepted without a UTF-8

@@ -3,6 +3,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x14a1bd0	0x14a1e14	580	A	registered	alt-state-type-14a1bd0	component:foundation	lead	type-unsettled
 0x14aaab0	0x14ac26c	6076	A	registered	alt-state-type-14aaab0	component:foundation	lead	type-unsettled
 0x14aeeb0	0x14b0464	5556	A	registered	alt-state-type-14aeeb0	component:foundation	lead	type-unsettled
+0x14c4020	0x14c4567	1351	A	registered	node115-agy-runtime-b1-14c4020		unknown	none
+0x14c4570	0x14c4741	465	A	registered	node115-agy-runtime-b1-14c4570		unknown	none
 0x14ffda0	0x14ffeb8	280	A	registered	node115-p01-indexed-artifact-14ffda0	component:foundation	lead	callers-first-party
 0x14ffec0	0x14fffd0	272	A	registered	node115-p01-indexed-artifact-14ffec0	component:foundation	lead	callers-first-party
 0x14fffd0	0x15000da	266	A	registered	node115-p01-indexed-artifact-14fffd0	component:foundation	lead	callers-first-party
@@ -21,12 +23,19 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x1577810	0x1577a1e	526	A	registered	alt-state-type-1577810	component:foundation	lead	type-unsettled
 0x1577af0	0x1577d1f	559	A	registered	alt-state-type-1577af0	component:foundation	lead	type-unsettled
 0x1577d20	0x157835c	1596	A	registered	alt-state-type-1577d20	component:foundation	lead	type-unsettled
+0x1578650	0x1578db6	1894	A	registered	node115-node115-artifact-map-readers-1578650	crate:hashbrown	lead	library-location
+0x1578dc0	0x157931b	1371	A	registered	node115-node115-artifact-map-readers-1578dc0	crate:hashbrown	lead	library-location
+0x15794e0	0x1579f08	2600	A	registered	node115-node115-artifact-map-readers-15794e0	crate:hashbrown	lead	library-location
 0x1579f10	0x157a69f	1935	A	registered	node115-artifact-map-1579f10	crate:hashbrown	lead	library-location
+0x157a6a0	0x157af2e	2190	A	registered	node115-node115-artifact-map-readers-157a6a0	crate:hashbrown	lead	library-location
 0x157af30	0x157bf1a	4074	A	registered	node115-artifact-map-157af30	crate:hashbrown	lead	library-location
+0x157bf20	0x157cbb4	3220	A	registered	node115-node115-artifact-map-readers-157bf20	crate:hashbrown	lead	library-location
 0x1585010	0x1585029	25	A	registered	node115-fp-w4-1585010	component:foundation	lead	type-unsettled
 0x1597e80	0x1598af4	3188	A	registered	alt-state-type-1597e80	component:foundation	lead	type-unsettled
 0x15a0290	0x15a02a9	25	A	registered	node115-fp-w3-exp-084-struct-nodeartifact-15a0290	component:foundation	lead	type-unsettled
+0x15a12e0	0x15a2021	3393	A	registered	node115-binary-download-15a12e0	component:node-runtime	lead	inventory
 0x15a2030	0x15a2092	98	A	registered	node115-fp-node-runtime-w14-15a2030	component:node-runtime	lead	registered-claim
+0x15a20a0	0x15a37fe	5982	A	registered	node115-release-records-15a20a0	sysroot:std	lead	library-location
 0x15a3800	0x15a3970	368	A	registered	node115-fp-foundation-curl-wait-15a3800	component:node-runtime	lead	registered-claim
 0x15a3970	0x15a39d2	98	A	registered	node115-fp-foundation-curl-wait-15a3970	component:node-runtime	lead	registered-claim
 0x15a39e0	0x15a3a42	98	A	registered	node115-dcopy-15a39e0	component:node-runtime	lead	registered-claim
@@ -38,8 +47,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x15b8af0	0x15b8b09	25	A	registered	node115-fp-w4-15b8af0	component:foundation	lead	type-unsettled
 0x15b8b10	0x15b8b29	25	A	registered	node115-fp-w4-15b8b10	component:foundation	lead	type-unsettled
 0x15b8b30	0x15b8b49	25	A	registered	node115-fp-w3-exp-086-struct-nodemetadata-15b8b30	component:node-runtime	proved	own-type
+0x15b8b50	0x15b8cc3	371	A	registered	node115-p01-file-keccak-15b8b50	component:foundation	lead	inventory
 0x1702c60	0x170338b	1835	A	registered	serde-family-b-1702c60	component:node-runtime	lead	registered-claim
-0x17ba660	0x17ba80b	427	C	private-callee;call	1b6c300	component:node-runtime	lead	callers-first-party
 0x1811b60	0x1811cab	331	A	registered	node115-fp-elf-rmp-struct-reader-1811b60	component:orderbook	lead	type-unsettled
 0x1834fa0	0x18350ee	334	A	registered	node115-ipoverrides-1834fa0	crate:serde_core	lead	library-location
 0x18376b0	0x183772c	124	A	registered	node115-fp-wst-w1-node-runtime-18376b0	component:exchange	lead	type-unsettled
@@ -51,53 +60,41 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x1a63db0	0x1a6559d	6125	A	registered	node115-fp-elf-rmp-struct-reader-1a63db0	component:exchange	lead	type-unsettled
 0x1b6c300	0x1b6d790	5264	A	registered	node115-alt-decode5-1b6c300	component:node-runtime	proved	own-type
 0x1b936f0	0x1b94966	4726	A	registered	node115-fp-elf-rmp-struct-reader-1b936f0	component:orderbook	lead	type-unsettled
-0x1d77ef0	0x1d7803f	335	C	private-callee;call	2ae41e0 2cde430	component:node-runtime	lead	callers-first-party
+0x1bb2790	0x1bb3c33	5283	A	registered	node115-ipoverrides-reader-p02-1bb2790	crate:rmp_serde	lead	library-location
 0x1e4a6d0	0x1e4ae3a	1898	A	registered	node115-fp-elf-json-struct-reader-1e4a6d0	component:orderbook	lead	type-unsettled
 0x1e73a40	0x1e7475f	3359	A	registered	node115-fp-elf-json-struct-reader-1e73a40	component:exchange	lead	type-unsettled
 0x1ea7390	0x1ea7ac6	1846	A	registered	node115-fp-elf-json-struct-reader-1ea7390	component:orderbook	lead	type-unsettled
 0x1f12800	0x1f12da3	1443	A	registered	node115-fp-elf-json-struct-reader-1f12800	component:exchange	lead	type-unsettled
 0x1f20570	0x1f2102d	2749	A	registered	node115-dcopy-1f20570	crate:serde_json	lead	library-location
 0x1f2feb0	0x1f30727	2167	A	registered	node115-fp-elf-json-struct-reader-1f2feb0	component:node-runtime	proved	own-type
-0x2244970	0x2245101	1937	library	only-node-runtime-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
 0x22e0410	0x22e0513	259	A	registered	node115-constants-p01-node-stream-role-visit-bytes-22e0410	component:node-runtime	lead	registered-claim
 0x22e0520	0x22e058d	109	A	registered	node115-fp-w3-enum-node-stream-role-rmp-22e0520	component:node-runtime	lead	registered-claim
-0x2308ae0	0x2308d3b	603	C	private-callee;call	2abc950 2ac85c0 2ca08c0 2cab510	component:node-runtime	lead	callers-first-party
 0x230bbb0	0x230bbec	60	A	registered	node115-xcopy-230bbb0	component:node-runtime	lead	registered-claim
 0x232baa0	0x232bc0d	365	A	registered	node115-re005-encode-to-vec-232baa0	component:node-runtime	lead	registered-claim
 0x232d8b0	0x232d9db	299	A	registered	node115-fp-gossip-evm-size-232d8b0	component:node-runtime	lead	registered-claim
-0x2350790	0x2350b97	1031	C	private-callee;call	2aeaef0 2cb6500	component:node-runtime	lead	callers-first-party
-0x235ccf0	0x235cf81	657	C	private-callee;call	2a0db40 2a0e110	component:node-runtime	lead	callers-first-party
-0x2360050	0x2360181	305	C	private-callee;call	2ad7140 2cc1120	component:node-runtime	lead	callers-first-party
+0x241ea90	0x241ebb8	296	A	registered	node115-fp-w5-l1-shared-241ea90	component:l1-shared	lead	registered-claim
 0x2420240	0x2420259	25	A	registered	node115-fp-dbg-w1-node-runtime-2420240	component:node-runtime	proved	own-type
 0x2420320	0x2420339	25	A	registered	node115-fp-dbg-w1-node-runtime-2420320	component:orderbook	lead	type-unsettled
 0x2420590	0x24205a9	25	A	registered	node115-fp-dbg-w1-node-runtime-2420590	component:orderbook	lead	type-unsettled
 0x2437740	0x2437869	297	A	registered	node115-xcopy-2437740	component:node-runtime	lead	registered-claim
-0x2479560	0x247967f	287	C	private-callee;call	2a9c230 2c891a0	component:node-runtime	lead	callers-first-party
-0x24a5d60	0x24a5e7d	285	C	private-callee;call	2aeaef0 2cb6500	component:node-runtime	lead	callers-first-party
-0x24ab580	0x24ab600	128	C	private-callee;call	2502f40	component:node-runtime	lead	callers-first-party
-0x2502780	0x2502b4c	972	C	private-callee;call	2af0660 2af45f0 2cbbbe0 2cc1120	component:node-runtime	lead	callers-first-party
-0x2502b50	0x2502f3a	1002	C	private-callee;call	2af0660 2cbbbe0	component:node-runtime	lead	callers-first-party
-0x2502f40	0x25033fb	1211	C	private-callee;call	2aeaef0 2cb6500	component:node-runtime	lead	callers-first-party
+0x2453910	0x2453a35	293	A	registered	node115-fp-w5-l1-shared-2453910	component:l1-shared	lead	registered-claim
+0x2502780	0x2502b4c	972	A	registered	node115-nr-dec24-w18-2502780	component:node-runtime	lead	callers-first-party
+0x2502b50	0x2502f3a	1002	A	registered	node115-nr-dec24-w18-2502b50	component:node-runtime	lead	callers-first-party
+0x2502f40	0x25033fb	1211	A	registered	node115-nr-dec24-w18-2502f40	component:node-runtime	lead	callers-first-party
 0x25034f0	0x2503a33	1347	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
-0x2503a40	0x250400e	1486	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
-0x2504010	0x250458a	1402	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
-0x2504590	0x2504aee	1374	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
-0x2504af0	0x2505032	1346	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; component:info-api	component:info-api	lead	inventory
-0x2505040	0x25055c1	1409	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
-0x25055d0	0x2505b68	1432	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
+0x2503a40	0x250400e	1486	A	registered	node115-nr-dec24-w19-2503a40	sysroot:alloc	lead	library-location
+0x2504010	0x250458a	1402	A	registered	node115-nr-dec24-w19-2504010	sysroot:alloc	lead	library-location
+0x2504590	0x2504aee	1374	A	registered	node115-nr-dec24-w19-2504590	sysroot:alloc	lead	library-location
+0x2504af0	0x2505032	1346	A	registered	node115-nr-dec24-w19-2504af0	component:info-api	lead	inventory
+0x2505040	0x25055c1	1409	A	registered	node115-nr-dec24-w19-2505040	sysroot:alloc	lead	library-location
+0x25055d0	0x2505b68	1432	A	registered	node115-nr-dec24-w19-25055d0	sysroot:alloc	lead	library-location
 0x25d3e50	0x25d3f19	201	A	registered	node115-fp-gossip-evm-directory-25d3e50	component:node-runtime	lead	registered-claim
 0x25eb3b0	0x25eb3ed	61	A	registered	node115-fp-gossip-evm-display-25eb3b0	component:node-runtime	lead	registered-claim
-0x25ed7f0	0x25edba3	947	C	private-callee;call	2d4e9c0	component:node-runtime	lead	callers-first-party
-0x25f0250	0x25f05f4	932	C	private-callee;call	2d4d540	component:node-runtime	lead	callers-first-party
-0x25f6ee0	0x25f7347	1127	C	private-callee;call	2d4d0b0	component:node-runtime	lead	callers-first-party
 0x25f9d30	0x25f9e59	297	A	registered	node115-xcopy-25f9d30	component:node-runtime	lead	registered-claim
 0x26a9c30	0x26a9c68	56	A	registered	node115-i3911-response-decode-26a9c30	component:transport	lead	registered-claim
-0x27400b0	0x27401db	299	library	only-node-runtime-callers;call	form_urlencoded,url	component:node-runtime	lead	callers-first-party
-0x2754e50	0x2755004	436	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
+0x2754e50	0x2755004	436	A	registered	node115-nr-dec24-w9-2754e50	sysroot:alloc	lead	library-location
 0x2773f70	0x2773f89	25	A	registered	node115-fp-w4-2773f70	component:node-runtime	lead	type-unsettled
-0x2774590	0x2774670	224	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:std	sysroot:std	lead	library-location
 0x2775db0	0x2775ff8	584	A	registered	node115-xcopy-2775db0	component:node-runtime	lead	registered-claim
-0x277fc00	0x277fd29	297	A	registered	node115-xcopy-277fc00	component:node-runtime	lead	registered-claim
 0x2787e80	0x2787fce	334	A	registered	node115-fp-gossip-evm-message-2787e80	component:node-runtime	lead	registered-claim
 0x292c8b0	0x292c8c9	25	A	registered	node115-fp-dbg-w1-node-runtime-292c8b0	component:node-runtime	lead	type-unsettled
 0x292da70	0x292da89	25	A	registered	node115-fp-w3-exp-159-struct-validatorl1streamtracker-292da70	component:exchange	lead	type-unsettled
@@ -107,10 +104,11 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x29e2cf0	0x29e2d89	153	A	registered	node115-dcopy-29e2cf0	component:node-runtime	lead	registered-claim
 0x29e3dc0	0x29e3e59	153	A	registered	node115-dcopy-29e3dc0	component:node-runtime	lead	registered-claim
 0x29f4ca0	0x29f4ccc	44	A	registered	node115-xcopy-29f4ca0	component:foundation	proved	copy
-0x2a0db40	0x2a0e10d	1485	C	private-callee;call	2ae27c0	component:node-runtime	lead	callers-first-party
-0x2a0e110	0x2a0e680	1392	C	private-callee;call	2ad7140 2cad9b0	component:node-runtime	lead	callers-first-party
 0x2a45950	0x2a4677c	3628	B	own-location		component:node-runtime	proved	own-location
+0x2a51460	0x2a51d06	2214	A	registered	node115-agy-runtime-batch2-2a51460	component:foundation	lead	callers-first-party
+0x2a5c2e0	0x2a5c7e0	1280	A	registered	node115-profiled-lock-2a5c2e0	sysroot:std	lead	library-location
 0x2a5c7e0	0x2a5cc44	1124	A	registered	node115-dcopy-2a5c7e0	component:node-runtime	lead	registered-claim
+0x2a5cc50	0x2a5d0f0	1184	A	registered	node115-profiled-lock-2a5cc50	sysroot:std	lead	library-location
 0x2a5d6a0	0x2a5dc22	1410	A	registered	node115-dcopy-2a5d6a0	component:node-runtime	lead	registered-claim
 0x2a64130	0x2a64bd7	2727	A	registered	node115-fp-listen-bind-2a64130	component:node-runtime	lead	registered-claim
 0x2a90e10	0x2a90ef3	227	A	registered	node115-xcopy-2a90e10	component:node-runtime	lead	registered-claim
@@ -122,54 +120,47 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2a94660	0x2a94672	18	A	registered	node115-dcopy-2a94660	component:node-runtime	lead	registered-claim
 0x2a949b0	0x2a94a39	137	A	registered	node115-dcopy-2a949b0	component:node-runtime	lead	registered-claim
 0x2a94d30	0x2a94e02	210	A	registered	node115-nr-w12-2a94d30	component:node-runtime	lead	registered-claim
-0x2a95040	0x2a95113	211	C	private-callee;call	2ad7140	component:node-runtime	lead	callers-first-party
+0x2a95040	0x2a95113	211	A	registered	node115-fp-enum-stream-drop-2a95040	component:node-runtime	lead	callers-first-party
 0x2a95480	0x2a9551e	158	A	registered	node115-dcopy-2a95480	component:node-runtime	lead	callers-first-party
 0x2a962a0	0x2a965af	783	C	private-callee;call	2ac6e40 2ad7140		unknown	none
 0x2a96c30	0x2a96cf1	193	A	registered	node115-nr-w12-2a96c30	component:node-runtime	lead	registered-claim
+0x2a973a0	0x2a97731	913	A	registered	node115-p01-probe-2a973a0		unknown	none
 0x2a97cd0	0x2a97d73	163	A	registered	node115-nr-w12-2a97cd0	component:node-runtime	lead	registered-claim
+0x2a97d80	0x2a98035	693	A	registered	node115-p04-drop-2a97d80		unknown	none
 0x2a991a0	0x2a9921c	124	A	registered	node115-nr-w10-2a991a0	component:node-runtime	lead	registered-claim
 0x2a99580	0x2a99679	249	A	registered	node115-nr-w10-2a99580	component:node-runtime	lead	registered-claim
 0x2a9ae10	0x2a9b4be	1710	C	private-callee;call	2ae1690	component:node-runtime	lead	callers-first-party
 0x2a9c230	0x2a9c2fe	206	A	registered	node115-nr-w12-2a9c230	component:node-runtime	lead	registered-claim
 0x2a9c440	0x2a9c4d9	153	A	registered	node115-nr-w10-2a9c440	component:node-runtime	lead	registered-claim
 0x2a9e050	0x2a9e0e9	153	A	registered	node115-nr-w10-2a9e050	component:node-runtime	lead	registered-claim
-0x2a9e9b0	0x2a9ec57	679	C	private-callee;call	2af0660	component:node-runtime	lead	callers-first-party
 0x2a9f350	0x2a9f497	327	A	registered	node115-nr-w11-2a9f350	component:node-runtime	lead	registered-claim
-0x2a9fee0	0x2a9ff5a	122	C	private-callee;call	2accee0 2ad0db0	component:node-runtime	lead	callers-first-party
-0x2a9ff60	0x2aa0ce8	3464	C	private-callee;call	2a9ae10 2adce40 2ae41e0	component:node-runtime	lead	callers-first-party
-0x2aa2510	0x2aa2685	373	C	private-callee;call	2aeaef0	component:node-runtime	lead	callers-first-party
+0x2a9fee0	0x2a9ff5a	122	A	registered	node115-small-body-2a9fee0	component:node-runtime	lead	callers-first-party
+0x2aa2510	0x2aa2685	373	A	registered	node115-p04-drop-2aa2510	component:node-runtime	lead	callers-first-party
 0x2aa2d70	0x2aa2e38	200	A	registered	node115-nr-w9-2aa2d70	component:node-runtime	lead	registered-claim
 0x2aa3380	0x2aa3429	169	A	registered	node115-fp-i3927-w8-drop-tag0-box-2aa3380	component:node-runtime	lead	registered-claim
 0x2aa3e30	0x2aa3f82	338	A	registered	node115-p01-probe-2aa3e30		unknown	none
 0x2aa3f90	0x2aa400c	124	A	registered	node115-nr-w9-2aa3f90	component:node-runtime	lead	registered-claim
 0x2aa4010	0x2aa40d7	199	A	registered	node115-nr-w12-2aa4010	component:node-runtime	lead	registered-claim
 0x2aa4640	0x2aa470b	203	A	registered	node115-nr-w9-2aa4640	component:node-runtime	lead	registered-claim
-0x2aa5320	0x2aa54f7	471	C	private-callee;call	2abde10 2aeaef0	component:node-runtime	lead	callers-first-party
 0x2aa56f0	0x2aa57ab	187	A	registered	node115-nr-w12-2aa56f0	component:node-runtime	lead	registered-claim
-0x2aa5eb0	0x2aa6009	345	C	private-callee;call	2af0660	component:node-runtime	lead	callers-first-party
-0x2aa6250	0x2aa6405	437	C	private-callee;call	2ad5980 2ad6560	component:node-runtime	lead	callers-first-party
-0x2aa6610	0x2aa6975	869	C	private-callee;call	2ac24f0 2ae6d70 2af0660	component:node-runtime	lead	callers-first-party
-0x2aa6a40	0x2aa6ad9	153	C	private-callee;call	2ad7140	component:node-runtime	lead	callers-first-party
+0x2aa5eb0	0x2aa6009	345	A	registered	node115-p04-drop-2aa5eb0	component:node-runtime	lead	callers-first-party
 0x2aa7210	0x2aa728c	124	A	registered	node115-nr-w9-2aa7210	component:node-runtime	lead	registered-claim
 0x2aa7c10	0x2aa7cb9	169	A	registered	node115-fp-i3927-w8-drop-tag0-box-2aa7c10	component:node-runtime	lead	registered-claim
 0x2aa8300	0x2aa83c1	193	A	registered	node115-p01-glue-2aa8300	component:node-runtime	lead	registered-claim
 0x2aa8d90	0x2aa8e39	169	A	registered	node115-fp-i3927-w8-drop-tag0-box-2aa8d90	component:node-runtime	lead	registered-claim
 0x2aa9d60	0x2aa9ddc	124	A	registered	node115-nr-w9-2aa9d60	component:node-runtime	lead	registered-claim
-0x2aa9de0	0x2aa9fdc	508	C	private-callee;call	2aab8c0 2aeaef0		unknown	none
 0x2aaa360	0x2aaa40e	174	A	registered	node115-fp-node-error-release-2aaa360	component:node-runtime	lead	registered-claim
 0x2aaa4f0	0x2aaa5aa	186	A	registered	node115-xcopy-2aaa4f0	component:node-runtime	lead	callers-first-party
 0x2aaaac0	0x2aaab3c	124	A	registered	node115-nr-w9-2aaaac0	component:node-runtime	lead	registered-claim
-0x2aab8c0	0x2aab980	192	C	private-callee;call	2ac4e20 2aeaef0		unknown	none
 0x2aac030	0x2aac0c2	146	A	registered	node115-xcopy-2aac030	component:node-runtime	lead	callers-first-party
 0x2aac1b0	0x2aac259	169	A	registered	node115-fp-i3927-w8-drop-tag0-box-2aac1b0	component:node-runtime	lead	registered-claim
-0x2aac810	0x2aac871	97	C	private-callee;call	2accee0	component:node-runtime	lead	callers-first-party
+0x2aac810	0x2aac871	97	A	registered	node115-i3927-cancel-2aac810	component:node-runtime	lead	callers-first-party
 0x2aac9d0	0x2aaca31	97	A	registered	node115-nested-timeout-2aac9d0	component:node-runtime	lead	callers-first-party
-0x2aacbb0	0x2aacbe4	52	C	private-callee;call	2b41b70	component:node-runtime	lead	callers-first-party
 0x2aacbf0	0x2aacc34	68	A	registered	node115-nested-timeout-2aacbf0	component:node-runtime	lead	callers-first-party
-0x2aace10	0x2aace71	97	C	private-callee;call	2accee0 2ad0db0	component:node-runtime	lead	callers-first-party
-0x2aace80	0x2aacee1	97	C	private-callee;call	2ad0db0	component:node-runtime	lead	callers-first-party
+0x2aace10	0x2aace71	97	A	registered	node115-i3927-cancel-2aace10	component:node-runtime	lead	callers-first-party
+0x2aace80	0x2aacee1	97	A	registered	node115-i3927-cancel-2aace80	component:node-runtime	lead	callers-first-party
 0x2aad520	0x2aad5c9	169	A	registered	node115-fp-i3927-w8-drop-tag0-box-2aad520	component:node-runtime	lead	registered-claim
-0x2aadf50	0x2aadfb0	96	C	private-callee;call	2ae27c0	component:node-runtime	lead	callers-first-party
+0x2aadf50	0x2aadfb0	96	A	registered	node115-evm-kvs-spawn-future-drop-2aadf50	component:node-runtime	lead	callers-first-party
 0x2aaea40	0x2aaecd6	662	A	registered	node115-nr-w11-2aaea40	component:node-runtime	lead	registered-claim
 0x2aaf230	0x2aaf616	998	A	registered	node115-nr-w11-2aaf230	component:node-runtime	lead	registered-claim
 0x2aaf620	0x2aaf6f5	213	A	registered	node115-fp-node-error-release-2aaf620	component:node-runtime	lead	registered-claim
@@ -185,46 +176,38 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2ab7a90	0x2ab7b4b	187	A	registered	node115-nr-w12-2ab7a90	component:node-runtime	lead	registered-claim
 0x2ab89f0	0x2ab8a99	169	A	registered	node115-fp-i3927-w8-drop-tag0-box-2ab89f0	component:node-runtime	lead	registered-claim
 0x2abaac0	0x2abab1d	93	A	registered	node115-fp-i3927-w4-drop-inner-pair-2abaac0	component:node-runtime	lead	registered-claim
-0x2abc040	0x2abc0a5	101	C	private-callee;call	2ae7fd0	component:node-runtime	lead	callers-first-party
+0x2abb930	0x2abba92	354	A	registered	node115-fp-l1map-set-struct-drop-2abb930		unknown	none
 0x2abc950	0x2abca1e	206	A	registered	node115-fp-i3927-w8-drop-enum-vec248-2abc950	component:node-runtime	lead	registered-claim
 0x2abca20	0x2abcb18	248	A	registered	node115-nr-w12-2abca20	component:node-runtime	lead	registered-claim
 0x2abcba0	0x2abcc92	242	A	registered	node115-nr-w9-2abcba0	component:node-runtime	lead	registered-claim
 0x2abd220	0x2abd29b	123	A	registered	node115-fp-i3927-w7-drop-opt-vec-elem232-2abd220	component:node-runtime	lead	registered-claim
-0x2abd370	0x2abd5f5	645	C	private-callee;call	2abdf30 2aeaef0	component:node-runtime	lead	callers-first-party
 0x2abd600	0x2abd63e	62	A	registered	node115-p01-glue-2abd600	component:node-runtime	lead	registered-claim
-0x2abde10	0x2abdf2d	285	C	private-callee;call	2a9ae10 2ae41e0	component:node-runtime	lead	callers-first-party
-0x2abdf30	0x2abe426	1270	C	private-callee;call	2abd600 2abde10 2aeaef0	component:node-runtime	lead	callers-first-party
 0x2abe9e0	0x2abeb00	288	A	registered	node115-nr-w9-2abe9e0	component:node-runtime	lead	registered-claim
 0x2abf700	0x2abf7ce	206	A	registered	node115-fp-i3927-w8-drop-enum-vec200-2abf700	component:node-runtime	lead	registered-claim
 0x2abf8d0	0x2abf945	117	A	registered	node115-fp-i3927-w7-drop-opt-vec-elem88-2abf8d0	component:node-runtime	lead	registered-claim
 0x2abf9f0	0x2abfa1c	44	A	registered	node115-fp-i3927-w7-drop-pad-niche-vec48-2abf9f0	component:node-runtime	lead	registered-claim
 0x2abfa20	0x2abfbd6	438	A	registered	node115-p01-probe-2abfa20		unknown	none
-0x2abfeb0	0x2ac0027	375	C	private-callee;call	2abfa20 2ae27c0		unknown	none
-0x2ac0140	0x2ac01f5	181	C	private-callee;call	2aa5320 2ac24f0 2ae6d70 2aeaef0	component:node-runtime	lead	callers-first-party
-0x2ac08b0	0x2ac0912	98	C	private-callee;call	2aeaef0	component:node-runtime	lead	callers-first-party
-0x2ac24f0	0x2ac25e5	245	C	private-callee;call	2a9ae10 2ae41e0	component:node-runtime	lead	callers-first-party
-0x2ac25f0	0x2ac26ba	202	C	private-callee;call	2a9ae10 2ae41e0	component:node-runtime	lead	callers-first-party
+0x2abfc90	0x2abfd17	135	A	registered	node115-xcopy-2abfc90	sysroot:core	proved	copy
+0x2abfeb0	0x2ac0027	375	A	registered	node115-p04-drop-2abfeb0		unknown	none
+0x2ac25f0	0x2ac26ba	202	A	registered	node115-nr-coroutine-drop-202-2ac25f0	component:node-runtime	lead	callers-first-party
 0x2ac3130	0x2ac322f	255	A	registered	node115-nr-w12-2ac3130	component:node-runtime	lead	registered-claim
 0x2ac3830	0x2ac38d7	167	A	registered	node115-nr-w12-2ac3830	component:node-runtime	lead	registered-claim
-0x2ac4d80	0x2ac4e11	145	C	private-callee;call	2ad7140	component:node-runtime	lead	callers-first-party
-0x2ac4e20	0x2ac4fe7	455	C	private-callee;call	2abdf30 2aeaef0	component:node-runtime	lead	callers-first-party
+0x2ac4d80	0x2ac4e11	145	A	registered	node115-p04-drop-2ac4d80	component:node-runtime	lead	callers-first-party
+0x2ac4e20	0x2ac4fe7	455	A	registered	node115-p04-drop-2ac4e20	component:node-runtime	lead	callers-first-party
 0x2ac6550	0x2ac65e9	153	A	registered	node115-nr-w10-2ac6550	component:node-runtime	lead	registered-claim
-0x2ac67f0	0x2ac6c12	1058	C	private-callee;call	2abd370 2ac08b0 2aeaef0 2af0660		unknown	none
+0x2ac67f0	0x2ac6c12	1058	A	registered	node115-p01-probe-2ac67f0		unknown	none
 0x2ac6d10	0x2ac6e39	297	A	registered	node115-p01-probe-2ac6d10		unknown	none
 0x2ac6e40	0x2ac6f58	280	A	registered	node115-p01-probe-2ac6e40		unknown	none
 0x2ac7100	0x2ac7488	904	A	registered	node115-dcopy-2ac7100	component:node-runtime	lead	callers-first-party
 0x2ac7770	0x2ac7842	210	A	registered	node115-nr-w12-2ac7770	component:node-runtime	lead	registered-claim
 0x2ac8130	0x2ac8514	996	A	registered	node115-xcopy-2ac8130	component:node-runtime	lead	callers-first-party
 0x2ac85c0	0x2ac86b9	249	A	registered	node115-nr-w10-2ac85c0	component:node-runtime	lead	registered-claim
-0x2ac88f0	0x2ac8913	35	C	private-callee;call	2a64130	component:node-runtime	lead	callers-first-party
 0x2ac8ac0	0x2ac8b31	113	A	registered	node115-p01-probe-2ac8ac0	component:node-runtime	lead	callers-first-party
 0x2ac8bc0	0x2ac8d21	353	A	registered	node115-nr-w12-2ac8bc0	component:node-runtime	lead	registered-claim
-0x2ac9490	0x2ac95ad	285	C	private-callee;call	2afae20	component:node-runtime	lead	callers-first-party
 0x2ac95b0	0x2ac9618	104	A	registered	node115-nested-timeout-2ac95b0	component:node-runtime	lead	callers-first-party
 0x2ac9620	0x2ac96eb	203	A	registered	node115-xcopy-2ac9620	component:node-runtime	lead	registered-claim
 0x2ac9c40	0x2ac9ca9	105	A	registered	node115-fp-runtime-result-2ac9c40	component:node-runtime	proved	own-location
 0x2ac9cb0	0x2ac9d18	104	A	registered	node115-fp-runtime-result-2ac9cb0	component:node-runtime	proved	own-location
-0x2acbe70	0x2acc1bd	845	C	private-callee;call	2ae7fd0 2cb37d0	component:node-runtime	lead	callers-first-party
 0x2acc860	0x2accb8b	811	A	registered	node115-gossip-priority-write-2acc860	crate:serde_json	lead	library-location
 0x2accb90	0x2accedc	844	A	registered	node115-gossip-priority-write-2accb90	component:storage	lead	callers-first-party
 0x2accee0	0x2ad0db0	16080	B	own-location		component:node-runtime	proved	own-location
@@ -235,12 +218,12 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2ad6560	0x2ad713e	3038	B	own-location		component:node-runtime	proved	own-location
 0x2ad7140	0x2adce3a	23802	B	own-location-majority	foundation:4 node-runtime:12 transport:1	component:node-runtime	lead	inlined-location
 0x2adce40	0x2ae00f8	12984	B	own-location-majority	exchange:1 node-runtime:5 transport:3	component:node-runtime	lead	inlined-location
-0x2ae0100	0x2ae0917	2071	B	own-location-upward	foundation:3 node-runtime:1	component:node-runtime	lead	inlined-location
+0x2ae0100	0x2ae0917	2071	A	registered	node115-fp-transport-exchange-2ae0100	component:node-runtime	lead	inlined-location
 0x2ae0920	0x2ae135b	2619	B	own-location		component:node-runtime	proved	own-location
-0x2ae1360	0x2ae1681	801	B	own-location		component:node-runtime	proved	own-location
+0x2ae1360	0x2ae1681	801	A	registered	node115-unit-sweep-2ae1360	component:node-runtime	proved	own-location
 0x2ae1690	0x2ae27b2	4386	B	own-location		component:node-runtime	proved	own-location
 0x2ae27c0	0x2ae3cbf	5375	B	own-location		component:node-runtime	proved	own-location
-0x2ae3cc0	0x2ae41df	1311	B	own-location		component:node-runtime	proved	own-location
+0x2ae3cc0	0x2ae41df	1311	A	registered	node115-unit-sweep-2ae3cc0	component:node-runtime	proved	own-location
 0x2ae41e0	0x2ae6d66	11142	B	own-location-majority	abci:2 node-runtime:8	component:node-runtime	lead	inlined-location
 0x2ae6d70	0x2ae7fc4	4692	B	own-location		component:node-runtime	proved	own-location
 0x2ae7fd0	0x2aeaef0	12064	B	own-location		component:node-runtime	proved	own-location
@@ -248,24 +231,11 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2af0660	0x2af45e1	16257	B	own-location-majority	consensus:6 foundation:1 node-runtime:12	component:node-runtime	lead	inlined-location
 0x2af45f0	0x2af652a	7994	B	own-location-majority	foundation:1 node-runtime:6	component:node-runtime	lead	inlined-location
 0x2af6530	0x2af6579	73	A	registered	node115-fp-gossip-startup-error-2af6530	component:node-runtime	proved	own-location
-0x2afae20	0x2afbc22	3586	B	own-location-upward	node-runtime:1 transport:1	component:node-runtime	lead	inventory
-0x2b115e0	0x2b11b80	1440	library	only-node-runtime-callers;call	hyper-fork	crate:hyper	lead	library-location
-0x2b14010	0x2b141d0	448	C	private-callee;call	2cb37d0	component:node-runtime	lead	callers-first-party
-0x2b141d0	0x2b1437a	426	C	private-callee;call	2cb37d0	component:node-runtime	lead	callers-first-party
-0x2b14380	0x2b1451b	411	C	private-callee;call	2cad9b0	component:node-runtime	lead	callers-first-party
-0x2b14520	0x2b14696	374	C	private-callee;call	2cc1120	component:node-runtime	lead	callers-first-party
-0x2b146a0	0x2b14816	374	C	private-callee;call	2cb1eb0	component:node-runtime	lead	callers-first-party
-0x2b14820	0x2b149c7	423	C	private-callee;call	2cad9b0	component:node-runtime	lead	callers-first-party
-0x2b149d0	0x2b14ce7	791	library	only-node-runtime-callers;call	tokio	crate:tokio	lead	library-location
+0x2afae20	0x2afbc22	3586	A	registered	node115-node-port-accept-2afae20	component:node-runtime	lead	inventory
 0x2b1df60	0x2b1f5f2	5778	B	own-location-upward	node-runtime:1 transport:1	crate:tokio	lead	symbol-order
 0x2b20040	0x2b21056	4118	B	own-location		component:node-runtime	proved	own-location
-0x2b3aba0	0x2b3ae7c	732	C	private-callee;call	2b41b70	component:node-runtime	lead	callers-first-party
-0x2b3ccc0	0x2b3cf95	725	C	private-callee;call	2ae27c0	component:node-runtime	lead	callers-first-party
 0x2b41b70	0x2b43283	5907	B	own-location-majority	foundation:4 node-runtime:6	component:node-runtime	proved	own-location
 0x2b67e50	0x2b69279	5161	B	own-location-upward	node-runtime:1 transport:2	component:transport	lead	inlined-location
-0x2b69280	0x2b698eb	1643	library	only-node-runtime-callers;call	hyper-fork	crate:hyper	lead	library-location
-0x2b69d20	0x2b6ae9f	4479	B	own-location-upward	node-runtime:1 transport:5	component:transport	lead	inlined-location
-0x2b7b640	0x2b7b79c	348	C	private-callee;call	2cde430	component:node-runtime	lead	callers-first-party
 0x2b905a0	0x2b91042	2722	A	registered	node115-fp-listen-bind-2b905a0	component:node-runtime	lead	registered-claim
 0x2bacad0	0x2bacc12	322	A	registered	node115-dcopy-2bacad0	sysroot:alloc	lead	library-location
 0x2c7c740	0x2c7c7dc	156	A	registered	node115-fp-w4-2c7c740	component:node-runtime	lead	registered-claim
@@ -274,19 +244,19 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2c7d390	0x2c7d3a9	25	A	registered	node115-fp-dbg-w1-node-runtime-2c7d390	component:node-runtime	proved	own-type
 0x2c7d4d0	0x2c7d4e9	25	A	registered	node115-fp-dbg-w1-node-runtime-2c7d4d0	component:exchange	lead	type-unsettled
 0x2c7d530	0x2c7d549	25	A	registered	node115-fp-dbg-w1-node-runtime-2c7d530	component:node-runtime	proved	own-type
-0x2c7e9d0	0x2c7ee87	1207	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; component:foundation	component:foundation	lead	inventory
-0x2c7ee90	0x2c7f0f5	613	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; component:foundation	component:foundation	lead	inventory
-0x2c7f100	0x2c7f353	595	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; component:foundation	component:foundation	lead	inventory
+0x2c7ee90	0x2c7f0f5	613	A	registered	node115-nr-dec24-w11-2c7ee90	component:foundation	lead	inventory
 0x2c82540	0x2c825d9	153	A	registered	node115-nr-w9-2c82540	component:node-runtime	lead	registered-claim
 0x2c82b50	0x2c82c1b	203	A	registered	node115-nr-w9-2c82b50	component:node-runtime	lead	registered-claim
 0x2c82e30	0x2c82f29	249	A	registered	node115-fp-i3927-w8-drop-opt-pair176-200-2c82e30	component:node-runtime	lead	registered-claim
 0x2c82f30	0x2c83069	313	A	registered	node115-nr-w11-2c82f30	component:node-runtime	lead	registered-claim
 0x2c83070	0x2c8312c	188	A	registered	node115-fp-node-runtime-w13-2c83070	component:node-runtime	lead	registered-claim
 0x2c83130	0x2c831bf	143	A	registered	node115-fp-i3927-w4-drop-result-inner-2c83130	component:node-runtime	lead	registered-claim
-0x2c83b40	0x2c84184	1604	C	private-callee;call	2cbbbe0	component:node-runtime	lead	callers-first-party
+0x2c83740	0x2c83886	326	A	registered	node115-nr-gossip-connect-future-drop-2c83740		unknown	none
+0x2c83b40	0x2c84184	1604	A	registered	node115-p04-drop-2c83b40	component:node-runtime	lead	callers-first-party
 0x2c84be0	0x2c84ca1	193	A	registered	node115-nr-w12-2c84be0	component:node-runtime	lead	registered-claim
 0x2c84ed0	0x2c853f8	1320	C	private-callee;call	2c83b40	component:node-runtime	lead	callers-first-party
 0x2c85af0	0x2c85d38	584	A	registered	node115-nr-w11-2c85af0	component:node-runtime	lead	registered-claim
+0x2c86020	0x2c862d5	693	A	registered	node115-p04-drop-2c86020		unknown	none
 0x2c864a0	0x2c869a2	1282	A	registered	node115-nr-w12-2c864a0	component:node-runtime	lead	registered-claim
 0x2c870b0	0x2c8712c	124	A	registered	node115-nr-w9-2c870b0	component:node-runtime	lead	registered-claim
 0x2c87260	0x2c87359	249	A	registered	node115-nr-w9-2c87260	component:node-runtime	lead	registered-claim
@@ -296,28 +266,23 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2c892d0	0x2c89369	153	A	registered	node115-nr-w9-2c892d0	component:node-runtime	lead	registered-claim
 0x2c89e20	0x2c8a322	1282	A	registered	node115-nr-w12-2c89e20	component:node-runtime	lead	registered-claim
 0x2c8b100	0x2c8b199	153	A	registered	node115-nr-w9-2c8b100	component:node-runtime	lead	registered-claim
-0x2c8b790	0x2c8ba37	679	C	private-callee;call	2cbbbe0	component:node-runtime	lead	callers-first-party
 0x2c8c360	0x2c8c4a7	327	A	registered	node115-nr-w11-2c8c360	component:node-runtime	lead	registered-claim
 0x2c8cee0	0x2c8cfae	206	A	registered	node115-nr-w12-2c8cee0	component:node-runtime	lead	registered-claim
 0x2c8cfb0	0x2c8d161	433	A	registered	node115-nr-w12-2c8cfb0	component:node-runtime	lead	registered-claim
 0x2c8d1c0	0x2c8d28a	202	A	registered	node115-nr-w9-2c8d1c0	component:node-runtime	lead	registered-claim
-0x2c8e280	0x2c8e3f5	373	C	private-callee;call	2cb6500	component:node-runtime	lead	callers-first-party
+0x2c8e280	0x2c8e3f5	373	A	registered	node115-p04-drop-2c8e280	component:node-runtime	lead	callers-first-party
 0x2c8ec80	0x2c8ed48	200	A	registered	node115-nr-w9-2c8ec80	component:node-runtime	lead	registered-claim
 0x2c8f290	0x2c8f3e2	338	A	registered	node115-p01-probe-2c8f290		unknown	none
 0x2c8f3f0	0x2c8f46c	124	A	registered	node115-nr-w9-2c8f3f0	component:node-runtime	lead	registered-claim
 0x2c8f470	0x2c8f537	199	A	registered	node115-nr-w12-2c8f470	component:node-runtime	lead	registered-claim
 0x2c8f970	0x2c8fa3b	203	A	registered	node115-nr-w9-2c8f970	component:node-runtime	lead	registered-claim
-0x2c901a0	0x2c90377	471	C	private-callee;call	2ca1b80 2cb6500	component:node-runtime	lead	callers-first-party
-0x2c90c60	0x2c90db9	345	C	private-callee;call	2cbbbe0	component:node-runtime	lead	callers-first-party
-0x2c90dc0	0x2c91125	869	C	private-callee;call	2ca6090 2cb2570 2cbbbe0	component:node-runtime	lead	callers-first-party
+0x2c90c60	0x2c90db9	345	A	registered	node115-p04-drop-2c90c60	component:node-runtime	lead	callers-first-party
 0x2c91250	0x2c91347	247	A	registered	node115-fp-i3927-w4-drop-result-okc-2c91250	component:node-runtime	lead	registered-claim
 0x2c91520	0x2c91622	258	A	registered	node115-nr-w12-2c91520	component:node-runtime	lead	registered-claim
 0x2c91630	0x2c916f1	193	A	registered	node115-p01-glue-2c91630	component:node-runtime	lead	registered-claim
-0x2c92630	0x2c9282c	508	C	private-callee;call	2c939d0 2cb6500		unknown	none
 0x2c92ae0	0x2c92ca1	449	A	registered	node115-nr-w12-2c92ae0	component:node-runtime	lead	registered-claim
 0x2c92cb0	0x2c92d6a	186	A	registered	node115-xcopy-2c92cb0	component:node-runtime	lead	callers-first-party
 0x2c93740	0x2c938e1	417	A	registered	node115-nr-w10-2c93740	component:node-runtime	lead	registered-claim
-0x2c939d0	0x2c93a90	192	C	private-callee;call	2ca8240 2cb6500	component:node-runtime	lead	callers-first-party
 0x2c94070	0x2c94102	146	A	registered	node115-xcopy-2c94070	component:node-runtime	lead	callers-first-party
 0x2c94450	0x2c944b1	97	A	registered	node115-nested-timeout-2c94450	component:node-runtime	lead	callers-first-party
 0x2c944c0	0x2c94504	68	A	registered	node115-nested-timeout-2c944c0	component:node-runtime	lead	callers-first-party
@@ -334,47 +299,38 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2c9b1b0	0x2c9b234	132	A	registered	node115-fp-i3927-w6-drop-box376-or-arc-2c9b1b0	component:node-runtime	lead	registered-claim
 0x2c9bdf0	0x2c9beab	187	A	registered	node115-nr-w12-2c9bdf0	component:node-runtime	lead	registered-claim
 0x2c9cbb0	0x2c9cbf0	64	A	registered	node115-fp-i3927-w5-drop-two-vec72-2c9cbb0	component:node-runtime	lead	registered-claim
-0x2c9dac0	0x2c9db88	200	C	private-callee;call	2c864a0 2c89e20	component:node-runtime	lead	callers-first-party
 0x2c9dc80	0x2c9dcdd	93	A	registered	node115-fp-i3927-w4-drop-inner-pair-2c9dc80	component:node-runtime	lead	registered-claim
 0x2c9e1e0	0x2c9e4c1	737	A	registered	node115-nr-w11-2c9e1e0	component:node-runtime	lead	registered-claim
-0x2c9e880	0x2c9ebdd	861	library	only-node-runtime-callers;call	hashbrown-0.15.2	crate:hashbrown	lead	library-location
+0x2c9f120	0x2c9f282	354	A	registered	node115-fp-l1map-set-struct-drop-2c9f120		unknown	none
 0x2c9f7f0	0x2c9fb61	881	A	registered	node115-nr-w11-2c9f7f0	component:node-runtime	lead	registered-claim
-0x2c9fc60	0x2c9fcc5	101	C	private-callee;call	2cb37d0	component:node-runtime	lead	callers-first-party
 0x2ca08c0	0x2ca098e	206	A	registered	node115-fp-i3927-w8-drop-enum-vec248-2ca08c0	component:node-runtime	lead	registered-claim
 0x2ca0990	0x2ca0a88	248	A	registered	node115-nr-w12-2ca0990	component:node-runtime	lead	registered-claim
 0x2ca0c10	0x2ca0d02	242	A	registered	node115-nr-w9-2ca0c10	component:node-runtime	lead	registered-claim
 0x2ca1190	0x2ca120b	123	A	registered	node115-fp-i3927-w7-drop-opt-vec-elem232-2ca1190	component:node-runtime	lead	registered-claim
-0x2ca1210	0x2ca1495	645	C	private-callee;call	2ca1ca0 2cb6500	component:node-runtime	lead	callers-first-party
 0x2ca14a0	0x2ca14de	62	A	registered	node115-p01-glue-2ca14a0	component:node-runtime	lead	registered-claim
 0x2ca1b80	0x2ca1c98	280	A	registered	node115-p01-probe-2ca1b80	component:node-runtime	lead	callers-first-party
-0x2ca1ca0	0x2ca2196	1270	C	private-callee;call	2ca14a0 2ca1b80 2cb6500	component:node-runtime	lead	callers-first-party
 0x2ca2550	0x2ca2670	288	A	registered	node115-nr-w9-2ca2550	component:node-runtime	lead	registered-claim
 0x2ca34e0	0x2ca35ae	206	A	registered	node115-fp-i3927-w8-drop-enum-vec200-2ca34e0	component:node-runtime	lead	registered-claim
 0x2ca36b0	0x2ca3725	117	A	registered	node115-fp-i3927-w7-drop-opt-vec-elem88-2ca36b0	component:node-runtime	lead	registered-claim
-0x2ca3cd0	0x2ca3d85	181	C	private-callee;call	2c901a0 2ca6090 2cb2570 2cb6500	component:node-runtime	lead	callers-first-party
-0x2ca4540	0x2ca45a2	98	C	private-callee;call	2cb6500	component:node-runtime	lead	callers-first-party
-0x2ca6090	0x2ca6185	245	C	private-callee;call	2cde430	component:node-runtime	lead	callers-first-party
-0x2ca6190	0x2ca625a	202	C	private-callee;call	2cde430	component:node-runtime	lead	callers-first-party
+0x2ca3ab0	0x2ca3b37	135	A	registered	node115-xcopy-2ca3ab0	sysroot:core	proved	copy
+0x2ca6190	0x2ca625a	202	A	registered	node115-nr-coroutine-drop-202-2ca6190	component:node-runtime	lead	callers-first-party
 0x2ca69b0	0x2ca6aaf	255	A	registered	node115-nr-w12-2ca69b0	component:node-runtime	lead	registered-claim
-0x2ca8240	0x2ca8407	455	C	private-callee;call	2ca1ca0 2cb6500	component:node-runtime	lead	callers-first-party
+0x2ca8240	0x2ca8407	455	A	registered	node115-p04-drop-2ca8240	component:node-runtime	lead	callers-first-party
 0x2ca8dc0	0x2ca8e59	153	A	registered	node115-nr-w10-2ca8dc0	component:node-runtime	lead	registered-claim
-0x2ca8ff0	0x2ca9412	1058	C	private-callee;call	2ca1210 2ca4540 2cb6500 2cbbbe0	component:node-runtime	lead	callers-first-party
+0x2ca8ff0	0x2ca9412	1058	A	registered	node115-p01-probe-2ca8ff0	component:node-runtime	lead	callers-first-party
 0x2ca9d90	0x2ca9eb9	297	A	registered	node115-p01-probe-2ca9d90		unknown	none
-0x2ca9ec0	0x2ca9f32	114	C	private-callee;call	2cc1120	component:node-runtime	lead	callers-first-party
 0x2caa0b0	0x2caa438	904	A	registered	node115-dcopy-2caa0b0	component:node-runtime	lead	callers-first-party
 0x2cab080	0x2cab464	996	A	registered	node115-xcopy-2cab080	component:node-runtime	lead	callers-first-party
 0x2cab510	0x2cab609	249	A	registered	node115-nr-w10-2cab510	component:node-runtime	lead	registered-claim
-0x2cab610	0x2cab633	35	C	private-callee;call	2b905a0	component:node-runtime	lead	callers-first-party
 0x2cab890	0x2cab901	113	A	registered	node115-p01-probe-2cab890	component:node-runtime	lead	callers-first-party
 0x2cab910	0x2caba71	353	A	registered	node115-nr-w12-2cab910	component:node-runtime	lead	registered-claim
 0x2cabf00	0x2cabfb9	185	A	registered	node115-nr-w11-2cabf00	component:node-runtime	lead	registered-claim
-0x2cac260	0x2cac37d	285	C	private-callee;call	2cc02d0	component:node-runtime	lead	callers-first-party
 0x2cac380	0x2cac3e8	104	A	registered	node115-nested-timeout-2cac380	component:node-runtime	lead	callers-first-party
 0x2cac980	0x2cac9e9	105	A	registered	node115-fp-runtime-result-2cac980	component:node-runtime	proved	own-location
 0x2cac9f0	0x2caca58	104	A	registered	node115-fp-runtime-result-2cac9f0	component:node-runtime	proved	own-location
 0x2cad810	0x2cad9a8	408	A	registered	node115-fp-node-runtime-w13-2cad810	component:node-runtime	lead	registered-claim
 0x2cad9b0	0x2cb1dff	17487	B	own-location-majority	foundation:4 node-runtime:7 transport:6	component:node-runtime	lead	inlined-location
-0x2cb1eb0	0x2cb2563	1715	B	own-location-upward	foundation:3 node-runtime:1	component:node-runtime	lead	inlined-location
+0x2cb1eb0	0x2cb2563	1715	A	registered	node115-fp-transport-exchange-2cb1eb0	component:node-runtime	lead	inlined-location
 0x2cb2570	0x2cb37c4	4692	B	own-location		component:node-runtime	proved	own-location
 0x2cb37d0	0x2cb64f1	11553	B	own-location		component:node-runtime	proved	own-location
 0x2cb6500	0x2cbbbdf	22239	B	own-location-majority	foundation:4 info-api:7 node-runtime:17	component:node-runtime	lead	inlined-location
@@ -387,31 +343,25 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2cd7660	0x2cd7829	457	A	registered	node115-fp-gossip-evm-decode-pair-2cd7660	component:node-runtime	lead	registered-claim
 0x2cd7fb0	0x2cd80ee	318	A	registered	node115-fp-gossip-evm-pair-2cd7fb0	component:node-runtime	lead	registered-claim
 0x2cde430	0x2ce0dd1	10657	B	own-location-majority	abci:2 node-runtime:8	component:node-runtime	lead	inlined-location
-0x2cf9e80	0x2cf9fcc	332	C	private-callee;call	2aeaef0 2cb6500	component:node-runtime	lead	callers-first-party
-0x2d275d0	0x2d27712	322	C	private-callee;call	2b1df60	component:exchange	lead	inventory
-0x2d3dd50	0x2d3df0d	445	C	private-callee;call	2ae7fd0 2cb37d0	component:action-wire	lead	inventory
 0x2d4a160	0x2d4a179	25	A	registered	node115-fp-w4-2d4a160	component:node-runtime	lead	registered-claim
 0x2d4d0b0	0x2d4d2b9	521	A	registered	node115-dcopy-2d4d0b0	component:node-runtime	lead	registered-claim
 0x2d4d540	0x2d4d749	521	A	registered	node115-dcopy-2d4d540	component:node-runtime	lead	registered-claim
 0x2d4e9c0	0x2d4ebc9	521	A	registered	node115-dcopy-2d4e9c0	component:node-runtime	lead	registered-claim
-0x2dd6b50	0x2dd6bcf	127	C	private-callee;call	2cf9e80	component:node-runtime	lead	callers-first-party
+0x2dd8990	0x2dd8a19	137	A	registered	node115-dcopy-2dd8990	component:consensus	lead	registered-claim
 0x2ddc850	0x2ddc8e9	153	A	registered	node115-dcopy-2ddc850	component:node-runtime	lead	registered-claim
 0x2dde4b0	0x2dde539	137	A	registered	node115-dcopy-2dde4b0	component:node-runtime	lead	registered-claim
+0x2dde540	0x2dde5c9	137	A	registered	node115-dcopy-2dde540	component:consensus	lead	registered-claim
 0x2ddea30	0x2ddeac9	153	A	registered	node115-dcopy-2ddea30	component:node-runtime	lead	registered-claim
 0x2ddfbb0	0x2ddfcf7	327	A	registered	node115-xcopy-2ddfbb0	component:node-runtime	lead	registered-claim
 0x2df6a20	0x2df6af5	213	A	registered	node115-fp-node-error-release-2df6a20	component:node-runtime	lead	registered-claim
-0x2df7710	0x2df7957	583	A	registered	node115-dcopy-2df7710	component:node-runtime	lead	registered-claim
 0x2df90b0	0x2df91d9	297	A	registered	node115-xcopy-2df90b0	component:node-runtime	lead	registered-claim
-0x2e04380	0x2e043f4	116	C	private-callee;call	2d275d0	component:exchange	lead	callers-first-party
-0x2e06ac0	0x2e06e32	882	C	private-callee;call	2accee0 2ad0db0	component:node-runtime	lead	inventory
-0x2e06e40	0x2e071b2	882	C	private-callee;call	2af0660 2cbbbe0	component:node-runtime	lead	inventory
+0x2e06ac0	0x2e06e32	882	A	registered	node115-agy-runtime-batch3-2e06ac0	component:node-runtime	lead	inventory
+0x2e06e40	0x2e071b2	882	A	registered	node115-agy-runtime-batch3-2e06e40	component:node-runtime	lead	inventory
 0x2e071c0	0x2e075e8	1064	A	registered	node115-fp-channel-forwarder-2e071c0	component:node-runtime	proved	registered-component
 0x2e075f0	0x2e079f6	1030	A	registered	node115-fp-channel-forwarder-2e075f0	component:node-runtime	proved	registered-component
 0x2e464f0	0x2e466a7	439	A	registered	node115-fp-w7-transport-2e464f0	component:transport	lead	registered-claim
-0x2e4b110	0x2e4b27c	364	library	only-node-runtime-callers;call	tokio	crate:tokio	lead	library-location
 0x2e8eff0	0x2e8f01f	47	A	registered	node115-dcopy-2e8eff0	component:node-runtime	lead	registered-claim
 0x2ee7a10	0x2ee7b39	297	A	registered	node115-xcopy-2ee7a10	component:node-runtime	lead	registered-claim
-0x2f3e680	0x2f3e82b	427	C	private-callee;call	3101700	component:node-runtime	lead	callers-first-party
 0x2f96c30	0x2f96d7b	331	A	registered	node115-fp-elf-rmp-struct-reader-2f96c30	component:orderbook	lead	type-unsettled
 0x2fbd640	0x2fbd6bc	124	A	registered	node115-fp-wst-w1-node-runtime-2fbd640	component:exchange	lead	type-unsettled
 0x2fbf3e0	0x2fbf562	386	A	registered	node115-fp-elf-rmp-struct-reader-2fbf3e0	component:node-runtime	proved	own-type
@@ -426,20 +376,23 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3bd36e0	0x3bd37ea	266	A	registered	node115-fp-serde-3bd36e0	component:node-runtime	lead	registered-claim
 0x3bd37f0	0x3bd385d	109	A	registered	node115-fp-w3-enum-node-stream-role-rmp-3bd37f0	component:node-runtime	lead	registered-claim
 0x3bef4a0	0x3bef64a	426	A	registered	node115-i3923-node-runtime-prdp-json-3bef4a0	crate:serde_json	lead	library-location
+0x3bef8c0	0x3befd48	1160	A	registered	node115-node115-json-record-writers-3bef8c0	crate:serde_json	lead	library-location
 0x3c4cff0	0x3c4d009	25	A	registered	node115-fp-dbg-w1-node-runtime-3c4cff0	component:node-runtime	proved	own-type
 0x3c4d1d0	0x3c4d1e9	25	A	registered	node115-fp-dbg-w1-node-runtime-3c4d1d0	component:exchange	lead	type-unsettled
 0x3c4d390	0x3c4d3a9	25	A	registered	node115-fp-dbg-w1-node-runtime-3c4d390	component:exchange	lead	type-unsettled
 0x3c4d410	0x3c4d429	25	A	registered	node115-fp-dbg-w1-node-runtime-3c4d410	component:node-runtime	proved	own-type
 0x3c4d470	0x3c4d489	25	A	registered	node115-fp-dbg-w1-node-runtime-3c4d470	component:exchange	lead	type-unsettled
 0x3c4d7f0	0x3c4d809	25	A	registered	node115-fp-w3-exp-159-struct-validatorl1streamtracker-3c4d7f0	component:exchange	lead	type-unsettled
+0x3ced0f0	0x3ced2f5	517	A	registered	node115-agy-runtime-b1-3ced0f0	component:node-runtime	lead	inventory
 0x3d6dc40	0x3d6e05c	1052	C	private-callee;call	2adce40 2b41b70 2cc1120	component:node-runtime	lead	callers-first-party
 0x3d8fc80	0x3d8fda9	297	A	registered	node115-xcopy-3d8fc80	component:node-runtime	lead	registered-claim
-0x3dcded0	0x3dce0f2	546	C	private-callee;call	451d490	component:node-runtime	lead	callers-first-party
+0x3fbb720	0x3fbb901	481	A	registered	node115-harness-rematch-06-3fbb720	crate:rmp_serde	lead	callers-dependency
 0x4073c50	0x40743dd	1933	A	registered	node115-fp-elf-json-struct-reader-4073c50	component:orderbook	lead	type-unsettled
 0x40b14f0	0x40b1dbe	2254	A	registered	node115-fp-elf-json-struct-reader-40b14f0	component:node-runtime	proved	own-type
 0x40fb430	0x40fc18c	3420	A	registered	node115-fp-elf-json-struct-reader-40fb430	component:exchange	lead	type-unsettled
 0x4101270	0x4101a38	1992	A	registered	node115-fp-elf-json-struct-reader-4101270	component:orderbook	lead	type-unsettled
 0x411ac80	0x411b261	1505	A	registered	node115-fp-elf-json-struct-reader-411ac80	component:exchange	lead	type-unsettled
+0x421a740	0x421a8aa	362	A	registered	node115-small-body-421a740	component:node-runtime	lead	inventory
 0x42297f0	0x4229809	25	A	registered	node115-fp-w4-42297f0	component:node-runtime	lead	type-unsettled
 0x4229850	0x4229869	25	A	registered	node115-fp-dbg-w1-node-runtime-4229850	component:node-runtime	proved	own-type
 0x44dc7b0	0x44dc7c9	25	A	registered	node115-fp-dbg-w1-node-runtime-44dc7b0	component:orderbook	lead	type-unsettled
@@ -447,7 +400,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x44e99a0	0x44e99da	58	A	registered	node115-fp-runtime-low-sampler-key-44e99a0	component:node-runtime	lead	registered-claim
 0x451d490	0x451d639	425	A	registered	node115-i3917-bridge-selection-set-451d490	component:node-runtime	lead	registered-claim
 0x46de3b0	0x46de3c9	25	A	registered	node115-fp-dbg-w1-node-runtime-46de3b0	component:node-runtime	lead	type-unsettled
-0x4793900	0x4793aab	427	C	private-callee;call	4b6a360	component:node-runtime	lead	callers-first-party
 0x47e9440	0x47e958b	331	A	registered	node115-fp-elf-rmp-struct-reader-47e9440	component:orderbook	lead	type-unsettled
 0x4803f00	0x4804398	1176	A	registered	alt-state-type-4803f00	component:node-runtime	proved	own-type
 0x480d3a0	0x480d4ee	334	A	registered	node115-ipoverrides-480d3a0	crate:serde_core	lead	library-location
@@ -456,37 +408,35 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x48117a0	0x4811c33	1171	A	registered	node115-fp-elf-rmp-struct-reader-48117a0	component:exchange	lead	type-unsettled
 0x4811c40	0x4811d1f	223	A	registered	node115-xcopy-4811c40	component:foundation	lead	inventory
 0x481ba30	0x481bd00	720	A	registered	alt-state-type-481ba30	component:foundation	lead	type-unsettled
-0x4847fc0	0x4848351	913	C	own-type-serde;call	VisorTimeLock expected-string slot 0x649a178, type in src/node-runtime/src/time_lock/monitor.rs	component:node-runtime	proved	own-type
+0x4847fc0	0x4848351	913	A	registered	node115-nr-dec24-w7-4847fc0	component:node-runtime	proved	own-type
 0x4848bb0	0x4848d9b	491	A	registered	node115-fp-elf-rmp-struct-reader-4848bb0	component:foundation	lead	inventory
 0x48775b0	0x48775f0	64	A	registered	node115-upper-twin-48775b0	component:node-runtime	lead	registered-claim
 0x4877b40	0x4877b6d	45	A	registered	node115-upper-twin-4877b40	component:node-runtime	lead	registered-claim
 0x4879030	0x487905b	43	A	registered	node115-upper-twin-4879030	component:node-runtime	lead	registered-claim
 0x4879060	0x487908b	43	A	registered	node115-upper-twin-4879060	component:node-runtime	lead	registered-claim
-0x487e620	0x487e64c	44	A	registered	node115-xcopy-487e620	component:node-runtime	lead	registered-claim
 0x48c7510	0x48c9853	9027	A	registered	alt-state-type-48c7510	component:foundation	lead	type-unsettled
 0x4941f00	0x4943899	6553	A	registered	elf-rmp-message-readers-4941f00	component:node-runtime	proved	own-type
+0x49eea80	0x49eff23	5283	A	registered	node115-ipoverrides-reader-p02-49eea80	component:foundation	lead	inventory
 0x4a37250	0x4a38f29	7385	A	registered	node115-fp-elf-rmp-struct-reader-4a37250	component:node-runtime	proved	own-type
 0x4adf150	0x4ae093d	6125	A	registered	node115-fp-elf-rmp-struct-reader-4adf150	component:exchange	lead	type-unsettled
 0x4b6a360	0x4b6b7f0	5264	A	registered	node115-alt-decode5-4b6a360	component:node-runtime	proved	own-type
 0x4bb81b0	0x4bb9426	4726	A	registered	node115-fp-elf-rmp-struct-reader-4bb81b0	component:orderbook	lead	type-unsettled
 0x4bd8210	0x4bd9576	4966	A	registered	node115-fp-elf-rmp-struct-reader-4bd8210	component:orderbook	lead	type-unsettled
 0x4c23100	0x4c233c3	707	A	registered	node115-fp-elf-rmp-struct-reader-4c23100	component:foundation	lead	inventory
-0x4d38e70	0x4d38fce	350	C	private-callee;call	4d56d10	component:node-runtime	lead	callers-first-party
-0x4d56d10	0x4d571fe	1262	B	own-location		component:node-runtime	proved	own-location
-0x4d6d450	0x4d6d5b2	354	C	private-callee;call	4d6d890	component:node-runtime	lead	inventory
-0x4d6d890	0x4d6dbcc	828	C	private-callee;call	4e09ab0	component:node-runtime	lead	callers-first-party
+0x4d56d10	0x4d571fe	1262	A	registered	node115-nr-dec24-w10-4d56d10	component:node-runtime	proved	own-location
+0x4d6d170	0x4d6d450	736	A	registered	node115-i3906-line-serializer-4d6d170	crate:serde_core	lead	callers-dependency
+0x4d6d450	0x4d6d5b2	354	A	registered	node115-nr-dec24-w6-4d6d450	component:node-runtime	lead	inventory
+0x4d6d740	0x4d6d886	326	A	registered	node115-i3906-line-serializer-4d6d740	component:consensus	lead	inventory
+0x4d6d890	0x4d6dbcc	828	A	registered	node115-nr-dec24-w6-4d6d890	component:node-runtime	lead	callers-first-party
 0x4d98f80	0x4d99158	472	A	registered	node115-fp-node-checkpoint-4d98f80	component:node-runtime	proved	registered-component
-0x4d9a8d0	0x4d9aa18	328	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:core	sysroot:core	lead	library-location
 0x4d9c190	0x4d9c1a9	25	A	registered	node115-fp-w3-exp-159-struct-validatorl1streamtracker-4d9c190	component:exchange	lead	type-unsettled
 0x4d9c550	0x4d9c569	25	A	registered	node115-fp-w4-4d9c550	component:node-runtime	lead	registered-claim
 0x4d9c5d0	0x4d9c5e9	25	A	registered	node115-fp-w4-4d9c5d0	component:node-runtime	proved	own-type
 0x4d9c900	0x4d9c919	25	A	registered	node115-fp-w4-4d9c900	component:node-runtime	lead	type-unsettled
 0x4dbfe90	0x4dbffb6	294	A	registered	node115-dcopy-4dbfe90	component:node-runtime	lead	callers-first-party
-0x4ddc860	0x4ddcae0	640	C	private-callee;call	5a63100 5a6e1e0	component:foundation	lead	inventory
 0x4de7200	0x4de74af	687	A	registered	node115-xcopy-4de7200	component:node-runtime	lead	registered-claim
 0x4de91f0	0x4de949f	687	A	registered	node115-xcopy-4de91f0	component:node-runtime	lead	registered-claim
 0x4dec290	0x4dec3d7	327	A	registered	node115-xcopy-4dec290	component:node-runtime	lead	registered-claim
-0x4df68c0	0x4df69d6	278	C	private-callee;call	4ddc860	component:foundation	lead	callers-first-party
 0x4df9730	0x4df975b	43	A	registered	node115-upper-twin-4df9730	component:node-runtime	lead	registered-claim
 0x4df9760	0x4df978b	43	A	registered	node115-upper-twin-4df9760	component:node-runtime	lead	registered-claim
 0x4e00690	0x4e00853	451	A	registered	node115-fp-node-runtime-w13-4e00690	component:node-runtime	lead	registered-claim
@@ -500,17 +450,19 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4e24f80	0x4e252fe	894	A	registered	alt-state-type-4e24f80	component:foundation	lead	type-unsettled
 0x4e258d0	0x4e25b00	560	A	registered	alt-state-type-4e258d0	component:node-runtime	proved	own-type
 0x4e25b00	0x4e2628f	1935	A	registered	node115-artifact-map-4e25b00	crate:hashbrown	lead	library-location
+0x4e26290	0x4e26cb8	2600	A	registered	node115-node115-artifact-map-readers-4e26290	crate:hashbrown	lead	library-location
+0x4e26cc0	0x4e27555	2197	A	registered	node115-node115-artifact-map-readers-4e26cc0	crate:hashbrown	lead	library-location
+0x4e27560	0x4e284b4	3924	A	registered	node115-node115-artifact-map-readers-4e27560	crate:hashbrown	lead	library-location
+0x4e28680	0x4e28bdb	1371	A	registered	node115-node115-artifact-map-readers-4e28680	crate:hashbrown	lead	library-location
+0x4e28be0	0x4e296a2	2754	A	registered	node115-node115-artifact-map-readers-4e28be0	crate:hashbrown	lead	library-location
+0x4e296b0	0x4e29e16	1894	A	registered	node115-node115-artifact-map-readers-4e296b0	crate:hashbrown	lead	library-location
 0x4e36fb0	0x4e37089	217	A	registered	node115-thread-rng-shuffle-4e36fb0	sysroot:std	lead	library-location
-0x4e3db10	0x4e3dd9d	653	C	private-callee;call	5a60a50	component:foundation	lead	inventory
 0x4e3f760	0x4e3f969	521	A	registered	node115-dcopy-4e3f760	component:node-runtime	lead	registered-claim
+0x4e40010	0x4e40219	521	A	registered	node115-dcopy-4e40010	component:transport	lead	registered-claim
 0x4e4cbb0	0x4e4d69b	2795	B	own-location		component:node-runtime	proved	own-location
-0x4e4d950	0x4e4daee	414	C	private-callee;call	4e50550	component:node-runtime	lead	callers-first-party
 0x4e4fb10	0x4e4fb3c	44	A	registered	node115-upper-twin-4e4fb10	component:foundation	proved	copy
-0x4e50550	0x4e506a2	338	C	private-callee;call	4ec71b0	component:node-runtime	lead	callers-first-party
-0x4e506b0	0x4e50791	225	C	private-callee;call	4e4d950	component:node-runtime	lead	callers-first-party
 0x4e52310	0x4e5233c	44	A	registered	node115-upper-twin-4e52310	component:foundation	proved	copy
 0x4ec71b0	0x4ec79f7	2119	B	own-location-majority	foundation:1 node-runtime:3	component:node-runtime	proved	own-location
-0x4f0d6b0	0x4f0d8cf	543	library	only-node-runtime-callers;call	rayon-core	component:abci	lead	inventory
 0x4f0d8f0	0x4f0da18	296	A	registered	node115-fp-w8-node-runtime-4f0d8f0	component:node-runtime	lead	registered-claim
 0x4f0db20	0x4f0dbfd	221	A	registered	node115-fp-w8-node-runtime-4f0db20	component:node-runtime	lead	registered-claim
 0x4f2fb00	0x4f2fb2c	44	A	registered	node115-upper-twin-4f2fb00	component:foundation	proved	copy
@@ -522,6 +474,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4f35f00	0x4f35f2c	44	A	registered	node115-upper-twin-4f35f00	component:foundation	proved	copy
 0x4fabf60	0x4fac30f	943	C	private-callee;call	5a628d0	component:node-runtime	lead	callers-first-party
 0x4fac310	0x4fac467	343	A	registered	node115-fp-child-peers-4fac310	component:node-runtime	lead	registered-claim
+0x4fac470	0x4fac699	553	A	registered	node115-nr-verify24-4fac470		unknown	none
 0x4fac6a0	0x4fac70c	108	A	registered	node115-fp-node-runtime-w13-4fac6a0	component:node-runtime	lead	registered-claim
 0x4fac710	0x4fac7db	203	A	registered	node115-fp-node-runtime-w13-4fac710	component:node-runtime	lead	registered-claim
 0x4fac7e0	0x4fac94a	362	A	registered	node115-fp-node-runtime-w13-4fac7e0	component:node-runtime	lead	registered-claim
@@ -529,19 +482,34 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4faca70	0x4facd09	665	A	registered	node115-fp-i3927-node-home-node-gate-4faca70	component:node-runtime	proved	registered-component
 0x4facd10	0x4fad2fe	1518	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; component:node-runtime	component:node-runtime	lead	inventory
 0x4fb52e0	0x4fb5435	341	A	registered	node115-fp-node-runtime-w13-4fb52e0	component:node-runtime	lead	registered-claim
+0x4fba210	0x4fba2ee	222	A	registered	node115-nr-reenc25-4fba210	component:foundation	lead	inventory
 0x4fbac40	0x4fbad85	325	A	registered	node115-fp-gossip-client-snapshot-4fbac40	component:node-runtime	lead	registered-claim
 0x4fbb630	0x4fbba00	976	A	registered	node115-fp-i3927-delay-schedule-4fbb630	component:node-runtime	proved	own-location
 0x4fc0160	0x4fc08ab	1867	A	registered	node115-fp-i3927-live-greeting-4fc0160	component:foundation	lead	inventory
+0x4fc08b0	0x4fc1156	2214	A	registered	node115-agy-runtime-batch2-4fc08b0	component:foundation	lead	callers-first-party
+0x4fc1160	0x4fc165c	1276	A	registered	node115-profiled-read-4fc1160	sysroot:std	lead	library-location
 0x4fc2330	0x4fc2961	1585	A	registered	node115-fp-i3927-live-greeting-4fc2330	component:foundation	lead	callers-first-party
+0x4fc3dc0	0x4fc4766	2470	A	registered	node115-node-runtime-profiled-locks-wave34-4fc3dc0	sysroot:std	lead	library-location
+0x4fc4770	0x4fc4e56	1766	A	registered	node115-node-runtime-profiled-locks-wave34-4fc4770	component:foundation	lead	callers-first-party
+0x4fc4e60	0x4fc577f	2335	A	registered	node115-node-runtime-profiled-locks-wave34-4fc4e60	sysroot:std	lead	library-location
+0x4fc5780	0x4fc5d64	1508	A	registered	node115-profiled-lock-4fc5780	sysroot:std	lead	library-location
+0x4fc5d70	0x4fc62d9	1385	A	registered	node115-profiled-read-4fc5d70	sysroot:std	lead	library-location
+0x4fc62e0	0x4fc6ac1	2017	A	registered	node115-node-runtime-profiled-locks-wave34-4fc62e0	sysroot:std	lead	library-location
+0x4fc6ad0	0x4fc7291	1985	A	registered	node115-node-runtime-profiled-locks-wave34-4fc6ad0	sysroot:std	lead	library-location
+0x4fc7f80	0x4fc8633	1715	A	registered	node115-profiled-read-4fc7f80	component:node-runtime	lead	inventory
+0x4fc8640	0x4fc8bc6	1414	A	registered	node115-profiled-read-4fc8640	component:node-runtime	lead	inventory
+0x4fc8bd0	0x4fc92b5	1765	A	registered	node115-profiled-read-4fc8bd0	component:node-runtime	lead	inventory
+0x4fc92c0	0x4fc999f	1759	A	registered	node115-node-runtime-profiled-locks-wave34-4fc92c0	component:node-runtime	lead	inventory
+0x4fc99a0	0x4fca1bb	2075	A	registered	node115-node-runtime-profiled-locks-wave34-4fc99a0	component:node-runtime	lead	inventory
 0x4fca1c0	0x4fca671	1201	A	registered	node115-fp-node-runtime-w14-4fca1c0	component:node-runtime	lead	registered-claim
 0x4fca680	0x4fcac02	1410	A	registered	node115-fp-node-runtime-w14-4fca680	component:node-runtime	lead	registered-claim
+0x4fcac10	0x4fcb113	1283	A	registered	node115-node-runtime-profiled-locks-wave34-4fcac10	component:node-runtime	lead	inventory
 0x4fcb120	0x4fcb584	1124	A	registered	node115-fp-node-runtime-w14-4fcb120	component:node-runtime	lead	registered-claim
 0x4fcbe60	0x4fcc3a0	1344	A	registered	node115-fp-node-runtime-w14-4fcbe60	component:node-runtime	lead	registered-claim
 0x4fcc3a0	0x4fcc804	1124	A	registered	node115-fp-node-runtime-w14-4fcc3a0	component:node-runtime	lead	registered-claim
 0x4fcc810	0x4fccd50	1344	A	registered	node115-fp-node-runtime-w14-4fcc810	component:node-runtime	lead	registered-claim
-0x50457f0	0x5045cec	1276	C	private-callee;call	50e7c90	component:foundation	lead	callers-first-party
-0x50785c0	0x50788b6	758	library	only-node-runtime-callers;call	serde_json	crate:serde_json	lead	library-location
-0x5078c20	0x50790bf	1183	library	only-node-runtime-callers;call	serde_json	crate:serde_json	lead	library-location
+0x4fccd50	0x4fcd1c9	1145	A	registered	node115-profiled-lock-4fccd50	sysroot:std	lead	library-location
+0x50d8a20	0x50d8b48	296	A	registered	node115-fp-w5-l1-shared-50d8a20	component:l1-shared	lead	registered-claim
 0x50d9080	0x50d9099	25	A	registered	node115-fp-w4-50d9080	component:foundation	lead	type-unsettled
 0x50d9560	0x50d9579	25	A	registered	node115-fp-dbg-w1-node-runtime-50d9560	component:node-runtime	proved	own-type
 0x50d96c0	0x50d9c4f	1423	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:std	sysroot:std	lead	library-location
@@ -549,9 +517,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x50db0f0	0x50db52c	1084	A	registered	node115-fp-i3927-config-read-50db0f0	component:node-runtime	lead	inventory
 0x50dcaa0	0x50dce19	889	A	registered	node115-fp-i3927-time-lock-read-50dcaa0	component:node-runtime	lead	callers-first-party
 0x50dee20	0x50df104	740	A	registered	node115-dcopy-50dee20	component:node-runtime	lead	registered-claim
-0x50e7c90	0x50e8120	1168	C	private-callee;call	4e3f760	component:foundation	lead	inventory
-0x50e9700	0x50e9bd3	1235	C	private-callee;call	4e3db10	component:foundation	lead	callers-first-party
-0x50ee2b0	0x50ee4fa	586	C	private-callee;call	5431a50	component:node-runtime	lead	callers-first-party
 0x50ef6a0	0x50ef6cc	44	A	registered	node115-upper-twin-50ef6a0	component:foundation	proved	copy
 0x5140d50	0x5140dc2	114	A	registered	node115-fp-elf-rmp-struct-reader-5140d50	component:foundation	lead	inventory
 0x5140e40	0x5140ead	109	A	registered	node115-fp-elf-rmp-struct-reader-5140e40	component:foundation	lead	inventory
@@ -580,12 +545,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x51b1ab0	0x51b1ba9	249	A	registered	node115-xcopy-51b1ab0	component:node-runtime	lead	registered-claim
 0x51b3580	0x51b3619	153	A	registered	node115-dcopy-51b3580	component:node-runtime	lead	registered-claim
 0x51b4130	0x51b416c	60	A	registered	node115-dcopy-51b4130	component:node-runtime	lead	registered-claim
-0x51b4620	0x51b4712	242	A	registered	node115-xcopy-51b4620	component:node-runtime	lead	registered-claim
-0x51b5450	0x51b557d	301	C	private-callee;call	51cf360	component:node-runtime	lead	callers-first-party
 0x51b5bf0	0x51b5c89	153	A	registered	node115-xcopy-51b5bf0	component:node-runtime	lead	registered-claim
-0x51b5f10	0x51b5fc9	185	A	registered	node115-xcopy-51b5f10	component:node-runtime	lead	registered-claim
-0x51b5fd0	0x51b60fd	301	C	private-callee;call	51cf360	component:node-runtime	lead	callers-first-party
-0x51c16d0	0x51c17c0	240	C	private-callee;call	51cf360	component:node-runtime	lead	callers-first-party
 0x51c3060	0x51c3189	297	A	registered	node115-xcopy-51c3060	component:node-runtime	lead	registered-claim
 0x51c3890	0x51c38cc	60	A	registered	node115-dcopy-51c3890	component:node-runtime	lead	registered-claim
 0x51c5b80	0x51c5bbc	60	A	registered	node115-dcopy-51c5b80	component:node-runtime	lead	registered-claim
@@ -598,10 +558,11 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x51c7760	0x51c77d5	117	A	registered	node115-upper-twin-51c7760	component:node-runtime	lead	registered-claim
 0x51c8060	0x51c80f9	153	A	registered	node115-xcopy-51c8060	component:node-runtime	lead	registered-claim
 0x51c8400	0x51c84f9	249	A	registered	node115-xcopy-51c8400	component:node-runtime	lead	registered-claim
-0x51c8640	0x51c8702	194	C	private-callee;call	51c16d0 51cf360	component:node-runtime	lead	callers-first-party
 0x51c9a70	0x51c9cad	573	A	registered	node115-fp-abci-latency-record-51c9a70	component:node-runtime	proved	registered-component
 0x51c9cb0	0x51c9fc5	789	A	registered	node115-driver-timing-51c9cb0	component:node-runtime	lead	inventory
 0x51c9fd0	0x51ca168	408	A	registered	node115-fp-ser4-node-runtime-51c9fd0	component:node-runtime	lead	registered-claim
+0x51ca4e0	0x51ca7c4	740	A	registered	node115-i3917-block-event-drain-51ca4e0		unknown	none
+0x51ca7d0	0x51cab05	821	A	registered	node115-i3917-block-event-drain-51ca7d0	component:node-runtime	lead	callers-first-party
 0x51cce30	0x51ccfb9	393	A	registered	node115-fp-ser4-node-runtime-51cce30	component:node-runtime	lead	registered-claim
 0x51cd440	0x51cd58c	332	A	registered	node115-fp-ser3-node-runtime-51cd440	component:node-runtime	lead	registered-claim
 0x51cd590	0x51cd6dc	332	A	registered	node115-fp-ser3-node-runtime-51cd590	component:node-runtime	lead	registered-claim
@@ -619,18 +580,16 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x51ce5a0	0x51ce6ec	332	A	registered	node115-fp-ser3-node-runtime-51ce5a0	component:node-runtime	lead	registered-claim
 0x51ce6f0	0x51ce845	341	A	registered	node115-fp-ser3-node-runtime-51ce6f0	component:node-runtime	lead	registered-claim
 0x51ce850	0x51ce9a5	341	A	registered	node115-fp-ser3-node-runtime-51ce850	component:node-runtime	lead	registered-claim
+0x51ce9b0	0x51cee15	1125	A	registered	node115-i3917-block-event-drain-51ce9b0	component:node-runtime	lead	inventory
+0x51cee20	0x51cf35c	1340	A	registered	node115-i3917-block-event-drain-51cee20	component:node-runtime	lead	inventory
 0x51cf360	0x51d0f70	7184	B	own-location		component:node-runtime	proved	own-location
-0x51d6870	0x51d6a2c	444	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
-0x51eab50	0x51eacea	410	C	private-callee;call	4d56d10	component:node-runtime	lead	callers-first-party
-0x5258aa0	0x5258bb5	277	C	private-callee;call	50dcaa0	component:node-runtime	lead	callers-first-party
+0x51f5840	0x51f5965	293	A	registered	node115-fp-w5-l1-shared-51f5840	component:l1-shared	lead	registered-claim
 0x525c200	0x525c240	64	A	registered	node115-upper-twin-525c200	component:node-runtime	lead	registered-claim
 0x525c240	0x525c26d	45	A	registered	node115-upper-twin-525c240	component:node-runtime	lead	registered-claim
 0x5260b00	0x52615bd	2749	A	registered	node115-fp-i3927-priority-json-5260b00	crate:serde_json	lead	library-location
+0x5261d90	0x52633b6	5670	A	registered	node115-third-json-5261d90	component:node-runtime	proved	own-type
 0x5264220	0x5265786	5478	A	registered	alt-state-type-5264220	component:foundation	lead	type-unsettled
 0x526b810	0x526c4b0	3232	A	registered	node115-fp-elf-json-struct-reader-526b810	component:node-runtime	proved	own-type
-0x5345ca0	0x5345d97	247	C	private-callee;call	4d56d10	component:node-runtime	lead	callers-first-party
-0x5346a40	0x5346bd3	403	C	private-callee;call	4d56d10	component:node-runtime	lead	callers-first-party
-0x5349480	0x5349613	403	C	private-callee;call	4d56d10	component:node-runtime	lead	callers-first-party
 0x53cad70	0x53caf0b	411	A	registered	node115-transport-p01-bundle-53cad70	component:node-runtime	lead	callers-first-party
 0x53cb060	0x53cb361	769	A	registered	node115-transport-p01-bundle-53cb060	component:node-runtime	lead	callers-first-party
 0x53d6630	0x53d6649	25	A	registered	node115-fp-dbg-w1-node-runtime-53d6630	component:node-runtime	lead	type-unsettled
@@ -638,10 +597,11 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5428f70	0x5428fdd	109	A	registered	node115-xcopy-5428f70	component:node-runtime	lead	registered-claim
 0x5431a50	0x5431b05	181	A	registered	node115-fp-node-runtime-w13-5431a50	component:node-runtime	lead	registered-claim
 0x5443930	0x5444cb0	4992	B	own-location		component:node-runtime	proved	own-location
-0x5444cb0	0x5444f9a	746	B	own-location		component:node-runtime	proved	own-location
+0x5444cb0	0x5444f9a	746	A	registered	node115-nr-dec24-w20-5444cb0	component:node-runtime	proved	own-location
 0x5472490	0x547259a	266	A	registered	node115-fp-serde-5472490	component:node-runtime	lead	registered-claim
 0x54725a0	0x547260d	109	A	registered	node115-fp-w3-enum-node-stream-role-rmp-54725a0	component:node-runtime	lead	registered-claim
 0x5473200	0x547352a	810	A	registered	node115-integrated-node-5473200	component:node-runtime	lead	registered-claim
+0x547a3f0	0x547a878	1160	A	registered	node115-node115-json-record-writers-547a3f0	crate:serde_json	lead	library-location
 0x548ce30	0x548d8bd	2701	C	private-callee;call	5a6bfb0	component:abci	lead	inventory
 0x55ea030	0x55f3d4c	40220	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
 0x5616530	0x5616549	25	A	registered	node115-fp-dbg-w1-node-runtime-5616530	component:exchange	lead	type-unsettled
@@ -651,7 +611,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5616910	0x5616929	25	A	registered	node115-fp-dbg-w1-node-runtime-5616910	component:node-runtime	proved	own-type
 0x5616b50	0x5616b69	25	A	registered	node115-fp-w3-exp-084-struct-nodeartifact-5616b50	component:foundation	lead	type-unsettled
 0x5616bf0	0x5616c09	25	A	registered	node115-fp-w4-5616bf0	component:node-runtime	proved	own-type
-0x56185e0	0x56186c0	224	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:std	sysroot:std	lead	library-location
 0x561fb30	0x561fbdb	171	A	registered	node115-cli-structopt-561fb30	component:node-runtime	lead	registered-claim
 0x561fc30	0x561fc35	5	A	registered	node115-fp-i3927-validator-shim-561fc30	component:node-runtime	lead	vtable-sibling
 0x561fca0	0x561fca5	5	A	registered	node115-fp-i3927-validator-shim-561fca0	component:node-runtime	lead	vtable-sibling
@@ -679,16 +638,13 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x562e2a0	0x562e441	417	A	registered	node115-nr-w10-562e2a0	component:node-runtime	lead	registered-claim
 0x562f7c0	0x562f988	456	A	registered	node115-nr-w12-562f7c0	component:node-runtime	lead	registered-claim
 0x56305d0	0x56309b6	998	A	registered	node115-nr-w11-56305d0	component:node-runtime	lead	registered-claim
-0x5631080	0x56314fe	1150	library	only-node-runtime-callers;call	hashbrown-0.15.2	crate:hashbrown	lead	library-location
 0x56324b0	0x56326f7	583	A	registered	node115-nr-w11-56324b0	component:node-runtime	lead	registered-claim
 0x5634390	0x56344b9	297	A	registered	node115-fp-i3927-w8-drop-str2-vec168-str-5634390	component:node-runtime	lead	registered-claim
 0x5636e60	0x5636eea	138	A	registered	node115-fp-i3927-w6-drop-vec72-niche-5636e60	component:node-runtime	lead	registered-claim
 0x56378d0	0x5637981	177	A	registered	node115-fp-gossip-config-drop-56378d0	component:node-runtime	lead	registered-claim
 0x5637a30	0x5637aeb	187	A	registered	node115-nr-w12-5637a30	component:node-runtime	lead	registered-claim
 0x5637fd0	0x5638173	419	A	registered	node115-p01-probe-5637fd0	component:node-runtime	lead	inventory
-0x5639410	0x56394d8	200	C	private-callee;call	5623270 5625de0	component:node-runtime	lead	callers-first-party
 0x5639a00	0x5639ce1	737	A	registered	node115-nr-w11-5639a00	component:node-runtime	lead	registered-claim
-0x5639d80	0x563a0dd	861	library	only-node-runtime-callers;call	hashbrown-0.15.2	crate:hashbrown	lead	library-location
 0x563ad10	0x563b081	881	A	registered	node115-nr-w11-563ad10	component:node-runtime	lead	registered-claim
 0x563be00	0x563bece	206	A	registered	node115-fp-i3927-w8-drop-enum-vec248-563be00	component:node-runtime	lead	registered-claim
 0x563c100	0x563c1f2	242	A	registered	node115-nr-w9-563c100	component:node-runtime	lead	registered-claim
@@ -704,9 +660,11 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5643dd0	0x5643ec9	249	A	registered	node115-fp-i3927-w8-drop-opt-pair176-248-5643dd0	component:node-runtime	lead	registered-claim
 0x56441b0	0x5644269	185	A	registered	node115-nr-w11-56441b0	component:node-runtime	lead	registered-claim
 0x5644c40	0x5644fc7	903	A	registered	node115-fp-gossip-config-fallback-5644c40	component:node-runtime	proved	registered-component
-0x5644fd0	0x5645ffb	4139	B	own-location		component:node-runtime	proved	own-location
+0x5644fd0	0x5645ffb	4139	A	registered	node115-fp-gossip-config-loader-5644fd0	component:node-runtime	proved	own-location
 0x5646000	0x564604f	79	A	registered	node115-fp-node-runtime-w13-5646000	component:node-runtime	lead	registered-claim
 0x5646050	0x56461e8	408	A	registered	node115-fp-node-runtime-w13-5646050	component:node-runtime	lead	registered-claim
+0x56461f0	0x5646407	535	A	registered	node115-nr-gcfg30-56461f0	component:node-runtime	lead	inventory
+0x5646410	0x56467cd	957	A	registered	node115-nr-gcfg30-5646410	component:node-runtime	lead	inventory
 0x56467d0	0x56471a8	2520	B	own-location		component:node-runtime	proved	own-location
 0x5647da0	0x56483fe	1630	A	registered	node115-fp-i3927-replay-counter-5647da0	component:foundation	lead	inlined-location
 0x5648400	0x5648a26	1574	A	registered	node115-fp-i3927-replay-counter-5648400	component:foundation	lead	inlined-location
@@ -738,39 +696,30 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5656a20	0x5656bee	462	A	registered	node115-fp-w7-node-runtime-5656a20	component:node-runtime	proved	registered-component
 0x5656bf0	0x565982a	11322	A	registered	node115-cli-structopt-5656bf0	component:node-runtime	lead	registered-claim
 0x5659830	0x56599a1	369	A	registered	node115-fp-node-runtime-w13-5659830	component:node-runtime	lead	registered-claim
-0x567bd50	0x567c252	1282	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
-0x567c260	0x567c7b7	1367	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
+0x567bd50	0x567c252	1282	A	registered	node115-nr-dec24-w19-567bd50	sysroot:alloc	lead	library-location
+0x567c260	0x567c7b7	1367	A	registered	node115-nr-dec24-w19-567c260	sysroot:alloc	lead	library-location
 0x57c3800	0x57c3919	281	A	registered	node115-harness-rematch-05-57c3800	component:node-runtime	lead	registered-claim
 0x57c3920	0x57c3a51	305	A	registered	node115-node-runtime-indexed-node-metadata-57c3920	component:node-runtime	proved	registered-component
 0x57c3d80	0x57c4195	1045	A	registered	node115-harness-rematch-05-57c3d80	component:node-runtime	lead	registered-claim
 0x57c41a0	0x57c42c5	293	A	registered	node115-fp-w3-enum-indexed-artifact-content-json-57c41a0	component:foundation	lead	registered-claim
 0x57d19b0	0x57d19c9	25	A	registered	node115-fp-w3-exp-067-struct-indexedartifactserde-57d19b0	component:foundation	lead	type-unsettled
 0x57d1bd0	0x57d1db6	486	A	registered	node115-harness-rematch-05-57d1bd0	component:node-runtime	lead	registered-claim
-0x57d27d0	0x57d2c87	1207	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:std	sysroot:std	lead	library-location
 0x57d2c90	0x57d2f7c	748	A	registered	node115-fp-i3927-delay-schedule-57d2c90	component:node-runtime	lead	registered-claim
 0x57d3a40	0x57d3b20	224	A	registered	node115-harness-rematch-05-57d3a40	component:node-runtime	lead	registered-claim
 0x57d65f0	0x57d66b3	195	A	registered	node115-harness-rematch-05-57d65f0	component:node-runtime	lead	registered-claim
 0x57d7990	0x57d79c8	56	A	registered	node115-i3911-response-decode-57d7990	component:transport	lead	registered-claim
-0x57de0e0	0x57de10c	44	A	registered	node115-xcopy-57de0e0	component:node-runtime	lead	registered-claim
 0x57e2bd0	0x57e2bfd	45	A	registered	node115-upper-twin-57e2bd0	component:node-runtime	lead	registered-claim
-0x57e7720	0x57e77ee	206	C	private-callee;call	4fca1c0	component:consensus	lead	inventory
-0x581a2d0	0x581a4e5	533	library	only-node-runtime-callers;call	tokio	crate:tokio	proved	crate-location
+0x57e77f0	0x57e7af3	771	C	private-callee;call	4fc92c0	component:consensus	lead	inventory
 0x5828160	0x58287c0	1632	C	private-callee;call	5a64aa0	component:node-runtime	lead	callers-first-party
-0x58606f0	0x586082d	317	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:std	sysroot:std	lead	library-location
-0x594de60	0x594df41	225	C	private-callee;call	5964590	component:node-runtime	lead	callers-first-party
-0x5953470	0x5953599	297	A	registered	node115-xcopy-5953470	component:node-runtime	lead	registered-claim
-0x595a6b0	0x595ac25	1397	library	only-node-runtime-callers;call	chrono	crate:chrono	lead	library-location
+0x595a6b0	0x595ac25	1397	A	registered	node115-nr-dec24-w24-595a6b0	crate:chrono	lead	library-location
+0x595ac30	0x595afec	956	A	registered	node115-nr-dec24-w25-595ac30	crate:chrono	lead	library-location
+0x595aff0	0x595b1a0	432	A	registered	node115-abci-startup-version-595aff0	component:foundation	lead	inlined-location
 0x595b1a0	0x595b512	882	B	own-location		component:node-runtime	proved	own-location
-0x595b520	0x595bc3a	1818	B	own-location		component:node-runtime	proved	own-location
-0x5961a30	0x5961e32	1026	B	own-location		component:node-runtime	proved	own-location
-0x5963aa0	0x5963c6e	462	library	only-node-runtime-callers;call	tokio	crate:tokio	lead	library-location
+0x595b520	0x595bc3a	1818	A	registered	node115-nr-dec24-w22-595b520	component:node-runtime	proved	own-location
 0x5964590	0x5964709	377	C	private-callee;call	5a82670	component:node-runtime	lead	callers-first-party
-0x59d6520	0x59d6658	312	C	private-callee;call	5a82670	component:node-runtime	lead	callers-first-party
-0x59eae00	0x59eaf9d	413	library	only-node-runtime-callers;call	rayon-core	crate:rayon_core	proved	crate-location
 0x59ec200	0x59ed8e5	5861	B	own-location		component:node-runtime	proved	own-location
-0x59ed8f0	0x59edc46	854	B	own-location		component:node-runtime	proved	own-location
-0x59edc50	0x59edd37	231	C	private-callee;call	5a34440	component:node-runtime	lead	callers-first-party
-0x5a08f80	0x5a090c2	322	C	private-callee;call	5a6bfb0	component:node-runtime	lead	callers-first-party
+0x59ed8f0	0x59edc46	854	A	registered	node115-nr-dec24-w20-59ed8f0	component:node-runtime	proved	own-location
+0x5a08f80	0x5a090c2	322	A	registered	node115-slow-engine-constructor-5a08f80	component:node-runtime	lead	callers-first-party
 0x5a2d540	0x5a2d788	584	A	registered	node115-fp-w7-transport-5a2d540	component:transport	lead	registered-claim
 0x5a2e340	0x5a2e376	54	A	registered	node115-fp-w4-5a2e340	component:node-runtime	lead	registered-claim
 0x5a2e380	0x5a2e41c	156	A	registered	node115-fp-w4-5a2e380	component:node-runtime	lead	registered-claim
@@ -780,10 +729,12 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5a2f3b0	0x5a2f3c9	25	A	registered	node115-fp-w3-exp-086-struct-nodemetadata-5a2f3b0	component:node-runtime	proved	own-type
 0x5a2f430	0x5a2f449	25	A	registered	node115-fp-w4-5a2f430	component:foundation	lead	type-unsettled
 0x5a2f4d0	0x5a2f4e9	25	A	registered	node115-fp-w4-5a2f4d0	component:foundation	lead	type-unsettled
+0x5a321c0	0x5a32261	161	A	registered	node115-node-runtime-signer-filter-map-5a321c0	sysroot:alloc	lead	callers-dependency
 0x5a34440	0x5a3539f	3935	B	own-location-majority	node-runtime:3 transport:1	component:node-runtime	lead	inlined-location
 0x5a35f50	0x5a39623	14035	B	own-location		component:node-runtime	proved	own-location
 0x5a39630	0x5a3983c	524	A	registered	node115-fp-node-visor-save-5a39630	component:node-runtime	proved	registered-component
 0x5a39840	0x5a39874	52	A	registered	node115-fp-gossip-counter-exemption-5a39840	component:node-runtime	lead	registered-claim
+0x5a3a360	0x5a3a499	313	A	registered	node115-nr-coroutine-drop-313-5a3a360	component:consensus	lead	inventory
 0x5a3a690	0x5a3a729	153	A	registered	node115-nr-w9-5a3a690	component:node-runtime	lead	registered-claim
 0x5a3b460	0x5a3b559	249	A	registered	node115-fp-i3927-w8-drop-opt-pair176-200-5a3b460	component:node-runtime	lead	registered-claim
 0x5a3b560	0x5a3b699	313	A	registered	node115-nr-w11-5a3b560	component:node-runtime	lead	registered-claim
@@ -791,14 +742,15 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5a3b760	0x5a3b772	18	A	registered	node115-runtime-high-rpc-reply-5a3b760	component:node-runtime	lead	registered-claim
 0x5a3b780	0x5a3ba2f	687	A	registered	node115-nr-w10-5a3b780	component:node-runtime	lead	registered-claim
 0x5a3ba30	0x5a3bb0e	222	A	registered	node115-dcopy-5a3ba30	component:node-runtime	lead	registered-claim
-0x5a3bb70	0x5a3bcf4	388	C	private-callee;call	5a806f0	component:node-runtime	lead	callers-first-party
-0x5a3d370	0x5a3d3f3	131	C	private-callee;call	5a82670	component:node-runtime	lead	callers-first-party
+0x5a3bb70	0x5a3bcf4	388	A	registered	node115-gossip-reader-stack-5a3bb70	component:node-runtime	lead	callers-first-party
+0x5a3c2b0	0x5a3c3f6	326	A	registered	node115-nr-gossip-connect-future-drop-5a3c2b0	component:consensus	lead	inventory
 0x5a3d570	0x5a3d64e	222	A	registered	node115-dcopy-5a3d570	component:node-runtime	lead	registered-claim
 0x5a3da50	0x5a3dac1	113	A	registered	node115-gossip-exchange-5a3da50	component:node-runtime	lead	callers-first-party
 0x5a3dc70	0x5a3dd13	163	A	registered	node115-nr-w12-5a3dc70	component:node-runtime	lead	registered-claim
 0x5a3f030	0x5a3f129	249	A	registered	node115-nr-w9-5a3f030	component:node-runtime	lead	registered-claim
 0x5a3f810	0x5a3fabf	687	A	registered	node115-nr-w10-5a3f810	component:node-runtime	lead	registered-claim
 0x5a3ff60	0x5a3fff9	153	A	registered	node115-nr-w9-5a3ff60	component:node-runtime	lead	registered-claim
+0x5a41000	0x5a411c7	455	A	registered	node115-fp-transport-exchange-5a41000		unknown	none
 0x5a41470	0x5a41519	169	A	registered	node115-fp-i3927-w8-drop-tag0-box-5a41470	component:node-runtime	lead	registered-claim
 0x5a41860	0x5a418dc	124	A	registered	node115-dcopy-5a41860	component:node-runtime	lead	registered-claim
 0x5a41be0	0x5a41c79	153	A	registered	node115-nr-w9-5a41be0	component:node-runtime	lead	registered-claim
@@ -808,18 +760,13 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5a43560	0x5a43609	169	A	registered	node115-fp-i3927-w8-drop-tag0-box-5a43560	component:node-runtime	lead	registered-claim
 0x5a43d10	0x5a43db9	169	A	registered	node115-fp-i3927-w8-drop-tag0-box-5a43d10	component:node-runtime	lead	registered-claim
 0x5a44390	0x5a4440d	125	A	registered	node115-gossip-exchange-5a44390	component:node-runtime	lead	callers-first-party
-0x5a445b0	0x5a44611	97	C	private-callee;call	5a60a50	component:node-runtime	lead	callers-first-party
-0x5a44990	0x5a44a0c	124	A	registered	node115-dcopy-5a44990	component:node-runtime	lead	registered-claim
-0x5a44a10	0x5a44a54	68	C	private-callee;call	5a60a50	component:node-runtime	lead	callers-first-party
+0x5a445b0	0x5a44611	97	A	registered	node115-gossip-rpc-deadline-5a445b0	component:node-runtime	lead	callers-first-party
 0x5a44bb0	0x5a44c59	169	A	registered	node115-fp-i3927-w8-drop-tag0-box-5a44bb0	component:node-runtime	lead	registered-claim
 0x5a451c0	0x5a451ec	44	A	registered	node115-fp-i3927-w7-drop-pad-niche-vec40-5a451c0	component:foundation	proved	copy
-0x5a45720	0x5a4578a	106	C	private-callee;call	5a63100 5a6e1e0	component:node-runtime	lead	callers-first-party
-0x5a45a90	0x5a45b29	153	C	private-callee;call	5a64aa0	component:node-runtime	lead	callers-first-party
 0x5a48720	0x5a48781	97	A	registered	node115-nested-timeout-5a48720	component:transport	lead	callers-first-party
 0x5a48950	0x5a48994	68	A	registered	node115-nested-timeout-5a48950	component:transport	lead	callers-first-party
-0x5a49ac0	0x5a49c3f	383	C	private-callee;call	5a806f0	component:node-runtime	lead	callers-first-party
-0x5a49c40	0x5a49d11	209	C	private-callee;call	5a806f0	component:node-runtime	lead	callers-first-party
-0x5a49ed0	0x5a49fb2	226	C	private-callee;call	5a82670	component:node-runtime	lead	callers-first-party
+0x5a49ac0	0x5a49c3f	383	A	registered	node115-gossip-reader-stack-5a49ac0	component:node-runtime	lead	callers-first-party
+0x5a49ed0	0x5a49fb2	226	A	registered	node115-gossip-drain-drop-5a49ed0	component:node-runtime	lead	callers-first-party
 0x5a4ac60	0x5a4b046	998	A	registered	node115-nr-w11-5a4ac60	component:node-runtime	lead	registered-claim
 0x5a4bab0	0x5a4bb4c	156	A	registered	node115-fp-node-disabler-5a4bab0	component:node-runtime	lead	registered-claim
 0x5a4bb50	0x5a4bb7f	47	A	registered	node115-fp-i3927-w5-drop-tri-enum-5a4bb50	component:node-runtime	lead	registered-claim
@@ -858,11 +805,9 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5a59f10	0x5a59fa9	153	A	registered	node115-nr-w9-5a59f10	component:node-runtime	lead	registered-claim
 0x5a5a300	0x5a5a3de	222	A	registered	node115-dcopy-5a5a300	component:node-runtime	lead	registered-claim
 0x5a5a3e0	0x5a5a509	297	A	registered	node115-p01-probe-5a5a3e0		unknown	none
-0x5a5a510	0x5a5a582	114	C	private-callee;call	5a64aa0	component:node-runtime	lead	callers-first-party
 0x5a5aca0	0x5a5accc	44	A	registered	node115-fp-i3927-w7-drop-pad-niche-vec40-5a5aca0	component:foundation	proved	copy
-0x5a5b020	0x5a5b134	276	C	private-callee;call	5a82670	component:node-runtime	lead	callers-first-party
+0x5a5b020	0x5a5b134	276	A	registered	node115-gossip-waiter-drop-5a5b020	component:node-runtime	lead	callers-first-party
 0x5a5b920	0x5a5ba19	249	A	registered	node115-fp-i3927-w8-drop-opt-pair176-248-5a5b920	component:node-runtime	lead	registered-claim
-0x5a5ba20	0x5a5ba43	35	C	private-callee;call	5a5e290	component:node-runtime	lead	callers-first-party
 0x5a5bd80	0x5a5bdf1	113	A	registered	node115-p01-probe-5a5bd80	component:node-runtime	lead	callers-first-party
 0x5a5cdc0	0x5a5ce28	104	A	registered	node115-nested-timeout-5a5cdc0	component:node-runtime	lead	callers-first-party
 0x5a5ce30	0x5a5cefb	203	A	registered	node115-xcopy-5a5ce30	component:node-runtime	lead	registered-claim
@@ -877,14 +822,18 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5a64aa0	0x5a69c05	20837	B	own-location-majority	foundation:3 node-runtime:11 transport:2	component:node-runtime	lead	inlined-location
 0x5a69c10	0x5a69e57	583	A	registered	node115-fp-node-time-lock-directory-5a69c10	component:node-runtime	proved	registered-component
 0x5a69e60	0x5a6a635	2005	B	own-location		component:node-runtime	proved	own-location
-0x5a6a640	0x5a6bfaa	6506	B	own-location-upward	foundation:3 node-runtime:2 transport:5	component:transport	lead	inlined-location
 0x5a6bfb0	0x5a6c8ec	2364	B	own-location		component:node-runtime	proved	own-location
 0x5a6cfb0	0x5a6d1f1	577	A	registered	node115-fp-node-disabler-5a6cfb0	component:node-runtime	proved	registered-component
 0x5a6d200	0x5a6d385	389	A	registered	node115-fp-node-disabler-poll-5a6d200	component:node-runtime	proved	registered-component
 0x5a6d390	0x5a6d75a	970	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; component:node-runtime	component:node-runtime	lead	inventory
 0x5a6d760	0x5a6db2a	970	A	registered	node115-fp-i3927-replay-load-5a6d760	component:node-runtime	proved	own-location
+0x5a6dd30	0x5a6e1e0	1200	A	registered	node115-nr-dec24-w26-5a6dd30		unknown	none
 0x5a6e1e0	0x5a70656	9334	B	own-location		component:node-runtime	proved	own-location
 0x5a70660	0x5a70c12	1458	B	own-location		component:node-runtime	proved	own-location
+0x5a70c20	0x5a70cb5	149	A	registered	node115-nr-build23-5a70c20		unknown	none
+0x5a70cc0	0x5a70d55	149	A	registered	node115-nr-build23-5a70cc0		unknown	none
+0x5a70d60	0x5a70e1c	188	A	registered	node115-nr-build23-5a70d60		unknown	none
+0x5a70f30	0x5a71039	265	A	registered	node115-nr-build23-5a70f30		unknown	none
 0x5a71040	0x5a7172a	1770	A	registered	node115-fp-channel-forwarder-5a71040	component:node-runtime	proved	registered-component
 0x5a72a20	0x5a72c0e	494	A	registered	node115-runtime-config-rmp-5a72a20	component:storage	lead	callers-first-party
 0x5a72c10	0x5a72ea5	661	A	registered	node115-fp-ser5-node-runtime-5a72c10	component:node-runtime	lead	registered-claim
@@ -910,25 +859,15 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5aab090	0x5aab0c2	50	A	registered	node115-fp-dbg-w2-node-runtime-5aab090	component:node-runtime	lead	registered-claim
 0x5aabaf0	0x5aabb18	40	A	registered	node115-peer-reject-display-5aabaf0	component:node-runtime	lead	registered-claim
 0x5ab1510	0x5ab175d	589	A	registered	node115-fp-i3927-priority-json-5ab1510	component:abci	lead	inventory
-0x5acbae0	0x5acbde6	774	C	private-callee;call	2ad7140 2cc1120 5a82670	component:node-runtime	lead	inventory
 0x5b09ce0	0x5b09d8f	175	A	registered	node115-i3919-node-runtime-private-ip-table-5b09ce0		unknown	none
 0x5b0c100	0x5b0c348	584	A	registered	node115-dcopy-5b0c100	component:node-runtime	lead	registered-claim
 0x5b118c0	0x5b11979	185	A	registered	node115-xcopy-5b118c0	component:node-runtime	lead	registered-claim
 0x5b16900	0x5b1695e	94	A	registered	node115-dcopy-5b16900	component:consensus	lead	registered-claim
 0x5b18390	0x5b183bc	44	A	registered	node115-xcopy-5b18390	component:node-runtime	lead	registered-claim
-0x5b1bb70	0x5b1be8b	795	library	only-node-runtime-callers;call	hashbrown-0.15.2	crate:hashbrown	lead	library-location
 0x5b1e430	0x5b1e559	297	A	registered	node115-runtime-high-writer-cleanup-5b1e430	component:node-runtime	lead	registered-claim
 0x5b1f0d0	0x5b1f10c	60	A	registered	node115-runtime-high-writer-cleanup-5b1f0d0	component:node-runtime	lead	registered-claim
 0x5b1f430	0x5b1f48e	94	A	registered	node115-dcopy-5b1f430	component:consensus	lead	registered-claim
 0x5b21780	0x5b21a61	737	A	registered	node115-xcopy-5b21780	component:node-runtime	lead	registered-claim
-0x5b23800	0x5b23b71	881	A	registered	node115-dcopy-5b23800	component:node-runtime	lead	registered-claim
 0x5b298d0	0x5b2a121	2129	B	own-location		component:node-runtime	proved	own-location
 0x5b2a130	0x5b2aa61	2353	B	own-location		component:node-runtime	proved	own-location
 0x5b56320	0x5b56352	50	A	registered	node115-fp-dbg-w2-node-runtime-5b56320	component:node-runtime	lead	registered-claim
-0x5b74af0	0x5b74c8a	410	C	private-callee;call	5a63100 5a6e1e0	component:node-runtime	lead	callers-first-party
-0x5b8daf0	0x5b8dcee	510	C	private-callee;call	5346a40	component:node-runtime	lead	callers-first-party
-0x5b91e90	0x5b92196	774	C	private-callee;call	5349480	component:node-runtime	lead	callers-first-party
-0x5b92c40	0x5b92ee8	680	C	private-callee;call	4ddc860	component:foundation	lead	callers-first-party
-0x5b968e0	0x5b96cc3	995	C	private-callee;call	5a70660	component:node-runtime	lead	callers-first-party
-0x5ba1c90	0x5ba1dc1	305	C	private-callee;call	5a82670	component:node-runtime	lead	callers-first-party
-0x5ba2240	0x5ba26ba	1146	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location

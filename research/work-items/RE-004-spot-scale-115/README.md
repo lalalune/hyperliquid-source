@@ -92,3 +92,12 @@ allocator, panic runtime or external unwinder. No vtable operand occurs
 here. The private types, source locations, surrounding caller, complete
 ELF and assets denominator remain open. Next trace the index stored at
 caller rsp+0x40 and downstream uses of the two output rows.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:590:25` in 0x50ea210; the harness had that code in `scale.rs`.
+It is now `Meta::pair and Meta::token` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+The token lookup unwrap that #115 reports at l1/src/spot_meta.rs:119:33 moved there too (Meta::token). verify.py now expects the Location path l1/src/spot_meta.rs and records target_location_equal true for both (it compares with the #115 values 119:33 and 590:25 that tools/panic_locations_115.py reads from the target). replay.sh also remaps the local rust-src to /rustc/COMMIT. bodies.bin is unchanged; records.json changed only in these two Location records.
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

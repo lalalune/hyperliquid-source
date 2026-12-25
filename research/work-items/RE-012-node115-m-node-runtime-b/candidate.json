@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-checkpoint-upload-thread-vtable-64aa7a8",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "Checkpoint upload thread FnOnce vtable (0x64aa7a8)",
+      "section": ".data.rel.ro",
+      "address": 105555880,
+      "size": 32,
+      "target_body_sha256": "64ae6ae9db31acd790a089dccef6f7fbf46b9cd19c9870d12bc566ea7316dd71",
+      "source": {
+        "path": "research/work-items/RE-012-node115-m-node-runtime-b/table.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 32,
+        "body_sha256": "64ae6ae9db31acd790a089dccef6f7fbf46b9cd19c9870d12bc566ea7316dd71"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO checkpoint worker probe with sized free ABI model",
+      "boundary_basis": "Complete 32-byte rustc object section, drop/size/align/FnOnce, two RELATIVE pointers and spawn LEA",
+      "evidence": "research/work-items/RE-012-node115-m-node-runtime-b/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-m-node-runtime-b/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

@@ -6,6 +6,7 @@ or through the packet's verify.py, which runs every test_* function here.
 """
 import sys
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from drain_and_flush_52e60_115 import (  # noqa: E402
@@ -103,6 +104,37 @@ def test_unlink_missing_record_raises():
     raise AssertionError("expected ValueError for a missing record")
 
 
+def test_not_present_refusals_never_render_refused_id():
+    # A refused id whose __repr__ raises must still refuse with
+    # the documented ValueError, on every not-present arm.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("repr exploded")
+
+    cases = (
+        # unlink(): record_id arm.
+        lambda: unlink({2: HEAD}, "r1", Boom(),
+                       {"r1": _rec(None, 2)}, MOD),
+        # _unlink() nxt(): bucket-chain node arm.
+        lambda: unlink({2: Boom()}, "r1", "r1",
+                       {"r1": _rec(None, 2)}, MOD),
+        # flush(): head arm.
+        lambda: flush([], [], {}, {}, MOD, Boom(), 1, 1),
+    )
+    for case in cases:
+        try:
+            case()
+            raise AssertionError("exploding-repr id did not raise")
+        except ValueError:
+            pass
+    # Normal missing-id refusals still raise ValueError.
+    try:
+        unlink({2: HEAD}, "r1", "ghost", {"r1": _rec(None, 2)}, MOD)
+        raise AssertionError("missing record did not raise")
+    except ValueError:
+        pass
+
+
 def test_full_flush_two_records_tail_and_disposal_order():
     records = {
         "r1": _rec("r2", 12, str_a=("a1", None), str_b=("b1", 7),
@@ -187,16 +219,17 @@ def test_flush_heap_capacity_qword_width():
 def test_flush_drains_before_count_and_skips_records_on_zero():
     order = []
 
-    def chunks(label):
+    def recording(chunks, label, *args, **kwargs):
         order.append(label)
-        yield [None]
+        return drain(chunks, label, *args, **kwargs)
 
-    try:
-        flush(chunks("A"), chunks("B"), {}, {}, None, None, True, 0)
-    except ValueError as exc:
-        assert "record count" in str(exc)
-    else:
-        raise AssertionError("invalid record count accepted")
+    with mock.patch.dict(flush.__globals__, {"drain": recording}):
+        try:
+            flush([[None]], [[None]], {}, {}, None, None, True, 0)
+        except ValueError as exc:
+            assert "record count" in str(exc)
+        else:
+            raise AssertionError("invalid record count accepted")
     assert order == ["A", "B"]
     _, state = flush([], [], {"stale": None}, {}, None, None, 1 << 64, 1)
     assert state["count"] == state["tail_counter"] == 0
@@ -214,6 +247,76 @@ def test_flush_saves_callback_fields_before_unlink_and_disposal():
             assert name in str(exc)
         else:
             raise AssertionError("invalid callback field accepted")
+
+
+def test_drain_zero_qword_element_is_null():
+    # test %rbx,%rbx at 0x5d52ed4 (list A) and 0x5d52f4a (list B):
+    # a zero element qword skips the destroy, like None.
+    for label, size, guard in (("A", 0x58, True), ("B", 0x290, False)):
+        want = drain([[None, "e"]], label, size, entry_guard=guard)
+        for null in (0, 1 << 64):
+            assert drain([[null, "e"]], label, size,
+                         entry_guard=guard) == want
+    # A nonzero integer pointer is still destroyed.
+    assert ("destroy", "A", 0x58, 0x1000) in drain([[0x1000]], "A", 0x58)
+
+
+def test_unlink_zero_qword_next_is_null():
+    # test %rdi,%rdi at 0x5d531a0 (first in bucket) and 0x5d53067
+    # (deeper in the chain): a zero next qword is a null successor.
+    for null in (0, 1 << 64):
+        for table, target in (({2: HEAD}, "r1"), ({2: "r1"}, "r2")):
+            results = []
+            for end in (None, null):
+                records = ({"r1": _rec(end, 12)} if target == "r1" else
+                           {"r1": _rec("r2", 12), "r2": _rec(end, 22)})
+                links = dict(table)
+                results.append((unlink(links, "r1", target, records, MOD),
+                                links))
+            assert results[0] == results[1]
+        records = {"r1": _rec("r2", 2), "r2": _rec("r3", 12),
+                   "r3": _rec(null, 22)}
+        head, ops = unlink({2: "r1"}, "r1", "r3", records, MOD)
+        assert (head, ops) == ("r1", [("store", ("next", "r2"), None)])
+        ops, state = flush([], [], {"r1": _rec(null, 12)}, {2: HEAD},
+                           MOD, "r1", 1, 1)
+        assert state["head"] is None and state["table"] == {2: None}
+
+
+def test_exact_shapes_refuse():
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError")
+
+    class LyingDict(dict):
+        pass
+
+    refuses(lambda: drain([("e1",)], "A", 0x58))
+    refuses(lambda: drain([["e1"]], "A", 0x58, entry_guard=1))
+    refuses(lambda: flush([], [], {"r": _rec(None, 2)}, {2: HEAD},
+                          MOD, "r", 1, 1, build=42))
+    refuses(lambda: flush([], [], {"r": _rec(None, 2)}, {2: HEAD},
+                          MOD, "r", 1, 1, build=lambda text: "xy"))
+    refuses(lambda: flush([], [], {"r": _rec(None, 2)}, {2: HEAD},
+                          MOD, "r", 1, 1,
+                          build=lambda text: (text, "bad")))
+    refuses(lambda: flush([], [], {"r": _rec(None, 2, str_a="ab")},
+                          {2: HEAD}, MOD, "r", 1, 1))
+    # Zero modulus refused as ValueError, not a raw ZeroDivisionError
+    # after the builds.
+    refuses(lambda: flush([], [], {"r": _rec(None, 2)}, {2: HEAD},
+                          0, "r", 1, 1))
+    refuses(lambda: unlink({2: HEAD}, "r", "r", {"r": _rec(None, 2)}, 0))
+    refuses(lambda: flush([], [], {}, {}, MOD, "ghost", 1, 1))
+    refuses(lambda: flush([], [], LyingDict({"r": _rec(None, 2)}),
+                          {2: HEAD}, MOD, "r", 1, 1))
+    record = _rec(None, 2)
+    del record["f58"]
+    refuses(lambda: flush([], [], {"r": record}, {2: HEAD},
+                          MOD, "r", 1, 1))
 
 import unittest
 
@@ -254,6 +357,16 @@ class ExactTypeControls(unittest.TestCase):
                          (flush, ([], [], {}, {}, 10, None, 0, Va(1)), {})):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
+
+
+class ZeroQwordPointers(unittest.TestCase):
+    # The direct run executes only TestCase classes.
+    def test_zero_element(self):
+        test_drain_zero_qword_element_is_null()
+
+    def test_zero_next(self):
+        test_unlink_zero_qword_next_is_null()
+
 
 if __name__ == '__main__':
     unittest.main()

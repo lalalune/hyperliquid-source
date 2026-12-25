@@ -66,6 +66,17 @@ class PermitPathEvidenceTests(unittest.TestCase):
             with self.subTest(va=va, size=size), self.assertRaises(ValueError):
                 evidence.va_offset([progbits], va, size)
 
+    def test_section_file_span_must_not_wrap_u64_offset_space(self):
+        top = 1 << 64
+        edge = {'name': 'file', 'type': 1, 'address': 0x1000,
+                'offset': top - 8, 'size': 8}
+        self.assertEqual(evidence.va_offset([edge], 0x1007, 1), (top - 1, 'file'))
+        for size in (9, 16):
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, 'u64 offset'):
+                evidence.va_offset([dict(edge, size=size)], 0x1000, 1)
+        with self.assertRaisesRegex(ValueError, 'u64 offset'):
+            evidence.va_offset([dict(edge, offset=top - 1, size=2)], 0x1000, 1)
+
     def test_fde_extent_and_exclusive_end(self):
         fdes = {f['start_va']: f for f in self.record['functions']}
         gate = fdes['0x2a04070']
@@ -188,10 +199,18 @@ class PermitPathEvidenceTests(unittest.TestCase):
             'request_polled_map': 0x318, 'lookup_future_reference': 0xe8,
         })
         selected = evidence.select_fdes(self.data, self.sections)
-        modified = dict(self.relocations)
-        modified[0x6452f90] = dict(modified[0x6452f90], addend=0x2a04070)
+        # A slot relocated to another function: the record stays consistent
+        # with its own 24 bytes, as a changed .rela.dyn entry would read.
+        row = self.relocations[0x6452f90]
+        wrong = dict(row, addend=0x2a04070,
+                     bytes=struct.pack('<QQq', row['slot'], row['info'], 0x2a04070))
         with self.assertRaisesRegex(ValueError, 'anchored FDE'):
-            evidence.transport_record(self.data, self.sections, modified, selected)
+            evidence.transport_record(self.data, self.sections,
+                                      self.relocations | {0x6452f90: wrong}, selected)
+        torn = dict(row, addend=0x2a04070)
+        with self.assertRaisesRegex(ValueError, 'bytes do not name its fields'):
+            evidence.transport_record(self.data, self.sections,
+                                      self.relocations | {0x6452f90: torn}, selected)
 
     def test_transport_displacement_rejects_wrong_opcode_and_bounds(self):
         raw = bytes.fromhex('488d8318030000')

@@ -1,0 +1,21 @@
+$ python3 research/work-items/RE-012-node115-evm-kvs-batch-write/check.py --out $TMPDIR/sweep --write --register
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2ae3cc0 RE-012-node115-evm-kvs-batch-write/harness units 5: 1311 B, 1139 of 1139 outside 43 fields equal, 1140 raw; 1 of 5 panic locations equal
+fixed-byte controls passed for 1 functions
+bodies.bin 3b8eebdfea4766c7b128ec3f17a797225e39b1e1b850e71d5c2644b91db7376f
+records.json dee8a4781345ff0ae6554826afc169a08d14682892245645dd4c04fc06b60faa
+
+Codegen-unit sweep of the driver (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=u, harness as committed; size of evm_write::write_batch::{{closure}} poll, #115 has 1311):
+units 1: 4191
+units 2: 2394
+units 3: 1185
+units 4: 1311
+units 5: 1311
+units 6: 1311
+units 8: 1311
+
+Negative control: root changed to roots(&write_batch(s, EvmKvsMsg::Done)) (poll address taken), 5 units; normalised diff against #115 0x2ae3cc0:
+units 5: 1314
+difflines 2
+229a230
+> mov rax,r14

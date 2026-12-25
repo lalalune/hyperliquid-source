@@ -1,0 +1,24 @@
+[package]
+name = "re_010_node115_locus_readers"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[features]
+fees_drop_known = ["state_shell/fees_drop_known"]
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+state_shell = { path = "shell" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[profile.release.package.state_shell]
+codegen-units = 8
+
+[workspace]

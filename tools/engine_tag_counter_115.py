@@ -34,6 +34,7 @@ The captured binary is not executed. objdump and readelf are not started.
 """
 import argparse
 import json
+import math
 import re
 import struct
 from pathlib import Path
@@ -226,6 +227,45 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    # These are the floating-point constants decoded by bind for #115.
+    # Reject floats at every other location, including nested records.
+    measured = {
+        ('slow_lock_gate', 'threshold_s'): 3.0,
+    }
+
+    def check(value, active=(), path=()):
+        if type(value) is float and measured.get(path) == value:
+            return
+        # Only the top-level dict was exact-checked, so fabricated
+        # nested values (floats, tuples, bytes, non-text keys,
+        # subclass values) were emitted by json.dumps as if they
+        # were the exact evidence bind produces, and a cyclic
+        # exact dict/list reached the encoder instead of refusing
+        # here. Require exact acyclic evidence values throughout;
+        # a shared acyclic sub-record still renders in each place
+        # it appears.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is float and math.isfinite(value):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for index, item in enumerate(value):
+                check(item, active + (id(value),), path + (index,))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact evidence values')
+                check(item, active + (id(value),), path + (key,))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

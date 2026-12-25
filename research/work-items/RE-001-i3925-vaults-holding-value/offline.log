@@ -1,0 +1,17 @@
+$ sh research/work-items/RE-001-i3925-vaults-holding-value/rebuild.sh $TMPDIR/hvt   (fresh target directory)
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 20.15s
+649 _ZN14hl_i3925_b3_l112vault_amount13holding_value
+895 _ZN14hl_i3925_b3_l112vault_amount8Accounts12vault_amount
+verified 1 windows 649 bytes 639 raw-equal; 637 one-bit changes rejected
+rebuild gives the same 1 bodies
+vault_amount 0x44a9430 body 895 same as the registered batch-3 body: True
+rc=0
+$ python3 -B research/work-items/RE-001-i3925-vaults-holding-value/packet.py --packet research/work-items/RE-001-i3925-vaults-holding-value --verify
+verified 1 windows 649 bytes 639 raw-equal; 637 one-bit changes rejected
+rc=0
+$ python3 -c (print the resolved references of census.json)
+0xba _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by 0x4556410 function equal
+0x1ac _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by 0x455b7b0 function equal
+0x21f __udivti3 0x63efec0 got function not in build
+rc=0

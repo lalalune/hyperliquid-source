@@ -1,0 +1,27 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rust tests 2 passed; two independent object builds agree
+caller 0x55dea90 call 0x55dead3 -> 0x5b6d600
+caller 0x55deb20 call 0x55deb63 -> 0x5b6d600
+0x5b6d600..0x5b6d74f target=5dc0bc47a4e6ab80d3c2201995d9a0ee37ac8fdb07b9abaec94ee50bf420e317 object=6023841c3fe1bf6f7d38cf14754a5ced059721e77d7d800de83758c1e8da0e44
+raw equal 315 / 335 operand bytes 24 remaining differences []
+  +0xb6 memcpy -> 0x64df508
+  +0x105 memcpy -> 0x64df508
+  +0x12d do_reserve_and_handle -> 0x5963a10
+  +0x13d chain..Chain -> 0x5b1b440
+  +0x145 _Unwind_Resume -> 0x63f0a50
+  +0x14b panic_in_cleanup -> 0x64df4c0
+mutation controls detected 335 single-byte changes and truncation
+caller 0x5554660 call 0x5554cc3 -> 0x5b6ddf0
+caller 0x5554e80 call 0x55554e3 -> 0x5b6ddf0
+caller 0x55d6ab0 call 0x55d6cf4 -> 0x5b6ddf0
+caller 0x55d6d60 call 0x55d6fa4 -> 0x5b6ddf0
+0x5b6ddf0..0x5b6deeb target=f845cbc113c04adc060a8abfe77cdc642a86dc6ccd1565820544c87ad0c41a7c object=8a082f3e90154b5fbf56a98c8effb178a69dad1a8441f348601f46a60f82b604
+raw equal 194 / 251 operand bytes 28 remaining differences [24, 27, 31, 34, 100, 101, 102, 103, 104, 105, 106, 108, 109, 110, 111, 112, 113, 114, 115, 116, 118, 119, 151, 152, 153, 154, 155, 156, 157, 158, 159, 228, 231]
+  +0x49 memcpy -> 0x64df508
+  +0x82 memcpy -> 0x64df508
+  +0xa4 events7release -> 0x4e2aa80
+  +0xcb do_reserve_and_handle -> 0x5963a10
+  +0xe9 events7release -> 0x4e2aa80
+  +0xf1 _Unwind_Resume -> 0x63f0a50
+  +0xf7 panic_in_cleanup -> 0x64df4c0
+mutation controls detected 251 single-byte changes and truncation

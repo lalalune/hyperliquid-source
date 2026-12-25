@@ -1,0 +1,28 @@
++ cd /home/user/w/storage-p01
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+++ bash research/work-items/RE-009-node115-address-in-place-collect/build.sh $TMPDIR/aipc-out
++ d=$TMPDIR/aipc-out/release/deps
++ python3 research/work-items/RE-009-node115-address-in-place-collect/match.py --object $TMPDIR/aipc-out/release/deps
+object from_iter_in_place::<((A, &u64), (u64, u64)) -> ([u8; 20], &u64)>: 461 B, equals rebuilt.bin and named relocations: True
+object from_iter_in_place::<((A, f64), (u64, u64)) -> ([u8; 20], f64)>: 477 B, equals rebuilt.bin and named relocations: True
+from_iter_in_place::<((A, &u64), (u64, u64)) -> ([u8; 20], &u64)> 0x3d5ca30..0x3d5cbfd: 461 B, raw equal 441, masked 20, unmasked equal True, relocations bound 5/5
+from_iter_in_place::<((A, f64), (u64, u64)) -> ([u8; 20], f64)> 0x3d5d140..0x3d5d31d: 477 B, raw equal 457, masked 20, unmasked equal True, relocations bound 5/5
+match.json reproduces: True
++ python3 research/work-items/RE-009-node115-address-in-place-collect/match.py --verify
+from_iter_in_place::<((A, &u64), (u64, u64)) -> ([u8; 20], &u64)> 0x3d5ca30..0x3d5cbfd: 461 B, raw equal 441, masked 20, unmasked equal True, relocations bound 5/5
+from_iter_in_place::<((A, f64), (u64, u64)) -> ([u8; 20], f64)> 0x3d5d140..0x3d5d31d: 477 B, raw equal 457, masked 20, unmasked equal True, relocations bound 5/5
+match.json reproduces: True
++ python3 research/work-items/RE-009-node115-address-in-place-collect/controls.py $TMPDIR/aipc-ctl
++ grep '^control'
+control unmodified: 0x3d5ca30 [461, 461, 461, 461, 477, 752]/4; 0x3d5d140 [461, 461, 461, 461, 477, 752]/1
+control no-company-modules: 0x3d5ca30 []/0; 0x3d5d140 []/0
+control real-ref-without-wrapper: 0x3d5ca30 [404, 461, 461, 461, 477]/3; 0x3d5d140 [404, 461, 461, 461, 477]/1
++ rm -rf $TMPDIR/aipc-ctl
++ python3 research/work-items/RE-009-node115-address-in-place-collect/controls.py $TMPDIR/aipc-ctl
++ grep '^control'
+control unmodified: 0x3d5ca30 [461, 461, 461, 461, 477, 752]/4; 0x3d5d140 [461, 461, 461, 461, 477, 752]/1
+control no-company-modules: 0x3d5ca30 []/0; 0x3d5d140 []/0
+control real-ref-without-wrapper: 0x3d5ca30 [404, 461, 461, 461, 477]/3; 0x3d5d140 [404, 461, 461, 461, 477]/1

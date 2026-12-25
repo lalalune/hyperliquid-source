@@ -450,5 +450,26 @@ class AssertWindowExactTests(_ut.TestCase):
         with self.assertRaisesRegex(ValueError, "reviewed instruction window changed"):
             TOOL_MOD.assert_window(b"checked fact", "0" * 64)
 
+
+class DeletedImageFieldTests(unittest.TestCase):
+    def make_image(self):
+        img = object.__new__(research.Image)
+        img.data = bytes(64)
+        img.secs = [dict(type=1, flags=2, address=0x1000, size=64, offset=0)]
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.offset(0x1000, 4), 0)
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        for field, call in (('data', lambda i: i.read(0x1000, 4)),
+                            ('secs', lambda i: i.offset(0x1000, 4)),
+                            ('secs', lambda i: i.read(0x1000, 4))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
 if __name__ == "__main__":
     _ut.main()

@@ -1,7 +1,7 @@
 # RE-001: map node #115 blob-file report getter 0x5ef0670 with leaf 0x5dd3570
 
 Bounded question: what does the getter at 0x5ef0670 compute over the entry
-range of `[outer + 0x788] + 0x30`, and what report string does it assign
+range of `[outer + 0x788] + 0x30`, and what report string does it append
 into `*out`?
 
 Target: node #115 work binary `work/hl-node-115.bin`,
@@ -42,7 +42,10 @@ byte-for-byte in `records.json` (0x43e666 "Number of blob files: ",
 garbage in blob files: ", 0x95d978 "\nBlob file space amplification: "),
 the ratio formatted with the default ostream double format (6 significant
 digits, `%g` style), and a trailing newline appended via `put('\n')` on
-the stream-good path. The finished string is assigned into `*out` and the
+the stream-good path. The finished string is appended into `*out` via
+`basic_string::_M_append` at `0x5ef0887` (preceded by the
+`0x3fffffffffffffff - out->size() < str.size()` length guard at
+`0x5ef086d..0x5ef087e` -> `__throw_length_error` at `0x5ef0a13`), and the
 function returns 1 unconditionally; it checks nothing for null. The
 remaining register/stack arguments of the getter's uniform signature are
 saved but never read on the normal path; only `(outer, out)` matter.

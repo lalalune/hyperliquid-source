@@ -1,4 +1,5 @@
 """RE-011 issue 3917: Bridge2 lfd field writer 0x44f9a70 rebuild."""
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -14,8 +15,28 @@ PACKET = ROOT / "research/work-items/RE-011-i3917-bridge-lfd-field"
 class BridgeLfdField115Tests(unittest.TestCase):
     def test_packet_replays(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT,
-                             check=True, capture_output=True, text=True).stdout
+                             check=True, stdout=subprocess.PIPE, text=True).stdout
         self.assertEqual(json.loads(out.strip().splitlines()[-1]), [1, 338, 318, 318])
+
+    def test_archive_and_fresh_link_controls(self):
+        spec = importlib.util.spec_from_file_location("bridge_lfd", PACKET / "verify.py")
+        packet = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(packet)
+        saved = (PACKET / "body.bin").read_bytes()
+        want, _, _ = packet.target()
+        report = json.loads((PACKET / "records.json").read_bytes())
+        packet.check_archive(saved, saved, want, report)
+        self.assertEqual(report, json.loads((PACKET / "records.json").read_bytes()))
+        for field in packet.ROWS:
+            offset = field["offset"]
+            bad = bytearray(saved)
+            bad[offset] ^= 1
+            with self.assertRaisesRegex(ValueError, "archived body digest"):
+                packet.check_archive(bytes(bad), saved, want, report)
+            bad = bytearray(saved)
+            bad[offset - 1] ^= 1
+            with self.assertRaisesRegex(ValueError, "fresh bytes outside linked fields"):
+                packet.check_archive(saved, bytes(bad), want, report)
 
     def test_registry_rows(self):
         functions = json.loads((PACKET / "records.json").read_text())["functions"]

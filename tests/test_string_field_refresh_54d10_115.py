@@ -71,20 +71,22 @@ def test_heap_produced_capacity_preserved():
 
 
 def test_copy_into_null_ptr_dest_is_rejected():
+    # The precondition refuses with ValueError (a raw assert vanished under -O).
     try:
         refresh_string_field(
             {"data": None, "heap": True, "capacity": 16}, sso(b"new"))
-    except AssertionError:
-        pass
+    except ValueError as error:
+        assert str(error) == "copy into null-pointer dest", error
     else:
         raise AssertionError("expected a precondition failure")
 
 
 def test_oversize_sso_produced_is_rejected():
+    # The precondition refuses with ValueError (a raw assert vanished under -O).
     try:
         refresh_string_field(sso(b"old"), sso(b"x" * 16))
-    except AssertionError:
-        pass
+    except ValueError as error:
+        assert str(error) == "produced: short value over 15 bytes", error
     else:
         raise AssertionError("expected a precondition failure")
 
@@ -169,3 +171,42 @@ def test_lying_subclasses_refused():
         else:
             raise AssertionError(
                 "lying dest/produced/capacity accepted")
+
+
+def test_zero_qword_data_pointer_is_null():
+    # test %rax,%rax at 0x5d54d6f: a zero old pointer skips the
+    # sized delete at 0x5d54d9b.
+    for null in (0, 1 << 64, -(1 << 64)):
+        assert refresh_string_field(heap(null, 16), heap(b"new", 32)) == (
+            heap(b"new", 32), [])
+        # A null produced pointer is moved in; the old buffer is freed.
+        assert refresh_string_field(heap(b"old", 16), heap(null, 32)) == (
+            heap(None, 32), [("old", 17)])
+        # The copy path stores through the pointer unconditionally, and
+        # a short value's pointer is its own buffer, never null.
+        for dest, produced, message in (
+                (heap(null, 16), sso(b"new"), "copy into null-pointer dest"),
+                (sso(null), sso(b"new"), "dest: short value needs a buffer"),
+                (sso(b"old"), sso(null),
+                 "produced: short value needs a buffer")):
+            try:
+                refresh_string_field(dest, produced)
+            except ValueError as error:
+                assert str(error) == message, error
+            else:
+                raise AssertionError("null pointer accepted")
+
+
+def test_non_null_or_inexact_data_still_refuses():
+    class ZeroInt(int):
+        pass
+
+    for bad in (False, True, 0.0, ZeroInt(0), 1, (1 << 64) + 1, ""):
+        for dest, produced in ((heap(bad, 16), heap(b"new", 32)),
+                               (sso(b"old"), heap(bad, 32))):
+            try:
+                refresh_string_field(dest, produced)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("bad data accepted: %r" % (bad,))

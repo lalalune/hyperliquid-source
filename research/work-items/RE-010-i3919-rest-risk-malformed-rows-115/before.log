@@ -1,0 +1,8 @@
+test stored_words_past_i64_max_refuse_exactly_where_115_unwraps ... FAILED
+test the_position_diagnostic_of_115_is_counted_and_not_reproduced ... ok
+test an_earlier_return_precedes_the_conversion ... ok
+test words_115_does_not_convert_do_not_refuse ... ok
+assertion `left == right` failed: value-past-max: 0 0 0 1000 1000 50000 50000 1000 2000 -20 10 25 48000 9223372036854775808 1800000 25 40 5 15 300000 1
+  left: "ok 9223372036854775835 1 271452087589034052 1 50000 9223372036854775807 1800000 1025 40 18446744073709551596 10 105429584"
+ right: "panic 1 300000 1 48000 9223372036854775808 1800000 25 40 5 15"
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

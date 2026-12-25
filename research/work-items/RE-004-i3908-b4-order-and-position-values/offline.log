@@ -6,3 +6,97 @@ $ census.py --verify --rebuild
    Compiling hl_i3908_b4_bin v0.0.0 (research/work-items/RE-004-i3908-b4-order-and-position-values/harness/bin)
     Finished `release` profile [optimized] target(s) in 4.92s
 Verified 5 complete FDEs, 4 first-party (1519 B, raw_equal=1382 B / 90.98%)
+
+== 2026-12-22 operand-content audit (perp_meta.rs 163:38 and 287:28, spot_meta.rs 590:25, qtys/mod.rs 833:1 and 848:1)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b4-order-and-position-values/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b4-order-and-position-values $T/x86_64-unknown-linux-gnu/release/deps
+0x25da0b0 330 node115-fp-i3908-b4-assets-25da0b0 ok _ZN14hl_i3908_b4_l17trigger28order_type_from_wire_25da0b017h60358b1b1bf4f0edE 4
+0x2ef3f00 333 node115-fp-i3908-b4-assets-2ef3f00 ok _ZN14hl_i3908_b4_l17closing20max_sizes_with_close28_$u7b$$u7b$closure$u7d$$u7d$17heaf2335cedad6076E 6
+0x3d1a200 180 node115-fp-i3908-b4-assets-3d1a200 ok _ZN14hl_i3908_b4_l17outcome21outcome_scale_3d1a20017hce5f95057a99c50dE 6
+0x3dafb40 337 node115-fp-i3908-b4-assets-3dafb40 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h8f92b18649175ee1E 10
+0x433d6f0 339 node115-fp-i3908-b4-assets-433d6f0 ok _ZN14hl_i3908_b4_l16volume17add_total_433d6f017h6bdaa13b545833e4E 9
+windows 5 checked 5 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b4-order-and-position-values/census.py --verify --rebuild
+   Compiling hl_i3908_b4_bin v0.0.0 (research/work-items/RE-004-i3908-b4-order-and-position-values/harness/bin)
+    Finished `release` profile [optimized] target(s) in 3.95s
+Verified 5 complete FDEs, 4 first-party (1519 B, raw_equal=1382 B / 90.98%)
+
+== 2026-12-22 operand-content audit (follow-up: every Location #115 loads)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b4-order-and-position-values/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b4-order-and-position-values $T/x86_64-unknown-linux-gnu/release/deps
+0x25da0b0 330 node115-fp-i3908-b4-assets-25da0b0 ok _ZN14hl_i3908_b4_l17trigger28order_type_from_wire_25da0b017h60358b1b1bf4f0edE 4
+0x2ef3f00 333 node115-fp-i3908-b4-assets-2ef3f00 ok _ZN14hl_i3908_b4_l17closing20max_sizes_with_close28_$u7b$$u7b$closure$u7d$$u7d$17heaf2335cedad6076E 6
+0x3d1a200 180 node115-fp-i3908-b4-assets-3d1a200 ok _ZN14hl_i3908_b4_l17outcome21outcome_scale_3d1a20017hce5f95057a99c50dE 6
+0x3dafb40 337 node115-fp-i3908-b4-assets-3dafb40 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h8f92b18649175ee1E 10
+0x433d6f0 339 node115-fp-i3908-b4-assets-433d6f0 ok _ZN14hl_i3908_b4_l16volume17add_total_433d6f017h6bdaa13b545833e4E 9
+windows 5 checked 5 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b4-order-and-position-values/census.py --verify --rebuild
+   Compiling hl_i3908_b4_bin v0.0.0 (research/work-items/RE-004-i3908-b4-order-and-position-values/harness/bin)
+    Finished `release` profile [optimized] target(s) in 4.44s
+Verified 5 complete FDEs, 4 first-party (1519 B, raw_equal=1382 B / 90.98%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-i3908-b4-order-and-position-values
+RE-004-i3908-b4-order-and-position-values first-party locations 6 without harness code 0
+== 2026-12-22 sub_total 0x433d850 added (6th window)
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b4-order-and-position-values $T/x86_64-unknown-linux-gnu/release/deps
+0x433d850 217 node115-fp-i3908-b4-assets-433d850 ok _ZN14hl_i3908_b4_l16volume9sub_total17h5c1ea3fd18e5fc39E 5
+0x25da0b0 330 node115-fp-i3908-b4-assets-25da0b0 ok _ZN14hl_i3908_b4_l17trigger28order_type_from_wire_25da0b017he06fe8c495585677E 4
+0x2ef3f00 333 node115-fp-i3908-b4-assets-2ef3f00 ok _ZN14hl_i3908_b4_l17closing20max_sizes_with_close28_$u7b$$u7b$closure$u7d$$u7d$17h69b2654c3fa5fd2eE 6
+0x3d1a200 180 node115-fp-i3908-b4-assets-3d1a200 ok _ZN14hl_i3908_b4_l17outcome21outcome_scale_3d1a20017h9ff232671658230aE 6
+0x3dafb40 337 node115-fp-i3908-b4-assets-3dafb40 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h11a9f09b64d4cd51E 10
+0x433d6f0 339 node115-fp-i3908-b4-assets-433d6f0 ok _ZN14hl_i3908_b4_l16volume17add_total_433d6f017h77391ea8a2915842E 9
+path prefix differs: src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/core/entry.rs -> /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs
+windows 6 checked 6 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b4-order-and-position-values/census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 3.82s
+Verified 6 complete FDEs, 5 first-party (1736 B, raw_equal=1581 B / 91.07%)
+== 2026-12-22 re-run after merging the panic-location follow-up with the sub_total window
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b4-order-and-position-values/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b4-order-and-position-values $T/x86_64-unknown-linux-gnu/release/deps
+0x433d850 217 node115-fp-i3908-b4-assets-433d850 ok _ZN14hl_i3908_b4_l16volume9sub_total17h5c1ea3fd18e5fc39E 5
+0x25da0b0 330 node115-fp-i3908-b4-assets-25da0b0 ok _ZN14hl_i3908_b4_l17trigger28order_type_from_wire_25da0b017he06fe8c495585677E 4
+0x2ef3f00 333 node115-fp-i3908-b4-assets-2ef3f00 ok _ZN14hl_i3908_b4_l17closing20max_sizes_with_close28_$u7b$$u7b$closure$u7d$$u7d$17h69b2654c3fa5fd2eE 6
+0x3d1a200 180 node115-fp-i3908-b4-assets-3d1a200 ok _ZN14hl_i3908_b4_l17outcome21outcome_scale_3d1a20017h9ff232671658230aE 6
+0x3dafb40 337 node115-fp-i3908-b4-assets-3dafb40 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h11a9f09b64d4cd51E 10
+0x433d6f0 339 node115-fp-i3908-b4-assets-433d6f0 ok _ZN14hl_i3908_b4_l16volume17add_total_433d6f017h77391ea8a2915842E 9
+path prefix differs: src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/core/entry.rs -> /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs
+windows 6 checked 6 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b4-order-and-position-values/census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 3.44s
+Verified 6 complete FDEs, 5 first-party (1736 B, raw_equal=1581 B / 91.07%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-i3908-b4-order-and-position-values
+RE-004-i3908-b4-order-and-position-values first-party locations 6 without harness code 0
+== 2026-12-22 gate::check_new_user 0x433d390 and gate::check_amount 0x433d550 added (7th and 8th windows)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b4-order-and-position-values/harness/Cargo.toml
+exit 0
+$ python3 research/work-items/RE-004-i3908-b4-order-and-position-values/census.py --generate $T/x86_64-unknown-linux-gnu/release/deps
+Generated 8 windows (2579 B, raw_equal=2396 B, unique_bodies=8, bodies.bin=2579 B)
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b4-order-and-position-values $T/x86_64-unknown-linux-gnu/release/deps
+0x433d390 440 node115-fp-i3908-b4-assets-433d390 ok _ZN14hl_i3908_b4_l14gate14check_new_user17h535f17908916bafdE 4
+0x433d550 403 node115-fp-i3908-b4-assets-433d550 ok _ZN14hl_i3908_b4_l14gate12check_amount17hfd3f586ba30892f6E 4
+0x433d850 217 node115-fp-i3908-b4-assets-433d850 ok _ZN14hl_i3908_b4_l16volume9sub_total17h5c1ea3fd18e5fc39E 5
+0x25da0b0 330 node115-fp-i3908-b4-assets-25da0b0 ok _ZN14hl_i3908_b4_l17trigger28order_type_from_wire_25da0b017hf03a85b3260174f6E 4
+0x2ef3f00 333 node115-fp-i3908-b4-assets-2ef3f00 ok _ZN14hl_i3908_b4_l17closing20max_sizes_with_close28_$u7b$$u7b$closure$u7d$$u7d$17h69b2654c3fa5fd2eE 6
+0x3d1a200 180 node115-fp-i3908-b4-assets-3d1a200 ok _ZN14hl_i3908_b4_l17outcome21outcome_scale_3d1a20017h9ff232671658230aE 6
+0x3dafb40 337 node115-fp-i3908-b4-assets-3dafb40 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h11a9f09b64d4cd51E 10
+0x433d6f0 339 node115-fp-i3908-b4-assets-433d6f0 ok _ZN14hl_i3908_b4_l16volume17add_total_433d6f017h77391ea8a2915842E 9
+path prefix differs: src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/core/entry.rs -> /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs
+windows 8 checked 8 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b4-order-and-position-values/census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 5.56s
+Verified 8 complete FDEs, 7 first-party (2579 B, raw_equal=2396 B / 92.90%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-i3908-b4-order-and-position-values
+RE-004-i3908-b4-order-and-position-values first-party locations 6 without harness code 0
+== 2026-12-22 negative results while fitting 0x433d390 / 0x433d550 (scratch copies of this harness; sizes from the same compare as census.py; not replayable from the committed source)
+gate and Book local to gate.rs, Book non-generic: check_new_user 623 B / check_amount 531 B vs 440 / 403 (search_tree inlined)
+  same plus three more BTreeMap<User, Perm> callers in gate.rs: 623 / 531
+  diagnostic only, -C llvm-args=-import-instr-limit=40: 455 / 389, callee set equal to the target; limit 70: 620 / 552
+generic Book<K, V> in book.rs, gate still in gate.rs: 596 / 516; with import limit 50, 60, 80: 451 / 385; so search_tree imports at depth 3 under the default limit only
+gate as State method in perm.rs, nested if-let: 451 / 385
+  early-return let-else form: 451 / 385; let-else per check: 451 / 385
+  one if-let over both options: 440 B 0 diff / 397; matches! helper form: 440 B 0 diff / 397
+check_amount: address by reference, built after the gate: 397 or 398; built before the gate: 395 (stores hoisted); deferred let: 397; 399 with in-place stores
+  address by value through system_addr: 403 B, 1 bswap scheduled late with copy_from_slice of index.to_be_bytes() inline, swap_bytes form, or a literal array
+  address by value with be = index.to_be_bytes() taken first: 403 B 0 diff (committed)

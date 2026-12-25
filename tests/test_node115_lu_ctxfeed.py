@@ -50,9 +50,13 @@ class CtxFeedTests(unittest.TestCase):
         data = load_binary()
         self.assertEqual(data[va_to_off(0x63E9CD0):va_to_off(0x63E9CD0) + 4],
                          bytes.fromhex("f30f1efa"))
-        self.assertEqual(data[va_to_off(0x63EAD50):va_to_off(0x63EAD50) + 4],
-                         bytes.fromhex("f30f1efa"))
-        self.assertEqual(0x63EAD50 - 0x63E9CD0, 4224)
+        # .eh_frame record (file offset = VA there): pcrel start, size.
+        _length, _cie, start, size = struct.unpack(
+            "<IIiI", data[0x103CB7C:0x103CB8C])
+        self.assertEqual((0x103CB7C + 8 + start, size), (0x63E9CD0, 4220))
+        # int3 padding, then the next function.
+        self.assertEqual(data[va_to_off(0x63EAD4C):va_to_off(0x63EAD4C) + 8],
+                         bytes.fromhex("ccccccccf30f1efa"))
 
     def test_key_bytes(self):
         data = load_binary()
@@ -89,7 +93,7 @@ class CtxFeedTests(unittest.TestCase):
         for name in load_records()["exhibits"]:
             self.assertIn(name + ".hex", paths)
             self.assertIn(name + ".objdump.txt", paths)
-        self.assertEqual(len(entries), 15)
+        self.assertEqual(len(entries), 16)
 
     def test_strict_counts(self):
         rec = load_records()
@@ -110,8 +114,8 @@ class CtxFeedTests(unittest.TestCase):
         self.assertEqual(rec["binary_sha256"], EXPECT_SHA)
         self.assertEqual(rec["binary_size"], EXPECT_SIZE)
         self.assertEqual(rec["fde"]["start"], "0x63e9cd0")
-        self.assertEqual(rec["fde"]["end"], "0x63ead50")
-        self.assertEqual(rec["fde"]["size"], 4224)
+        self.assertEqual(rec["fde"]["end"], "0x63ead4c")
+        self.assertEqual(rec["fde"]["size"], 4220)
         outgoing = rec["census"]["outgoing_by_target"]
         self.assertEqual(sum(outgoing.values()), 50)
         self.assertEqual(outgoing["0x6363660"], 3)

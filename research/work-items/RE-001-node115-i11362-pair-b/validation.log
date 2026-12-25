@@ -1,0 +1,38 @@
++ echo RE-001-node115-i11362-pair-b
+RE-001-node115-i11362-pair-b
++ git rev-parse HEAD
+83bb201e3d9b90e3a98fbcd76d7cc39c9759cc40
++ git rev-parse paired-01a2a1e4/main
+b3bf5274e4bec670e6f22d8c41234b90500762dc
++ uname -sm
+Linux x86_64
++ python3 --version
+Python 3.14.10
++ python3 -B -c 'import capstone; print(capstone.__version__)'
+5.0.7
++ sha256sum artifacts/node/115/hl-node tools/fde_extents.py research/work-items/RE-001-node115-function-owners/owners.tsv.gz research/work-items/RE-001-node115-function-owners/payload-evidence.tsv research/work-items/RE-001-node115-i11362-pair-b/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798  research/work-items/RE-001-node115-function-owners/owners.tsv.gz
+8910f0581c6bb1e45a197b2395c7ad25d2e4efde18eae34a2f36a004e191d690  research/work-items/RE-001-node115-function-owners/payload-evidence.tsv
+740145a8bf0f4d01971212b22277d719fdee64869e2dd163f0b43dc470caf0ff  research/work-items/RE-001-node115-i11362-pair-b/verify.py
++ python3 -B research/work-items/RE-001-node115-i11362-pair-b/verify.py
++ cmp research/work-items/RE-001-node115-i11362-pair-b/records.log work/i11362-pair-b/verify.log
++ sed -n 's/^owner\t//p' work/i11362-pair-b/verify.log
++ cmp research/work-items/RE-001-node115-i11362-pair-b/decisions.tsv work/i11362-pair-b/decisions.tsv
++ grep -E '^PASS|^rejected|^rel32' work/i11362-pair-b/verify.log
+rel32 reconciled 33
+PASS 34 FDEs 33 registry hashes 26 decoder arms 2 serializer arms
+rejected slot+1 not instruction boundary
+rejected swapped-slot arm lengths
+rejected wrong-literal type literal
+rejected other-expecting visitor relocation
+rejected key-bit key bytes
+PASS visitors 8 bytes 1407
+PASS decoders 5 bytes 20667
+PASS all 13 bytes 22074
++ sha256sum work/i11362-pair-b/verify.log work/i11362-pair-b/decisions.tsv
+5e16a8b0593dc350e972a77265f33d605ddb425ff9674002a9e78baca515104a  work/i11362-pair-b/verify.log
+3b37d8c591100d5de71b45d2f424545f773fd5fc7e6e109cbbf95a8542429ff4  work/i11362-pair-b/decisions.tsv
++ echo 'PASS identical replay'
+PASS identical replay

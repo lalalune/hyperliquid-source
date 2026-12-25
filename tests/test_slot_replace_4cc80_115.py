@@ -11,6 +11,8 @@ root:
 """
 
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -318,6 +320,30 @@ def test_flag_byte_exact_spelling():
           and hooks.events[1][0] == "insert_b")
 
 
+def test_inexact_numeric_spellings_refuse():
+    # Pointer/qword slots: float/complex/Decimal/Fraction
+    # spellings of 0/1 hash/compare as qword 0/1, so they must
+    # refuse instead of being released as a live old node or
+    # stored verbatim at +0x10/+0x18. Nothing allocates.
+    for spelling in (0.0, 1.0, 0j, Decimal(0), Decimal(1),
+                     Fraction(0), Fraction(1)):
+        for slot, a, b in (([spelling], "a", "b"),
+                           ([None], spelling, "b"),
+                           ([None], "a", spelling)):
+            hooks = RecordingHooks()
+            try:
+                slot_replace(object(), Key(1), a, b, slot, hooks)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "expected ValueError for %r" % (spelling,))
+            check("inexact spelling leaves no events",
+                  hooks.events == [])
+            check("inexact spelling leaves slot untouched",
+                  slot[0] is spelling or slot[0] is None)
+
+
 def main():
     test_constants()
     test_null_slot_reports_and_returns_owner()
@@ -331,6 +357,7 @@ def main():
     test_exact_key_shape_0815()
     test_deleted_flag_byte_refuses()
     test_flag_byte_exact_spelling()
+    test_inexact_numeric_spellings_refuse()
     print("%d checks pass" % len(CHECKS))
 
 

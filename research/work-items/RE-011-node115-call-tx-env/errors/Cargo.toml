@@ -1,0 +1,11 @@
+[package]
+name = "rpc_errors"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+alloy-evm = { version = "=0.37.1", features = ["rpc"] }
+alloy-rpc-types-eth = "=2.1.1"
+revm = "=41.0.0"

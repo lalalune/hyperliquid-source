@@ -1,0 +1,29 @@
+0x1e8c2c0 #115 10509 B, rebuilt 10648 B, 1871 vs 1900 instructions, 5 differing runs, ratio 0.9912
+    rebuilt: <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::oracle_hip3::SettledOutcomeHistory as serde_core::de::Deserialize>::deserialize::__Visit
+    insert #115 [1739:1739] [] | rebuilt [1739:1750] ['mov rax, qword ptr [rsp + 0x2c0]', 'test rax, rax', 'je L', 'mov rdi, qword ptr [rsp + 0x2c8]']
+    insert #115 [1743:1743] [] | rebuilt [1754:1762] ['call L', 'mov rbx, rax', 'test rbp, rbp', 'je L']
+    replace #115 [1746:1747] ['mov rdi, rbx'] | rebuilt [1765:1766] ['jmp L']
+0x18d5760 #115 11458 B, rebuilt 11666 B, 2186 vs 2220 instructions, 299 differing runs, ratio 0.6337
+    rebuilt: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::oracle_hip3::SettledOutcomeHistory as serde_core::de::Deserialize>::deserialize::__Visitor>
+    replace #115 [6:7] ['sub rsp, 0x7b8'] | rebuilt [6:7] ['sub rsp, 0x7c8']
+    replace #115 [83:87] ['movabs r13, 0x800000000000', 'mov qword ptr [rsp + 0x350], rcx', 'mov qword ptr [rsp + 0x1d8], rcx', 'mov qword ptr [rsp + 0x190], rcx'] | rebuilt [83:87] ['movabs rdx, 0x800000000000', 'mov qword ptr [rsp + 0x360], rcx', 'mov qword ptr [rsp + 0x1f0], rcx', 'mov qword ptr [rsp + 0x1a0], rcx']
+    replace #115 [90:91] ['mov qword ptr [rsp + 0x338], rax'] | rebuilt [90:92] ['mov qword ptr [rsp + 0xb0], rax', 'mov qword ptr [rsp + 0x18], rcx']
+0x1eb84c0 #115 6281 B, rebuilt 6321 B, 1257 vs 1249 instructions, 191 differing runs, ratio 0.7055
+    rebuilt: <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::Level<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::boo
+    replace #115 [6:7] ['sub rsp, 0x2e8'] | rebuilt [6:7] ['sub rsp, 0x2f8']
+    replace #115 [50:51] ['movabs r13, 0x8000000000000001'] | rebuilt [50:51] ['movabs rcx, 0x8000000000000000']
+    replace #115 [52:56] ['mov qword ptr [rsp + 0x118], r14', 'mov byte ptr [rsp + 0x120], 1', 'lea rax, [r13 - 1]', 'mov qword ptr [rsp + 0x48], rax'] | rebuilt [52:56] ['mov qword ptr [rsp + 0x120], r14', 'mov byte ptr [rsp + 0x128], 1', 'lea rbp, [rcx + 1]', 'mov qword ptr [rsp + 0x10], rbp']
+0x1f4b070 #115 4083 B, rebuilt 4121 B, 860 vs 869 instructions, 3 differing runs, ratio 0.9936
+    rebuilt: <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::Slab<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book
+    insert #115 [804:804] [] | rebuilt [804:813] ['test r12, r12', 'je L', 'imul rsi, r12, 0x110', 'mov rdi, r15']
+    insert #115 [820:820] [] | rebuilt [829:830] ['mov rdi, r15']
+    delete #115 [822:823] ['mov rdi, r15'] | rebuilt [832:832] []
+codegen units (cgu number, size, function):
+    00 0x5e core::ptr::drop_in_place::<alloc::vec::Vec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>>>
+    01 0x5e core::ptr::drop_in_place::<alloc::vec::Vec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>>>
+    01 0x2998 <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::oracle_hip3::SettledOutcomeH
+    02 0x5e core::ptr::drop_in_place::<alloc::vec::Vec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>>>
+    08 0x1d <alloc::raw_vec::RawVec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>> as core::ops::drop::Drop>::drop
+    08 0x64 <alloc::raw_vec::RawVec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>>>::grow_one
+    13 0xa3 <alloc::vec::Vec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>> as core::ops::drop::Drop>::drop
+    15 0x5e core::ptr::drop_in_place::<alloc::vec::Vec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>>>

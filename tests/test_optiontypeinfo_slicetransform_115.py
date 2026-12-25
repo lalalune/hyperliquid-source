@@ -48,7 +48,8 @@ def test_builder_layout():
     check("reserved +0xa0 zero", rec["+0xa0"] == 0)
     check("type is 22", rec["+0xa8"] == 22)
     check("verification field", rec["+0xac"] == 2)
-    check("flags field", rec["+0xb0"] == 0x1100)
+    # 0x6083a99 or $0x4,%ch sets 0x400 before the +0xb0 store.
+    check("flags field", rec["+0xb0"] == 0x1500)
     # The +0x04 padding dword is never written by the builder or
     # the copy helper, so it is absent from the model.
     check("padding +0x04 unwritten", "+0x04" not in rec)
@@ -57,7 +58,11 @@ def test_builder_layout():
     rec2 = m.build_record(0xC0, 2, 0)
     check("offset varies", rec2["+0x00"] == 0xC0)
     check("verification varies", rec2["+0xac"] == 2)
-    check("flags vary", rec2["+0xb0"] == 0)
+    check("flags vary", rec2["+0xb0"] == 0x400)
+    check("kShared already set is unchanged",
+          m.build_record(0, 0, 0x400)["+0xb0"] == 0x400)
+    check("wide flags read as a dword",
+          m.build_record(0, 0, 1 << 32)["+0xb0"] == 0x400)
     check("hooks fixed", rec2["+0x18"] == 0x607D190
           and rec2["+0x20"] == 0x60809E0 and rec2["+0xa8"] == 22)
 
@@ -95,7 +100,7 @@ def test_copy_record():
     check("copy leaves member 4 empty", out["+0x88"]["invoker"] is None)
     check("copy type", out["+0xa8"] == 22)
     check("copy verification", out["+0xac"] == 2)
-    check("copy flags", out["+0xb0"] == 0x1100)
+    check("copy flags", out["+0xb0"] == 0x1500)
     check("copy never writes padding", "+0x04" not in out)
 
 
@@ -109,7 +114,9 @@ def test_status_move():
     check("move moves state", dst.state == "new")
     check("move zeroes src subcode", src.subcode == 0)
     check("move nulls src state", src.state is None)
-    check("move keeps src code byte", src.code == 3)
+    # 0x5fcdf86 movb $0x0,(%rsi) clears the source code byte.
+    check("move zeroes src code byte", src.code == 0)
+    check("moved-from status is empty", src.is_empty())
     # Self-move is a no-op.
     self_status = m.Status(code=5, subcode=6, state="keep")
     m.status_move(self_status, self_status)
@@ -139,6 +146,13 @@ def test_counted_release():
     check("last-use release disposes", cb3.release(True, lambda c: ran.append(1)) is True)
     check("dispose helper ran", ran == [1])
     check("not destroyed", cb3.destroyed is False)
+    # 0x61ca942 mov 0x8(%rbp),%eax / lea -0x1(%rax),%edx / cmp $0x1:
+    # a zero use dword wraps and is not the last use.
+    cb4 = m.CountedBase(use=0, weak=1)
+    check("zero use count is not a last use",
+          cb4.release(False, lambda c: ran.append(2)) is False)
+    check("zero use count wraps at u32",
+          cb4.use == 0xFFFFFFFF and cb4.weak == 1 and ran == [1])
 
 
 def test_invoker_id_fast_path():
@@ -236,6 +250,55 @@ def test_host_empty_translated_name_releases():
     check("empty name disposes old", old_cb.disposed)
     check("empty name empties status", out.is_empty())
 
+    # 0x61ca900 -> 0x61ca7c4 / 0x61caa58: when both translated and
+    # options_map are empty, the host moves trans_status (0x60(%rsp))
+    # into out, preserving subcode and state even when code == 0.
+    old_cb2 = m.CountedBase(use=1, weak=1)
+    dest2 = m.SharedPtr(obj="old2", control=old_cb2)
+    out2 = m.Status(code=9)
+    ts = m.Status(code=0, subcode=5, state=b"ok-note")
+    m.create_host(out2, {"byte_1": False}, b"prefix_extractor", dest2,
+                  lambda cfg, nm, cur: (ts, b"", {}), m.Registry(),
+                  _noop_second())
+    check("empty release moves trans_status subcode", out2.code == 0 and out2.subcode == 5)
+    check("empty release moves trans_status state", out2.state == b"ok-note")
+    check("empty release disposes old2", dest2.obj is None and old_cb2.disposed)
+
+    # 0x61ca54d..0x61ca55d: or options_map._M_element_count (0xc8(%rsp))
+    # with translated.size() (0xf8(%rsp)); empty translated name with
+    # non-empty options_map must NOT release dest and must fall through
+    # to find_registry(registry, b"").
+    keep_cb = m.CountedBase(use=1, weak=1)
+    dest3 = m.SharedPtr(obj="keep", control=keep_cb)
+    out3 = m.Status()
+    m.create_host(out3, {"byte_1": False}, b"prefix_extractor", dest3,
+                  lambda cfg, nm, cur: (m.Status(), b"", {b"k": b"v"}),
+                  m.Registry(), _noop_second())
+    check("empty name with non-empty options misses registry with code 3",
+          out3.code == 3 and out3.state == b"Could not load SliceTransform")
+    check("empty name with non-empty options preserves dest on miss",
+          dest3.obj == "keep" and not keep_cb.disposed)
+
+    # Empty translated name with non-empty options_map invokes matching
+    # factory and installs the newly created object.
+    old_cb4 = m.CountedBase(use=1, weak=1)
+    dest4 = m.SharedPtr(obj="old4", control=old_cb4)
+    out4 = m.Status()
+    seen_key = []
+
+    def match_empty(key):
+        seen_key.append(key)
+        return key == b""
+
+    m.create_host(out4, {"byte_1": False}, b"prefix_extractor", dest4,
+                  lambda cfg, nm, cur: (m.Status(), b"", 1),
+                  _registry_with(_factory_success("from-options"),
+                                 predicate=match_empty),
+                  _noop_second())
+    check("empty name with non-empty options queries b''", seen_key == [b""])
+    check("empty name with non-empty options installs created object",
+          out4.is_empty() and dest4.obj == "from-options" and old_cb4.disposed)
+
 
 def test_host_find_miss_code_3():
     dest = m.SharedPtr()
@@ -324,16 +387,66 @@ def test_host_second_translator_on_success():
     out = m.Status(code=9)
     seen = []
 
-    def second(intermediate, cfg, obj, cur):
-        seen.append(obj)
+    def second(intermediate, cfg, obj, opts):
+        seen.append((obj, opts))
         return m.Status(code=0, subcode=0, state=None)
 
+    opts = {b"prefix_length": b"4"}
+    m.create_host(out, {"byte_1": False}, b"prefix_extractor", dest,
+                  lambda cfg, nm, cur: (m.Status(), b"prefix_extractor", opts),
+                  _registry_with(_factory_success()), second)
+    check("second translator sees installed object and options_map",
+          seen == [("created-transform", opts)])
+    check("success path empties status", out.is_empty())
+
+    # 2-tuple translator defaults options_map to empty dict {}.
+    seen2 = []
+    dest2 = m.SharedPtr()
+    out2 = m.Status(code=9)
+    m.create_host(out2, {"byte_1": False}, b"prefix_extractor", dest2,
+                  _noop_translator(name=b"prefix_extractor"),
+                  _registry_with(_factory_success("created-2")),
+                  lambda intermediate, cfg, obj, o: (
+                      seen2.append((obj, o)) or m.Status()))
+    check("second translator defaults options_map to empty dict",
+          seen2 == [("created-2", {})])
+
+
+def test_host_failed_factory_destroys_leftover_obj_slot():
+    # 0x61ca674 -> 0x61caa68 -> 0x61ca743..0x61ca74f: if a failing
+    # factory populates 0x58(%rsp) before returning NULL, the host
+    # epilogue destroys the un-released unique_ptr after building the
+    # code-4 Status and before returning.
+    events = []
+
+    class _GuardedObj:
+        def destroy(self):
+            events.append("destroy")
+
+    captured_slot = []
+
+    def failing_factory(name, obj_slot, detail):
+        captured_slot.append(obj_slot)
+        obj_slot["obj"] = _GuardedObj()
+        detail["text"] = b"init failed"
+        return False
+
+    def recording_builder(code, msg1, msg2):
+        events.append(("status", code))
+        return m.status_from_message(code, msg1, msg2)
+
+    dest = m.SharedPtr()
+    out = m.Status()
     m.create_host(out, {"byte_1": False}, b"prefix_extractor", dest,
                   _noop_translator(name=b"prefix_extractor"),
-                  _registry_with(_factory_success()), second)
-    check("second translator sees installed object",
-          seen == ["created-transform"])
-    check("success path empties status", out.is_empty())
+                  _registry_with(failing_factory), _noop_second(),
+                  error_status_builder=recording_builder)
+    check("failed factory status code 4",
+          out.code == 4 and out.state == b"init failed prefix_extractor")
+    check("failed factory builds status before destroying leftover obj",
+          events == [("status", 4), "destroy"])
+    check("failed factory clears obj_slot",
+          captured_slot[0]["obj"] is None and dest.obj is None)
 
 
 def test_find_type_match_and_predicate_scan():
@@ -372,6 +485,17 @@ def test_find_miss_returns_none():
                                     [(lambda k: False, "never")])])
     check("find misses when predicate false",
           m.find_registry(registry, b"prefix_extractor") is None)
+    # A type node with no matching entry leaves the function empty
+    # (0x61c9fb2), so the walk goes on to the previous library
+    # (0x61c9f02) and then to the parent (0x61c9f1d).
+    hit = (b"SliceTransform", [(lambda k: True, "earlier")])
+    miss = (b"SliceTransform", [(lambda k: False, "never")])
+    check("find continues past a non-matching type node",
+          m.find_registry(m.Registry(buckets=[hit, miss]), b"x") == "earlier")
+    check("find reaches the parent past a non-matching type node",
+          m.find_registry(m.Registry(
+              buckets=[miss], parent=m.Registry(buckets=[hit])),
+              b"x") == "earlier")
     check("find misses empty registry",
           m.find_registry(m.Registry(), b"prefix_extractor") is None)
 
@@ -473,6 +597,7 @@ def main():
     test_host_factory_unguarded_code_4()
     test_host_not_supported_resets()
     test_host_second_translator_on_success()
+    test_host_failed_factory_destroys_leftover_obj_slot()
     test_find_type_match_and_predicate_scan()
     test_find_type_mismatch_misses()
     test_find_parent_recursion()
@@ -511,6 +636,49 @@ def main():
             check('buffer subclass spelling refused', False)
     check('exact bytearray still reads', m.find_registry(m.Registry(), bytearray(b'SliceTransform')) is None)
 
+    # Zero pointer qwords (0, 1 << 64) are null; bool False is refused.
+    for _z in (0, 1 << 64):
+        _st = m.Status(0, 0, _z)
+        check("Status(state=%r) is empty" % (_z,), _st.state is None and _st.is_empty())
+        _st.state = _z
+        _dst_st = m.Status(4, 0, "old")
+        m.status_move(_dst_st, _st)
+        check("status_move normalizes zero state %r" % (_z,), _dst_st.state is None)
+        _sp = m.SharedPtr(_z, _z)
+        check("SharedPtr(%r, %r) is empty" % (_z, _z), _sp.obj is None and _sp.control is None)
+        _sp.control = _z
+        _sp.release()
+        check("SharedPtr.release handles mutated zero control %r" % (_z,), _sp.control is None)
+        _reg = m.Registry([], parent=_z)
+        _reg.parent = _z
+        check("find_registry stops on zero parent %r" % (_z,), m.find_registry(_reg, b"x") is None)
+        _rec = m.build_record(0, 0, 0)
+        _rec["+0x08"] = {"manager": _z, "invoker": 1, "functor": 0}
+        _rec["+0x28"] = _z
+        _copied = m.copy_record({}, _rec)
+        check("copy_record treats zero manager/member %r as empty" % (_z,),
+              _copied["+0x08"]["manager"] is None and _copied["+0x28"]["manager"] is None)
+        # create_host: factory returning True with zero obj_slot['obj'] -> code 4
+        def _null_factory(nm, slot, det, _z=_z):
+            slot["obj"] = _z
+            return True
+        _reg2 = m.Registry([(b"SliceTransform", [(lambda k: True, _null_factory)])])
+        _out_h = m.Status()
+        m.create_host(_out_h, {}, b"x", m.SharedPtr(),
+                      lambda cfg, nm, o: (m.Status(), b"x"), _reg2,
+                      lambda *a: m.Status())
+        check("create_host treats zero obj_slot['obj'] %r as unguarded null" % (_z,),
+              _out_h.code == 4)
+    for _fn, _lbl in (
+        (lambda: m.Status(0, 0, False), "Status refuses bool False state"),
+        (lambda: m.Registry([], parent=False), "Registry refuses bool False parent"),
+    ):
+        try:
+            _fn()
+            check(_lbl, False)
+        except ValueError:
+            check(_lbl, True)
+    failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0
 

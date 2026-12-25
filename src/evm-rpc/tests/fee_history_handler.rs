@@ -3,7 +3,8 @@
 //! `RE-011-node115-fee-history-reward-emulation` (case names in the comments).
 use evm_rpc::fee_history_block::{BaseFeeParams, BaseFeeParamsKind, ForkCondition};
 use evm_rpc::{
-    EvmRpcServer, ExpensiveCallLimiter, InMemoryEvmRpcBackend, RpcBlock, RpcReceipt, RpcTransaction,
+    DynamicFee, EvmRpcServer, ExpensiveCallLimiter, InMemoryEvmRpcBackend, RpcBlock, RpcReceipt,
+    RpcTransaction,
 };
 use global_constants::ChainName;
 
@@ -139,6 +140,47 @@ fn rewards_subtract_the_block_base_fee() {
     let response = fee_history(backend, r#"["0x1","latest",[0,33,66,100]]"#);
     assert!(
         response.contains(r#""reward":[["0xd","0xd","0xd","0xd"]]"#),
+        "{response}"
+    );
+}
+
+#[test]
+fn rewards_use_dynamic_fee_caps_not_the_legacy_gas_price() {
+    // Base fee 7. Legacy tip: 10 - 7 = 3. Dynamic-fee tip:
+    // min(5, 20 - 7) = 5; its stored legacy `gas_price` (100) is not its price,
+    // as `format_tx_at`/`receipt_price` already treat such rows.
+    let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+    let hashes = [[0xc1; 32], [0xc2; 32]];
+    backend.insert_block(block(1, (7, 100, 200), None, None, hashes.to_vec()));
+    let (tx, receipt) = transaction(hashes[0], 1, 0, 10, 50);
+    backend.insert_tx_and_receipt(tx, receipt);
+    let (mut tx, receipt) = transaction(hashes[1], 1, 1, 100, 100);
+    tx.dynamic_fee = Some(DynamicFee {
+        max_fee_per_gas: 20,
+        max_priority_fee_per_gas: 5,
+    });
+    backend.insert_tx_and_receipt(tx, receipt);
+
+    let response = fee_history(backend, r#"["0x1","latest",[0,100]]"#);
+    assert!(
+        response.contains(r#""reward":[["0x3","0x5"]]"#),
+        "{response}"
+    );
+
+    // Priority cap above the headroom: min(9, 11 - 7) = 4, even with a zero
+    // legacy `gas_price`.
+    let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+    backend.insert_block(block(1, (7, 100, 200), None, None, vec![hashes[0]]));
+    let (mut tx, receipt) = transaction(hashes[0], 1, 0, 0, 100);
+    tx.dynamic_fee = Some(DynamicFee {
+        max_fee_per_gas: 11,
+        max_priority_fee_per_gas: 9,
+    });
+    backend.insert_tx_and_receipt(tx, receipt);
+
+    let response = fee_history(backend, r#"["0x1","latest",[50]]"#);
+    assert!(
+        response.contains(r#""reward":[["0x4"]]"#),
         "{response}"
     );
 }

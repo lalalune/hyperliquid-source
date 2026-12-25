@@ -31,6 +31,24 @@ class PacketCopyTests(unittest.TestCase):
         self.assertTrue((base / "research" / "packet" / "records.json").exists())
         self.assertTrue((base / "artifacts" / "node" / "115" / "hl-node").exists())
 
+    def test_top_level_and_deep_verifier_paths_copy(self):
+        # _relative_path accepts a top-level verifier (its parent
+        # is the fresh base) and a deeply nested one; the bare
+        # parent.mkdir() crashed on both spellings.
+        (self.root / "verifier.py").write_text("TOP\n")
+        deep = self.root / "a" / "b"
+        deep.mkdir(parents=True)
+        (deep / "verifier.py").write_text("DEEP\n")
+        base = subject.packet_copy(
+            self.root, "research/packet", "verifier.py", "top")
+        self.addCleanup(shutil.rmtree, base, True)
+        self.assertEqual((base / "verifier.py").read_text(), "TOP\n")
+        base = subject.packet_copy(
+            self.root, "research/packet", "a/b/verifier.py", "deep")
+        self.addCleanup(shutil.rmtree, base, True)
+        self.assertEqual(
+            (base / "a" / "b" / "verifier.py").read_text(), "DEEP\n")
+
     def test_escaping_and_non_exact_spellings_reject(self):
         # Absolute / ".." rel paths discard or walk out of the
         # isolated base in ``base / rel``; they must refuse
@@ -68,6 +86,30 @@ class PacketCopyTests(unittest.TestCase):
             with self.subTest(args=args):
                 with self.assertRaises(ValueError):
                     subject.packet_copy(*args)
+
+
+class RelativeRootPacketCopyTests(PacketCopyTests):
+    def test_relative_root_sibling_overlay_resolves(self):
+        # With a relative root, the sibling-overlay symlink
+        # target was the relative sibling path, which resolves
+        # relative to the symlink inside the isolated base --
+        # dangling, so the overlay records were invisible.
+        import os
+        sibling = self.root / "research" / "other"
+        sibling.mkdir(parents=True)
+        (sibling / "records.json").write_text('{"sibling": 1}')
+        cwd = os.getcwd()
+        os.chdir(self.root.parent)
+        try:
+            base = subject.packet_copy(
+                self.root.name, "research/packet",
+                "tools/verifier.py", "relroot")
+        finally:
+            os.chdir(cwd)
+        self.addCleanup(shutil.rmtree, base, True)
+        overlay = base / "research" / "other" / "records.json"
+        self.assertTrue(overlay.exists())
+        self.assertEqual(overlay.read_text(), '{"sibling": 1}')
 
 
 if __name__ == "__main__":

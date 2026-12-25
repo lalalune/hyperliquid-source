@@ -1,0 +1,16 @@
+[package]
+name = "foundation_debug_drop_vtables"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "foundation_debug_drop_vtables"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = "thin"

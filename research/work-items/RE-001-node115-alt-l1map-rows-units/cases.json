@@ -1,0 +1,187 @@
+{
+ "auto_readme": {
+  "title": "RE-001 #11390 #3929: functions of node #115 from the alt-l1map-rows harness at other codegen-unit counts",
+  "issues": "#11390, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "l1map-rows-probe-u4": {
+   "manifest": "../RE-001-node115-alt-l1map-rows/Cargo.toml",
+   "package": "l1map-rows-probe",
+   "target": "l1map-rows-probe",
+   "cargo": [
+    "--bin",
+    "l1map-rows-probe"
+   ],
+   "units": 4
+  },
+  "l1map-rows-probe-u8": {
+   "manifest": "../RE-001-node115-alt-l1map-rows/Cargo.toml",
+   "package": "l1map-rows-probe",
+   "target": "l1map-rows-probe",
+   "cargo": [
+    "--bin",
+    "l1map-rows-probe"
+   ],
+   "units": 8
+  }
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtBb_3vec3VecyEE10dying_nextB1a_(\\.llvm\\.\\d+)?$": "0x24432e0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_16l1map_rows_probe(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtBb_3vec3VecyEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1a_(\\.llvm\\.\\d+)?$": "0x2481d70",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EIBH_yEEEEB1h_(\\.llvm\\.\\d+)?$": "0x22fdeb0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterhINtNtBb_3vec3VecyEE10dying_nextCs[0-9A-Za-z]+_16l1map_rows_probe(\\.llvm\\.\\d+)?$": "0x2441910",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterhINtNtBb_3vec3VecyEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_16l1map_rows_probe(\\.llvm\\.\\d+)?$": "0x2480cb0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecThIBH_yEEEECs[0-9A-Za-z]+_16l1map_rows_probe(\\.llvm\\.\\d+)?$": "0x2304170",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EE10dying_nextB1v_(\\.llvm\\.\\d+)?$": "0x24432e0",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1v_(\\.llvm\\.\\d+)?$": "0x2480dc0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtBL_6string6StringINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EEEEB1C_(\\.llvm\\.\\d+)?$": "0x2312fa0",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtBb_3vec3VechEE10dying_nextB1a_(\\.llvm\\.\\d+)?$": "0x24432e0",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtBb_3vec3VechEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1a_(\\.llvm\\.\\d+)?$": "0x2480dc0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EIBH_hEEEEB1h_(\\.llvm\\.\\d+)?$": "0x23135b0"
+ },
+ "cases": [
+  {
+   "address": "0x235e650",
+   "build": "l1map-rows-probe-u8",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EIBL_yEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterBV_B1G_EE9from_iterBY_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(l1map_rows_probe::Bytes<20>, alloc::vec::Vec<u64>)> as alloc::vec::spec_from_iter::Spec [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x2368fe0",
+   "build": "l1map-rows-probe-u8",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecThIBL_yEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterhBW_EE9from_iterCs[0-9A-Za-z]+_16l1map_rows_probe(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(u8, alloc::vec::Vec<u64>)> as alloc::vec::spec_from_iter::SpecFromIter<(u8, alloc::vec:",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x23802c0",
+   "build": "l1map-rows-probe-u8",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTNtNtB6_6string6StringINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterBV_B1g_EE9from_iterB1j_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(alloc::string::String, l1map_rows_probe::Bytes<20>)> as alloc::vec::spec_from_iter::Spe [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x2381be0",
+   "build": "l1map-rows-probe-u8",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EIBL_hEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterBV_B1G_EE9from_iterBY_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(l1map_rows_probe::Bytes<20>, alloc::vec::Vec<u8>)> as alloc::vec::spec_from_iter::SpecF [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x3da9240",
+   "build": "l1map-rows-probe-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtBY_6l1_map5L1MapyIB1H_yyEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(l1map_rows_probe::Bytes<20>, l1map_rows_probe::l1_map::L1Map<u64, l1map_rows_probe::l1_ [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtBL_6l1_map5L1MapyIB1u_yyEEEEBL_(\\.llvm\\.\\d+)?$": "0x4536920",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtB1h_6l1_map5L1MapyIB20_yyEEEEEB1h_(\\.llvm\\.\\d+)?$": "0x3d82a50",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtB1T_6l1_map5L1MapyIB2C_yyEEEEEB1T_(\\.llvm\\.\\d+)?$": "0x3d863e0"
+   }
+  },
+  {
+   "address": "0x3da9d30",
+   "build": "l1map-rows-probe-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtBY_6l1_map5L1MapyIB1H_yyEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(l1map_rows_probe::Bytes<20>, l1map_rows_probe::l1_map::L1Map<u64, l1map_rows_probe::l1_ [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtBL_6l1_map5L1MapyIB1u_yyEEEEBL_(\\.llvm\\.\\d+)?$": "0x4530ce0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtB1h_6l1_map5L1MapyIB20_yyEEEEEB1h_(\\.llvm\\.\\d+)?$": "0x3d8b150",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtB1T_6l1_map5L1MapyIB2C_yyEEEEEB1T_(\\.llvm\\.\\d+)?$": "0x3d8c6f0"
+   }
+  },
+  {
+   "address": "0x3db1e90",
+   "build": "l1map-rows-probe-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTyTINtNtCs[0-9A-Za-z]+_16l1map_rows_probe6l1_map5L1MapyyEyEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterB12_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(u64, (l1map_rows_probe::l1_map::L1Map<u64, u64>, u64))> as alloc::vec::spec_from_iter:: [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTyTINtNtCs[0-9A-Za-z]+_16l1map_rows_probe6l1_map5L1MapyyEyEEEBP_(\\.llvm\\.\\d+)?$": "0x4532250",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTyTINtNtCs[0-9A-Za-z]+_16l1map_rows_probe6l1_map5L1MapyyEyEEEEB1l_(\\.llvm\\.\\d+)?$": "0x3d8bf70",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTyTINtNtCs[0-9A-Za-z]+_16l1map_rows_probe6l1_map5L1MapyyEyEEEEB1X_(\\.llvm\\.\\d+)?$": "0x3d8ccc0"
+   }
+  },
+  {
+   "address": "0x3dbc550",
+   "build": "l1map-rows-probe-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtBY_6l1_map5L1MapyIB1H_yyEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(l1map_rows_probe::Bytes<20>, l1map_rows_probe::l1_map::L1Map<u64, l1map_rows_probe::l1_ [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtBL_6l1_map5L1MapyIB1u_yyEEEEBL_(\\.llvm\\.\\d+)?$": "0x452f350",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtB1h_6l1_map5L1MapyIB20_yyEEEEEB1h_(\\.llvm\\.\\d+)?$": "0x3d894e0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtB1T_6l1_map5L1MapyIB2C_yyEEEEEB1T_(\\.llvm\\.\\d+)?$": "0x3d8b080"
+   }
+  },
+  {
+   "address": "0x3dbfc10",
+   "build": "l1map-rows-probe-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtBY_6l1_map5L1MapyIB1H_yyEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(l1map_rows_probe::Bytes<20>, l1map_rows_probe::l1_map::L1Map<u64, l1map_rows_probe::l1_ [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtBL_6l1_map5L1MapyIB1u_yyEEEEBL_(\\.llvm\\.\\d+)?$": "0x452d8d0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtB1h_6l1_map5L1MapyIB20_yyEEEEEB1h_(\\.llvm\\.\\d+)?$": "0x3d86cf0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj14_EINtNtB1T_6l1_map5L1MapyIB2C_yyEEEEEB1T_(\\.llvm\\.\\d+)?$": "0x3d89350"
+   }
+  },
+  {
+   "address": "0x3dc40b0",
+   "build": "l1map-rows-probe-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj10_ETINtNtBY_6l1_map5L1MapyyEINtBY_5WordsKj2_EEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(l1map_rows_probe::Bytes<16>, (l1map_rows_probe::l1_map::L1Map<u64, u64>, l1map_rows_pro [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj10_ETINtNtBL_6l1_map5L1MapyyEINtBL_5WordsKj2_EEEEBL_(\\.llvm\\.\\d+)?$": "0x452cc40",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj10_ETINtNtB1h_6l1_map5L1MapyyEINtB1h_5WordsKj2_EEEEEB1h_(\\.llvm\\.\\d+)?$": "0x3d85870",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj10_ETINtNtB1T_6l1_map5L1MapyyEINtB1T_5WordsKj2_EEEEEB1T_(\\.llvm\\.\\d+)?$": "0x3d88c60"
+   }
+  },
+  {
+   "address": "0x3dcb490",
+   "build": "l1map-rows-probe-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTyTINtNtCs[0-9A-Za-z]+_16l1map_rows_probe6l1_map5L1MapyyEyEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterB12_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(u64, (l1map_rows_probe::l1_map::L1Map<u64, u64>, u64))> as alloc::vec::spec_from_iter:: [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTyTINtNtCs[0-9A-Za-z]+_16l1map_rows_probe6l1_map5L1MapyyEyEEEBP_(\\.llvm\\.\\d+)?$": "0x4530fe0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTyTINtNtCs[0-9A-Za-z]+_16l1map_rows_probe6l1_map5L1MapyyEyEEEEB1l_(\\.llvm\\.\\d+)?$": "0x3d8b360",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTyTINtNtCs[0-9A-Za-z]+_16l1map_rows_probe6l1_map5L1MapyyEyEEEEB1X_(\\.llvm\\.\\d+)?$": "0x3d8c7c0"
+   }
+  },
+  {
+   "address": "0x3dd3b20",
+   "build": "l1map-rows-probe-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj10_ETINtNtBY_6l1_map5L1MapyyEINtBY_5WordsKj2_EEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(l1map_rows_probe::Bytes<16>, (l1map_rows_probe::l1_map::L1Map<u64, u64>, l1map_rows_pro [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj10_ETINtNtBL_6l1_map5L1MapyyEINtBL_5WordsKj2_EEEEBL_(\\.llvm\\.\\d+)?$": "0x4531900",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj10_ETINtNtB1h_6l1_map5L1MapyyEINtB1h_5WordsKj2_EEEEEB1h_(\\.llvm\\.\\d+)?$": "0x3d8b970",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTINtCs[0-9A-Za-z]+_16l1map_rows_probe5BytesKj10_ETINtNtB1T_6l1_map5L1MapyyEINtB1T_5WordsKj2_EEEEEB1T_(\\.llvm\\.\\d+)?$": "0x3d8c9c0"
+   }
+  }
+ ]
+}

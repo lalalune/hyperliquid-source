@@ -1,0 +1,137 @@
+# RE-012-i11361-evm-ops-w2 offline verification log
+target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+base_commit=dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+rustc=rustc 1.95.0 (59807616e 2026-04-14)
+
+=== [1] RE-011-node115-evm-rpc-behavior-emulation ===
+OK: 153 emulated #115 evm-rpc vectors match across 18 FDEs / 6 subsystems, controls=8/8 rejected
+
+=== [2] RE-011-evm-block-projection-115/system-rows ===
+29fcd39 ff15c12cae03 call qword ptr [rip + 0x3ae2cc1] -> 64dfa00
+29fcd3f 4883c418 add rsp, 0x18
+29fcd43 c3 ret
+rejected mutation 0
+rejected mutation 1
+rejected mutation 2
+
+=== [3] RE-011-i3922-block-number-siblings ===
+static checks: 90 passed (6 negative controls rejected)
+converter vectors: 5 equal
+mutation limit-arm-compares-tag-2           changes the vectors
+mutation height-arm-code-32005              changes the vectors
+mutation height-template-plus-1             changes the vectors
+sibling static checks: 56 passed (4 negative controls rejected)
+
+=== [4] RE-012-node115-i11361-b ===
+1000 01/fe rejected | 199 010 0 1 -32005/rate limited
+1001 01/fe pending | None - None 0 -32602/query exceeds max block range 1000
+1001 01/fe acquired | None - None 0 -32602/query exceeds max block range 1000
+1001 01/fe rejected | None - None 0 -32602/query exceeds max block range 1000
+all 1001 accepted spans matched with permit pending when polled
+prior forced rejection -32005 rate limited polls 0
+control 0x29b38b9 2 010 1 0 -32005/rate limited != 2 010 0 1 scan
+control 0x2a2d8a2 5 010 0 1 scan != 2 010 0 1 scan
+
+=== [5] src/evm-rpc tests (empty CARGO_HOME, --offline --locked) ===
+     Running unittests src/lib.rs (src/evm-rpc/target/debug/deps/evm_rpc-8f787cbf6d2feb6a)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/base_fee_params_native.rs (src/evm-rpc/target/debug/deps/base_fee_params_native-39fdb0fbeb65cc51)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/behavior_emulation_115.rs (src/evm-rpc/target/debug/deps/behavior_emulation_115-f450e5b5294ee854)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_array_commas.rs (src/evm-rpc/target/debug/deps/block_array_commas-ab43e83208ef9ae1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_id_text.rs (src/evm-rpc/target/debug/deps/block_id_text-805ca21304f6fccb)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_number_missing_115.rs (src/evm-rpc/target/debug/deps/block_number_missing_115-c80eb0d267189d0c)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_number_siblings_115.rs (src/evm-rpc/target/debug/deps/block_number_siblings_115-a57a8fe3254d2899)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_query.rs (src/evm-rpc/target/debug/deps/block_query-549f3b58d6b690c9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_read.rs (src/evm-rpc/target/debug/deps/block_read-eb82ed11b3ab1d09)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_block_native.rs (src/evm-rpc/target/debug/deps/fee_history_block_native-2de13e70b9e8c4cf)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+     Running tests/fee_history_future_native.rs (src/evm-rpc/target/debug/deps/fee_history_future_native-f0910caf2cdc02a0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/fee_history_handler.rs (src/evm-rpc/target/debug/deps/fee_history_handler-82a2c46b90d6d269)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fee_history_native.rs (src/evm-rpc/target/debug/deps/fee_history_native-3789d713c69448d7)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fee_history_result.rs (src/evm-rpc/target/debug/deps/fee_history_result-46962cd34aa6fcc8)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_zero_count.rs (src/evm-rpc/target/debug/deps/fee_history_zero_count-c4c5933ab54ea6f4)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/forward_params.rs (src/evm-rpc/target/debug/deps/forward_params-084104ce9c7e6cbe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/forward_response.rs (src/evm-rpc/target/debug/deps/forward_response-86507aa8051b7ed4)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/get_logs_limits_115.rs (src/evm-rpc/target/debug/deps/get_logs_limits_115-240629a9b37b678e)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+     Running tests/get_logs_scan_115.rs (src/evm-rpc/target/debug/deps/get_logs_scan_115-42cac8a895ab48e2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/handlers_and_routing.rs (src/evm-rpc/target/debug/deps/handlers_and_routing-b2fa61e9cf576038)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/hex_u64_strict.rs (src/evm-rpc/target/debug/deps/hex_u64_strict-6df7c41216da7076)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (src/evm-rpc/target/debug/deps/integration-9e8d935b23a4d891)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/json_string_rfc8259.rs (src/evm-rpc/target/debug/deps/json_string_rfc8259-45026f60fe1f39fc)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/log_json_115.rs (src/evm-rpc/target/debug/deps/log_json_115-1630ab366b0ff6f3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/permit_refresh.rs (src/evm-rpc/target/debug/deps/permit_refresh-fc71f0520403105d)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/receipt_block_read_115.rs (src/evm-rpc/target/debug/deps/receipt_block_read_115-9159e35828eeae35)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/receipt_effective_price_115.rs (src/evm-rpc/target/debug/deps/receipt_effective_price_115-b6f8ac4f9b40ff48)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/receipt_logs_115.rs (src/evm-rpc/target/debug/deps/receipt_logs_115-1111bcae067fc6e0)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/registration.rs (src/evm-rpc/target/debug/deps/registration-dfef50730b593237)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/request_future.rs (src/evm-rpc/target/debug/deps/request_future-abed9db08e6d2615)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/request_poll.rs (src/evm-rpc/target/debug/deps/request_poll-12db6570a98bf6a6)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/system_tx_builder_115.rs (src/evm-rpc/target/debug/deps/system_tx_builder_115-900ea02cb09236fe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/transaction.rs (src/evm-rpc/target/debug/deps/transaction-47cdedaea4dddccb)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [6] src/hl-node EVM RPC & Ops tests (empty CARGO_HOME, --offline --locked) ===
+     Running unittests src/lib.rs (src/hl-node/target/debug/deps/hl_node-97b8d2a45ee1a648)
+test result: ok. 246 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.56s
+     Running tests/account_settings.rs (src/hl-node/target/debug/deps/account_settings-c5a501e99156f707)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+     Running tests/e2e_node_runtime.rs (src/hl-node/target/debug/deps/e2e_node_runtime-2da5669c786b0031)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+     Running tests/evm_blocks_and_rpc.rs (src/hl-node/target/debug/deps/evm_blocks_and_rpc-302f65d16611bf2a)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+     Running tests/evm_call_and_estimate_gas.rs (src/hl-node/target/debug/deps/evm_call_and_estimate_gas-59665f94477730be)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.22s
+     Running tests/evm_rpc_batch_duplicate_keys.rs (src/hl-node/target/debug/deps/evm_rpc_batch_duplicate_keys-1855350f0064a86f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/evm_rpc_earliest_tag.rs (src/hl-node/target/debug/deps/evm_rpc_earliest_tag-d7c05369e0f65c36)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/evm_rpc_malformed_json.rs (src/hl-node/target/debug/deps/evm_rpc_malformed_json-f381f05f6c4b0159)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/evm_rpc_synchronized_ops_w2.rs (src/hl-node/target/debug/deps/evm_rpc_synchronized_ops_w2-a07a5e269848dadb)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.13s
+SYNC_TELEMETRY height=0 vm_rss_kib=27596 vm_hwm_kib=27596 disk_bytes=25915
+SYNC_TELEMETRY height=25 vm_rss_kib=30848 vm_hwm_kib=30848 disk_bytes=35988
+SYNC_TELEMETRY height=50 vm_rss_kib=31676 vm_hwm_kib=31676 disk_bytes=48575
+SYNC_TELEMETRY height=75 vm_rss_kib=31384 vm_hwm_kib=31384 disk_bytes=63658
+SYNC_TELEMETRY height=100 vm_rss_kib=31444 vm_hwm_kib=31444 disk_bytes=81248
+SYNC_TELEMETRY height=120 vm_rss_kib=31496 vm_hwm_kib=31496 disk_bytes=100411
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+     Running tests/http_load.rs (src/hl-node/target/debug/deps/http_load-bca72fdf4e992fa8)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+     Running tests/offline_server_and_state_api.rs (src/hl-node/target/debug/deps/offline_server_and_state_api-247a470043049338)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+     Running tests/ops_resilience.rs (src/hl-node/target/debug/deps/ops_resilience-e27c08262edcdd31)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.65s
+     Running tests/s7_bridge_evm_rpc_integration.rs (src/hl-node/target/debug/deps/s7_bridge_evm_rpc_integration-c0646d63871fa0a0)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s

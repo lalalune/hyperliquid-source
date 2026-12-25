@@ -1,0 +1,12 @@
+$ bash research/work-items/RE-001-i11390-p01-file-guard-drop/build.sh OUT
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum OUT/release/deps/app-*.o (objects holding the guard drops)
+d2c86301f008701d25593362cf10e7af04afa27d837b3346d1379b3850653691  OUT/release/deps/app-a26461ac77e91779.app.d8e2fc6cde0945f4-cgu.0.rcgu.o
+$ python3 research/work-items/RE-001-i11390-p01-file-guard-drop/pack.py OUT
+objects 205 functions 914; free FDEs 135313; hits 3590 / 452318 B ; no contradicted reference 2284 / 402201 B ; every reference equal 2209 / 323121 B
+match 15ab1f0 116 B raw_equal 100 relocation fields 4 equal 4 differs 0 unverified 0
+control 116 False [35, 36]
+$ python3 tools/run_tests.py --only tests/test_node115_p01_file_guard_drop.py
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

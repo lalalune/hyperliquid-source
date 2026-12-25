@@ -1,0 +1,60 @@
+{
+  "windows": [
+    {
+      "id": "node115-fees-rate-tuple-52f6ef0",
+      "target": "node115",
+      "component": "fees",
+      "dependency": "vendored-crates",
+      "start": 86994672,
+      "end": 86995444,
+      "label": "FeeRateMapSerde copied lanes to owned Vec via rmp-serde",
+      "target_body_sha256": "1afe6e36558a1bd98eb27cf4069a6fdf4337b9f2602f0036d7fd850cab8a14f2",
+      "source_kind": "Rust 1.95.0 ThinLTO rmp-serde 1.3.0",
+      "boundary_basis": "Complete #115 .text FDE and post-LTO serialize_newtype_struct STT_FUNC",
+      "source": {
+        "path": "research/work-items/RE-004-node115-m-fees-a/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 772,
+        "body_sha256": "afa2f5d2798d3b92e8ca709f2393f25dad099428a33c5453a2f93ae9806fe9e1"
+      },
+      "evidence": "research/work-items/RE-004-node115-m-fees-a/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-m-fees-a/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fees-rate-tuple-52f88e0",
+      "target": "node115",
+      "component": "fees",
+      "dependency": "vendored-crates",
+      "start": 87001312,
+      "end": 87001988,
+      "label": "FeeRateMapSerde copied lanes to borrowed Vec via rmp-serde",
+      "target_body_sha256": "33c4f4a5e0a5af73e08d9033a18632b000b4e46674df97ac351afbb82eaf728f",
+      "source_kind": "Rust 1.95.0 ThinLTO rmp-serde 1.3.0",
+      "boundary_basis": "Complete #115 .text FDE and post-LTO serialize_newtype_struct STT_FUNC",
+      "source": {
+        "path": "research/work-items/RE-004-node115-m-fees-a/bodies.bin",
+        "encoding": "binary",
+        "offset": 772,
+        "length": 676,
+        "body_sha256": "5c954ec8923257a70af7fb7810ea5e0ca33f5d9fbcb2fd5d3b78ba8dce8eebb5"
+      },
+      "evidence": "research/work-items/RE-004-node115-m-fees-a/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-m-fees-a/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

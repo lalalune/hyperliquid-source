@@ -1,0 +1,25 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+helper lengths (source, native) [('0x50a3d90', 1441, 1842), ('0x160bee0', 136, 136), ('0x160b3a0', 2350, 2350), ('0x160bcd0', 208, 208), ('0x5b491c0', 710, 710), ('0x4ed0440', 1835, 441), ('0x4ece7e0', 100, 100), ('0x57c3920', 248, 305), ('0x4ece230', 100, 110), ('0x4ece1f0', 51, 51)]
+0x50d9c50 raw 1040 fixed 1038 placed 1154 fields 29 unique of 17
+CFI and LSDA agree, sites [(109, 13, 1098, 0), (150, 217, 1124, 0), (367, 787, 0, 0)]
+six jump table destinations ['0x50d9f40', '0x50d9e6b', '0x50d9e6b', '0x50d9eca', '0x50d9eb0', '0x50d9eff']
+rejected inline 1156 equal outside fields False 917e3980a7052f47a9760d1101422715cf6bcdb306dec7e42258d007fc17922e
+rejected comparison 1154 equal outside fields False 9b63c780f8d7a161b721a3f93e21ea8976ac4c9771027f2edd67ff693bbc6b26
+rejected literal 1154 equal outside fields True 6df3557b3564015b413664f44ce8e18d789e64bdcd07cea28dc0ab25e2016fac
+rejected slot 1154 equal outside fields True 6df3557b3564015b413664f44ce8e18d789e64bdcd07cea28dc0ab25e2016fac
+bodies.bin 1ee877f44012b1e69f38981a1f64e4fcf6462cf36601762c7fde2f2cd3079d77
+census.json 6fc22c0c81c65b111c9c4b0f0f1ac281801525a0bc3ba4d9d54e5b6d38eca5a7
+PASS two builds, four Rust tests, 1038 fixed-byte mutations, 29 redirects, six table changes

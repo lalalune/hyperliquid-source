@@ -226,5 +226,18 @@ class CasesTest(unittest.TestCase):
             self.assertEqual(m.run_case(inputs), expected)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('CODE', lambda: m.Status.error('kInvalidArgument','x')), ('hashlib', lambda: m.Status.error('kInvalidArgument','x').state_id()), ('struct', lambda: m.Status.ok().image()), ('CODE_NAME', lambda: m.Status.ok().as_dict()), ('MESSAGES', lambda: m.check_concurrent_writes_supported(_cf())), ('THROW_SITES', lambda: m.check_concurrent_writes_supported(_cf())), ('status_ctor', lambda: m.check_concurrent_writes_supported(_cf())), ('Status', lambda: m.status_ctor(0,'')), ('BadAlloc', lambda: m.status_ctor(0,'')), ('default_cf_options', lambda: m._opts({}))]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

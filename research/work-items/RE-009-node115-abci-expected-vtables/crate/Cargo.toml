@@ -1,0 +1,17 @@
+[package]
+name = "abci_expected_vtables"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "abci_expected_vtables"
+path = "src/main.rs"
+
+[dependencies]
+serde_core = { version = "1.0.228", default-features = false, features = ["std"] }
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = "thin"

@@ -55,7 +55,7 @@ vtable slot 1, guarded against the CTR deleting destructor 0x5ff30b0.
 - `tools/ctr_rot13_provider_115.py` -- `create_provider_1_test`,
   `create_provider_ctr`, `destroy_provider`, `SharedPtr`,
   `InplaceRot13Control`, `CTREncryptionProvider`.
-- `tests/test_ctr_rot13_provider_115.py` -- 12 tests, all passing.
+- `tests/test_ctr_rot13_provider_115.py` -- 20 tests, all passing.
 
 ## Open unknowns
 

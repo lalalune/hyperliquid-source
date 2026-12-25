@@ -457,5 +457,168 @@ class ExactStoredFieldControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             T.ring_expected(ring)
 
+
+class Surrogate0515Test(unittest.TestCase):
+    def test_refuses_malformed_input_0515(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "u64 k0/k1"):
+            T.hash_of(b'\x01' * 20, '\ud800', 2)
+        with self.assertRaisesRegex(ValueError, "u64 k0/k1"):
+            T.hash_of(b'\x01' * 20, -1, 2)
+        _bad = type('Box', (), {'pairs': [('\ud800', 7)]})()
+        with self.assertRaisesRegex(ValueError, "pairs"):
+            T.sorted_ok(_bad)
+        with self.assertRaisesRegex(ValueError, "pairs"):
+            T.container_value(_bad, b'k')
+        _dup = type('Box', (), {'pairs': [(b'k', 7), (b'k', 9)]})()
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            T.container_value(_dup, b'k')
+        _box = type('Box', (), {'pairs': [(b'a', 1), (b'k', 7)]})()
+        self.assertTrue(T.sorted_ok(_box))
+        self.assertEqual(T.container_value(_box, b'k'), 7)
+        self.assertEqual(T.hash_of(b'\x01' * 20, 1, 2), T.hash_of(b'\x01' * 20, 1, 2))
+
+
+class Surrogate0615Test(unittest.TestCase):
+    def test_refuses_malformed_input_0615(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "non-negative"):
+            T.gen_keys(T.Lcg(3), -1)
+        with self.assertRaisesRegex(ValueError, "body name"):
+            T.cases('\ud800', 1)
+        with self.assertRaisesRegex(ValueError, "body name"):
+            T.cases('bogus_body', 1)
+        with self.assertRaisesRegex(ValueError, "body name"):
+            T.cases('ring_search', -1)
+        with self.assertRaisesRegex(ValueError, "body name"):
+            T.cases('ring_search', '\ud800')
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            T.digest('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact text"):
+            T.tsv(('\ud800',), [])
+        with self.assertRaisesRegex(ValueError, "exact text"):
+            T.tsv(('a',), ['\ud800'])
+        self.assertEqual(len(T.gen_keys(T.Lcg(3), 2)), 2)
+        self.assertEqual(len(list(T.cases('ring_search', 2))), 2)
+        self.assertEqual(T.digest(bytearray(b'x')), T.digest(b'x'))
+        self.assertEqual(T.tsv(('a', 'b'), ['1']), 'a\tb\n1\n')
+
+
+class Surrogate0645Test(unittest.TestCase):
+    def test_refuses_malformed_input_0645(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        _ring = T.Box(box=T.Box(pairs=[(bytes(20), 1)], head=0, cap=4), key=bytes(20))
+        with self.assertRaisesRegex(ValueError, "label_of"):
+            T.label_of('\ud800', _ring, 'found')
+        with self.assertRaisesRegex(ValueError, "label_of"):
+            T.label_of('bogus_body', _ring, 'found')
+        with self.assertRaisesRegex(ValueError, "label_of"):
+            T.label_of('ring_search', _ring, '\ud800')
+        with self.assertRaisesRegex(ValueError, "evaluate"):
+            T.evaluate(None, '\ud800', _ring, {})
+        with self.assertRaisesRegex(ValueError, "evaluate"):
+            T.evaluate(None, 'ring_search', _ring, {}, flaw='\ud800')
+        with self.assertRaisesRegex(ValueError, "evaluate"):
+            T.evaluate(None, 'ring_search', _ring, {}, flaw='bogus_flaw')
+        with self.assertRaisesRegex(ValueError, "attempt"):
+            T.attempt(None, 'bogus_body', _ring, {})
+        with self.assertRaisesRegex(ValueError, "attempt"):
+            T.attempt(None, 'ring_search', _ring, {}, flaw='\ud800')
+        self.assertEqual(T.label_of('ring_search', _ring, 'found'), 'rows=1 wrap=0 -> found')
+
+
+class Surrogate0715Test(unittest.TestCase):
+    def test_refuses_malformed_input_0715(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            slots = {T.SLOT_DEFAULT: 0x73000000}
+        with self.assertRaisesRegex(ValueError, "region"):
+            T.region('\ud800', _Img())
+        with self.assertRaisesRegex(ValueError, "region"):
+            T.region(-1, _Img())
+        with self.assertRaisesRegex(ValueError, "run_battery"):
+            T.run_battery(None, '\ud800')
+        with self.assertRaisesRegex(ValueError, "run_battery"):
+            T.run_battery(None, [])
+        with self.assertRaisesRegex(ValueError, "mutation_sites"):
+            T.mutation_sites(None, '\ud800')
+        with self.assertRaisesRegex(ValueError, "mutation_sites"):
+            T.mutation_sites(None, 'bogus_body')
+        self.assertEqual(T.region(T.STATE + 5, _Img()), ('state', 5))
+        self.assertIsNone(T.region(0, _Img()))
+
+
+class Surrogate0745Test(unittest.TestCase):
+    def test_refuses_malformed_input_0745(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            def __init__(self):
+                self.data = bytearray(8)
+                self.cache = {}
+            def file_offset(self, va):
+                return va
+        _img = _Img()
+        with self.assertRaisesRegex(ValueError, "patch"):
+            T.patch(_img, '\ud800', b'\x01')
+        with self.assertRaisesRegex(ValueError, "patch"):
+            T.patch(_img, -1, b'\x01')
+        with self.assertRaisesRegex(ValueError, "patch"):
+            T.patch(_img, 0, '\ud800')
+        with self.assertRaisesRegex(ValueError, "patch"):
+            T.patch(_img, 0, b'')
+        with self.assertRaisesRegex(ValueError, "mutant_rows"):
+            T.mutant_rows(_img, '\ud800')
+        with self.assertRaisesRegex(ValueError, "flaw_rows"):
+            T.flaw_rows(_img, [])
+        with self.assertRaisesRegex(ValueError, "damage_rows"):
+            T.damage_rows(_img, '\ud800')
+        self.assertEqual(T.patch(_img, 2, b'\x07'), b'\x00')
+        self.assertEqual(_img.data[2], 7)
+
+
+class Surrogate0815Test(unittest.TestCase):
+    def test_refuses_malformed_input_0815(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            def __init__(self):
+                self.data = bytearray(8)
+                self.slots = {T.SLOT_DEFAULT: 0, T.SLOT_PANIC: 1, T.SLOT_ONCE: 2}
+                self.sections = {'.data': (0, 0, 0)}
+            def fde_of(self, start):
+                return start, start
+            def file_offset(self, va):
+                return 0
+            def fetch(self, va):
+                raise AssertionError('empty body must not fetch')
+        _img = _Img()
+        with self.assertRaisesRegex(ValueError, "function_rows"):
+            T.function_rows('\ud800')
+        with self.assertRaisesRegex(ValueError, "site_rows"):
+            T.site_rows([])
+        with self.assertRaisesRegex(ValueError, "slot_rows"):
+            T.slot_rows('\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate('\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate(T.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate('')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate(None)
+        self.assertEqual(len(T.function_rows(_img)), len(T.BODIES))
+        self.assertEqual(T.site_rows(_img), [])
+        self.assertEqual(len(T.slot_rows(_img)), 8)
 if __name__ == "__main__":
     unittest.main()

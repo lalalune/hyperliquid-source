@@ -1,0 +1,87 @@
+{
+  "functions": {
+    "0x3d50f20": {
+      "end": "0x3d51387",
+      "sha256": "2f23ac121f9183306970ed82ded7a5b5a53554d20ab1ce1c5fc3c17320d3b8b0"
+    },
+    "0x3d51be0": {
+      "end": "0x3d51c6c",
+      "sha256": "907228530efcd8a8180ef0be489d7e538094f9dfb6e4affc37d214628e026325"
+    },
+    "0x3d51c70": {
+      "end": "0x3d51d05",
+      "sha256": "bbff0a6380876906e4081c2a731e294c36f065a7fa19d81901cb1b97a24d50b7"
+    },
+    "0x3d51ea0": {
+      "end": "0x3d51f32",
+      "sha256": "305e61c27f86d5ceb6d4e8ef42d71cdd9d9db9a3294aa4e861a7cc919b1cd4b2"
+    },
+    "0x3d52270": {
+      "end": "0x3d5230a",
+      "sha256": "bd9d86ecb26f75f35f0e4b479c0409e07fab194eb2058c9cbb38da0834b39842"
+    },
+    "0x3d984d0": {
+      "end": "0x3d9853a",
+      "sha256": "d22938f3c631ff503a44fcc9da9fcd7ca383eac7eed1bcc736cf435f66917770"
+    }
+  },
+  "long_states": 34,
+  "mutations": [
+    {
+      "at": "0x3d50f2f",
+      "change": "cmp rdx,-33 -> -34: where the one-byte negative form ends",
+      "original": 223,
+      "outcome": "stopped: MessagePack byte 0xdf at 81",
+      "replacement": 222
+    },
+    {
+      "at": "0x3d50f82",
+      "change": "mov byte [rcx+r9],0xd0 -> 0xd1: marker of the int8 form",
+      "original": 208,
+      "outcome": "stopped: MessagePack byte 0xc4 at 84",
+      "replacement": 209
+    },
+    {
+      "at": "0x3d50f64",
+      "change": "cmp rdx,-129 -> -130: where the int8 form ends",
+      "original": 127,
+      "outcome": "stopped: words 10: bytes follow the rows as they lie",
+      "replacement": 126
+    },
+    {
+      "at": "0x3d50fcf",
+      "change": "mov byte [rdi+r9],0xd1 -> 0xd2: marker of the int16 form",
+      "original": 209,
+      "outcome": "stopped: words 10: bytes follow the rows as they lie",
+      "replacement": 210
+    },
+    {
+      "at": "0x3d5102c",
+      "change": "mov byte [rdi+r9],0xd2 -> 0xd3: marker of the int32 form",
+      "original": 210,
+      "outcome": "stopped: index out of range",
+      "replacement": 211
+    },
+    {
+      "at": "0x3d51080",
+      "change": "mov byte [rdi+r9],0xd3 -> 0xd2: marker of the int64 form",
+      "original": 211,
+      "outcome": "stopped: trailing bytes",
+      "replacement": 210
+    },
+    {
+      "at": "0x3d510b7",
+      "change": "cmp rdx,128 -> 129: where the one-byte positive form ends",
+      "original": 128,
+      "outcome": "stopped: words 8: bytes follow the rows as they lie",
+      "replacement": 129
+    }
+  ],
+  "order_states": 38,
+  "other_order": 25,
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "steps": 1529468,
+  "vectors": 136,
+  "vectors_sha256": "079b88bf9aaa0b60f1c0a15afd35f695d6e117e4c26901dd058fdab3119255e8",
+  "word_states": 64
+}

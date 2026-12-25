@@ -27,6 +27,12 @@ guards.tsv and records.json; the model contains no behavior the
 packet does not evidence.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 )
@@ -48,6 +54,7 @@ def _exact(value, name, mask=(1 << 64) - 1):
 
 
 def _byte(value, name):
+    _require_fields('_exact')
     return _exact(value, name, 0xFF)
 
 
@@ -150,6 +157,7 @@ NAMES = {
 
 def vtable_slot(class_name, slot):
     """Function address at `slot` of `class_name`'s vtable."""
+    _require_fields('SLOTS', '_name')
     _name(class_name)
     if type(slot) is not int or slot not in SLOTS[class_name]:
         raise ValueError("slot must be an exact recorded index")
@@ -165,6 +173,7 @@ def logger_gate(level, log_level):
     (SetInfoLogLevel stores sil there; GetInfoLogLevel returns it
     movzbl), so bits above the low byte never reach the compare.
     """
+    _require_fields('_byte')
     return _byte(level, "level") >= _byte(log_level, "log level")
 
 
@@ -180,6 +189,7 @@ def helper_levelled(level, log_level):
     the header test is `cmp $0x5,%bpl` (0x5fcee4d), and the level
     is forwarded with `movzbl %bpl,%esi` (0x5fcee56).
     """
+    _require_fields('HEADER_LEVEL', 'INFO_LEVEL', '_byte', 'logger_gate')
     level = _byte(level, "level")
     log_level = _byte(log_level, "log level")
     if log_level > level:
@@ -195,6 +205,7 @@ def helper_nolevel(log_level):
     Returns (path, emitted).  LogHeader forwards to Logv(INFO_LEVEL),
     so the message is emitted iff 1 >= log_level_.
     """
+    _require_fields('INFO_LEVEL', 'logger_gate')
     return ("log_header", logger_gate(INFO_LEVEL, log_level))
 
 
@@ -224,6 +235,7 @@ def logger_close(closed):
     0x5fcc42c), so only its low byte decides.
     """
     # closed_ is a byte; bool is its 0/1 spelling.
+    _require_fields('_byte')
     if type(closed) is bool:
         closed = int(closed)
     if _byte(closed, "closed"):
@@ -238,6 +250,7 @@ def get_printable_options(class_name):
     per-class formatters, "" for the base default, "delegated" for
     the secondary-adapter wrapper.
     """
+    _require_fields('BASE_GET_PRINTABLE_OPTIONS', 'SLOTS', '_name')
     _name(class_name)
     fn = SLOTS[class_name][4] if class_name in (
         "BlockBasedTableFactory", "CuckooTableFactory",
@@ -255,6 +268,7 @@ def cache_name(class_name):
     Raises ValueError for the base Cache: its slot 2 is
     __cxa_pure_virtual, so calling it aborts.
     """
+    _require_fields('NAMES', '_name')
     _name(class_name)
     if class_name == "Cache":
         raise ValueError("base Cache::Name is __cxa_pure_virtual")
@@ -269,6 +283,7 @@ def blob_cache_options(cache_slot25):
     Returns "" when the cache installs the base GetPrintableOptions
     (0x5d3f6c0), "formatted" otherwise (the dump calls slot 25).
     """
+    _require_fields('BASE_GET_PRINTABLE_OPTIONS', '_exact')
     if _exact(cache_slot25, "cache slot 25") == BASE_GET_PRINTABLE_OPTIONS:
         return ""
     return "formatted"
@@ -281,6 +296,7 @@ def collector_to_string(factory_slot20):
     the base ToString (the dump then uses the factory's own slot 14 =
     Name), else ("call_slot20", factory_slot20).
     """
+    _require_fields('BASE_TOSTRING', '_exact')
     slot20 = _exact(factory_slot20, "factory slot 20")
     if slot20 == BASE_TOSTRING:
         return ("name_fast_path", "slot_14_name")
@@ -289,12 +305,14 @@ def collector_to_string(factory_slot20):
 
 def collector_to_string_for_class(class_name):
     """ToString() dispatch for a concrete collector factory class."""
+    _require_fields('SLOTS', '_name', 'collector_to_string')
     _name(class_name)
     return collector_to_string(SLOTS[class_name][20])
 
 
 def host_dump_gate(num_column_families):
     """The host ctor's gate: Dump runs iff fewer than 10 CFs."""
+    _require_fields('HOST_DUMP_MAX_CFS', '_exact')
     return "dump" if _exact(num_column_families,
                             "column family count") < HOST_DUMP_MAX_CFS \
         else "skip"
@@ -307,6 +325,7 @@ def get_option_route(name):
     checks size == 2 and the bytes 'i','d', then calls slot 15 =
     GetId), else "generic".
     """
+    _require_fields('_name')
     if _name(name) == "id":
         return "get_id"
     return "generic"

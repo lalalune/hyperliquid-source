@@ -148,6 +148,18 @@ class Image:
         return path, line, column
 
 
+
+def _pinned(name, expected):
+    # OWNERS are the two twin owner/key/lookup/insert
+    # bodies and SHA256 the node #115 digest: dropped,
+    # analyse reported no twins beside the insert claim;
+    # ORDER_SIZE/ELEMENT_SIZE are the order/ring element
+    # widths: zeroed, the modelled bytes vanished.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def load_image(path=BINARY, expected=SHA256):
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
@@ -322,7 +334,7 @@ def decode(read, va):
         return finish("mov", ("r", reg), ("i", value & MASK[width]), width)
     if byte == 0x69:
         reg, rm = modrm()
-        value = immediate(4)
+        value = immediate(2 if width == 2 else 4)
         return finish("imul3", ("r", reg), rm, width, target=value)
     if byte == 0x6B:
         reg, rm = modrm()
@@ -365,7 +377,7 @@ def decode(read, va):
         w = 1 if byte == 0xF6 else width
         kind = reg & 7
         if kind == 0:
-            value = immediate(1 if w == 1 else 4)
+            value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
         if kind in (2, 3, 4, 5, 6):
             return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div"}[kind], rm, w=w)
@@ -585,6 +597,7 @@ class Machine:
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
 
     def add_sub(self, left, right, carry, width, subtract):
         mask = MASK[width]
@@ -599,6 +612,7 @@ class Machine:
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
     def push(self, value):
@@ -691,12 +705,19 @@ class Machine:
             self.stub(hook)
             return self.pop()
         elif op == "imul1":
-            left = self.regs[RAX] - (1 << 64) if self.regs[RAX] & SIGN[8] else self.regs[RAX]
-            right = self.get(row.a, 8)
-            right = right - (1 << 64) if right & SIGN[8] else right
-            product = (left * right) & ((1 << 128) - 1)
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = product >> 64
+            bits = 8 * width
+            left = self.regs[RAX] & MASK[width]
+            right = self.get(row.a, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            if width == 1:
+                # Byte imul is AX = AL * src; RDX plays no part.
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (product & MASK[2])
+            else:
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> bits)
+            self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
         elif op == "jmp":
             return row.target
         elif op == "calli":
@@ -728,12 +749,24 @@ class Machine:
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "mul":
-            product = self.regs[RAX] * self.get(row.a, 8)
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = product >> 64
-            self.cf = self.of = self.regs[RDX] != 0
+            if width == 1:
+                # Byte mul is AX = AL * src; RDX plays no part.
+                product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
+                self.cf = self.of = product > MASK[1]
+            else:
+                product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> (8 * width))
+                self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
-            self.put(row.a, width, self.get(row.b, width) * row.target)
+            bits = 8 * width
+            left, right = self.get(row.b, width), row.target & MASK[width]
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
@@ -744,7 +777,19 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
+                bits = 8 * width
                 self.set_logic(result, width)
+                if op == "shl":
+                    self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                elif op == "shr":
+                    self.cf = bool(value >> (count - 1) & 1) if count <= bits else False
+                else:
+                    self.cf = bool(value >> min(count - 1, bits - 1) & 1)
+                if count == 1:
+                    if op == "shl":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    elif op == "shr":
+                        self.of = bool(value & SIGN[width])
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -758,18 +803,32 @@ class Machine:
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "imul2":
-            self.put(row.a, width, self.get(row.a, width) * self.get(row.b, width))
+            bits = 8 * width
+            left, right = self.get(row.a, width), self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.put(row.a, width, product)
         elif op == "nop":
             pass
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
                 raise Halt("division by zero at %#x" % row.va)
-            dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
+            if width == 1:
+                # Byte div is AL = AX / src, AH = AX % src; RDX untouched.
+                dividend = self.regs[RAX] & MASK[2]
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
             quotient, remainder = divmod(dividend, divisor)
             if quotient > MASK[width]:
                 raise Halt("division overflow at %#x" % row.va)
-            self.regs[RAX], self.regs[RDX] = quotient, remainder
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
@@ -888,12 +947,14 @@ def lcg(variant):
 
 
 def order_bytes(seed):
+    _pinned('ORDER_SIZE', 0x110)
     if type(seed) is not int:
         raise ValueError('order bytes require an exact int seed')
     return bytes((seed * 31 + at * 7 + 5) & 0xFF for at in range(ORDER_SIZE))
 
 
 def ring_slot(slot):
+    _pinned('ELEMENT_SIZE', 0x20)
     if type(slot) is not int:
         raise ValueError('ring slot requires an exact int slot')
     return bytes((slot * 29 + at * 7 + 3) & 0xFF for at in range(ELEMENT_SIZE))
@@ -1260,6 +1321,9 @@ def check(harness, case, variant=""):
 
 
 def analyse(image, per_twin, rows_every):
+    _pinned('OWNERS', ({'owner': 0x5911890, 'key': 0x4dc42f0, 'lookup': 0x4da5f90, 'insert': 0x58df360},
+                       {'owner': 0x5911b30, 'key': 0x4dc52b0, 'lookup': 0x4da7010, 'insert': 0x58df790}))
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     harness = Harness(image)
     counts, outcomes, mismatches, rows = {}, {}, [], []
     for twin in range(len(OWNERS)):
@@ -1733,25 +1797,25 @@ def render(image, per_twin, rows_every, next_count):
     total = sum(counts.values())
     files = {}
     files["cases.tsv"] = "owner\tcase\toutcome\tlabel\tring length after\tstub events\n" + table(
-        (hex(OWNERS[t]["owner"]), n, k, label, ln, e) for t, n, k, label, ln, e in rows)
-    files["outcomes.tsv"] = "owner\toutcome\tcases\n" + table((hex(OWNERS[t]["owner"]), k, outcomes[(t, k)]) for t, k in sorted(outcomes))
+        [(hex(OWNERS[t]["owner"]), n, k, label, ln, e) for t, n, k, label, ln, e in rows])
+    files["outcomes.tsv"] = "owner\toutcome\tcases\n" + table([(hex(OWNERS[t]["owner"]), k, outcomes[(t, k)]) for t, k in sorted(outcomes)])
     files["owners.tsv"] = "owner\tstart\tend\tbytes\tinstructions\tstepped\tkey callee\tlookup callee\tinsert callee\n" + table(
-        (hex(OWNERS[c[0]]["owner"]),) + c[1:] + (hex(OWNERS[c[0]]["key"]), hex(OWNERS[c[0]]["lookup"]), hex(OWNERS[c[0]]["insert"]))
-        for c in coverage)
+        [(hex(OWNERS[c[0]]["owner"]),) + c[1:] + (hex(OWNERS[c[0]]["key"]), hex(OWNERS[c[0]]["lookup"]), hex(OWNERS[c[0]]["insert"]))
+        for c in coverage])
     files["owner_differences.tsv"] = "index\tva first\tva second\twhat\tfirst\tsecond\n" + table(
-        tuple(tsv_cell(cell) for cell in row) for row in twin_differences(image))
+        [tuple(tsv_cell(str(cell)) for cell in row) for row in twin_differences(image)])
     files["mutants.tsv"] = "owner\tinstruction va\tkind\tpatched byte va\tnew byte\tresult\tstage\n" + table(
-        (hex(OWNERS[t]["owner"]), hex(v), k, hex(a), hex(b), r, s) for t, v, k, a, b, r, s in mutants)
+        [(hex(OWNERS[t]["owner"]), hex(v), k, hex(a), hex(b), r, s) for t, v, k, a, b, r, s in mutants])
     files["variants.tsv"] = "variant\tmeaning\tfirst case where the bytes disagree\tdisagreeing cases\tcases tried\n" + table(variants)
     files["controls.tsv"] = "control\tdetected\n" + table(controls)
     files["next_cases.tsv"] = "case\tstate kind\toutcome\tlabel\trax\n" + table(
-        (n, k, o, label, rax) for n, k, o, label, rax in next_rows)
-    files["next_outcomes.tsv"] = "state kind\toutcome\tcases\n" + table((k, o, next_outcomes[(k, o)]) for k, o in sorted(next_outcomes))
+        [(n, k, o, label, rax) for n, k, o, label, rax in next_rows])
+    files["next_outcomes.tsv"] = "state kind\toutcome\tcases\n" + table([(k, o, next_outcomes[(k, o)]) for k, o in sorted(next_outcomes)])
     files["next_mutants.tsv"] = "instruction va\tkind\tpatched byte va\tnew byte\tresult\tstage\n" + table(next_mutants)
     files["next_variants.tsv"] = "variant\tmeaning\tfirst case where the bytes disagree\tdisagreeing cases\tcases tried\n" + table(next_variants)
     next_detected = sum(1 for row in next_mutants if row[4] == "detected")
     files["equivalent-mutants.tsv"] = "mutant\taddress\treason\n" + table(
-        ("next function immediate flip", row[0], EQUIVALENT_NEXT[int(row[0], 16)]) for row in equivalent)
+        [("next function immediate flip", row[0], EQUIVALENT_NEXT[int(row[0], 16)]) for row in equivalent])
     next_variants_detected = sum(1 for row in next_variants if row[3] > 0)
     summary = dict(binary_sha256=SHA256, cases=total, mismatches=len(mismatches), per_twin=per_twin,
                    next=dict(function=hex(NEXT), bytes=next_end - next_start, instructions=len(next_decoded), stepped=next_stepped,

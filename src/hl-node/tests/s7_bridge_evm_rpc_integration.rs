@@ -1,6 +1,6 @@
 //! End-to-end integration tests for Stream S7 engines (`bridge::Bridge2State`,
 //! `evm::EvmStateAdapter` + `HyperEvmBlockEnv` + read precompiles,
-//! `evm-rpc` JSON-RPC 2.0 batching + 1 MiB HTTP 413 limit)
+//! `evm-rpc` JSON-RPC 2.0 batching + 2 MiB HTTP 413 limit)
 //! and the 7 newly linked MIT node #115 crates.
 
 use std::io::{Read, Write};
@@ -288,12 +288,13 @@ fn evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit() {
     let resp = http_post(addr, "/evm", &batch_req).unwrap();
     assert_eq!(resp.status_code, 200);
     let parsed: Vec<serde_json::Value> = serde_json::from_str(&resp.body).unwrap();
-    // Notification (no id) must be omitted, leaving 4 replies.
-    assert_eq!(parsed.len(), 4);
+    // A request without an id is refused, not left out (0x2e38640).
+    assert_eq!(parsed.len(), 5);
+    assert_eq!((&parsed[3]["id"], &parsed[3]["error"]["code"]), (&serde_json::Value::Null, &(-32600).into()));
     assert_eq!(parsed[0]["result"], "0x3e6");
     assert_eq!(parsed[1]["result"], format!("0x{}", "77".repeat(32)));
     assert_eq!(parsed[2]["result"], "0x602a60005260206000f3");
-    assert_eq!(parsed[3]["error"]["code"], -32601);
+    assert_eq!(parsed[4]["error"]["code"], -32601);
 
     // Empty JSON-RPC 2.0 batch -> -32600 Invalid Request.
     let empty_resp = http_post(addr, "/evm", "[]").unwrap();
@@ -301,16 +302,17 @@ fn evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit() {
     let empty_json: serde_json::Value = serde_json::from_str(&empty_resp.body).unwrap();
     assert_eq!(empty_json["error"]["code"], -32600);
 
-    // All-notification batch -> 204 No Content.
+    // So a batch of only such requests has a body.
     let notif_resp = http_post(
         addr,
         "/evm",
         r#"[{"jsonrpc":"2.0","method":"eth_chainId","params":[]}]"#,
     )
     .unwrap();
-    assert_eq!(notif_resp.status_code, 204);
+    assert_eq!(notif_resp.status_code, 200);
+    assert_eq!(notif_resp.body, r#"[{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}]"#);
 
-    // Oversized Content-Length (> 1 MiB EVM_RPC_MAX_BODY_BYTES) -> HTTP 413 Payload Too Large.
+    // Oversized Content-Length (> 2 MiB EVM_RPC_MAX_BODY_BYTES) -> HTTP 413 Payload Too Large.
     let mut stream = TcpStream::connect(addr).unwrap();
     let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
     let oversized_len = EVM_RPC_MAX_BODY_BYTES + 1;
@@ -325,7 +327,8 @@ fn evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit() {
         raw_resp.starts_with("HTTP/1.1 413 Payload Too Large\r\n"),
         "expected HTTP 413, got: {raw_resp}"
     );
-    assert!(raw_resp.contains(&EVM_RPC_MAX_BODY_BYTES.to_string()));
+    assert!(raw_resp.contains("Content-Type: text/plain; charset=utf-8\r\n"));
+    assert!(raw_resp.ends_with("\r\n\r\nFailed to buffer the request body: length limit exceeded"));
 
     server.stop();
     let _ = std::fs::remove_dir_all(&dir);

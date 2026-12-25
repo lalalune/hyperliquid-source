@@ -1,0 +1,99 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) GNU ld (GNU Binutils for Ubuntu) 2.42 capstone 5.0.7 pyelftools 0.32
+FDE 0x135ef9c 0x55faa80 0x55fbb49 1013 instructions 575684a433c011570dda73947c31d7088d586948f8386c0e6fe1f3eb4bc8124c
+0x55faad8 498b0424 mov rax, qword ptr [r12]
+0x55faadc 482d86000000 sub rax, 0x86
+0x55faae2 b914000000 mov ecx, 0x14
+0x55faae7 480f43c8 cmovae rcx, rax
+0x55faaeb 488d0586d132fb lea rax, [rip - 0x4cd2e7a]
+0x55faaf2 48630c88 movsxd rcx, dword ptr [rax + rcx*4]
+0x55faaf6 4801c1 add rcx, rax
+0x55faaf9 ffe1 jmp rcx
+table[26] 0x927ce0 d63acd04
+0x55fb74e 4983c408 add r12, 8
+0x55fb752 418b4510 mov eax, dword ptr [r13 + 0x10]
+0x55fb756 89442410 mov dword ptr [rsp + 0x10], eax
+0x55fb75a 410f104500 movups xmm0, xmmword ptr [r13]
+0x55fb75f 0f290424 movaps xmmword ptr [rsp], xmm0
+0x55fb763 488d7c2470 lea rdi, [rsp + 0x70]
+0x55fb768 4889e2 mov rdx, rsp
+0x55fb76b 4c89e6 mov rsi, r12
+0x55fb76e 4c89f9 mov rcx, r15
+0x55fb771 e84a34d3ff call 0x532ebc0
+FDE 0xd044a0 0x23853b0 0x2385465 46 instructions 1acd77b419c6320e62ecbdaca5f1068d8b10677bcca6539799db6b307b256170
+0x23853f9 ff15b1fc1504 call qword ptr [rip + 0x415fcb1]
+FDE 0xf6bd34 0x532ec80 0x532ed35 46 instructions a58008dc48a563256cfecc2cf3ab5374431134aeab2a24f37bdc3e055f33fbdc
+0x532ecc9 ff15e1631b01 call qword ptr [rip + 0x11b63e1]
+target R_X86_64_RELATIVE 0x64e50b0 0x3c17590 b0504e060000000008000000000000009075c10300000000
+FDE 0x12434c4 0x3c17590 0x3c17fb9 561 instructions 0f8f19e89488c46ca8c968c2fc38722a6be424b50c3fe055c71e83d9ffdcf428
+0x3c175a1 4d89ce mov r14, r9
+0x3c176c9 e8c24b9400 call 0x455c290
+0x3c176ce 6641baa600 mov r10w, 0xa6
+0x3c177f5 6641baa200 mov r10w, 0xa2
+0x3c1784e 6641baa300 mov r10w, 0xa3
+0x3c179fe 6641baa500 mov r10w, 0xa5
+0x3c17eca e8c1d8aeff call 0x3705790
+0x3c17f0f 6641baa201 mov r10w, 0x1a2
+object .text._ZN2ns18name_stamp_handler17hba4540547cff8968E 534881ec800000004889fb8b416889442408488b4160488904244c8b46104983f865720c66c74310580148897318eb764881c148130000488b4608488d7c24104989e14889ce4889c1ff150000000066817c2410a201750fc6030e4889d84881c4800000005bc30f284424700f2943700f284424600f2943600f284424500f2943500f284424100f284c24200f285424300f285c24400f295b400f2953300f294b200f294310c6030f4889d84881c4800000005bc3
+RELA +75 R_X86_64_GOTPCREL _ZN3ext12set_name_ref17hcda041cbc62cfc11E -4
+object CIE+FDE 1400000000000000017a5200017810011b0c070890010000280000001c00000000000000b500000000410e10470e90018302025d0e10410e08410e9001024c0e10410e08 RELA +32 R_X86_64_PC32 .text._ZN2ns18name_stamp_handler17hba4540547cff8968E +0
+ld .text 0x532ebc0 534881ec800000004889fb8b416889442408488b4160488904244c8b46104983f865720c66c74310580148897318eb764881c148130000488b4608488d7c24104989e14889ce4889c1ff15a1641b0166817c2410a201750fc6030e4889d84881c4800000005bc30f284424700f2943700f284424600f2943600f284424500f2943500f284424100f284c24200f285424300f285c24400f295b400f2953300f294b200f294310c6030f4889d84881c4800000005bc3
+ld R_X86_64_GLOB_DAT 0x64e50b0 _ZN3ext12set_name_ref17hcda041cbc62cfc11E +0
+FDE 0xf6bd08 0x532ebc0 0x532ec75 46 instructions a4d7a46e5582ad36c809bdc87f239a72565e182b2de13142699f7d7a5320bbec
+0x532ebc0 53 push rbx
+0x532ebc1 4881ec80000000 sub rsp, 0x80
+0x532ebc8 4889fb mov rbx, rdi
+0x532ebcb 8b4168 mov eax, dword ptr [rcx + 0x68]
+0x532ebce 89442408 mov dword ptr [rsp + 8], eax
+0x532ebd2 488b4160 mov rax, qword ptr [rcx + 0x60]
+0x532ebd6 48890424 mov qword ptr [rsp], rax
+0x532ebda 4c8b4610 mov r8, qword ptr [rsi + 0x10]
+0x532ebde 4983f865 cmp r8, 0x65
+0x532ebe2 720c jb 0x532ebf0
+0x532ebe4 66c743105801 mov word ptr [rbx + 0x10], 0x158
+0x532ebea 48897318 mov qword ptr [rbx + 0x18], rsi
+0x532ebee eb76 jmp 0x532ec66
+0x532ebf0 4881c148130000 add rcx, 0x1348
+0x532ebf7 488b4608 mov rax, qword ptr [rsi + 8]
+0x532ebfb 488d7c2410 lea rdi, [rsp + 0x10]
+0x532ec00 4989e1 mov r9, rsp
+0x532ec03 4889ce mov rsi, rcx
+0x532ec06 4889c1 mov rcx, rax
+0x532ec09 ff15a1641b01 call qword ptr [rip + 0x11b64a1]
+0x532ec0f 66817c2410a201 cmp word ptr [rsp + 0x10], 0x1a2
+0x532ec16 750f jne 0x532ec27
+0x532ec18 c6030e mov byte ptr [rbx], 0xe
+0x532ec1b 4889d8 mov rax, rbx
+0x532ec1e 4881c480000000 add rsp, 0x80
+0x532ec25 5b pop rbx
+0x532ec26 c3 ret
+0x532ec27 0f28442470 movaps xmm0, xmmword ptr [rsp + 0x70]
+0x532ec2c 0f294370 movaps xmmword ptr [rbx + 0x70], xmm0
+0x532ec30 0f28442460 movaps xmm0, xmmword ptr [rsp + 0x60]
+0x532ec35 0f294360 movaps xmmword ptr [rbx + 0x60], xmm0
+0x532ec39 0f28442450 movaps xmm0, xmmword ptr [rsp + 0x50]
+0x532ec3e 0f294350 movaps xmmword ptr [rbx + 0x50], xmm0
+0x532ec42 0f28442410 movaps xmm0, xmmword ptr [rsp + 0x10]
+0x532ec47 0f284c2420 movaps xmm1, xmmword ptr [rsp + 0x20]
+0x532ec4c 0f28542430 movaps xmm2, xmmword ptr [rsp + 0x30]
+0x532ec51 0f285c2440 movaps xmm3, xmmword ptr [rsp + 0x40]
+0x532ec56 0f295b40 movaps xmmword ptr [rbx + 0x40], xmm3
+0x532ec5a 0f295330 movaps xmmword ptr [rbx + 0x30], xmm2
+0x532ec5e 0f294b20 movaps xmmword ptr [rbx + 0x20], xmm1
+0x532ec62 0f294310 movaps xmmword ptr [rbx + 0x10], xmm0
+0x532ec66 c6030f mov byte ptr [rbx], 0xf
+0x532ec69 4889d8 mov rax, rbx
+0x532ec6c 4881c480000000 add rsp, 0x80
+0x532ec73 5b pop rbx
+0x532ec74 c3 ret
+CFG (calls, result byte) [(0, 15), (1, 14), (1, 15)]
+raw differences [75, 76, 77, 78]
+target FDE 28000000344e2c00b02e3c04b500000000410e10470e90018302025d0e10410e08410e9001024c0e10410e08 raw differing offsets [4, 5, 6, 8, 9, 10, 11]
+PASS ld 181/181 unmasked, CIE 24/24, FDE length + range + augmentation/CFI 36/36, both pointers resolved
+rejected switch + 0 214 -> 215
+rejected helper + 16 144 -> 145
+rejected CFA + 21 14 -> 15
+rejected start PC + 8 176 -> 177
+rejected CIE + 4 52 -> 53
+rejected length threshold + 33 101 -> 100
+rejected call displacement + 75 161 -> 160

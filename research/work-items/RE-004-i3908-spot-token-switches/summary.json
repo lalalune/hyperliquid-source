@@ -1,0 +1,46 @@
+{
+ "cases": 1655,
+ "outcomes": {
+  "disableQuoteToken": {
+   "0x101": 20,
+   "0xee:quote token is not currently enabled": 64,
+   "0xef": 20,
+   "done": 16
+  },
+  "enableFreezePrivilege": {
+   "0x101": 24,
+   "0xef": 1,
+   "0xf9": 152,
+   "0xfa": 1,
+   "done": 304
+  },
+  "freezeUser": {
+   "0xee:already revoked token freeze privilege": 56,
+   "0xee:exceeded user limit": 36,
+   "0xef": 1,
+   "0xfa": 1,
+   "done": 344,
+   "panic:panic l1/src/books.rs:19:47": 2
+  },
+  "revokeFreezePrivilege": {
+   "0xee:cannot revoke token freeze privilege when there are frozen users": 36,
+   "0xef": 16,
+   "done": 12
+  },
+  "setDeployerTradingFeeShare": {
+   "0x13b": 95,
+   "0x158": 5,
+   "0xee:cannot reset legacy token fee share": 8,
+   "0xee:deployer trading fee share cannot be more than 100%": 40,
+   "0xee:deployer trading fee share cannot increase": 177,
+   "done": 104
+  },
+  "setFullName": {
+   "0x158": 9,
+   "0xee:full name already set": 54,
+   "0xee:token full name must be between 1 and 50 characters long": 12,
+   "0xef": 30,
+   "done": 15
+  }
+ }
+}

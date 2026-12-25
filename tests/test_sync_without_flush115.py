@@ -106,6 +106,32 @@ def test_new_failure_and_bad_canary():
         raise AssertionError("expected StackCheckFailed")
 
 
+def test_bad_canary_in_cold_cleanup_and_after_sync():
+    # The .cold cleanup checks the canary before resuming, so
+    # new[] failure + bad canary is StackCheckFailed, not BadAlloc.
+    for writer, new_throws in ((_writer(True), "prev_error"),
+                               (_writer(False, None, False),
+                                "not_supported")):
+        try:
+            tool.sync_without_flush(writer, False,
+                                    new_throws=new_throws,
+                                    canary_ok=False)
+        except tool.StackCheckFailed:
+            pass
+        else:
+            raise AssertionError("expected StackCheckFailed")
+    # A bad return canary after a failed SyncInternal still
+    # reports the completed sync and the seen_error store.
+    out = tool.run_case({
+        "seen_error": False, "io_tracer": None,
+        "fs_tracer": {"target": {"sync_thread_safe": True}},
+        "use_fsync": False, "sync_result": ERR,
+        "canary_ok": False})
+    assert out == {"outcome": "stack_check_failed",
+                   "seen_error": True, "effective": "target",
+                   "sync_internal_called": True}
+
+
 def test_body_and_source_hashes_match_census():
     data = open(tool._bin_path(), "rb").read()
     assert hashlib.sha256(data).hexdigest() == tool.ARTIFACT_SHA256

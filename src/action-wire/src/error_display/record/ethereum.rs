@@ -109,6 +109,16 @@ fn abi_len(data: &[u8]) -> Option<usize> {
     usize::try_from(u64::from_be_bytes(data.get(24..32)?.try_into().ok()?)).ok()
 }
 
+/// Text of an EVM revert with this output, as #115 `0x5bdd2f0` formats it. Vectors:
+/// `RE-012-i11361-simulation-errors`.
+#[must_use]
+pub fn revert_message(output: &[u8]) -> String {
+    match (!output.is_empty()).then(|| revert_reason(output)).flatten() {
+        Some(reason) => format!("execution reverted: {reason}"),
+        None => "execution reverted".to_owned(),
+    }
+}
+
 fn panic_message(code: &[u8]) -> String {
     let full = hex(code);
     let digits = full[2..].trim_start_matches('0');
@@ -123,7 +133,8 @@ fn panic_message(code: &[u8]) -> String {
         "32" => "array out-of-bounds access",
         "41" => "memory allocation error",
         "51" => "called an invalid internal function",
-        _ => "unknown code",
+        // Only the known codes print with two digits.
+        _ => return format!("panic: unknown code (0x{digits})"),
     };
     format!("panic: {kind} (0x{digits:0>2})")
 }
@@ -183,7 +194,7 @@ fn transaction<'a>(
             value()?
         ),
         21 => format!("out of gas: invalid operand to an opcode: {}", value()?),
-        22 if value()? == 0 => "execution reverted".into(),
+        22 if value()? == 0 => revert_message(&[]),
         22 => {
             let bytes = slice_at(data.get(16..)?, resolve)?;
             match revert_reason(bytes) {

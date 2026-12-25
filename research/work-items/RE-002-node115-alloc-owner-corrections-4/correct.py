@@ -20,7 +20,7 @@ def main(argv):
     wanted = {r['id']: r for r in rows}
     if len(wanted) != len(rows):
         raise ValueError('duplicate id')
-    seen, changed, size = set(), 0, 0
+    seen, replaced, changed, size = set(), [], 0, 0
     for path in registries():
         text = path.read_text()
         doc = json.loads(text)
@@ -28,6 +28,16 @@ def main(argv):
         style = next((s for s in STYLES if json.dumps(doc, **s) + tail == text), None)
         dirty = False
         for window in doc.get('windows', []):
+            successor = None
+            prior = window.get('prior_candidate') or {}
+            if window.get('id') not in wanted and prior.get('id') in wanted:
+                # A later packet owns the window and keeps the corrected row. It must cover the same function.
+                successor, window = window, prior
+                if any(successor[k] != prior[k] for k in ('target', 'start', 'end', 'target_body_sha256')):
+                    raise ValueError(prior['id'] + ': successor covers another function')
+                if not successor.get('dependency'):
+                    raise ValueError(prior['id'] + ': successor has no library owner')
+                replaced.append((prior['id'], successor['id'], successor['dependency']))
             row = wanted.get(window.get('id'))
             if not row:
                 continue
@@ -41,7 +51,7 @@ def main(argv):
             seen.add(row['id'])
             size += window['end'] - window['start']
             if window.get('dependency') != row['to']:
-                if '--apply' not in argv:
+                if '--apply' not in argv or successor:
                     raise ValueError(row['id'] + ': registered owner is ' + str(window.get('dependency')))
                 if window.get('dependency') != row['from']:
                     raise ValueError(row['id'] + ': unexpected owner ' + str(window.get('dependency')))
@@ -59,6 +69,8 @@ def main(argv):
         kinds[r['kind']] = kinds.get(r['kind'], 0) + 1
     print('target', TARGET_SHA)
     print('kinds', json.dumps(kinds, sort_keys=True))
+    for old, new, owner in replaced:
+        print('replaced', old, 'by', new + ', owner', owner + '; corrected row kept as prior_candidate')
     print('total', len(rows), 'windows', size, 'bytes now', rows[0]['to'] + ';', changed, 'changed in this run; every label names a core item')
 
 

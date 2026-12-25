@@ -58,7 +58,7 @@ class E114AHelperLayoutTests(unittest.TestCase):
 
     def test_first_fde_corruption_rejects(self):
         changed = bytearray(self.original)
-        text = next(s for s in sections(changed) if s['name'] == '.text')
+        text = next(s for s in sections(bytes(changed)) if s['name'] == '.text')
         offset = text['offset'] + 0x18bf680 - text['address']
         changed[offset + 1] ^= 1
         with self.assertRaisesRegex(ValueError, 'body digest mismatch at 0x18bf680'):
@@ -66,7 +66,7 @@ class E114AHelperLayoutTests(unittest.TestCase):
 
     def test_constructor_fde_corruption_rejects(self):
         changed = bytearray(self.original)
-        text = next(s for s in sections(changed) if s['name'] == '.text')
+        text = next(s for s in sections(bytes(changed)) if s['name'] == '.text')
         offset = text['offset'] + 0x18be120 - text['address']
         changed[offset + 1] ^= 1
         with self.assertRaisesRegex(ValueError, 'body digest mismatch at 0x18be120'):
@@ -74,7 +74,7 @@ class E114AHelperLayoutTests(unittest.TestCase):
 
     def test_relocated_formatter_fde_corruption_rejects(self):
         changed = bytearray(self.original)
-        text = next(s for s in sections(changed) if s['name'] == '.text')
+        text = next(s for s in sections(bytes(changed)) if s['name'] == '.text')
         offset = text['offset'] + 0x141e3a0 - text['address']
         changed[offset + 1] ^= 1
         with self.assertRaisesRegex(ValueError, 'body digest mismatch at 0x141e3a0'):
@@ -82,7 +82,7 @@ class E114AHelperLayoutTests(unittest.TestCase):
 
     def test_got_relocation_corruption_rejects(self):
         changed = bytearray(self.original)
-        relas = next(s for s in sections(changed) if s['name'] == '.rela.dyn')
+        relas = next(s for s in sections(bytes(changed)) if s['name'] == '.rela.dyn')
         for offset in range(relas['offset'], relas['offset'] + relas['size'], 24):
             slot = int.from_bytes(changed[offset:offset + 8], 'little')
             if slot == 0x64df6e8:
@@ -95,11 +95,24 @@ class E114AHelperLayoutTests(unittest.TestCase):
 
     def test_format_literal_corruption_rejects(self):
         changed = bytearray(self.original)
-        rodata = next(s for s in sections(changed) if s['name'] == '.rodata')
+        rodata = next(s for s in sections(bytes(changed)) if s['name'] == '.rodata')
         offset = rodata['offset'] + 0x44f07a - rodata['address']
         changed[offset + 1] ^= 1
         with self.assertRaisesRegex(ValueError, 'rodata witness mismatch at 0x44f07a'):
             subject.extract(bytes(changed), expected_digest=None)
+
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                subject.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                subject.require(True, message)
+        subject.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            subject.require(False, 'checked fact')
 
 
 if __name__ == '__main__':

@@ -136,6 +136,16 @@ def _flag_byte(value):
     return value & 0xFF
 
 
+def _mode_dword(value):
+    """An element's +0x20 mode as the binary reads it: a u32, so
+    wide spellings wrap (2**32 + 2 reads as mode 2) and
+    bool/float/str/int-subclass spellings refuse instead of
+    aliasing a mode through int() truncation/parsing."""
+    if type(value) is not int:
+        raise ValueError("mode must be an exact integer: %r" % (value,))
+    return value & 0xFFFFFFFF
+
+
 class PatternEntry:
     """0x70-byte record, vtable 0x64d8ed0.
 
@@ -147,7 +157,7 @@ class PatternEntry:
 
     def __init__(self, pattern, elements=(), flag=1, offset50=0):
         self.pattern = pattern
-        self.elements = [(s, int(m)) for s, m in elements]
+        self.elements = [(s, _mode_dword(m)) for s, m in elements]
         self.flag = _flag_byte(flag)
         self.offset50 = offset50
 
@@ -209,7 +219,7 @@ class PatternEntry:
             pos = self._elem_match(pos, query, mode, element)
             if pos < 0:
                 return False
-            mode = elem_mode
+            mode = _mode_dword(elem_mode)
         # The tail is decided by the last element's mode.
         tail = query[pos:]
         if mode == 2:

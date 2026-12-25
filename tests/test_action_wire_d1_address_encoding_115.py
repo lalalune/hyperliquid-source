@@ -51,7 +51,7 @@ class D1AddressEncodingTests(unittest.TestCase):
 
     def test_enum_variant_literal_corruption_rejects(self):
         changed = bytearray(self.original)
-        rodata = next(s for s in sections(changed) if s['name'] == '.rodata')
+        rodata = next(s for s in sections(bytes(changed)) if s['name'] == '.rodata')
         offset = rodata['offset'] + 0x5f174d - rodata['address']
         changed[offset] ^= 1
         with self.assertRaisesRegex(ValueError, 'rodata witness mismatch at 0x5f174d'):

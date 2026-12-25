@@ -1,0 +1,657 @@
+{
+  "callee_bytes": 467163,
+  "callees": 315,
+  "callees_sha256": "95373ea4d4c639ba310cd7fddb1b64c4ec8f128600dad23d86ddc47067db8072",
+  "depends": {
+    "RE-007-i3916-clearinghouse-collection-order-115": "a317d3d44fa94ab5979a5b56b90d293e5563eec12bf8b39883b2b39c775549fe",
+    "RE-007-i3916-clearinghouse-collection-sizes-115": "58622315b70507efbffbdab2cd6bf0c01ea6ce5398401bf477a26bf88b1caf27",
+    "RE-007-i3916-clearinghouse-defaults-115": "62411c859e654da4ae82c7bf8bfabcb106348e0b5412b4dabc3a9aad34712d34",
+    "RE-007-i3916-clearinghouse-elements-115": "319823f20b17aa4bb91f15644ec5b888aa2a0f23b4aaa58084dfc7b171e88dda",
+    "RE-007-i3916-perp-user-state-daily-volumes-115": "615bf8ab297f6ea7b7a01e6950b5e1951b79c0e88605f67d15dbcb703b7fe38a",
+    "RE-007-i3916-perp-user-state-positions-115": "7acd03e8b4ffde1c0bcbc2ab625568b1f77feb0db185fd85591fee2327864fb0",
+    "RE-007-i3916-perp-user-state-rmp-115": "0069700ed256a6cbe837e62b6c1510b1a8a7bb3f32decc8909b20c3986b0f251",
+    "RE-007-i3916-user-row-round-trip-115": "033ec1fe0a4511dc00bbf74ef84fc404ccf17e4dd83bc95950efabf11e357cfa",
+    "RE-007-i3916-user-states-round-trip-115": "37613287e5f9bf774c62392855a34ac2da3ac52696433c9864e848a0a233db6c",
+    "RE-007-i3916-user-states-struct-115": "cb84867be814c743bb9a33a3570fe63b129ff8b745550f6f7e06bb10996e8915",
+    "RE-010-i3919-margin-index-rows-115": "c4874e2af5c4e6d07f5bddbdc70dc41716c6214db179283ad475a73c183cebb7",
+    "RE-010-i3919-open-order-tracker-field-115": "cf030f37012d0fd52546979768ba9445b1cabb5b60e9d85989f6c24f6ac0f8da",
+    "RE-010-i3919-open-order-tracker-row-order-115": "c3f9444468221d7663f8a298ebe0c4694e7e8980170eb47fc59e7bdcd4562fdf",
+    "RE-010-node115-exchange-perp-match-entry": "1945e74b0586813249da0009fe398a6ae5bb171ba6d4f22f2f08f1e4fa42ea78",
+    "RE-010-node115-exchange-perp-order-ids": "298e3b3cd639f2dd3861698e381a80834dae3de0a18eaef7ef9d4f8d3250533f",
+    "RE-010-node115-exchange-perp-orders": "08cad396daa4b27b1543a0677c767b84aa8601ef17c6f4e34d4b4a302b749a73",
+    "RE-010-node115-exchange-perp-pretrade": "8002d8f1569caccc14a51d47853b89631d552bc3c2949d64a672e9d881c2ef8a",
+    "RE-010-node115-exchange-perp-rest-risk": "f34ebab2a5de3fbc160c67e5123997813816f674d5341d7574a2c8f8ec1a4477"
+  },
+  "first": [
+    "0x1beb080",
+    "0x1bf03eb"
+  ],
+  "mutations": [
+    {
+      "as_in_the_first_reader": true,
+      "at": "0x4b066c7",
+      "changed": [
+        "whole needed fields only",
+        "whole every field",
+        "without meta",
+        "without moh",
+        "without usdc_ntl_scale"
+      ],
+      "first_reader_at": "0x1beca57",
+      "first_reader_then": "error kind 165",
+      "found_with": "without meta",
+      "original": 132,
+      "replacement": 133,
+      "then": "error kind 165"
+    },
+    {
+      "as_in_the_first_reader": false,
+      "at": "0x4b07ee1",
+      "changed": [
+        "whole needed fields only",
+        "whole every field",
+        "without moh"
+      ],
+      "first_reader_at": "0x1bee271",
+      "first_reader_then": "stopped: call of a function outside the listed ones",
+      "found_with": "without moh",
+      "original": 133,
+      "replacement": 132,
+      "then": "stopped: read outside every mapping: 0xa5a5a5a5a5a5a5ad"
+    },
+    {
+      "as_in_the_first_reader": true,
+      "at": "0x4b0797a",
+      "changed": [
+        "whole needed fields only",
+        "whole every field",
+        "without moh",
+        "without usdc_ntl_scale"
+      ],
+      "first_reader_at": "0x1bedd0a",
+      "first_reader_then": "read",
+      "found_with": "without usdc_ntl_scale",
+      "original": 133,
+      "replacement": 132,
+      "then": "read"
+    },
+    {
+      "as_in_the_first_reader": true,
+      "at": "0x4b05f8a",
+      "changed": [
+        "twice znfn"
+      ],
+      "first_reader_at": "0x1bec31a",
+      "first_reader_then": "read",
+      "found_with": "twice znfn",
+      "original": 1,
+      "replacement": 2,
+      "then": "read"
+    }
+  ],
+  "runs": [
+    {
+      "inputs": 252,
+      "packet": "clearinghouse-defaults",
+      "sha256": "8805d211d0485ff81925b733c20e1cb32fd471b93380636a9bc24f2ed0a96379"
+    },
+    {
+      "inputs": 257,
+      "packet": "clearinghouse-elements",
+      "sha256": "a190966086100cebc1089a771ca878cf0731bd42713c99e2849f29a7233fb03c"
+    },
+    {
+      "inputs": 80,
+      "packet": "clearinghouse-collection-order",
+      "sha256": "abcbd70df1bf8d7bfac14f73864077764dd63c7c6f0013965454d0d6c17461d7"
+    },
+    {
+      "inputs": 108,
+      "packet": "clearinghouse-collection-sizes",
+      "sha256": "df4f404f7f021ef2c7e839c4541daf99f8a2ada9ffe5e5fc85873a740b81235e"
+    }
+  ],
+  "second": [
+    "0x4b04cf0",
+    "0x4b0a05b"
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "static": {
+    "callee_pairs": [
+      [
+        "0x17b9270",
+        661,
+        "0x4790bd0",
+        661,
+        "same length"
+      ],
+      [
+        "0x17cb550",
+        2387,
+        "0x47948b0",
+        2387,
+        "same length"
+      ],
+      [
+        "0x17cd340",
+        2511,
+        "0x47acc80",
+        2511,
+        "same length"
+      ],
+      [
+        "0x17d4770",
+        2511,
+        "0x479a870",
+        2511,
+        "same length"
+      ],
+      [
+        "0x17fbb40",
+        93,
+        "0x47d2d20",
+        93,
+        "same length"
+      ],
+      [
+        "0x184b270",
+        4409,
+        "0x4822800",
+        4409,
+        "same length"
+      ],
+      [
+        "0x187d530",
+        43,
+        "0x4852280",
+        43,
+        "same length"
+      ],
+      [
+        "0x1880000",
+        68,
+        "0x4854ac0",
+        68,
+        "same length"
+      ],
+      [
+        "0x189db00",
+        863,
+        "0x4871d50",
+        863,
+        "same length"
+      ],
+      [
+        "0x189e700",
+        286,
+        "0x4872860",
+        286,
+        "same length"
+      ],
+      [
+        "0x189f500",
+        56,
+        "0x48736b0",
+        56,
+        "same length"
+      ],
+      [
+        "0x18a4100",
+        737,
+        "0x48784c0",
+        737,
+        "same length"
+      ],
+      [
+        "0x18a4550",
+        861,
+        "0x4878910",
+        861,
+        "same length"
+      ],
+      [
+        "0x18a5220",
+        881,
+        "0x4879320",
+        881,
+        "same length"
+      ],
+      [
+        "0x18a8500",
+        155,
+        "0x487c510",
+        155,
+        "same length"
+      ],
+      [
+        "0x18b87f0",
+        157,
+        "0x488d2c0",
+        157,
+        "same length"
+      ],
+      [
+        "0x18b99a0",
+        134,
+        "0x488e910",
+        134,
+        "same length"
+      ],
+      [
+        "0x18b9b50",
+        157,
+        "0x488de60",
+        157,
+        "same length"
+      ],
+      [
+        "0x18ba880",
+        197,
+        "0x4890bc0",
+        197,
+        "same length"
+      ],
+      [
+        "0x18bb3f0",
+        134,
+        "0x488df00",
+        134,
+        "same length"
+      ],
+      [
+        "0x18bbbc0",
+        128,
+        "0x488f760",
+        128,
+        "same length"
+      ],
+      [
+        "0x18bc320",
+        247,
+        "0x488ee60",
+        247,
+        "same length"
+      ],
+      [
+        "0x18be120",
+        154,
+        "0x4892290",
+        154,
+        "same length"
+      ],
+      [
+        "0x18e8b10",
+        2073,
+        "0x48e9e60",
+        2073,
+        "same length"
+      ],
+      [
+        "0x1929ae0",
+        12631,
+        "0x4b21510",
+        12631,
+        "same length"
+      ],
+      [
+        "0x1932410",
+        2378,
+        "0x49fabc0",
+        2378,
+        "same length"
+      ],
+      [
+        "0x19ccaf0",
+        1553,
+        "0x4a47c50",
+        1553,
+        "same length"
+      ],
+      [
+        "0x1ab1a90",
+        2310,
+        "0x49ce8a0",
+        2126,
+        "other length"
+      ],
+      [
+        "0x1b2a7f0",
+        13338,
+        "0x4a88230",
+        13338,
+        "same length"
+      ],
+      [
+        "0x1b675b0",
+        2073,
+        "0x4b937a0",
+        2073,
+        "same length"
+      ],
+      [
+        "0x1c3a7f0",
+        10745,
+        "0x4be2cc0",
+        10845,
+        "other length"
+      ],
+      [
+        "0x1c53790",
+        263,
+        "0x4c296c0",
+        263,
+        "same length"
+      ],
+      [
+        "0x2470e10",
+        849,
+        "0x5244c40",
+        849,
+        "same length"
+      ],
+      [
+        "0x2472630",
+        139,
+        "0x5245cb0",
+        139,
+        "same length"
+      ],
+      [
+        "0x2476150",
+        139,
+        "0x5242320",
+        139,
+        "same length"
+      ],
+      [
+        "0x26328c0",
+        144,
+        "0x586a170",
+        144,
+        "same length"
+      ],
+      [
+        "0x269ee20",
+        17,
+        "0x4e36ad0",
+        17,
+        "same length"
+      ],
+      [
+        "0x2710060",
+        132,
+        "0x5abd860",
+        132,
+        "same length"
+      ],
+      [
+        "0x271aaa0",
+        105,
+        "0x5abe340",
+        105,
+        "same length"
+      ],
+      [
+        "0x2721310",
+        122,
+        "0x5abee20",
+        122,
+        "same length"
+      ],
+      [
+        "0x272bec0",
+        105,
+        "0x5ac5940",
+        105,
+        "same length"
+      ],
+      [
+        "0x272f2d0",
+        105,
+        "0x5ac6440",
+        105,
+        "same length"
+      ],
+      [
+        "0x2732b00",
+        132,
+        "0x5ac85d0",
+        132,
+        "same length"
+      ],
+      [
+        "0x2746040",
+        3235,
+        "0x5ae90b0",
+        3235,
+        "same length"
+      ],
+      [
+        "0x2746cf0",
+        908,
+        "0x5ae9d60",
+        908,
+        "same length"
+      ],
+      [
+        "0x29a08c0",
+        17,
+        "0x5a02000",
+        17,
+        "same length"
+      ],
+      [
+        "0x63f0a50",
+        0,
+        "0x63f0a50",
+        0,
+        "the same entry of the linkage table"
+      ]
+    ],
+    "calls_through_a_slot": 39,
+    "calls_with_other_field": 169,
+    "equal_bytes": 20091,
+    "instructions": 3860,
+    "length": 21355,
+    "operand_pairs": [
+      [
+        "0x5ace44",
+        "0x8b7370",
+        "jump tables, every entry to the same offset",
+        "225 entries"
+      ],
+      [
+        "0x5ad1c8",
+        "0x8b76f4",
+        "jump tables, every entry to the same offset",
+        "18 entries"
+      ],
+      [
+        "0x5ad210",
+        "0x8b773c",
+        "jump tables, every entry to the same offset",
+        "225 entries"
+      ],
+      [
+        "0x5ad594",
+        "0x8b7ac0",
+        "jump tables, every entry to the same offset",
+        "20 entries, end not known"
+      ],
+      [
+        "0x5c876e",
+        "0x90e3c2",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cac3a",
+        "0x910863",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cac40",
+        "0x910869",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cac51",
+        "0x91087a",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cac69",
+        "0x910892",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cac82",
+        "0x9108ab",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cac99",
+        "0x9108c2",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cacad",
+        "0x9108d6",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5caccf",
+        "0x9108f8",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cacdc",
+        "0x910905",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cad05",
+        "0x91092e",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cad1a",
+        "0x910943",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cad2e",
+        "0x910957",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cad33",
+        "0x91095c",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cad41",
+        "0x91096a",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cad52",
+        "0x91097b",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5cad61",
+        "0x91098a",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x5f1876",
+        "0x91b7bd",
+        "read-only bytes",
+        "first 9 equal"
+      ],
+      [
+        "0x5f209b",
+        "0x91bfdb",
+        "read-only bytes",
+        "first 7 equal"
+      ],
+      [
+        "0x24a7c50",
+        "0x5616320",
+        "functions taken by address",
+        "19 and 19 bytes"
+      ],
+      [
+        "0x641ccb0",
+        "0x6497718",
+        "tables of addresses",
+        "1 words, 0 the same address"
+      ],
+      [
+        "0x641ce90",
+        "0x64978f8",
+        "read-only bytes",
+        "first 64 equal"
+      ],
+      [
+        "0x641f0e0",
+        "0x6499ae8",
+        "tables of addresses",
+        "1 words, 0 the same address"
+      ],
+      [
+        "0x641f9b0",
+        "0x649a3a8",
+        "tables of addresses",
+        "1 words, 1 the same address"
+      ],
+      [
+        "0x641f9c8",
+        "0x649a3c0",
+        "tables of addresses",
+        "1 words, 1 the same address"
+      ],
+      [
+        "0x641f9e0",
+        "0x649a3d8",
+        "tables of addresses",
+        "1 words, 1 the same address"
+      ],
+      [
+        "0x641f9f8",
+        "0x649a3f0",
+        "tables of addresses",
+        "1 words, 1 the same address"
+      ]
+    ],
+    "rip_operand_pairs": 31,
+    "rip_operands_same_address": 82,
+    "shared_call_slots": [
+      "0x64df4a0",
+      "0x64df4c0",
+      "0x64df508",
+      "0x64df520",
+      "0x64df848",
+      "0x64dfca8",
+      "0x64e4910",
+      "0x64e4918"
+    ]
+  }
+}

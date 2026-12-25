@@ -8,7 +8,7 @@ use crate::meta::SpotMeta;
 /// dividing first when the product overflows. 0 stands for "no value".
 #[inline(never)]
 pub fn scaled_product_3c201e0(a: u64, b: u64, spot: usize, meta: &SpotMeta) -> u64 {
-    let d = meta.token(meta.spot_infos[spot][1]).wei_per_sz();
+    let d = meta.token(crate::spot_meta::spot(&meta.spot_infos, spot)[1]).wei_per_sz();
     'none: {
         let value = match a.checked_mul(b) {
             Some(product) => product / d,

@@ -1,0 +1,205 @@
+{
+ "work_item": "RE-012-i3927-node-runtime-dec24-wave16",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "158a2485c67cb1f64c964eb0b7ce10ad59952315486133c7f73023fa13eab82d",
+ "records": [
+  {
+   "id": "node115-nr-dec24-w16-52e56d0",
+   "key": "node_ips",
+   "label": "rmp-serde 1.3.0 collect_seq over a vector of 4-byte node addresses, each written as a map with the key Ip (0x52e56d0)",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "start": 86922960,
+   "end": 86923852,
+   "compiled_symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seqE",
+   "source_offset": 0,
+   "length": 892,
+   "source_body_sha256": "158a2485c67cb1f64c964eb0b7ce10ad59952315486133c7f73023fa13eab82d",
+   "target_body_sha256": "d1a36b05810e9c147060ab379c7f7bb54c08ddd380f5aa3d3b2e7480e52fd58d",
+   "raw_equal_bytes": 834,
+   "relocation_bytes": 64,
+   "relocations": [
+    {
+     "offset": 119,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 182,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 198,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 236,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 269,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 350,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 397,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 541,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 550,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 604,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 761,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 826,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 832,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 850,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 880,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 888,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 119,
+     "symbol": "_ZN3rmp6encode15write_array_lenE",
+     "destination": "57ceba0"
+    },
+    {
+     "offset": 182,
+     "symbol": "anon.19",
+     "destination": "93a200"
+    },
+    {
+     "offset": 198,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variantE",
+     "destination": "52ff6e0"
+    },
+    {
+     "offset": 236,
+     "symbol": "anon.19",
+     "destination": "93a200"
+    },
+    {
+     "offset": 269,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variantE",
+     "destination": "52ff6e0"
+    },
+    {
+     "offset": 350,
+     "symbol": "_ZN108_$LT$rmp_serde..encode..MaybeUnknownLengthCompound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeSeq$GT$3endE",
+     "destination": "5306e90"
+    },
+    {
+     "offset": 397,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 541,
+     "symbol": "anon.19",
+     "destination": "93a200"
+    },
+    {
+     "offset": 550,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variantE",
+     "destination": "52ff6e0"
+    },
+    {
+     "offset": 604,
+     "symbol": "_ZN25node_runtime_dec24_wave161_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node_runtime_dec24_wave16..NodeIp$GT$9serializeE",
+     "destination": "5a2fe40"
+    },
+    {
+     "offset": 761,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 826,
+     "symbol": "section+6b0",
+     "destination": "64a46c8"
+    },
+    {
+     "offset": 832,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "destination": "1681da0"
+    },
+    {
+     "offset": 850,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "141e264"
+    },
+    {
+     "offset": 880,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 888,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    }
+   ]
+  }
+ ]
+}

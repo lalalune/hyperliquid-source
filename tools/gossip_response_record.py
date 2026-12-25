@@ -20,6 +20,10 @@ ANCHORS={0x5aabd39:'e81255d7ff',0x5aabd58:'e8f354d7ff',0x5aabd78:'e8d354d7ff',0x
 0x5821251:'833e01',0x582125a:'4883f8f7',0x582125e:'7711',0x5821264:'4883c008',0x582127d:'4883f808',0x582128a:'4881fafb000000',0x58212f8:'31d2',0x58225d9:'4c890e',
 0x5822700:'4889f8c6070340887701885702c3',0x5aac7fb:'83f802',0x5aac877:'83ff01',0x5aac886:'e895f4ffff'}
 def need(ok,msg):
+ # A non-bool condition (1, 'false') passed unchecked, and a
+ # non-str message was accepted as the failure text.
+ if type(ok) is not bool or type(msg) is not str:
+     raise ValueError('need requires exact bool condition and str message')
  if not ok:raise ValueError(msg)
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def read(data,secs,va,n):
@@ -76,7 +80,12 @@ def relation(source,limited,charged,limit,p):
  # through __getitem__, and bool charges alias 1.
  need(type(p) is dict and set(p)=={'readCharge','readThreshold','markerFloor','someMarker','flagCharge','flagLimitCondition'},'parameters are not the exact record')
  for k in ('readCharge','readThreshold','markerFloor','someMarker','flagCharge'):_exact_int(p[k],255,k)
- need(p['flagLimitCondition'] in ('jae','ja'),'flagLimitCondition differs')
+ # Exact str only: parameters() spells the condition as a plain
+ # 'jae'/'ja', but a str subclass can lie through __eq__ -- passing
+ # the membership check as 'jae' yet comparing unequal at the
+ # branch below, silently taking the 'ja' arm (previous>limit)
+ # where 'jae' (previous>=limit) must return e2.
+ need(type(p['flagLimitCondition']) is str and p['flagLimitCondition'] in ('jae','ja'),'flagLimitCondition differs')
  position=0
  def integer():
   nonlocal position,charged
@@ -152,7 +161,7 @@ def cases():
   state=(state*6364136223846793005+1442695040888963407)&((1<<128)-1);source=state.to_bytes(16,'little')[:i%17];result.add((i&1,(state>>64)&U64,(state>>32)&U64,source))
  return sorted(result)
 def corpus(data):
- p=parameters(data);return ''.join(f'{m}\t{used}\t{limit}\t{s.hex() or "-"}\t{relation(s,m==1,used,limit,p)}\n' for m,used,limit,s in cases()).encode()
+ p=parameters(data);return ''.join(f'{m}\t{used}\t{limit}\t{s.hex() or "-"}\t{relation(s,m,used,limit,p)}\n' for m,used,limit,s in cases()).encode()
 def validate(binary):
  data=Path(binary).read_bytes();need(analyze(data)==json.loads((PACKET/'records.json').read_text()),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(raw.splitlines()),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
 if __name__=='__main__':

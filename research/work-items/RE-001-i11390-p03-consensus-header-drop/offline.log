@@ -1,0 +1,33 @@
+$ python3 -B research/work-items/RE-001-i11390-p03-consensus-header-drop/packet.py --packet research/work-items/RE-001-i11390-p03-consensus-header-drop --write FIRST_BUILD/release/deps
+0x2313280 443 raw 413 split 0 {'got function not in build': 2, 'function equal': 2, 'function differs': 2, 'plt': 1, 'got function equal': 1}
+    0x1e _rjem_sdallocx 0x635de30 got function not in build
+    0x8e _rjem_sdallocx 0x635de30 got function not in build
+    0x147 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x2448aa0 function differs (922 bytes here, 938 in target)
+    0x187 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x2448aa0 function differs (922 bytes here, 938 in target)
+windows 1 bytes 443 raw-equal 413
+$ sh research/work-items/RE-001-i11390-p03-consensus-header-drop/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 36.52s
+verified 1 windows 443 bytes 413 raw-equal; 411 one-bit changes rejected
+rebuild gives the same 1 bodies
+$ python3 -B research/work-items/RE-001-i11390-p03-consensus-header-drop/packet.py --packet research/work-items/RE-001-i11390-p03-consensus-header-drop --verify
+verified 1 windows 443 bytes 413 raw-equal; 411 one-bit changes rejected
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1, size of the rebuilt Header drop
+    Finished `release` profile [optimized] target(s) in 42.17s
+443 _ZN4core3ptr35drop_in_place$LT$hl_hdr..Header$GT$
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4, size of the rebuilt Header drop
+    Finished `release` profile [optimized] target(s) in 40.06s
+459 _ZN4core3ptr35drop_in_place$LT$hl_hdr..Header$GT$
+$ rel32 call/jmp sites to 0x2313280
+2313280 ['0x2302135', '0x2302ca0', '0x2302d00', '0x230bcda', '0x230c057', '0x230ca13', '0x2327195', '0x242f2a0', '0x242f300', '0x2aba9ef', '0x2c99653', '0x2df923f'] 13
+$ registered windows of callees and sample callers
+0x230ace0 [(36744416, 36744678, 'node115-fde-twin-230ace0', 'Consensus ownership tc (0x59532f0) [FDE twin of 0x59532f0; relocation destinations unverified]', 'fde-twins-foundation.json')]
+0x2311670 [(36771440, 36771627, 'node115-fp-consensus-2311670', 'Consensus status and channels: drop Option<Qc> (0x2311670)', 'fp-consensus.json')]
+0x2448aa0 [(38046368, 38047306, 'node115-w20-sysroot-mono-2448aa0', 'rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next', 'dep-rust-alloc-02.json')]
+0x2302135 NONE
+0x230bcda NONE
+0x242f2a0 [(37941872, 37942066, 'node115-vecdrop-variant-242f270', 'core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x198, align 8, out-of-line drop of the field at offset 0x20 [layout-equivalent representati',
+0x2aba9ef NONE
+0x2c99653 [(46765552, 46766174, 'node115-re008-listener-event-2c995f0', 'Listener 64-byte event release with inlined boxed outbound and delivery vector drops', 'fp-consensus.json')]
+0x2df923f NONE

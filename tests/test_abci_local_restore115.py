@@ -14,9 +14,9 @@ class LocalStateRestoreTests(unittest.TestCase):
     def setUpClass(cls):
         cls.handle = subject.TARGET.open('rb')
         cls.data = mmap.mmap(cls.handle.fileno(), 0, access=mmap.ACCESS_COPY)
-        cls.generated = subject.analyse(cls.data)
-        cls.sections, table = subject.unwind_index(cls.data)
-        _, fdes = subject.eh_frame_records(cls.data, cls.sections)
+        cls.generated = subject.analyse(bytes(cls.data))
+        cls.sections, table = subject.unwind_index(bytes(cls.data))
+        _, fdes = subject.eh_frame_records(bytes(cls.data), cls.sections)
         wanted = {start for _, start, _, _ in subject.FDE_SPECS}
         cls.table = [row for row in table if row['start'] in wanted]
         cls.fdes = [row for row in fdes if row['start'] in wanted]
@@ -153,7 +153,7 @@ class LocalStateRestoreTests(unittest.TestCase):
         future = next(row for row in self.fdes if row['start'] == 0x2cc1120)
         off = subject.file_offset(self.data, self.sections, future['fde'], 16)
         with self.flip(off + 12):
-            _, altered = subject.eh_frame_records(self.data, self.sections)
+            _, altered = subject.eh_frame_records(bytes(self.data), self.sections)
             wanted = {start for _, start, _, _ in subject.FDE_SPECS}
             subset = [row for row in altered if row['start'] in wanted]
             with self.assertRaisesRegex(ValueError, 'FDE extent'):

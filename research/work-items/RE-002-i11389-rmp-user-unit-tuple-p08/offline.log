@@ -1,0 +1,20 @@
+$ python3 research/work-items/RE-002-i11389-rmp-user-unit-tuple-p08/rebuild.py --build $TMPDIR/pk2   (fresh build, rustc 1.95.0, codegen-units 16)
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 3 bytes 1344 distinct bodies 1 raw-equal bytes 1255
+operands {'got': 9, 'callee': 15, 'plt': 3}
+compared callees with equal code 6 with other code 9
+controls {'flipped bits refused': 3, 'shifted starts refused': 6, 'omitted relocations refused': 27}
+
+$ python3 research/work-items/RE-002-i11389-rmp-user-unit-tuple-p08/rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 3 bytes 1344 distinct bodies 1 raw-equal bytes 1255
+operands {'got': 9, 'callee': 15, 'plt': 3}
+compared callees with equal code 6 with other code 9
+controls {'flipped bits refused': 3, 'shifted starts refused': 6, 'omitted relocations refused': 27}
+
+$ python3 research/work-items/RE-002-i11389-rmp-user-unit-tuple-p08/control.py $TMPDIR/ctl   (fresh build, bare H160 element, codegen-units 16)
+compiled 493 B differs <&(rmp_user_unit_tuple::H160, ()) as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+control bare H160 element: target 0x22919d0 448 B reached by an equal body: False

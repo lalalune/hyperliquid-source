@@ -191,6 +191,43 @@ class RecordedEvidenceBindingTest(unittest.TestCase):
             self.checker.check_observed(bad, self.lines, mismatches)
             self.assertTrue(mismatches)
 
+class ExactSectionFieldTest(unittest.TestCase):
+    """Synthetic controls; these do not need the pinned target."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.checker = load_checker()
+
+    def _section(self, **overrides):
+        section = {'name': '.fini_array', 'type': 15, 'flags': 3,
+                   'entsize': 8, 'link': 0, 'info': 0, 'addralign': 8,
+                   'addr': 0x1000, 'offset': 0, 'size': 8}
+        section.update(overrides)
+        return section
+
+    def test_exact_native_section_passes(self):
+        data = b'\x00' * 8192
+        section = self._section()
+        self.assertIs(
+            self.checker._validate_section(data, section, '.fini_array'),
+            section)
+
+    def test_non_exact_or_over_width_fields_refused(self):
+        class Sub(int):
+            pass
+
+        data = b'\x00' * 8192
+        for overrides in ({'type': 15.0}, {'type': Sub(15)},
+                          {'flags': 3.0}, {'flags': Sub(3)},
+                          {'entsize': 8.0}, {'link': False},
+                          {'info': 0.0}, {'addralign': 8.0},
+                          {'addr': -0x1000}, {'addr': 1 << 64},
+                          {'offset': -4096, 'size': 4104}):
+            with self.assertRaises(AssertionError, msg=repr(overrides)):
+                self.checker._validate_section(
+                    data, self._section(**overrides), '.fini_array')
+
+
 if __name__ == '__main__':
     unittest.main()
 

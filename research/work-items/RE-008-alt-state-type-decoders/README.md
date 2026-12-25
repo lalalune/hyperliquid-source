@@ -100,8 +100,8 @@ the windows and the bodies.
 | Component | Dependency | Windows | Bytes | Raw-equal |
 | --- | --- | ---: | ---: | ---: |
 | action-wire | vendored-crates | 9 | 86,166 | 81,793 |
-| foundation | vendored-crates | 51 | 53,782 | 50,003 |
-| foundation | rust-core | 31 | 8,572 | 7,602 |
+| foundation | vendored-crates | 53 | 54,268 | 50,435 |
+| foundation | rust-core | 29 | 8,086 | 7,170 |
 | evm | vendored-crates | 1 | 6,735 | 6,412 |
 | evm | - | 2 | 799 | 712 |
 | foundation | rust-alloc | 1 | 402 | 357 |
@@ -122,10 +122,62 @@ the windows and the bodies.
 - The builds for this unit ran on a Linux x86-64 host with the same toolchain, `build.sh` arguments and two jobs; each
   rebuild of the 15 labels reproduces every first-unit window (`census.py --verify LABEL=...`, see `offline.log`).
 
+## Third unit: callees of matched callers (lane C)
+
+`callees.py` pairs #115 functions that no window covers with functions of the same builds through call sites. A
+caller is a rebuilt function that already equals a complete #115 unwind range (the comparison of the first two units).
+For each `call rel32` of the caller whose relocation names a function of the build, the #115 destination of the call at
+the same offset is paired with that function. Only destinations in `lane-c.txt` (the coordinator's list of open lane C
+functions, start and end) that no other window covers are kept. The windows are registered in
+`research/byte-windows/alt-state-type-callees.json` (ids `alt-state-callee-`); `callees.json` holds the pairs, the
+callers and their relocations, `callees.bin` the callee and caller bodies.
+
+| #115 function | Bytes | Rebuilt | Owner | Our instance | Matched caller |
+| --- | ---: | ---: | --- | --- | --- |
+| 0x19d31c0 | 6,976 | 7,692 | risk/vendored-crates | `<rmp>::any_inner::<<book::SpotUserState as Deserialize>::deserialize::__Visitor>` | 0x18e4b30+0x514 |
+| 0x30bcb40 | 9,834 | 10,281 | risk/vendored-crates | `<rmp>::any_inner::<<book::PerpUserState as Deserialize>::deserialize::__Visitor>` | 0x3314a40+0x50f |
+| 0x3ef45b0 | 23,658 | 23,557 | staking/- | `<<CStaking as Deserialize>::deserialize::__Visitor as Visitor>::visit_map::<MapAccess<serde_json::read::StrRea` | 0x4004910+0xec |
+| 0x48045b0 | 21,490 | 20,669 | staking/- | `<<CStaking as Deserialize>::deserialize::__Visitor as Visitor>::visit_map::<&mut MapAccess<ReadRefReader<[u8]>` | 0x49e3700+0x13e |
+| 0x497abe0 | 6,976 | 7,692 | risk/vendored-crates | `<rmp>::any_inner::<<book::SpotUserState as Deserialize>::deserialize::__Visitor>` | 0x4a54140+0x514 |
+| **Total** | **68,934** | | | 5 windows, 0 of equal extent | |
+
+- The pairing shows which generic instance the #115 call site reaches: the reader, the visitor and the payload type
+  of our build. It does not show that our payload type has the node's layout. All windows of this unit are extent
+  mismatches, which the registry records without any aligned byte metric.
+- The same pairing gave 0x1a212f0 and 0x4a426f0 (7,971 bytes) as the perpetual `UserState` reader; before this
+  unit landed, RE-002-node115-config-median-user-state-readers registered both as equal-length matches of that
+  reader, which agrees with the pairing. They are not registered again.
+- `--verify` checks without objects that every caller body equals its #115 range outside its relocation fields, that the
+  #115 call at the recorded offset lands on the window's start, and that the attribution follows from the symbol;
+  with objects it re-derives every pair from a fresh build.
+- Attribution: a visitor of a harness record goes to the record's owner; library code (rmp-serde `any_inner`,
+  serde_json readers) that inlines such a visitor goes to that owner with dependency vendored-crates; serde_json's
+  own `Value` reader goes to foundation with vendored-crates. `SpotUserState` and the perpetual `UserState` are
+  attributed to risk: fp-risk places `SpotUserState::balance` in `l1/src/spot_clearinghouse/user_state.rs`.
+
+- 0x48045b0 has the instruction stream of 0x182ac30 (the first-band CStaking map visitor, an extent mismatch of
+  RE-008-staking-cstaking-map) outside rip-relative operands and call targets, so a source that matches one matches both.
+  The rebuilt CStaking map visitors are 20,669 (MessagePack) and 23,557 (JSON) bytes; the frames differ from the first
+  instruction (`sub rsp, 0x688` against `0x678` in the JSON form).
+
+Payload types of the other large lane C readers, from field-name operands and their callers (no window registered):
+
+| #115 function | Bytes | Payload | Evidence |
+| --- | ---: | --- | --- |
+| 0x1850600, 0x4827e70 (same shape), 0x2fd7260 | 60,709; 60,709; 62,530 | `Exchange`, MessagePack map visitor | first key `locus`, the 59 Exchange keys; callers 0x199ce60, 0x49da420, 0x32caf70 (see RE-008-fam-a-order-decoders) |
+| 0x1d7f620, 0x3efb050 | 77,343; 77,663 | `Exchange`, serde_json map visitor | the same keys; callers 0x1f2bd40, 0x40908e0 |
+| 0x1e26230 | 11,373 | `TransactionRequest` (alloy RPC), serde_json | callers: `StreamDeserializer<StrRead, TransactionRequest>` 0x1d6c480, eth_estimateGas 0x1e43ca0, eth_call 0x1f82690 |
+| 0x1e5e8e0 | 10,490 | `BlockOverrides` (alloy RPC), serde_json | caller `<Box<BlockOverrides> as Deserialize>` 0x2b86ec0; keys number, difficulty, timestamp, gasLimit, coinbase, random, baseFee, blockHash |
+| 0x2526e20, 0x462e6d0, 0x5051e60 | 3,516 | JSON-RPC response `{jsonrpc, id, result, error}` with `RawValue` | key strings |
+| 0x4aeedc0 | 4,660 | a configuration record with `latency_ema_jail_threshold`, `dry_run` | caller `read_from_file::<T>` 0x50dce20 |
+| 0x1bb2790 | 5,283 | a 40-byte record with `ip_to_override_index`, `enabled` | caller `read_from_file::<T>` 0x26a3930 |
+| 0x17433f0 | 5,494 | EVM RPC limits (`call_time_limit`, `expensive_call_time_limit`, `max_concurrent_get_logs`, ...) | key strings; caller 0x1740070 |
+
 ## Reproduce
 
 ```sh
 P=research/work-items/RE-008-alt-state-type-decoders
+export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16   # as offline.log; unset gives other bodies for 0x14aaab0 (RE-012-node115-node-runtime-jump-tables)
 $P/build.sh artifacts work/b/artifacts
 $P/build.sh evm work/b/evm
 $P/build.sh state work/b/rmp-full --features full
@@ -147,6 +199,8 @@ python3 $P/census.py --verify $(for b in artifacts evm evm-32 rmp-full json json
 python3 $P/census.py --verify        # saved bodies only
 python3 $P/extras.py --verify $(for b in artifacts evm evm-32 rmp-full json json-value vt vt-rows vt-rows-json vt-rows-json-value \
   misc-snapshot misc-rpc misc-alerts misc-alerts-4 misc-alerts-json; do printf '%s=work/b/%s/%s ' $b $b $d; done)
+python3 $P/callees.py --verify rmp-full=work/b/rmp-full/$d json-value=work/b/json-value/$d
+python3 $P/callees.py --verify        # saved pairs only
 python3 -m unittest tests.test_alt_state_type_decoders_115
 ```
 

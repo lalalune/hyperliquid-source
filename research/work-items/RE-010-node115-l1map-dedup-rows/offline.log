@@ -1,0 +1,13 @@
+$ python3 verify.py --rebuild --self-test --drop-control
+rebuild: 3 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x231a4c0
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x231a4d0
+control rejected: dropped relocation: bytes or extent differ at 0x231a970
+control rejected: wrong GOT slot: destination at 0x231a30d
+control rejected: wrong callee: destination at 0x231aa7c
+control rejected: duplicate window: duplicate window
+drop control: without the extra V72 drop users the dedup_by bodies are [274, 440, 862] bytes; 0 equal 0x231a970
+3 windows, 1652 bytes, 1632 raw-equal, 0 differences outside relocation fields
+calls: 2, of which 0 reach a callee this build also reproduces
+callees not reproduced here: 0x2311360/157

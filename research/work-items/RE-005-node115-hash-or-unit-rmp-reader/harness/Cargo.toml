@@ -1,0 +1,16 @@
+[package]
+name = "hash-or-unit-reader"
+version = "0.1.0"
+edition = "2021"
+[workspace]
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+serde = { version = "1", features = ["derive"] }
+rmp-serde = "=1.3.0"
+rmp = "=0.8.14"
+primitive-types = { version = "=0.12.2", default-features = false, features = ["std", "serde"] }
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

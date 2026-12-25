@@ -1,10 +1,15 @@
-//! Pure-Rust `#![forbid(unsafe_code)]` Prague EIP-2537 BLS12-381 precompiles
-//! (`0x0b` G1Add, `0x0c` G1MSM, `0x0d` G2Add, `0x0e` G2MSM, `0x10` MapFpToG1,
-//! `0x11` MapFp2ToG2), grounded in node #115 (`revm-precompile` + `blst`).
+//! Pure-Rust `#![forbid(unsafe_code)]` EIP-2537 BLS12-381 precompiles (`0x0b` G1Add,
+//! `0x0c` G1MSM, `0x0d` G2Add, `0x0e` G2MSM, `0x0f` Pairing Check, `0x10` MapFpToG1,
+//! `0x11` MapFp2ToG2) and EIP-4844 `0x0a` KZG Point Evaluation, grounded in node #115
+//! (`revm-precompile` + `blst`).
 //!
 //! Node #115 anchors (`artifacts/node/115/hl-node`):
-//! - Spec activation (`Precompiles::new` `0x5c18ff0..0x5c19260`, statics `0x64c07d8..0x64c0960`):
-//!   active on `Prague+` (`PrecompileSpecId >= 5`), **unscaled** (absent from `0x46a0eb0`).
+//! - Spec activation (`Precompiles::new` `0x5c18ff0..0x5c19260`, statics `0x64c07a0..0x64c0960`):
+//!   `0x0a` active on `Cancun+` (scaled divisor `40` at `0x46a0eb0 -> 0x6493020 -> 0x5c3afb0`);
+//!   `0x0b..=0x11` active on `Prague+` (`PrecompileSpecId >= 5`), **unscaled** (absent from `0x46a0eb0`).
+//! - `0x0a` KZG Point Evaluation (`0x5c3ae10`, scaled `0x5c3afb0`, `0x5bebb30`): gas `50_000`
+//!   (`0xc350`, or `2_000_000` scaled) checked before len `192` (`0xc0`), `0x9423b0` `G2_TAU`,
+//!   `0x943deb` 64-byte output.
 //! - `0x0b` G1Add (`0x5c0fc70 -> 0x5c0fd10 -> 0x5c1b5e0`): gas `375` (`0x177`) checked
 //!   before len `256` (`0x100`), `subgroup_check = false` (`ecx = 0`).
 //! - `0x0c` G1MSM (`0x5c100b0 -> 0x5c10150 -> 0x5c1b980`): `len != 0 && len % 160 == 0`
@@ -15,6 +20,9 @@
 //! - `0x0e` G2MSM (`0x5c10b80 -> 0x5c10c20 -> 0x5c1c5d0`): `len != 0 && len % 288 == 0`
 //!   checked before gas `(k * G2_MSM_DISCOUNTS[min(k-1, 127)] * 22_500) / 1000` (`0x942f9e`),
 //!   `subgroup_check = true` (`r9d = 1`), arbitrary 32-byte BE scalars.
+//! - `0x0f` Pairing Check (`0x5c1afd0 -> 0x5c1b070 -> 0x5c1d370..0x5c1e632`):
+//!   `len != 0 && len % 384 == 0` checked before gas `37_700 + 32_600 * k` (`0x9344 + 0x7f58 * k`),
+//!   `subgroup_check = true` on all `k` G1 & G2 inputs before skipping infinity pairs.
 //! - `0x10` MapFpToG1 (`0x5c0f770 -> 0x5c0f4a0 -> 0x5c1cea0`): gas `5_500` (`0x157c`) checked
 //!   before len `64` (`0x40`), SWU -> 11-isogeny -> cofactor clearing (`0x5d18bd0`).
 //! - `0x11` MapFp2ToG2 (`0x5c0fbd0 -> 0x5c0f810 -> 0x5c1d0c0`): gas `23_800` (`0x5cf8`) checked
@@ -22,12 +30,22 @@
 
 pub(crate) mod curve;
 pub(crate) mod fp;
+pub(crate) mod kzg;
 pub(crate) mod map;
+pub(crate) mod pairing;
 
 use crate::interpreter::PrecompileResult;
-use curve::{decode_g1, decode_g2, encode_g1, encode_g2, g1_msm, g2_msm};
-use fp::{Fp, Fp2};
+use crate::precompile_error::PrecompileError;
+use curve::{check_padding, decode_g1, decode_g2, encode_g1, encode_g2, field, g1_msm, g2_msm};
+use fp::Fp2;
 use map::{map_fp2_to_g2, map_fp_to_g1};
+use pairing::pairing_check;
+
+pub use kzg::{
+    run_kzg_point_evaluation, BLS12_381_FR_MODULUS, KZG_POINT_EVALUATION_GAS,
+    KZG_POINT_EVALUATION_INPUT_LEN, KZG_POINT_EVALUATION_OUTPUT,
+    KZG_TRUSTED_SETUP_G2_TAU_COMPRESSED, KZG_VERSIONED_HASH_VERSION,
+};
 
 /// Fixed gas cost of `0x0b` `BLS12_G1ADD` (`#115` `0x5c0fd2d: cmp $0x177, %rcx`).
 pub const BLS12_G1_ADD_GAS: u64 = 375;
@@ -37,6 +55,10 @@ pub const BLS12_G1_MUL_GAS: u64 = 12_000;
 pub const BLS12_G2_ADD_GAS: u64 = 600;
 /// Base multiplication gas of `0x0e` `BLS12_G2MSM` (`#115` `0x5c10cbb: mov $0x57e4, %edx`).
 pub const BLS12_G2_MUL_GAS: u64 = 22_500;
+/// Base gas cost of `0x0f` `BLS12_PAIRING_CHECK` (`#115` `0x5c1b0da: add $0x9344, %rax`).
+pub const BLS12_PAIRING_BASE_GAS: u64 = 37_700;
+/// Per-pair gas cost of `0x0f` `BLS12_PAIRING_CHECK` (`#115` `0x5c1b0bd: mov $0x7f58, %edx`).
+pub const BLS12_PAIRING_PER_PAIR_GAS: u64 = 32_600;
 /// Fixed gas cost of `0x10` `BLS12_MAP_FP_TO_G1` (`#115` `0x5c0f4af: cmp $0x157c, %rcx`).
 pub const BLS12_MAP_FP_TO_G1_GAS: u64 = 5_500;
 /// Fixed gas cost of `0x11` `BLS12_MAP_FP2_TO_G2` (`#115` `0x5c0f821: cmp $0x5cf8, %rcx`).
@@ -54,6 +76,7 @@ pub const BLS12_G1_ADD_INPUT_LEN: usize = 256;
 pub const BLS12_G1_MSM_PAIR_LEN: usize = 160;
 pub const BLS12_G2_ADD_INPUT_LEN: usize = 512;
 pub const BLS12_G2_MSM_PAIR_LEN: usize = 288;
+pub const BLS12_PAIRING_PAIR_LEN: usize = 384;
 
 /// Exact 128-entry `G1MSM` discount table from `#115` `.rodata` `0x942e9e` (EIP-2537).
 pub const G1_MSM_DISCOUNTS: [u16; 128] = [
@@ -102,15 +125,17 @@ pub fn run_bls12_g1_add(input: &[u8], gas_limit: u64) -> PrecompileResult {
         return PrecompileResult::OutOfGas;
     }
     if input.len() != BLS12_G1_ADD_INPUT_LEN {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::Bls12381G1AddInputLength));
     }
     let mut a_buf = [0u8; BLS12_G1_LEN];
     let mut b_buf = [0u8; BLS12_G1_LEN];
     a_buf.copy_from_slice(&input[0..BLS12_G1_LEN]);
     b_buf.copy_from_slice(&input[BLS12_G1_LEN..BLS12_G1_ADD_INPUT_LEN]);
 
-    let (Some(a), Some(b)) = (decode_g1(&a_buf, false), decode_g1(&b_buf, false)) else {
-        return PrecompileResult::Failed;
+    let points = check_padding(input).and_then(|()| Ok((decode_g1(&a_buf, false)?, decode_g1(&b_buf, false)?)));
+    let (a, b) = match points {
+        Ok(points) => points,
+        Err(error) => return PrecompileResult::Failed(Some(error)),
     };
     let sum = a.to_jacobian().add_affine(&b);
     PrecompileResult::Ok {
@@ -126,7 +151,7 @@ pub fn run_bls12_g1_add(input: &[u8], gas_limit: u64) -> PrecompileResult {
 /// even if its scalar is zero; scalars are arbitrary 32-byte big-endian integers (`mod r`).
 pub fn run_bls12_g1_msm(input: &[u8], gas_limit: u64) -> PrecompileResult {
     if input.is_empty() || !input.len().is_multiple_of(BLS12_G1_MSM_PAIR_LEN) {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::Bls12381G1MsmInputLength));
     }
     let k = input.len() / BLS12_G1_MSM_PAIR_LEN;
     let Some(gas) = msm_required_gas(k, BLS12_G1_MUL_GAS, &G1_MSM_DISCOUNTS) else {
@@ -143,8 +168,9 @@ pub fn run_bls12_g1_msm(input: &[u8], gas_limit: u64) -> PrecompileResult {
         let mut sc_buf = [0u8; BLS12_SCALAR_LEN];
         pt_buf.copy_from_slice(&chunk[0..BLS12_G1_LEN]);
         sc_buf.copy_from_slice(&chunk[BLS12_G1_LEN..BLS12_G1_MSM_PAIR_LEN]);
-        let Some(pt) = decode_g1(&pt_buf, true) else {
-            return PrecompileResult::Failed;
+        let pt = match check_padding(&pt_buf).and_then(|()| decode_g1(&pt_buf, true)) {
+            Ok(pt) => pt,
+            Err(error) => return PrecompileResult::Failed(Some(error)),
         };
         points.push(pt);
         scalars.push(sc_buf);
@@ -166,15 +192,17 @@ pub fn run_bls12_g2_add(input: &[u8], gas_limit: u64) -> PrecompileResult {
         return PrecompileResult::OutOfGas;
     }
     if input.len() != BLS12_G2_ADD_INPUT_LEN {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::Bls12381G2AddInputLength));
     }
     let mut a_buf = [0u8; BLS12_G2_LEN];
     let mut b_buf = [0u8; BLS12_G2_LEN];
     a_buf.copy_from_slice(&input[0..BLS12_G2_LEN]);
     b_buf.copy_from_slice(&input[BLS12_G2_LEN..BLS12_G2_ADD_INPUT_LEN]);
 
-    let (Some(a), Some(b)) = (decode_g2(&a_buf, false), decode_g2(&b_buf, false)) else {
-        return PrecompileResult::Failed;
+    let points = check_padding(input).and_then(|()| Ok((decode_g2(&a_buf, false)?, decode_g2(&b_buf, false)?)));
+    let (a, b) = match points {
+        Ok(points) => points,
+        Err(error) => return PrecompileResult::Failed(Some(error)),
     };
     let sum = a.to_jacobian().add_affine(&b);
     PrecompileResult::Ok {
@@ -190,7 +218,7 @@ pub fn run_bls12_g2_add(input: &[u8], gas_limit: u64) -> PrecompileResult {
 /// even if its scalar is zero; scalars are arbitrary 32-byte big-endian integers (`mod r`).
 pub fn run_bls12_g2_msm(input: &[u8], gas_limit: u64) -> PrecompileResult {
     if input.is_empty() || !input.len().is_multiple_of(BLS12_G2_MSM_PAIR_LEN) {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::Bls12381G2MsmInputLength));
     }
     let k = input.len() / BLS12_G2_MSM_PAIR_LEN;
     let Some(gas) = msm_required_gas(k, BLS12_G2_MUL_GAS, &G2_MSM_DISCOUNTS) else {
@@ -207,8 +235,9 @@ pub fn run_bls12_g2_msm(input: &[u8], gas_limit: u64) -> PrecompileResult {
         let mut sc_buf = [0u8; BLS12_SCALAR_LEN];
         pt_buf.copy_from_slice(&chunk[0..BLS12_G2_LEN]);
         sc_buf.copy_from_slice(&chunk[BLS12_G2_LEN..BLS12_G2_MSM_PAIR_LEN]);
-        let Some(pt) = decode_g2(&pt_buf, true) else {
-            return PrecompileResult::Failed;
+        let pt = match check_padding(&pt_buf).and_then(|()| decode_g2(&pt_buf, true)) {
+            Ok(pt) => pt,
+            Err(error) => return PrecompileResult::Failed(Some(error)),
         };
         points.push(pt);
         scalars.push(sc_buf);
@@ -221,6 +250,63 @@ pub fn run_bls12_g2_msm(input: &[u8], gas_limit: u64) -> PrecompileResult {
     }
 }
 
+/// Compute EIP-2537 / `#115` pairing gas `37_700 + 32_600 * k` for `k >= 1`.
+pub fn pairing_required_gas(k: usize) -> Option<u64> {
+    if k == 0 {
+        return None;
+    }
+    (k as u64)
+        .checked_mul(BLS12_PAIRING_PER_PAIR_GAS)?
+        .checked_add(BLS12_PAIRING_BASE_GAS)
+}
+
+/// Execute `0x0f` `BLS12_PAIRING_CHECK` (`#115` `0x5c1afd0 -> 0x5c1b070 -> 0x5c1d370..0x5c1e632`).
+///
+/// Input length (`len != 0 && len % 384 == 0`, rejecting empty input) is checked **before**
+/// gas (`37_700 + 32_600 * k`). All `k` pairs are decoded and subgroup-checked on BOTH `G1[r]`
+/// and `G2[r]` before skipping any infinity pair.
+pub fn run_bls12_pairing_check(input: &[u8], gas_limit: u64) -> PrecompileResult {
+    if input.is_empty() || !input.len().is_multiple_of(BLS12_PAIRING_PAIR_LEN) {
+        return PrecompileResult::Failed(Some(PrecompileError::Bls12381PairingInputLength));
+    }
+    let k = input.len() / BLS12_PAIRING_PAIR_LEN;
+    let Some(gas) = pairing_required_gas(k) else {
+        return PrecompileResult::OutOfGas;
+    };
+    if gas > gas_limit {
+        return PrecompileResult::OutOfGas;
+    }
+
+    if let Err(error) = check_padding(input) {
+        return PrecompileResult::Failed(Some(error));
+    }
+    let mut active_pairs = Vec::with_capacity(k);
+    for chunk in input.chunks_exact(BLS12_PAIRING_PAIR_LEN) {
+        let mut g1_buf = [0u8; BLS12_G1_LEN];
+        let mut g2_buf = [0u8; BLS12_G2_LEN];
+        g1_buf.copy_from_slice(&chunk[0..BLS12_G1_LEN]);
+        g2_buf.copy_from_slice(&chunk[BLS12_G1_LEN..BLS12_PAIRING_PAIR_LEN]);
+
+        let points = decode_g1(&g1_buf, true).and_then(|p| Ok((p, decode_g2(&g2_buf, true)?)));
+        let (p, q) = match points {
+            Ok(points) => points,
+            Err(error) => return PrecompileResult::Failed(Some(error)),
+        };
+        if !p.infinity && !q.infinity {
+            active_pairs.push((p, q));
+        }
+    }
+
+    let mut out = vec![0u8; 32];
+    if pairing_check(&active_pairs) {
+        out[31] = 1;
+    }
+    PrecompileResult::Ok {
+        gas_used: gas,
+        output: out,
+    }
+}
+
 /// Execute `0x10` `BLS12_MAP_FP_TO_G1` (`#115` `0x5c0f4a0`, `0x5c1cea0`).
 ///
 /// Gas (`5_500`) is checked **before** input length (`64`). Enforces 16 leading zero pad
@@ -230,12 +316,13 @@ pub fn run_bls12_map_fp_to_g1(input: &[u8], gas_limit: u64) -> PrecompileResult 
         return PrecompileResult::OutOfGas;
     }
     if input.len() != BLS12_FP_PADDED_LEN {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::Bls12381MapFpToG1InputLength));
     }
     let mut buf = [0u8; BLS12_FP_PADDED_LEN];
     buf.copy_from_slice(input);
-    let Some(u) = Fp::from_padded_64_strict(&buf) else {
-        return PrecompileResult::Failed;
+    let u = match field(&buf) {
+        Ok(u) => u,
+        Err(error) => return PrecompileResult::Failed(Some(error)),
     };
     let pt = map_fp_to_g1(u);
     PrecompileResult::Ok {
@@ -253,17 +340,16 @@ pub fn run_bls12_map_fp2_to_g2(input: &[u8], gas_limit: u64) -> PrecompileResult
         return PrecompileResult::OutOfGas;
     }
     if input.len() != BLS12_FP2_PADDED_LEN {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::Bls12381MapFp2ToG2InputLength));
     }
     let mut c0_buf = [0u8; BLS12_FP_PADDED_LEN];
     let mut c1_buf = [0u8; BLS12_FP_PADDED_LEN];
     c0_buf.copy_from_slice(&input[0..BLS12_FP_PADDED_LEN]);
     c1_buf.copy_from_slice(&input[BLS12_FP_PADDED_LEN..BLS12_FP2_PADDED_LEN]);
-    let (Some(c0), Some(c1)) = (
-        Fp::from_padded_64_strict(&c0_buf),
-        Fp::from_padded_64_strict(&c1_buf),
-    ) else {
-        return PrecompileResult::Failed;
+    let coordinates = check_padding(input).and_then(|()| Ok((field(&c0_buf)?, field(&c1_buf)?)));
+    let (c0, c1) = match coordinates {
+        Ok(coordinates) => coordinates,
+        Err(error) => return PrecompileResult::Failed(Some(error)),
     };
     let pt = map_fp2_to_g2(Fp2::new(c0, c1));
     PrecompileResult::Ok {

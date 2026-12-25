@@ -1,0 +1,30 @@
+RE-012-node115-i3921-snapshot-unwind #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+bash build.sh <root>
+  ThinLTO object ab2e4627e55435ea828094884295791f290ce5b486fc78b260fa68a9909684e5 202416
+bash build.sh <root>
+  ThinLTO object ab2e4627e55435ea828094884295791f290ce5b486fc78b260fa68a9909684e5 202416
+Two identical builds, including archive a9075dec10305ab3f763505b74091616fd8827c3bc2a75c8bd8f70be5f3b3186
+Rejected 14 adjacent witness changes
+Disjoint reads, identical output with all 412 comparison bytes inverted
+0x29799d0 .eh_frame 0x115e0c4..0x115e0f0 equal 44/44
+0x29799d0 .gcc_except_table 0x2469b0..0x2469c0 equal 16/16
+0x297ca50 .eh_frame 0x115e960..0x115e98c equal 44/44
+0x297ca50 .gcc_except_table 0x246ca4..0x246cc0 equal 28/28
+0x297dfe0 .eh_frame 0x115ed18..0x115ed64 equal 76/76
+0x297dfe0 .gcc_except_table 0x246ed4..0x246f04 equal 48/48
+0x29ec020 .eh_frame 0xd76ed0..0xd76ef0 equal 32/32
+0x29ee240 .eh_frame 0xd770b4..0xd770d4 equal 32/32
+0x29efee0 .eh_frame 0x1166c58..0x1166ca4 equal 76/76
+0x29efee0 .gcc_except_table 0x24d364..0x24d374 equal 16/16
+Rejected 412 single-byte changes, 16 shifted bindings and 20 lengths
+records.json ec8416321f67cf88e879bf34c3e8216cb161d8c3ce1d2fb96c68173f89c78ced
+unwind.bin 325858d9d2126af452379576a90bb3795caa5c7371addb32d13305698106ddc3
+candidates.json ba3e4dbb27df060ee94c9c510b56e7d3e94f84b5539c53f25cd899417cb8408d
+PASS 6 FDEs (304 bytes), 4 exception tables (108 bytes)

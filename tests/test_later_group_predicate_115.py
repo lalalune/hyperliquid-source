@@ -35,6 +35,36 @@ def test_group0_last_later_nonempty_returns_one():
     assert pred(3, entries, 0, 2).run() == 1
 
 
+def test_group0_unspellable_entry0_span_refused():
+    # Entry 0's byte length is divided by 8 for the last index: a
+    # whole-element range spells only a non-negative multiple of
+    # 8. Reversed spans and lengths with a remainder floor/wrap
+    # to a last index no real range has, so they refuse instead
+    # of deciding (each elem_index below is the floored/wrapped
+    # "last" the unguarded computation would have matched).
+    bad = [(0x1000, 0x100C, 0), (0x1000, 0x1004, 0xFFFFFFFF),
+           (0x1000, 0x1019, 2), (0x1000, 0x1011, 1),
+           (0x1018, 0x1000, 0xFFFFFFFC), (0x1008, 0x1000, 0),
+           (0, (1 << 64) - 8, 0)]
+    for begin, end, ei in bad:
+        try:
+            pred(2, [(begin, end), (0, 0)], 0, ei).run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "expected ValueError for span (%#x, %#x)" % (begin, end))
+    # Spellable spans keep their answers, including the empty
+    # range and the pinned 32-bit wrap.
+    assert pred(2, [(0x1000, 0x1018), (0, 0)], 0, 2).run() == 0
+    assert pred(2, [(0x1000, 0x1008), (0, 0)], 0, 0).run() == 0
+    assert pred(2, [(0, 0), (0, 0)], 0, 0).run() == 1
+    assert pred(2, [(0, 1 << 35), (0, 0)], 0, 0xFFFFFFFF).run() == 0
+    # A reversed later entry still spells nonempty on the
+    # equality-only arms.
+    assert pred(2, [(0x1000, 0x1018), (0x2010, 0x2000)], 0, 2).run() == 1
+
+
 def test_group0_last_begin_past_end_is_nonempty():
     # Equality is the test: begin != end counts, even past-end.
     entries = [(0x1000, 0x1018), (0x2010, 0x2000)]
@@ -341,6 +371,44 @@ def test_deleted_fields_refuse_cleanly():
     del p.elem_index
     del p.selector
     assert p.run() == 0
+
+
+def test_lying_metaclass_entries_refused():
+    # `type(entries) in (list, tuple)` compares with ==, so a
+    # foreign iterable whose metaclass __eq__ answers True was
+    # admitted as the entry array in the ctor and on re-read.
+    class Meta(type):
+        def __eq__(cls, other):
+            return True
+        __hash__ = type.__hash__
+
+    class Evil(metaclass=Meta):
+        def __init__(self, items):
+            self.items = items
+        def __iter__(self):
+            return iter(self.items)
+        def __len__(self):
+            return len(self.items)
+        def __getitem__(self, index):
+            return self.items[index]
+
+    entries = [(0, 8), (0, 8)]
+    try:
+        pred(2, Evil(entries), 0, 0, lambda g: 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for evil entries")
+    p = pred(2, entries, 0, 0, lambda g: 1)
+    p.entries = Evil(entries)
+    try:
+        p.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for rewritten evil")
+    assert pred(2, entries, 0, 0, lambda g: 1).run() == 1
+    assert pred(2, tuple(entries), 0, 0, lambda g: 1).run() == 1
 
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]

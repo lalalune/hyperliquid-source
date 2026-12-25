@@ -68,6 +68,11 @@ def temp_layout():
     shutil.copy(VERIFIER, os.path.join(tmp, 'tools', os.path.basename(VERIFIER)))
     shutil.copy(os.path.abspath(__file__),
                 os.path.join(tmp, 'tests', os.path.basename(__file__)))
+    identity = os.path.join(
+        HERE, 'test_node115_lu_opt_groups56_60_leaves_identity.py')
+    if os.path.exists(identity):
+        shutil.copy(identity, os.path.join(
+            tmp, 'tests', os.path.basename(identity)))
     return tmp, pkt
 
 

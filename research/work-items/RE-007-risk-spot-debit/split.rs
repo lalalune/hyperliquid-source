@@ -2,10 +2,27 @@
 #![allow(dead_code)]
 type User = [u8; 20];
 #[repr(C)]
+#[derive(Clone, Copy)]
 pub struct Balance {
     total: u64,
     hold: u64,
     extra: u64,
+}
+impl Balance {
+    /// Taken by value: the target reads both words without a noundef fact,
+    /// which keeps the capped sum and its overflow as two separate tests.
+    #[inline(always)]
+    fn payable(self, requested: u64) -> u64 {
+        if self
+            .hold
+            .checked_add(requested)
+            .filter(|v| *v <= self.total)
+            .is_some()
+        {
+            return requested;
+        }
+        sub(self.total, self.hold)
+    }
 }
 #[repr(C)]
 pub struct Ledger {
@@ -76,11 +93,23 @@ unsafe fn balance<'a>(users: &'a mut [u64; 56], user: &User, token: usize) -> &'
     &mut *default_balance(token_entry(default_user(lookup(users, user)), token))
 }
 #[inline(always)]
-unsafe fn credit(l: &mut Ledger, key: &User, token: usize, amt: u64) {
-    let copy = *key;
+unsafe fn credit(l: &mut Ledger, key: &User, copy: User, token: usize, amt: u64) {
     let b = balance(&mut l.users, key, token);
     super::track(&mut l.tracker, copy, token as u64);
     b.total = add(b.total, amt);
+}
+/// The first credit. A zero, negative or unaddressed share pays nothing.
+#[inline(always)]
+unsafe fn share_credit(l: &mut Ledger, t: usize, paid: u64, share: &Share, f: &Fee) -> u64 {
+    if f.part == 0 || (f.part | f.other) < 0 || !share.tag {
+        return 0;
+    }
+    let first;
+    credit(l, &share.id, share.id, t, {
+        first = (f.part.max(0) as u64).min(paid);
+        first
+    });
+    first
 }
 #[unsafe(no_mangle)]
 /// # Safety
@@ -89,31 +118,15 @@ unsafe fn credit(l: &mut Ledger, key: &User, token: usize, amt: u64) {
 /// implementations are linked here. No target addresses are called.
 pub unsafe fn split(l: &mut Ledger, user: &User, t: usize, requested: u64, share: &Share, f: &Fee) {
     let b = balance(&mut l.users, user, t);
-    let paid = if b
-        .hold
-        .checked_add(requested)
-        .map_or(false, |v| v <= b.total)
-    {
-        requested
-    } else {
-        sub(b.total, b.hold)
-    };
+    let paid = b.payable(requested);
     b.hold = add(b.hold, paid);
     b.total = b.total.checked_sub(paid).unwrap();
     b.hold = sub(b.hold, paid);
-    let mut first = 0;
-    if f.part != 0 && (f.part | f.other) >= 0 {
-        if share.tag {
-            let key = &share.id;
-            first = (f.part.max(0) as u64).min(paid);
-            credit(l, key, t, first);
-        }
-    }
+    let first = share_credit(l, t, paid, share, f);
     let mut rest = sub(paid, first);
     let r = payout(&l.meta, t, rest);
     if r.present == 1 {
-        let key = &r.id;
-        credit(l, key, t, r.amount);
+        credit(l, &r.id, r.id, t, r.amount);
         rest = sub(rest, r.amount);
     }
     let dest = &mut *default_pool(pool_entry(&mut l.pool, t));

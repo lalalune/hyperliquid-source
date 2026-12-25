@@ -63,6 +63,13 @@ pub trait BookRiskOracle {
     /// Returns the user's current signed position (`*0x64e4e80` in `0x5911f6e`).
     fn signed_position(&self, user: &UserAddress) -> Szi;
 
+    /// The perp price check at #115 0x4488e00. Called once per crossing
+    /// level, then again at the original limit if a remainder can rest.
+    /// Oracles without a configured market band remain permissive.
+    fn perp_price_allowed(&self, _side: Side, _px: Px) -> bool {
+        true
+    }
+
     /// #115 0x23f56e0 and 0x23f57c5 quote the maker and taker with
     /// their own optional builders before each margin limit.
     fn max_trade_sz(
@@ -73,6 +80,12 @@ pub trait BookRiskOracle {
         requested: Sz,
         builder: Option<&OrderBuilder>,
     ) -> Sz;
+
+    /// #115 0x5903d7b asks whether a perpetual remainder may rest after
+    /// the maker unlinks. Already-reserved callers need no further check.
+    fn reserve_resting(&mut self, _req: &InsertOrderRequest, _remaining: Sz) -> bool {
+        true
+    }
 
     /// Optional hook to update position after a trade executes.
     fn on_fill(&mut self, _taker: &UserAddress, _maker: &UserAddress, _taker_side: Side, _px: Px, _sz: Sz) {}
@@ -180,6 +193,10 @@ pub enum InsertError {
     /// No fill before a strict taker bound. The oracle exposes only the
     /// first limit, so the two raw rejection reasons cannot be distinguished.
     TakerLimit,
+    /// Resting reservation failed without any prior fill.
+    RestingLimit,
+    /// No fill before the perp price check failed (raw reason 19).
+    PriceBand,
     TooManyOpenOrders,
     OpenInterestCapExceeded,
     Slab(SlabError),
@@ -193,6 +210,10 @@ pub enum OrderStatus {
     IocRemainderCancelled { filled: Sz, cancelled: Sz },
     /// A strict taker bound closed the order after at least one fill.
     TakerLimit { filled: Sz, cancelled: Sz },
+    /// Resting reservation failed after at least one fill (0x59042f6).
+    RestingLimit { filled: Sz, cancelled: Sz },
+    /// A later level or the resting limit failed the perp price check.
+    PriceBand { filled: Sz, cancelled: Sz },
 }
 
 /// Full outcome of `Book::insert_order`.
@@ -229,6 +250,8 @@ pub struct ModifyOrderRequest {
 /// Errors returned by `Book::modify_order`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ModifyError {
+    /// Side or reduce-only flag disagrees with the owned order (#115 0x58f9f0e).
+    NotAllowed,
     Cancel(CancelError),
     Insert(InsertError),
 }
@@ -369,7 +392,7 @@ impl Book {
         Ok(())
     }
 
-    /// Make the user-state entry of `user` (a stored order was kept).
+    /// Make the user-state entry for a stored order or a fill-affected owner.
     pub fn note_owner(&mut self, user: UserAddress) {
         self.owners.insert(user);
     }
@@ -416,6 +439,11 @@ impl Book {
         self.slab.get(queue.level.head?)
     }
 
+    /// The genesis of a token writes the price of its USDC books (0x2c52480), without a trade.
+    pub const fn set_last_trade_px(&mut self, px: Px) {
+        self.last_trade_px = Some(px);
+    }
+
     /// Apply a settled fill to the identified resting slot. A zero-size
     /// slot stays linked until the caller consumes its removal record.
     pub fn record_resting_fill(
@@ -460,6 +488,96 @@ impl Book {
         } else {
             self.reduce_only_orders.insert(user, orders);
         }
+    }
+
+    /// Per-owner FIFO queue of tracked reduce-only order IDs (may include
+    /// recently unlinked IDs until the next reconciliation pass).
+    pub fn reduce_only_order_ids(&self, user: &UserAddress) -> Vec<u64> {
+        self.reduce_only_orders
+            .get(user)
+            .map(|q| q.iter().map(|&(oid, _)| oid).collect())
+            .unwrap_or_default()
+    }
+
+    /// Reconcile the resting reduce-only FIFO queue after fills or a new reduce-only rest
+    /// (`#115` `0x5904633..0x5905013` + `0x5b7f350` + `0x5192060`).
+    fn reconcile_reduce_only_for_user(
+        &mut self,
+        user: UserAddress,
+        signed_position: impl FnOnce() -> Szi,
+        cancelled_resting: &mut Vec<(u64, RestingCancelReason)>,
+        sink: &mut impl OverflowSink,
+    ) -> Result<(), SlabError> {
+        let mut queue = self.take_reduce_only_orders(&user);
+        if queue.is_empty() {
+            return Ok(());
+        }
+        // Drop stale unlinked IDs before querying `signed_position` (`0x5b7f350` / `0x5904ab0`).
+        queue.retain(|&(oid, _)| self.oid_to_slot.contains_key(&oid));
+        if queue.is_empty() {
+            return Ok(());
+        }
+
+        let pos = signed_position();
+        let pos_raw = pos.raw();
+        let mut cancel_oids = Vec::new();
+        queue.retain(|&(oid, _)| {
+            let Some(order) = self.get_order(oid) else {
+                return false;
+            };
+            if pos_raw == 0 || (pos_raw > 0) != (order.side == Side::Ask) {
+                cancel_oids.push(oid);
+                return false;
+            }
+            true
+        });
+
+        let limit = pos.abs_sz().raw();
+        let mut total = Sz(0);
+        for &(oid, cap) in &queue {
+            let Some(cur_sz) = self.get_order(oid).map(|o| o.sz.raw()) else {
+                continue;
+            };
+            let target = cur_sz.min(limit).min(cap.map_or(limit, |sz| sz.raw()));
+            if cur_sz > target {
+                self.reduce_resting_size(oid, Sz(cur_sz - target), sink);
+            }
+            total = total.sat_add(Sz(target), sink);
+        }
+
+        while total.raw() > limit {
+            let Some(&(oid, _)) = queue.front() else {
+                break;
+            };
+            let excess = total.raw() - limit;
+            let Some(cur_sz) = self.get_order(oid).map(|o| o.sz.raw()) else {
+                queue.pop_front();
+                continue;
+            };
+            if cur_sz > excess {
+                self.reduce_resting_size(oid, Sz(excess), sink);
+                break;
+            }
+            queue.pop_front();
+            cancel_oids.push(oid);
+            total = Sz(total.raw() - cur_sz);
+        }
+
+        self.restore_reduce_only_orders(user, queue);
+
+        for oid in cancel_oids {
+            if let Some(slot) = self.oid_to_slot.get(&oid).map(|s| s.index) {
+                let resting = self
+                    .slab
+                    .get(slot)
+                    .expect("queued reduce-only order still linked")
+                    .clone();
+                let key = resting.side.signed_price_key(resting.limit_px.raw());
+                self.unlink_resting_slot(resting.side, key, slot, &resting, sink)?;
+                cancelled_resting.push((oid, RestingCancelReason::ReduceOnly));
+            }
+        }
+        Ok(())
     }
 
     /// Resting orders belonging to `user`, sorted deterministically by ascending `oid`.
@@ -683,17 +801,35 @@ impl Book {
 
         let mut remaining = req.sz;
         let mut fills = Vec::new();
-        let mut cancelled_resting = Vec::new();
-
-        // #115 0x59035ff..0x590361d follows still-linked makers. Queue
-        // removals until we know the sweep won't reject without a fill.
-        let mut removals = Vec::new();
+        // #115 follows still-linked makers (0x59035ff). Keep both queues
+        // intact until a no-fill taker rejection is ruled out. Status rows
+        // are processed at 0x5903a47 before cancellations at 0x5903b50.
+        let mut statuses = Vec::new();
+        let mut cancellations = Vec::new();
+        let mut defer = |oid, reason| match reason {
+            None | Some(RestingCancelReason::InsufficientMargin) => statuses.push((oid, reason)),
+            Some(_) => cancellations.push((oid, reason)),
+        };
         let mut maker = self.best_order(opp_side).cloned();
         let mut taker_limited = false;
+        let mut checked_level = None;
+        let mut price_limited = false;
         while let Some(resting) = maker {
             let best_px = resting.limit_px;
             if !would_cross(req.side, req.limit_px, Some(best_px)) {
                 break;
+            }
+            // 0x5902edc precedes the level head lookup. With no fills,
+            // 0x590387a rejects before consuming any queued removals.
+            if self.kind == BookKind::Perp && checked_level != Some(best_px) {
+                if !risk.perp_price_allowed(req.side, best_px) {
+                    if fills.is_empty() {
+                        return Err(InsertError::PriceBand);
+                    }
+                    price_limited = true;
+                    break;
+                }
+                checked_level = Some(best_px);
             }
             maker = self.next_resting_order(&resting, false).cloned();
 
@@ -702,8 +838,7 @@ impl Book {
                 || (is_privileged_open_order_address(&req.user)
                     && is_privileged_open_order_address(&resting.user));
             if self_trade {
-                removals.push(resting.oid);
-                cancelled_resting.push((resting.oid, RestingCancelReason::SelfTrade));
+                defer(resting.oid, Some(RestingCancelReason::SelfTrade));
                 continue;
             }
 
@@ -720,8 +855,7 @@ impl Book {
                 //   so `szi > 0` => `(false ^ true) = true` -> cancel!
                 let wrong_polarity = pos.raw() == 0 || ((pos.raw() <= 0) ^ (req.side.as_u8() != 0));
                 if wrong_polarity {
-                    removals.push(resting.oid);
-                    cancelled_resting.push((resting.oid, RestingCancelReason::ReduceOnly));
+                    defer(resting.oid, Some(RestingCancelReason::ReduceOnly));
                     continue;
                 }
                 let abs_pos = pos.abs_sz();
@@ -735,8 +869,7 @@ impl Book {
             };
 
             if avail_resting.is_zero() {
-                removals.push(resting.oid);
-                cancelled_resting.push((resting.oid, RestingCancelReason::ReduceOnly));
+                defer(resting.oid, Some(RestingCancelReason::ReduceOnly));
                 continue;
             }
 
@@ -754,8 +887,7 @@ impl Book {
                 cancel_resting_after = Some(RestingCancelReason::InsufficientMargin);
                 trade_sz = maker_max;
                 if trade_sz.is_zero() {
-                    removals.push(resting.oid);
-                    cancelled_resting.push((resting.oid, RestingCancelReason::InsufficientMargin));
+                    defer(resting.oid, Some(RestingCancelReason::InsufficientMargin));
                     continue;
                 }
             }
@@ -775,8 +907,7 @@ impl Book {
                     // The maker tag is dispatched even on the no-fill arm
                     // at 0x59030eb, before the prior-fill check.
                     if let Some(reason) = cancel_resting_after {
-                        removals.push(resting.oid);
-                        cancelled_resting.push((resting.oid, reason));
+                        defer(resting.oid, Some(reason));
                     }
                     break;
                 }
@@ -798,62 +929,121 @@ impl Book {
             remaining = Sz(remaining.raw() - trade_sz.raw());
 
             if trade_sz == resting.sz || cancel_resting_after.is_some() {
-                removals.push(resting.oid);
-                if let Some(reason) = cancel_resting_after {
-                    cancelled_resting.push((resting.oid, reason));
-                }
+                defer(resting.oid, cancel_resting_after);
             }
             if taker_limited || remaining.is_zero() {
                 break;
             }
         }
 
-        for oid in removals {
+        let mut cancelled_resting = Vec::new();
+        for (oid, reason) in statuses.into_iter().chain(cancellations) {
             let slot = self.oid_to_slot[&oid].index;
             let resting = self.slab.get(slot).expect("queued maker still linked").clone();
             let key = opp_side.signed_price_key(resting.limit_px.raw());
             self.unlink_resting_slot(opp_side, key, slot, &resting, sink)
                 .map_err(InsertError::Slab)?;
+            if let Some(reason) = reason {
+                cancelled_resting.push((oid, reason));
+            }
         }
 
-        if taker_limited {
-            return Ok(InsertOutcome {
-                status: OrderStatus::TakerLimit {
-                    filled: Sz(req.sz.raw() - remaining.raw()),
-                    cancelled: remaining,
-                },
-                fills,
-                cancelled_resting,
-            });
+        if is_ioc && fills.is_empty() {
+            // `#115` `0x590416e..0x590419d`: an IOC/Market order whose sweep
+            // unlinked makers without executing any fill rejects as `IocCancel`
+            // (reason `0x8000_0000_0000_0008`), keeping those unlinks applied.
+            return Err(InsertError::IocCancel);
         }
 
-        // Rest or cancel unfilled remainder based on TIF.
-        if remaining.is_zero() {
-            return Ok(InsertOutcome {
-                status: OrderStatus::Filled,
-                fills,
-                cancelled_resting,
-            });
+        // The resting check at 0x5903cfb follows the unlinks, even on
+        // a zero-fill rejection. A blocked sweep never retries the limit.
+        if self.kind == BookKind::Perp
+            && !price_limited
+            && !is_ioc
+            && !taker_limited
+            && !remaining.is_zero()
+            && !risk.perp_price_allowed(req.side, req.limit_px)
+        {
+            if fills.is_empty() {
+                return Err(InsertError::PriceBand);
+            }
+            price_limited = true;
         }
-        if is_ioc {
+
+        let mut status = if price_limited {
+            OrderStatus::PriceBand {
+                filled: Sz(req.sz.raw() - remaining.raw()),
+                cancelled: remaining,
+            }
+        } else if taker_limited {
+            OrderStatus::TakerLimit {
+                filled: Sz(req.sz.raw() - remaining.raw()),
+                cancelled: remaining,
+            }
+        } else if remaining.is_zero() {
+            OrderStatus::Filled
+        } else if is_ioc {
             let filled = Sz(req.sz.raw() - remaining.raw());
-            return Ok(InsertOutcome {
-                status: OrderStatus::IocRemainderCancelled {
-                    filled,
-                    cancelled: remaining,
-                },
-                fills,
-                cancelled_resting,
-            });
-        }
-
-        self.append_resting(&req, remaining, None, sink)?;
-
-        Ok(InsertOutcome {
-            status: OrderStatus::Resting {
+            OrderStatus::IocRemainderCancelled {
+                filled,
+                cancelled: remaining,
+            }
+        } else if self.kind == BookKind::Perp && !risk.reserve_resting(&req, remaining) {
+            // 0x5903d91 -> 0x59042f6 retains prior fills and all maker unlinks.
+            if fills.is_empty() {
+                return Err(InsertError::RestingLimit);
+            }
+            OrderStatus::RestingLimit {
+                filled: Sz(req.sz.raw() - remaining.raw()),
+                cancelled: remaining,
+            }
+        } else {
+            self.append_resting(&req, remaining, None, sink)?;
+            OrderStatus::Resting {
                 oid: req.oid,
                 remaining,
-            },
+            }
+        };
+
+        // `#115` `0x5904633..0x5905013`: reconcile every fill-affected user's
+        // resting reduce-only FIFO queue in ascending `UserAddress` order.
+        if self.kind == BookKind::Perp && !fills.is_empty() {
+            let mut affected = BTreeSet::new();
+            for fill in &fills {
+                affected.insert(fill.taker);
+                affected.insert(fill.maker);
+            }
+            for user in affected {
+                // 0x5904899..0x59048a1 also materializes fill-only owners.
+                self.note_owner(user);
+                self.reconcile_reduce_only_for_user(
+                    user,
+                    || risk.signed_position(&user),
+                    &mut cancelled_resting,
+                    sink,
+                )
+                .map_err(InsertError::Slab)?;
+            }
+            if let OrderStatus::Resting { oid, ref mut remaining } = status {
+                *remaining = self.get_order(oid).map_or(Sz(0), |o| o.sz);
+            }
+        } else if self.kind == BookKind::Perp
+            && req.reduce_only
+            && matches!(status, OrderStatus::Resting { .. })
+            && self.reduce_only_orders.get(&req.user).is_some_and(|q| q.len() > 1)
+        {
+            // #115 includes a new reduce-only rest even with zero fills.
+            // A lone admitted order already fits. Exchange may also call
+            // this layer without positions and run its own pass afterwards.
+            let pos = risk.signed_position(&req.user);
+            if (pos.raw() > 0) == (req.side == Side::Ask) && req.sz <= pos.abs_sz() {
+                self.reconcile_reduce_only_for_user(req.user, || pos, &mut cancelled_resting, sink)
+                    .map_err(InsertError::Slab)?;
+            }
+        }
+
+        Ok(InsertOutcome {
+            status,
             fills,
             cancelled_resting,
         })
@@ -1092,13 +1282,22 @@ impl Book {
             .collect()
     }
 
-    /// Modify an existing resting order (cancels `old_oid` after owner check, then inserts `new_oid`).
+    /// Replace an owned, compatible order. The caller supplies the resolved
+    /// replacement TIF. A subsequent insertion failure keeps the cancellation.
     pub fn modify_order(
         &mut self,
         req: ModifyOrderRequest,
         risk: &mut impl BookRiskOracle,
         sink: &mut impl OverflowSink,
     ) -> Result<(OrderRecord, InsertOutcome), ModifyError> {
+        // #115 0x58f9c95 and 0x58f9efb precede cancellation (0x555dce0).
+        // Spot admission rejects reduce-only requests before this layer.
+        if let Some(old) = self.get_order(req.old_oid)
+            && old.user == req.user
+            && (old.side != req.new_side || old.reduce_only != req.new_reduce_only)
+        {
+            return Err(ModifyError::NotAllowed);
+        }
         let cancelled = self
             .cancel_order(&req.user, req.old_oid, sink)
             .map_err(ModifyError::Cancel)?;

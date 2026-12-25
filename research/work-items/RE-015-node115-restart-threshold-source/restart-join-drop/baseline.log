@@ -1,0 +1,70 @@
+d42863027f06d70deb82fb1ffceaf34b24c338b8e5907ff268ab20352534d08e  work/i3927/baseline/src/child.rs
+
+work/i3927/baseline/join_drop.join_drop.d13866ddc4b8c2d4-cgu.0.rcgu.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE:
+
+0000000000000000 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE>:
+   0:	41 56                	push   r14
+   2:	53                   	push   rbx
+   3:	50                   	push   rax
+   4:	0f b6 87 a0 00 00 00 	movzx  eax,BYTE PTR [rdi+0xa0]
+   b:	83 f8 03             	cmp    eax,0x3
+   e:	74 27                	je     37 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x37>
+  10:	85 c0                	test   eax,eax
+  12:	0f 85 95 00 00 00    	jne    ad <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0xad>
+  18:	48 8b 37             	mov    rsi,QWORD PTR [rdi]
+  1b:	48 85 f6             	test   rsi,rsi
+  1e:	0f 84 89 00 00 00    	je     ad <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0xad>
+  24:	48 8b 7f 08          	mov    rdi,QWORD PTR [rdi+0x8]
+  28:	31 d2                	xor    edx,edx
+  2a:	48 83 c4 08          	add    rsp,0x8
+  2e:	5b                   	pop    rbx
+  2f:	41 5e                	pop    r14
+  31:	ff 25 00 00 00 00    	jmp    QWORD PTR [rip+0x0]        # 37 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x37>	33: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  37:	80 bf 9a 00 00 00 03 	cmp    BYTE PTR [rdi+0x9a],0x3
+  3e:	75 5d                	jne    9d <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x9d>
+  40:	0f b6 87 88 00 00 00 	movzx  eax,BYTE PTR [rdi+0x88]
+  47:	83 f8 03             	cmp    eax,0x3
+  4a:	74 24                	je     70 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x70>
+  4c:	85 c0                	test   eax,eax
+  4e:	75 4d                	jne    9d <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x9d>
+  50:	48 8b 77 40          	mov    rsi,QWORD PTR [rdi+0x40]
+  54:	48 85 f6             	test   rsi,rsi
+  57:	74 44                	je     9d <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x9d>
+  59:	48 8b 47 48          	mov    rax,QWORD PTR [rdi+0x48]
+  5d:	48 89 fb             	mov    rbx,rdi
+  60:	48 89 c7             	mov    rdi,rax
+  63:	31 d2                	xor    edx,edx
+  65:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 6b <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x6b>	67: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  6b:	48 89 df             	mov    rdi,rbx
+  6e:	eb 2d                	jmp    9d <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x9d>
+  70:	49 89 fe             	mov    r14,rdi
+  73:	48 8b bf 80 00 00 00 	mov    rdi,QWORD PTR [rdi+0x80]
+  7a:	b9 84 00 00 00       	mov    ecx,0x84
+  7f:	b8 cc 00 00 00       	mov    eax,0xcc
+  84:	f0 48 0f b1 0f       	lock cmpxchg QWORD PTR [rdi],rcx
+  89:	74 07                	je     92 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x92>
+  8b:	48 8b 47 10          	mov    rax,QWORD PTR [rdi+0x10]
+  8f:	ff 50 20             	call   QWORD PTR [rax+0x20]
+  92:	4c 89 f7             	mov    rdi,r14
+  95:	41 c6 86 89 00 00 00 00 	mov    BYTE PTR [r14+0x89],0x0
+  9d:	48 83 c7 20          	add    rdi,0x20
+  a1:	48 8b 37             	mov    rsi,QWORD PTR [rdi]
+  a4:	48 85 f6             	test   rsi,rsi
+  a7:	0f 85 77 ff ff ff    	jne    24 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x24>
+  ad:	48 83 c4 08          	add    rsp,0x8
+  b1:	5b                   	pop    rbx
+  b2:	41 5e                	pop    r14
+  b4:	c3                   	ret
+  b5:	48 89 c3             	mov    rbx,rax
+  b8:	41 c6 86 89 00 00 00 00 	mov    BYTE PTR [r14+0x89],0x0
+  c0:	49 8b 76 20          	mov    rsi,QWORD PTR [r14+0x20]
+  c4:	48 85 f6             	test   rsi,rsi
+  c7:	74 0c                	je     d5 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0xd5>
+  c9:	49 8b 7e 28          	mov    rdi,QWORD PTR [r14+0x28]
+  cd:	31 d2                	xor    edx,edx
+  cf:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # d5 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0xd5>	d1: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  d5:	48 89 df             	mov    rdi,rbx
+  d8:	e8 00 00 00 00       	call   dd <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0xdd>	d9: R_X86_64_PLT32	_Unwind_Resume-0x4

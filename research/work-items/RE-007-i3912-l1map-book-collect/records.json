@@ -1,0 +1,409 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 57749920,
+   "end": 57750264,
+   "target_body_sha256": "33086de678cdf39d291145257c13c517c2477a4438ee9fb581809b8df07ad2f9",
+   "source_length": 344,
+   "source_body_sha256": "febc13ce8a9c2cc625a7faffde7ad6d9b1a7138799a682d2a973e2298da912b9",
+   "symbol": "_ZN5rayon4iter8plumbing6Folder12consume_iter17h4b5aa7880a238a5dE",
+   "relocations": [
+    {
+     "offset": 112,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 256,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 263,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 274,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 300,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 313,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 334,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 340,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 112,
+     "kind": 4,
+     "symbol": "_ZN4core3ops8function5impls71_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$F$GT$8call_mut17hef7df0aca7e10c4bE",
+     "node": "0x44dcd90"
+    },
+    {
+     "offset": 256,
+     "kind": 2,
+     "symbol": "anon.56bb8a29136a76eb7a72296420d94562.1.llvm.14288772987283059008",
+     "node": "0x79c49d",
+     "literal": "746f6f206d616e792076616c7565732070757368656420746f20636f6e73756d6572"
+    },
+    {
+     "offset": 263,
+     "kind": 2,
+     "symbol": "anon.56bb8a29136a76eb7a72296420d94562.3.llvm.14288772987283059008",
+     "node": "0x6467920"
+    },
+    {
+     "offset": 274,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "slot": "0x64df6b8",
+     "node": "0x1680e80"
+    },
+    {
+     "offset": 292,
+     "kind": 4,
+     "symbol": "_ZN4core3ptr160drop_in_place$LT$rayon..iter..collect..consumer..CollectResult$LT$$LP$$LP$u64$C$bool$RP$$C$alloc..collections..btree..map..BTreeMap$LT$u64$C$u64$GT$$RP$$GT$$GT$17hace609eea830d4ebE.llvm.14288772987283059008",
+     "node": "0x36d87a0"
+    },
+    {
+     "offset": 300,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    },
+    {
+     "offset": 313,
+     "kind": 4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9f2e4e696ba450d1E",
+     "node": "0x392ffe0"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "symbol": "_ZN4core3ptr160drop_in_place$LT$rayon..iter..collect..consumer..CollectResult$LT$$LP$$LP$u64$C$bool$RP$$C$alloc..collections..btree..map..BTreeMap$LT$u64$C$u64$GT$$RP$$GT$$GT$17hace609eea830d4ebE.llvm.14288772987283059008",
+     "node": "0x36d87a0"
+    },
+    {
+     "offset": 334,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    },
+    {
+     "offset": 340,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 344,
+    "raw_equal_bytes": 306,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 304,
+    "equal_non_relocation_bytes": 304,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 1102,
+   "role": "rayon 1.10.0 MapFolder<CollectResult<(K, V)>, F>::consume_iter over 8-byte items: calls the out-of-line closure shim 0x44dcd90 (not compared), writes 40-byte rows (one-byte niche at +8, BTreeMap at +0x10) and panics when the target is full (stand-in K, V and closure), for the helper 0x3ec1350"
+  },
+  {
+   "start": 65789808,
+   "end": 65790325,
+   "target_body_sha256": "542eb349e5057e4c14ca27cf9a3977ed2c06b87d908dd2fa0e6c368a89b270fd",
+   "source_length": 517,
+   "source_body_sha256": "864ab2162b4b7c790e6b7785cb2e908289620db7840fd59c8aa5fb71db58c7c6",
+   "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h22b73c977a219941E",
+   "relocations": [
+    {
+     "offset": 219,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 262,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 482,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 489,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 500,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 507,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 513,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 219,
+     "kind": 4,
+     "symbol": "_ZN4core3ops8function6FnOnce9call_once17h44caf2de0e2e408aE.llvm.1891249318447717241",
+     "node": "0x5bbd780"
+    },
+    {
+     "offset": 262,
+     "kind": 9,
+     "symbol": "_ZN10rayon_core8registry15global_registry17h5265384e17242d43E",
+     "slot": "0x64e4e70",
+     "node": "0x5bbc210"
+    },
+    {
+     "offset": 447,
+     "kind": 4,
+     "symbol": "_ZN10rayon_core8registry9in_worker17hdf178021a3bea159E",
+     "node": "0x3b91150"
+    },
+    {
+     "offset": 482,
+     "kind": 2,
+     "symbol": "anon.5f5d72074766833ed3911f64d3cb3a04.4.llvm.4924935329432433619",
+     "node": "0x7a160f",
+     "literal": "6d6964203e206c656e"
+    },
+    {
+     "offset": 489,
+     "kind": 2,
+     "symbol": "anon.5f5d72074766833ed3911f64d3cb3a04.7.llvm.4924935329432433619",
+     "node": "0x646f030"
+    },
+    {
+     "offset": 500,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "slot": "0x64df6b8",
+     "node": "0x1680e80"
+    },
+    {
+     "offset": 507,
+     "kind": 2,
+     "symbol": "anon.24f09cb41a10e08aa23a79bf9bb4eb0b.3.llvm.10940260999079819071",
+     "node": "0x6487748"
+    },
+    {
+     "offset": 513,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "slot": "0x64df520",
+     "node": "0x1681da0"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 517,
+    "raw_equal_bytes": 485,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 485,
+    "equal_non_relocation_bytes": 485,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 0,
+   "role": "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Row>, MapConsumer<FilterConsumer<MapConsumer<SumConsumer<usize>, one>, P>, G>> for a parallel count of 0xa0-byte rows whose Option<[u8; 20]> at +0x78 equals a key the filter closure captures by reference (stand-in row type and map stage; only the row size, the field offset, the three-word consumer and the checked +1 reach this body): fold inlined, join through in_worker 0x3b91150, reached from the bridge callback 0x3ddbac0 called from 12 sites, 0x55dad50 proved exchange"
+  },
+  {
+   "start": 65803088,
+   "end": 65803673,
+   "target_body_sha256": "2dfdbccb035471c9b27afea33a5dbce166a08bfffae010efc3d528d3a3872b29",
+   "source_length": 585,
+   "source_body_sha256": "3fb1ca754fa68adfc9658de731868c113f0ad1867bff74c56fd4ab3875fb05a4",
+   "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h37f40f57011a4435E",
+   "relocations": [
+    {
+     "offset": 137,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 179,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 434,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 510,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 538,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 545,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 556,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 563,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 570,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 581,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 137,
+     "kind": 4,
+     "symbol": "_ZN5rayon4iter8plumbing6Folder12consume_iter17h4b5aa7880a238a5dE",
+     "node": "0x37131a0"
+    },
+    {
+     "offset": 179,
+     "kind": 4,
+     "symbol": "_ZN4core3ops8function6FnOnce9call_once17h44caf2de0e2e408aE.llvm.1891249318447717241",
+     "node": "0x5bbd780"
+    },
+    {
+     "offset": 215,
+     "kind": 9,
+     "symbol": "_ZN10rayon_core8registry15global_registry17h5265384e17242d43E",
+     "slot": "0x64e4e70",
+     "node": "0x5bbc210"
+    },
+    {
+     "offset": 434,
+     "kind": 4,
+     "symbol": "_ZN10rayon_core8registry9in_worker17haa112fc4016fb4c7E",
+     "node": "0x3b91590"
+    },
+    {
+     "offset": 510,
+     "kind": 4,
+     "symbol": "_ZN159_$LT$rayon..iter..collect..consumer..CollectReducer$u20$as$u20$rayon..iter..plumbing..Reducer$LT$rayon..iter..collect..consumer..CollectResult$LT$T$GT$$GT$$GT$6reduce17hf77e14edaa51f2abE",
+     "node": "0x3657e80"
+    },
+    {
+     "offset": 538,
+     "kind": 2,
+     "symbol": "anon.5f5d72074766833ed3911f64d3cb3a04.4.llvm.4924935329432433619",
+     "node": "0x7a160f",
+     "literal": "6d6964203e206c656e"
+    },
+    {
+     "offset": 545,
+     "kind": 2,
+     "symbol": "anon.5f5d72074766833ed3911f64d3cb3a04.7.llvm.4924935329432433619",
+     "node": "0x646f030"
+    },
+    {
+     "offset": 556,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "slot": "0x64df6b8",
+     "node": "0x1680e80"
+    },
+    {
+     "offset": 563,
+     "kind": 2,
+     "symbol": "anon.56bb8a29136a76eb7a72296420d94562.4.llvm.14288772987283059008",
+     "node": "0x79c4bf",
+     "literal": "617373657274696f6e206661696c65643a20696e646578203c3d206c656e"
+    },
+    {
+     "offset": 570,
+     "kind": 2,
+     "symbol": "anon.56bb8a29136a76eb7a72296420d94562.5.llvm.14288772987283059008",
+     "node": "0x6467a28"
+    },
+    {
+     "offset": 581,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+     "slot": "0x64df730",
+     "node": "0x1680e60"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 585,
+    "raw_equal_bytes": 543,
+    "relocation_bytes": 44,
+    "non_relocation_bytes": 541,
+    "equal_non_relocation_bytes": 541,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 517,
+   "role": "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<&K>, MapConsumer<CollectConsumer<(K, V)>, F>> for a parallel map of 8-byte items into 40-byte rows (stand-in K = (u64, bool), V = BTreeMap; only the item size, the row size and drop and the out-of-line fold reach this body): fold 0x37131a0, join through in_worker 0x3b91590, CollectReducer::reduce 0x3657e80, reached from collect_with_consumer 0x4301b30 <- par_extend 0x3d9c4b0 <- the L1Map collect 0x3c6d620 of the risk function 0x446c200"
+  }
+ ]
+}

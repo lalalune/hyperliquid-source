@@ -85,3 +85,11 @@ code.
 
 Next question: identify the map key/value types and resolve the remaining 12
 relocation destinations before assigning caller or behavioral ownership.
+
+## Correction of 2026-12-23
+
+`tools/byte_progress.require` now refuses conditions that are not exact bools. `census.py` passed it the
+result tuple of `match(...)` and an `re.Match`, so it stopped with `ValueError: requirement condition must be exact
+bool` on correct records. Every record then raised, edited or not, so the edited-record control passed without
+testing anything. Both conditions are now `is not None`. The stored records, comparison rules and registry rows are
+unchanged and verify again. Before and after are at the end of [offline.log](offline.log).

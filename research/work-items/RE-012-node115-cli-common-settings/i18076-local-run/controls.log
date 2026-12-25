@@ -1,0 +1,100 @@
+FDE 0x162c890 0x162ced6
+FDE 0x164df60 0x1653a7f
+FDE 0x1674f30 0x167523d
+0x162cdfe 43f68426a101000010 test byte ptr [r14 + r12 + 0x1a1], 0x10
+0x162ce07 0f8512feffff jne 0x162cc1f
+0x162ce0d 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x162ce12 4883f802 cmp rax, 2
+0x162ce16 4c8b742418 mov r14, qword ptr [rsp + 0x18]
+0x162ce1b 7212 jb 0x162ce2f
+0x162ce1d 6641813e2d2d cmp word ptr [r14], 0x2d2d
+0x162ce23 740e je 0x162ce33
+0x162ce25 8b6c240c mov ebp, dword ptr [rsp + 0xc]
+0x162ce29 41803e2d cmp byte ptr [r14], 0x2d
+0x162ce2d 7422 je 0x162ce51
+0x162ce2f 31ed xor ebp, ebp
+0x162ce31 eb22 jmp 0x162ce55
+0x162ce33 4883f802 cmp rax, 2
+0x162ce37 400f94c5 sete bpl
+0x162ce3b 89e8 mov eax, ebp
+0x162ce3d 8b4c240c mov ecx, dword ptr [rsp + 0xc]
+0x162ce41 08c8 or al, cl
+0x162ce43 a801 test al, 1
+0x162ce45 7408 je 0x162ce4f
+0x162ce47 80f101 xor cl, 1
+0x162ce4a 4020cd and bpl, cl
+0x162ce4d eb06 jmp 0x162ce55
+0x162ce4f 31ed xor ebp, ebp
+0x162ce51 4080f501 xor bpl, 1
+0x162ce55 89e8 mov eax, ebp
+0x16311e3 ff15a709eb04 call qword ptr [rip + 0x4eb09a7]
+0x16311e9 89c5 mov ebp, eax
+0x16311eb 488b7c2410 mov rdi, qword ptr [rsp + 0x10]
+0x16311f0 be25000000 mov esi, 0x25
+0x16311f5 ff159d09eb04 call qword ptr [rip + 0x4eb099d]
+0x16311fb 488b542418 mov rdx, qword ptr [rsp + 0x18]
+0x1631200 4883fa02 cmp rdx, 2
+0x1631204 0f92c1 setb cl
+0x1631207 08c8 or al, cl
+0x1631209 7535 jne 0x1631240
+0x163120b 488b442420 mov rax, qword ptr [rsp + 0x20]
+0x1631210 6681382d2d cmp word ptr [rax], 0x2d2d
+0x1631215 0f94c0 sete al
+0x1631218 4883fa02 cmp rdx, 2
+0x163121c 0f94c1 sete cl
+0x163121f 4020e9 and cl, bpl
+0x1631222 84c8 test al, cl
+0x1631224 741a je 0x1631240
+0x1631226 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x163122b 48b90000000004000000 movabs rcx, 0x400000000
+0x1631235 480908 or qword ptr [rax], rcx
+0x1631238 e923060000 jmp 0x1631860
+0x163123d 0f1f00 nop dword ptr [rax]
+0x1631240 488b7c2410 mov rdi, qword ptr [rsp + 0x10]
+0x1631245 be25000000 mov esi, 0x25
+0x163124a ff154809eb04 call qword ptr [rip + 0x4eb0948]
+0x1631250 84c0 test al, al
+0x1631252 0f85b9070000 jne 0x1631a11
+0x1631258 498d47ff lea rax, [r15 - 1]
+0x163125c 4883f802 cmp rax, 2
+0x1631260 4c8b642428 mov r12, qword ptr [rsp + 0x28]
+0x1631265 7226 jb 0x163128d
+0x1631267 4c89ef mov rdi, r13
+0x163126a 4c89e6 mov rsi, r12
+0x163126d 488b542420 mov rdx, qword ptr [rsp + 0x20]
+0x1631272 488b4c2418 mov rcx, qword ptr [rsp + 0x18]
+0x1631277 ff15eb09eb04 call qword ptr [rip + 0x4eb09eb]
+0x163127d 807c247001 cmp byte ptr [rsp + 0x70], 1
+0x1631282 4c8b642428 mov r12, qword ptr [rsp + 0x28]
+0x1631287 0f847a200000 je 0x1633307
+0x163128d 4084ed test bpl, bpl
+0x1631290 0f840a040000 je 0x16316a0
+0x1651a06 488378f802 cmp qword ptr [rax - 8], 2
+0x1651a0b 4c8b642418 mov r12, qword ptr [rsp + 0x18]
+0x1651a10 0f8297e6ffff jb 0x16500ad
+0x1651a16 f685a001000002 test byte ptr [rbp + 0x1a0], 2
+0x1651a1d 0f858ae6ffff jne 0x16500ad
+0x1651a23 488dbc2480000000 lea rdi, [rsp + 0x80]
+0x1651a2b 4c89e6 mov rsi, r12
+0x1651a2e 488b542408 mov rdx, qword ptr [rsp + 8]
+0x1651a33 31c9 xor ecx, ecx
+0x1651a35 ff151502e904 call qword ptr [rip + 0x4e90215]
+0x1651a3b 4c8bb42488000000 mov r14, qword ptr [rsp + 0x88]
+0x1651a43 488b9c2490000000 mov rbx, qword ptr [rsp + 0x90]
+0x1651a4b 4c89e7 mov rdi, r12
+0x1651a4e ff156c02e904 call qword ptr [rip + 0x4e9026c]
+0x1651a54 440fb6c8 movzx r9d, al
+0x1651a58 488dbc2420030000 lea rdi, [rsp + 0x320]
+0x1651a60 4889ee mov rsi, rbp
+0x1651a63 488d15c64adb04 lea rdx, [rip + 0x4db4ac6]
+0x1651a6a 4c89f1 mov rcx, r14
+0x1651a6d 4989d8 mov r8, rbx
+0x1651a70 e8bb340200 call 0x1674f30
+0x167508d 488d35d8e7dbfe lea rsi, [rip - 0x1241828]
+0x167516b c643300d mov byte ptr [rbx + 0x30], 0xd
+{'slot': '0x64e1b90', 'type': 8, 'symbol': 0, 'addend': '0x162c890'}
+{'slot': '0x64e1b98', 'type': 8, 'symbol': 0, 'addend': '0x166abb0'}
+{'slot': '0x64e1cb8', 'type': 8, 'symbol': 0, 'addend': '0x164df60'}
+write-user-clearinghouse-states 0x424 allow flip, count 1/2/3, repeat flip, threshold+1 OK
+replica-cmds-style 0x424 allow flip, count 1/2/3, repeat flip, threshold+1 OK
+0x43386c b"\xc0\x0f The argument '\xc0B' was provided more than once, but cannot be used multiple times\n\n"

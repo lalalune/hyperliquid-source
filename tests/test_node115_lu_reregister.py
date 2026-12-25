@@ -111,7 +111,7 @@ class TestReregister(unittest.TestCase):
     def test_manifest_hashes(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as _f:
             man = _f.read().strip().splitlines()
-        self.assertEqual(len(man), 17)
+        self.assertEqual(len(man), 18)
         for line in man:
             h, path = line.split(None, 1)
             full = os.path.normpath(os.path.join(PACKET, path.strip().lstrip("*")))

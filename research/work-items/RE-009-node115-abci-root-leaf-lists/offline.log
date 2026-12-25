@@ -1,0 +1,525 @@
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/leaves.py --scan
+0x648e1f0 vtable code refs 27 in 27 windows, owners [('abci', None)] ; .rela.dyn words naming it ['0x648e5e0', '0x648e5f0']
+0x648e5d8 one code refs 66 in 66 windows, owners [('abci', None)] ; .rela.dyn words naming it []
+0x648e5e8 zero code refs 66 in 66 windows, owners [('abci', None)] ; .rela.dyn words naming it []
+objects with a referrer outside untagged abci windows: 0
+rc=0
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/leaves.py --build $TMPDIR/rlb
+rustc 1.95.0 (59807616e 2026-04-14)
+rc=0
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/leaves.py --objects $TMPDIR/rlb
+large {'vtable': (40, '392ca66ed5d372bb'), 'one': (16, '374708fff7719dd5'), 'zero': (16, '374708fff7719dd5')}
+small build: no record (u64 descriptor sections: 0)
+probe objects 3 72 B
+rc=0
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/leaves.py --verify
+  slot +0x18 -> 0x14199b0 (visit, window node115-fp-abci-low-root-14199b0)
+  slot +0x20 -> 0x14196d0 (children, window node115-abci-leaf-constructor-14196d0)
+0x648e1f0 40 B raw_equal True vtable
+  slot +0x0 -> 0x459280 (.rodata u64 1), slot +0x8 -> 0x648e1f0
+0x648e5d8 16 B raw_equal True one
+  slot +0x0 -> 0x459348 (.rodata u64 0), slot +0x8 -> 0x648e1f0
+0x648e5e8 16 B raw_equal True zero
+3 of 3 objects raw-equal, 72 B
+rc=0
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/leaves.py --register
+not registered (no byte outside relocation words): 0x648e5d8 one
+not registered (no byte outside relocation words): 0x648e5e8 zero
+registered 1 data windows 40 B
+rc=0
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/leaves.py --build $TMPDIR/rlb
+rustc 1.95.0 (59807616e 2026-04-14)
+rc=0
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/descriptors.py --objects $TMPDIR/rlb
+model descriptors for 83 #115 descriptors, 3320 B; skipped {'registered by the leaf-list records': 3}
+0x64652c8 raw_equal True layout True refs 21 owners [('abci', None)] data refs 0 kept
+0x646aa78 raw_equal True layout True refs 4 owners [('abci', None)] data refs 0 kept
+0x6473ff8 raw_equal True layout True refs 154 owners [('abci', None), (None, None)] data refs 0 dropped
+0x647ad00 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647ad50 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ad78 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ada0 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647adc8 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647adf0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae18 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae40 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647ae68 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae90 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647aee0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x6482968 raw_equal True layout True refs 18 owners [('abci', None), (None, None)] data refs 0 dropped
+0x6488138 raw_equal True layout True refs 21 owners [('abci', None)] data refs 0 kept
+0x64884f8 raw_equal True layout True refs 20 owners [('abci', None), (None, None)] data refs 0 dropped
+0x648e2e0 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e330 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e3a8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e3f8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e420 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e4e8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e538 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e5b0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e5f8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e620 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e648 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e670 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e698 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e6c0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e6e8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e710 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e738 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e760 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e788 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e7b0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e7d8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e800 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e828 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e850 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e878 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8a0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8c8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8f0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e918 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e940 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e968 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e990 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e9b8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e9e0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea08 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea30 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea58 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea80 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eaa8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ead0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eaf8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb20 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb48 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb70 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb98 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ebc0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ebe8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec10 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec38 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec60 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec88 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ecb0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ecd8 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ed00 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed28 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed50 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed78 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eda0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648edc8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648edf0 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ee18 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee40 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee68 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee90 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eeb8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648f680 raw_equal True layout True refs 59 owners [('abci', None)] data refs 0 kept
+outcome (state, raw_equal, layout_equal, abci_only): ('dropped', True, False, True) 8
+outcome (state, raw_equal, layout_equal, abci_only): ('dropped', True, True, False) 3
+outcome (state, raw_equal, layout_equal, abci_only): ('kept', True, True, True) 72
+72 of 83 descriptors kept, 2880 B
+rc=0
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/descriptors.py --verify
+0x64652c8 raw_equal True layout True refs 21 owners [('abci', None)] data refs 0 kept
+0x646aa78 raw_equal True layout True refs 4 owners [('abci', None)] data refs 0 kept
+0x6473ff8 raw_equal True layout True refs 154 owners [('abci', None), (None, None)] data refs 0 dropped
+0x647ad00 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647ad50 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ad78 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ada0 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647adc8 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647adf0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae18 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae40 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647ae68 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae90 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647aee0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x6482968 raw_equal True layout True refs 18 owners [('abci', None), (None, None)] data refs 0 dropped
+0x6488138 raw_equal True layout True refs 21 owners [('abci', None)] data refs 0 kept
+0x64884f8 raw_equal True layout True refs 20 owners [('abci', None), (None, None)] data refs 0 dropped
+0x648e2e0 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e330 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e3a8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e3f8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e420 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e4e8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e538 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e5b0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e5f8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e620 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e648 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e670 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e698 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e6c0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e6e8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e710 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e738 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e760 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e788 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e7b0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e7d8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e800 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e828 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e850 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e878 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8a0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8c8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8f0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e918 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e940 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e968 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e990 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e9b8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e9e0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea08 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea30 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea58 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea80 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eaa8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ead0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eaf8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb20 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb48 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb70 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb98 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ebc0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ebe8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec10 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec38 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec60 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec88 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ecb0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ecd8 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ed00 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed28 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed50 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed78 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eda0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648edc8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648edf0 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ee18 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee40 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee68 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee90 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eeb8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648f680 raw_equal True layout True refs 59 owners [('abci', None)] data refs 0 kept
+outcome (state, raw_equal, layout_equal, abci_only): ('dropped', True, False, True) 8
+outcome (state, raw_equal, layout_equal, abci_only): ('dropped', True, True, False) 3
+outcome (state, raw_equal, layout_equal, abci_only): ('kept', True, True, True) 72
+72 of 83 descriptors kept, 2880 B
+rc=0
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/descriptors.py --register
+0x64652c8 raw_equal True layout True refs 21 owners [('abci', None)] data refs 0 kept
+0x646aa78 raw_equal True layout True refs 4 owners [('abci', None)] data refs 0 kept
+0x6473ff8 raw_equal True layout True refs 154 owners [('abci', None), (None, None)] data refs 0 dropped
+0x647ad00 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647ad50 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ad78 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ada0 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647adc8 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647adf0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae18 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae40 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647ae68 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae90 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647aee0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x6482968 raw_equal True layout True refs 18 owners [('abci', None), (None, None)] data refs 0 dropped
+0x6488138 raw_equal True layout True refs 21 owners [('abci', None)] data refs 0 kept
+0x64884f8 raw_equal True layout True refs 20 owners [('abci', None), (None, None)] data refs 0 dropped
+0x648e2e0 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e330 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e3a8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e3f8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e420 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e4e8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e538 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e5b0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e5f8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e620 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e648 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e670 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e698 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e6c0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e6e8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e710 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e738 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e760 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e788 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e7b0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e7d8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e800 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e828 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e850 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e878 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8a0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8c8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8f0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e918 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e940 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e968 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e990 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e9b8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e9e0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea08 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea30 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea58 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea80 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eaa8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ead0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eaf8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb20 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb48 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb70 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb98 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ebc0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ebe8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec10 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec38 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec60 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec88 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ecb0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ecd8 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ed00 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed28 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed50 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed78 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eda0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648edc8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648edf0 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ee18 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee40 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee68 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee90 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eeb8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648f680 raw_equal True layout True refs 59 owners [('abci', None)] data refs 0 kept
+outcome (state, raw_equal, layout_equal, abci_only): ('dropped', True, False, True) 8
+outcome (state, raw_equal, layout_equal, abci_only): ('dropped', True, True, False) 3
+outcome (state, raw_equal, layout_equal, abci_only): ('kept', True, True, True) 72
+72 of 83 descriptors kept, 2880 B
+registered 72 data windows 2880 B
+rc=0
+
+Rerun 2026-12-23 after rebase onto main (two referrers of 0x6482968 and 0x64884f8 became registered abci windows):
+$ (cd research/work-items/RE-009-node115-abci-root-leaf-lists && python3 -c "import descriptors; descriptors.verify(write=True)")
+0x64652c8 raw_equal True layout True refs 21 owners [('abci', None)] data refs 0 kept
+0x646aa78 raw_equal True layout True refs 4 owners [('abci', None)] data refs 0 kept
+0x6473ff8 raw_equal True layout True refs 154 owners [('abci', None), (None, None)] data refs 0 dropped
+0x647ad00 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647ad50 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ad78 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ada0 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647adc8 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647adf0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae18 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae40 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647ae68 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae90 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647aee0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x6482968 raw_equal True layout True refs 18 owners [('abci', None)] data refs 0 kept
+0x6488138 raw_equal True layout True refs 21 owners [('abci', None)] data refs 0 kept
+0x64884f8 raw_equal True layout True refs 20 owners [('abci', None)] data refs 0 kept
+0x648e2e0 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e330 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e3a8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e3f8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e420 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e4e8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e538 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e5b0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e5f8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e620 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e648 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e670 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e698 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e6c0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e6e8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e710 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e738 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e760 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e788 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e7b0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e7d8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e800 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e828 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e850 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e878 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8a0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8c8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8f0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e918 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e940 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e968 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e990 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e9b8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e9e0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea08 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea30 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea58 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea80 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eaa8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ead0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eaf8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb20 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb48 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb70 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb98 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ebc0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ebe8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec10 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec38 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec60 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec88 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ecb0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ecd8 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ed00 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed28 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed50 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed78 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eda0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648edc8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648edf0 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ee18 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee40 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee68 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee90 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eeb8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648f680 raw_equal True layout True refs 59 owners [('abci', None)] data refs 0 kept
+outcome (state, raw_equal, layout_equal, abci_only): ('dropped', True, False, True) 8
+outcome (state, raw_equal, layout_equal, abci_only): ('dropped', True, True, False) 1
+outcome (state, raw_equal, layout_equal, abci_only): ('kept', True, True, True) 74
+74 of 83 descriptors kept, 2960 B
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/descriptors.py --verify
+0x64652c8 raw_equal True layout True refs 21 owners [('abci', None)] data refs 0 kept
+0x646aa78 raw_equal True layout True refs 4 owners [('abci', None)] data refs 0 kept
+0x6473ff8 raw_equal True layout True refs 154 owners [('abci', None), (None, None)] data refs 0 dropped
+0x647ad00 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647ad50 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ad78 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ada0 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647adc8 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647adf0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae18 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae40 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647ae68 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x647ae90 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x647aee0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x6482968 raw_equal True layout True refs 18 owners [('abci', None)] data refs 0 kept
+0x6488138 raw_equal True layout True refs 21 owners [('abci', None)] data refs 0 kept
+0x64884f8 raw_equal True layout True refs 20 owners [('abci', None)] data refs 0 kept
+0x648e2e0 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e330 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e3a8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e3f8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e420 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e4e8 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e538 raw_equal True layout True refs 2 owners [('abci', None)] data refs 0 kept
+0x648e5b0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e5f8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e620 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e648 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e670 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e698 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e6c0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e6e8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e710 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e738 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e760 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e788 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e7b0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e7d8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e800 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e828 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e850 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e878 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8a0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8c8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e8f0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e918 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e940 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e968 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e990 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e9b8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648e9e0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea08 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea30 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea58 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ea80 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eaa8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ead0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eaf8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb20 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb48 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb70 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eb98 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ebc0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ebe8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec10 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec38 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec60 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ec88 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ecb0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ecd8 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ed00 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed28 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed50 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ed78 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eda0 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648edc8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648edf0 raw_equal True layout False refs 1 owners [('abci', None)] data refs 0 dropped
+0x648ee18 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee40 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee68 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648ee90 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648eeb8 raw_equal True layout True refs 1 owners [('abci', None)] data refs 0 kept
+0x648f680 raw_equal True layout True refs 59 owners [('abci', None)] data refs 0 kept
+outcome (state, raw_equal, layout_equal, abci_only): ('dropped', True, False, True) 8
+outcome (state, raw_equal, layout_equal, abci_only): ('dropped', True, True, False) 1
+outcome (state, raw_equal, layout_equal, abci_only): ('kept', True, True, True) 74
+74 of 83 descriptors kept, 2960 B
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/descriptors.py --register
+registered 74 data windows 2960 B
+
+
+
+u64 descriptor copies (2026-12-23, inventory owner rule added):
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/copies.py --scan
+0x642e330 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x6433a58 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x6437b30 raw_equal True code refs 2 owners [('abci', None)] data refs 0 covered by - kept
+0x6446e68 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x644b500 raw_equal True code refs 1 owners [(None, None)] data refs 0 covered by - dropped
+0x644b5f0 raw_equal True code refs 1 owners [(None, None)] data refs 0 covered by - dropped
+0x6451488 raw_equal True code refs 25 owners [('abci', None)] data refs 0 covered by - kept
+0x6451500 raw_equal True code refs 7 owners [('abci', None)] data refs 0 covered by - kept
+0x64652c8 raw_equal True code refs 21 owners [('abci', None)] data refs 0 covered by ['node115-abci-root-descriptor-64652c8'] covered
+0x646aa78 raw_equal True code refs 4 owners [('abci', None)] data refs 0 covered by ['node115-abci-root-descriptor-646aa78'] covered
+0x646eec8 raw_equal True code refs 2 owners [('abci', None)] data refs 0 covered by - kept
+0x6473c90 raw_equal True code refs 7 owners [('abci', None)] data refs 0 covered by - kept
+0x6473ff8 raw_equal True code refs 154 owners [('abci', None), (None, None)] data refs 0 covered by - dropped
+0x6477048 raw_equal True code refs 6 owners [('abci', None)] data refs 0 covered by - kept
+0x6479f20 raw_equal True code refs 46 owners [('abci', None)] data refs 0 covered by - kept
+0x64828c8 raw_equal True code refs 9 owners [('abci', None)] data refs 0 covered by - kept
+0x6482968 raw_equal True code refs 18 owners [('abci', None)] data refs 0 covered by ['node115-abci-root-descriptor-6482968'] covered
+0x6484d08 raw_equal True code refs 3 owners [('abci', None)] data refs 0 covered by - kept
+0x6487b08 raw_equal True code refs 2 owners [('abci', None)] data refs 0 covered by - kept
+0x6488138 raw_equal True code refs 21 owners [('abci', None)] data refs 0 covered by ['node115-abci-root-descriptor-6488138'] covered
+0x648cb38 raw_equal True code refs 8 owners [('abci', None)] data refs 0 covered by - kept
+0x648e1f0 raw_equal True code refs 27 owners [('abci', None)] data refs 2 covered by ['node115-abci-root-leaf-vtable-648e1f0'] covered
+0x648f680 raw_equal True code refs 59 owners [('abci', None)] data refs 0 covered by ['node115-abci-root-descriptor-648f680'] covered
+0x6493a18 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x649a6f0 raw_equal True code refs 25 owners [('abci', None)] data refs 0 covered by - kept
+0x649a740 raw_equal True code refs 3 owners [('abci', None)] data refs 0 covered by - kept
+0x649cfa0 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x64a3d60 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x64a8390 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x64a8480 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x64b11c8 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x64bace8 raw_equal True code refs 2 owners [('abci', None)] data refs 0 covered by - kept
+0x64bb3a0 raw_equal True code refs 2 owners [('abci', None)] data refs 0 covered by - kept
+33 u64 descriptor objects in .data.rel.ro; {'covered': 6, 'dropped': 3, 'kept': 24}
+24 kept, 960 B
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/copies.py --verify
+24 of 33 copies kept, 960 B; all records match #115
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/copies.py --register
+registered 24 data windows 960 B

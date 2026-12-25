@@ -10,6 +10,10 @@ P = Path(__file__).resolve().parents[1] / "research/work-items/RE-009-i3910-a-tr
 spec = importlib.util.spec_from_file_location("owner", P / "verify_owner.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
+MAP = "src/node115-base/src/l1_map.rs"
+# Unchanged copy of the map these objects were built from. The live file has
+# since gained pop_first and clear, which this probe does not use.
+FROZEN_MAP = P.parent / "RE-002-node115-btree-row-maps/harness/src/l1_map.rs"
 
 
 class Owner(unittest.TestCase):
@@ -18,6 +22,11 @@ class Owner(unittest.TestCase):
         cls.img = m.v.Image(m.ROOT / "artifacts/node/115/hl-node", target=True)
         cls.report = json.loads((P / "records.json").read_bytes())
         cls.raw = bytes.fromhex((P / "rebuilt.hex").read_text())
+        # Every other input is still read live.
+        pins = {**m.pins(), MAP: m.v.sha(FROZEN_MAP.read_bytes())}
+        frozen = patch.object(m, "pins", return_value=pins)
+        frozen.start()
+        cls.addClassCleanup(frozen.stop)
 
     def test_owner_and_both_container_drops(self):
         m.replay(self.img, self.report, self.raw)

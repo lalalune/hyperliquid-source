@@ -1,0 +1,59 @@
+$ python3 verify.py --write   (two clean builds of probe/, then compare with #115)
+two clean builds agree, 520 compiled bytes
+0x3f0e460 520 bytes, 488 equal outside 8 operands, raw differences at [47, 48, 49, 50, 224, 225, 226, 227, 279, 280, 281, 282, 397, 398, 399, 400, 455, 456, 457, 458, 502, 503, 510, 511, 512, 513, 516, 517, 518, 519]: signature vote accept wrapper: match add(t, signers, weights, set) { Some(_votes) => true, None => false } around the two-kind signature tracker add 0x368eeb0, dropping both vote maps inline; called by 0x3691520
+{'byte_flips_rejected': 520, 'omitted_operands_rejected': 8}
+
+$ python3 verify.py
+0x3f0e460 520 bytes, 488 equal outside 8 operands, raw differences at [47, 48, 49, 50, 224, 225, 226, 227, 279, 280, 281, 282, 397, 398, 399, 400, 455, 456, 457, 458, 502, 503, 510, 511, 512, 513, 516, 517, 518, 519]: signature vote accept wrapper: match add(t, signers, weights, set) { Some(_votes) => true, None => false } around the two-kind signature tracker add 0x368eeb0, dropping both vote maps inline; called by 0x3691520
+{'byte_flips_rejected': 520, 'omitted_operands_rejected': 8}
+
+$ diff RE-010-node115-signature-tracker-pair-add/probe/src/main.rs probe/src/main.rs
+310a311,325
+> mod wrap {
+>     use super::*;
+>     #[inline(never)]
+>     pub fn accept(
+>         t: &mut AddressPairTracker,
+>         s: Signers<Address, Address>,
+>         q: &Weights,
+>         r: &&BTreeSet<Address>,
+>     ) -> bool {
+>         match add(t, s, q, r) {
+>             Some(_votes) => true,
+>             None => false,
+>         }
+>     }
+> }
+329a345
+>         black_box(wrap::accept(&mut t, black_box(Signers { first: None, second: None }), &weights, &&validators));
+$ diff RE-010-node115-signature-tracker-pair-add/probe/Cargo.toml probe/Cargo.toml
+14a15
+> codegen-units = 64
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x3f0e470 --stop-address=0x3f0e493 artifacts/node/115/hl-node
+0000000003f0e470 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e39fc0>:
+ 3f0e470:	mov    r8,rcx
+ 3f0e473:	mov    rcx,rdx
+ 3f0e476:	mov    rdx,rsi
+ 3f0e479:	mov    rsi,rdi
+ 3f0e47c:	movabs r13,0x8000000000000000
+ 3f0e486:	lea    rdi,[rsp+0xb0]
+ 3f0e48e:	call   368eeb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x26b9580>
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x3691f46 --stop-address=0x3691f56 artifacts/node/115/hl-node
+0000000003691f46 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x26b64ea>:
+ 3691f46:	lea    rcx,[rsp+0x280]
+ 3691f4e:	mov    rdi,r12
+ 3691f51:	call   3f0e460 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e39fd0>
+
+NEGATIVE RESULTS (scratch variant builds from the RE-010 probe; objdump instruction diff with displacements masked, not part of the packet tools)
+is_some codegen-units=16: target insns 114 probe 640 equal 28
+is_some_add_never codegen-units=16: target insns 114 probe 21 equal 13
+is_some_module codegen-units=16: target insns 114 probe 22 equal 11
+is_some_module codegen-units=64: target insns 114 probe 106 equal 77
+match_module codegen-units=16: target insns 114 probe 22 equal 11
+match_module codegen-units=64: target insns 114 probe 115 equal 111
+
+$ python3 research/work-items/RE-001-i3917-bridge-signature-accept/verify.py   (bridge-lead 2026-12-23: component bridge -> l1-shared, label prefix; bodies unchanged)
+0x3f0e460 520 bytes, 488 equal outside 8 operands, raw differences at [47, 48, 49, 50, 224, 225, 226, 227, 279, 280, 281, 282, 397, 398, 399, 400, 455, 456, 457, 458, 502, 503, 510, 511, 512, 513, 516, 517, 518, 519]: l1-shared RawSignatureTracker vote accept (owner from callee and caller, see README Owner): signature vote accept wrapper: match add(t, signers, weights, set) { Some(_votes) => true, None => false } around the two-kind signature tracker add 0x368eeb0, dropping both vote maps inline; called by 0x3691520
+{'byte_flips_rejected': 520, 'omitted_operands_rejected': 8}
+exit 0

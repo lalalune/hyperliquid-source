@@ -92,3 +92,32 @@ def test_exact_shapes_refused():
     _expect_value_error(lambda: destroy_holder({"a": 1}, "heap", 0))
     _expect_value_error(lambda: destroy_holder((None,), "heap", 0))
     _expect_value_error(lambda: destroy_holder([], S("heap"), 0))
+
+
+def test_tampered_size_constants_refused_1945():
+    # NODE_SIZE=0 freed each node with size 0; MASK64=0 read
+    # the buffer count as 0 and collapsed memset/free sizes.
+    import node_list_teardown_5a940_115 as subject
+    saved = (subject.NODE_SIZE, subject.MASK64)
+    try:
+        subject.NODE_SIZE = 0
+        _expect_value_error(lambda: destroy_node())
+        _expect_value_error(lambda: destroy_holder([object()], "heap", 3))
+        subject.NODE_SIZE = saved[0]
+        subject.MASK64 = 0
+        _expect_value_error(lambda: destroy_holder([], "heap", 3))
+        del subject.MASK64
+        _expect_value_error(lambda: destroy_holder([], "heap", 3))
+    finally:
+        subject.NODE_SIZE, subject.MASK64 = saved
+    assert destroy_node() == [("free_node", 0x38)]
+    assert destroy_holder([], "heap", 3) == [
+        ("memset_buffer", 24), ("zero_fields", ["+0x10", "+0x18"]),
+        ("free_buffer", 24)]
+
+
+def test_zero_qword_begin_treated_as_null():
+    for null_ptr in (0, 1 << 64):
+        assert destroy_holder([], null_ptr, 0) == destroy_holder([], None, 0)
+        _expect_value_error(lambda p=null_ptr: destroy_holder([], p, 1))
+    _expect_value_error(lambda: destroy_holder([], False, 0))

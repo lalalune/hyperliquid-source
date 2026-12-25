@@ -1,0 +1,1745 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rows": [
+  {
+   "id": "node115-i3920-binseq-1864ff0",
+   "shard": "dex-registry-binseq-visitors.json",
+   "start": 25579504,
+   "end": 25579724,
+   "label": "OutcomeSpec MessagePack visit_seq over bin bytes, SeqDeserializer<Copied<Iter<u8>>> (0x1864ff0)",
+   "method": "C",
+   "evidence": "callers 0x1c441c0:exchange",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "exchange",
+   "decision": "move",
+   "callers": [
+    "0x1c441c0:exchange"
+   ]
+  },
+  {
+   "id": "node115-dex-named-outcomes-2272770",
+   "shard": "fp-dex-registry.json",
+   "start": 36120432,
+   "end": 36121612,
+   "label": "RegisterQuestion owned MessagePack vector of name-description pairs (0x2272770)",
+   "method": "C",
+   "evidence": "callers 0x29090a0:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x29090a0:action-wire"
+   ]
+  },
+  {
+   "id": "node115-dex-named-outcomes-22755b0",
+   "shard": "fp-dex-registry.json",
+   "start": 36132272,
+   "end": 36133424,
+   "label": "RegisterQuestion fallible MessagePack vector of name-description pairs (0x22755b0)",
+   "method": "C",
+   "evidence": "callers 0x2909480:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x2909480:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-i3920-string-pair-22e6f10",
+   "shard": "fp-dex-registry.json",
+   "start": 36597520,
+   "end": 36597683,
+   "label": "MessagePack encoder of a two-string tuple struct in outcome specs (0x22e6f10)",
+   "method": "C",
+   "evidence": "callers 0x28ff740:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x28ff740:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-i3920-string-pair-22e6fc0",
+   "shard": "fp-dex-registry.json",
+   "start": 36597696,
+   "end": 36597852,
+   "label": "MessagePack encoder of a two-string tuple struct in outcome specs (0x22e6fc0)",
+   "method": "C",
+   "evidence": "callers 0x28ffab0:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x28ffab0:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-field-type-rmp-25d3240",
+   "shard": "fp-dex-registry.json",
+   "start": 39662144,
+   "end": 39662396,
+   "label": "l1/dex_registry OutcomeFieldType (7-variant) RMP visit_str (0x25d3240)",
+   "method": "V",
+   "evidence": "VARIANTS 0x6432c68 x7 [dateTime, date, string, shortString, hlPerp, uInt, uDecimal]",
+   "type": [
+    "Hint"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-field-type-json-25d3340",
+   "shard": "fp-dex-registry.json",
+   "start": 39662400,
+   "end": 39662678,
+   "label": "l1/dex_registry OutcomeFieldType (7-variant) JSON visit_str (0x25d3340)",
+   "method": "V",
+   "evidence": "VARIANTS 0x6432c68 x7 [dateTime, date, string, shortString, hlPerp, uInt, uDecimal]",
+   "type": [
+    "Hint"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde3-dex-registry-2748820",
+   "shard": "fp-dex-registry.json",
+   "start": 41191456,
+   "end": 41192966,
+   "label": "dex-registry dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x2748820)",
+   "method": "V",
+   "evidence": "VARIANTS 0x643ae90 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion]",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde-2748e10",
+   "shard": "fp-dex-registry.json",
+   "start": 41192976,
+   "end": 41194500,
+   "label": "dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x2748e10)",
+   "method": "V",
+   "evidence": "VARIANTS 0x643ae90 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion]",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-template-json-2749410",
+   "shard": "fp-dex-registry.json",
+   "start": 41194512,
+   "end": 41194791,
+   "label": "l1/dex_registry OutcomeTemplateAction (5-variant) JSON visit_str (0x2749410)",
+   "method": "V",
+   "evidence": "VARIANTS 0x643ae90 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion]",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-template-rmp-2749530",
+   "shard": "fp-dex-registry.json",
+   "start": 41194800,
+   "end": 41195078,
+   "label": "l1/dex_registry OutcomeTemplateAction (5-variant) RMP visit_str (0x2749530)",
+   "method": "V",
+   "evidence": "VARIANTS 0x643ae90 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion]",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde3-dex-registry-28813f0",
+   "shard": "fp-dex-registry.json",
+   "start": 42472432,
+   "end": 42473070,
+   "label": "dex-registry dex-registry enum visit_bytes [splitOutcome, mergeOutcome, mergeQuestion, ... (4 total)] (0x28813f0)",
+   "method": "V",
+   "evidence": "VARIANTS 0x643fa38 x4 [splitOutcome, mergeOutcome, mergeQuestion, negateOutcome]",
+   "type": [
+    "UserOutcomeAction"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "file"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde-2881670",
+   "shard": "fp-dex-registry.json",
+   "start": 42473072,
+   "end": 42473724,
+   "label": "dex-registry enum visit_bytes [splitOutcome, mergeOutcome, mergeQuestion, ... (4 total)] (0x2881670)",
+   "method": "V",
+   "evidence": "VARIANTS 0x643fa38 x4 [splitOutcome, mergeOutcome, mergeQuestion, negateOutcome]",
+   "type": [
+    "UserOutcomeAction"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "file"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-token-op-json-2881900",
+   "shard": "fp-dex-registry.json",
+   "start": 42473728,
+   "end": 42473953,
+   "label": "l1/dex_registry OutcomeTokenOp (4-variant) JSON visit_str (0x2881900)",
+   "method": "V",
+   "evidence": "VARIANTS 0x643fa38 x4 [splitOutcome, mergeOutcome, mergeQuestion, negateOutcome]",
+   "type": [
+    "UserOutcomeAction"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "file"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-token-op-rmp-28819f0",
+   "shard": "fp-dex-registry.json",
+   "start": 42473968,
+   "end": 42474171,
+   "label": "l1/dex_registry OutcomeTokenOp (4-variant) RMP visit_str (0x28819f0)",
+   "method": "V",
+   "evidence": "VARIANTS 0x643fa38 x4 [splitOutcome, mergeOutcome, mergeQuestion, negateOutcome]",
+   "type": [
+    "UserOutcomeAction"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "file"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde3-dex-registry-2886700",
+   "shard": "fp-dex-registry.json",
+   "start": 42493696,
+   "end": 42497212,
+   "label": "dex-registry dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x2886700)",
+   "method": "V",
+   "evidence": "VARIANTS 0x643fe38 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, registerAndAssociateNamedOutcome, changeQuestionDescription, registerTemplate, registerTemplateGroup, registerStandaloneOutcomeFromTemplate, registerQuestionFromTemplate, registerAndAssociateNamedOutcomeFromTemplate, setSubDeployers]",
+   "type": [
+    "OutcomeDeployOperation"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde-28874c0",
+   "shard": "fp-dex-registry.json",
+   "start": 42497216,
+   "end": 42500746,
+   "label": "dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x28874c0)",
+   "method": "V",
+   "evidence": "VARIANTS 0x643fe38 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, registerAndAssociateNamedOutcome, changeQuestionDescription, registerTemplate, registerTemplateGroup, registerStandaloneOutcomeFromTemplate, registerQuestionFromTemplate, registerAndAssociateNamedOutcomeFromTemplate, setSubDeployers]",
+   "type": [
+    "OutcomeDeployOperation"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-deploy-json-2888290",
+   "shard": "fp-dex-registry.json",
+   "start": 42500752,
+   "end": 42501459,
+   "label": "l1/dex_registry OutcomeDeployAction (13-variant) JSON visit_str (0x2888290)",
+   "method": "V",
+   "evidence": "VARIANTS 0x643fe38 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, registerAndAssociateNamedOutcome, changeQuestionDescription, registerTemplate, registerTemplateGroup, registerStandaloneOutcomeFromTemplate, registerQuestionFromTemplate, registerAndAssociateNamedOutcomeFromTemplate, setSubDeployers]",
+   "type": [
+    "OutcomeDeployOperation"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-deploy-rmp-2888560",
+   "shard": "fp-dex-registry.json",
+   "start": 42501472,
+   "end": 42502199,
+   "label": "l1/dex_registry OutcomeDeployAction (13-variant) RMP visit_str (0x2888560)",
+   "method": "V",
+   "evidence": "VARIANTS 0x643fe38 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, registerAndAssociateNamedOutcome, changeQuestionDescription, registerTemplate, registerTemplateGroup, registerStandaloneOutcomeFromTemplate, registerQuestionFromTemplate, registerAndAssociateNamedOutcomeFromTemplate, setSubDeployers]",
+   "type": [
+    "OutcomeDeployOperation"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde3-dex-registry-2889450",
+   "shard": "fp-dex-registry.json",
+   "start": 42505296,
+   "end": 42505822,
+   "label": "dex-registry dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x2889450)",
+   "method": "G",
+   "evidence": "VARIANTS 0x643ff78 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x1face60:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-serde-2889660",
+   "shard": "fp-dex-registry.json",
+   "start": 42505824,
+   "end": 42506364,
+   "label": "dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x2889660)",
+   "method": "G",
+   "evidence": "VARIANTS 0x643ff78 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x19ffad0:foundation/vendored-crates",
+    "0x1faf200:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-entry-kind-rmp-2889880",
+   "shard": "fp-dex-registry.json",
+   "start": 42506368,
+   "end": 42506530,
+   "label": "l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x2889880)",
+   "method": "G",
+   "evidence": "VARIANTS 0x643ff78 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 3 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x19ffad0:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 3,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-ser4-dex-registry-28ffcd0",
+   "shard": "fp-dex-registry.json",
+   "start": 42990800,
+   "end": 42991165,
+   "label": "dex-registry struct serialize OutcomeMetaDetails (0x28ffcd0)",
+   "method": "C",
+   "evidence": "FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}; callers 0x255f1c0:foundation/vendored-crates, 0x29032d0:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x255f1c0:foundation/vendored-crates",
+    "0x29032d0:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-ser4-dex-registry-28ffe40",
+   "shard": "fp-dex-registry.json",
+   "start": 42991168,
+   "end": 42991665,
+   "label": "dex-registry struct serialize OutcomeMetaDetails (0x28ffe40)",
+   "method": "C",
+   "evidence": "FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}; callers 0x2522fd0:action-wire/vendored-crates, 0x2904810:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x2522fd0:action-wire/vendored-crates",
+    "0x2904810:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-ser3-dex-registry-2901190",
+   "shard": "fp-dex-registry.json",
+   "start": 42996112,
+   "end": 42996447,
+   "label": "dex-registry struct serialize OutcomeTemplateMeta (0x2901190)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440800,0x648c270,0x64a13f8 = {id, keywordToHint, nameAndDescription, role}",
+   "type": [
+    "RegisterTemplateArgs"
+   ],
+   "name_match": [
+    "exact",
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser3-dex-registry-29012e0",
+   "shard": "fp-dex-registry.json",
+   "start": 42996448,
+   "end": 42997009,
+   "label": "dex-registry struct serialize OutcomeTemplateMeta (0x29012e0)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440800,0x648c270,0x64a13f8 = {id, keywordToHint, nameAndDescription, role}",
+   "type": [
+    "RegisterTemplateArgs"
+   ],
+   "name_match": [
+    "exact",
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-29082d0",
+   "shard": "fp-dex-registry.json",
+   "start": 43025104,
+   "end": 43025430,
+   "label": "dex-registry struct serialize OutcomeTemplateFee (0x29082d0)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440860,0x648c2d0,0x64a1458 = {deployerFeeScale, id, keywordToValue}",
+   "type": [
+    "UnvalidatedTemplateInstance"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "split"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-2908420",
+   "shard": "fp-dex-registry.json",
+   "start": 43025440,
+   "end": 43025992,
+   "label": "dex-registry struct serialize OutcomeTemplateFee (0x2908420)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440860,0x648c2d0,0x64a1458 = {deployerFeeScale, id, keywordToValue}",
+   "type": [
+    "UnvalidatedTemplateInstance"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "split"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-29086e0",
+   "shard": "fp-dex-registry.json",
+   "start": 43026144,
+   "end": 43026470,
+   "label": "dex-registry struct serialize QuoteOutcomeDesc3 (0x29086e0)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440890,0x648c300,0x64a1488 = {nameAndDescription, quoteToken, sideNames}",
+   "type": [
+    "RegisterTokensAndOutcomeArgs"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser3-dex-registry-2908830",
+   "shard": "fp-dex-registry.json",
+   "start": 43026480,
+   "end": 43027246,
+   "label": "dex-registry struct serialize QuoteOutcomeDesc3A (0x2908830)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440890,0x648c300,0x64a1488 = {nameAndDescription, quoteToken, sideNames}",
+   "type": [
+    "RegisterTokensAndOutcomeArgs"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-i3920-outcome-args-2908b30",
+   "shard": "fp-dex-registry.json",
+   "start": 43027248,
+   "end": 43028060,
+   "label": "OutcomeArgs MessagePack encoder (0x2908b30)",
+   "method": "C",
+   "evidence": "callers 0x21f5cd0:foundation/vendored-crates, 0x2901c80:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x21f5cd0:foundation/vendored-crates",
+    "0x2901c80:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-i3920-outcome-args-2908e60",
+   "shard": "fp-dex-registry.json",
+   "start": 43028064,
+   "end": 43028496,
+   "label": "OutcomeArgs MessagePack encoder (0x2908e60)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440890,0x648c300,0x64a1488 = {nameAndDescription, quoteToken, sideNames}",
+   "type": [
+    "RegisterTokensAndOutcomeArgs"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-i3920-register-question-29090a0",
+   "shard": "fp-dex-registry.json",
+   "start": 43028640,
+   "end": 43029623,
+   "label": "RegisterQuestion MessagePack encoder (0x29090a0)",
+   "method": "C",
+   "evidence": "callers 0x2901c80:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x2901c80:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-i3920-register-question-2909480",
+   "shard": "fp-dex-registry.json",
+   "start": 43029632,
+   "end": 43030183,
+   "label": "RegisterQuestion MessagePack encoder (0x2909480)",
+   "method": "F",
+   "evidence": "FIELDS 0x64408c0,0x648c330,0x64a14b8 = {fallbackNameAndDescription, namedOutcomes, questionNameAndDescription, quoteToken}",
+   "type": [
+    "RegisterTokensAndQuestionArgs"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-29098c0",
+   "shard": "fp-dex-registry.json",
+   "start": 43030720,
+   "end": 43031293,
+   "label": "dex-registry struct serialize OutcomeTemplateKeyword (0x29098c0)",
+   "method": "G",
+   "evidence": "FIELDS 0x6440900,0x6440860,0x648c370,0x648c2d0,0x64a1458 = {id, keywordToValue}; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x2542000:foundation/vendored-crates",
+    "0x2945630:action-wire/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-2909c40",
+   "shard": "fp-dex-registry.json",
+   "start": 43031616,
+   "end": 43031900,
+   "label": "dex-registry struct serialize OutcomeTemplateKeyword (0x2909c40)",
+   "method": "G",
+   "evidence": "FIELDS 0x6440900,0x6440860,0x648c370,0x648c2d0,0x64a1458 = {id, keywordToValue}; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x258b960:foundation/vendored-crates",
+    "0x25b89f0:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-2ed83c0",
+   "shard": "fp-dex-registry.json",
+   "start": 49120192,
+   "end": 49120518,
+   "label": "dex-registry struct serialize OutcomeVoteEntry (0x2ed83c0)",
+   "method": "G",
+   "evidence": "FIELDS none = {amount, choice, id}; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [
+    "0x2eafb90:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "info-api"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-ser4-dex-registry-2ee2640",
+   "shard": "fp-dex-registry.json",
+   "start": 49161792,
+   "end": 49162154,
+   "label": "dex-registry struct serialize OutcomeTemplateApi (0x2ee2640)",
+   "method": "G",
+   "evidence": "FIELDS none = {description, id, name, role}; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [
+    "0x2eb5000:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "info-api"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-ser4-dex-registry-2f10ab0",
+   "shard": "fp-dex-registry.json",
+   "start": 49351344,
+   "end": 49351709,
+   "label": "dex-registry struct serialize OutcomeMetaDetails (0x2f10ab0)",
+   "method": "C",
+   "evidence": "FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}; callers 0x2eac3b0:foundation/vendored-crates, 0x2f10d70:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x2eac3b0:foundation/vendored-crates",
+    "0x2f10d70:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-ser3-dex-registry-2f10c20",
+   "shard": "fp-dex-registry.json",
+   "start": 49351712,
+   "end": 49352047,
+   "label": "dex-registry struct serialize OutcomeTemplateMeta (0x2f10c20)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440800,0x648c270,0x64a13f8 = {id, keywordToHint, nameAndDescription, role}",
+   "type": [
+    "RegisterTemplateArgs"
+   ],
+   "name_match": [
+    "exact",
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-2f12730",
+   "shard": "fp-dex-registry.json",
+   "start": 49358640,
+   "end": 49358966,
+   "label": "dex-registry struct serialize OutcomeTemplateFee (0x2f12730)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440860,0x648c2d0,0x64a1458 = {deployerFeeScale, id, keywordToValue}",
+   "type": [
+    "UnvalidatedTemplateInstance"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "split"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-2f12880",
+   "shard": "fp-dex-registry.json",
+   "start": 49358976,
+   "end": 49359302,
+   "label": "dex-registry struct serialize QuoteOutcomeDesc3 (0x2f12880)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440890,0x648c300,0x64a1488 = {nameAndDescription, quoteToken, sideNames}",
+   "type": [
+    "RegisterTokensAndOutcomeArgs"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-2f129d0",
+   "shard": "fp-dex-registry.json",
+   "start": 49359312,
+   "end": 49359596,
+   "label": "dex-registry struct serialize OutcomeTemplateKeyword (0x2f129d0)",
+   "method": "G",
+   "evidence": "FIELDS 0x6440900,0x6440860,0x648c370,0x648c2d0,0x64a1458 = {id, keywordToValue}; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x2ead6c0:foundation/vendored-crates",
+    "0x2ec1510:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-ser4-dex-registry-2f164a0",
+   "shard": "fp-dex-registry.json",
+   "start": 49374368,
+   "end": 49374776,
+   "label": "dex-registry struct serialize SettledQuestionApi (0x2f164a0)",
+   "method": "G",
+   "evidence": "FIELDS none = {description, fallbackOutcome, name, question, settledNamedOutcomes}; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "info-api"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-ser3-dex-registry-2f16880",
+   "shard": "fp-dex-registry.json",
+   "start": 49375360,
+   "end": 49375741,
+   "label": "dex-registry struct serialize QuestionMetaApi (0x2f16880)",
+   "method": "C",
+   "evidence": "FIELDS none = {description, fallbackOutcome, name, namedOutcomes, question}; callers 0x2ef7df0:info-api",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [
+    "0x2ef7df0:info-api"
+   ]
+  },
+  {
+   "id": "node115-fp-i3920-outcome-meta-json-2f16a00",
+   "shard": "fp-dex-registry.json",
+   "start": 49375744,
+   "end": 49376122,
+   "label": "OutcomeMeta JSON encoder (0x2f16a00)",
+   "method": "C",
+   "evidence": "FIELDS none = {deployers, feeScale, outcomes, questions}; callers 0x2efecb0:info-api",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [
+    "0x2efecb0:info-api"
+   ]
+  },
+  {
+   "id": "node115-fp-i3920-outcome-spec-json-2f16b80",
+   "shard": "fp-dex-registry.json",
+   "start": 49376128,
+   "end": 49376642,
+   "label": "OutcomeSpec JSON encoder (0x2f16b80)",
+   "method": "G",
+   "evidence": "FIELDS none = {deployerFeeScale, description, name, outcome, quoteToken, sideSpecs, venue}; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "info-api"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3920-outcome-spec-json-2f16d90",
+   "shard": "fp-dex-registry.json",
+   "start": 49376656,
+   "end": 49377170,
+   "label": "OutcomeSpec JSON encoder (0x2f16d90)",
+   "method": "G",
+   "evidence": "FIELDS none = {deployerFeeScale, description, name, outcome, quoteToken, sideSpecs, venue}; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [
+    "0x2ebdad0:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "info-api"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-2f16fa0",
+   "shard": "fp-dex-registry.json",
+   "start": 49377184,
+   "end": 49377510,
+   "label": "dex-registry struct serialize QuestionMeta (0x2f16fa0)",
+   "method": "G",
+   "evidence": "FIELDS none = {description, name, question}; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [
+    "0x2ec9fe0:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "info-api"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-ser-dex-registry-2f170f0",
+   "shard": "fp-dex-registry.json",
+   "start": 49377520,
+   "end": 49377804,
+   "label": "dex-registry struct serialize OutcomeDeployerLimits (0x2f170f0)",
+   "method": "C",
+   "evidence": "FIELDS none = {nActiveOutcomesRemaining, nDailyOutcomesRemaining}; callers 0x2efd690:info-api",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [
+    "0x2efd690:info-api"
+   ]
+  },
+  {
+   "id": "node115-i3920-qinfo-2f17210",
+   "shard": "dex-registry-question-info.json",
+   "start": 49377808,
+   "end": 49378217,
+   "label": "Outcome question info record: clone name, description and named-outcome map, copy question and fallback ids (0x2f17210)",
+   "method": "R",
+   "evidence": "reference chain 0x2f17210<-0x2a3a2c0; 0x2a3a2c0<-0x29dcc70; 0x29dcc70<-0x2979280; top 0x2979280 info-api info_server/src/abci_state_info_handler.rs:81",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [],
+   "generic_walk": {
+    "levels": 1,
+    "owners": []
+   },
+   "chain": [
+    "0x2f17210<-0x2a3a2c0",
+    "0x2a3a2c0<-0x29dcc70",
+    "0x29dcc70<-0x2979280",
+    "top 0x2979280 info-api info_server/src/abci_state_info_handler.rs:81"
+   ]
+  },
+  {
+   "id": "node115-i3920-qinfo-2f173b0",
+   "shard": "dex-registry-question-info.json",
+   "start": 49378224,
+   "end": 49378773,
+   "label": "Outcome or question id to Option of kind, name and description: GOT lookup, Result with L1Error, clone both texts (0x2f173b0)",
+   "method": "R",
+   "evidence": "reference chain 0x2f173b0<-0x2a3ceb0; 0x2a3ceb0<-0x29c7e40; 0x29c7e40<-0x2979e70; top 0x2979e70 info-api info_server/src/abci_state_info_handler.rs:81",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [],
+   "generic_walk": {
+    "levels": 1,
+    "owners": []
+   },
+   "chain": [
+    "0x2f173b0<-0x2a3ceb0",
+    "0x2a3ceb0<-0x29c7e40",
+    "0x29c7e40<-0x2979e70",
+    "top 0x2979e70 info-api info_server/src/abci_state_info_handler.rs:81"
+   ]
+  },
+  {
+   "id": "node115-fp-i3920-string-pair-3675b90",
+   "shard": "fp-dex-registry.json",
+   "start": 57105296,
+   "end": 57105452,
+   "label": "MessagePack encoder of a two-string tuple struct in outcome specs (0x3675b90)",
+   "method": "C",
+   "evidence": "callers 0x44b81c0:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x44b81c0:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-i3920-string-pair-3675c30",
+   "shard": "fp-dex-registry.json",
+   "start": 57105456,
+   "end": 57105619,
+   "label": "MessagePack encoder of a two-string tuple struct in outcome specs (0x3675c30)",
+   "method": "C",
+   "evidence": "callers 0x44b83e0:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x44b83e0:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-serde3-dex-registry-3bdfd00",
+   "shard": "fp-dex-registry.json",
+   "start": 62782720,
+   "end": 62784230,
+   "label": "dex-registry dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x3bdfd00)",
+   "method": "V",
+   "evidence": "VARIANTS 0x6476260 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion]",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde-3be02f0",
+   "shard": "fp-dex-registry.json",
+   "start": 62784240,
+   "end": 62785764,
+   "label": "dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x3be02f0)",
+   "method": "V",
+   "evidence": "VARIANTS 0x6476260 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion]",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-template-json-3be08f0",
+   "shard": "fp-dex-registry.json",
+   "start": 62785776,
+   "end": 62786055,
+   "label": "l1/dex_registry OutcomeTemplateAction (5-variant) JSON visit_str (0x3be08f0)",
+   "method": "V",
+   "evidence": "VARIANTS 0x6476260 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion]",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-template-rmp-3be0a10",
+   "shard": "fp-dex-registry.json",
+   "start": 62786064,
+   "end": 62786342,
+   "label": "l1/dex_registry OutcomeTemplateAction (5-variant) RMP visit_str (0x3be0a10)",
+   "method": "V",
+   "evidence": "VARIANTS 0x6476260 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion]",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde3-dex-registry-445a030",
+   "shard": "fp-dex-registry.json",
+   "start": 71671856,
+   "end": 71675372,
+   "label": "dex-registry dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x445a030)",
+   "method": "V",
+   "evidence": "VARIANTS 0x648b0c8 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, registerAndAssociateNamedOutcome, changeQuestionDescription, registerTemplate, registerTemplateGroup, registerStandaloneOutcomeFromTemplate, registerQuestionFromTemplate, registerAndAssociateNamedOutcomeFromTemplate, setSubDeployers]",
+   "type": [
+    "OutcomeDeployOperation"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde-445adf0",
+   "shard": "fp-dex-registry.json",
+   "start": 71675376,
+   "end": 71678906,
+   "label": "dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x445adf0)",
+   "method": "V",
+   "evidence": "VARIANTS 0x648b0c8 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, registerAndAssociateNamedOutcome, changeQuestionDescription, registerTemplate, registerTemplateGroup, registerStandaloneOutcomeFromTemplate, registerQuestionFromTemplate, registerAndAssociateNamedOutcomeFromTemplate, setSubDeployers]",
+   "type": [
+    "OutcomeDeployOperation"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-deploy-rmp-445bbc0",
+   "shard": "fp-dex-registry.json",
+   "start": 71678912,
+   "end": 71679639,
+   "label": "l1/dex_registry OutcomeDeployAction (13-variant) RMP visit_str (0x445bbc0)",
+   "method": "V",
+   "evidence": "VARIANTS 0x648b0c8 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, registerAndAssociateNamedOutcome, changeQuestionDescription, registerTemplate, registerTemplateGroup, registerStandaloneOutcomeFromTemplate, registerQuestionFromTemplate, registerAndAssociateNamedOutcomeFromTemplate, setSubDeployers]",
+   "type": [
+    "OutcomeDeployOperation"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-deploy-json-445bea0",
+   "shard": "fp-dex-registry.json",
+   "start": 71679648,
+   "end": 71680355,
+   "label": "l1/dex_registry OutcomeDeployAction (13-variant) JSON visit_str (0x445bea0)",
+   "method": "V",
+   "evidence": "VARIANTS 0x648b0c8 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, registerAndAssociateNamedOutcome, changeQuestionDescription, registerTemplate, registerTemplateGroup, registerStandaloneOutcomeFromTemplate, registerQuestionFromTemplate, registerAndAssociateNamedOutcomeFromTemplate, setSubDeployers]",
+   "type": [
+    "OutcomeDeployOperation"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde3-dex-registry-445c430",
+   "shard": "fp-dex-registry.json",
+   "start": 71681072,
+   "end": 71681598,
+   "label": "dex-registry dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x445c430)",
+   "method": "G",
+   "evidence": "VARIANTS 0x648b1b8 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x3944650:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-serde-445c640",
+   "shard": "fp-dex-registry.json",
+   "start": 71681600,
+   "end": 71682140,
+   "label": "dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x445c640)",
+   "method": "G",
+   "evidence": "VARIANTS 0x648b1b8 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x3065840:foundation/vendored-crates",
+    "0x3941420:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-entry-kind-rmp-445c860",
+   "shard": "fp-dex-registry.json",
+   "start": 71682144,
+   "end": 71682306,
+   "label": "l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x445c860)",
+   "method": "G",
+   "evidence": "VARIANTS 0x648b1b8 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 3 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x3065840:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 3,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-field-type-json-44622a0",
+   "shard": "fp-dex-registry.json",
+   "start": 71705248,
+   "end": 71705526,
+   "label": "l1/dex_registry OutcomeFieldType (7-variant) JSON visit_str (0x44622a0)",
+   "method": "V",
+   "evidence": "VARIANTS 0x648b458 x7 [dateTime, date, string, shortString, hlPerp, uInt, uDecimal]",
+   "type": [
+    "Hint"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-field-type-rmp-44623c0",
+   "shard": "fp-dex-registry.json",
+   "start": 71705536,
+   "end": 71705788,
+   "label": "l1/dex_registry OutcomeFieldType (7-variant) RMP visit_str (0x44623c0)",
+   "method": "V",
+   "evidence": "VARIANTS 0x648b458 x7 [dateTime, date, string, shortString, hlPerp, uInt, uDecimal]",
+   "type": [
+    "Hint"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser4-dex-registry-44b8750",
+   "shard": "fp-dex-registry.json",
+   "start": 72058704,
+   "end": 72059201,
+   "label": "dex-registry struct serialize OutcomeMetaDetails (0x44b8750)",
+   "method": "C",
+   "evidence": "FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}; callers 0x44bb100:action-wire, 0x4624cc0:action-wire/vendored-crates",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x44bb100:action-wire",
+    "0x4624cc0:action-wire/vendored-crates"
+   ]
+  },
+  {
+   "id": "node115-fp-ser3-dex-registry-44b9c50",
+   "shard": "fp-dex-registry.json",
+   "start": 72064080,
+   "end": 72064641,
+   "label": "dex-registry struct serialize OutcomeTemplateMeta (0x44b9c50)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440800,0x648c270,0x64a13f8 = {id, keywordToHint, nameAndDescription, role}",
+   "type": [
+    "RegisterTemplateArgs"
+   ],
+   "name_match": [
+    "exact",
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-dex-template-role-44be0a0",
+   "shard": "fp-dex-registry.json",
+   "start": 72081568,
+   "end": 72082028,
+   "label": "Outcome template role pretty JSON writer (0x44be0a0)",
+   "method": "C",
+   "evidence": "FIELDS none = {parent, question, questionOutcome, sideNames, standaloneOutcome}; callers 0x44b9c50:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x44b9c50:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-44bef60",
+   "shard": "fp-dex-registry.json",
+   "start": 72085344,
+   "end": 72085896,
+   "label": "dex-registry struct serialize OutcomeTemplateFee (0x44bef60)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440860,0x648c2d0,0x64a1458 = {deployerFeeScale, id, keywordToValue}",
+   "type": [
+    "UnvalidatedTemplateInstance"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "split"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser3-dex-registry-44bf220",
+   "shard": "fp-dex-registry.json",
+   "start": 72086048,
+   "end": 72086720,
+   "label": "dex-registry struct serialize QuoteOutcomeDesc3B (0x44bf220)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440890,0x648c300,0x64a1488 = {nameAndDescription, quoteToken, sideNames}",
+   "type": [
+    "RegisterTokensAndOutcomeArgs"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-i3920-outcome-args-44bf4c0",
+   "shard": "fp-dex-registry.json",
+   "start": 72086720,
+   "end": 72087532,
+   "label": "OutcomeArgs MessagePack encoder (0x44bf4c0)",
+   "method": "C",
+   "evidence": "callers 0x4127f30:foundation/vendored-crates, 0x44ba320:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x4127f30:foundation/vendored-crates",
+    "0x44ba320:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-i3920-outcome-args-44bf7f0",
+   "shard": "fp-dex-registry.json",
+   "start": 72087536,
+   "end": 72087968,
+   "label": "OutcomeArgs MessagePack encoder (0x44bf7f0)",
+   "method": "F",
+   "evidence": "FIELDS 0x6440890,0x648c300,0x64a1488 = {nameAndDescription, quoteToken, sideNames}",
+   "type": [
+    "RegisterTokensAndOutcomeArgs"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-i3920-register-question-44bfa30",
+   "shard": "fp-dex-registry.json",
+   "start": 72088112,
+   "end": 72089095,
+   "label": "RegisterQuestion MessagePack encoder (0x44bfa30)",
+   "method": "C",
+   "evidence": "callers 0x44ba320:action-wire",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x44ba320:action-wire"
+   ]
+  },
+  {
+   "id": "node115-fp-i3920-register-question-44bfe10",
+   "shard": "fp-dex-registry.json",
+   "start": 72089104,
+   "end": 72089655,
+   "label": "RegisterQuestion MessagePack encoder (0x44bfe10)",
+   "method": "F",
+   "evidence": "FIELDS 0x64408c0,0x648c330,0x64a14b8 = {fallbackNameAndDescription, namedOutcomes, questionNameAndDescription, quoteToken}",
+   "type": [
+    "RegisterTokensAndQuestionArgs"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-44c0250",
+   "shard": "fp-dex-registry.json",
+   "start": 72090192,
+   "end": 72090765,
+   "label": "dex-registry struct serialize OutcomeTemplateKeyword (0x44c0250)",
+   "method": "G",
+   "evidence": "FIELDS 0x6440900,0x6440860,0x648c370,0x648c2d0,0x64a1458 = {id, keywordToValue}; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x45015e0:action-wire/vendored-crates",
+    "0x4624990:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-serde-4d6c110",
+   "shard": "fp-dex-registry.json",
+   "start": 81182992,
+   "end": 81184516,
+   "label": "dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x4d6c110)",
+   "method": "V",
+   "evidence": "VARIANTS 0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion]",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-template-rmp-4d6c710",
+   "shard": "fp-dex-registry.json",
+   "start": 81184528,
+   "end": 81184806,
+   "label": "l1/dex_registry OutcomeTemplateAction (5-variant) RMP visit_str (0x4d6c710)",
+   "method": "V",
+   "evidence": "VARIANTS 0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion]",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde-50b8080",
+   "shard": "fp-dex-registry.json",
+   "start": 84639872,
+   "end": 84643402,
+   "label": "dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x50b8080)",
+   "method": "V",
+   "evidence": "VARIANTS 0x64a0fc0 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, registerAndAssociateNamedOutcome, changeQuestionDescription, registerTemplate, registerTemplateGroup, registerStandaloneOutcomeFromTemplate, registerQuestionFromTemplate, registerAndAssociateNamedOutcomeFromTemplate, setSubDeployers]",
+   "type": [
+    "OutcomeDeployOperation"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-deploy-rmp-50b8e50",
+   "shard": "fp-dex-registry.json",
+   "start": 84643408,
+   "end": 84644135,
+   "label": "l1/dex_registry OutcomeDeployAction (13-variant) RMP visit_str (0x50b8e50)",
+   "method": "V",
+   "evidence": "VARIANTS 0x64a0fc0 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, registerAndAssociateNamedOutcome, changeQuestionDescription, registerTemplate, registerTemplateGroup, registerStandaloneOutcomeFromTemplate, registerQuestionFromTemplate, registerAndAssociateNamedOutcomeFromTemplate, setSubDeployers]",
+   "type": [
+    "OutcomeDeployOperation"
+   ],
+   "name_match": [
+    "exact"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "action-wire",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-serde-50b98d0",
+   "shard": "fp-dex-registry.json",
+   "start": 84646096,
+   "end": 84646636,
+   "label": "dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x50b98d0)",
+   "method": "G",
+   "evidence": "VARIANTS 0x64a10f0 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x4bb7ac0:foundation/vendored-crates",
+    "0x5685e90:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-entry-kind-rmp-50b9af0",
+   "shard": "fp-dex-registry.json",
+   "start": 84646640,
+   "end": 84646802,
+   "label": "l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x50b9af0)",
+   "method": "G",
+   "evidence": "VARIANTS 0x64a10f0 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 3 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x4bb7ac0:foundation/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 3,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3920-string-pair-50bc720",
+   "shard": "fp-dex-registry.json",
+   "start": 84657952,
+   "end": 84658108,
+   "label": "MessagePack encoder of a two-string tuple struct in outcome specs (0x50bc720)",
+   "method": "G",
+   "evidence": "generic-caller walk 2 levels",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x52f46c0:action-wire/vendored-crates"
+   ],
+   "generic_walk": {
+    "levels": 2,
+    "owners": [
+     "action-wire"
+    ]
+   }
+  },
+  {
+   "id": "node115-dex-upper-associations-5274280",
+   "shard": "fp-dex-registry.json",
+   "start": 86459008,
+   "end": 86460659,
+   "label": "Outcome permission association MessagePack sequence loop (0x5274280)",
+   "method": "C",
+   "evidence": "callers 0x53638e0:exchange",
+   "type": [],
+   "name_match": [],
+   "type_basis": [],
+   "owner": "exchange",
+   "decision": "move",
+   "callers": [
+    "0x53638e0:exchange"
+   ]
+  },
+  {
+   "id": "node115-fp-w3-enum-outcome-field-type-rmp-5478dd0",
+   "shard": "fp-dex-registry.json",
+   "start": 88575440,
+   "end": 88575692,
+   "label": "l1/dex_registry OutcomeFieldType (7-variant) RMP visit_str (0x5478dd0)",
+   "method": "V",
+   "evidence": "VARIANTS 0x64aa080 x7 [dateTime, date, string, shortString, hlPerp, uInt, uDecimal]",
+   "type": [
+    "Hint"
+   ],
+   "name_match": [
+    "prefix"
+   ],
+   "type_basis": [
+    "reviewed"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  }
+ ]
+}

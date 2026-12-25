@@ -1,0 +1,26 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-002-node115-p11-json-option-entries/rebuild.py --build $TMPDIR/bo1 --write   (clean build; compiler warnings omitted)
+compiled functions 624 matched FDEs 3
+{"functions": 3, "bytes": 696, "raw_equal": 618, "checked_literals": 3, "callee_extent_equal": 9, "callee_extent_differs": 3, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+registered functions, bytes: 3 696
+$ python3 research/work-items/RE-002-node115-p11-json-option-entries/rebuild.py --build $TMPDIR/bo2   (second clean build, must reproduce the stored result)
+compiled functions 624 matched FDEs 3
+build reproduces the stored result
+{"functions": 3, "bytes": 696, "raw_equal": 618, "checked_literals": 3, "callee_extent_equal": 9, "callee_extent_differs": 3, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+(the replay adds two negative controls per window: one flipped byte outside relocations, and the target start shifted by one; both must fail)
+$ python3 research/work-items/RE-002-node115-p11-json-option-entries/rebuild.py   (replay from committed files)
+{"functions": 3, "bytes": 696, "raw_equal": 618, "checked_literals": 3, "callee_extent_equal": 9, "callee_extent_differs": 3, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+$ value callee of each window (direct calls from comparison.json) and its registered label
+25a6bd0 -> 231e050 reserve (142, 'node115-coll-w12-231e050', 'alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a')
+25a6bd0 -> 26077c0 key writer (520, 'node115-w5-thinlto-vendored-crates-26077c0', 'serde_json (1.0.154) _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_cor')
+25a6bd0 -> 254fa00 value (1085, 'node115-alt-action-serialize-254fa00', 'serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser10Serializer1')
+464c810 -> 43bd910 reserve (142, 'node115-coll-w12-43bd910', 'alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a')
+464c810 -> 4713ba0 key writer (520, 'node115-w5-thinlto-vendored-crates-4713ba0', 'serde_json (1.0.154) _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_cor')
+464c810 -> 4614d00 value (1085, 'node115-alt-action-serialize-4614d00', 'serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser10Serializer1')
+50703e0 -> 5963a10 reserve (142, 'node115-coll-w12-5963a10', 'alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a')
+50703e0 -> 510d230 key writer (520, 'node115-w5-thinlto-vendored-crates-510d230', 'serde_json (1.0.154) _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_cor')
+50703e0 -> 5062510 value (1085, 'node115-alt-action-serialize-5062510', 'serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser10Serializer1')

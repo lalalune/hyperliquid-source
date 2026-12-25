@@ -107,7 +107,7 @@ Every record has an exact-extent window (`window` rows):
 
 | FDE | Window | Evidence | Source |
 | --- | --- | --- | --- |
-| `0x47710e0` | `node115-fp-ip-47710e0` | subject `records.json` | subject `rebuilt.hex`@0, equals this rebuild |
+| `0x47710e0` | `node115-fp-ip-47710e0` | [pool placement](../RE-012-node115-pool-live-rebuild/placement.json) | `placed.hex`@0, raw-equal |
 | `0x4771660` | `node115-fp-ip-4771660` | `RE-012-i3911-transport-fp-bound-relocations` | `placed.bin`@4665, raw-equal to #115 |
 | `0x476fee0` | `node115-fp-ip-476fee0` | same | `placed.bin`@4904, raw-equal |
 | `0x4770550` | `node115-json-allocator-cleanups-4770550` (foundation) | `RE-002-node115-json-allocator-cleanups-link` | `linked-code.bin`@2089, raw-equal |
@@ -118,8 +118,10 @@ Every record has an exact-extent window (`window` rows):
 
 So the earlier note that no window starts at `0x47710e0` or `0x4770f40` is obsolete:
 `88a0a656d2` registered the constructor, and `0x4770f40` is covered by a placed
-build. Only the constructor window cites this subject; its 40 fields are the ones
-resolved above.
+build. The constructor now retains this subject in `prior_candidate`.
+The [placement replay](../RE-012-node115-pool-live-rebuild/README.md) resolves
+its 40 fields with the constructor withheld. The subject and the historical
+`e122cba201` comparison above remain unplaced.
 
 ### Part B: the compute closure
 

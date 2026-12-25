@@ -1,0 +1,48 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "AssetNames::name_of(asset, table) -> String",
+   "section": ".text._ZN17asset_name_lookup10AssetNames7name_of",
+   "start": 59857984,
+   "end": 59858150,
+   "bytes": 166,
+   "source_offset": 0,
+   "source_body_sha256": "c690de97e9edfc8c64343fe65bbc280d4dfb81da7b788fb5da28566601b5ce5a",
+   "target_body_sha256": "023fb185c0cbefd137a8149ef77a67d25cc62d85204cee4bf6079c80ee8b29b9",
+   "raw_equal_bytes": 154,
+   "masked_bytes": 12,
+   "unmasked_equal": true,
+   "relocations_bound": 3,
+   "relocations": [
+    {
+     "offset": 92,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 115,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": "0x64df508",
+     "bound": true,
+     "resolution": ".rela.dyn GLOB_DAT memcpy"
+    },
+    {
+     "offset": 162,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "0x64df498",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-141e264"
+    }
+   ]
+  }
+ ]
+}

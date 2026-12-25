@@ -1,0 +1,22 @@
+RE-006-node115-i3915-pair-b #3915
+sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ld (GNU Binutils) 2.47
+python3 -B research/work-items/RE-006-node115-i3915-pair-b/verify.py
+RE-006-node115-i3915-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 bulk not-built=20, results=0
+two identical lifecycle objects 068ea730d6a1b6b6609561a4e62d2cd75dc5ce1a66550b387c7e56d417a372dd
+code bytes= 25556 raw differences= 824 relocations= 244 placed mismatches=0
+placed FDEs= 20 bytes= 1616 shared CIEs= 2
+exception tables= 6 used= 138 with padding= 152 protected calls= 14
+rejected {'range': 'decoded unwind mismatch', 'CFA': 'decoded unwind mismatch', 'CIE': 'decoded unwind mismatch', 'site_length': 'decoded unwind mismatch', 'landing_pad': 'decoded unwind mismatch', 'alignment': 'full exception bytes', 'initial_PC': 'nonzero PC32 input', 'personality': 'nonzero PC32 input', 'LSDA_pointer': 'nonzero PC32 input', 'twin_LSDA': 'table or CIE address', 'RELA_addend': 'LSDA type encoding 0x1'}
+records.json 90acbe3ef7da28330ecd672fc7509100ff307d978e12bd16db7a54776ca76ae1
+PASS

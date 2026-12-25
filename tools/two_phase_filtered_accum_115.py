@@ -96,6 +96,14 @@ def u64(value):
     return _exact(value, "qword field") & MASK64
 
 
+def _predicate_match(raw):
+    # 0x5f773b3 / 0x5f774f2: `test %al,%al` checks only the low byte of
+    # the predicate's return value (e.g. 0x100 has %al == 0 -> False).
+    if type(raw) is int:
+        return (raw & 0xFF) != 0
+    return bool(raw)
+
+
 def new_acc():
     """A fresh accumulator block, keyed by leaf-relative offset."""
     return {"f88": 0, "f90": 0, "f98": 0, "fa0": 0,
@@ -174,14 +182,20 @@ def scan(groups, predicate, virtual_chain, acc=None):
         for elt in group:
             if not callable(predicate):
                 raise ValueError("predicate must be callable")
-            matched = bool(predicate(elt))
+            matched = _predicate_match(predicate(elt))
             log["predicate"].append(matched)
             if not matched:
                 continue
-            accumulate(acc, elt)
-            log["accumulate"].append(elt)
+            # The virtual oracle is checked where the scan calls
+            # it, but before accumulate moves the counters: a
+            # non-callable oracle discovered afterwards refused
+            # with the accumulator already updated, so a caller
+            # retrying the scan would double-count the element.
+            # A non-matching element still never touches it.
             if not callable(virtual_chain):
                 raise ValueError("virtual_chain must be callable")
+            accumulate(acc, elt)
+            log["accumulate"].append(elt)
             value = u64(virtual_chain())
             log["virtual"].append(value)
             if value == SENTINEL:
@@ -196,20 +210,37 @@ def scan(groups, predicate, virtual_chain, acc=None):
         raise ValueError("accumulator must be an exact dict")
     _exact_keys(acc, {"f88", "f90", "f98", "fa0",
                       "fa8", "fb0", "fb8", "fc0"}, "accumulator")
+    # Every counter is a qword, as accumulate() reads them: when
+    # nothing accumulated, validating only the f98 gate would
+    # return a block whose other counters are bool/int-subclass
+    # spellings (or missing entirely) as if it were well-formed.
+    for key in ("f88", "f90", "f98", "fa0",
+                "fa8", "fb0", "fb8", "fc0"):
+        u64(acc[key])
     if u64(acc["f98"]) != 0:
         return {"acc": acc, "special": special,
                 "phase2": "skipped-f98-nonzero", "log": log}
-    for group in reversed(groups):
+    for g_idx in range(len(groups) - 1, -1, -1):
+        group = groups[g_idx]
         if type(group) is not list:
             raise ValueError("group must be an exact list")
-        for elt in reversed(group):
+        for e_idx in range(len(group) - 1, -1, -1):
+            cur_group = groups[g_idx]
+            if type(cur_group) is not list:
+                raise ValueError("group must be an exact list")
+            elt = cur_group[e_idx]
             if not callable(predicate):
                 raise ValueError("predicate must be callable")
-            matched = bool(predicate(elt))
+            matched = _predicate_match(predicate(elt))
             log["predicate"].append(matched)
             if matched:
-                accumulate(acc, elt)
-                log["accumulate"].append(elt)
+                # 0x5f774f6..0x5f77508 reloads the group pointer and
+                # element slot after predicate() returns before calling
+                # accumulate (0x5f6b590), unlike phase 1 (which keeps
+                # the element pointer in callee-saved %r14).
+                reloaded = groups[g_idx][e_idx]
+                accumulate(acc, reloaded)
+                log["accumulate"].append(reloaded)
             if u64(acc["f98"]) != 0:
                 return {"acc": acc, "special": special,
                         "phase2": "stopped-at-nonzero-f98",

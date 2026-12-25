@@ -1,0 +1,79 @@
+RE-002 #11389 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+{'start_va': '0x2eee4a0', 'end_va': '0x2eee4fc', 'size': '92', 'section': '.text', 'fde_va': '0x11bd238', 'cie_va': '0x103d604', 'lsda_va': '0x28fe98', 'unwind_index': '43236'} ed9087bdf7acd2234bcfe956356fe5d76a10479c084636655b27be4195c1f414
+{'start_va': '0x2eeeee0', 'end_va': '0x2eeeffe', 'size': '286', 'section': '.text', 'fde_va': '0x11bd568', 'cie_va': '0x103d604', 'lsda_va': '0x28ff58', 'unwind_index': '43246'} 8bf893f8061f9a14303c4210b26371b7965dfbd44fa3b214404b2d151dddccf2
+0x2eeef1e 4c6be358 imul r12, rbx, 0x58
+0x2eeef36 ff155c055f03 call qword ptr [rip + 0x35f055c]
+0x2eeef4d ff152d055f03 call qword ptr [rip + 0x35f052d]
+0x2eeef61 eb08 jmp 0x2eeef6b
+0x2eeef91 e8aa3efeff call 0x2ed2e40
+0x2eeef9b e88098ffff call 0x2ee8820
+0x2eeefa0 486bf358 imul rsi, rbx, 0x58
+0x2eeefb7 ff25e3045f03 jmp qword ptr [rip + 0x35f04e3]
+0x2eeefc5 ff15cd045f03 call qword ptr [rip + 0x35f04cd]
+0x2eeefce 486bf358 imul rsi, rbx, 0x58
+0x2eeefd7 ff15c3045f03 call qword ptr [rip + 0x35f04c3]
+0x2eeefe0 e86b1a5003 call 0x63f0a50
+0x2eeefe8 4889e7 mov rdi, rsp
+0x2eeefeb e8b0f4ffff call 0x2eee4a0
+0x2eeeff3 e8581a5003 call 0x63f0a50
+0x2eeeff8 ff15c2045f03 call qword ptr [rip + 0x35f04c2]
+{'start_va': '0x2ee8820', 'end_va': '0x2ee8bc6', 'size': '934', 'section': '.text', 'fde_va': '0x11bc924', 'cie_va': '0x103d604', 'lsda_va': '0x28f930', 'unwind_index': '43184'} 3625c4a52bad320629b85bdef2e6656cba42e03cb7d79a9eacc6a9008b6bb1a5
+_ZN4core3ptr109drop_in_place$LT$alloc..vec..Vec$LT$http..header..map..Bucket$LT$http..header..value..HeaderValue$GT$$GT$$GT$17h90e627babf772c78E 41574156534989fe488b5f08488b77104889dfe800000000498b064885c07414486bf0684889df31d25b415e415fff25000000005b415e415fc34989c7498b064885c0740f486bf0684889df31d2ff15000000004c89ffe800000000
+raw 69 / 92 [7, 20, 21, 22, 23, 26, 35, 48, 49, 50, 51, 60, 63, 72, 80, 81, 82, 83, 86, 88, 89, 90, 91] fixed 69 / 76 [7, 26, 35, 60, 63, 72, 86]
+rustc +1.95.0 --crate-type=lib --emit=obj -O -C overflow-checks=yes -Cllvm-args=-inline-threshold=450 rows.rs 7511c65bc3fb3f48b76a91dac4168c86225d630a1eb7a15d11438c850798d822 19c2aced34d135cddbab0fd36937d951f30f3a61bf19f6e1fb4f7969713e1405
+_ZN4core3ptr259drop_in_place$LT$alloc..vec..Vec$LT$$LP$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$u5b$u64$u3b$$u20$4$u5d$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$u64$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$$C$$u5b$u64$u3b$$u20$7$u5d$$RP$$GT$$GT$17h9ba5f9436cb40b4eE
+slice size 1251
+rustc +1.95.0 --crate-type=lib --emit=obj -O -C overflow-checks=yes -Cllvm-args=-inline-threshold=450 rows.rs 7511c65bc3fb3f48b76a91dac4168c86225d630a1eb7a15d11438c850798d822 19c2aced34d135cddbab0fd36937d951f30f3a61bf19f6e1fb4f7969713e1405
+_ZN4core3ptr259drop_in_place$LT$alloc..vec..Vec$LT$$LP$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$u5b$u64$u3b$$u20$4$u5d$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$u64$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$$C$$u5b$u64$u3b$$u20$7$u5d$$RP$$GT$$GT$17h9ba5f9436cb40b4eE
+slice size 1251
+object 139359a913f7959ea1a7c6be29eb20006df274bfcd2b1a6590ba7289311d12f2 41574156534989ff488b5f08488b77104889dfe800000000498b074885c07414486bf0584889df31d25b415e415fff25000000005b415e415fc34989c6498b074885c0740f486bf0584889df31d2ff15000000004c89f7e800000000
+raw 76 / 92 [20, 21, 22, 23, 48, 49, 50, 51, 80, 81, 82, 83, 88, 89, 90, 91] fixed 76 / 76 []
+0x2eee4a0 4157 push r15
+0x2eee4a2 4156 push r14
+0x2eee4a4 53 push rbx
+0x2eee4a5 4989ff mov r15, rdi
+0x2eee4a8 488b5f08 mov rbx, qword ptr [rdi + 8]
+0x2eee4ac 488b7710 mov rsi, qword ptr [rdi + 0x10]
+0x2eee4b0 4889df mov rdi, rbx
+0x2eee4b3 e868a3ffff call 0x2ee8820
+0x2eee4b8 498b07 mov rax, qword ptr [r15]
+0x2eee4bb 4885c0 test rax, rax
+0x2eee4be 7414 je 0x2eee4d4
+0x2eee4c0 486bf058 imul rsi, rax, 0x58
+0x2eee4c4 4889df mov rdi, rbx
+0x2eee4c7 31d2 xor edx, edx
+0x2eee4c9 5b pop rbx
+0x2eee4ca 415e pop r14
+0x2eee4cc 415f pop r15
+0x2eee4ce ff25cc0f5f03 jmp qword ptr [rip + 0x35f0fcc]
+0x2eee4d4 5b pop rbx
+0x2eee4d5 415e pop r14
+0x2eee4d7 415f pop r15
+0x2eee4d9 c3 ret -
+0x2eee4da 4989c6 mov r14, rax
+0x2eee4dd 498b07 mov rax, qword ptr [r15]
+0x2eee4e0 4885c0 test rax, rax
+0x2eee4e3 740f je 0x2eee4f4
+0x2eee4e5 486bf058 imul rsi, rax, 0x58
+0x2eee4e9 4889df mov rdi, rbx
+0x2eee4ec 31d2 xor edx, edx
+0x2eee4ee ff15ac0f5f03 call qword ptr [rip + 0x35f0fac]
+0x2eee4f4 4c89f7 mov rdi, r14
+0x2eee4f7 e854255003 call 0x63f0a50
+{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '.text._ZN4core3ptr246drop_in_place$LT$$u5b$$LP$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$u5b$u64$u3b$$u20$4$u5d$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$u64$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$$C$$u5b$u64$u3b$$u20$7$u5d$$RP$$u5d$$GT$17h46be3f796c886e6aE'} 0x2ee8820
+{'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'} 0x63f0a50
+rejected single-bit changes at all 92 positions
+rustc +1.95.0 --crate-type=lib --emit=obj -O -C overflow-checks=yes -Cllvm-args=-inline-threshold=450 rows.rs ec4f9ca029d1af4eebe952ca668ea7e12886f221866cf6eebcf04bb4c86c24af 8d1da470be0c9d438e61009801041188e3cad6c99419ed0166a746b8eb452ff7
+_ZN4core3ptr259drop_in_place$LT$alloc..vec..Vec$LT$$LP$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$u5b$u64$u3b$$u20$4$u5d$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$u64$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$$C$$u5b$u64$u3b$$u20$9$u5d$$RP$$GT$$GT$17h3ecd1813eedcbf86E
+slice size 1251
+raw 74 / 92 [20, 21, 22, 23, 35, 48, 49, 50, 51, 72, 80, 81, 82, 83, 88, 89, 90, 91] fixed 74 / 76 [35, 72]

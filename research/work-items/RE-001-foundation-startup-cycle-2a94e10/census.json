@@ -1,0 +1,169 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 1,
+  "bytes_total": 507,
+  "raw_equal_bytes": 465,
+  "windows": [
+    {
+      "start": 44650000,
+      "end": 44650507,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "symbol": "Startup cycle core::ptr::drop_in_place::<app::cycle::{closure#0}>",
+      "body_sha256": "86f363010d7d9643a6ec69bf2150fe0513f496f09f219de6f7bf2352e167092c",
+      "target_body_sha256": "4b6af2caa4168f524de36de9db2333a9fd7e1e024a8d07a197dc047b2701f597",
+      "relocations": [
+        {
+          "offset": 92,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Wall>>::drop_slow"
+        },
+        {
+          "offset": 254,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::Stream as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 275,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::Exchange as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 292,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Mono>>::drop_slow"
+        },
+        {
+          "offset": 304,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::Timer as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 319,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::Transfer as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 333,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::ExchangeStep as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 354,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::TransferStep as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 392,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 444,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::Timer as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 452,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup"
+        },
+        {
+          "offset": 495,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 503,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        }
+      ],
+      "exception_table": "ff9b41013a5a06b10300fd0105d20300920205c80300a20206b10300af0205cd0300be0205ac0300cc0205a00300e10205940300bb0305c20301c0033b00007f0000000000000000",
+      "destinations": [
+        "0x64dfdc8",
+        "0x2ac6e40",
+        "0x2ac0500",
+        "0x64dfdb8",
+        "0x2abc7e0",
+        "0x2a9d0a0",
+        "0x2a991a0",
+        "0x2aa3f90",
+        "0x64df4a0",
+        "0x2abc7e0",
+        "0x64df4c0",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "bytes": 507,
+      "raw_equal_bytes": 465,
+      "relocation_bytes": 52,
+      "non_relocation_bytes": 455,
+      "equal_non_relocation_bytes": 455,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        92,
+        93,
+        94,
+        95,
+        254,
+        255,
+        256,
+        275,
+        276,
+        277,
+        292,
+        293,
+        294,
+        295,
+        304,
+        305,
+        306,
+        319,
+        320,
+        333,
+        334,
+        354,
+        355,
+        392,
+        393,
+        394,
+        395,
+        444,
+        445,
+        446,
+        452,
+        453,
+        454,
+        455,
+        495,
+        496,
+        497,
+        498,
+        503,
+        504,
+        505,
+        506
+      ],
+      "non_relocation_difference_offsets": [],
+      "cie": 17028612,
+      "fde": 18286684,
+      "lsda": 2450516
+    }
+  ]
+}

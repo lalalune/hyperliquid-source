@@ -64,7 +64,7 @@ impl EpochTracker {
         }
     }
 
-    fn rows(&self) -> Vec<(u64, &StakeRow)> {
+    pub(crate) fn rows(&self) -> Vec<(u64, &StakeRow)> {
         match &self.history.rows {
             HistoryRows::Ring(rows) => rows.iter().map(|(round, row)| (*round, row)).collect(),
             HistoryRows::Tree(rows) => rows.iter().map(|(round, row)| (*round, row)).collect(),

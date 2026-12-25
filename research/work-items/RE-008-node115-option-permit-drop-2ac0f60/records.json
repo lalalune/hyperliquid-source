@@ -1,0 +1,153 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Cembed-bitcode=yes",
+    "--out-dir=out",
+    "-Ccodegen-units=4",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "main.rs": "d37f9abaaef49c7fc041d653ebe6fdeba49e85ea05ed11a26fffbbf9c4cc52cd"
+ },
+ "got": {
+  "0x64e7290": "0x4fb52e0",
+  "0x64e7278": "0x5a8e3c0",
+  "0x64df4c0": "0x1680cab"
+ },
+ "direct_callers": [
+  "0x2aa5d0e",
+  "0x2aa5e20",
+  "0x2aa5e84",
+  "0x2aa7a6e",
+  "0x2aa7b80",
+  "0x2aa7be4",
+  "0x2acfb35",
+  "0x2acffc8",
+  "0x2ad0d77",
+  "0x2ad3b5a",
+  "0x2ad3ff0",
+  "0x2ad4d7e"
+ ],
+ "control": {
+  "edit": [
+   "main.rs",
+   "pub struct Permit { pub sem: ArcRaw }",
+   "pub struct Permit { pub n: u64, pub sem: ArcRaw }"
+  ],
+  "mutated_size": 80,
+  "target_size": 80
+ },
+ "records": [
+  {
+   "start": 44830560,
+   "end": 44830640,
+   "role": "drop_in_place of Option<Permit> (Permit holds an Arc at +0; None = null): Permit::drop through the GOT, then the Arc release; the landing pad releases the Arc and resumes",
+   "symbol": "_ZN4core3ptr61drop_in_place$LT$core..option..Option$LT$main..Permit$GT$$GT$",
+   "source_body_sha256": "cb41bafef3d9bcdebf85cdf42087d61d50a3c745372b23482f6cbafa642d040b",
+   "target_body_sha256": "44b9bd761d3feccc2e2d3e6c8f6ac0371facb925b8afcb3eb838c973fe3bc8c2",
+   "prediction_sha256": "44b9bd761d3feccc2e2d3e6c8f6ac0371facb925b8afcb3eb838c973fe3bc8c2",
+   "comparison": {
+    "bytes": 80,
+    "raw_equal_bytes": 60,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 60,
+    "equal_non_relocation_bytes": 60,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     18,
+     19,
+     20,
+     21,
+     38,
+     39,
+     40,
+     41,
+     62,
+     63,
+     64,
+     65,
+     70,
+     71,
+     72,
+     73,
+     76,
+     77,
+     78,
+     79
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 18,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 38,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 62,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 70,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 76,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "permit_release",
+     "destination": 105804432
+    },
+    {
+     "role": "arc_drop_slow",
+     "destination": 105804408
+    },
+    {
+     "role": "arc_drop_slow",
+     "destination": 105804408
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  }
+ ]
+}

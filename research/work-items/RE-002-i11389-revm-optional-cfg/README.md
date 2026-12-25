@@ -28,27 +28,35 @@ their call and data targets differ, which the masked fields allow.
 
 The harness is the one of [RE-002-i11389-revm-lazy-opcodes](../RE-002-i11389-revm-lazy-opcodes/) with two changes:
 
-1. **revm features** `optional_balance_check`, `optional_block_gas_limit`, `optional_eip3541`, `optional_eip3607`,
-   `optional_eip7623`, `optional_no_base_fee`, `optional_priority_fee_check`, `optional_fee_charge`. They add
-   bool fields to `CfgEnv`. In the node, TSTORE passes the journal at context +0x270 while the gas parameters stay at
-   +0x250 (they matched at +0x250 in the earlier packet). The lazy context without the features puts the journal at
-   +0x268. The layout probe `harness/lib_revm/examples/layout.rs` (`offset_of!` over the lazy `Context`; an
-   example, so `build.sh` does not compile it) prints cfg 0x200, gas parameters 0x250 and journal 0x270 with the
-   features on, and journal 0x268 without them (`offline.log`).
+1. **revm features `optional_block_gas_limit`, `optional_eip3607`, `optional_no_base_fee`.** Each adds a bool
+   to `CfgEnv` (0x68 -> 0x70 bytes). In the node, TSTORE passes the journal at context +0x270 while the gas
+   parameters stay at +0x250 (they matched at +0x250 in the earlier packet). The layout probe
+   `harness/lib_revm/examples/layout.rs` (`offset_of!` over the lazy `Context`; an example, so `build.sh` does not
+   compile it) prints cfg 0x200, gas parameters 0x250 and journal 0x270 with these features, and journal 0x268
+   without them (`offline.log`).
+
+   Which three of the eight `optional_*` features: `cfgflags.py` prints the node instructions that read the
+   CfgEnv bytes, and `examples/cfgfields.rs` prints where this build puts them.
+   *Observed:* +0x262 is tested before a comparison of two u64 fields that ends in error code 2; +0x263 == 0 branches
+   to a block that tests an Option pointer and two fields behind it (0x546521a); +0x264 is OR-ed with a u128 >= u64 comparison before error code 1;
+   CREATE compares +0x265 with 1 and +0x268 with 0xe. The probe puts disable_block_gas_limit, disable_eip3607,
+   disable_base_fee, enable_amsterdam_eip8037 and spec at exactly those offsets.
+   *Inferred:* the three guards are revm-handler's block gas limit check (tx gas limit against block gas limit),
+   the EIP-3607 caller-code rejection and the base-fee check (gas price against basefee). Bools keep their
+   declaration order in this layout, so `optional_balance_check` (declared first) and `optional_eip3541`
+   (declared between block gas limit and EIP-3607) are off.
+   The first version of this packet (commit a2292f2129) enabled all eight; regenerating with these three gives a
+   byte-identical `bodies.bin` (only the symbol hashes in `records.json` change).
 2. **bytes 1.11.1** (the release that `RE-002-node115-data-objects/versions.tsv` fits) instead of 1.12.2. The LOG
-   handlers inline `Bytes::from(Vec<u8>)`; with 1.12.2 the promotable-vtable choice is a branch (LOG0 724 bytes),
-   with 1.11.1 it is a `cmov` pair as in the node (725 bytes).
+   handlers inline `Bytes::from(Vec<u8>)`; with bytes 1.12.2 (control build in `offline.log`) LOG0 is 724 bytes and
+   chooses the promotable vtable with a branch; with 1.11.1 it is 725 bytes with a `cmov` pair, as in the node.
 
 ## Unknowns
 
-- Which subset of the eight optional features the node enables. These bodies only show that `CfgEnv` is 8 bytes
-  larger than without any of them; other handler code (transaction validation) would tell the subsets apart.
-- The CALLDATACOPY, CODECOPY and RETURNDATACOPY bodies of this build no longer match the node, while the earlier
-  packet's build (no features, bytes 1.12.2) matches them. The cause is not established. Those windows stay with
-  the earlier packet.
 - The 0x433xxxx TSTORE (0x4331640, 150 bytes, different register allocation), TLOAD, SLOAD, SSTORE, EXTCODECOPY,
   SELFDESTRUCT, BLOCKHASH and CREATE/CREATE2 handlers remain open. CREATE (0x4f07ae0, 1,442 bytes) has a
-  same-length body in this build that is not relocation-qualified (1,330 raw-equal bytes).
+  same-length body in this build that is not relocation-qualified (1,332 raw-equal bytes): two short blocks
+  near +0x479 are swapped and a spec test is `cmp 0xa; jb` where the node has `cmp 9; jbe`.
 
 ## Reproduce
 
@@ -58,6 +66,7 @@ Rust 1.95.0, Python 3.11+, the offline crate cache (crates as locked in `harness
 p=research/work-items/RE-002-i11389-revm-optional-cfg
 (cd $p && sha256sum -c MANIFEST.sha256)
 python3 -B $p/census.py
+python3 -B $p/cfgflags.py
 sh $p/build.sh "$TMPDIR/b1"
 python3 -B $p/census.py --rebuild "$TMPDIR/b1/x86_64-unknown-linux-gnu/release/deps"
 python3 tools/run_tests.py --only tests/test_dep_revm_optional_cfg_115.py

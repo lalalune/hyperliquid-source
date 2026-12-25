@@ -1,0 +1,59 @@
+$ git rev-parse HEAD
+b796ac147b2f6bf74a207912dc972869861e0ea7
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustfmt +1.95.0 --edition 2021 --check "$p/snapshot.rs" "$p/fixtures.rs"
+$ bash -n "$p/build.sh"
+$ python3 -B -u "$p/verify.py" --audit
+RE-012-node115-i3921-step2-b #3921 3483a634ba9cdf32ecf21f2831f5073bf8270604 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+bash build.sh <root>
+  ThinLTO object ab2e4627e55435ea828094884295791f290ce5b486fc78b260fa68a9909684e5 202416
+bash build.sh <root>
+  ThinLTO object ab2e4627e55435ea828094884295791f290ce5b486fc78b260fa68a9909684e5 202416
+two identical selected objects, Rust libraries and archives a9075dec10305ab3f763505b74091616fd8827c3bc2a75c8bd8f70be5f3b3186
+0x29799d0 snapshot inner poll raw 146/169 RELA 6 compatible 1/249 placed 169/169
+0x297ca50 snapshot constructor raw 166/185 RELA 5 compatible 1/95 placed 185/185
+0x297dfe0 snapshot outer poll raw 399/456 RELA 15 compatible 1/66 placed 456/456
+0x29e1c90 boxed future drop raw 118/130 RELA 3 compatible 87/585 placed 130/130
+0x29ec020 snapshot argument drop raw 61/69 RELA 2 compatible 1/121 placed 69/69
+0x29ee240 snapshot inner drop raw 67/75 RELA 2 compatible 1/126 placed 75/75
+0x29efee0 snapshot outer drop raw 199/219 RELA 5 compatible 1/147 placed 219/219
+rejected shifted bindings 38
+five existing rows 935 -> 988 placed bytes, no new code extent
+0x6442700 .data.rel.ro 32/32 dynamic 2
+0x645d8 .rela.dyn 48/48 dynamic 0
+0x6443030 .data.rel.ro 32/32 dynamic 2
+0x65388 .rela.dyn 48/48 dynamic 0
+0x6001dc .rodata 16/16 dynamic 0
+rustc +1.95.0 --edition=2021 -Ccodegen-units=1 -O (fixture library and driver)
+36/36 Rust release traces matched
+bash build.sh <root> --cfg plain
+  ThinLTO object dea592b63eb5a5619ae367c48f052ab8aac51dd64004c246f7fc0693e4e6f18b 202400
+rejected () reply 448 vs 456
+rejected changed flag value non-relocation differences
+rejected short poll full extent
+rejected changed LSDA and swapped poll
+rejected 176 data byte mutations
+records.json bac339a96ae3a5a4126233c247b0581e38da63669d1628b63066c4da7331d5ed
+candidates.json fb939405df5e6cb84265550583a5aa90915a8f1d5eeb3c26c7c288c8baf870ad
+placed.bin 1042fb4cd77f20a8d92a6aa805e30861a3d0e0aa9896f191281e402c16ee6806
+live node115-fp-w8-info-api-29799d0 previous
+live node115-fp-w8-info-api-297dfe0 previous
+live node115-info-api-i3921-drop-29ec020 previous
+live node115-info-api-i3921-drop-29ee240 previous
+live node115-info-api-i3921-drop-29efee0 previous
+live data 0x6442700 overlaps []
+live data 0x645d8 overlaps []
+live data 0x6443030 overlaps []
+live data 0x65388 overlaps []
+live data 0x6001dc overlaps []
+repository comparison accepted five code and five data candidates
+PASS

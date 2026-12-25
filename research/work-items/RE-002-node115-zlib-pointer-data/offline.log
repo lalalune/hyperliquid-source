@@ -1,0 +1,25 @@
+$ cargo +1.95.0 build --offline --locked --release -p libz-sys  (RE-002-node115-native-libs-wave2-census/rocksdb0210 with RE-002-node115-rocksdb-snappy-source-link/rocksdb-zlib131.lock as Cargo.lock)
+$ sha256sum libz.a
+f0e5c97539d8776688bdd5a76ce94343d039145320c9c27cff0299cd3befbf8a libz.a
+
+$ python3 research/work-items/RE-002-node115-zlib-pointer-data/verify.py LIBZ_A
+probe .data.rel.ro 0x6310e80, 336 B, 5 input sections, 25 R_X86_64_64 fields
+placement in #115: 0x64da160..0x64da2b0 (only candidate on a 32-byte grid of .data.rel.ro)
+  0x64da160 160 B b9b191b8e1a44c35-deflate.o .data.rel.ro.local.configuration_table     10 fields
+  0x64da200  32 B b9b191b8e1a44c35-trees.o .data.rel.ro.local.static_bl_desc          1 fields
+  0x64da220  32 B b9b191b8e1a44c35-trees.o .data.rel.ro.local.static_d_desc           2 fields
+  0x64da240  32 B b9b191b8e1a44c35-trees.o .data.rel.ro.local.static_l_desc           2 fields
+  0x64da260  80 B b9b191b8e1a44c35-zutil.o .data.rel.ro.local.z_errmsg                10 fields
+fields to text windows 10, to .rodata 15 (of which empty-string slots observed in #115: 2)
+5d6294fb91f4222a893dd424ff65260440c3cdbe150d832cbc0b6e55340a0733 research/work-items/RE-002-node115-zlib-pointer-data/compiled.bin
+b456e11d174a15b8d5dfc8d51ee39a9104ecd0cc16c2ea4a16ba26c96d982cad research/work-items/RE-002-node115-zlib-pointer-data/records.json
+e2f7af21fb5eec6ad014dc524408d7e51641f0e0c769b9bee292f53a5f177a64 research/data-windows/dep-native-libraries-zlib-pointer-data.json
+OK
+
+$ python3 research/work-items/RE-002-node115-zlib-pointer-data/verify.py
+offline {'address': '0x64da160', 'bytes': 336, 'inputs': 5, 'relocations': 25}
+
+$ overlaps.py
+200542 windows 0 overlaps
+$ python3 ~/bin/regcheck.py
+regcheck: 1 windows checked, 0 problems

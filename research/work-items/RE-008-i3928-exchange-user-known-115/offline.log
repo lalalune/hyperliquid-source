@@ -1,0 +1,35 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-008-i3928-exchange-user-known-115/verify.py --build $T
+   Compiling exchange_user_maps v0.0.0 (research/work-items/RE-008-i3928-exchange-user-known-115/harness)
+    Finished `release` profile [optimized] target(s) in 3.02s
+$ CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-008-i3928-exchange-user-known-115/harness/Cargo.toml
+$ python3 research/work-items/RE-008-i3928-exchange-user-known-115/verify.py --write $T
+0x2c6eb00 0x2c6eca7 423 raw-equal 407 relocation-qualified True call fields 4 -> ['0x4717440', '0x3ee6740', '0x4717440', '0x3ee69c0']
+0x55ff610 0x55ff7b7 423 raw-equal 407 relocation-qualified True call fields 4 -> ['0x4717440', '0x3ee6740', '0x4717440', '0x3ee69c0']
+$ python3 research/work-items/RE-008-i3928-exchange-user-known-115/verify.py --check $T
+hasher 0x4717440: one DefaultHasher::write call (0x45927a0) at +0x74 with edx=0x14, no length prefix
+0x2c6eb00 ok: raw-equal 407 of 423 ; all 407 unmasked one-bit flips rejected
+0x55ff610 ok: raw-equal 407 of 423 ; all 407 unmasked one-bit flips rejected
+fresh build reproduces 2 bodies
+$ python3 research/work-items/RE-008-i3928-exchange-user-known-115/verify.py --variants $V
+variant 'codegen-units 16' user_known sizes [456, 456] matching windows 0
+variant 'borrowed key, no per-map copy' user_known sizes [383, 383] matching windows 0
+
+== 2026-12-22: third window 0x55ff7c0 added (same compiled body) ==
+$ python3 research/work-items/RE-008-i3928-exchange-user-known-115/verify.py --write $T
+0x2c6eb00 0x2c6eca7 423 raw-equal 407 relocation-qualified True call fields 4 -> ['0x4717440', '0x3ee6740', '0x4717440', '0x3ee69c0']
+0x55ff610 0x55ff7b7 423 raw-equal 407 relocation-qualified True call fields 4 -> ['0x4717440', '0x3ee6740', '0x4717440', '0x3ee69c0']
+0x55ff7c0 0x55ff967 423 raw-equal 407 relocation-qualified True call fields 4 -> ['0x4717440', '0x3ee6740', '0x4717440', '0x3ee69c0']
+$ python3 research/work-items/RE-008-i3928-exchange-user-known-115/verify.py --check $T
+hasher 0x4717440: one DefaultHasher::write call (0x45927a0) at +0x74 with edx=0x14, no length prefix
+0x2c6eb00 ok: raw-equal 407 of 423 ; all 407 unmasked one-bit flips rejected
+0x55ff610 ok: raw-equal 407 of 423 ; all 407 unmasked one-bit flips rejected
+0x55ff7c0 ok: raw-equal 407 of 423 ; all 407 unmasked one-bit flips rejected
+fresh build reproduces 3 bodies
+$ python3 research/work-items/RE-008-i3928-exchange-user-known-115/verify.py --register
+registered 3 windows in research/byte-windows/fp-exchange.json

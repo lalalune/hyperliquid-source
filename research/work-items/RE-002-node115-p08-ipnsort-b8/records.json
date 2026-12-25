@@ -1,0 +1,110 @@
+{
+ "work_item": "RE-002-node115-p08-ipnsort-b8",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0",
+ "totals": {
+  "functions": 1,
+  "windows": 1,
+  "bytes": 853,
+  "relocation_fields": 4
+ },
+ "kinds": {
+  "ipnsort": {
+   "windows": 1,
+   "bytes": 853
+  }
+ },
+ "functions": [
+  {
+   "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort8unstable7ipnsortNt10ipnsort_b85RowB8NCINvMB6_SBT_16sort_unstable_byNCNvBV_10hash_b8_un0E0EBV_",
+   "kind": "ipnsort",
+   "length": 853,
+   "source_offset": 0,
+   "exception_table": "",
+   "relocations": [
+    {
+     "offset": 47,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp"
+    },
+    {
+     "offset": 79,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp"
+    },
+    {
+     "offset": 184,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort8unstable9quicksort9quicksortNt10ipnsort_b85RowB8NCINvMB8_SB17_16sort_unstable_byNCNvB19_10hash_b8_un0E0EB19_"
+    },
+    {
+     "offset": 191,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp"
+    }
+   ]
+  }
+ ],
+ "records": [
+  {
+   "start": 96275072,
+   "end": 96275925,
+   "function": 0,
+   "source_offset": 0,
+   "target_body_sha256": "72e1a452b7fa3b4c648388aebd56178b91d2de3fcdff620d1a7333ff047f6291",
+   "source_body_sha256": "ae1aebced7de50c776de2acbfa9848cd0382d8d5ea284ead80c36912a93c8990",
+   "relocations": [
+    {
+     "offset": 47,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 79,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 184,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 191,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 47,
+     "slot": "0x64dfb50",
+     "imported": "memcmp"
+    },
+    {
+     "offset": 79,
+     "slot": "0x64dfb50",
+     "imported": "memcmp"
+    },
+    {
+     "offset": 184,
+     "destination": "0x5bd1040"
+    },
+    {
+     "offset": 191,
+     "slot": "0x64dfb50",
+     "imported": "memcmp"
+    }
+   ]
+  }
+ ]
+}

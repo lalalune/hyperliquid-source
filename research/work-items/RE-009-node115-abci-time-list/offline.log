@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 -O -Coverflow-checks=true -Clto=thin -Cllvm-args=-threads=2 --crate-name=fixed -Clinker=true -Ccodegen-units=16 -Csymbol-mangling-version=v0 -Csave-temps -Cllvm-args=-inline-threshold=225
+test opt 0 PASS
+test opt 3 PASS
+0x262f520 579 raw 515 outside 515 fields 16 placed 579 peers 96 hits 1 unwind ['personality']
+capacity 16384 579 db78b970797151dd9f1aa7b66ad66422d348dd2a8e1cafb6287c4de5df8ad3db
+515 byte mutations and 16 redirected fields rejected
+0x262f56b 0x64df480 0x6355830
+0x262f57d 0x64df488 0x160bee0
+0x262f5a6 0x457ae0 direct/data
+0x262f5b5 0x457af0 direct/data
+0x262f61e 0x141ad30 direct/data
+0x262f633 0x64df508 memcpy
+0x262f651 0x64df5a0 0x141b1e0
+0x262f66d 0x64df480 0x6355830
+0x262f6c6 0x3d66de0 direct/data
+0x262f6ce 0x41c70d0 direct/data
+0x262f6f0 0x3d6b420 direct/data
+0x262f710 0x64df490 0x141e251
+0x262f720 0x64df498 0x141e264
+0x262f743 0x63f0a50 direct/data
+0x262f755 0x64df4a0 0x635de30
+0x262f75e 0x63f0a50 direct/data
+PASS two builds, controls, IV, bindings, census and full placement

@@ -348,16 +348,26 @@ pub(crate) fn info2_json(
     Ok(format!("[{}]", out.join(",")))
 }
 
+/// Whether the first DEX is used, from the cross balance and the
+/// `(size, isolated_balance)` of each stored position. A position row with
+/// size 0 but a nonzero isolated balance is still a stored position (the
+/// store keeps every non-default row, and the vault-equity reader treats
+/// `size != 0 || isolated_balance != 0` as a position), so it counts
+/// toward the nonzero-position count `info2_json` documents.
+fn dex_used(cash: i64, positions: impl Iterator<Item = (i64, i64)>) -> bool {
+    cash != 0 || positions.into_iter().any(|(size, isolated)| size != 0 || isolated != 0)
+}
+
 /// `info2_json` on the stored state. Only the first DEX (no name) exists here; it is kept
-/// when the cross balance or a position size is nonzero. Mode 0 of `0x296a390` would take
+/// when the cross balance or a position is nonzero. Mode 0 of `0x296a390` would take
 /// the portfolio-margin path for class 3 and up, which no account here has. Accounts
 /// have class 0, and the engine has no state for exchange +0x7b9, taken as clear, so
 /// the abstraction is 0 and omitted.
 pub(crate) fn info2_reply(ledgers: &Ledgers, owner: &Address, time_ms: u64) -> Result<String, String> {
     info2_json(ledgers.sub_accounts.rows(owner), owner, |account| {
         let cash = ledgers.perps.balances.get(account).copied().unwrap_or(0);
-        let mut held = ledgers.perps.trading.iter().flat_map(|trading| trading.positions_of(account));
-        let dexes = if cash != 0 || held.any(|(_, held)| held.size != 0) {
+        let held = ledgers.perps.trading.iter().flat_map(|trading| trading.positions_of(account));
+        let dexes = if dex_used(cash, held.map(|(_, held)| (held.size, held.isolated_balance))) {
             vec![(String::new(), crate::clearinghouse_state::json(&ledgers.perps, account, "", time_ms)?)]
         } else {
             Vec::new()
@@ -505,5 +515,15 @@ mod tests {
         empty.0.insert([1; 20], vec![]);
         assert!(decode(&empty).is_err());
         assert_eq!(SubAccounts::default().encode(), [0]);
+    }
+
+    #[test]
+    fn an_isolated_balance_without_size_still_uses_the_dex() {
+        // $50 of isolated balance, no cross cash and no open size.
+        assert!(dex_used(0, [(0, 50_000_000)].into_iter()));
+        assert!(dex_used(0, [(3, 0)].into_iter()));
+        assert!(dex_used(1, [].into_iter()));
+        assert!(!dex_used(0, [(0, 0)].into_iter()));
+        assert!(!dex_used(0, [].into_iter()));
     }
 }

@@ -200,9 +200,14 @@ def records(t, windows, get):
     return recs, blob
 
 
+def _no_llvm_suffix(rel):
+    """ThinLTO gives promoted local symbols a random .llvm.<n> suffix per build; the bodies do not change."""
+    return [dict(x, symbol=re.sub(r"\.llvm\.\d+$", ".llvm", x["symbol"])) if "symbol" in x else x for x in rel]
+
+
 def stable(rec):
     """Registry ids at destinations change as other work lands; they are informational."""
-    return dict(rec, records=[dict(r, destinations=[{k: v for k, v in d.items() if k != "registered"}
+    return dict(rec, records=[dict(r, relocations=_no_llvm_suffix(r.get("relocations", [])), destinations=[{k: v for k, v in d.items() if k != "registered"}
                                                     for d in r["destinations"]]) for r in rec["records"]])
 
 

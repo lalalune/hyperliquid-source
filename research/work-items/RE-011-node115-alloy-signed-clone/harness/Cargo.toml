@@ -1,0 +1,19 @@
+[package]
+name = "alloy_signed_clone"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+alloy-consensus = "=1.7.3"
+alloy-primitives = "=1.5.2"
+alloy-eip2930 = "=0.2.3"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

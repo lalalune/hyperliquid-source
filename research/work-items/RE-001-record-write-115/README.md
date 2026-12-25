@@ -21,12 +21,11 @@ pins, end to end:
 - the key build 0x5eab0c0: varint(len(key)+8) + key + [second
   slice] + trailer ((tag<<8)|0x16, 8 LE bytes); inline buffer iff
   len(key)+len(second)+13 <= 0xc8 (200), else operator new. The
-  -0x150 slice is the built key minus its 8-byte trailer (varint
-  prefix + user key); it is the slice the bucket projection, the
-  product-2 check, the arm-1 fold's fourth hash and the resolve's
-  second slice all read. It is an out-parameter of the product-1
-  slot-0x30 call, overwritten with {data, total-8} before any
-  read.
+  -0x150 slice is the user key inside the built key (no varint
+  prefix, no trailer) when the product-2 check and the bucket
+  projection read it. Arm 1 overwrites it with {value pointer,
+  reported_len} before the fold's fourth hash and the resolve's
+  second slice read it (see the correction below).
 - the product-1 lookup on owner+0xa50: slot 0x98 vs GOT
   0x64ed778 (0x5f04d80, #3286's forwarder); canonical calls slot
   0x90 instead. Then slot 0x30, slot 0x10 (must be true, else
@@ -53,9 +52,9 @@ pins, end to end:
     if non-null. If r9 non-null: fold = *(r9) ^
     H(tag, 0x77a00858ddd37f21) ^ H(trailer>>8,
     0x77a00858ddd37f21) ^ H(options, 0xd28aad72f49bd50b) ^
-    H(-0x150 slice, 0xd28aad72f49bd50b); resolve 0x5f09e90
+    H(value[:reported_len], 0xd28aad72f49bd50b); resolve 0x5f09e90
     with value_ptr=&fold (direct path), first_slice=orig-rcx,
-    second_slice=-0x150, byte_in=1, qword_in=trailer>>8,
+    second_slice=value[:reported_len], byte_in=1, qword_in=trailer>>8,
     out_slot=value_ptr+reported_len, stored truncated to
     owner+0x6c width; then validate 0x5f09b10 over the found
     record [0, value_end) with capacity *(*(owner+0x10)+0x28)
@@ -209,3 +208,41 @@ directly; no pytest on this VM). The 64-bit hash callee
 
     python3 research/work-items/RE-001-record-write-115/verify.py
     python3 tests/test_record_write_115.py
+
+## Correction: what the -0x150 slice holds
+
+- `key_build.txt`: `5eab10d: call 61bd410` returns the pointer past
+  the length varint and `5eab118: mov %rax,0x8(%rbp)` stores it, so
+  main's `-0x118` is the user-key start. `5f0fa65`/`5f0fa7d`/`5f0fa88`
+  (product-2 check) and `5f0fbbb`/`5f0fbd1`/`5f0fbd8` (bucket
+  projection) build {`-0x118`, end - 8}: the bare user key, not
+  varint prefix + user key.
+- `main.txt`, arm 1: `5f0fcf6: mov -0x1e8(%rbp),%rsi` /
+  `5f0fd16: mov %rsi,-0x150(%rbp)` and `5f0fcf0: mov -0x17c(%rbp),%eax`
+  / `5f0fd08: mov %rax,-0x148(%rbp)` rewrite the slice to {value
+  pointer, reported length}. The fourth fold hash (`5f0fda5`..`5f0fdc0`)
+  and both resolve calls (`rcx = r14 = &-0x150`, `5f0fdcf` and
+  `5f10093`) therefore hash the stored value. After the varint-shrink
+  memcpy the pointer is the moved value (`5f10063`).
+- `record_write()` used varint prefix + user key in all of these
+  places. The `-0x150` descriptions in `records.json` carry the same
+  error and are superseded by this section.
+
+## RE-001 follow-up under #17906, #115 storage
+
+The original census recorded 118 checks. On 917356dfdf5a the current
+epilogue suite succeeded but the packet replay failed because it still
+expected the displaced branch tests. Preserve that original count in
+`records.json`. Replay both suites and check their final counts separately.
+
+- Restore the 137 branch checks from c32d6f8aadf5ed1614fdd808de18bca845c47df1
+  in `tests/test_record_write_branches_115.py`, with the two arm-1 cases
+  corrected to use the stored value. The direct fixture consumes `abc`.
+  The moved fixture consumes three zero bytes after the varint narrows.
+- Keep the 35 epilogue and slice checks in `tests/test_record_write_115.py`.
+  They include a nonzero moved payload. Emit the total only at the end.
+- Check the key pointer store at 0x5eab118, length and pointer stores at
+  0x5f0fd08 and 0x5f0fd16 and resolve argument at 0x5f0fdcf against both
+  the exported disassembly and the pinned file. Replay with
+  `python3 -B research/work-items/RE-001-record-write-115/verify.py`.
+  The tests still inject the callee and do not establish its implementation.

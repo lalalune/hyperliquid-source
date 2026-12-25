@@ -293,7 +293,7 @@ fn eth_call_env_opcodes_precompiles_deploy_and_whype_state() {
         "whype_reply={whype_reply}"
     );
 
-    // 2. Environment opcodes: CHAINID=998 (Testnet), NUMBER=1, CALLVALUE=777, CALLER=alice.
+    // 2. Environment opcodes: CHAINID=998 (Testnet), NUMBER=2 (next block), CALLVALUE=777, CALLER=alice.
     let env_reply = post_rpc(
         addr,
         &format!(
@@ -304,7 +304,7 @@ fn eth_call_env_opcodes_precompiles_deploy_and_whype_state() {
     );
     let mut expected_env = Vec::with_capacity(128);
     expected_env.extend_from_slice(&U256::from_u64(998).to_be_bytes());
-    expected_env.extend_from_slice(&U256::from_u64(1).to_be_bytes());
+    expected_env.extend_from_slice(&U256::from_u64(2).to_be_bytes());
     expected_env.extend_from_slice(&U256::from_u64(0x309).to_be_bytes());
     expected_env.extend_from_slice(&[0u8; 12]);
     expected_env.extend_from_slice(&alice);
@@ -358,7 +358,7 @@ fn eth_call_env_opcodes_precompiles_deploy_and_whype_state() {
         addr,
         r#"{"jsonrpc":"2.0","id":7,"method":"eth_call","params":[{"to":"0x000000000000000000000000000000000000000a","data":"0x"}]}"#,
     );
-    assert_eq!(unimpl_reply["error"]["code"], -32000, "unimpl_reply={unimpl_reply}");
+    assert_eq!(unimpl_reply["error"]["code"], -32003, "unimpl_reply={unimpl_reply}");
 
     assert_eq!(shared.read().unwrap().abci_state_root(), root_before);
     server.stop();
@@ -459,7 +459,7 @@ fn eth_call_reports_reverts_halts_and_enforces_30m_gas_cap() {
     assert_eq!(r3["error"]["message"], "execution reverted", "r3={r3}");
     assert_eq!(r3["error"]["data"], "0xdeadbeef", "r3={r3}");
 
-    // INVALID opcode -> -32000 halt.
+    // INVALID opcode: code and text of RE-012-i11361-simulation-errors.
     let r4 = post_rpc(
         addr,
         &format!(
@@ -467,7 +467,8 @@ fn eth_call_reports_reverts_halts_and_enforces_30m_gas_cap() {
             format_hex_20(&c_invalid),
         ),
     );
-    assert_eq!(r4["error"]["code"], -32000, "r4={r4}");
+    assert_eq!(r4["error"]["code"], -32003, "r4={r4}");
+    assert_eq!(r4["error"]["message"], "EVM error: InvalidFEOpcode", "r4={r4}");
 
     // #115 gas cap: omitted, null, and >30M all normalize to 30,000,000 (`0x2a09b53`).
     let gas_from_result = |reply: &Value| -> u64 {
@@ -532,7 +533,7 @@ fn eth_call_reports_reverts_halts_and_enforces_30m_gas_cap() {
     ));
     assert_eq!(g_allowance, 40_000 - 21_000 - 2);
 
-    // Value exceeding caller balance fails with -32000 insufficient funds.
+    // Value exceeding caller balance fails with -32003 insufficient funds.
     let r_insuff = post_rpc(
         addr,
         &format!(
@@ -541,13 +542,17 @@ fn eth_call_reports_reverts_halts_and_enforces_30m_gas_cap() {
             format_hex_20(&c_gas),
         ),
     );
-    assert_eq!(r_insuff["error"]["code"], -32000, "r_insuff={r_insuff}");
+    assert_eq!(r_insuff["error"]["code"], -32003, "r_insuff={r_insuff}");
+    assert_eq!(
+        r_insuff["error"]["message"],
+        "insufficient funds for gas * price + value: have 50000000 want 100000000"
+    );
 
     server.stop();
 }
 
 #[test]
-fn eth_estimate_gas_finds_exact_minimum_and_rejects_failures() {
+fn eth_estimate_gas_searches_as_115_does_and_rejects_failures() {
     let dir = TempDir::new("estimate");
     let mut eng = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
 
@@ -620,6 +625,17 @@ fn eth_estimate_gas_finds_exact_minimum_and_rejects_failures() {
         code_revert,
     );
 
+    // Reverts unless more than 60,000 gas is left.
+    let c_guard = [0x56u8; 20];
+    let code_guard = vec![
+        0x62, 0x00, 0xea, 0x60, 0x5a, 0x11, // GAS > 60000
+        0x60, 0x0e, 0x57, // JUMPI ok
+        0x60, 0x00, 0x60, 0x00, 0xfd, // REVERT
+        0x5b, 0x00, // ok: STOP
+    ];
+    eng.evm_state_mut()
+        .set_contract(c_guard, hl_node::evm::keccak256(&code_guard), code_guard);
+
     let c_loop = [0x55u8; 20];
     let code_loop = vec![0x5b, 0x60, 0x00, 0x56]; // JUMPDEST; PUSH1 0; JUMP
     eng.evm_state_mut()
@@ -636,25 +652,28 @@ fn eth_estimate_gas_finds_exact_minimum_and_rejects_failures() {
     );
     assert_eq!(est_eoa["result"], "0x5208", "est_eoa={est_eoa}");
 
-    // Empty contract creation (`to: null`, empty data): exact 53_000 (0xcf08).
+    // Empty contract creation (`to: null`, empty data) needs 53_000. Like #115, the search stops
+    // within 1.5%; both literals are results of RE-012-i11361-estimate-gas-search.
     let est_create = post_rpc(
         addr,
         r#"{"jsonrpc":"2.0","id":2,"method":"eth_estimateGas","params":[{"data":"0x"}]}"#,
     );
-    assert_eq!(est_create["result"], "0xcf08", "est_create={est_create}");
+    assert_eq!(est_create["result"], format!("0x{:x}", 53_793), "est_create={est_create}");
 
-    // Nonzero calldata to EOA: EIP-7623 mode-13 floor = 21_000 + 10 * (4 * 64) = 23_560.
+    // Nonzero calldata to EOA: 21_000 + 16 * 64 = 22_024, and the search stops within 1.5% of it. Cancun has no
+    // calldata floor (EIP-7623); with it the price would be 23_560.
     let nonzero64 = hex_bytes(&[0xffu8; 64]);
-    let est_floor = post_rpc(
+    let est_data = post_rpc(
         addr,
         &format!(
             r#"{{"jsonrpc":"2.0","id":3,"method":"eth_estimateGas","params":[{{"to":"0x0000000000000000000000000000000000000099","data":"{nonzero64}"}}]}}"#
         ),
     );
-    assert_eq!(parse_u64_hex(est_floor["result"].as_str().unwrap()), 21_000 + 10 * 4 * 64);
+    assert_eq!(parse_u64_hex(est_data["result"].as_str().unwrap()), 22_358);
 
-    // Exactness check helper: eth_call(gas = est) MUST succeed, eth_call(gas = est - 1) MUST fail!
-    let assert_exact_estimate = |id: u64, tx_obj: &str| -> u64 {
+    // The estimate works, and what lies 1.5% below it does not: #115 stops there, or earlier when
+    // the interval has one element.
+    let assert_estimate = |id: u64, tx_obj: &str| -> u64 {
         let est_resp = post_rpc(
             addr,
             &format!(
@@ -678,34 +697,33 @@ fn eth_estimate_gas_finds_exact_minimum_and_rejects_failures() {
                 with_gas(est)
             ),
         );
-        assert!(ok_call.get("result").is_some(), "eth_call at exact est={est} failed: {ok_call}");
+        assert!(ok_call.get("result").is_some(), "eth_call at est={est} failed: {ok_call}");
 
         let fail_call = post_rpc(
             addr,
             &format!(
                 r#"{{"jsonrpc":"2.0","id":{},"method":"eth_call","params":[{}]}}"#,
                 id + 200,
-                with_gas(est - 1)
+                with_gas(est - est * 15 / 1_000 - 1)
             ),
         );
         assert!(
             fail_call.get("error").is_some(),
-            "eth_call at est-1={} unexpectedly succeeded: {fail_call}",
-            est - 1
+            "eth_call 1.5% below est={est} unexpectedly succeeded: {fail_call}",
         );
         est
     };
 
     // SSTORE clearing slot 0 -> 0 (EIP-2200 2300 stipend + EIP-3529 refund).
     let zero_word = hex_bytes(&[0u8; 32]);
-    let est_clear = assert_exact_estimate(
+    let est_clear = assert_estimate(
         10,
         &format!(r#"{{"to":"{}","data":"{zero_word}"}}"#, format_hex_20(&c_sstore)),
     );
     assert!(est_clear > 21_000, "SSTORE clear must exceed base gas: {est_clear}");
 
     // Same SSTORE clear with EIP-2930 accessList pre-warming slot 0.
-    let est_warm = assert_exact_estimate(
+    let est_warm = assert_estimate(
         11,
         &format!(
             r#"{{"to":"{}","data":"{zero_word}","accessList":[{{"address":"{}","storageKeys":["{zero_word}"]}}]}}"#,
@@ -718,7 +736,7 @@ fn eth_estimate_gas_finds_exact_minimum_and_rejects_failures() {
 
     // Nested CALL (EIP-150 63/64ths rule).
     let est_nested =
-        assert_exact_estimate(12, &format!(r#"{{"to":"{}"}}"#, format_hex_20(&c_parent)));
+        assert_estimate(12, &format!(r#"{{"to":"{}"}}"#, format_hex_20(&c_parent)));
     assert!(est_nested > 21_000);
 
     // Reverting contract returns revert error (code 3) with data.
@@ -733,7 +751,7 @@ fn eth_estimate_gas_finds_exact_minimum_and_rejects_failures() {
     assert_eq!(est_rev["error"]["message"], "execution reverted: cannot estimate");
     assert_eq!(est_rev["error"]["data"], hex_bytes(&rev_bytes));
 
-    // Infinite loop fails with -32000 (out of gas past 30M cap).
+    // Infinite loop runs out of gas at the 30M cap.
     let est_loop = post_rpc(
         addr,
         &format!(
@@ -741,7 +759,8 @@ fn eth_estimate_gas_finds_exact_minimum_and_rejects_failures() {
             format_hex_20(&c_loop),
         ),
     );
-    assert_eq!(est_loop["error"]["code"], -32000, "est_loop={est_loop}");
+    assert_eq!(est_loop["error"]["code"], -32003, "est_loop={est_loop}");
+    assert_eq!(est_loop["error"]["message"], "out of gas: gas required exceeds: 30000000");
 
     // Explicit gas lower than needed must fail instead of being ignored.
     let est_capped = post_rpc(
@@ -749,10 +768,26 @@ fn eth_estimate_gas_finds_exact_minimum_and_rejects_failures() {
         &format!(
             r#"{{"jsonrpc":"2.0","id":22,"method":"eth_estimateGas","params":[{{"to":"{}","gas":"0x{:x}"}}]}}"#,
             format_hex_20(&c_parent),
-            est_nested - 1,
+            est_nested - est_nested * 15 / 1_000 - 1,
         ),
     );
-    assert_eq!(est_capped["error"]["code"], -32000, "est_capped={est_capped}");
+    assert_eq!(est_capped["error"]["code"], -32003, "est_capped={est_capped}");
+    assert_eq!(
+        est_capped["error"]["message"],
+        format!("out of gas: gas required exceeds: {}", est_nested - est_nested * 15 / 1_000 - 1)
+    );
+
+    // A revert that only the request's gas limit causes: #115 runs the transaction again at the
+    // block gas limit, sees it succeed and blames the limit.
+    let est_guard = post_rpc(
+        addr,
+        &format!(
+            r#"{{"jsonrpc":"2.0","id":23,"method":"eth_estimateGas","params":[{{"to":"{}","gas":"0xc350"}}]}}"#,
+            format_hex_20(&c_guard),
+        ),
+    );
+    assert_eq!(est_guard["error"]["code"], -32003, "est_guard={est_guard}");
+    assert_eq!(est_guard["error"]["message"], "out of gas: gas required exceeds: 50000");
 
     // Strict read-only invariant.
     let eng_guard = shared.read().unwrap();
@@ -802,7 +837,7 @@ fn eth_estimate_gas_caps_explicit_gas_by_caller_balance_allowance() {
             format_hex_20(&caller),
         ),
     );
-    assert_eq!(call_fail["error"]["code"], -32000, "call_fail={call_fail}");
+    assert_eq!(call_fail["error"]["code"], -32003, "call_fail={call_fail}");
 
     // allowance (10_000) < actual_gas (21_000) -> eth_estimateGas fails with -32000.
     let est_low = post_rpc(
@@ -813,6 +848,7 @@ fn eth_estimate_gas_caps_explicit_gas_by_caller_balance_allowance() {
         ),
     );
     assert_eq!(est_low["error"]["code"], -32000, "est_low={est_low}");
+    assert_eq!(est_low["error"]["message"], "gas required exceeds allowance (10000)");
 
     // caller_balance < value -> insufficient funds even with explicit gas.
     let est_val = post_rpc(
@@ -822,13 +858,17 @@ fn eth_estimate_gas_caps_explicit_gas_by_caller_balance_allowance() {
             format_hex_20(&caller),
         ),
     );
-    assert_eq!(est_val["error"]["code"], -32000, "est_val={est_val}");
+    assert_eq!(est_val["error"]["code"], -32003, "est_val={est_val}");
+    assert_eq!(
+        est_val["error"]["message"],
+        "insufficient funds for gas * price + value: have 100000000 want 100000001"
+    );
 
     server.stop();
 }
 
 #[test]
-fn eth_call_and_estimate_gas_validate_params_and_refuse_historical_or_overrides() {
+fn eth_call_and_estimate_gas_validate_params_and_ignore_the_block() {
     let dir = TempDir::new("validation");
     let mut eng = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
     eng.apply_block(NodeBlock {
@@ -889,7 +929,8 @@ fn eth_call_and_estimate_gas_validate_params_and_refuse_historical_or_overrides(
             assert_eq!(r["error"]["code"], -32602, "{method} params={params} -> {r}");
         }
 
-        // Historical block & non-tip / hash-shaped-one bare 66-char hashes -> -32000 Unavailable.
+        // Every decodable block argument runs on the current state, as in #115
+        // (RE-012-i11361-simulation-context).
         for block_param in [
             r#""earliest""#.to_string(),
             r#""0x0""#.to_string(),
@@ -902,7 +943,7 @@ fn eth_call_and_estimate_gas_validate_params_and_refuse_historical_or_overrides(
                 r#"{{"jsonrpc":"2.0","id":3,"method":"{method}","params":[{{"to":"0x0000000000000000000000000000000000000099"}},{block_param}]}}"#
             );
             let r = post_rpc(addr, &body);
-            assert_eq!(r["error"]["code"], -32000, "{method} block={block_param} -> {r}");
+            assert!(r.get("result").is_some(), "{method} block={block_param} -> {r}");
         }
 
         // Current tip ("latest", "0x1", bare tip hash, EIP-1898 objects, camelCase + unknown named params).
@@ -925,12 +966,14 @@ fn eth_call_and_estimate_gas_validate_params_and_refuse_historical_or_overrides(
             assert!(r.get("result").is_some(), "{method} params={params} -> {r}");
         }
 
-        // Non-empty stateOverrides is refused honestly with -32000 rather than silently ignored.
+        // State overrides are applied (RE-012-i11361-state-overrides); an unknown field is refused.
         let ov_body = format!(
             r#"{{"jsonrpc":"2.0","id":5,"method":"{method}","params":[{{"to":"0x0000000000000000000000000000000000000099"}},"latest",{{"0x0000000000000000000000000000000000000099":{{"balance":"0x1"}}}}]}}"#
         );
         let r_ov = post_rpc(addr, &ov_body);
-        assert_eq!(r_ov["error"]["code"], -32000, "{method} stateOverrides -> {r_ov}");
+        assert!(r_ov.get("result").is_some(), "{method} state overrides -> {r_ov}");
+        let r_ov = post_rpc(addr, &ov_body.replace("balance", "storage"));
+        assert_eq!(r_ov["error"]["code"], -32602, "{method} unknown override field -> {r_ov}");
     }
 
     // #115 named aliases: eth_call uses plural state_overrides/stateOverrides & block_overrides/blockOverrides;
@@ -945,16 +988,16 @@ fn eth_call_and_estimate_gas_validate_params_and_refuse_historical_or_overrides(
         );
         assert!(r.get("result").is_some(), "eth_call named={params} -> {r}");
     }
-    for params in [
-        r#"{"request":{"to":"0x0000000000000000000000000000000000000099"},"stateOverrides":{"0x0000000000000000000000000000000000000099":{"balance":"0x1"}}}"#,
-        r#"{"request":{"to":"0x0000000000000000000000000000000000000099"},"blockOverrides":{"number":"0x2"}}"#,
-    ] {
-        let r = post_rpc(
-            addr,
-            &format!(r#"{{"jsonrpc":"2.0","id":11,"method":"eth_call","params":{params}}}"#),
-        );
-        assert_eq!(r["error"]["code"], -32000, "eth_call named overrides={params} -> {r}");
-    }
+    let r_state_ov = post_rpc(
+        addr,
+        r#"{"jsonrpc":"2.0","id":11,"method":"eth_call","params":{"request":{"to":"0x0000000000000000000000000000000000000099"},"stateOverrides":{"0x0000000000000000000000000000000000000099":{"balance":"0x1"}}}}"#,
+    );
+    assert_eq!(r_state_ov["result"], "0x", "eth_call named state overrides -> {r_state_ov}");
+    let r_block_ov = post_rpc(
+        addr,
+        r#"{"jsonrpc":"2.0","id":11,"method":"eth_call","params":{"request":{"to":"0x0000000000000000000000000000000000000099"},"blockOverrides":{"number":"0x2"}}}"#,
+    );
+    assert_eq!(r_block_ov["result"], "0x", "eth_call named block overrides -> {r_block_ov}");
     for dup in [
         r#"{"request":{},"state_overrides":null,"stateOverrides":null}"#,
         r#"{"request":{},"block_overrides":null,"blockOverrides":null}"#,
@@ -984,7 +1027,7 @@ fn eth_call_and_estimate_gas_validate_params_and_refuse_historical_or_overrides(
             addr,
             &format!(r#"{{"jsonrpc":"2.0","id":14,"method":"eth_estimateGas","params":{params}}}"#),
         );
-        assert_eq!(r["error"]["code"], -32000, "eth_estimateGas named overrides={params} -> {r}");
+        assert_eq!(r["result"], "0x5208", "eth_estimateGas named overrides={params} -> {r}");
     }
     let r_est_dup = post_rpc(
         addr,
@@ -1005,12 +1048,12 @@ fn eth_call_and_estimate_gas_validate_params_and_refuse_historical_or_overrides(
     );
     assert_eq!(r_est_extra["error"]["code"], -32602, "r_est_extra={r_est_extra}");
 
-    // Non-empty blockOverrides on eth_call -> -32000 Unavailable; non-object -> -32602.
+    // blockOverrides on eth_call are applied (tests/evm_simulation_context.rs); a scalar -> -32602.
     let r_blk_ov = post_rpc(
         addr,
         r#"{"jsonrpc":"2.0","id":8,"method":"eth_call","params":[{"to":"0x0000000000000000000000000000000000000099"},"latest",null,{"number":"0x2"}]}"#,
     );
-    assert_eq!(r_blk_ov["error"]["code"], -32000, "r_blk_ov={r_blk_ov}");
+    assert_eq!(r_blk_ov["result"], "0x", "r_blk_ov={r_blk_ov}");
 
     let r_blk_ov_bad = post_rpc(
         addr,
@@ -1103,117 +1146,60 @@ fn hl_node_osaka_p256verify_0x0100_active_and_prague_inactive() {
 }
 
 #[test]
-fn eth_call_prague_bls12_381_precompiles_and_unimplemented_pairing() {
+fn eth_call_has_the_cancun_precompiles() {
     let dir = TempDir::new("bls12-381-rpc");
     let eng = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
     let root_before = eng.abci_state_root();
     let (shared, server) = start_server(eng);
     let addr = server.local_addr();
 
-    let pad64_hex = |h48: &str| -> String { format!("{}{h48}", "00".repeat(16)) };
-    let g1_gen = format!(
-        "{}{}",
-        pad64_hex(
-            "17f1d3a73197d7942695638c4fa9ac0fc3688c4f9774b905a14e3a3f171bac586c55e83ff97a1aeffb3af00adb22c6bb"
-        ),
-        pad64_hex(
-            "08b3f481e3aaa0f1a09e30ed741d8ae4fcf5e095d5d00af600db18cb2c04b3edd03cc744a2888ae40caa232946c5e7e1"
-        ),
-    );
-    let g1_2 = format!(
-        "0x{}{}",
-        pad64_hex(
-            "0572cbea904d67468808c8eb50a9450c9721db309128012543902d0ac358a62ae28f75bb8f1c7c42c39a8c5529bf0f4e"
-        ),
-        pad64_hex(
-            "166a9d8cabc673a322fda673779d8e3822ba3ecb8670e461f73bb9021d5fd76a4c56d9d4cd16bd1bba86881979749d28"
-        ),
-    );
-    let g2_gen = format!(
-        "{}{}{}{}",
-        pad64_hex(
-            "024aa2b2f08f0a91260805272dc51051c6e47ad4fa403b02b4510b647ae3d1770bac0326a805bbefd48056c8c121bdb8"
-        ),
-        pad64_hex(
-            "13e02b6052719f607dacd3a088274f65596bd0d09920b61ab5da61bbdc7f5049334cf11213945d57e5ac7d055d042b7e"
-        ),
-        pad64_hex(
-            "0ce5d527727d6e118cc9cdc6da2e351aadfd9baa8cbdd3a76d429a695160d12c923ac9cc3baca289e193548608b82801"
-        ),
-        pad64_hex(
-            "0606c4a02ea734cc32acd2b02bc28b99cb3e287e85a763af267492ab572e99ab3f370d275cec1da1aaa9075ff05f79be"
-        ),
-    );
-    let g2_2 = format!(
-        "0x{}{}{}{}",
-        pad64_hex(
-            "1638533957d540a9d2370f17cc7ed5863bc0b995b8825e0ee1ea1e1e4d00dbae81f14b0bf3611b78c952aacab827a053"
-        ),
-        pad64_hex(
-            "0a4edef9c1ed7f729f520e47730a124fd70662a904ba1074728114d1031e1572c6c886f6b57ec72a6178288c47c33577"
-        ),
-        pad64_hex(
-            "0468fb440d82b0630aeb8dca2b5256789a66da69bf91009cbfe6bd221e47aa8ae88dece9764bf3bd999d95d71e4c9899"
-        ),
-        pad64_hex(
-            "0f6d4552fa65dd2638b361543f887136a43253d9c66c411697003f7a13c308f5422e1aa0a59c8967acdefd8b6e36ccf3"
-        ),
-    );
-    let scalar_2 = format!("{}02", "00".repeat(31));
-    let map_g1_0 = format!(
-        "0x{}{}",
-        pad64_hex(
-            "11a9a0372b8f332d5c30de9ad14e50372a73fa4c45d5f2fa5097f2d6fb93bcac592f2e1711ac43db0519870c7d0ea415"
-        ),
-        pad64_hex(
-            "092c0f994164a0719f51c24ba3788de240ff926b55f58c445116e8bc6a47cd63392fd4e8e22bdf9feaa96ee773222133"
-        ),
-    );
-    let map_g2_0 = format!(
-        "0x{}{}{}{}",
-        pad64_hex(
-            "018320896ec9eef9d5e619848dc29ce266f413d02dd31d9b9d44ec0c79cd61f18b075ddba6d7bd20b7ff27a4b324bfce"
-        ),
-        pad64_hex(
-            "0a67d12118b5a35bb02d2e86b3ebfa7e23410db93de39fb06d7025fa95e96ffa428a7a27c3ae4dd4b40bd251ac658892"
-        ),
-        pad64_hex(
-            "0260e03644d1a2c321256b3246bad2b895cad13890cbe6f85df55106a0d334604fb143c7a042d878006271865bc35941"
-        ),
-        pad64_hex(
-            "04c69777a43f0bda07679d5805e63f18cf4e0e7c6112ac7f70266d199b4f76ae27c6269a3ceebdae30806e9a76aadf5c"
-        ),
-    );
-
-    // All 6 Prague BLS12-381 precompiles execute live over `/evm` JSON-RPC `eth_call`.
-    let cases: &[(&str, String, &str)] = &[
-        ("0x000000000000000000000000000000000000000b", format!("0x{g1_gen}{g1_gen}"), &g1_2),
-        ("0x000000000000000000000000000000000000000c", format!("0x{g1_gen}{scalar_2}"), &g1_2),
-        ("0x000000000000000000000000000000000000000d", format!("0x{g2_gen}{g2_gen}"), &g2_2),
-        ("0x000000000000000000000000000000000000000e", format!("0x{g2_gen}{scalar_2}"), &g2_2),
-        ("0x0000000000000000000000000000000000000010", format!("0x{}", "00".repeat(64)), &map_g1_0),
-        ("0x0000000000000000000000000000000000000011", format!("0x{}", "00".repeat(128)), &map_g2_0),
-    ];
-    for (idx, (to, data, expected)) in cases.iter().enumerate() {
+    // #115 runs Cancun (RE-011-i3918-transaction-execution): the BLS12-381 addresses of Prague and P256VERIFY
+    // of Osaka are accounts without code.
+    for (id, n) in [0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x100].into_iter().enumerate() {
         let resp = post_rpc(
             addr,
             &format!(
-                r#"{{"jsonrpc":"2.0","id":{},"method":"eth_call","params":[{{"to":"{to}","data":"{data}"}}]}}"#,
-                idx + 1,
+                r#"{{"jsonrpc":"2.0","id":{id},"method":"eth_call","params":[{{"to":"0x{n:040x}","data":"0x{}"}}]}}"#,
+                "00".repeat(128),
             ),
         );
-        assert_eq!(resp["result"], *expected, "eth_call {to} failed: {resp}");
+        assert_eq!(resp["result"], "0x", "eth_call {n:#x}: {resp}");
     }
 
-    // 0x0f (BLS12_PAIRING_CHECK) remains honestly unimplemented -> explicit RPC error.
-    let pair_resp = post_rpc(
+    // 0x0a (KZG_POINT_EVALUATION): real Mainnet degree-2 polynomial p(X) = 3X^2 + 5X + 7 at z = 11, y = 425!
+    let kzg_c = "aef231b6b456fa731c3b7cb58fa8ea8318668eabb2f89fd9310a0d4dd64419ae85b79ea1994b30f2a32a45bbbcb7bdd2";
+    let kzg_q = "a709792ef53378212880593eba4f2e987577fe11f2fb9914b798c6c17b31487662f5b0ae133b0163bd17f2d2ac9c9737";
+    let kzg_c_bytes: Vec<u8> = (0..kzg_c.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&kzg_c[i..i + 2], 16).unwrap())
+        .collect();
+    let mut kzg_vh = hl_node::evm::sha256::sha256(&kzg_c_bytes);
+    kzg_vh[0] = hl_node::evm::bls12_381::KZG_VERSIONED_HASH_VERSION;
+    let kzg_z = format!("{}0b", "00".repeat(31)); // 11
+    let kzg_y = format!("{}01a9", "00".repeat(30)); // 425
+    let kzg_data = format!("{}{kzg_z}{kzg_y}{kzg_c}{kzg_q}", hex_bytes(&kzg_vh));
+    let kzg_resp = post_rpc(
         addr,
         &format!(
-            r#"{{"jsonrpc":"2.0","id":99,"method":"eth_call","params":[{{"to":"0x000000000000000000000000000000000000000f","data":"0x{}"}}]}}"#,
-            "00".repeat(384),
+            r#"{{"jsonrpc":"2.0","id":8,"method":"eth_call","params":[{{"to":"0x000000000000000000000000000000000000000a","data":"{kzg_data}"}}]}}"#,
         ),
     );
-    assert!(pair_resp.get("error").is_some(), "0x0f must fail honestly: {pair_resp}");
+    assert_eq!(
+        kzg_resp["result"],
+        hex_bytes(&hl_node::evm::bls12_381::KZG_POINT_EVALUATION_OUTPUT),
+        "eth_call 0x0a KZG failed: {kzg_resp}"
+    );
+
+    // Invalid KZG proof (wrong y = 426) returns an explicit RPC error without mutating state.
+    let kzg_bad_y = format!("{}01aa", "00".repeat(30)); // 426
+    let kzg_bad_data = format!("{}{kzg_z}{kzg_bad_y}{kzg_c}{kzg_q}", hex_bytes(&kzg_vh));
+    let kzg_bad_resp = post_rpc(
+        addr,
+        &format!(
+            r#"{{"jsonrpc":"2.0","id":9,"method":"eth_call","params":[{{"to":"0x000000000000000000000000000000000000000a","data":"{kzg_bad_data}"}}]}}"#,
+        ),
+    );
+    assert!(kzg_bad_resp.get("error").is_some(), "invalid 0x0a proof must error: {kzg_bad_resp}");
 
     let eng_guard = shared.read().unwrap();
     assert_eq!(eng_guard.abci_state_root(), root_before);

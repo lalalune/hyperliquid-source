@@ -1,0 +1,31 @@
+[workspace]
+
+[package]
+name = "node_port_accept"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "=1.0.86"
+tikv-jemallocator = "=0.6.0"
+tokio = { version = "=1.53.1", features = ["full"] }
+transport = { path = "../../RE-012-i3912-node-port-accept/harness/transport" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
+
+# One unit, so that the generic constructor of src/net-utils is part of Stream::new here.
+[profile.release.package.transport]
+codegen-units = 1
+
+[[bin]]
+name = "node_port_accept"
+path = "../../RE-012-i3912-node-port-accept/harness/src/main.rs"
+
+[patch.crates-io]
+bytes = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }

@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 import tempfile
@@ -29,8 +30,17 @@ class VerifyImportsFilesKeyTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         (self.root / 'provenance').mkdir()
+        self.repo = self.root / 'refs/sub'
+        self.repo.mkdir(parents=True)
+        (self.repo / 'file').write_text('x')
+        for args in (['init', '-q'], ['config', 'user.email', 't@example.invalid'],
+                     ['config', 'user.name', 't'], ['add', 'file'],
+                     ['commit', '-q', '-m', 'one']):
+            subprocess.run(['git', '-C', str(self.repo), *args], check=True)
+        commit = subprocess.check_output(
+            ['git', '-C', str(self.repo), 'rev-parse', 'HEAD'], text=True).strip()
         (self.root / 'provenance' / 'sources.json').write_text(
-            json.dumps({'repositories': []}))
+            json.dumps({'repositories': [{'path': 'refs/sub', 'commit': commit}]}))
 
     def _write_imports(self, manifest):
         (self.root / 'provenance' / 'imports.json').write_text(
@@ -38,12 +48,12 @@ class VerifyImportsFilesKeyTests(unittest.TestCase):
 
     def test_manifest_missing_files_rejected(self):
         self._write_imports({'source_root': '/tmp'})
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Invalid import manifest$'):
             vi.verify(self.root)
 
     def test_non_dict_manifest_rejected(self):
         self._write_imports(['bin/node'])
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Invalid import manifest$'):
             vi.verify(self.root)
 
     def test_manifest_with_files_still_verifies(self):

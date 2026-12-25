@@ -153,11 +153,44 @@ def _load_read():
 class ReadExactTests(_ut.TestCase):
     def test_read_exact(self):
         ns = _load_read()
-        for args in [(bytearray(b"\x01\x02\x03\x04"), 0, 2),
+        for args in [("\x01\x02\x03\x04", 0, 2),
                      (_B(b"\x01\x02\x03\x04"), 0, 2),
                      (b"\x01\x02\x03\x04", True, 2),
                      (b"\x01\x02\x03\x04", 0, True)]:
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["read"](*args)
         ns["read"](b"\x01\x02\x03\x04", 0, 2)
+        ns["read"](bytearray(b"\x01\x02\x03\x04"), 0, 2)
+
+
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_binary_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # binary (or the binary filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before identity reading or any output write,
+        # and the binary bytes stay untouched.
+        import importlib
+        import os
+        subject = importlib.import_module('latency_projection_static')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'hl-node'
+            binary.write_bytes(b'pinned-binary')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(binary, output / 'records.json')
+                else:
+                    os.symlink(binary, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned binary'):
+                    subject.generate(binary, output)
+                self.assertEqual(binary.read_bytes(),
+                                 b'pinned-binary')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                binary, plain, ('records.json',))
+            self.assertFalse(plain.exists())
 

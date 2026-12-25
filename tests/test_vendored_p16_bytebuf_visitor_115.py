@@ -32,7 +32,7 @@ class ByteBufVisitor(unittest.TestCase):
             self.assertEqual(verify.compare(body, edges, captured)[0], r["differing_offsets"])
             self.assertIn(r["start"], calls)
             for x in r["relocations"]:
-                self.assertEqual(self.target.destination(r["start"], captured, x["offset"]), x["target"])
+                self.assertEqual(self.target.destination(r["start"], captured, x["offset"], x["type"], x["addend"]), x["target"])
 
     def test_registry_windows(self):
         shard = json.loads((ROOT / "research/byte-windows/vendored-crates-p16-bytebuf.json").read_text())

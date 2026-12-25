@@ -1,0 +1,28 @@
+RE-001 #18083 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 model a33e619260223998f60792fea7a1eae54d9ad70a7e7f9c87d44828411aaca5ba
+issue 0x5f087f5 0x5f087ff 0x5f08851 callbacks ['inner_advance', 'inner_valid', 'default_buffer'] events ['inner_advance', 'inner_valid'] entry [['inner_advance', 'inner_valid']] result (True, (1, 5, 256))
+127 0x5f087f5 0x5f087ff 0x5f08851 callbacks ['inner_advance', 'inner_valid', 'default_buffer'] events ['inner_advance', 'inner_valid'] entry [['inner_advance', 'inner_valid']] result (True, (1, 127, 256))
+128 0x5f087f5 0x5f087ff 0x5f08851 0x5f08870 callbacks ['inner_advance', 'inner_valid', 'default_buffer'] events ['inner_advance', 'inner_valid'] entry [['inner_advance', 'inner_valid']] result (True, (2, 128, 256))
+predicate 0x5f087f5 0x5f087ff 0x5f0890b 0x5f08851 callbacks ['inner_advance', 'inner_valid', 'predicate', 'default_buffer'] events ['inner_advance', 'inner_valid', 'predicate'] entry [['inner_advance', 'inner_valid', 'predicate']] result (True, (1, 5, 256))
+override 0x5f087f5 0x5f087ff 0x5f08928 callbacks ['inner_advance', 'inner_valid', 'provider'] events ['inner_advance', 'inner_valid', 'provider'] entry [] result (True, (17, 3, 256))
+invalid 0x5f087f5 0x5f087ff callbacks ['inner_advance', 'inner_valid'] events ['inner_advance', 'inner_valid'] entry [] result (False, None)
+reader 0x5f087f5 0x5f087ff 0x5f08961 0x5f0896f 0x5f08851 callbacks ['inner_advance', 'inner_valid', 'reader', 'default_buffer'] events ['inner_advance', 'inner_valid', 'reader'] entry [['inner_advance', 'inner_valid', 'reader']] result (True, (1, 5, 256))
+reader_override 0x5f087f5 0x5f087ff 0x5f08961 0x5f0896f 0x5f08928 callbacks ['inner_advance', 'inner_valid', 'reader', 'provider'] events ['inner_advance', 'inner_valid', 'reader', 'provider'] entry [] result (True, (17, 3, 256))
+reader_error 0x5f087f5 0x5f087ff 0x5f08961 0x5f0896f 0x5f089ed callbacks ['inner_advance', 'inner_valid', 'reader', 'report'] events ['inner_advance', 'inner_valid', 'reader', 'report'] entry [] result (False, None)
+event mismatches 5 / 9
+model-only refusal None default_buffer callee is required ['inner_advance', 'inner_valid']
+model-only refusal 7 default_buffer callee is required ['inner_advance', 'inner_valid']
+model-only refusal b'' empty buffer ['inner_advance', 'inner_valid']
+RE-001 #18083 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 model d72f81b975fe2f8e7026e19e5d826f81e97d4546c3ece89466a6253e52587886
+issue 0x5f087f5 0x5f087ff 0x5f08851 callbacks ['inner_advance', 'inner_valid', 'default_buffer'] events ['inner_advance', 'inner_valid', 'default_buffer'] entry [['inner_advance', 'inner_valid', 'default_buffer']] result (True, (1, 5, 256))
+127 0x5f087f5 0x5f087ff 0x5f08851 callbacks ['inner_advance', 'inner_valid', 'default_buffer'] events ['inner_advance', 'inner_valid', 'default_buffer'] entry [['inner_advance', 'inner_valid', 'default_buffer']] result (True, (1, 127, 256))
+128 0x5f087f5 0x5f087ff 0x5f08851 0x5f08870 callbacks ['inner_advance', 'inner_valid', 'default_buffer'] events ['inner_advance', 'inner_valid', 'default_buffer'] entry [['inner_advance', 'inner_valid', 'default_buffer']] result (True, (2, 128, 256))
+predicate 0x5f087f5 0x5f087ff 0x5f0890b 0x5f08851 callbacks ['inner_advance', 'inner_valid', 'predicate', 'default_buffer'] events ['inner_advance', 'inner_valid', 'predicate', 'default_buffer'] entry [['inner_advance', 'inner_valid', 'predicate', 'default_buffer']] result (True, (1, 5, 256))
+override 0x5f087f5 0x5f087ff 0x5f08928 callbacks ['inner_advance', 'inner_valid', 'provider'] events ['inner_advance', 'inner_valid', 'provider'] entry [] result (True, (17, 3, 256))
+invalid 0x5f087f5 0x5f087ff callbacks ['inner_advance', 'inner_valid'] events ['inner_advance', 'inner_valid'] entry [] result (False, None)
+reader 0x5f087f5 0x5f087ff 0x5f08961 0x5f0896f 0x5f08851 callbacks ['inner_advance', 'inner_valid', 'reader', 'default_buffer'] events ['inner_advance', 'inner_valid', 'reader', 'default_buffer'] entry [['inner_advance', 'inner_valid', 'reader', 'default_buffer']] result (True, (1, 5, 256))
+reader_override 0x5f087f5 0x5f087ff 0x5f08961 0x5f0896f 0x5f08928 callbacks ['inner_advance', 'inner_valid', 'reader', 'provider'] events ['inner_advance', 'inner_valid', 'reader', 'provider'] entry [] result (True, (17, 3, 256))
+reader_error 0x5f087f5 0x5f087ff 0x5f08961 0x5f0896f 0x5f089ed callbacks ['inner_advance', 'inner_valid', 'reader', 'report'] events ['inner_advance', 'inner_valid', 'reader', 'report'] entry [] result (False, None)
+event mismatches 0 / 9
+model-only refusal None default_buffer callee is required ['inner_advance', 'inner_valid']
+model-only refusal 7 default_buffer callee is required ['inner_advance', 'inner_valid']
+model-only refusal b'' empty buffer ['inner_advance', 'inner_valid', 'default_buffer']

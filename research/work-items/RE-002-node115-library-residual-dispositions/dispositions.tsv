@@ -1,0 +1,173 @@
+start	role	owner	dependency	basis	what	packet	packet_names_it	open_because
+0x153fe90	library	foundation	rust-alloc	caller	Vec collection of 24-byte strings under a path predicate, input of BTreeSet::from_iter 0x15b57a0	RE-001-node115-foundation-listing	yes	filter closure (0x150bd10) must be inlined around the split iterator
+0x15880c0	first-party	node-runtime	-	caller	alert or webhook helper over the base curl request, once-cell read inlined	RE-012-node115-nonvalidator-mode2-startup-route	yes	source of the helper; may sit in the base crate, since every callee is foundation
+0x15acde0	glue	foundation	rust-core	slot	drop_in_place of the 0x70-byte snapshot record, vtable slot	RE-015-node115-second-structure-readers	yes	record field types
+0x165dfb0	vendored	foundation	vendored-crates	callee	clap 2.34.0 App::get_matches_from_safe_borrow	RE-002-i3929-p01-clap-get-matches-safe	yes	inline %fs thread-local access of the RandomState keys
+0x16e5ba0	first-party	foundation	-	caller	FileModTimeTracker::reload_if_changed for EvmRpcConfig	RE-001-node115-foundation-tracker-load-or-default	yes	3 bytes: result tag tested as a byte after the reader call
+0x1717300	vendored	foundation	vendored-crates	location	alloy-consensus Signed<TxEip4844> hash: RLP encode then keccak	RE-002-node115-alloy-signed-eip4844-hash	yes	encode_2718 inlining of this caller
+0x176d6c0	first-party	evm	-	callee	TransactionSigned built from the wire transaction, five hash cells	RE-011-node115-evm-wire-tx-signed-176d6c0	yes	recorded build is 193 bytes longer
+0x1d13820	library	foundation	rust-alloc	location	B-tree NodeRef::bulk_push, votes key	RE-001-foundation-global-vote-iterator	yes	DedupSortedIter value drop inlining
+0x229b520	first-party	info-api	-	caller	row step that clones two B-trees for the collect 0x236e390	RE-015-node115-info-api-collect-builder	no	row type
+0x22b32a0	vendored	foundation	vendored-crates	callee	derived Clone of the alloy transaction envelope with signer	RE-011-node115-alloy-signed-clone	yes	variant clones stay calls in the target
+0x22b38a0	vendored	foundation	vendored-crates	callee	derived Clone of alloy-consensus EthereumTxEnvelope, five variants	RE-011-node115-alloy-signed-clone	yes	recorded build is 623 bytes against 620
+0x22def80	first-party	evm	-	callee	raw transaction decode for the evm_raw_tx action, error text unexpected tx type	RE-011-node115-evm-function-ownership	yes	source of the decoder
+0x22e4c80	first-party	dex-registry	-	caller	per-row closure of the clearinghouse row collect, returns a 112-byte result	RE-010-node115-clearinghouse-row-collect	yes	source of the closure
+0x22ed900	first-party	abci	-	caller	begin or end of block step under engine apply_block: signer lookup, staking end_block, HyperEVM block	RE-001-node115-abci-l1map-cleanup-callers	yes	source; outer function 0x2d23610 is open too
+0x2317b10	first-party	consensus	-	caller	round timeout output filter that asks whether this node has stake in a round	RE-008-consensus-timeout-flow-115	yes	source
+0x231e120	vendored	exchange	vendored-crates	shape	rayon Vec::par_extend, unindexed branch (LinkedList of Vec, sum of lengths, append)	RE-001-node115-unindexed-par-extend	yes	recorded build has 757 bytes, 24 differ (a copy of the iterator is passed)
+0x2321d00	library	dex-registry	rust-alloc	shape	clone into one new allocation, called by the DEX state clone	-	-	element type
+0x23222c0	library	assets	rust-alloc	shape	clone or collect into one new allocation, no other callee	-	-	element type
+0x2327610	glue	info-api	rust-core	caller	drop_in_place of a reply struct with a Vec of 0x38-byte items	-	-	field types
+0x23490c0	library	foundation	rust-alloc	packet	Vec::from_iter of 80-byte ring rows for UniqueKeyState	RE-002-node115-ring-owned-row-collectors	yes	last landing pad drops the ring inline
+0x234bec0	library	orderbook	rust-alloc	packet	Vec of row references with an 88-byte value for the prune of user states	RE-002-node115-ring-row-collectors-b	yes	recorded 6-unit build differs
+0x2350ba0	library	info-api	rust-alloc	packet	Vec of 40-byte rows of userVaultEquities	RE-012-node115-user-query-reads	yes	recorded build does not inline the iterator (165 bytes)
+0x2357040	library	abci	rust-alloc	packet	collect of the validator remap for the deadline closures	RE-009-node115-abci-ready-remap	yes	1,570 of 2,409 comparable bytes in the recorded build
+0x235b860	library	foundation	rust-alloc	packet	Vec::from_iter of 80-byte ring rows for UniqueKeyState, second type	RE-002-node115-ring-owned-row-collectors	yes	last landing pad drops the ring inline
+0x235d840	library	info-api	rust-alloc	packet	Vec<VaultSummary>::from_iter over the cached rows	RE-007-i3916-info-vault-summaries-select	yes	target inlines the drop of the first element
+0x235f180	library	foundation	rust-alloc	caller	Vec collect of an enumerated iterator inside L1Map::from_iter	-	-	iterator type
+0x2362850	first-party	info-api	-	packet	openOrders collection for a spot market	RE-015-node115-info-api-order-render-owners	yes	source
+0x2367170	first-party	info-api	-	packet	openOrders collection for a perp market	RE-015-node115-info-api-order-render-owners	yes	source
+0x23702c0	first-party	storage	-	callee	per-shard step: shard name, path string, OwnedDbDir::new	RE-017-node115-local-restore-live-evm-path	yes	source of the closure
+0x2374fc0	library	info-api	rust-alloc	packet	out-of-line Vec collect of the three-vector reply builder	RE-015-node115-info-api-collect-builder	yes	iterator enum of nine words
+0x239b320	first-party	abci	-	packet	extraction loop of the deadline map, once-cell clock read inlined	RE-009-node115-abci-live-timers	yes	1,917 of 1,939 comparable bytes in the recorded build
+0x239c8a0	first-party	abci	-	packet	extraction loop of the deadline map, second copy	RE-009-node115-abci-live-timers	yes	1,922 bytes built against 2,059
+0x239dd10	undecided	exchange	-	caller	consumes a B-tree by value and frees nested maps; only caller 0x2c20a90	-	-	iterator adapter and row type
+0x23e8000	first-party	orderbook	-	packet	cancel sweep over one book, borrowed keys	RE-006-node115-cancel-sweep-narrow	yes	two callees of the model
+0x23e8450	first-party	orderbook	-	packet	cancel sweep over one book, second copy	RE-006-node115-cancel-sweep-narrow	yes	two callees of the model
+0x23e88a0	first-party	exchange	-	packet	spot fill, rejection and deferred fill events	RE-010-node115-exchange-spot-fill-events	yes	source is a behaviour model
+0x2435b10	library	foundation	rust-alloc	shape	drop of a nested vote map, B-tree or ring form	RE-002-node115-btree-act-rows	no	nested value types
+0x2456310	undecided	dex-registry	rust-alloc	caller	clone of a node value called by two BTreeMap clones	-	-	value type
+0x247fd40	library	foundation	rust-alloc	packet	drop of a map with a vote action key, B-tree form	RE-002-node115-btree-act-rows	yes	nested value types; calls 0x2435b10
+0x24a5e80	vendored	info-api	vendored-crates	location	lru LruCache put for the role cache	RE-001-node115-role-cache-freshness	yes	hashbrown 0.16.1 fork sources
+0x24a7ef0	first-party	abci	-	packet	retain closure of the deadline ring	RE-001-i3917-bridge-retain-predicates	yes	source; stand-in in the caller packet
+0x24a8510	first-party	abci	-	packet	retain closure of the deadline ring, second copy	RE-001-i3917-bridge-retain-predicates	yes	source; stand-in in the caller packet
+0x25034f0	first-party	node-runtime	-	packet	constructor of a named counted lock for the outcome meta cache	RE-012-i3927-node-runtime-dec24-wave19	yes	recorded model has 1,380 bytes against 1,347
+0x2515520	library	foundation	rust-core	shape	slice iterator fold with an enumerate counter for a ring clone, row copied inline	-	-	row type
+0x262bc00	first-party	action-dispatch	-	packet	group selection check of the Liquidate action	RE-010-node115-dispatch-low-group-router	yes	source
+0x269eb60	undecided	exchange	-	caller	leaf walk over a B-tree range without calls, only caller 0x2bdf8f0	-	-	fold closure
+0x2705280	first-party	abci	-	packet	closure over the actions of a batch, compact form	RE-009-node115-abci-batch-fold	yes	recorded build has 1,610 bytes against 1,632
+0x294cfc0	first-party	evm-rpc	-	packet	next of the eth_getBlockReceipts mapper	RE-011-i3922-block-receipts-mapper	yes	source of the closure
+0x294dba0	library	exchange	rust-core	packet	Map::try_fold that parses pairs of strings into L1Map rows	RE-002-node115-alloc-p03-shunt-rows	yes	closure and error type
+0x29f5860	undecided	orderbook	-	caller	row clone called by two folds and two try_folds of ring clones	RE-002-node115-alloc-call-closure	yes	row type
+0x2a05ac0	first-party	evm-rpc	-	packet	one simulated run at the block gas limit for eth_estimateGas	RE-012-i11361-estimate-gas-search	yes	source
+0x2a07040	first-party	evm-rpc	-	packet	eth_estimateGas body	RE-011-node115-evm-rpc-mapped-inventory	yes	source is a behaviour model
+0x2a098b0	first-party	evm-rpc	-	packet	eth_call body	RE-011-node115-evm-rpc-mapped-inventory	yes	source is a behaviour model
+0x2a48e80	first-party	info-api	-	packet	timed read-lock closure of perpDexs	RE-012-i11361-main-perp-dexs	yes	closure body
+0x2a50320	first-party	info-api	-	packet	timed read-lock closure of userAbstraction	RE-012-i11361-refused-writer-replies	yes	closure body
+0x2a52d40	first-party	evm-rpc	-	packet	timed read-lock closure of eth_estimateGas	RE-011-node115-evm-rpc-mapped-inventory	yes	calls 0x2a07040
+0x2a5d0f0	first-party	info-api	-	packet	timed write-lock closure of the role cache update	RE-001-node115-role-cache-freshness	yes	calls 0x24a5e80
+0x2a998b0	glue	consensus	rust-core	slot	drop of the consensus server future	RE-001-node115-accept-cancellation	yes	async state layout
+0x2b91f90	first-party	info-api	-	packet	clearinghouseState reply builder	RE-012-i3921-clearinghouse-state-by-dex	yes	source
+0x2b93430	undecided	evm	-	caller	maps a revm transaction error to the RPC error form inside the handler 0x2962aa0	RE-001-node115-revm-tx-conversion	yes	crate of the conversion (revm fork or evm)
+0x2c55a20	first-party	exchange	-	string	spot genesis: user and anchor token checks and balance writes	RE-010-i3919-exchange-outcome-token	yes	source
+0x2c71eb0	first-party	evm	-	location	build of the small or big EVM block and its L1 effects	RE-011-node115-evm-mapped-inventory	yes	source
+0x2c77bb0	first-party	action-dispatch	-	packet	convertToMultiSigUser checks and state change	RE-010-i11358-multi-sig-users	yes	source is a behaviour model
+0x2cd8720	first-party	dex-registry	-	callee	derived Clone of a DEX state struct, field maps cloned in order	RE-002-node115-btree-clone-k16v40	yes	field list
+0x2eecd40	undecided	dex-registry	-	caller	row collect used three times by the per-perp record builder	-	-	row type
+0x2f14cd0	first-party	dex-registry	-	packet	per-perp record builder	RE-012-node115-alloc-p03-asset-name-rows	yes	source
+0x3593650	library	foundation	rust-alloc	location	B-tree NodeRef::bulk_push	-	-	key and value layout
+0x3bed8a0	first-party	foundation	-	shape	L1Map split at a time, delayed action rows	RE-010-node115-delayer-state-projection	yes	row type
+0x3bfb650	first-party	risk	-	packet	distribute_to_existing_token_holders	RE-007-node115-spot-clearinghouse-accounting	yes	source is a behaviour model
+0x3c04430	first-party	exchange	-	packet	outcome status apply, second callee	RE-010-node115-outcome-status-apply	yes	source
+0x3d3a500	library	dex-registry	rust-core	caller	step of an in-place collect that owns a B-tree iterator and two Vec iterators	-	-	iterator adapter
+0x3d6c090	library	abci	rust-alloc	packet	Vec collect over the FlatMap of delayed actions	RE-001-node115-p06-flatmap-drops	yes	item type of 0x148 bytes
+0x3d6cba0	library	risk	rust-alloc	caller	Vec<String> collect with two format calls for the joined text	-	-	closure
+0x3d73f20	library	abci	rust-core	caller	FlatMap::next of the delayed actions	RE-017-node115-empty-delayer-replay	yes	item type
+0x3d9d790	vendored	foundation	vendored-crates	shape	rayon Vec::par_extend, unindexed branch, rows that own a map	RE-001-node115-unindexed-par-extend	yes	Vec::drop 0x3da66a0 is a call here; every build so far inlines or merges it
+0x3d9dda0	vendored	foundation	vendored-crates	shape	rayon Vec::par_extend, unindexed branch over a chain	RE-001-node115-unindexed-par-extend	yes	recorded build has 774 bytes, 4 differ (order of two stores)
+0x3dc21d0	library	risk	rust-alloc	caller	Vec collect that feeds BTreeSet::from_iter	RE-001-i3929-w14n27-question-duplicate	yes	iterator closure
+0x3dce100	library	risk	rust-alloc	caller	Vec collect over a B-tree iterator that feeds BTreeSet::from_iter	-	-	iterator closure
+0x3dcffa0	library	foundation	rust-alloc	caller	Vec collect that feeds BTreeSet::from_iter	-	-	iterator closure
+0x3dd3990	library	foundation	rust-alloc	caller	Vec collect that feeds BTreeSet::from_iter	-	-	iterator closure
+0x3ef3d40	undecided	evm	-	callee	forces the hash cell of a signed transaction and drops it	RE-001-node115-once-hash-methods	yes	crate and signature
+0x42119d0	first-party	evm	-	caller	expiry and trim of the EVM pool	RE-001-node115-evm-pool-prune	yes	source
+0x4308890	first-party	action-dispatch	-	packet	token name check without calls	RE-010-node115-validator-l1-vote-behaviour	yes	source; 14 callers in three components
+0x4351a50	first-party	l1-shared	-	packet	filtered stake sum of the raw signature tracker add	RE-010-node115-signature-tracker-pair-add	yes	recorded probe has 2,426 bytes against 909
+0x44917e0	first-party	risk	-	packet	question template expansion with a joined name list	RE-007-node115-part-risk-37-proof	yes	source
+0x4509520	library	foundation	rust-core	shape	slice iterator fold with an enumerate counter for a ring clone, row copied inline	-	-	row type
+0x4528e00	first-party	action-dispatch	-	packet	reference oracle price map parser	RE-010-node115-reference-prices	yes	source is a behaviour model
+0x4550060	undecided	abci	-	packet	delayed action ring step with a VecDeque index check	RE-010-node115-delayer-loader-empty-path	yes	row type
+0x469eb80	first-party	risk	-	packet	outcome question edits staged on a copy	RE-010-node115-outcome-handlers	yes	source is a behaviour model
+0x4752e40	library	foundation	rust-std	location	lazy thread-local initialiser of log-mdc	RE-002-node115-dep-vendored-crates-log-mdc-proof	yes	time-boxed by the small-deps lane
+0x4d08d80	library	foundation	rust-alloc	location	B-tree NodeRef::bulk_push, votes key, second unit	RE-001-node115-l1map-tagged-rows	yes	DedupSortedIter value drop inlining
+0x4d1c300	library	foundation	rust-alloc	packet	B-tree remove_leaf_kv	RE-002-node115-alloc-p04-btree-values	yes	recorded as not solved
+0x4d5b660	undecided	foundation	rust-alloc	caller	drop or step of the duplicate-free iterator with a tokio sender value	-	-	value type
+0x4d9a780	first-party	foundation	-	slot	Debug of an L1Map with a 104-byte value	RE-001-i11390-p03-l1map-debug-map-rows	yes	callee of the registered entries body
+0x4e2a580	vendored	exchange	vendored-crates	location	indexmap set extend with 20-byte keys	RE-002-node115-indexmap-small-reserve-link	yes	build context
+0x4e36790	undecided	exchange	-	packet	checked sum over a B-tree or ring for the spot dust order	RE-008-node115-begin-block-spot-dust-order	yes	fold closure
+0x4e37250	vendored	exchange	vendored-crates	shape	indexmap IndexSet par_extend through a list of Vecs	RE-009-i3923-abci-dec24-live-key-filter	yes	build context
+0x4e37630	vendored	exchange	vendored-crates	shape	indexmap IndexSet par_extend through a list of Vecs, second copy	RE-009-i3923-abci-dec24-live-key-filter	yes	build context
+0x4faffd0	first-party	consensus	-	packet	counted committed block built from a clone	RE-008-node115-consensus-multistep-trace	yes	calls 0x4fb4830
+0x4fb4830	first-party	consensus	-	packet	derived Clone of the block	RE-008-node115-consensus-multistep-trace	yes	field list
+0x4fc1660	first-party	node-runtime	-	packet	timed read-lock closure of fast_height	RE-012-node115-profiled-read-arc-4fc1660	yes	closure body
+0x4fd3ba0	library	foundation	rust-core	shape	slice iterator fold with an enumerate counter for a ring clone, row copied inline	-	-	row type
+0x4fdbd10	library	foundation	rust-core	packet	slice try_fold of a 192-byte row copy	RE-002-node115-p05-user-name-deque-fold	yes	recorded build has 1,192 bytes against 1,290
+0x4fdd470	library	exchange	rust-core	caller	Map::try_fold that parses string pairs, second unit of 0x294dba0	RE-002-node115-alloc-p03-shunt-rows	no	closure and error type
+0x50f2fd0	library	foundation	rust-core	packet	ring clone fold, row clone inlined	RE-010-i3919-exchange-l1map-row-clones	yes	row type
+0x50f3e40	library	foundation	rust-core	packet	ring clone fold, two nested maps	RE-010-i3919-exchange-l1map-row-clones	yes	recorded build has 720 bytes against 812
+0x50f42e0	library	foundation	rust-core	packet	ring clone fold, optional vote action key	RE-010-i3919-exchange-l1map-row-clones	yes	recorded build has 609 bytes against 661
+0x50f6480	library	foundation	rust-core	packet	ring clone fold, optional vote action key and tracker value	RE-010-i3919-exchange-l1map-row-clones	yes	row type
+0x50f8760	library	foundation	rust-core	packet	ring clone fold with a Vec field	RE-010-i3919-exchange-l1map-row-clones	yes	recorded build has 874 bytes against 792
+0x514ef40	first-party	bridge	-	caller	deadline map step with rolling record writers	RE-008-node115-ema-context-forward	yes	source
+0x51515f0	first-party	abci	-	packet	extraction loop of the digest quorum store	RE-009-abci-replay-timers	yes	source
+0x51c01a0	library	foundation	rust-alloc	shape	drop of a nested vote map, second unit	RE-002-node115-btree-act-rows	no	nested value types
+0x523f7f0	first-party	action-dispatch	-	packet	timed group selection check	RE-010-node115-nested-group-selection	yes	source
+0x523ff20	first-party	action-dispatch	-	packet	recording group selection check	RE-010-node115-nested-group-selection	yes	source
+0x5253790	library	foundation	rust-alloc	shape	drop of a map with a vote action key, second unit	RE-002-node115-btree-act-rows	no	nested value types; calls 0x51c01a0
+0x5347470	library	consensus	rust-alloc	packet	BTreeSet of addresses collected and sorted	RE-001-i3917-bridge-selection-sets	yes	recorded as not matched in the addrs2 unit
+0x5362470	first-party	dex-registry	-	caller	per-row closure of the clearinghouse row collect, timed copy	RE-010-node115-clearinghouse-row-collect	yes	source of the closure
+0x5428fe0	vendored	abci	vendored-crates	shape	rayon collect of the begin-block prune candidates into a list of Vecs	RE-009-abci-begin-tree-job	yes	build context
+0x5429210	vendored	abci	vendored-crates	shape	rayon collect of the begin-block prune candidates, second copy	RE-009-abci-begin-pairs	yes	build context
+0x5573d40	first-party	risk	-	packet	spot placement with an adjusted size	RE-007-risk-spot-routes	yes	source
+0x55746e0	first-party	risk	-	packet	spot placement with an adjusted size, second state layout	RE-007-risk-spot-routes	yes	source
+0x55aa140	first-party	assets	-	callee	spot deploy reserve step: DEX lookup, reserve gate, withdraw	RE-007-i3920-reserve-gate	yes	source; dex-registry is the other candidate owner
+0x55ab210	first-party	assets	-	callee	spot deploy reserve step, second state layout	RE-007-i3920-reserve-gate	yes	source; dex-registry is the other candidate owner
+0x55c8fe0	first-party	exchange	-	string	spot genesis checks and balance writes, second copy	RE-010-i3919-exchange-token-bootstrap	yes	source
+0x55c9dd0	first-party	exchange	-	string	spot genesis checks and balance writes, third copy	RE-010-i3919-exchange-token-bootstrap	yes	source
+0x55ea030	first-party	exchange	-	packet	derived Clone of the exchange state	RE-010-node115-exchange-state-clones	yes	field types
+0x5601970	first-party	abci	-	packet	expanded row wrapper of the post-block outcome	RE-009-abci-postblock-outcome	yes	source
+0x5601be0	first-party	abci	-	packet	compact row wrapper of the post-block outcome	RE-009-abci-postblock-outcome	yes	source
+0x560a550	first-party	action-dispatch	-	packet	system_bole handler, timed copy	RE-010-node115-system-bole-layout	yes	source
+0x560ada0	first-party	action-dispatch	-	caller	system_bole handler, recording copy	RE-010-node115-system-bole-layout	no	source
+0x5610500	first-party	action-dispatch	-	caller	convertToMultiSigUser, recording copy	RE-010-i11358-multi-sig-users	no	source is a behaviour model
+0x5610f90	first-party	action-dispatch	-	caller	convertToMultiSigUser, timed copy	RE-010-i11358-multi-sig-users	no	source is a behaviour model
+0x561ad60	library	foundation	rust-core	shape	ring clone closure, row clone inlined	RE-010-i3919-exchange-l1map-row-clones	no	row type
+0x561b850	library	foundation	rust-core	packet	row-copy closure of a 192-byte row	RE-002-node115-p05-user-name-deque-fold	yes	recorded build has 464 bytes against 481
+0x561c770	library	foundation	rust-core	packet	ring clone closure, two nested maps	RE-001-node115-row-clones-result-rows	yes	recorded as close, not matched
+0x561e9f0	library	foundation	rust-core	shape	ring clone closure, optional vote action key and tracker value	RE-010-i3919-exchange-l1map-row-clones	no	row type
+0x565b440	first-party	dex-registry	-	callee	derived Clone of a DEX state struct, second unit	RE-002-node115-btree-clone-k16v40	yes	field list
+0x565c0c0	undecided	node-runtime	-	packet	Drop of the payload of a 0x28-byte counted allocation, flushes a log4rs writer	RE-001-node115-alloc-arc-drop-slow-payloads	yes	crate of the payload type
+0x57bbd90	undecided	consensus	-	caller	clone of a struct with four maps	-	-	field types
+0x57d3eb0	first-party	abci	-	packet	retain closure of the replay deadline ring	RE-009-abci-replay-timers	yes	source; stand-in in the caller packet
+0x57d44d0	first-party	abci	-	packet	retain closure of the replay deadline ring, flat form	RE-017-node115-replay-flat-queue-row	yes	source; stand-in in the caller packet
+0x57d4af0	first-party	consensus	-	caller	retain closure over rows with a map and a time	RE-001-i3917-bridge-retain-predicates	yes	source; stand-in in the caller packet
+0x57e62d0	library	evm-rpc	rust-core	packet	core slice unstable quicksort of the fee history transactions	RE-011-node115-part-evm-rpc-03-proof	yes	first 1,125 bytes equal after two fields, tail differs
+0x583f080	library	foundation	rust-alloc	callee	VecDeque clone of (User, Vault) rows, fold calls out of line	RE-010-node115-exchange-ring-clones	no	row type
+0x5865d80	first-party	abci	-	packet	per-action loop of the batch runner, expanded form	RE-009-node115-abci-batch-runner	yes	source
+0x5867480	first-party	abci	-	packet	per-action loop of the batch runner, compact form	RE-009-node115-abci-batch-runner	yes	source
+0x59160a0	first-party	orderbook	-	string	serialises the book user state, MessagePack map writer	-	-	serialiser of the inner rows (0x58473f0)
+0x5916b60	first-party	orderbook	-	caller	serialises the book user state through the serde iterator writer	RE-006-i3915-book-link	yes	serialiser of the inner rows (0x58473f0)
+0x59176b0	first-party	orderbook	-	caller	serialises the book user state through the serde iterator writer, second type	RE-006-i3915-book-link	yes	serialiser of the inner rows (0x584c4c0)
+0x5917cd0	first-party	orderbook	-	string	serialises the book user state, second type	-	-	serialiser of the inner rows (0x584c4c0)
+0x5942dc0	first-party	exchange	-	packet	per-book visit of the prune of user states, perp	RE-008-node115-begin-block-prune-user-states	yes	source is a behaviour model
+0x5943f40	first-party	exchange	-	packet	per-book visit of the prune of user states, spot	RE-008-node115-begin-block-prune-user-states	yes	source is a behaviour model
+0x59d0ad0	glue	foundation	rust-core	callee	drop of a value with a tokio sender and a subscriber	-	-	field types
+0x5a3ede0	glue	node-runtime	rust-core	slot	drop of the channel forwarder worker future	RE-012-node115-channel-forwarder-inlined	yes	recorded build has 355 bytes against 350
+0x5a579d0	glue	node-runtime	rust-core	slot	drop of the slow abci runner closure of 0xb8 bytes	RE-008-slow-abci-runner-poll-115	yes	field types
+0x5a5c3f0	glue	node-runtime	rust-core	slot	drop of the gossip RPC server future	RE-012-node115-node-runtime-vtable-closure	yes	async state layout
+0x5a5c610	glue	node-runtime	rust-core	slot	drop of the 0x2d80-byte gossip stream future	RE-012-node115-node-runtime-vtable-closure	yes	async state layout
+0x5a8ec60	library	node-runtime	rust-alloc	packet	Arc::drop_slow of a locked record with a rolling writer	RE-001-node115-alloc-arc-drop-slow-payloads	yes	payload type
+0x5acd160	vendored	foundation	vendored-crates	packet	derived Clone of the alloy transaction envelope, variants inlined	RE-011-mempool-pretty-2526e20	yes	recorded as open, 4,546 bytes
+0x5ae6250	first-party	evm	-	callee	raw transaction decode for the evm_raw_tx action, second unit	RE-011-node115-evm-function-ownership	yes	source of the decoder
+0x5b05740	first-party	exchange	-	caller	stake requirement counts of the deployed DEXes, tokens and outcomes	RE-010-node115-exchange-stake-collector	yes	source
+0x5b05e00	first-party	exchange	-	caller	stake requirement counts, second state layout	RE-010-node115-exchange-stake-collector	yes	source
+0x5b45e30	first-party	exchange	-	packet	derived Clone of the clearinghouse rows of 0x510 bytes	RE-010-node115-exchange-state-clones	yes	field types
+0x5b49490	library	action-wire	rust-alloc	caller	Vec clone used by SetGlobalAction::clone	RE-010-node115-action-wire-function-inventory	yes	element type
+0x5b49e20	first-party	fees	-	caller	derived Clone of FeeUserState with two maps	-	-	field types
+0x5b58140	first-party	action-wire	-	packet	Hip3DeployAction::clone	RE-005-node115-p08-hip3-deploy-clone	yes	Vec<Cancel>::clone is inlined in the target
+0x5b796b0	library	foundation	rust-alloc	caller	Vec collect of an enumerated iterator inside L1Map::from_iter, second unit	-	-	iterator type
+0x5b93830	library	orderbook	rust-alloc	packet	Vec of the users of a book for the snapshot cancel	RE-006-i3915-book-user-sweep	yes	row type
+0x5b9d2b0	library	consensus	rust-alloc	packet	Vec collect of the certificate key rows	RE-008-i3926-consensus-ownership-qc-key-projectors	yes	row type
+0x5ba6950	library	consensus	rust-alloc	packet	Vec collect of 32-byte certificate rows from 104-byte input	RE-008-node115-tc-projection	yes	recorded build has 1,270 bytes against 1,271
+0x5bd3ba0	undecided	-	-	caller	collect over a B-tree with cloned nested maps; the only caller 0x5bcf8c0 has no owner	-	-	owner of 0x5bcf8c0
+0x5bdbf30	vendored	evm-rpc	vendored-crates	callee	reth-rpc-eth-types conversion of EthApiError to a JSON-RPC error object	RE-011-i3922-get-logs-limits	yes	fork source

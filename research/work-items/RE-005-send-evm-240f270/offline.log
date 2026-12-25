@@ -1,0 +1,29 @@
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Short sibling control 1186 vs 1198 434e70e327214dc2e0b13cfabb6f65d4e2dd25d0a136211fae5a1612cc1a4862
+Owned newtype fails borrowed wrapper at +57, local borrowed parent 1686 vs 890
+0x240f270 0xd0a188 1101 / 1198 raw, 1086 fixed, 28 fields, CFI equal (candidate)
+0x24586c0 0xd10d30 114 / 120 raw, 112 fixed, 2 fields, CFI equal (prior)
+0x2458f40 0xd10f04 536 / 560 raw, 536 fixed, 6 fields, CFI equal (prior)
+0x24585c0 0xd10cfc 228 / 243 raw, 227 fixed, 4 fields, CFI equal (prior)
+0x2459290 0xd10fa8 232 / 243 raw, 231 fixed, 3 fields, CFI equal (prior)
+0x245b4b0 0xd11290 174 / 190 raw, 174 fixed, 4 fields, CFI equal (candidate)
+0x2459630 0xd11080 127 / 133 raw, 125 fixed, 2 fields, CFI equal (prior)
+0x2674b80 0xd3efe8 653 / 689 raw, 653 fixed, 9 fields, CFI equal (prior)
+0x231e050 0xcff7d4 130 / 142 raw, 130 fixed, 3 fields, CFI equal (prior)
+0x231dc90 0xcff6c0 217 / 233 raw, 217 fixed, 4 fields, CFI equal (prior)
+0x24580c0 0xd10bd8 93 / 107 raw, 91 fixed, 4 fields, CFI equal (prior)
+0x226b6b0 0x10e7220 316 / 348 raw, 312 fixed, 9 fields, CFI equal (prior)
+Checked dispatch, chain table, six field edges, swapped chain ID and gas, extent and bit controls
+0x64df498 handle_error 0x141e264
+0x64df580 _rjem_rallocx 0x635a790
+0x64df588 _rjem_realloc 0x635a7a0
+0x64df590 _rjem_mallocx 0x63577f0
+0x64df480 _rjem_malloc 0x6355830
+0x64df4a0 _rjem_sdallocx 0x635de30
+0x22781c0 serialize_newtype_struct local 348 target 457
+0x25e8220 write_bin local 1227 target 276
+0x25e8750 write_str local 1270 target 1184
+0x25e8bf0 write_str local 532 target 650
+0x25e9f10 write_uint local 926 target 901
+0x2631340 serialize_uint local 323 target 332
+0x2a315b0 prefixed local 268 target 387

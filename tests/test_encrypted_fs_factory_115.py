@@ -391,5 +391,40 @@ class TestDeletedModelledFields(unittest.TestCase):
         self.assertFalse(ptr.release())
 
 
+class TestControlBlockRelease5d350c0(unittest.TestCase):
+    def test_control_block_release_updates_weak_count_per_5d350c0(self):
+        # (1, 1) fast path zeroes both use_count and weak_count and destroys block.
+        cb1 = ControlBlock(1, 1)
+        self.assertTrue(cb1.release())
+        self.assertEqual((cb1.use_count, cb1.weak_count), (0, 0))
+        self.assertTrue(cb1.destroyed)
+        # (1, 2) slow path (0x5d35070) drops use -> 0 and weak -> 1 without destroying block.
+        cb2 = ControlBlock(1, 2)
+        self.assertTrue(cb2.release())
+        self.assertEqual((cb2.use_count, cb2.weak_count), (0, 1))
+        self.assertFalse(cb2.destroyed)
+
+
+    def test_release_reloads_weak_count_after_dispose_0x5d35070(self):
+        cb = ControlBlock(use_count=1, weak_count=2)
+        seen = []
+        def _dispose():
+            seen.append((cb.use_count, cb.weak_count))
+            cb.weak_count = 1
+        cb.dispose = _dispose
+        self.assertTrue(cb.release())
+        self.assertEqual(seen, [(0, 2)])
+        self.assertEqual(cb.weak_count, 0)
+        self.assertTrue(cb.destroyed)
+
+
+    def test_zero_qword_wrapped_and_cipher_as_null(self):
+        for np in (0, 1 << 64):
+            impl = EncryptedFileSystemImpl(np, np)
+            self.assertIsNone(impl.wrapped_fs.control)
+            self.assertIsNone(impl.cipher.control)
+            impl.destroy()
+
+
 if __name__ == "__main__":
     unittest.main()

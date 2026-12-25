@@ -13,7 +13,7 @@ type name and the immediate equals its length:
 | FDE | name literal | component registered |
 | --- | --- | --- |
 | 0x4d6dbd0 | 0x9160e5 Nonce | consensus |
-| 0x535ea20 | 0x924d0a Round | consensus |
+| 0x535ea20 | 0x924d0a Round | l1-shared |
 | 0x535eb60 | 0x924d16 BridgeEpoch | bridge |
 | 0x537f6e0 | 0x924f08 FpDecimal | l1-shared |
 | 0x53d4a10 | 0x925483 Decibps | l1-shared |
@@ -49,7 +49,8 @@ consensus; the other six were first registered in fp-serialization.json and have
   per-visitor monomorphs. Not checked here.
 - Each window is credited to the component that holds the reviewed Visitor::expecting
   windows of the same type (BridgeEpoch: bridge; FpDecimal and Decibps: l1-shared; Oid and
-  TwapId: orderbook) or its codecs (Round: consensus). Deserialize for Oid also has four
+  TwapId: orderbook) or its codecs (Round: l1-shared since 2026-12-23, when its Debug and visitor windows had moved there by type path
+  `l1::node_types::round::Round`, RE-008-node115-consensus-owner-corrections). Deserialize for Oid also has four
   registered action-wire windows, so that type's home is the least certain. Until 2026-12-17 the
   six were credited to serialization by neighbour attribution only. None of them uses the
   bincode fork. See

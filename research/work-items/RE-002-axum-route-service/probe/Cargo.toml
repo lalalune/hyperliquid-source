@@ -1,0 +1,33 @@
+[package]
+name = "route_probe"
+version = "0.1.0"
+edition = "2021"
+[lib]
+path = "lib.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+route_state={path="state"}
+axum = {version = "=0.6.20", default-features = false, features = ["tokio","json"]}
+tower = {version = "=0.4.13", features = ["util"]}
+hyper = "=0.14.29"
+tokio = "=1.53.1"
+http = "=0.2.12"
+bytes = "=1.11.1"
+futures-util = "=0.3.31"
+futures-channel = "=0.3.31"
+
+[features]
+local = []
+reversed = []
+bare = ["small"]
+small = []
+neighbor = []
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+
+[[bin]]
+name = "service"
+path = "main.rs"

@@ -1,0 +1,69 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum ../../../artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../../artifacts/node/115/hl-node
+
+$ tail -2 harness/Cargo.toml
+[profile.release.package.hl_hf_probe]
+codegen-units = 17
+
+$ (cd harness && bash setup.sh >/dev/null && CARGO_TARGET_DIR=$T/t17 RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 1m 08s
+
+$ for f in $T/t17/release/deps/hl_hf_probe-*cgu.*.rcgu.o; do nm -S --defined-only $f | grep bio3new; done
+0000000000000000 00000000000003b4 T _ZN7openssl3ssl3bio3new17h2663bbaa860aafeaE
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.00.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.01.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.02.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.03.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.04.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.05.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.06.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.07.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.08.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.09.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.10.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.11.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.12.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.13.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.14.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.15.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.16.rcgu.o: no symbols
+
+$ python3 match.py --generate /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps --packet .
+0x2a0cee0 948 738 openssl 0.10 _ZN7openssl3ssl3bio3new17h2663bbaa860aafeaE {"callee-differs": 5, "callee-equal": 22, "callee-not-in-build": 3, "data-equal": 2, "data-not-in-build": 3, "import-equal": 19, "location-equal-below-crate": 1}
+1 windows, 948 bytes, 738 raw-equal bytes, 0 raw-equal windows, 1 distinct bodies, references {"callee-differs": 5, "callee-equal": 22, "callee-not-in-build": 3, "data-equal": 2, "data-not-in-build": 3, "import-equal": 19, "location-equal-below-crate": 1}
+
+$ # negative control: same harness, hl_hf_probe at the default 16 codegen units (profile override removed)
+$ cp -r harness/hyper-fork harness/hyper-tls-fork $T/h16/ && (cd $T/h16 && CARGO_TARGET_DIR=$T/t16 RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 1m 11s
+
+$ for f in $T/t16/release/deps/hl_hf_probe-*cgu.*.rcgu.o; do nm -S --defined-only $f | grep bio3new; done
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.00.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.01.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.02.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.03.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.04.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.05.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.06.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.07.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.08.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.09.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.10.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.11.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.12.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.13.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.14.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t16/release/deps/hl_hf_probe-9ae85722e6b1b30b.hl_hf_probe.8b23760af911313a-cgu.15.rcgu.o: no symbols
+0000000000000000 000000000000033f T _ZN7openssl3ssl3bio3new17h5b646d3370b634b4E
+
+$ python3 match.py --packet .
+0x2a0cee0 948 738 openssl 0.10 _ZN7openssl3ssl3bio3new17h2663bbaa860aafeaE {"callee-differs": 5, "callee-equal": 22, "callee-not-in-build": 3, "data-equal": 2, "data-not-in-build": 3, "import-equal": 19, "location-equal-below-crate": 1}
+1 windows, 948 bytes, 738 raw-equal bytes, 0 raw-equal windows, 1 distinct bodies, references {"callee-differs": 5, "callee-equal": 22, "callee-not-in-build": 3, "data-equal": 2, "data-not-in-build": 3, "import-equal": 19, "location-equal-below-crate": 1}
+
+$ python3 tools/register_census_delta.py research/work-items/RE-002-i3922-openssl-bio-new
+registered 1 windows from research/work-items/RE-002-i3922-openssl-bio-new
+
+$ overlaps.py
+148562 windows 0 overlaps

@@ -14,6 +14,10 @@ def require(ok, message):
         raise ValueError('requirement condition must be exact bool')
     if type(message) is not str:
         raise ValueError('requirement message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('requirement message must be UTF-8 text') from None
     if not ok:
         raise ValueError(message)
 
@@ -149,6 +153,9 @@ class NativeStep:
         self.done_state = self.im.read(45592673, 1)[0]
 
     def step(self, p, r, s, n, c):
+        for name, value in (('pointer', p), ('remaining', r), ('status', s), ('value', n), ('counter', c)):
+            if type(value) is not int or not 0 <= value <= engine.MASK:
+                raise ValueError('write-progress %s must be exact u64 int' % name)
         charge = c + r & engine.MASK
         if r == 0:
             return [p, r, 1, 0, self.done_state, charge]

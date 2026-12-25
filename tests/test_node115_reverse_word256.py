@@ -145,6 +145,51 @@ class BindTests(unittest.TestCase):
                 verifier.verify(out)
 
 
+class ReverseWord256DirectScanExtentTests(unittest.TestCase):
+    def test_inexact_or_out_of_range_extents_refuse(self):
+        class EvilInt(int):
+            pass
+
+        class EvilDict(dict):
+            pass
+
+        data = b'\x90' * 48
+        good = {'address': bind.START - 32, 'offset': 0, 'size': len(data)}
+        cases = [
+            (data, dict(good, size=10**6)),
+            (data, dict(good, offset=-10)),
+            (data, dict(good, size=-1)),
+            (data, dict(good, offset=100, size=10)),
+            (data, dict(good, size=True)),
+            (data, dict(good, address=float(bind.START - 32))),
+            (data, dict(good, address=EvilInt(bind.START - 32))),
+            (data, EvilDict(good)),
+            (data, dict(good, address=2**64 - 10)),
+            (data, {'address': bind.START - 32, 'offset': 0}),
+            (list(data), good),
+            (memoryview(data), good),
+            (None, good),
+        ]
+        for args in cases:
+            with self.assertRaises(ValueError):
+                bind.direct_scan(*args)
+        with self.assertRaisesRegex(ValueError, 'unexpected scan target'):
+            bind.direct_scan(data, good, EvilInt(bind.START))
+
+    def test_genuine_extents_unchanged(self):
+        raw = bytearray(b'\x90' * 48)
+        start = bind.START - 32
+        for offset, opcode in ((1, 0xe8), (20, 0xe9)):
+            raw[offset] = opcode
+            struct.pack_into('<i', raw, offset + 1, bind.START - (start + offset + 5))
+        text = {'address': start, 'offset': 0, 'size': len(raw)}
+        expected = [{'va': start + 1, 'opcode': 'e8'},
+                    {'va': start + 20, 'opcode': 'e9'}]
+        self.assertEqual(bind.direct_scan(raw, text), expected)
+        self.assertEqual(bind.direct_scan(bytes(raw), text), expected)
+        self.assertEqual(bind.direct_scan(b'', {'address': 0, 'offset': 0, 'size': 0}), [])
+
+
 if __name__ == '__main__':
     unittest.main()
 

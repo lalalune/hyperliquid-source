@@ -196,3 +196,17 @@ def test_exact_holder_keys_and_early_buffer_validation():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_aliased_heap_node_refused_1915():
+    # The same heap field object twice spelled one string and
+    # node freed twice. Distinct equal heap fields are two
+    # nodes, and reused short fields free no string.
+    heap = _heap(7)
+    _expect_value_error(
+        lambda: list_string_teardown(_holder([heap, heap], "heap", 1)))
+    ops = list_string_teardown(_holder([_heap(7), _heap(7)], "heap", 1))
+    assert ops[0] == (0, "free_string", 8), ops
+    assert ops[2] == (1, "free_string", 8), ops
+    ops = list_string_teardown(_holder([SHORT, SHORT], "heap", 1))
+    assert ops[0] == (0, "skip_string"), ops

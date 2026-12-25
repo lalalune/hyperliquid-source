@@ -6,8 +6,10 @@
 object_downcast::<E> compares its TypeId argument with the 16-byte constant TypeId::of::<E>() that its
 rip-relative operand at +8 points to. typeids.txt holds TypeId::of::<T>() for std types, printed by probe/
 built with rustc 1.95.0. A constant not in typeids.txt is reported as not identified.
+RE-002-i11389-anyhow-errorvtable-types later named three of those from their ErrorVTables; its labels stand
+when the type_id method of the named type's dyn Error vtable returns the TypeId compared here.
 """
-import json, struct, sys
+import importlib.util, json, struct, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -18,6 +20,8 @@ CANON = 0x14cba20
 SUFFIX = " [FDE twin of 0x14cba20; relocation destinations unverified]"
 OLD = "anyhow object_downcast for timestamp errors (0x14cba20)" + SUFFIX
 BODY = bytes.fromhex("f30f6f06660f7405")
+TYPE_ID = bytes.fromhex("4889f80f1005"), bytes.fromhex("0f1107c3")
+TYPES = HERE.parent / "RE-002-i11389-anyhow-errorvtable-types"
 
 
 def image():
@@ -40,8 +44,29 @@ def label_for(const, tid, names):
     return "anyhow object_downcast, E not identified (TypeId %s at %#x)%s" % (tid, const, SUFFIX)
 
 
+def vtable_labels(rd, rows=None):
+    """Window id -> (TypeId returned by E's own Error::type_id, label) for the ErrorVTables that packet names."""
+    spec = importlib.util.spec_from_file_location("anyhow_errorvtable_relabel", TYPES / "relabel.py")
+    packet = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(packet)
+    labels, out = packet.wanted(), {}
+    for r in rows or json.loads((TYPES / "types.json").read_text()):
+        if "E" not in r:
+            continue
+        ids = set()
+        for m in r["dyn_error_methods"]:
+            va = int(m["addr"], 16)
+            body = rd(va, 14)
+            if body.startswith(TYPE_ID[0]) and body.endswith(TYPE_ID[1]):
+                ids.add(rd(va + 10 + struct.unpack("<i", body[6:10])[0], 16).hex())
+        tid, = ids
+        out[r["slot_windows"]["object_downcast"]] = tid, labels[r["slot_windows"]["object_downcast"]]
+    return out
+
+
 def main(write):
     rd = image()
+    later = vtable_labels(rd)
     names = dict(l.split(" ", 1) for l in (HERE / "typeids.txt").read_text().splitlines() if l.strip())
     doc = json.loads(SHARD.read_text())
     rows = [w for w in doc["windows"] if w["id"].startswith("node115-fde-twin-") and "object_downcast" in w["label"]
@@ -56,6 +81,9 @@ def main(write):
         c = w["start"] + 12 + struct.unpack("<i", body[8:12])[0]
         tid = rd(c, 16).hex()
         new = label_for(c, tid, names)
+        if w["id"] in later:
+            assert tid not in names and later[w["id"]][0] == tid, w["id"]
+            new = later[w["id"]][1]
         named += tid in names
         if w["label"] != new:
             bad += 1

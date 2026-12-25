@@ -12,8 +12,9 @@ metric) pair, out["compaction." + label + "." + name] = "%f" % value,
 where label is "Sum" for marker -1 else "L" + decimal(marker) and name
 is the metric's internal name from the global pair map at 0x6503a00
 (keys 1..21, built by the static initializer 0x5efbd80).  It then calls
-the summary consumer 0x5ef5d40, which writes seven further entries
-(three tag-selected counters plus two ongoing-compaction counters and
+the summary consumer 0x5ef5d40, which writes ten further entries
+(six tag-selected counters from the nested i in 0..2, ebp in 0..1 loop
+at 0x5ef5d8b..0x5ef6038, plus two ongoing-compaction counters and
 the total-stops / total-delays aggregates) as decimal strings.
 
 The decimal conversion is emulated literally from the binary: the
@@ -215,13 +216,18 @@ def format_f(x):
 
 
 def div_double(a, b):
-    """x86 DIVSD semantics: a / b, with a / 0.0 yielding +inf / -inf for
-    nonzero a and a (sign-bit-set) QNaN for 0.0 / 0.0, as the binary's
-    divsd does (Python's float division raises instead)."""
+    """x86 DIVSD semantics: a / b, with a / 0.0 yielding signed inf
+    (sign(a) XOR sign(b)) for nonzero a, a sign-bit-set QNaN for
+    0.0 / 0.0, and preserving an input NaN dividend."""
     if b == 0.0:
-        if a == 0.0 or math.isnan(a):
+        if math.isnan(a):
+            return a
+        if a == 0.0:
             return math.copysign(float("nan"), -1.0)
-        return math.copysign(float("inf"), math.copysign(1.0, a))
+        return math.copysign(
+            float("inf"),
+            math.copysign(1.0, a) * math.copysign(1.0, b),
+        )
     return a / b
 
 
@@ -264,16 +270,23 @@ def level_skip(level, elem_count):
     a level is skipped (no snapshot accumulation, no metric insert, no
     outer-map node) when its first 16 bytes are both zero and it has no
     elements.  Its elem/flagged counts still join the Sum totals."""
-    return level["f00"] == 0 and level["f08"] == 0 and elem_count <= 0
+    # 0x5ef219b..0x5ef21aa: ORs two 64-bit qwords (f00 | f08), then tests
+    # signed 32-bit %edx with test %edx,%edx; jle.
+    f00 = _exact_int(level["f00"], "f00") & MASK64
+    f08 = _exact_int(level["f08"], "f08") & MASK64
+    return (f00 | f08) == 0 and s32(_exact_int(elem_count, "elem_count")) <= 0
 
 
-def ratio_for_level(level, level_index):
-    """The filler's per-level ratio (filler.txt 0x5ef22e2..0x5ef2329):
-    0.0 for level 0 or when (L+0x20 + L+0x10) is 0, else
-    (double)(L+0x30 + L+0x28) / (double)(L+0x20 + L+0x10)."""
+def ratio_for_level(level, level_index, owner90=0, owner98=0):
+    """The filler's per-level ratio (filler.txt 0x5ef20c0..0x5ef20d0,
+    0x5ef22c4..0x5ef2329): for level 0, rax keeps (owner+0x90 +
+    owner+0x98) instead of reloading (L+0x20 + L+0x10); returns 0.0
+    when the denominator is 0, else (double)(L+0x30 + L+0x28) /
+    (double)den."""
     if level_index == 0:
-        return 0.0
-    den = (level["f20"] + level["f10"]) & MASK64
+        den = (owner90 + owner98) & MASK64
+    else:
+        den = (level["f20"] + level["f10"]) & MASK64
     if den == 0:
         return 0.0
     num = (level["f30"] + level["f28"]) & MASK64
@@ -303,7 +316,9 @@ def metric_values(level, elem_count, flagged_count, s_value, dense,
         6: u64_to_double(f["f10"]) * K2_30,
         7: u64_to_double(f["f18"]) * K2_30,
         8: u64_to_double(f["f28"]) * K2_30,
-        9: u64_to_double((f["f28"] - f["f18"]) & MASK64) * K2_30,
+        # 0x5ef184b..0x5ef1875: sub %r15,%r13; cvtsi2sd %r13,%xmm0 has no
+        # sign test or high-bit fixup, so this difference is signed.
+        9: float(s64(f["f28"] - f["f18"])) * K2_30,
         10: u64_to_double(f["f38"]) * K2_30,
         11: ratio,
         12: div_double(u64_to_double(rdx_total) * K2_20, base),
@@ -377,7 +392,7 @@ def fill_outer(levels, per_level, owner90, owner98):
         s_total += s_value
         outer[index] = metric_values(
             level, elem, flagged, s_value, dense,
-            ratio_for_level(level, index))
+            ratio_for_level(level, index, owner90, owner98))
     # The Sum node: totals, snapshot, dense 0.0 (filler.txt 0x5ef251a..).
     outer[-1] = metric_values(
         snapshot, s32(elem_total), s32(flagged_total), s_total, 0.0,
@@ -386,11 +401,17 @@ def fill_outer(levels, per_level, owner90, owner98):
 
 
 def label_for(marker):
-    """The main routine's level label (main.txt 0x5efa3a0..0x5efa440):
-    "Sum" for marker -1, else "L" + decimal(marker)."""
+    """The main routine's level label (main.txt 0x5efa12d..0x5efa353):
+    "Sum" for marker -1, else "L" + signed 32-bit decimal(marker)."""
+    # 0x5efa12d loads the key as a dword and 0x5efa130 compares that dword
+    # with -1.  0x5efa139..0x5efa144 (shr $0x1f; neg; cmovs) take the sign
+    # and the 32-bit magnitude; 0x5efa1dd..0x5efa200 put '-' before the
+    # digits when the sign bit is set.
+    marker = s32(_exact_int(marker, "marker"))
     if marker == -1:
         return "Sum"
-    return "L" + to_decimal(marker)
+    sign = "-" if marker < 0 else ""
+    return "L" + sign + to_decimal(abs(marker))
 
 
 def compaction_key(label, metric_name):
@@ -420,12 +441,15 @@ def emit_compaction_stats(outer, name_map=None):
 def tag_index(i, ebp):
     """0x5fc9e20: the (i, ebp) -> tag table.  Returns 0xe (skip) for
     out-of-range inputs."""
-    if i == 0:
-        return 0 if ebp == 0 else 1 if ebp == 1 else 0xE
-    if i == 1:
-        return 2 if ebp == 0 else 3 if ebp == 1 else 0xE
-    if i == 2:
-        return 4 if ebp == 0 else 5 if ebp == 1 else 0xE
+    # 0x5fc9e24..0x5fc9e86 compares 32-bit %edi and %esi.
+    i32 = _exact_int(i, "i") & MASK32
+    ebp32 = _exact_int(ebp, "ebp") & MASK32
+    if i32 == 0:
+        return 0 if ebp32 == 0 else 1 if ebp32 == 1 else 0xE
+    if i32 == 1:
+        return 2 if ebp32 == 0 else 3 if ebp32 == 1 else 0xE
+    if i32 == 2:
+        return 4 if ebp32 == 0 else 5 if ebp32 == 1 else 0xE
     return 0xE
 
 
@@ -453,38 +477,44 @@ def part_b(ebp):
 
 def name_builder(i, ebp):
     """0x5fca2d0: part_a(i) + "-" + part_b(ebp), defined only when the
-    gates (i <= 2 or i == 4) and (ebp in {0, 1}) pass; else ""."""
-    if not (i <= 2 or i == 4):
+    gates (unsigned 32-bit i <= 2 or i == 4) and (32-bit ebp in {0, 1})
+    pass; else ""."""
+    # 0x5fc9eb4 (cmp $0x2,%edi; setbe %al) and 0x5fc9ec4 (cmp $0x4,%edi;
+    # sete %al) are unsigned 32-bit comparisons on %edi, and 0x5fc9d19/
+    # 0x5fc9d1d test 32-bit %ebx.
+    i32 = _exact_int(i, "i") & MASK32
+    ebp32 = _exact_int(ebp, "ebp") & MASK32
+    if not (i32 <= 2 or i32 == 4):
         return ""
-    if ebp not in (0, 1):
+    if ebp32 not in (0, 1):
         return ""
-    return part_a(i) + "-" + part_b(ebp)
+    return part_a(i32) + "-" + part_b(ebp32)
 
 
 def final_summary(owner):
-    """The summary consumer 0x5ef5d40: owner fields -> the seven
+    """The summary consumer 0x5ef5d40: owner fields -> the ten
     trailing out-map entries.
 
-    owner is a dict keyed by offset: 0xb8, 0xd0, 0xe0 (tag-selected
-    counters: owner+0xb8 + tag*8 for tags 0, 3, 5), 0xe8, 0xf0
-    (ongoing-compaction counters).  Returns the
-    out map (dict of str -> str), values as decimal strings."""
+    owner is a dict keyed by offset: 0xb8, 0xc0, 0xc8, 0xd0, 0xd8,
+    0xe0 (tag-selected counters: owner+0xb8 + tag*8 for tags 0..5
+    across the nested loop i in 0..2, ebp in 0..1 at
+    0x5ef5d8b..0x5ef6038), plus 0xe8, 0xf0 (ongoing-compaction
+    counters).  Returns the out map (dict of str -> str), values as
+    decimal strings."""
     out = {}
     delays_total = 0
     stops_total = 0
-    ebp = 0
     for i in range(3):
-        tag = tag_index(i, ebp)
-        if tag == 0xE:
-            ebp = 1
-            continue
-        value = owner[0xB8 + tag * 8]
-        insert_or_assign(out, name_builder(i, ebp), to_decimal(value))
-        if ebp == 0:
-            delays_total = (delays_total + value) & MASK64
-        else:
-            stops_total = (stops_total + value) & MASK64
-        ebp = 1
+        for ebp in (0, 1):
+            tag = tag_index(i, ebp)
+            if tag == 0xE:
+                continue
+            value = owner[0xB8 + tag * 8]
+            insert_or_assign(out, name_builder(i, ebp), to_decimal(value))
+            if ebp == 0:
+                delays_total = (delays_total + value) & MASK64
+            else:
+                stops_total = (stops_total + value) & MASK64
     insert_or_assign(
         out, "cf-l0-file-count-limit-delays-with-ongoing-compaction",
         to_decimal(owner[0xE8]))

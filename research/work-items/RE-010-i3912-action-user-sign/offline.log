@@ -1,0 +1,109 @@
+$ cd research/work-items/RE-010-i3912-action-user-sign && python3 check.py --write   (rustc 1.95.0, cargo +1.95.0, offline, 2026-12-24)
+   Compiling proc-macro2 v1.0.107 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde v1.0.229 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/serde-1.0.229)
+   Compiling shlex v2.0.1 (/tmp/node115-i3912-action-user-sign/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.16 (/tmp/node115-i3912-action-user-sign/src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling zmij v1.0.23 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling cc v1.12.0 (/tmp/node115-i3912-action-user-sign/src/node115-consensus/vendor/cc-1.12.0)
+   Compiling libc v0.2.191 (/tmp/node115-i3912-action-user-sign/src/net-utils/vendor/libc-0.2.191)
+   Compiling serde_json v1.0.154 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling serde_derive v1.0.229 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling cfg-if v1.0.5 (/tmp/node115-i3912-action-user-sign/src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling memchr v2.8.3 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/tmp/node115-i3912-action-user-sign/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling itoa v1.0.11 (/tmp/node115-i3912-action-user-sign/research/work-items/RE-012-node115-tuple-line-writers/probe/itoa-1.0.11)
+   Compiling cpufeatures v0.3.1 (/tmp/node115-i3912-action-user-sign/src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling const-hex v1.20.0 (/tmp/node115-i3912-action-user-sign/src/node115-db/vendor/const-hex-1.20.0)
+   Compiling chrono v0.4.38 (/tmp/node115-i3912-action-user-sign/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> /tmp/node115-i3912-action-user-sign/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling rmp v0.8.15 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/rmp-0.8.15)
+   Compiling byteorder v1.5.0 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp-serde v1.3.0 (/tmp/node115-i3912-action-user-sign/src/node-runtime/vendor/rmp-serde-1.3.0)
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-alt-trading-action-serialize v0.1.0 (/tmp/node115-i3912-action-user-sign/src/node115-alt-trading-action-serialize)
+   Compiling hooks v0.1.0 (/tmp/node115-i3912-action-user-sign/research/work-items/RE-010-i3912-action-user-sign/harness/hooks)
+warning: unused import: `node115_alt_trading_action_serialize::Action`
+ --> hooks/src/lib.rs:1:5
+  |
+1 | use node115_alt_trading_action_serialize::Action;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `hooks` (lib) generated 1 warning (run `cargo fix --lib -p hooks` to apply 1 suggestion)
+   Compiling tikv-jemallocator v0.6.0 (/tmp/node115-i3912-action-user-sign/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /tmp/node115-i3912-action-user-sign/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /tmp/node115-i3912-action-user-sign/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling sg-harness v0.1.0 (/tmp/node115-i3912-action-user-sign/research/work-items/RE-010-i3912-action-user-sign/harness)
+    Finished `release` profile [optimized] target(s) in 30.03s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+objects: 125
+candidate instances (size): [806]
+text bytes 715/806 raw-equal; outside 23 relocation fields 714/714 equal
+jump table target 0x79b290 candidate 0xf02c: 92 arms, equal as function-relative offsets: True
+  0x039 PLT32 -> 0x36aaf10  default L1 signer (.text._ZN10sg_harness7l1_sign17hfaee6fa01abc5cd4E)
+  0x064 GOTPCREL slot 0x64e8ed8 -> 0x44fd230  variant index 62 (user_sign_62)
+  0x084 GOTPCREL slot 0x64e8ee0 -> 0x44fe3f0  variant index 61 (user_sign_61)
+  0x0a4 GOTPCREL slot 0x64e8ee8 -> 0x443d250  variant index 85 (user_sign_85)
+  0x0c4 GOTPCREL slot 0x64e8ef0 -> 0x442a9b0  variant index 51 (user_sign_51)
+  0x0e4 GOTPCREL slot 0x64e8ef8 -> 0x45023b0  variant index 49 (user_sign_49)
+  0x104 GOTPCREL slot 0x64e8f00 -> 0x442cdc0  variant index 75 (user_sign_75)
+  0x124 GOTPCREL slot 0x64e8f08 -> 0x3d37d70  variant index 52 (user_sign_52)
+  0x144 GOTPCREL slot 0x64e8f10 -> 0x43d4ed0  variant index 1 (user_sign_1)
+  0x164 GOTPCREL slot 0x64e8f18 -> 0x44f58e0  variant index 40 (user_sign_40)
+  0x184 GOTPCREL slot 0x64e8f20 -> 0x442adf0  variant index 54 (user_sign_54)
+  0x1a4 GOTPCREL slot 0x64e8f28 -> 0x4439280  variant index 53 (user_sign_53)
+  0x1c4 GOTPCREL slot 0x64e8f30 -> 0x44fdda0  variant index 48 (user_sign_48)
+  0x1e4 GOTPCREL slot 0x64e8f38 -> 0x43d0cc0  variant index 63 (user_sign_63)
+  0x204 GOTPCREL slot 0x64e8f40 -> 0x44fe850  variant index 69 (user_sign_69)
+  0x224 GOTPCREL slot 0x64e8f48 -> 0x4426720  variant index 11 (user_sign_11)
+  0x244 GOTPCREL slot 0x64e8f50 -> 0x44fd670  variant index 29 (user_sign_29)
+  0x264 GOTPCREL slot 0x64e8f58 -> 0x442d480  variant index 73 (user_sign_73)
+  0x281 GOTPCREL slot 0x64e8f60 -> 0x43d65a0  variant index 34 (user_sign_34)
+  0x29e GOTPCREL slot 0x64e8f68 -> 0x44f5560  variant index 50 (user_sign_50)
+  0x2bb GOTPCREL slot 0x64e8f70 -> 0x442d800  variant index 77 (user_sign_77)
+  0x2d8 GOTPCREL slot 0x64e8f78 -> 0x442dd30  variant index 76 (user_sign_76)
+hook calls: 21 default arms: 71
+CFI rows target 14 candidate 14; equal after rebasing pc: True
+candidate LSDA section present: False
+
+OK: 0x36c5350 equal outside relocation fields
+exit status 0

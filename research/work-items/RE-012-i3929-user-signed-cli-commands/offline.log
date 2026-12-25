@@ -1,0 +1,24 @@
+# 2026-12-24T12:26:31Z rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-012-i3929-user-signed-cli-commands/check.py
+3 dispatch entries, 104 instruction anchors, 11 slots, 2 x 3 table entries and 11 FDE starts match; 137 changed bytes and 11 moved slots are each reported once
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --release --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test user_signed_commands -- user_signed staking_commands invalid_arguments
+     Running unittests src/lib.rs (work/target/release/deps/hl_node-7a501bdcf0c10430)
+test user_signed_cli::tests::builders_write_the_target_variant_tags ... ok
+test user_signed_cli::tests::deposit_and_withdrawal_sign_different_messages ... ok
+test user_signed_cli::tests::arguments_come_from_the_parsed_values ... ok
+test user_signed_cli::tests::digests_follow_the_typed_data_of_the_wrappers ... ok
+test user_signed_cli::tests::requests_recover_to_the_wallet_and_pass_the_arm_checks ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 298 filtered out; finished in 0.01s
+     Running tests/user_signed_commands.rs (work/target/release/deps/user_signed_commands-efb3a4838b7095d5)
+test invalid_arguments_and_missing_keys_fail_before_signing ... ok
+test staking_commands_are_signed_and_not_sent ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+$ hl-node --chain Testnet --key <test-only key 0x11..11> staking-deposit 1000
+hl-node: staking-deposit cDeposit signer=0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a nonce=1798115199503 r=0x28014fdf59a634858416b944dece5c6f9be9db4aba1b4be65bfd4056c009aae5 s=0x06c572a339ec9fd4c53268ab3bfe9bc3c65c0685fb14b40915863ed671a45d85 v=27; not sent: networking is disabled offline
+exit=3
+$ hl-node --chain Mainnet --key <test-only key> delegate --undelegate 0x3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c 7
+hl-node: delegate tokenDelegate signer=0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a nonce=1798115199524 r=0x4a1b342ee477d5422d4600320a6f1d779dd00564dd5997e9cdbe39b6840b99d5 s=0x40e66fa6a946aecd0adacd0801c8cc80280800372eae642f0cb8182542de6128 v=28; not sent: networking is disabled offline
+exit=3
+$ hl-node --chain Testnet --key <test-only key> staking-withdrawal -5
+error: Found argument '-5' which wasn't expected, or isn't valid in this context
+exit=2

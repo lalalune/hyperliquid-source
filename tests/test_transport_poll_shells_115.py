@@ -176,5 +176,36 @@ class PollShellTests(unittest.TestCase):
             self.assertEqual(result['mismatches'], 0)
 
 
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        import transport_poll_shells_115 as mod
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                mod.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                mod.require(True, message)
+        mod.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            mod.require(False, 'checked fact')
+
+
+
+class Surrogate1345Test(unittest.TestCase):
+    def test_refuses_malformed_input_1345(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "main"):
+            t.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            t.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            t.main(['--out', ''])
+        with self.assertRaisesRegex(ValueError, "main"):
+            t.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            t.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == '__main__':
     unittest.main()

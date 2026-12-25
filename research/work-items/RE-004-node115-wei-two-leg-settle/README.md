@@ -57,3 +57,5 @@ Harness source is `forbid(unsafe_code)` clean-room Rust under MIT.
 
 The landing commit 62c49a41c8 says "byte-for-byte". The evidence (table above, offline.log) is a
 relocation-qualified match: 343/371 (0x2c619b0) and 350/371 (0x55debb0) bytes raw-equal, every differing byte inside a relocation field.
+
+Follow-up (2026-12-22): tools/panic_locations_115.py reads every Location #115 loads. 0x2c619b0 loads l1/src/qtys/impl_wei.rs:6:1 (Wei subtraction), while the harness reported qtys/src/lib.rs. The separate quantity crate (hl_ws_qtys, kept separate to model the cross-unit call) now has its manifest in harness/l1/src/qtys with [lib] path = mod.rs, so rustc reports l1/src/qtys/... paths (a [lib] path of ../l1/src/qtys/mod.rs is not normalised and gives qtys/../l1/...). The subtraction macro is invoked on impl_wei.rs line 6. Census rebuild unchanged (offline.log).

@@ -87,7 +87,7 @@ def main():
     xrefs=[hex(i.address) for i in cr if i.mnemonic=='call' and i.operands[0].type==X86_OP_IMM and i.operands[0].imm==START]
     need(xrefs,'execution selector calls comparator')
     result=dict(target_sha256=PIN,target_fde=fde,source_symbol=symbol.name,source_sha256=sha(source),target_body_sha256=sha(target),
-      object_sha256=sha(objects[0]),two_build_equal=True,raw_equal_bytes=sum(a==b for a,b in zip(source,target)),length=340,
+      two_build_equal=True,raw_equal_bytes=sum(a==b for a,b in zip(source,target)),length=340,
       outside_relocations_equal=324,relocation_resolved_equal=340,relocations=relocations,dependencies=dependencies,
       original_calls=calls,local_cfg_edges=edges,caller_fde=caller,caller_xrefs=xrefs,byte_corruptions_rejected=340,
       wrong_target_controls=4,extent_controls=2,capstone=capstone.__version__,

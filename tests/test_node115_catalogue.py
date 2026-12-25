@@ -20,6 +20,22 @@ class CatalogueTests(unittest.TestCase):
         self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
         self.progress = json.loads((ROOT / 'research/progress.json').read_text())
 
+    def test_published_data_ranges_round_trip_without_duplicate_fields(self):
+        data = dict(id='pair', address=32, size=16, start=32, end=48, bytes=16,
+                    raw_equal=False, raw_difference_offsets=[1, 9])
+        other = dict(id='different', address=40, size=8, start=32, bytes=16)
+        coverage = dict(windows=[], data_windows=[data, other])
+        original = copy.deepcopy(coverage)
+        published = catalogue.published_coverage(coverage)
+        self.assertEqual(coverage, original)
+        row, retained = published['data_windows']
+        self.assertNotIn('address', row)
+        self.assertNotIn('size', row)
+        self.assertEqual(retained, other)
+        self.assertNotIn('raw_difference_offsets', row)
+        self.assertEqual(dict(row, address=row['start'], size=row['bytes'],
+                              raw_difference_offsets=[1, 9]), data)
+
     def test_published_code_windows_keep_comparisons_and_raw_source_kinds(self):
         raw = dict(id='raw', raw_equal=True, source_kind='sysroot', raw_difference_offsets=[])
         qualified = dict(id='qualified', raw_equal=False, source_kind='probe',
@@ -34,17 +50,30 @@ class CatalogueTests(unittest.TestCase):
         restored = copy.deepcopy(published)
         row = restored['windows'][1]
         row['source_kind'] = kinds[row['id']]
+        for row, before in zip(restored['windows'], original['windows']):
+            self.assertNotIn('raw_difference_offsets', row)
+            row['raw_difference_offsets'] = before['raw_difference_offsets']
         self.assertEqual(restored, original)
+
+    def test_generated_files_fit_github_and_data_rows_have_their_own_file(self):
+        code = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())
+        data = json.loads((ROOT / 'research/catalogue/data-coverage.json').read_text())
+        self.assertNotIn('data_windows', code)
+        self.assertEqual(set(data), {'data_windows'})
+        self.assertEqual(sum(t['windows'] for t in code['data_totals'].values()), len(data['data_windows']))
+        for name in ('research/catalogue/byte-coverage.json', 'research/catalogue/data-coverage.json',
+                     'docs/PROGRESS.md'):
+            self.assertLess((ROOT / name).stat().st_size, 100 * 1024 * 1024, name)
 
     def test_all_scope_is_node115_with_no_unearned_gates(self):
         self.assertEqual(len(self.components), 23)
         self.assertEqual({c['artifact'] for c in self.components}, {'node115'})
         catalogue.validate_progress(self.components, self.progress, ROOT)
-        self.assertEqual(catalogue.progress_totals(self.components, self.progress), (70, 92))
+        self.assertEqual(catalogue.progress_totals(self.components, self.progress), (71, 92))
         for comp_id, row in self.progress['components'].items():
             self.assertEqual(
                 row['gates'],
-                {'mapped': True, 'built': True, 'behavior': True, 'identity': comp_id == 'constants'},
+                {'mapped': True, 'built': True, 'behavior': True, 'identity': comp_id in {'constants', 'serialization'}},
                 f'unexpected gates on {comp_id}',
             )
 

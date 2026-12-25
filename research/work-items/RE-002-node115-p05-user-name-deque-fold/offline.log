@@ -1,0 +1,41 @@
+$ git rev-parse HEAD
+1669fc6df66e53de88edc35fd0b53151ed310394
+$ bash research/work-items/RE-002-node115-p05-user-name-deque-fold/build.sh $TMPDIR/pk
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+7
+$ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py rebuild /home/user/tmp/rust-core-p05/pk/objects
+objects 180 functions 4228; free FDEs 131587; hits 1472 / 362138 B ; no contradicted reference 1008 / 270388 B ; every reference equal 983 / 259749 B
+rebuilt 11 of 11 recorded bodies with the same relocations; every reference equal except the callee differences listed in census.json
+$ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py verify
+verified {'windows': 11, 'bytes': 9376, 'equal_bytes_before_relocation': 9044, 'relocations': 90}
+$ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py self-test
+self-test passed: 5 corrupted records rejected
+$ python3 -c (callee differences per record)
+0x4fd6d30 callee _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK: length 1302 vs 1323
+0x4fd6d30 callee _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK: length 1302 vs 1323
+0x4fd6d30 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs8t2xg5f1mbW_10hl: length 1216 vs 1020
+0x4fd6d30 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs8t2xg5f1mbW_10hl: length 1216 vs 1020
+0x4fd73d0 callee _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK: length 1302 vs 1323
+0x4fd73d0 callee _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK: length 1302 vs 1323
+0x4fd73d0 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs8t2xg5f1mbW_10hl: length 1216 vs 1020
+0x4fd73d0 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs8t2xg5f1mbW_10hl: length 1216 vs 1020
+0x4fd8ae0 callee _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK: length 1302 vs 1323
+0x4fd8ae0 callee _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK: length 1302 vs 1323
+0x4fd8ae0 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs8t2xg5f1mbW_10hl: length 1216 vs 1020
+0x4fd8ae0 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs8t2xg5f1mbW_10hl: length 1216 vs 1020
+0x4fdae40 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTAmj8_NtNtCs8t2xg5f1mbW: length 1216 vs 1020
+0x4fdae40 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTAmj8_NtNtCs8t2xg5f1mbW: length 1216 vs 1020
+0x4fe0ad0 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTAyj4_NtNtCs8t2xg5f1mbW: length 1216 vs 1020
+0x4fe0ad0 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTAyj4_NtNtCs8t2xg5f1mbW: length 1216 vs 1020
+0x5845e40 callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtCslNYArtu3iFV_5alloc11collections9vec_: length 94 vs 564
+0x5845e40 callee _RINvXs_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCslNYArtu3iFV_: length 1290 vs 1192
+0x5845e40 callee _RNvXs1_NtNtNtCsgEmfK2I1SDS_4core3ops8function5implsQNCINvNtNtNtBb_4iter8adapters3map8map_: length 481 vs 464
+0x5845e40 callee _RNvXs1_NtNtNtCsgEmfK2I1SDS_4core3ops8function5implsQNCINvNtNtNtBb_4iter8adapters3map8map_: length 481 vs 464
+0x5845e40 callee _RNvXs1_NtNtNtCsgEmfK2I1SDS_4core3ops8function5implsQNCINvNtNtNtBb_4iter8adapters3map8map_: length 481 vs 464
+0x5845e40 callee _RNvXs1_NtNtNtCsgEmfK2I1SDS_4core3ops8function5implsQNCINvNtNtNtBb_4iter8adapters3map8map_: length 481 vs 464

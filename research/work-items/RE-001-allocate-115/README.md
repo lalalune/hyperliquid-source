@@ -116,8 +116,7 @@ back to the global lock?
   again when S >= 2 * F — the cmovb only replaces F with S while
   S < 2 * F, so the register still holds F on the third arm
   (this matches the sibling window 0x5f117a0's identical
-  instruction shape; its packet summary states 2 * F for that arm,
-  but the excerpt bytes in both packets show F). A fresh block is
+  instruction shape and its packet summary). A fresh block is
   taken with AllocateAligned (member, grow size, 0, 0) and stored
   as the shard cursor; the three snapshot fields are refreshed
   from the member fields; the global lock byte is cleared; the

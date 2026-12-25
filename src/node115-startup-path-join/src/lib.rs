@@ -9,15 +9,14 @@ pub enum NameEntry<'a> {
     Name(&'a CStr),
 }
 
-/// Logical result of the selected successful byte join. This does not model
-/// allocation failure, path normalization or filesystem access.
+/// Successful byte join with the #115 base-copy and growth order.
+/// Allocation failures and filesystem access are outside this model.
 pub fn join_path_bytes(base: &[u8], child: &[u8]) -> Vec<u8> {
-    let mut out = if child.first() == Some(&b'/') {
-        Vec::new()
-    } else {
-        base.to_vec()
-    };
-    if child.first() != Some(&b'/') && !out.is_empty() && out.last() != Some(&b'/') {
+    let mut out = base.to_vec();
+    if child.starts_with(b"/") {
+        // #115 resets only the length. The copied base capacity remains available.
+        out.clear();
+    } else if !out.is_empty() && out.last() != Some(&b'/') {
         out.push(b'/');
     }
     out.extend_from_slice(child);
@@ -27,7 +26,7 @@ pub fn join_path_bytes(base: &[u8], child: &[u8]) -> Vec<u8> {
 /// Join each successful native name, query supplied metadata on those exact
 /// bytes, then pass the joined result to the existing UTF-8/view admission.
 /// The crate performs no filesystem access; `metadata` is supplied by the caller.
-/// Allocation behavior is not modeled. A failed entry or outer error invokes no callback.
+/// A failed entry or outer error invokes no callback.
 pub fn admit_named_listing<E, F>(
     view: View,
     base: &[u8],

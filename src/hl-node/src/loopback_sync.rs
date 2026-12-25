@@ -1,47 +1,169 @@
 //! Block synchronization between offline nodes in separate processes.
 //!
 //! Only loopback addresses are accepted. The ports, framing and messages are
-//! those of #115 (`GossipRpc` on 4002, `AbciStream` on 3999), but the blocks
-//! and the greeting contents are this engine's own. It does not speak to a
-//! #115 node.
+//! those of #115 (`Gossip` on 4001, `GossipRpc` on 4002, `AbciStream` on 3999).
+//! The contents of the 3999 greeting are this engine's own.
+//!
+//! A state with stakes ([`nv_state`]) exchanges #115 `Client` records, checks
+//! their certificates against those stakes, and serves live streams on 4001. A
+//! state without them can check no certificate. It exchanges this engine's own
+//! blocks, which no #115 node understands, and does not open 4001. A node that
+//! listens itself also follows one of its peers on 4001 ([`live_stream`]), and
+//! asks all of them in turn only while it has no stream.
 //!
 //! A peer first states its height and state root. Its blocks are kept only if
 //! replaying them gives that root. The replay runs beside the engine in use,
 //! which changes only after the new checkpoint is stored.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::io::ErrorKind;
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, RwLock};
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use bincode_fork::{ByteVec, encode_to_vec, standard};
 use net_utils::{
     AbciStreamGreeting, ClientBlocksError, FramedTcpStream, GossipRpcRequest, GossipRpcResponse,
-    GossipStatus, GreetingHash, Hardfork, IpSemaphore,
+    GossipStatus, GreetingHash, Hardfork, IpSemaphore, IpSemaphorePermit,
 };
-use node_runtime::gossip_rpc::{GossipLimits, REQUEST_LIMIT};
+use node_runtime::connections::{
+    ConnectionRegistry, GossipListener, GossipNext, GossipPeerPolicy, GossipSnapshot,
+};
+use node_runtime::gossip_config::GossipStartup;
+use node_runtime::gossip_rpc::{GossipLimits, GossipRpc, REQUEST_LIMIT, verify_peer};
 use node_runtime::node_port::NodePort;
-use node_runtime::peer_sync::{BlockSink, ConsensusHook, NvExecution, NvProposers};
+use node_runtime::peer_sync::{
+    BlockSink, ConsensusHook, NvExecution, NvExecutionPublisher, NvProposers, ReplayInput,
+};
 use node115_client_block_success::Client;
+use node115_db::db_home::publish::Staging;
 
 use crate::client_block_sync::{
     MAX_UNCONFIRMED_CLIENTS, client_block_digest, client_block_round, client_parent_hash,
     client_parent_round, decode_client_blocks_reply_exact, encode_client_blocks_reply,
-    verify_client_batch_with_link,
+    ClientBlockSyncError, VerifiedClientBatch, verify_client_batch_with_link,
 };
-use crate::engine::{MAX_CHECKPOINT_BYTES, NodeEngine, StrictConsensusHook, format_hex_32};
+use crate::engine::{
+    BINARY_HARDFORK_VERSION, MAX_CHECKPOINT_BYTES, NodeEngine, StrictConsensusHook, format_hex_32,
+};
+use crate::live_stream::{LiveStream, Relay, Subscription, block_on, sleep};
+use crate::nv_state;
 use crate::peer_loopback::block_ranges;
+use crate::visor_state;
+
+mod client_rpc;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 /// Longest silence accepted from either side of a connection.
 const READ_TIMEOUT: Duration = Duration::from_secs(5);
+/// Failure backoff after a slow/timed-out peer, matching `#115` `0x5a64aa0` (`5 s`).
+const PEER_FAILURE_BACKOFF: Duration = Duration::from_secs(5);
+/// Maximum window a single `poll()` waits for concurrent peer probes launched in
+/// that poll before moving on with ready peers, preventing a silent peer from
+/// imposing a 5-second head-of-line delay on healthy peers.
+const FAST_PROBE_WINDOW: Duration = Duration::from_millis(250);
+
+struct PeerProbe<P, R> {
+    peer: P,
+    elapsed: Duration,
+    result: Result<R, String>,
+}
+
+/// Non-blocking concurrent peer prober with per-peer in-flight deduplication and
+/// `#115`-aligned 5-second failure backoff for slow/timed-out peers.
+struct PeerProber<P, R> {
+    in_flight: BTreeSet<P>,
+    backoff: BTreeMap<P, Instant>,
+    tx: Sender<PeerProbe<P, R>>,
+    rx: Receiver<PeerProbe<P, R>>,
+}
+
+impl<P: Copy + Ord, R> PeerProber<P, R> {
+    fn new() -> Self {
+        let (tx, rx) = mpsc::channel();
+        Self {
+            in_flight: BTreeSet::new(),
+            backoff: BTreeMap::new(),
+            tx,
+            rx,
+        }
+    }
+
+    fn mark_slow_failure(&mut self, peer: P, elapsed: Duration) {
+        if elapsed >= FAST_PROBE_WINDOW {
+            self.backoff.insert(peer, Instant::now() + PEER_FAILURE_BACKOFF);
+        }
+    }
+
+    fn clear_backoff(&mut self, peer: &P) {
+        self.backoff.remove(peer);
+    }
+
+    /// Launch concurrent probes for all eligible peers (not currently in-flight
+    /// and not in failure backoff), then return probes that complete within
+    /// `FAST_PROBE_WINDOW` (plus any previously in-flight probes that finished).
+    fn probe_batch(
+        &mut self,
+        peers: &[P],
+        mut spawn_one: impl FnMut(P, Sender<PeerProbe<P, R>>),
+        mut stop_early: impl FnMut() -> bool,
+    ) -> Vec<PeerProbe<P, R>> {
+        let mut ready = Vec::new();
+        while let Ok(probe) = self.rx.try_recv() {
+            self.in_flight.remove(&probe.peer);
+            ready.push(probe);
+        }
+
+        let now = Instant::now();
+        let mut launched = BTreeSet::new();
+        for &peer in peers {
+            if self.in_flight.contains(&peer) {
+                continue;
+            }
+            if self.backoff.get(&peer).is_some_and(|&until| now < until) {
+                continue;
+            }
+            self.in_flight.insert(peer);
+            launched.insert(peer);
+            spawn_one(peer, self.tx.clone());
+        }
+
+        let deadline = Instant::now() + FAST_PROBE_WINDOW;
+        while !launched.is_empty() && !stop_early() {
+            let rem = deadline.saturating_duration_since(Instant::now());
+            if rem.is_zero() {
+                break;
+            }
+            match self.rx.recv_timeout(rem) {
+                Ok(probe) => {
+                    self.in_flight.remove(&probe.peer);
+                    launched.remove(&probe.peer);
+                    ready.push(probe);
+                }
+                Err(RecvTimeoutError::Timeout | RecvTimeoutError::Disconnected) => break,
+            }
+        }
+
+        for probe in &ready {
+            match &probe.result {
+                Ok(_) => self.clear_backoff(&probe.peer),
+                Err(_) => self.mark_slow_failure(probe.peer, probe.elapsed),
+            }
+        }
+        let rank: BTreeMap<P, usize> = peers.iter().enumerate().map(|(i, &p)| (p, i)).collect();
+        ready.sort_by_key(|probe| rank.get(&probe.peer).copied().unwrap_or(usize::MAX));
+        ready
+    }
+}
 const MAX_CONNECTIONS: usize = 16;
 /// Requests and greetings are fixed records far below this size.
 const SMALL_MESSAGE: u64 = 4096;
+/// How often a live stream looks whether its peer is still there.
+const STREAM_POLL: Duration = Duration::from_millis(100);
 /// Maximum consecutive empty `ClientBlocks` chunks tolerated across a timeout skip
 /// before refusing a hostile peer advertising an inflated `target_round`.
 const MAX_CONSECUTIVE_EMPTY_CHUNKS: usize = 1;
@@ -107,14 +229,11 @@ fn blocks_in_range(
 }
 
 fn answer_rpc(
-    mut stream: FramedTcpStream,
+    request: GossipRpcRequest,
     engine: &SharedEngine,
     limits: &GossipLimits,
     ip: Ipv4Addr,
-) -> Result<(), String> {
-    let request: GossipRpcRequest = stream
-        .recv_limited_bincode(REQUEST_LIMIT)
-        .map_err(|e| e.to_string())?;
+) -> Result<Vec<u8>, String> {
     let reply = {
         let engine = engine.read().unwrap();
         match request {
@@ -137,7 +256,7 @@ fn answer_rpc(
             )),
         }
     };
-    stream.send_bincode(reply).map_err(|e| e.to_string())
+    encode_to_vec(reply, standard()).map_err(|e| e.to_string())
 }
 
 fn answer_greeting(mut stream: FramedTcpStream, engine: &SharedEngine) -> Result<(), String> {
@@ -147,17 +266,119 @@ fn answer_greeting(mut stream: FramedTcpStream, engine: &SharedEngine) -> Result
     stream.send_bincode(reply).map_err(|e| e.to_string())
 }
 
-/// Serve this node's blocks and state root on the #115 ports of `ip`.
-pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<(), String> {
+/// Dial the peer back on 4002 and 4001, as the #115 listener does before it
+/// admits a stream (`0x2ae0920`).
+fn dial_back(ip: Ipv4Addr) -> bool {
+    let checked = block_on(verify_peer(
+        ip,
+        async |addr| dial_addr(addr, SMALL_MESSAGE),
+        async |stream: &mut FramedTcpStream, body, _| {
+            stream.send_bytes(body, None, None).map_err(|e| e.to_string())
+        },
+        // The dialed stream has `SMALL_MESSAGE` as its limit, below the #115 one.
+        async |stream: &mut FramedTcpStream, _, _, _| {
+            stream.recv_bytes(None, None).map_err(|e| e.to_string())
+        },
+        sleep,
+    ));
+    checked.is_ok()
+}
+
+/// Serve one connection to 4001. The greeting replies and limits are those of
+/// #115. An admitted stream gets everything that `relay` is given from then on.
+fn serve_gossip(
+    stream: TcpStream,
+    ip: Ipv4Addr,
+    connections: &Mutex<ConnectionRegistry>,
+    engine: &SharedEngine,
+    relay: &Arc<Relay>,
+    handshake: IpSemaphorePermit,
+) -> Result<(), String> {
+    let error = |e: &dyn fmt::Display| e.to_string();
+    let started = Instant::now();
+    let watch = stream.try_clone().map_err(|e| error(&e))?;
+    let mut stream = framed(stream, REQUEST_LIMIT).map_err(|e| error(&e))?;
+    let locked = || connections.lock().unwrap_or_else(|e| e.into_inner());
+    // A local rule: the first verified block shows that there is a quorum.
+    let verified = !engine.read().unwrap().verified_clients().is_empty();
+    locked().set_quorum(verified);
+    let mut subscription: Option<Subscription> = None;
+    let mut listener =
+        GossipListener::WithSharedRegistry { connections, policy: GossipPeerPolicy::Any };
+    let lifetime = listener.handle_timeout();
+    let session = listener
+        .serve_gossip_greeting_with(
+            &mut stream,
+            dial_back,
+            // No state is offered to peers. #115 answers the same without one.
+            || GossipSnapshot::from_client_block(None),
+            || unreachable!("this listener has a registry"),
+            |request| {
+                if !request.send_abci {
+                    subscription = Some(relay.register(ip, request.broadcast_group));
+                }
+            },
+            started,
+        )
+        .map_err(|e| error(&e))?;
+    drop(handshake);
+    let Ok(session) = session else { return Ok(()) };
+    let (GossipNext::Stream, Some(subscription)) = (session.next, subscription) else {
+        return Ok(());
+    };
+    let mut result = Ok(());
+    while result.is_ok() && started.elapsed() < lifetime && still_open(&watch) {
+        match subscription.messages.recv_timeout(STREAM_POLL) {
+            Ok(message) => {
+                result = stream.send_bytes(message.as_bytes(), None, None).map_err(|e| error(&e));
+            }
+            Err(RecvTimeoutError::Timeout) => {}
+            Err(RecvTimeoutError::Disconnected) => break,
+        }
+    }
+    locked().disconnect_stream(ip, started);
+    result
+}
+
+/// A live peer sends nothing after its greeting, so only the end is looked for.
+fn still_open(stream: &TcpStream) -> bool {
+    if stream.set_nonblocking(true).is_err() {
+        return false;
+    }
+    let read = stream.peek(&mut [0]);
+    stream.set_nonblocking(false).is_ok()
+        && match read {
+            Ok(count) => count != 0,
+            Err(error) => error.kind() == ErrorKind::WouldBlock,
+        }
+}
+
+/// Serve this node's blocks and state root on the #115 ports of `ip`. The
+/// streams of 4001 get what the result is given.
+pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<Arc<Relay>, String> {
     if !ip.is_loopback() {
         return Err(format!("{ip} is not an IPv4 loopback address"));
     }
-    for port in [NodePort::GossipRpc, NodePort::AbciStream] {
+    let (has_stakes, relay) = {
+        let engine = engine.read().unwrap();
+        (nv_state::has_stakes(&engine), Relay::new(engine.latest_round()))
+    };
+    let connections = ConnectionRegistry::for_gossip(false);
+    // The peers of 4001 are the ones that 4002 lists and knows.
+    let peers = Arc::new(connections.gossip_rpc());
+    let connections = Arc::new(Mutex::new(connections));
+    let mut ports = vec![NodePort::GossipRpc, NodePort::AbciStream];
+    if has_stakes {
+        ports.push(NodePort::Gossip);
+    }
+    for port in ports {
         let addr = SocketAddrV4::new(ip, port.port());
         let listener =
             TcpListener::bind(addr).map_err(|e| format!("cannot listen on {addr}: {e}"))?;
         let engine = Arc::clone(engine);
         let rpc = (port == NodePort::GossipRpc).then(|| Arc::new(GossipLimits::default()));
+        let (peers, connections) = (Arc::clone(&peers), Arc::clone(&connections));
+        let relay = Arc::clone(&relay);
         let slots = IpSemaphore::new("loopback_sync", MAX_CONNECTIONS, MAX_CONNECTIONS);
         thread::spawn(move || {
             loop {
@@ -176,12 +397,21 @@ pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<(), String> {
                 let Some(permit) = permit else { continue };
                 let engine = Arc::clone(&engine);
                 let rpc = rpc.clone();
+                let (peers, connections) = (Arc::clone(&peers), Arc::clone(&connections));
+                let relay = Arc::clone(&relay);
                 let _ = thread::Builder::new().spawn(move || {
+                    if port == NodePort::Gossip {
+                        return serve_gossip(stream, peer, &connections, &engine, &relay, permit);
+                    }
                     let _permit = permit;
                     if let Some(limits) = rpc {
-                        framed(stream, REQUEST_LIMIT)
-                            .map_err(|e| e.to_string())
-                            .and_then(|s| answer_rpc(s, &engine, &limits, peer))
+                        client_rpc::serve(stream, addr.port(), READ_TIMEOUT, |request| {
+                            if has_stakes {
+                                answer_client_blocks_rpc(request, &engine, &limits, &peers, peer)
+                            } else {
+                                answer_rpc(request, &engine, &limits, peer)
+                            }
+                        })
                     } else {
                         framed(stream, SMALL_MESSAGE)
                             .map_err(|e| e.to_string())
@@ -191,7 +421,7 @@ pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<(), String> {
             }
         });
     }
-    Ok(())
+    Ok(relay)
 }
 
 fn dial(ip: Ipv4Addr, port: NodePort, limit: u64) -> Result<FramedTcpStream, String> {
@@ -262,9 +492,35 @@ fn replay(mut next: NodeEngine, blocks: Vec<ByteVec>, root: [u8; 32]) -> Result<
     Ok(next)
 }
 
+/// Why the state did not change. A peer that claims something else is asked
+/// again later. The other two end the node, as in #115: blocks that a peer serves
+/// on request go through the same queue as those of its stream, and the thread
+/// that applies them stores the checkpoints, with an `unwrap` (`0x54860a9`).
 enum Refusal {
+    Claim(String),
     Blocks(String),
     Storage(String),
+}
+
+/// `0x59ec3e1` writes this file under the data directory.
+const FREEZE_FILE: &str = "hyperliquid_data/freeze_abci_height";
+/// `0x5a6e4e4`.
+const FREEZE_WAIT: Duration = Duration::from_secs(10_000_000_000);
+
+/// What the second engine of #115 does after the block at the scheduled freeze
+/// height (`0x59ec389`): the height as decimal text.
+fn write_freeze_height(engine: &NodeEngine) -> Result<(), String> {
+    let base = engine.data_dir();
+    let path = base.join(FREEZE_FILE);
+    let height = engine.latest_height().to_string();
+    Staging::new(base.to_string_lossy())
+        .write_bytes_to_file(height.as_bytes(), &path, &mut |mut command| {
+            match command.status()? {
+                status if status.success() => Ok(()),
+                status => Err(std::io::Error::other(format!("mv: {status}"))),
+            }
+        })
+        .map_err(|e| format!("cannot write {}: {e}", path.display()))
 }
 
 /// Follows a fixed set of loopback peers.
@@ -275,35 +531,250 @@ pub struct Follower {
     reported: BTreeMap<Ipv4Addr, String>,
     /// Last claim refused for each peer. Its blocks are not fetched again.
     refused: BTreeMap<Ipv4Addr, (Claim, String)>,
+    /// Non-blocking concurrent claim prober for non-quorum loopback peers.
+    prober: PeerProber<Ipv4Addr, Claim>,
+    /// Follows `Client` records instead, when the state has stakes.
+    quorum: Option<QcFollower>,
+    relay: Option<Arc<Relay>>,
+    live: Option<LiveStream>,
+    /// Blocks from the live stream after the last commit proof.
+    pending: Vec<Client>,
+    /// The last live stream whose peer was also asked for its state.
+    asked: u64,
 }
 
 impl Follower {
     /// `engine` must be at its last checkpoint, and only this may change it.
     pub fn new(engine: SharedEngine, peers: Vec<Ipv4Addr>) -> Self {
-        Self { engine, peers, reported: BTreeMap::new(), refused: BTreeMap::new() }
+        let peer_ports = peers.iter().copied().map(ClientBlocksPeer::standard).collect();
+        let quorum = QcFollower::from_state(&engine, peer_ports);
+        Self {
+            engine,
+            peers,
+            reported: BTreeMap::new(),
+            refused: BTreeMap::new(),
+            prober: PeerProber::new(),
+            quorum,
+            relay: None,
+            live: None,
+            pending: Vec::new(),
+            asked: 0,
+        }
+    }
+
+    /// Pass new blocks on to `relay`, the one of [`serve`] on `ip`, and follow
+    /// one of the peers in `config` on 4001. A state without stakes has no 4001.
+    /// `watched`: see [`LiveStream::start`].
+    pub fn follow_live(
+        &mut self,
+        ip: Ipv4Addr,
+        relay: Arc<Relay>,
+        config: GossipStartup,
+        watched: bool,
+    ) {
+        let Some(quorum) = &self.quorum else { return };
+        let (pair, round) = {
+            let engine = self.engine.read().unwrap();
+            ([BINARY_HARDFORK_VERSION, engine.epochs().history.anchor], engine.latest_round())
+        };
+        let execution = Arc::clone(&quorum.consensus);
+        self.live = Some(LiveStream::start(ip, config, pair, round, execution, watched));
+        self.relay = Some(relay);
     }
 
     /// Ask every peer once. Failures are reported and retried on the next call.
     /// An error means that the live store could not follow a stored checkpoint.
+    ///
+    /// A peer with a live stream is asked once for each stream, and the others
+    /// are not: a stream brings nothing until there is a new block, and its peer
+    /// may be ahead when it opens.
     pub fn poll(&mut self) -> Result<(), String> {
-        for ip in self.peers.clone() {
-            let state = self.sync_from(ip)?;
-            if self.reported.get(&ip) != Some(&state) {
-                println!("loopback peer {ip}: {state}");
-                self.reported.insert(ip, state);
+        let (stream, live) = self.live.as_ref().map_or((0, None), LiveStream::current);
+        if let Some(ip) = live {
+            if stream == self.asked {
+                return Ok(());
+            }
+            self.asked = stream;
+            let state = match &mut self.quorum {
+                None => self.sync_from(ip)?,
+                Some(quorum) => {
+                    let state = quorum.sync_from(ClientBlocksPeer::standard(ip))?;
+                    self.after_blocks(ip)?;
+                    state
+                }
+            };
+            self.report_peer(ip, state);
+            return Ok(());
+        }
+
+        if self.quorum.is_some() {
+            let live_ref = self.live.as_ref();
+            let probes = self.quorum.as_mut().unwrap().probe_peers(|| {
+                live_ref.is_some_and(|l| l.current().1.is_some())
+            });
+            for probe in probes {
+                if self.live.as_ref().is_some_and(|l| l.current().1.is_some()) {
+                    break;
+                }
+                let ip = *probe.peer.gossip_rpc.ip();
+                let state = self.quorum.as_mut().unwrap().apply_probe(probe)?;
+                self.after_blocks(ip)?;
+                self.report_peer(ip, state);
+            }
+            return Ok(());
+        }
+
+        let own_greeting = greeting(&self.engine.read().unwrap());
+        let peers = self.peers.clone();
+        let live_ref = self.live.as_ref();
+        let probes = self.prober.probe_batch(
+            &peers,
+            |ip, tx| {
+                let own_greeting = own_greeting.clone();
+                let _ = thread::Builder::new().spawn(move || {
+                    let started = Instant::now();
+                    let result = query_claim(ip, own_greeting);
+                    let _ = tx.send(PeerProbe {
+                        peer: ip,
+                        elapsed: started.elapsed(),
+                        result,
+                    });
+                });
+            },
+            || live_ref.is_some_and(|l| l.current().1.is_some()),
+        );
+        for probe in probes {
+            if self.live.as_ref().is_some_and(|l| l.current().1.is_some()) {
+                break;
+            }
+            let ip = probe.peer;
+            let state = match probe.result {
+                Ok(claim) => self.sync_from_claim(ip, claim)?,
+                Err(error) => format!("unavailable: {error}"),
+            };
+            self.report_peer(ip, state);
+        }
+        Ok(())
+    }
+
+    fn report_peer(&mut self, ip: Ipv4Addr, state: String) {
+        if self.reported.get(&ip) != Some(&state) {
+            println!("loopback peer {ip}: {state}");
+            self.reported.insert(ip, state);
+        }
+    }
+
+    /// Relay and report the blocks that were just applied, if any.
+    fn after_blocks(&mut self, ip: Ipv4Addr) -> Result<(), String> {
+        let Some((height, root)) = self.quorum.as_mut().and_then(|quorum| quorum.synced.take())
+        else {
+            return Ok(());
+        };
+        // Relay first, like #115: who subscribes after the report gets later
+        // blocks only.
+        if let Some(relay) = &self.relay {
+            let engine = self.engine.read().unwrap();
+            engine.verified_clients().values().try_for_each(|client| relay.block(client))?;
+        }
+        println!("synced to height={height} abci_root={} from {ip}", format_hex_32(&root));
+        if self.engine.read().unwrap().is_frozen() {
+            println!("frozen at height={height}: no more blocks are applied");
+            // Only this thread stops. The ports are served, and `/shutdown` works.
+            loop {
+                thread::sleep(FREEZE_WAIT);
             }
         }
         Ok(())
     }
 
-    fn sync_from(&mut self, ip: Ipv4Addr) -> Result<String, String> {
-        let (own_height, own_root, own_greeting) = {
-            let engine = self.engine.read().unwrap();
-            (engine.latest_height(), engine.abci_state_root(), greeting(&engine))
+    /// Take what the live stream brings for `duration`.
+    ///
+    /// # Panics
+    /// If a verified block of the stream cannot be applied, as in #115. There it
+    /// is an assertion of the worker (`0x5a6e3e2`) or of the engine (`0x5a06600`).
+    /// Also if the new checkpoint cannot be stored.
+    pub fn wait(&mut self, duration: Duration) -> Result<(), String> {
+        let end = Instant::now() + duration;
+        while let Some(live) = &mut self.live {
+            let left = end.saturating_duration_since(Instant::now());
+            match live.inbox.recv_timeout(left) {
+                Ok(input) => self.receive(input)?,
+                Err(RecvTimeoutError::Timeout) => return Ok(()),
+                // `0x5a6e335`: the #115 worker returns when its queue is closed.
+                Err(RecvTimeoutError::Disconnected) => {
+                    if self.live.take().is_some_and(LiveStream::ends_node) {
+                        return Err("the live stream has ended".into());
+                    }
+                }
+            }
+        }
+        thread::sleep(end.saturating_duration_since(Instant::now()));
+        Ok(())
+    }
+
+    /// Relay the input and all that has arrived since, and then apply the blocks
+    /// up to the last commit proof. #115 also relays a block before it applies
+    /// it (`0x5a6e1e0`), but applies each one before it reads the next. The blocks
+    /// up to a commit proof arrive with it, so this shows only at the scheduled
+    /// freeze height: nothing behind that block may be relayed.
+    fn receive(&mut self, first: ReplayInput) -> Result<(), String> {
+        let (Some(live), Some(relay), Some(quorum)) =
+            (&mut self.live, &self.relay, &mut self.quorum)
+        else {
+            return Ok(());
         };
+        let ip = live.current().1;
+        let proof = |client: &Client| client.block.commit_proof.is_some();
+        let (own, before_freeze) = {
+            let engine = self.engine.read().unwrap();
+            (engine.latest_round(), engine.blocks_before_freeze())
+        };
+        // The first blocks may be known from an answer to `poll`.
+        let unknown = |client: &Client| client_block_round(&client.block.header.parent) > own;
+        self.pending.retain(&unknown);
+        let mut next = Some(first);
+        while let Some(input) = next.take() {
+            match input {
+                ReplayInput::Tx(bytes) => relay.transaction(bytes.as_bytes())?,
+                ReplayInput::Block(client) => {
+                    relay.block(&client)?;
+                    if unknown(&client) {
+                        self.pending.push(*client);
+                    }
+                }
+            }
+            let last = before_freeze.is_some_and(|left| self.pending.len() as u64 >= left)
+                && self.pending.last().is_some_and(&proof);
+            if !last && self.pending.len() < MAX_UNCONFIRMED_CLIENTS && live.inbox.pending() > 0 {
+                next = live.inbox.blocking_recv();
+            }
+        }
+        let Some(last) = self.pending.iter().rposition(proof) else {
+            return Ok(());
+        };
+        let clients = self.pending.drain(..=last).collect();
+        match quorum.execute(clients, None)? {
+            Ok(()) => self.after_blocks(ip.unwrap_or(Ipv4Addr::UNSPECIFIED)),
+            Err(Refusal::Blocks(error) | Refusal::Claim(error)) => {
+                panic!("cannot apply a block of the live stream: {error}")
+            }
+            Err(Refusal::Storage(error)) => panic!("cannot store the checkpoint: {error}"),
+        }
+    }
+
+    fn sync_from(&mut self, ip: Ipv4Addr) -> Result<String, String> {
+        let own_greeting = greeting(&self.engine.read().unwrap());
         let claim = match query_claim(ip, own_greeting) {
             Ok(claim) => claim,
             Err(error) => return Ok(format!("unavailable: {error}")),
+        };
+        self.sync_from_claim(ip, claim)
+    }
+
+    fn sync_from_claim(&mut self, ip: Ipv4Addr, claim: Claim) -> Result<String, String> {
+        let (own_height, own_root) = {
+            let engine = self.engine.read().unwrap();
+            (engine.latest_height(), engine.abci_state_root())
         };
         let (height, root) = claim;
         if height < own_height {
@@ -318,9 +789,13 @@ impl Follower {
         {
             return Ok(state.clone());
         }
+        let fetch_started = Instant::now();
         let blocks = match fetch_blocks(ip, own_height, height) {
             Ok(blocks) => blocks,
-            Err(error) => return Ok(format!("unavailable: {error}")),
+            Err(error) => {
+                self.prober.mark_slow_failure(ip, fetch_started.elapsed());
+                return Ok(format!("unavailable: {error}"));
+            }
         };
         // Readers keep the old state until the new one is verified and stored.
         let detached = self.engine.read().unwrap().detached();
@@ -337,12 +812,13 @@ impl Follower {
                 println!("synced to height={height} abci_root={} from {ip}", format_hex_32(&root));
                 Ok("in sync".into())
             }
-            Err(Refusal::Blocks(error)) => {
+            // These blocks carry no certificates, so they are only a claim.
+            Err(Refusal::Blocks(error) | Refusal::Claim(error)) => {
                 let state = format!("refused: {error}");
                 self.refused.insert(ip, (claim, state.clone()));
                 Ok(state)
             }
-            Err(Refusal::Storage(error)) => Ok(format!("checkpoint failed: {error}")),
+            Err(Refusal::Storage(error)) => Err(format!("cannot store the checkpoint: {error}")),
         }
     }
 }
@@ -434,9 +910,15 @@ impl ClientBlocksServer {
                             let _ = thread::Builder::new().spawn(move || {
                                 let _permit = permit;
                                 if let Some(limits) = rpc {
-                                    framed(stream, REQUEST_LIMIT)
-                                        .map_err(|e| e.to_string())
-                                        .and_then(|s| answer_client_blocks_rpc(s, &engine, &limits, peer))
+                                    client_rpc::serve(
+                                        stream,
+                                        gossip_addr.port(),
+                                        READ_TIMEOUT,
+                                        |request| {
+                                            let peers = GossipRpc::default();
+                                            answer_client_blocks_rpc(request, &engine, &limits, &peers, peer)
+                                        },
+                                    )
                                 } else {
                                     framed(stream, SMALL_MESSAGE)
                                         .map_err(|e| e.to_string())
@@ -486,21 +968,16 @@ pub fn serve_client_blocks(ip: Ipv4Addr, engine: &SharedEngine) -> Result<Client
 }
 
 fn answer_client_blocks_rpc(
-    mut stream: FramedTcpStream,
+    request: GossipRpcRequest,
     engine: &SharedEngine,
     limits: &GossipLimits,
+    peers: &GossipRpc,
     ip: Ipv4Addr,
-) -> Result<(), String> {
-    let request: GossipRpcRequest = stream
-        .recv_limited_bincode(REQUEST_LIMIT)
-        .map_err(|e| e.to_string())?;
+) -> Result<Vec<u8>, String> {
     let body = {
         let engine = engine.read().unwrap();
         match request {
-            GossipRpcRequest::Peers => {
-                encode_to_vec(GossipRpcResponse::Peers(Vec::new()), standard())
-                    .map_err(|e| e.to_string())?
-            }
+            GossipRpcRequest::Peers => peers.respond(ip, &request).map_err(|e| e.to_string())?,
             GossipRpcRequest::Status => encode_to_vec(
                 GossipRpcResponse::GossipStatus(Some(GossipStatus {
                     hardfork_height: 0,
@@ -518,7 +995,8 @@ fn answer_client_blocks_rpc(
                 start_height,
                 end_height,
             } => {
-                match limits.range(ip, false, start_height, end_height, || {
+                let known = peers.child_peers().get(ip).is_some();
+                match limits.range(ip, known, start_height, end_height, || {
                     engine.verified_client_bounds()
                 }) {
                     Ok(range) => {
@@ -531,9 +1009,7 @@ fn answer_client_blocks_rpc(
             }
         }
     };
-    stream
-        .send_bytes(&body, None, None)
-        .map_err(|e| e.to_string())
+    Ok(body)
 }
 
 fn dial_addr(addr: SocketAddrV4, limit: u64) -> Result<FramedTcpStream, String> {
@@ -602,6 +1078,20 @@ pub fn fetch_verified_client_blocks(
     target_round: u64,
     expected_parent_hash: Option<[u8; 32]>,
     consensus: &NvExecution<NvProposers>,
+) -> Result<Vec<Client>, FetchClientBlocksError> {
+    fetch_client_blocks(addr, own_round, target_round, expected_parent_hash, |batch, round, hash| {
+        verify_client_batch_with_link(batch, round, hash, consensus)
+    })
+}
+
+/// `verify` gets each batch that ends with a commit proof, with the round and
+/// digest of the block before it.
+fn fetch_client_blocks(
+    addr: SocketAddrV4,
+    own_round: u64,
+    target_round: u64,
+    expected_parent_hash: Option<[u8; 32]>,
+    verify: impl Fn(&[Client], u64, Option<[u8; 32]>) -> Result<VerifiedClientBatch, ClientBlockSyncError>,
 ) -> Result<Vec<Client>, FetchClientBlocksError> {
     if target_round <= own_round {
         return Err(FetchClientBlocksError::Refused(format!(
@@ -699,11 +1189,10 @@ pub fn fetch_verified_client_blocks(
                 }
                 continue;
             }
-            let verified = verify_client_batch_with_link(
+            let verified = verify(
                 &clients[batch_start_idx..],
                 batch_parent_round,
                 batch_parent_hash,
-                consensus,
             )
             .map_err(|e| FetchClientBlocksError::Refused(e.to_string()))?;
             batch_start_idx = clients.len();
@@ -740,6 +1229,12 @@ pub struct QcFollower {
     peers: Vec<ClientBlocksPeer>,
     reported: BTreeMap<ClientBlocksPeer, String>,
     refused: BTreeMap<ClientBlocksPeer, (QcClaim, String)>,
+    /// Non-blocking concurrent status+claim prober so a slow peer never blocks others.
+    prober: PeerProber<ClientBlocksPeer, (GossipStatus, Claim)>,
+    /// Publishes each new state to `consensus`, when that was read from it.
+    publisher: Option<NvExecutionPublisher>,
+    /// Height and state root last switched to, until they are reported.
+    synced: Option<Claim>,
 }
 
 impl QcFollower {
@@ -754,7 +1249,19 @@ impl QcFollower {
             peers,
             reported: BTreeMap::new(),
             refused: BTreeMap::new(),
+            prober: PeerProber::new(),
+            publisher: None,
+            synced: None,
         }
+    }
+
+    /// Check certificates against the stakes in the state of `engine`, and keep
+    /// up with them. `None` when the state has none.
+    pub fn from_state(engine: &SharedEngine, peers: Vec<ClientBlocksPeer>) -> Option<Self> {
+        let (execution, publisher) = nv_state::from_checkpoint(&engine.read().unwrap())?;
+        let mut follower = Self::new(Arc::clone(engine), Arc::new(Mutex::new(execution)), peers);
+        follower.publisher = Some(publisher);
+        Some(follower)
     }
 
     /// Last observed status string per peer.
@@ -762,34 +1269,84 @@ impl QcFollower {
         &self.reported
     }
 
-    /// Ask every peer once. Hostile/unverified peers are refused fail-closed
-    /// without mutating engine state or blocking honest peers.
+    /// Ask eligible peers concurrently without waiting 5 s on silent/stalled
+    /// peers. Hostile/unverified peers are refused fail-closed without mutating
+    /// engine state or blocking honest peers.
     pub fn poll(&mut self) -> Result<(), String> {
-        for peer in self.peers.clone() {
-            let state = self.sync_from(peer)?;
+        let probes = self.probe_peers(|| false);
+        for probe in probes {
+            let peer = probe.peer;
+            let state = self.apply_probe(probe)?;
             self.reported.insert(peer, state);
         }
         Ok(())
     }
 
+    fn probe_peers(
+        &mut self,
+        stop_early: impl FnMut() -> bool,
+    ) -> Vec<PeerProbe<ClientBlocksPeer, (GossipStatus, Claim)>> {
+        let own_greeting = greeting(&self.engine.read().unwrap());
+        let peers = self.peers.clone();
+        self.prober.probe_batch(
+            &peers,
+            |peer, tx| {
+                let own_greeting = own_greeting.clone();
+                let _ = thread::Builder::new().spawn(move || {
+                    let started = Instant::now();
+                    let result = query_status_addr(peer.gossip_rpc)
+                        .and_then(|status| Ok((status, query_claim_addr(peer.abci_stream, own_greeting)?)));
+                    let _ = tx.send(PeerProbe {
+                        peer,
+                        elapsed: started.elapsed(),
+                        result,
+                    });
+                });
+            },
+            stop_early,
+        )
+    }
+
+    fn apply_probe(
+        &mut self,
+        probe: PeerProbe<ClientBlocksPeer, (GossipStatus, Claim)>,
+    ) -> Result<String, String> {
+        let peer = probe.peer;
+        let state = match probe.result {
+            Ok((status, claim)) => self.sync_from_probed(peer, status, claim)?,
+            Err(error) => format!("unavailable: {error}"),
+        };
+        self.reported.insert(peer, state.clone());
+        Ok(state)
+    }
+
     fn sync_from(&mut self, peer: ClientBlocksPeer) -> Result<String, String> {
-        let (own_height, own_round, own_root, own_digest, own_greeting) = {
+        let own_greeting = greeting(&self.engine.read().unwrap());
+        let status = match query_status_addr(peer.gossip_rpc) {
+            Ok(status) => status,
+            Err(error) => return Ok(format!("unavailable: {error}")),
+        };
+        let claim = match query_claim_addr(peer.abci_stream, own_greeting) {
+            Ok(claim) => claim,
+            Err(error) => return Ok(format!("unavailable: {error}")),
+        };
+        self.sync_from_probed(peer, status, claim)
+    }
+
+    fn sync_from_probed(
+        &mut self,
+        peer: ClientBlocksPeer,
+        status: GossipStatus,
+        (target_height, target_root): Claim,
+    ) -> Result<String, String> {
+        let (own_height, own_round, own_root, own_digest) = {
             let engine = self.engine.read().unwrap();
             (
                 engine.latest_height(),
                 engine.latest_round(),
                 engine.abci_state_root(),
                 engine.last_verified_block_digest(),
-                greeting(&engine),
             )
-        };
-        let status = match query_status_addr(peer.gossip_rpc) {
-            Ok(status) => status,
-            Err(error) => return Ok(format!("unavailable: {error}")),
-        };
-        let (target_height, target_root) = match query_claim_addr(peer.abci_stream, own_greeting) {
-            Ok(claim) => claim,
-            Err(error) => return Ok(format!("unavailable: {error}")),
         };
         let target_round = status
             .latest_consensus_round
@@ -831,30 +1388,50 @@ impl QcFollower {
 
         // Pre-execution decode + full #115 QC & CommitProof verification runs
         // BEFORE constructing a detached engine or applying a single block.
-        let clients = {
-            let consensus = self
-                .consensus
-                .lock()
-                .unwrap_or_else(|poison| poison.into_inner());
-            match fetch_verified_client_blocks(
-                peer.gossip_rpc,
-                own_round,
-                target_round,
-                own_digest,
-                &consensus,
-            ) {
-                Ok(clients) => clients,
-                Err(FetchClientBlocksError::Transport(error)) => {
-                    return Ok(format!("unavailable: {error}"));
-                }
-                Err(FetchClientBlocksError::Refused(error)) => {
-                    let state = format!("refused: {error}");
-                    self.refused.insert(peer, (claim, state.clone()));
-                    return Ok(state);
-                }
+        // The lock is not held while the peer is read: a live stream needs it.
+        let fetch_started = Instant::now();
+        let consensus = &self.consensus;
+        let fetched = fetch_client_blocks(
+            peer.gossip_rpc,
+            own_round,
+            target_round,
+            own_digest,
+            |batch, round, hash| {
+                let consensus = consensus.lock().unwrap_or_else(|poison| poison.into_inner());
+                verify_client_batch_with_link(batch, round, hash, &consensus)
+            },
+        );
+        let clients = match fetched {
+            Ok(clients) => clients,
+            Err(FetchClientBlocksError::Transport(error)) => {
+                self.prober.mark_slow_failure(peer, fetch_started.elapsed());
+                return Ok(format!("unavailable: {error}"));
+            }
+            Err(FetchClientBlocksError::Refused(error)) => {
+                let state = format!("refused: {error}");
+                self.refused.insert(peer, (claim, state.clone()));
+                return Ok(state);
             }
         };
+        match self.execute(clients, Some((target_height, target_root)))? {
+            Ok(()) => Ok("in sync".into()),
+            Err(Refusal::Claim(error)) => {
+                let state = format!("refused: {error}");
+                self.refused.insert(peer, (claim, state.clone()));
+                Ok(state)
+            }
+            Err(Refusal::Blocks(error)) => Err(format!("cannot apply a requested block: {error}")),
+            Err(Refusal::Storage(error)) => Err(format!("cannot store the checkpoint: {error}")),
+        }
+    }
 
+    /// Verify and replay `clients` beside the running engine, store the result
+    /// and switch to it. It must have the claimed height and state root, if any.
+    fn execute(
+        &mut self,
+        clients: Vec<Client>,
+        claim: Option<Claim>,
+    ) -> Result<Result<(), Refusal>, String> {
         let detached = self.engine.read().unwrap().detached();
         let replayed = detached
             .map_err(|e| Refusal::Storage(e.to_string()))
@@ -865,39 +1442,46 @@ impl QcFollower {
                     .unwrap_or_else(|poison| poison.into_inner());
                 next.apply_verified_clients(clients, &consensus)
                     .map_err(|e| Refusal::Blocks(e.to_string()))?;
-                if next.latest_height() != target_height {
-                    return Err(Refusal::Blocks(format!(
-                        "blocks give height {}, not the stated {target_height}",
-                        next.latest_height()
-                    )));
-                }
-                if next.abci_state_root() != target_root {
-                    return Err(Refusal::Blocks(format!(
-                        "blocks give state root {}, not the stated {}",
-                        next.abci_state_root_hex(),
-                        format_hex_32(&target_root)
-                    )));
+                drop(consensus);
+                // A peer cannot know of a later state than the frozen one.
+                let frozen_early = |height| next.is_frozen() && next.latest_height() < height;
+                if let Some((height, root)) = claim
+                    && !frozen_early(height)
+                {
+                    if next.latest_height() != height {
+                        return Err(Refusal::Claim(format!(
+                            "blocks give height {}, not the stated {height}",
+                            next.latest_height()
+                        )));
+                    }
+                    if next.abci_state_root() != root {
+                        return Err(Refusal::Claim(format!(
+                            "blocks give state root {}, not the stated {}",
+                            next.abci_state_root_hex(),
+                            format_hex_32(&root)
+                        )));
+                    }
                 }
                 next.persist_checkpoint()
                     .map_err(|e| Refusal::Storage(e.to_string()))?;
+                visor_state::write(&next).map_err(Refusal::Storage)?;
+                if next.is_frozen() {
+                    write_freeze_height(&next).map_err(Refusal::Storage)?;
+                }
                 Ok(next)
             });
-
-        match replayed {
-            Ok(next) => {
-                self.engine
-                    .write()
-                    .unwrap()
-                    .adopt(next)
-                    .map_err(|e| format!("cannot update the live store: {e}"))?;
-                Ok("in sync".into())
-            }
-            Err(Refusal::Blocks(error)) => {
-                let state = format!("refused: {error}");
-                self.refused.insert(peer, (claim, state.clone()));
-                Ok(state)
-            }
-            Err(Refusal::Storage(error)) => Ok(format!("checkpoint failed: {error}")),
+        let next = match replayed {
+            Ok(next) => next,
+            Err(refusal) => return Ok(Err(refusal)),
+        };
+        let mut engine = self.engine.write().unwrap();
+        engine.adopt(next).map_err(|e| format!("cannot update the live store: {e}"))?;
+        if let Some(publisher) = &mut self.publisher {
+            let mut execution =
+                self.consensus.lock().unwrap_or_else(|poison| poison.into_inner());
+            nv_state::publish(&engine, publisher, &mut execution);
         }
+        self.synced = Some((engine.latest_height(), engine.abci_state_root()));
+        Ok(Ok(()))
     }
 }

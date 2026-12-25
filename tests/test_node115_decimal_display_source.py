@@ -35,7 +35,7 @@ class DecimalDisplaySourceTests(unittest.TestCase):
         self.assertEqual(root["target_bytes"] - 4 * len(root["relocations"]), root["bytes_outside_relocations"])
         for row in root["relocations"]:
             at = comparison.DIGITS + int(row["offset"], 16)
-            dest = comparison.target.rip_target(self.data, at, 0)
+            dest = comparison.target.rip_target(self.data, at - 1, 1)
             self.assertEqual(hex(dest), row["destination"])
             if "literal_hex" in row:
                 literal = bytes.fromhex(row["literal_hex"])

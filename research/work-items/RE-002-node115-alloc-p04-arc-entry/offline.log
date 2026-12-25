@@ -1,0 +1,27 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-arc-entry/rebuild.py --build DIR/probe
+{"functions": 1, "windows": 1, "bytes": 383, "relocation_fields": 11, "insert_entry": {"windows": 1, "bytes": 383}}
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-arc-entry/rebuild.py
+{"functions": 1, "windows": 1, "bytes": 383, "relocation_fields": 11, "insert_entry": {"windows": 1, "bytes": 383}}
+exit 0
+
+$ python3 -B -m unittest tests.test_node115_alloc_p04_arc_entry
+----------------------------------------------------------------------
+Ran 4 tests in 13.439s
+OK
+exit 0
+
+== codegen-unit sweep: VacantEntry::insert_entry length and Arc::drop_slow calls (node: 383 bytes at 0x51f01c0, 2 GOT calls)
+codegen-units 1 3792 bytes, drop_slow relocations: GOT 9, direct 0
+codegen-units 2 380 bytes, drop_slow relocations: GOT 2, direct 0
+codegen-units 4 383 bytes, drop_slow relocations: GOT 2, direct 0
+codegen-units 6 383 bytes, drop_slow relocations: GOT 2, direct 0
+codegen-units 8 383 bytes, drop_slow relocations: GOT 2, direct 0
+codegen-units 16 383 bytes, drop_slow relocations: GOT 2, direct 0
+== control: Inner defined in the probe crate itself (one crate, no upstream instance of Arc<Inner>::drop_slow)
+one crate 381 bytes, drop_slow relocations: GOT 0, direct 2

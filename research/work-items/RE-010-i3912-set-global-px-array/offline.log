@@ -1,0 +1,7 @@
+$ verify.py --rebuild
+REBUILD action: 0x3da03c0 613/613 fixed bytes, 12 destinations, drop callee, CFI and LSDA equal; two equal builds
+  control: tuple of two instead of an array of two: no body of 661 bytes, Vec clones have [166, 218, 309, 348, 589, 697]
+REBUILD alone: 0x5b49490 639/639 fixed bytes, 12 destinations, drop callee, CFI and LSDA equal; two equal builds
+  control: tuple of two instead of an array of two: no body of 687 bytes, Vec clones have [697]
+PASS: 0x3da03c0, 661 bytes, 613 raw equal, 613/613 equal outside 12 relocations, CFI and LSDA equal, called by 0x3d1e300; controls 613 flips, 12 relocation drops, 2 shifts
+PASS: 0x5b49490, 687 bytes, 650 raw equal, 639/639 equal outside 12 relocations, CFI and LSDA equal, called by 0x51fece0, 0x5b55cf0; controls 639 flips, 12 relocation drops, 2 shifts

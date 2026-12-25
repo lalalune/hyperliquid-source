@@ -1,0 +1,17 @@
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x25e5fe0 0xd2c0d8 910 / 997 raw, 893 / 893 fixed.
+15 calls and 11 literal operands checked. Placement and CFI equal.
+No pointer escape, unmatched extent 994
+0x25e8750 str9write_str local 1270 node 1184
+0x2277b70 serialize_newtype_struct local 219 node 219
+0x2278880 serialize_struct_variant local 1484 node 195
+0x21f4ef0 serialize_field local 134 node 134
+0x231dc90 finish_grow local 233 node 233
+0x231e050 do_reserve_and_handle local 142 node 142
+0x21f3f50 serialize_field local 493 node 493
+Prior window 0x2277b70 204 / 219 raw, 203 fixed, CFI equal
+Prior window 0x21f4ef0 128 / 134 raw, 126 fixed, CFI equal
+Prior window 0x21f3f50 481 / 493 raw, 477 fixed, CFI equal
+Prior window 0x231e050 130 / 142 raw, 130 fixed, CFI equal
+Prior window 0x231dc90 217 / 233 raw, 217 fixed, CFI equal
+All single-bit controls (one per byte) and extent mutations passed.

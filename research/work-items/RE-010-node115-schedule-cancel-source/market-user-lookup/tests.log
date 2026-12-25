@@ -1,0 +1,20 @@
+RE-010 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --test market_users --test market_visitors --test scheduled_expiry
+     Running tests/market_users.rs
+running 2 tests
+test visitor_skips_misses_and_keeps_trigger_out_of_market_index ... ok
+test wrapped_lookup_matches_tree_and_unsigned_key_order ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/market_visitors.rs
+running 3 tests
+test local_index_is_only_for_the_market_call ... ok
+test empty_vector_still_reaches_trigger_guard ... ok
+test scheduled_sweep_restarts_at_each_book_and_skips_triggers ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/scheduled_expiry.rs
+running 3 tests
+test no_dex_still_visits_spot_and_only_date_advance_resets ... ok
+test due_users_visit_vector_order_then_spot_before_reset ... ok
+test bad_index_stops_after_prefix_with_all_due_writes_and_no_reset ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

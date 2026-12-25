@@ -256,3 +256,21 @@ verified 95 windows 156456 bytes 146879 raw-equal
 # types.tsv and census.json: GossipConfigInner component node-runtime, as e78dd1f76b moved the registered window 0x4803f00.
 $ census.py --verify
 verified 66 windows 279448 bytes 261889 raw-equal
+
+# extras.py: serde's impls for standard types (`<Option<f64> as Deserialize>` 0x15d1d90, `<PhantomData<i32> as DeserializeSeed>` 0x1705900)
+# are vendored-crates, as the shard already says since f11d3311b8; extras.json now agrees. extras.py also keeps out the first unit's windows.
+$ extras.py --verify
+verified 95 windows 156456 bytes 146879 raw-equal
+
+# Third unit (callees.py): callees of matched callers in the coordinator's lane C list. Pairs from the local
+# objects of the rmp-full and json-value builds (work/b/LABEL/x86_64-unknown-linux-gnu/release/deps):
+$ callees.py --add rmp-full=...   (pairs printed per window; 0x157d160 <serde_json::value::Value as Deserialize> had no owner rule at the time and is not included)
+windows 6 bytes 61218 aligned 0 {'attribution': 1}
+$ callees.py --add json-value=...
+windows 7 bytes 84876 aligned 0 {}
+$ callees.py --verify   (saved bodies and callers only)
+verified 7 windows 84876 bytes 0 aligned
+$ callees.py --add   (no build, after rebasing onto main: RE-002-node115-config-median-user-state-readers registered 0x1a212f0 and 0x4a426f0)
+windows 5 bytes 68934 aligned 0 {'already registered': 2}
+$ callees.py --verify
+verified 5 windows 68934 bytes 0 aligned

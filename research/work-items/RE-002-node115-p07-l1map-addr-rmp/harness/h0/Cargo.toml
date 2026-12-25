@@ -1,0 +1,15 @@
+[package]
+name = "p07_h0"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies.p19_lib]
+path = "../../../RE-002-node115-p19-l1map-rmp-encoders/harness/lib"
+[dependencies.rmp]
+version = "=0.8.15"
+[dependencies.rmp-serde]
+version = "=1.3.0"
+[dependencies.serde]
+version = "=1.0.229"
+features = ["derive"]

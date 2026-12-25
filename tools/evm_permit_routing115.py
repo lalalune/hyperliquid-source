@@ -373,6 +373,8 @@ def _sections(secs, required=('name', 'type', 'address', 'offset', 'size')):
         _int(sec['size'], 'u64 section size', 0, U64_MAX)
         if 'address' in sec and sec['address'] + sec['size'] > (1 << 64):
             raise ValueError('section span outside u64 address space')
+        if sec['offset'] + sec['size'] > (1 << 64):
+            raise ValueError('section file span outside u64 offset space')
     return secs
 
 
@@ -1266,7 +1268,7 @@ def build(data):
 
 
 def _write_atomic(path, value):
-    if type(path) is not Path or type(value) is not bytes:
+    if not isinstance(path, Path) or type(value) is not bytes:
         raise ValueError('expected exact Path and bytes packet file')
     tmp = path.with_name(path.name + '.tmp')
     try:

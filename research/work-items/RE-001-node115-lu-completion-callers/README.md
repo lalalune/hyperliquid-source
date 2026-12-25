@@ -36,7 +36,7 @@ returned triple is never consumed by its only caller.
 
 **3. The near-miss entry path is a claim operation, not a removal.**
 The flag helper's only other direct caller is the FDE at
-`0x4fac710` (208 bytes, 67 instructions), a gate-guarded twin of
+`0x4fac710` (203 bytes, 62 instructions), a gate-guarded twin of
 gate-release with the same slot protocol (0 → 8 acquire at
 `0x4fac72d`, timed-wait fallback via GOT `0x64e0ff0` →
 `0x5bb2440` with the 10^9-ns sentinel, 8 → 0 release at
@@ -57,7 +57,7 @@ acquire 0 → 1 → 2 (fail at `>= 2`), release 2 → 1 → 0
 (removal at 0, #194).
 
 **4. The entry-cell resolver converts flag-out into a count cell.**
-The FDE at `0x4da6c80` (240 bytes, 71 instructions) takes the
+The FDE at `0x4da6c80` (236 bytes, 67 instructions) takes the
 flag-out struct and returns a pointer to the entry's count cell,
 on all four flag/shape combinations:
 - Flag `== 1`, node pointer nonzero (tree hit): return
@@ -96,15 +96,20 @@ API, not two unrelated callers that happen to share a helper.
 
 ## Scope
 
+The original `records.json` fields `end`, `full_sha256`, tail and total counts
+describe the stored exhibits including alignment padding. The verifier checks
+the shorter unwind ranges and the padding separately. [FDE evidence](EVIDENCE.md)
+gives the exact extents and hashes.
+
 Included:
 
-- The full FDE `0x4fac710..0x4fac7e0` (208 bytes; 67
-  instructions: 41 body through `ret` at `0x4fac78f` + 26 tail;
-  5 `int3` padding, 1 `ud2` guard, 0 nops).
-- The full FDE `0x4da6c80..0x4da6d70` (240 bytes; 71
-  instructions: 37 body through `ret` at `0x4da6cf7` + 34 tail;
-  4 `int3` padding, 0 nops; 1 objdump byte-continuation line at
-  `0x4da6d02` excluded from the strict count).
+- The acquire FDE covers `0x4fac710..0x4fac7db` (203 bytes). Its 62 instructions
+  include 41 through the first `ret` at `0x4fac78f` and 21 in the tail, with one
+  `ud2` guard. Five `int3` bytes follow before the next FDE at `0x4fac7e0`.
+- The cell-resolver FDE covers `0x4da6c80..0x4da6d6c` (236 bytes). Its 67 instructions
+  include 37 through the first `ret` at `0x4da6cf7` and 30 in the tail. Four
+  `int3` bytes follow before the next FDE at `0x4da6d70`. The byte-continuation
+  line at `0x4da6d02` belongs to the preceding instruction.
 - The completion-caller census: 1 E8, 0 E9, 0 GOT, 0 relocation
   addends, 0 LEA address-taken, 0 absolute data references.
 - The flag census (2 E8: `0x4fac740`, `0x4fb530f`) and the

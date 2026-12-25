@@ -16,13 +16,26 @@ SECOND_CALLEE = 0x5F6C300
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 
+def _pinned(name, expected):
+    # MASK32/MASK64 are the native dword/qword widths and
+    # ENTRY_CALL the recorded entry callee: rebound, counts and
+    # spans read at the wrong width and the event log names a
+    # callee the binary never calls; deleted, they crashed raw.
+    # Checked only where each is read.
+    if type(globals().get(name)) is not int or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 
 def _signed64(value):
+    _pinned("MASK64", (1 << 64) - 1)
     value &= MASK64
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
 def _signed32(value):
+    _pinned("MASK32", (1 << 32) - 1)
     value &= MASK32
     return value - (1 << 32) if value >= (1 << 31) else value
 
@@ -33,7 +46,7 @@ def _exact_int(value, label):
     # (True reading as 1) or crash with TypeError. Genuine integers
     # keep the existing native-width masking below.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (label, value))
+        raise ValueError("%s is not an exact integer" % label)
     return value
 
 
@@ -44,7 +57,7 @@ def _exact_entries(entries):
     # effects or answer differently on each read, so it must not alias
     # the plain table.
     if type(entries) not in (list, tuple, dict):
-        raise ValueError("entries is not an exact list/tuple/dict: %r" % (entries,))
+        raise ValueError("entries is not an exact list/tuple/dict")
     return entries
 
 
@@ -54,7 +67,7 @@ def _exact_pair(entry):
     # its byte values, a two-key dict as its keys, and a list would
     # alias the tuple -- all silently producing a span.
     if type(entry) is not tuple or len(entry) != 2:
-        raise ValueError("entry is not an exact (low, high) tuple: %r" % (entry,))
+        raise ValueError("entry is not an exact (low, high) tuple")
     return entry
 
 
@@ -64,7 +77,7 @@ def _exact_fallbacks(first, second):
     # call's side effects happen, not after them.
     for label, fallback in (("first", first), ("second", second)):
         if not callable(fallback):
-            raise ValueError("%s fallback is not callable: %r" % (label, fallback))
+            raise ValueError("%s fallback is not callable" % label)
 
 
 def last_slot_scan(count, entries, first, second):
@@ -80,6 +93,7 @@ def last_slot_scan(count, entries, first, second):
         ("first", index, result) and ("second", count, result).
     """
     count = _signed32(_exact_int(count, "count"))
+    _pinned("ENTRY_CALL", 0x60D5390)
     events = [("entry_call", ENTRY_CALL)]
     # 0x5d52bc2 computes the difference in r14d before the signed guard.
     idx = _signed32(count - 1)
@@ -103,7 +117,18 @@ def last_slot_scan(count, entries, first, second):
         low, high = _exact_pair(entries[idx])
         _exact_int(low, "entry low")
         _exact_int(high, "entry high")
-        span = _signed64(high - low) >> 3
+        diff = _signed64(high - low)
+        # (low, high) bounds a range of 8-byte elements, so only
+        # a whole multiple of 8 spells an element count. The
+        # arithmetic shift below would floor any other span onto
+        # an honest count (12 aliases 8, 4 aliases the empty
+        # range, -10 aliases -16); refuse it instead. Zero and
+        # negative whole multiples keep the fallback arm below,
+        # and only the entry actually read is checked.
+        if diff % 8 != 0:
+            raise ValueError(
+                "entry span is not a whole number of 8-byte elements")
+        span = diff >> 3
         # 0x5d52c43 tests eax after the signed 64-bit shift at 0x5d52c3f.
         if _signed32(span) > 0:
             return _signed32(idx + 1), events

@@ -1,0 +1,51 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 visitor replay OK caller comparisons replayed dispatch replayed caller cleanup replayed map replayed iterator replayed
+node115-deps-wave-newtypes-27757b0 serde_core 1.0.229 _ZN4core3ptr106drop_in_place$LT$$LP$serde_core..private..content..Content$C$serde_core..private..content..Content$RP$$GT$17h45be706e13d39bd5E 0x1138078 bd75d5b9e7ae0733ae5d25daa5168e4751f6d9abb84da01044fdeb09406071cb
+0x27757b0 4156 push r14
+0x27757b2 53 push rbx
+0x27757b3 50 push rax
+0x27757b4 4889fb mov rbx, rdi
+0x27757b7 e844b10000 call 0x2780900
+0x27757bc 4883c320 add rbx, 0x20
+0x27757c0 4889df mov rdi, rbx
+0x27757c3 4883c408 add rsp, 8
+0x27757c7 5b pop rbx
+0x27757c8 415e pop r14
+0x27757ca e931b10000 jmp 0x2780900
+0x27757cf 4989c6 mov r14, rax
+0x27757d2 4883c320 add rbx, 0x20
+0x27757d6 4889df mov rdi, rbx
+0x27757d9 e822b10000 call 0x2780900
+0x27757de 4c89f7 mov rdi, r14
+0x27757e1 e86ab2c703 call 0x63f0a50
+0x27757e6 ff15d49cd603 call qword ptr [rip + 0x3d69cd4]
+_ZN4core3ptr106drop_in_place$LT$$LP$serde_core..private..content..Content$C$serde_core..private..content..Content$RP$$GT$17h45be706e13d39bd5E a6fd58c4a64400d227f5c6c52ac862a1a37f25e4212563844b5bde698513fe65 [{'offset': 8, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 27, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 42, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 50, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 56, 'width': 4, 'kind': 9, 'addend': -4}] {'bytes': 60, 'raw_equal_bytes': 46, 'relocation_bytes': 20, 'non_relocation_bytes': 40, 'equal_non_relocation_bytes': 40, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [8, 9, 27, 28, 42, 43, 50, 51, 52, 53, 56, 57, 58, 59], 'non_relocation_difference_offsets': []}
+LSDA 0x233b40 {'header': {'lpstart_encoding': 255, 'lpstart_value': None, 'ttype_encoding': 155, 'ttype_offset': 21, 'call_site_encoding': 1, 'call_site_table_length': 16, 'call_site_table_length_offset': 4, 'call_site_table_offset': 5, 'header_bytes_hex': 'ff9b150110'}, 'call_site_table_bytes_hex': '07051f000c1a0000260836012e0e0000', 'call_sites': [{'index': 0, 'start_offset': 7, 'byte_length': 5, 'landing_pad': '0x1f', 'action': 0}, {'index': 1, 'start_offset': 12, 'byte_length': 26, 'landing_pad': '0x0', 'action': 0}, {'index': 2, 'start_offset': 38, 'byte_length': 8, 'landing_pad': '0x36', 'action': 1}, {'index': 3, 'start_offset': 46, 'byte_length': 14, 'landing_pad': '0x0', 'action': 0}]}
+iterator 0x28239bc pair 0x27757b0 field 0x2780900 slot 0x64df4c0
+masked +41 redirects to sibling field 0x3d59540
+rejected 26 0xe8
+rejected 37 0x40
+node115-deps-wave-newtypes-3d54190 serde_core 1.0.229 _ZN4core3ptr106drop_in_place$LT$$LP$serde_core..private..content..Content$C$serde_core..private..content..Content$RP$$GT$17h45be706e13d39bd5E 0x125b9e4 5c05cfda5249de804b2aa2046508c5d230edf2b231482575b53f6076f0eb463e
+0x3d54190 4156 push r14
+0x3d54192 53 push rbx
+0x3d54193 50 push rax
+0x3d54194 4889fb mov rbx, rdi
+0x3d54197 e8a4530000 call 0x3d59540
+0x3d5419c 4883c320 add rbx, 0x20
+0x3d541a0 4889df mov rdi, rbx
+0x3d541a3 4883c408 add rsp, 8
+0x3d541a7 5b pop rbx
+0x3d541a8 415e pop r14
+0x3d541aa e991530000 jmp 0x3d59540
+0x3d541af 4989c6 mov r14, rax
+0x3d541b2 4883c320 add rbx, 0x20
+0x3d541b6 4889df mov rdi, rbx
+0x3d541b9 e882530000 call 0x3d59540
+0x3d541be 4c89f7 mov rdi, r14
+0x3d541c1 e88ac86902 call 0x63f0a50
+0x3d541c6 ff15f4b27802 call qword ptr [rip + 0x278b2f4]
+_ZN4core3ptr106drop_in_place$LT$$LP$serde_core..private..content..Content$C$serde_core..private..content..Content$RP$$GT$17h45be706e13d39bd5E a6fd58c4a64400d227f5c6c52ac862a1a37f25e4212563844b5bde698513fe65 [{'offset': 8, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 27, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 42, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 50, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 56, 'width': 4, 'kind': 9, 'addend': -4}] {'bytes': 60, 'raw_equal_bytes': 46, 'relocation_bytes': 20, 'non_relocation_bytes': 40, 'equal_non_relocation_bytes': 40, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [8, 9, 27, 28, 42, 43, 50, 51, 52, 53, 56, 57, 58, 59], 'non_relocation_difference_offsets': []}
+LSDA 0x305450 {'header': {'lpstart_encoding': 255, 'lpstart_value': None, 'ttype_encoding': 155, 'ttype_offset': 21, 'call_site_encoding': 1, 'call_site_table_length': 16, 'call_site_table_length_offset': 4, 'call_site_table_offset': 5, 'header_bytes_hex': 'ff9b150110'}, 'call_site_table_bytes_hex': '07051f000c1a0000260836012e0e0000', 'call_sites': [{'index': 0, 'start_offset': 7, 'byte_length': 5, 'landing_pad': '0x1f', 'action': 0}, {'index': 1, 'start_offset': 12, 'byte_length': 26, 'landing_pad': '0x0', 'action': 0}, {'index': 2, 'start_offset': 38, 'byte_length': 8, 'landing_pad': '0x36', 'action': 1}, {'index': 3, 'start_offset': 46, 'byte_length': 14, 'landing_pad': '0x0', 'action': 0}]}
+iterator 0x3d6210c pair 0x3d54190 field 0x3d59540 slot 0x64df4c0
+masked +41 redirects to sibling field 0x2780900
+rejected 26 0xe8
+rejected 37 0x40

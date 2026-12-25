@@ -1,0 +1,14 @@
+{
+ "windows": [
+  {
+   "start": "0x369b360",
+   "key": "is_unset",
+   "what": "exchange fill-index side check: by_addr(+0x88) L1Map<[u8; 20], L1Map<u64, 32-byte side slots>>.get(address) with the shared empty-map LazyLock fallback forced even on a hit (eager map_or, EMPTY 0x64fb8b0 as in 0x369a210), then inner .get(&key) (tree inline, ring search 0x455b7b0), returning true when absent or when slot [0 if side else 1].1 == 0; read side of 0x369b650 [stand-in type names]",
+   "symbol_parts": [
+    "8registry",
+    "8is_unset"
+   ],
+   "component": "exchange"
+  }
+ ]
+}

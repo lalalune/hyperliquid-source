@@ -1,0 +1,85 @@
+# RE-012-i3929-send-slack-alert-reentrant offline log (2026-12-24T18:19:20Z); base 26be3963455397beb70bdfbf256355a9a7036e64
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (read only, never executed)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+capstone 5.0.7
+
+$ python3 research/work-items/RE-012-i3929-send-slack-alert-reentrant/check.py
+fs:[-0x638] stores: ['0x27745a8', '0x56185f8', '0x56186d8'], none inside the 11 path FDEs
+71 instruction anchors, 12 data strings, 6 slots and 15 FDE starts match; 83 changed bytes, 6 moved slots and 1 planted store are each reported once
+
+$ cargo +1.95.0 build --release --offline --locked --manifest-path src/hl-node/Cargo.toml --bin hl-node   # empty CARGO_HOME, incremental target dir
+    Finished `release` profile [optimized] target(s) in 0.40s
+reconstructed hl-node sha256: 936130b8da52183d43637396db8cd4bd56f6de43f72add92eea7a1c26b2af020
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib send_slack_alert   # debuginfo off
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 334 filtered out; finished in 0.00s
+test send_slack_alert::tests::a_failed_default_write_is_refused_and_stops_the_initializer ... ok
+test send_slack_alert::tests::an_undecodable_ack_list_reports_once_through_the_reentrant_sink ... ok
+test send_slack_alert::tests::an_undecodable_ignore_list_reports_at_load_and_again_in_the_handler ... ok
+test send_slack_alert::tests::an_undecodable_ignore_list_still_lets_the_ack_default_be_written ... ok
+test send_slack_alert::tests::configured_chains_are_refused_before_reading ... ok
+test send_slack_alert::tests::decodable_ack_lists_are_silent_and_bad_ack_records_are_reported ... ok
+test send_slack_alert::tests::decodable_ignore_lists_stay_silent_whether_or_not_a_rule_matches ... ok
+test send_slack_alert::tests::default_bytes_follow_the_writer_branches ... ok
+test send_slack_alert::tests::handler_strings_follow_templates_0x4399ba_and_0x431560 ... ok
+test send_slack_alert::tests::ignore_records_accept_map_and_sequence_forms_and_reject_bad_fields ... ok
+test send_slack_alert::tests::local_with_default_trackers_is_silent_and_sleeps_five_seconds ... ok
+test send_slack_alert::tests::long_messages_are_limited_to_ten_thousand_bytes ... ok
+test send_slack_alert::tests::missing_trackers_get_the_default_in_initializer_order_then_stay_silent ... ok
+test send_slack_alert::tests::report_lines_follow_templates_0x448a8e_0x448b05_and_0x448b64 ... ok
+test send_slack_alert::tests::the_matcher_needs_a_strictly_later_cutoff_and_every_fragment ... ok
+test send_slack_alert::tests::the_third_report_prints_only_the_lazy_mutex_line ... ok
+test send_slack_alert::tests::tracker_paths_follow_template_0x43ec01 ... ok
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_slack_alert   # debuginfo off
+test a_directory_in_place_of_a_tracker_is_not_a_regular_file ... ok
+test a_fresh_home_gets_both_default_trackers_and_stays_silent ... ok
+test a_matching_ignore_rule_is_as_silent_as_a_miss ... ok
+test configured_chains_are_refused_at_once ... ok
+test local_with_decodable_acknowledgements_is_silent ... ok
+test local_with_default_trackers_is_silent_for_five_seconds ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.08s
+test undecodable_trackers_print_the_reentrant_reports_and_still_succeed ... ok
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml   # whole package, debuginfo off, run before this log
+131 test binaries: 960 passed, 0 failed; rc=0
+
+$ bash research/work-items/RE-012-i3929-send-slack-alert-reentrant/cli.sh target/release/hl-node
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # control: both trackers decode
+exit=0 elapsed_ms=5020
+stdout bytes: 0
+stderr:
+
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # acknowledgements do not decode: one report
+exit=0 elapsed_ms=5018
+stdout bytes: 0
+stderr:
+lazy mutex: crit_msg_state
+[error] dropping alert: could not load file, using default value. Error: serde_json::from_str: $H/hl/file_mod_time_tracker/bug_alert_ack.json: expected ident at line 1 column 2 n_occurrences=1
+
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # ignores do not decode: loader report (1) and handler report (2)
+exit=0 elapsed_ms=5022
+stdout bytes: 0
+stderr:
+lazy mutex: crit_msg_state
+[error] dropping alert: could not load file, using default value. Error: serde_json::from_str: $H/hl/file_mod_time_tracker/crit_msg_ignore.json: input is out of range at line 1 column 31 n_occurrences=1
+lazy mutex: crit_msg_state
+[error] dropping alert: Last load of FileModTimeTracker failed: serde_json::from_str: $H/hl/file_mod_time_tracker/crit_msg_ignore.json: input is out of range at line 1 column 31 n_occurrences=2
+
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # both fail: counts 1, 2, then 3 prints only the lazy mutex line
+exit=0 elapsed_ms=5018
+stdout bytes: 0
+stderr:
+lazy mutex: crit_msg_state
+[error] dropping alert: could not load file, using default value. Error: read_to_string: $H/hl/file_mod_time_tracker/crit_msg_ignore.json: stream did not contain valid UTF-8 n_occurrences=1
+lazy mutex: crit_msg_state
+[error] dropping alert: could not load file, using default value. Error: serde_json::from_str: $H/hl/file_mod_time_tracker/bug_alert_ack.json: invalid type: map, expected a sequence at line 1 column 0 n_occurrences=2
+lazy mutex: crit_msg_state
+
+$ od -c $H/hl/file_mod_time_tracker/*.json   # never rewritten
+0000000   [ 377   ]
+0000003
+0000000   {   }
+0000002

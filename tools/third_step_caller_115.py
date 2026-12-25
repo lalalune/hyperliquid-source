@@ -113,6 +113,24 @@ def call_target(data, va):
 def extent(fdes, va):
     if type(fdes) is not list or type(va) is not int:
         raise ValueError('extent requires exact list fdes and int va')
+    # Every entry validates before the scan: a non-dict entry
+    # or a str start crashed with a raw TypeError, a missing
+    # end with a raw KeyError (or was silently skipped when va
+    # fell below start), and bool/str-subclass-key spellings
+    # were accepted as the documented start/end. Extra keys
+    # (fde/cie/lsda from fde_extents) and zero-length extents
+    # stay accepted.
+    for f in fdes:
+        if type(f) is not dict or not any(
+                type(key) is str and key == 'start' for key in f) \
+                or not any(type(key) is str and key == 'end'
+                           for key in f) \
+                or type(f['start']) is not int \
+                or type(f['end']) is not int \
+                or f['end'] < f['start']:
+            raise ValueError(
+                'extent requires exact dict FDE entries with '
+                'exact int start and end')
     hits = [f for f in fdes if f['start'] <= va < f['end']]
     if len(hits) != 1:
         raise ValueError(f'{va:#x} is not in exactly one FDE')
@@ -250,6 +268,35 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    def check(value, active=()):
+        # Only the top-level dict was exact-checked, so fabricated
+        # nested values (floats, tuples, bytes, non-text keys,
+        # subclass values) were emitted by json.dumps as if they
+        # were the exact evidence bind produces, and a cyclic
+        # exact dict/list reached the encoder instead of refusing
+        # here. Require exact acyclic evidence values throughout;
+        # a shared acyclic sub-record still renders in each place
+        # it appears.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact evidence values')
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

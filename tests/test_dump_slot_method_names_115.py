@@ -30,6 +30,7 @@ from tools.dump_slot_method_names_115 import (
     logger_gate,
     vtable_slot,
 )
+from tools import dump_slot_method_names_115 as tool
 
 
 class TestLoggerGate(unittest.TestCase):
@@ -297,6 +298,19 @@ class TestNativeWidthExactness(unittest.TestCase):
         with self.assertRaises(ValueError):
             vtable_slot("LRUCache", 10 ** 6)
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('SLOTS', lambda: tool.vtable_slot('EnvLogger', 0)), ('HEADER_LEVEL', lambda: tool.helper_levelled(5, 0)), ('INFO_LEVEL', lambda: tool.helper_nolevel(0)), ('HOST_DUMP_MAX_CFS', lambda: tool.host_dump_gate(1)), ('NAMES', lambda: tool.cache_name('LRUCache')), ('BASE_TOSTRING', lambda: tool.collector_to_string(0))]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
 
 if __name__ == "__main__":
     unittest.main()

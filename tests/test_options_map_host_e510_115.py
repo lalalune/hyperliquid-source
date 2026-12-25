@@ -174,21 +174,25 @@ def test_delimiter_forced_to_semicolon():
     assert copied["sanity"] == 255 and copied["readahead"] == 524288
 
 
-def test_serialize_error_propagates():
+def test_serialize_error_returns_ok_and_skips_merge():
+    # 0x609e80f..0x609e82b -> 0x609e93e -> 0x609ea03: stack temp Status at
+    # 0x70(%rsp) is discarded; caller sret (%rbx) stays kOk from 0x609e637.
     status, out, m, note = configure_host(
         "MyOptions", OPTS, obj(), {"a": "1"}, DEFAULT,
         serialize_fail, parse_kv_text)
-    assert status == INVALID_ARGUMENT and note == "serialize error"
+    assert status == OK and note == "serialize error"
     assert m == {"a": "1"}
 
 
-def test_parse_error_propagates():
+def test_parse_error_returns_ok_and_skips_merge():
+    # 0x609e896..0x609e8b2 -> 0x609e934 -> 0x609ea03: stack temp Status at
+    # 0x60(%rsp) is discarded; caller sret (%rbx) stays kOk from 0x609e637.
     def bad_parse(text):
         return INVALID_ARGUMENT, {}, "Mismatched key value pair, '=' expected"
     status, out, m, note = configure_host(
         "MyOptions", OPTS, obj(), {"a": "1"}, DEFAULT,
         serialize_ok, bad_parse)
-    assert status == INVALID_ARGUMENT and note == "parse error"
+    assert status == OK and note == "parse error"
     assert m == {"a": "1"}
 
 
@@ -220,7 +224,10 @@ def test_parse_errors():
 
 def test_shared_ptr_release_paths():
     # Combined use=1, weak=1: inline dispose + destroy.
-    assert SharedPtr(1, 1).release_after_copy(False) == ["dispose", "destroy"]
+    sp_one = SharedPtr(1, 1)
+    assert sp_one.release_after_copy(False) == ["dispose", "destroy"]
+    # 0x609ef4f: movq $0x0, 0x8(%rbp) zeroes both counts on the (1,1) fast path.
+    assert (sp_one.use_count, sp_one.weak_count) == (0, 0)
     # Plain decrement to zero: the release helper runs.
     assert SharedPtr(1, 2).release_after_copy(False) == ["release-helper"]
     # Plain decrement staying above zero: nothing happens.
@@ -335,3 +342,106 @@ def test_merge_refuses_non_exact_string_maps():
                 raise AssertionError("non-exact string map accepted")
     assert merge_maps({"a": "old"}, {"a": "new", "b": "2"}) == (
         {"a": "old", "b": "2"}, ["b"])
+
+
+def test_name_gate_and_base_predicate_cstr_nul_semantics():
+    # 0x5d2e79f/0x5d2e7c5 and 0x609e675/0x609e6a8 measure Name()/NickName()
+    # with strlen@plt (C-string stopping at NUL) while out_name is std::string.
+    assert base_predicate("MyOptions", "MyOptions\x00trailing", None) is True
+    assert base_predicate("MyOptions\x00trailing", "MyOptions\x00trailing", None) is False
+    assert base_predicate("Nick", "Other", "Nick\x00tail") is True
+    assert base_predicate("Nick\x00tail", "Other", "Nick\x00tail") is False
+    assert name_gate("MyOptions", "MyOptions\x00trailing", None) is True
+    assert name_gate("MyOptions\x00trailing", "MyOptions\x00trailing", None) is False
+    assert name_gate("Nick", "Other", "Nick\x00tail") is True
+    assert name_gate("Nick\x00tail", "Other", "Nick\x00tail") is False
+
+
+def test_configure_host_status_checks_low_byte():
+    # 0x609e819/0x609e828 (serialize) and 0x609e8a0/0x609e8af (parse)
+    # read the Status code byte with movzbl + test %bpl, %bpl.
+    status, out, m, note = configure_host(
+        "MyOptions", OPTS, obj(), {"a": "old"}, DEFAULT,
+        lambda o: (0x100, "a=1;b=2"),
+        lambda text: (0x100, {"a": "1", "b": "2"}, ""))
+    assert (status, out, m, note) == (OK, "MyOptions", {"a": "old", "b": "2"}, PROCEED)
+
+
+def test_shared_ptr_live_dword_reads_after_mutation():
+    # 0x609e96e, 0x609e999, 0x5d3508a read 32-bit dword counts live.
+    sp = SharedPtr(2, 2)
+    sp.use_count = (1 << 32) + 1
+    sp.weak_count = (1 << 32) + 1
+    assert sp.combined() == 0x100000001
+    assert sp.release_after_copy(False) == ["dispose", "destroy"]
+    assert (sp.use_count, sp.weak_count) == (0, 0)
+
+    sp2 = SharedPtr(2, 2)
+    sp2.use_count = (1 << 32) + 1
+    assert sp2.release_after_copy(False) == ["release-helper"]
+    assert sp2.use_count == 0
+
+    sp3 = SharedPtr(0, 2)
+    sp3.weak_count = (1 << 32) + 1
+    assert release_helper(sp3) == ["dispose", "destroy"]
+    assert sp3.weak_count == 0
+
+
+def test_status_byte_exactness_0x609e637_0x609e819_0x609e8a0():
+    import options_map_host_e510_115 as mod
+    obj = {"id": "id1", "name": "Obj", "nickname": None}
+    # Bool/float status codes must raise ValueError instead of aliasing OK/TypeError.
+    for bad in (False, True, 0.0, "0"):
+        for fn in (
+            lambda b=bad: mod.configure_host("Obj", {}, obj, {}, "", lambda _o: (b, ""), lambda _t: (0, {}, "")),
+            lambda b=bad: mod.configure_host("Obj", {}, obj, {}, "", lambda _o: (0, ""), lambda _t: (b, {}, "")),
+        ):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"expected ValueError for status {bad!r}")
+    # parse_kv_text and id_configure_helper check low Status byte (0x100 == OK).
+    orig_parse = mod.parse
+    try:
+        mod.parse = lambda _t: (0x100, "", {"id": "Obj", "k": "v"})
+        c, ent, _m = mod.parse_kv_text("id=Obj;k=v")
+        assert c == 0x100 and ent == {"id": "Obj", "k": "v"}
+        st, out_n, cmap = mod.id_configure_helper("id=Obj;k=v", "fallback", {})
+        assert st == 0 and out_n == "Obj" and cmap == {"k": "v"}
+    finally:
+        mod.parse = orig_parse
+
+
+test_status_byte_exactness_0x609e637_0x609e819_0x609e8a0()
+
+
+def test_zero_pointer_qwords():
+    import options_map_host_e510_115 as mod
+    for z in (0, 1 << 64):
+        # 0x609e55e: null obj pointer qword routes to NULL_OBJECT
+        st, out_n, cmap, note = mod.configure_host(
+            "foo", {"delimiter": ","}, z, {}, "",
+            lambda o: (mod.OK, ""), lambda t: (mod.OK, {}, ""))
+        assert (st, out_n, cmap, note) == (mod.OK, "foo", {}, mod.NULL_OBJECT)
+        # 0x5d2e7b9 / 0x609e693: null nickname pointer qword does not match
+        assert mod.base_predicate("other", "Obj", z) is False
+        assert mod.base_predicate("Obj", "Obj", z) is True
+        assert mod.name_gate("other", "Obj", z) is False
+        assert mod.name_gate("Obj", "Obj", z) is True
+    # bool False must not alias a null pointer qword
+    for fn in (
+        lambda: mod.configure_host("foo", {}, False, {}, "", lambda o: (0, ""), lambda t: (0, {}, "")),
+        lambda: mod.base_predicate("other", "Obj", False),
+        lambda: mod.name_gate("other", "Obj", False),
+    ):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool False must be refused")
+
+
+test_zero_pointer_qwords()

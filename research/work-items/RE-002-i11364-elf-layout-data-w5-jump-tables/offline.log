@@ -1,0 +1,62 @@
+# 2026-12-25T06:34:05Z base 345ae89ae5a, Linux x86-64, python 3.12.3
+# input: extract.py output of 729 harness builds (rustc 1.95.0; cargo --offline --locked or the packet's own recipe)
+$ W5_EXTRACT=<snapshot> python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py  # import run 1
+1215 tables (384 new), 121368 B; left out: {'meets a data window of another shard': 222, 'meets another table of this packet': 88, 'case target outside every matched .text window': 10}
+be717edc6785f60929fcb3f0d897931b32ff581ba95eb7e621feaa9acfa756f7  research/data-windows/elf-layout-data-w5-jump-tables.json
+adef595eee9bf8db4d851af5815a665372e61c1ba1395ecbbd13f4016aa359b3  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
+b30918c331d3f744e70e0bfaa5e93c65d5bbf62752ca2f86a49b78766412bf4b  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
+559407c2ebc20ea3364b7fdcaee967cdeab0ea8a08ca397cbdaf1b03d110164a  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
+$ W5_EXTRACT=<snapshot> python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py  # import run 2, from the same committed state
+1215 tables (384 new), 121368 B; left out: {'meets a data window of another shard': 222, 'meets another table of this packet': 88, 'case target outside every matched .text window': 10}
+be717edc6785f60929fcb3f0d897931b32ff581ba95eb7e621feaa9acfa756f7  research/data-windows/elf-layout-data-w5-jump-tables.json
+adef595eee9bf8db4d851af5815a665372e61c1ba1395ecbbd13f4016aa359b3  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
+b30918c331d3f744e70e0bfaa5e93c65d5bbf62752ca2f86a49b78766412bf4b  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
+559407c2ebc20ea3364b7fdcaee967cdeab0ea8a08ca397cbdaf1b03d110164a  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --check
+1215 committed tables (121368 B) verified against the node; files, shard and pins reproduce
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --self-test
+accepted: uncorrupted control
+rejected: case offset moved by one byte: cells differ from the node
+rejected: one case dropped: case list is not the compiled section of that many cells
+rejected: table placed 4 bytes later: the consumer lea names another table
+rejected: lea offset moved: no rip-relative lea at the recorded offset
+rejected: consumer one byte longer: consumer is not a matched .text window of the compiled size
+rejected: consumer of another function: consumer is not a matched .text window of the compiled size
+rejected: consumer .text window gone: consumer is not a matched .text window of the compiled size
+rejected: table covered by another shard: meets a data window of another shard
+rejected: inner lea names another cell: an inner lea names another cell
+rejected: the same table twice: meets another table of this packet
+corruptions rejected, uncorrupted control accepted
+$ python3 tools/byte_window_overlaps.py
+elf-data-core-dec24-w1-section-5fea9e@research/data-windows/elf-data-core-dec24-w1.json [0x5fea9e,0x5feab3) overlaps node115-dobj3-5fea9e@research/data-windows/fp-assets-data-objects-recipes.json [0x5fea9e,0x5feab3)
+elf-data-core-dec24-w1-section-7b99db@research/data-windows/elf-data-core-dec24-w1.json [0x7b99db,0x7b99f0) overlaps node115-dobj3-7b99db@research/data-windows/fp-assets-data-objects-recipes.json [0x7b99db,0x7b99f0)
+$ python3 -m unittest tests.test_elf_layout_data_w5_jump_tables
+Ran 2 tests in 5.154s
+
+OK
+# 2026-12-25T06:39:09Z base a699144d80b, Linux x86-64, python 3.12.3
+# merge race: PR #19847 (b07754268d, #11363 data objects) and wave 4 landed the same tables; drop ours
+$ W5_EXTRACT=<snapshot 4> python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --drop-taken  # run 1
+dropped 41 committed tables now covered by another shard
+1174 tables (0 new), 118484 B; left out: {'meets a data window of another shard': 263, 'case target outside every matched .text window': 10}
+749c21af64b96446218f6b37e64f73afcb6a4b56dd83f3067ba89052a8edbf19  research/data-windows/elf-layout-data-w5-jump-tables.json
+f42a9317d5c991aeb27bf5197f1ebdcd0f858c8002d5f8a319c1444c7b38b745  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
+3c013ac33946789bf84fe24ca8edbc84a6200f01fff6c94a5a409ddfb9908200  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
+783dfd7be52009133641ab00b2c92eecaf3dfdadd5cec9bbdf24ab9bef89c73e  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
+$ W5_EXTRACT=<snapshot 4> python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --drop-taken  # run 2, from the same committed state
+dropped 41 committed tables now covered by another shard
+1174 tables (0 new), 118484 B; left out: {'meets a data window of another shard': 263, 'case target outside every matched .text window': 10}
+749c21af64b96446218f6b37e64f73afcb6a4b56dd83f3067ba89052a8edbf19  research/data-windows/elf-layout-data-w5-jump-tables.json
+f42a9317d5c991aeb27bf5197f1ebdcd0f858c8002d5f8a319c1444c7b38b745  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
+3c013ac33946789bf84fe24ca8edbc84a6200f01fff6c94a5a409ddfb9908200  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
+783dfd7be52009133641ab00b2c92eecaf3dfdadd5cec9bbdf24ab9bef89c73e  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --check
+1174 committed tables (118484 B) verified against the node; files, shard and pins reproduce
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --self-test
+corruptions rejected, uncorrupted control accepted
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ python3 -m unittest tests.test_elf_layout_data_w5_jump_tables
+Ran 2 tests in 5.219s
+
+OK

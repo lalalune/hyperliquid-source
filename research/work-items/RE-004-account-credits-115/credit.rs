@@ -48,10 +48,9 @@ fn create(e: indexmap::map::Entry<'_, Address, User>) -> &mut User {
 extern "Rust" {
     fn alert(z: usize, msg: &std::panic::Location);
 }
-#[inline(always)]
-fn checked_amount(n: u64) -> i64 {
-    i64::try_from(n).unwrap()
-}
+#[path = "l1/src/qtys/mod.rs"]
+mod qtys;
+use qtys::signed_amount as checked_amount;
 #[no_mangle]
 pub fn unsigned(o: &mut Owner, k: &std::cell::Cell<Address>, n: u64) {
     apply::<false>(o, k, checked_amount(n))
@@ -79,9 +78,9 @@ fn apply<const DEBIT: bool>(o: &mut Owner, k: &std::cell::Cell<Address>, amount:
         sum
     } else {
         if DEBIT {
-            unsafe { alert(0, std::panic::Location::caller()) }
+            qtys::impl_ntl::sub_overflow()
         } else {
-            unsafe { alert(0, std::panic::Location::caller()) }
+            qtys::add_overflow()
         }
         if DEBIT {
             old.saturating_sub(amount)

@@ -1,0 +1,326 @@
+{
+ "schema_version": 1,
+ "packet": "RE-010-i3912-vecdeque-debug",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "command": "rustc +1.95.0 --edition=2021 --crate-name vd -C opt-level=3 -C lto=thin -C codegen-units=16 -C save-temps main.rs -o vd",
+ "bodies_sha256": "7e3d2df906276f62f84c7fc1eafbade913656ddf243ef9071953768bf9ab92b4",
+ "records": [
+  {
+   "start": 92454128,
+   "end": 92454377,
+   "target_start": "0x582bcf0",
+   "length": 249,
+   "element": "Oid",
+   "symbol": "<alloc::collections::vec_deque::VecDeque<T,A> as core::fmt::Debug>::fmt::he261ab287c0555d2",
+   "source_offset": 0,
+   "source_body_sha256": "2fdc043bb4c9a4e452f070250ddb4fc51e4bbbf5f6fa5f05667aaab571aa4c21",
+   "target_body_sha256": "6a2f131c3e46fd5fc74f05cbe2d6745047c54dacbac4ee5fd10f760f76128153",
+   "raw_equal_bytes": 235,
+   "non_relocation_diff_bytes": 0,
+   "element_debug_fmt_expected": "0x5941a80",
+   "element_debug_fmt_in_node_vtable": [
+    "0x5941a80"
+   ],
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 168,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    }
+   ],
+   "relocation_targets": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon (local constant)",
+     "node_target": "0x46eadc"
+    },
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<core[c1f1a4ba060b9bfa]::fmt::builders::DebugList>::entry",
+     "node_target": "0x64dfa40",
+     "node_got_value": "0x167e150"
+    },
+    {
+     "offset": 168,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon (local constant)",
+     "node_target": "0x64a17b0",
+     "node_vtable_fmt": "0x5941a80"
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon (local constant)",
+     "node_target": "0x46e84e"
+    }
+   ]
+  },
+  {
+   "start": 38706880,
+   "end": 38707129,
+   "target_start": "0x24e9ec0",
+   "length": 249,
+   "element": "Oid",
+   "symbol": "<alloc::collections::vec_deque::VecDeque<T,A> as core::fmt::Debug>::fmt::he261ab287c0555d2",
+   "source_offset": 0,
+   "source_body_sha256": "2fdc043bb4c9a4e452f070250ddb4fc51e4bbbf5f6fa5f05667aaab571aa4c21",
+   "target_body_sha256": "cb4e82268bf3c97b77322f22ebcdce8b5ab3b0c80521fe7e79f0ea2a6b9340d7",
+   "raw_equal_bytes": 233,
+   "non_relocation_diff_bytes": 0,
+   "element_debug_fmt_expected": "0x241ed40",
+   "element_debug_fmt_in_node_vtable": [
+    "0x241ed40"
+   ],
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 168,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    }
+   ],
+   "relocation_targets": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon (local constant)",
+     "node_target": "0x46eadc"
+    },
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<core[c1f1a4ba060b9bfa]::fmt::builders::DebugList>::entry",
+     "node_target": "0x64dfa40",
+     "node_got_value": "0x167e150"
+    },
+    {
+     "offset": 168,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon (local constant)",
+     "node_target": "0x6433320",
+     "node_vtable_fmt": "0x241ed40"
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon (local constant)",
+     "node_target": "0x46e84e"
+    }
+   ]
+  },
+  {
+   "start": 38707136,
+   "end": 38707401,
+   "target_start": "0x24e9fc0",
+   "length": 265,
+   "element": "PriorityDequeEntry",
+   "symbol": "<alloc::collections::vec_deque::VecDeque<T,A> as core::fmt::Debug>::fmt::h7277c3ce060dcd70",
+   "source_offset": 249,
+   "source_body_sha256": "c450a23d9706bc93abdef4ed0bef6bb01c6d6d1708ac01e13a24b7312a294f09",
+   "target_body_sha256": "a2b8ffda03f790b648137df5857a4d98c9ffe8b7c8876f9d5fc51f76385f6115",
+   "raw_equal_bytes": 249,
+   "non_relocation_diff_bytes": 0,
+   "element_debug_fmt_expected": "0x241e8d0",
+   "element_debug_fmt_in_node_vtable": [
+    "0x241e8d0"
+   ],
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 149,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 184,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 238,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    }
+   ],
+   "relocation_targets": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon (local constant)",
+     "node_target": "0x46eadc"
+    },
+    {
+     "offset": 149,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<core[c1f1a4ba060b9bfa]::fmt::builders::DebugList>::entry",
+     "node_target": "0x64dfa40",
+     "node_got_value": "0x167e150"
+    },
+    {
+     "offset": 184,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon (local constant)",
+     "node_target": "0x6433400",
+     "node_vtable_fmt": "0x241e8d0"
+    },
+    {
+     "offset": 238,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon (local constant)",
+     "node_target": "0x46e84e"
+    }
+   ]
+  },
+  {
+   "start": 92454384,
+   "end": 92454649,
+   "target_start": "0x582bdf0",
+   "length": 265,
+   "element": "PriorityDequeEntry",
+   "symbol": "<alloc::collections::vec_deque::VecDeque<T,A> as core::fmt::Debug>::fmt::h7277c3ce060dcd70",
+   "source_offset": 249,
+   "source_body_sha256": "c450a23d9706bc93abdef4ed0bef6bb01c6d6d1708ac01e13a24b7312a294f09",
+   "target_body_sha256": "3fe9b73ca3a8ec43eb6d186822e5a7c343ea841633bbfdf22a36228079212ac9",
+   "raw_equal_bytes": 251,
+   "non_relocation_diff_bytes": 0,
+   "element_debug_fmt_expected": "0x51acd10",
+   "element_debug_fmt_in_node_vtable": [
+    "0x51acd10"
+   ],
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 149,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 184,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 238,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    }
+   ],
+   "relocation_targets": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon (local constant)",
+     "node_target": "0x46eadc"
+    },
+    {
+     "offset": 149,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<core[c1f1a4ba060b9bfa]::fmt::builders::DebugList>::entry",
+     "node_target": "0x64dfa40",
+     "node_got_value": "0x167e150"
+    },
+    {
+     "offset": 184,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon (local constant)",
+     "node_target": "0x64a1890",
+     "node_vtable_fmt": "0x51acd10"
+    },
+    {
+     "offset": 238,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon (local constant)",
+     "node_target": "0x46e84e"
+    }
+   ]
+  }
+ ]
+}

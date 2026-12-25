@@ -133,7 +133,7 @@ fn refund_delta(
 /// owned boundary fault. Successful allocations and valid logical containers
 /// are premises. No rollback is applied: native storage/journal changes happen
 /// before later gas, reserve and refund failures. A higher-level transaction
-/// rollback is a separate operation and is not implemented here.
+/// rollback is separate. See [Host::revert_storage] for journal undo.
 pub fn execute(i: &mut Interpreter, host: &mut Host, p: GasParams) -> Result<Status, Fault> {
     if i.is_static {
         return Ok(Status::Static);
@@ -223,4 +223,41 @@ pub fn execute(i: &mut Interpreter, host: &mut Host, p: GasParams) -> Result<Sta
         .checked_add(delta)
         .ok_or(Fault::RefundAccumulation)?;
     Ok(Status::Success)
+}
+
+impl Host {
+    /// Undo the storage journal suffix starting at a saved journal length.
+    /// Pass the journal configuration spec, independent of interpreter gas.
+    /// This host models only touch and storage changes within one transaction.
+    /// Logs, depth and self-destruct bookkeeping belong to the enclosing frame.
+    ///
+    /// # Panics
+    /// Journal entries requiring a lookup must still have resident targets.
+    pub fn revert_storage(&mut self, checkpoint: usize, spec: u8) {
+        if checkpoint >= self.journal.len() {
+            return;
+        }
+        for entry in self.journal.drain(checkpoint..).rev() {
+            match entry {
+                Journal::Touched { address } => {
+                    // Tag 2 bypasses the account lookup for address 3 at spec >= 3.
+                    if spec >= 3 && address[19] == 3 && address[..19] == [0; 19] {
+                        continue;
+                    }
+                    self.accounts
+                        .get_mut(&address)
+                        .expect("journal account")
+                        .flags &= !4;
+                }
+                Journal::StorageChanged {
+                    address,
+                    key,
+                    previous,
+                } => {
+                    let account = self.accounts.get_mut(&address).expect("journal account");
+                    account.slots.get_mut(&key).expect("journal slot").current = previous;
+                }
+            }
+        }
+    }
 }

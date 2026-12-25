@@ -1,0 +1,46 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ grep -A1 -E 'name = .(futures-util|futures-task|futures-core|tikv-jemallocator).$' research/work-items/RE-002-i3929-p01-futures-noop-waker/harness/Cargo.lock
+name = "futures-core"
+version = "0.3.34"
+--
+name = "futures-task"
+version = "0.3.34"
+--
+name = "futures-util"
+version = "0.3.31"
+--
+name = "tikv-jemallocator"
+version = "0.6.0"
+
+$ rm -rf $TMPDIR/nw-target; CARGO_TARGET_DIR=$TMPDIR/nw-target RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-002-i3929-p01-futures-noop-waker/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 25.78s
+
+$ (cd research/work-items/RE-002-i3929-p01-futures-noop-waker && python3 match.py --generate $TMPDIR/nw-target/release/deps --packet . | tail -1)
+3 windows, 30 bytes, 18 raw-equal bytes, 0 raw-equal windows, 1 distinct bodies, references {"data-equal": 3}
+
+$ (cd research/work-items/RE-002-i3929-p01-futures-noop-waker && python3 match.py --packet . | tail -1)
+3 windows, 30 bytes, 18 raw-equal bytes, 0 raw-equal windows, 1 distinct bodies, references {"data-equal": 3}
+
+$ # our object: the vtable named by the compiled noop_clone (R_X86_64_64 slots noop_clone, noop, noop, noop)
+$ for f in $TMPDIR/nw-target/release/deps/noopw-*.rcgu.o; do readelf -rW $f | grep -A5 rela.data.rel.ro..Lanon | grep -o 'futures_task[^ ]*'; done
+futures_task10noop_waker10noop_clone17h8def52cc6fc504e8E
+futures_task10noop_waker4noop17h5d3425248ef0deacE
+futures_task10noop_waker4noop17h5d3425248ef0deacE
+futures_task10noop_waker4noop17h5d3425248ef0deacE
+
+$ python3 research/work-items/RE-002-i3929-p01-futures-noop-waker/vtables.py
+0x15b5c00 vtable 0x64003a8 slots ['0x15b5c00', '0x15b5c10', '0x15b5c10', '0x15b5c10'] noop ret
+0x16b3b40 vtable 0x6409100 slots ['0x16b3b40', '0x16b3b50', '0x16b3b50', '0x16b3b50'] noop ret
+0x2b92bf0 vtable 0x644ca90 slots ['0x2b92bf0', '0x2b92c00', '0x2b92c00', '0x2b92c00'] noop ret
+windows 3 mismatches 0
+
+$ python3 tools/register_census_delta.py research/work-items/RE-002-i3929-p01-futures-noop-waker
+registered 3 windows from research/work-items/RE-002-i3929-p01-futures-noop-waker
+
+$ overlaps.py
+

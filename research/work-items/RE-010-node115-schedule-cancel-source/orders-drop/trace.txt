@@ -1,0 +1,98 @@
+RE-010 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+inputs 031a90219b7a79b71dbb0d611c4b9f37d0e07fbb9fbb47a3d73cf738402f52f5 46b74ae8230b4396ac57bb9586b696d1942d34e4ed31ead100fdc1a9cae9f800
+two builds agree _ZN4core3ptr34drop_in_place$LT$probe..Orders$GT$17h8e563a91adf2201fE 661720d4025ca79af04bbafa739b74070b1f5e33d11ad56a9a5ba1c6a9df938d 415653504889fb4883c740e800000000488b334885f67410488b7b0848c1e60331d2ff15000000004883c3204889df4883c4085b415ee9000000004989c6488b334885f67410488b7b0848c1e60331d2ff15000000004883c3204889dfe8000000004c89f7e800000000ff1500000000
+index _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17he412eef4a0502565E 307d96f6f555f1700981c7283fa2dd86267e4fc4e93dd2cf76fe789fbef077bb
+additional _ZN4core3ptr38drop_in_place$LT$probe..Additional$GT$17hc50a8ecbd27c95ffE c596bb8d447219436629f12dc6e3a98dd87ed330108a7c83a71e953d29aa2450 533
+index leaf 0x24722ea 41bf68000000
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64df4c0 0x1680cab
+caller 0x23e3623 e8286c0500 FDE 0x243a250 0x243a2c0
+target cc06ed51fe8e3b30bb064cf9693eb44e9a060e08833cf239d7ef52a33fc5cc74 415653504889fb4883c740e860800300488b334885f67410488b7b0848c1e60331d2ff1528520a044883c3204889df4883c4085b415ee9353dffff4989c6488b334885f67410488b7b0848c1e60331d2ff15fa510a044883c3204889dfe80e3dffff4c89f7e89667fb03ff1500520a04
+unmatched additional 0x242dfc0 388 4b25d0b61368e881b848a0fcf1a714253634d3d6eaaaf922ed82edb7ef2be8f0
+RELA 12 4 -4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17he412eef4a0502565E 0x24722c0
+RELA 36 9 -4 sdallocx 0x64df4a0
+RELA 55 4 -4 .text._ZN4core3ptr38drop_in_place$LT$probe..Additional$GT$17hc50a8ecbd27c95ffE 0x242dfc0
+RELA 82 9 -4 sdallocx 0x64df4a0
+RELA 94 4 -4 .text._ZN4core3ptr38drop_in_place$LT$probe..Additional$GT$17hc50a8ecbd27c95ffE 0x242dfc0
+RELA 102 4 -4 _Unwind_Resume 0x63f0a50
+RELA 108 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+unplaced differences [12, 13, 14, 36, 37, 38, 39, 55, 56, 57, 58, 82, 83, 84, 85, 94, 95, 96, 97, 102, 103, 104, 105, 109, 110, 111]
+{"va": "0x243a250", "raw_equal": 86, "placed_equal": 112, "size": 112, "flips_rejected": 112, "placed_sha256": "cc06ed51fe8e3b30bb064cf9693eb44e9a060e08833cf239d7ef52a33fc5cc74"}
+243a250 4156 push r14
+243a252 53 push rbx
+243a253 50 push rax
+243a254 4889fb mov rbx, rdi
+243a257 4883c740 add rdi, 0x40
+243a25b e860800300 call 0x24722c0
+243a260 488b33 mov rsi, qword ptr [rbx]
+243a263 4885f6 test rsi, rsi
+243a266 7410 je 0x243a278
+243a268 488b7b08 mov rdi, qword ptr [rbx + 8]
+243a26c 48c1e603 shl rsi, 3
+243a270 31d2 xor edx, edx
+243a272 ff1528520a04 call qword ptr [rip + 0x40a5228]
+243a278 4883c320 add rbx, 0x20
+243a27c 4889df mov rdi, rbx
+243a27f 4883c408 add rsp, 8
+243a283 5b pop rbx
+243a284 415e pop r14
+243a286 e9353dffff jmp 0x242dfc0
+243a28b 4989c6 mov r14, rax
+243a28e 488b33 mov rsi, qword ptr [rbx]
+243a291 4885f6 test rsi, rsi
+243a294 7410 je 0x243a2a6
+243a296 488b7b08 mov rdi, qword ptr [rbx + 8]
+243a29a 48c1e603 shl rsi, 3
+243a29e 31d2 xor edx, edx
+243a2a0 ff15fa510a04 call qword ptr [rip + 0x40a51fa]
+243a2a6 4883c320 add rbx, 0x20
+243a2aa 4889df mov rdi, rbx
+243a2ad e80e3dffff call 0x242dfc0
+243a2b2 4c89f7 mov rdi, r14
+243a2b5 e89667fb03 call 0x63f0a50
+243a2ba ff1500520a04 call qword ptr [rip + 0x40a5200]
+caller 0x23e3ae3 e8d8670500 FDE 0x243a2c0 0x243a330
+target 0747d9807d4401aa3320f3c666bcdd1c3fb2e93d6c386047b6ec95640f9083be 415653504889fb4883c740e8f07f0300488b334885f67410488b7b0848c1e60331d2ff15b8510a044883c3204889df4883c4085b415ee9553effff4989c6488b334885f67410488b7b0848c1e60331d2ff158a510a044883c3204889dfe82e3effff4c89f7e82667fb03ff1590510a04
+unmatched additional 0x242e150 388 2461034d8f4ccc999dfef363c83632404185bdb4fc82f28c967d3b906c7b4623
+RELA 12 4 -4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17he412eef4a0502565E 0x24722c0
+RELA 36 9 -4 sdallocx 0x64df4a0
+RELA 55 4 -4 .text._ZN4core3ptr38drop_in_place$LT$probe..Additional$GT$17hc50a8ecbd27c95ffE 0x242e150
+RELA 82 9 -4 sdallocx 0x64df4a0
+RELA 94 4 -4 .text._ZN4core3ptr38drop_in_place$LT$probe..Additional$GT$17hc50a8ecbd27c95ffE 0x242e150
+RELA 102 4 -4 _Unwind_Resume 0x63f0a50
+RELA 108 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+unplaced differences [12, 13, 14, 36, 37, 38, 39, 55, 56, 57, 58, 82, 83, 84, 85, 94, 95, 96, 97, 102, 103, 104, 105, 108, 109, 110, 111]
+{"va": "0x243a2c0", "raw_equal": 85, "placed_equal": 112, "size": 112, "flips_rejected": 112, "placed_sha256": "0747d9807d4401aa3320f3c666bcdd1c3fb2e93d6c386047b6ec95640f9083be"}
+243a2c0 4156 push r14
+243a2c2 53 push rbx
+243a2c3 50 push rax
+243a2c4 4889fb mov rbx, rdi
+243a2c7 4883c740 add rdi, 0x40
+243a2cb e8f07f0300 call 0x24722c0
+243a2d0 488b33 mov rsi, qword ptr [rbx]
+243a2d3 4885f6 test rsi, rsi
+243a2d6 7410 je 0x243a2e8
+243a2d8 488b7b08 mov rdi, qword ptr [rbx + 8]
+243a2dc 48c1e603 shl rsi, 3
+243a2e0 31d2 xor edx, edx
+243a2e2 ff15b8510a04 call qword ptr [rip + 0x40a51b8]
+243a2e8 4883c320 add rbx, 0x20
+243a2ec 4889df mov rdi, rbx
+243a2ef 4883c408 add rsp, 8
+243a2f3 5b pop rbx
+243a2f4 415e pop r14
+243a2f6 e9553effff jmp 0x242e150
+243a2fb 4989c6 mov r14, rax
+243a2fe 488b33 mov rsi, qword ptr [rbx]
+243a301 4885f6 test rsi, rsi
+243a304 7410 je 0x243a316
+243a306 488b7b08 mov rdi, qword ptr [rbx + 8]
+243a30a 48c1e603 shl rsi, 3
+243a30e 31d2 xor edx, edx
+243a310 ff158a510a04 call qword ptr [rip + 0x40a518a]
+243a316 4883c320 add rbx, 0x20
+243a31a 4889df mov rdi, rbx
+243a31d e82e3effff call 0x242e150
+243a322 4c89f7 mov rdi, r14
+243a325 e82667fb03 call 0x63f0a50
+243a32a ff1590510a04 call qword ptr [rip + 0x40a5190]

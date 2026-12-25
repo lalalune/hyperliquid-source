@@ -1,0 +1,205 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "symbol": "_ZN4side8side_map17hb97196044e82e2f0E",
+  "object_sha256": "741035df5decb32690ccc271852b246250f95e5a68e0e79022232d56d0b35403",
+  "source_body_sha256": "fb70f1d52e354ccaa1f204376ce806470fc619aa1e741708963ec9f95ec29283",
+  "relocations": [
+    {
+      "offset": 90,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "symbol": ".text._ZN4side15write_array_len17h885117c7dd1e9152E"
+    },
+    {
+      "offset": 165,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "symbol": ".text._ZN4side17serialize_element17hf817f387efbcda2eE"
+    },
+    {
+      "offset": 195,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "symbol": ".text._ZN4side17serialize_element17hf817f387efbcda2eE"
+    },
+    {
+      "offset": 215,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "symbol": ".text._ZN4side6finish17ha825b8ba1da2334aE"
+    },
+    {
+      "offset": 257,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_rjem_sdallocx"
+    },
+    {
+      "offset": 284,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".rodata..Lanon.98a27a457fbeb2ed1d9af55b52c25321.1"
+    },
+    {
+      "offset": 344,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_rjem_sdallocx"
+    },
+    {
+      "offset": 352,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_Unwind_Resume"
+    }
+  ],
+  "windows": [
+    {
+      "va": "0x2271760",
+      "end": "0x22718c4",
+      "file": "0x2270760",
+      "fde": "0x10e794c",
+      "frame": "3c0000004ca30a000c9e180164010000043f0112ff420e10420e18420e20410e28440e7083058c048e038f02032f010e28410e20420e18420e10420e08410e70",
+      "instructions": 88,
+      "sha256": "63a15cb3a22befa1c089e1368e850d5b4cc419b2370e4f74707194184995bbd0",
+      "caller": {
+        "va": "0x2925e40",
+        "end": "0x2925f85",
+        "file": "0x2924e40",
+        "fde": "0xd6c8b4",
+        "frame": "40000000e0590c008495bb014501000000420e10420e18420e20420e28410e30440e5083068c058d048e038f02032e010e30410e28420e20420e18420e10420e08000000",
+        "instructions": 84,
+        "sha256": "10060b18a968855e0ebc277c4cfe0459d2927d1160abc8fea9edc5e2ee7fcd2a",
+        "call": "0x2925eed",
+        "name_va": "0x5ea8db",
+        "xref": "488d15fe49ccfd488d7c2408b9070000004c89fe4d89f0e86eb894ff",
+        "id": "node115-fp-i3908-assets-rmp-w3-2925e40",
+        "rust_sha256": "3988953f70411b179e925f72387e77b214d46dbd840d3bce81f641288edff73d"
+      },
+      "helpers": {
+        "write_array_len": {
+          "id": "node115-w20-rmp-serde-a-25e7940",
+          "va": "0x25e7940",
+          "sha256": "cba93ec329b71b6015a19ec996b830c9a750f4d29d53fc10ba3b858236cc1fb1",
+          "fde": "0xd2c2b8"
+        },
+        "serialize_element": {
+          "id": "node115-i3929-hse2-2293c30",
+          "va": "0x2293c30",
+          "sha256": "696212eb7290bf35e2bb5a2e76e2a0001fff30bb54cc39a95f38dfd509002f9b",
+          "fde": "0xcf4814"
+        },
+        "SerializeTuple": {
+          "id": "node115-w4-thinlto-vendored-crates-22997f0",
+          "va": "0x22997f0",
+          "sha256": "5dd235d409d537985ae7edd3a22057993b051406a0ec67c7c57ff76c36dadca7",
+          "fde": "0x10ea600"
+        },
+        "sdallocx": {
+          "id": "node115-native-w3-tls-0320",
+          "va": "0x635de30",
+          "sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61",
+          "fde": "0x102d9c8"
+        }
+      },
+      "uint_call_target": "0x25e9c70",
+      "raw_equal": 328,
+      "non_reloc_diffs": 0,
+      "placed_equal": 356,
+      "destinations": [
+        "0x25e7940",
+        "0x2293c30",
+        "0x2293c30",
+        "0x22997f0",
+        "0x64df4a0",
+        "0x5f1362",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "target_hex": "415741564154534883ec484d89c64889fb49bf00000000000000804883f90a752148b85f457874537472754833020fb74a084881f1637400004809c10f84d7000000807e0c02750431c0eb27488d7c24084989f4ba02000000e882613700488b4424084883f8020f859a0000004c89f84c89e6488944242048c74424280100000048c7442430000000004889742438c744244002000000498b16488d7c2408488d742420e8272402004983c7044c397c24087529498b5608488d7c2408488d742420e8092402004c397c2408750f488d7424204889dfe8b57f0200eb56488b442418488943100f104424080f1103488b7424204885f67e3b488b7c242831d2ff153bdc2604eb2c488b4c24104c893b4889430848894b10eb1a488d05e2fa37fe4889430848c74310150000004983c7024c893b4889d84883c4485b415c415e415fc34889c3488b7424204885f67e0d488b7c242831d2ff15e4db26044889dfe88cf11704",
+      "placed_sha256": "63a15cb3a22befa1c089e1368e850d5b4cc419b2370e4f74707194184995bbd0"
+    },
+    {
+      "va": "0x41a5600",
+      "end": "0x41a5764",
+      "file": "0x41a4600",
+      "fde": "0x129336c",
+      "frame": "3c0000006c5d25008c22f10264010000049bd709ff420e10420e18420e20410e28440e7083058c048e038f02032f010e28410e20420e18420e10420e08410e70",
+      "instructions": 88,
+      "sha256": "c8844badb66fe61f8a41c6e41d39390f4791e720182d495f20ffaf68386d3ee4",
+      "caller": {
+        "va": "0x3c43780",
+        "end": "0x3c438c5",
+        "file": "0x3c42780",
+        "fde": "0xe539dc",
+        "frame": "4000000008cb1a009cfdde024501000000420e10420e18420e20420e28410e30440e5083068c058d048e038f02032e010e30410e28420e20420e18420e10420e08000000",
+        "instructions": 84,
+        "sha256": "2683c546174f5428f293ab1a2eea32996704758eee76c23508ed77ca0690eecc",
+        "call": "0x3c4382d",
+        "name_va": "0x7db945",
+        "xref": "488d152881b9fc488d7c2408b9070000004c89fe4d89f0e8ce1d5600",
+        "id": "node115-dcopy-3c43780",
+        "rust_sha256": "3988953f70411b179e925f72387e77b214d46dbd840d3bce81f641288edff73d"
+      },
+      "helpers": {
+        "write_array_len": {
+          "id": "node115-w20-rmp-serde-a-3d50270",
+          "va": "0x3d50270",
+          "sha256": "34e7871d6bc388afc28966de90fd524ca35cde67347519f6ecd230a4a5978ccb",
+          "fde": "0xe5e444"
+        },
+        "serialize_element": {
+          "id": "node115-i3912-direct-ser-41ce7d0",
+          "va": "0x41ce7d0",
+          "sha256": "38471f9b2c74e9124a08054ad51b51f58ca74d634784e60ad035d38cddd0508a",
+          "fde": "0xe7db70"
+        },
+        "SerializeTuple": {
+          "id": "node115-w4-thinlto-vendored-crates-41d3f60",
+          "va": "0x41d3f60",
+          "sha256": "bf2fe1feb1c9876774407180246837589adc7e5e7bd5eb429429aa899bb67b8f",
+          "fde": "0x12964d8"
+        },
+        "sdallocx": {
+          "id": "node115-native-w3-tls-0320",
+          "va": "0x635de30",
+          "sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61",
+          "fde": "0x102d9c8"
+        }
+      },
+      "uint_call_target": "0x3d517e0",
+      "raw_equal": 327,
+      "non_reloc_diffs": 0,
+      "placed_equal": 356,
+      "destinations": [
+        "0x3d50270",
+        "0x41ce7d0",
+        "0x41ce7d0",
+        "0x41d3f60",
+        "0x64df4a0",
+        "0x7c8089",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "target_hex": "415741564154534883ec484d89c64889fb49bf00000000000000804883f90a752148b85f457874537472754833020fb74a084881f1637400004809c10f84d7000000807e0c02750431c0eb27488d7c24084989f4ba02000000e812acbaff488b4424084883f8020f859a0000004c89f84c89e6488944242048c74424280100000048c7442430000000004889742438c744244002000000498b16488d7c2408488d742420e8279102004983c7044c397c24087529498b5608488d7c2408488d742420e8099102004c397c2408750f488d7424204889dfe885e80200eb56488b442418488943100f104424080f1103488b7424204885f67e3b488b7c242831d2ff159b9d3302eb2c488b4c24104c893b4889430848894b10eb1a488d05692962fc4889430848c74310150000004983c7024c893b4889d84883c4485b415c415e415fc34889c3488b7424204885f67e0d488b7c242831d2ff15449d33024889dfe8ecb22402",
+      "placed_sha256": "c8844badb66fe61f8a41c6e41d39390f4791e720182d495f20ffaf68386d3ee4"
+    }
+  ],
+  "allocator_got": [
+    "0x64df4a0",
+    "0x635de30"
+  ],
+  "unwind_plt": [
+    "0x63f0a50",
+    "0x64ee178",
+    "_Unwind_Resume"
+  ]
+}

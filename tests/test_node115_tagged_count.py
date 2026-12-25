@@ -58,6 +58,19 @@ class TaggedCountTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Window census repeats a function'):
                     subject.verify()
 
+    def test_wrong_window_body_hash_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            packet = Path(folder) / 'packet'
+            shutil.copytree(subject.PACKET, packet)
+            with patch.object(subject, 'PACKET', packet):
+                records = packet / 'records.json'
+                original = records.read_text()
+                for index in range(3):
+                    record = json.loads(original)
+                    record['windows'][index]['body_sha256'] = '0' * 64
+                    records.write_text(json.dumps(record))
+                    with self.assertRaisesRegex(ValueError, 'Window body reference changed'):
+                        subject.verify()
 
     def test_capture_must_be_exact_bytes(self):
         for bad in (bytearray(b'x'), memoryview(b'x'), '', 0, False):

@@ -1,0 +1,30 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002: tokio broadcast Receiver::recv_ref for the three-Arc payload",
+  "issues": "#11389, #3929",
+  "notes": "The harness instantiates `tokio::sync::broadcast` (tokio 1.53.1, parking_lot 0.12.3, smallvec 1.16.6, all from the copies already in the repository) for the payload stand-in `Ev`, and `0x59640e0` (1,190 bytes) equals the compiled `Receiver<Ev>::recv_ref`.\n\nObserved in the node code (offsets from the start of the Arc allocation): slot buffer pointer and length at `+0x10` and `+0x18`, the tail lock byte at `+0x28`, the tail position at `+0x30`, the waiter list at `+0x40` and the closed flag at `+0x50`. Every slot has its own lock byte at its start and its position at `+0x28`; both locks use the slow paths `0x5bb59d0` and `0x5bb5650`. The function returns a tag at the start of the result (1 closed, 2 lagged with the missed count, 3 with the slot pointer). Its panic locations are `tokio/src/sync/broadcast.rs` 1264:24 and 1281:20 (index checks) and `tokio/src/util/linked_list.rs` 125:9, the `assert_ne!` of `LinkedList::push_front`, which calls `0x5a5d3ea` through the GOT with all its arguments. The caller is the known `Recv<Ev>::poll` at `0x59d6520` (RE-010-i3924-broadcast-recv).\n\nInferred: the names, and the payload type. `Ev` (two Arcs with the second optional, or one Arc of a third type) is the layout stand-in of RE-010-i3924-broadcast-recv; the real payload type is not identified, and `recv_ref` depends only on its size and drop glue.\n\nWhat decided the match: in one crate `assert_failed` is specialised for its constant arguments and called directly (1,175 bytes at 1 and 2 units), and at 3 or more units `push_front` stays out of line (1,132 bytes). With the channel users in a library crate at **one codegen unit**, linked from a small driver binary, `push_front` is inlined while `assert_failed` keeps its general form and its GOT call. The same library at 2, 3, 4, 6, 8 and 16 units gives 1,132 bytes.\n\nBuild devices: a second crate (`bc` is the library, `bcdrv` the driver that only takes function addresses), the unit count of `bc` in the profile, `#[inline(never)]` channel users (`drive` to `drive5`, `mk`, `send`, `dtx`), stand-in payload types in the crate `ty`.\n\nOpen: the constructor `0x5964590` (377 bytes, `broadcast::channel` for the same payload) has the same instructions as the build with 3 or more units (381 bytes), but the node places the `handle_alloc_error` block before the two capacity panics. It is not registered."
+ },
+ "bindings": {
+  "^_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb5650",
+  "^_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb59d0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_ZN4core9panicking13assert_failed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a5d3ea",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x59640e0",
+   "build": "main",
+   "symbol": "^_ZN5tokio4sync9broadcast17Receiver\\$LT\\$T\\$GT\\$8recv_ref17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "tokio::sync::broadcast::Receiver<T>::recv_ref",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

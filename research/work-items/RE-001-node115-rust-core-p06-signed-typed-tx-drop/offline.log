@@ -1,0 +1,25 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ research/work-items/RE-001-node115-rust-core-p06-signed-typed-tx-drop/build.sh $TMPDIR/stb
+57 |     target_arch = "powerpc64le",
+    Finished `release` profile [optimized] target(s) in 1m 23s
+$ python3 research/work-items/RE-001-node115-rust-core-p06-signed-typed-tx-drop/census.py --write $TMPDIR/stb/release/deps
+('foundation', 'vendored-crates') 1 455
+windows 1 bytes 455 {'already registered': 77}
+$ python3 research/work-items/RE-001-node115-rust-core-p06-signed-typed-tx-drop/census.py --register
+registered research/byte-windows/rust-core-p06-signed-typed-tx-drop.json 1 windows
+$ python3 research/work-items/RE-001-node115-rust-core-p06-signed-typed-tx-drop/census.py --verify --rebuild $TMPDIR/stb/release/deps
+verified 1 windows 455 bytes 402 raw-equal
+
+Negative control (scratch copy of probe/ with bytes 1.12.2, the bytes of most harnesses; not committed):
+$ sed s/bytes-1.11.1/bytes-1.12.2/ probe/Cargo.toml; RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --target-dir $TMPDIR/stn
+    Finished `release` profile [optimized] target(s) in 1m 15s
+$ python3 research/work-items/RE-001-node115-rust-core-p06-signed-typed-tx-drop/census.py --write $TMPDIR/stn/release/deps  (selection only; packet files restored afterwards)
+windows 0 bytes 0 {'already registered': 31}
+$ nm -S --size-sort (Signed<..TxEip4844>> drop glue sizes in hex)
+00000000000001ad 

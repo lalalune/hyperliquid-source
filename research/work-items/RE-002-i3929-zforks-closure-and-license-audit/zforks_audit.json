@@ -7,7 +7,7 @@
   },
   "registry_basis": {
     "loader": "tools/byte_progress.load_registry (index inline windows + listed shards)",
-    "windows_loaded": 127907,
+    "windows_loaded": 131429,
     "match_rule": "every byte of the Location-referencing FDE [fde_start, fde_end) is covered by node115 registry windows"
   },
   "provenance_zforks": [
@@ -24,23 +24,15 @@
     "total_zforks": 8,
     "permissive_upstream_licenses": 8,
     "non_permissive_upstream_licenses": 0,
-    "reconstructed_forks_count": 1,
-    "open_forks_count": 7,
-    "open_forks": [
-      "hyper-fork",
-      "hyper-tls-fork",
-      "reth-chainspec",
-      "reth-ethereum-forks",
-      "reth-rpc-eth-types",
-      "reth-rpc-server-types",
-      "revm-precompile"
-    ],
+    "reconstructed_forks_count": 8,
+    "open_forks_count": 0,
+    "open_forks": [],
     "location_fdes_total": 382,
-    "location_fdes_matched": 316,
-    "location_fdes_raw_equal": 103,
-    "location_fdes_relocation_qualified": 213,
+    "location_fdes_matched": 368,
+    "location_fdes_raw_equal": 107,
+    "location_fdes_relocation_qualified": 261,
     "location_fdes_bytes_total": 611166,
-    "location_fdes_bytes_matched": 312415,
+    "location_fdes_bytes_matched": 459297,
     "rr02_status": "open",
     "rr05_fork_license_compliance": "permissive_8_of_8"
   },
@@ -69,8 +61,8 @@
       "unique_file_line_col_count": 4,
       "location_fdes_total": 100,
       "location_fdes_matched": 100,
-      "location_fdes_raw_equal": 85,
-      "location_fdes_relocation_qualified": 15,
+      "location_fdes_raw_equal": 89,
+      "location_fdes_relocation_qualified": 11,
       "location_fdes_bytes_total": 61605,
       "location_fdes_bytes_matched": 61605,
       "line_shift_summary": "src/lib.rs:171:22 (+1 line vs 170:22); decoder.rs:93:13, impls.rs:499:20, write.rs:78:9 exact (0 shift)",
@@ -85,9 +77,14 @@
       "upstream_version_basis": "0.14.16",
       "upstream_spdx": "MIT",
       "permissive_license": true,
-      "source_reconstructed": false,
-      "local_crate": null,
-      "rr02_state": "bounded_open",
+      "source_reconstructed": true,
+      "local_crate": {
+        "path": "src/hyper-fork",
+        "license": "MIT",
+        "has_cargo_lock": true,
+        "external_lock_sources": []
+      },
+      "rr02_state": "reconstructed_fdes_open",
       "distinct_source_files": [
         "src/body/body.rs",
         "src/body/length.rs",
@@ -118,35 +115,16 @@
       "location_struct_count": 651,
       "unique_file_line_col_count": 274,
       "location_fdes_total": 247,
-      "location_fdes_matched": 183,
+      "location_fdes_matched": 234,
       "location_fdes_raw_equal": 0,
-      "location_fdes_relocation_qualified": 183,
+      "location_fdes_relocation_qualified": 234,
       "location_fdes_bytes_total": 503606,
-      "location_fdes_bytes_matched": 215084,
+      "location_fdes_bytes_matched": 359750,
       "line_shift_summary": "199/274 exact matches; client/client.rs +1; connect/http.rs +10@280, +11@364, +42@576..712 (+31 inserted lines)",
       "recovered_patch_summary": "Adds per-URL SocketAddr override matching (`panic!(\"two matching urls {} {} {}\")` at http.rs:494:21) and single-address connection filter (`\"hyper-fork only trying {} on {}\\n\"` at http.rs:558:85, replacing DNS SocketAddrs with 1-element 32B Vec<SocketAddr>).",
-      "location_fdes_bytes_unmatched": 288522,
-      "unmatched_location_fdes_count": 64,
+      "location_fdes_bytes_unmatched": 143856,
+      "unmatched_location_fdes_count": 13,
       "unmatched_location_fdes": [
-        {
-          "fde_start": "0x14cfa80",
-          "fde_end": "0x14d00dc",
-          "size": 1628,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h1/dispatch.rs:619:29"
-          ]
-        },
-        {
-          "fde_start": "0x14dd780",
-          "fde_end": "0x14ddb0e",
-          "size": 910,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h1/conn.rs:731:9",
-            "src/proto/h1/dispatch.rs:378:13"
-          ]
-        },
         {
           "fde_start": "0x14ddb10",
           "fde_end": "0x14e1e42",
@@ -157,87 +135,6 @@
             "src/proto/h1/conn.rs:188:9",
             "src/proto/h1/conn.rs:217:9",
             "src/proto/h1/conn.rs:240:17"
-          ]
-        },
-        {
-          "fde_start": "0x14e4320",
-          "fde_end": "0x14e4c25",
-          "size": 2309,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/mod.rs:151:21",
-            "src/proto/h2/mod.rs:160:25",
-            "src/proto/h2/mod.rs:193:21"
-          ]
-        },
-        {
-          "fde_start": "0x14f7200",
-          "fde_end": "0x14f8469",
-          "size": 4713,
-          "covered_bytes": 0,
-          "locations": [
-            "src/common/buf.rs:42:43",
-            "src/common/buf.rs:63:13",
-            "src/common/buf.rs:63:49",
-            "src/proto/h1/encode.rs:295:9"
-          ]
-        },
-        {
-          "fde_start": "0x14f8a80",
-          "fde_end": "0x14f9bb0",
-          "size": 4400,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h1/io.rs:205:21",
-            "src/proto/h1/io.rs:221:25",
-            "src/proto/h1/io.rs:231:33",
-            "src/proto/h1/io.rs:239:17"
-          ]
-        },
-        {
-          "fde_start": "0x14f9dd0",
-          "fde_end": "0x14fabb0",
-          "size": 3552,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h1/encode.rs:149:17",
-            "src/proto/h1/encode.rs:159:17",
-            "src/proto/h1/encode.rs:177:17",
-            "src/proto/h1/encode.rs:287:44"
-          ]
-        },
-        {
-          "fde_start": "0x156bca0",
-          "fde_end": "0x156c2bf",
-          "size": 1567,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/client.rs:253:47",
-            "src/client/client.rs:260:22"
-          ]
-        },
-        {
-          "fde_start": "0x159d600",
-          "fde_end": "0x159eab7",
-          "size": 5303,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/connect/dns.rs:121:24",
-            "src/client/connect/dns.rs:358:1",
-            "src/client/connect/http.rs:280:27",
-            "src/client/connect/http.rs:335:81"
-          ]
-        },
-        {
-          "fde_start": "0x15aeae0",
-          "fde_end": "0x15af9cc",
-          "size": 3820,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/connect/http.rs:558:85",
-            "src/client/connect/http.rs:576:21",
-            "src/client/connect/http.rs:580:21",
-            "src/client/connect/http.rs:698:8"
           ]
         },
         {
@@ -253,16 +150,6 @@
           ]
         },
         {
-          "fde_start": "0x15c19a0",
-          "fde_end": "0x15c2625",
-          "size": 3205,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/client.rs:316:37",
-            "src/proto/h2/client.rs:351:29"
-          ]
-        },
-        {
           "fde_start": "0x15c5390",
           "fde_end": "0x15c8142",
           "size": 11698,
@@ -272,74 +159,6 @@
             "src/client/client.rs:214:21",
             "src/client/client.rs:229:49",
             "src/client/client.rs:244:17"
-          ]
-        },
-        {
-          "fde_start": "0x15c8150",
-          "fde_end": "0x15c86f0",
-          "size": 1440,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/client.rs:171:21"
-          ]
-        },
-        {
-          "fde_start": "0x15f9e50",
-          "fde_end": "0x15fb442",
-          "size": 5618,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/pool.rs:326:13",
-            "src/client/pool.rs:329:9",
-            "src/client/pool.rs:335:49",
-            "src/client/pool.rs:358:17"
-          ]
-        },
-        {
-          "fde_start": "0x1604e40",
-          "fde_end": "0x16069a9",
-          "size": 7017,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/pool.rs:287:17",
-            "src/client/pool.rs:297:17",
-            "src/client/pool.rs:607:62",
-            "src/client/pool.rs:610:17"
-          ]
-        },
-        {
-          "fde_start": "0x16d05d0",
-          "fde_end": "0x16d2e50",
-          "size": 10368,
-          "covered_bytes": 0,
-          "locations": [
-            "src/body/body.rs:547:73",
-            "src/proto/h1/conn.rs:665:18",
-            "src/proto/h1/dispatch.rs:178:9",
-            "src/proto/h1/dispatch.rs:200:29"
-          ]
-        },
-        {
-          "fde_start": "0x16e78b0",
-          "fde_end": "0x16e7fbb",
-          "size": 1803,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h1/role.rs:84:17",
-            "src/proto/h1/role.rs:88:17",
-            "src/proto/h1/role.rs:89:65"
-          ]
-        },
-        {
-          "fde_start": "0x16f6f90",
-          "fde_end": "0x16f7eb6",
-          "size": 3878,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/connect/http.rs:558:85",
-            "src/client/connect/http.rs:576:21",
-            "src/client/connect/http.rs:580:21",
-            "src/client/connect/http.rs:698:8"
           ]
         },
         {
@@ -355,37 +174,6 @@
           ]
         },
         {
-          "fde_start": "0x16fbea0",
-          "fde_end": "0x16fc517",
-          "size": 1655,
-          "covered_bytes": 0,
-          "locations": [
-            "src/body/to_bytes.rs:50:1",
-            "src/body/to_bytes.rs:67:15"
-          ]
-        },
-        {
-          "fde_start": "0x1708e70",
-          "fde_end": "0x17090ea",
-          "size": 634,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/mod.rs:230:9"
-          ]
-        },
-        {
-          "fde_start": "0x171d700",
-          "fde_end": "0x171ecf2",
-          "size": 5618,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/pool.rs:326:13",
-            "src/client/pool.rs:329:9",
-            "src/client/pool.rs:335:49",
-            "src/client/pool.rs:358:17"
-          ]
-        },
-        {
           "fde_start": "0x1723760",
           "fde_end": "0x1724012",
           "size": 2226,
@@ -394,45 +182,6 @@
             "src/client/pool.rs:450:32",
             "src/client/pool.rs:755:21",
             "src/client/pool.rs:764:21"
-          ]
-        },
-        {
-          "fde_start": "0x1727220",
-          "fde_end": "0x17276f7",
-          "size": 1239,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/client.rs:253:47",
-            "src/client/client.rs:260:22"
-          ]
-        },
-        {
-          "fde_start": "0x172a780",
-          "fde_end": "0x172aac8",
-          "size": 840,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h1/conn.rs:738:17",
-            "src/proto/h1/conn.rs:742:17"
-          ]
-        },
-        {
-          "fde_start": "0x1734ac0",
-          "fde_end": "0x1734c56",
-          "size": 406,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/client.rs:161:33"
-          ]
-        },
-        {
-          "fde_start": "0x1735a40",
-          "fde_end": "0x173666d",
-          "size": 3117,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/client.rs:316:37",
-            "src/proto/h2/client.rs:351:29"
           ]
         },
         {
@@ -448,15 +197,6 @@
           ]
         },
         {
-          "fde_start": "0x173b210",
-          "fde_end": "0x173b7b0",
-          "size": 1440,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/client.rs:171:21"
-          ]
-        },
-        {
           "fde_start": "0x173be30",
           "fde_end": "0x173d39c",
           "size": 5484,
@@ -469,104 +209,12 @@
           ]
         },
         {
-          "fde_start": "0x17550f0",
-          "fde_end": "0x175531f",
-          "size": 559,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/client.rs:149:21"
-          ]
-        },
-        {
-          "fde_start": "0x175a970",
-          "fde_end": "0x175bc06",
-          "size": 4758,
-          "covered_bytes": 0,
-          "locations": [
-            "src/common/buf.rs:42:43",
-            "src/common/buf.rs:63:13",
-            "src/common/buf.rs:63:49",
-            "src/proto/h1/encode.rs:295:9"
-          ]
-        },
-        {
-          "fde_start": "0x175e530",
-          "fde_end": "0x175ee44",
-          "size": 2324,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/mod.rs:151:21",
-            "src/proto/h2/mod.rs:160:25",
-            "src/proto/h2/mod.rs:193:21"
-          ]
-        },
-        {
-          "fde_start": "0x2a1bda0",
-          "fde_end": "0x2a1c6a5",
-          "size": 2309,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/mod.rs:151:21",
-            "src/proto/h2/mod.rs:160:25",
-            "src/proto/h2/mod.rs:193:21"
-          ]
-        },
-        {
-          "fde_start": "0x2a5e950",
-          "fde_end": "0x2a5ec30",
-          "size": 736,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/client.rs:277:41"
-          ]
-        },
-        {
-          "fde_start": "0x2a64e20",
-          "fde_end": "0x2a66324",
-          "size": 5380,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/connect/dns.rs:121:24",
-            "src/client/connect/dns.rs:358:1",
-            "src/client/connect/http.rs:280:27",
-            "src/client/connect/http.rs:335:81"
-          ]
-        },
-        {
           "fde_start": "0x2a9a390",
           "fde_end": "0x2a9a9d0",
           "size": 1600,
           "covered_bytes": 0,
           "locations": [
             "src/client/pool.rs:538:17"
-          ]
-        },
-        {
-          "fde_start": "0x2a9b5a0",
-          "fde_end": "0x2a9bacf",
-          "size": 1327,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/pool.rs:678:13"
-          ]
-        },
-        {
-          "fde_start": "0x2afc480",
-          "fde_end": "0x2afcae2",
-          "size": 1634,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/client.rs:462:37"
-          ]
-        },
-        {
-          "fde_start": "0x2b01550",
-          "fde_end": "0x2b018dd",
-          "size": 909,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h1/conn.rs:731:9",
-            "src/proto/h1/dispatch.rs:378:13"
           ]
         },
         {
@@ -579,26 +227,6 @@
             "src/proto/h1/conn.rs:188:9",
             "src/proto/h1/conn.rs:217:9",
             "src/proto/h1/conn.rs:240:17"
-          ]
-        },
-        {
-          "fde_start": "0x2b09720",
-          "fde_end": "0x2b09f69",
-          "size": 2121,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/client.rs:179:1",
-            "src/proto/h2/client.rs:188:13"
-          ]
-        },
-        {
-          "fde_start": "0x2b0a820",
-          "fde_end": "0x2b0ae61",
-          "size": 1601,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/pool.rs:158:48",
-            "src/client/pool.rs:166:21"
           ]
         },
         {
@@ -626,27 +254,6 @@
           ]
         },
         {
-          "fde_start": "0x2b115e0",
-          "fde_end": "0x2b11b80",
-          "size": 1440,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/client.rs:171:21"
-          ]
-        },
-        {
-          "fde_start": "0x2b11c60",
-          "fde_end": "0x2b12b4c",
-          "size": 3820,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/connect/http.rs:558:85",
-            "src/client/connect/http.rs:576:21",
-            "src/client/connect/http.rs:580:21",
-            "src/client/connect/http.rs:698:8"
-          ]
-        },
-        {
           "fde_start": "0x2b43290",
           "fde_end": "0x2b47456",
           "size": 16838,
@@ -656,28 +263,6 @@
             "src/client/client.rs:487:29",
             "src/client/conn.rs:230:65",
             "src/client/conn.rs:233:32"
-          ]
-        },
-        {
-          "fde_start": "0x2b65380",
-          "fde_end": "0x2b66ec6",
-          "size": 6982,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/pool.rs:287:17",
-            "src/client/pool.rs:297:17",
-            "src/client/pool.rs:607:62",
-            "src/client/pool.rs:610:17"
-          ]
-        },
-        {
-          "fde_start": "0x2b69280",
-          "fde_end": "0x2b698eb",
-          "size": 1643,
-          "covered_bytes": 0,
-          "locations": [
-            "src/body/to_bytes.rs:50:1",
-            "src/body/to_bytes.rs:67:15"
           ]
         },
         {
@@ -691,125 +276,6 @@
             "src/common/exec.rs:46:21",
             "src/proto/h1/conn.rs:738:17"
           ]
-        },
-        {
-          "fde_start": "0x2b76530",
-          "fde_end": "0x2b774c7",
-          "size": 3991,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/client.rs:316:37",
-            "src/proto/h2/client.rs:351:29"
-          ]
-        },
-        {
-          "fde_start": "0x2b774d0",
-          "fde_end": "0x2b77702",
-          "size": 562,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/conn.rs:327:35"
-          ]
-        },
-        {
-          "fde_start": "0x2b778f0",
-          "fde_end": "0x2b77b22",
-          "size": 562,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/conn.rs:395:35"
-          ]
-        },
-        {
-          "fde_start": "0x2b913d0",
-          "fde_end": "0x2b9164a",
-          "size": 634,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/mod.rs:230:9"
-          ]
-        },
-        {
-          "fde_start": "0x2ccc770",
-          "fde_end": "0x2ccc9d7",
-          "size": 615,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/dispatch.rs:91:45"
-          ]
-        },
-        {
-          "fde_start": "0x2ccd620",
-          "fde_end": "0x2ccd858",
-          "size": 568,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/dispatch.rs:129:45"
-          ]
-        },
-        {
-          "fde_start": "0x2cec670",
-          "fde_end": "0x2cec89f",
-          "size": 559,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/client.rs:149:21"
-          ]
-        },
-        {
-          "fde_start": "0x2e28870",
-          "fde_end": "0x2e29a05",
-          "size": 4501,
-          "covered_bytes": 0,
-          "locations": [
-            "src/common/buf.rs:42:43",
-            "src/common/buf.rs:63:13",
-            "src/common/buf.rs:63:49",
-            "src/proto/h1/encode.rs:295:9"
-          ]
-        },
-        {
-          "fde_start": "0x2e77b10",
-          "fde_end": "0x2e7a844",
-          "size": 11572,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h1/role.rs:1127:17",
-            "src/proto/h1/role.rs:1144:17",
-            "src/proto/h1/role.rs:1154:17",
-            "src/proto/h1/role.rs:1159:17"
-          ]
-        },
-        {
-          "fde_start": "0x2e83070",
-          "fde_end": "0x2e841c7",
-          "size": 4439,
-          "covered_bytes": 0,
-          "locations": [
-            "src/proto/h2/ping.rs:297:45",
-            "src/proto/h2/ping.rs:318:22",
-            "src/proto/h2/ping.rs:321:17",
-            "src/proto/h2/ping.rs:332:46"
-          ]
-        },
-        {
-          "fde_start": "0x2e90b50",
-          "fde_end": "0x2e90fea",
-          "size": 1178,
-          "covered_bytes": 0,
-          "locations": [
-            "src/body/length.rs:67:17"
-          ]
-        },
-        {
-          "fde_start": "0x2e96770",
-          "fde_end": "0x2e96d26",
-          "size": 1462,
-          "covered_bytes": 0,
-          "locations": [
-            "src/headers.rs:142:23",
-            "src/headers.rs:149:14"
-          ]
         }
       ]
     },
@@ -819,35 +285,30 @@
       "upstream_version_basis": "0.5.0",
       "upstream_spdx": "MIT OR Apache-2.0",
       "permissive_license": true,
-      "source_reconstructed": false,
-      "local_crate": null,
-      "rr02_state": "bounded_open",
+      "source_reconstructed": true,
+      "local_crate": {
+        "path": "src/hyper-tls-fork",
+        "license": "MIT OR Apache-2.0",
+        "has_cargo_lock": true,
+        "external_lock_sources": []
+      },
+      "rr02_state": "reconstructed_and_verified",
       "distinct_source_files": [
         "src/client.rs"
       ],
       "location_struct_count": 6,
       "unique_file_line_col_count": 2,
       "location_fdes_total": 6,
-      "location_fdes_matched": 5,
+      "location_fdes_matched": 6,
       "location_fdes_raw_equal": 0,
-      "location_fdes_relocation_qualified": 5,
+      "location_fdes_relocation_qualified": 6,
       "location_fdes_bytes_total": 7276,
-      "location_fdes_bytes_matched": 5060,
+      "location_fdes_bytes_matched": 7276,
       "line_shift_summary": "src/client.rs:127:19 & 142:30 (constant -8 lines vs upstream 135 & 150)",
       "recovered_patch_summary": "Thin wrapper re-pointed from `hyper` to `hyper-fork` with 8 lines removed above `HttpsConnector::call`.",
-      "location_fdes_bytes_unmatched": 2216,
-      "unmatched_location_fdes_count": 1,
-      "unmatched_location_fdes": [
-        {
-          "fde_start": "0x294f520",
-          "fde_end": "0x294fdc8",
-          "size": 2216,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client.rs:127:19"
-          ]
-        }
-      ]
+      "location_fdes_bytes_unmatched": 0,
+      "unmatched_location_fdes_count": 0,
+      "unmatched_location_fdes": []
     },
     {
       "fork": "reth-chainspec",
@@ -855,9 +316,14 @@
       "upstream_version_basis": "reth v2.3.0 / v2.4.1 (revm 40.0.3 era)",
       "upstream_spdx": "MIT OR Apache-2.0",
       "permissive_license": true,
-      "source_reconstructed": false,
-      "local_crate": null,
-      "rr02_state": "bounded_open",
+      "source_reconstructed": true,
+      "local_crate": {
+        "path": "src/reth-chainspec",
+        "license": "MIT OR Apache-2.0",
+        "has_cargo_lock": true,
+        "external_lock_sources": []
+      },
+      "rr02_state": "reconstructed_and_verified",
       "distinct_source_files": [
         "src/spec.rs"
       ],
@@ -881,9 +347,14 @@
       "upstream_version_basis": "reth v2.3.0 / v2.4.1",
       "upstream_spdx": "MIT OR Apache-2.0",
       "permissive_license": true,
-      "source_reconstructed": false,
-      "local_crate": null,
-      "rr02_state": "bounded_open",
+      "source_reconstructed": true,
+      "local_crate": {
+        "path": "src/reth-ethereum-forks",
+        "license": "MIT OR Apache-2.0",
+        "has_cargo_lock": true,
+        "external_lock_sources": []
+      },
+      "rr02_state": "reconstructed_and_verified",
       "distinct_source_files": [
         "src/hardforks/mod.rs"
       ],
@@ -907,9 +378,14 @@
       "upstream_version_basis": "reth v2.3.0 / v2.4.1",
       "upstream_spdx": "MIT OR Apache-2.0",
       "permissive_license": true,
-      "source_reconstructed": false,
-      "local_crate": null,
-      "rr02_state": "bounded_open",
+      "source_reconstructed": true,
+      "local_crate": {
+        "path": "src/reth-rpc-eth-types",
+        "license": "MIT OR Apache-2.0",
+        "has_cargo_lock": true,
+        "external_lock_sources": []
+      },
+      "rr02_state": "reconstructed_fdes_open",
       "distinct_source_files": [
         "src/fee_history.rs",
         "src/utils.rs"
@@ -945,9 +421,14 @@
       "upstream_version_basis": "reth v2.3.0 / v2.4.1",
       "upstream_spdx": "MIT OR Apache-2.0",
       "permissive_license": true,
-      "source_reconstructed": false,
-      "local_crate": null,
-      "rr02_state": "bounded_open",
+      "source_reconstructed": true,
+      "local_crate": {
+        "path": "src/reth-rpc-server-types",
+        "license": "MIT OR Apache-2.0",
+        "has_cargo_lock": true,
+        "external_lock_sources": []
+      },
+      "rr02_state": "reconstructed_and_verified",
       "distinct_source_files": [
         "src/result.rs"
       ],
@@ -971,9 +452,14 @@
       "upstream_version_basis": "36.0.0 / 36.0.1 (revm 40.0.3 era)",
       "upstream_spdx": "MIT",
       "permissive_license": true,
-      "source_reconstructed": false,
-      "local_crate": null,
-      "rr02_state": "bounded_open",
+      "source_reconstructed": true,
+      "local_crate": {
+        "path": "src/revm-precompile",
+        "license": "MIT",
+        "has_cargo_lock": true,
+        "external_lock_sources": []
+      },
+      "rr02_state": "reconstructed_and_verified",
       "distinct_source_files": [
         "src/bls12_381/blst.rs",
         "src/bls12_381/g1_msm.rs",

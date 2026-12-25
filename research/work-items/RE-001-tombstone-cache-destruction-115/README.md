@@ -126,3 +126,19 @@ reconstruction was verified against the node #115 binary only, with
 `objdump`/`readelf` and the Python model; the repo's `make verify` /
 `make test` / catalogue-check gates need a tooled machine and were not
 run here.
+
+## Model update
+
+- `SharedPtrChain.inner_dispose()` in `tools/tombstone_cache_destruction_115.py` now models the slow last-use tail jump at `dispose-inner-5f0a290.objdump.txt` `0x5f0a2ca..0x5f0a314` (`cmp $0x1,%eax; je 0x5f0a310 -> jmp 0x5d35070`): when `use_count == 1` and `weak_count != 1`, the cache is disposed, `weak_count` is reloaded and decremented post-dispose, and the control block is destroyed iff post-dispose old `weak_count == 1`.
+
+## Evidence (`wbm-freemem-606a890.objdump.txt`)
+
+- `606a895: 48 83 7f 20 00 cmpq   $0x0,0x20(%rdi)` (cache gate at `+0x20`)
+- `606a8b0: 48 8b 07       mov    (%rdi),%rax` (checks `+0x00` gate)
+- `606a8b3: 48 85 c0       test   %rax,%rax`
+- `606a8b6: 74 ec          je     606a8a4`
+- `606a8b8: f0 48 29 77 10 lock sub %rsi,0x10(%rdi)` (subtracts `amount` from `+0x10`, not `+0x00`)
+
+## Model update (WriteBufferManager::FreeMem)
+
+- `WriteBufferManager.free_mem()` in `tools/tombstone_cache_destruction_115.py` now separates the `+0x00` gate (`first`) from the `+0x10` usage counter (`memory_used`), testing `(%rdi)` (`first != 0`) and subtracting `amount` from `0x10(%rdi)` (`memory_used`) modulo `2**64` without mutating the `+0x00` gate.

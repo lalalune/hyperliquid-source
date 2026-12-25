@@ -131,6 +131,8 @@ def finish(m, limit=400_000):
 
 
 def load_image(data):
+    if type(data) is not bytes:
+        raise cpu.ToolError("load_image requires exact bytes data")
     if hashlib.sha256(data).hexdigest() != SHA:
         raise cpu.ToolError("input binary digest differs from node #115")
     return cpu.Image(data)
@@ -492,6 +494,8 @@ DIRECTED = (  # negative zero before and after the multiply, the exact bound, sn
 
 def battery(image, seed=77):
     """Fixed mix of inputs with their real outcomes, used by every negative control."""
+    if type(seed) is not int or type(getattr(image, "data", None)) not in (bytes, bytearray) or type(getattr(image, "slots", None)) is not dict:
+        raise cpu.ToolError("battery requires an exact image and int seed")
     rng = random.Random(seed)
     cases = [(args, run_scaler(image, *args)[:2]) for args in DIRECTED]
     for kind, n in (("small", 14), ("wide", 10), ("decimal_places", 10), ("near_integer", 24), ("tie", 36),
@@ -565,6 +569,12 @@ def check_args(flags, hi, lo, mid, mode, digits):
 
 
 def write_evidence(out, image, data):
+    if type(out) is not Path or not str(out) or type(data) is not bytes or type(getattr(image, "data", None)) not in (bytes, bytearray) or type(getattr(image, "slots", None)) is not dict:
+        raise cpu.ToolError("write_evidence requires an exact out path, image and bytes data")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise cpu.ToolError("write_evidence requires an exact out path, image and bytes data")
     out.mkdir(parents=True, exist_ok=True)
     summary = {"cases": 0, "mismatch": 0, "ok": 0, "err": 0, "touched": 0}
     seen = set()
@@ -628,6 +638,14 @@ def write_evidence(out, image, data):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise cpu.ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise cpu.ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)

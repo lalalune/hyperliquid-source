@@ -34,6 +34,12 @@ from elf_index import sections
 from fde_extents import fde_extents
 from freeze_snapshot_115 import read_va, fixed, rip_target, relative_relocations, text
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-hash-signature-tracker-cap-115'
@@ -136,6 +142,7 @@ LOCATIONS = {LOC_COUNT: (0x1f, 231, 9), LOC_107: (0x25, 107, 28), LOC_123: (0x25
 
 def call_census(data, targets):
     """One pass over .text: e8 rel32 sites per target."""
+    _require_fields('re', 'struct', 'text')
     if type(data) is not bytes or type(targets) not in (list, tuple) or any(type(t) is not int for t in targets):
         raise ValueError('call census requires exact bytes data and list/tuple of exact int targets')
     base, code = text(data)
@@ -151,6 +158,7 @@ def call_census(data, targets):
 
 
 def bind(data, fdes):
+    _require_fields('BTREE_SEARCH', 'CALLS', 'COUNT', 'FIXED', 'INSERT', 'KEY_SET_INSERT', 'LOCATIONS', 'LOC_COUNT', 'RECORDER', 'RECORDER_SLOT', 'REFERENCES', 'RELATIVE', 'RELOCATIONS', 'RING_SEARCH', 'SENDER_SET_INSERT', 'SHA256', 'STRINGS', 'UPDATE_A', 'UPDATE_B', 'call_census', 'fixed', 'read_va', 'relative_relocations', 'rip_target', 'struct')
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
@@ -211,12 +219,43 @@ def bind(data, fdes):
 
 
 def render(result):
+    _require_fields('json')
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    def check(value, active=()):
+        # Only the top-level dict was exact-checked, so fabricated
+        # nested values (floats, tuples, bytes, non-text keys,
+        # subclass values) were emitted by json.dumps as if they
+        # were the exact evidence bind produces, and a cyclic
+        # exact dict/list reached the encoder instead of refusing
+        # here. Require exact acyclic evidence values throughout;
+        # a shared acyclic sub-record still renders in each place
+        # it appears.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact evidence values')
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
+    _require_fields('RELATIVE', 'ROOT', 'SHA256', 'bind', 'check', 'fde_extents', 'manifest_item', 'render')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:

@@ -1,0 +1,137 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x239d3b0",
+   "end": "0x239d919",
+   "label": "alloc btree_map::ExtractIf::next for the consensus mempool BTreeMap<[u8;32], Pending> 20 s expiry retain [stand-in type arguments]",
+   "symbol": "ExtractIf.*4next",
+   "component": "consensus",
+   "bytes": 1385,
+   "raw_equal": 1345,
+   "fields": [
+    {
+     "offset": 218,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI5_0",
+     "target": "0x459b70",
+     "data": "0000000000003440"
+    },
+    {
+     "offset": 224,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base21duration_from_seconds17hfb8771a136b4839aE",
+     "target": "0x15ed960",
+     "slot": "0x64e0f70"
+    },
+    {
+     "offset": 317,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h91d4fd8991d752e9E",
+     "target": "0x162a9a0",
+     "slot": "0x64e0f78"
+    },
+    {
+     "offset": 433,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono5naive4date9NaiveDate8add_days17hf9f56ec0a1bad716E",
+     "target": "0x16290d0",
+     "slot": "0x64e0aa0"
+    },
+    {
+     "offset": 492,
+     "kind": 2,
+     "addend": 0,
+     "symbol": "anon.406c862c739acce030cb53312628fa14.0.llvm.3855068494197938012",
+     "target": "0x4679d0"
+    },
+    {
+     "offset": 499,
+     "kind": 2,
+     "addend": 4,
+     "symbol": "anon.406c862c739acce030cb53312628fa14.0.llvm.3855068494197938012",
+     "target": "0x4679d0"
+    },
+    {
+     "offset": 506,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.406c862c739acce030cb53312628fa14.0.llvm.3855068494197938012",
+     "target": "0x4679d0",
+     "data": "ded6ff7f7f510100ffc99a3b"
+    },
+    {
+     "offset": 805,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp",
+     "target": "memcmp",
+     "slot": "0x64dfb50"
+    },
+    {
+     "offset": 1131,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hec53cedd3133f140E",
+     "target": "0x5962460",
+     "slot": "0x64e5128"
+    },
+    {
+     "offset": 1238,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutAhj20_NtCsaG4XxMJNQdL_14mempool_expiry7PendingNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3t_14ExtractIfInnerB1J_B1P_NtNtNtCsgEmfK2I1SDS_4core3ops5range9RangeFullE4nextNCINvMsi_B3t_INtB3t_8BTreeMapB1J_B1P_E6retainNCNvB1R_6expire0E0NtNtB9_5alloc6GlobalE0B5X_EB1R_",
+     "target": "0x1d62cb0"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ee00283078c068d058e048f03860203f6030e38410e30420e28420e20420e18420e10410e08410ee002",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "68302bc47c63107a520439abd2111c5910c7106ddc8a8b2dc0e521c425e14b3d",
+   "body_sha256": "1411ec476276979dc8eac41c310b462e39309eab5e14b535d7ff6c2cced3a678",
+   "dependency": "rust-alloc",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutAhj20_NtCsaG4XxMJNQdL_14mempool_expiry7PendingNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3t_14ExtractIfInnerB1J_B1P_NtNtNtCsgEmfK2I1SDS_4core3ops5range9RangeFullE4nextNCINvMsi_B3t_INtB3t_8BTreeMapB1J_B1P_E6retainNCNvB1R_6expire0E0NtNtB9_5alloc6GlobalE0B5X_EB1R_",
+   "target": "0x1d62cb0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN4base21duration_from_seconds17hfb8771a136b4839aE",
+   "target": "0x15ed960",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hec53cedd3133f140E",
+   "target": "0x5962460",
+   "basis": "different body: 38 bytes built, 100 in the node"
+  },
+  {
+   "symbol": "_ZN6chrono5naive4date9NaiveDate8add_days17hf9f56ec0a1bad716E",
+   "target": "0x16290d0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h91d4fd8991d752e9E",
+   "target": "0x162a9a0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "anon.406c862c739acce030cb53312628fa14.0.llvm.3855068494197938012",
+   "target": "0x4679d0",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "memcmp",
+   "target": "memcmp",
+   "basis": "import"
+  }
+ ]
+}

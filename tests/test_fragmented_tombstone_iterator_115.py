@@ -89,7 +89,7 @@ def ref_seek_for_prev(fl, cmp, read_seq, arg6, key):
     if len(fl.fragments) == 0:
         return (None, len(fl.seqnums))
     if j == 0:
-        return (None, 0)
+        return (None, len(fl.seqnums))
     f = j - 1
     frag = fl.fragments[f]
     s = ref_first_seq_le(fl.seqnums, read_seq, frag.seq_begin, frag.seq_end)
@@ -268,7 +268,15 @@ def main():
     it6.seek_for_prev_to_covering_tombstone(b"e")
     check((it6.frag, it6.seq_idx) == (1, 2), "seekforprev lands on the last frag starting <= key")
     it6.seek_for_prev_to_covering_tombstone(b"a")
-    check(it6.frag is None and it6.seq_idx == 0, "seekforprev with no covering frag is (end, seq_base)")
+    check(it6.frag is None and it6.seq_idx == 3, "seekforprev with no covering frag is (end, seq_end)")
+    check((it6.shadow_frag, it6.shadow_seq_idx) == (None, 3),
+          "seekforprev with no covering frag also updates shadow (+0x98/+0xa0)")
+    # After seek_for_prev_to_covering_tombstone hits the end position,
+    # prev() steps from seq_end to the last seqnum (it would stay invalid
+    # if seq_idx were erroneously 0).
+    it6.prev()
+    check((it6.frag, it6.seq_idx) == (1, 2),
+          "prev() after seekforprev miss steps to last fragment's last seqnum")
     it6b = m.FragmentedRangeTombstoneIterator(make_list([], []), bw, 25)
     it6b.seek_for_prev_to_covering_tombstone(b"a")
     check(it6b.frag is None and it6b.seq_idx == 0, "seekforprev on empty list is (end, seq_end=0)")
@@ -336,7 +344,57 @@ def main():
     it8b.top_prev()
     check((it8b.frag, it8b.seq_idx) == (0, 0), "top_prev steps back one fragment")
     it8b.top_prev()
-    check(it8b.frag is None and it8b.seq_idx == 0, "top_prev at the first frag is (end, seq_base)")
+    check(it8b.frag is None and it8b.seq_idx == 4, "top_prev at the first frag is (end, seq_end)")
+    check((it8b.shadow_frag, it8b.shadow_seq_idx) == (None, 4),
+          "top_prev at the first frag updates shadow (+0x98/+0xa0)")
+    it8b.prev()
+    check((it8b.frag, it8b.seq_idx) == (1, 3),
+          "prev() after top_prev past first frag steps to last seqnum")
+    # 0x5f32740 compares frag with frag_begin only: from the end position
+    # TopPrev lands on the last fragment, as SeekToTopLast does.
+    it8e = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, arg6=0)
+    it8e.seek_to_top_last()
+    last = (it8e.frag, it8e.seq_idx)
+    it8e.top_next()
+    check(not it8e.valid(), "top_next leaves the last fragment")
+    it8e.top_prev()
+    check(it8e.valid() and (it8e.frag, it8e.seq_idx) == last,
+          "top_prev from the end returns to the last fragment")
+    it8f = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, arg6=28)
+    it8f.top_prev()
+    check((it8f.frag, it8f.seq_idx) == (0, 0),
+          "top_prev from the end scans back past an invisible last fragment")
+    # An empty list has frag_end == frag_begin: the je at 0x5f32743 stores
+    # (frag_end, seq_end) to the position and the shadow (0x5f327e8).
+    it8g = m.FragmentedRangeTombstoneIterator(make_list([], []), bw, 100)
+    it8g.shadow_frag, it8g.shadow_seq_idx = 7, 7
+    it8g.top_prev()
+    check((it8g.frag, it8g.seq_idx) == (None, 0)
+          and (it8g.shadow_frag, it8g.shadow_seq_idx) == (None, 0),
+          "top_prev on an empty list stores the end and syncs the shadow")
+    # End-position shadow sync on scan_forward / scan_backward / seek_to_top_first / seek_to_top_last / seek / seek_for_prev.
+    it8s = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, arg6=100)
+    it8s.seek_to_first()
+    it8s.key()  # populates shadow = (0, 0)
+    it8s.scan_forward_to_visible_tombstone()
+    check((it8s.frag, it8s.seq_idx) == (None, 4)
+          and (it8s.shadow_frag, it8s.shadow_seq_idx) == (None, 4),
+          "scan_forward past end syncs shadow (+0x98/+0xa0)")
+    it8sb = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, arg6=100)
+    it8sb.seek_to_last()
+    it8sb.key()  # populates shadow = (1, 3)
+    it8sb.scan_backward_to_visible_tombstone()
+    check((it8sb.frag, it8sb.seq_idx) == (None, 4)
+          and (it8sb.shadow_frag, it8sb.shadow_seq_idx) == (None, 4),
+          "scan_backward past start syncs shadow (+0x98/+0xa0)")
+    # seek_to_covering_tombstone past end does NOT update shadow (0x5f31858).
+    it8c_cov = m.FragmentedRangeTombstoneIterator(fl6, bw, 100)
+    it8c_cov.seek_to_first()
+    it8c_cov.key()
+    it8c_cov.seek_to_covering_tombstone(b"z")
+    check((it8c_cov.frag, it8c_cov.seq_idx) == (None, 4)
+          and (it8c_cov.shadow_frag, it8c_cov.shadow_seq_idx) == (0, 0),
+          "seek_to_covering_tombstone past end leaves shadow untouched")
     it8c = m.FragmentedRangeTombstoneIterator(make_list([], []), bw, 100)
     it8c.seek_to_top_first()
     check(it8c.frag is None, "seek_to_top_first on empty list is the end")
@@ -393,6 +451,8 @@ def main():
     it11b.seek_to_last()
     res2 = it11b.next_and_get_result()
     check(res2["valid"] is False and res2["key"] is None, "next_and_get_result past the end is invalid")
+    check(res2["extra_u16"] is None,
+          "an invalid result skips the u16 store (je 0x5df7d01 over 0x5df7d17)")
 
     # -- max_covering_tombstone_seqnum ----------------------------------------------
     it12 = m.FragmentedRangeTombstoneIterator(fl6, bw, 100)
@@ -415,10 +475,43 @@ def main():
     it13.key()  # short key: inline buffer
     trace = it13.destroy()
     check(trace == ["reset_vtable", "decrement('cache' -> 1)",
-                    "dispose('second')", "reset_base_vtable",
-                    "cleanable_do_cleanup"],
-          "D1 trace: cache decremented, second disposed, no delete")
-    check(cache.use == 1 and second.disposed, "D1 shared_ptr counts")
+                    "dispose('second')", "destroy_control('second')",
+                    "reset_base_vtable", "cleanable_do_cleanup"],
+          "D1 trace: cache decremented, second fast-path disposed+destroyed, no delete")
+    check(cache.use == 1 and cache.weak == 1 and not cache.disposed
+          and second.use == 0 and second.weak == 0
+          and second.disposed and second.control_destroyed,
+          "D1 shared_ptr counts and fast-path zeroing")
+    # Cold path (0x5f32a57..0x5f32a8e -> 0x5d35070): use=1 with weak=2
+    # disposes the object and decrements weak to 1 without destroying control.
+    weak_held = m.SharedPtr("weak_held", use=1, weak=2)
+    it13w = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, cache_ptr=weak_held)
+    trace_w = it13w.destroy()
+    check(trace_w == ["reset_vtable", "dispose('weak_held')",
+                      "reset_base_vtable", "cleanable_do_cleanup"],
+          "D1 cold path with weak=2 disposes without destroying control block")
+    check(weak_held.use == 0 and weak_held.weak == 1
+          and weak_held.disposed and not weak_held.control_destroyed,
+          "D1 cold path leaves weak=1 and control_destroyed=False")
+    # 0x5d3507b -> 0x5d3508a: cold path reloads weak_count after _M_dispose.
+    def _drop_self_weak(sp):
+        sp.weak -= 1
+    self_weak = m.SharedPtr("self_weak", use=1, weak=2, on_dispose=_drop_self_weak)
+    it13sw = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, cache_ptr=self_weak)
+    trace_sw = it13sw.destroy()
+    check(trace_sw == ["reset_vtable", "dispose('self_weak')", "destroy_control('self_weak')",
+                       "reset_base_vtable", "cleanable_do_cleanup"],
+          "D1 cold path reloads weak_count after _M_dispose and destroys control")
+    check(self_weak.use == 0 and self_weak.weak == 0
+          and self_weak.disposed and self_weak.control_destroyed,
+          "D1 cold path post-dispose self-weak drop reaches (0, 0)")
+    # 32-bit dword wrap on use=0: lea -1(%rax),%edx wraps to 0xffffffff without dispose.
+    zero_use = m.SharedPtr("zero_use", use=0, weak=1)
+    it13z = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, cache_ptr=zero_use)
+    trace_z = it13z.destroy()
+    check(zero_use.use == 0xFFFFFFFF and zero_use.weak == 1
+          and not zero_use.disposed and not zero_use.control_destroyed,
+          "D1 32-bit use_count wraps 0 -> 0xffffffff without disposing")
     it13b = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, cache_ptr=m.SharedPtr("c2"))
     it13b.seek_to_first()
     trace_b = it13b.destroy(delete_self=True)
@@ -431,6 +524,24 @@ def main():
     check(it13c.key_cache_is_heap(), "a 20-byte start key makes the cache heap-allocated")
     trace_c = it13c.destroy()
     check("free_key_cache_heap" in trace_c, "D1 frees the heap key cache")
+    # key() clears only the size (0x5eba9e0) and first byte (0x5eba9f4), so a
+    # short key rebuilt after a long one still lives in the heap buffer, and
+    # the destructor frees on data pointer != inline buffer (0x5f32a39).
+    mixed_fl = make_list([(b"a" * 20, b"b", 0, 1), (b"c", b"d", 1, 2)], [30, 20])
+    for delete_self in (False, True):
+        it13d = m.FragmentedRangeTombstoneIterator(mixed_fl, bw, 100)
+        it13d.seek_to_first()
+        it13d.key()
+        it13d.next()
+        check(len(it13d.key()) == 9, "the second cached key fits the inline buffer")
+        check(it13d.key_cache_is_heap(), "a shorter key keeps the heap buffer")
+        check("free_key_cache_heap" in it13d.destroy(delete_self=delete_self),
+              "the destructor frees the retained heap buffer")
+    it13e = m.FragmentedRangeTombstoneIterator(mixed_fl, bw, 100)
+    it13e.seek_to_last()
+    it13e.key()
+    check("free_key_cache_heap" not in it13e.destroy(),
+          "a cache that only held a short key is never freed")
 
     # -- null-qword pointer spellings ----------------------------------------------
     for cache in (False, True):
@@ -447,8 +558,8 @@ def main():
                 fl6, bw, 100, upper_bound=bound, from_cache=cache)
             expected = None if cache and bound != b"m" else bound
             check(itb.upper_bound == expected, "only cache normalizes empty bounds")
-            pos = (None, len(fl6.seqnums) if cache else 0)
-            check((itb.frag, itb.seq_idx) == pos, "constructor loads the expected end")
+            pos = (None, len(fl6.seqnums))
+            check((itb.frag, itb.seq_idx) == pos, "both constructors load (frag_end, seq_end)")
             check((itb.shadow_frag, itb.shadow_seq_idx) == pos, "initial shadow agrees")
     for null in (None, 0, 1 << 64):
         itv = m.FragmentedRangeTombstoneIterator(fl6, bw, 100)
@@ -478,6 +589,86 @@ def main():
           "type bits above the packed 8-bit field do not spill into seq")
     check(m.pack_sequence_and_type(-1, 0x0F) == bytes.fromhex("0fffffffffffffff"),
           "all-ones sequence fills the 56-bit field")
+
+    # -- binary semantics regressions (0x5f2ee70, 0x5f32900, u64/i32) ------
+    # 0x5f2ee70 seek_to_last sets seq_pos to seq_end - 1 (len(seqnums) - 1),
+    # not frags[-1].seq_end - 1.
+    fl_tail = make_list([(b"a", b"c", 0, 1)], [50, 40, 30])
+    it_tail = m.FragmentedRangeTombstoneIterator(fl_tail, bw, 100)
+    it_tail.seek_to_last()
+    check((it_tail.frag, it_tail.seq_idx) == (0, 2),
+          "seek_to_last sets seq_idx to len(seqnums) - 1 per 0x5f2ee78..0x5f2ee8a")
+    # 0x5f2ee70..0x5f2ee91 has no empty-list branch: the paddq always steps
+    # back one fragment and one seqnum, so the position differs from
+    # frag_end and Valid() (0x5f2e903) is true. SeekToFirst (0x5f2e8d0)
+    # loads frag_begin == frag_end and stays invalid.
+    it_empty = m.FragmentedRangeTombstoneIterator(make_list([], []), bw, 100)
+    it_empty.seek_to_last()
+    check((it_empty.frag, it_empty.seq_idx) == (-1, -1) and it_empty.valid(),
+          "seek_to_last on an empty list steps before the arrays")
+    check((it_empty.shadow_frag, it_empty.shadow_seq_idx) == (None, 0),
+          "seek_to_last leaves the shadow untouched")
+    it_empty.seek_to_first()
+    check((it_empty.frag, it_empty.seq_idx) == (None, 0)
+          and not it_empty.valid(), "seek_to_first on an empty list is the end")
+
+    # 0x5f32900 max_covering_tombstone_seqnum passes (frag.start, key) to
+    # CompareWithoutTimestamp and tests signed 32-bit `test %eax,%eax; jg`.
+    class RecordingComparator:
+        timestamp_is_builtin = False
+
+        def __init__(self, ret_override=None):
+            self.calls = []
+            self.ret_override = ret_override
+
+        def compare_without_timestamp(self, a, b):
+            self.calls.append((a, b))
+            if self.ret_override is not None:
+                return self.ret_override(a, b)
+            return m.memcmp(a, b)
+
+        def compare_timestamp(self, a, b):
+            return 0x100000000  # low 32 bits == 0 (<= 0 in eax)
+
+    rec = RecordingComparator()
+    fl_max = make_list([(b"b", b"e", 0, 1)], [77])
+    it_max = m.FragmentedRangeTombstoneIterator(fl_max, rec, 100)
+    check(it_max.max_covering_tombstone_seqnum(b"c") == 77,
+          "max_covering_tombstone_seqnum returns covering seq")
+    check(rec.calls[-1] == (b"b", b"c"),
+          "0x5f32992 passes (frag.start, key) to CompareWithoutTimestamp")
+
+    # 32-bit signed eax truncation: 0x80000000 is negative in eax (< 0),
+    # so jg is NOT taken in max_covering_tombstone_seqnum, while 0x100000000
+    # has eax == 0 (<= 0) in _clamp.
+    rec_i32 = RecordingComparator(
+        ret_override=lambda a, b: 0x80000000 if a == b"b" and b == b"c" else m.memcmp(a, b)
+    )
+    it_i32 = m.FragmentedRangeTombstoneIterator(fl_max, rec_i32, 100)
+    check(it_i32.max_covering_tombstone_seqnum(b"c") == 77,
+          "0x5f3299e treats 0x80000000 as negative i32 (not > 0)")
+
+    fl_cl = make_list([(b"a", b"z", 0, 2)], [50, 40], keys=[b"z", b"a"])
+    it_cl = m.FragmentedRangeTombstoneIterator(fl_cl, rec, 100, upper_bound=b"m")
+    it_cl.frag, it_cl.seq_idx = 0, 0
+    it_cl._clamp(0)
+    check(it_cl.seq_idx == 0,
+          "0x5f31946 treats 0x100000000 as 0 (<= 0) in _clamp")
+
+    # Unsigned 64-bit seqnum comparisons: read_seq=-1 wraps to UINT64_MAX
+    # (matches all seqnums via jae), and arg6=-1 wraps to UINT64_MAX
+    # (filters out smaller seqnums in scan_forward/scan_backward).
+    fl_u64 = make_list([(b"a", b"c", 0, 2)], [(1 << 63) + 5, 42])
+    it_u64 = m.FragmentedRangeTombstoneIterator(fl_u64, bw, read_seq=-1, arg6=0)
+    it_u64.seek(b"b")
+    check((it_u64.frag, it_u64.seq_idx) == (0, 0),
+          "unsigned u64 read_seq=-1 (UINT64_MAX) >= 2**63+5 per 0x5f317d2")
+    check(it_u64.max_covering_tombstone_seqnum(b"b") == (1 << 63) + 5,
+          "max_covering_tombstone_seqnum returns u64 seqnum")
+    it_u64_hi = m.FragmentedRangeTombstoneIterator(fl_u64, bw, read_seq=-1, arg6=-1)
+    it_u64_hi.seek(b"b")
+    check(not it_u64_hi.valid(),
+          "unsigned u64 arg6=-1 (UINT64_MAX) rejects smaller seqnums per 0x5f31ccd")
 
     print("%d tests passed" % CHECKS[0])
     return 0

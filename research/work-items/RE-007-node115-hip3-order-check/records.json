@@ -1,0 +1,44 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "id": "node115-orderbook-hip3-order-check-5aed4a0",
+   "start": 95343776,
+   "end": 95344330,
+   "probe": "probe",
+   "symbol": "_ZN2l113Clearinghouse8validate",
+   "source_offset": 0,
+   "source_body_sha256": "1122fa84fc79dc3abc112520e38c962b345218cfd6dc50fbafd7f636dad6e924",
+   "target_body_sha256": "2f55df595ad60d27b8b04ad4a8e6b20fd5ecb08fe52dfa6f1da09bc5251d878c",
+   "relocations": [
+    {
+     "offset": 252,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 318,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 252,
+     "probe_symbol": "_ZN2l14risk11check_cross17h709231aaf89f91e6E",
+     "target": "0x64e5a90",
+     "slot_value": "0x4488820",
+     "bytes": 452
+    },
+    {
+     "offset": 318,
+     "probe_symbol": "memcmp",
+     "target": "0x64dfb50"
+    }
+   ]
+  }
+ ]
+}

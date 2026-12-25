@@ -189,5 +189,49 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact"):
             tool.spec_serialize({}, -1)
 
+    def test_image_span_exact_u64(self):
+        # Exact-int type alone let a negative size shrink the
+        # section test: read(0x1000, -1) returned data[0:-1]
+        # instead of refusing, and an over-qword va/size fell
+        # through to the unmapped error.  Genuine spans, the
+        # empty span at the section end included, are unchanged.
+        img = tool.Image(b"\x00\x01\x02\x03", secs=[{"address": 0x1000, "size": 4, "offset": 0}], fdes={})
+        self.assertEqual(img.read(0x1000, 4), b"\x00\x01\x02\x03")
+        self.assertEqual(img.read(0x1004, 0), b"")
+        self.assertEqual(img.file_offset(0x1004, 0), 4)
+        for fn, args in ((img.read, (0x1000, -1)),
+                         (img.read, (0x1002, -1)),
+                         (img.read, (-1, 1)),
+                         (img.read, (0x1000, 1 << 64)),
+                         (img.read, ((1 << 64) + 0x1000, 1)),
+                         (img.file_offset, (tool.U64, 2)),
+                         (img.patched, (-1, b"\xff"))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = tool.Image.__new__(tool.Image)
+        img.data = bytes(0x100)
+        img.secs = [{"name": ".text", "type": 1, "flags": 6,
+                     "address": 0x1000, "offset": 0, "size": 0x100}]
+        img.fdes = {}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().file_offset(0x1000, 4), 0)
+        self.assertEqual(self._image().read(0x1000, 4), bytes(4))
+        self.assertEqual(self._image().patched(0x1000, b"\x90").data[0], 0x90)
+        for field, call in (("secs", lambda i: i.file_offset(0x1000, 4)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("secs", lambda i: i.read(0x1000, 4)),
+                            ("data", lambda i: i.patched(0x1000, b"\x90")),
+                            ("secs", lambda i: i.patched(0x1000, b"\x90")),
+                            ("fdes", lambda i: i.patched(0x1000, b"\x90"))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()

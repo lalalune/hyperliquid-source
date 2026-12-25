@@ -1,0 +1,80 @@
+{
+ "builds": {
+  "table": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "flags": [
+    "--cfg=b6",
+    "--cfg=s1",
+    "--cfg=p0",
+    "--cfg=r1"
+   ]
+  },
+  "sides": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "flags": [
+    "--cfg=b1",
+    "--cfg=r0",
+    "--cfg=c1",
+    "--cfg=d0",
+    "--cfg=d1"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: pretty JSON writer of the outcome template table (key `ntt`) and the two text-pair writers it and the action wire use",
+  "issues": "#11389, #3929",
+  "notes": "What the node code shows (observation):\n\n- `0x25a31a0` is a map entry whose value is a record with the single key `ntt`; its value is a small/large map with 152-byte rows. Its only caller is the field adapter `0x282cc80`, called from `0x275b420`.\n- `0x25505a0` writes the rows of that map as `[key, record]`. The key is a text (24 bytes). The record (128 bytes) has the keys, in this order, `r`, `n`, `d`, `k`. `n` and `d` are texts at record offsets 0x00 and 0x18, `k` is another small/large map at 0x30 with 32-byte rows (writer `0x2579490`), `r` is an enum at 0x50 whose tag shares the capacity word of a text.\n- The enum writes `{\"StandaloneOutcome\": {\"side_names\": [..]}}`, `\"Question\"` or `{\"QuestionOutcome\": {\"parent\": ..}}`.\n- `0x22f8730` writes the two side names as a sequence of two texts (only caller: `0x25505a0`). `0x22e7060` writes a pair of texts too; its callers are action-wire writers (`0x28ffe40`, `0x29012e0`, `0x2904810`, `0x2908830`).\n\nInferred: all type and field names that are not key strings (`Template`, `TemplateId`, `SideMap`, `NameAndDescription`, `KeywordHint`), and which type parameter each instance has. Other types with the same layout give the same bytes: `0x22f8730` is compiled here from a side map of a text newtype, while the caller in the other build uses plain texts.\n\nBuild devices (not claims about the node): two builds of one crate at 4 and 2 codegen units; the optional parts behind `cfg` names (extra users of the pair writers `b1` `b6` `p0` `c1` `d0` `d1`, a weight in the module of the side map `s1`, the row writer with or without a function between `r0` `r1`); `#[inline(never)]` on `tree_next`, `collect` and `rows`; the wide records and `alloc::vec` users taken over from RE-008-node115-pretty-state-texts, whose map and text types this harness shares; `repr(C)` on the record so that its fields have the observed offsets.\n\nWhat decided the match: the side map must sit in another codegen unit than the row writer (its result is then tested), the keyword enum in the same one (the result of its map writer is not tested), and thin LTO must be on (the raw-value error is inlined). In `0x22f8730` the pointer and length of each text are loaded before the separator is written, because its element writer is local and LLVM passes the two values instead of the reference; in `0x22e7060` the element writer has a second user outside, so the loads stay late."
+ },
+ "bindings": {
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_17outcome_templates(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNtCs[0-9A-Za-z]+_10serde_json3ser27format_escaped_str_contentsQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2_15PrettyFormatterECs[0-9A-Za-z]+_17outcome_templates(\\.llvm\\.\\d+)?$": "0x25bf330",
+  "^_RNvXs2_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_17outcome_templates(\\.llvm\\.\\d+)?$": "0x2331920",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RINvNtNtCs[0-9A-Za-z]+_17outcome_templates5roots7records9tree_nextNtNtB4_9templates10TemplateIdNtB13_8TemplateEB6_(\\.llvm\\.\\d+)?$": "0x2389470",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_17outcome_templates(\\.llvm\\.\\d+)?$": "0x26077c0",
+  "^_RNvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB5_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_struct_variantCs[0-9A-Za-z]+_17outcome_templates(\\.llvm\\.\\d+)?$": "0x2506770",
+  "^_RINvXNvNtNtCs[0-9A-Za-z]+_17outcome_templates5roots5sides1__INtB5_7SideMapNtNtCs[0-9A-Za-z]+_5alloc6string6StringENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtB1d_3vec3VechENtB2I_15PrettyFormatterEEB9_(\\.llvm\\.\\d+)?$": "0x22f8730",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser22SerializeStructVariant3endCs[0-9A-Za-z]+_17outcome_templates(\\.llvm\\.\\d+)?$": "0x262d130",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtBR_6string6StringECs[0-9A-Za-z]+_17outcome_templates(\\.llvm\\.\\d+)?$": "0x25a0750",
+  "^_RINvXs3_NtNtCs[0-9A-Za-z]+_17outcome_templates5roots7recordsQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtBZ_15PrettyFormatterENtB6_11CollectRows4rowsNtNtB1N_6string6StringNtNtB8_9templates11KeywordHintEBa_(\\.llvm\\.\\d+)?$": "0x2579490",
+  "^_ZN10serde_json5error5Error6syntax17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54800",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RINvNtNtCs[0-9A-Za-z]+_17outcome_templates5roots7records7collectNtNtB4_9templates10TemplateIdNtB11_8TemplateQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1L_15PrettyFormatterEEB6_(\\.llvm\\.\\d+)?$": "0x25505a0"
+ },
+ "cases": [
+  {
+   "address": "0x22e7060",
+   "build": "sides",
+   "symbol": "^_RINvXNvNtNtCs[0-9A-Za-z]+_17outcome_templates5roots5sidess0_1__NtB5_18NameAndDescriptionNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2j_15PrettyFormatterEEB9_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<outcome_templates::roots::sides::NameAndDescription as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::se [probe names]"
+  },
+  {
+   "address": "0x22f8730",
+   "build": "sides",
+   "symbol": "^_RINvXNvNtNtCs[0-9A-Za-z]+_17outcome_templates5roots5sides1__INtB5_7SideMapNtB5_17UnvalidatedStringENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2u_15PrettyFormatterEEB9_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<outcome_templates::roots::sides::SideMap<outcome_templates::roots::sides::UnvalidatedString> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer [probe names]"
+  },
+  {
+   "address": "0x25505a0",
+   "build": "table",
+   "symbol": "^_RINvYQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB7_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtNtCs[0-9A-Za-z]+_17outcome_templates5roots7records4IterNtNtB2O_9templates10TemplateIdNtB3I_8TemplateEEB2Q_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<outcome_templates::roots::rec [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x25a31a0",
+   "build": "table",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtNtCs[0-9A-Za-z]+_17outcome_templates5roots9templates9TemplatesEB2S_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, outcome_templates::roots: [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

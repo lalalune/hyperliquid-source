@@ -1,0 +1,26 @@
+a 0000000000031350 00000000000007f0 t daily::vip::serialize_rates
+a 0000000000031c30 0000000000000335 t daily::vip::_::<impl serde_core::ser::Serialize for daily::vip::DayRates>::serialize
+a 0000000000031f70 00000000000004b7 t daily::vip::_::<impl serde_core::ser::Serialize for daily::vip::DayParent>::serialize
+b 0000000000031350 00000000000007f0 t daily::vip::serialize_rates
+b 0000000000031c30 0000000000000335 t daily::vip::_::<impl serde_core::ser::Serialize for daily::vip::DayRates>::serialize
+b 0000000000031f70 00000000000004b7 t daily::vip::_::<impl serde_core::ser::Serialize for daily::vip::DayParent>::serialize
+neg 0000000000031350 00000000000007f0 t daily::vip::serialize_rates
+neg 0000000000031c30 0000000000000335 t daily::vip::_::<impl serde_core::ser::Serialize for daily::vip::DayRates>::serialize
+neg 0000000000031f70 00000000000004a7 t daily::vip::_::<impl serde_core::ser::Serialize for daily::vip::DayParent>::serialize
+
+running 3 tests
+test tests::packed_nonzero ... ok
+test tests::parent_key_and_lane_order ... ok
+test tests::zero_and_optional ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two independent builds agree: 1207 B; negative control (tuple-of-values zero_arr): 1191 B
+DayRates control: 821/821 B identical to RE-004-node115-fees-day-rates/bodies.bin
+0x5499f70 DayParent: 1118 raw bytes equal, 24 fields bound
+1207 single-bit mutations rejected
+FDE program and CIE equal (CIE pointer and initial location excluded)
+census.json and bodies.bin reproduce
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5499f70 DayParent replay: 1118 raw bytes equal, 24 fields bound, 1207 low-bit changes rejected

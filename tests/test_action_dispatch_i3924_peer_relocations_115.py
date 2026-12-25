@@ -44,7 +44,14 @@ class ActionDispatchPeerRelocationsTests(unittest.TestCase):
         cov = mod.stage_check(ROOT, self.delta)
         ad = cov["components"]["action-dispatch"]
         self.assertGreaterEqual(ad["raw_equal_windows"], 2)
-        self.assertEqual(ad["relocation_qualified_windows"], ad["windows"])
+        # Other packets register explicitly partial windows (residual differences in
+        # their own evidence); every window of this packet must be qualified.
+        unqualified = [w for w in cov["windows"]
+                       if w["component"] == "action-dispatch" and not w["relocation_qualified"]]
+        own = {(w["start"], w["end"]) for w in self.delta["windows"]}
+        self.assertFalse({(w["start"], w["end"]) for w in unqualified} & own)
+        # A window may lose qualification only under this explicit label.
+        self.assertEqual([w["id"] for w in unqualified if "unmatched same-extent candidate" not in w["label"]], [])
 
     def test_negative_controls_shift_bitflip_and_reversibility(self):
         nc = self.comp["negative_controls"]

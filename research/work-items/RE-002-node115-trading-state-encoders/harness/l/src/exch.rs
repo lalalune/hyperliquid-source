@@ -15,7 +15,7 @@ ids!(u64: FpDecimal, ReserveIndex, ScaledVlm, RawVlm);
 /// An insertion-ordered map stored as a sequence of pairs; a repeated key is an error.
 pub struct SeqMap<K, V, S = std::hash::RandomState>(pub IndexMap<K, V, S>);
 impl<K: Eq + Hash, V: PartialEq, S: BuildHasher> PartialEq for SeqMap<K, V, S> { fn eq(&self, other: &Self) -> bool { self.0 == other.0 } }
-impl<K: Serialize, V: Serialize, S> Serialize for SeqMap<K, V, S> { fn serialize<Z: Serializer>(&self, s: Z) -> Result<Z::Ok, Z::Error> { s.collect_seq(self.0.iter()) } }
+impl<K: Serialize, V: Serialize, S> Serialize for SeqMap<K, V, S> { fn serialize<Z: Serializer>(&self, s: Z) -> Result<Z::Ok, Z::Error> { indexmap::map::serde_seq::serialize(&self.0, s) } }
 impl<K, V, S: Default> Default for SeqMap<K, V, S> { fn default() -> Self { SeqMap(IndexMap::with_hasher(S::default())) } }
 /// The variant for small integer keys.
 pub type FastSeqMap<K, V> = SeqMap<K, V, rustc_hash::FxBuildHasher>;

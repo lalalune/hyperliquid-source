@@ -299,5 +299,85 @@ class SectionsHxExactTests(_ut.TestCase):
         self.assertEqual(ns["shx"](16), "0x10")
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_insn_fields_refused(self):
+        insn = disp400.Insn(0x1000, b"\x90", "nop # 1005")
+        self.assertEqual(insn.end, 0x1001)
+        self.assertEqual(insn.comment_target(), 0x1005)
+        for field, call in (("va", lambda i: i.end),
+                            ("data", lambda i: i.end),
+                            ("comment", lambda i: i.comment_target())):
+            insn = disp400.Insn(0x1000, b"\x90", "nop # 1005")
+            delattr(insn, field)
+            with self.assertRaises(ValueError):
+                call(insn)
+
+class VaToOffsetExactTests(_ut.TestCase):
+    def test_va_to_offset_exact_qword(self):
+        src = (_Path(__file__).resolve().parents[1] / "tools"
+               / "dispatcher_400_exit_static.py").read_text()
+        nodes = [n for n in _ast.parse(src).body
+                 if isinstance(n, _ast.FunctionDef)
+                 and n.name == "va_to_offset"]
+        self.assertEqual(len(nodes), 1)
+        ns = {}
+        exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                     "dispatcher_400_exit_static.py", "exec"), ns)
+        va_to_offset = ns["va_to_offset"]
+        secs = [{"name": ".text", "type": 1, "flags": 6,
+                 "address": 0x1000, "offset": 0x400, "size": 0x100}]
+        secs0 = [dict(secs[0], address=0, offset=0)]
+        bad = [(secs0, True, 1), (secs, 0x1000, True),
+               (secs, _I(0x1000), 1), (secs, 4096.0, 1),
+               (secs, 0x1200, -0x200), (secs, 0x1100, 0),
+               (secs, (1 << 64) + 0x1000, 1), (tuple(secs), 0x1000, 1),
+               ([dict(secs[0], size=True)], 0x1000, 1),
+               ([dict(secs[0], address=1 << 64)], 0x1000, 1),
+               ([dict(secs[0], address=(1 << 64) - 16, size=32)],
+                (1 << 64) - 8, 16)]
+        for args in bad:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                va_to_offset(*args)
+        self.assertEqual(va_to_offset(secs, 0x1000, 1), 0x400)
+        self.assertEqual(va_to_offset(secs, 0x10FF, 1), 0x4FF)
+        self.assertEqual(va_to_offset(secs, 0x1000, 0x100), 0x400)
+        with self.assertRaises(ValueError):
+            va_to_offset(secs, 0x1100, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_binary_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # binary (or the binary filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before identity reading or any output write,
+        # and the binary bytes stay untouched.
+        import importlib
+        import os
+        subject = importlib.import_module('dispatcher_400_exit_static')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'hl-node'
+            binary.write_bytes(b'pinned-binary')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(binary, output / 'records.json')
+                else:
+                    os.symlink(binary, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned binary'):
+                    subject.generate(binary, output)
+                self.assertEqual(binary.read_bytes(),
+                                 b'pinned-binary')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                binary, plain, ('records.json',))
+            self.assertFalse(plain.exists())
+

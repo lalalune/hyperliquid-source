@@ -1,0 +1,28 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ bash research/work-items/RE-002-i3929-p01-crit-ignore-rmp/build.sh $TMPDIR/cr-main 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 21.63s
+
+$ (cd research/work-items/RE-002-i3929-p01-crit-ignore-rmp && python3 match.py --generate $TMPDIR/cr-main/t/x86_64-unknown-linux-gnu/release/deps --packet . | tail -5)
+0x151ac80 689 640 serde_core 1.0.229 / rmp-serde 1.3.0 _RINvXNvXsh_NtNtCs4dnobivrBgR_10serde_core2de5implsINtNtCslNYArtu3iFV_5alloc3vec3VecpENtBb_11Deserialize11dese {"callee-differs": 1, "callee-equal": 6, "callee-not-in-build": 3, "data-not-in-build": 2, "location-equal-below-crate": 1}
+0x151b530 956 907 serde_core 1.0.229 / rmp-serde 1.3.0 _RINvXNvXsh_NtNtCs4dnobivrBgR_10serde_core2de5implsINtNtCslNYArtu3iFV_5alloc3vec3VecpENtBb_11Deserialize11dese {"callee-differs": 2, "callee-equal": 6, "callee-not-in-build": 2, "data-equal": 1, "data-not-in-build": 2}
+0x151c160 774 724 serde_core 1.0.229 / rmp-serde 1.3.0 _RINvXNvXsh_NtNtCs4dnobivrBgR_10serde_core2de5implsINtNtCslNYArtu3iFV_5alloc3vec3VecpENtBb_11Deserialize11dese {"callee-differs": 2, "callee-equal": 5, "callee-not-in-build": 3, "data-equal": 1, "data-not-in-build": 2}
+0x151c470 666 628 serde_core 1.0.229 / rmp-serde 1.3.0 _RINvXNvXsh_NtNtCs4dnobivrBgR_10serde_core2de5implsINtNtCslNYArtu3iFV_5alloc3vec3VecpENtBb_11Deserialize11dese {"callee-differs": 1, "callee-equal": 5, "callee-not-in-build": 3, "data-not-in-build": 2}
+4 windows, 3085 bytes, 2899 raw-equal bytes, 0 raw-equal windows, 4 distinct bodies, references {"callee-differs": 6, "callee-equal": 22, "callee-not-in-build": 11, "data-equal": 2, "data-not-in-build": 8, "location-equal-below-crate": 1}
+
+$ (cd research/work-items/RE-002-i3929-p01-crit-ignore-rmp && python3 match.py --packet . | tail -1)
+4 windows, 3085 bytes, 2899 raw-equal bytes, 0 raw-equal windows, 4 distinct bodies, references {"callee-differs": 6, "callee-equal": 22, "callee-not-in-build": 11, "data-equal": 2, "data-not-in-build": 8, "location-equal-below-crate": 1}
+
+$ : negative control, the RE-008 misc harness unchanged, without the two newtypes
+$ rm -rf $TMPDIR/cr-neg; mkdir -p $TMPDIR/cr-neg; cp research/work-items/RE-002-i3929-p01-crit-ignore-rmp/packet.json $TMPDIR/cr-neg/; bash research/work-items/RE-002-i3929-p01-crit-ignore-rmp/build.sh $TMPDIR/cr-plain plain 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 16.26s
+
+$ python3 research/work-items/RE-002-i3929-p01-crit-ignore-rmp/match.py --generate $TMPDIR/cr-plain/t/x86_64-unknown-linux-gnu/release/deps --packet $TMPDIR/cr-neg | tail -1
+0 windows, 0 bytes, 0 raw-equal bytes, 0 raw-equal windows, 0 distinct bodies, references {}
+
+$ rm -rf $TMPDIR/cr-main $TMPDIR/cr-plain $TMPDIR/cr-neg
+

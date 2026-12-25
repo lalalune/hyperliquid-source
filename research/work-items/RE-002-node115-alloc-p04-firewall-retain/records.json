@@ -1,0 +1,76 @@
+{
+ "work_item": "RE-002-node115-alloc-p04-firewall-retain",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0",
+ "totals": {
+  "functions": 1,
+  "windows": 1,
+  "bytes": 410,
+  "relocation_fields": 2
+ },
+ "kinds": {
+  "extract_if_next": {
+   "windows": 1,
+   "bytes": 410
+  }
+ },
+ "functions": [
+  {
+   "symbol": "_RINvMsV_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB6_14ExtractIfInnerRNtNtNtCsgEmfK2I1SDS_4core3net7ip_addr8Ipv4AddrNtNtB8_7set_val9SetValZSTNtNtNtB1m_3ops5range9RangeFullE4nextNCNvXsj_NtB8_3setINtB37_9ExtractIfB1f_B2p_NCINvMsc_B37_INtB37_8BTreeSetB1f_E6retainNCNv21firewall_retain_probe4main0E0ENtNtNtNtB1m_4iter6traits8iterator8Iterator4next0NtNtBc_5alloc6GlobalEB4o_",
+   "kind": "extract_if_next",
+   "length": 410,
+   "source_offset": 0,
+   "exception_table": "",
+   "relocations": [
+    {
+     "offset": 126,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvM11firewall_upNtB2_2Fw6lookup"
+    },
+    {
+     "offset": 367,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutRNtNtNtCsgEmfK2I1SDS_4core3net7ip_addr8Ipv4AddrNtNtB5_7set_val9SetValZSTNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3T_14ExtractIfInnerB1J_B2u_NtNtNtB1Q_3ops5range9RangeFullE4nextNCNvXsj_NtB5_3setINtB5f_9ExtractIfB1J_B4x_NCINvMsc_B5f_INtB5f_8BTreeSetB1J_E6retainNCNv21firewall_retain_probe4main0E0ENtNtNtNtB1Q_4iter6traits8iterator8Iterator4next0NtNtB9_5alloc6GlobalE0B81_EB6w_"
+    }
+   ]
+  }
+ ],
+ "records": [
+  {
+   "start": 85896016,
+   "end": 85896426,
+   "function": 0,
+   "source_offset": 0,
+   "target_body_sha256": "7635df226c4f7a088be2e6f6c18d78ff9004ac42fdbeff7b96d9c5e40f29a184",
+   "source_body_sha256": "878b3a7105e196f84a6d802c9a0fac079165c0f1b0d55a6f6e70644c73be645b",
+   "relocations": [
+    {
+     "offset": 126,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 367,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 126,
+     "slot": "0x64eb298",
+     "destination": "0x4d56a00"
+    },
+    {
+     "offset": 367,
+     "destination": "0x4d31a70"
+    }
+   ]
+  }
+ ]
+}

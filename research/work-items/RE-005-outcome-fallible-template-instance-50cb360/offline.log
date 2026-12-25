@@ -1,0 +1,24 @@
+$ bash research/work-items/RE-005-outcome-fallible-template-instance-50cb360/build.sh work/base72 work/ti   (base: python3 -B research/work-items/RE-005-i3912-liquidate-rmp/liquidate.py work/base72 --build --control)
+$ python3 -B research/work-items/RE-005-outcome-fallible-template-instance-50cb360/census.py work/ti
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+payload sizes in this build [22, 22, 470, 534, 724, 734, 1063]
+0x50cb360 0x50cb536 437 raw 430 fixed 10 fields
+0x52f3d70 0x52f3e58 e80375ddff
+0x52f3d70 0x52f3e89 e8d274ddff
+0x52f3d70 0x52f3f8d e8ce73ddff
+0x50cb360 16 equal CFI rows
+LSDA: none in target or candidate
+helper destination, local and target lengths, qualified
+0x57ceba0 670 735 False
+0x57cf860 1112 1201 False
+0x57cf860 1112 1201 False
+0x57cf860 1112 1201 False
+0x52f2810 1294 306 False
+0x5963650 233 233 True
+0x5963a10 142 142 True
+Two builds agree. The body rejects +/-1 lengths and every single-bit mutation.
+vec 367
+tree 470 []
+marker 470 [84]
+bodies.bin 959ef906964088de183222b294851ad7f8eeb0dc1ebe7f9fedca198d8a59daf2
+census.json fe01ada91e69ca7947dbf4c7a1629ceebb83c5a9be318b31dc4b386ab586a4d6

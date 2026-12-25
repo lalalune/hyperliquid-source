@@ -1,18 +1,18 @@
-$ git rev-parse HEAD   (base: main; working tree refreshes inventory.tsv, summary.json, README counts and progress.json after registrations on main)
-8c17fff5f50a3033cd137896ea21eb9dbcc721e5
+$ git rev-parse HEAD   (base: main; make catalogue run locally first so byte-coverage.json includes the latest registrations; refreshes inventory.tsv, summary.json, README counts and progress.json)
+ad09483ebf257d462224e00d1cf76c1eee5067f3
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 678,
-   "bytes": 401926,
-   "compared": 672,
-   "raw_equal": 186,
-   "compared_bytes": 394440
+   "functions": 802,
+   "bytes": 555330,
+   "compared": 796,
+   "raw_equal": 197,
+   "compared_bytes": 543088
   },
   "B own-location": {
-   "functions": 41,
-   "bytes": 203751,
+   "functions": 33,
+   "bytes": 191794,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -25,66 +25,57 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "B own-location-upward": {
-   "functions": 11,
-   "bytes": 51946,
-   "compared": 0,
-   "raw_equal": 0,
-   "compared_bytes": 0
-  },
-  "C own-type-serde": {
-   "functions": 1,
-   "bytes": 913,
+   "functions": 6,
+   "bytes": 33589,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 145,
-   "bytes": 80989,
-   "compared": 0,
-   "raw_equal": 0,
-   "compared_bytes": 0
-  },
-  "library only-node-runtime-callers": {
-   "functions": 17,
-   "bytes": 15430,
+   "functions": 10,
+   "bytes": 16198,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open only-node-runtime-callers": {
-   "functions": 25,
-   "bytes": 64259,
+   "functions": 6,
+   "bytes": 46420,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 891,
-  "bytes": 968035,
-  "compared": 672,
-  "raw_equal": 186,
-  "normalized_only": 486,
-  "compared_bytes": 394440
+  "functions": 866,
+  "bytes": 1025421,
+  "compared": 796,
+  "raw_equal": 197,
+  "normalized_only": 599,
+  "compared_bytes": 543088
  }
 }
 $ python3 checks.py
-closure FDEs 99 {'A': 31, 'B': 67, 'absent': 1}
+closure FDEs 99 {'A': 41, 'B': 54, 'absent': 4}
+  closure FDE outside A/B 0x2b69d20 4479 absent  ['node/src/gossip_rpc_client.rs']
   closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
-A windows whose owners.tsv proved owner is not node-runtime 13 572
+  closure FDE outside A/B 0x5961a30 1026 absent  ['node/src/visor_time_lock.rs']
+  closure FDE outside A/B 0x5a6a640 6506 absent  ['node/src/gossip_rpc_client.rs']
+A windows whose owners.tsv proved owner is not node-runtime 15 842
   13 572 ('component:foundation', 'copy')
+  2 270 ('sysroot:core', 'copy')
 $ python3 verify.py
 {
- "rows": 933,
+ "rows": 872,
  "counted": {
-  "functions": 891,
-  "bytes": 968035
+  "functions": 866,
+  "bytes": 1025421
  },
  "failures": [],
  "failure_count": 0,
  "negative_controls": {
   "drop_one_B_seed_breaks_C": true,
+  "own_type_serde_right_type_holds": true,
   "own_type_serde_wrong_type_rejected": true,
   "shift_C_start_rejected": true
  }

@@ -1,0 +1,38 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+u64 caller 0x2cd7b6a->0x64e6c38 0x2cd7b82->0x64e6c40 0x2cd7b9a->0x64e6c40
+u32 caller 0x2cd7a60->0x64e7f70 0x2cd7a78->0x64e7f78 0x2cd7a90->0x64e7f78 0x2cd7aa8->0x64e7f78
+usize caller 0x2cd7c5a->0x64e7f80 0x2cd7c72->0x64e7f88 0x2cd7c8a->0x64e7f88
+folded helper 0x1540->0x5822700 14B 4889f8c6070340887701885702c3
+u64 RELA 0x210 0x28c0 8 0x1400 -> 0x14aaf8 386c4e06000000000800000000000000c025820500000000
+u64 RELA 0x228 0x28c8 8 0x1540 -> 0x14ab10 406c4e060000000008000000000000000027820500000000
+u64 GOT evidence only: No comparable non-relocation data bytes
+reject u64 adjacent record
+reject u64 swapped addends
+reject u64 GOT bit
+reject u64 neighboring table
+u64 0x1400->0x58225c0 316B raw_diff=10 placed_diff=0 helper_slot=0x64e6c40->0x64e7f78 table=0x935c24 labels=[103, 129, 116, 268] sha256=f539a558803ddc4d700e9ca5a560a716d2906d2e530bcdf536c1fe6619e45721
+reject u64 wrong same-body alias
+reject u64 adjacent equal-size decoder
+reject u64 body bit
+u32 RELA 0x240 0x28d0 8 0x1560 -> 0x14e488 707f4e060000000008000000000000009024820500000000
+u32 RELA 0x258 0x28d8 8 0x1540 -> 0x14e4a0 787f4e060000000008000000000000000027820500000000
+u32 GOT evidence only: No comparable non-relocation data bytes
+reject u32 adjacent record
+reject u32 swapped addends
+reject u32 GOT bit
+reject u32 neighboring table
+u32 0x1560->0x5822490 293B raw_diff=13 placed_diff=0 helper_slot=0x64e7f78->0x64e7f78 table=0x935c14 labels=[103, 116, 245, 221] sha256=01255fd93b48bc057b05509c8aefd2ae286c27b62431f3159813a8b398b816f8
+reject u32 wrong same-body alias
+reject u32 body bit
+usize RELA 0x270 0x28e0 8 0x16a0 -> 0x14e4b8 807f4e060000000008000000000000001027820500000000
+usize RELA 0x288 0x28e8 8 0x1540 -> 0x14e4d0 887f4e060000000008000000000000000027820500000000
+usize GOT evidence only: No comparable non-relocation data bytes
+reject usize adjacent record
+reject usize swapped addends
+reject usize GOT bit
+reject usize neighboring table
+usize 0x16a0->0x5822710 316B raw_diff=10 placed_diff=0 helper_slot=0x64e7f88->0x64e7f78 table=0x935c34 labels=[103, 129, 116, 268] sha256=f91783e2001097578700a2942e6f7cf4e039d90696ff82697b78398651610c3f
+reject usize wrong same-body alias
+reject usize adjacent equal-size decoder
+reject usize body bit
+6 previously uncovered slots 48B + 6 RELA 144B; reused bodies 939B and tables 48B

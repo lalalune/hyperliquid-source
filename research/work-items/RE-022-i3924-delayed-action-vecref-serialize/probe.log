@@ -1,0 +1,51 @@
+== Probe history (TMPDIR scratch builds of earlier layouts of this crate; numbers from tools match.py near: best equal instructions of any DelayedAction::serialize instance vs the node function)
+-- layout A: types in lib crate dt, second context in lib crate other (same code as this packet bin), bin = RE-010 main that also wrote Queue and Statuses through &mut Vec<u8>; CARGO_PROFILE_RELEASE_CODEGEN_UNITS=n for every package (size/insns equal)
+n=2 0x3beeb30 1028B/237 76 
+n=2 0x3bee640 1006B/251 164 
+n=2 0x2755900 1028B/237 63 
+n=3 0x3beeb30 843B/211 210 
+n=3 0x3bee640 987B/238 130 
+n=3 0x2755900 843B/211 118 
+n=6 0x3beeb30 1379B/329 118 
+n=6 0x3bee640 931B/233 198 
+n=6 0x2755900 841B/199 88 
+n=8 0x3beeb30 1355B/325 118 
+n=8 0x3bee640 865B/221 186 
+n=8 0x2755900 858B/205 83 
+n=12 0x3beeb30 1355B/325 118 
+n=12 0x3bee640 931B/233 198 
+n=12 0x2755900 866B/206 83 
+n=16 0x3beeb30 1355B/325 118 
+n=16 0x3bee640 931B/233 198 
+n=16 0x2755900 866B/206 83 
+n=24 0x3beeb30 1355B/325 118 
+n=24 0x3bee640 931B/233 198 
+n=24 0x2755900 866B/206 83 
+   n=3 detail: 843 B, 210/211 insns; the one difference is the Action::serialize call (GOT-indirect from the rlib, direct in #115)
+-- layout B: everything in the bin crate (mod other), CARGO_PROFILE_RELEASE_CODEGEN_UNITS=n
+n=1 0x3beeb30 1442B/330 66 
+n=1 0x3bee640 1262B/307 86 
+n=1 0x2755900 1442B/330 55 
+n=2 0x3beeb30 1027B/237 77 
+n=2 0x3bee640 1005B/251 165 
+n=2 0x2755900 1027B/237 64 
+n=4 0x3beeb30 987B/238 166 
+n=4 0x3bee640 987B/238 130 
+n=4 0x2755900 987B/238 100 
+n=5 0x3beeb30 987B/238 166 
+n=5 0x3bee640 987B/238 130 
+n=5 0x2755900 987B/238 100 
+n=6 0x3beeb30 1154B/285 153 
+n=6 0x3bee640 872B/224 172 
+n=6 0x2755900 1154B/285 108 
+n=7 0x3beeb30 1379B/329 118 
+n=7 0x3bee640 930B/233 199 
+n=7 0x2755900 840B/199 89 
+n=8 0x3beeb30 1355B/325 118 
+n=8 0x3bee640 930B/233 199 
+n=8 0x2755900 865B/206 84 
+n=10 0x3beeb30 1355B/325 118 
+n=10 0x3bee640 930B/233 199 
+n=10 0x2755900 865B/206 84 
+-- layout C (this packet): types in lib crate dt, the second context is the bin crate; bin at 3 codegen units, all other packages at the profile value 16: 0x3beeb30 842 B 211/211 EXACT
+-- layout C without the Statuses users: 0x3beeb30 still EXACT; 0x3bee640 best 897 B 153/308 (not matched); 0x2755900 best 118/201 (not matched)

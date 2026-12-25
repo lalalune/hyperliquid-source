@@ -1,0 +1,35 @@
+{
+ "windows": [
+  {
+   "start": "0x38d26a0",
+   "key": "LevelA",
+   "what": "orderbook Book reference price: median of the nonzero best bid/ask (via 0x46df5c0) and the +0x108 last price, last when the median is 0",
+   "symbol_parts": [
+    "7pricing",
+    "6LevelAE5price"
+   ],
+   "component": "orderbook"
+  },
+  {
+   "start": "0x38d2790",
+   "key": "LevelB",
+   "what": "orderbook Book reference price (second book type): median of the nonzero best bid/ask (via 0x46df360) and the +0x108 last price, last when the median is 0",
+   "symbol_parts": [
+    "7pricing",
+    "6LevelBE5price"
+   ],
+   "component": "orderbook"
+  },
+  {
+   "start": "0x3dc44c0",
+   "key": "from_iter",
+   "what": "alloc spec_from_iter_nested::<Vec<u64>, FilterMap<array::IntoIter<(Side, Option<NonZeroU64>), 2>, _>>::from_iter, keeps the nonzero side prices for the Book reference price",
+   "symbol_parts": [
+    "9from_iter",
+    "4Side"
+   ],
+   "component": "orderbook",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

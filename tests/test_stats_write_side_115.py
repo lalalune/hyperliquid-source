@@ -343,4 +343,188 @@ for _raw in (b"12345678", b"hello world hello!"):
           == m.ThreadSeed.from_thread_id(_raw).state,
           "contiguous thread id view seeds identically")
 
+# --- regression: _Hash_bytes tail matches libstdc++ MurmurHash64A (0x61c40e6) ---
+check(m._hash_bytes(b"", 0xC70F6907) == 0x553E93901E462A6E,
+      "_hash_bytes empty matches libstdc++")
+check(m._hash_bytes(b"a", 0xC70F6907) == 0x454DDEE488C1ED6B,
+      "_hash_bytes 1-byte tail matches libstdc++")
+check(m._hash_bytes(b"ab", 0xC70F6907) == 0x4C4DA6CD289C737B,
+      "_hash_bytes 2-byte tail matches libstdc++")
+check(m._hash_bytes(b"Statistics", 0xC70F6907) == 0xD971F53C71278410,
+      "_hash_bytes 10-byte tail matches libstdc++")
+
+# --- regression: ThreadSeed cmovs keeps 0x7fffffff (0x606fc4d / 0x606ffbf) ---
+smax = m.ThreadSeed(m.PARK_MILLER_MOD)
+check(smax.next_state() == m.PARK_MILLER_MOD,
+      "LCG cmovs keeps 0x7fffffff instead of reducing to 0")
+check(smax.state == m.PARK_MILLER_MOD, "LCG state stays 0x7fffffff")
+s_fb = fresh(bits=3)
+s_fb.record_tick(2, 5, cpu=(0, 0), seed=m.ThreadSeed(m.PARK_MILLER_MOD))
+check(s_fb.shards[7].tickers[2] == 5 and s_fb.shards[0].tickers[2] == 0,
+      "0x7fffffff seed routes to shard 7, not shard 0")
+
+# --- regression: unsigned 32-bit id gates & 8-bit enabled (0x606fba4/8, 0x606fa44) ---
+leaf = fresh()
+top = fresh(delegate=leaf)
+top.record_tick(-1, 9, cpu=cpu(0))
+check(top.shards[0].tickers[178] == 0 and leaf.shards[0].tickers[178] == 0,
+      "negative ticker_id wraps as u32 > 0xb1 and does not touch slot 178")
+check(not m.StatisticsImpl.hist_id_valid(-1),
+      "hist_id_valid(-1) is False (unsigned 0xffffffff > 0x33)")
+s_u8 = fresh(enabled=0x100)
+s_u8.record_tick(1, 5, cpu=cpu(0))
+check(total_ticker(s_u8, 1) == 0, "enabled byte 0x100 reads low byte 0")
+s_u8_1 = fresh(enabled=0x101)
+s_u8_1.record_histogram(1, 5, cpu=cpu(0))
+check(total_hist_count(s_u8_1, 1) == 0, "record_histogram reads low byte 1 <= 1")
+
+# --- regression: HistogramRecord.record wraps bucket and count mod 2**64 (0x606b154/71) ---
+hw = m.HistogramRecord()
+hw.count = m.MASK64
+hw.buckets[0] = m.MASK64
+hw.record(1)
+check(hw.count == 0, "record count wraps mod 2**64")
+check(hw.buckets[0] == 0, "record bucket wraps mod 2**64")
+
+# Negative IDs must never alias tickers[-1] or histograms[-1] locally.
+neg = fresh(delegate=fresh())
+neg.shards[0].tickers[-1] = 77
+neg.shards[0].histograms[-1].record(12)
+for bad_call, label in (
+        (lambda: neg.get_and_reset_ticker(-1), "get_and_reset_ticker(-1)"),
+        (lambda: neg.record_histogram(-1, 5, cpu=cpu(0)), "record_histogram(-1)"),
+        (lambda: neg.set_ticker(-1, 1), "set_ticker(-1)")):
+    try:
+        bad_call()
+        check(False, "%s refused negative u32 index" % label)
+    except IndexError:
+        check(True, "%s refused negative u32 index" % label)
+check(neg.shards[0].tickers[-1] == 77, "tickers[-1] untouched after negative id")
+check(neg.shards[0].histograms[-1].count == 1, "histograms[-1] untouched after negative id")
+
+
+# Lone-surrogate / non-exact write operands refuse with ValueError
+# before any counter, record or delegate chain is touched; a bool
+# spelling no longer aliases id/value 1.
+_s1745 = fresh(delegate=fresh())
+for _make in (lambda: _s1745.record_tick("\ud800", 1, cpu=cpu(0)),
+              lambda: _s1745.record_tick(1, "\ud800", cpu=cpu(0)),
+              lambda: _s1745.record_tick(True, 1, cpu=cpu(0)),
+              lambda: _s1745.set_ticker("\ud800", 1),
+              lambda: _s1745.set_ticker(1, 1.0),
+              lambda: _s1745.get_and_reset_ticker("\ud800"),
+              lambda: _s1745.record_histogram("\ud800", 1, cpu=cpu(0)),
+              lambda: _s1745.record_histogram(1, "\ud800", cpu=cpu(0)),
+              lambda: m.StatisticsImpl.hist_id_valid("\ud800"),
+              lambda: m.StatisticsImpl(shard_bits="\ud800"),
+              lambda: m.StatisticsImpl(shard_bits=True),
+              lambda: m.StatisticsImpl(enabled="\ud800"),
+              lambda: m.StatisticsImpl(delegate="\ud800"),
+              lambda: m.HistogramRecord().record("\ud800"),
+              lambda: m.ThreadSeed("\ud800"),
+              lambda: m.ThreadSeed.from_thread_id("\ud800"),
+              lambda: m.Status("\ud800"),
+              lambda: _s1745.record_tick(1, 1, cpu="\ud800"),
+              lambda: _s1745.record_tick(1, 1, cpu=(0, 0), seed="\ud800")):
+    try:
+        _make()
+        check(False, "surrogate write operand refused 1745")
+    except ValueError:
+        check(True, "surrogate write operand refused 1745")
+check(total_ticker(_s1745, 1) == 0
+      and total_ticker(_s1745.delegate, 1) == 0,
+      "refused writes leave counters untouched")
+_s1745.record_tick(1, 5, cpu=cpu(0))
+check(total_ticker(_s1745, 1) == 5
+      and total_ticker(_s1745.delegate, 1) == 5,
+      "exact write still records and forwards")
+
+
+# --- TDD checks: _pick_shard shl %cl,%edx (& 31), _set_core shard_bits==0 early exit, Status.ok byte width ---
+_s_shift = m.StatisticsImpl(shard_bits=2)
+_s_shift.shard_bits = 32  # 0x606fbd7: shl %cl,%edx masks shift count mod 32 -> 1<<0 == 1 -> mask 0
+check(_s_shift._pick_shard(cpu(5), None) == 0,
+      "_pick_shard masks shard_bits mod 32 (0x606fbd7)")
+_s_shift.shard_bits = 33  # 33 & 31 == 1 -> mask 1
+check(_s_shift._pick_shard(cpu(5), None) == 1,
+      "_pick_shard shard_bits=33 masks low 1 bit (0x606fbd7)")
+
+_s_zero = m.StatisticsImpl(shard_bits=2)
+_s_zero.shards[1].tickers[0] = 77
+_s_zero.shard_bits = 0  # 0x6070ad5..0x6070ada: mov 0x68(%rdi),%eax; test %eax,%eax; je ret
+_s_zero._set_core(0, 42)
+check(_s_zero.shards[0].tickers[0] == 42 and _s_zero.shards[1].tickers[0] == 77,
+      "_set_core exits early when shard_bits==0 without clearing shard 1 (0x6070ad8)")
+
+_s_zero2 = m.StatisticsImpl(shard_bits=2)
+_s_zero2.shards[1].tickers[0] = 88
+_s_zero2.shard_bits = 1 << 32  # 32-bit load mov 0x68(%rdi),%eax reads 0
+_s_zero2._set_core(0, 11)
+check(_s_zero2.shards[0].tickers[0] == 11 and _s_zero2.shards[1].tickers[0] == 88,
+      "_set_core reads shard_bits at 32-bit width (0x6070ad5)")
+
+_st_wide = m.Status(0)
+_st_wide.code = 0x100
+check(_st_wide.ok() is True, "Status.ok masks code to byte width")
+_st_wide.code = 0x101
+check(_st_wide.ok() is False, "Status.ok nonzero low byte is False")
+
+# get_and_reset_ticker (0x6070c9c..0x6070cb5) and reset (0x6070bb7..0x6070bd0)
+# loop over 1 << (shard_bits & 63) shards rather than all allocated shards.
+_s_gr = m.StatisticsImpl(shard_bits=2)
+_s_gr.shards[0].tickers[0] = 5
+_s_gr.shards[1].tickers[0] = 9
+_s_gr.shard_bits = 0
+check(_s_gr.get_and_reset_ticker(0) == 5,
+      "get_and_reset_ticker sums only 1<<(shard_bits&63) shards (0x6070caf)")
+check(_s_gr.shards[0].tickers[0] == 0 and _s_gr.shards[1].tickers[0] == 9,
+      "get_and_reset_ticker leaves shards past 1<<(shard_bits&63) untouched")
+
+_s_rst = m.StatisticsImpl(shard_bits=2)
+_s_rst.shards[0].histograms[0].record(10)
+_s_rst.shards[1].histograms[0].record(20)
+_s_rst.shard_bits = 64  # shl %cl,%rax masks cl & 63 == 0 -> 1 shard
+_s_rst.reset()
+check(_s_rst.shards[0].histograms[0].count == 0
+      and _s_rst.shards[1].histograms[0].count == 1,
+      "reset re-inits only 1<<(shard_bits&63) histogram shards (0x6070bca)")
+
+_seed_bad = m.ThreadSeed(1)
+_seed_bad.state = True
+try:
+    _seed_bad.next_state()
+    check(False, "ThreadSeed.next_state rejects bool state")
+except ValueError:
+    check(True, "ThreadSeed.next_state rejects bool state")
+
+# Regression: 0x6070af0..0x6070b18 is a do-while so nonzero shard_bits with (bits&63)==0 still zeroes shard 1.
+_s_dw = m.StatisticsImpl(shard_bits=2)
+for _sh in _s_dw.shards:
+    _sh.tickers[5] = 9
+_s_dw.shard_bits = 64
+_s_dw.set_ticker(5, 7)
+check([_sh.tickers[5] for _sh in _s_dw.shards] == [7, 0, 9, 9],
+      "_set_core do-while zeroes shard 1 when shard_bits==64 (0x6070af0)")
+
+# 0x606fbf9 / 0x6070dfb / 0x6070cc4 / 0x606ff5f: zero delegate qwords are null
+for _z in (0, 1 << 64):
+    _sz = m.StatisticsImpl(shard_bits=1, delegate=_z)
+    check(_sz.delegate_ptr() is None,
+          "StatisticsImpl normalizes zero delegate qword %r" % (_z,))
+    _sz.delegate = _z
+    check(_sz.delegate_ptr() is None,
+          "delegate_ptr treats mutated zero qword %r as null" % (_z,))
+    _sz.record_tick(0, 5, cpu=(1, 0))
+    _sz.set_ticker(0, 9)
+    check(_sz.get_and_reset_ticker(0) == 9,
+          "tick/set/get_and_reset work with mutated zero delegate %r" % (_z,))
+    _sz.record_histogram(0, 10, cpu=(1, 0))
+    check(_sz.shards[0].histograms[0].count == 1,
+          "record_histogram works with mutated zero delegate %r" % (_z,))
+try:
+    m.StatisticsImpl(shard_bits=1, delegate=False)
+    check(False, "StatisticsImpl rejects bool False delegate")
+except ValueError:
+    check(True, "StatisticsImpl rejects bool False delegate")
+
 print("%d checks passed" % CHECKS)

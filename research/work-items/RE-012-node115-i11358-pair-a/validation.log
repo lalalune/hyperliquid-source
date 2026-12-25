@@ -1,0 +1,32 @@
+RE-012 #11358 pair-a | bash research/work-items/RE-012-node115-i11358-pair-a/run.sh
+Linux x86_64
+898dd468d26a28d03d3d8bd0a01dc2da3c948a75
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+9d4e9dd2f8a832ed7cff5eeba815ee5db7665d467cc49957d32b615acbcfa87e  artifacts/node/115/node_metadata.json
+src/hl-node/src/cli.rs: OK
+src/node-runtime/Cargo.toml: OK
+src/node-runtime/Cargo.lock: OK
+src/node-runtime/src/cli.rs: OK
+src/node-runtime/src/local_abci_state.rs: OK
+src/node-runtime/src/artifact.rs: OK
+src/node-runtime/src/artifact/metadata.rs: OK
+src/node-runtime/src/gossip_config/startup.rs: OK
+src/net-utils/src/gossip.rs: OK
+src/node115-abci/src/state.rs: OK
+src/hl-node/src/main.rs: OK
+Capstone 5.0.7 FDEs=8 instructions=338 registered=3 relocations=6
+poller_fields=8/8 rejected_operand_mutations=8/8 records_sha256=09902437f96d6b39100e3a888bce79dbd6b8366fe94d293f0251847978339368
+
+running 5 tests
+test no_metadata_for_chain_error_missing_or_stale ... ok
+test one_nanosecond_past_extended_deadline_retry_then_read_once ... ok
+test released_status_uses_prepared_words_not_index_or_current_round ... ok
+test same_input_before_and_after_parent_check ... same frozen input hv=109 -> base Fresh(110), continuation Mismatch(110,109)
+ok
+test wrong_field_width_saturation_and_failure_boundaries ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

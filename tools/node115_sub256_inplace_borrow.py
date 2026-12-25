@@ -95,7 +95,7 @@ def decode(body, start):
         r = reg(group + (8 if rex & 4 else 0), reg_width or width)
         if mod == 3:
             # No legacy high-byte register encodings are used in this packet.
-            demand(width != 8 or rex or rm < 4, 'unsupported high-byte register')
+            demand(width != 8 or bool(rex) or rm < 4, 'unsupported high-byte register')
             operand = reg(rm + (8 if rex & 1 else 0), width)
         else:
             base, index, scale, disp = None, None, 1, 0

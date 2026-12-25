@@ -76,8 +76,8 @@ identity and Ghidra availability, then stops it without opening a target.
 `make rea-mcp` runs a stdio MCP server until stopped; do not launch a second
 server manually while expecting it to share an existing server's target state.
 Configuration does not install Ghidra, Java, Hopper or IDA.
-The devcontainer still needs a supported Node and native provider installed
-before these optional REA commands; its build has not been verified.
+The devcontainer installs the pinned Node runtime; it still needs a native
+provider installed before these optional REA commands.
 
 ## Agent registration
 
@@ -128,6 +128,7 @@ With the connected REA tools, use `open_binary` with an absolute path and
 For lightweight, target-free static inspection:
 
 ```sh
+mkdir -p work
 python3 tools/rea.py inspect-rust-binary artifacts/node/115/hl-node --format json \
   > work/rea-node115-rust.json
 ```

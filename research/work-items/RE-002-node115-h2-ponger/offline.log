@@ -1,0 +1,17 @@
+$ build.sh OUT vend 16 12; census.py --scan OUT vend 16 12
+{"harness": "RE-002-node115-h2-ponger/vend", "units": "16, h2 12", "functions": 20939, "distinct": 8710}
+0x2e65fc0 score 12926 literal bytes 3879 _ZN5hyper5proto2h24ping6Ponger4poll17h88ab54f486fe9318E
+0x2e83070 score 25926 literal bytes 3879 _ZN5hyper5proto2h24ping6Ponger4poll17h88ab54f486fe9318E
+$ build.sh OUT fork 16 12; census.py --scan OUT fork 16 12
+{"harness": "RE-002-node115-h2-ponger/fork", "units": "16, h2 12", "functions": 28323, "distinct": 11446}
+0x2e65fc0 score 26927 literal bytes 3879 _ZN5hyper5proto2h24ping6Ponger4poll17h8ebc622f584e6c07E
+0x2e83070 score 13914 literal bytes 3879 _ZN5hyper5proto2h24ping6Ponger4poll17h8ebc622f584e6c07E
+$ build.sh OUT vend 16 16; census.py --scan OUT vend 16 16
+{"harness": "RE-002-node115-h2-ponger/vend", "units": "16, h2 16", "functions": 20967, "distinct": 8722}
+$ build.sh OUT fork 16 16; census.py --scan OUT fork 16 16
+{"harness": "RE-002-node115-h2-ponger/fork", "units": "16, h2 16", "functions": 28376, "distinct": 11466}
+$ census.py --select 'OUT/*-12.pkl'; census.py --register
+verified {"bytes": 8878, "bytes vendored-crates": 8878, "distinct bodies": 1, "raw_equal_bytes": 7771, "references equal": 168, "references open": 82, "references same function": 30, "replaced": 0, "windows": 2, "windows vendored-crates": 2}
+0x2e65fc0 4439 RE-002-node115-h2-ponger/vend hyper::proto::h2::ping::Ponger::poll (0x2e65fc0): 99 of 140 references agree
+0x2e83070 4439 RE-002-node115-h2-ponger/fork hyper::proto::h2::ping::Ponger::poll (0x2e83070): 99 of 140 references agree
+registered 2 new windows, replaced 0

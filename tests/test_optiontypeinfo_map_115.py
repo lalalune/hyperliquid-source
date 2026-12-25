@@ -161,3 +161,37 @@ def test_names_at_offset():
     assert m.names_at(0x1A0) == ["log_readahead_size"]
     assert m.lookup("no_such_option") is None
     assert m.offset_of("no_such_option") is None
+
+
+def test_tampered_pinned_tables_refused_2115():
+    # MAP={} spelled max_open_files as an unknown option;
+    # CTOR_PACK={} spelled the wal_compression tail byte as
+    # padding (None); DBOPTIONS_TAIL={} and a dropped reads
+    # table spelled real fields/reads as absent.
+    saved = (m.MAP, m.CTOR_PACK, m.DBOPTIONS_TAIL,
+             m.BUILDDBOPTIONS_READS)
+    fields = ('MAP', 'CTOR_PACK', 'DBOPTIONS_TAIL',
+              'BUILDDBOPTIONS_READS')
+    calls = (lambda: m.lookup("max_open_files"),
+             lambda: m.map_offset_for_dboptions_tail(0x217),
+             lambda: m.dboptions_tail_field(0x217),
+             lambda: m.mutable_offset("max_open_files"))
+    try:
+        for field, call in zip(fields, calls):
+            setattr(m, field, {})
+            try:
+                call()
+            except ValueError as exc:
+                assert "not the pinned value" in str(exc), exc
+            else:
+                raise AssertionError(field + "={} accepted")
+            finally:
+                setattr(m, field, saved[fields.index(field)])
+    finally:
+        (m.MAP, m.CTOR_PACK, m.DBOPTIONS_TAIL,
+         m.BUILDDBOPTIONS_READS) = saved
+    # Intact tables keep the original outcome.
+    assert m.lookup("max_open_files") == (0x40, 0x100, "A")
+    assert m.map_offset_for_dboptions_tail(0x217) == 0x196
+    assert m.dboptions_tail_field(0x217) == "wal_compression"
+    assert m.mutable_offset("max_open_files") == 0x40

@@ -7,9 +7,9 @@
 use std::fmt::Write as _;
 use std::net::Ipv4Addr;
 
-use crate::response::spot::SpotStateReply;
+use crate::response::spot::{BalanceReply, EvmEscrowReply, SpotStateReply};
 
-fn write_json_str(out: &mut String, s: &str) {
+pub(super) fn write_json_str(out: &mut String, s: &str) {
     out.push('"');
     for ch in s.chars() {
         match ch {
@@ -38,7 +38,7 @@ fn write_opt_str(out: &mut String, opt: Option<&str>) {
     }
 }
 
-fn write_0x_addr(out: &mut String, addr: &[u8; 20]) {
+pub(super) fn write_0x_addr(out: &mut String, addr: &[u8; 20]) {
     out.push_str("\"0x");
     for &b in addr {
         let _ = write!(out, "{b:02x}");
@@ -54,7 +54,7 @@ fn write_0x_cloid(out: &mut String, cloid: &[u8; 16]) {
     out.push('"');
 }
 
-fn write_opt_0x_addr(out: &mut String, opt: Option<&[u8; 20]>) {
+pub(super) fn write_opt_0x_addr(out: &mut String, opt: Option<&[u8; 20]>) {
     match opt {
         Some(addr) => write_0x_addr(out, addr),
         None => out.push_str("null"),
@@ -355,7 +355,7 @@ pub struct AssetPositionSnapshot {
 
 // 0x2ec8ab0 walks the supplied vector in order. Its oneWay wrapper
 // dispatches to 0x2f06b30, where both price options use 0x2ec4170.
-pub(crate) fn asset_positions_json(rows: &[AssetPositionSnapshot]) -> String {
+fn asset_positions_json_inner(rows: &[AssetPositionSnapshot], skip_flat: bool) -> String {
     use super::wire_amount;
     use node115_replica_response_json::entry::write_quoted_text;
 
@@ -363,8 +363,9 @@ pub(crate) fn asset_positions_json(rows: &[AssetPositionSnapshot]) -> String {
     let mut coin = Vec::new();
     for row in rows {
         let v = row.values;
-        // 0x2c7fd9d skips a flat position before projecting the size.
-        if v.signed_size == 0.0 {
+        // 0x2c7fd9d skips a flat position before projecting the size, whereas
+        // the reply serializer 0x2ec8ab0 writes every row it is given verbatim.
+        if skip_flat && v.signed_size == 0.0 {
             continue;
         }
         if out.len() > 1 {
@@ -517,7 +518,11 @@ fn write_margin_summary(out: &mut String, m: &MarginSummaryReply) {
     out.push('}');
 }
 
-fn write_clearinghouse_state(out: &mut String, ch: &ClearinghouseStateReply) {
+fn write_clearinghouse_state_inner(
+    out: &mut String,
+    ch: &ClearinghouseStateReply,
+    skip_flat: bool,
+) {
     out.push_str(r#"{"marginSummary":"#);
     write_margin_summary(out, &ch.margin_summary);
     out.push_str(r#","crossMarginSummary":"#);
@@ -527,15 +532,130 @@ fn write_clearinghouse_state(out: &mut String, ch: &ClearinghouseStateReply) {
     out.push_str(r#","withdrawable":"#);
     write_json_str(out, &ch.withdrawable);
     out.push_str(r#","assetPositions":"#);
-    out.push_str(&asset_positions_json(&ch.asset_positions));
+    out.push_str(&asset_positions_json_inner(&ch.asset_positions, skip_flat));
     let _ = write!(out, r#","time":{}}}"#, ch.time);
 }
 
+fn write_clearinghouse_state(out: &mut String, ch: &ClearinghouseStateReply) {
+    write_clearinghouse_state_inner(out, ch, true);
+}
+
 /// `clearinghouseState` reply bytes (arm 8 order: `marginSummary`, `crossMarginSummary`,
-/// `crossMaintenanceMarginUsed`, `withdrawable`, `assetPositions`, `time`).
+/// `crossMaintenanceMarginUsed`, `withdrawable`, `assetPositions`, `time`), applying the
+/// `0x2c7fd9d` flat-position (`szi == 0.0`) producer filter.
 pub fn clearinghouse_state_json(ch: &ClearinghouseStateReply) -> String {
     let mut out = String::new();
     write_clearinghouse_state(&mut out, ch);
+    out
+}
+
+/// Verbatim `#115` arm-8 reply serializer (`0x2f13fb0` -> `0x2ec8ab0` -> `0x2f06b30`):
+/// emits every supplied `assetPositions` entry without dropping `szi == 0.0` rows.
+pub fn clearinghouse_state_wire_json(ch: &ClearinghouseStateReply) -> String {
+    let mut out = String::new();
+    write_clearinghouse_state_inner(&mut out, ch, false);
+    out
+}
+
+/// Wire-order representation of `#115` arm-9 `spotClearinghouseState` (`0x2efe550` ->
+/// `0x2f0eb30`), preserving `L1Map<u64, f64>` iteration order (`0x2ec72d0` -> `0x2eac9e0`)
+/// for both sorted `BTreeMap` and head-first `VecDeque` ring containers.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SpotStateWireReply {
+    pub portfolio_margin_enabled: bool,
+    pub balances: Vec<BalanceReply>,
+    pub evm_escrows: Vec<EvmEscrowReply>,
+    pub portfolio_margin_ratio: Option<String>,
+    pub token_to_portfolio_borrow_ratio: Option<Vec<(u64, String)>>,
+    pub token_to_portfolio_supply_ratio: Option<Vec<(u64, String)>>,
+    pub token_to_available_after_maintenance: Option<Vec<(u64, String)>>,
+}
+
+fn write_u64_str_pairs(out: &mut String, pairs: &[(u64, String)]) {
+    out.push('[');
+    for (i, (token, value)) in pairs.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        let _ = write!(out, "[{token},");
+        write_json_str(out, value);
+        out.push(']');
+    }
+    out.push(']');
+}
+
+/// Serialize `#115` arm-9 `spotClearinghouseState` (`0x2f0eb30`), retaining the caller's
+/// `(u64, String)` order for each optional `L1Map<u64, f64>` (`0x2ec72d0` -> `0x2eac9e0`).
+pub fn spot_clearinghouse_state_wire_json(state: &SpotStateWireReply) -> String {
+    let mut out = String::from("{");
+    if state.portfolio_margin_enabled {
+        out.push_str(r#""portfolioMarginEnabled":true,"#);
+    }
+    out.push_str(r#""balances":["#);
+    for (i, b) in state.balances.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push_str(r#"{"coin":"#);
+        write_json_str(&mut out, &b.coin);
+        if let Some(token) = b.token {
+            let _ = write!(out, r#","token":{token}"#);
+        }
+        for (name, value) in [
+            ("total", Some(b.total.as_str())),
+            ("hold", Some(b.hold.as_str())),
+            ("entryNtl", Some(b.entry_ntl.as_str())),
+            ("spotHold", b.spot_hold.as_deref()),
+            ("ltv", b.ltv.as_deref()),
+            ("borrowed", b.borrowed.as_deref()),
+            ("supplied", b.supplied.as_deref()),
+        ] {
+            if let Some(v) = value {
+                let _ = write!(out, r#","{name}":"#);
+                write_json_str(&mut out, v);
+            }
+        }
+        out.push('}');
+    }
+    out.push(']');
+    if !state.evm_escrows.is_empty() {
+        out.push_str(r#","evmEscrows":["#);
+        for (i, e) in state.evm_escrows.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            out.push_str(r#"{"coin":"#);
+            write_json_str(&mut out, &e.coin);
+            let _ = write!(out, r#","token":{},"total":"#, e.token);
+            write_json_str(&mut out, &e.total);
+            out.push('}');
+        }
+        out.push(']');
+    }
+    if let Some(ratio) = &state.portfolio_margin_ratio {
+        out.push_str(r#","portfolioMarginRatio":"#);
+        write_json_str(&mut out, ratio);
+    }
+    for (name, pairs) in [
+        (
+            "tokenToPortfolioBorrowRatio",
+            state.token_to_portfolio_borrow_ratio.as_deref(),
+        ),
+        (
+            "tokenToPortfolioSupplyRatio",
+            state.token_to_portfolio_supply_ratio.as_deref(),
+        ),
+        (
+            "tokenToAvailableAfterMaintenance",
+            state.token_to_available_after_maintenance.as_deref(),
+        ),
+    ] {
+        if let Some(pairs) = pairs {
+            let _ = write!(out, r#","{name}":"#);
+            write_u64_str_pairs(&mut out, pairs);
+        }
+    }
+    out.push('}');
     out
 }
 
@@ -1330,8 +1450,9 @@ pub fn perp_dex_limits_json(opt: Option<&PerpDexLimitsSnapshot>) -> String {
 
 /// The voted action, as written by `0x2ee2f60` (one-letter keys at `0x6423e1`).
 /// Variant names follow `node115-alt-trading-action-deserialize`'s
-/// `ValidatorL1VoteAction`; the outcome-deploy variant `O` is not modelled, as
-/// its payload has not been established for this reply.
+/// `ValidatorL1VoteAction`. The outcome-deploy variant `O` (entry 5, writer
+/// `0x2f10d70`) is modelled for all 13 operation kinds, each run on #115 bytes in
+/// RE-015-i3921-validator-l1-vote-outcome-115.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ValidatorL1VoteAction {
     /// `{"D":"<text>"}`: a String at +0x08.
@@ -1353,6 +1474,358 @@ pub enum ValidatorL1VoteAction {
         treasury_evm_address: [u8; 20],
         evm_rebalance_contract: [u8; 20],
     },
+    /// `{"O":{"<operation>":..}}`: an outcome deploy operation, written by `0x2f10d70`.
+    OutcomeDeploy(OutcomeDeployVote),
+}
+
+/// `OutcomeArgs` (0x68 B, writer `0x2f12880`): `quoteToken` u64 +0x60,
+/// `nameAndDescription` Strings +0x00/+0x18, `sideNames` Strings +0x30/+0x48.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OutcomeArgsVote {
+    pub quote_token: u64,
+    pub name_and_description: (String, String),
+    pub side_names: (String, String),
+}
+
+/// `OutcomeSettlement` (0x98 B, writer `0x2f10ab0`): `outcome` u64 +0x90,
+/// `settleFraction` String +0x00 (written as stored text), `details` +0x18,
+/// `nameAndDescription` +0x30/+0x48, `sideNames` +0x60/+0x78.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OutcomeSettlementVote {
+    pub outcome: u64,
+    pub settle_fraction: String,
+    pub details: String,
+    pub name_and_description: (String, String),
+    pub side_names: (String, String),
+}
+
+/// One 0x16-byte sub-deployer input: `allowed` +0, variant +1, user +2; written
+/// as `{"variant","user","allowed"}`. The variant byte takes the same five names, in
+/// the same order, as `OutcomeSubDeployerVariant` above.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SubDeployerVote {
+    pub variant: OutcomeSubDeployerVariant,
+    pub user: [u8; 20],
+    pub allowed: bool,
+}
+
+/// `Template` (0x98 B, writer `0x2f10c20`): id String +0x00, `nameAndDescription`
+/// +0x18/+0x30, `keywordToHint` map +0x48, role +0x68 (writer `0x2f122b0`).
+/// Unlike an `outcomeTemplates` row, the two texts are one pair after the role.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TemplateVote {
+    pub id: String,
+    pub role: OutcomeTemplateRole,
+    pub name_and_description: (String, String),
+    /// Pairs in the source map's iteration order (ring or tree).
+    pub keyword_to_hint: Vec<(String, OutcomeTemplateHint)>,
+}
+
+/// `TemplateInstance` (0x38 B, writer `0x2f129d0`): id String +0x00,
+/// `keywordToValue` map +0x18, kept in its iteration order.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TemplateInstanceVote {
+    pub id: String,
+    pub keyword_to_value: Vec<(String, String)>,
+}
+
+/// Instance with a fee (0x50 B, writer `0x2f12730`): id String +0x00,
+/// `deployerFeeScale` String +0x18 (written last, as stored text),
+/// `keywordToValue` map +0x30.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PricedTemplateInstanceVote {
+    pub id: String,
+    pub keyword_to_value: Vec<(String, String)>,
+    pub deployer_fee_scale: String,
+}
+
+/// The operation inside `O`: its first word is `i64::MIN ^ kind` (table
+/// `0x643d60`); kind 8 holds a template's String capacity there instead.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OutcomeDeployVote {
+    /// Kind 0, args at +8.
+    RegisterTokensAndStandaloneOutcome(OutcomeArgsVote),
+    /// Kind 1: Strings +8/+0x20 and +0x38/+0x50, outcomes Vec +0x68 (0x30-byte
+    /// rows), quoteToken +0x80.
+    RegisterTokensAndQuestion {
+        quote_token: u64,
+        question_name_and_description: (String, String),
+        fallback_name_and_description: (String, String),
+        named_outcomes: Vec<(String, String)>,
+    },
+    /// Kind 2, settlement at +8.
+    SettleOutcome(OutcomeSettlementVote),
+    /// Kind 3: Strings +8/+0x20, question +0x38, settlements B-tree set +0x40.
+    /// The set is written in its iteration order, which is the order kept here;
+    /// the node's settlement compare (`0x38ff720`) is not interpreted.
+    SettleQuestion2 {
+        question: u64,
+        outcome_settlements: Vec<OutcomeSettlementVote>,
+        name_and_description: (String, String),
+    },
+    /// Kind 4: description String +8, outcome +0x20.
+    ChangeOutcomeDescription { outcome: u64, description: String },
+    /// Kind 5: args at +8, question +0x70.
+    RegisterAndAssociateNamedOutcome {
+        question: u64,
+        args: OutcomeArgsVote,
+    },
+    /// Kind 6: description String +8, question +0x20.
+    ChangeQuestionDescription { question: u64, description: String },
+    /// Kind 7, template at +8.
+    RegisterTemplate(TemplateVote),
+    /// Kind 8: question template +0x00, Vec of 0x98-byte templates +0x98.
+    RegisterTemplateGroup {
+        question_template: TemplateVote,
+        named_outcome_templates: Vec<TemplateVote>,
+    },
+    /// Kind 9, instance at +8.
+    RegisterStandaloneOutcomeFromTemplate(PricedTemplateInstanceVote),
+    /// Kind 10: instance +8, Vec of 0x38-byte instances +0x58.
+    RegisterQuestionFromTemplate {
+        question_template_instance: PricedTemplateInstanceVote,
+        named_outcome_template_instances: Vec<TemplateInstanceVote>,
+    },
+    /// Kind 11: instance +8, question +0x40.
+    RegisterAndAssociateNamedOutcomeFromTemplate {
+        question: u64,
+        named_outcome_template_instance: TemplateInstanceVote,
+    },
+    /// Kind 12: Vec of inputs at +8.
+    SetSubDeployers(Vec<SubDeployerVote>),
+}
+
+fn write_str_pair(out: &mut String, pair: &(String, String)) {
+    out.push('[');
+    write_json_str(out, &pair.0);
+    out.push(',');
+    write_json_str(out, &pair.1);
+    out.push(']');
+}
+
+fn write_items<T>(out: &mut String, items: &[T], mut item: impl FnMut(&mut String, &T)) {
+    out.push('[');
+    for (i, row) in items.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        item(out, row);
+    }
+    out.push(']');
+}
+
+impl TemplateVote {
+    fn write_json(&self, out: &mut String) {
+        out.push_str(r#"{"id":"#);
+        write_json_str(out, &self.id);
+        out.push_str(r#","role":"#);
+        self.role.write_json(out);
+        out.push_str(r#","nameAndDescription":"#);
+        write_str_pair(out, &self.name_and_description);
+        out.push_str(r#","keywordToHint":"#);
+        write_items(out, &self.keyword_to_hint, |out, (keyword, hint)| {
+            out.push('[');
+            write_json_str(out, keyword);
+            let _ = write!(out, r#","{}"]"#, hint.as_str());
+        });
+        out.push('}');
+    }
+}
+
+fn write_instance(out: &mut String, id: &str, values: &[(String, String)], scale: Option<&str>) {
+    out.push_str(r#"{"id":"#);
+    write_json_str(out, id);
+    out.push_str(r#","keywordToValue":"#);
+    write_items(out, values, write_str_pair);
+    if let Some(scale) = scale {
+        out.push_str(r#","deployerFeeScale":"#);
+        write_json_str(out, scale);
+    }
+    out.push('}');
+}
+
+impl TemplateInstanceVote {
+    fn write_json(&self, out: &mut String) {
+        write_instance(out, &self.id, &self.keyword_to_value, None);
+    }
+}
+
+impl PricedTemplateInstanceVote {
+    fn write_json(&self, out: &mut String) {
+        write_instance(out, &self.id, &self.keyword_to_value, Some(&self.deployer_fee_scale));
+    }
+}
+
+impl OutcomeArgsVote {
+    fn write_json(&self, out: &mut String) {
+        let _ = write!(
+            out,
+            r#"{{"quoteToken":{},"nameAndDescription":"#,
+            self.quote_token
+        );
+        write_str_pair(out, &self.name_and_description);
+        out.push_str(r#","sideNames":"#);
+        write_str_pair(out, &self.side_names);
+        out.push('}');
+    }
+}
+
+impl OutcomeSettlementVote {
+    fn write_json(&self, out: &mut String) {
+        let _ = write!(out, r#"{{"outcome":{},"settleFraction":"#, self.outcome);
+        write_json_str(out, &self.settle_fraction);
+        out.push_str(r#","details":"#);
+        write_json_str(out, &self.details);
+        out.push_str(r#","nameAndDescription":"#);
+        write_str_pair(out, &self.name_and_description);
+        out.push_str(r#","sideNames":"#);
+        write_str_pair(out, &self.side_names);
+        out.push('}');
+    }
+}
+
+impl OutcomeDeployVote {
+    fn write_json(&self, out: &mut String) {
+        let number_and_text = |out: &mut String, tag: &str, key: &str, n: u64, text: &str| {
+            let _ = write!(out, r#"{{"{tag}":{{"{key}":{n},"description":"#);
+            write_json_str(out, text);
+            out.push_str("}}");
+        };
+        match self {
+            Self::RegisterTokensAndStandaloneOutcome(args) => {
+                out.push_str(r#"{"registerTokensAndStandaloneOutcome":"#);
+                args.write_json(out);
+                out.push('}');
+            }
+            Self::RegisterTokensAndQuestion {
+                quote_token,
+                question_name_and_description,
+                fallback_name_and_description,
+                named_outcomes,
+            } => {
+                let _ = write!(
+                    out,
+                    r#"{{"registerTokensAndQuestion":{{"quoteToken":{quote_token},"questionNameAndDescription":"#
+                );
+                write_str_pair(out, question_name_and_description);
+                out.push_str(r#","fallbackNameAndDescription":"#);
+                write_str_pair(out, fallback_name_and_description);
+                out.push_str(r#","namedOutcomes":["#);
+                for (i, pair) in named_outcomes.iter().enumerate() {
+                    if i != 0 {
+                        out.push(',');
+                    }
+                    write_str_pair(out, pair);
+                }
+                out.push_str("]}}");
+            }
+            Self::SettleOutcome(s) => {
+                out.push_str(r#"{"settleOutcome":"#);
+                s.write_json(out);
+                out.push('}');
+            }
+            Self::SettleQuestion2 {
+                question,
+                outcome_settlements,
+                name_and_description,
+            } => {
+                let _ = write!(
+                    out,
+                    r#"{{"settleQuestion2":{{"question":{question},"outcomeSettlements":["#
+                );
+                for (i, s) in outcome_settlements.iter().enumerate() {
+                    if i != 0 {
+                        out.push(',');
+                    }
+                    s.write_json(out);
+                }
+                out.push_str(r#"],"nameAndDescription":"#);
+                write_str_pair(out, name_and_description);
+                out.push_str("}}");
+            }
+            Self::ChangeOutcomeDescription {
+                outcome,
+                description,
+            } => number_and_text(
+                out,
+                "changeOutcomeDescription",
+                "outcome",
+                *outcome,
+                description,
+            ),
+            Self::RegisterAndAssociateNamedOutcome { question, args } => {
+                let _ = write!(
+                    out,
+                    r#"{{"registerAndAssociateNamedOutcome":{{"question":{question},"args":"#
+                );
+                args.write_json(out);
+                out.push_str("}}");
+            }
+            Self::ChangeQuestionDescription {
+                question,
+                description,
+            } => number_and_text(
+                out,
+                "changeQuestionDescription",
+                "question",
+                *question,
+                description,
+            ),
+            Self::RegisterTemplate(template) => {
+                out.push_str(r#"{"registerTemplate":"#);
+                template.write_json(out);
+                out.push('}');
+            }
+            Self::RegisterTemplateGroup {
+                question_template,
+                named_outcome_templates,
+            } => {
+                out.push_str(r#"{"registerTemplateGroup":{"questionTemplate":"#);
+                question_template.write_json(out);
+                out.push_str(r#","namedOutcomeTemplates":"#);
+                write_items(out, named_outcome_templates, |out, t| t.write_json(out));
+                out.push_str("}}");
+            }
+            Self::RegisterStandaloneOutcomeFromTemplate(instance) => {
+                out.push_str(r#"{"registerStandaloneOutcomeFromTemplate":"#);
+                instance.write_json(out);
+                out.push('}');
+            }
+            Self::RegisterQuestionFromTemplate {
+                question_template_instance,
+                named_outcome_template_instances,
+            } => {
+                out.push_str(r#"{"registerQuestionFromTemplate":{"questionTemplateInstance":"#);
+                question_template_instance.write_json(out);
+                out.push_str(r#","namedOutcomeTemplateInstances":"#);
+                write_items(out, named_outcome_template_instances, |out, t| t.write_json(out));
+                out.push_str("}}");
+            }
+            Self::RegisterAndAssociateNamedOutcomeFromTemplate {
+                question,
+                named_outcome_template_instance,
+            } => {
+                let _ = write!(
+                    out,
+                    r#"{{"registerAndAssociateNamedOutcomeFromTemplate":{{"question":{question},"namedOutcomeTemplateInstance":"#
+                );
+                named_outcome_template_instance.write_json(out);
+                out.push_str("}}");
+            }
+            Self::SetSubDeployers(rows) => {
+                out.push_str(r#"{"setSubDeployers":["#);
+                for (i, r) in rows.iter().enumerate() {
+                    if i != 0 {
+                        out.push(',');
+                    }
+                    let _ = write!(out, r#"{{"variant":"{}","user":"#, r.variant.as_wire_str());
+                    write_0x_addr(out, &r.user);
+                    let _ = write!(out, r#","allowed":{}}}"#, r.allowed);
+                }
+                out.push_str("]}");
+            }
+        }
+    }
 }
 
 impl ValidatorL1VoteAction {
@@ -1398,6 +1871,11 @@ impl ValidatorL1VoteAction {
                 out.push_str(r#","evmRebalanceContract":"#);
                 write_0x_addr(out, evm_rebalance_contract);
                 out.push_str("}}");
+            }
+            Self::OutcomeDeploy(op) => {
+                out.push_str(r#"{"O":"#);
+                op.write_json(out);
+                out.push('}');
             }
         }
     }
@@ -1582,11 +2060,27 @@ impl BorrowLendTokenState {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct BorrowLendUserStateSnapshot {
     pub token_to_state: Vec<(u64, BorrowLendTokenState)>,
     pub health: Option<BorrowLendHealth>,
     pub health_factor: Option<f64>,
+}
+
+impl Default for BorrowLendUserStateSnapshot {
+    /// The reply for a user without a borrow-lend position: no token
+    /// rows, `healthy`, and no health factor (#115 `0x2a3c600` /
+    /// `0x2a47db0`, as `hl-node`'s refused-writer reply already
+    /// constructs it). The handler serves this default for a user
+    /// absent from its snapshot map, so a derived default answered
+    /// that user with `"health":null` instead.
+    fn default() -> Self {
+        Self {
+            token_to_state: Vec::new(),
+            health: Some(BorrowLendHealth::Healthy),
+            health_factor: None,
+        }
+    }
 }
 
 impl BorrowLendUserStateSnapshot {
@@ -2101,6 +2595,44 @@ pub struct Aqav2InterestEntry {
     pub effective_rate: String,
     pub interest: String,
     pub active: bool,
+}
+
+/// One stored interest day before the #115 projection at 0x2343d20.
+/// Supply and interest are integer counts in the selected token's wei.
+/// The effective rate is already a binary64 value.
+#[derive(Clone, Copy, Debug)]
+pub struct Aqav2InterestDay {
+    pub date: node115_date_time_display::Date,
+    pub usdc_supply_wei: u64,
+    pub effective_rate: f64,
+    pub interest_wei: u64,
+    pub active: bool,
+}
+
+/// Project a present day history into the rows consumed by
+/// [aqav2_interest_history_json]. The collector at 0x2cfd240 sorts by
+/// date and keeps the last value of each day. A missing map remains None
+/// at the caller. An empty map produces an empty vector.
+pub fn aqav2_interest_rows(wei_decimals: u8, days: &[Aqav2InterestDay]) -> Vec<Aqav2InterestEntry> {
+    // The table at 0x7cab68 rounds after each multiplication. The first
+    // entry that differs from parsing a decimal power is 10^25.
+    let unit = (0..wei_decimals).fold(1.0, |value, _| value * 10.0);
+    let mut ordered = std::collections::BTreeMap::new();
+    for day in days {
+        ordered.insert(day.date.year_ordinal(), day);
+    }
+    ordered
+        .into_values()
+        .map(|day| Aqav2InterestEntry {
+            date: node115_date_time_display::render_date(day.date)
+                .as_str()
+                .to_owned(),
+            usdc_supply: super::wire_amount(day.usdc_supply_wei as f64 / unit),
+            effective_rate: super::wire_amount(day.effective_rate),
+            interest: super::wire_amount(day.interest_wei as f64 / unit),
+            active: day.active,
+        })
+        .collect()
 }
 
 pub fn aqav2_interest_history_json(rows: Option<&[Aqav2InterestEntry]>) -> String {
@@ -2619,4 +3151,17 @@ pub fn extra_agents_json(rows: &[ExtraAgentEntry]) -> String {
     }
     out.push(']');
     out
+}
+
+#[cfg(test)]
+mod borrow_lend_user_state_default_tests {
+    use super::*;
+
+    #[test]
+    fn default_is_the_healthy_no_position_reply() {
+        assert_eq!(
+            BorrowLendUserStateSnapshot::default().to_json(),
+            r#"{"tokenToState":[],"health":"healthy","healthFactor":null}"#
+        );
+    }
 }

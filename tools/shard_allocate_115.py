@@ -43,14 +43,15 @@ the function returns.
 
 Shard refill (remaining short): the global lock is acquired, then
 - snapshot remaining (this + 0x958) at least the size AND the
-  member field pair (this + 0x888, this + 0x8a8) equal: the direct
-  path — AllocateAligned(member, rounded, 0, logger), then the
-  callee 0x5f07200(this) (by contract), the global lock cleared,
+  member field pair (this + 0x888, this + 0x8a8) equal AND the
+  second member field pair (this + 0x8d8, this + 0x8f8) equal: the
+  direct path — AllocateAligned(member, rounded, 0, logger), then
+  the callee 0x5f07200(this) (by contract), the global lock cleared,
   the shard lock cleared, and the AllocateAligned result returned
   with the shard cursor/remaining untouched;
 - otherwise the grow path — grow size g from field + 0x40 (F) and
   snapshot remaining (S): g = F when S < F >> 1, g = S when
-  F >> 1 <= S < 2 * F, g = 2 * F otherwise; a fresh block is taken
+  F >> 1 <= S < 2 * F, g = F otherwise (cmovb at 0x5f11a46 keeps F); a fresh block is taken
   with AllocateAligned(member, g, 0, 0) and stored as the shard
   cursor; the three snapshot fields are refreshed from the member
   fields; the global lock is cleared; the bump then runs from the
@@ -120,7 +121,7 @@ def grow_size(field40, snapshot_remaining):
         return field40
     if snapshot_remaining < ((2 * field40) & MASK64):
         return snapshot_remaining
-    return (2 * field40) & MASK64
+    return field40
 
 
 def bump_allocate(cursor, remaining, size):
@@ -186,7 +187,8 @@ class ShardAllocator:
 
     arena_allocate(member_offset, size, quantum, logger) models
     0x605d7b0; refresh_shard(obj) models 0x605e170; post_direct(obj)
-    models 0x5f07200. Snapshot/member fields are plain integers.
+    models 0x5f07200 and defaults to its body, the snapshot refresh
+    (0x5f07204..0x5f07227). Snapshot/member fields are plain integers.
     """
 
     def __init__(self, field40=0, shards=None, arena_allocate=None,
@@ -201,7 +203,7 @@ class ShardAllocator:
         self.refresh_shard = refresh_shard if refresh_shard \
             is not None else (lambda obj: 0)
         self.post_direct = post_direct if post_direct \
-            is not None else (lambda obj: None)
+            is not None else ShardAllocator._refresh_snapshots
         # Member-arena fields (this + 0x930 / + 0x940 / + 0x918).
         self.member_remaining = 0
         self.member_940 = 0
@@ -210,21 +212,37 @@ class ShardAllocator:
         self.snap_remaining = 0
         self.snap_940 = 0
         self.snap_counter = 0
-        # Member gate pair (this + 0x888, this + 0x8a8).
+        # Member gate pairs (this + 0x888/+0x8a8 and +0x8d8/+0x8f8).
         self.gate_a = 0
         self.gate_b = 0
+        self.gate_c = 0
+        self.gate_d = 0
         self.global_locked = False
         self.calls = []
 
+    def _snapshot_values(self):
+        # The snapshot copies are qword-to-qword (this +0x958 <-
+        # +0x930, +0x960 <- +0x940, +0x968 <- +0x918): a bool,
+        # float, string or int-subclass member spelling is not
+        # the stored word, and a wide value reads at qword width.
+        # Read all three before any assignment, so a bad spelling
+        # leaves every snapshot field as it was.
+        return (_exact(self.member_remaining, "member remaining"),
+                _exact(self.member_940, "member field +0x940"),
+                _exact(self.member_counter, "member counter"))
+
     def _refresh_snapshots(self):
-        self.snap_remaining = self.member_remaining
-        self.snap_940 = self.member_940
-        self.snap_counter = self.member_counter
+        (self.snap_remaining, self.snap_940,
+         self.snap_counter) = self._snapshot_values()
 
     def allocate_global(self, rounded, quantum, logger):
         """Global-lock path: allocate, snapshot, unlock, return."""
         rounded = _exact(rounded, "rounded size")
         quantum = _exact(quantum, "quantum")
+        # Refuse a bad member spelling before the lock/allocation,
+        # not after it; the refresh below re-reads in case the
+        # callee itself rewrote a member field.
+        self._snapshot_values()
         self.global_locked = True
         try:
             # Same callee, same qword result as the shard refill:
@@ -233,11 +251,17 @@ class ShardAllocator:
                 _callee(self.arena_allocate, "arena_allocate")(
                     0x60, rounded, quantum, logger),
                 "allocated block")
-        except Exception:
+            self.calls.append(("arena", 0x60, rounded, quantum, logger))
+            self._refresh_snapshots()
+        except Terminate:
+            raise
+        except BaseException:
+            # The global-lock cleanup pad runs on every unwind,
+            # not only Exception subclasses: a KeyboardInterrupt
+            # or SystemExit from the arena callee left the global
+            # lock held for good. Terminate still bypasses it.
             self.global_locked = False
             raise
-        self.calls.append(("arena", 0x60, rounded, quantum, logger))
-        self._refresh_snapshots()
         self.global_locked = False
         return result
 
@@ -261,7 +285,12 @@ class ShardAllocator:
             raise ValueError("shard lock must be held on entry")
         try:
             return self._allocate_shard_locked(shard, size, logger)
-        except Exception:
+        except Terminate:
+            # 0x5f11b70 has no call-site entry: no cleanup runs,
+            # so both locks stay exactly as the terminate left
+            # them (pinned by the post-direct test below).
+            raise
+        except BaseException:
             shard.locked = False
             raise
 
@@ -270,16 +299,30 @@ class ShardAllocator:
         bumped = shard.bump(size)
         if bumped is not None:
             return bumped
-        # Snapshot/gate fields are qwords, read only on the refill
-        # arm: read into locals before the lock, write back only
-        # on success, so a raising allocator leaves them as spelled.
+        # Snapshot/gate fields are qwords, read in binary order on
+        # the refill arm (0x5f11a10..0x5f11a2a, 0x5f11b41..0x5f11b4f):
+        # snap_remaining < size jumps straight to grow without
+        # reading either gate pair; gate_a != gate_b falls through
+        # to grow without reading gate_c/gate_d.
         snap_remaining = _exact(self.snap_remaining,
                                 "snapshot remaining")
-        gate_a = _exact(self.gate_a, "gate field +0x888")
-        gate_b = _exact(self.gate_b, "gate field +0x8a8")
+        direct = False
+        if snap_remaining >= size:
+            gate_a = _exact(self.gate_a, "gate field +0x888")
+            gate_b = _exact(self.gate_b, "gate field +0x8a8")
+            if gate_a == gate_b:
+                gate_c = _exact(self.gate_c, "gate field +0x8d8")
+                gate_d = _exact(self.gate_d, "gate field +0x8f8")
+                direct = gate_c == gate_d
+        if not direct:
+            # Grow arm computes grow_size(field40, snap_remaining)
+            # and refreshes snapshots: refuse bad spellings before
+            # taking the global lock or calling the allocator.
+            grow = grow_size(self.field40, snap_remaining)
+            self._snapshot_values()
         self.global_locked = True
         try:
-            if snap_remaining >= size and gate_a == gate_b:
+            if direct:
                 # Refuse a non-callable post-direct callee before
                 # the allocation is recorded, not after it.
                 _callee(self.post_direct, "post_direct")
@@ -288,31 +331,38 @@ class ShardAllocator:
                         0x60, size, 0, logger),
                     "allocated block")
                 self.calls.append(("arena", 0x60, size, 0, logger))
-                self.snap_remaining = snap_remaining
-                self.gate_a = gate_a
-                self.gate_b = gate_b
+                # The window never stores the gate fields; the arena
+                # callee does (+0x8a8 at 0x605d40f), so its values stay.
+                # Nor does this arm store +0x958 (0x5f11b55..0x5f11b81):
+                # only the post-direct callee writes it.
                 try:
                     self.post_direct(self)
-                except Exception as error:
+                except BaseException as error:
+                    # No call-site entry at 0x5f11b70: an exception
+                    # leaving this callee terminates instead of
+                    # unwinding, BaseException included, so the
+                    # cleanup pads below never run for it.
                     raise Terminate("0x5f11b70") from error
                 self.calls.append(("post_direct",))
                 self.global_locked = False
                 shard.locked = False
                 return result
-            grow = grow_size(self.field40, snap_remaining)
             block = _exact(
                 _callee(self.arena_allocate, "arena_allocate")(
                     0x60, grow, 0, 0),
                 "allocated block")
-        except Exception:
+            self.calls.append(("arena", 0x60, grow, 0, 0))
+            # Re-read before mutating the shard: a callee that
+            # rewrote a member field to a bad spelling refuses
+            # with the shard and snapshots untouched.
+            self._refresh_snapshots()
+        except Terminate:
+            raise
+        except BaseException:
             self.global_locked = False
             raise
-        self.gate_a = gate_a
-        self.gate_b = gate_b
-        self.calls.append(("arena", 0x60, grow, 0, 0))
         shard.cursor = block
         shard.remaining = grow
-        self._refresh_snapshots()
         self.global_locked = False
         # Bump from the fresh block, literally (wrap if grow < size).
         result = shard.cursor

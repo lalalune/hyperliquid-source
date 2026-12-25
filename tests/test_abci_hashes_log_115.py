@@ -104,6 +104,37 @@ class ExactTypeControls(unittest.TestCase):
             packet.render(ResultDict(a=1))
 
 
+
+class ExactTypeControls_pr12607(unittest.TestCase):
+    def test_bind_and_render_require_exact_types(self):
+        from unittest import mock
+        class ResultDict(dict):
+            pass
+        class FdesList(list):
+            pass
+        refs = {va: target for va, prefix, length, target in packet.REFERENCES}
+        calls = {packet.LINE: [0x548d9e9, 0x548dbf9],
+                 packet.SERIALISE: [0x4e3a8dc], packet.RECORD: [0x50e600e],
+                 packet.TREE_FIELD: [0x537d67b]}
+        frames = {0x548d9e9: packet.STEP_B, 0x548dbf9: packet.STEP_A}
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'rip_target', lambda data, va, prefix, length: refs[va]), \
+                mock.patch.object(packet, 'relative_relocations', lambda data: dict(packet.RELOCATIONS)), \
+                mock.patch.object(packet, 'read_va', lambda data, va, n: packet.STRINGS[va]), \
+                mock.patch.object(packet, 'direct_calls', lambda data, target: calls[target]), \
+                mock.patch.object(packet, 'frame', lambda fdes, va: frames[va]):
+            result = packet.bind(b'xx', [])
+            self.assertEqual(result['calls'], {'0x548d9e9': hex(packet.STEP_B),
+                                               '0x548dbf9': hex(packet.STEP_A)})
+            with self.assertRaises(ValueError):
+                packet.bind(bytearray(b'xx'), [])
+            with self.assertRaises(ValueError):
+                packet.bind(b'xx', FdesList())
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
+
 from unittest import mock
 
 
@@ -158,6 +189,40 @@ class TruncatedInputRegressionTests(unittest.TestCase):
         for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
             with self.assertRaises(ValueError):
                 packet.render(bad)
+
+
+class AbciHashesLogRenderCycleTest(unittest.TestCase):
+    def test_cyclic_evidence_refuses_shared_renders(self):
+        # The recursive render check had no cycle guard: a cyclic
+        # exact dict/list recursed until RecursionError instead of
+        # refusing with ValueError. A shared acyclic sub-record
+        # still renders in each place it appears.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+
+class AbciHashesLogSurrogateRenderTest(unittest.TestCase):
+    def test_render_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 
 if __name__ == '__main__':
     unittest.main()

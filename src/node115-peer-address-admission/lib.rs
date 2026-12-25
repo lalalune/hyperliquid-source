@@ -23,7 +23,11 @@ pub fn admit(entries: &BTreeMap<PeerId, Ipv4>, identity: &PeerId, observed: Ipv4
     if observed == [127, 0, 0, 1] {
         return Admission::Loopback;
     }
-    match entries.get(identity) {
+    classify(entries.get(identity), observed)
+}
+
+fn classify(expected: Option<&Ipv4>, observed: Ipv4) -> Admission {
+    match expected {
         None => Admission::Missing,
         Some(expected) if *expected == observed => Admission::Matched,
         Some(_) => Admission::Mismatched,
@@ -34,4 +38,38 @@ pub fn admit(entries: &BTreeMap<PeerId, Ipv4>, identity: &PeerId, observed: Ipv4
 /// little-endian IPv4 DWORD. Payload bits for an absent result are inactive.
 pub fn packed_present(ip: Ipv4) -> u64 {
     (u64::from(u32::from_le_bytes(ip)) << 8) | 1
+}
+
+/// A 24-byte slot of the ring representation, ordered by identity alone.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PeerAddress {
+    pub identity: PeerId,
+    pub address: Ipv4,
+}
+
+/// Logical index on hit or insertion index on miss in a sorted owner ring.
+/// The split may fall immediately before the requested identity.
+pub fn ring_search(
+    entries: &alloc::collections::VecDeque<PeerAddress>,
+    identity: &PeerId,
+) -> Result<usize, usize> {
+    entries.binary_search_by(|entry| entry.identity.cmp(identity))
+}
+
+/// Apply the listener gate directly to the owner's sorted, unique ring.
+/// Only a successful search supplies a logical index for the address load.
+pub fn admit_ring(
+    entries: &alloc::collections::VecDeque<PeerAddress>,
+    identity: &PeerId,
+    observed: Ipv4,
+) -> Admission {
+    if observed == [127, 0, 0, 1] {
+        return Admission::Loopback;
+    }
+    let expected = ring_search(entries, identity)
+        .ok()
+        .and_then(|index| entries.get(index))
+        .map(|entry| &entry.address);
+    classify(expected, observed)
 }

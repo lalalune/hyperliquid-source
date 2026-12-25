@@ -1,0 +1,199 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "from_iter_in_place::<Map<IntoIter<ReceiptWire>, Receipt::from>> -> Vec<Receipt>",
+   "section": ".text._ZN5alloc3vec16in_place_collect18from_iter_in_place",
+   "start": 64343696,
+   "end": 64344369,
+   "bytes": 673,
+   "source_offset": 0,
+   "source_body_sha256": "c79fea03c3b8253faa74c5e21d9f391beedba865e39f346c6e222fa4c3c2a158",
+   "target_body_sha256": "f8d0aaf236f8bab12a9d5b57bae66f747e6fa8c097d1aa85940a5bd78e04f5be",
+   "raw_equal_bytes": 633,
+   "masked_bytes": 40,
+   "unmasked_equal": true,
+   "relocations_bound": 10,
+   "relocations": [
+    {
+     "offset": 209,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 455,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h276562719c01c2f4E",
+     "destination": "0x3d57780",
+     "bound": true,
+     "resolution": "registered window node115-state-drop-3d57780"
+    },
+    {
+     "offset": 585,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 618,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr62drop_in_place$LT$receipt_in_place_collect..rtypes..Receipt$GT$17hc2e5815b9d9decc5E.llvm.12379588395551172200",
+     "destination": "0x3d57ed0",
+     "bound": true,
+     "resolution": "registered window node115-alt-decode13-3d57ed0"
+    },
+    {
+     "offset": 633,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr169drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDstDataSrcBufDrop$LT$receipt_in_place_collect..rtypes..ReceiptWire$C$receipt_in_place_collect..rtypes..Receipt$GT$$GT$17hc6140657cea01801E.llvm.12379588395551172200",
+     "destination": "0x3d55320",
+     "bound": true,
+     "resolution": "record drop_in_place::<InPlaceDstDataSrcBufDrop<ReceiptWire, Receipt>> of this packet"
+    },
+    {
+     "offset": 643,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h276562719c01c2f4E",
+     "destination": "0x3d57780",
+     "bound": true,
+     "resolution": "registered window node115-state-drop-3d57780"
+    },
+    {
+     "offset": 651,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    },
+    {
+     "offset": 657,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    },
+    {
+     "offset": 663,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    },
+    {
+     "offset": 669,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    }
+   ]
+  },
+  {
+   "name": "drop_in_place::<InPlaceDstDataSrcBufDrop<ReceiptWire, Receipt>>",
+   "section": ".text._ZN4core3ptr169drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDstDataSrcBufDrop$LT$receipt_in_place_collect..rtypes..ReceiptWire$C$receipt_in_place_collect..rtypes..Receipt$GT$$GT$",
+   "start": 64312096,
+   "end": 64312608,
+   "bytes": 512,
+   "source_offset": 673,
+   "source_body_sha256": "e3ca86b1bd28c1ad28f2c6156a137efd28eb82e1244187506aeebf62ba19c225",
+   "target_body_sha256": "72409e63a7208299ab47b029670cfd55f5e84344800f88b5f317751395b630ea",
+   "raw_equal_bytes": 482,
+   "masked_bytes": 32,
+   "unmasked_equal": true,
+   "relocations_bound": 8,
+   "relocations": [
+    {
+     "offset": 61,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 303,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 419,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 458,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr62drop_in_place$LT$receipt_in_place_collect..rtypes..Receipt$GT$17hc2e5815b9d9decc5E.llvm.12379588395551172200",
+     "destination": "0x3d57ed0",
+     "bound": true,
+     "resolution": "registered window node115-alt-decode13-3d57ed0"
+    },
+    {
+     "offset": 488,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 496,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    },
+    {
+     "offset": 502,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    },
+    {
+     "offset": 508,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    }
+   ]
+  }
+ ]
+}

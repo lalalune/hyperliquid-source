@@ -1,0 +1,81 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 27/27 verified (x86_115 + GNU readelf -wf)
+triplet_diffs: B_vs_A=(163 branch, 6 jtable, 2 loc, 3 callee, 54 same_rip, 0 disp) B_vs_C=(163 branch, 42 disp_+0xb70, 6 jtable, 1 callee, 56 same_rip)
+direct_callers: A=0x24e626e(0x24e61b0) B=0x5b35b43(0x5b359e0) C=0x5b3cf53(0x5b3cdf0)
+relative_slots: 13/13 verified; locations: 5/5 verified; rodata: 7/7 verified; jtables: 3/3 identical
+vectors: 44 (executed on all 3 triplets = 132 runs), total_steps=333789, sha256=52d68332af6a3b1a2a1dc069b167e47b0853af726abeed1e08cfddb9ba9ddc72
+out_poison_independence: 132/132 runs identical across 0xA5/0x00/0xCC
+triplet_coverage: A 0x2beafb0 1285/1285 reachable (100.0%), 1285/1339 total insns (6680 B; 14 pad, 31 unwind, 4 oob_panic, 5 dead_artifact)
+triplet_coverage: B 0x54c2af0 1285/1285 reachable (100.0%), 1285/1339 total insns (6680 B; 14 pad, 31 unwind, 4 oob_panic, 5 dead_artifact)
+triplet_coverage: C 0x54c4510 1285/1285 reachable (100.0%), 1285/1339 total insns (6680 B; 14 pad, 31 unwind, 4 oob_panic, 5 dead_artifact)
+helper_coverage: 0x3c18260 current_fee_state_reader 71/71 insns (297 B)
+helper_coverage: 0x4716f00 fee_tracker_user_get 55/59 insns (211 B)
+helper_coverage: 0x3ee6280 probe_fee_user_rawtable 62/77 insns (316 B)
+helper_coverage: 0x3ed25b0 probe_index_gate_rawtable 62/76 insns (290 B)
+helper_coverage: 0x4716880 sub_accounts_get 55/59 insns (205 B)
+helper_coverage: 0x3ee6c20 probe_sub_accounts_rawtable 58/76 insns (300 B)
+helper_coverage: 0x4716cc0 spot_volume_get 55/59 insns (205 B)
+helper_coverage: 0x3ee69c0 probe_spot_volume_rawtable 58/76 insns (300 B)
+helper_coverage: 0x3ee6740 probe_perp_dex_user_rawtable 62/77 insns (316 B)
+helper_coverage: 0x4717440 siphash_address 91/91 insns (363 B)
+helper_coverage: 0x45927a0 siphash_compress 57/141 insns (471 B)
+helper_coverage: 0x3674670 rolling_window_14d 164/233 insns (969 B)
+helper_coverage: 0x4551c20 window_deque_bsearch 79/95 insns (320 B)
+helper_coverage: 0x16290d0 naive_date_checked_sub_days 132/145 insns (556 B)
+helper_coverage: 0x35bdc20 stake_link_btree_search 54/70 insns (243 B)
+helper_coverage: 0x4559130 stake_link_deque_bsearch 70/153 insns (571 B)
+helper_coverage: 0x4556850 free_stake_deque_bsearch 69/147 insns (509 B)
+helper_coverage: 0x4221a90 delegated_stake_lookup 120/147 insns (523 B)
+helper_coverage: 0x4551930 delegated_stake_deque_bsearch 54/137 insns (455 B)
+helper_coverage: 0x434f410 delegated_stake_validator_sum 49/98 insns (363 B)
+helper_coverage: 0x5963180 daily_record_vec_grow_one 24/27 insns (100 B)
+helper_coverage: 0x5963650 raw_vec_grow_amortized 54/74 insns (233 B)
+helper_coverage: 0x2c94f00 collector_error_drop_A 13/235 insns (842 B)
+helper_coverage: 0x5630000 collector_error_drop_BC 13/235 insns (842 B)
+elf_mutants: 28/28 KILLED, fault_kills=0, objdump_verified=28/28
+  elf_mutant B 0x54c2be7 KILLED by gate_single_key_hit_short_circuits (B: index gate len==1 match je -> jne)
+  elf_mutant B 0x54c2ba7 KILLED by gate_hashed_multi_key_hit_short_circuits (B: index gate multi-key hit jne -> je)
+  elf_mutant B 0x54c2dc0 KILLED by window_leap_year_boundary_btree_and_spot_double (B: weigh_spot_volume_double je -> jne)
+  elf_mutant B 0x54c2e4a KILLED by mode2_perp_dex_excludes_1_61_110_stays_at_tier0 (B: mode-2 perp DEX cmpb $2 -> $3)
+  elf_mutant B 0x54c2e60 KILLED by mode2_perp_dex_includes_bit18_108_109_to_reach_tier2 (B: mode-2 perp DEX bitmask drops bit 18)
+  elf_mutant B 0x54c2fee KILLED by mode2_perp_dex_includes_bit18_108_109_to_reach_tier2 (B: mode-2 perp DEX high range -108 -> -107)
+  elf_mutant B 0x54c327f KILLED by gate_single_key_near_miss_selects (B: VIP backward scan jb -> jae)
+  elf_mutant B 0x54c4376 KILLED by vip_nan_base_takes_vip_and_mm_clamp_edges (B: VIP lane 0 cmpunordsd -> cmpltsd)
+  elf_mutant B 0x54c4382 KILLED by vip_and_mm_blends_preserve_lower_lanes_and_nan_rules (B: VIP lane 0 minsd xmm1,xmm0 -> minsd xmm1,xmm1)
+  elf_mutant B 0x54c3498 KILLED by vip_nan_base_takes_vip_and_mm_clamp_edges (B: MM backward scan jae -> jb)
+  elf_mutant B 0x54c34e6 KILLED by vip_and_mm_blends_preserve_lower_lanes_and_nan_rules (B: MM lane 1 minsd xmm2,xmm0 -> minsd xmm2,xmm2)
+  elf_mutant B 0x54c34eb KILLED by mm_nan_base_odd_takes_mm_add_and_truncation_floor (B: MM lane 1 cmpunordsd -> cmpltsd)
+  elf_mutant B 0x54c35cb KILLED by stake_link_btree_tag2_excluded_bypasses_supply (B: stake_link B-tree tag==2 -> tag==3)
+  elf_mutant B 0x54c362d KILLED by stake_link_deque_tag2_excluded_bypasses_supply (B: stake_link VecDeque tag==2 -> tag==3)
+  elf_mutant B 0x54c36c5 KILLED by stake_link_btree_tag1_linked_with_free_btree_h1_and_reqs_carry (B: stake_link B-tree tag==1 -> tag==3)
+  elf_mutant B 0x54c378c KILLED by stake_mode2_fixed_supply_1e17_overrides_even_zero_supply (B: mode-2 fixed supply cmpb $2 -> $3)
+  elf_mutant B 0x54c3a7f KILLED by stake_link_btree_tag1_linked_with_free_btree_h1_and_reqs_carry (B: stake deduction saturating_sub cmovae -> cmovb)
+  elf_mutant B 0x54c3cb0 KILLED by stake_link_deque_tag0_fallback_and_free_deque_miss (B: stake discount first-row ja -> jae)
+  elf_mutant B 0x54c3cd8 KILLED by stake_link_btree_tag1_linked_with_free_btree_h1_and_reqs_carry (B: stake discount scan jbe -> jb)
+  elf_mutant B 0x54c3e55 KILLED by stake_free_btree_h1_right_miss_and_trial_rescan_last_stake_row (B: trial benefit test je -> jne)
+  elf_mutant B 0x54c3e64 KILLED by stake_free_btree_h1_right_miss_and_trial_rescan_last_stake_row (B: trial expiry signed jle -> jl)
+  elf_mutant B 0x54c3e6a KILLED by trial_expired_one_day_after_end_uses_ecx_not_window_today (B: trial expired tag 0 -> 1)
+  elf_mutant B 0x54c407c KILLED by volume_total_l1_only_carry_and_vip_carry_empty_vs_nonempty (B: sub-account empty-trial-both je -> jne)
+  elf_mutant B 0x54c4239 KILLED by volume_total_l1_only_carry_and_vip_carry_empty_vs_nonempty (B: master user old-trial-zero je -> jne)
+  elf_mutant A 0x2beb30a KILLED by mode2_perp_dex_excludes_1_61_110_stays_at_tier0 (A: mode-2 perp DEX cmpb $2 -> $3)
+  elf_mutant A 0x2bec324 KILLED by stake_free_btree_h1_right_miss_and_trial_rescan_last_stake_row (A: trial expiry signed jle -> jl)
+  elf_mutant C 0x54c51ac KILLED by stake_mode2_fixed_supply_1e17_overrides_even_zero_supply (C: mode-2 fixed supply cmpb $2 -> $3)
+  elf_mutant C 0x54c56d0 KILLED by stake_link_deque_tag0_fallback_and_free_deque_miss (C: stake discount first-row ja -> jae)
+rust_mutants: 16/16 KILLED (rc=101, test result: FAILED.)
+  rust_mutant index_gate_disabled KILLED
+  rust_mutant weigh_spot_disabled KILLED
+  rust_mutant mode2_dex_filter_disabled KILLED
+  rust_mutant mode2_dex_high_range_off_by_one KILLED
+  rust_mutant mode2_fixed_supply_disabled KILLED
+  rust_mutant vip_carry_report_dropped KILLED
+  rust_mutant vip_blend_replaces_instead_of_min KILLED
+  rust_mutant mm_blend_skipped KILLED
+  rust_mutant stake_link_excluded_ignored KILLED
+  rust_mutant stake_link_linked_uses_self KILLED
+  rust_mutant stake_deduction_ignores_free KILLED
+  rust_mutant stake_discount_applies_to_negative KILLED
+  rust_mutant trial_overlay_uses_window_today KILLED
+  rust_mutant sub_account_emits_after_master KILLED
+  rust_mutant master_diff_ignores_old_trial KILLED
+  rust_mutant packed_date_leap_flag_inverted KILLED
+STATUS: PASS

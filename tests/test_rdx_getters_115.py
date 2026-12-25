@@ -221,6 +221,25 @@ def test_leaf560_reads_head_after_refresh():
     assert calls == []
 
 
+def test_undocumented_extra_keys_refuse():
+    for call in (
+            lambda: m.leaf550({"slot68": {"field_e0": 7}, "extra": 1}),
+            lambda: m.leaf550({"slot68": {"field_e0": 7, "extra": 1}}),
+            lambda: m.leaf560({"head_first": None, "extra": 1},
+                              lambda o: None),
+            lambda: m.leaf560({"head_first": {"payload": 1, "x": 2}},
+                              lambda o: None),
+            lambda: m.getter_e("x", [0], {"count": 1, "ptr": 2,
+                                          "extra": 3})):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("undocumented extra key accepted")
+    assert m.leaf550({"slot68": {"field_e0": 7}}) == 7
+
+
 def test_str_subclass_keys_refuse():
     # A str-subclass key can lie through __hash__/__eq__ to
     # spell a field name it is not (here "zzz" answering to

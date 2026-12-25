@@ -205,12 +205,18 @@ def trunc_div(n, d):
     return -q if (n < 0) != (d < 0) else q
 
 
+INTFMT_MAXLEN = 0x13  # 19-byte stack buffer at rsp+0x10 (18 payload bytes + NUL)
+
+
 def int_format(n):
     """The integer formatter 0x61d0940: "%li" / "%liK" / "%liM" / "%liG".
 
     The thresholds compare |n|; the INT64_MIN quirk is reproduced: its
     absolute value stays INT64_MIN (negative), which is <= 9999 signed,
-    so it takes the plain "%li" path.
+    so it takes the plain "%li" path. At 0x61d09c9..0x61d09e1 the binary
+    formats into a 0x13-byte (19-byte) stack buffer via __snprintf_chk,
+    truncating 20-byte INT64_MIN ("-9223372036854775808") to 18 bytes
+    ("-92233720368547758").
     """
     # The formatter argument is a signed 64-bit long.
     n = _exact(n, "integer value")
@@ -218,12 +224,14 @@ def int_format(n):
         n -= 1 << 64
     a = n if n >= 0 else (-n if n != INT64_MIN else INT64_MIN)
     if a <= 9999:
-        return "%d" % n
-    if a <= 9999999:
-        return "%dK" % trunc_div(n, 1000)
-    if a <= 9999999999:
-        return "%dM" % trunc_div(n, 1000000)
-    return "%dG" % trunc_div(n, 1000000000)
+        out = "%d" % n
+    elif a <= 9999999:
+        out = "%dK" % trunc_div(n, 1000)
+    elif a <= 9999999999:
+        out = "%dM" % trunc_div(n, 1000000)
+    else:
+        out = "%dG" % trunc_div(n, 1000000000)
+    return out[:INTFMT_MAXLEN - 1]
 
 
 def u64_of_double(value):
@@ -320,19 +328,23 @@ def format_row_bytes(label, metrics):
                 return _double(value, "metric %d" % key)
         raise KeyError("map::at: missing metric key %d" % key)
 
+    # 0x5eed719..0x5eedb61 (main.txt): all 21 map::at / inlined lower_bound
+    # lookups run in descending key order (21, 20, ..., 2, 1) before snprintf.
+    looked_up = {key: at(key) for key in reversed(COLUMN_KEYS)}
+
     # Values in format order: label, ints 1-2, size string 3,
     # doubles 4..15, int 16, double 17, int strings 18-19, doubles 20-21.
     values = [_c_string(label),
-              cvttsd2si32(at(1)), cvttsd2si32(at(2)),
-              human_size(u64_of_double(at(3)))]
+              cvttsd2si32(looked_up[1]), cvttsd2si32(looked_up[2]),
+              human_size(u64_of_double(looked_up[3]))]
     for key, _w, _p in DOUBLE_COLUMNS[:12]:
-        values.append(at(key))
-    values.append(cvttsd2si32(at(16)))
-    values.append(at(17))
-    values.append(int_format(cvttsd2si(at(18))))
-    values.append(int_format(cvttsd2si(at(19))))
+        values.append(looked_up[key])
+    values.append(cvttsd2si32(looked_up[16]))
+    values.append(looked_up[17])
+    values.append(int_format(cvttsd2si(looked_up[18])))
+    values.append(int_format(cvttsd2si(looked_up[19])))
     for key, _w, _p in DOUBLE_COLUMNS[13:]:
-        values.append(at(key))
+        values.append(looked_up[key])
     # Render conversion by conversion from ROW_FORMAT.
     parts = re.findall(r"%([-0-9.]+[sdif])|([^%]+)", ROW_FORMAT)
     out = []

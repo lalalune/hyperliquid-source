@@ -2,7 +2,7 @@
 use action_dispatch::{
     action_wire::Address,
     admission::TIMED_ROUTER_MAX_CWITHDRAW_WORD as LIMIT,
-    aliases::{AliasRow, AliasTable, Overrides},
+    aliases::{hash_address, AliasRow, AliasTable, Overrides},
     checks::TradingState,
     selection::{
         ActionView, Admission, DispatchError, HandlerArgs, HandlerContext, HandlerResult,
@@ -69,12 +69,27 @@ fn run_with_sends<'a>(
         ..Default::default()
     };
     selector.token_names.insert(b"T".to_vec(), 1);
+    // The #115 agent fixtures have up to four rows in a 16-bucket table.
+    // The final control group mirrors the first for an unaligned probe.
+    let mut controls = [0xff; 32];
+    let mut buckets = [0; 16];
+    assert!(rows.len() < buckets.len());
+    for (i, row) in rows.iter().enumerate() {
+        let hash = hash_address(0, 0, &row.key);
+        let mut slot = hash as usize & 15;
+        while controls[slot] != 0xff {
+            slot = (slot + 1) & 15;
+        }
+        controls[slot] = (hash >> 57) as u8;
+        controls[slot + 16] = controls[slot];
+        buckets[slot] = i;
+    }
     let mut admission = Admission {
         overrides: Overrides::Tree(&BTreeMap::from([(USER, EFFECTIVE), (DEST, EFFECTIVE)])),
         aliases: AliasTable {
             rows,
-            controls: &[],
-            buckets: &[],
+            controls: &controls,
+            buckets: &buckets,
             seeds: [0; 2],
         },
         restricted: &BTreeSet::new(),
@@ -407,6 +422,63 @@ fn last_header_before_first_then_amount_and_nonce() {
         );
     }
     assert_eq!(named(&mut raw[..191], "1.2", "", &[]), Err(Truncated));
+}
+
+#[test]
+fn agent_uses_one_indexed_lookup_per_endpoint_and_forwards_the_original_addresses() {
+    let cases = include_str!(
+        "../../../research/work-items/RE-010-node115-agent-send-asset-entries/owners.tsv"
+    );
+    assert_eq!(cases.lines().count(), 225);
+    for line in cases.lines().skip(1) {
+        let mut fields = line.split('\t');
+        let rows: Vec<_> = fields
+            .next()
+            .unwrap()
+            .split(',')
+            .filter(|s| *s != "-")
+            .map(|s| {
+                let (k, v) = s.split_at(40);
+                let key = parse_address(k).unwrap();
+                AliasRow {
+                    hash: hash_address(0, 0, &key),
+                    key,
+                    target: parse_address(v).unwrap(),
+                }
+            })
+            .collect();
+        let sub = fields.next().unwrap();
+        let sub = if sub == "-" { "" } else { sub };
+        let dest = fields.next().unwrap();
+        let tag = fields.next().unwrap().parse::<u16>().unwrap();
+        assert_eq!(fields.next(), None);
+        let mut raw = action(81);
+        let nonce = 0x1234_5678_9abc_def0;
+        put(&mut raw, 0x98, nonce);
+        let texts: [(usize, &[u8]); 6] = [
+            (8, dest.as_bytes()),
+            (32, b"spot"),
+            (56, b"pool"),
+            (80, b"T"),
+            (104, b"1.23"),
+            (128, sub.as_bytes()),
+        ];
+        let result = run(&mut raw, &texts, &context(4), &rows);
+        let expected = match tag {
+            0x199 => Err(Rejected(0x199)),
+            0x1a2 => Ok(Transfer::Asset {
+                from: None,
+                to: Some(1),
+                token: 1,
+                amount: 123,
+                destination: parse_address(dest).unwrap(),
+                sub_account: (!sub.is_empty()).then(|| parse_address(sub).unwrap()),
+                nonce: Some(nonce),
+            }),
+            _ => panic!("unexpected tag {tag}"),
+        };
+        assert_eq!(result, expected, "{line}");
+    }
 }
 
 fn registered_sub_account(owner: Address) -> AliasRow {

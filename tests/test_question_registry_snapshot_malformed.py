@@ -20,8 +20,11 @@ class MalformedSnapshotTests(unittest.TestCase):
         root = Path(temp.name)
         path = root / 'research/questions/ownership-snapshot.json'
         path.parent.mkdir(parents=True)
+        # Every field refresh_ownership writes, so that only the timestamp
+        # under test can make the snapshot read as unknown.
         path.write_text(json.dumps(
-            {'fetched_at': fetched_at, 'issues': {}, 'pull_requests': {}}))
+            {'schema_version': 1, 'source': 'GitHub REST API via gh',
+             'fetched_at': fetched_at, 'issues': {}, 'pull_requests': {}}))
         return root
 
     def test_non_string_and_naive_fetched_at_are_unknown(self):

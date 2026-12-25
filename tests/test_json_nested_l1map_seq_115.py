@@ -85,6 +85,20 @@ class NestedSequences(unittest.TestCase):
             others = {k: v for k, v in self.others.items() if k != 0x5d0e4c0}
             self.assertTrue(packet.bind(self.t, r["start"], c, self.code, self.by_name, others)[1])
 
+    def test_oracle_key_writers(self):
+        """ReferenceOracleKey maps: one shared out-of-line key element writer per band, bound only by FDE start."""
+        recs = {r['start']: r for r in self.doc['records'] if packet.ORACLE in r['body']}
+        self.assertEqual(sorted(recs), sorted(packet.ORACLE_STARTS))
+        key = lambda r: [b['va'] for b in r['bindings'] if 'serialize_element' in b['symbol']]
+        self.assertEqual({tuple(key(recs[s])) for s in (0x2533cd0, 0x2546240, 0x258c8b0)}, {('0x26095c0',)})
+        for r in recs.values():
+            self.assertEqual(r['end'] - r['start'], 1864)
+            msg = [b for b in r['bindings'] if b['symbol'] == 'anonymous constant']
+            self.assertEqual([b['bound'] for b in msg], ['unreachable!() message'])
+            c = self.body(r)
+            moved = dict(c, relocations=[dict(x, addend=x['addend'] - 1) if x['symbol'] == 'anonymous constant' else x for x in c['relocations']])
+            self.assertTrue(packet.bind(self.t, r['start'], moved, self.code, self.by_name, self.others)[1])
+
     def test_summary_and_registry(self):
         records, s = self.doc['records'], self.doc['summary']
         self.assertEqual((s['windows'], s['bytes']), (len(records), sum(r['end'] - r['start'] for r in records)))

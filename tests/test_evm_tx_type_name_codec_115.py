@@ -156,12 +156,14 @@ class EvmTxTypeNameCodec115(unittest.TestCase):
                     self.assertEqual(calls, [('signature', 0xe0), ('payload', 0x10)])
 
     def test_envelope_flag_read_at_byte_width(self):
-        # The struct-as-map flag is the single byte at serializer +0x1b
-        # (run_envelope stores flag << 24, Machine.store masks to the qword),
-        # so wide/negative spellings of 0/1 reconstruct as 0/1.
+        # The struct-as-map flag is the single byte at serializer +0x1b: the body
+        # ignores the bits a wide word leaves beside it (run_envelope stores
+        # flag << 24, masked to the qword); the model takes only the byte.
         for wide, flag in ((0x100, 0), (0x101, 1), (-0x100, 0), (-0xFF, 1)):
-            self.assertEqual(codec.recon_envelope(0, wide, 256, 0, None),
+            self.assertEqual(self.envelope(ENV1, 0, wide, 256, 0),
                              codec.recon_envelope(0, flag, 256, 0, None), wide)
+            with self.assertRaisesRegex(ValueError, 'flag out of domain'):
+                codec.recon_envelope(0, wide, 256, 0, None)
         # A flag byte whose shifted header spelling exceeds one byte is
         # stored truncated, like the native byte store.
         self.assertEqual(codec.recon_envelope(0, 0x11, 256, 0, None)[0][0], 0x82)
@@ -360,6 +362,35 @@ class SpecDomainsTest(unittest.TestCase):
         self.assertEqual(codec.grown(8, 8, 1), 16)
         self.assertEqual(codec.appended_cap(8, 8, b"xy"), 10)
         self.assertEqual(codec.recon_classify(b"Eip7702"), 4)
+
+
+class ExactU64GuardTests(unittest.TestCase):
+    def test_u64_rejects_non_exact_int(self):
+        class Word(int):
+            pass
+        self.assertEqual(codec.u64(5), 5)
+        self.assertEqual(codec.u64(-1), (1 << 64) - 1)
+        for bad in (True, Word(5)):
+            with self.assertRaisesRegex(ValueError, "exact int"):
+                codec.u64(bad)
+
+
+
+class EvmTxTypeNameSurrogateRender1615Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1615(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 (or an unencodable TSV cell)
+        # instead of refusing.
+        exact = {'functions': [{'a': 'x'}], 'instructions': [], 'callees': [], 'jump_tables': [], 'summary_heads': [], 'arms': [], 'payload_calls': [], 'literals': [], 'variant_refs': [], 'variant_tables': [], 'serializer': [], 'visitor': [], 'paths': [], 'negatives': [], 'summary': {'a': 'x'}}
+        self.assertEqual(codec.render(exact)['summary.json'],
+                         '{\n  "a": "x"\n}\n')
+        for bad in (dict(exact, summary={'a': '\ud800'}),
+                    dict(exact, summary={'\ud800': 1}),
+                    dict(exact, summary={'a': ['\udfff']}),
+                    dict(exact, paths=[('\ud800',)])):
+            with self.assertRaises(ValueError):
+                codec.render(bad)
 
 
 if __name__ == '__main__':

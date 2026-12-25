@@ -1,0 +1,15 @@
+   Compiling node115-frame-stream v0.1.0 (src/node115-frame-stream)
+error[E0432]: unresolved import `node115_frame_stream::Deadline`
+ --> tests/deadline.rs:1:28
+  |
+1 | use node115_frame_stream::{Deadline, FrameError, FrameReader, Status};
+  |                            ^^^^^^^^ no `Deadline` in the root
+
+error[E0599]: no method named `feed_with_timer` found for struct `FrameReader` in the current scope
+ --> tests/deadline.rs:7:15
+  |
+7 |         plain.feed_with_timer(&[0; 3], |_| panic!()).status,
+  |               ^^^^^^^^^^^^^^^ method not found in `FrameReader`
+
+error[E0599]: no function or associated item named `with_header_timer` found for struct `FrameReader` in the current scope
+  --> tests/deadline.rs:11:39

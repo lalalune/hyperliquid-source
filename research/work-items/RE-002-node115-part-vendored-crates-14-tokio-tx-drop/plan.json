@@ -1,0 +1,46 @@
+{
+ "id": "node115-p14-tokio-tx-drop",
+ "shard": "research/byte-windows/fp-p14-tokio-tx-drop.json",
+ "builds": [
+  {
+   "name": "txd",
+   "harness": "research/work-items/RE-002-node115-part-vendored-crates-14-tokio-tx-drop/harness",
+   "units": 2,
+   "objects": [
+    ""
+   ]
+  }
+ ],
+ "targets": [
+  "0x2cdacc0",
+  "0x2cdaf10",
+  "0x2cdb160",
+  "0x2cdb3b0"
+ ],
+ "control_edit": [
+  [
+   "src/main.rs",
+   "filler!(",
+   "mod fill { filler!("
+  ],
+  [
+   "src/main.rs",
+   ");\nfn main() {",
+   "); }\nuse fill::*;\nfn main() {"
+  ]
+ ],
+ "report": {
+  "chan::Tx::drop": "chan..Tx.*Drop.*4drop",
+  "list::Tx::close": "list11Tx.*5close",
+  "drop_in_place Sender/UnboundedSender": "drop_in_place.LT.tokio..sync..mpsc..(un)?bounded..(Unbounded)?Sender"
+ },
+ "ownership": [
+  {
+   "symbol": "chan..Tx.*Drop",
+   "label": "tokio 1.53.1 <tokio::sync::mpsc::chan::Tx<T, S> as Drop>::drop with list::Tx::close inlined (payload slot size from the target block; payload type not established)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "published-crate generic (tokio 1.53.1) instantiated over packet payload arrays of the target slot size"
+  }
+ ]
+}

@@ -28,15 +28,31 @@ class NodeArtifactsOwnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run([sys.executable, str(PACKET / "verify.py"), "--out", tmp], check=True, cwd=ROOT,
                            capture_output=True)
-            for name in ("review.tsv", "summary.json"):
-                self.assertEqual((Path(tmp) / name).read_text(), (PACKET / name).read_text(), name)
+            self.assertEqual((Path(tmp) / "summary.json").read_text(), (PACKET / "summary.json").read_text(), "summary.json")
+            with (PACKET / "review.tsv").open() as old_fh, (Path(tmp) / "review.tsv").open() as new_fh:
+                old_reader = csv.DictReader(old_fh, delimiter="\t")
+                new_reader = csv.DictReader(new_fh, delimiter="\t")
+                self.assertEqual(new_reader.fieldnames, old_reader.fieldnames)
+                old_rows, new_rows = list(old_reader), list(new_reader)
+            self.assertEqual(len(new_rows), len(old_rows))
+            for old_r, new_r in zip(old_rows, new_rows):
+                for col in ("window_id", "start_va", "size", "verdict"):
+                    self.assertEqual(new_r[col], old_r[col], (old_r["window_id"], col))
+                old_ev = [x for x in old_r["evidence"].split("; ") if x]
+                new_ev = [x for x in new_r["evidence"].split("; ") if x]
+                # Newly registered caller/callee windows may add extra call edges without losing any recorded witness.
+                for item in old_ev:
+                    self.assertIn(item, new_ev, (old_r["window_id"], item))
+                for extra in set(new_ev) - set(old_ev):
+                    self.assertTrue(extra.startswith(("called ", "call ")), (old_r["window_id"], extra))
 
     def test_moved_windows_sit_with_node_runtime(self):
         reg = registry()
-        moved = list(csv.DictReader((PACKET / "moved.tsv").open(), delimiter="\t"))
+        with (PACKET / "moved.tsv").open() as fh:
+            moved = list(csv.DictReader(fh, delimiter="\t"))
         self.assertEqual(len(moved), 23)
-        table = {r["window_id"]: r for r in csv.DictReader(
-            (ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv").open(), delimiter="\t")}
+        with (ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv").open() as fh:
+            table = {r["window_id"]: r for r in csv.DictReader(fh, delimiter="\t")}
         for r in moved:
             w = reg[r["window_id"]]
             self.assertEqual(w["component"], "node-runtime")
@@ -45,7 +61,8 @@ class NodeArtifactsOwnerTests(unittest.TestCase):
         self.assertEqual(reg["node115-p01-indexed-artifact-14ff880"]["dependency"], "vendored-crates")
 
     def test_kept_window_stays(self):
-        rows = list(csv.DictReader((PACKET / "review.tsv").open(), delimiter="\t"))
+        with (PACKET / "review.tsv").open() as fh:
+            rows = list(csv.DictReader(fh, delimiter="\t"))
         kept = [r["window_id"] for r in rows if r["verdict"].startswith("kept")]
         self.assertEqual(len(kept), 1)
         self.assertEqual(registry()[kept[0]]["component"], "foundation")

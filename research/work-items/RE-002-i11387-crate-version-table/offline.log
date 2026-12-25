@@ -4,9 +4,50 @@ REJECTED serde 1.0.230 kept
 REJECTED label override
 REJECTED unfit release promoted
 REJECTED release refused by a parent kept
-REJECTED feature overclaim
+REJECTED feature closure overclaim
 REJECTED replay-failing release kept
 REJECTED import-failing release kept
+REJECTED hyper 0.14.30 kept despite binary witness
+REJECTED ark-bn254 0.5.0-alpha.0 kept despite binary witness
+REJECTED itoa 1.0.17 kept despite binary witness
+REJECTED range row missing resolution reason
+REJECTED tokio 1.53.0 kept despite its TypeId build
+REJECTED openssl 0.10.73 instead of the TypeId build
+REJECTED h2 unstable from a module declared with and without it
+REJECTED feature closure without a TypeId build
+REJECTED want 0.3.0 kept despite binary witness
+REJECTED sec1 0.3.0 kept despite k256/elliptic-curve requirement
+REJECTED icu_normalizer 1.4.3 kept despite 1.5.0 uts46d_v1 table witness
+REJECTED icu_collections 1.4.0 kept despite icu_normalizer 1.5.0 coupling
+REJECTED alloy-consensus 2.2.0 kept despite 2.3.0 fallback_decode witness
+REJECTED alloy-sol-types 1.6.0 kept despite 1.6.1 topic/error witness
+REJECTED futures-core 0.3.32 kept despite 0.3.31 AtomicWaker fetch_and witness
+REJECTED serde_path_to_error 0.1.15 kept despite 0.1.16+ Segment::fmt witness
+REJECTED httparse 1.9.5 kept despite 1.9.4 avx2->sse42 witness
+REJECTED mio 1.2.0 kept despite 1.2.1+ epoll_wait clamp witness
+REJECTED alloy-trie 0.9.4 kept despite 0.9.5+ RlpNode 34B align-1 witness
+REJECTED lru 0.16.1 kept despite hashbrown-0.16.1 call-graph witness
+REJECTED jsonrpsee-core 0.26.2 kept despite direct InvalidRequest prepare_error witness
+REJECTED ethers-core 2.0.10 kept despite 2.0.14 line 406 assert_eq!(64) witness
+REJECTED anyhow 1.0.101 kept despite +0x28 ErrorVTable object_backtrace witness
+REJECTED alloy-primitives 1.8.0 kept despite unbounded BytesVisitor::visit_seq alloc witness
 REJECTED memchr 2.8.2 with every column shifted by one
 REJECTED impl-serde 0.4.0 with every column shifted by one
-PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'exact': 101, 'range': 30, 'unknown': 0} 131/131 directories TABLE febb850d58114f141299e38a4aa0c7636fc816e1b18bbd3637f5585b358cf764
+REJECTED hyper 0x2e2f00c flipped from ChunkedState::Size(1) to Start(0)
+REJECTED want 0x5d0df80 flipped byte in Giver::poll_want
+REJECTED k256 0x64f3cd8 flipped byte in GEN_LOOKUP_TABLE
+REJECTED icu_normalizer_data 0x62b2ac flipped byte in uts46d_v1[0]
+REJECTED alloy-consensus 0x22df45e flipped byte in fallback UnexpectedType(0)
+REJECTED alloy-sol-types 0x3897358 flipped byte in 3-topic jne check
+REJECTED futures-core 0x14fbd14 flipped byte in AtomicWaker::wake lock andq $-3
+REJECTED serde_path_to_error 0x5c5f130 flipped byte in Segment::fmt
+REJECTED httparse 0x2e5725e flipped byte in avx2->sse42 tail-call
+REJECTED mio 0x5ceedd0 flipped byte in epoll_wait i32::MAX clamp
+REJECTED alloy-trie 0x14248a1 flipped RlpNode size 0x22 -> 0x24
+REJECTED lru 0x24a614e flipped call to hashbrown-0.16.1
+REJECTED jsonrpsee-core 0x2e38876 flipped prepare_error call to InvalidRequest
+REJECTED ethers-core 0x16a2462 flipped assert_eq!(pubkey.len(), 64) lea
+REJECTED anyhow 0x1456899 flipped ErrorVTable object_backtrace offset 0x28 -> 0x30
+REJECTED serde_json 0x158f635 flipped quote check in next_key_seed
+REJECTED alloy-primitives 0x3efa2fe flipped unbounded alloc mov %r15,%rdi
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'exact': 100, 'range': 31, 'range_proven_indistinguishable': 29, 'range_open_code_diff': 2, 'unknown': 0, 'with_evidenced_features': 18, 'with_typeid_proven_build': 31, 'total_published_releases_scored': 7269} 131/131 directories TABLE 591d45542b0274c27729e50bb0df7c4e1a517e996b53a2ce6752bb919c37c82b

@@ -1,0 +1,167 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "core": {
+    "archive": "libcore-120cbae4e86ec454.rlib",
+    "sha256": "ab33e4effb345047ed8302d2d278518b04ab70d53f21cc9924066394bfc8d4e2",
+    "member": "core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o",
+    "object_sha256": "d9de26ab4919f58f58b75e9030a0d3fe3e5e9a249cdb79aa9cfd1ab639b29cba"
+  },
+  "slots": {
+    "105527016": 4434262,
+    "105527208": 4434262,
+    "105772192": 104193584,
+    "105772728": 23596672,
+    "105772848": 23596640,
+    "105773104": 23596048,
+    "105783088": 97003200
+  },
+  "locations": {
+    "0x64a36e8": {
+      "raw": "00000000000000005f000000000000005802000030000000",
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "offset": 0,
+      "line": 600,
+      "column": 48,
+      "source_section": ".data.rel.ro..Lanon.f74cfca1beda07d65f19385177a26736.6",
+      "target_path": 4434262
+    },
+    "0x64a37a8": {
+      "raw": "00000000000000005f00000000000000c600000027000000",
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "offset": 0,
+      "line": 198,
+      "column": 39,
+      "source_section": ".data.rel.ro..Lanon.f74cfca1beda07d65f19385177a26736.1",
+      "target_path": 4434262
+    }
+  },
+  "paths": {
+    "0x51e11e0": [
+      [
+        911,
+        85857644,
+        105527016,
+        85857651,
+        105773104,
+        23596048
+      ],
+      [
+        926,
+        85857659,
+        105527208,
+        85857666,
+        105773104,
+        23596048
+      ]
+    ],
+    "0x51e78c0": [
+      [
+        911,
+        85883980,
+        105527016,
+        85883987,
+        105773104,
+        23596048
+      ],
+      [
+        926,
+        85883995,
+        105527208,
+        85884002,
+        105773104,
+        23596048
+      ]
+    ]
+  },
+  "bodies": {
+    "0x1680c10": {
+      "frame": {
+        "fde": 13381640,
+        "cie": 13266648,
+        "start": 23596048,
+        "end": 23596073,
+        "lsda": null
+      },
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "fields": [
+        [
+          10,
+          2,
+          4647314,
+          ""
+        ],
+        [
+          21,
+          9,
+          105772848,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ]
+      ],
+      "raw": "554889e54889fa488d3d00000000be2b000000ff1500000000",
+      "target": "554889e54889fa488d3d74dddefebe2b000000ff1507ebe504",
+      "differences": [
+        10,
+        11,
+        12,
+        13,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    "0x1680e60": {
+      "frame": {
+        "fde": 13381864,
+        "cie": 13266648,
+        "start": 23596640,
+        "end": 23596658,
+        "lsda": null
+      },
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+      "fields": [
+        [
+          14,
+          9,
+          105772728,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+        ]
+      ],
+      "raw": "554889e5488d347501000000ff1500000000",
+      "target": "554889e5488d347501000000ff1546e8e504",
+      "differences": [
+        14,
+        15,
+        16,
+        17
+      ]
+    },
+    "0x1680e80": {
+      "frame": {
+        "fde": 13381892,
+        "cie": 13266648,
+        "start": 23596672,
+        "end": 23596716,
+        "lsda": null
+      },
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "fields": [
+        [
+          40,
+          9,
+          105783088,
+          "_RNvCsfLfy6EI15iL_7___rustc17rust_begin_unwind"
+        ]
+      ],
+      "raw": "554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff1500000000",
+      "target": "554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff158410e604",
+      "differences": [
+        40,
+        41,
+        42,
+        43
+      ]
+    }
+  },
+  "message": "called `Option::unwrap()` on a `None` value"
+}

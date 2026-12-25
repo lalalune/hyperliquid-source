@@ -1,0 +1,57 @@
+#18140 offline comparison, Linux x86-64 node #115
+7b35fafef1caacd12311dee95417943c35ab1cd2d204115026f4edad418a04b3  tools/vault_withdraw_gate_115.py
+6c5a3292e3b3c8180b8b90b5da0b05780fbbdb495986949e22871fe05fcd810c  tests/test_vault_withdraw_gate_115.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+Corrected tests on the original model at 7567116b5c963cc54b1dd307da9224746e5f5a35
+FAILED tests/test_vault_withdraw_gate_115.py::HandDerivedOutcomes::test_duration_fallback_reaches_time_add
+FAILED tests/test_vault_withdraw_gate_115.py::HandDerivedOutcomes::test_unlock_at_half_nanosecond_tie
+FAILED tests/test_vault_withdraw_gate_115.py::ModelTests::test_duration_contract
+FAILED tests/test_vault_withdraw_duration_tie_even_115.py::DurationTieEvenTests::test_exact_half_and_each_neighbor
+FAILED tests/test_vault_withdraw_duration_tie_even_115.py::DurationTieEvenTests::test_ties_round_to_even
+5 failed, 2 passed, 27 deselected in 1.63s
+Corrected tests on PR #18141 at b86407edbc17b7adcc6390f8df4b98f464c5e85a
+FAILED tests/test_vault_withdraw_gate_115.py::HandDerivedOutcomes::test_duration_fallback_reaches_time_add
+FAILED tests/test_vault_withdraw_gate_115.py::ModelTests::test_duration_contract
+2 failed, 5 passed, 27 deselected in 1.51s
+Corrected model and tests
+c73653ebc5173064f2811df28c9b10a81fbd464658e45b729a2f7633fcda4cd4  tools/vault_withdraw_gate_115.py
+ad5a688d2cc8bb80585a8357f0a4739f918a4478d4633ae314b5d34df8876dd0  tests/test_vault_withdraw_gate_115.py
+87e4793e1a7c0df5f3c60433458f3f9ce64f39e0f3e54223a315bd98448e426b  tests/test_vault_withdraw_duration_tie_even_115.py
+..................................                                       [100%]
+34 passed in 24.68s
+
+$ python3 -B tools/vault_withdraw_gate_115.py --out work/withdraw-duration
+{
+ "cases": 12064,
+ "equivalent": 0,
+ "mismatches": 0,
+ "mutants": 248,
+ "mutants_killed": 248,
+ "negative_controls": 296,
+ "negative_detected": 296
+}
+
+Before
+stub	calls_in_rule_list
+available	5805
+date-add	5917
+duration	6310
+fee	77981
+late	150
+locked	480
+once	3103
+overflow	3351
+time-add	5917
+
+After
+stub	calls_in_rule_list
+available	6026
+date-add	6310
+duration	6310
+fee	77981
+late	158
+locked	504
+once	3220
+overflow	3351
+time-add	6310

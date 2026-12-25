@@ -1,0 +1,228 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+net-utils parking_lot 0.12.3
+net-utils parking_lot_core 0.9.12
+net-utils smallvec 1.16.6
+net-utils libc 0.2.191
+net-utils cfg-if 1.0.5
+parking_lot_core v0.9.12 []
+└── parking_lot v0.12.3 [default]
+hl-node parking_lot 0.12.3
+hl-node parking_lot_core 0.9.12
+hl-node smallvec 1.16.6
+hl-node libc 0.2.191
+hl-node cfg-if 1.0.5
+parking_lot_core v0.9.12 []
+└── parking_lot v0.12.3 [default]
+net-utils release build passed, core features []
+00000000064e06b8  0000002b00000006 R_X86_64_GLOB_DAT      0000000000000000 syscall@GLIBC_2.2.5 + 0
+00000000064e1558  0000003500000006 R_X86_64_GLOB_DAT      0000000000000000 sched_yield@GLIBC_2.2.5 + 0
+0000000000000000 <_RNvNtNtCsjrHSEGnQ3l9_3std6thread9functions9yield_now>:
+   0:	ff 25 00 00 00 00    	jmp    *0x0(%rip)        # 6 <.Lanon.eb89d4395b0ead844ef0b45b8b54da85.103+0x2>
+			2: R_X86_64_GOTPCREL	sched_yield-0x4
+00330560 0000000000000010 00330564 FDE cie=00000000 pc=0000000005bb66b0..0000000005bb678b
+00000000064ec150  0000000000000008 R_X86_64_RELATIVE                         5bb66b0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005bb66b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191d80>:
+ 5bb66b0:	48 8b 07                                        	mov    (%rdi),%rax
+ 5bb66b3:	66 66 66 66 2e 0f 1f 84 00 00 00 00 00          	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 5bb66c0:	48 83 f8 04                                     	cmp    $0x4,%rax
+ 5bb66c4:	0f 82 96 00 00 00                               	jb     5bb6760 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191cd0>
+ 5bb66ca:	89 c1                                           	mov    %eax,%ecx
+ 5bb66cc:	83 e1 02                                        	and    $0x2,%ecx
+ 5bb66cf:	0f 85 8b 00 00 00                               	jne    5bb6760 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191cd0>
+ 5bb66d5:	48 89 c2                                        	mov    %rax,%rdx
+ 5bb66d8:	48 83 ca 02                                     	or     $0x2,%rdx
+ 5bb66dc:	48 89 c1                                        	mov    %rax,%rcx
+ 5bb66df:	f0 48 0f b1 17                                  	lock cmpxchg %rdx,(%rdi)
+ 5bb66e4:	75 da                                           	jne    5bb66c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191d70>
+ 5bb66e6:	48 89 c8                                        	mov    %rcx,%rax
+ 5bb66e9:	48 89 c1                                        	mov    %rax,%rcx
+ 5bb66ec:	48 83 e1 fc                                     	and    $0xfffffffffffffffc,%rcx
+ 5bb66f0:	48 8b 31                                        	mov    (%rcx),%rsi
+ 5bb66f3:	48 85 f6                                        	test   %rsi,%rsi
+ 5bb66f6:	75 1b                                           	jne    5bb6713 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191d1d>
+ 5bb66f8:	48 89 ca                                        	mov    %rcx,%rdx
+ 5bb66fb:	0f 1f 44 00 00                                  	nopl   0x0(%rax,%rax,1)
+ 5bb6700:	4c 8b 42 10                                     	mov    0x10(%rdx),%r8
+ 5bb6704:	49 89 50 08                                     	mov    %rdx,0x8(%r8)
+ 5bb6708:	49 8b 30                                        	mov    (%r8),%rsi
+ 5bb670b:	4c 89 c2                                        	mov    %r8,%rdx
+ 5bb670e:	48 85 f6                                        	test   %rsi,%rsi
+ 5bb6711:	74 ed                                           	je     5bb6700 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191d30>
+ 5bb6713:	48 89 31                                        	mov    %rsi,(%rcx)
+ 5bb6716:	a8 01                                           	test   $0x1,%al
+ 5bb6718:	75 36                                           	jne    5bb6750 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191ce0>
+ 5bb671a:	48 8b 56 08                                     	mov    0x8(%rsi),%rdx
+ 5bb671e:	48 85 d2                                        	test   %rdx,%rdx
+ 5bb6721:	75 3e                                           	jne    5bb6761 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191ccf>
+ 5bb6723:	66 66 66 66 2e 0f 1f 84 00 00 00 00 00          	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 5bb6730:	89 c1                                           	mov    %eax,%ecx
+ 5bb6732:	83 e1 01                                        	and    $0x1,%ecx
+ 5bb6735:	f0 48 0f b1 0f                                  	lock cmpxchg %rcx,(%rdi)
+ 5bb673a:	74 2d                                           	je     5bb6769 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191cc7>
+ 5bb673c:	48 83 f8 04                                     	cmp    $0x4,%rax
+ 5bb6740:	72 ee                                           	jb     5bb6730 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191d00>
+ 5bb6742:	eb 1a                                           	jmp    5bb675e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191cd2>
+ 5bb6744:	66 66 66 2e 0f 1f 84 00 00 00 00 00             	data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 5bb6750:	48 89 c1                                        	mov    %rax,%rcx
+ 5bb6753:	48 83 e1 fd                                     	and    $0xfffffffffffffffd,%rcx
+ 5bb6757:	f0 48 0f b1 0f                                  	lock cmpxchg %rcx,(%rdi)
+ 5bb675c:	74 02                                           	je     5bb6760 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191cd0>
+ 5bb675e:	eb 89                                           	jmp    5bb66e9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191d47>
+ 5bb6760:	c3                                              	ret
+ 5bb6761:	48 89 11                                        	mov    %rdx,(%rcx)
+ 5bb6764:	f0 48 83 27 fd                                  	lock andq $0xfffffffffffffffd,(%rdi)
+ 5bb6769:	c7 46 18 00 00 00 00                            	movl   $0x0,0x18(%rsi)
+ 5bb6770:	48 83 c6 18                                     	add    $0x18,%rsi
+ 5bb6774:	bf ca 00 00 00                                  	mov    $0xca,%edi
+ 5bb6779:	ba 81 00 00 00                                  	mov    $0x81,%edx
+ 5bb677e:	b9 01 00 00 00                                  	mov    $0x1,%ecx
+ 5bb6783:	31 c0                                           	xor    %eax,%eax
+ 5bb6785:	ff 25 2d 9f 92 00                               	jmp    *0x929f2d(%rip)        # 64e06b8 <__register_atfork@plt+0xeeb28>
+00330574 0000000000000048 00330578 FDE cie=00000000 pc=0000000005bb6790..0000000005bb68d9
+00000000064ec160  0000000000000008 R_X86_64_RELATIVE                         5bb6790
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005bb6790 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191ca0>:
+ 5bb6790:	55                                              	push   %rbp
+ 5bb6791:	41 57                                           	push   %r15
+ 5bb6793:	41 56                                           	push   %r14
+ 5bb6795:	41 55                                           	push   %r13
+ 5bb6797:	41 54                                           	push   %r12
+ 5bb6799:	53                                              	push   %rbx
+ 5bb679a:	48 83 ec 28                                     	sub    $0x28,%rsp
+ 5bb679e:	48 89 fb                                        	mov    %rdi,%rbx
+ 5bb67a1:	48 8b 07                                        	mov    (%rdi),%rax
+ 5bb67a4:	4c 8d 7c 24 08                                  	lea    0x8(%rsp),%r15
+ 5bb67a9:	4c 8d 74 24 20                                  	lea    0x20(%rsp),%r14
+ 5bb67ae:	4c 8b 25 a3 ad 92 00                            	mov    0x92ada3(%rip),%r12        # 64e1558 <__register_atfork@plt+0xef9c8>
+ 5bb67b5:	4c 8b 2d fc 9e 92 00                            	mov    0x929efc(%rip),%r13        # 64e06b8 <__register_atfork@plt+0xeeb28>
+ 5bb67bc:	31 ed                                           	xor    %ebp,%ebp
+ 5bb67be:	66 90                                           	xchg   %ax,%ax
+ 5bb67c0:	a8 01                                           	test   $0x1,%al
+ 5bb67c2:	75 13                                           	jne    5bb67d7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191c59>
+ 5bb67c4:	48 89 c1                                        	mov    %rax,%rcx
+ 5bb67c7:	48 83 c9 01                                     	or     $0x1,%rcx
+ 5bb67cb:	f0 48 0f b1 0b                                  	lock cmpxchg %rcx,(%rbx)
+ 5bb67d0:	75 ee                                           	jne    5bb67c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191c70>
+ 5bb67d2:	e9 f3 00 00 00                                  	jmp    5bb68ca <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191b66>
+ 5bb67d7:	48 83 f8 04                                     	cmp    $0x4,%rax
+ 5bb67db:	0f 92 c1                                        	setb   %cl
+ 5bb67de:	83 fd 0a                                        	cmp    $0xa,%ebp
+ 5bb67e1:	0f 92 c2                                        	setb   %dl
+ 5bb67e4:	84 d1                                           	test   %dl,%cl
+ 5bb67e6:	74 50                                           	je     5bb6838 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191bf8>
+ 5bb67e8:	83 fd 03                                        	cmp    $0x3,%ebp
+ 5bb67eb:	0f 83 96 00 00 00                               	jae    5bb6887 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191ba9>
+ 5bb67f1:	ba 02 00 00 00                                  	mov    $0x2,%edx
+ 5bb67f6:	89 e9                                           	mov    %ebp,%ecx
+ 5bb67f8:	d3 e2                                           	shl    %cl,%edx
+ 5bb67fa:	8d 4a ff                                        	lea    -0x1(%rdx),%ecx
+ 5bb67fd:	89 d0                                           	mov    %edx,%eax
+ 5bb67ff:	83 e0 07                                        	and    $0x7,%eax
+ 5bb6802:	83 f9 07                                        	cmp    $0x7,%ecx
+ 5bb6805:	72 29                                           	jb     5bb6830 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191c00>
+ 5bb6807:	83 e2 f8                                        	and    $0xfffffff8,%edx
+ 5bb680a:	66 0f 1f 44 00 00                               	nopw   0x0(%rax,%rax,1)
+ 5bb6810:	f3 90                                           	pause
+ 5bb6812:	f3 90                                           	pause
+ 5bb6814:	f3 90                                           	pause
+ 5bb6816:	f3 90                                           	pause
+ 5bb6818:	f3 90                                           	pause
+ 5bb681a:	f3 90                                           	pause
+ 5bb681c:	f3 90                                           	pause
+ 5bb681e:	f3 90                                           	pause
+ 5bb6820:	83 c2 f8                                        	add    $0xfffffff8,%edx
+ 5bb6823:	75 eb                                           	jne    5bb6810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191c20>
+ 5bb6825:	85 c0                                           	test   %eax,%eax
+ 5bb6827:	74 61                                           	je     5bb688a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191ba6>
+ 5bb6829:	0f 1f 80 00 00 00 00                            	nopl   0x0(%rax)
+ 5bb6830:	f3 90                                           	pause
+ 5bb6832:	ff c8                                           	dec    %eax
+ 5bb6834:	75 fa                                           	jne    5bb6830 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191c00>
+ 5bb6836:	eb 52                                           	jmp    5bb688a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191ba6>
+ 5bb6838:	48 c7 04 24 01 00 00 00                         	movq   $0x1,(%rsp)
+ 5bb6840:	48 c7 44 24 18 00 00 00 00                      	movq   $0x0,0x18(%rsp)
+ 5bb6849:	c7 44 24 20 01 00 00 00                         	movl   $0x1,0x20(%rsp)
+ 5bb6851:	48 89 c1                                        	mov    %rax,%rcx
+ 5bb6854:	4c 89 fa                                        	mov    %r15,%rdx
+ 5bb6857:	48 83 e1 fc                                     	and    $0xfffffffffffffffc,%rcx
+ 5bb685b:	74 07                                           	je     5bb6864 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191bcc>
+ 5bb685d:	48 89 4c 24 18                                  	mov    %rcx,0x18(%rsp)
+ 5bb6862:	31 d2                                           	xor    %edx,%edx
+ 5bb6864:	48 89 54 24 08                                  	mov    %rdx,0x8(%rsp)
+ 5bb6869:	48 c7 44 24 10 00 00 00 00                      	movq   $0x0,0x10(%rsp)
+ 5bb6872:	89 c1                                           	mov    %eax,%ecx
+ 5bb6874:	83 e1 03                                        	and    $0x3,%ecx
+ 5bb6877:	4c 09 f9                                        	or     %r15,%rcx
+ 5bb687a:	f0 48 0f b1 0b                                  	lock cmpxchg %rcx,(%rbx)
+ 5bb687f:	0f 85 3b ff ff ff                               	jne    5bb67c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191c70>
+ 5bb6885:	eb 33                                           	jmp    5bb68ba <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191b76>
+ 5bb6887:	41 ff d4                                        	call   *%r12
+ 5bb688a:	ff c5                                           	inc    %ebp
+ 5bb688c:	48 8b 03                                        	mov    (%rbx),%rax
+ 5bb688f:	e9 2c ff ff ff                                  	jmp    5bb67c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191c70>
+ 5bb6894:	66 66 66 2e 0f 1f 84 00 00 00 00 00             	data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 5bb68a0:	bf ca 00 00 00                                  	mov    $0xca,%edi
+ 5bb68a5:	4c 89 f6                                        	mov    %r14,%rsi
+ 5bb68a8:	ba 80 00 00 00                                  	mov    $0x80,%edx
+ 5bb68ad:	b9 01 00 00 00                                  	mov    $0x1,%ecx
+ 5bb68b2:	45 31 c0                                        	xor    %r8d,%r8d
+ 5bb68b5:	31 c0                                           	xor    %eax,%eax
+ 5bb68b7:	41 ff d5                                        	call   *%r13
+ 5bb68ba:	8b 44 24 20                                     	mov    0x20(%rsp),%eax
+ 5bb68be:	85 c0                                           	test   %eax,%eax
+ 5bb68c0:	75 de                                           	jne    5bb68a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191b90>
+ 5bb68c2:	48 8b 03                                        	mov    (%rbx),%rax
+ 5bb68c5:	e9 f2 fe ff ff                                  	jmp    5bb67bc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x191c74>
+ 5bb68ca:	48 83 c4 28                                     	add    $0x28,%rsp
+ 5bb68ce:	5b                                              	pop    %rbx
+ 5bb68cf:	41 5c                                           	pop    %r12
+ 5bb68d1:	41 5d                                           	pop    %r13
+ 5bb68d3:	41 5e                                           	pop    %r14
+ 5bb68d5:	41 5f                                           	pop    %r15
+ 5bb68d7:	5d                                              	pop    %rbp
+ 5bb68d8:	c3                                              	ret
+cargo unlock_slow 219 object 488b07666666662e0f1f8400000000004883f8040f829600000089c183e1020f858b0000004889c24883ca024889c1f0480fb11775da4889c84889c14883e1fc488b314885f6751b4889ca0f1f4400004c8b421049895008498b304c89c24885f674ed488931a8017536488b56084885d2753e666666662e0f1f84000000000089c183e101f0480fb10f742d4883f80472eeeb1a6666662e0f1f8400000000004889c14883e1fdf0480fb10f7402eb89c3488911f0488327fdc74618000000004883c618bfca000000ba81000000b90100000031c0ff2500000000
+OFFSET           TYPE              VALUE
+00000000000000d7 R_X86_64_GOTPCREL  syscall-0x0000000000000004
+exact 0x5bb66b0 219 07e5acee699b1717f2efc65eb632bff9494a25abcf533dd0295857525993312e rejected byte flips [0, 215]
+cargo lock_slow 329 object 554157415641554154534883ec284889fb488b074c8d7c24084c8d7424204c8b25000000004c8b2d0000000031ed6690a80175134889c14883c901f0480fb10b75eee9f30000004883f8040f92c183fd0a0f92c284d1745083fd030f8396000000ba0200000089e9d3e28d4aff89d083e00783f907722983e2f8660f1f440000f390f390f390f390f390f390f390f39083c2f875eb85c074610f1f8000000000f390ffc875faeb5248c704240100000048c744241800000000c7442420010000004889c14c89fa4883e1fc740748894c241831d2488954240848c74424100000000089c183e1034c09f9f0480fb10b0f853bffffffeb3341ffd4ffc5488b03e92cffffff6666662e0f1f840000000000bfca0000004c89f6ba80000000b9010000004531c031c041ffd58b44242085c075de488b03e9f2feffff4883c4285b415c415d415e415f5dc3
+OFFSET           TYPE              VALUE
+0000000000000021 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std6thread9functions9yield_now-0x0000000000000004
+0000000000000028 R_X86_64_GOTPCREL  syscall-0x0000000000000004
+exact 0x5bb6790 329 a94378e14e8639339101729a199bd051e7795fc54c0ca9f2ff528bffcf902be8 rejected byte flips [0, 33, 40]
+parking_lot_core-0.9.10 1e401f977ab385c9e4e3ab30627d6f26d00e2c73eef317493c4ec6d468726cf8
+0.9.10 unlock_slow 219 object 488b07666666662e0f1f8400000000004883f8040f829600000089c183e1020f858b0000004889c24883ca024889c1f0480fb11775da4889c84889c14883e1fc488b314885f6751b4889ca0f1f4400004c8b421049895008498b304c89c24885f674ed488931a8017536488b56084885d2753e666666662e0f1f84000000000089c183e101f0480fb10f742d4883f80472eeeb1a6666662e0f1f8400000000004889c14883e1fdf0480fb10f7402eb89c3488911f0488327fdc74618000000004883c618bfca000000ba81000000b90100000031c0ff2500000000
+OFFSET           TYPE              VALUE
+00000000000000d7 R_X86_64_GOTPCREL  syscall-0x0000000000000004
+exact 0x5bb66b0 219 07e5acee699b1717f2efc65eb632bff9494a25abcf533dd0295857525993312e rejected byte flips [0, 215]
+0.9.10 lock_slow 329 object 554157415641554154534883ec284889fb488b074c8d7c24084c8d7424204c8b25000000004c8b2d0000000031ed6690a80175134889c14883c901f0480fb10b75eee9f30000004883f8040f92c183fd0a0f92c284d1745083fd030f8396000000ba0200000089e9d3e28d4aff89d083e00783f907722983e2f8660f1f440000f390f390f390f390f390f390f390f39083c2f875eb85c074610f1f8000000000f390ffc875faeb5248c704240100000048c744241800000000c7442420010000004889c14c89fa4883e1fc740748894c241831d2488954240848c74424100000000089c183e1034c09f9f0480fb10b0f853bffffffeb3341ffd4ffc5488b03e92cffffff6666662e0f1f840000000000bfca0000004c89f6ba80000000b9010000004531c031c041ffd58b44242085c075de488b03e9f2feffff4883c4285b415c415d415e415f5dc3
+OFFSET           TYPE              VALUE
+0000000000000021 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std6thread9functions9yield_now-0x0000000000000004
+0000000000000028 R_X86_64_GOTPCREL  syscall-0x0000000000000004
+exact 0x5bb6790 329 a94378e14e8639339101729a199bd051e7795fc54c0ca9f2ff528bffcf902be8 rejected byte flips [0, 33, 40]
+parking_lot_core-0.9.12 2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1
+0.9.12 unlock_slow 219 object 488b07666666662e0f1f8400000000004883f8040f829600000089c183e1020f858b0000004889c24883ca024889c1f0480fb11775da4889c84889c14883e1fc488b314885f6751b4889ca0f1f4400004c8b421049895008498b304c89c24885f674ed488931a8017536488b56084885d2753e666666662e0f1f84000000000089c183e101f0480fb10f742d4883f80472eeeb1a6666662e0f1f8400000000004889c14883e1fdf0480fb10f7402eb89c3488911f0488327fdc74618000000004883c618bfca000000ba81000000b90100000031c0ff2500000000
+OFFSET           TYPE              VALUE
+00000000000000d7 R_X86_64_GOTPCREL  syscall-0x0000000000000004
+exact 0x5bb66b0 219 07e5acee699b1717f2efc65eb632bff9494a25abcf533dd0295857525993312e rejected byte flips [0, 215]
+0.9.12 lock_slow 329 object 554157415641554154534883ec284889fb488b074c8d7c24084c8d7424204c8b25000000004c8b2d0000000031ed6690a80175134889c14883c901f0480fb10b75eee9f30000004883f8040f92c183fd0a0f92c284d1745083fd030f8396000000ba0200000089e9d3e28d4aff89d083e00783f907722983e2f8660f1f440000f390f390f390f390f390f390f390f39083c2f875eb85c074610f1f8000000000f390ffc875faeb5248c704240100000048c744241800000000c7442420010000004889c14c89fa4883e1fc740748894c241831d2488954240848c74424100000000089c183e1034c09f9f0480fb10b0f853bffffffeb3341ffd4ffc5488b03e92cffffff6666662e0f1f840000000000bfca0000004c89f6ba80000000b9010000004531c031c041ffd58b44242085c075de488b03e9f2feffff4883c4285b415c415d415e415f5dc3
+OFFSET           TYPE              VALUE
+0000000000000021 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std6thread9functions9yield_now-0x0000000000000004
+0000000000000028 R_X86_64_GOTPCREL  syscall-0x0000000000000004
+exact 0x5bb6790 329 a94378e14e8639339101729a199bd051e7795fc54c0ca9f2ff528bffcf902be8 rejected byte flips [0, 33, 40]

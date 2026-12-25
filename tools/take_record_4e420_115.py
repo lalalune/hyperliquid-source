@@ -32,6 +32,8 @@ It deletes a live out pointer, releases the guard and resumes the
 exception. Cleanup hooks are assumed to return normally.
 """
 
+import numbers
+
 REPORT_MESSAGE = "No trace file to close"
 REPORT_MESSAGE_LENGTH = 22
 # EndTrace passes two length-delimited slices to Status at 0x5d4e563.
@@ -56,11 +58,13 @@ def _is_null_pointer(value):
     # tokens stay live. A bool/float/complex spelling is not
     # that qword (False and 0.0 took the live-slot path and
     # were destroyed/deleted), and an int/str subclass spells
-    # the pointer through its own __and__/__eq__.
-    if isinstance(value, (int, str, float, complex)) \
-            and type(value) not in (int, str):
-        raise ModelError("pointer is not an exact qword or token: %r"
-                         % (value,))
+    # the pointer through its own __and__/__eq__. Decimal and
+    # Fraction spellings register as numbers.Number too:
+    # Decimal(0)/Fraction(0) compare equal to the null qword
+    # yet slipped past the float/complex list as a live slot.
+    if type(value) not in (int, str) \
+            and isinstance(value, (str, numbers.Number)):
+        raise ModelError("pointer is not an exact qword or token")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -73,6 +77,22 @@ def _exact(value, name):
 
 class ModelError(ValueError):
     """Raised on null or malformed model inputs (stated openly)."""
+
+
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: direct attribute lookup also found a str-subclass
+    # key hash-equal to value/flags/pointer/slot/guard, and a
+    # deleted field crashed raw with AttributeError instead of
+    # refusing like every other malformed spelling.
+    state = object.__getattribute__(obj, "__dict__") \
+        if hasattr(obj, "__dict__") else None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ModelError("%s is missing field %s"
+                     % (type(obj).__name__, name))
 
 
 class Record:
@@ -117,18 +137,19 @@ def move_assign(dest, src, delete_array):
         raise ModelError("dest/src must be exact Records")
     if dest is src:
         return
-    value = _exact(src.value, "value") & VALUE_MASK
-    flags = _exact(src.flags, "flags") & FLAGS_MASK
+    value = _exact(_field(src, "value"), "value") & VALUE_MASK
+    flags = _exact(_field(src, "flags"), "flags") & FLAGS_MASK
     # The moved +0x08 pointer is read here even when the old
     # pointer is null and delete_array is never reached.
-    _is_null_pointer(src.pointer)
-    old_pointer = dest.pointer
+    src_pointer = _field(src, "pointer")
+    _is_null_pointer(src_pointer)
+    old_pointer = _field(dest, "pointer")
     if not _is_null_pointer(old_pointer) and not callable(delete_array):
         raise ModelError("delete_array must be callable")
     # Six movzbl byte copies: only the dword + word survive.
     dest.value = value
     dest.flags = flags
-    dest.pointer = src.pointer
+    dest.pointer = src_pointer
     src.value = 0
     src.flags = 0
     src.pointer = None
@@ -159,12 +180,12 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
     # A malformed slot spelling is refused before the acquire,
     # like the exact shapes above; the pre-filled out pointer
     # is dropped unread by the init and stays unchecked.
-    _is_null_pointer(source.slot)
-    guard = source.guard
+    _is_null_pointer(_field(source, "slot"))
+    guard = _field(source, "guard")
     acquire(guard)
     out.value = 0
     out.flags = 0
-    slot = source.slot
+    slot = _field(source, "slot")
     out.pointer = None
     taking = not _is_null_pointer(slot)
     temp = Record()
@@ -174,51 +195,56 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
             fill(temp, slot)
         else:
             report(temp, REPORT_CODE, REPORT_MESSAGE, REPORT_DETAIL)
-    except Exception:
+    except BaseException:
+        # The 0x5d4e590 landing pad deletes a live out pointer,
+        # releases the guard and resumes for every unwind out
+        # of fill/report -- catching only Exception let a
+        # KeyboardInterrupt/SystemExit skip both.
         # 0x5d4e3ea reads the current out pointer and releases via r12.
         # A malformed pointer spelling set by the failing callee
         # is not deleted and must not mask the resumed exception
         # or skip the release.
-        pointer = out.pointer
         try:
+            pointer = _field(out, "pointer")
             live = not _is_null_pointer(pointer)
         except ModelError:
+            pointer = None
             live = False
         if live:
             delete_array(pointer)
         release(guard)
         raise
     # The temp +0x08 pointer is moved into out on both paths.
-    _is_null_pointer(temp.pointer)
+    _is_null_pointer(_field(temp, "pointer"))
     if taking:
         # mov 0x20(%rsp),%eax / movzwl 0x24(%rsp),%eax, then
         # mov %eax,(%rbx) / mov %ax,0x4(%rbx): dword + word only.
-        value = _exact(temp.value, "value") & VALUE_MASK
-        old_pointer = out.pointer  # 0x5d4e485, after fill
+        value = _exact(_field(temp, "value"), "value") & VALUE_MASK
+        old_pointer = _field(out, "pointer")  # 0x5d4e485, after fill
         # Refuse a malformed old-pointer spelling before any
         # store into out, not after the move has landed.
         old_live = not _is_null_pointer(old_pointer)
-        flags = _exact(temp.flags, "flags") & FLAGS_MASK
+        flags = _exact(_field(temp, "flags"), "flags") & FLAGS_MASK
         temp.value = 0
         out.value = value
         out.flags = flags
         temp.flags = 0
-        pointer = temp.pointer
+        pointer = _field(temp, "pointer")
         temp.pointer = None
         out.pointer = pointer
         if old_live:
             delete_array(old_pointer)
-            if not _is_null_pointer(temp.pointer):
-                delete_array(temp.pointer)
+            if not _is_null_pointer(_field(temp, "pointer")):
+                delete_array(_field(temp, "pointer"))
         # 0x5d4e4ce reloads r13 after all calls, then clears even a null slot.
-        taken = source.slot
+        taken = _field(source, "slot")
         source.slot = None
         if not _is_null_pointer(taken):
             destroy(taken)
             delete_object(taken, SLOT_DELETE_SIZE)
     else:
         move_assign(out, temp, delete_array)
-        if not _is_null_pointer(temp.pointer):
-            delete_array(temp.pointer)
+        if not _is_null_pointer(_field(temp, "pointer")):
+            delete_array(_field(temp, "pointer"))
     release(guard)
     return out

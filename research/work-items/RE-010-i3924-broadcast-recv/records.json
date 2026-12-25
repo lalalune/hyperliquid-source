@@ -1,0 +1,437 @@
+{
+ "records": [
+  {
+   "id": "node115-i3924-broadcast-recv-59d6520",
+   "label": "tokio 1.53.1 (rustc 1.95.0) broadcast Recv<Ev>::poll: recv_ref with the waiter, Lagged/Closed/Pending mapping, slot value clone (Arc increments) and inlined RecvGuard drop (rem decrement, value drop, parking_lot unlock) [payload Ev is a layout stand-in for the node-runtime broadcast item] (0x59d6520)",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "source_kind": "published-crate rebuild",
+   "start": 94201120,
+   "end": 94201432,
+   "target_body_sha256": "365600a719627fe2e854d9f51e1e25d747bff3f0841b84b42b4eb0225437696f",
+   "source_body_sha256": "b33e15a1abdc7940ed8200affb0015ac9d831f22f1fc438f94dd376a729c228a",
+   "source_offset": 0,
+   "source_length": 312,
+   "raw_equal_bytes": 288,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RNvXse_NtNtCs90jqEK7FaS4_5tokio4sync9broadcastINtB5_4RecvNtCs3pS7nmp2ss0_2bc2EvENtNtNtCsgEmfK2I1SDS_4core6future6future6Future4pollBV_@1",
+   "relocations": [
+    {
+     "offset": 32,
+     "kind": 4,
+     "symbol": "_RNvMsa_NtNtCs90jqEK7FaS4_5tokio4sync9broadcastINtB5_8ReceiverNtCs3pS7nmp2ss0_2bc2EvE8recv_refBZ_.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 93733088
+    },
+    {
+     "offset": 44,
+     "kind": 2,
+     "symbol": ".rodata._RNvXse_NtNtCs90jqEK7FaS4_5tokio4sync9broadcastINtB5_4RecvNtCs3pS7nmp2ss0_2bc2EvENtNtNtCsgEmfK2I1SDS_4core6future6future6Future4pollBV_",
+     "addend": -4,
+     "node_target": 9665040
+    },
+    {
+     "offset": 214,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs3pS7nmp2ss0_2bc2EvEBI_.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 93678464
+    },
+    {
+     "offset": 255,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h88d9b7fc5c28fb0aE",
+     "addend": -4,
+     "node_target": 105779000
+    },
+    {
+     "offset": 289,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 300,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h88d9b7fc5c28fb0aE",
+     "addend": -4,
+     "node_target": 105779000
+    },
+    {
+     "offset": 308,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "addend": -4,
+     "node_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-i3924-broadcast-recv-5969290",
+   "label": "tokio 1.53.1 (rustc 1.95.0) Drop for broadcast Receiver<Ev>: rx_cnt decrement, close notify, drain to tail via recv_ref [payload Ev is a layout stand-in for the node-runtime broadcast item] (0x5969290)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "published-crate rebuild",
+   "start": 93754000,
+   "end": 93754463,
+   "target_body_sha256": "597bb3f072a809f064dd3183d27d34ab69797fe70dc43e49cf487b5fcb163e9e",
+   "source_body_sha256": "fa6cd32ab00c3672f7c57fa51e7f6c97c258fccdd93c048f192ad06ebfeea823",
+   "source_offset": 312,
+   "source_length": 463,
+   "raw_equal_bytes": 409,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RNvXsc_NtNtCs90jqEK7FaS4_5tokio4sync9broadcastINtB5_8ReceiverNtCs3pS7nmp2ss0_2bc2EvENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropBZ_@1",
+   "relocations": [
+    {
+     "offset": 115,
+     "kind": 9,
+     "symbol": "_ZN5tokio4sync6notify11NotifyGuard14notify_waiters17hf2164dc53781d7d3E",
+     "addend": -4,
+     "node_target": 105775592
+    },
+    {
+     "offset": 154,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h88d9b7fc5c28fb0aE",
+     "addend": -4,
+     "node_target": 105779000
+    },
+    {
+     "offset": 192,
+     "kind": 4,
+     "symbol": "_RNvMsa_NtNtCs90jqEK7FaS4_5tokio4sync9broadcastINtB5_8ReceiverNtCs3pS7nmp2ss0_2bc2EvE8recv_refBZ_.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 93733088
+    },
+    {
+     "offset": 237,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs3pS7nmp2ss0_2bc2EvEBI_.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 93678464
+    },
+    {
+     "offset": 282,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17hc8958e0d0636911aE",
+     "addend": -4,
+     "node_target": 105775608
+    },
+    {
+     "offset": 302,
+     "kind": 2,
+     "symbol": "anon.a31f08c8185613c299d95078787e8494.11.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 105606768
+    },
+    {
+     "offset": 308,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "addend": -4,
+     "node_target": 105773128
+    },
+    {
+     "offset": 321,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h88d9b7fc5c28fb0aE",
+     "addend": -4,
+     "node_target": 105779000
+    },
+    {
+     "offset": 340,
+     "kind": 2,
+     "symbol": "anon.a31f08c8185613c299d95078787e8494.12.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 9668013
+    },
+    {
+     "offset": 347,
+     "kind": 2,
+     "symbol": "anon.a31f08c8185613c299d95078787e8494.13.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 105606792
+    },
+    {
+     "offset": 358,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "addend": -4,
+     "node_target": 105772728
+    },
+    {
+     "offset": 372,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17hc8958e0d0636911aE",
+     "addend": -4,
+     "node_target": 105775608
+    },
+    {
+     "offset": 410,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h88d9b7fc5c28fb0aE",
+     "addend": -4,
+     "node_target": 105779000
+    },
+    {
+     "offset": 418,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "addend": -4,
+     "node_target": 105772224
+    },
+    {
+     "offset": 440,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 451,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h88d9b7fc5c28fb0aE",
+     "addend": -4,
+     "node_target": 105779000
+    },
+    {
+     "offset": 459,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "addend": -4,
+     "node_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-i3924-broadcast-recv-5963aa0",
+   "label": "tokio 1.53.1 (rustc 1.95.0) broadcast Sender<Ev>::send: tail lock, slot overwrite (old value dropped), notify_rx [payload Ev is a layout stand-in for the node-runtime broadcast item] (0x5963aa0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "published-crate rebuild",
+   "start": 93731488,
+   "end": 93731950,
+   "target_body_sha256": "a793801a4195db399d007502ff265fad047078191615a93bd3a9425220512898",
+   "source_body_sha256": "1a23f19a4d417cc3a811484c66dc43a5763864a2d80b339041ddb4917108acf9",
+   "source_offset": 775,
+   "source_length": 462,
+   "raw_equal_bytes": 422,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RNvMs1_NtNtCs90jqEK7FaS4_5tokio4sync9broadcastINtB5_6SenderNtCs3pS7nmp2ss0_2bc2EvE4sendBX_@1",
+   "relocations": [
+    {
+     "offset": 156,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs3pS7nmp2ss0_2bc2EvEBI_.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 93678464
+    },
+    {
+     "offset": 199,
+     "kind": 4,
+     "symbol": "_RNvMs4_NtNtCs90jqEK7FaS4_5tokio4sync9broadcastINtB5_6SharedNtCs3pS7nmp2ss0_2bc2EvE9notify_rxBX_.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 93731952
+    },
+    {
+     "offset": 272,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17hc8958e0d0636911aE",
+     "addend": -4,
+     "node_target": 105775608
+    },
+    {
+     "offset": 291,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17hc8958e0d0636911aE",
+     "addend": -4,
+     "node_target": 105775608
+    },
+    {
+     "offset": 307,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h88d9b7fc5c28fb0aE",
+     "addend": -4,
+     "node_target": 105779000
+    },
+    {
+     "offset": 320,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h88d9b7fc5c28fb0aE",
+     "addend": -4,
+     "node_target": 105779000
+    },
+    {
+     "offset": 329,
+     "kind": 2,
+     "symbol": "anon.a31f08c8185613c299d95078787e8494.3.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 105605368
+    },
+    {
+     "offset": 335,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "addend": -4,
+     "node_target": 105772576
+    },
+    {
+     "offset": 400,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h88d9b7fc5c28fb0aE",
+     "addend": -4,
+     "node_target": 105779000
+    },
+    {
+     "offset": 431,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs3pS7nmp2ss0_2bc2EvEBI_.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 93678464
+    },
+    {
+     "offset": 439,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 450,
+     "kind": 9,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h88d9b7fc5c28fb0aE",
+     "addend": -4,
+     "node_target": 105779000
+    },
+    {
+     "offset": 458,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "addend": -4,
+     "node_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-i3924-broadcast-recv-594de60",
+   "label": "core (rustc 1.95.0) drop glue of the tokio broadcast slot buffer Box<[Mutex<Slot<Ev>>]> (0x30-byte slots) [payload Ev is a layout stand-in for the node-runtime broadcast item] (0x594de60)",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "source_kind": "published-crate rebuild",
+   "start": 93642336,
+   "end": 93642561,
+   "target_body_sha256": "f85430bcc22a5d578a12055bc4354d7556e2f4c3d52a2d6ac6fa81a63f4e7e84",
+   "source_body_sha256": "a3807bed7367822250a5c4a0eec5c73f8a1c1700cce9a3a7074c4a81369c6c71",
+   "source_offset": 1237,
+   "source_length": 225,
+   "raw_equal_bytes": 209,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc5boxed3BoxSINtNtNtNtCs90jqEK7FaS4_5tokio4loom3std11parking_lot5MutexINtNtNtB1p_4sync9broadcast4SlotNtCs3pS7nmp2ss0_2bc2EvEEEEB2I_.llvm.15077543932195931754@1",
+   "relocations": [
+    {
+     "offset": 82,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs3pS7nmp2ss0_2bc2EvEBI_.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 93678464
+    },
+    {
+     "offset": 117,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 159,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 167,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 213,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs3pS7nmp2ss0_2bc2EvEBI_.llvm.15077543932195931754",
+     "addend": -4,
+     "node_target": 93678464
+    },
+    {
+     "offset": 221,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "addend": -4,
+     "node_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-i3924-broadcast-recv-5956b80",
+   "label": "core (rustc 1.95.0) drop glue of the broadcast payload enum: two Arcs (second optional) or one Arc, drop_slow through the GOT [payload Ev is a layout stand-in for the node-runtime broadcast item] (0x5956b80)",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "source_kind": "published-crate rebuild",
+   "start": 93678464,
+   "end": 93678612,
+   "target_body_sha256": "167dbc57490859eb41dcf60c7be93a41d5af42dc60b163d63169a510c0b38161",
+   "source_body_sha256": "02c5bc75c1a5538394501c8e8cb3bd041a549bdd4ee370ff8ee1ee2a0155209f",
+   "source_offset": 1462,
+   "source_length": 148,
+   "raw_equal_bytes": 130,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs3pS7nmp2ss0_2bc2EvEBI_.llvm.15077543932195931754@1",
+   "relocations": [
+    {
+     "offset": 26,
+     "kind": 9,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h7d98d841b8feb5bbE",
+     "addend": -4,
+     "node_target": 105795480
+    },
+    {
+     "offset": 61,
+     "kind": 9,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he8b24734a3066011E",
+     "addend": -4,
+     "node_target": 105795488
+    },
+    {
+     "offset": 91,
+     "kind": 9,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h2528dbe5db89b161E",
+     "addend": -4,
+     "node_target": 105794744
+    },
+    {
+     "offset": 130,
+     "kind": 9,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he8b24734a3066011E",
+     "addend": -4,
+     "node_target": 105795488
+    },
+    {
+     "offset": 138,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 144,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "addend": -4,
+     "node_target": 105772224
+    }
+   ]
+  }
+ ]
+}

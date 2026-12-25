@@ -199,9 +199,149 @@ NAMED_ENUMS = {
 VERIFICATION_IGNORED = 4
 
 
+
+def _pinned(name, expected):
+    # MAPS are the five OptionTypeInfo map globals and
+    # VERIFICATION_IGNORED the accepted-and-ignored
+    # verification kind: rebound, another global was
+    # spelled a map or normal entries spelled ignored.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_keys(name, keys):
+    # ENTRIES/NAMED_ENUMS entries are the initializer
+    # facts: dropping the table spelled a real option
+    # unknown or a named enum unparseable.
+    value = globals().get(name)
+    if type(value) is not dict or set(value) != keys:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_tables():
+    _pinned('MAPS', {"CompressionOptions": "0x6506be0",
+                      "CompactionOptionsFIFO": "0x6506ba0",
+                      "CompactionOptionsUniversal": "0x6506b60",
+                      "MutableCFOptions": "0x6506b20",
+                      "ImmutableCFOptions": "0x6506ae0"})
+    _pinned_keys('ENTRIES', {
+        ('CompressionOptions', 'window_bits'), ('CompressionOptions',
+        'level'), ('CompressionOptions', 'strategy'),
+        ('CompressionOptions', 'max_dict_bytes'), ('CompressionOptions',
+        'zstd_max_train_bytes'), ('CompressionOptions',
+        'parallel_threads'), ('CompressionOptions', 'enabled'),
+        ('CompressionOptions', 'max_dict_buffer_bytes'),
+        ('CompressionOptions', 'use_zstd_dict_trainer'),
+        ('CompactionOptionsFIFO', 'max_table_files_size'),
+        ('CompactionOptionsFIFO', 'ttl'), ('CompactionOptionsFIFO',
+        'allow_compaction'), ('CompactionOptionsFIFO', 'age_for_warm'),
+        ('CompactionOptionsUniversal', 'size_ratio'),
+        ('CompactionOptionsUniversal', 'min_merge_width'),
+        ('CompactionOptionsUniversal', 'max_merge_width'),
+        ('CompactionOptionsUniversal',
+        'max_size_amplification_percent'),
+        ('CompactionOptionsUniversal', 'compression_size_percent'),
+        ('CompactionOptionsUniversal', 'stop_style'),
+        ('CompactionOptionsUniversal', 'allow_trivial_move'),
+        ('CompactionOptionsUniversal', 'incremental'),
+        ('MutableCFOptions', 'bottommost_temperature'),
+        ('MutableCFOptions', 'expanded_compaction_factor'),
+        ('MutableCFOptions', 'filter_deletes'), ('MutableCFOptions',
+        'hard_rate_limit'), ('MutableCFOptions',
+        'max_grandparent_overlap_factor'), ('MutableCFOptions',
+        'memtable_prefix_bloom_bits'), ('MutableCFOptions',
+        'memtable_prefix_bloom_huge_page_tlb_size'),
+        ('MutableCFOptions', 'memtable_prefix_bloom_probes'),
+        ('MutableCFOptions', 'min_partial_merge_operands'),
+        ('MutableCFOptions', 'snap_refresh_nanos'), ('MutableCFOptions',
+        'soft_rate_limit'), ('MutableCFOptions',
+        'source_compaction_factor'), ('MutableCFOptions',
+        'verify_checksums_in_compaction'), ('MutableCFOptions',
+        'write_buffer_size'), ('MutableCFOptions',
+        'max_write_buffer_number'), ('MutableCFOptions',
+        'arena_block_size'), ('MutableCFOptions',
+        'memtable_prefix_bloom_size_ratio'), ('MutableCFOptions',
+        'memtable_whole_key_filtering'), ('MutableCFOptions',
+        'memtable_huge_page_size'), ('MutableCFOptions',
+        'max_successive_merges'), ('MutableCFOptions',
+        'inplace_update_num_locks'), ('MutableCFOptions',
+        'prefix_extractor'), ('MutableCFOptions',
+        'experimental_mempurge_threshold'), ('MutableCFOptions',
+        'disable_auto_compactions'), ('MutableCFOptions',
+        'soft_pending_compaction_bytes_limit'), ('MutableCFOptions',
+        'hard_pending_compaction_bytes_limit'), ('MutableCFOptions',
+        'level0_file_num_compaction_trigger'), ('MutableCFOptions',
+        'level0_slowdown_writes_trigger'), ('MutableCFOptions',
+        'level0_stop_writes_trigger'), ('MutableCFOptions',
+        'max_compaction_bytes'), ('MutableCFOptions',
+        'ignore_max_compaction_bytes_for_input'), ('MutableCFOptions',
+        'target_file_size_base'), ('MutableCFOptions',
+        'target_file_size_multiplier'), ('MutableCFOptions',
+        'max_bytes_for_level_base'), ('MutableCFOptions',
+        'max_bytes_for_level_multiplier'), ('MutableCFOptions', 'ttl'),
+        ('MutableCFOptions', 'periodic_compaction_seconds'),
+        ('MutableCFOptions',
+        'max_bytes_for_level_multiplier_additional'),
+        ('MutableCFOptions', 'compaction_options_fifo'),
+        ('MutableCFOptions', 'compaction_options_universal'),
+        ('MutableCFOptions', 'enable_blob_files'), ('MutableCFOptions',
+        'min_blob_size'), ('MutableCFOptions', 'blob_file_size'),
+        ('MutableCFOptions', 'blob_compression_type'),
+        ('MutableCFOptions', 'enable_blob_garbage_collection'),
+        ('MutableCFOptions', 'blob_garbage_collection_age_cutoff'),
+        ('MutableCFOptions', 'blob_garbage_collection_force_threshold'),
+        ('MutableCFOptions', 'blob_compaction_readahead_size'),
+        ('MutableCFOptions', 'blob_file_starting_level'),
+        ('MutableCFOptions', 'prepopulate_blob_cache'),
+        ('MutableCFOptions', 'max_sequential_skip_in_iterations'),
+        ('MutableCFOptions', 'check_flush_compaction_key_order'),
+        ('MutableCFOptions', 'paranoid_file_checks'),
+        ('MutableCFOptions', 'report_bg_io_stats'), ('MutableCFOptions',
+        'compression'), ('MutableCFOptions', 'bottommost_compression'),
+        ('MutableCFOptions', 'compression_opts'), ('MutableCFOptions',
+        'bottommost_compression_opts'), ('MutableCFOptions',
+        'last_level_temperature'), ('MutableCFOptions',
+        'memtable_protection_bytes_per_key'), ('MutableCFOptions',
+        'sample_for_compression'), ('MutableCFOptions',
+        'compression_per_level'), ('ImmutableCFOptions',
+        'compaction_measure_io_stats'), ('ImmutableCFOptions',
+        'compaction_style'), ('ImmutableCFOptions',
+        'max_mem_compaction_level'), ('ImmutableCFOptions',
+        'purge_redundant_kvs_while_flush'), ('ImmutableCFOptions',
+        'rate_limit_delay_max_milliseconds'), ('ImmutableCFOptions',
+        'table_properties_collectors'), ('ImmutableCFOptions',
+        'compaction_pri'), ('ImmutableCFOptions', 'comparator'),
+        ('ImmutableCFOptions', 'merge_operator'), ('ImmutableCFOptions',
+        'compaction_filter'), ('ImmutableCFOptions',
+        'compaction_filter_factory'), ('ImmutableCFOptions',
+        'min_write_buffer_number_to_merge'), ('ImmutableCFOptions',
+        'max_write_buffer_number_to_maintain'), ('ImmutableCFOptions',
+        'max_write_buffer_size_to_maintain'), ('ImmutableCFOptions',
+        'inplace_update_support'), ('ImmutableCFOptions', 'memtable'),
+        ('ImmutableCFOptions', 'memtable_factory'),
+        ('ImmutableCFOptions', 'block_based_table_factory'),
+        ('ImmutableCFOptions', 'plain_table_factory'),
+        ('ImmutableCFOptions', 'table_factory'), ('ImmutableCFOptions',
+        'bloom_locality'), ('ImmutableCFOptions',
+        'level_compaction_dynamic_level_bytes'), ('ImmutableCFOptions',
+        'level_compaction_dynamic_file_size'), ('ImmutableCFOptions',
+        'num_levels'), ('ImmutableCFOptions',
+        'optimize_filters_for_hits'), ('ImmutableCFOptions',
+        'force_consistency_checks'), ('ImmutableCFOptions',
+        'preclude_last_level_data_seconds'), ('ImmutableCFOptions',
+        'preserve_internal_time_seconds'), ('ImmutableCFOptions',
+        'memtable_insert_with_hint_prefix_extractor'),
+        ('ImmutableCFOptions', 'sst_partitioner_factory'),
+        ('ImmutableCFOptions', 'blob_cache')})
+    _pinned_keys('NAMED_ENUMS', {
+        11, 12, 13, 14, 18, 24})
+
+
 def map_entries(map_name):
     """All entries of one map, in offset order (name order
     breaks ties at offset 0)."""
+    _pinned_tables()
     return sorted(
         (dict(name=name, **entry)
          for (m, name), entry in ENTRIES.items() if m == map_name),
@@ -209,13 +349,30 @@ def map_entries(map_name):
 
 
 def lookup(map_name, key):
-    """Map lookup by key (mirrors 0x60ba0b0); None on a miss."""
-    return ENTRIES.get((map_name, key))
+    """Map lookup by key (mirrors 0x60ba0b0); None on a miss.
+
+    A key that misses is retried on the part before its first "."
+    (0x60ba18b..0x60ba258); that entry matches only when its type
+    is 19, 21 or 22 (0x60ba26d..0x60ba27e). A "." at index 0 is a
+    miss (0x60ba1a4..0x60ba1ac).
+    """
+    _pinned_tables()
+    entry = ENTRIES.get((map_name, key))
+    if entry is not None or type(key) is not str:
+        return entry
+    dot = key.find(".")
+    if dot <= 0:
+        return None
+    entry = ENTRIES.get((map_name, key[:dot]))
+    if entry is None or entry["type"] not in (19, 21, 22):
+        return None
+    return entry
 
 
 def ignored_entries(map_name):
     """The verification-4 entries of one map: accepted and
     ignored by the apply path, never dereferenced."""
+    _pinned('VERIFICATION_IGNORED', 4)
     return [e for e in map_entries(map_name)
             if e["verification"] == VERIFICATION_IGNORED]
 
@@ -292,7 +449,7 @@ def _parse_lines(map_name, lines, i, values, ignored):
             continue
         if line.startswith("[") and line.endswith("]"):
             section = line[1:-1].strip()
-            nested = lookup(map_name, section)
+            nested = ENTRIES.get((map_name, section))
             if nested is None or "sub_map" not in nested:
                 return i
             values.setdefault(section, {})
@@ -308,6 +465,18 @@ def _parse_lines(map_name, lines, i, values, ignored):
             return i
         if entry["verification"] == VERIFICATION_IGNORED:
             ignored.append(key)
+        elif "sub_map" in entry and (map_name, key) not in ENTRIES:
+            # "struct.elem": the lookup hands elem on (0x60ba2d3) and
+            # 0x60c1d50 looks it up in the sub-map (0x60c21a7).
+            name, elem = key.split(".", 1)
+            sub = lookup(entry["sub_map"], elem)
+            if sub is None:
+                return i
+            if sub["verification"] == VERIFICATION_IGNORED:
+                ignored.append(elem)
+            else:
+                value = _coerce(sub, raw)
+                values.setdefault(name, {})[elem] = value
         else:
             values[key] = _coerce(entry, raw)
         i += 1

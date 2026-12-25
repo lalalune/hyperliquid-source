@@ -11,6 +11,7 @@
 
 use std::collections::VecDeque;
 use std::fmt::Write;
+use std::time::Duration;
 
 use crate::eth_event::{put_array_len, put_str};
 use crate::{BridgeTime, EthEventId};
@@ -70,6 +71,59 @@ pub fn time_text(time: &BridgeTime) -> Option<String> {
     Some(text)
 }
 
+/// The last time chrono can hold, 262142-12-31T23:59:59.999999999 (.rodata `0x4679d0`).
+const MAX_TIME: BridgeTime = BridgeTime::new(0x7fff_d6de, 86_399, 999_999_999);
+const SECOND: u64 = 1_000_000_000;
+
+/// Days from 0000-01-01 to the first day of a year.
+fn year_start(year: i64) -> i64 {
+    365 * year + (year + 3).div_euclid(4) - (year + 99).div_euclid(100) + (year + 399).div_euclid(400)
+}
+
+/// The delay in nanoseconds (`0x15ed960`, then the clamp at `0x57f2690`): 0 for a negative delay
+/// or NaN, and also from about 1.8e302 up, where the delay in microseconds is no finite number.
+fn delay_nanos(delay: f64) -> u64 {
+    const LIMIT: u64 = i64::MAX as u64;
+    match Duration::try_from_secs_f64(delay) {
+        Ok(delay) => u64::try_from(delay.as_nanos()).map_or(LIMIT, |nanos| nanos.min(LIMIT)),
+        Err(_) if delay > 0.0 && (delay * 1e6).is_finite() => LIMIT,
+        Err(_) => 0,
+    }
+}
+
+/// `0x57f2610`: the first block time at which a record of `time` leaves the `dvp` ring when `dvpd`
+/// is `delay` seconds. A leap second is left only by a delay that reaches its end.
+pub fn matures_at(time: &BridgeTime, delay: f64) -> BridgeTime {
+    let delay = delay_nanos(delay);
+    let mut nanos = u64::from(time.nanos);
+    if nanos >= SECOND {
+        if delay < 2 * SECOND - nanos {
+            return BridgeTime { nanos: time.nanos + delay as u32, ..*time };
+        }
+        nanos -= SECOND;
+    }
+    let nanos = nanos + delay % SECOND;
+    let seconds = u64::from(time.secs) + delay / SECOND + nanos / SECOND;
+    let year = i64::from(time.days_or_signed >> 13);
+    let ordinal = i64::from((time.days_or_signed >> 4) & 0x1ff);
+    let day = year_start(year) + ordinal - 1 + (seconds / 86_400) as i64;
+    let mut year = day.div_euclid(366);
+    while year_start(year) > day {
+        year -= 1;
+    }
+    while year_start(year + 1) <= day {
+        year += 1;
+    }
+    if year > 262_142 {
+        return MAX_TIME;
+    }
+    let start = year_start(year);
+    let common = if year_start(year + 1) - start == 365 { 8 } else { 0 };
+    let flags = common | ((start + 3).rem_euclid(7) + 1);
+    let date = year << 13 | (day - start + 1) << 4 | flags;
+    BridgeTime::new(date as i32, (seconds % 86_400) as u32, (nanos % SECOND) as u32)
+}
+
 /// Append the `dvp` value as `0x413b940` writes it (`named` is the serializer's struct-map flag).
 /// `None` when a time has no text (see [`time_text`]); `out` is then left unchanged. Counts above
 /// `u32::MAX` take another path in #115 (an owned buffer); they are not modelled and refused.
@@ -84,4 +138,22 @@ pub fn encode_dvp_msgpack(records: &VecDeque<DvpRecord>, named: bool, out: &mut 
     }
     out.extend_from_slice(&bytes);
     Some(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn zero_delay_is_identity_for_negative_years() {
+        // 1 Jan of year -1000: packed = (-1000 << 13) | (1 << 4) | 9.
+        // The div_euclid(366) year estimate overshoots to -998 for this
+        // day, so without a downward correction the written ordinal is
+        // -729 and the packed date is corrupt.
+        let time = BridgeTime::new(-8_191_975, 0, 0);
+        assert_eq!(time_text(&time).as_deref(), Some("-1000-01-01T00:00:00"));
+        assert_eq!(matures_at(&time, 0.0), time);
+        let next = matures_at(&time, 86_400.0);
+        assert_eq!(time_text(&next).as_deref(), Some("-1000-01-02T00:00:00"));
+    }
 }

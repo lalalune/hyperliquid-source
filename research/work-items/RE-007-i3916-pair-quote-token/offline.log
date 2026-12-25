@@ -1,0 +1,51 @@
+RE-007-i3916-pair-quote-token a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling node115-pair-quote-token v0.1.0 (/home/user/w/risk-lead/research/work-items/RE-007-i3916-pair-quote-token)
+    Finished `release` profile [optimized] target(s) in 0.14s
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling node115-pair-quote-token v0.1.0 (/home/user/w/risk-lead/research/work-items/RE-007-i3916-pair-quote-token)
+    Finished `release` profile [optimized] target(s) in 0.14s
+rejected opcode +0 - difference outside relocation fields
+rejected target +40 - difference outside relocation fields
+rejected short - extent
+rejected placed - unplaced field
+rejected missing relocation - relocation layout
+rejected other callee - source callee at +12: core::ptr::drop_in_place::<u8>
+object 534883ec204889fb4889e7e800000000803c24017507488d442401eb0c807c2410017518488d4424110fb600884301b00188034889d84883c4205bc3488b442408483b44241875084889430831c0ebe1c643010febd9
+target 534883ec204889fb4889e7e800b1ad00803c24017507488d442401eb0c807c2410017518488d4424110fb600884301b00188034889d84883c4205bc3488b442408483b44241875084889430831c0ebe1c643010febd9
+{
+  "component": "risk",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 62933408,
+  "end": 62933494,
+  "source_sha256": "59283c87529d7c9c8d1099e3727f6bdf7ffaf91aecc3a551b5d9de3883ae2492",
+  "target_body_sha256": "2eaf8216b424597e8e521bc2229bf95a44b0bba66149ef3566b17123484d4ba9",
+  "raw_equal": 84,
+  "non_relocation_equal": 82,
+  "differing_offsets": [
+    13,
+    14
+  ],
+  "got_slot": 105802216,
+  "slot_users": [
+    42186598,
+    90687974,
+    90690518
+  ],
+  "relocations": [
+    {
+      "offset": 12,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 12,
+      "source": "node115_pair_quote_token::pair_unique_quote_tokens",
+      "target": "direct call to FDE 0x46dfab0..0x46dfb86"
+    }
+  ]
+}
+84/86 raw equal, 82/82 outside relocation fields

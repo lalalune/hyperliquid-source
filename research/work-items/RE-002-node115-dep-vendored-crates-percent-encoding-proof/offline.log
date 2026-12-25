@@ -1,0 +1,52 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+fde=0x103feb4 start=0x14663a0 bytes=279 internal-jumps=7 e5c1d256bb126bb9dea4c633b931238ec34100bafac15e685b702d225b0996ac
+fde=0x13c6058 start=0x5bb6a60 bytes=779 internal-jumps=25 a832d04b1d8e34fd04c99b286a745bf5c2719f7e89878c191d482432983be751
+fde=0x13c60ac start=0x5bb6d70 bytes=227 internal-jumps=8 fef39bae42721b9d4a462525608af81d2e2f8193881598080c00ee70f478d649
+fde=0xfe7d04 start=0x5d05f20 bytes=677 internal-jumps=36 7f4e528c64876e139cb684551016f0d4e8cde1342a8e5761a54e1e98e0092559
+fde=0x13d6e6c start=0x5d0bf20 bytes=2115 internal-jumps=83 156d02690c6e7700cf75ae0bbb4faafc7f0d0aa8fb2aa8b2501c5e1b347759f7
+call 0x14663c4 via 0x64dfd30 -> 0x5bb6d70
+call 0x5bb6d8f via 0x64ec198 -> 0x5bb6a60
+call 0x5d0bfa0 via 0x64ec198 -> 0x5bb6a60
+corrupt RELA addend redirected to UTF8 rejected
+0x5bb6d21 -> 0x64bd610 -> 0x4416ae 412:43
+0x5bb6d00 -> 0x64bd628 -> 0x4416ae 413:48
+0x5bb6d12 -> 0x64bd640 -> 0x4416ae 390:10
+0x5d0619b -> 0x64bd658 -> 0x4416ae 276:71
+5d05f3d lea rbp, [rip - 0x58b5894]
+5d060a0 movzx eax, byte ptr [rsi]
+5d060a3 test al, al
+5d060a5 js 0x5d060b5
+5d060a7 mov ecx, eax
+5d060a9 shr ecx, 5
+5d060ac mov ecx, dword ptr [rbp + rcx*4]
+5d060b0 bt ecx, eax
+5d060b3 jae 0x5d060e0
+5d060b5 inc rsi
+5d060b8 dec rbx
+5d060bb mov r15, rsi
+5d060be lea rax, [rax + rax*2]
+5d060c2 lea rcx, [rip - 0x53c6326]
+5d060c9 add rax, rcx
+5d060cc mov r12, rbx
+5d060cf mov ebx, 3
+5d060d4 mov rsi, rax
+5d060d7 jmp 0x5d06130
+5d0611c jae 0x5d06194
+5d0619b lea rdx, [rip + 0x7b74b6]
+5d0bf34 test rdx, rdx
+5d0bf37 je 0x5d0bf98
+5d0bf39 cmp byte ptr [rsi], 0x5b
+5d0bf3c jne 0x5d0bf98
+5d0bf3e cmp byte ptr [rsi + rdx - 1], 0x5d
+5d0bf43 jne 0x5d0c1ef
+5d0bf98 add rdx, rsi
+5d0bf9b lea rdi, [rsp + 0x58]
+5d0bfa0 call qword ptr [rip + 0x7e01f2]
+mask=800000010000000050000005ffffffff escaped=166/256 table=6a01b8620fa0fe1860a23a4aa902f3a3c59b5c17d7db2dd562d50bb94640b2e0
+percent-encoding-2.3.0 a3e07c7de5a9c98e1143919c3f7d5b69e850cfd7 lib.rs 9f55aebbabb7e07c64382218a16477b95ba7120d5655d318c3d4dfe7721aa531
+location matches 4 line/col [(412, 43), (413, 48), (390, 10), (276, 71)] table=768/768 {'encoding127_': 792, 'PercentDecode11decode_utf8': 233}
+percent-encoding-2.3.1 00e9e18ce6504e0e9157816c593afec8e69cb9e3 lib.rs 9f55aebbabb7e07c64382218a16477b95ba7120d5655d318c3d4dfe7721aa531
+location matches 4 line/col [(412, 43), (413, 48), (390, 10), (276, 71)] table=768/768 {'encoding127_': 792, 'PercentDecode11decode_utf8': 233}
+percent-encoding-2.3.2 91377f48bf35011d042aa5abef9e7f2a0a625aaa lib.rs 641903d385581e76f31ef8c991d83c2a5d7fbbc2879d93909c539037e4e1e3e2
+location matches 0 line/col [(297, 43), (298, 48), (275, 10), (161, 71)] table=768/768 {'encoding127_': 792, 'PercentDecode11decode_utf8': 233}

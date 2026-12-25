@@ -1,0 +1,283 @@
+$ git rev-parse origin/main
+bcd3b0dfdcf118a920da0a4b7f19e75b3744e8ce
+$ rustc +1.95.0 -vV | tail -3; cargo +1.95.0 -V
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ research/work-items/RE-008-alt-state-type-decoders/build.sh misc work/b/misc-alerts-default --features alerts   (CARGO_PROFILE_RELEASE_CODEGEN_UNITS unset, as the RE-008 README reproduce line)
+$ python3 research/work-items/RE-008-alt-state-type-decoders/census.py --verify misc-alerts=work/b/misc-alerts-default/x86_64-unknown-linux-gnu/release/deps
+AssertionError: build misc-alerts does not reproduce 0x14aaab0
+$ research/work-items/RE-012-node115-node-runtime-jump-tables/cgu_sweep.sh work/sweep
+unset [(1539, '67417790'), (5987, 'b7bd85f3')]
+1 [(1640, '148472bd')]
+2 [(1539, '67417790'), (5987, 'b7bd85f3')]
+8 [(1539, '67417790'), (6076, '5405ae4f')]
+16 [(1539, '67417790'), (6076, '5405ae4f')]
+32 [(1539, '67417790'), (6076, '5405ae4f')]
+64 [(1539, '67417790'), (6076, '5405ae4f')]
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 research/work-items/RE-008-alt-state-type-decoders/build.sh misc work/b/misc-alerts --features alerts   (as RE-008 offline.log line 35)
+$ research/work-items/RE-008-alt-state-type-decoders/build.sh state work/b/rmp-full --features full   (variable unset)
+$ python3 research/work-items/RE-008-alt-state-type-decoders/census.py --verify misc-alerts=work/b/misc-alerts/x86_64-unknown-linux-gnu/release/deps
+verified 66 windows 279448 bytes 261889 raw-equal
+$ python3 research/work-items/RE-008-alt-state-type-decoders/census.py --verify rmp-full=work/b/rmp-full/x86_64-unknown-linux-gnu/release/deps
+verified 66 windows 279448 bytes 261889 raw-equal
+$ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --json misc-alerts=work/b/misc-alerts/x86_64-unknown-linux-gnu/release/deps rmp-full=work/b/rmp-full/x86_64-unknown-linux-gnu/release/deps
+0x14aaab0 0x45e084 0x45e7d4 cells 468 fields 1 equal differing []
+0x14aaab0 0x45e408 0x45e7d4 cells 243 fields 1 equal differing []
+0x14aaab0 0x45e450 0x45e7d4 cells 225 fields 1 equal differing []
+0x14aeeb0 0x45fad0 0x460220 cells 468 fields 1 equal differing []
+0x14aeeb0 0x45fe54 0x460220 cells 243 fields 1 equal differing []
+0x14aeeb0 0x45fe9c 0x460220 cells 225 fields 1 equal differing []
+0x48c7510 0x80d3d8 0x80db80 cells 490 fields 1 equal differing []
+0x48c7510 0x80d75c 0x80db80 cells 265 fields 1 equal differing []
+0x48c7510 0x80d7a4 0x80db80 cells 247 fields 1 equal differing []
+0x48c7510 0x80db28 0x80db80 cells 22 fields 1 equal differing []
+0x48c7510 0x80db70 0x80db80 cells 4 fields 6 equal differing []
+tables 11 equal 11 distinct bytes in equal tables 5704
+object 0x45e084 900 exclusive equal before 0 covered whole
+object 0x45e408 72 exclusive equal before 0 covered whole
+object 0x45e450 900 exclusive equal before 0 covered whole
+object 0x45fad0 900 exclusive equal before 0 covered whole
+object 0x45fe54 72 exclusive equal before 0 covered whole
+object 0x45fe9c 900 exclusive equal before 0 covered whole
+object 0x80d3d8 900 exclusive equal before 0 covered whole
+object 0x80d75c 72 exclusive equal before 0 covered whole
+object 0x80d7a4 900 exclusive equal before 0 covered whole
+object 0x80db28 72 exclusive equal before 0 covered whole
+object 0x80db70 16 exclusive equal before 0 covered whole
+data-inventory jump-table objects wholly covered 11 bytes 5704 of which open before 5704
+== 2026-12-22 window mode (node-runtime-lead). Builds: build.sh of each packet into work/b/{ejsr,cfw,cfi,cso,rjp}; rjp-old = rejection-poll build.sh run from a git archive of 3e2f23bec8 (src + the two packets)
+
+$ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --json --window=0x40fb430:work/b/ejsr --window=0x526b810:work/b/ejsr --window=0x2e071c0:work/b/cfw --window=0x2e075f0:work/b/cfw --window=0x5a71040:work/b/cfi
+0x40fb430 0x7c1550 0x7c1618 cells 50 fields 1 equal differing []
+0x526b810 0x9200f4 0x920118 cells 9 fields 1 equal differing []
+0x2e071c0 0x616080 0x6160b4 cells 13 fields 1 equal differing []
+0x2e071c0 0x616094 0x6160b4 cells 8 fields 1 equal differing []
+0x2e071c0 0x6160a4 0x6160b4 cells 4 fields 1 equal differing []
+0x2e075f0 0x6160b4 0x6160e8 cells 13 fields 1 equal differing []
+0x2e075f0 0x6160c8 0x6160e8 cells 8 fields 1 equal differing []
+0x2e075f0 0x6160d8 0x6160e8 cells 4 fields 1 equal differing []
+0x5a71040 0x93970c 0x939740 cells 13 fields 1 equal differing []
+0x5a71040 0x939720 0x939740 cells 8 fields 1 equal differing []
+0x5a71040 0x939730 0x939740 cells 4 fields 1 equal differing []
+tables 11 equal 11 distinct bytes in equal tables 392
+object 0x616080 20 exclusive equal before 0 covered whole
+object 0x616094 16 exclusive equal before 0 covered whole
+object 0x6160a4 16 exclusive equal before 0 covered whole
+object 0x6160b4 20 exclusive equal before 0 covered whole
+object 0x6160c8 16 exclusive equal before 0 covered whole
+object 0x6160d8 16 exclusive equal before 0 covered whole
+object 0x7c1550 200 exclusive equal before 0 covered whole
+object 0x9200f4 36 exclusive equal before 0 covered whole
+object 0x93970c 20 exclusive equal before 0 covered whole
+object 0x939720 16 exclusive equal before 0 covered whole
+object 0x939730 16 exclusive equal before 0 covered whole
+data-inventory jump-table objects wholly covered 11 bytes 392 of which open before 392
+
+$ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --json misc-alerts=work/b/misc-alerts16/x86_64-unknown-linux-gnu/release/deps rmp-full=work/b/rmp-full/x86_64-unknown-linux-gnu/release/deps
+object 0x80db28 72 exclusive equal before 0 covered whole
+object 0x80db70 16 exclusive equal before 0 covered whole
+data-inventory jump-table objects wholly covered 11 bytes 5704 of which open before 5704
+
+$ cmp work/tables.before.json research/work-items/RE-012-node115-node-runtime-jump-tables/tables.json
+
+cmp exit status 0 above (no output) = RE-008 mode tables.json unchanged by the refactor
+
+$ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --window=0x5654bf0:work/b/cso --window=0x5a645e0:work/b/rjp
+0x5654bf0 compiled bodies found: 0
+0x5a645e0 compiled bodies found: 0
+tables 2 equal 0 distinct bytes in equal tables 0
+data-inventory jump-table objects wholly covered 0 bytes 0 of which open before 0
+
+$ python3 research/work-items/RE-012-node115-node-runtime-rejection-poll/rebuild.py --objects work/b/rjp --check
+    raise ValueError(message)
+ValueError: Fresh compiler functions differ
+
+$ python3 research/work-items/RE-012-node115-node-runtime-rejection-poll/rebuild.py --objects work/b/rjp-old --check
+{"windows": 2, "bytes": 1606, "first_party_bytes": 1202, "compared_code_bytes": 1367, "operands": 59, "jump_table_entries": 8}
+
+$ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --window=0x5a645e0:work/b/rjp-old
+0x5a645e0 0x939588 0x939598 cells 4 fields 1 equal differing []
+tables 2 equal 2 distinct bytes in equal tables 32
+object 0x939578 16 exclusive equal before 0 covered whole
+object 0x939588 16 exclusive equal before 0 covered whole
+data-inventory jump-table objects wholly covered 2 bytes 32 of which open before 32
+
+$ git diff --stat 3e2f23bec8 HEAD -- src/net-utils src/bincode-fork
+ 96 files changed, 12823 insertions(+), 276 deletions(-)
+
+
+== 2026-12-22 window mode, wave12 harness (node-runtime-lead). Build kept objects with save-temps (codegen output unchanged by it; the matched body must equal the node outside relocation fields):
+$ RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave12/harness/Cargo.toml --target-dir work/b/w12
+    Finished `release` profile [optimized] target(s) in 32.46s
+$ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --json --window=0x2ab0680:work/b/w12 --window=0x2c96b90:work/b/w12 --window=0x2c864a0:work/b/w12 --window=0x2c89e20:work/b/w12 --window=0x5623270:work/b/w12 --window=0x5625de0:work/b/w12
+kept from tables-windows.json 11 tables of 5 windows
+0x40fb430 0x7c1550 0x7c1618 cells 50 fields 1 equal differing []
+0x526b810 0x9200f4 0x920118 cells 9 fields 1 equal differing []
+0x2e071c0 0x616080 0x6160b4 cells 13 fields 1 equal differing []
+0x2e071c0 0x616094 0x6160b4 cells 8 fields 1 equal differing []
+0x2e071c0 0x6160a4 0x6160b4 cells 4 fields 1 equal differing []
+0x2e075f0 0x6160b4 0x6160e8 cells 13 fields 1 equal differing []
+0x2e075f0 0x6160c8 0x6160e8 cells 8 fields 1 equal differing []
+0x2e075f0 0x6160d8 0x6160e8 cells 4 fields 1 equal differing []
+0x5a71040 0x93970c 0x939740 cells 13 fields 1 equal differing []
+0x5a71040 0x939720 0x939740 cells 8 fields 1 equal differing []
+0x5a71040 0x939730 0x939740 cells 4 fields 1 equal differing []
+0x2ab0680 0x60381c 0x603850 cells 13 fields 1 equal differing []
+0x2c96b90 0x60b3f0 0x60b424 cells 13 fields 1 equal differing []
+0x2c864a0 0x60b010 0x60b030 cells 8 fields 1 equal differing []
+0x2c89e20 0x60b030 0x60b050 cells 8 fields 1 equal differing []
+0x5623270 0x927eac 0x927ecc cells 8 fields 1 equal differing []
+0x5625de0 0x927ecc 0x927eec cells 8 fields 1 equal differing []
+tables 17 equal 17 distinct bytes in equal tables 624
+object 0x60381c 52 exclusive equal before 0 covered whole
+object 0x60b010 32 exclusive equal before 0 covered whole
+object 0x60b030 32 exclusive equal before 0 covered whole
+object 0x60b3f0 52 exclusive equal before 0 covered whole
+object 0x616080 20 exclusive equal before 0 covered whole
+object 0x616094 16 exclusive equal before 0 covered whole
+object 0x6160a4 16 exclusive equal before 0 covered whole
+object 0x6160b4 20 exclusive equal before 0 covered whole
+object 0x6160c8 16 exclusive equal before 0 covered whole
+object 0x6160d8 16 exclusive equal before 0 covered whole
+object 0x7c1550 200 exclusive equal before 0 covered whole
+object 0x9200f4 36 exclusive equal before 0 covered whole
+object 0x927eac 32 exclusive equal before 0 covered whole
+object 0x927ecc 32 exclusive equal before 0 covered whole
+object 0x93970c 20 exclusive equal before 0 covered whole
+object 0x939720 16 exclusive equal before 0 covered whole
+object 0x939730 16 exclusive equal before 0 covered whole
+data-inventory jump-table objects wholly covered 17 bytes 624 of which open before 624
+
+# 2026-12-23 window mode, five more packet builds (sfb: RE-002-node115-serde-family-b build.sh; am: RE-008-node115-artifact-map-decoders build.sh artifacts; iat: RE-009-node115-indexed-artifact-typed build.sh; ata: RE-008-alt-state-type-decoders build.sh artifacts; p01: RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-node115-node-runtime-p01-probes/harness/Cargo.toml --target-dir work/b/p01)
+$ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --json --window=0x1702c60:work/b/sfb/second+content-16/x86_64-unknown-linux-gnu/release/deps --window=0x157af30:work/b/am/x86_64-unknown-linux-gnu/release/deps --window=0x15001f0:work/b/iat/x86_64-unknown-linux-gnu/release/deps --window=0x1543bc0:work/b/ata/x86_64-unknown-linux-gnu/release/deps --window=0x1549760:work/b/ata/x86_64-unknown-linux-gnu/release/deps --window=0x57c3800:work/b/ata/x86_64-unknown-linux-gnu/release/deps --window=0x57c3d80:work/b/ata/x86_64-unknown-linux-gnu/release/deps --window=0x57d1bd0:work/b/ata/x86_64-unknown-linux-gnu/release/deps --window=0x2abfa20:work/b/p01
+kept from tables-windows.json 17 tables of 11 windows
+0x40fb430 0x7c1550 0x7c1618 cells 50 fields 1 equal differing []
+0x526b810 0x9200f4 0x920118 cells 9 fields 1 equal differing []
+0x2e071c0 0x616080 0x6160b4 cells 13 fields 1 equal differing []
+0x2e071c0 0x616094 0x6160b4 cells 8 fields 1 equal differing []
+0x2e071c0 0x6160a4 0x6160b4 cells 4 fields 1 equal differing []
+0x2e075f0 0x6160b4 0x6160e8 cells 13 fields 1 equal differing []
+0x2e075f0 0x6160c8 0x6160e8 cells 8 fields 1 equal differing []
+0x2e075f0 0x6160d8 0x6160e8 cells 4 fields 1 equal differing []
+0x5a71040 0x93970c 0x939740 cells 13 fields 1 equal differing []
+0x5a71040 0x939720 0x939740 cells 8 fields 1 equal differing []
+0x5a71040 0x939730 0x939740 cells 4 fields 1 equal differing []
+0x2ab0680 0x60381c 0x603850 cells 13 fields 1 equal differing []
+0x2c96b90 0x60b3f0 0x60b424 cells 13 fields 1 equal differing []
+0x2c864a0 0x60b010 0x60b030 cells 8 fields 1 equal differing []
+0x2c89e20 0x60b030 0x60b050 cells 8 fields 1 equal differing []
+0x5623270 0x927eac 0x927ecc cells 8 fields 1 equal differing []
+0x5625de0 0x927ecc 0x927eec cells 8 fields 1 equal differing []
+0x1702c60 0x47e12c 0x47e1b0 cells 33 fields 1 equal differing []
+0x157af30 0x467c0c 0x467c2c cells 8 fields 1 equal differing []
+0x15001f0 0x46567c 0x465690 cells 5 fields 1 equal differing []
+0x1543bc0 0x466c98 0x466ca8 cells 4 fields 1 equal differing []
+0x1549760 0x466d00 0x466d10 cells 4 fields 1 equal differing []
+0x57c3800 0x935148 0x935158 cells 4 fields 1 equal differing []
+0x57c3d80 0x9351b0 0x9351c4 cells 5 fields 1 equal differing []
+0x57d1bd0 0x935234 0x935244 cells 4 fields 1 equal differing []
+0x2abfa20 0x603d64 0x603d7c cells 6 fields 1 equal differing []
+tables 26 equal 26 distinct bytes in equal tables 916
+object 0x46567c 20 exclusive equal before 0 covered whole
+object 0x466c98 16 exclusive equal before 0 covered whole
+object 0x466d00 16 exclusive equal before 0 covered whole
+object 0x467c0c 32 exclusive equal before 0 covered whole
+object 0x47e12c 132 exclusive equal before 0 covered whole
+object 0x60381c 52 exclusive equal before 0 covered whole
+object 0x603d64 24 exclusive equal before 0 covered whole
+object 0x60b010 32 exclusive equal before 0 covered whole
+object 0x60b030 32 exclusive equal before 0 covered whole
+object 0x60b3f0 52 exclusive equal before 0 covered whole
+object 0x616080 20 exclusive equal before 0 covered whole
+object 0x616094 16 exclusive equal before 0 covered whole
+object 0x6160a4 16 exclusive equal before 0 covered whole
+object 0x6160b4 20 exclusive equal before 0 covered whole
+object 0x6160c8 16 exclusive equal before 0 covered whole
+object 0x6160d8 16 exclusive equal before 0 covered whole
+object 0x7c1550 200 exclusive equal before 0 covered whole
+object 0x9200f4 36 exclusive equal before 0 covered whole
+object 0x927eac 32 exclusive equal before 0 covered whole
+object 0x927ecc 32 exclusive equal before 0 covered whole
+object 0x935148 16 exclusive equal before 0 covered whole
+object 0x9351b0 20 exclusive equal before 0 covered whole
+object 0x935234 16 exclusive equal before 0 covered whole
+object 0x93970c 20 exclusive equal before 0 covered whole
+object 0x939720 16 exclusive equal before 0 covered whole
+object 0x939730 16 exclusive equal before 0 covered whole
+data-inventory jump-table objects wholly covered 26 bytes 916 of which open before 916
+
+# 2026-12-23 RE-005-node115-m-serialization-a wire.rs object, built with the rustc flags of its replay.py:
+$ rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes -Crelocation-model=pie -Clto=off -Ccodegen-units=1 research/work-items/RE-005-node115-m-serialization-a/wire.rs --crate-type=rlib --emit=obj -o work/b/msa/wire.o
+$ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --json --window=0x5aaa810:work/b/msa --window=0x5aaac40:work/b/msa
+kept from tables-windows.json 26 tables of 20 windows
+0x40fb430 0x7c1550 0x7c1618 cells 50 fields 1 equal differing []
+0x526b810 0x9200f4 0x920118 cells 9 fields 1 equal differing []
+0x2e071c0 0x616080 0x6160b4 cells 13 fields 1 equal differing []
+0x2e071c0 0x616094 0x6160b4 cells 8 fields 1 equal differing []
+0x2e071c0 0x6160a4 0x6160b4 cells 4 fields 1 equal differing []
+0x2e075f0 0x6160b4 0x6160e8 cells 13 fields 1 equal differing []
+0x2e075f0 0x6160c8 0x6160e8 cells 8 fields 1 equal differing []
+0x2e075f0 0x6160d8 0x6160e8 cells 4 fields 1 equal differing []
+0x5a71040 0x93970c 0x939740 cells 13 fields 1 equal differing []
+0x5a71040 0x939720 0x939740 cells 8 fields 1 equal differing []
+0x5a71040 0x939730 0x939740 cells 4 fields 1 equal differing []
+0x2ab0680 0x60381c 0x603850 cells 13 fields 1 equal differing []
+0x2c96b90 0x60b3f0 0x60b424 cells 13 fields 1 equal differing []
+0x2c864a0 0x60b010 0x60b030 cells 8 fields 1 equal differing []
+0x2c89e20 0x60b030 0x60b050 cells 8 fields 1 equal differing []
+0x5623270 0x927eac 0x927ecc cells 8 fields 1 equal differing []
+0x5625de0 0x927ecc 0x927eec cells 8 fields 1 equal differing []
+0x1702c60 0x47e12c 0x47e1b0 cells 33 fields 1 equal differing []
+0x157af30 0x467c0c 0x467c2c cells 8 fields 1 equal differing []
+0x15001f0 0x46567c 0x465690 cells 5 fields 1 equal differing []
+0x1543bc0 0x466c98 0x466ca8 cells 4 fields 1 equal differing []
+0x1549760 0x466d00 0x466d10 cells 4 fields 1 equal differing []
+0x57c3800 0x935148 0x935158 cells 4 fields 1 equal differing []
+0x57c3d80 0x9351b0 0x9351c4 cells 5 fields 1 equal differing []
+0x57d1bd0 0x935234 0x935244 cells 4 fields 1 equal differing []
+0x2abfa20 0x603d64 0x603d7c cells 6 fields 1 equal differing []
+0x5aaa810 0x939ef0 0x939f0c cells 7 fields 1 equal differing []
+0x5aaac40 0x939f0c 0x939f28 cells 7 fields 1 equal differing []
+tables 28 equal 28 distinct bytes in equal tables 972
+object 0x46567c 20 exclusive equal before 0 covered whole
+object 0x466c98 16 exclusive equal before 0 covered whole
+object 0x466d00 16 exclusive equal before 0 covered whole
+object 0x467c0c 32 exclusive equal before 0 covered whole
+object 0x47e12c 132 exclusive equal before 0 covered whole
+object 0x60381c 52 exclusive equal before 0 covered whole
+object 0x603d64 24 exclusive equal before 0 covered whole
+object 0x60b010 32 exclusive equal before 0 covered whole
+object 0x60b030 32 exclusive equal before 0 covered whole
+object 0x60b3f0 52 exclusive equal before 0 covered whole
+object 0x616080 20 exclusive equal before 0 covered whole
+object 0x616094 16 exclusive equal before 0 covered whole
+object 0x6160a4 16 exclusive equal before 0 covered whole
+object 0x6160b4 20 exclusive equal before 0 covered whole
+object 0x6160c8 16 exclusive equal before 0 covered whole
+object 0x6160d8 16 exclusive equal before 0 covered whole
+object 0x7c1550 200 exclusive equal before 0 covered whole
+object 0x9200f4 36 exclusive equal before 0 covered whole
+object 0x927eac 32 exclusive equal before 0 covered whole
+object 0x927ecc 32 exclusive equal before 0 covered whole
+object 0x935148 16 exclusive equal before 0 covered whole
+object 0x9351b0 20 exclusive equal before 0 covered whole
+object 0x935234 16 exclusive equal before 0 covered whole
+object 0x93970c 20 exclusive equal before 0 covered whole
+object 0x939720 16 exclusive equal before 0 covered whole
+object 0x939730 16 exclusive equal before 0 covered whole
+object 0x939ef0 28 exclusive equal before 0 covered whole
+object 0x939f0c 28 exclusive equal before 0 covered whole
+data-inventory jump-table objects wholly covered 28 bytes 972 of which open before 972
+
+# negative: no compiled body in wire.o for these registered windows (placed-operand relocation waves, no build)
+$ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --window=0x2e464f0:work/b/msa --window=0x5a2d540:work/b/msa --window=0x5aaa0c0:work/b/msa --window=0x564a710:work/b/msa --window=0x564ad60:work/b/msa --window=0x5a8a880:work/b/msa
+0x2e464f0 compiled bodies found: 0
+0x5a2d540 compiled bodies found: 0
+0x5aaa0c0 compiled bodies found: 0
+0x564a710 compiled bodies found: 0
+0x564ad60 compiled bodies found: 0
+0x5a8a880 compiled bodies found: 0
+tables 6 equal 0 distinct bytes in equal tables 0
+data-inventory jump-table objects wholly covered 0 bytes 0 of which open before 0

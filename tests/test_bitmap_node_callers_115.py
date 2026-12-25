@@ -223,7 +223,7 @@ def test_materialize_path_selection():
 
 def test_slot_release():
     assert slot_release({0x10: 0x5000, 0x18: 0}) == "chain"
-    assert slot_release({0x10: 0, 0x18: 1}) == "flag_delete"
+    assert slot_release({0x00: 0x9000, 0x10: 0, 0x18: 1}) == "flag_delete"
     assert slot_release({0x10: 0, 0x18: 0}) == "nothing"
 
 
@@ -246,7 +246,7 @@ def test_poll_copy():
     assert poll_copy(1, 0, 0) == "copy"
     assert poll_copy(0, 0x1000, 0) == "copy"
     assert poll_copy(0, 0, 5) == "copy"
-    assert poll_copy(0, 0, 0) == "report_then_copy"
+    assert poll_copy(0, 0, 0) == "report"
 
 
 def test_ctor_seeded_random_kind0():
@@ -326,11 +326,12 @@ def test_dtor_and_factory_read_native_width():
 
 
 def test_slot_release_and_poll_copy_read_native_width():
-    assert slot_release({0x10: 2 ** 64, 0x18: 1}) == "flag_delete"
+    assert slot_release({0x00: 0x9000, 0x10: 2 ** 64,
+                         0x18: 1}) == "flag_delete"
     assert slot_release({0x10: 2 ** 64 + 5,
                          0x18: "bogus"}) == "chain"
-    assert poll_copy(0x100, 0, 0) == "report_then_copy"
-    assert poll_copy(0, 2 ** 64, 2 ** 64) == "report_then_copy"
+    assert poll_copy(0x100, 0, 0) == "report"
+    assert poll_copy(0, 2 ** 64, 2 ** 64) == "report"
     assert poll_copy(1, "bogus", "bogus") == "copy"
     for bad in (lambda: slot_release({0x10: True, 0x18: 0}),
                 lambda: poll_copy(True, 0, 0),
@@ -394,3 +395,137 @@ def test_struct_containers_must_be_exact_dicts():
             pass
         else:
             raise AssertionError("malformed struct container accepted")
+
+def test_surrogate_operands_refused_1015():
+    # Surrogate pointers rode into the returned action list and
+    # a surrogate helper label into the refusal message itself;
+    # surrogate node/has_arg4 operands died raw or spelled an arm.
+    for bad in (lambda: reset_helper(0x6000, '\ud800'),
+                lambda: reset_helper('\ud800', "fresh"),
+                lambda: dtor_actions('\ud800'),
+                lambda: factory_path('\ud800'),
+                lambda: materialize_path('\ud800', True),
+                lambda: materialize_path(BitmapNode(), '\ud800')):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed operand accepted")
+    try:
+        reset_helper_args('\ud800', {0x08: 0x7000}, None)
+    except ValueError as exc:
+        str(exc).encode("utf-8")
+        assert "unknown reset helper" in str(exc)
+    else:
+        raise AssertionError("malformed helper accepted")
+    assert reset_helper(None, "fresh") == [("store", "fresh")]
+    assert factory_path(BitmapNode()) == "C"
+    assert materialize_path(BitmapNode(), False) == "fresh"
+    assert dtor_actions(BitmapNode()) == []
+
+
+def _refuses(call):
+    try:
+        call()
+    except ValueError:
+        return True
+    return False
+
+
+def test_ctor_kind1_scaled_magnitude_wraps_at_32_bits():
+    # 0x60f4c84: lea 0x0(,%rsi,4),%edx is a 32-bit result, so the sub/jb
+    # at 0x60f4c8b..0x60f4c90 see (4*mag) mod 2**32.
+    # len = 100 - 4 = 96, T = 0x10, out = 96 - 2 - 16 = 78 throughout.
+    for mag, adj, size in (
+            (0x40000000, 78, 100),          # 4*mag wraps to 0
+            (0x40000001, 74, 100),          # wraps to 4
+            (0x60000005, 78 - 0x80000014, 0),  # wraps to 0x80000014: jb
+            (0x40000014, 78 - 80, 0),       # wraps to 80 > 78: jb
+            (0x13, 2, 100),                 # 76 <= 78, no wrap
+            (0x14, 78 - 80, 0)):            # 80 > 78, no wrap
+        node, new_seed, _ = ctor(arg2(100), 16, 0x2000, 7,
+                                 0x80000000 | mag, tag=0x10)
+        assert node.mag == mag
+        assert node.adj == adj & 0xFFFFFFFF
+        assert node.size == size
+        assert (node.inner is not None) == (size != 0)
+        assert new_seed == (seed_advance(7) if size else 7)
+
+
+def test_ctor_count_width():
+    # 0x60f4b5a divides by the low dword (div %r12d), while the shift
+    # comes from the full qword (shr $1,%rax; bsr, 0x60f4b5d..0x60f4b68).
+    count = 2 ** 32 + 5
+    node, new_seed, _ = ctor(arg2(100), count, 0x2000, 7, 5)
+    assert node.inner.seed_mod == new_seed % 5
+    assert node.inner.seed_mod != new_seed % count
+    assert node.inner.shift == 32
+    # test %r12,%r12 at 0x60f4aed is a 64-bit test.
+    node, new_seed, _ = ctor(arg2(100), 2 ** 64, 0x2000, 7, 5)
+    assert node.inner is None and new_seed == 7
+    # A nonzero count with a zero low dword reaches div and faults.
+    assert _refuses(lambda: ctor(arg2(100), 2 ** 32, 0x2000, 7, 5))
+    assert shift_for_count(-1) == shift_for_count(2 ** 64 - 1) == 63
+    assert shift_for_count(2 ** 64) == 0
+
+
+def test_seed_and_shift_native_width():
+    assert seed_advance(2 ** 32 + 1) == seed_advance(1) == 0x41A7
+    assert seed_advance(-1) == seed_advance(0xFFFFFFFF)
+    # shr %cl,%rax (0x60f4b79) takes the shift count mod 64.
+    assert bitmap_words(1000, 64) == bitmap_words(1000, 0) == 32
+    assert bitmap_words(1000, 65) == bitmap_words(1000, 1)
+    assert bitmap_words(0, 63) == 1
+
+
+def test_slot_release_flag_byte_and_null_node():
+    # cmpb $0x0,0x18(%rdi): bits above the low byte are not the flag.
+    assert slot_release({0x00: 0x9000, 0x10: 0, 0x18: 0x100}) == "nothing"
+    assert slot_release({0x00: 0x9000, 0x10: 0, 0x18: 0x180}) == "flag_delete"
+    # test %rbx,%rbx; je 0x610680c: a null node is not destroyed.
+    assert slot_release({0x00: 0, 0x10: 0, 0x18: 1}) == "nothing"
+    assert slot_release({0x00: 2 ** 64, 0x10: 0, 0x18: 1}) == "nothing"
+    # The node is read only on the set-flag arm.
+    assert slot_release({0x10: 0, 0x18: 0}) == "nothing"
+    assert _refuses(lambda: slot_release({0x10: 0, 0x18: 1}))
+
+
+def test_reset_helper_null_old_pointer():
+    for null in (None, 0, 2 ** 64):
+        assert reset_helper(null, 0x7000) == [("store", 0x7000)]
+    assert len(reset_helper(1, 0x7000)) == 3
+
+
+def test_reset_helper_args_native_width():
+    # mov 0xcc(%rax),%edx (0x612a833) and mov 0x8(%r12),%rcx (0x612a821).
+    arg1 = {0xCC: 2 ** 32 + 42, 0x08: 2 ** 64 + 0x7000}
+    assert reset_helper_args("a", arg1, None) == (42, 0x7000)
+    assert reset_helper_args("b", arg1, None) == (0, 0x7000)
+
+
+def test_dtor_zero_pointer_qwords():
+    # 0x60f4911 (node+0x38) and 0x60f491a (inner+0x08)
+    for z in (0, 1 << 64):
+        n = BitmapNode()
+        n.inner = z
+        assert dtor_actions(n) == []
+        n2 = BitmapNode()
+        n2.inner = InnerNode(4, 32, 0x100, 0, 1, z)
+        assert dtor_actions(n2) == [("delete_sized", "inner", 0x28)]
+    # bool False must not alias a null pointer qword
+    n_bool = BitmapNode()
+    n_bool.inner = InnerNode(4, 32, 0x100, 0, 1, False)
+    assert dtor_actions(n_bool) == [
+        ("delete_array", "inner+0x08"),
+        ("delete_sized", "inner", 0x28),
+    ]
+
+
+if __name__ == "__main__":
+    tests = [(name, fn) for name, fn in sorted(globals().items())
+             if name.startswith("test_") and callable(fn)]
+    for name, fn in tests:
+        fn()
+        print("PASS", name)
+    print("%d tests passed" % len(tests))

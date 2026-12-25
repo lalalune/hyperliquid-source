@@ -2,7 +2,10 @@
 //! instances have different visitor addresses in #115. The shared
 //! projections are checked separately in RE-009-i11359-compact-perp-dexs.
 use super::{
-    Stream, group, signature_trackers::Reader, spot_books::book_values, with_unit, word_leaf,
+    Stream, group,
+    signature_trackers::{Collection, Reader},
+    spot_books::{book_values, u64_set_rows},
+    with_unit, word_leaf,
 };
 use node115_abci::abci_hash::{ReductionNode, ReductionRow};
 use std::collections::{BTreeMap, BTreeSet};
@@ -52,21 +55,19 @@ fn map<'a>(
     reader: &mut Reader<'a>,
     rows: &[&[u8]],
     at: usize,
-    width: usize,
-    key_width: usize,
+    layout: Collection,
     values: impl FnOnce(&mut Reader<'a>, &[&'a [u8]]) -> Child,
 ) -> Child {
-    let value_at = key_width.next_multiple_of(8);
     let mut keys = Stream::new();
     let mut entries = Vec::new();
     for b in rows {
         let mut seen = BTreeSet::new();
-        for row in reader.records(&b[at..at + 32], width)? {
-            if !seen.insert(&row[..key_width]) {
+        for (key, value) in layout.rows(reader, &b[at..at + 32])? {
+            if !seen.insert(key) {
                 return None;
             }
-            keys.append(&row[..key_width]);
-            entries.push(&row[value_at..]);
+            keys.append(key);
+            entries.push(value);
         }
     }
     let payload = if entries.is_empty() {
@@ -103,34 +104,11 @@ fn dense(reader: &mut Reader<'_>, rows: &[&[u8]], at: usize, unit: bool) -> Chil
 }
 
 fn set(rows: &[&[u8]], inputs: &BTreeMap<u64, &[u8]>) -> Child {
-    let mut members = Stream::new();
-    let mut seen = BTreeSet::new();
-    for b in rows {
-        let count = usize::try_from(word(b, 352)).ok()?;
-        if count == 0 {
-            continue;
-        }
-        let id = word(b, 336);
-        if id == 0 || !seen.insert(id) || word(b, 344) != 0 || count > 11 {
-            return None;
-        }
-        let node = inputs.get(&id)?.get(..0x68)?;
-        if word(node, 0) != 0 || node[0x62..0x64] != (count as u16).to_le_bytes() {
-            return None;
-        }
-        let mut keys = BTreeSet::new();
-        for key in node[8..8 + 8 * count].chunks_exact(8) {
-            if !keys.insert(key) {
-                return None;
-            }
-            members.append(key);
-        }
-    }
-    Some(group([members.finish(), column(rows, 352, 8)]))
+    u64_set_rows(rows, 336, inputs)
 }
 
 fn parameters(reader: &mut Reader<'_>, inputs: &BTreeMap<u64, &[u8]>, rows: &[&[u8]]) -> Child {
-    let series = map(reader, rows, 288, 32, 8, |r, lists| {
+    let series = map(reader, rows, 288, Collection::DexSeries, |r, lists| {
         vectors(r, lists, 0, 8, |_, values| column(values, 0, 8))
     })?;
     Some(group([
@@ -185,8 +163,8 @@ fn positions(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Child {
             column(items, 0, 8),
         ]))
     })?;
-    let left = map(reader, rows, 24, 56, 20, |r, outer| {
-        map(r, outer, 0, 112, 8, |_, items| {
+    let left = map(reader, rows, 24, Collection::DexPositions, |r, outer| {
+        map(r, outer, 0, Collection::DexPositionsLeft, |_, items| {
             Some(group([
                 column(items, 84, 20),
                 Some(details(items, 0)?),
@@ -198,8 +176,8 @@ fn positions(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Child {
             ]))
         })
     })?;
-    let right = map(reader, rows, 56, 56, 20, |r, outer| {
-        map(r, outer, 0, 96, 8, |_, items| {
+    let right = map(reader, rows, 56, Collection::DexPositions, |r, outer| {
+        map(r, outer, 0, Collection::DexPositionsRight, |_, items| {
             let pair = group([column(items, 8, 1), with_unit(column(items, 0, 8))]);
             Some(group([
                 column(items, 64, 20),
@@ -268,7 +246,13 @@ pub(super) fn rows(image: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<Reduct
         let params = parameters(&mut reader, inputs, &fields)?;
         let fields = dexes.iter().map(|b| &b[392..480]).collect::<Vec<_>>();
         let collection = positions(&mut reader, &fields)?;
-        let names = map(&mut reader, &dexes, 480, 120, 8, descriptions)?;
+        let names = map(
+            &mut reader,
+            &dexes,
+            480,
+            Collection::DexDescriptions,
+            descriptions,
+        )?;
         Some(group([
             Some(books),
             Some(params),

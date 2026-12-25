@@ -1,0 +1,245 @@
+RE-007-i3916-outcome-split-plan a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+clean cargo +1.95.0 build --release --offline --locked
+rejected outcome_split_plan opcode +0 - difference outside relocation fields: ['0x0', '0xbc', '0xc0']
+rejected outcome_split_plan target +100 - difference outside relocation fields: ['0x64', '0xbc', '0xc0']
+rejected outcome_split_plan target end - difference outside relocation fields: ['0xbc', '0xc0', '0x1ed']
+rejected outcome_split_plan short - extent
+rejected outcome_split_plan placed - unplaced field at +113
+rejected outcome_split_plan missing relocation - difference outside relocation fields: ['0x71', '0x72', '0x73', '0xbc', '0xc0']
+rejected outcome_split_plan other callee - call at +113
+rejected outcome_split_plan other GOT symbol - GOT slot 64df480
+rejected outcome_split_plan other line - location fields at +458
+rejected outcome_split_plan other file - location file at +458
+outcome_split_plan object 554157415641554154534883ec284889fb0f10024c8b324c8b6a104c897424204c8bbea00000004d85ff0f849b0000004983ff017518488b8e980000004c3bb1980000000f858100000031ffeb574c8da690000000488bbec8000000488b86d00000004889f54889c64c89f20f290424e800000000488d5424204c89e74889c6e8000000000f280424a801743e4889d74c39fa0f832e010000488b8d980000004885c974264c89e848c1e80348bacff753e3a59bc42048f7e24981fde8030000732648c70303000000eb0bc643080448c703040000004889d84883c4285b415c415d415e415f5dc34989d40f290424488d04bf48c1e005488b6c0118488b4401384889442418bf18000000ff15000000004885c00f848b0000004989c70f2804240f11004c896810bf30000000ff15000000004885c0747d49c1ec044c8930488968084c8960104c897018488b4c2418488948204c89602848c783a8000000010000004c89bbb000000048c783b80000000100000048c7030200000048c783c000000002000000488983c800000048c783d000000002000000c683d800000000e931ffffffbf08000000be18000000ff1500000000bf08000000be30000000ff15000000000f0b488d15000000004c89feff15000000004889c3be180000004c89ff31d2ff15000000004889dfe800000000
+outcome_split_plan target 554157415641554154534883ec284889fb0f10024c8b324c8b6a104c897424204c8bbea00000004d85ff0f849b0000004983ff017518488b8e980000004c3bb1980000000f858100000031ffeb574c8da690000000488bbec8000000488b86d00000004889f54889c64c89f20f290424e86b4cb100488d5424204c89e74889c6e81bfc2c000f280424a801743e4889d74c39fa0f832e010000488b8d980000004885c974264c89e848c1e80348bacff753e3a59bc42048f7e24981fde7030000772648c70303000000eb0bc643080448c703040000004889d84883c4285b415c415d415e415f5dc34989d40f290424488d04bf48c1e005488b6c0118488b4401384889442418bf18000000ff158fcd8d024885c00f848b0000004989c70f2804240f11004c896810bf30000000ff156dcd8d024885c0747d49c1ec044c8930488968084c8960104c897018488b4c2418488948204c89602848c783a8000000010000004c89bbb000000048c783b80000000100000048c7030200000048c783c000000002000000488983c800000048c783d000000002000000c683d800000000e931ffffffbf08000000be18000000ff15fbcc8d02bf08000000be30000000ff15ebcc8d020f0b488d15821389024c89feff1569ce8d024889c3be180000004c89ff31d2ff15d6cc8d024889dfe87ee27e02
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "outcome_split_plan",
+      "component": "risk",
+      "start": 62924256,
+      "end": 62924754,
+      "symbol": "<osplit::State>::split_plan",
+      "source_sha256": "9bda1a9f56ce609c10f19930422cc213328afca64c138cd7e82eab3050dd34ae",
+      "target_body_sha256": "75ce45a496a8361419742671287afd972e7112275c4a5eedc85efc3818c2a325",
+      "raw_equal": 458,
+      "non_relocation_equal": 456,
+      "differing_offsets": [
+        113,
+        114,
+        115,
+        129,
+        130,
+        131,
+        188,
+        192,
+        269,
+        270,
+        271,
+        272,
+        303,
+        304,
+        305,
+        306,
+        433,
+        434,
+        435,
+        436,
+        449,
+        450,
+        451,
+        452,
+        458,
+        459,
+        460,
+        461,
+        467,
+        468,
+        469,
+        470,
+        486,
+        487,
+        488,
+        489,
+        494,
+        495,
+        496,
+        497
+      ],
+      "callers": [],
+      "caller_fdes": [
+        [
+          46370944,
+          46373542
+        ],
+        [
+          46370944,
+          46373542
+        ],
+        [
+          46370944,
+          46373542
+        ],
+        [
+          46370944,
+          46373542
+        ],
+        [
+          89707712,
+          89710629
+        ],
+        [
+          89707712,
+          89710629
+        ],
+        [
+          89707712,
+          89710629
+        ],
+        [
+          89707712,
+          89710629
+        ],
+        [
+          89728592,
+          89731509
+        ],
+        [
+          89728592,
+          89731509
+        ],
+        [
+          89728592,
+          89731509
+        ],
+        [
+          89728592,
+          89731509
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 113,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 433,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 458,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 467,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 486,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 113,
+          "source": "<indexmap::map::IndexMap<u64, osplit::Outcome>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 129,
+          "source": "<indexmap::map::core::IndexMapCore<u64, osplit::Outcome>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2280..3ed2374"
+        },
+        {
+          "offset": 269,
+          "source": "_rjem_malloc",
+          "target": "GOT 64df480 -> RELATIVE 6355830 (FDE start)"
+        },
+        {
+          "offset": 303,
+          "source": "_rjem_malloc",
+          "target": "GOT 64df480 -> RELATIVE 6355830 (FDE start)"
+        },
+        {
+          "offset": 433,
+          "source": "alloc::alloc::handle_alloc_error",
+          "target": "GOT 64df490 -> RELATIVE 141e251 (FDE start)"
+        },
+        {
+          "offset": 449,
+          "source": "alloc::alloc::handle_alloc_error",
+          "target": "GOT 64df490 -> RELATIVE 141e251 (FDE start)"
+        },
+        {
+          "offset": 458,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 467,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        },
+        {
+          "offset": 486,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 494,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        }
+      ],
+      "data_hex": {
+        "458": "3900000000000000fa0200001a000000"
+      }
+    }
+  ]
+}
+outcome_split_plan: 458/498 raw equal, 456/458 outside 10 relocation fields (unmatched same-extent candidate)
+$ objdump -dw -Mintel --start-address=0x3c02699 --stop-address=0x3c026a2 artifacts/node/115/hl-node | tail -2
+ 3c02699:	49 81 fd e7 03 00 00 	cmp    r13,0x3e7
+ 3c026a0:	77 26                	ja     3c026c8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2145d68>

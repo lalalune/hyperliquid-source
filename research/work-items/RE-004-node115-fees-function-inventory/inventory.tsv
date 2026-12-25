@@ -24,32 +24,20 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x1d935a0	0x1d935d9	57	A	registered	node115-dcopy-1d935a0	component:fees	lead	registered-claim
 0x1ea1a00	0x1ea2296	2198	A	registered	alt-trading-json-1ea1a00	component:fees	proved	own-type
 0x1ebee30	0x1ebf600	2000	A	registered	node115-fp-elf-json-struct-reader-1ebee30	component:fees	proved	own-type
-0x1ed4320	0x1ed86ed	17357	M	owner-inventory	fees-direct	component:fees	proved	own-type
 0x1f451b0	0x1f45972	1986	A	registered	node115-fp-elf-json-struct-reader-1f451b0	component:fees	proved	own-type
-0x220fe90	0x22107a4	2324	M	owner-inventory	fees-field-root	crate:rmp_serde	lead	library-location
-0x224f760	0x224fdce	1646	library	only-fees-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x226b810	0x226b990	384	C	private-callee;call	2764f60 2765730 28b64a0 28b84f0	component:fees	lead	callers-first-party
-0x2276490	0x2276794	772	C	private-callee;call	2764c10 28b5d90 28b7fa0	component:fees	lead	callers-first-party
+0x220f5b0	0x220fe8f	2271	A	registered	node115-state-sequence-writers-220f5b0	crate:rmp_serde	lead	library-location
+0x224f760	0x224fdce	1646	A	registered	node115-state-sequence-writers-224f760	crate:rmp_serde	lead	library-location
 0x22f06c0	0x22f09b1	753	A	registered	node115-xcopy-22f06c0	component:fees	lead	registered-claim
-0x23c44c0	0x23c47ca	778	A	registered	node115-fp-serde3-fees-23c44c0	component:fees	lead	registered-claim
-0x23c47d0	0x23c4ae8	792	A	registered	node115-fp-serde-23c47d0	component:fees	lead	registered-claim
-0x23c4af0	0x23c4bd2	226	A	registered	node115-fp-w3-field-base-fee-rates-rmp-23c4af0	component:fees	lead	registered-claim
-0x23c4be0	0x23c4cda	250	A	registered	node115-fp-w3-field-base-fee-rates-json-23c4be0	component:fees	lead	registered-claim
-0x23c7190	0x23c7457	711	A	registered	node115-fp-serde-23c7190	component:fees	lead	registered-claim
-0x23c7460	0x23c7719	697	A	registered	node115-fp-serde3-fees-23c7460	component:fees	lead	registered-claim
-0x23c7720	0x23c77fa	218	A	registered	node115-fp-w3-field-approve-builder-fee-rmp-23c7720	component:fees	lead	registered-claim
-0x23c7800	0x23c78f2	242	A	registered	node115-fp-w3-field-approve-builder-fee-json-23c7800	component:fees	lead	registered-claim
 0x23ca820	0x23ca92e	270	A	registered	node115-fp-serde3-fees-23ca820	component:fees	lead	registered-claim
 0x23ca930	0x23caa4c	284	A	registered	node115-fp-serde2-fees-23ca930	component:fees	lead	registered-claim
-0x23cc3b0	0x23cc599	489	A	registered	node115-dcopy-23cc3b0	component:fees	lead	registered-claim
 0x24a5a00	0x24a5aa3	163	A	registered	node115-fees-referrer-state-24a5a00		unknown	none
 0x24a5ab0	0x24a5b53	163	A	registered	node115-fees-referrer-state-24a5ab0	component:fees	lead	callers-first-party
-0x24a5b60	0x24a5c43	227	A	registered	node115-xcopy-24a5b60		unknown	none
 0x2739570	0x2739834	708	A	registered	node115-fp-ser4-fees-2739570	component:fees	lead	registered-claim
 0x2739840	0x2739c85	1093	A	registered	node115-fees-referrer-state-2739840	component:fees	lead	inventory
 0x2739c90	0x2739fb6	806	A	registered	node115-fees-referrer-state-2739c90	component:fees	lead	inventory
 0x2739fc0	0x273a72c	1900	A	registered	node115-fees-referrer-state-2739fc0	component:fees	lead	inventory
 0x273a730	0x273ab73	1091	A	registered	node115-fees-referrer-state-273a730	component:fees	lead	inventory
+0x273ab80	0x273b1f6	1654	A	registered	node115-fees-referrer-stage-273ab80	component:fees	lead	inventory
 0x273b200	0x273b54b	843	A	registered	node115-fp-ser3-fees-273b200	component:fees	lead	registered-claim
 0x273b550	0x273b78b	571	A	registered	node115-fees-i3921-referrer-cum-stats-rmp-273b550	crate:rmp_serde	lead	callers-dependency
 0x273b790	0x273bb04	884	A	registered	node115-fees-i3921-referrer-cum-stats-rmp-273b790	crate:rmp_serde	lead	callers-dependency
@@ -106,9 +94,9 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2898e50	0x2899120	720	A	registered	node115-p12-state-encode-2898e50	crate:serde_json	lead	library-location
 0x2899120	0x289923f	287	A	registered	node115-dcopy-2899120	component:fees	lead	registered-claim
 0x28b5d90	0x28b6159	969	A	registered	node115-dcopy-28b5d90	component:fees	lead	registered-claim
+0x28b6160	0x28b6495	821	A	registered	node115-xcopy-28b6160	crate:serde_json	lead	library-location
 0x28b64a0	0x28b678e	750	A	registered	node115-dcopy-28b64a0	component:fees	lead	registered-claim
-0x28b6790	0x28b6ee0	1872	C	private-callee;call	220fe90	crate:rmp_serde	lead	callers-dependency
-0x28b6ee0	0x28b7445	1381	C	private-callee;call	220fe90	crate:rmp_serde	lead	callers-dependency
+0x28b6ee0	0x28b7445	1381	A	registered	node115-i3913-fees-row-borrowed-28b6ee0	crate:rmp_serde	lead	callers-dependency
 0x28b7450	0x28b78f9	1193	A	registered	node115-dcopy-28b7450	crate:serde_json	lead	library-location
 0x28b7980	0x28b7ce6	870	A	registered	node115-fp-ser4-fees-28b7980	component:fees	lead	registered-claim
 0x28b7cf0	0x28b7f97	679	A	registered	node115-fp-i3923-abci-exloc-w6-28b7cf0	component:fees	proved	registered-component
@@ -148,12 +136,14 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2bc5410	0x2bc5690	640	A	registered	node115-dcopy-2bc5410	component:fees	lead	registered-claim
 0x2bc5690	0x2bc58c6	566	A	registered	node115-xcopy-2bc5690	component:fees	lead	registered-claim
 0x2bdd310	0x2bdd321	17	A	registered	node115-dcopy-2bdd310	component:fees	lead	registered-claim
-0x2beafb0	0x2bec9c8	6680	B	own-location		component:fees	proved	own-location
+0x2beafb0	0x2bec9c8	6680	A	registered	node115-fees-update-triplets-2beafb0	component:fees	proved	own-location
 0x2c7cd40	0x2c7cd59	25	A	registered	node115-fp-w3-exp-244-tuple-struct-rawvlm-2c7cd40	component:fees	proved	own-type
 0x2cd7450	0x2cd7618	456	A	registered	node115-dcopy-2cd7450	sysroot:alloc	lead	library-location
 0x2d48450	0x2d4854d	253	A	registered	node115-fp-w4-2d48450	component:fees	lead	registered-claim
 0x2d48b00	0x2d48bdd	221	A	registered	node115-fp-w4-2d48b00	component:fees	proved	registered-component
 0x2d4a590	0x2d4a5a9	25	A	registered	node115-fp-dbg-w1-fees-2d4a590	component:fees	proved	own-type
+0x2d55e70	0x2d55f4b	219	A	registered	node115-fp-i3923-abci-l1map-w2-2d55e70	component:abci	lead	registered-claim
+0x2d56750	0x2d56839	233	A	registered	node115-fp-i3923-abci-l1map-w2-2d56750	component:abci	lead	registered-claim
 0x2ed6910	0x2ed6a2c	284	A	registered	node115-fp-ser-fees-2ed6910	component:fees	lead	registered-claim
 0x2ed6a30	0x2ed6b4c	284	A	registered	node115-fp-ser-fees-2ed6a30	component:fees	lead	registered-claim
 0x2ed6b50	0x2ed6ccd	381	A	registered	node115-fp-ser3-fees-2ed6b50	component:fees	lead	registered-claim
@@ -169,11 +159,10 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2f919a0	0x2f91c0c	620	A	registered	serde-family-b-2f919a0	component:fees	proved	own-type
 0x2f92520	0x2f92cdb	1979	A	registered	node115-fees-user-sequence-2f92520	crate:serde_core	lead	library-location
 0x2f92e00	0x2f92f69	361	A	registered	node115-fp-wst-w1-fees-2f92e00	component:fees	proved	own-type
-0x2f932a0	0x2f93f36	3222	M	owner-inventory	fees-direct	component:fees	proved	own-type
+0x2f932a0	0x2f93f36	3222	A	registered	node115-fees-tracker-readers-2f932a0	component:fees	proved	own-type
 0x2f95a00	0x2f95bb8	440	A	registered	node115-fp-elf-rmp-struct-reader-2f95a00	component:foundation	lead	inventory
 0x2f95bc0	0x2f95c75	181	A	registered	node115-fp-wst-w1-fees-2f95bc0	component:fees	proved	own-type
 0x2f95c80	0x2f96035	949	A	registered	node115-fees-state-visitor-2f95c80	crate:serde_core	lead	library-location
-0x2f99570	0x2f99958	1000	library	only-fees-callers;call	serde_core	crate:serde_core	lead	library-location
 0x3028a30	0x3028b5b	299	A	registered	node115-xcopy-3028a30	sysroot:core	proved	copy
 0x3029470	0x3029a43	1491	A	registered	node115-xcopy-3029470	sysroot:core	proved	copy
 0x304f770	0x3050d95	5669	A	registered	node115-alt-decode8-304f770	component:fees	proved	own-type
@@ -189,10 +178,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3393070	0x3396772	14082	A	registered	serde-family-b-3393070	component:fees	proved	own-type
 0x36593f0	0x3659581	401	A	registered	node115-alt-decode11a-36593f0	component:fees	proved	registered-component
 0x3668210	0x3668229	25	A	registered	node115-fp-w3-exp-149-struct-unvalidatedhip3deployerfee-3668210	component:fees	proved	own-type
-0x3668e70	0x366917a	778	A	registered	node115-fp-serde3-fees-3668e70	component:fees	lead	registered-claim
-0x3669180	0x3669498	792	A	registered	node115-fp-serde-3669180	component:fees	lead	registered-claim
-0x36694a0	0x366959a	250	A	registered	node115-fp-w3-field-base-fee-rates-json-36694a0	component:fees	lead	registered-claim
-0x36695a0	0x3669682	226	A	registered	node115-fp-w3-field-base-fee-rates-rmp-36695a0	component:fees	lead	registered-claim
 0x3674670	0x3674a39	969	A	registered	node115-fees-rolling-pair-3674670	component:fees	lead	registered-claim
 0x3674bc0	0x3674d9d	477	A	registered	node115-residual-user-volumes-3674bc0	crate:serde_core	lead	callers-dependency
 0x3674da0	0x3675070	720	A	registered	node115-p12-state-encode-3674da0	crate:serde_json	lead	library-location
@@ -202,7 +187,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3675580	0x367575d	477	A	registered	node115-residual-user-volumes-3675580		unknown	none
 0x3692960	0x3692b3d	477	A	registered	node115-xcopy-3692960	component:fees	lead	registered-claim
 0x3692e10	0x3692f2f	287	A	registered	node115-dcopy-3692e10	component:fees	lead	registered-claim
-0x36a1c20	0x36a31ff	5599	open	only-fees-callers;call	sysroot Locations only: generic library code or inlined; component:fees	component:fees	lead	inventory
+0x36a1c20	0x36a31ff	5599	A	registered	node115-fees-schedule-acceptance-36a1c20	component:fees	lead	inventory
 0x36a3200	0x36a343d	573	A	registered	node115-fp-ser2-fees-36a3200	component:fees	lead	registered-claim
 0x36a3440	0x36a3753	787	A	registered	node115-xcopy-36a3440	component:fees	lead	registered-claim
 0x36a3760	0x36a3898	312	A	registered	node115-fp-i3913-fees-rmp-w1-36a3760	component:fees	lead	registered-claim
@@ -214,6 +199,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x36a44d0	0x36a4851	897	A	registered	node115-fp-i3913-fees-rmp-w1-36a44d0	component:fees	proved	registered-component
 0x36a4860	0x36a4abd	605	A	registered	node115-fp-ser4-fees-36a4860	component:fees	lead	registered-claim
 0x36a4b50	0x36a4e53	771	A	registered	node115-xcopy-36a4b50	component:fees	lead	registered-claim
+0x36a4e60	0x36a50f5	661	A	registered	node115-fees-stake-discount-tier-json-pretty-f64-36a4e60	crate:serde_json	lead	library-location
 0x36a5100	0x36a522e	302	A	registered	node115-fp-i3913-fees-rmp-w1-36a5100	component:fees	lead	registered-claim
 0x36a5230	0x36a5436	518	A	registered	node115-dcopy-36a5230	component:fees	lead	registered-claim
 0x36a5440	0x36a54a0	96	A	registered	node115-harness-rematch-01-36a5440	component:fees	lead	registered-claim
@@ -258,12 +244,11 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3c1ae50	0x3c1b378	1320	A	registered	node115-fees-indexed-distribution-3c1ae50	component:fees	lead	registered-claim
 0x3c1b380	0x3c1b66e	750	A	registered	node115-dcopy-3c1b380	component:fees	lead	registered-claim
 0x3c1b670	0x3c1ba39	969	A	registered	node115-dcopy-3c1b670	component:fees	lead	registered-claim
-0x3c1bd60	0x3c1c2c5	1381	C	private-callee;call	4196d10	crate:rmp_serde	lead	callers-dependency
-0x3c1c2d0	0x3c1ca20	1872	C	private-callee;call	4196d10	crate:rmp_serde	lead	callers-dependency
+0x3c1bd60	0x3c1c2c5	1381	A	registered	node115-i3913-fees-row-borrowed-3c1bd60	crate:rmp_serde	lead	callers-dependency
 0x3c1ca20	0x3c1cec9	1193	A	registered	node115-residual-compact-fees-3c1ca20	crate:serde_json	lead	library-location
 0x3c1cf50	0x3c1d246	758	A	registered	node115-fp-ser5-fees-3c1cf50	component:fees	lead	registered-claim
 0x3c1d2e0	0x3c1d829	1353	A	registered	node115-dcopy-3c1d2e0	component:fees	lead	registered-claim
-0x3c1dc70	0x3c1df4e	734	C	private-callee;call	3c1bd60	crate:rmp_serde	lead	callers-dependency
+0x3c1dc70	0x3c1df4e	734	A	registered	node115-fees-user-parent-3c1dc70	crate:rmp_serde	lead	callers-dependency
 0x3c1df50	0x3c1e39f	1103	A	registered	node115-dcopy-3c1df50	crate:serde_json	lead	library-location
 0x3c1e3a0	0x3c1e645	677	A	registered	node115-fp-i3913-fees-rmp-w1-3c1e3a0	component:fees	lead	registered-claim
 0x3c1e650	0x3c1eb36	1254	A	registered	node115-fees-user-fee-bucket-owned-rmp-3c1e650	component:fees	lead	registered-claim
@@ -285,36 +270,24 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3d33bc0	0x3d33c51	145	A	registered	node115-fp-i3923-abci-w12-3d33bc0	component:fees	proved	registered-component
 0x3d34830	0x3d348c1	145	A	registered	node115-fp-i3923-abci-w12-3d34830	component:fees	proved	registered-component
 0x3d35c40	0x3d35d5e	286	A	registered	node115-fp-i3913-fees-rmp-w2-3d35c40	component:fees	lead	registered-claim
+0x3d3b6c0	0x3d3bb55	1173	A	registered	node115-fees-schedule-scan-3d3b6c0	component:fees	lead	callers-first-party
 0x3f3b5c0	0x3f3b6eb	299	A	registered	node115-fees-schedule-drop-3f3b5c0	sysroot:core	proved	copy
 0x3f3c160	0x3f3c733	1491	A	registered	node115-fees-tracker-drop-3f3c160	sysroot:core	proved	copy
 0x3f47190	0x3f47358	456	A	registered	node115-l1map-account-clone-3f47190	sysroot:alloc	lead	library-location
 0x3ff6740	0x3ff6f4e	2062	A	registered	node115-fp-elf-json-struct-reader-3ff6740	component:fees	proved	own-type
 0x4027ad0	0x40282f2	2082	A	registered	node115-fp-elf-json-struct-reader-4027ad0	component:fees	proved	own-type
-0x40ebcb0	0x40f0554	18596	M	owner-inventory	fees-direct	component:fees	proved	own-type
 0x413c740	0x413ccd5	1429	library	only-fees-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x413d530	0x413dad5	1445	M	owner-inventory	fees-field-root	crate:rmp_serde	lead	library-location
-0x414f2d0	0x414fbaf	2271	M	owner-inventory	fees-field-root	crate:rmp_serde	lead	library-location
-0x4179a20	0x4179f7b	1371	library	only-fees-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x4196d10	0x4197624	2324	M	owner-inventory	fees-field-root	crate:rmp_serde	lead	library-location
-0x419fe50	0x41a0372	1314	C	private-callee;call	36a3bf0 36a44d0 3c1b380 3c1dc70		unknown	none
-0x41a6090	0x41a6354	708	C	private-callee;call	36a38a0 3c1b670 3c1d2e0	component:fees	lead	callers-first-party
+0x413d530	0x413dad5	1445	A	registered	node115-fp-fees-referral-sequence-413d530	crate:rmp_serde	lead	library-location
 0x421ecc0	0x421ecd1	17	A	registered	node115-dcopy-421ecc0	component:fees	lead	registered-claim
 0x4227fe0	0x4228076	150	A	registered	node115-dcopy-4227fe0	component:exchange	lead	registered-claim
 0x4229480	0x4229499	25	A	registered	node115-fp-w3-exp-244-tuple-struct-rawvlm-4229480	component:fees	proved	own-type
-0x4461390	0x4461649	697	A	registered	node115-fp-serde3-fees-4461390	component:fees	lead	registered-claim
-0x4461650	0x4461917	711	A	registered	node115-fp-serde-4461650	component:fees	lead	registered-claim
-0x4461920	0x4461a12	242	A	registered	node115-fp-w3-field-approve-builder-fee-json-4461920	component:fees	lead	registered-claim
-0x4461a20	0x4461afa	218	A	registered	node115-fp-w3-field-approve-builder-fee-rmp-4461a20	component:fees	lead	registered-claim
 0x44660a0	0x44661ae	270	A	registered	node115-fp-serde3-fees-44660a0	component:fees	lead	registered-claim
 0x44661b0	0x44662cc	284	A	registered	node115-fp-serde2-fees-44661b0	component:fees	lead	registered-claim
-0x4493cd0	0x4493eb9	489	A	registered	node115-dcopy-4493cd0	component:fees	lead	registered-claim
 0x44a1d80	0x44a1fb6	566	A	registered	node115-xcopy-44a1d80	component:fees	lead	registered-claim
 0x44a1fc0	0x44a2240	640	A	registered	node115-dcopy-44a1fc0	component:fees	lead	registered-claim
 0x44e8ae0	0x44e8ca8	456	A	registered	node115-xcopy-44e8ae0	component:abci	lead	inventory
 0x44e9f40	0x44e9f8d	77	A	registered	node115-fees-perp-default-44e9f40	component:fees	lead	registered-claim
 0x4506370	0x45065c0	592	A	registered	node115-fees-reward-rows-4506370	component:fees	lead	registered-claim
-0x464f440	0x464faf7	1719	library	only-fees-callers;call	serde_json	crate:serde_json	lead	library-location
-0x4666800	0x46668e4	228	library	only-fees-callers;call	serde_json	crate:serde_json	lead	library-location
 0x46969f0	0x4696a09	25	A	registered	node115-fp-dbg-w1-fees-46969f0	component:action-wire	lead	type-unsettled
 0x469a340	0x469a351	17	A	registered	node115-dcopy-469a340	component:serialization	lead	registered-claim
 0x46a6860	0x46a69cf	367	A	registered	node115-fees-owned-scale-46a6860	component:fees	proved	own-location
@@ -333,8 +306,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x47e83c0	0x47e8475	181	A	registered	node115-fp-wst-w1-fees-47e83c0	component:fees	proved	own-type
 0x47e8480	0x47e8835	949	A	registered	node115-fees-state-visitor-47e8480	crate:serde_core	lead	library-location
 0x47ebdc0	0x47ec1a6	998	A	registered	node115-harness-rematch-03-47ebdc0	component:fees	proved	registered-component
-0x4816260	0x4816908	1704	M	owner-inventory	fees-direct	crate:serde_core	lead	library-location
-0x4816a20	0x4816e66	1094	M	owner-inventory	fees-direct	component:foundation	lead	inventory
 0x48d8630	0x48d96f0	4288	A	registered	node115-alt-decode8-48d8630	component:fees	proved	registered-component
 0x48ed3f0	0x48ee83c	5196	A	registered	node115-fp-elf-rmp-struct-reader-48ed3f0	component:fees	proved	own-type
 0x4971fd0	0x49735f5	5669	A	registered	node115-alt-decode8-4971fd0	component:fees	proved	own-type
@@ -348,15 +319,11 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4d764f0	0x4d766cd	477	A	registered	node115-fee-volume-writers-4d764f0	crate:serde_core	lead	callers-dependency
 0x4d766d0	0x4d769a0	720	A	registered	node115-p12-state-encode-4d766d0	crate:serde_json	lead	library-location
 0x4d77290	0x4d7746d	477	A	registered	node115-fee-volume-writers-4d77290		unknown	none
-0x4d77470	0x4d7758f	287	A	registered	node115-dcopy-4d77470	component:fees	lead	registered-claim
 0x4d77590	0x4d77860	720	A	registered	node115-p12-state-encode-4d77590	crate:serde_json	lead	library-location
 0x4d9c530	0x4d9c549	25	A	registered	node115-fp-w3-exp-232-tuple-struct-dailyscaledvlms-4d9c530	component:fees	proved	own-type
 0x4d9c980	0x4d9c999	25	A	registered	node115-fp-w3-exp-105-struct-scaledandrawvlm-4d9c980	component:fees	proved	own-type
 0x4d9c9c0	0x4d9c9d9	25	A	registered	node115-fp-w3-exp-021-struct-addcrossscaledvlm-4d9c9c0	component:fees	proved	own-type
-0x5176380	0x5176698	792	A	registered	node115-fp-serde-5176380	component:fees	lead	registered-claim
-0x51766a0	0x5176782	226	A	registered	node115-fp-w3-field-base-fee-rates-rmp-51766a0	component:fees	lead	registered-claim
-0x5185200	0x5185476	630	open	only-fees-callers;call	sysroot Locations only: generic library code or inlined; sysroot:std	sysroot:std	lead	library-location
-0x5185480	0x51856f6	630	open	only-fees-callers;call	sysroot Locations only: generic library code or inlined; sysroot:std	sysroot:std	lead	library-location
+0x4daa060	0x4daa149	233	A	registered	node115-fp-abci-high-state-maps-4daa060	component:abci	lead	registered-claim
 0x5197c10	0x5197d26	278	A	registered	node115-exchange-state-ser-5197c10	component:fees	lead	registered-claim
 0x5197d30	0x5198033	771	A	registered	node115-exchange-state-ser-5197d30	component:fees	proved	registered-component
 0x5198040	0x5198192	338	A	registered	node115-dcopy-5198040	crate:serde_core	lead	callers-dependency
@@ -370,10 +337,9 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x51adad0	0x51adae9	25	A	registered	node115-fp-w3-exp-102-struct-referrerstate-51adad0	component:fees	proved	own-type
 0x52615c0	0x5261d82	1986	A	registered	node115-fp-elf-json-struct-reader-52615c0	component:fees	proved	own-type
 0x5266fc0	0x5267790	2000	A	registered	node115-fp-elf-json-struct-reader-5266fc0	component:fees	proved	own-type
-0x528ece0	0x528f67f	2463	M	owner-inventory	fees-field-root	crate:rmp_serde	lead	library-location
-0x52c45b0	0x52c4d1c	1900	library	only-fees-callers;call	rmp-serde	crate:rmp_serde	lead	symbol-order
+0x5279c20	0x527a5fb	2523	A	registered	node115-state-sequence-writers-5279c20	crate:rmp_serde	lead	library-location
+0x52c45b0	0x52c4d1c	1900	A	registered	node115-state-sequence-writers-52c45b0	crate:rmp_serde	lead	symbol-order
 0x535cef0	0x535d00c	284	A	registered	node115-fp-serde2-fees-535cef0	component:fees	lead	registered-claim
-0x537dc30	0x537de19	489	A	registered	node115-dcopy-537dc30	component:fees	lead	registered-claim
 0x53d6390	0x53d63a9	25	A	registered	node115-fp-dbg-w1-fees-53d6390	component:action-wire	lead	type-unsettled
 0x543dc50	0x543e0f4	1188	A	registered	node115-fees-user-slice-volume-543dc50	component:fees	proved	own-location
 0x543e100	0x543e5a4	1188	A	registered	node115-fees-user-slice-volume-543e100	component:fees	proved	own-location
@@ -403,22 +369,22 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x54979e0	0x5497a76	150	A	registered	node115-alt-decode8-54979e0	component:fees	lead	registered-claim
 0x5497a80	0x5497ae0	96	A	registered	node115-harness-rematch-01-5497a80	component:fees	lead	registered-claim
 0x5497ae0	0x5497ea9	969	A	registered	node115-fees-day-rates-owned-rmp-5497ae0	component:fees	lead	registered-claim
-0x5497eb0	0x54981e5	821	A	registered	node115-fees-day-pretty-5497eb0	component:fees	lead	inventory
+0x5497eb0	0x54981e5	821	A	registered	node115-fees-day-rates-5497eb0	component:fees	lead	inventory
 0x54981f0	0x54984de	750	A	registered	node115-fees-day-rates-rmp-54981f0	component:fees	lead	registered-claim
 0x54984e0	0x5498989	1193	A	registered	node115-fees-pretty-rows-54984e0	crate:serde_json	lead	library-location
 0x5498990	0x54990da	1866	A	registered	node115-fees-user-row-5498990	crate:rmp_serde	lead	callers-dependency
 0x54990e0	0x549961f	1343	A	registered	node115-fees-user-row-54990e0	crate:rmp_serde	lead	callers-dependency
 0x54996a0	0x5499a1c	892	A	registered	node115-fp-ser4-fees-54996a0	component:fees	lead	registered-claim
 0x5499a20	0x5499f69	1353	A	registered	node115-fees-day-parent-owned-rmp-5499a20	component:fees	lead	registered-claim
-0x5499f70	0x549a427	1207	A	registered	node115-fees-day-pretty-5499f70	component:fees	lead	inventory
+0x5499f70	0x549a427	1207	A	registered	node115-agy-fees-day-parent-5499f70	component:fees	lead	inventory
 0x549a430	0x549a713	739	A	registered	node115-fees-day-rates-parent-rmp-549a430	component:fees	lead	registered-claim
 0x549a720	0x549ac06	1254	A	registered	node115-fees-user-fee-bucket-owned-rmp-549a720	component:fees	lead	registered-claim
 0x549ac10	0x549b05f	1103	A	registered	node115-fees-bucket-pretty-549ac10	component:fees	lead	inventory
 0x549b060	0x549b305	677	A	registered	node115-fp-i3913-fees-rmp-w1-549b060	component:fees	lead	registered-claim
 0x549fb90	0x549fe10	640	A	registered	node115-fees-flags-rmp-549fb90	component:fees	lead	registered-claim
 0x54a00e0	0x54a0316	566	A	registered	node115-fees-flags-owned-rmp-54a00e0	component:fees	lead	registered-claim
-0x54c2af0	0x54c4508	6680	B	own-location		component:fees	proved	own-location
-0x54c4510	0x54c5f28	6680	B	own-location		component:fees	proved	own-location
+0x54c2af0	0x54c4508	6680	A	registered	node115-fees-update-triplets-54c2af0	component:fees	proved	own-location
+0x54c4510	0x54c5f28	6680	A	registered	node115-fees-update-triplets-54c4510	component:fees	proved	own-location
 0x54c6a10	0x54c6c8d	637	A	registered	node115-fees-daily-fee-sweep-live-54c6a10	component:fees	lead	registered-claim
 0x54c6c90	0x54c6f0d	637	A	registered	node115-fees-daily-fee-sweep-noop-54c6c90	component:fees	lead	registered-claim
 0x5569580	0x5569c06	1670	A	registered	node115-fees-schedule-request-5569580	component:fees	proved	own-location
@@ -446,12 +412,10 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x56795d0	0x5679b8a	1466	A	registered	node115-fees-tracker-field-56795d0	component:abci	lead	inventory
 0x57cdde0	0x57cddf1	17	A	registered	node115-dcopy-57cdde0	component:serialization	lead	registered-claim
 0x57d1990	0x57d19a9	25	A	registered	node115-fp-w3-exp-244-tuple-struct-rawvlm-57d1990	component:fees	proved	own-type
-0x58dab10	0x58dadd7	711	A	registered	node115-fp-serde-58dab10	component:fees	lead	registered-claim
-0x58dade0	0x58daeba	218	A	registered	node115-fp-w3-field-approve-builder-fee-rmp-58dade0	component:fees	lead	registered-claim
 0x58dba80	0x58dbb9c	284	A	registered	node115-fp-serde2-fees-58dba80	component:fees	lead	registered-claim
+0x5941770	0x594184d	221	A	registered	node115-fp-w5-l1-shared-5941770	component:l1-shared	lead	registered-claim
 0x59424d0	0x59424e9	25	A	registered	node115-fp-dbg-w1-fees-59424d0	component:fees	proved	own-type
 0x5ab7f60	0x5ab80cb	363	A	registered	node115-fees-b-segments-compact-5ab7f60	component:fees	lead	registered-claim
-0x5ab80d0	0x5ab823b	363	A	registered	node115-dcopy-5ab80d0	component:fees	lead	inventory
 0x5b012a0	0x5b01591	753	A	registered	node115-fees-rolling-perp-vlm-5b012a0	component:fees	lead	registered-claim
 0x5b015a0	0x5b01891	753	A	registered	node115-fees-rolling-spot-vlm-5b015a0	component:fees	lead	registered-claim
 0x5b07dc0	0x5b07e56	150	A	registered	node115-dcopy-5b07dc0	component:exchange	lead	registered-claim

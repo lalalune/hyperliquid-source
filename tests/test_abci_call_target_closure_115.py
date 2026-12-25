@@ -1,0 +1,120 @@
+"""RE-009 abci call-target closure (issue 3923): targets.tsv lists every function that a counted abci
+function calls, jumps to or takes the address of, and an independent objdump decode agrees with it."""
+import csv
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-009-node115-abci-call-target-closure"
+CURRENT = PACKET / "current"
+PREVIOUS = PACKET / "inventory-d2e7fc80"
+INVENTORY = PACKET.parent / "RE-009-node115-abci-function-inventory/inventory.tsv"
+TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+COLS = ("target_va", "size", "counted_callers", "inventory_set", "how")
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry  # noqa: E402
+from elf_index import sections  # noqa: E402
+
+
+def read_targets(directory):
+    with (directory / "targets.tsv").open() as stream:
+        return list(csv.DictReader(stream, delimiter="\t"))
+
+
+class AbciCallTargetClosureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        subprocess.run([sys.executable, str(PACKET / "calltargets.py"), "--out", cls.tmp.name], check=True, cwd=ROOT,
+                       capture_output=True)
+        cls.out = Path(cls.tmp.name)
+        cls.rows = read_targets(cls.out)
+        cls.committed = read_targets(CURRENT)
+        cls.previous = read_targets(PREVIOUS)
+        cls.original = read_targets(PACKET)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_binary_columns_reproduce(self):
+        self.assertEqual([tuple(r[c] for c in COLS) for r in self.rows],
+                         [tuple(r[c] for c in COLS) for r in self.committed])
+        self.assertEqual(len(self.committed), 2286)
+        summary = json.loads((CURRENT / "summary.json").read_text())
+        self.assertEqual(summary["inventory_sha256"], hashlib.sha256(INVENTORY.read_bytes()).hexdigest())
+        self.assertEqual(summary["counted_functions"], 2392)
+
+    def test_classes_only_move_towards_registered(self):
+        self.assertEqual([r["target_va"] for r in self.rows],
+                         [r["target_va"] for r in self.committed])
+        order = {"unregistered": 0, "registered": 1, "counted": 1}
+        for new, old in zip(self.rows, self.committed):
+            if old["class"] == "counted":
+                self.assertEqual(new["class"], "counted", old["target_va"])
+            self.assertGreaterEqual(order[new["class"]], order[old["class"]], old["target_va"])
+
+    def test_registered_extents_survive_inventory_changes(self):
+        # A counted callee can also have a window. Check those independently,
+        # including historical targets no longer reached by this inventory.
+        image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
+        self.assertEqual(hashlib.sha256(image).hexdigest(), TARGET)
+        text, = (s for s in sections(image) if s["name"] == ".text")
+        required = {int(r["target_va"], 16) for r in self.original + self.previous + self.committed if r["window_id"]}
+        owners = {}
+        for w in load_registry(ROOT)["windows"]:
+            if w["target"] == "node115" and w["start"] in required:
+                self.assertNotIn(w["start"], owners)
+                owners[w["start"]] = w
+        for snapshot in (self.original, self.previous, self.committed):
+            for r in snapshot:
+                if not r["window_id"]:
+                    continue
+                start, size = int(r["target_va"], 16), int(r["size"])
+                self.assertIn(start, owners, r["target_va"])
+                owner = owners[start]
+                self.assertEqual(owner["end"], start + size, r["target_va"])
+                offset = text["offset"] + start - text["address"]
+                digest = hashlib.sha256(image[offset:offset + size]).hexdigest()
+                self.assertEqual(owner["target_body_sha256"], digest, r["target_va"])
+
+    def test_evm_writers_survive_reader_registration(self):
+        packet = PACKET.parent / "RE-011-node115-i17906-evm-writers"
+        result = subprocess.run([sys.executable, "-B", str(packet / "replay.py")],
+                                cwd=ROOT, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout, (packet / "current-replay.log").read_bytes())
+
+    def test_committed_summary_matches_committed_table(self):
+        self.assertEqual(len(self.original), 2096)
+        self.assertEqual(len(self.previous), 2190)
+        historic = json.loads((PREVIOUS / "summary.json").read_text())
+        self.assertEqual(historic["counted_functions"], 2423)
+        self.assertEqual(historic["inventory_sha256"], "d2e7fc80e9f11fa7840a7629b8cf1eaf951304c9a7898fcfd5bb1c83813b2e02")
+        for folder, table in ((PACKET, self.original), (PREVIOUS, self.previous), (CURRENT, self.committed)):
+            s = json.loads((folder / "summary.json").read_text())
+            self.assertEqual(s["target_sha256"], TARGET)
+            self.assertEqual(s["distinct_targets"], len(table))
+            for cls in ("counted", "registered", "unregistered"):
+                rows = [r for r in table if r["class"] == cls]
+                self.assertEqual(s["by_class"][cls],
+                                 {"targets": len(rows), "bytes": sum(int(r["size"]) for r in rows)})
+
+    @unittest.skipUnless(shutil.which("objdump"), "GNU objdump not installed")
+    def test_objdump_decode_agrees(self):
+        p = subprocess.run([sys.executable, str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("disagreements 0", p.stdout)
+        self.assertIn("control drop caller of 0x14c3950: detected", p.stdout)
+        self.assertIn("control drop caller of 0x141aa00: detected", p.stdout)
+        self.assertIn("control move 0x141a8c0 by 1: detected", p.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

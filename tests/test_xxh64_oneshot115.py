@@ -12,10 +12,10 @@ class XXH64OneshotTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
-        cls.checked = m.verify(cls.data)
+        cls.checked = m.verify(bytes(cls.data))
 
     def alter(self, va, size, fn):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         pos = m.file_offset(secs, va, size)
         original = bytes(self.data[pos:pos + size])
         try:
@@ -83,9 +83,9 @@ class XXH64OneshotTests(unittest.TestCase):
                                  m.xxh64_model(data, seed))
 
     def test_prime_immediates_and_p1p2(self):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         for name, site, value in m.PRIME_SITES:
-            self.assertEqual(m._movabs_immediate(self.data, secs, site),
+            self.assertEqual(m._movabs_immediate(bytes(self.data), secs, site),
                              value, name)
         self.assertEqual(m._movabs_immediate(self.data, secs, m.P1P2_SITE),
                          m.P1_TIMES_P2)
@@ -189,6 +189,20 @@ class ExactSeedAndDataTests(unittest.TestCase):
         stream.update(bytearray(b'ab'))
         stream.update(memoryview(b'c'))
         self.assertEqual(stream.digest(), 0x44BC2CF5AD770999)
+
+
+class ExactRol64GuardTests(unittest.TestCase):
+    def test_rol64_rejects_non_exact_int_and_bad_count(self):
+        class Word(int):
+            pass
+        self.assertEqual(m.rol64(1, 1), 2)
+        self.assertEqual(m.rol64(1, 63), 1 << 63)
+        self.assertEqual(m.rol64(0xFFFFFFFFFFFFFFFF, 63), 0xFFFFFFFFFFFFFFFF)
+        for args in ((True, 1), (1, True), (Word(1), 1), (1, Word(1)),
+                     (1, -1), (1, 64), (1, 65), (-1, 0), (1 << 64, 0),
+                     ((1 << 64) | 1, 1)):
+            with self.assertRaisesRegex(ValueError, "rol64"):
+                m.rol64(*args)
 
 
 if __name__ == '__main__':

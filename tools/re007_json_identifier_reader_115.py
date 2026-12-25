@@ -80,6 +80,12 @@ def _check_int(value, what, lo=0, hi=MASK):
 
 
 def _check_kind(kind):
+    if type(kind) is not str:
+        raise ValueError('reader kind must be exact str')
+    try:
+        kind.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('reader kind must be UTF-8 text') from None
     if kind not in ('value', 'key'):
         raise ValueError('reader kind %r is not modelled' % (kind,))
 
@@ -218,9 +224,14 @@ class Machine(base.Machine):
             elif op == 'movzx16':
                 self.put(('reg', ins.reg), self.get(ins.rm, 2), max(size, 4))
             elif op in ('inc', 'dec'):
-                r = (self.get(ins.rm, size) + (1 if op == 'inc' else -1)) & m
+                a = self.get(ins.rm, size)
+                r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
+                # inc/dec set OF on signed overflow (INT_MAX+1 / INT_MIN-1)
+                # and leave CF unchanged.
+                self.of = a == ((1 << (8 * size - 1)) - 1 if op == 'inc'
+                                else 1 << (8 * size - 1))
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
                 le = self.zf or (self.sf != self.of)
@@ -865,7 +876,28 @@ def build(data, step=4):
                 range=range_rows, scan=scan_rows, summary=summary)
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # and TSV cells could not be written as UTF-8.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('render requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     f = result['functions']
     keys = list(f[0].keys())
     s = result['summary']

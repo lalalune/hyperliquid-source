@@ -14,4 +14,13 @@ fn net_utils_async_features_are_linked_and_functional() {
 
     // peer-stream feature
     assert!(std::mem::size_of::<net_utils::tcp::peer::Disconnect>() > 0);
+
+    // tcp-client feature: the async client type is compiled for hl-node.
+    assert!(std::mem::size_of::<net_utils::tcp::client::Client>() > 0);
+
+    // tcp-reports feature: the writer-overlap delay report is exported.
+    let _report = net_utils::write_delay_report;
+
+    // profiled-lock feature: the per-minute lock counter is compiled.
+    assert!(std::mem::size_of::<net_utils::rw_lock::minute::MinuteCounter>() > 0);
 }

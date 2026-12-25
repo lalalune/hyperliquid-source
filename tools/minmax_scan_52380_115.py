@@ -7,6 +7,8 @@ the tail build choice. Lock/unlock, emit, builders and assign are
 call-shape only in the binary, so the model reports them as events
 rather than executing their internals.
 """
+import numbers
+
 MAGIC = 0x28F5C28F5C28F5C3
 MASK64 = (1 << 64) - 1
 
@@ -32,9 +34,10 @@ def _token(value, name="node id"):
     # integer id it aliases (True and 1.0 both find node 1), and
     # a str subclass can spell return-to-root through __eq__, so
     # those spellings never name a node.
-    if isinstance(value, bool) or isinstance(value, float):
-        raise ValueError("%s is not a node id: %r" % (name, value))
-    if isinstance(value, int) and type(value) is not int:
+    if isinstance(value, numbers.Number) and type(value) is not int:
+        # Bool/float/int-subclass already refused here; complex,
+        # Decimal and Fraction spellings hash/compare equal to the
+        # integer id they alias yet passed as opaque node ids.
         raise ValueError("%s is not a node id: %r" % (name, value))
     if type(value) is int:
         return value & MASK64
@@ -83,7 +86,13 @@ def _node(nodes, node_id):
 
 
 def _field(node, name):
-    if name not in node:
+    # A str-subclass key hash/eq-matches the documented field
+    # name, so membership plus subscript would read next/flag/
+    # a/b/kind/nxt/down from a key that is not the field name.
+    # Only an exact str key spells the field; a missing or
+    # respelled one keeps the missing-field ValueError, and
+    # fields on unread arms stay unread.
+    if not any(type(key) is str and key == name for key in node):
         raise ValueError("node is missing field %r" % name)
     return node[name]
 
@@ -97,16 +106,16 @@ def scan_list(nodes, root):
 
     nodes: id -> {"next": id, "a": int, "b": int, "flag": int}.
     root: the sentinel id; nodes[root]["next"] is the first node.
-    Returns (mn, mx) over qualifying nodes, or None when no node
-    qualifies (empty list, all flagged, or all zero values).
+    Return (mn, mx) over the nonzero maxima of unflagged nodes.
+    Return None for the empty path, including an all-ones minimum.
     """
     _exact_dict(nodes, "nodes")
     root = _token(root, "root")
     start = _field(_node(nodes, root), "next")
     if _token_eq(start, root):
         return None
-    mn = None
-    mx = None
+    mn = MASK64
+    mx = 0
     cur = start
     seen = set()
     while True:
@@ -118,18 +127,21 @@ def scan_list(nodes, root):
         seen.add(canon)
         node = _node(nodes, cur)
         # Flag is the single byte at +0x3d; the pair at
-        # +0x658/+0x660 are qwords (unsigned minimum).
+        # +0x658/+0x660 are qwords (unsigned maximum:
+        # 0x5d523f7 cmp %rcx,%rdx; 0x5d523fa cmovb %rcx,%rdx).
         if _exact(_field(node, "flag"), "flag") & 0xFF == 0:
             a = _exact(_field(node, "a"), "a") & MASK64
             b = _exact(_field(node, "b"), "b") & MASK64
-            v = a if a < b else b
+            v = a if a > b else b
             if v != 0:
-                mn = v if mn is None or v < mn else mn
-                mx = v if mx is None or v > mx else mx
+                mn = min(mn, v)
+                mx = max(mx, v)
         cur = _field(node, "next")
         if _token_eq(cur, root):
             break
-    if mn is None:
+    # 0x5d5241d tests the final minimum. An all-ones node can
+    # still contribute to mx when another node lowers mn.
+    if mn == MASK64:
         return None
     return (mn, mx)
 
@@ -146,6 +158,15 @@ def quotient(min_value):
     return ((MAGIC * rdx) >> 64) >> 2
 
 
+def _is_null(pointer):
+    # The walk tests its three pointers as qwords (0x5d52498 test
+    # %rcx,%rcx; 0x5d524b6 test %rax,%rax; 0x5d524d0 test
+    # %rsi,%rsi), so an integer id that is zero at qword width is
+    # the same null as None. Bool/float zeros stay refused by _token.
+    return pointer is None or (
+        type(pointer) is int and pointer & MASK64 == 0)
+
+
 def _check(node, nodes, sentinel):
     if _token_eq(node, sentinel):
         raise OutOfRange("walk backed up to the sentinel")
@@ -159,10 +180,11 @@ def walk_chain(nodes, head, sentinel):
 
     nodes: id -> {"kind": int, "nxt": id | None, "down": id | None}.
     head: the [H+0x1790] node id, or None for a null head.
+    An integer 0 (at qword width) is the null pointer as well.
     sentinel: the H+0x1788 id (never a node).
     Returns ("found", node_id); raises OutOfRange on the throw paths.
     """
-    if head is None:
+    if _is_null(head):
         raise OutOfRange("null walk head")
     _exact_dict(nodes, "nodes")
     rcx = _token(head, "head")
@@ -181,12 +203,12 @@ def walk_chain(nodes, head, sentinel):
         rax = _field(walk_node, "down")
         if kind > 2:
             # Step via +0x10 (0x5d524d0).
-            if rsi is None:
+            if _is_null(rsi):
                 return _check(rcx, nodes, sentinel)
             rdx = rcx
             rcx = _token(rsi, "nxt")
             continue
-        if rax is None:
+        if _is_null(rax):
             return _check(rdx, nodes, sentinel)
         rcx = _token(rax, "down")
         # Inner loop (0x5d524b6).
@@ -200,12 +222,12 @@ def walk_chain(nodes, head, sentinel):
             rsi = _field(walk_node, "nxt")
             rax = _field(walk_node, "down")
             if kind <= 2:
-                if rax is None:
+                if _is_null(rax):
                     return _check(rdx, nodes, sentinel)
                 rcx = _token(rax, "down")
                 continue
             # Kind > 2: step via +0x10 (0x5d524d0).
-            if rsi is None:
+            if _is_null(rsi):
                 return _check(rcx, nodes, sentinel)
             rdx = rcx
             rcx = _token(rsi, "nxt")

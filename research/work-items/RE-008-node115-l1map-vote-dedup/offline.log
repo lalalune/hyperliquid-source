@@ -1,0 +1,27 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ python3 research/work-items/RE-008-node115-l1map-vote-dedup/verify.py
+dedup_by_vote_key_row96: 0x3d98b40..0x3d98e2c 748 bytes, 732 raw equal, 732/732 outside 4 relocations
+dedup_by_vote_unit_row64: 0x3d9af80..0x3d9b0ba 314 bytes, 298 raw equal, 298/298 outside 4 relocations
+controls rejected: 1030 byte changes, 8 destinations, 3 source edits
+exit 0
+$ python3 research/work-items/RE-008-node115-l1map-vote-dedup/verify.py --static
+dedup_by_vote_key_row96: 0x3d98b40..0x3d98e2c 748 bytes, 732 raw equal, 732/732 outside 4 relocations
+dedup_by_vote_unit_row64: 0x3d9af80..0x3d9b0ba 314 bytes, 298 raw equal, 298/298 outside 4 relocations
+controls rejected: 1030 byte changes, 8 destinations
+exit 0
+$ python3 research/work-items/RE-008-node115-l1map-vote-dedup/callers.py
+0x3d98b40 direct callers ['0x3bcc8c7']
+    0x3bcc8c7 in 0x3bcc840 380 B: lead component:l1-shared callers-first-party | all 1 callers
+0x3d9af80 direct callers ['0x3bcbb97']
+    0x3bcbb97 in 0x3bcbb10 360 B: lead component:staking inventory | only this inventory lists it
+exit 0
+$ python3 research/work-items/RE-008-node115-l1map-vote-dedup/negatives.py
+dedup_by_vote_key_row96: built 702 B vs 748 B, 596 bytes differ outside relocations; drop callee ['L1Map$LT$$LP$$RP$$C$$u5b$u64$u3b$$u20$9$u5d$$GT$$RP$$RP$$GT$']
+dedup_by_vote_unit_row64: built 314 B vs 314 B, 0 bytes differ outside relocations; drop callee ['L1Map$LT$$LP$$RP$$C$$u5b$u64$u3b$$u20$9$u5d$$GT$$RP$$RP$$GT$']
+key row built alone: rejected; unit row built alone: equal (neutral)
+exit 0

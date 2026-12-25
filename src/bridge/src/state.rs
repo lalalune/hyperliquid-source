@@ -154,6 +154,21 @@ pub enum WithdrawalLookupError {
 }
 
 impl WithdrawalLookupError {
+    /// Apply the error stores of 0x44d7b10 to an initialized offline buffer.
+    /// The two local errors preserve untouched bytes. A helper error replaces
+    /// the whole buffer, including inactive bytes (0x44d7cbd..0x44d7d0e).
+    pub fn write_result(&self, output: &mut [u8; 112]) {
+        match self {
+            Self::Entry(WithdrawalEntryError::Forwarded(image)) => *output = *image,
+            _ => {
+                output[..2].copy_from_slice(&self.result_word().to_le_bytes());
+                if let Self::Entry(WithdrawalEntryError::AmountOutOfRange(amount)) = self {
+                    output[8..16].copy_from_slice(&amount.to_le_bytes());
+                }
+            }
+        }
+    }
+
     pub fn result_word(&self) -> u16 {
         match self {
             Self::MissingRequest => 0x94,

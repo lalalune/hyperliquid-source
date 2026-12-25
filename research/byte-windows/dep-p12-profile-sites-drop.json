@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i11389-p12-profile-sites-2a03490",
+   "label": "std hashbrown <RawTable<(CodeLocation, Observer)> as Drop>::drop, the profiled-lock Sites map of net_utils ip_semaphore Profile (0x2a03490)",
+   "component": "transport",
+   "dependency": "rust-std",
+   "target": "node115",
+   "start": 44053648,
+   "end": 44054117,
+   "target_body_sha256": "6072fcedcdfe5c0ca4631333f8abe065faafeb16fc5629970c66bcafd9b6b92f",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-p12-profile-sites-drop/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 469,
+    "body_sha256": "6db56e0e3557848010207dafaccde1371fb0cac4a0dded99dcf9ad7175a03e92"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO rebuild (std hashbrown drop glue for a first-party layout model)",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+   "evidence": "research/work-items/RE-002-i11389-p12-profile-sites-drop/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-p12-profile-sites-drop/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

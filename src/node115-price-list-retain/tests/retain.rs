@@ -120,3 +120,38 @@ fn rejected_row_renders_source_and_list_kind_in_the_observed_positions() {
          "Missing price, keeping old reference price asset=110000 oracle_kind=Mark"]
     );
 }
+
+#[test]
+fn unwind_after_removal_restores_each_list_from_the_failing_row() {
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+
+    let tree = [(0, 1), (1, i64::MAX)].into_iter().collect();
+    let rejected = row(0, i64::MAX);
+    let failing = row(1, 1);
+    for phase in 0..3 {
+        let mut ctx = CapContext {
+            sizes: Sizes::Tree(&tree),
+            book_totals: Some(&[0, 1, 0]),
+            cap_word: 0,
+        };
+        let mut lists = std::array::from_fn(|i| vec![row(2, i as i64), rejected]);
+        lists[phase].extend([row(2, 7), failing, rejected, row(2, 8)]);
+        let mut expected = lists.clone();
+        for prior in &mut expected[..phase] {
+            prior.truncate(1);
+        }
+        expected[phase].remove(1);
+        let mut messages = Vec::new();
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            ctx.retain(&mut lists, 0, &mut messages, |event, _| {
+                std::panic::panic_any(event)
+            })
+        }));
+        assert_eq!(
+            result.unwrap_err().downcast_ref::<Diagnostic>(),
+            Some(&Diagnostic::SumOverflow)
+        );
+        assert_eq!(lists, expected);
+        assert_eq!(messages.len(), 2 * (phase + 1));
+    }
+}

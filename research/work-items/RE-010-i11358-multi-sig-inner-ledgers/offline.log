@@ -1,0 +1,17 @@
+# Offline log, 2026-12-24. Nothing from the target was executed.
+
+## python3 -B research/work-items/RE-010-i11358-multi-sig-inner-ledgers/check.py (Mac, Python 3.12.14)
+anchors 105 match; 105 flips each caught once; callers of 10 functions are as listed
+
+## python3 -B research/work-items/RE-010-i11358-multi-sig-inner-ledgers/arms.py --check (capstone 5.0.7)
+arms.tsv reproduced; 2 controls each change arm 34 only; other callee 55, other differs 4, other inlined 32, other none 1, replay callee 58, replay differs 4, replay inlined 29, replay none 1
+
+## grep differs research/work-items/RE-010-i11358-multi-sig-inner-ledgers/arms.tsv
+replay	23	0x9d	0x554ea60	0x58c1540	differs
+replay	63	0xc5	0x5511630	0x0	differs
+replay	75	0xd1	0x54fb060	0x5577ed0	differs
+replay	91	0xe1	0x54fb8d0	0x0	differs
+other	23	0x9d	0x2c143d0	0x2b91050	differs
+other	63	0xc5	0x2c1cbd0	0x0	differs
+other	75	0xd1	0x2c04350	0x2c33880	differs
+other	91	0xe1	0x2c0f810	0x0	differs

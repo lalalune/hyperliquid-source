@@ -260,5 +260,63 @@ class Controls(Fixture):
             self.assertEqual(path.read_text().count("\n"), len(first))
 
 
+
+class CaseExactTypeTests(unittest.TestCase):
+    def test_case_rejects_wrong_types_and_widths(self):
+        class IntSub(int):
+            pass
+
+        class BytesSub(bytes):
+            pass
+
+        bad = [
+            lambda: tool.Case(999, b"Z"),
+            lambda: tool.Case(True, b"Z"),
+            lambda: tool.Case(IntSub(tool.TZ), b"Z"),
+            lambda: tool.Case(tool.TZ, 5),
+            lambda: tool.Case(tool.TZ, bytearray(b"Z")),
+            lambda: tool.Case(tool.TZ, [90]),
+            lambda: tool.Case(tool.TZ, BytesSub(b"Z")),
+            lambda: tool.Case(tool.TZ, memoryview(b"Z")),
+            lambda: tool.Case(tool.TZ, b"Z", 2),
+            lambda: tool.Case(tool.TZ, b"Z", True),
+            lambda: tool.Case(tool.TZ, b"+05", 0, -1),
+            lambda: tool.Case(tool.TZ, b"+05", 0, 0, "yes"),
+            lambda: tool.Case(tool.WRAP, b"x", date=["ok", 0]),
+            lambda: tool.Case(tool.WRAP, b"x", date=("bad", 0)),
+            lambda: tool.Case(tool.WRAP, b"x", date=("ok", True)),
+            lambda: tool.Case(tool.WRAP, b"x", date=("ok", -1)),
+            lambda: tool.Case(tool.WRAP, b"x", time=("err", 256)),
+            lambda: tool.Case(tool.WRAP, b"x", time=("err", -1)),
+            lambda: tool.Case(tool.WRAP, b"x", pset=-1),
+            lambda: tool.Case(tool.WRAP, b"x", pset=1 << 32),
+            lambda: tool.Case(tool.WRAP, b"x", pset=True),
+            lambda: tool.Case(tool.WRAP, b"x", pval=1 << 31),
+            lambda: tool.Case(tool.WRAP, b"x", pval=-(1 << 31) - 1),
+            lambda: tool.Case(tool.TZ, b"Z", crit=1),
+        ]
+        for make in bad:
+            with self.assertRaises(ValueError):
+                make()
+
+    def test_case_accepts_native_shapes(self):
+        self.assertEqual(tool.Case(tool.TZ, b"+05:30", 1, 0, 1).data, b"+05:30")
+        self.assertEqual(tool.Case(tool.ZONE, b"EST").kind, tool.ZONE)
+        wrap = tool.Case(tool.WRAP, b"2020-01-02T03:04:05Z", date=("ok", 10), time=("err", 3), pset=0xFFFFFFFF, pval=-28800, crit=True)
+        self.assertEqual((wrap.pset, wrap.pval, wrap.crit), (0xFFFFFFFF, -28800, True))
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('FILL', lambda: tool.Spec.pack()), ('STR', lambda: tool.Spec().ok(0, 0)), ('WHITESPACE', lambda: tool.Spec.trim_count(b' x')), ('MINUS_SIGN', lambda: tool.Spec().tz(tool.Case(tool.TZ, b'+05:30'))), ('ZONE_NAMES', lambda: tool.Spec().zone(tool.Case(tool.ZONE, b'EST'))), ('hashlib', lambda: tool.digest(('out', b''))), ('struct', lambda: tool.Spec().finish(b'', tool.Case(tool.TZ, b'Z'), []))]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

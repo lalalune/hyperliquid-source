@@ -24,7 +24,7 @@ corrects two labels from #3674 (see Corrections).
   qword duplicated at +0x28/+0x30 and (comparator, comparator+0x8)
   at +0x38/+0x40, both shared_ptr holders null, +0x68 = list, +0x70
   = seq, +0x78 = arg6, +0x80 = slice, the bounds pairs +0x88/+0x98
-  = list+0x8 and +0x90/+0xa0 = list+0x18, +0xa8 = &this+0xb8. Its
+  = list+0x8 and +0x90/+0xa0 = list+0x20, +0xa8 = &this+0xb8. Its
   two callers are the host flag path (`0x5f0aa15`, arg6 = 0) and
   `SplitBySnapshot` (`0x5f33a3b`, arg6 = prev_snapshot+1).
 - **Ctor List** (`0x5f31470`, catalogue:
@@ -61,21 +61,25 @@ corrects two labels from #3674 (see Corrections).
   `0x64ed820`; it reads the u64 seq array at list+0x18..+0x20 and
   inserts deduped 0x28-byte nodes, key at +0x20, into the tree at
   list+0x58, root *(list+0x60), count list+0x78); then
-  `lower_bound(lower)` over that index returns True iff a key exists
-  and it is >= snapshot — i.e. iff NO indexed seqnum lies in [lower,
-  snapshot). `SplitBySnapshot` creates the split iterator iff the
-  probe is true.
+  `lower_bound(lower)` over that index checks
+  `cmp 0x20(%rsi), %r12; setae %al` (`snapshot >= lo`, i.e.
+  `lo <= snapshot`) and returns True iff an indexed seqnum lies in
+  `[lower, snapshot]` (`ContainsRange(lower, snapshot)`).
+  `SplitBySnapshot` creates the split iterator iff the probe is true.
 - **SplitBySnapshot** (`0x5f33950`, catalogue:
   `FragmentedRangeTombstoneIterator::SplitBySnapshot(const
   std::vector<unsigned long>&)`, 456/486): iterates the snapshots
-  ascending; per snapshot, probe → if true, `operator new(0xc8)` +
-  ctor A (list = this+0x68, comparator = this+0x38, seq = snapshot,
-  slice = this+0x80, arg6 = lower) → `_Rb_tree::_M_emplace_hint_unique`
-  (`0x5f33670`, 632/650) inserts (snapshot, unique_ptr<iterator>)
-  into the return map (first wins: a duplicate key keeps the first
-  iterator and the new one is destroyed via vtable slot 1). The
-  return struct is 0x38 bytes: a std::map at +0x08, and a +0x00
-  qword no producer or consumer touches (see Unknowns).
+  ascending plus a final trailing stripe with
+  `snapshot = 0x00ffffffffffffff` (`kMaxSequenceNumber`, loaded at
+  `0x5f339e1` when `i == snapshots.size()`); per stripe, probe → if
+  true, `operator new(0xc8)` + ctor A (list = this+0x68, comparator =
+  this+0x38, seq = snapshot, slice = this+0x80, arg6 = lower) →
+  `_Rb_tree::_M_emplace_hint_unique` (`0x5f33670`, 632/650) inserts
+  (snapshot, unique_ptr<iterator>) into the return map (first wins: a
+  duplicate key keeps the first iterator and the new one is destroyed
+  via vtable slot 1). The return struct is 0x38 bytes: a std::map at
+  +0x08, and a +0x00 qword no producer or consumer touches (see
+  Unknowns).
 - **Truncated split** (`0x5f269e0`, catalogue:
   `TruncatedRangeDelIterator::SplitBySnapshot`, 1205/1269): calls
   the owned iterator's `SplitBySnapshot` (this = *(this+0x00)),
@@ -178,10 +182,6 @@ binary by `verify.py`.
 
 ## Unknowns
 
-- The source-level rationale for the probe gate: the interval
-  semantics is pinned (create the split iff no indexed seqnum lies
-  in [lower, snapshot)), but why a split is created exactly when
-  its snapshot range contains no fragment start is open.
 - The +0x00 qword of the SplitBySnapshot return struct: never
   written by either SplitBySnapshot nor read by
   `CompactionRangeDelAggregator::AddTombstones` (the caller's
@@ -198,3 +198,8 @@ binary by `verify.py`.
 - The `TruncatedRangeDelMergingIter` temp's field names beyond the
   vtable.
 - The landing-pad / LSDA tables of the windows.
+
+## Model update
+
+- `LIST_SEQ_BASE` in `tools/fragmented_tombstone_construction_115.py` (and `records.json`/`verify.py`) is `0x20`, matching `ctor-list-5f31470.objdump.txt` (`0x5f31564: movdqu 0x18(%rax),%xmm0; 0x5f31569: movlpd 0x8(%rax),%xmm0; 0x5f3156e/0x5f31575: movups %xmm0,0x88/0x98(%rbx)`), where `movlpd` overwrites the low qword (`list+0x18`) with `list+0x08` and preserves the high qword (`list+0x20`) stored at `+0x90`/`+0xa0`.
+- `SharedPtr.release()` updates `use_count` and `weak_count` in place per `_M_release` (`0x5d350c0`) and `_M_release_last_use_cold` (`0x5d35070`): `(1, 1)` zeroes both counts, otherwise `use_count` decrements mod 2^32 and `weak_count` decrements mod 2^32 when old `use_count == 1`.

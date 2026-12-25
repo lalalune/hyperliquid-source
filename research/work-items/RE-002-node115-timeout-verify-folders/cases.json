@@ -1,0 +1,37 @@
+{
+ "builds": {
+  "main-u7": {
+   "manifest": "harness/Cargo.toml",
+   "units": 7
+  }
+ },
+ "auto_readme": {
+  "title": "The loops that check timeout votes until the first error",
+  "issues": "#11389, #3926, #3929",
+  "notes": "The loops that check one leaf of the timeout votes: `Folder::consume_iter` of `rayon::iter::try_reduce::TryReduceFolder`.\n\nObserved in node #115:\n\n- 0x564c120 (909 bytes) walks a slice of 104-byte entries (a 20-byte signer, then at +0x18 a vote with a round and a 72-byte\n  signature); 0x564c4b0 (893 bytes) drains a vector of 16-byte reference pairs. The bridge helpers 0x5b37b70 and 0x5b3bd10\n  (RE-002-node115-timeout-verify-jobs) call them.\n- Both call 0x5942cc0 (249 bytes) once per entry with the result slot, the closure reference, the signer and the vote. The closure copies\n  a 16-byte context, the word at +0x88 of the certificate, the vote's round and the signer into a 0x38-byte box, calls the verifier\n  0x57e8bd0 through its GOT slot with payload variant 2 and returns tag 0x2e (`Ok`) or error 9.\n- After an error the loops set the shared stop flag with a plain byte store and leave; they read the flag after every entry.\n\nThe harness also builds the closure 0x5942cc0 equal to the node. It is not registered here, because\nRE-008-node115-consensus-timeout-sig-closure already holds a window for it; the model of the closure follows that packet.\n\nInferred: all names, the element types and the other 45 error variants. The verifier is an opaque stand-in in a second crate.\n\nBuild devices: the unit count; filler functions that make the units of rayon_core::job, rayon_core::registry, rayon::iter::plumbing,\nrayon::iter::map, rayon::vec, alloc::collections::linked_list, alloc::raw_vec and the crate root large, so that `try_reduce` shares a unit\nwith `ParallelIterator::try_for_each::ok` and not with the bridge helper; a second owner of the drop glue of the error enum in that unit.\nWith another partition LLVM inlines `TryReduceFolder::consume` only after ThinLTO import, and the copies of the state differ."
+ },
+ "bindings": {
+  "^_RNvXs_NtNtNtCs[0-9A-Za-z]+_4core3ops8function5implsRNCNvCs[0-9A-Za-z]+_30node115_timeout_verify_folders6verify0INtB6_5FnMutTTRAhj14_RNtBR_4VoteEEE8call_mutBR_(\\.llvm\\.\\d+)?$": "0x5942cc0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_30node115_timeout_verify_folders5FaultEBI_(\\.llvm\\.\\d+)?$": "0x56365d0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x564c120",
+   "build": "main-u7",
+   "symbol": "^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter10try_reduce15TryReduceFolderINvNvNtB8_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_30node115_timeout_verify_folders5FaultEEB1L_EINtNtB8_8plumbing6FolderB1L_E12consume_iterINtNtNtNtB1Q_4iter8adapters3map3MapIB45_INtNtNtB1Q_5slice4iter4IterTAhj14_NtB2q_4VoteEERNCNvB2q_6verifys_0ERNCB5w_0EEB2q_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<rayon::iter::try_reduce::TryReduceFolder<rayon::iter::ParallelIterator::try_for_each::ok<core::result::Result<(), node115_timeout_verify_folders::Fault>>, core::result:: [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x564c4b0",
+   "build": "main-u7",
+   "symbol": "^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter10try_reduce15TryReduceFolderINvNvNtB8_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_30node115_timeout_verify_folders5FaultEEB1L_EINtNtB8_8plumbing6FolderB1L_E12consume_iterINtNtNtNtB1Q_4iter8adapters3map3MapINtNtBa_3vec10SliceDrainTRAhj14_RNtB2q_4VoteEERNCNvB2q_6verify0EEB2q_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<rayon::iter::try_reduce::TryReduceFolder<rayon::iter::ParallelIterator::try_for_each::ok<core::result::Result<(), node115_timeout_verify_folders::Fault>>, core::result:: [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

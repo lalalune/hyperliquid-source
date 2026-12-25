@@ -1,0 +1,147 @@
+# user	A	1010101010101010101010101010101010101010
+# user	B	2020202020202020202020202020202020202020
+# user	Z	7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f
+# deployer of every row	Z
+# vector	rows (name,kind,disabled byte,coins,sub-deployers)	caller	raw coin=text entries, per action	map	results	asset=f64 bits after, per row: multipliers|interest rates|clamps
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0	ring	0xe	-|-|-; 10001=0000000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=-0	ring	0xe	-|-|-; 10001=0000000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=-0.0	ring	0xe	-|-|-; 10001=0000000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0.01	ring	0xe	-|-|-; 10001=3f847ae147ae147b|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0.0100	ring	0xe	-|-|-; 10001=3f847ae147ae147b|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0.0099999999999999999999	ring	0xe	-|-|-; 10001=3f847ae147ae147b|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0.010000000000000000000001	ring	0xe	-|-|-; 10001=3f847ae147ae147b|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=-0.01	ring	0xf:0xf0 Invalid funding multiplier	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=-0.0100000001	ring	0xf:0xf0 Invalid funding multiplier	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=-0.0099	ring	0xf:0xf0 Invalid funding multiplier	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1e-2	ring	0xe	-|-|-; 10001=3f847ae147ae147b|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1E-2	ring	0xe	-|-|-; 10001=3f847ae147ae147b|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1e-40	ring	0xe	-|-|-; 10001=0000000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=-1e-40	ring	0xe	-|-|-; 10001=0000000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0.0000125	ring	0xe	-|-|-; 10001=3eea36e2eb1c432d|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0.00333333333333333333	ring	0xe	-|-|-; 10001=3f6b4e81b4e81b4e|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1	ring	0xe	-|-|-; 10001=3ff0000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=10	ring	0xe	-|-|-; 10001=4024000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=10.0	ring	0xe	-|-|-; 10001=4024000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=10.0000001	ring	0xf:0xf0 Invalid funding multiplier	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=9.9999999999999999999999999999	ring	0xe	-|-|-; 10001=4024000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1e0	ring	0xe	-|-|-; 10001=3ff0000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1e1	ring	0xe	-|-|-; 10001=4024000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=.5	ring	0xe	-|-|-; 10001=3fe0000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=5.	ring	0xe	-|-|-; 10001=4014000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=+1	ring	0xe	-|-|-; 10001=3ff0000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=+	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=-	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=.	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1.5	ring	0xe	-|-|-; 10001=3ff8000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=x	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1x	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=NaN	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=inf	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=-inf	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1_0	ring	0xe	-|-|-; 10001=4024000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1__0	ring	0xe	-|-|-; 10001=4024000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=_1	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1_	ring	0xe	-|-|-; 10001=3ff0000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0.1	ring	0xe	-|-|-; 10001=3fb999999999999a|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1.23456789	ring	0xe	-|-|-; 10001=3ff3c0ca4283de1b|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=7.000	ring	0xe	-|-|-; 10001=401c000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0x1	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1,5	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1e	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1e+0	ring	0xe	-|-|-; 10001=3ff0000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1e400	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0.3333333333333333333333333333333	ring	0xe	-|-|-; 10001=3fd5555555555555|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1.0000000000000000000000000001	ring	0xe	-|-|-; 10001=3ff0000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1.00000000000000000000000000005	ring	0xe	-|-|-; 10001=3ff0000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=79228162514264337593543950335	ring	0xf:0xf0 Invalid funding multiplier	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=79228162514264337593543950336	ring	0xf:0xf0 Invalid funding multiplier	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=1*100	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0.0*98	ring	0xe	-|-|-; 10001=0000000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0.0*99	ring	0xf:0x158	-|-|-; -|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=0.0*97	ring	0xe	-|-|-; 10001=0000000000000000|-|-; -|-|-
+8-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:B=x*101	ring	0xf:0x158	-|-|-; -|-|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=0	ring	0xe	-|-|-; -|10001=0000000000000000|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=-0	ring	0xe	-|-|-; -|10001=0000000000000000|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=-0.0	ring	0xe	-|-|-; -|10001=0000000000000000|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=0.01	ring	0xe	-|-|-; -|10001=3f847ae147ae147b|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=0.0100	ring	0xe	-|-|-; -|10001=3f847ae147ae147b|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=0.0099999999999999999999	ring	0xe	-|-|-; -|10001=3f847ae147ae147b|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=0.010000000000000000000001	ring	0xe	-|-|-; -|10001=3f847ae147ae147b|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=-0.01	ring	0xe	-|-|-; -|10001=bf847ae147ae147b|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=-0.0100000001	ring	0xf:0xf0 Invalid funding interest rate	-|-|-; -|-|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=-0.0099	ring	0xe	-|-|-; -|10001=bf84467381d7dbf5|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=1e-2	ring	0xe	-|-|-; -|10001=3f847ae147ae147b|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=1E-2	ring	0xe	-|-|-; -|10001=3f847ae147ae147b|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=1e-40	ring	0xe	-|-|-; -|10001=0000000000000000|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=-1e-40	ring	0xe	-|-|-; -|10001=0000000000000000|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=0.0000125	ring	0xe	-|-|-; -|10001=3eea36e2eb1c432d|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=0.00333333333333333333	ring	0xe	-|-|-; -|10001=3f6b4e81b4e81b4e|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=1	ring	0xf:0xf0 Invalid funding interest rate	-|-|-; -|-|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+9-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:B=x	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=0	ring	0xe	-|-|-; -|-|10001=0000000000000000; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=-0	ring	0xe	-|-|-; -|-|10001=0000000000000000; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=-0.0	ring	0xe	-|-|-; -|-|10001=0000000000000000; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=0.01	ring	0xe	-|-|-; -|-|10001=3f847ae147ae147b; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=0.0100	ring	0xe	-|-|-; -|-|10001=3f847ae147ae147b; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=0.0099999999999999999999	ring	0xe	-|-|-; -|-|10001=3f847ae147ae147b; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=0.010000000000000000000001	ring	0xe	-|-|-; -|-|10001=3f847ae147ae147b; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=-0.01	ring	0xf:0xf0 Invalid funding clamp	-|-|-; -|-|-; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=-0.0100000001	ring	0xf:0xf0 Invalid funding clamp	-|-|-; -|-|-; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=-0.0099	ring	0xf:0xf0 Invalid funding clamp	-|-|-; -|-|-; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=1e-2	ring	0xe	-|-|-; -|-|10001=3f847ae147ae147b; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=1E-2	ring	0xe	-|-|-; -|-|10001=3f847ae147ae147b; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=1e-40	ring	0xe	-|-|-; -|-|10001=0000000000000000; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=-1e-40	ring	0xe	-|-|-; -|-|10001=0000000000000000; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=0.0000125	ring	0xe	-|-|-; -|-|10001=3eea36e2eb1c432d; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=0.00333333333333333333	ring	0xe	-|-|-; -|-|10001=3f6b4e81b4e81b4e; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=1	ring	0xf:0xf0 Invalid funding clamp	-|-|-; -|-|-; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+10-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:B=x	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+8-two	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:A=0.001 abc:C=0.002	ring	0xe	-|-|-; 10000=3f50624dd2f1a9fc 10002=3f60624dd2f1a9fc|-|-; -|-|-
+8-second-dex	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 xyz:B=0.001	ring	0xe	-|-|-; -|-|-; 20001=3f50624dd2f1a9fc|-|-
+8-tree	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:A=0.001 abc:B=0.002	tree	0xe	-|-|-; 10000=3f50624dd2f1a9fc 10001=3f60624dd2f1a9fc|-|-; -|-|-
+8-replace	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:C=0.001 abc:B=0.002; 8 abc:A=0.003 abc:B=0.004	ring	0xe; 0xe	-|-|-; 10001=3f70624dd2f1a9fc 10002=3f50624dd2f1a9fc 10000=3f689374bc6a7efa|-|-; -|-|-
+8-last-refused	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:C=0.001; 8 abc:A=0.003 abc:B=0.004 abc:C=11	ring	0xe; 0xf:0xf0 Invalid funding multiplier	-|-|-; 10002=3f50624dd2f1a9fc|-|-; -|-|-
+9-two	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:A=0.001 abc:C=0.002	ring	0xe	-|-|-; -|10000=3f50624dd2f1a9fc 10002=3f60624dd2f1a9fc|-; -|-|-
+9-second-dex	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 xyz:B=0.001	ring	0xe	-|-|-; -|-|-; -|20001=3f50624dd2f1a9fc|-
+9-tree	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:A=0.001 abc:B=0.002	tree	0xe	-|-|-; -|10000=3f50624dd2f1a9fc 10001=3f60624dd2f1a9fc|-; -|-|-
+9-replace	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:C=0.001 abc:B=0.002; 9 abc:A=0.003 abc:B=0.004	ring	0xe; 0xe	-|-|-; -|10001=3f70624dd2f1a9fc 10002=3f50624dd2f1a9fc 10000=3f689374bc6a7efa|-; -|-|-
+9-last-refused	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 abc:C=0.001; 9 abc:A=0.003 abc:B=0.004 abc:C=11	ring	0xe; 0xf:0xf0 Invalid funding interest rate	-|-|-; -|10002=3f50624dd2f1a9fc|-; -|-|-
+10-two	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:A=0.001 abc:C=0.002	ring	0xe	-|-|-; -|-|10000=3f50624dd2f1a9fc 10002=3f60624dd2f1a9fc; -|-|-
+10-second-dex	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 xyz:B=0.001	ring	0xe	-|-|-; -|-|-; -|-|20001=3f50624dd2f1a9fc
+10-tree	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:A=0.001 abc:B=0.002	tree	0xe	-|-|-; -|-|10000=3f50624dd2f1a9fc 10001=3f60624dd2f1a9fc; -|-|-
+10-replace	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:C=0.001 abc:B=0.002; 10 abc:A=0.003 abc:B=0.004	ring	0xe; 0xe	-|-|-; -|-|10001=3f70624dd2f1a9fc 10002=3f50624dd2f1a9fc 10000=3f689374bc6a7efa; -|-|-
+10-last-refused	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	10 abc:C=0.001; 10 abc:A=0.003 abc:B=0.004 abc:C=11	ring	0xe; 0xf:0xf0 Invalid funding clamp	-|-|-; -|-|10002=3f50624dd2f1a9fc; -|-|-
+three-actions	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:A=1.5; 9 abc:A=-0.0001; 10 abc:A=0.0005; 8 xyz:A=0	ring	0xe; 0xe; 0xe; 0xe	-|-|-; 10000=3ff8000000000000|10000=bf1a36e2eb1c432d|10000=3f40624dd2f1a9fc; 20000=0000000000000000|-|-
+first-text-first	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:A=11 abc:B=x	ring	0xf:0xf0 Invalid funding multiplier	-|-|-; -|-|-; -|-|-
+first-text-first-2	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:A=x abc:B=11	ring	0xf:0xb0	-|-|-; -|-|-; -|-|-
+no-entries	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 	ring	0xf:0xf8	-|-|-; -|-|-; -|-|-
+no-entries-tree	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	9 	tree	0xf:0xf8	-|-|-; -|-|-; -|-|-
+two-dexes	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:A=1 xyz:A=1	ring	0xf:0xf8	-|-|-; -|-|-; -|-|-
+main-then-dex	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 BTC=1 abc:A=1	ring	0xf:0xf8	-|-|-; -|-|-; -|-|-
+main	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 BTC=1	ring	0xf:0xf4	-|-|-; -|-|-; -|-|-
+main-stranger	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	B	8 BTC=1	ring	0xf:0xf4	-|-|-; -|-|-; -|-|-
+unknown-dex	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 qqq:A=1	ring	0xf:0x156	-|-|-; -|-|-; -|-|-
+unknown-coin	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:Q=1	ring	0xf:0x68	-|-|-; -|-|-; -|-|-
+unknown-coin-refused-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:Q=x	ring	0xf:0x68	-|-|-; -|-|-; -|-|-
+unknown-second-coin	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	Z	8 abc:A=1 abc:Q=1	ring	0xf:0x68	-|-|-; -|-|-; -|-|-
+coin-100	"",main,0,BTC+ETH,-; abc,hip3,0,abc:Y*96,-	Z	8 abc:Y*96=1	ring	0xe	-|-|-; 10000=3ff0000000000000|-|-
+coin-101	"",main,0,BTC+ETH,-; abc,hip3,0,abc:Y*97,-	Z	8 abc:Y*97=1	ring	0xf:0x158	-|-|-; -|-|-
+stranger	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	B	8 abc:A=1	ring	0xf:0xf4	-|-|-; -|-|-; -|-|-
+stranger-refused-text	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A+abc:B+abc:C,-; xyz,hip3,0,xyz:A+xyz:B,-	B	8 abc:A=x	ring	0xf:0xf4	-|-|-; -|-|-; -|-|-
+8-granted	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A,15:A	A	8 abc:A=0	ring	0xe	-|-|-; 10000=0000000000000000|-|-
+8-granted-others	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A,0:A+1:A+2:A+3:A+4:A+5:A+6:A+7:A+8:A+9:A+10:A+11:A+12:A+13:A+14:A+16:A+17:A+18:A+19:A+20:A+21:A+22:A	A	8 abc:A=0	ring	0xf:0xf4	-|-|-; -|-|-
+9-granted	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A,18:A	A	9 abc:A=0	ring	0xe	-|-|-; -|10000=0000000000000000|-
+9-granted-others	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A,0:A+1:A+2:A+3:A+4:A+5:A+6:A+7:A+8:A+9:A+10:A+11:A+12:A+13:A+14:A+15:A+16:A+17:A+19:A+20:A+21:A+22:A	A	9 abc:A=0	ring	0xf:0xf4	-|-|-; -|-|-
+10-granted	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A,22:A	A	10 abc:A=0	ring	0xe	-|-|-; -|-|10000=0000000000000000
+10-granted-others	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A,0:A+1:A+2:A+3:A+4:A+5:A+6:A+7:A+8:A+9:A+10:A+11:A+12:A+13:A+14:A+15:A+16:A+17:A+18:A+19:A+20:A+21:A	A	10 abc:A=0	ring	0xf:0xf4	-|-|-; -|-|-
+disabled-1	"",main,0,BTC+ETH,-; abc,hip3,1,abc:A,-	Z	9 abc:A=0	ring	0xf:0x178	-|-|-; -|-|-
+disabled-2	"",main,0,BTC+ETH,-; abc,hip3,2,abc:A,-	Z	9 abc:A=0	ring	0xf:0x178	-|-|-; -|-|-
+disabled-3	"",main,0,BTC+ETH,-; abc,hip3,3,abc:A,-	Z	9 abc:A=0	ring	0xf:0x178	-|-|-; -|-|-
+disabled-stranger	"",main,0,BTC+ETH,-; abc,hip3,1,abc:A,-	B	9 abc:A=0	ring	0xf:0x178	-|-|-; -|-|-
+other-dex-disabled	"",main,0,BTC+ETH,-; abc,hip3,0,abc:A,-; xyz,hip3,1,xyz:A,-	Z	9 abc:A=0	ring	0xe	-|-|-; -|10000=0000000000000000|-; -|-|-
+reverse-records	"",main,0,BTC+ETH,-; abc,hip3,0,abc:C+abc:B+abc:A,-	Z	8 abc:A=1 abc:B=2 abc:C=3	ring	0xe	-|-|-; 10002=3ff0000000000000 10001=4000000000000000 10000=4008000000000000|-|-
+entries-70	"",main,0,BTC+ETH,-; abc,hip3,0,abc:0000+abc:0001+abc:0002+abc:0003+abc:0004+abc:0005+abc:0006+abc:0007+abc:0008+abc:0009+abc:0010+abc:0011+abc:0012+abc:0013+abc:0014+abc:0015+abc:0016+abc:0017+abc:0018+abc:0019+abc:0020+abc:0021+abc:0022+abc:0023+abc:0024+abc:0025+abc:0026+abc:0027+abc:0028+abc:0029+abc:0030+abc:0031+abc:0032+abc:0033+abc:0034+abc:0035+abc:0036+abc:0037+abc:0038+abc:0039+abc:0040+abc:0041+abc:0042+abc:0043+abc:0044+abc:0045+abc:0046+abc:0047+abc:0048+abc:0049+abc:0050+abc:0051+abc:0052+abc:0053+abc:0054+abc:0055+abc:0056+abc:0057+abc:0058+abc:0059+abc:0060+abc:0061+abc:0062+abc:0063+abc:0064+abc:0065+abc:0066+abc:0067+abc:0068+abc:0069+abc:0070,-	Z	8 abc:0030=1 abc:0031=1 abc:0032=1 abc:0033=1 abc:0034=1 abc:0035=1 abc:0036=1 abc:0037=1 abc:0038=1 abc:0039=1 abc:0040=1 abc:0041=1 abc:0042=1 abc:0043=1 abc:0044=1 abc:0045=1 abc:0046=1 abc:0047=1 abc:0048=1 abc:0049=1 abc:0050=1 abc:0051=1 abc:0052=1 abc:0053=1 abc:0054=1 abc:0055=1 abc:0056=1 abc:0057=1 abc:0058=1 abc:0059=1 abc:0060=1 abc:0061=1 abc:0062=1 abc:0063=1 abc:0064=1 abc:0065=1 abc:0066=1 abc:0067=1 abc:0068=1 abc:0069=1; 8 abc:0000=2 abc:0001=2 abc:0002=2 abc:0003=2 abc:0004=2 abc:0005=2 abc:0006=2 abc:0007=2 abc:0008=2 abc:0009=2 abc:0010=2 abc:0011=2 abc:0012=2 abc:0013=2 abc:0014=2 abc:0015=2 abc:0016=2 abc:0017=2 abc:0018=2 abc:0019=2 abc:0020=2 abc:0021=2 abc:0022=2 abc:0023=2 abc:0024=2 abc:0025=2 abc:0026=2 abc:0027=2 abc:0028=2 abc:0029=2 abc:0030=2 abc:0031=2 abc:0032=2 abc:0033=2 abc:0034=2 abc:0035=2 abc:0036=2 abc:0037=2 abc:0038=2 abc:0039=2 abc:0040=2 abc:0041=2 abc:0042=2 abc:0043=2 abc:0044=2 abc:0045=2 abc:0046=2 abc:0047=2 abc:0048=2 abc:0049=2 abc:0050=2 abc:0051=2 abc:0052=2 abc:0053=2 abc:0054=2 abc:0055=2 abc:0056=2 abc:0057=2 abc:0058=2 abc:0059=2	ring	0xe; 0xe	-|-|-; 10030=4000000000000000 10031=4000000000000000 10032=4000000000000000 10033=4000000000000000 10034=4000000000000000 10035=4000000000000000 10036=4000000000000000 10037=4000000000000000 10038=4000000000000000 10039=4000000000000000 10040=4000000000000000 10041=4000000000000000 10042=4000000000000000 10043=4000000000000000 10044=4000000000000000 10045=4000000000000000 10046=4000000000000000 10047=4000000000000000 10048=4000000000000000 10049=4000000000000000 10050=4000000000000000 10051=4000000000000000 10052=4000000000000000 10053=4000000000000000 10054=4000000000000000 10055=4000000000000000 10056=4000000000000000 10057=4000000000000000 10058=4000000000000000 10059=4000000000000000 10060=3ff0000000000000 10061=3ff0000000000000 10062=3ff0000000000000 10063=3ff0000000000000 10064=3ff0000000000000 10065=3ff0000000000000 10066=3ff0000000000000 10067=3ff0000000000000 10068=3ff0000000000000 10069=3ff0000000000000 10000=4000000000000000 10001=4000000000000000 10002=4000000000000000 10003=4000000000000000 10004=4000000000000000 10005=4000000000000000 10006=4000000000000000 10007=4000000000000000 10008=4000000000000000 10009=4000000000000000 10010=4000000000000000 10011=4000000000000000 10012=4000000000000000 10013=4000000000000000 10014=4000000000000000 10015=4000000000000000 10016=4000000000000000 10017=4000000000000000 10018=4000000000000000 10019=4000000000000000 10020=4000000000000000 10021=4000000000000000 10022=4000000000000000 10023=4000000000000000 10024=4000000000000000 10025=4000000000000000 10026=4000000000000000 10027=4000000000000000 10028=4000000000000000 10029=4000000000000000|-|-
+entries-40-last-refused	"",main,0,BTC+ETH,-; abc,hip3,0,abc:0000+abc:0001+abc:0002+abc:0003+abc:0004+abc:0005+abc:0006+abc:0007+abc:0008+abc:0009+abc:0010+abc:0011+abc:0012+abc:0013+abc:0014+abc:0015+abc:0016+abc:0017+abc:0018+abc:0019+abc:0020+abc:0021+abc:0022+abc:0023+abc:0024+abc:0025+abc:0026+abc:0027+abc:0028+abc:0029+abc:0030+abc:0031+abc:0032+abc:0033+abc:0034+abc:0035+abc:0036+abc:0037+abc:0038+abc:0039,-	Z	8 abc:0000=1 abc:0001=1 abc:0002=1 abc:0003=1 abc:0004=1 abc:0005=1 abc:0006=1 abc:0007=1 abc:0008=1 abc:0009=1 abc:0010=1 abc:0011=1 abc:0012=1 abc:0013=1 abc:0014=1 abc:0015=1 abc:0016=1 abc:0017=1 abc:0018=1 abc:0019=1 abc:0020=1 abc:0021=1 abc:0022=1 abc:0023=1 abc:0024=1 abc:0025=1 abc:0026=1 abc:0027=1 abc:0028=1 abc:0029=1 abc:0030=1 abc:0031=1 abc:0032=1 abc:0033=1 abc:0034=1 abc:0035=1 abc:0036=1 abc:0037=1 abc:0038=1 abc:0039=10.1	ring	0xf:0xf0 Invalid funding multiplier	-|-|-; -|-|-

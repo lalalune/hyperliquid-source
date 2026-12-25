@@ -44,6 +44,8 @@ raises ValueError: the native code would dereference a null vtable
 pointer there, so the model refuses rather than inventing a result.
 """
 
+from decimal import Decimal
+from fractions import Fraction
 from types import MappingProxyType
 
 # Pinned read-only: the sentinels are the RELATIVE addends of the
@@ -131,11 +133,16 @@ def run_getter(outer, slot_offset, out):
             if not callable(node["handler"]):
                 raise ValueError("handler must be callable")
             result = node["handler"](node)
-            # The store is a qword write: bool/float results are
-            # malformed qwords and refuse with out untouched.
-            # Integer results mask; opaque tokens (the model
-            # stand-in for a pointer result, e.g. None) pass.
-            if isinstance(result, (bool, float, complex)):
+            # The store is a qword write: bool/float/complex and
+            # Decimal/Fraction results are malformed qwords and
+            # refuse with out untouched (Decimal(0)/Fraction(0)
+            # compare equal to the null qword and Decimal(1)/
+            # Fraction(1) to qword 1, so they must not be stored
+            # as opaque tokens). Integer results mask; opaque
+            # tokens (the model stand-in for a pointer result,
+            # e.g. None) pass.
+            if isinstance(result, (bool, float, complex, Decimal,
+                                   Fraction)):
                 raise ValueError("handler result is not a qword: %r"
                                  % (result,))
             if isinstance(result, int) and type(result) is not int:

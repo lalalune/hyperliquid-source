@@ -106,6 +106,23 @@ delegate/merge callables, so the tests and the
 differential answer them with recording stubs.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
+def _pinned(name, expected):
+    # MASK64 is the qword width and PRIME32_1/PRIME64_1 the
+    # routine's multipliers: _require_fields refused deleted
+    # constants, but a rebound value still computed the secret,
+    # scramble and merge start at the wrong width/multiplier.
+    # Checked only where each is read.
+    if type(globals().get(name)) is not int or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 MASK64 = 0xFFFFFFFFFFFFFFFF
 PRIME32_1 = 0x9E3779B1
 PRIME64_1 = 0x9E3779B185EBCA87
@@ -202,6 +219,7 @@ def _acc_words(acc):
     # byte-valued qwords, and a list subclass through its own
     # __iter__ spelling. Identity, not membership, so a subclass
     # metaclass cannot lie its way past the check.
+    _require_fields('_exact')
     if type(acc) is not list and type(acc) is not tuple:
         raise ValueError("accumulator must be an exact list/tuple")
     words = [_exact(w, "accumulator") for w in acc]
@@ -213,6 +231,7 @@ def _acc_words(acc):
 def _secret_words(secret):
     # Same exact-container rule for the 24 secret qwords: a dict
     # or 24-byte bytes secret must not spell the stack secret.
+    _require_fields('_exact')
     if type(secret) is not list and type(secret) is not tuple:
         raise ValueError("secret must be an exact list/tuple")
     words = [_exact(w, "secret qword") for w in secret]
@@ -225,6 +244,7 @@ SCRAMBLE_SECRET_OFFSET = 128
 
 
 def _rd64(mem, addr):
+    _require_fields('_bytes_like', '_exact')
     mem = _bytes_like(mem, "memory")
     addr = _exact(addr, "address")
     if addr + 8 > len(mem):
@@ -237,6 +257,8 @@ def custom_secret(seed):
     list of 24 qwords: even qwords are the default secret
     plus the seed, odd qwords are the default secret minus
     the seed (all mod 2^64)."""
+    _require_fields('DEFAULT_SECRET', 'MASK64', '_exact')
+    _pinned('MASK64', (1 << 64) - 1)
     seed = _exact(seed, "seed")
     out = []
     for i, word in enumerate(DEFAULT_SECRET):
@@ -249,6 +271,7 @@ def custom_secret(seed):
 
 def secret_bytes(secret):
     """Serialise a 24-qword secret to its 192 bytes."""
+    _require_fields('_secret_words')
     return b"".join(word.to_bytes(8, "little")
                     for word in _secret_words(secret))
 
@@ -260,6 +283,7 @@ def _secret64(secret, byte_offset):
     byte offset 121, which is not qword-aligned: the body
     loads those secret bytes with movdqu straight from the
     stack secret, so the model reads bytes too."""
+    _require_fields('secret_bytes')
     if type(byte_offset) is not int or byte_offset < 0:
         raise ValueError("secret offset must be an exact offset")
     raw = secret_bytes(secret)
@@ -275,6 +299,8 @@ def accumulate_512(acc, mem, data_addr, secret, secret_byte_offset):
     # Validate acc/secret/address and every stripe bound before
     # mutating acc in place: the secret window (offset + 64 of
     # the 192-byte secret) and the 64-byte data stripe in mem.
+    _require_fields('MASK64', '_acc_words', '_bytes_like', '_exact', '_rd64', '_secret64', '_secret_words')
+    _pinned('MASK64', (1 << 64) - 1)
     if type(acc) is not list:
         raise ValueError("accumulator must be a mutable list")
     words = _acc_words(acc)
@@ -304,6 +330,9 @@ def scramble_acc(acc, secret):
     the custom secret's last 64 bytes and with its own
     value shifted right by 47, then multiply by
     PRIME32_1 (mod 2^64)."""
+    _require_fields('MASK64', 'PRIME32_1', 'SCRAMBLE_SECRET_OFFSET', '_acc_words', '_secret64', '_secret_words')
+    _pinned('MASK64', (1 << 64) - 1)
+    _pinned('PRIME32_1', 0x9E3779B1)
     if type(acc) is not list:
         raise ValueError("accumulator must be a mutable list")
     words = _acc_words(acc)
@@ -317,6 +346,8 @@ def scramble_acc(acc, secret):
 
 
 def _fold64(a, b):
+    _require_fields('MASK64', '_exact')
+    _pinned('MASK64', (1 << 64) - 1)
     product = _exact(a, "fold operand") * _exact(b, "fold operand")
     return ((product & MASK64) ^ (product >> 64)) & MASK64
 
@@ -328,6 +359,8 @@ def merge_accs(acc, secret_window, start):
     secret + 11), sum onto `start`, and avalanche. This is
     the contract function shared with the differential; the
     callee's own body is not claimed by the packet."""
+    _require_fields('MASK64', '_acc_words', '_bytes_like', '_exact', '_fold64')
+    _pinned('MASK64', (1 << 64) - 1)
     acc = _acc_words(acc)
     secret_window = _bytes_like(secret_window, "secret window")
     if len(secret_window) != 64:
@@ -361,6 +394,7 @@ def hash_long_seed(mem, data, length, seed, env):
     custom secret and start = length * PRIME64_1 mod 2^64;
     its return value is returned.
     """
+    _require_fields('ACC_INIT', 'LAST_STRIPE_SECRET_OFFSET', 'MASK64', 'PRIME64_1', '_bytes_like', '_exact', 'accumulate_512', 'custom_secret', 'scramble_acc', 'secret_bytes')
     seed = _exact(seed, "seed")
     data = _exact(data, "data address")
     # length is a size_t: a negative spelling wraps to the qword
@@ -369,6 +403,8 @@ def hash_long_seed(mem, data, length, seed, env):
     length = _exact(length, "length")
     if seed == 0:
         return env.delegate(data, length)
+    _pinned('PRIME64_1', 0x9E3779B185EBCA87)
+    _pinned('MASK64', (1 << 64) - 1)
     # The accumulate arm reads [data, data+length); refuse a
     # stripe range outside mem before any block runs (a wrapped
     # negative length refuses here instead of looping).

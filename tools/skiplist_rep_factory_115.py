@@ -38,12 +38,12 @@ The pinned behaviour, end to end:
   * The arena at owner+0xa0 is a rocksdb::ConcurrentArena (vtable
     0x64cc5d8, 0x9b0 bytes per the sized deleting dtor 0x5f10d00):
     init 0x605e010 sets +0x40 = block size (rsi/8, capped at
-    0x20000 when rsi >= 0x100000), +0x50 = shard bits (3 when
-    hardware_concurrency <= 8, else the smallest ecx >= 4 with
-    2**ecx >= hw), a 0x40-byte-per-shard array at +0x48 with each
+    0x20000 when rsi >= 0x100000), +0x50 = shard bits (3 for
+    s32(hw) <= 8, otherwise ceil(log2(s32(hw))) through 2**30.
+    Larger signed counts never exit the 32-bit shift loop), a 0x40-byte-per-shard array at +0x48 with each
     shard's +0x28 byte and +0x30/+0x38 qwords zeroed, then calls
-    the +0x60 sub-init 0x605dd90 and copies the +0x918/+0x930/
-    +0x940 stat triple into the +0x958/+0x960/+0x968 shadow,
+    the +0x60 sub-init 0x605dd90 and copies the +0x930/+0x940/
+    +0x918 stat triple into the +0x958/+0x960/+0x968 shadow,
     clearing the +0x950 lock byte.
   * The +0x60 sub-init installs the rocksdb::Arena vtable
     0x64d1fb8 and builds two block pairs: a 0x40-byte block A whose
@@ -60,9 +60,9 @@ The pinned behaviour, end to end:
     pair 0x5f10180/0x5f10d00 with the member dtor 0x605cc30 is
     merged ground (PR #2133).
   * The +0x80 header (init 0x605e810) is {ptr, 0, u16 0}; the
-    huge-page align helper 0x605cfa0 returns 0x1000 outside
-    (0x1000, 0x1000 + 0x7ffff000) and otherwise rounds its argument
-    up to a 16-byte boundary.
+    huge-page align helper 0x605cfa0 clamps its argument to
+    0x1000..0x80000000 and otherwise rounds it up to a 16-byte
+    boundary.
 """
 
 # --- Constants pinned from the binary -------------------------------------
@@ -113,7 +113,7 @@ ARENA_SUBINIT = 0x605DD90
 ARENA_SHARD_SIZE = 0x40
 ARENA_BLOCK_CAP = 0x20000          # +0x40 when rsi >= 0x100000
 ARENA_BLOCK_CAP_INPUT = 0x100000
-ARENA_STAT_PRIMARY = (0x918, 0x930, 0x940)
+ARENA_STAT_PRIMARY = (0x930, 0x940, 0x918)
 ARENA_STAT_SHADOW = (0x958, 0x960, 0x968)
 ARENA_LOCK_OFF = 0x950
 ARENA_SLOT2 = 0x5F11C40            # merged PR #2170
@@ -131,6 +131,7 @@ EMBEDDED_ALIGNED_OFF = 0x810       # of the sub-object (arena+0x870)
 SMALL_INIT = 0x605E810
 HUGE_ALIGN = 0x605CFA0
 ARENA_STAT_GETTER = 0x5F04DA0      # slot 4: returns *(arena+0x870)
+COUNTER_ADD = 0x605E830            # header+0x08 += size, when armed
 
 # Vtable slot tables (offsets from the vtable address; values from
 # the RELATIVE records in relocations.txt).
@@ -301,32 +302,45 @@ class ArenaAllocator:
 # --- Pinned functions -------------------------------------------------------
 
 def huge_align(value):
-    """0x605cfa0: 0x1000 when value <= 0x1000 or value >=
-    0x1000 + 0x7ffff000, else value rounded up to a 16-byte
-    boundary (unchanged when already 16-aligned)."""
-    if value <= 0x1000 or value >= 0x1000 + 0x7FFFF000:
+    """0x605cfa0: unsigned 64-bit value clamped to 0x1000..0x80000000
+    (ja at 0x605cfb0, jae at 0x605cfc1) and rounded up to a 16-byte
+    boundary. The upper bound is 0x1000 + 0x7ffff000, added to rax at
+    0x605cfb8 before the compare and return."""
+    value = value & 0xFFFFFFFFFFFFFFFF
+    if value <= 0x1000:
         return 0x1000
+    if value >= 0x1000 + 0x7FFFF000:
+        return 0x80000000
     if value % 16 == 0:
         return value
     return (value & ~0xF) + 0x10
 
 
 def shard_bits(hardware_concurrency):
-    """0x605e010: 3 when hw <= 8, else the smallest ecx >= 4 with
-    2**ecx >= hw."""
-    if hardware_concurrency <= 8:
+    """0x605e05e..0x605e081: 32-bit signed comparison on eax (hw):
+    3 when s32(hw) <= 8, else the smallest ecx >= 4 with
+    s32(1 << (ecx & 31)) >= s32(hw). For s32(hw) > (1 << 30), the
+    32-bit shift loop wraps to -2**31 at ecx=31 and diverges."""
+    hw = hardware_concurrency & 0xFFFFFFFF
+    if hw >= 0x80000000:
+        hw -= 0x100000000
+    if hw <= 8:
         return 3
+    if hw > (1 << 30):
+        raise ValueError("hardware_concurrency > 2**30 diverges in 32-bit shift loop")
     bits = 4
-    while (1 << bits) < hardware_concurrency:
+    while (1 << bits) < hw:
         bits += 1
     return bits
 
 
 def arena_block_size(rsi):
-    """0x605e010: rsi/8, capped at 0x20000 when rsi >= 0x100000."""
+    """0x605e010: unsigned 64-bit shr $3 (0x605e03e), capped at 0x20000
+    when u64(rsi) >= 0x100000 (cmp + cmovae at 0x605e042..0x605e051)."""
+    rsi = rsi & 0xFFFFFFFFFFFFFFFF
     if rsi >= ARENA_BLOCK_CAP_INPUT:
         return ARENA_BLOCK_CAP
-    return rsi // 8
+    return rsi >> 3
 
 
 def arena_init(mem, arena, rsi, rdx, rcx, hardware_concurrency):
@@ -363,12 +377,26 @@ def round_up_to(value, unit):
     return ((value - 1) // unit + 1) * unit
 
 
+def counter_add(mem, header, size):
+    """0x605e830: the +0x80 header's conditional add. The head is
+    *(header); when *(head) and *(head+0x20) are both zero nothing
+    is written, else header+0x08 += size (lock add %rsi,0x8(%rdi)).
+    The tail jump to 0x606a0c0 with the head is by contract only
+    and has no effect here."""
+    head = mem.read_qword(header)
+    if mem.read_qword(head) == 0 and mem.read_qword(head + 0x20) == 0:
+        return
+    mem.write_qword(header + 0x08, mem.read_qword(header + 0x08) + size)
+
+
 def arena_subinit(mem, sub, rsi, rdx, rcx):
     """0x605dd90: install the embedded Arena vtable at +0x60 and
     build the two block pairs plus the stat fields. `sub` is
     arena+0x60; rsi is the block-size input, rdx is &owner+0x80
     (kept at +0x948 of the arena), rcx is the rounding unit for
-    +0x938. Returns the sub-object address."""
+    +0x938. A non-null rdx is then charged 0x800 through
+    0x605e830 (0x605df80..0x605df8d). Returns the sub-object
+    address."""
     mem.write_qword(sub, EMBEDDED_ARENA_VTABLE)
     aligned = huge_align(rsi)
     mem.write_qword(sub + EMBEDDED_ALIGNED_OFF, aligned)
@@ -380,12 +408,14 @@ def arena_subinit(mem, sub, rsi, rdx, rcx):
     mem.write_qword(sub + 0x820, 8)
     mem.write_qword(sub + 0x828, block_b)
     mem.write_qword(sub + 0x830, block_b)
-    mem.write_qword(sub + 0x838, block_a + 24)
-    mem.write_qword(sub + 0x840, block_b + 0x200)
+    # 0x605de59..0x605de76: punpcklqdq %xmm2,%xmm0 packs
+    # [lo=block_b+0x200 (_M_last), hi=block_a+24 (_M_node)].
+    mem.write_qword(sub + 0x838, block_b + 0x200)
+    mem.write_qword(sub + 0x840, block_a + 24)
     mem.write_qword(sub + 0x848, block_b)
     mem.write_qword(sub + 0x850, block_b)
-    mem.write_qword(sub + 0x858, block_a + 24)
-    mem.write_qword(sub + 0x860, block_b + 0x200)
+    mem.write_qword(sub + 0x858, block_b + 0x200)
+    mem.write_qword(sub + 0x860, block_a + 24)
     # Block pair B: same shape, second pair.
     block_c = mem.alloc(EMBEDDED_BLOCK_SMALL)
     block_d = mem.alloc(EMBEDDED_BLOCK_BIG)
@@ -394,23 +424,26 @@ def arena_subinit(mem, sub, rsi, rdx, rcx):
     mem.write_qword(sub + 0x870, 8)
     mem.write_qword(sub + 0x878, block_d)
     mem.write_qword(sub + 0x880, block_d)
-    mem.write_qword(sub + 0x888, block_c + 24)
-    mem.write_qword(sub + 0x890, block_d + 0x200)
+    mem.write_qword(sub + 0x888, block_d + 0x200)
+    mem.write_qword(sub + 0x890, block_c + 24)
     mem.write_qword(sub + 0x898, block_d)
     mem.write_qword(sub + 0x8A0, block_d)
-    mem.write_qword(sub + 0x8A8, block_c + 24)
-    mem.write_qword(sub + 0x8B0, block_d + 0x200)
+    mem.write_qword(sub + 0x8A8, block_d + 0x200)
+    mem.write_qword(sub + 0x8B0, block_c + 24)
     mem.write_qword(sub + 0x8B8, 0)
     mem.write_qword(sub + 0x8C0, sub + EMBEDDED_ALIGNED_OFF)
     mem.write_qword(sub + 0x8C8, sub + 0x10)
     mem.write_qword(sub + 0x8D0, ARENA_STAT_VALUE)
-    if 0 < rcx < aligned:
-        rounded = round_up_to(aligned, rcx)
+    rcx_u64 = rcx & 0xFFFFFFFFFFFFFFFF
+    if 0 < rcx_u64 < aligned:
+        rounded = round_up_to(aligned, rcx_u64)
     else:
-        rounded = rcx
+        rounded = rcx_u64
     mem.write_qword(sub + 0x8D8, rounded)
     mem.write_qword(sub + 0x8E0, ARENA_STAT_VALUE)
     mem.write_qword(sub + 0x8E8, rdx)
+    if rdx & 0xFFFFFFFFFFFFFFFF != 0:
+        counter_add(mem, rdx, ARENA_STAT_VALUE)
     return sub
 
 
@@ -431,12 +464,25 @@ def build_holder(mem, holder, a):
     """0x6064440 (re-shipped from PR #3272): install the
     SkipListFactory vtable, zero the record vector triple, store
     `a` at +0x20 and register the single record
-    {"SkipListFactoryOptions", a, 0x6505c40}. The record key is a
-    22-char heap string; the vector triple holds one record, so
-    begin/end/cap are (rec, rec + 0x30, rec + 0x30)."""
+    {"SkipListFactoryOptions", &holder+0x20, 0x6505c40} (rdx = lea
+    0x20(%rbx) at 0x60644ca, rcx at 0x60644e9). The record key is
+    a 22-char heap string {ptr, len, cap}; the vector triple holds
+    one record, so begin/end/cap are (rec, rec + 0x30, rec + 0x30)."""
     mem.write_qword(holder, SKIPLIST_FACTORY_VTABLE)
     mem.write_qword(holder + 0x20, a)
     rec = mem.alloc(0x30)
+    # The append 0x6099ce0 (empty vector -> grow path 0x6099790)
+    # copies the key into its own heap buffer (22 > 15, not SSO): +0x00 = buffer, +0x08 = length,
+    # +0x10 = capacity.
+    key = HOLDER_RECORD_KEY.encode("ascii")
+    key_buf = mem.alloc(len(key) + 1)
+    for i, byte in enumerate(key + b"\0"):
+        mem.write_byte(key_buf + i, byte)
+    mem.write_qword(rec, key_buf)
+    mem.write_qword(rec + 0x08, len(key))
+    mem.write_qword(rec + 0x10, len(key))
+    mem.write_qword(rec + 0x20, holder + 0x20)
+    mem.write_qword(rec + 0x28, HOLDER_RECORD_B)
     mem.write_qword(holder + 0x08, rec)
     mem.write_qword(holder + 0x10, rec + 0x30)
     mem.write_qword(holder + 0x18, rec + 0x30)
@@ -445,8 +491,10 @@ def build_holder(mem, holder, a):
 
 def destroy_holder(mem, holder):
     """The owner-window teardown: reset the holder vptr to the
-    Configurable vtable, free the heap key (len+1 bytes) and free
-    the record-vector buffer when non-null. Returns the list of
+    Configurable vtable, free each record's heap key (the pointer
+    stored at record+0x00, capacity+1 bytes; an inline key at
+    record+0x10 is skipped) and free the record-vector buffer
+    when non-null. Returns the list of
     (address, size) frees, in order."""
     frees = []
     mem.write_qword(holder, TEARDOWN_VTABLE)
@@ -455,11 +503,17 @@ def destroy_holder(mem, holder):
     cap = mem.read_qword(holder + 0x18)
     rec = begin
     while rec != end:
-        # A 22-char key is heap-allocated (SSO holds at most 15).
-        frees.append((rec, len(HOLDER_RECORD_KEY) + 1))
+        # 0x5f10560 mov (%r15),%rdi; 0x5f10563..0x5f1056a skip the
+        # free when the pointer is the inline buffer record+0x10;
+        # 0x5f10570..0x5f1057c free it with *(record+0x10) + 1.
+        key_ptr = mem.read_qword(rec)
+        if key_ptr != rec + 0x10:
+            size = (mem.read_qword(rec + 0x10) + 1) & 0xFFFFFFFFFFFFFFFF
+            frees.append((key_ptr, size))
         rec += 0x30
     if begin != 0:
-        frees.append((begin, cap - begin))
+        # 0x5f10598: sub %r15,%rsi wraps at 64 bits.
+        frees.append((begin, (cap - begin) & 0xFFFFFFFFFFFFFFFF))
     return frees
 
 
@@ -472,16 +526,17 @@ def skiplist_rep_factory(mem, factory, owner, arena_addr, rcx_arg,
     the caller supplies an allocator honouring that contract."""
     product = mem.alloc(SKIPLIST_REP_SIZE)
     count = SKIPLIST_REP_COUNT
+    # 0x6063662 loads the record `a` before either arena call.
+    record_a = mem.read_qword(factory + 0x20)
     mem.write_qword(product, SKIPLIST_REP_VTABLE)
     mem.write_qword(product + 0x08, arena_addr)
     mem.write_qword(product + 0x10, SKIPLIST_REP_QWORD10)
     mem.write_qword(product + 0x18, arena_addr)
     mem.write_qword(product + 0x20, owner)
     alloc1 = allocator.allocate_aligned(arena_addr, ALLOC1_SIZE)
-    # *(alloc1+0x58) = 12, then all 12 qwords zeroed.
+    # 0x606369f: *(alloc1+0x58) = 12; the 12 qwords are zeroed
+    # only after the second arena call.
     mem.write_u32(alloc1 + 0x58, count)
-    for i in range(count):
-        mem.write_qword(alloc1 + i * 8, 0)
     mem.write_qword(product + 0x28, alloc1 + 0x58)
     mem.write_u32(product + 0x30, 1)
     size2 = ALLOC2_HEADER + 2 * (8 + 8 * count)
@@ -490,9 +545,12 @@ def skiplist_rep_factory(mem, factory, owner, arena_addr, rcx_arg,
     mem.write_qword(alloc2 + 0x08, alloc2 + 0x18)
     mem.write_qword(alloc2 + 0x10, alloc2 + 0x18 + (8 + 8 * count))
     mem.write_qword(product + 0x38, alloc2)
+    # 0x6063710..0x606372c: zero from +0x58 down to +0x00.
+    for i in range(count):
+        mem.write_qword(alloc1 + 0x58 - i * 8, 0)
     mem.write_qword(product + 0x40, owner)
     mem.write_qword(product + 0x48, rcx_arg)
-    mem.write_qword(product + 0x50, mem.read_qword(factory + 0x20))
+    mem.write_qword(product + 0x50, record_a)
     return product
 
 

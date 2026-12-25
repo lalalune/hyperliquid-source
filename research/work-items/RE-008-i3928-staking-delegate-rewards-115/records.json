@@ -1,0 +1,336 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--crate-type=rlib",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=4",
+  "-Crelocation-model=pie"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "delegate_rewards",
+   "start": 63142624,
+   "end": 63144800,
+   "source_offset": 0,
+   "source_body_sha256": "4ac969176bc1c017afa6bee4b1d3a61bca17388c27787818d3896ee032470ca7",
+   "target_body_sha256": "282b27456942c11ddd4706bed777803d290b542df769d1bea5df4d30c86abc05",
+   "relocations": [
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 590,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 675,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 764,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 958,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1049,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1232,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1655,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1809,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1941,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1955,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1961,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2013,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2148,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2158,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2166,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2172,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 447,
+     "target": "0x3db7410",
+     "role": "Vec from B-tree IntoIter (demotion)"
+    },
+    {
+     "offset": 590,
+     "target": "0x3912af0",
+     "role": "B-tree IntoIter::dying_next"
+    },
+    {
+     "offset": 675,
+     "target": "0x45539a0",
+     "role": "VecDeque::binary_search_by"
+    },
+    {
+     "offset": 764,
+     "target": "0x388b2b0",
+     "role": "BTreeMap from_iter (promotion)"
+    },
+    {
+     "offset": 958,
+     "target": "0x64df4a0",
+     "role": "sdallocx GOT slot"
+    },
+    {
+     "offset": 1049,
+     "target": "0x3912af0",
+     "role": "B-tree IntoIter::dying_next"
+    },
+    {
+     "offset": 1232,
+     "target": "0x64dfb50",
+     "role": "memcmp GOT slot (tree search)"
+    },
+    {
+     "offset": 1655,
+     "target": "0x3f174c0",
+     "role": "Entry::or_default"
+    },
+    {
+     "offset": 1809,
+     "target": "0x64e7e70",
+     "role": "token delegation ledger GOT slot"
+    },
+    {
+     "offset": 1941,
+     "target": "0x3d08df0",
+     "role": "error drop glue"
+    },
+    {
+     "offset": 1955,
+     "target": "0x6487460",
+     "role": "l1/src/qtys/mod.rs line record"
+    },
+    {
+     "offset": 1961,
+     "target": "0x64e4ea8",
+     "role": "overflow report GOT slot"
+    },
+    {
+     "offset": 2013,
+     "target": "0x64df4a0",
+     "role": "sdallocx GOT slot"
+    },
+    {
+     "offset": 2148,
+     "target": "0x64df4a0",
+     "role": "sdallocx GOT slot"
+    },
+    {
+     "offset": 2158,
+     "target": "0x3cf9b60",
+     "role": "drop of the totals L1Map"
+    },
+    {
+     "offset": 2166,
+     "target": "0x63f0a50",
+     "role": "_Unwind_Resume PLT"
+    },
+    {
+     "offset": 2172,
+     "target": "0x64df4c0",
+     "role": "panic_in_cleanup GOT slot"
+    }
+   ],
+   "comparison": {
+    "bytes": 2176,
+    "raw_equal_bytes": 2113,
+    "relocation_bytes": 68,
+    "non_relocation_bytes": 2108,
+    "equal_non_relocation_bytes": 2108,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     447,
+     448,
+     449,
+     590,
+     591,
+     592,
+     593,
+     675,
+     676,
+     677,
+     764,
+     765,
+     766,
+     767,
+     958,
+     959,
+     960,
+     961,
+     1049,
+     1050,
+     1051,
+     1052,
+     1232,
+     1233,
+     1234,
+     1235,
+     1655,
+     1656,
+     1657,
+     1809,
+     1810,
+     1811,
+     1812,
+     1941,
+     1942,
+     1943,
+     1955,
+     1956,
+     1957,
+     1958,
+     1961,
+     1962,
+     1963,
+     1964,
+     2013,
+     2014,
+     2015,
+     2016,
+     2148,
+     2149,
+     2150,
+     2151,
+     2158,
+     2159,
+     2160,
+     2166,
+     2167,
+     2168,
+     2169,
+     2172,
+     2173,
+     2174,
+     2175
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ],
+ "unwind": {
+  "program": "410e10420e18420e20420e28420e30410e38470ec00483078c068d058e048f03860203f0070e38410e30420e28420e20420e18420e10410e08410ec004",
+  "call_sites": [
+   [
+    441,
+    10,
+    2060,
+    0
+   ],
+   [
+    576,
+    18,
+    2103,
+    0
+   ],
+   [
+    664,
+    104,
+    2060,
+    0
+   ],
+   [
+    1040,
+    13,
+    2065,
+    0
+   ],
+   [
+    1646,
+    319,
+    2060,
+    0
+   ],
+   [
+    2152,
+    10,
+    2170,
+    1
+   ],
+   [
+    2162,
+    14,
+    0,
+    0
+   ]
+  ],
+  "actions": "7f00"
+ }
+}

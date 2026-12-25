@@ -49,3 +49,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b14_tok
 The rebuild compiles the vendored jemalloc C source, so it needs `make` and a C compiler.
 
 Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a foreign dependency tag must each fail verification. Output: [offline.log](offline.log).
+
+## Operand content (2026-12-19)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. The harness now reports the panic locations node 115 has (l1/src/spot_meta.rs:119:33 and :590:25, in harness l1/src/spot_meta.rs, whose other lines are not recovered). The bodies are unchanged; offline.log holds the audit and the census rebuild.
+
+Follow-up (2026-12-22): tools/panic_locations_115.py reads every Location that #115 loads in the windows; the operand audit had not reached the mutable token lookup at l1/src/spot_meta.rs:125:37 (0x3c4ac20, the same location as the token-freeze window 0x3c4a580). token_mut now sits on that line and column in harness l1/src/spot_meta.rs. Census rebuild unchanged, all first-party locations covered (offline.log).

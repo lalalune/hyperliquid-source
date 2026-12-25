@@ -1,0 +1,91 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0xebcc40 0x4485840 351 cc2d83219efbad7aa8247f6dd3aa443e31470db398f9c33240ee74b6e26d4ab2 direct branches 13
+FDE 0xed01f0 0x45547e0 289 efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541 direct branches 14
+FDE 0xe540e4 0x3c48800 274 e2a516bbfa01613c0f65b5160d94ff32b387daea7ad9919940117f8425b83660 direct branches 12
+FDE 0xcc3078 0x1680cbf 61 227002bf18fe9ea4b27d659dabdfb57c2955b49007936198510e40007033c84d direct branches 0
+0x3c488bb e820bf9000 call 0x45547e0
+FDE 0xebcc74 0x4486790 343 636719de0000bc894ce5bb7568623b1d143be0ef501fe82b1dc3a34d23c71af0 direct branches 1
+0x4486819 488bb758010000 mov rsi, qword ptr [rdi + 0x158]
+0x4486847 488b8750010000 mov rax, qword ptr [rdi + 0x150]
+0x44868d7 488d1542510002 lea rdx, [rip + 0x2005142]
+0x44868e1 ff15398d0502 call qword ptr [rip + 0x2058d39]
+equivalent Location records 19
+Location 0x648ba20 0x448ed3 l1/src/clearinghouse/oracle/oracle.rs 433:18 panic slot 0x64df620
+0x448592f e8acee0c00 call 0x45547e0
+0x4485992 488d1587600002 lea rdx, [rip + 0x2006087]
+0x4485999 ff15819c0502 call qword ptr [rip + 0x2059c81]
+FDE 0x118c898 0x2c4efa0 2691 e4f997779452541b93575d5bf3e234d0ffb3e517a7a6752c4a57c53e33976dfc direct branches 85
+call 0x2c4f28d via 0x64e7ca0 to 0x4485840
+0x2c4f25d 4983fe01 cmp r14, 1
+0x2c4f267 48b8cccccccccccccc0c movabs rax, 0xccccccccccccccc
+0x2c4f27a 4881fd40420f00 cmp rbp, 0xf4240
+0x2c4f28d ff150d8a8903 call qword ptr [rip + 0x3898a0d]
+0x2c4f293 4883f801 cmp rax, 1
+0x2c4f2a0 f2480f2ac2 cvtsi2sd xmm0, rdx
+0x2c4f2a5 f20f5905e3a180fd mulsd xmm0, qword ptr [rip - 0x27f5e1d]
+0x2c4f306 f2480f2cc1 cvttsd2si rax, xmm1
+0x2c4f320 4839cd cmp rbp, rcx
+0x2c4f323 7d0d jge 0x2c4f332
+0x2c4f340 e85bfc1600 call 0x2dbefa0
+f64 [0.5, -9.223372036854776e+18, 9.223372036854776e+18, 9.223372036854775e+18]
+error 0x2c4f546 0x60e3f1 tag 0xf0
+FDE 0x135ca38 0x55bbaf0 2691 42417e1cbaa091cb2f8af35dfa36943c5ea449140c5077ca2b8b8bbb59427c56 direct branches 85
+call 0x55bbddd via 0x64e7ca0 to 0x4485840
+0x55bbdad 4983fe01 cmp r14, 1
+0x55bbdb7 48b8cccccccccccccc0c movabs rax, 0xccccccccccccccc
+0x55bbdca 4881fd40420f00 cmp rbp, 0xf4240
+0x55bbddd ff15bdbef200 call qword ptr [rip + 0xf2bebd]
+0x55bbde3 4883f801 cmp rax, 1
+0x55bbdf0 f2480f2ac2 cvtsi2sd xmm0, rdx
+0x55bbdf5 f20f590593d6e9fa mulsd xmm0, qword ptr [rip - 0x516296d]
+0x55bbe56 f2480f2cc1 cvttsd2si rax, xmm1
+0x55bbe70 4839cd cmp rbp, rcx
+0x55bbe73 7d0d jge 0x55bbe82
+0x55bbe90 e87b7e81ff call 0x4dd3d10
+f64 [0.5, -9.223372036854776e+18, 9.223372036854776e+18, 9.223372036854775e+18]
+error 0x55bc096 0x92a00b tag 0xf0
+FDE 0x135ca8c 0x55bc580 2691 3b3a038ff51530e80925d834b44f51d44717d0588c2a3361676dbef213dbb137 direct branches 85
+call 0x55bc86d via 0x64e7ca0 to 0x4485840
+0x55bc83d 4983fe01 cmp r14, 1
+0x55bc847 48b8cccccccccccccc0c movabs rax, 0xccccccccccccccc
+0x55bc85a 4881fd40420f00 cmp rbp, 0xf4240
+0x55bc86d ff152db4f200 call qword ptr [rip + 0xf2b42d]
+0x55bc873 4883f801 cmp rax, 1
+0x55bc880 f2480f2ac2 cvtsi2sd xmm0, rdx
+0x55bc885 f20f590503cce9fa mulsd xmm0, qword ptr [rip - 0x51633fd]
+0x55bc8e6 f2480f2cc1 cvttsd2si rax, xmm1
+0x55bc900 4839cd cmp rbp, rcx
+0x55bc903 7d0d jge 0x55bc912
+0x55bc920 e8eb7381ff call 0x4dd3d10
+f64 [0.5, -9.223372036854776e+18, 9.223372036854776e+18, 9.223372036854775e+18]
+error 0x55bcb26 0x92a00b tag 0xf0
+three caller gates agree 45 instructions
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes --test src/node115-risk-oracle-scaled-value/cap.rs -o work/risk49/cap-test
+
+$ work/risk49/cap-test --test-threads=1
+running 3 tests
+test tests::failed_product_is_not_a_zero_limit ... ok
+test tests::gates_before_indexing ... ok
+test tests::wrap_and_tree_same_local_row ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+probe sha256 e8644ac7784af9beb5658d499423a669b017e61f523fac384d09bbb4fd2de83b
+$ rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes --crate-name recon -Crelocation-model=pie -Ccodegen-units=16 -Clto=thin -Csave-temps --emit=link --out-dir work/risk49 work/risk49/probe.rs
+
+_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h29ade9b36f88be0fE 289 488b47184885c00f8497000000488b17488b4f104531c04839d14c0f43c24c29c14829ca4989c14929d1767e4c8b47084d8b10488b3e4939fa0f97c01c000fb6c084c00f84c30000003dff0000000f85b900000031c94983f90174330f1f40004889c84c89ce48d1ee4801f14989ca49c1e2044b393c10480f47c84929f14983f90177dc4889c848c1e0044d8b14004939fa74044883d10031c04939fa0f95c04801cac331d231c9eb064801c84889c24829ca48c1e10448034f08b8010000004885d27459488b3631ff4883fa0174244989f84989d149d1e94c01cf4989fa49c1e2044a393411490f47f84c29ca4883fa0177dc4889fa48c1e20448393411750431c0eb044883d7004889fac348c1e1044c01c1b8010000004885d275a731d2c3
+eh_frame 140000001c00000000000000210100000000000000000000 R_X86_64_PC32 32 .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h29ade9b36f88be0fE 0 target 100000001c932200e84568032101000000000000
+text RELA []
+_ZN5recon12scaled_value17h5e961e7091b567c3E 351 41574156534883ec104889f148ba4b598638d6c56d344889f048f7e24889fb48c1ea0b4869c2102700004889f74829c7488bb3580100004839f70f8312010000488b8350010000488d147f48c1e2054c8b74102048894c24084c8bbbf00000004c89f848f7d8717b488b83f80000004885c00f84b0000000488b9300010000440fb780ba0000004589c141c1e10348c7c7a8ffffff48c7c6ffffffff0f1f40004d8d14394983faa87426483b4cf010410f97c24180da004883c7f848ffc64180fa0174dc450fb6c24585c07461eb04904c89c64883ea01724f488b84f0c0000000eb9c488dbbf0000000488d742408e800000000a8017530483b930801000073274803930001000031c04c39fa490f43c74829c2488b83f800000048c1e2044801d04883c008eb0931d231c0eb0d4829f8488b10490fafd60f90c04d85f60f99c1340120c80fb6c04883c4105b415e415fc3488d1500000000ff1500000000
+eh_frame 300000001c000000000000005f01000000420e10420e18410e20440e3083048e038f020343010e20410e18420e10420e08410e30 R_X86_64_PC32 32 .text._ZN5recon12scaled_value17h5e961e7091b567c3E 0 target 300000006c5d2100f88b5c035f01000000420e10420e18410e20440e3083048e038f020343010e20410e18420e10420e08410e30
+text RELA [(240, 4, -4, '_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h29ade9b36f88be0fE'), (341, 2, -4, '.data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.1'), (347, 9, -4, '_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check')]
+object Location 000000000000000014000000000000004b0000001b000000 [(0, 1, 0, '.rodata.str1.1')] work/risk49/probe.rs 75 27
+raw differences [240, 241, 242, 341, 342, 344, 347, 348, 349, 350]
+field 240 ELF type 4 destination 0x45547e0 S+A-P 847532
+field 341 ELF type 2 destination 0x648ba20 S+A-P 33579143
+field 347 ELF type 9 destination 0x64df620 S+A-P 33922177
+339 fixed + 12 placement bytes verified; 289 raw search bytes verified
+rejected multiply opcode instruction
+rejected call displacement relocation
+rejected alternate Location relocation

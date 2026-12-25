@@ -372,7 +372,11 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
     registry = _load_sharded_registry(REPO_ROOT, registry_path)
     pinned = registry["evidence_sha256"]
-    wins = registry["windows"]
+    # Windows moved out of l1-shared after this packet was built keep the owner they had then
+    # (RE-001-node115-function-owners/moved.py), so witnesses and baseline stay the same.
+    sys.path.insert(0, str(REPO_ROOT / "research/work-items/RE-001-node115-function-owners"))
+    import moved  # noqa: E402
+    wins = moved.restore(registry["windows"])
 
     json_cache: dict[str, dict] = {}
     bin_cache: dict[str, bytes] = {}
@@ -397,6 +401,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         r = w.get("relocations")
         if not r:
             return []
+        if isinstance(r, list):
+            return r
         v = load_json_ev(r["path"])
         for k in r["pointer"]:
             v = v[k]
@@ -431,7 +437,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if not rels:
             continue
         s, e = raw_w["start"], raw_w["end"]
-        ev_name = w["evidence"].split("/")[-2]
+        _ev_parts = w.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         sig = (
             w["source"]["body_sha256"],
             tuple((r["offset"], r.get("kind", r.get("type")), r["addend"]) for r in rels),
@@ -585,7 +591,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         so = w["source"].get("offset", 0)
         src = src_b[so : so + (e - s)]
         lbl = w["label"]
-        ev_name = w["evidence"].split("/")[-2]
+        _ev_parts = w.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         b4 = band4(s)
         r3 = region3(s)
         preds: dict[int, tuple[int, str]] = {}

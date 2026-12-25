@@ -1,0 +1,34 @@
+$ python3 verify.py --rebuild --self-test --listing
+rebuild: 1 bodies identical
+control rejected: flipped body byte: differing bytes changed at 0x51f8a10
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x51f8a20
+control rejected: dropped relocation: differing bytes changed at 0x51f8a10
+control rejected: wrong callee size: callee at 0x51f8a6d
+control rejected: wrong callee: destination at 0x51f8a6d
+control rejected: duplicate window: duplicate window
+listing 0x51f8a10: 63 differing bytes
+  +0x1d  node115: xor eax, eax                             build: movaps xmmword ptr [rsp + 0x80], xmm0
+  +0x1f  node115: cmp rax, qword ptr [rsi + 0x50]          build: no instruction boundary here
+  +0x23  node115: movaps xmmword ptr [rsp + 0x80], xmm0    build: no instruction boundary here
+  +0xcc  node115: movaps xmm0, xmmword ptr [rsp + 0x70]    build: movups xmm0, xmmword ptr [rsp + 0x20]
+  +0xd1  node115: movups xmmword ptr [rbx], xmm0           build: movups xmm1, xmmword ptr [rsp + 0x30]
+  +0xd4  node115: movaps xmm0, xmmword ptr [rsp + 0x60]    build: no instruction boundary here
+  +0xd9  node115: movups xmmword ptr [rbx + 0x10], xmm0    build: no instruction boundary here
+  +0xdd  node115: movups xmm0, xmmword ptr [rsp + 0x20]    build: no instruction boundary here
+  +0xe2  node115: movups xmm1, xmmword ptr [rsp + 0x30]    build: no instruction boundary here
+  +0xe7  node115: movups xmmword ptr [rbx + 0x60], xmm1    build: movaps xmm0, xmmword ptr [rsp + 0x70]
+  +0xeb  node115: movups xmmword ptr [rbx + 0x50], xmm0    build: no instruction boundary here
+  +0xef  node115: movups xmm0, xmmword ptr [rsp + 0x40]    build: movaps xmm0, xmmword ptr [rsp + 0x60]
+  +0xf4  node115: movups xmm1, xmmword ptr [rsp + 0x50]    build: movups xmmword ptr [rbx + 0x10], xmm0
+  +0xf9  node115: movups xmmword ptr [rbx + 0x30], xmm0    build: no instruction boundary here
+  +0xfd  node115: movups xmmword ptr [rbx + 0x40], xmm1    build: movups xmm1, xmmword ptr [rsp + 0x50]
+  +0x101  node115: movups xmm0, xmmword ptr [r14 + 0x20]    build: no instruction boundary here
+  +0x106  node115: movups xmmword ptr [rbx + 0x20], xmm0    build: movups xmmword ptr [rbx + 0x40], xmm1
+orderbook: 1 windows, 334 bytes, 242 raw-equal, 63 bytes differ outside relocation fields (same extent, not byte-identical)
+calls: 4, of which 1 reach a callee this build also reproduces
+callees not reproduced here: 0x51b20b0/171 0x522a880/993 0x584e7a0/920
+$ python3 verify.py
+orderbook: 1 windows, 334 bytes, 242 raw-equal, 63 bytes differ outside relocation fields (same extent, not byte-identical)
+calls: 4, of which 1 reach a callee this build also reproduces
+callees not reproduced here: 0x51b20b0/171 0x522a880/993 0x584e7a0/920

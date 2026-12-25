@@ -1,0 +1,35 @@
+[workspace]
+members = ["u", "l", "b"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+byteorder = { path = "../../../../src/node-runtime/vendor/byteorder-1.5.0" }
+bytes = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+indexmap = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+paste = { path = "../../../../src/node115-l1-block-number-precompile/vendor/paste-1.0.15" }
+proc-macro2 = { path = "../../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../../src/node-runtime/vendor/quote-1.0.47" }
+rmp = { path = "../../../../src/node115-db/vendor/rmp-0.8.14" }
+rmp-serde = { path = "../../../../src/node-runtime/vendor/rmp-serde-1.3.0" }
+rustc-hash = { path = "../../../../src/node115-base/vendor/rustc-hash-2.1.1" }
+serde = { path = "../../../../src/node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../../../../src/node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../../../../src/node-runtime/vendor/serde_derive-1.0.229" }
+syn = { path = "../../../../src/node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+primitive-types = { path = "../../../../src/node115-risk-outcome-rmp/vendor/primitive-types-0.12.2" }
+fixed-hash = { path = "../../../../src/node115-risk-outcome-rmp/vendor/fixed-hash-0.8.0" }
+impl-serde = { path = "../../../../src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0" }
+uint = { path = "../../../../src/node115-risk-outcome-rmp/vendor/uint-0.9.5" }
+hex = { path = "../../../../src/node115-risk-outcome-rmp/vendor/hex-0.4.3" }
+static_assertions = { path = "../../../../src/node115-risk-outcome-rmp/vendor/static_assertions-1.1.0" }
+crunchy = { path = "../../../../src/node115-l1-block-number-precompile/vendor/crunchy-0.2.4" }

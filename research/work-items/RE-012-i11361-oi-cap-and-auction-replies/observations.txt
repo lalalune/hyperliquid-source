@@ -1,0 +1,33 @@
+target: artifacts/node/115/hl-node
+target_size: 105896032
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+gossipPriorityAuction +0x4450 (LiveAux): 5 referencing FDEs, 1 writer (VoteGlobalAction 0x5397b50 @ 0x539c244)
+gossipPriorityAuction +0x38e0 (NoopAux): 12 referencing FDEs, 2 writers (VoteGlobalAction 0x28cd7a0 @ 0x28d1ea8, 0x538cd30 @ 0x5391424)
+assets_at_oi_cap +0x3d0: initialized to 0 in Clearinghouse::new (0x447edf0 @ 0x447f65b); replaced in VoteGlobalAction copies 0x28cd7a0, 0x538cd30, 0x5397b50 (word 30 = GlobalVote::l)
+aqav2 call chain 0x4da8390: 2 direct callers (0x55c152f in 0x55c1110, 0x55c199f in 0x55c1580)
+aqav2 call chain 0x4da8e10: 2 direct callers (0x55c1537 in 0x55c1110, 0x55c19a7 in 0x55c1580)
+aqav2 call chain 0x55c1110: 1 direct callers (0x50d42af in 0x50d3f40)
+aqav2 call chain 0x55c1580: 1 direct callers (0x50d389f in 0x50d3530)
+aqav2 call chain 0x50d3f40: 2 direct callers (0x54cb4ea in 0x54cae80, 0x54cc21c in 0x54cbc70)
+aqav2 call chain 0x50d3530: 2 direct callers (0x54cad1a in 0x54ca6b0, 0x54cc88c in 0x54cc2e0)
+aqav2 call chain 0x54cae80: 5 direct callers (0x539200b in 0x538cd30, 0x5392018 in 0x538cd30, 0x5392025 in 0x538cd30, 0x5392032 in 0x538cd30, 0x54cf27f in 0x54cf1b0)
+aqav2 call chain 0x54ca6b0: 5 direct callers (0x539ce2b in 0x5397b50, 0x539ce38 in 0x5397b50, 0x539ce45 in 0x5397b50, 0x539ce52 in 0x5397b50, 0x54cf48f in 0x54cf3c0)
+aqav2 call chain 0x54cbc70: 1 direct callers (0x50a5309 in 0x50a4f80)
+aqav2 call chain 0x54cc2e0: 1 direct callers (0x50a5739 in 0x50a53b0)
+aqav2 call chain 0x54cf1b0: 1 direct callers (0x538d39d in 0x538cd30)
+aqav2 call chain 0x54cf3c0: 1 direct callers (0x53981bd in 0x5397b50)
+0x447f65b mov qword ptr [r14 + 0x3d0], 0 ; Clearinghouse::new zeroes assets_at_oi_cap
+0x4488408 cmp rax, qword ptr [rdi + 0x378] ; is_asset_at_open_interest_cap checks Main sentinel
+0x4488411 mov rax, qword ptr [rbx + 0x3d0] ; Main reads assets_at_oi_cap BTreeSet root
+0x2a57490 cmp rax, qword ptr [rdx + 0x4450] ; gossipPriorityAuctionStatus checks Exchange +0x4450
+0x2f00404 cmp r12, qword ptr [r15] ; gossipPriorityAuctionStatus writer checks Option::None
+0x2a37390 cmp rbx, qword ptr [r15 + 0xb8] ; aqav2InterestHistory bounds-checks token against spot_tokens.len
+0x2a3785f mov r12, qword ptr [r15 + 0x398] ; aqav2InterestHistory reads Exchange +0x398 AQAv2 map
+0x2efbb2f mov rax, qword ptr [r15] ; aqav2InterestHistory writer checks Option::None sentinel
+interpreted perpsAtOpenInterestCap (main_empty_1_market): 200 []
+interpreted perpsAtOpenInterestCap (main_empty_2_markets): 200 []
+interpreted perpsAtOpenInterestCap (main_positive_control_btc_capped): 200 ["BTC"]
+interpreted perpsAtOpenInterestCap (main_positive_control_sorted): 200 ["BTC","ETH"]
+interpreted gossipPriorityAuctionStatus (untouched_none): 200 null
+interpreted aqav2InterestHistory (absent_token_none): 200 null
+negative controls: 4/4 single-byte #115 instruction mutations rejected (0x448840f, 0x2eec9e2, 0x2f00407, 0x2efbb36)

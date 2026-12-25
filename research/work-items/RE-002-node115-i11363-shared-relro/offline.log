@@ -1,0 +1,11 @@
+$ git rev-parse HEAD
+ad09a43daae7968257e53642b9a83bf38569deaf
+git version 2.56.1
+Python 3.14.10
+$ python3 -B research/work-items/RE-002-node115-i11363-shared-relro/verify.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+f188e18675e538c2f2cc7dc02e3900b472651099 1096 withdrawn rows, 964 distinct affected intervals
+{"component_differences": 44, "dependency_differences": 97, "redundant_bytes": 28936, "unique_bytes": 25768, "unique_relocations": 1128}
+718 PC32 consumers checked, 0x1df0b70 -> 0x643aef0 [b'e', b'a', b'd']
+4 controls rejected
+d011e071ef95a4902d887c6500978a95d50622d327cfb445d0b8c97639cd225d  research/work-items/RE-002-node115-i11363-shared-relro/bindings.tsv

@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
 from hash64_61c38a0_115 import (  # noqa: E402
     SECRET, delegation_target, hash64)
+import hash64_61c38a0_115 as m  # noqa: E402
 
 
 def _payload(kind, n):
@@ -203,6 +204,21 @@ def _run_all():
         print("ok", name)
     print("%d tests passed" % len(tests))
     return 0
+
+
+def test_deleted_module_fields_refused():
+    cases = [('MASK', lambda: m._fold(1, 2)), ('SECRET', lambda: m._sq(0)), ('PRIME64_3', lambda: m._avalanche(1)), ('_rd64', lambda: m._sq(0))]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            call()
+        except ValueError as exc:
+            assert "missing field" in str(exc)
+        else:
+            raise AssertionError("deleted field accepted: %r" % (field,))
+        finally:
+            setattr(m, field, saved)
 
 if __name__ == "__main__":
     sys.exit(_run_all())

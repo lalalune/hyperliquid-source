@@ -1,0 +1,19 @@
+$ python3 verify.py --rebuild --self-test
+rebuild: 2 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x22f6090
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x22f60a0
+control rejected: dropped relocation: bytes or extent differ at 0x22f6090
+control rejected: wrong callee size: callee at 0x22f635a
+control rejected: wrong callee: destination at 0x22f635a
+control rejected: duplicate window: duplicate window
+assets: 2 windows, 1452 bytes, 1384 raw-equal, 0 differences outside relocation fields
+calls: 2, of which 0 reach a callee this build also reproduces
+callees not reproduced here: 0x22faca0/80 0x50ee900/95
+$ python3 search.py
+as committed                                        726 B    0 differing bytes outside relocations
+taker: &bool, side flipped with if                  726 B    2 differing bytes outside relocations
+at read inside the call arguments                   726 B   44 differing bytes outside relocations
+at bound before the call, m not reborrowed          730 B  (target 726 B)
+user passed by reference                            688 B  (target 726 B)
+Walk repr(C) in offset order                        726 B   84 differing bytes outside relocations

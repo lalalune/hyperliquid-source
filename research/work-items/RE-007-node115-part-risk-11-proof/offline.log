@@ -1,0 +1,113 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.32
+0x38b5300 0x38b54a9 0x121dc84 registered differences 43 relocation bytes 44
+0x38b54b0 0x38b55f3 0x121dcc0 registered differences 35 relocation bytes 36
+0x3cded00 0x3cdf199 0x124ec94 registered differences 49 relocation bytes 52
+0x4524e40 0x4524fb1 0x12aa518 registered differences 104 relocation bytes 104
+RELATIVE [('0x646e398', '0x43df4b'), ('0x64e4ea8', '0x4524e40')] [0,l1/src/qtys/impl_ntl.rs,26] column 1
+38b53e3 4885db test rbx, rbx
+38b53e6 787e js 0x38b5466
+38b53e8 4801db add rbx, rbx
+38b53eb 410fb64ef8 movzx ecx, byte ptr [r14 - 8]
+38b53f0 8d048d00000000 lea eax, [rcx*4]
+38b53f7 49f766f0 mul qword ptr [r14 - 0x10]
+38b53fb 0f8091000000 jo 0x38b5492
+38b5401 4829c3 sub rbx, rax
+38b5404 7316 jae 0x38b541c
+38b5406 488d358b8fbb02 lea rsi, [rip + 0x2bb8f8b]
+38b540d 31db xor ebx, ebx
+38b540f 31ff xor edi, edi
+38b5411 ff1591fac202 call qword ptr [rip + 0x2c2fa91]
+38b5417 410fb64ef8 movzx ecx, byte ptr [r14 - 8]
+38b541c 01c9 add ecx, ecx
+38b541e 488d0c49 lea rcx, [rcx + rcx*2]
+38b5422 4889d8 mov rax, rbx
+38b5425 48c1e820 shr rax, 0x20
+38b5429 7410 je 0x38b543b
+38b542b 4889d8 mov rax, rbx
+38b542e 31d2 xor edx, edx
+38b5430 48f7f1 div rcx
+38b5433 4883c458 add rsp, 0x58
+38b5437 5b pop rbx
+38b5438 415e pop r14
+38b543a c3 ret
+38b543b 89d8 mov eax, ebx
+38b543d 31d2 xor edx, edx
+38b543f f7f1 div ecx
+38b5441 4883c458 add rsp, 0x58
+38b5445 5b pop rbx
+38b5446 415e pop r14
+38b5448 c3 ret
+38b5466 488d352b8fbb02 lea rsi, [rip + 0x2bb8f2b]
+38b546d 31ff xor edi, edi
+38b546f ff1533fac202 call qword ptr [rip + 0x2c2fa33]
+38b5475 48c7c3ffffffff mov rbx, 0xffffffffffffffff
+38b547c 410fb64ef8 movzx ecx, byte ptr [r14 - 8]
+38b5481 8d048d00000000 lea eax, [rcx*4]
+38b5488 49f766f0 mul qword ptr [r14 - 0x10]
+38b548c 0f816fffffff jno 0x38b5401
+38b5492 48c7c0ffffffff mov rax, 0xffffffffffffffff
+38b5499 4829c3 sub rbx, rax
+38b549c 0f8264ffffff jb 0x38b5406
+38b54a2 e975ffffff jmp 0x38b541c
+38b5592 0fb671f8 movzx esi, byte ptr [rcx - 8]
+38b5596 01f6 add esi, esi
+38b5598 4889d8 mov rax, rbx
+38b559b 48c1e820 shr rax, 0x20
+38b559f 7425 je 0x38b55c6
+38b55a1 4889d8 mov rax, rbx
+38b55a4 31d2 xor edx, edx
+38b55a6 48f7f6 div rsi
+38b55a9 482b41f0 sub rax, qword ptr [rcx - 0x10]
+38b55ad 7311 jae 0x38b55c0
+38b55af 488d35e28dbb02 lea rsi, [rip + 0x2bb8de2]
+38b55b6 31ff xor edi, edi
+38b55b8 ff15eaf8c202 call qword ptr [rip + 0x2c2f8ea]
+38b55be 31c0 xor eax, eax
+38b55c0 4883c460 add rsp, 0x60
+38b55c4 5b pop rbx
+38b55c5 c3 ret
+38b55c6 89d8 mov eax, ebx
+38b55c8 31d2 xor edx, edx
+38b55ca f7f6 div esi
+38b55cc 482b41f0 sub rax, qword ptr [rcx - 0x10]
+38b55d0 72dd jb 0x38b55af
+38b55d2 ebec jmp 0x38b55c0
+4524e7e 0f1006 movups xmm0, xmmword ptr [rsi]
+4524e81 8b4610 mov eax, dword ptr [rsi + 0x10]
+4524e84 0f11442408 movups xmmword ptr [rsp + 8], xmm0
+4524e89 89442418 mov dword ptr [rsp + 0x18], eax
+4524e8d 400fb6d7 movzx edx, dil
+4524e91 488d35708cfd01 lea rsi, [rip + 0x1fd8c70]
+4524e98 488d7c2420 lea rdi, [rsp + 0x20]
+4524e9d 488d4c2408 lea rcx, [rsp + 8]
+4524ea2 e8599e7bff call 0x3cded00
+paths Counter({'LD': 10463, 'LD[0,l1/src/qtys/impl_ntl.rs,26]': 9172, 'LD[0,l1/src/qtys/impl_ntl.rs,26]L': 7905, '[0,l1/src/qtys/impl_ntl.rs,26]LD': 6120})
+(0, 1, 1, 1, 3, 2) 0 LD[0,l1/src/qtys/impl_ntl.rs,26]
+(1, 1, 1, 1, 3, 2) 0 LD[0,l1/src/qtys/impl_ntl.rs,26]L
+(1, 9223372036854775808, 1, 1, 3, 0) 1024819115206086200 [0,l1/src/qtys/impl_ntl.rs,26]LD
+(1, 9223372036854775808, 1, 1, 3, 18446744073709551615) 0 [0,l1/src/qtys/impl_ntl.rs,26]LD
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+probe .text.selected 554157415653504889d34989fe85f60f84800000004d85f60f88fe0000004d01f64889dfe80000000048837b20000f850a01000089c548c74320ffffffff4c8b7b384c89f84c397b280f84fc000000488b4b30c604014449ffc74c897b3848ff4320400fb6cd8d048d0000000048f763080f80250100004929c60f832c0100004889dfe8000000004889dfe800000000e9800000004889dfe80000000048837b20000f859600000089c548c74320ffffffff4c8b7b384c397b280f84b000000031c04c89f9488b5330c6040a4449ffc74c897b3848894320488b4b08400fb6f501f64c89f048c1e82074124c89f031d248f7f64829c87215e9cf0000004489f031d2f7f64829c80f83bf0000004889dfe80000000031c0e9b00000004889dfe80000000049c7c6ffffffff4889dfe80000000048837b20000f84f6feffff488d3d00000000ff1500000000488d7b28ba01000000b90100000041b8010000004c89fee800000000488b4338e9dffeffff488d7b28ba01000000b90100000041b8010000004c89fee800000000488b4320488b4b3848ffc0e929ffffff48c7c0ffffffff4929c60f82d4feffff01c9488d0c494c89f048c1e820740a4c89f031d248f7f1eb074489f031d2f7f14883c4085b415e415f5dc34889c748ff4320e8000000004889c748ff4320e800000000
+0x25 R_X86_64_PLT32 .text._ZN62_$LT$trace..Row$u20$as$u20$node115_margin_row..SelectedRow$GT$8leverage17h90e64b2433d2a7ddE -4
+0x84 R_X86_64_PLT32 .text._ZN62_$LT$trace..Row$u20$as$u20$node115_margin_row..SelectedRow$GT$6report17hddfd7702e891aa31E -4
+0x8c R_X86_64_PLT32 .text._ZN62_$LT$trace..Row$u20$as$u20$node115_margin_row..SelectedRow$GT$8leverage17h90e64b2433d2a7ddE -4
+0x99 R_X86_64_PLT32 .text._ZN62_$LT$trace..Row$u20$as$u20$node115_margin_row..SelectedRow$GT$8leverage17h90e64b2433d2a7ddE -4
+0x111 R_X86_64_PLT32 .text._ZN62_$LT$trace..Row$u20$as$u20$node115_margin_row..SelectedRow$GT$6report17hddfd7702e891aa31E -4
+0x120 R_X86_64_PLT32 .text._ZN62_$LT$trace..Row$u20$as$u20$node115_margin_row..SelectedRow$GT$6report17hddfd7702e891aa31E -4
+0x12f R_X86_64_PLT32 .text._ZN62_$LT$trace..Row$u20$as$u20$node115_margin_row..SelectedRow$GT$8leverage17h90e64b2433d2a7ddE -4
+0x141 R_X86_64_PC32 .data.rel.ro..Lanon.477cd8abb3e618df171e536530d3a21f.33 -4
+0x147 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core4cell22panic_already_borrowed -4
+0x163 R_X86_64_PLT32 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511baebf061df590E -4
+0x188 R_X86_64_PLT32 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511baebf061df590E -4
+0x1df R_X86_64_PLT32 _Unwind_Resume -4
+0x1eb R_X86_64_PLT32 _Unwind_Resume -4
+matched 33660 29bee91b590dd92f48c6da5bedbe0bf2fa2a6c22ad5f9a32b3e9a4b69c84b3af
+corrupt Location [0,l1/src/qtys/impl_ntl.rs,27] 23197 mismatches
+missing-reload 7905 trace or result mismatches, 0 numeric mismatches
+stale-fields 6120 trace or result mismatches, 3568 numeric mismatches

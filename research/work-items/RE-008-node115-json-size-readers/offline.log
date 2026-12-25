@@ -1,0 +1,7 @@
+$ census.py --write OUT/second,OUT/plain
+('foundation', '') 2 3458
+windows 2 bytes 3458 {'already registered': 13407}
+0x4216900 1729 foundation None <p05_json::Wei as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>>
+0x4217050 1729 foundation None <p05_json::Wei as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>>
+$ census.py --verify --rebuild OUT2/second,OUT2/plain   # second build in another directory
+verified 2 windows 3458 bytes 3130 raw-equal

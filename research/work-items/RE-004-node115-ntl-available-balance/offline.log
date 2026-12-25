@@ -20,3 +20,17 @@ symbol _ZN8hl_nb_l12nt2Ch5avail17hacab36a9560230cbE
 == target 0x446bdd0 compiled size 393 target size 393
 relocation_qualified False raw_equal_bytes 313 non_relocation_difference_bytes 13
 instructions target 95 compiled 95
+
+== 2026-12-22 operand-content audit (follow-up: every Location #115 loads)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-ntl-available-balance/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-ntl-available-balance $T/x86_64-unknown-linux-gnu/release/deps
+0x446bdd0 393 node115-re004-ntl-avail-assets-446bdd0 ok _ZN8hl_nb_l12nt2Ch5avail17h615058bb78a82cb2E 18
+path prefix differs: /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sync/once.rs -> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-ntl-available-balance/census.py --verify --rebuild
+   Compiling hl_nb_bin v0.0.0 (research/work-items/RE-004-node115-ntl-available-balance/harness/bin)
+    Finished `release` profile [optimized] target(s) in 3.69s
+Verified 1 complete first-party assets FDE(s) (393 B, raw_equal=326 B / 82.95%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-node115-ntl-available-balance
+RE-004-node115-ntl-available-balance first-party locations 2 without harness code 0

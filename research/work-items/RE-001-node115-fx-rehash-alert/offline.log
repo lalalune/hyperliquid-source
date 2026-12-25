@@ -1,0 +1,14 @@
+$ python3 verify.py --write   (builds the probe twice)
+two clean builds agree, 1452 compiled bytes
+0x1556cb0 1452 bytes, 1412 equal outside 10 operands
+1 functions, 1452 bytes; {'byte_flips_rejected': 1452, 'omitted_operands_rejected': 10}
+
+$ python3 verify.py
+0x1556cb0 1452 bytes, 1412 equal outside 10 operands
+1 functions, 1452 bytes; {'byte_flips_rejected': 1452, 'omitted_operands_rejected': 10}
+
+$ LK_CODEGEN_UNITS=2 python3 controls.py   (unit-count control; unlike the six bodies of RE-001-i3917, this one keeps its size at 2 lk units)
+2lk2a7 0x1556cb0 compiled 1452 target 1452 equal size
+
+$ readelf -rW hl-node | grep the GOT slot holding 0x1556cb0
+00000000064e1138  0000000000000008 R_X86_64_RELATIVE                         1556cb0

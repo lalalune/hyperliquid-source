@@ -168,5 +168,53 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'checked fact'):
             mod.require(False,'checked fact')
 
+class HxExactGuardTests(unittest.TestCase):
+    def test_hx_rejects_non_exact_int(self):
+        import book_ring_append_static as mod
+        class SubInt(int):
+            pass
+        for value in (True, False, SubInt(0x1234), -1, -0x1234, 1 << 64):
+            with self.assertRaisesRegex(ValueError, 'exact int'):
+                mod.hx(value)
+        self.assertEqual(mod.hx(0x1234), '0x1234')
+        self.assertEqual(mod.hx(0), '0x0')
+        self.assertEqual(mod.hx((1 << 64) - 1), '0xffffffffffffffff')
+
+
+class RequireSurrogate2215Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2215(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import book_ring_append_static as _mod2215
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2215.require(ok, '\ud800')
+        _mod2215.require(True, 'checked fact')
+
+
+class SignedKeyNativeWidthTests(unittest.TestCase):
+    def test_signed_key_rejects_out_of_width_inputs(self):
+        import book_ring_append_static as mod
+        class SubInt(int):
+            pass
+        # Values outside the signed qword aliased through the mask,
+        # and bool/int-subclass values read as plain keys.
+        for value in (True, False, SubInt(5), 1 << 63,
+                      -(1 << 63) - 1, 1 << 64):
+            with self.assertRaisesRegex(ValueError, 'signed qword'):
+                mod.signed_key(value, 1)
+        # The side is one byte at +0xd2: anything truthy used to
+        # pass as a nonzero side byte.
+        for side in (True, False, SubInt(1), 256, -1, 'x', 1.0, None):
+            with self.assertRaisesRegex(ValueError, 'byte range'):
+                mod.signed_key(5, side)
+        self.assertEqual(mod.signed_key(5, 0), -5)
+        self.assertEqual(mod.signed_key(5, 0xFF), 5)
+        self.assertEqual(mod.signed_key(-(1 << 63), 0), -(1 << 63))
+        self.assertEqual(mod.signed_key((1 << 63) - 1, 0),
+                         -((1 << 63) - 1))
+
+
 if __name__ == '__main__':
     unittest.main()

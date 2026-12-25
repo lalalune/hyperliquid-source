@@ -244,7 +244,9 @@ def register(report):
     for name in ('bodies.bin', 'comparison.json'):
         registry['evidence_sha256'][f'{REL}/{name}'] = digest((HERE / name).read_bytes())
     index.write_text(json.dumps(registry, separators=(',', ':')) + '\n')
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=windows(report)), separators=(',', ':')) + '\n')
+    # Windows that other packets placed in this shard are kept as they are.
+    kept = [w for w in json.loads(SHARD.read_text())['windows'] if not w['id'].startswith(PREFIX)] if SHARD.exists() else []
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=windows(report) + kept), separators=(',', ':')) + '\n')
 
 
 def main():

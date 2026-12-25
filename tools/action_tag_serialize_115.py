@@ -127,6 +127,18 @@ def spec_serialize(spec, tag, copy=None):
 
 
 # ---------------------------------------------------------------- byte evaluation
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data, secs=None, fdes=None):
         if type(data) is not bytes or (secs is not None and type(secs) is not list) or (fdes is not None and type(fdes) is not dict):
@@ -136,6 +148,7 @@ class Image:
         self.fdes = fdes if fdes is not None else {r['start']: r for r in fde_extents(data)[1]}
 
     def patched(self, va, new):
+        _require_fields(self, "data", "secs", "fdes")
         if type(va) is not int or type(new) is not bytes:
             raise ValueError('patched image requires exact int va and bytes new')
         data = bytearray(self.data)
@@ -144,7 +157,17 @@ class Image:
         return Image(bytes(data), self.secs, self.fdes)
 
     def file_offset(self, va, size):
-        if type(va) is not int or type(size) is not int:
+        _require_fields(self, "secs")
+        # A native address span: exact ints alone let a negative
+        # size through the section test (va + size shrinks), so
+        # read(va, -1) returned data[off:-1] -- almost the whole
+        # image -- and an over-qword va/size fell through to the
+        # unmapped DecodeError instead of this gate.  Require one
+        # exact u64 address and a non-negative span that stays
+        # inside the qword address space (end may be 2**64).
+        if type(va) is not int or type(size) is not int \
+                or not 0 <= va <= U64 or not 0 <= size <= U64 + 1 \
+                or va + size > U64 + 1:
             raise ValueError('file offset requires exact int va and size')
         for s in self.secs:
             if s['address'] <= va and va + size <= s['address'] + s['size']:
@@ -152,6 +175,7 @@ class Image:
         raise DecodeError('unmapped va %#x' % va)
 
     def read(self, va, size):
+        _require_fields(self, "data", "secs")
         if type(va) is not int or type(size) is not int:
             raise ValueError('image read requires exact int va and size')
         off = self.file_offset(va, size)

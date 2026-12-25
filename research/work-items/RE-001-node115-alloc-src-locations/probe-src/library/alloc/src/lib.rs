@@ -1,0 +1,15 @@
+#[path = "borrow.rs"] pub mod m0;
+#[path = "collections/btree/map.rs"] pub mod m1;
+#[path = "collections/btree/map/entry.rs"] pub mod m2;
+#[path = "collections/btree/navigate.rs"] pub mod m3;
+#[path = "collections/btree/node.rs"] pub mod m4;
+#[path = "collections/btree/search.rs"] pub mod m5;
+#[path = "collections/vec_deque/mod.rs"] pub mod m6;
+#[path = "fmt.rs"] pub mod m7;
+#[path = "raw_vec/mod.rs"] pub mod m8;
+#[path = "slice.rs"] pub mod m9;
+#[path = "str.rs"] pub mod m10;
+#[path = "string.rs"] pub mod m11;
+#[path = "sync.rs"] pub mod m12;
+#[path = "vec/mod.rs"] pub mod m13;
+#[path = "vec/spec_from_iter_nested.rs"] pub mod m14;

@@ -12,18 +12,44 @@
 //! matching build. Evidence: `research/work-items/RE-011-node115-evm-spot-info-read`
 //! and `research/work-items/RE-004-bole-user-reply-115`.
 
+pub mod margin_rows;
+pub mod vault_account;
+pub mod vault_amount;
+pub mod vault_clock;
+pub mod vault_duration;
+pub mod vault_index;
+pub mod vault_lending;
+pub mod vault_lockup;
+pub mod vault_quote;
+pub mod vault_reserve;
+pub mod vault_rows;
+pub mod vault_spot;
+pub mod vault_time;
+pub mod vault_user_index;
+pub mod vault_valuation;
+
 use crate::precompiles::{
     read_precompile_preflight_gas, read_precompile_total_gas, ReadPrecompileOutput,
 };
 use crate::system::{decode_integer_read, IntegerReadInput};
 
 /// Decode the tuple `(address)`. Bytes after the first word are ignored.
-fn decode_address(input: &[u8]) -> Option<[u8; 20]> {
+pub(crate) fn decode_address(input: &[u8]) -> Option<[u8; 20]> {
     let word = input.first_chunk::<32>()?;
     if word[..12] != [0; 12] {
         return None;
     }
     word.last_chunk().copied()
+}
+
+/// 0x080f reads the DEX index before the address (0x38e3019).
+pub(crate) fn decode_margin_input(input: &[u8]) -> Option<(u32, [u8; 20])> {
+    let tuple = input.first_chunk::<64>()?;
+    if tuple[..28] != [0; 28] {
+        return None;
+    }
+    let dex = u32::from_be_bytes(*tuple[28..].first_chunk()?);
+    Some((dex, decode_address(&tuple[32..])?))
 }
 
 fn push_word(bytes: &mut Vec<u8>, value: u64) {
@@ -77,6 +103,65 @@ fn address_read<const N: usize>(
     read: impl FnOnce([u8; 20]) -> [u64; N],
 ) -> ReadPrecompileOutput {
     fixed_read(input, gas_limit, decode_address, |user| Ok(read(user)))
+}
+
+/// 0x0802 (0x38e06a0). Look up the second address, then pass the first
+/// to both row helpers. The timestamp helper returns packed date, seconds
+/// and nanoseconds. State layout and the nonempty context are caller-owned.
+/// On a miss the formatter normally returns an error. Its special native
+/// tag 0x8000000000000024 instead forwards two words to the common encoder.
+/// Reachability of that formatter result for tag 7 is unknown.
+pub fn execute_vault_precompile<R>(
+    input: &[u8],
+    gas_limit: u64,
+    lookup: impl FnOnce(&[u8; 20]) -> Option<R>,
+    value: impl FnOnce(&R, &[u8; 20]) -> u64,
+    time: impl FnOnce(&R, &[u8; 20]) -> (i32, u32, u32),
+    missing: impl FnOnce(u16, &[u8; 20]) -> Result<[u64; 2], String>,
+) -> ReadPrecompileOutput {
+    fixed_read(input, gas_limit, decode_vault_input, |(user, vault)| {
+        let Some(row) = lookup(&vault) else {
+            return missing(7, &vault);
+        };
+        let amount = value(&row, &user);
+        let (date, seconds, nanos) = time(&row, &user);
+        Ok([amount, vault_time::vault_millis(date, seconds, nanos)])
+    })
+}
+
+pub(crate) fn decode_vault_input(input: &[u8]) -> Option<([u8; 20], [u8; 20])> {
+    Some((decode_address(input)?, decode_address(input.get(32..)?)?))
+}
+
+/// 0x080f (0x38e2e10). A missing account uses the shared fallback
+/// before calling the summary helper. The two outer words are signed.
+/// The caller supplies state lookup, the calculation at 0x3beb980 and
+/// the error text formatter at 0x46de430.
+pub fn execute_margin_summary_precompile<'a, D, A>(
+    input: &[u8],
+    gas_limit: u64,
+    dexes: &'a [D],
+    fallback: &'a A,
+    lookup: impl FnOnce(&'a D, &[u8; 20]) -> Option<&'a A>,
+    summary: impl FnOnce(&D, &A) -> (i64, u64, u64, i64),
+    describe: impl FnOnce(u16) -> String,
+) -> ReadPrecompileOutput {
+    fn push_signed(bytes: &mut Vec<u8>, value: i64) {
+        bytes.extend_from_slice(&[if value < 0 { 0xff } else { 0 }; 24]);
+        bytes.extend_from_slice(&value.to_be_bytes());
+    }
+
+    encoded_read(input, gas_limit, decode_margin_input, |(index, user)| {
+        let dex = dexes.get(index as usize).ok_or_else(|| describe(0x156))?;
+        let account = lookup(dex, &user).unwrap_or(fallback);
+        let (first, second, third, fourth) = summary(dex, account);
+        let mut bytes = Vec::with_capacity(128);
+        push_signed(&mut bytes, first);
+        push_word(&mut bytes, second);
+        push_word(&mut bytes, third);
+        push_signed(&mut bytes, fourth);
+        Ok(bytes)
+    })
 }
 
 /// Asset resolved by `0x46aac00`.

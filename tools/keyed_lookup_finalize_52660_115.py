@@ -181,7 +181,7 @@ def lookup_52660(key, value1, value2, node, hooks,
                             ("payload", payload)):
         if not callable(hook):
             raise ValueError("hooks.%s is not callable" % hook_name)
-    root = _field(key, "root", "Key")
+    _field(key, "root", "Key")
     header = _field(key, "header", "Key")
     # The header is the distinct sentinel object Key builds for
     # key +0xca8: the walk's not-found test is identity against
@@ -198,7 +198,8 @@ def lookup_52660(key, value1, value2, node, hooks,
     # particular when the payload callee (or a node-key guard in the
     # walk) raises, not only on the three normal return paths.
     try:
-        current = root
+        # 0x5d526bd loads key->root (0xcb0(%r13)) AFTER 0x606ca40 returns.
+        current = _field(key, "root", "Key")
         candidate = header
         seen = set()
         # Root, left and right each have their own qword test. A null

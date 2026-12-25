@@ -17,6 +17,40 @@ pub mod lifecycle;
 pub mod retention;
 pub mod resources;
 pub mod unwind;
+extern crate alloc;
+
+/// Both open entry points return a separately allocated C error on failure.
+/// The owner must release the native buffer on drop (free in node #115).
+fn own_open_error(error: impl AsRef<core::ffi::CStr>) -> alloc::string::String {
+    error.as_ref().to_string_lossy().into_owned()
+}
+
+impl<E, C> family::PreparedFamilies<E, C, usize> {
+    /// Decode the native error before checking handles or releasing options.
+    /// The callbacks supply a non-null error owner as Err, including for an
+    /// empty message. The success word may still be zero.
+    pub fn open_native<T: AsRef<core::ffi::CStr>>(
+        self,
+        path: &[u8],
+        plain: impl FnOnce() -> Result<usize, T>,
+        named: impl FnOnce(
+            i32,
+            &[*const core::ffi::c_char],
+            &[usize],
+            &mut [usize],
+        ) -> Result<usize, T>,
+        release_options: impl FnMut(usize),
+    ) -> Result<family::OpenedDatabase<E, C>, family::OpenFailure<alloc::string::String>> {
+        self.open_database(
+            path,
+            || plain().map_err(own_open_error),
+            |count, names, options, handles| {
+                named(count, names, options, handles).map_err(own_open_error)
+            },
+            release_options,
+        )
+    }
+}
 
 /// Default argument passed to the size builder when the caller's low flag bit is clear.
 /// `0x800 << 20` is 2 GiB. The sibling open at `0x57c6530` uses `0x4000 << 20` instead.

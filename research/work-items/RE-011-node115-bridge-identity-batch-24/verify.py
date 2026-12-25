@@ -79,6 +79,14 @@ def plain(name: str) -> str:
     return name
 
 
+def remap_std():
+    """Keep std paths at /rustc/COMMIT/ (as in 115) when the toolchain has rust-src installed."""
+    sysroot = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
+    info = subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True)
+    commit = next(line.split()[1] for line in info.splitlines() if line.startswith("commit-hash:"))
+    return "--remap-path-prefix=%s/lib/rustlib/src/rust=/rustc/%s" % (sysroot, commit)
+
+
 def build(tmp: Path, profile: str):
     """Compile the probe offline under an isolated CARGO_HOME and extract
     post-ThinLTO `.rcgu.o` text bodies, relocations, and data sections."""
@@ -91,7 +99,7 @@ def build(tmp: Path, profile: str):
         cmd.append("--release")
     else:
         cmd.extend(["--profile", profile])
-    cmd.extend(["--", *FLAGS])
+    cmd.extend(["--", *FLAGS, remap_std()])
     env = dict(os.environ, CARGO_HOME=str(tmp / "cargo-home"), CARGO_BUILD_JOBS="8")
     subprocess.run(cmd, cwd=ROOT, check=True, env=env)
 

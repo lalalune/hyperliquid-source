@@ -1,0 +1,185 @@
+RE-011 #3917, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux 7.0.0-44-generic x86_64, Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14), tree on origin/main fd82d5cbb5
+
+$ python3 -B research/work-items/RE-011-i3917-bridge-switch-votes/verify.py
+0x28cd7a0 word 95: 0x28ce538 0x28d466e 0x28d4578 0x28d45f3 0x28d455b 0x28d469a
+A 0x28cd7a0..0x28d8ac4: word 118 at 0x28cf1d2, word 95 at 0x28ce502
+B 0x538cd30..0x5397b4d: word 118 at 0x538e76a, word 95 at 0x538da8b
+C 0x5397b50..0x53a296d: word 118 at 0x539958a, word 95 at 0x53988ab
+oracle.tsv rows 73 sha256 d5c9b139331baaa8816b6058253f6ffcd0e474e85df3a8e67f21c772da96c3e9
+the three handlers agree: L:0x1a2=8 ccc:0x154=6 ccc:0x158=4 ccc:0x1a2=34 ccc:0xb0=13 o:0x1a2=8
+turned around 0x28cf209: 57 rows change
+turned around 0x28cf25c: 47 rows change
+turned around 0x28d467d: 8 rows change
+turned around 0x25d5972: 57 rows change
+turned around 0x25d597d: 4 rows change
+turned around 0x25d59ab: 13 rows change
+turned around 0x25d59e4: 0 rows change
+turned around 0x25d59fe: 34 rows change
+turned around 0x25d5b4c: 0 rows change
+turned around 0x25d5b6b: 0 rows change
+turned around 0x421e65f: 38 rows change
+turned around 0x421e6a8: 34 rows change
+turned around 0x421e714: 34 rows change
+10/13 turned jumps change a row
+exit 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --no-fail-fast   # Running / test result lines
+     Running unittests src/lib.rs (exchange-3816a7233adc4441)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/aqav2.rs (aqav2-68d0f5545ff9ce98)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/backstop_order.rs (backstop_order-4f2bb70614b69371)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/backstop_trading.rs (backstop_trading-4c82318883fba0dc)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/backstop_withdrawal.rs (backstop_withdrawal-74f7e63b36f00c7a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/begin_block_gas_auction_115.rs (begin_block_gas_auction_115-9df4d42dd190c5b2)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/begin_block_guards_115.rs (begin_block_guards_115-469adbc051ea0cbf)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/begin_block_new_day_115.rs (begin_block_new_day_115-c1059f4cd57299ec)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/begin_block_oi_cap_115.rs (begin_block_oi_cap_115-ba76216d7998494d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/begin_block_prune_user_states_115.rs (begin_block_prune_user_states_115-5679cb158221ffa1)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/begin_block_spot_dust_collect_115.rs (begin_block_spot_dust_collect_115-0590202756951290)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/begin_block_spot_dust_order_115.rs (begin_block_spot_dust_order_115-eac172e452e84fc0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/begin_block_spot_dust_place_115.rs (begin_block_spot_dust_place_115-2aa96f47166524be)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/begin_block_spot_dust_select_115.rs (begin_block_spot_dust_select_115-1499523c6e260780)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/begin_block_spot_dust_sweep_115.rs (begin_block_spot_dust_sweep_115-9454b9c3e64cf4f0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/begin_block_spot_period_gate_115.rs (begin_block_spot_period_gate_115-7dd8ff6deeb67e16)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/begin_block_token_gas_auctions_115.rs (begin_block_token_gas_auctions_115-8b0b1f5000d9c21c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/begin_block_user_windows_115.rs (begin_block_user_windows_115-25cb83a35a8074d8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/behavior_emulation_115.rs (behavior_emulation_115-80aea316bbe9c22c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bole_position.rs (bole_position-0342f106d93a7ca4)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/borrow_lend_step.rs (borrow_lend_step-050b148f70a665f5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/bridge_switch_votes_emulated.rs (bridge_switch_votes_emulated-599e370a0a4b90bc)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/builder_fees.rs (builder_fees-4e6567fdcc2cc20c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/compact_funding.rs (compact_funding-465c367cbcc441d9)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/end_block.rs (end_block-bfd038887d4e1a9f)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding.rs (funding-77e6d9256795d5f7)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding_premium_sample_writer.rs (funding_premium_sample_writer-fa9469bc38a4850b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding_settlement.rs (funding_settlement-40c070adec88a7da)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/global_actions.rs (global_actions-a9ea44fffe47515c)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/global_vote.rs (global_vote-4ed411f0840b97ec)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/hard_policy_emulated.rs (hard_policy_emulated-288584e71dbc2e10)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (integration-eb1cc6972a582432)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/liquidation_plan.rs (liquidation_plan-95df129c2907e4c3)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/liquidation_scan.rs (liquidation_scan-6975b5682e7e536b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/liquidation_step.rs (liquidation_step-2f179ee29280953c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/liquidation_trades.rs (liquidation_trades-50dabde1751443f2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/liquidation_trades_token_spots_bounds.rs (liquidation_trades_token_spots_bounds-c29d5822ad98083b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/liquidation_transfer.rs (liquidation_transfer-bac55c1b6b70af33)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/maintenance.rs (maintenance-3c1807cbb926a7e0)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_acceptance.rs (margin_acceptance-301409c7878b79ec)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/modify_target_trigger_always.rs (modify_target_trigger_always-3fc0d0f11d20adb6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonce_admission.rs (nonce_admission-b6d80aaa21dca980)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/oracle_refresh.rs (oracle_refresh-4a318a7392f828c1)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/order_batch_emulation_115.rs (order_batch_emulation_115-a92738cfe08aa166)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/outcome.rs (outcome-fa608fe10df943f4)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_deployer.rs (outcome_deployer-d986d165116e1f1e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_match_size.rs (perp_match_size-b35e144cfb5b5a0b)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_removal_slot.rs (perp_removal_slot-37cc6d7d010ef6c5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_rest_index_growth_115.rs (perp_rest_index_growth_115-5c128ffb56d91a05)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_rest_malformed_rows_115.rs (perp_rest_malformed_rows_115-c003b58105c18bfa)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/perp_rest_row_order_115.rs (perp_rest_row_order_115-2f5c02c34a2c2d56)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_rest_row_removal_115.rs (perp_rest_row_removal_115-185784f965ca74a4)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_rest_same_size_rehash_115.rs (perp_rest_same_size_rehash_115-161138cd49510ed3)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/perp_rest_zero_leverage_115.rs (perp_rest_zero_leverage_115-86472dd8eb512355)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/placement.rs (placement-162143d520b97fa9)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/price_band_115.rs (price_band_115-2f4d7384dec0c2ac)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/priority_debit.rs (priority_debit-24ea3004fd05772c)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/question_settlement_triplet_115.rs (question_settlement_triplet_115-ef749a25e96b2fba)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reserve_record.rs (reserve_record-da1583331b73fe50)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reserve_vote.rs (reserve_vote-137ad716b0183b4c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/set_bole.rs (set_bole-e6021bdb7723129e)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/set_bole_reset_index.rs (set_bole_reset_index-7e1db7716a85c54e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/spot_call_115.rs (spot_call_115-f920f55d0a2385c5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/spot_cost_basis.rs (spot_cost_basis-ac806083d060db83)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_modify_call_115.rs (spot_modify_call_115-f2133e2fd31f8c98)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/spot_orders.rs (spot_orders-7c4bfc326f6481b6)
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_stake.rs (spot_stake-37452c4d665e3951)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_clock.rs (stake_clock-d84e4f38c3d42e6e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_gate.rs (stake_gate-3b7263c7e6b1b827)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_inputs.rs (stake_inputs-6886fa52372631c1)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/trading.rs (trading-c7eee369ea512da3)
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/validator_register.rs (validator_register-2c4231c884f41d23)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+     Running tests/whole_call_115.rs (whole_call_115-2767dda7f8143311)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B research/work-items/RE-011-i3917-bridge-switch-votes/mutants.py
+killed   text.len() > crate::hard_policy::MAX_TEXT_LEN -> text.len() >= crate::hard_policy::MAX_TEXT_LEN
+killed   return Err(reject(0x158)); -> return Err(reject(0xb0));
+killed   Ok(value) if value < 0.0 => Err(reject(0x154)), -> Ok(value) if value < -0.75 => Err(reject(0x154)),
+killed   Ok(value) if value < 0.0 => Err(reject(0x154)), -> Ok(value) if value < 0.0 => Ok(-value),
+killed   settings.oaw &= v; -> settings.oaw = v;
+killed   settings.oaw &= v; -> 
+killed   self.end_state.latched = v; -> self.end_state.latched |= v;
+killed   V::BB(UpperBb::O(v)) => settings.oaw = v, -> V::BB(UpperBb::O(v)) => settings.oaw |= v,
+8/8 killed

@@ -1,0 +1,14 @@
+RE-011 #3922, node #115 offline replay
+python3 -B research/work-items/RE-011-i3922-rpc-forwarder-and-limiter/verify.py --self-test
+rejected 26 corruptions across four FDEs
+records.json 27150 49b17d39c58496f4b875861f37a50e88c549e86b36750a8d57acdf6b177e6f79
+objects.bin 1950 e2f2fb43849b2a5b63c5f8741842eebed6c08a73fde12ec8d72a29c718f725e4
+evm-rpc-forwarder-and-limiter.json 3754 5ed8d6c930770b0cb0f807b5a5d9e7702cc61eae526f141ffc0fddd449e39a87
+PASS node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+Static replay after preserving existing registrations and updating the caller checks.
+$ python3 -B research/work-items/RE-011-i3922-rpc-forwarder-and-limiter/verify.py
+records.json 27150 49b17d39c58496f4b875861f37a50e88c549e86b36750a8d57acdf6b177e6f79
+objects.bin 1950 e2f2fb43849b2a5b63c5f8741842eebed6c08a73fde12ec8d72a29c718f725e4
+evm-rpc-forwarder-and-limiter.json 1938 7b9055020edef5057f9f91c66f90cc3d26f64e8b3317ac18c8494bd14862fecc
+PASS node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301

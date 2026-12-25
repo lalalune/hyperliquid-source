@@ -1,0 +1,16 @@
+$ python3 -B verify.py --build
+recording 0x560b9f0 FDE 3451 B raw-equal 3335 relocation bytes 136 non-relocation equal 3315/3315 LSDA rows 8 mutations rejected 3315
+timed 0x560c770 FDE 3451 B raw-equal 3335 relocation bytes 136 non-relocation equal 3315/3315 LSDA rows 8 mutations rejected 3315
+swapped copy: 26 differing non-relocation bytes
+negative control {"change": "time bounds tested in the other order", "bytes": 3451, "non_relocation_differences": 8}
+OK
+$ python3 -B verify.py
+recording 0x560b9f0 FDE 3451 B raw-equal 3335 relocation bytes 136 non-relocation equal 3315/3315 LSDA rows 8 mutations rejected 3315
+timed 0x560c770 FDE 3451 B raw-equal 3335 relocation bytes 136 non-relocation equal 3315/3315 LSDA rows 8 mutations rejected 3315
+swapped copy: 26 differing non-relocation bytes
+negative control {"change": "time bounds tested in the other order", "bytes": 3451, "non_relocation_differences": 8}
+OK
+
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+pyelftools 0.33

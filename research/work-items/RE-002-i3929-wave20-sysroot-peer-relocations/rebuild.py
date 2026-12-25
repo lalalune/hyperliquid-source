@@ -230,17 +230,24 @@ def build_delta(registered, previous, placed_sha, comparison_sha, live=None):
 
 
 LIBRARY_CORRECTIONS = ROOT / "research/work-items/RE-002-node115-library-owner-corrections/corrections.json"
+CORE_CORRECTIONS = ROOT / "research/work-items/RE-002-node115-core-owner-corrections-1/owners.json"
 
 
 def restore_library_owners(windows):
-    """Undo the dependency (and label) retags of RE-002-node115-library-owner-corrections.
+    """Undo the dependency (and label) retags of two later owner-correction packets.
 
-    That packet (commit 25ff9c3218) moved windows such as the `bytes` impls 0x1427730.. from
+    RE-002-node115-core-owner-corrections-1 (commit f9f3ad6ca8) moved the serde trait impls 0x1df18c0,
+    0x3f84cb0 and 0x5c4f000 from rust-core to vendored-crates; the first two are witnesses here.
+
+    RE-002-node115-library-owner-corrections (commit 25ff9c3218) moved windows such as the `bytes` impls 0x1427730.. from
     rust-alloc to vendored-crates after this packet was built, without a moved-windows.tsv row.
     Only rows that changed the dependency alone are replayed, and only while the window still
     carries the corrected dependency on the same extent; bytes, sources and relocations are untouched.
     """
     rows = {r["id"]: r for r in json.loads(LIBRARY_CORRECTIONS.read_text(encoding="utf-8")) if "component" not in r}
+    for r in json.loads(CORE_CORRECTIONS.read_text(encoding="utf-8"))["corrections"]:
+        rows[r["id"]] = {"old_dependency": r["from"], "dependency": r["to"],
+                         "start": int(r["start"], 16), "end": int(r["end"], 16)}
     out = []
     for w in windows:
         r = rows.get(w["id"])

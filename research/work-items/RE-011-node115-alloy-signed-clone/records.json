@@ -1,0 +1,859 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 36897872,
+   "end": 36898869,
+   "start_va": "0x2330450",
+   "label": "alloy-consensus (1.7.3) <Signed<TxEip7702> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330450)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "context": "two direct callers in #115, the EthereumTxEnvelope clones at 0x22b38a0 and 0x22b32a0",
+   "call_sites": [
+    "0x22b32f8",
+    "0x22b38e1"
+   ],
+   "source_symbol": "_ZN85_$LT$alloy_consensus..signed..Signed$LT$T$C$Sig$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h5eba1ce95541a460E",
+   "source_offset": 0,
+   "source_body_sha256": "58d4aa7ff4d43876e8d491ed5df2025d6d769c82ccabe459362008cd14f5fcff",
+   "target_body_sha256": "c2bc2124b8a8b443ae59a14c1298cb5a6abad8cb2a566241708e043f3ccdf583",
+   "comparison": {
+    "bytes": 997,
+    "raw_equal_bytes": 925,
+    "relocation_bytes": 72,
+    "non_relocation_bytes": 925,
+    "equal_non_relocation_bytes": 925,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x88 code _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h30266319126375c0E -> 0x23229b0 (368 B)",
+    "+0xb9 got _rjem_malloc -> slot 0x64df480 RELATIVE 0x6355830 (194 B)",
+    "+0xe4 got memcpy -> slot 0x64df508 GLOB_DAT memcpy",
+    "+0x2cd got memcpy -> slot 0x64df508 GLOB_DAT memcpy",
+    "+0x339 code _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E -> 0x22f38ea (73 B)",
+    "+0x34c got _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> slot 0x64df498 RELATIVE 0x141e264 (21 B)",
+    "+0x355 data 'internal error: entered unreachable code', 40 B, 0 pointer fields not compared, at 0x5ea9e8: equal",
+    "+0x35c data '00000000000000005100000000000000790200001b000000', 24 B, 1 pointer fields not compared, at 0x642dbb8: equal",
+    "+0x367 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> slot 0x64df730 RELATIVE 0x1680e60 (18 B)",
+    "+0x38b code _ZN4core3ptr69drop_in_place$LT$alloy_consensus..transaction..eip7702..TxEip7702$GT$17h74e2735d5e984f00E -> 0x230fec0 (182 B)",
+    "+0x394 data 'internal error: entered unreachable code', 60 B, 0 pointer fields not compared, at 0x5eb26c: equal",
+    "+0x39b data '000000000000000056000000000000005b00000012000000', 24 B, 1 pointer fields not compared, at 0x642de88: equal",
+    "+0x3a6 got _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> slot 0x64df6b8 RELATIVE 0x1680e80 (44 B)",
+    "+0x3ae got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)",
+    "+0x3b4 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)",
+    "+0x3cf got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x3d9 code _ZN4core3ptr46drop_in_place$LT$alloy_eip2930..AccessList$GT$17ha8a73d530eea745fE -> 0x2309730 (128 B)",
+    "+0x3e1 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 136,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h30266319126375c0E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 185,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_malloc",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 228,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "memcpy",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 717,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "memcpy",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 825,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 844,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 853,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".rodata..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.7",
+      "addend": -4,
+      "bytes": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 860,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".data.rel.ro..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.8",
+      "addend": -4,
+      "bytes": "00000000000000005100000000000000790200001b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 871,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 907,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr69drop_in_place$LT$alloy_consensus..transaction..eip7702..TxEip7702$GT$17h74e2735d5e984f00E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 916,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".rodata..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.9",
+      "addend": -4,
+      "bytes": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f64653a20696e76616c6964204f6e6365207374617465",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 923,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".data.rel.ro..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.11",
+      "addend": -4,
+      "bytes": "000000000000000056000000000000005b00000012000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 934,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 942,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 948,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 975,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 985,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr46drop_in_place$LT$alloy_eip2930..AccessList$GT$17ha8a73d530eea745fE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 993,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 36898880,
+   "end": 36899631,
+   "start_va": "0x2330840",
+   "label": "alloy-consensus (1.7.3) <Signed<TxEip1559> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330840)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "context": "two direct callers in #115, the EthereumTxEnvelope clones at 0x22b38a0 and 0x22b32a0",
+   "call_sites": [
+    "0x22b3311",
+    "0x22b38fe"
+   ],
+   "source_symbol": "_ZN85_$LT$alloy_consensus..signed..Signed$LT$T$C$Sig$GT$$u20$as$u20$core..clone..Clone$GT$5clone17hd2631b9e47a7a96fE",
+   "source_offset": 997,
+   "source_body_sha256": "b34128e3a439a6ef198ee87535e5f7251556f0618b27ec6a9f0df172bd323e44",
+   "target_body_sha256": "13460fa9dcf251e8a5a53d78bd2a546d253316e5ecff9d8ff8c6bf8a334adac1",
+   "comparison": {
+    "bytes": 751,
+    "raw_equal_bytes": 695,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 695,
+    "equal_non_relocation_bytes": 695,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x6e code _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h30266319126375c0E -> 0x23229b0 (368 B)",
+    "+0x201 got memcpy -> slot 0x64df508 GLOB_DAT memcpy",
+    "+0x26b code _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E -> 0x22f38ea (73 B)",
+    "+0x277 data 'internal error: entered unreachable code', 40 B, 0 pointer fields not compared, at 0x5ea9e8: equal",
+    "+0x27e data '00000000000000005100000000000000790200001b000000', 24 B, 1 pointer fields not compared, at 0x642dbb8: equal",
+    "+0x289 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> slot 0x64df730 RELATIVE 0x1680e60 (18 B)",
+    "+0x2ad code _ZN4core3ptr69drop_in_place$LT$alloy_consensus..transaction..eip1559..TxEip1559$GT$17h3538bfcd0bed0bf0E -> 0x230fce0 (144 B)",
+    "+0x2b6 data 'internal error: entered unreachable code', 60 B, 0 pointer fields not compared, at 0x5eb26c: equal",
+    "+0x2bd data '000000000000000056000000000000005b00000012000000', 24 B, 1 pointer fields not compared, at 0x642de88: equal",
+    "+0x2c8 got _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> slot 0x64df6b8 RELATIVE 0x1680e80 (44 B)",
+    "+0x2d0 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)",
+    "+0x2d6 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)",
+    "+0x2e3 code _ZN4core3ptr46drop_in_place$LT$alloy_eip2930..AccessList$GT$17ha8a73d530eea745fE -> 0x2309730 (128 B)",
+    "+0x2eb code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 110,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h30266319126375c0E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 513,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "memcpy",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 619,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 631,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".rodata..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.7",
+      "addend": -4,
+      "bytes": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 638,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".data.rel.ro..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.8",
+      "addend": -4,
+      "bytes": "00000000000000005100000000000000790200001b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 649,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 685,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr69drop_in_place$LT$alloy_consensus..transaction..eip1559..TxEip1559$GT$17h3538bfcd0bed0bf0E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 694,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".rodata..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.9",
+      "addend": -4,
+      "bytes": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f64653a20696e76616c6964204f6e6365207374617465",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 701,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".data.rel.ro..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.11",
+      "addend": -4,
+      "bytes": "000000000000000056000000000000005b00000012000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 712,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 720,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 726,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 739,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr46drop_in_place$LT$alloy_eip2930..AccessList$GT$17ha8a73d530eea745fE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 747,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 36899632,
+   "end": 36900335,
+   "start_va": "0x2330b30",
+   "label": "alloy-consensus (1.7.3) <Signed<TxEip2930> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330b30)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "context": "two direct callers in #115, the EthereumTxEnvelope clones at 0x22b38a0 and 0x22b32a0",
+   "call_sites": [
+    "0x22b3354",
+    "0x22b3a68"
+   ],
+   "source_symbol": "_ZN85_$LT$alloy_consensus..signed..Signed$LT$T$C$Sig$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h88057327610579a9E",
+   "source_offset": 1748,
+   "source_body_sha256": "306c3f2639e97b541e75d8ff4a0b55d2b9cead01a3af592ad46824d876ef3204",
+   "target_body_sha256": "378f37162b460649078b615cab0bf12ec073a793dfd836b65fb40526344df19a",
+   "comparison": {
+    "bytes": 703,
+    "raw_equal_bytes": 647,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 647,
+    "equal_non_relocation_bytes": 647,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x60 code _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h30266319126375c0E -> 0x23229b0 (368 B)",
+    "+0x1d5 got memcpy -> slot 0x64df508 GLOB_DAT memcpy",
+    "+0x23b code _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E -> 0x22f38ea (73 B)",
+    "+0x247 data 'internal error: entered unreachable code', 40 B, 0 pointer fields not compared, at 0x5ea9e8: equal",
+    "+0x24e data '00000000000000005100000000000000790200001b000000', 24 B, 1 pointer fields not compared, at 0x642dbb8: equal",
+    "+0x259 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> slot 0x64df730 RELATIVE 0x1680e60 (18 B)",
+    "+0x27d code _ZN4core3ptr69drop_in_place$LT$alloy_consensus..transaction..eip2930..TxEip2930$GT$17heb5b002bb5cde8adE -> 0x230fd70 (144 B)",
+    "+0x286 data 'internal error: entered unreachable code', 60 B, 0 pointer fields not compared, at 0x5eb26c: equal",
+    "+0x28d data '000000000000000056000000000000005b00000012000000', 24 B, 1 pointer fields not compared, at 0x642de88: equal",
+    "+0x298 got _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> slot 0x64df6b8 RELATIVE 0x1680e80 (44 B)",
+    "+0x2a0 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)",
+    "+0x2a6 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)",
+    "+0x2b3 code _ZN4core3ptr46drop_in_place$LT$alloy_eip2930..AccessList$GT$17ha8a73d530eea745fE -> 0x2309730 (128 B)",
+    "+0x2bb code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 96,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h30266319126375c0E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 469,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "memcpy",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 571,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 583,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".rodata..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.7",
+      "addend": -4,
+      "bytes": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 590,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".data.rel.ro..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.8",
+      "addend": -4,
+      "bytes": "00000000000000005100000000000000790200001b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 601,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 637,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr69drop_in_place$LT$alloy_consensus..transaction..eip2930..TxEip2930$GT$17heb5b002bb5cde8adE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 646,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".rodata..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.9",
+      "addend": -4,
+      "bytes": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f64653a20696e76616c6964204f6e6365207374617465",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 653,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".data.rel.ro..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.11",
+      "addend": -4,
+      "bytes": "000000000000000056000000000000005b00000012000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 664,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 672,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 678,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 691,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr46drop_in_place$LT$alloy_eip2930..AccessList$GT$17ha8a73d530eea745fE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 699,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 36900336,
+   "end": 36900957,
+   "start_va": "0x2330df0",
+   "label": "alloy-consensus (1.7.3) <Signed<TxLegacy> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330df0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "context": "two direct callers in #115, the EthereumTxEnvelope clones at 0x22b38a0 and 0x22b32a0",
+   "call_sites": [
+    "0x22b32df",
+    "0x22b38cd"
+   ],
+   "source_symbol": "_ZN85_$LT$alloy_consensus..signed..Signed$LT$T$C$Sig$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h7b5b9b693eb21a9cE",
+   "source_offset": 2451,
+   "source_body_sha256": "a822862a4703ed26d5c108ef338256712e695bfc4ddd540f05ea64c5d3cfd800",
+   "target_body_sha256": "7524415965ae61e913680501318385dc16269af40c9e34106988d4a460f4d5b9",
+   "comparison": {
+    "bytes": 621,
+    "raw_equal_bytes": 577,
+    "relocation_bytes": 44,
+    "non_relocation_bytes": 577,
+    "equal_non_relocation_bytes": 577,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x182 got memcpy -> slot 0x64df508 GLOB_DAT memcpy",
+    "+0x1e2 code _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E -> 0x22f38ea (73 B)",
+    "+0x1ee data 'internal error: entered unreachable code', 40 B, 0 pointer fields not compared, at 0x5ea9e8: equal",
+    "+0x1f5 data '00000000000000005100000000000000790200001b000000', 24 B, 1 pointer fields not compared, at 0x642dbb8: equal",
+    "+0x200 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> slot 0x64df730 RELATIVE 0x1680e60 (18 B)",
+    "+0x242 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0x249 data 'internal error: entered unreachable code', 60 B, 0 pointer fields not compared, at 0x5eb26c: equal",
+    "+0x250 data '000000000000000056000000000000005b00000012000000', 24 B, 1 pointer fields not compared, at 0x642de88: equal",
+    "+0x25b got _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> slot 0x64df6b8 RELATIVE 0x1680e80 (44 B)",
+    "+0x263 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)",
+    "+0x269 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 386,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "memcpy",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 482,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 494,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".rodata..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.7",
+      "addend": -4,
+      "bytes": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 501,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".data.rel.ro..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.8",
+      "addend": -4,
+      "bytes": "00000000000000005100000000000000790200001b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 512,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 578,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 585,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".rodata..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.9",
+      "addend": -4,
+      "bytes": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f64653a20696e76616c6964204f6e6365207374617465",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 592,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".data.rel.ro..Lanon.9ce2a452c9f7cc573dc623ae56bcb659.11",
+      "addend": -4,
+      "bytes": "000000000000000056000000000000005b00000012000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 603,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 611,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 617,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -492,6 +492,19 @@ class ExactSectionAndJoinRowsTest(unittest.TestCase):
             evidence.locations_table(bytes(0x140), self.SECS, {va: (0, 8.0, 0, va)})
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('SHA256', lambda: evidence.authenticate(b'')), ('WINDOWS', lambda: evidence.windows_table(b'', [])), ('FIELDS', lambda: evidence.fields_table(b'', [])), ('EDGES', lambda: evidence.edges_table(b'', [])), ('FUNCTIONS', lambda: evidence.selected_fdes(b'', [])), ('hashlib', lambda: evidence.authenticate(b'')), ('csv', lambda: evidence.emit(Path('/tmp'), {}))]
+        for field, call in cases:
+            saved = getattr(evidence, field)
+            delattr(evidence, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(evidence, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
 

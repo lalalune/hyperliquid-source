@@ -178,8 +178,10 @@ caller-observed call.
    Status, batch, ...op args); on a middle failure the
    Status is moved into out; on success calls virtual slot
    0xe0 on the rsi-object with (out, rsi-object, rdx,
-   batch). The batch is destroyed with 0x5fb7ee0 on every
-   path.
+   batch) and propagates that returned Status to the caller.
+   Wrapper/impl/middle OK checks use `cmpb $0x0` on the low
+   Status code byte (`0x5e9484d`, `0x5e94720`, `0x5fbf812`).
+   The batch is destroyed with 0x5fb7ee0 on every path.
 3. **Middle** (`mid_<op>.txt`): calls the resolver
    0x5fb6910 with (temp Status, cf_obj, ts_slice); a nonzero
    code is propagated into out; sets `batch+0x22 = 1`

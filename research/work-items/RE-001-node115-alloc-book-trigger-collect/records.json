@@ -1,0 +1,600 @@
+{
+ "records": [
+  {
+   "id": "node115-alloc-book-trigger-collect-5b7ece0",
+   "label": "alloc (rustc 1.95.0) Vec<(Oid, UntriggeredOrder<PerpMarket>)>::from_iter over Map<L1Map IntoIter<Oid, TriggerOrder>, wrap in UntriggeredOrder::Trigger>, called by the L1Map from_iter of the BookUserState From impl [type names from the book model; market instance paired by address order only] (0x5b7ece0)",
+   "component": "orderbook",
+   "dependency": "rust-alloc",
+   "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+   "start": 95939808,
+   "end": 95941451,
+   "target_body_sha256": "27e5589409e9f897a984764bd46835b6403c6abcee59f78037e4329744bb037a",
+   "source_body_sha256": "9184204954c74c4f3a9dc87d6d172876c14037b77c4f74572984496d397fd520",
+   "source_offset": 0,
+   "source_length": 1643,
+   "raw_equal_bytes": 1520,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTNtCsgocd1sjXXCG_2us3OidINtBX_16UntriggeredOrderNtBX_10PerpMarketEEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtCsc1phLptK7Gn_2l18IntoIterBV_INtBX_12TriggerOrderB1G_EENCNCNvXBX_INtBX_13BookUserStateB1G_EINtNtB2w_7convert4FromINtBX_14UserStateSerdeB1G_EE4from00EE9from_iterBX_@6",
+   "codegen_units": 16,
+   "relocations": [
+    {
+     "offset": 131,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 176,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 263,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184
+    },
+    {
+     "offset": 278,
+     "kind": 4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCsgocd1sjXXCG_2us3OidINtB19_12TriggerOrderNtB19_10PerpMarketEE10dying_nextB19_.llvm.15825450397061108438",
+     "addend": -4,
+     "node_target": 85829456
+    },
+    {
+     "offset": 337,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 365,
+     "kind": 9,
+     "symbol": "_rjem_malloc",
+     "addend": -4,
+     "node_target": 105772160
+    },
+    {
+     "offset": 477,
+     "kind": 4,
+     "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB4_8VecDequeTNtCsgocd1sjXXCG_2us3OidINtB17_12TriggerOrderNtB17_10PerpMarketEEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB17_",
+     "addend": -4,
+     "node_target": 92641776
+    },
+    {
+     "offset": 508,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCsgocd1sjXXCG_2us3OidINtB19_12TriggerOrderNtB19_10PerpMarketEE10dying_nextB19_.llvm.15825450397061108438",
+     "addend": -4,
+     "node_target": 85829456
+    },
+    {
+     "offset": 565,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 583,
+     "kind": 4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCsgocd1sjXXCG_2us3OidINtB19_12TriggerOrderNtB19_10PerpMarketEE10dying_nextB19_.llvm.15825450397061108438",
+     "addend": -4,
+     "node_target": 85829456
+    },
+    {
+     "offset": 705,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 784,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 955,
+     "kind": 4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCsgocd1sjXXCG_2us3OidINtB19_12TriggerOrderNtB19_10PerpMarketEE10dying_nextB19_.llvm.15825450397061108438",
+     "addend": -4,
+     "node_target": 85829456
+    },
+    {
+     "offset": 1136,
+     "kind": 4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsgocd1sjXXCG_2us",
+     "addend": -4,
+     "node_target": 93731344
+    },
+    {
+     "offset": 1180,
+     "kind": 4,
+     "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB4_8VecDequeTNtCsgocd1sjXXCG_2us3OidINtB17_12TriggerOrderNtB17_10PerpMarketEEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB17_",
+     "addend": -4,
+     "node_target": 92641776
+    },
+    {
+     "offset": 1219,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 1239,
+     "kind": 4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCsgocd1sjXXCG_2us3OidINtB19_12TriggerOrderNtB19_10PerpMarketEE10dying_nextB19_.llvm.15825450397061108438",
+     "addend": -4,
+     "node_target": 85829456
+    },
+    {
+     "offset": 1280,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 1373,
+     "kind": 4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCsgocd1sjXXCG_2us3OidINtB19_12TriggerOrderNtB19_10PerpMarketEE10dying_nextB19_.llvm.15825450397061108438",
+     "addend": -4,
+     "node_target": 85829456
+    },
+    {
+     "offset": 1476,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 1484,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTNtCsgocd1sjXXCG_2us3OidINtB1g_16UntriggeredOrderNtB1g_10PerpMarketEEEEB1g_.llvm.14156230333440727344",
+     "addend": -4,
+     "node_target": 95495088
+    },
+    {
+     "offset": 1492,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 1522,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 1530,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 1546,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTNtCsgocd1sjXXCG_2us3OidINtB1g_16UntriggeredOrderNtB1g_10PerpMarketEEEEB1g_.llvm.14156230333440727344",
+     "addend": -4,
+     "node_target": 95495088
+    },
+    {
+     "offset": 1554,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 1567,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTNtCsgocd1sjXXCG_2us3OidINtBJ_16UntriggeredOrderNtBJ_10PerpMarketEEEBJ_.llvm.14156230333440727344",
+     "addend": -4,
+     "node_target": 95476864
+    },
+    {
+     "offset": 1582,
+     "kind": 4,
+     "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters3map3MapINtCsc1phLptK7Gn_2l18IntoIterNtCsgocd1sjXXCG_2us3OidINtB1J_12TriggerOrderNtB1J_10PerpMarketEENCNCNvXB1J_INtB1J_13BookUserStateB2p_EINtNtB4_7convert4FromINtB1J_14UserStateSerdeB2p_EE4from00EEB1J_",
+     "addend": -4,
+     "node_target": 95535488
+    },
+    {
+     "offset": 1590,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTNtCsgocd1sjXXCG_2us3OidINtB1g_16UntriggeredOrderNtB1g_10PerpMarketEEEEB1g_.llvm.14156230333440727344",
+     "addend": -4,
+     "node_target": 95495088
+    },
+    {
+     "offset": 1598,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 1604,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "addend": -4,
+     "node_target": 105772224
+    },
+    {
+     "offset": 1617,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTNtCsgocd1sjXXCG_2us3OidINtBJ_16UntriggeredOrderNtBJ_10PerpMarketEEEBJ_.llvm.14156230333440727344",
+     "addend": -4,
+     "node_target": 95476864
+    },
+    {
+     "offset": 1625,
+     "kind": 4,
+     "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters3map3MapINtCsc1phLptK7Gn_2l18IntoIterNtCsgocd1sjXXCG_2us3OidINtB1J_12TriggerOrderNtB1J_10PerpMarketEENCNCNvXB1J_INtB1J_13BookUserStateB2p_EINtNtB4_7convert4FromINtB1J_14UserStateSerdeB2p_EE4from00EEB1J_",
+     "addend": -4,
+     "node_target": 95535488
+    },
+    {
+     "offset": 1633,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 1639,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "addend": -4,
+     "node_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-alloc-book-trigger-collect-5b931c0",
+   "label": "alloc (rustc 1.95.0) Vec<(Oid, UntriggeredOrder<SpotMarket>)>::from_iter over Map<L1Map IntoIter<Oid, TriggerOrder>, wrap in UntriggeredOrder::Trigger>, called by the L1Map from_iter of the BookUserState From impl [type names from the book model; market instance paired by address order only] (0x5b931c0)",
+   "component": "orderbook",
+   "dependency": "rust-alloc",
+   "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+   "start": 96022976,
+   "end": 96024619,
+   "target_body_sha256": "79f1b7c00eee2e56218d6541fd58aa2870f3eb8307e73c4221cb1d7b0f8247db",
+   "source_body_sha256": "9184204954c74c4f3a9dc87d6d172876c14037b77c4f74572984496d397fd520",
+   "source_offset": 1643,
+   "source_length": 1643,
+   "raw_equal_bytes": 1519,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTNtCsgocd1sjXXCG_2us3OidINtBX_16UntriggeredOrderNtBX_10SpotMarketEEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtCsc1phLptK7Gn_2l18IntoIterBV_INtBX_12TriggerOrderB1G_EENCNCNvXBX_INtBX_13BookUserStateB1G_EINtNtB2w_7convert4FromINtBX_14UserStateSerdeB1G_EE4from00EE9from_iterBX_@6",
+   "codegen_units": 16,
+   "relocations": [
+    {
+     "offset": 131,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 176,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 263,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184
+    },
+    {
+     "offset": 278,
+     "kind": 4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCsgocd1sjXXCG_2us3OidINtB19_12TriggerOrderNtB19_10SpotMarketEE10dying_nextB19_.llvm.15825450397061108438",
+     "addend": -4,
+     "node_target": 85829456
+    },
+    {
+     "offset": 337,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 365,
+     "kind": 9,
+     "symbol": "_rjem_malloc",
+     "addend": -4,
+     "node_target": 105772160
+    },
+    {
+     "offset": 477,
+     "kind": 4,
+     "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB4_8VecDequeTNtCsgocd1sjXXCG_2us3OidINtB17_12TriggerOrderNtB17_10SpotMarketEEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB17_",
+     "addend": -4,
+     "node_target": 92641776
+    },
+    {
+     "offset": 508,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCsgocd1sjXXCG_2us3OidINtB19_12TriggerOrderNtB19_10SpotMarketEE10dying_nextB19_.llvm.15825450397061108438",
+     "addend": -4,
+     "node_target": 85829456
+    },
+    {
+     "offset": 565,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 583,
+     "kind": 4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCsgocd1sjXXCG_2us3OidINtB19_12TriggerOrderNtB19_10SpotMarketEE10dying_nextB19_.llvm.15825450397061108438",
+     "addend": -4,
+     "node_target": 85829456
+    },
+    {
+     "offset": 705,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 784,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 955,
+     "kind": 4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCsgocd1sjXXCG_2us3OidINtB19_12TriggerOrderNtB19_10SpotMarketEE10dying_nextB19_.llvm.15825450397061108438",
+     "addend": -4,
+     "node_target": 85829456
+    },
+    {
+     "offset": 1136,
+     "kind": 4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsgocd1sjXXCG_2us",
+     "addend": -4,
+     "node_target": 93731344
+    },
+    {
+     "offset": 1180,
+     "kind": 4,
+     "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB4_8VecDequeTNtCsgocd1sjXXCG_2us3OidINtB17_12TriggerOrderNtB17_10SpotMarketEEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB17_",
+     "addend": -4,
+     "node_target": 92641776
+    },
+    {
+     "offset": 1219,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 1239,
+     "kind": 4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCsgocd1sjXXCG_2us3OidINtB19_12TriggerOrderNtB19_10SpotMarketEE10dying_nextB19_.llvm.15825450397061108438",
+     "addend": -4,
+     "node_target": 85829456
+    },
+    {
+     "offset": 1280,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 1373,
+     "kind": 4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCsgocd1sjXXCG_2us3OidINtB19_12TriggerOrderNtB19_10SpotMarketEE10dying_nextB19_.llvm.15825450397061108438",
+     "addend": -4,
+     "node_target": 85829456
+    },
+    {
+     "offset": 1476,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 1484,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTNtCsgocd1sjXXCG_2us3OidINtB1g_16UntriggeredOrderNtB1g_10PerpMarketEEEEB1g_.llvm.14156230333440727344",
+     "addend": -4,
+     "node_target": 95495088
+    },
+    {
+     "offset": 1492,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 1522,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 1530,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 1546,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTNtCsgocd1sjXXCG_2us3OidINtB1g_16UntriggeredOrderNtB1g_10PerpMarketEEEEB1g_.llvm.14156230333440727344",
+     "addend": -4,
+     "node_target": 95495088
+    },
+    {
+     "offset": 1554,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 1567,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTNtCsgocd1sjXXCG_2us3OidINtBJ_16UntriggeredOrderNtBJ_10PerpMarketEEEBJ_.llvm.14156230333440727344",
+     "addend": -4,
+     "node_target": 95476864
+    },
+    {
+     "offset": 1582,
+     "kind": 4,
+     "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters3map3MapINtCsc1phLptK7Gn_2l18IntoIterNtCsgocd1sjXXCG_2us3OidINtB1J_12TriggerOrderNtB1J_10SpotMarketEENCNCNvXB1J_INtB1J_13BookUserStateB2p_EINtNtB4_7convert4FromINtB1J_14UserStateSerdeB2p_EE4from00EEB1J_",
+     "addend": -4,
+     "node_target": 95535760
+    },
+    {
+     "offset": 1590,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTNtCsgocd1sjXXCG_2us3OidINtB1g_16UntriggeredOrderNtB1g_10PerpMarketEEEEB1g_.llvm.14156230333440727344",
+     "addend": -4,
+     "node_target": 95495088
+    },
+    {
+     "offset": 1598,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 1604,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "addend": -4,
+     "node_target": 105772224
+    },
+    {
+     "offset": 1617,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTNtCsgocd1sjXXCG_2us3OidINtBJ_16UntriggeredOrderNtBJ_10PerpMarketEEEBJ_.llvm.14156230333440727344",
+     "addend": -4,
+     "node_target": 95476864
+    },
+    {
+     "offset": 1625,
+     "kind": 4,
+     "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters3map3MapINtCsc1phLptK7Gn_2l18IntoIterNtCsgocd1sjXXCG_2us3OidINtB1J_12TriggerOrderNtB1J_10SpotMarketEENCNCNvXB1J_INtB1J_13BookUserStateB2p_EINtNtB4_7convert4FromINtB1J_14UserStateSerdeB2p_EE4from00EEB1J_",
+     "addend": -4,
+     "node_target": 95535760
+    },
+    {
+     "offset": 1633,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 1639,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "addend": -4,
+     "node_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-alloc-book-trigger-collect-2319400",
+   "label": "alloc (rustc 1.95.0) Vec<(Oid, UntriggeredOrder<M>)>::dedup_by keep-last closure of L1Map::from_iter, shared by the two L1Map from_iter copies 0x2cfcad0 and 0x2cfd920 [type names from the book model; 3-unit build] (0x2319400)",
+   "component": "orderbook",
+   "dependency": "rust-alloc",
+   "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+   "start": 36803584,
+   "end": 36804748,
+   "target_body_sha256": "3d2c4296950e4f0b364b109fa04f0dc3a8f0947f5c479dbddd96f90084baf7dd",
+   "source_body_sha256": "3f7c1a685f361a3e15ebc7841b00b85bd8b43debda8414aed0d37fa0046b0e12",
+   "source_offset": 3286,
+   "source_length": 1164,
+   "raw_equal_bytes": 1144,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RINvMs_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecTNtCs3M2d5OLEtQJ_2us3OidINtBI_16UntriggeredOrderNtBI_10PerpMarketEEE8dedup_byNCINvXs0_Cs5hBVRP0agIF_2l1INtB23_5L1MapBG_B13_EINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorBF_E9from_iterINtNtNtB2M_8adapters3map3MapINtB23_8IntoIterBG_INtBI_12TriggerOrderB1r_EENCNCNvXBI_INtBI_13BookUserStateB1r_EINtNtB2O_7convert4FromINtBI_14UserStateSerdeB1r_EE4from00EEs_0EBI_@0",
+   "codegen_units": 3,
+   "relocations": [
+    {
+     "offset": 541,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 588,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 622,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 645,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 666,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+$ python3 research/work-items/RE-002-node115-zstd-merged-pools/verify.py CACHE   (cargo registry cache holding zstd-sys-2.0.13+zstd.1.5.6.crate and the locked build crates)
+fields to merged pieces 142, distinct pieces 74, already registered 16, nested 0, new 58 (1916 B)
+f00d9283799b443db3a824a8331a1517a5663c9895000eeed78060c54661ee74 research/work-items/RE-002-node115-zstd-merged-pools/pool.bin
+d15fb5517963e2946b6d0dc5c54621d9487875768fb540aa74d206e5f6b43086 research/work-items/RE-002-node115-zstd-merged-pools/records.json
+d21024166f5a80beb2ebed6420a930393351065f9593ccc7a6f18c0971fcebf7 research/data-windows/dep-native-libraries-zstd-merged-pools.json
+offline {'references': 142, 'windows': 58, 'bytes': 1916, 'already_registered': 16, 'nested': 0}
+OK
+
+$ python3 research/work-items/RE-002-node115-zstd-merged-pools/verify.py
+offline {'references': 142, 'windows': 58, 'bytes': 1916, 'already_registered': 16, 'nested': 0}
+
+$ overlaps.py
+200619 windows 0 overlaps
+$ python3 ~/bin/regcheck.py
+regcheck: 58 windows checked, 0 problems

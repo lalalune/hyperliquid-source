@@ -13,6 +13,8 @@ SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 CALLS = {
     0x2C09353: (0x2C77BB0, "arm 53 (convertToMultiSigUser) runs 0x2c77bb0"),
+    0x4D9118C: (0x4D907C0, "the outer key is resolved as for any action (0x5b)"),
+    0x4D911E7: (0x51D19B0, "and has to be a member of the row (else 0x12b)"),
 }
 CODE = {
     0x2C77BD6: ("488b86d0070000", "the account is looked for on each perpetual DEX ..."),
@@ -35,6 +37,16 @@ CODE = {
     0x3BF1771: ("4883f80a", "more than 10 members ..."),
     0x3BF176D: ("66ba2601", "... give 0x126"),
     0x3BF1673: ("66b8a201", "0x3bf12b0 succeeds"),
+    0x4D910FB: ("66c7032301", "a multiSig: 0x123 if its user is not in the tracker"),
+    0x4D9112B: ("488b8178090000", "then the count of Locus ust (+0x968) ..."),
+    0x4D91145: ("4c8da968090000", "... whose rows the outer key is looked for in ..."),
+    0x4D9122F: ("f30f6f4048", "... (a single row: the address at +0x48) ..."),
+    0x4D9125F: ("66c7032c01", "... else 0x12c"),
+    0x4D91210: ("4883f90a", "more than 10 signatures ..."),
+    0x4D9121A: ("66c7035801", "... give 0x158"),
+    0x4D9150A: ("66c7032d01", "a signature by no member gives 0x12d"),
+    0x4D914FA: ("493b4718", "fewer members than the threshold (+0x18) ..."),
+    0x4D91500: ("66c7032501", "... give 0x125"),
 }
 
 

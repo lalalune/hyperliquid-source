@@ -7,6 +7,7 @@ use std::sync::{Arc, RwLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use clearinghouse::spot_clearinghouse::SpotTokenSpec;
+use evm::EvmAccountRecord;
 use global_constants::ChainName;
 use hl_node::engine::{EngineError, NodeBlock, NodeEngine, format_hex_20, format_hex_32};
 use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_get, http_post};
@@ -37,7 +38,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
     slot_val[31] = 0x34;
     let bytecode = vec![0x60, 0x80, 0x60, 0x40, 0x52];
 
-    let (blk1_digest_hex, root_hex, cp_dir) = {
+    let (blk1_digest, root_hex, cp_dir) = {
         let mut eng = NodeEngine::open_or_restore(ChainName::Testnet, &data_dir).expect("open");
         eng.set_using_big_blocks(true);
         let usdc_idx = eng.register_spot_token(SpotTokenSpec {
@@ -76,15 +77,22 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
             .expect("set storage");
         eng.set_evm_code(contract, bytecode.clone())
             .expect("set code");
+        // The EVM reads need an account. Its nonce is not the action nonce of the user.
+        for (address, nonce) in [(user, 9), (contract, 1)] {
+            let account = EvmAccountRecord { nonce, balance: 0, code_hash: [0; 32] };
+            eng.evm_state_mut().set_account(address, account);
+        }
         let blk1_digest = eng.block_digest_at_height(1).expect("blk1 digest");
         let cp_dir = eng.persist_checkpoint().expect("persist");
-        (format_hex_32(&blk1_digest), eng.abci_state_root_hex(), cp_dir)
+        (blk1_digest, eng.abci_state_root_hex(), cp_dir)
     };
 
     // Restart from disk and verify domain state + live /info + /evm endpoints
     {
         let eng = NodeEngine::open_or_restore(ChainName::Testnet, &data_dir).expect("restore");
         assert!(eng.using_big_blocks());
+        assert_eq!(eng.block_digest_at_height(1), Some(blk1_digest));
+        assert!(eng.evm_block_at(1).is_none());
         assert_eq!(eng.spot_tokens().len(), 2);
         assert_eq!(eng.user_nonce(&user), Some(42));
         assert_eq!(eng.staking_user_balance(&user), 123_456);
@@ -145,15 +153,15 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         assert_eq!(bf.status_code, 200);
         assert_eq!(bf.body, "50");
 
-        // /evm eth_getBlockByNumber: historical block 0x1, tip latest, and the out-of-range error
+        // /evm eth_getBlockByNumber: an L1 block is not an EVM block
         let blk1 = http_post(
             addr,
             "/evm",
             r#"{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["0x1",false]}"#,
         )
         .expect("blk 1");
-        assert!(blk1.body.contains(r#""number":"0x1""#));
-        assert!(blk1.body.contains(&blk1_digest_hex));
+        assert!(blk1.body.contains(r#""message":"invalid block height: 1""#), "{}", blk1.body);
+        assert!(!blk1.body.contains(&format_hex_32(&blk1_digest)));
 
         let future = http_post(
             addr,
@@ -186,7 +194,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
             ),
         )
         .expect("nonce");
-        assert_eq!(nonce_resp.body, r#"{"jsonrpc":"2.0","id":3,"result":"0x2a"}"#);
+        assert_eq!(nonce_resp.body, r#"{"jsonrpc":"2.0","id":3,"result":"0x9"}"#);
 
         let stor_resp = http_post(
             addr,
@@ -213,7 +221,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         .expect("code");
         assert_eq!(code_resp.body, r#"{"jsonrpc":"2.0","id":5,"result":"0x6080604052"}"#);
 
-        // Negative control: only the current state is held, not the one at block 1
+        // #115 ignores the block argument (RE-012-i11361-simulation-context)
         let old = http_post(
             addr,
             "/evm",
@@ -223,7 +231,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
             ),
         )
         .expect("old state");
-        assert!(old.body.contains("-32000"), "{}", old.body);
+        assert_eq!(old.body, r#"{"jsonrpc":"2.0","id":7,"result":"0x6080604052"}"#);
 
         // Negative control: invalid address returns JSON-RPC -32602
         let bad_addr = http_post(
@@ -311,7 +319,7 @@ fn compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection() {
         r#"{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}"#,
     )
     .expect("POST /evm");
-    assert_eq!(evm.body, r#"{"jsonrpc":"2.0","id":1,"result":"0x1"}"#);
+    assert_eq!(evm.body, r#"{"jsonrpc":"2.0","id":1,"result":"0x0"}"#);
 
     // 3. Trigger clean loopback shutdown -> verifies exit 0 + checkpoint persisted
     let bye = http_post(addr, "/shutdown", "").expect("POST /shutdown");

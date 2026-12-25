@@ -1,0 +1,216 @@
+{
+  "data_windows": [
+    {
+      "address": 18211012,
+      "boundary_basis": "Complete rustc FDE between adjacent indexed FDEs",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-snapshot-unwind/records.json",
+      "id": "node115-info-snapshot-unwind-115e0c4",
+      "label": "Info API fileSnapshot FDE for snapshot inner poll (0x29799d0)",
+      "relocations": null,
+      "section": ".eh_frame",
+      "size": 44,
+      "source": {
+        "body_sha256": "b19e769e7b0e2640b74cf36479c62868d2cfad35743e1dfd13585aab0c48038e",
+        "encoding": "binary",
+        "length": 44,
+        "offset": 0,
+        "path": "research/work-items/RE-012-node115-i3921-snapshot-unwind/unwind.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit frame placement",
+      "target": "node115",
+      "target_body_sha256": "b19e769e7b0e2640b74cf36479c62868d2cfad35743e1dfd13585aab0c48038e"
+    },
+    {
+      "address": 2386352,
+      "boundary_basis": "Complete rustc exception table section bounded by adjacent LSDAs",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-snapshot-unwind/records.json",
+      "id": "node115-info-snapshot-unwind-2469b0",
+      "label": "Info API fileSnapshot exception table for snapshot inner poll (0x29799d0)",
+      "relocations": null,
+      "section": ".gcc_except_table",
+      "size": 16,
+      "source": {
+        "body_sha256": "cd4fd7cd96149c948c57b33546bb9678e264f96fdd6a87ef4de519aba9492811",
+        "encoding": "binary",
+        "length": 16,
+        "offset": 44,
+        "path": "research/work-items/RE-012-node115-i3921-snapshot-unwind/unwind.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit frame placement",
+      "target": "node115",
+      "target_body_sha256": "cd4fd7cd96149c948c57b33546bb9678e264f96fdd6a87ef4de519aba9492811"
+    },
+    {
+      "address": 18213216,
+      "boundary_basis": "Complete rustc FDE between adjacent indexed FDEs",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-snapshot-unwind/records.json",
+      "id": "node115-info-snapshot-unwind-115e960",
+      "label": "Info API fileSnapshot FDE for snapshot constructor (0x297ca50)",
+      "relocations": null,
+      "section": ".eh_frame",
+      "size": 44,
+      "source": {
+        "body_sha256": "217f7df17f29916fc9dec669cac3793d02ce289cba963eddc4077ffeb3591509",
+        "encoding": "binary",
+        "length": 44,
+        "offset": 60,
+        "path": "research/work-items/RE-012-node115-i3921-snapshot-unwind/unwind.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit frame placement",
+      "target": "node115",
+      "target_body_sha256": "217f7df17f29916fc9dec669cac3793d02ce289cba963eddc4077ffeb3591509"
+    },
+    {
+      "address": 2387108,
+      "boundary_basis": "Complete rustc exception table section bounded by adjacent LSDAs",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-snapshot-unwind/records.json",
+      "id": "node115-info-snapshot-unwind-246ca4",
+      "label": "Info API fileSnapshot exception table for snapshot constructor (0x297ca50)",
+      "relocations": null,
+      "section": ".gcc_except_table",
+      "size": 28,
+      "source": {
+        "body_sha256": "09c079390b16d186d0b65dabfb3e17e6663706fa3780a6fe5c8c072ff0c1d663",
+        "encoding": "binary",
+        "length": 28,
+        "offset": 104,
+        "path": "research/work-items/RE-012-node115-i3921-snapshot-unwind/unwind.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit frame placement",
+      "target": "node115",
+      "target_body_sha256": "09c079390b16d186d0b65dabfb3e17e6663706fa3780a6fe5c8c072ff0c1d663"
+    },
+    {
+      "address": 18214168,
+      "boundary_basis": "Complete rustc FDE between adjacent indexed FDEs",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-snapshot-unwind/records.json",
+      "id": "node115-info-snapshot-unwind-115ed18",
+      "label": "Info API fileSnapshot FDE for snapshot outer poll (0x297dfe0)",
+      "relocations": null,
+      "section": ".eh_frame",
+      "size": 76,
+      "source": {
+        "body_sha256": "57c67cd8dd98afb96d069038a9b78c845e5200993e0995c463d6c05229a52bce",
+        "encoding": "binary",
+        "length": 76,
+        "offset": 132,
+        "path": "research/work-items/RE-012-node115-i3921-snapshot-unwind/unwind.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit frame placement",
+      "target": "node115",
+      "target_body_sha256": "57c67cd8dd98afb96d069038a9b78c845e5200993e0995c463d6c05229a52bce"
+    },
+    {
+      "address": 2387668,
+      "boundary_basis": "Complete rustc exception table section bounded by adjacent LSDAs",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-snapshot-unwind/records.json",
+      "id": "node115-info-snapshot-unwind-246ed4",
+      "label": "Info API fileSnapshot exception table for snapshot outer poll (0x297dfe0)",
+      "relocations": null,
+      "section": ".gcc_except_table",
+      "size": 48,
+      "source": {
+        "body_sha256": "563e88f68209f37341fbb6d015aea91cb4321ff6b376d13615dad8290d749c54",
+        "encoding": "binary",
+        "length": 48,
+        "offset": 208,
+        "path": "research/work-items/RE-012-node115-i3921-snapshot-unwind/unwind.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit frame placement",
+      "target": "node115",
+      "target_body_sha256": "563e88f68209f37341fbb6d015aea91cb4321ff6b376d13615dad8290d749c54"
+    },
+    {
+      "address": 14118608,
+      "boundary_basis": "Complete rustc FDE between adjacent indexed FDEs",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-snapshot-unwind/records.json",
+      "id": "node115-info-snapshot-unwind-d76ed0",
+      "label": "Info API fileSnapshot FDE for snapshot argument drop (0x29ec020)",
+      "relocations": null,
+      "section": ".eh_frame",
+      "size": 32,
+      "source": {
+        "body_sha256": "7f7649ede2c5c5a68b294027aa6d40a5c3dfbfc71004ded88849b306766e439c",
+        "encoding": "binary",
+        "length": 32,
+        "offset": 256,
+        "path": "research/work-items/RE-012-node115-i3921-snapshot-unwind/unwind.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit frame placement",
+      "target": "node115",
+      "target_body_sha256": "7f7649ede2c5c5a68b294027aa6d40a5c3dfbfc71004ded88849b306766e439c"
+    },
+    {
+      "address": 14119092,
+      "boundary_basis": "Complete rustc FDE between adjacent indexed FDEs",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-snapshot-unwind/records.json",
+      "id": "node115-info-snapshot-unwind-d770b4",
+      "label": "Info API fileSnapshot FDE for snapshot inner drop (0x29ee240)",
+      "relocations": null,
+      "section": ".eh_frame",
+      "size": 32,
+      "source": {
+        "body_sha256": "2550f39f19ba70c9e622274f7b274773e24af36db5aef68e55ed74c97a411b36",
+        "encoding": "binary",
+        "length": 32,
+        "offset": 288,
+        "path": "research/work-items/RE-012-node115-i3921-snapshot-unwind/unwind.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit frame placement",
+      "target": "node115",
+      "target_body_sha256": "2550f39f19ba70c9e622274f7b274773e24af36db5aef68e55ed74c97a411b36"
+    },
+    {
+      "address": 18246744,
+      "boundary_basis": "Complete rustc FDE between adjacent indexed FDEs",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-snapshot-unwind/records.json",
+      "id": "node115-info-snapshot-unwind-1166c58",
+      "label": "Info API fileSnapshot FDE for snapshot outer drop (0x29efee0)",
+      "relocations": null,
+      "section": ".eh_frame",
+      "size": 76,
+      "source": {
+        "body_sha256": "d993304aeda61ff20810ae5b74e660f736ac6c8e69657d054a8fb7d0568819d5",
+        "encoding": "binary",
+        "length": 76,
+        "offset": 320,
+        "path": "research/work-items/RE-012-node115-i3921-snapshot-unwind/unwind.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit frame placement",
+      "target": "node115",
+      "target_body_sha256": "d993304aeda61ff20810ae5b74e660f736ac6c8e69657d054a8fb7d0568819d5"
+    },
+    {
+      "address": 2413412,
+      "boundary_basis": "Complete rustc exception table section bounded by adjacent LSDAs",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-snapshot-unwind/records.json",
+      "id": "node115-info-snapshot-unwind-24d364",
+      "label": "Info API fileSnapshot exception table for snapshot outer drop (0x29efee0)",
+      "relocations": null,
+      "section": ".gcc_except_table",
+      "size": 16,
+      "source": {
+        "body_sha256": "782008774b9032e473379e07a9db14f8046de757704fd34735843c525a48646a",
+        "encoding": "binary",
+        "length": 16,
+        "offset": 396,
+        "path": "research/work-items/RE-012-node115-i3921-snapshot-unwind/unwind.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit frame placement",
+      "target": "node115",
+      "target_body_sha256": "782008774b9032e473379e07a9db14f8046de757704fd34735843c525a48646a"
+    }
+  ],
+  "schema_version": 1,
+  "windows": []
+}

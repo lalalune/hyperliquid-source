@@ -1,0 +1,15 @@
+$ bash research/work-items/RE-002-i11389-p18-ordercore-rmp/build.sh work/oc-all-10 all 10 && python3 research/work-items/RE-002-i11389-p18-ordercore-rmp/census.py --scan work/oc-all-10 all 10
+{"harness": "RE-002-i11389-p18-ordercore-rmp/all", "units": "10", "functions": 5601, "distinct": 3195}
+0x449add0 bytes 1062 literal 958 score 8983 _ZN26trading_state_encoders_one4book1_109_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders_one..book..OrderCore$LT$M$GT$$GT$9serialize17h0c483e01cfcf7d06E
+0x5195dd0 bytes 1062 literal 958 score 10985 _ZN26trading_state_encoders_one4book1_109_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders_one..book..OrderCore$LT$M$GT$$GT$9serialize17h0c483e01cfcf7d06E
+$ # control: NO_SPOT=1 bash research/work-items/RE-002-i11389-p18-ordercore-rmp/build.sh work/oc-ns-10 all 10 && python3 research/work-items/RE-002-i11389-p18-ordercore-rmp/census.py --scan work/oc-ns-10 all 10
+{"harness": "RE-002-i11389-p18-ordercore-rmp/all", "units": "10", "functions": 5611, "distinct": 3224}
+$ python3 research/work-items/RE-002-i11389-p18-ordercore-rmp/census.py --select work/oc-all-10.pkl
+verified {"bytes": 2124, "bytes orderbook": 2124, "distinct bodies": 1, "raw_equal_bytes": 1939, "references equal": 32, "references same function": 20, "replaced": 0, "windows": 2, "windows orderbook": 2}
+0x449add0 1062 962 orderbook OrderCore record, MessagePack (0x449add0)
+0x5195dd0 1062 977 orderbook OrderCore record, MessagePack (0x5195dd0)
+$ python3 research/work-items/RE-002-i11389-p18-ordercore-rmp/census.py --register
+verified {"bytes": 2124, "bytes orderbook": 2124, "distinct bodies": 1, "raw_equal_bytes": 1939, "references equal": 32, "references same function": 20, "replaced": 0, "windows": 2, "windows orderbook": 2}
+0x449add0 1062 962 orderbook OrderCore record, MessagePack (0x449add0)
+0x5195dd0 1062 977 orderbook OrderCore record, MessagePack (0x5195dd0)
+registered 2 new windows, replaced 0

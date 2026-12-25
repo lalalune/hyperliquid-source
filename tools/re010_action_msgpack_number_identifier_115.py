@@ -70,6 +70,15 @@ class Fault(Exception):
     pass
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data, check=True):
         if check and hashlib.sha256(data).hexdigest() != SHA256:
@@ -90,16 +99,19 @@ class Image:
             self.fde.setdefault(f['start'], []).append(f)
 
     def off(self, va, n=1):
+        _require_fields(self, 'secs')
         for s in self.secs:
             if s['address'] <= va and va + n <= s['address'] + s['size']:
                 return s['offset'] + va - s['address']
         raise Fault(f'unmapped static read {va:#x}+{n}')
 
     def read(self, va, n):
+        _require_fields(self, 'secs', 'data')
         o = self.off(va, n)
         return self.data[o:o + n]
 
     def extent(self, start):
+        _require_fields(self, 'fde')
         rows = self.fde.get(start, [])
         if len(rows) != 1:
             raise Fault(f'{start:#x} is not the start of exactly one FDE')

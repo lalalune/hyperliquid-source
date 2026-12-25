@@ -146,7 +146,7 @@ for pass in a b; do
     python3 -B "$l/replay.py" "$d/lock-$pass"
     RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR="$d/negative-$pass" cargo +1.95.0 build \
         --locked --offline --release --manifest-path "$l/Cargo.toml" \
-        --config profile.release.package.net-utils.codegen-units=9
+        --config profile.release.package.net-utils.codegen-units=10
     python3 -B "$p/build.py" "$d/$pass.json" "$d/exact-$pass"
     for control in layout read; do
         python3 -B "$p/build.py" "$d/$pass.json" "$d/$control-$pass" --control "$control"
@@ -223,3 +223,12 @@ merges them. This note does not change it.
 Those two commits change the per-IP key and the cadence gate without
 #115 evidence. This packet does not test either change. They are
 recorded here only as the cause of the compile failure.
+
+## Negative build at 10 units (2026-12-23, #3911)
+
+[RE-012-i3911-rate-charge-replay](../RE-012-i3911-rate-charge-replay/README.md) removes
+`canonical_rate_limit_ip` from `rate_limiter.rs`, which moves the net-utils partition. With 9
+units the counter now has 664 bytes and `proof.py` stops at its `12-unit counter` check. 10 units
+give the 671-byte variant with the reset call at offset 523, so the command above passes 10.
+`proof.py` and `order.py` then complete with the retained records.
+[main-replay.log](main-replay.log) is the December 19 run and still shows 9.

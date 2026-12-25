@@ -17,6 +17,7 @@ Addresses are ELF virtual addresses; ends are exclusive.
 import argparse
 import hashlib
 import json
+import math
 import struct
 from pathlib import Path
 
@@ -262,6 +263,8 @@ def fixed(data, va, expect):
 
 
 def relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocations require exact bytes data')
     rows = []
     for sec in sections(data):
         if sec['type'] != 4:
@@ -273,6 +276,11 @@ def relocations(data):
 
 
 def frame(fdes, va):
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame lookup requires exact list fdes and int va')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame lookup requires exact dict FDE entries')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -351,6 +359,8 @@ def range_tests():
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     if frame(fdes, OBSERVER) != (OBSERVER, OBSERVER_END):
         raise ValueError('observer FDE changed')
     if frame(fdes, CTOR) != (CTOR, CTOR_END):
@@ -496,6 +506,53 @@ def _refuse_surrogate_text(value, active=()):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    # These are the floating-point constants decoded by bind for #115.
+    # Reject floats at every other location, including nested records.
+    measured = {
+        ('constructor', 'initial', '+0x220', 'value'): 30.0,
+        ('flag_25c', 'set_to_1_after_constructor', 0, 'field_8', 'value'): 0.5,
+        ('flag_25c', 'set_to_1_after_constructor', 1, 'field_8', 'value'): 0.5,
+        ('flag_25c', 'set_to_1_after_constructor', 2, 'field_8', 'value'): 0.5,
+        ('flag_25c', 'set_to_1_after_constructor', 4, 'field_8', 'value'): 0.5,
+        ('observer_window', 'mean', 'epsilon', 'value'): -1e-15,
+    }
+
+    def check(value, active=(), path=()):
+        if type(value) is float and measured.get(path) == value:
+            return
+        # No exactness check ran, so fabricated
+        # nested values (floats, tuples, bytes, non-text keys,
+        # subclass values) were emitted as if they were evidence,
+        # and a cyclic exact dict/list reached json.dumps instead
+        # of refusing here. Require exact acyclic evidence values
+        # throughout; a shared acyclic sub-record still renders in
+        # each place it appears.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is float and math.isfinite(value):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires an exact dict result')
+            for index, item in enumerate(value):
+                check(item, active + (id(value),), path + (index,))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires an exact dict result')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires an exact dict result')
+                check(item, active + (id(value),), path + (key,))
+            return
+        raise ValueError('render requires an exact dict result')
+
+    check(result)
     _refuse_surrogate_text(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 

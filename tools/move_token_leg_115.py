@@ -250,6 +250,16 @@ def _exact_evidence(value, _seen=None):
     for key, leaf in value.items():
         if type(key) is not str:
             raise ValueError('render requires exact str evidence keys')
+        # A lone surrogate is an exact str but not UTF-8 text:
+        # json.dumps would emit it as an invalid JSON escape
+        # instead of refusing like other malformed spellings.
+        try:
+            key.encode('utf-8')
+            if type(leaf) is str:
+                leaf.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError(
+                'render requires UTF-8 text evidence') from None
         if type(leaf) is dict:
             _exact_evidence(leaf, _seen)
         elif not (type(leaf) is str or type(leaf) is int

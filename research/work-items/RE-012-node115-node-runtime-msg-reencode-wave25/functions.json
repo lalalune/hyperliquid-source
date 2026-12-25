@@ -1,0 +1,16 @@
+[
+ {
+  "role": "re-encodes a two-Arc message with its optional second Arc cleared and returns the bytes as Option<Arc<Vec<u8>>> (None for the one-Arc variant)",
+  "rust_type": "nb::strip(&Msg) -> Option<Arc<Vec<u8>>> with Msg = {Plain(Arc<_>), Full(Arc<_>, Option<Arc<_>>)} (payload types are stand-ins; encode is a stand-in for the transport writer 0x5861530)",
+  "codegen_units": 16,
+  "symbol": "nb5strip",
+  "bytes": 222,
+  "addresses": [
+   {
+    "start": "0x4fba210",
+    "component": "node-runtime",
+    "owner_evidence": "reached only through GOT slot 0x64ebba0, called at 0x5a631a0 in fn 0x5a63100, which uses the node/src/connections.rs literal at 0x445db6 (line 0xa4) and encodes the same message with the same inlined Arc frame just before the call; callees 0x5861530 (transport tcp write encode wrapper) and 0x4f34aa0 (message drop glue: Arc drop_slow 0x5a8d7c0 / 0x5a8b3e0 / 0x5a8e7c0)"
+   }
+  ]
+ }
+]

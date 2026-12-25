@@ -15,17 +15,27 @@ use serde_json::Value;
 /// Standard EIP-1474 / Ethereum JSON-RPC error code for EVM execution revert.
 const JSONRPC_EXECUTION_REVERTED: i32 = 3;
 
+/// Code of a transaction that #115 rejects or that halts (`0x5bdd2f0`,
+/// `RE-012-i11361-simulation-errors`).
+const JSONRPC_TRANSACTION_REJECTED: i32 = -32003;
+
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum RpcError {
     MissingParams,
     InvalidParams,
+    /// Parameters that a decoder refuses, with its text, which #115 sends as `data`.
+    RefusedParams(String),
+    /// State overrides that #115 reads and then refuses to apply, with its text.
+    InvalidOverride(String),
     /// An `eth_getLogs` admission error with the code and message of #115.
     Log(evm_rpc::RpcError),
     Forward(ForwardError),
     /// EVM `REVERT` during `eth_call` or `eth_estimateGas`.
     ExecutionReverted { message: String, data: Vec<u8> },
-    /// Non-revert EVM execution failure (out of gas, halt, insufficient funds, etc.).
+    /// Failure of a simulation with the general server code (gas limit too low or not affordable).
     Execution(String),
+    /// Halt, or a transaction the caller cannot pay for.
+    Rejected(String),
     /// The request needs EVM state that this engine does not hold. The message
     /// is local to the reconstruction, not a recovered #115 reply.
     Unavailable(&'static str),
@@ -36,7 +46,11 @@ impl RpcError {
     pub(super) fn response(&self, id: &str) -> String {
         let (code, data) = match self {
             Self::MissingParams => (JSONRPC_INVALID_PARAMS, r#","data":"No more params""#.to_string()),
-            Self::InvalidParams => (JSONRPC_INVALID_PARAMS, String::new()),
+            Self::InvalidParams | Self::InvalidOverride(_) => (JSONRPC_INVALID_PARAMS, String::new()),
+            Self::RefusedParams(text) => {
+                let text = serde_json::to_string(text).expect("string serializes to JSON");
+                (JSONRPC_INVALID_PARAMS, format!(r#","data":{text}"#))
+            }
             Self::Log(error) => (
                 error.code,
                 error
@@ -55,6 +69,7 @@ impl RpcError {
                 (JSONRPC_EXECUTION_REVERTED, encoded)
             }
             Self::RateLimited => (RATE_LIMITED_CODE, String::new()),
+            Self::Rejected(_) => (JSONRPC_TRANSACTION_REJECTED, String::new()),
             Self::Execution(_) | Self::Unavailable(_) => (JSONRPC_SERVER_ERROR, String::new()),
         };
         let message = serde_json::to_string(&self.to_string()).expect("string serializes to JSON");
@@ -67,12 +82,13 @@ impl RpcError {
 impl fmt::Display for RpcError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::MissingParams | Self::InvalidParams => f.write_str("Invalid params"),
+            Self::MissingParams | Self::InvalidParams | Self::RefusedParams(_) => f.write_str("Invalid params"),
             Self::Log(error) => f.write_str(&error.message),
             Self::Forward(error) => f.write_str(error.message()),
-            Self::ExecutionReverted { message, .. } | Self::Execution(message) => {
-                f.write_str(message)
-            }
+            Self::InvalidOverride(message)
+            | Self::ExecutionReverted { message, .. }
+            | Self::Execution(message)
+            | Self::Rejected(message) => f.write_str(message),
             Self::Unavailable(method) => {
                 write!(f, "{method} requires EVM state that is not loaded")
             }
@@ -137,19 +153,6 @@ fn first_param(raw: Option<&[u8]>, name: &'static str) -> Result<Value, RpcError
     }
 }
 
-/// A positional string. Missing and null values count as absent.
-pub(super) fn nth_string(raw: Option<&[u8]>, index: usize) -> Result<Option<String>, RpcError> {
-    let Some(raw) = raw else {
-        return Ok(None);
-    };
-    let items: Vec<Value> = serde_json::from_slice(raw).map_err(|_| RpcError::InvalidParams)?;
-    match items.into_iter().nth(index) {
-        None | Some(Value::Null) => Ok(None),
-        Some(Value::String(text)) => Ok(Some(text)),
-        Some(_) => Err(RpcError::InvalidParams),
-    }
-}
-
 /// The height named by a block tag, or `None` for the latest block.
 pub(super) fn block_number(text: &str) -> Result<Option<u64>, RpcError> {
     parse_number_text(text)
@@ -194,9 +197,32 @@ pub(super) fn log_admission_with_hash_lookup(
     head: u64,
     block_by_hash: impl Fn(&[u8; 32]) -> Option<u64>,
 ) -> Result<(evm_rpc::JsonVal, LogAdmission), RpcError> {
-    let filter = first_param(raw, "filter")?;
-    let text = serde_json::to_string(&filter).map_err(|_| RpcError::InvalidParams)?;
-    let filter = evm_rpc::parse_json(&text).map_err(|_| RpcError::InvalidParams)?;
+    // Validate the positional/named shape as before, but take the filter
+    // from a duplicate-preserving parse of the raw params: round-tripping
+    // through `serde_json::Value` collapses repeated filter members
+    // last-wins, so `{"fromBlock":"0x0","fromBlock":"0x5"}` was admitted
+    // here while the evm-rpc handler rejects it (#18988, the #115 filter
+    // visitor's duplicate-field error). `admit_log_filter` below applies
+    // that check once the duplicates survive.
+    let _ = first_param(raw, "filter")?;
+    let text = std::str::from_utf8(raw.unwrap_or_default())
+        .map_err(|_| RpcError::InvalidParams)?;
+    let params = evm_rpc::parse_json(text).map_err(|_| RpcError::InvalidParams)?;
+    let filter = match params {
+        evm_rpc::JsonVal::Array(items) => {
+            items.into_iter().next().ok_or(RpcError::MissingParams)?
+        }
+        evm_rpc::JsonVal::Object(fields) => {
+            let mut found = None;
+            for (name, value) in fields {
+                if name == "filter" && found.replace(value).is_some() {
+                    return Err(RpcError::InvalidParams);
+                }
+            }
+            found.ok_or(RpcError::InvalidParams)?
+        }
+        _ => return Err(RpcError::InvalidParams),
+    };
     let query = evm_rpc::admit_log_filter(&filter, head, block_by_hash).map_err(RpcError::Log)?;
     Ok((filter, query))
 }
@@ -314,6 +340,28 @@ mod tests {
         assert_eq!(
             admit(&format!(r#"{{"blockHash":"{hash}"}}"#), 9),
             err(-32001, &format!("block not found: hash {hash}"))
+        );
+        // A repeated filter member is the #115 visitor's duplicate-field
+        // error, as in the evm-rpc handler; it must not collapse last-wins
+        // on the way through this wrapper (range and topics alike).
+        for filter in [
+            r#"{"fromBlock":"0x0","fromBlock":"0x5","toBlock":"0x5"}"#,
+            r#"{"topics":[null],"topics":[[null]]}"#,
+            r#"{"address":null,"address":null}"#,
+        ] {
+            assert_eq!(
+                admit(filter, 50),
+                err(JSONRPC_INVALID_PARAMS, "Invalid params"),
+                "{filter}"
+            );
+        }
+        // The named form keeps the same check inside its filter.
+        assert_eq!(
+            log_admission(
+                Some(br#"{"filter":{"fromBlock":"0x0","fromBlock":"0x5"}}"#),
+                50
+            ),
+            err(JSONRPC_INVALID_PARAMS, "Invalid params")
         );
     }
 }

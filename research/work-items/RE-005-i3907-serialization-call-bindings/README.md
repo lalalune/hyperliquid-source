@@ -150,3 +150,9 @@ owner or acceptance gate is claimed. Full image linking, data and vtable
 coverage, end-to-end behavior and the serialization identity review
 remain open. A next check is whether the second-option set reader and
 the prefix can match in the same build.
+
+The prior-candidate bodies that the registry test compares against are
+kept in this packet as prior.bin (2,014 bytes: the four prior bodies in
+registry order). They were copied from the RE-001 exact-copy placement
+files at commit 026370c612^, whose hourly rerun rewrites those files at
+new offsets. Each slice keeps its original body digest.

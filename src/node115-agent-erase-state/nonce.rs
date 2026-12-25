@@ -18,7 +18,29 @@ pub struct Rejection {
     pub bound: Option<u64>,
 }
 
+mod window;
+
 impl Counters {
+    /// Apply the fixed #115 policy at 0x4228310 to a decoded tracker.
+    /// RCX at the outer entry identifies the row, RDX selects its capacity.
+    pub fn admit_115(
+        &mut self,
+        tracker: &mut Tracker,
+        ring_key: Address,
+        window_address: Address,
+        nonce: u64,
+        now: Words,
+    ) -> Result<(), Rejection> {
+        self.admit(
+            tracker,
+            ring_key,
+            window_address,
+            nonce,
+            now,
+            &window::EXPANDED,
+        )
+    }
+
     /// Use a decoded (strictly ascending) tracker. Pass the #115 expanded
     /// window addresses from l1_shared::nonce_set. The window address in RDX
     /// can differ from the ring key in RCX.
@@ -95,4 +117,49 @@ pub fn prune_nonces(tracker: &mut Tracker, exchange_clock: Words) {
         row.values.drain(..stale);
         !row.values.is_empty()
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use node115_nonce_key_decode::sequence::pending::{main_map::read_agent_tracker, removal_time};
+
+    #[test]
+    fn capacity_follows_window_address_even_when_row_key_has_opposite_policy() {
+        let now = removal_time(b"1970-01-01T0:0:0").unwrap();
+        for member in window::EXPANDED {
+            for bit in 0..160 {
+                let mut changed = member;
+                changed[bit / 8] ^= 1 << (bit % 8);
+                let (mut tracker, _) =
+                    read_agent_tracker(b"[[],[],[]]", 0, 9, &mut alloc::vec![], |_, _, _| None)
+                        .unwrap();
+                let mut counts = Counters::default();
+                counts
+                    .admit_115(&mut tracker, changed, member, 1, now)
+                    .unwrap();
+                tracker.agents.linked.state.nonces[0].values = (2..=401).collect();
+                counts
+                    .admit_115(&mut tracker, changed, member, 402, now)
+                    .unwrap();
+                let row = &tracker.agents.linked.state.nonces[0];
+                assert_eq!(row.key, changed);
+                assert!(row.values.iter().copied().eq(3..=402));
+
+                // Same row under ordinary policy. Check the floor before eviction.
+                let error = counts
+                    .admit_115(&mut tracker, changed, changed, 302, now)
+                    .unwrap_err();
+                assert_eq!((error.tag, error.bound), (0xcb, Some(303)));
+                assert_eq!(tracker.agents.linked.state.nonces[0].values.len(), 400);
+                counts
+                    .admit_115(&mut tracker, changed, changed, 403, now)
+                    .unwrap();
+                let rows = &tracker.agents.linked.state.nonces;
+                assert_eq!(rows.len(), 1);
+                assert!(rows[0].values.iter().copied().eq(304..=403));
+                assert_eq!((counts.attempts, counts.accepted), (4, 3));
+            }
+        }
+    }
 }

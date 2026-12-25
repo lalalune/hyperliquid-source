@@ -229,6 +229,29 @@ def test_unknown_key_is_rejected():
         parse_section("ImmutableCFOptions", "write_buffer_size=1\n")
 
 
+def test_dotted_key_resolves_through_its_struct_entry():
+    # 0x60ba18b..0x60ba27e: a miss retries the part before ".".
+    assert lookup("MutableCFOptions", "compression_opts.level") is \
+        ENTRIES[("MutableCFOptions", "compression_opts")]
+    assert lookup("ImmutableCFOptions", "table_factory.x") is \
+        ENTRIES[("ImmutableCFOptions", "table_factory")]
+    # Only types 19, 21 and 22 match; "." at index 0 misses.
+    assert lookup("MutableCFOptions", "write_buffer_size.x") is None
+    assert lookup("MutableCFOptions", ".compression_opts") is None
+    values, ignored = parse_section(
+        "MutableCFOptions",
+        "compression_opts.level=6\n"
+        "compaction_options_fifo.ttl=5\n"
+        "write_buffer_size=1\n")
+    assert values == {"compression_opts": {"level": 6},
+                      "write_buffer_size": 1}
+    assert ignored == ["ttl"]
+    with pytest.raises(KeyError):
+        parse_section("MutableCFOptions", "compression_opts.nope=1\n")
+    with pytest.raises(KeyError):
+        parse_section("MutableCFOptions", "[compression_opts.level]\n")
+
+
 def test_round_trip_mutable_section():
     text = (
         "compression=kSnappyCompression\n"
@@ -394,3 +417,45 @@ class DoubleExactTests(_ut.TestCase):
         self.assertEqual(TOOL_MOD._coerce(entry, "-2e3"), -2000.0)
         self.assertEqual(TOOL_MOD._coerce(entry, ".25"), 0.25)
 
+
+
+class PinnedConstants2145Tests(_ut.TestCase):
+    def test_tampered_pinned_tables_refused_2145(self):
+        # ENTRIES={} spelled window_bits an unknown option;
+        # MAPS={} dropped the five map globals;
+        # NAMED_ENUMS={} spelled a named enum unparseable;
+        # VERIFICATION_IGNORED=0 spelled normal entries
+        # accepted-and-ignored.
+        saved = (TOOL_MOD.ENTRIES, TOOL_MOD.MAPS,
+                 TOOL_MOD.NAMED_ENUMS,
+                 TOOL_MOD.VERIFICATION_IGNORED)
+        fields = ('ENTRIES', 'MAPS', 'NAMED_ENUMS',
+                  'VERIFICATION_IGNORED')
+        try:
+            for field, bad, call in (
+                    ('ENTRIES', {}, lambda: TOOL_MOD.lookup(
+                        'CompressionOptions', 'window_bits')),
+                    ('MAPS', {}, lambda: TOOL_MOD.map_entries(
+                        'CompressionOptions')),
+                    ('NAMED_ENUMS', {}, lambda: TOOL_MOD.lookup(
+                        'CompressionOptions', 'window_bits')),
+                    ('VERIFICATION_IGNORED', 0,
+                     lambda: TOOL_MOD.ignored_entries(
+                         'CompressionOptions'))):
+                setattr(TOOL_MOD, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(TOOL_MOD, field,
+                            saved[fields.index(field)])
+        finally:
+            (TOOL_MOD.ENTRIES, TOOL_MOD.MAPS,
+             TOOL_MOD.NAMED_ENUMS,
+             TOOL_MOD.VERIFICATION_IGNORED) = saved
+        self.assertEqual(
+            TOOL_MOD.lookup('CompressionOptions',
+                            'window_bits')['offset'], 0)
+        self.assertEqual(
+            len(TOOL_MOD.map_entries('CompressionOptions')), 9)

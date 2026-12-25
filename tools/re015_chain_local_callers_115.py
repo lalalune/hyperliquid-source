@@ -31,9 +31,45 @@ EXPECTED = MappingProxyType({
 })
 
 
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
+def _validate_state():
+    # Presence alone is not enough: an empty EXPECTED census would let
+    # extract() report a vacuous total_direct_calls=0 as "verified", and
+    # bool/oversized addresses are not qword ELF virtual addresses.
+    digest = globals()['TARGET_SHA256']
+    if (type(digest) is not str or len(digest) != 64
+            or any(c not in '0123456789abcdef' for c in digest)):
+        raise ValueError('TARGET_SHA256 must be a lowercase hex sha256 digest')
+    expected = globals()['EXPECTED']
+    if type(expected) is not MappingProxyType or not expected:
+        raise ValueError('EXPECTED must be a non-empty read-only census')
+    for target, sites in expected.items():
+        if type(target) is not int or not 0 < target <= 0xFFFFFFFFFFFFFFFF:
+            raise ValueError(f'EXPECTED target {target!r} is not a qword address')
+        if type(sites) is not tuple or not sites:
+            raise ValueError(f'EXPECTED[{target:#x}] must be a non-empty tuple of call sites')
+        previous = 0
+        for site in sites:
+            if type(site) is not int or not 0 < site <= 0xFFFFFFFFFFFFFFFF:
+                raise ValueError(f'EXPECTED[{target:#x}] site {site!r} is not a qword address')
+            if site <= previous:
+                raise ValueError(f'EXPECTED[{target:#x}] call sites must be strictly increasing')
+            previous = site
+    for name in ('sections', 'eh_frame_records'):
+        if not callable(globals()[name]):
+            raise ValueError(f'{name} must be callable')
+
+
 def extract(data):
+    _require_fields('TARGET_SHA256', 'EXPECTED', 'sections', 'eh_frame_records')
     if type(data) is not bytes:
         raise ValueError('extract requires exact bytes binary')
+    _validate_state()
     actual_hash = hashlib.sha256(data).hexdigest()
     if actual_hash != TARGET_SHA256:
         raise ValueError(f'target digest mismatch: {actual_hash}')
@@ -86,6 +122,7 @@ def extract(data):
 
 
 def main():
+    _require_fields('TARGET')
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--binary', type=Path, default=TARGET)

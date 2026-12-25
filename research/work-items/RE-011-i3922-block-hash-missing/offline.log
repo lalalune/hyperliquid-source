@@ -1,0 +1,23 @@
+static checks: 90 passed (6 negative controls rejected)
+converter vectors: 5 equal
+mutation limit-arm-compares-tag-2           changes the vectors
+mutation height-arm-code-32005              changes the vectors
+mutation height-template-plus-1             changes the vectors
+sibling static checks: 56 passed (4 negative controls rejected)
+by-hash static checks: 147 passed (6 negative controls rejected)
+
+running 3 tests
+test index_is_decoded_before_the_lookup ... ok
+test unknown_hash_is_null_and_known_block_replies ... ok
+test known_hash_without_block_replies_the_interpreted_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+mutation known-hash-missing-null  replay fails: known_hash_without_block_replies_the_interpreted_error
+mutation unknown-hash-error       replay fails: unknown_hash_is_null_and_known_block_replies
+mutation block-swallows-error     replay fails: known_hash_without_block_replies_the_interpreted_error
+mutation count-swallows-error     replay fails: known_hash_without_block_replies_the_interpreted_error
+mutation system-txs-swallow-error replay fails: known_hash_without_block_replies_the_interpreted_error
+mutation tx-index-swallows-error  replay fails: known_hash_without_block_replies_the_interpreted_error
+mutation lookup-before-index      replay fails: index_is_decoded_before_the_lookup
+unmutated replay: ok

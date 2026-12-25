@@ -1,0 +1,93 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "99f38aa835027a9d93365222fac4d4379bcbc9dde6d5d5533cf7bd68b0d1595f",
+ "records": [
+  {
+   "id": "node115-re010-holding-collect-235b080",
+   "label": "assets dex holdings Vec<(usize, u64)>::from_iter of dexes.iter().filter_map(holding closure 0x2a91740) (0x235b080)",
+   "component": "assets",
+   "dependency": "rust-alloc",
+   "start": 37073024,
+   "end": 37073520,
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h8011e817776321a9E",
+   "source_offset": 0,
+   "source_body_sha256": "99f38aa835027a9d93365222fac4d4379bcbc9dde6d5d5533cf7bd68b0d1595f",
+   "raw_equal_bytes": 470,
+   "relocations": [
+    {
+     "offset": 90,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17h187a54a82c2b4b6fE",
+     "destination": 44635968,
+     "section": ".text",
+     "callee_bytes": 423,
+     "callee_equal": false
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": 105772160,
+     "section": ".got",
+     "got_value": 104159280
+    },
+    {
+     "offset": 268,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17h187a54a82c2b4b6fE",
+     "destination": 44635968,
+     "section": ".text",
+     "callee_bytes": 423,
+     "callee_equal": false
+    },
+    {
+     "offset": 334,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hc6d1c831946bdf2eE",
+     "destination": 36823120,
+     "section": ".text",
+     "callee_bytes": 142,
+     "callee_equal": true
+    },
+    {
+     "offset": 452,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": 105772184,
+     "section": ".got",
+     "got_value": 21095012
+    },
+    {
+     "offset": 484,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_value": 104193584
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    }
+   ]
+  }
+ ]
+}

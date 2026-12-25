@@ -1,0 +1,36 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 census.py --verify
+0x50e9eb0   854 B raw-equal   806 relocations  13 assets: scale two perp records by asset size decimals (asset / 10000 must equal the dex) and release their owned buffers
+functions 1, bytes 854, raw-equal 806, differences outside relocation fields 0
+$ python3 census.py --operands
+0x50e9eb0
+  +0x89 .rodata..Lanon.43951fffd9dee41b8cc1d007c2efbd6e.2 | 0x7c8b68 .rodata b'\x00\x00\x00\x00\x00\x00\xf0?\x00\x00\x00\x00\x00\x00$@\x00\x00\x00\x00\x00\x00Y@'
+  +0xc2 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x106 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x1b7 .rodata..Lanon.43951fffd9dee41b8cc1d007c2efbd6e.2 | 0x7c8b68 .rodata b'\x00\x00\x00\x00\x00\x00\xf0?\x00\x00\x00\x00\x00\x00$@\x00\x00\x00\x00\x00\x00Y@'
+  +0x22c _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x285 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x30a .data.rel.ro..Lanon.43951fffd9dee41b8cc1d007c2efbd6e.1 | 0x64768a8 .data.rel.ro -> 0x437df7
+  +0x310 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed | 0x64df830 .got -> 0x1680c10
+  +0x323 .data.rel.ro..Lanon.43951fffd9dee41b8cc1d007c2efbd6e.1 | 0x64768a8 .data.rel.ro -> 0x437df7
+  +0x329 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed | 0x64df830 .got -> 0x1680c10
+  +0x33b .text._ZN4core3ptr42drop_in_place$LT$hl_i3908_p02i_l1..Rec$GT$17he8abf9e788131d32E | 0x50ee900 function of 95 B
+  +0x34a .text._ZN4core3ptr42drop_in_place$LT$hl_i3908_p02i_l1..Rec$GT$17he8abf9e788131d32E | 0x50ee900 function of 95 B
+  +0x352 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+$ python3 census.py --rebuild  (cargo warnings about vendored tikv-jemallocator target_arch cfg values omitted)
+clean rebuild gives all 1 bodies
+$ python3 -c (Location record at 0x64768a8: RELATIVE addend, then length, line, column)
+0x64768a8 -> 0x437df7 l1/src/perp_meta.rs 163 38
+
+== 2026-12-23 panic location (assets-lead review): Meta lookup moved to l1/src/perp_meta.rs, unwrap at 163:38
+$ python3 research/work-items/RE-004-i3908-p02i-perp-scale/census.py --verify --rebuild
+functions 1, bytes 854, raw-equal 806, differences outside relocation fields 0
+clean rebuild gives all 1 bodies
+$ python3 research/work-items/RE-004-i3908-p02i-perp-scale/census.py --operands | grep data.rel.ro | head -3
+  +0x30a .data.rel.ro..Lanon.43951fffd9dee41b8cc1d007c2efbd6e.1 | 0x64768a8 .data.rel.ro -> 0x437df7
+  +0x323 .data.rel.ro..Lanon.43951fffd9dee41b8cc1d007c2efbd6e.1 | 0x64768a8 .data.rel.ro -> 0x437df7
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-i3908-p02i-perp-scale
+RE-004-i3908-p02i-perp-scale first-party locations 1 without harness code 0

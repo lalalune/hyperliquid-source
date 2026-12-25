@@ -11,3 +11,6 @@ clone ok target 153 probe 143 difflines 50 size 568
 
 scratch notes (outputs not retained, not evidence): Gone::hit(&self) -> 118 diff lines (target reaches the context through one more pointer); hit(self: &&Self) -> 50; then_some -> 0
 a minimal probe with only collect_links inlines BTreeMap::insert (one caller) and does not match (240 diff lines); the packet keeps the agents and nonce passes so insert stays out of line as in the target
+
+$ python3 -B research/work-items/RE-010-node115-agent-link-collect/verify.py   (2026-12-22: require() shim passes bool(ok), byte_progress.require takes an exact bool since bad2042874)
+[1, 631, 615, 615]

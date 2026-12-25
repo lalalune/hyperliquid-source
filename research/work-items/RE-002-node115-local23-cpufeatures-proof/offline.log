@@ -1,0 +1,20 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+unmasked prior linked sections 8 equal bytes 11690
+0x5c63e45->0x5c5f520 e8d6b6ffff inputs=('esi', 0) query=(1, 0) rax=out
+0x5c63e59->0x5c5f500 e8a2b6ffff inputs=('esi', 'edx') query=(7, 0) rax=out
+0x5c63f0f->0x5c66b70 e85c2c0000 inputs=(1, 0) query=(1, 0) rax=leaf.eax
+0x5c63f1c->0x5c66b50 e82f2c0000 inputs=(7, 0) query=(7, 0) rax=leaf.eax
+out +0/+4/+8/+12 = eax/ebx/ecx/edx; rsp bases 512=0,16 256=328,344
+corrupt rel32
+0x5c63f0f->0x5c5f520 e80cb6ffff inputs=('esi', 0) query=('blocks.low32', 0) rax=out
+REJECT variable leaf at fixed-leaf caller
+xcr0 0x5c63240 0x5c63e6d
+xcr0 0x5c63ec0 0x5c63f37 0x5c63f4b 0x5c63f67 0x5c63f78
+store 0x5c63e8d 40882d64a58900 -> 0x64fe3f8 bpl
+store 0x5c63f8c 40882d66a48900 -> 0x64fe3f9 bpl
+store 0x5c63fb9 c60539a4890000 -> 0x64fe3f9 0
+sha512 projected cases=64 published_one=1 published_zero=63
+sha256 projected cases=1024 published_one=1 published_zero=1023
+0.2.17 SHA quartet has no XCR0 requirement
+0.3.1 SHA quartet has no XCR0 requirement
+0.3.2 SHA quartet has no XCR0 requirement

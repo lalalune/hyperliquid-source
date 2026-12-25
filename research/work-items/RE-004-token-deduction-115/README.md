@@ -159,3 +159,12 @@ outside the claim. Opaque fields, full token stride, state ownership
 beyond these accesses, final ELF layout and downstream units remain
 unresolved. No gate change. Next reconstruct the state transitions around the paired calls at
 0x54e20a1 and 0x54e2811.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:119:33` in 0x54e1300 and 0x54e1680; the harness had that code in `gate.rs`.
+It is now `State::token` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+The first-token read (tokens.first().unwrap()) is now token(0), the get(0).unwrap() lookup whose Location #115 loads. replay.sh remaps only PACKET/l1 to l1 (the other path modules keep their names) and remaps the local rust-src to /rustc/COMMIT. bodies.bin is unchanged; records.json changed only in symbol hashes and anon constant indices.
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

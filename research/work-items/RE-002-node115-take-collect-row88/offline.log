@@ -1,0 +1,23 @@
+$ research/work-items/RE-002-node115-take-collect-row88/build.sh $TMPDIR/btc
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 1m 55s
+    Finished `release` profile [optimized] target(s) in 1m 17s
+$ python3 research/work-items/RE-002-node115-take-collect-row88/census.py --write $TMPDIR/btc/a $TMPDIR/btc/b
+2 identical builds
+verified {"fdes": 1, "bytes": 308, "raw_equal_bytes": 288}
+$ python3 research/work-items/RE-002-node115-take-collect-row88/census.py
+verified {"fdes": 1, "bytes": 308, "raw_equal_bytes": 288}
+$ research/work-items/RE-002-node115-take-collect-row88/sweep.sh $TMPDIR/stc 1 2 3 4 5 8 16
+codegen-units 1 from_iter_in_place sizes [305] bodies equal to bodies.bin: 0
+codegen-units 2 from_iter_in_place sizes [637] bodies equal to bodies.bin: 0
+codegen-units 3 from_iter_in_place sizes [308] bodies equal to bodies.bin: 1
+codegen-units 4 from_iter_in_place sizes [251] bodies equal to bodies.bin: 0
+codegen-units 5 from_iter_in_place sizes [255] bodies equal to bodies.bin: 0
+codegen-units 8 from_iter_in_place sizes [320] bodies equal to bodies.bin: 0
+codegen-units 16 from_iter_in_place sizes [320] bodies equal to bodies.bin: 0

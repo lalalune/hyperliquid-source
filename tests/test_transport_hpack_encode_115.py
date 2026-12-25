@@ -197,5 +197,41 @@ class DeletedFieldControls(unittest.TestCase):
                          0x1122334455667788)
 
 
+
+class Surrogate1145Test(unittest.TestCase):
+    def test_refuses_malformed_input_1145(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(hp.EvidenceError, "load_image"):
+            hp.load_image(hp.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(hp.EvidenceError, "load_image"):
+            hp.load_image(hp.BINARY, expected='\ud800')
+        with self.assertRaisesRegex(hp.EvidenceError, "write_tsv"):
+            hp.write_tsv(hp.pathlib.Path('\ud800'), ('a',), [('x',)])
+        with self.assertRaisesRegex(hp.EvidenceError, "write_tsv"):
+            hp.write_tsv('x.tsv', ('\ud800',), [('x',)])
+        with self.assertRaisesRegex(hp.EvidenceError, "write_tsv"):
+            hp.write_tsv('x.tsv', ('a',), [('\ud800',)])
+        with self.assertRaisesRegex(hp.EvidenceError, "build"):
+            hp.build(hp.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(hp.EvidenceError, "build"):
+            hp.build('')
+        with self.assertRaisesRegex(hp.EvidenceError, "main"):
+            hp.main(['\ud800'])
+        with self.assertRaisesRegex(hp.EvidenceError, "main"):
+            hp.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(hp.EvidenceError, "main"):
+            hp.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            hp.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        import tempfile
+        with tempfile.TemporaryDirectory() as _dir:
+            _p = hp.pathlib.Path(_dir) / 'a.tsv'
+            hp.write_tsv(_p, ('a', 'b'), [('x', 1)])
+            self.assertEqual(_p.read_text(), 'a\tb\nx\t1\n')
+        with self.assertRaisesRegex(hp.EvidenceError, "mismatch"):
+            hp.load_image(hp.BINARY, "0" * 64)
 if __name__ == "__main__":
     unittest.main()

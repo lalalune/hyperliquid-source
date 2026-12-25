@@ -1,0 +1,39 @@
+$ bash research/work-items/RE-002-node115-abci-poll-forward-thunks/build.sh work/poll-forward-thunks
+rustc 1.95.0 (59807616e 2026-04-14)
+17b9003a19631d0fc6937cdfead0c8b8ee7c1bfbe0ff8ece17fe8b3d5c255698  work/poll-forward-thunks/th.o
+$ python3 research/work-items/RE-002-node115-abci-poll-forward-thunks/thunks.py build work/poll-forward-thunks/th.o
+0x1607640 jmp 0x15cfb50 (node115-w4-thinlto-vendored-crates-15cfb50); vtable 0x64017f0 poll slot 0x6401808 size 112 align 8
+0x1607650 jmp 0x15d0390 (node115-w2-thinlto-15d0390); vtable 0x6401850 poll slot 0x6401868 size 40 align 8
+0x1607660 jmp 0x15cf860 (node115-w4-thinlto-vendored-crates-15cf860); vtable 0x6401870 poll slot 0x6401888 size 344 align 8
+0x1607700 jmp 0x15d0530 (node115-w4-thinlto-vendored-crates-15d0530); vtable 0x64018d0 poll slot 0x64018e8 size 120 align 8
+0x1715980 jmp 0x16d7c50 (node115-w4-thinlto-vendored-crates-16d7c50); vtable 0x640e068 poll slot 0x640e080 size 344 align 8
+0x1715a20 jmp 0x16d7640 (node115-w4-thinlto-vendored-crates-16d7640); vtable 0x640e0c8 poll slot 0x640e0e0 size 112 align 8
+0x1715a30 jmp 0x16d7740 (node115-w4-thinlto-vendored-crates-16d7740); vtable 0x640e0a8 poll slot 0x640e0c0 size 120 align 8
+0x2cf1200 jmp 0x2b730f0 (node115-rust-vendor-w6-vendored-crates-2b730f0); vtable 0x6452548 poll slot 0x6452560 size 32 align 8
+{"accepted": 8, "rejected: destination is not a registered Future::poll window": 8, "rejected: destination unregistered": 1, "unregistered_5b_fde": 17}
+8 windows, 40 bytes, relocation-qualified, 8 raw-equal bytes
+$ python3 research/work-items/RE-002-node115-abci-poll-forward-thunks/thunks.py register
+$ python3 research/work-items/RE-002-node115-abci-poll-forward-thunks/thunks.py verify
+0x1607640 jmp 0x15cfb50 (node115-w4-thinlto-vendored-crates-15cfb50); vtable 0x64017f0 poll slot 0x6401808 size 112 align 8
+0x1607650 jmp 0x15d0390 (node115-w2-thinlto-15d0390); vtable 0x6401850 poll slot 0x6401868 size 40 align 8
+0x1607660 jmp 0x15cf860 (node115-w4-thinlto-vendored-crates-15cf860); vtable 0x6401870 poll slot 0x6401888 size 344 align 8
+0x1607700 jmp 0x15d0530 (node115-w4-thinlto-vendored-crates-15d0530); vtable 0x64018d0 poll slot 0x64018e8 size 120 align 8
+0x1715980 jmp 0x16d7c50 (node115-w4-thinlto-vendored-crates-16d7c50); vtable 0x640e068 poll slot 0x640e080 size 344 align 8
+0x1715a20 jmp 0x16d7640 (node115-w4-thinlto-vendored-crates-16d7640); vtable 0x640e0c8 poll slot 0x640e0e0 size 112 align 8
+0x1715a30 jmp 0x16d7740 (node115-w4-thinlto-vendored-crates-16d7740); vtable 0x640e0a8 poll slot 0x640e0c0 size 120 align 8
+0x2cf1200 jmp 0x2b730f0 (node115-rust-vendor-w6-vendored-crates-2b730f0); vtable 0x6452548 poll slot 0x6452560 size 32 align 8
+{"accepted": 8, "rejected: destination is not a registered Future::poll window": 8, "rejected: destination unregistered": 1, "unregistered_5b_fde": 17}
+8 windows, 40 bytes, relocation-qualified, 8 raw-equal bytes
+VERIFIED
+$ python3 research/work-items/RE-002-node115-abci-poll-forward-thunks/thunks.py verify   (after verify stopped rerunning the census, #3923)
+0x1607640 jmp 0x15cfb50 (node115-w4-thinlto-vendored-crates-15cfb50); vtable 0x64017f0 poll slot 0x6401808 size 112 align 8
+0x1607650 jmp 0x15d0390 (node115-w2-thinlto-15d0390); vtable 0x6401850 poll slot 0x6401868 size 40 align 8
+0x1607660 jmp 0x15cf860 (node115-w4-thinlto-vendored-crates-15cf860); vtable 0x6401870 poll slot 0x6401888 size 344 align 8
+0x1607700 jmp 0x15d0530 (node115-w4-thinlto-vendored-crates-15d0530); vtable 0x64018d0 poll slot 0x64018e8 size 120 align 8
+0x1715980 jmp 0x16d7c50 (node115-w4-thinlto-vendored-crates-16d7c50); vtable 0x640e068 poll slot 0x640e080 size 344 align 8
+0x1715a20 jmp 0x16d7640 (node115-w4-thinlto-vendored-crates-16d7640); vtable 0x640e0c8 poll slot 0x640e0e0 size 112 align 8
+0x1715a30 jmp 0x16d7740 (node115-w4-thinlto-vendored-crates-16d7740); vtable 0x640e0a8 poll slot 0x640e0c0 size 120 align 8
+0x2cf1200 jmp 0x2b730f0 (node115-rust-vendor-w6-vendored-crates-2b730f0); vtable 0x6452548 poll slot 0x6452560 size 32 align 8
+{"accepted": 8, "rejected: destination is not a registered Future::poll window": 8, "rejected: destination unregistered": 1, "unregistered_5b_fde": 17}
+8 windows, 40 bytes, relocation-qualified, 8 raw-equal bytes
+VERIFIED

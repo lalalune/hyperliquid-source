@@ -1,0 +1,9 @@
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+error[E0432]: unresolved import `node115_staking::snapshot::history::StakingHistories`
+ --> tests/jailed_history.rs:4:46
+  |
+4 |         history::{HistoryRows, StakeHistory, StakingHistories},
+  |                                              ^^^^^^^^^^^^^^^^ no `StakingHistories` in `snapshot::history`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `node115-staking` (test "jailed_history") due to 1 previous error

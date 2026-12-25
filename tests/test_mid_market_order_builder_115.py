@@ -199,5 +199,38 @@ class DeletedFieldControls(unittest.TestCase):
                          0x1122334455667788)
 
 
+
+class Surrogate1045Test(unittest.TestCase):
+    def test_refuses_malformed_input_1045(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(tool.EvidenceError, "load_image"):
+            tool.load_image(tool.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(tool.EvidenceError, "load_image"):
+            tool.load_image(tool.BINARY, expected='\ud800')
+        with self.assertRaisesRegex(tool.EvidenceError, "write_outputs"):
+            tool.write_outputs(tool.pathlib.Path('\ud800'), {})
+        with self.assertRaisesRegex(tool.EvidenceError, "write_outputs"):
+            tool.write_outputs('', {})
+        with self.assertRaisesRegex(tool.EvidenceError, "write_outputs"):
+            tool.write_outputs('out', {'\ud800': 'x'})
+        with self.assertRaisesRegex(tool.EvidenceError, "write_outputs"):
+            tool.write_outputs('out', {'a.txt': '\ud800'})
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        import tempfile
+        with tempfile.TemporaryDirectory() as _dir:
+            tool.write_outputs(_dir, {'a.txt': 'x\n'})
+            self.assertEqual((tool.pathlib.Path(_dir) / 'a.txt').read_text(), 'x\n')
+        with self.assertRaisesRegex(tool.EvidenceError, "mismatch"):
+            tool.load_image(tool.BINARY, "0" * 64)
 if __name__ == "__main__":
     unittest.main()

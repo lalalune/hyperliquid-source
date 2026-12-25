@@ -234,6 +234,43 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(t.HEAP_BASE, 8),
                          0x1122334455667788)
 
+class HashCellBoundsGuard(unittest.TestCase):
+    def test_at_must_be_inside_src(self):
+        flags = t.Flags()
+        src = bytes(range(32))
+        self.assertLess(t.hash_cell(t.SMALL, src, 0, flags), 4096)
+        self.assertLess(t.hash_cell(t.LARGE, src, 24, flags), 4096)
+        for kind, at in ((t.SMALL, -1), (t.SMALL, -4), (t.LARGE, -8),
+                         (t.SMALL, 32), (t.LARGE, 32), (t.SMALL, 100)):
+            with self.assertRaises(ValueError):
+                t.hash_cell(kind, src, at, flags)
 
+
+
+class Surrogate1115Test(unittest.TestCase):
+    def test_refuses_malformed_input_1115(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(t.EvidenceError, "load_image"):
+            t.load_image(t.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(t.EvidenceError, "load_image"):
+            t.load_image(t.BINARY, expected='\ud800')
+        with self.assertRaisesRegex(t.EvidenceError, "load_image_bytes"):
+            t.load_image_bytes('\ud800')
+        with self.assertRaisesRegex(t.EvidenceError, "load_image_bytes"):
+            t.load_image_bytes(bytearray(b'x'))
+        with self.assertRaisesRegex(t.EvidenceError, "main"):
+            t.main(['\ud800'])
+        with self.assertRaisesRegex(t.EvidenceError, "main"):
+            t.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(t.EvidenceError, "main"):
+            t.main('--out')
+        with self.assertRaises(SystemExit):
+            t.main(['--help'])
+        with self.assertRaisesRegex(t.EvidenceError, "mismatch"):
+            t.load_image(t.BINARY, "0" * 64)
+        with self.assertRaisesRegex(t.EvidenceError, "mismatch"):
+            t.load_image_bytes(b'not the node')
 if __name__ == "__main__":
     unittest.main()

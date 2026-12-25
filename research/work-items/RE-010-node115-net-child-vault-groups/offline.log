@@ -1,0 +1,43 @@
+RE-010 #3924 group selector
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+base 242959269cc32935aaf4a562e0024089e069f32f
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+python3 -B "$t/census.py"
+RE-010 #3924 node #115 sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.33
+arm 13 0x60a1f0 0x2bdb9fb call 0x2bdba8c to 0x25e3c50
+default 947 bytes versus 981 unmatched
+-Cllvm-args=--phi-node-folding-threshold=0 raw 950 of 981 outside 949 of 949 unwind equal, rejected 984
+python3 -B "$t/replay.py"
+RE-010 #3924 node #115 sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+keys 0 visited 0 tag 0x1a2 groups [] drops 0
+keys 1 visited 1 tag 0x1a2 groups [0] drops 0
+keys 1 visited 1 tag 0x1a2 groups [1844674407370955] drops 0
+keys 5 visited 5 tag 0x1a2 groups [0, 1, 1844674407370955] drops 0
+keys 3 visited 2 tag 0x174 groups [0] drops 1
+keys 2 visited 2 tag 0x5 groups [0] drops 1
+keys 1 visited 1 tag 0x174 groups [] drops 1
+keys 1 visited 1 tag 0x5 groups [] drops 1
+keys 8 visited 8 tag 0x174 groups [0] drops 1
+keys 11 visited 11 tag 0x1a2 groups [1] drops 0
+keys 12 visited 12 tag 0x1a2 groups [1] drops 0
+keys 11 visited 11 tag 0x1a2 groups [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] drops 0
+keys 23 visited 23 tag 0x1a2 groups [1, 429496] drops 0
+13 ordered sets and one oversized header
+rustc +1.95.0 --edition=2021 --test -Copt-level=0 -Coverflow-checks=yes research/work-items/RE-010-node115-net-child-vault-groups/groups.rs -o work/net-child-tests
+work/net-child-tests
+
+running 1 test
+test groups_and_failures ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+rustc +1.95.0 --edition=2021 --test -Copt-level=3 -Coverflow-checks=yes research/work-items/RE-010-node115-net-child-vault-groups/groups.rs -o work/net-child-tests
+work/net-child-tests
+
+running 1 test
+test groups_and_failures ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

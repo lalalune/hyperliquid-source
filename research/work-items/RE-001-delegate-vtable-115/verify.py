@@ -524,7 +524,7 @@ def check_model_constants():
 def check_model_tests():
     out = run([sys.executable,
                "tests/test_delegate_vtable_115.py"], cwd=ROOT)
-    ok = "all 34 tests passed" in out
+    ok = "all 36 tests passed" in out
     check("model-tests", ok, out.strip().splitlines()[-1]
           if out.strip() else "")
 

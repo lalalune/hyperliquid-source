@@ -1,0 +1,462 @@
+{
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "pt_tls": {
+    "vaddr": "0x63f2ba0",
+    "filesz": 2848,
+    "memsz": 4480,
+    "align": 16,
+    "tcb_offset_base": 4480
+  },
+  "tdata_section": {
+    "address": "0x63f2ba0",
+    "file_offset": 104795040,
+    "size": 2848,
+    "symbol_bytes": 2834,
+    "alignment_padding_bytes": 14,
+    "nonzero_qwords_total": 34,
+    "nonzero_qwords_attributed": 34
+  },
+  "compiled_bin_sha256": "de2cc193a6d6d4608044d6b42a30ed4a44cfff61d32b418effa0a3505b7f4780",
+  "records": [
+    {
+      "id": "node115-tdata-lock-id-63f2ba0",
+      "name": "base::lock_id thread-local RefCell<Vec<[u64; 7]>>",
+      "symbol": "base::lock_id::__RUST_STD_INTERNAL_VAL (layout-equivalent RefCell<Vec<[u64; 7]>>)",
+      "section": ".tdata",
+      "tdata_offset": 0,
+      "tpoff": -4480,
+      "address": 104803232,
+      "address_hex": "0x63f2ba0",
+      "size": 40,
+      "align": 8,
+      "source_offset": 0,
+      "sha256": "79e89d33565659a842d9869ca27bc21dd199ea2b26be8adeb4b0c79bb5de9477",
+      "witness_fn": "0x29b09f0",
+      "witness_disp_va": "0x29b126a",
+      "witness_disp_value": -4480,
+      "component": "foundation",
+      "dependency": null
+    },
+    {
+      "id": "node115-tdata-std-mpmc-dummy-63f2bc8",
+      "name": "std::sync::mpmc::waker::current_thread_id::DUMMY",
+      "symbol": "_RNvNCNKNvNvNtNtNtCsjrHSEGnQ3l9_3std4sync4mpmc5waker17current_thread_id5DUMMY0s_023___RUST_STD_INTERNAL_VAL",
+      "section": ".tdata",
+      "tdata_offset": 40,
+      "tpoff": -4440,
+      "address": 104803272,
+      "address_hex": "0x63f2bc8",
+      "size": 1,
+      "align": 1,
+      "source_offset": 40,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "witness_fn": "0x160e510",
+      "witness_disp_va": "0x160e591",
+      "witness_disp_value": -4440,
+      "component": "foundation",
+      "dependency": "rust-std"
+    },
+    {
+      "id": "node115-tdata-std-dtors-63f2bd0",
+      "name": "std::sys::thread_local::destructors::list::DTORS",
+      "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors4list5DTORS",
+      "section": ".tdata",
+      "tdata_offset": 48,
+      "tpoff": -4432,
+      "address": 104803280,
+      "address_hex": "0x63f2bd0",
+      "size": 32,
+      "align": 8,
+      "source_offset": 41,
+      "sha256": "59e7addb5e068640de3f8fb015017e7aa7495430d2533f87d4ece9f7ee548fa3",
+      "witness_fn": "0x5ca0d20",
+      "witness_disp_va": "0x5ca0d63",
+      "witness_disp_value": -4432,
+      "component": "foundation",
+      "dependency": "rust-std"
+    },
+    {
+      "id": "node115-tdata-tokio-context-63f2bf0",
+      "name": "tokio::runtime::context::CONTEXT",
+      "symbol": "_ZN5tokio7runtime7context7CONTEXT29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h54ce0c7e4daa4580E",
+      "section": ".tdata",
+      "tdata_offset": 80,
+      "tpoff": -4400,
+      "address": 104803312,
+      "address_hex": "0x63f2bf0",
+      "size": 80,
+      "align": 8,
+      "source_offset": 73,
+      "sha256": "356e1ec87f9f054aa60ef6d8a19f65327c4a85fb28def313bf8cd05e6b23b1a8",
+      "witness_fn": "0x158f270",
+      "witness_disp_va": "0x158f2e6",
+      "witness_disp_value": -4400,
+      "component": "foundation",
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-tdata-tracing-current-state-63f2c40",
+      "name": "tracing_core::dispatcher::CURRENT_STATE",
+      "symbol": "_ZN12tracing_core10dispatcher13CURRENT_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h2461b2438f7cae7eE",
+      "section": ".tdata",
+      "tdata_offset": 160,
+      "tpoff": -4320,
+      "address": 104803392,
+      "address_hex": "0x63f2c40",
+      "size": 48,
+      "align": 8,
+      "source_offset": 153,
+      "sha256": "1ce7e07225a7986e772563bef5e4141758903769c844eb49a73a7fb401dda143",
+      "witness_fn": "0x5cffa10",
+      "witness_disp_va": "0x5cffa41",
+      "witness_disp_value": -4320,
+      "component": "foundation",
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-tdata-rocksdb-perf-level-63f2c70",
+      "name": "rocksdb::perf_level",
+      "symbol": "_ZN7rocksdb10perf_levelE",
+      "section": ".tdata",
+      "tdata_offset": 208,
+      "tpoff": -4272,
+      "address": 104803440,
+      "address_hex": "0x63f2c70",
+      "size": 1,
+      "align": 1,
+      "source_offset": 201,
+      "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+      "witness_fn": "0x5d42ea0",
+      "witness_disp_va": "0x5d42f3e",
+      "witness_disp_value": -4272,
+      "component": "foundation",
+      "dependency": "native-libraries"
+    },
+    {
+      "id": "node115-tdata-jemalloc-tsd-63f2c78",
+      "name": "jemalloc _rjem_je_tsd_tls",
+      "symbol": "_rjem_je_tsd_tls",
+      "section": ".tdata",
+      "tdata_offset": 216,
+      "tpoff": -4264,
+      "address": 104803448,
+      "address_hex": "0x63f2c78",
+      "size": 2632,
+      "align": 8,
+      "source_offset": 202,
+      "sha256": "ec2736ce5e82ecfa3243a39ed99f7f132a629fc4fbb44dca647d70afca48d8b0",
+      "witness_fn": "0x63ef810",
+      "witness_disp_va": "0x63ef871",
+      "witness_disp_value": -4264,
+      "component": "foundation",
+      "dependency": "native-libraries"
+    }
+  ],
+  "alignment_gaps": [
+    {
+      "tdata_offset": 41,
+      "address": "0x63f2bc9",
+      "size": 7,
+      "reason": "8-byte alignment zero fill before next STT_TLS symbol"
+    },
+    {
+      "tdata_offset": 209,
+      "address": "0x63f2c71",
+      "size": 7,
+      "reason": "8-byte alignment zero fill before next STT_TLS symbol"
+    }
+  ],
+  "nonzero_qwords": [
+    {
+      "tdata_offset": 16,
+      "value_hex": "0x0000000000000008",
+      "owner_id": "node115-tdata-lock-id-63f2ba0"
+    },
+    {
+      "tdata_offset": 64,
+      "value_hex": "0x0000000000000008",
+      "owner_id": "node115-tdata-std-dtors-63f2bd0"
+    },
+    {
+      "tdata_offset": 88,
+      "value_hex": "0x0000000000000002",
+      "owner_id": "node115-tdata-tokio-context-63f2bf0"
+    },
+    {
+      "tdata_offset": 144,
+      "value_hex": "0x0002000000000000",
+      "owner_id": "node115-tdata-tokio-context-63f2bf0"
+    },
+    {
+      "tdata_offset": 168,
+      "value_hex": "0x0000000000000002",
+      "owner_id": "node115-tdata-tracing-current-state-63f2c40"
+    },
+    {
+      "tdata_offset": 192,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-tracing-current-state-63f2c40"
+    },
+    {
+      "tdata_offset": 208,
+      "value_hex": "0x0000000000000002",
+      "owner_id": "node115-tdata-rocksdb-perf-level-63f2c70"
+    },
+    {
+      "tdata_offset": 368,
+      "value_hex": "0x000003e8000003e8",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 376,
+      "value_hex": "0x000000000000ffff",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 648,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 664,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 680,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 696,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 712,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 728,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 744,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 760,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 776,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 792,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 808,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 824,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 840,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 856,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 872,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 888,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 904,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 920,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 936,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 952,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 968,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 984,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 1000,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 1016,
+      "value_hex": "0x0000000000000001",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    },
+    {
+      "tdata_offset": 1032,
+      "value_hex": "0x0000000000000006",
+      "owner_id": "node115-tdata-jemalloc-tsd-63f2c78"
+    }
+  ],
+  "tbss_inventory": {
+    "address": "0x63f36c0",
+    "size": 1632,
+    "entries": [
+      {
+        "tbss_offset": 0,
+        "tpoff": -1632,
+        "owner": "arc_swap::debt::list::LocalNode (arc-swap 1.7.1)",
+        "witness_va": "0x474fc0f"
+      },
+      {
+        "tbss_offset": 32,
+        "tpoff": -1600,
+        "owner": "abci apply-depth LocalKey (first-party)",
+        "witness_va": "0x150bfd0"
+      },
+      {
+        "tbss_offset": 48,
+        "tpoff": -1584,
+        "owner": "std lazy thread_local slots",
+        "witness_va": "0x162aedb"
+      },
+      {
+        "tbss_offset": 240,
+        "tpoff": -1392,
+        "owner": "hyper::common::date::CACHED (hyper 0.14.29)",
+        "witness_va": "0x2e6e6c8"
+      },
+      {
+        "tbss_offset": 312,
+        "tpoff": -1320,
+        "owner": "log4rs thread_id::TID (log4rs 1.3.0)",
+        "witness_va": "0x4738182"
+      },
+      {
+        "tbss_offset": 392,
+        "tpoff": -1240,
+        "owner": "parking_lot_core thread parker",
+        "witness_va": "0x5bb4699"
+      },
+      {
+        "tbss_offset": 440,
+        "tpoff": -1192,
+        "owner": "rand/base thread_rng LocalKey",
+        "witness_va": "0x150137d"
+      },
+      {
+        "tbss_offset": 480,
+        "tpoff": -1152,
+        "owner": "std OUTPUT_CAPTURE (16 B, RE-002-node115-elf-std-tls)",
+        "witness_va": "0x5c9b587"
+      },
+      {
+        "tbss_offset": 496,
+        "tpoff": -1136,
+        "owner": "std SPAWN_HOOKS (16 B, RE-002-node115-elf-std-tls)",
+        "witness_va": "0x5c9ee90"
+      },
+      {
+        "tbss_offset": 512,
+        "tpoff": -1120,
+        "owner": "std LOCAL_PANIC_COUNT (16 B, RE-002-node115-elf-std-tls)",
+        "witness_va": "0x1475e67"
+      },
+      {
+        "tbss_offset": 528,
+        "tpoff": -1104,
+        "owner": "std RandomState KEYS (24 B, RE-002-node115-elf-std-tls)",
+        "witness_va": "0x178dba4"
+      },
+      {
+        "tbss_offset": 552,
+        "tpoff": -1080,
+        "owner": "std mpmc CONTEXT (16 B, RE-002-node115-elf-std-tls)",
+        "witness_va": "0x160eaed"
+      },
+      {
+        "tbss_offset": 568,
+        "tpoff": -1064,
+        "owner": "std thread::current::CURRENT (8 B, RE-002-node115-elf-std-tls)",
+        "witness_va": "0x5baaffe"
+      },
+      {
+        "tbss_offset": 576,
+        "tpoff": -1056,
+        "owner": "std thread::current::id::ID (8 B, RE-002-node115-elf-std-tls)",
+        "witness_va": "0x5c82fd0"
+      },
+      {
+        "tbss_offset": 600,
+        "tpoff": -1032,
+        "owner": "rocksdb::iostats_context / ConcurrentArena TLS (librocksdb-sys 8.1.1)",
+        "witness_va": "0x5f118d7"
+      },
+      {
+        "tbss_offset": 776,
+        "tpoff": -856,
+        "owner": "rocksdb::perf_context __tls_init guard + PerfContext (792 B)",
+        "witness_va": "0x606dd1b"
+      },
+      {
+        "tbss_offset": 1576,
+        "tpoff": -56,
+        "owner": "rocksdb::ThreadStatusUtil thread_updater_local_ / initialized_",
+        "witness_va": "0x607845b"
+      },
+      {
+        "tbss_offset": 1616,
+        "tpoff": -16,
+        "owner": "rocksdb::Random::GetTLSInstance()::tls_instance",
+        "witness_va": "0x61c409c"
+      },
+      {
+        "tbss_offset": 1624,
+        "tpoff": -8,
+        "owner": "rocksdb::ThreadLocalPtr::StaticMeta TLS slot",
+        "witness_va": "0x61d2fb8"
+      }
+    ]
+  }
+}

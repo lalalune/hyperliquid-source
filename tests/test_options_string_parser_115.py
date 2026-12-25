@@ -22,6 +22,23 @@ class OptionsStringParserTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "past the end"):
                 parser.next_token("abc", start)
 
+    def test_multibyte_token_offsets_are_bytes_1915(self):
+        # start/end are byte offsets into the UTF-8 text: the
+        # ';' after a two-byte value sits at byte 2, not
+        # character 1, and resuming at byte 3 reads the tail.
+        self.assertEqual(parser.next_token("\u00e9;def", 0),
+                         (None, "\u00e9", 2))
+        self.assertEqual(parser.next_token("\u00e9;def", 3),
+                         (None, "def", None))
+        self.assertEqual(parser.next_token("{\u00e9};x", 0),
+                         (None, "\u00e9", 4))
+        with self.assertRaisesRegex(ValueError, "boundary"):
+            parser.next_token("\u00e9;def", 1)
+        self.assertEqual(parser.parse("\u00e9=\u00fc;b=2"),
+                         (parser.OK, "", {"\u00e9": "\u00fc", "b": "2"}))
+        self.assertEqual(parser.parse("a=1;b={c=2}"),
+                         (parser.OK, "", {"a": "1", "b": "c=2"}))
+
 
 if __name__ == '__main__':
     unittest.main()

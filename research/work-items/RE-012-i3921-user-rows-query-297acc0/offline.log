@@ -1,0 +1,71 @@
+$ python3 -B research/work-items/RE-012-i3921-user-rows-query-297acc0/verify.py --rebuild --self-test   # 2026-12-24, second claim (0x2cfa630); Compiling lines omitted
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+152 |         seed = mix(seed, func_ptr as usize as u64);
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x297acc0..0x297ae87 455 B, 431 raw-equal, 24 relocation bytes, _ZN5state4rows17h3de19185df90af5eE
+0x2cfa630..0x2cfa7f2 450 B, 415 raw-equal, 36 relocation bytes, _ZN5state11sub_account17h90f17ef7b28ee4dfE
+symbol 0x234e4a0 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h263a75384437c0f4E
+symbol 0x296a390 .text._ZN5state10spot_state17h61dd8f87068fc775E
+symbol 0x297acc0 _ZN5state4rows17h3de19185df90af5eE
+symbol 0x2b91f90 .text._ZN5state5reply17ha8c50839523def35E
+symbol 0x2cfa630 _ZN5state11sub_account17h90f17ef7b28ee4dfE
+symbol 0x2e021a0 .text._ZN4core3ptr33drop_in_place$LT$state..Reply$GT$17hc378775383bbab14E
+symbol 0x4716880 .text._ZN5state3get17ha040b2471949edd3E
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df480 _rjem_malloc
+symbol 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64df508 memcpy
+symbol 0x64e6a68 lookup
+constants compared: 0
+PASS: 2 FDEs, 905 B compared, 846 raw-equal, 60 relocation bytes, 0 other differences
+
+# 2026-12-24 row builder 0x2cfa630, scratch builds (thin-LTO model of verify.py), normalized instruction diff lines:
+first model (repr(C) row, `i.user` read three times)                         14
+`let user = &i.user;` / destructured Item / `let user = i.user;` after clone 14 / 14 / 14
+`let user = i.user;` before the name clone                                  8   (only the user store left: after the spot memcpy instead of after the name)
+IR edit: GEP of i.user moved to the entry block, user memcpy moved after the name stores          0
+repr(C) row with any of the 120 literal orders, `let user` first          >= 8
+repr(Rust) row declared { name, sub_account_user, master, clearinghouse_state, spot }, spot state with
+  a #[repr(u64)] one-variant field (layout assert: spot 0, name 0xa8, clearinghouse 0xc0, user 0x130,
+  master 0x144): 25 of 120 literal orders give 0, among them the declaration order (harness)       0
+same, rlib codegen units 4 / 16 / 1                                         0 / 0 / ratio 0.739
+# collector 0x234e4a0 (not claimed): best scratch model 0.890-0.897 (two differences: terminate pad, count register)
+# sibling collector 0x236be20 (not claimed): scratch model 0.952; IR edit `phi i64 (ptrtoint malloc, 8)` -> `phi ptr` gives 0 lines
+# Earlier scratch variants (two-statement name check, before the store-order fix; recorded in aa05ad46b1)
+$ build variants/valid-fn.rs ; cmpo.py <obj> state4rows 0x297acc0 0x297ae87
+0.562 mine 102 insns, target 108
+$ build variants/valid-fn.rs (diagnostic -Zinline-mir=no); cmpo.py <obj> state4rows 0x297acc0 0x297ae87
+0.654 mine 109 insns, target 108
+$ build variants/user-by-value.rs ; cmpo.py <obj> state4rows 0x297acc0 0x297ae87
+0.981 mine 108 insns, target 108
+$ build variants/extra-u32-field.rs ; cmpo.py <obj> state4rows 0x297acc0 0x297ae87
+0.991 mine 108 insns, target 108
+$ build harness/state.rs ; cmpo.py <obj> state4rows 0x297acc0 0x297ae87
+0.991 mine 108 insns, target 108
+
+# 2026-12-24 store-order experiments: post-LTO IR of state::rows printed with
+# -C llvm-args=-print-before=codegenprepare -C llvm-args=-print-module-scope (old two-statement source), edited, then
+# compiled by variants/llc.py (libLLVM 22.1.2 of rustc 1.95.0, x86-64, PIC, Aggressive). Store order of the query copy:
+unedited                                              rsp+0x80 rsp+0x90 rsp+0x70  (old rebuild)
+LLARGS=-enable-misched=false / misched-topdown/-bottomup  rsp+0x80 rsp+0x90 rsp+0x70  (decided in SelectionDAG)
+length load without alias metadata                    rsp+0x80 rsp+0x90 rsp+0x70
+length load volatile                                  rsp+0x80 rsp+0x90 rsp+0x70
+length load atomic unordered                          rsp+0x90 rsp+0x80 rsp+0x70  (node order)
+length load from the argument pointer                 rsp+0x90 rsp+0x80 rsp+0x70  (but cmp reads [rsi+0x10])
+lifetime.start(112-byte lookup result) before the load rsp+0x90 rsp+0x80 rsp+0x70  whole function = node text
+$ work/x/b.sh <state.rs with `lookup(&s.dexes, q.name()?) }?`>   # normalized diff against node text: SAME, 108 insns

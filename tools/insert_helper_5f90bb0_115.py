@@ -141,6 +141,10 @@ PRIMES = (
     2305843009213693951, 4611686018427387847, 9223372036854775783, 18446744073709551557,
 )
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _u64(value):
     if type(value) is not int:
         raise ValueError("key must be an exact integer")
@@ -199,6 +203,23 @@ def next_prime_above(n):
     raise ValueError("growth target %r past the modelled prime prefix" % (n,))
 
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name,
+    # so plain subscript would read the field from a key that is
+    # not the field name. Only an exact str key spells the field;
+    # anything else is refused like a missing field.
+    if not any(type(key) is str and key == name for key in record):
+        raise ValueError("missing field %r" % name)
+    return record[name]
+
+
+def _check_store_key(record, name):
+    # A pre-existing respelled key would keep the store under that
+    # spelling (the exact-key store lands in the same slot).
+    if any(key == name and type(key) is not str for key in record):
+        raise ValueError("%s key is not an exact str" % name)
+
+
 def need_rehash(state, n_bkt, n_elt, n_ins):
     """_Prime_rehash_policy::_M_need_rehash as executed by libstdc++.
 
@@ -215,11 +236,13 @@ def need_rehash(state, n_bkt, n_elt, n_ins):
             or "next_resize" not in state:
         raise ValueError("state must be an exact dict carrying "
                          "max_load_factor and next_resize")
-    mlf = _exact_factor(state["max_load_factor"])
+    mlf = _exact_factor(_field(state, "max_load_factor"))
     n_bkt = _exact_count(n_bkt, "bucket count")
     n_elt = _exact_count(n_elt, "element count")
     n_ins = _exact_count(n_ins, "insert count")
-    next_resize = _exact_count(state["next_resize"], "next_resize")
+    next_resize = _exact_count(_field(state, "next_resize"),
+                               "next_resize")
+    _check_store_key(state, "next_resize")
     total = (n_elt + n_ins) & MASK64  # size_t addition wraps
     if total <= next_resize:
         return (False, 0)
@@ -294,18 +317,18 @@ def _rehash(state, new_count, saved_state):
     node = state["head"]
     state["head"] = None
     prev_bkt = 0
-    while node is not None:
+    while not _is_null_qword(node):
         nxt = state["nodes"][node]["next"]
         bkt = _u64(state["nodes"][node]["key"]) % new_count
         slot = new_buckets[bkt]
-        if slot is not None:
+        if not _is_null_qword(slot):
             state["nodes"][node]["next"] = _slot_next(state, slot)
             _set_slot_next(state, slot, node)
         else:
             state["nodes"][node]["next"] = state["head"]
             state["head"] = node
             new_buckets[bkt] = BB
-            if state["nodes"][node]["next"] is not None:
+            if not _is_null_qword(state["nodes"][node]["next"]):
                 new_buckets[prev_bkt] = node
             prev_bkt = bkt
         node = nxt
@@ -334,7 +357,8 @@ def _validate_state(state, bucket_count):
     fields = {"nodes", "buckets", "buckets_ptr", "bucket_count",
               "head", "element_count", "max_load_factor",
               "next_resize", "alloc_next"}
-    if type(state) is not dict or set(state) != fields:
+    if type(state) is not dict or set(state) != fields or any(
+            type(key) is not str for key in state):
         raise ValueError("state must be an exact dict with the "
                          "documented table fields")
     nodes = state["nodes"]
@@ -350,31 +374,32 @@ def _validate_state(state, bucket_count):
         raise ValueError("alloc_next names a live node")
     for addr, node in nodes.items():
         if type(addr) is not int or type(node) is not dict \
-                or set(node) != {"next", "key"}:
+                or set(node) != {"next", "key"} or any(
+                    type(key) is not str for key in node):
             raise ValueError("node must be an exact "
                              "{'next', 'key'} dict at an exact "
                              "integer address")
         _u64(node["key"])
         nxt = node["next"]
-        if nxt is not None and (type(nxt) is not int
-                                or nxt not in nodes):
+        if not _is_null_qword(nxt) and (type(nxt) is not int
+                                        or nxt not in nodes):
             raise ValueError("node next link is dangling")
     # The next links form the one list: a cycle anywhere in it
     # never reaches the null the find/rehash walks stop at.
     for addr in nodes:
         seen = set()
         cur = addr
-        while cur is not None:
+        while not _is_null_qword(cur):
             if cur in seen:
                 raise ValueError("node next chain is cyclic")
             seen.add(cur)
             cur = nodes[cur]["next"]
     head = state["head"]
-    if head is not None and (type(head) is not int
-                             or head not in nodes):
+    if not _is_null_qword(head) and (type(head) is not int
+                                     or head not in nodes):
         raise ValueError("head link is dangling")
     for slot in buckets:
-        if slot is not None and (type(slot) is not int or (
+        if not _is_null_qword(slot) and (type(slot) is not int or (
                 slot != BB and slot not in nodes)):
             raise ValueError("bucket slot link is dangling")
     return nodes
@@ -408,20 +433,20 @@ def insert(state, key):
     if state["element_count"] != 0:
         bkt = key % state["bucket_count"]
         slot = state["buckets"][bkt]
-        if slot is not None:
+        if not _is_null_qword(slot):
             node = _slot_next(state, slot)
             while True:
                 if _u64(nodes[node]["key"]) == key:
                     return (node, False)
                 nxt = nodes[node]["next"]
-                if nxt is None:
+                if _is_null_qword(nxt):
                     break
                 if _u64(nodes[nxt]["key"]) % state["bucket_count"] != bkt:
                     break
                 node = nxt
     else:
         node = state["head"]
-        while node is not None:
+        while not _is_null_qword(node):
             if _u64(nodes[node]["key"]) == key:
                 return (node, False)
             node = nodes[node]["next"]
@@ -451,14 +476,14 @@ def insert(state, key):
         _rehash(state, new_count, saved_state)
         bkt = key % state["bucket_count"]
     slot = state["buckets"][bkt]
-    if slot is not None:
+    if not _is_null_qword(slot):
         nodes[new_node]["next"] = _slot_next(state, slot)
         _set_slot_next(state, slot, new_node)
     else:
         old_head = state["head"]
         state["head"] = new_node
-        nodes[new_node]["next"] = old_head
-        if old_head is not None:
+        nodes[new_node]["next"] = None if _is_null_qword(old_head) else old_head
+        if not _is_null_qword(old_head):
             old_bkt = _u64(nodes[old_head]["key"]) % state["bucket_count"]
             state["buckets"][old_bkt] = new_node
         state["buckets"][bkt] = BB

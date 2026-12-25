@@ -307,3 +307,31 @@ distinct FDEs 300 external symbols 3 Location candidates 26
 19/23 equal extents, 5576 bytes, 85 resolved operands in equal extents
 6/8 equal extents, 2216 bytes, 28 resolved operands in equal extents
 PASS: two builds, target FDEs, operand and branch controls, 3 Locations, 7 slots, 2 allocation helpers
+
+$ python3 research/work-items/RE-008-node115-consensus-signing-bindings/verify.py   (2026-12-23: rust-src installed; verify.py now passes --remap-path-prefix)
+0x59681d0 signature 354/354 9 sites exact at fixed VAs
+0x5827e70 ring 385/385 3 sites exact at fixed VAs
+0x5826dc0 inner_ring 385/385 3 sites exact at fixed VAs
+0x5826c70 ring_size 335/335 4 sites exact at fixed VAs
+0x5826b20 inner_ring_size 335/335 4 sites exact at fixed VAs
+0x5821f30 word 422/422 5 sites exact at fixed VAs
+0x5200190 tree_size 743/761 7 sites flow only
+0x542d860 set_size 658/676 7 sites flow only
+0x51ff790 tree 763/781 7 sites flow only
+0x542d2c0 keys 703/721 6 sites flow only
+0x5b5b360 peer 175/175 4 sites exact at fixed VAs
+0x5b561e0 status 311/311 6 sites exact at fixed VAs
+0x5b56070 status_size 363/363 8 sites exact at fixed VAs
+0x5b5c1c0 snapshot_size 259/259 6 sites exact at fixed VAs
+0x4e05ad0 snapshot 317/317 5 sites exact at fixed VAs
+0x59cdf40 inner 250/250 4 sites exact at fixed VAs
+0x4e057e0 pair 343/343 5 sites exact at fixed VAs
+0x4e059d0 pair_size 242/242 5 sites exact at fixed VAs
+0x5822910 compact 640/640 7 sites exact at fixed VAs
+0x5822b90 compact_size 180/180 2 sites exact at fixed VAs
+0x58220e0 word_size 119/119 2 sites exact at fixed VAs
+0x58221e0 address 118/118 1 sites exact at fixed VAs
+0x58223a0 address_size 43/43 2 sites exact at fixed VAs
+19/23 equal extents, 5576 bytes, 85 resolved operands in equal extents
+6/8 equal extents, 2216 bytes, 28 resolved operands in equal extents
+PASS: two builds, target FDEs, operand and branch controls, 3 Locations, 7 slots, 2 allocation helpers

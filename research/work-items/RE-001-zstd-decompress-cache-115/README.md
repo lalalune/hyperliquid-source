@@ -99,3 +99,8 @@ no symbol names (stripped binary); whether a private-fallback DCtx is
 always freed by its holder; the `0x70`-byte kind-7 sibling factory
 `0x61c1c10`; the twin identical body of `0x628c0b0`; the separate
 16-byte shared_ptr-slot table in `0x5f0a9c0`; LSDA call-site tables.
+
+## Model update
+
+- `create_dctx()` (`0x628c0b0`, `create-dctx-628c0b0.objdump.txt`) in `tools/zstd_decompress_cache_115.py` includes the upper qwords `0x75B8: 0` and `0x75F0: 0` zeroed by the 16-byte stores `0x628c15a: movups %xmm0,0x75b0(%rax)` and `0x628c161: movups %xmm0,0x75e8(%rax)`.
+- `make_holder()` (`0x61c1ce0`, `factory-61c1ce0.objdump.txt`) includes `"field_30": 0`, the upper qword zeroed by `0x61c1d45: movups %xmm0,0x28(%rbx)`.

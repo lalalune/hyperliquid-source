@@ -1,0 +1,158 @@
+b64a2e31a2fb083f504508d2bfbb196827d1177d
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+1220a43d81c916a0a9a2da2dc3c246794b7d78c46007cb8c425a493573b39855  research/work-items/RE-012-i11358-state-file-scalars/verify.py
+eed6ddd20a0ea87b132389c418329da9fe9c32de020f7369fe26e966ad658127  research/work-items/RE-012-i11358-state-file-scalars/emulate.py
+7914d92b477b3893a92034ca7d8962e61a87bbd2dca47f54c1f71c887e873dd4  src/node115-abci/Cargo.lock
+2c22f0034ca648b96eb5d1f1c26479dcc5d61ff8786187aaf1953664e08e6fa9  src/node115-abci/src/state/state_scalars.rs
+3046332881b781f2bd0cb322618a2978118f7f15e1ab159e8d9cfbd93937e846  src/node115-abci/src/state/state_guards.rs
+0384fd44776b96a1a500926bed6003fb73f863eb67b3949e98e4bd5db3a6828f  src/node115-abci/src/state/state_vaults.rs
+b4e5be46baad88ceb65acad5098cda7f6851e621b8bdab8ba2a5d72ade36d6e6  src/node115-abci/tests/state_vaults.rs
+c09d3eafd58ff34ac2a685bd555a195e1b36f1dd17334323b11fef75c3c9fd02  src/vaults/Cargo.lock
+f9f0f4c9d9186e7d6fbc17e6ba338d597535733351129ff87bb7b840c4c1737b  src/vaults/tests/relationship_equity_helper_115.rs
+Direct calls, RELATIVE slot, marker and filter
+ 28b9bfa:	49 8b 57 78          	mov    rdx,QWORD PTR [r15+0x78]
+ 28b9bfe:	48 89 e7             	mov    rdi,rsp
+ 28b9c01:	4c 89 f6             	mov    rsi,r14
+ 28b9c04:	e8 47 3d 08 00       	call   293d950
+ 293d9be:	c6 04 01 cb          	mov    BYTE PTR [rcx+rax*1],0xcb
+ 293d9c2:	48 ff c0             	inc    rax
+ 293d9c5:	48 89 46 10          	mov    QWORD PTR [rsi+0x10],rax
+ 293d9c9:	49 29 c0             	sub    r8,rax
+ 293d9cc:	49 83 f8 07          	cmp    r8,0x7
+ 293d9d0:	76 58                	jbe    293da2a
+ 293d9d2:	48 0f ca             	bswap  rdx
+ 293d9d5:	48 89 14 01          	mov    QWORD PTR [rcx+rax*1],rdx
+ 293d9d9:	48 83 c0 08          	add    rax,0x8
+ 293d9dd:	48 89 46 10          	mov    QWORD PTR [rsi+0x10],rax
+ 1aed4a5:	e8 76 a5 c9 00       	call   2787a20
+ 1aef1b5:	e8 46 92 dc ff       	call   18b8400
+ 18b841a:	e8 01 f6 ec 00       	call   2787a20
+ 2787aa9:	ff 15 79 a7 d5 03    	call   QWORD PTR [rip+0x3d5a779]        # 64e2228
+ 2787abd:	66 48 0f 7e c0       	movq   rax,xmm0
+ 2787ac2:	48 8d 48 ff          	lea    rcx,[rax-0x1]
+ 2787ac6:	48 ba ff ff ff ff ff ff 0f 00 	movabs rdx,0xfffffffffffff
+ 2787ad0:	48 39 d1             	cmp    rcx,rdx
+ 2787ad3:	0f 92 c1             	setb   cl
+ 2787ad6:	48 ba ff ff ff ff ff ff ff 7f 	movabs rdx,0x7fffffffffffffff
+ 2787ae0:	48 21 c2             	and    rdx,rax
+ 2787ae3:	40 0f 94 c6          	sete   sil
+ 2787ae7:	40 08 ce             	or     sil,cl
+ 2787aea:	48 b9 00 00 00 00 00 00 f0 ff 	movabs rcx,0xfff0000000000000
+ 2787af4:	48 01 d1             	add    rcx,rdx
+ 2787af7:	48 c1 e9 35          	shr    rcx,0x35
+ 2787afb:	81 f9 ff 03 00 00    	cmp    ecx,0x3ff
+ 2787b01:	0f 92 c1             	setb   cl
+ 2787b04:	48 85 c0             	test   rax,rax
+ 2787b07:	0f 99 c0             	setns  al
+ 2787b0a:	20 c8                	and    al,cl
+ 2787b0c:	40 08 f0             	or     al,sil
+ 2787b0f:	74 38                	je     2787b49
+ 2787b11:	66 0f d6 43 08       	movq   QWORD PTR [rbx+0x8],xmm0
+ 2787b16:	c6 03 09             	mov    BYTE PTR [rbx],0x9
+00000000064e2228  0000000000000008 R_X86_64_RELATIVE                         3423120
+ 452a10 696e7661 6c696420 44757261 74696f6e  invalid Duration
+New tests against source before the implementation (0dd61a4e8ca8)
+error[E0432]: unresolved import `node115_abci::state::state_vaults`
+ --> tests/state_vaults.rs:2:26
+  |
+2 | use node115_abci::state::state_vaults::{append_lockup_duration, decode_lockup_duration};
+  |                          ^^^^^^^^^^^^ could not find `state_vaults` in `state`
+Read back as whole u32 seconds
+running 2 tests
+test writer_preserves_bits_before_reader_validation ... FAILED
+test field_matches_map_and_sequence_readers ... FAILED
+
+failures:
+
+---- writer_preserves_bits_before_reader_validation stdout ----
+
+thread 'writer_preserves_bits_before_reader_validation' (709119) panicked at tests/state_vaults.rs:62:17:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- field_matches_map_and_sequence_readers stdout ----
+
+thread 'field_matches_map_and_sequence_readers' (709118) panicked at tests/state_vaults.rs:28:17:
+assertion `left == right` failed: ca0123456789abcdef	382468ace0000000	5
+  left: "0000000000000000"
+ right: "382468ace0000000"
+
+
+failures:
+    field_matches_map_and_sequence_readers
+    writer_preserves_bits_before_reader_validation
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test state_vaults`
+Restored conversion
+test writer_preserves_bits_before_reader_validation ... ok
+test field_matches_map_and_sequence_readers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+profile dev
+     Running tests/state_guards.rs
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_whole_state_file_yields_its_guards ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_records.rs
+test a_str_that_is_not_utf8_is_refused_as_such_by_the_earlier_records_too ... ok
+test a_whole_state_file_yields_its_records ... ok
+test a_refused_or_partly_read_value_names_its_field ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_scalars.rs
+test codecs_differ_where_the_records_say ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_vaults.rs
+test writer_preserves_bits_before_reader_validation ... ok
+test field_matches_map_and_sequence_readers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/relationship_equity_helper_115.rs
+test lockup_after_native_vault_readback ... ok
+test lockup_converts_seconds_before_the_signed_nanosecond_cap ... ok
+test relationship_equity_helper_matches_interpreted_binary_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+profile release
+     Running tests/state_guards.rs
+test a_whole_state_file_yields_its_guards ... ok
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_records.rs
+test a_str_that_is_not_utf8_is_refused_as_such_by_the_earlier_records_too ... ok
+test a_refused_or_partly_read_value_names_its_field ... ok
+test a_whole_state_file_yields_its_records ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_scalars.rs
+test codecs_differ_where_the_records_say ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_vaults.rs
+test field_matches_map_and_sequence_readers ... ok
+test writer_preserves_bits_before_reader_validation ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/relationship_equity_helper_115.rs
+test lockup_after_native_vault_readback ... ok
+test lockup_converts_seconds_before_the_signed_nanosecond_cap ... ok
+test relationship_equity_helper_matches_interpreted_binary_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `node115-abci` (lib) generated 10 warnings (run `cargo clippy --fix --lib -p node115-abci -- --no-deps` to apply 5 suggestions)

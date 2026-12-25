@@ -1,8 +1,11 @@
 #![forbid(unsafe_code)]
 #![allow(dead_code)]
 
+pub mod asset;
 pub mod cap;
 pub mod count;
+pub mod perp_meta;
+#[path = "qtys/mod.rs"]
 pub mod qty;
 pub mod scan;
 pub mod smallmap;

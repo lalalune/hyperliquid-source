@@ -1,0 +1,105 @@
+offline.log for research/work-items/RE-001-node115-foundation-p07-token-resolver (static only; the captured binary is never executed). Date: 2026-12-23
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 research/work-items/RE-001-node115-foundation-p07-token-resolver/evidence.py
+R_X86_64_RELATIVE slots holding 0x46dbba0: ['0x64e50f8']
+call [rip+disp] sites through those slots: 21 ['0x2399332', '0x245b90e', '0x2c004c3', '0x2c09c78', '0x2c33ab5', '0x2c36483', '0x2c36a55', '0x54ec773', '0x54ecaf3', '0x551851a', '0x55252ca', '0x5577643', '0x5578053', '0x557d0f3', '0x557d533', '0x557dcd5', '0x557de85', '0x58c1952', '0x58c1b12', '0x59d9bfe', '0x59d9cfe']
+direct call rel32 sites to 0x46dbba0: []
+Location 0x6493668 l1/src/exchange/impl_ledger.rs 1812 45
+Location 0x64768d8 l1/src/spot_meta.rs 119 33
+
+$ bash research/work-items/RE-001-node115-foundation-p07-token-resolver/build.sh $TMPDIR/tr
+warning: fields `s` and `x` are never read
+ --> errm/src/tags.rs:6:18
+  |
+6 | pub struct V34 { s: Option<String>, x: Option<X> }
+  |            ---   ^                  ^
+  |            |
+  |            fields in this struct
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/w/foundation-p07/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/w/foundation-p07/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+04ab0da0b22aeb874fac8cbea9de5c94c09d9d04b5b39d34b782deabf8e960ab  objs/fd_probe-cgu.0.o
+fdcc6b261b48e898c773e0456d9964680e0213b8a8e71ed4cb791d7a6820c4a8  objs/fd_probe-cgu.1.o
+56920098ac1b27418288ce23c06ce568c150954dabeb1ea4d96858380f92e59c  objs/fd_probe-cgu.2.o
+b618893d062d4b3233041cac6aa37d0e2c41fbe1f53cda9ee8378b4e87a4f63e  objs/fd_probe-cgu.3.o
+0a88158ea0e5f9933cedf588c3e0420c5b0800149bca49acfb7de1cd22043567  objs/fd_probe-cgu.4.o
+5017111036f478bfe8de184e1746e3706f035940cb4974f019901ba4ca4b11d2  objs/fd_probe-cgu.5.o
+8b336882ee9c1518ae03990eaf250987c47b84f3b7df447c1168b737c61564c8  objs/fd_probe-cgu.6.o
+220cd18c059a2cc83a6904fa914f52f2afddeaa7d97be48e6d63233b25a55d4b  objs/fd_probe-cgu.7.o
+7a22c3b1738f4c7b637d841f4d30de27de38484478b2bbf3cbd9093ba6c86b5a  objs/fd_probe-cgu.8.o
+
+$ python3 research/work-items/RE-001-node115-foundation-p07-token-resolver/pack.py $TMPDIR/tr
+windows 1 bytes 1292 raw-equal 1205 bodies 1 rejected 0
+
+$ python3 -c 'import json;d=json.load(open("research/work-items/RE-001-node115-foundation-p07-token-resolver/windows.json"));r=d["records"][0];print(r["id"],hex(r["start"]),hex(r["end"]),r["comparison"]);[print(x["offset"],x["relmatch"],x["field_target"],x.get("got_target",""),x["fde_start"],x["detail"][:110]) for x in r["relocation_destinations"]]'
+node115-p07tokres-46dbba0 0x46dbba0 0x46dc0ac {'bytes': 1292, 'raw_equal_bytes': 1205, 'relocation_bytes': 88, 'non_relocation_bytes': 1204, 'equal_non_relocation_bytes': 1204, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [31, 32, 33, 34, 57, 58, 59, 60, 100, 101, 102, 103, 185, 186, 187, 188, 211, 212, 213, 214, 264, 265, 266, 267, 295, 296, 297, 298, 346, 347, 348, 349, 435, 436, 437, 595, 596, 597, 598, 852, 853, 854, 855, 891, 892, 893, 894, 923, 924, 925, 926, 943, 944, 945, 946, 973, 974, 975, 976, 998, 999, 1000, 1001, 1072, 1073, 1074, 1075, 1206, 1207, 1208, 1209, 1220, 1221, 1222, 1223, 1268, 1269, 1270, 1271, 1274, 1275, 1276, 1277, 1288, 1289, 1290, 1291], 'non_relocation_difference_offsets': []}
+31 equal 0x7d9e5e  False data b':'
+57 unverified 0x64dfcb8 0x167ff90 False undefined _RNvMsu_NtNtCsgEmfK2I1SDS_4core3str7patternNtB5_11StrSearcher3new
+100 differs 0x1532ee0  True callee <alloc::vec::Vec<T> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<T,I>>::from_i: length 725 
+185 equal 0x64df4a0 0x635de30 False allocator _rjem_sdallocx
+211 unverified 0x64eaeb8 0x5bb84d0 False undefined _ZN4errm2sm13h128_from_str17h451ebed38f6cec33E
+264 unverified 0x64e9670 0x3c49540 False undefined _ZN4errm2sm6Ledger17token_id_to_token17hc284e6ef9dddc6f1E
+295 unverified 0x64e4ec8 0x3c07600 False undefined _ZN4errm2sm3Ext11is_excluded17h1486a76fc224ba0bE
+346 equal 0x64df9f8  False import bcmp
+435 differs 0x46ec470  True callee core::ptr::drop_in_place<errm::Error>: 5 bytes differ
+595 unverified 0x46ea12  False undefined anon.58baeeae7d5fe476157d296c9f08f803.147.llvm.5844774155465566772
+852 unverified 0x46ea12  False undefined anon.58baeeae7d5fe476157d296c9f08f803.147.llvm.5844774155465566772
+891 equal 0x64df480 0x6355830 False allocator _rjem_malloc
+923 equal 0x64df508  False import memcpy
+943 equal 0x64df9f8  False import bcmp
+973 equal 0x64df4a0 0x635de30 False allocator _rjem_sdallocx
+998 equal 0x64df4a0 0x635de30 False allocator _rjem_sdallocx
+1072 differs 0x3c06c10  True callee fd_probe::ext::check_outcome: length 133 vs 36
+1206 equal 0x6493668 0x449f1c False data 24 bytes with 1 pointers
+1220 unverified 0x64e69e0 0x3c068c0 False undefined _ZN4errm2sm3Ext7outcome17h8a86d642232349e3E
+1268 equal 0x64768d8 0x432b6f False data 24 bytes with 1 pointers
+1274 unverified 0x64df830 0x1680c10 False undefined _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+1288 unverified 0x64df498 0x141e264 False undefined _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+
+$ python3 tools/run_tests.py --only tests/test_foundation_p07_token_resolver_115.py
+
+[1/1] test_foundation_p07_token_resolver_115.py
+test_no_overlap (test_foundation_p07_token_resolver_115.P07TokenResolver.test_no_overlap) ... ok
+test_pins (test_foundation_p07_token_resolver_115.P07TokenResolver.test_pins) ... ok
+test_windows_compare_with_destinations_and_controls (test_foundation_p07_token_resolver_115.P07TokenResolver.test_windows_compare_with_destinations_and_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.358s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ python3 research/work-items/RE-001-node115-foundation-p07-token-resolver/variants/run.py   (negative controls; diff = differing non-branch/call instruction lines vs #115 0x46dbba0..0x46dc0ac)
+v0 lines 315 target 315 diff 0 sub    rsp,0x118 | committed shape (no change)
+v1 lines 315 target 315 diff 98 sub    rsp,0x108 | char pattern split(':') instead of the str pattern ":"
+v2 lines 318 target 315 diff 111 sub    rsp,0x108 | H128 passed by reference to token_id_to_token
+v3 lines 310 target 315 diff 185 sub    rsp,0x188 | split result matched in place (Vec temporary) instead of the qualified() helper
+v4 lines 293 target 315 diff 240 sub    rsp,0xb8 | outcome key check not folded into a Result<u64, Error>

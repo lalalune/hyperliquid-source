@@ -1,0 +1,15 @@
+$ bash research/work-items/RE-002-i11389-p18-evm-auth-pretty/build.sh work/ea-8 all 8 && python3 research/work-items/RE-002-i11389-p18-evm-auth-pretty/census.py --scan work/ea-8 all 8
+{"harness": "RE-002-i11389-p18-evm-auth-pretty/all", "units": "8", "functions": 1333, "distinct": 921}
+0x44f2b90 bytes 731 literal 627 score 977 _ZN17evm_wire_encoders4wire1_105_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$evm_wire_encoders..wire..SignedAuthorizationWire$GT$9serialize17h66a1dd1146d66d38E
+$ # control: bash research/work-items/RE-002-i11389-p18-evm-auth-pretty/build.sh work/ea-16 all 16 && python3 research/work-items/RE-002-i11389-p18-evm-auth-pretty/census.py --scan work/ea-16 all 16
+{"harness": "RE-002-i11389-p18-evm-auth-pretty/all", "units": "16", "functions": 1343, "distinct": 923}
+$ python3 research/work-items/RE-002-i11389-p18-evm-auth-pretty/census.py --select work/ea-8.pkl
+verified {"bytes": 731, "bytes evm": 731, "distinct bodies": 1, "raw_equal_bytes": 635, "references equal": 23, "references open": 1, "references same function": 2, "replaced": 0, "windows": 1, "windows evm": 1}
+0x44f2b90 731 635 evm Serialize for SignedAuthorizationWire (EVM wire), pretty JSON (0x44f2b90)
+$ python3 research/work-items/RE-002-i11389-p18-evm-auth-pretty/census.py --register
+verified {"bytes": 731, "bytes evm": 731, "distinct bodies": 1, "raw_equal_bytes": 635, "references equal": 23, "references open": 1, "references same function": 2, "replaced": 0, "windows": 1, "windows evm": 1}
+0x44f2b90 731 635 evm Serialize for SignedAuthorizationWire (EVM wire), pretty JSON (0x44f2b90)
+registered 1 new windows, replaced 0
+$ python3 research/work-items/RE-002-i11389-p18-evm-auth-pretty/census.py
+verified {"bytes": 731, "bytes evm": 731, "distinct bodies": 1, "raw_equal_bytes": 635, "references equal": 23, "references open": 1, "references same function": 2, "replaced": 0, "windows": 1, "windows evm": 1}
+0x44f2b90 731 635 evm Serialize for SignedAuthorizationWire (EVM wire), pretty JSON (0x44f2b90)

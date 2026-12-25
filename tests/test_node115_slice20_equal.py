@@ -291,5 +291,38 @@ class RequireExactTests(unittest.TestCase):
             mod.require(False, 'checked fact')
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = subject.Image.__new__(subject.Image)
+        img.data = bytes(0x1100)
+        img.sections = [{"name": ".text", "type": 1, "flags": 6,
+                         "address": 0, "offset": 0x100, "size": 0x1000}]
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().read(0, 4), (0x100, bytes(4)))
+        self.assertEqual(self._image().region(0, 4)["file_offset"], 0x100)
+        for field, call in (("sections", lambda i: i.read(0, 4)),
+                            ("data", lambda i: i.read(0, 4)),
+                            ("data", lambda i: i.region(0, 4)),
+                            ("sections", lambda i: i.frame({"fde": 0, "cie": 0}))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
+
+class RequireSurrogate2215Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2215(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import node115_slice20_equal as _mod2215
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2215.require(ok, '\ud800')
+        _mod2215.require(True, 'checked fact')
+
 if __name__ == '__main__':
     unittest.main()

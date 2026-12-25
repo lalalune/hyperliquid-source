@@ -1,0 +1,63 @@
+   Compiling node115-staking v0.1.0 (./src/node115-staking)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.87s
+     Running tests/fork_captures.rs (src/node115-staking/target/debug/deps/fork_captures-ce19fa8860587ce4)
+
+running 2 tests
+test same_round_replaces_and_each_capacity_still_applies ... ok
+test fork_bypasses_deadlines_and_restores_before_jail_capture ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/jailed_history.rs (src/node115-staking/target/debug/deps/jailed_history-401cf1b1e414af33)
+
+running 2 tests
+test capture_precedes_release_and_has_its_own_clock ... ok
+test saturated_deadline_replaces_at_max_and_compacts_after_eviction ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/live_membership.rs (src/node115-staking/target/debug/deps/live_membership-9ae47fb5a6b6b49b)
+
+running 5 tests
+test profile_changes_gate_new_stake_without_revoking_eligible_owners ... ok
+test live_total_precedes_profile_and_removal_precedes_next_capture ... ok
+test moving_stake_rechecks_destination_profile_after_source_unlock ... ok
+test registration_publishes_before_delegation_and_uses_live_balance ... ok
+test registration_resolves_history_after_publication_without_epoch_fallback ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/register_validator_emulation_115.rs (src/node115-staking/target/debug/deps/register_validator_emulation_115-3381f3e1d1cc54ab)
+
+running 1 test
+test register_validator_and_retire_signer_match_all_115_emulated_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/restore_membership.rs (src/node115-staking/target/debug/deps/restore_membership-e3c44f5502d509c4)
+
+running 2 tests
+test restore_projects_signers_and_preserves_other_state ... ok
+test owners_are_not_signers_and_retired_keys_do_not_expire_on_restore ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-staking v0.1.0 (./src/node115-staking)
+    Finished `release` profile [optimized] target(s) in 6.09s
+     Running tests/fork_captures.rs (src/node115-staking/target/release/deps/fork_captures-f242eca1b116af75)
+
+running 2 tests
+test fork_bypasses_deadlines_and_restores_before_jail_capture ... ok
+test same_round_replaces_and_each_capacity_still_applies ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/restore_membership.rs (src/node115-staking/target/release/deps/restore_membership-9a5cc751e7470ff7)
+
+running 2 tests
+test owners_are_not_signers_and_retired_keys_do_not_expire_on_restore ... ok
+test restore_projects_signers_and_preserves_other_state ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+passed

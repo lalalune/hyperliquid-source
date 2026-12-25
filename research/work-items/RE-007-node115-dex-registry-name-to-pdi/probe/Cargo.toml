@@ -1,0 +1,17 @@
+[package]
+name = "dexreg_name_to_pdi"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+l1 = { path = "l1" }
+
+[workspace]
+members = ["l1"]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"

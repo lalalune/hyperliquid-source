@@ -1,0 +1,33 @@
+ff2a49c5c984186fac5a5f87e499b7fbb59e6e53
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+AssertionError: "Body reference changed" does not match "SLUG/PACKET table is not exact"
+NameError: name '_data' is not defined
+Verified node #115 lu.rs conversion packet: conversion 0x15d5cb0..0x15d606b (955B), caller_context 0x15d6e00..0x15d6ee1 (225B), guard_context 0x15d6ef0..0x15d6fc4 (212B)
+Dispatch tables: 2 x 4 entries; location records: 4; skeleton family: 4 members, 22 direct calls
+test_conflicting_relocation_and_duplicate_fde_refused (test_node115_lu_f64_scaling.LuF64ScalingTests.test_conflicting_relocation_and_duplicate_fde_refused) ... ok
+test_context_functions (test_node115_lu_f64_scaling.LuF64ScalingTests.test_context_functions) ... ok
+test_conversion_instance_exact (test_node115_lu_f64_scaling.LuF64ScalingTests.test_conversion_instance_exact) ... ok
+test_corrupt_body_table_record_and_calls_rejected (test_node115_lu_f64_scaling.LuF64ScalingTests.test_corrupt_body_table_record_and_calls_rejected) ... ok
+test_other_capture_rejected (test_node115_lu_f64_scaling.LuF64ScalingTests.test_other_capture_rejected) ... ok
+test_skeleton_family_and_calls (test_node115_lu_f64_scaling.LuF64ScalingTests.test_skeleton_family_and_calls) ... ok
+test_file_backing_and_half_open_end (test_node115_lu_f64_scaling_exact.VaToOffsetExactTests.test_file_backing_and_half_open_end) ... ok
+test_va_to_offset_exact_int_va (test_node115_lu_f64_scaling_exact.VaToOffsetExactTests.test_va_to_offset_exact_int_va) ... ok
+test_census_records_positive_controls (test_node115_lu_f64_scaling_identity.IdentityTests.test_census_records_positive_controls) ... ok
+test_census_scan_synthetic_bounds_safe (test_node115_lu_f64_scaling_identity.IdentityTests.test_census_scan_synthetic_bounds_safe) ... ok
+test_eh_frame_synthetic (test_node115_lu_f64_scaling_identity.IdentityTests.test_eh_frame_synthetic) ... ok
+test_elf_sections_exact_bytes (test_node115_lu_f64_scaling_identity.IdentityTests.test_elf_sections_exact_bytes) ... ok
+test_hex_exhibit_identity (test_node115_lu_f64_scaling_identity.IdentityTests.test_hex_exhibit_identity) ... ok
+test_import_reads_nothing (test_node115_lu_f64_scaling_identity.IdentityTests.test_import_reads_nothing) ... ok
+test_main_fails_closed_without_binary (test_node115_lu_f64_scaling_identity.IdentityTests.test_main_fails_closed_without_binary) ... ok
+test_manifest_positive_control (test_node115_lu_f64_scaling_identity.IdentityTests.test_manifest_positive_control) ... ok
+test_manifest_tamper_refusals (test_node115_lu_f64_scaling_identity.IdentityTests.test_manifest_tamper_refusals) ... ok
+test_merged_guards_preserved (test_node115_lu_f64_scaling_identity.IdentityTests.test_merged_guards_preserved) ... ok
+test_non_tiling_objdump_refused (test_node115_lu_f64_scaling_identity.IdentityTests.test_non_tiling_objdump_refused) ... ok
+test_packet_positive_controls (test_node115_lu_f64_scaling_identity.IdentityTests.test_packet_positive_controls) ... ok
+test_records_tamper_refusals (test_node115_lu_f64_scaling_identity.IdentityTests.test_records_tamper_refusals) ... ok
+test_symlinked_packet_refused (test_node115_lu_f64_scaling_identity.IdentityTests.test_symlinked_packet_refused) ... ok
+test_tables_tamper_refused (test_node115_lu_f64_scaling_identity.IdentityTests.test_tables_tamper_refused) ... ok
+test_tampered_packet_refused (test_node115_lu_f64_scaling_identity.IdentityTests.test_tampered_packet_refused) ... ok
+Ran 24 tests in 6.426s
+OK

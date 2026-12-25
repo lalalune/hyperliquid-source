@@ -31,20 +31,24 @@ One complete behaviour, end to end:
   `WblobGB` — derived from the static initializer `0x5efbd80` by
   `derive_names.py`). Values use `fmt_pct` (`0x5eec680`, `"%f"`).
   Main then calls the summary consumer and destroys the outer tree.
-- **Summary consumer `0x5ef5d40`** writes seven further entries as
-  decimal strings: three tag-selected counters
-  (`memtable-limit-delays` = owner+0xb8, `l0-file-count-limit-stops` =
-  owner+0xd0, `pending-compaction-bytes-stops` = owner+0xe0), two
+- **Summary consumer `0x5ef5d40`** writes ten further entries as
+  decimal strings: all six tag-selected counters from the nested
+  `i in 0..2, ebp in 0..1` loop (`0x5ef5d8b..0x5ef6038`:
+  `memtable-limit-delays` = owner+0xb8, `memtable-limit-stops` =
+  owner+0xc0, `l0-file-count-limit-delays` = owner+0xc8,
+  `l0-file-count-limit-stops` = owner+0xd0,
+  `pending-compaction-bytes-delays` = owner+0xd8,
+  `pending-compaction-bytes-stops` = owner+0xe0), two
   ongoing-compaction counters (owner+0xe8, owner+0xf0), and the
   `total-stops` / `total-delays` aggregates.
 
 The Python model is `tools/compaction_consumer_a010_115.py`; its tests
-are `tests/test_compaction_consumer_a010_115.py` (22 checks, including
+are `tests/test_compaction_consumer_a010_115.py` (23 checks, including
 the literal decimal conversion and u64->double fixup against Python's
 own `str()`/`float()` on large random samples, the 21 metric formulas
 against hand-computed values, and the filler/main/summary behaviour
 end to end). `records.json` carries the semantic records and a
-70-entry spot-check map that `verify.py` recomputes from the model.
+73-entry spot-check map that `verify.py` recomputes from the model.
 
 ## Evidence
 
@@ -89,11 +93,19 @@ are the verification that was run; see `verify.py`.
 - Metric 17's else branch is `0.0` (outer_insert.txt `0x5ef19ee`:
   xmm0 is zeroed before the L+0x68 test). An earlier trace draft had
   recorded it as `(double)L+0x00 / 1e6`.
-- The summary consumer's tag-selected offsets are owner+0xb8, +0xd0,
-  +0xe0 (final.txt `0x5ef5db9`: `mov 0xb8(%rax,%rbx,8)`). An earlier
-  trace draft recorded +0xbd0/+0xbe0.
+- The summary consumer's nested loop (`0x5ef5d8b..0x5ef6038`) visits
+  all six `(i, ebp)` pairs (`i in 0..2`, `ebp in 0..1`) at
+  owner+0xb8..0xe0 (final.txt `0x5ef5db9`: `mov 0xb8(%rax,%rbx,8)`).
+  An earlier trace draft recorded +0xbd0/+0xbe0, and the initial model
+  collapsed the inner loop so tags 1, 2 and 4 (+0xc0, +0xc8, +0xd8)
+  were omitted.
 - The Sum node is inserted unconditionally after the per-level loop;
   only its ratio is gated on (owner+0x90 + owner+0x98) != 0.
+- Level 0's per-level ratio (`filler.txt` `0x5ef20c0..0x5ef20d0`,
+  `0x5ef22c4..0x5ef2329`) keeps `%rax = owner+0x90 + owner+0x98`
+  when `test %edx,%edx; je 5ef22ee` skips reloading `L+0x20 + L+0x10`;
+  it divides `(double)(L0+0x30 + L0+0x28)` by that sum when nonzero
+  and returns `0.0` only when the denominator is 0.
 
 ## Unknowns
 

@@ -107,3 +107,10 @@ Catalogue and progress tables regenerated.
 make catalogue-check
 python3 tools/catalogue.py --check
 Catalogue and progress tables match pinned inputs.
+
+$ python3 research/work-items/RE-008-node115-consensus-identity-batch-1/verify.py   (2026-12-23: rust-src installed; verify.py now passes --remap-path-prefix)
+0x51ff790 tree 763 -> 781, 756 raw, 753 unmasked, 7 bindings, exact at fixed VAs
+0x542d2c0 keys 703 -> 721, 699 raw, 697 unmasked, 6 bindings, exact at fixed VAs
+0x5200190 tree_size 743 -> 761, 736 raw, 733 unmasked, 7 bindings, exact at fixed VAs
+0x542d860 set_size 658 -> 676, 649 raw, 648 unmasked, 7 bindings, exact at fixed VAs
+PASS two builds, original extents, #115 FDEs, opcode, destination and addend controls

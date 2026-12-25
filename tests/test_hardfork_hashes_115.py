@@ -134,5 +134,29 @@ class ExactTypeControls(unittest.TestCase):
                                         'a': {'x': [1, 'a', True, None, 1.5]}}))
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
 
+
+class HardforkHashesSurrogateRenderTest(unittest.TestCase):
+    def test_render_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('struct', lambda: packet.call_target(b'\xe8\x00\x00\x00\x00', 0)), ('json', lambda: packet.render({'a': 1})), ('BODY', lambda: packet.bind(b'', [])), ('FIXED', lambda: packet.bind(b'', [])), ('_refuse_surrogate_text', lambda: packet.render({'a': 1}))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

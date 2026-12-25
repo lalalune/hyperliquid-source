@@ -40,6 +40,10 @@ def main():
     check(model.ticker_sum(shards, 0, 1) == 10, "shard_bits 0 reads shard 0")
     check(model.ticker_sum([{1: 0xFFFFFFFFFFFFFFFF}, {1: 1}], 1, 1) == 0,
           "u64 wrap on shard sum")
+    # 0x6076131 `mov (%rbx),%esi` and 0x6070434 `mov %esi,%esi` read
+    # ticker ids as uint32_t.
+    check(model.ticker_sum(shards, 2, (1 << 32) + 1) == 13,
+          "ticker id masked to u32")
 
     # --- fill_ticker_map (0x6076030) ---
     # use numeric ids via a remapped list: the model takes
@@ -82,6 +86,19 @@ def main():
     check(model.fill_ticker_map(out, dupes, shards, 2) is True,
           "duplicate fill returns True")
     check(out == {"same.name": 13}, "last duplicate wins")
+
+    # 0x607615f calls strlen@plt on the ticker name pointer, so embedded
+    # NUL truncates keys and collides matching prefixes (last wins).
+    out = {}
+    check(model.fill_ticker_map(
+        out,
+        [((1 << 32) + 1, "rocksdb.a\x00first"),
+         (2, "rocksdb.a\x00second"),
+         (1, "\x00hidden")],
+        [{1: 10, 2: 25}], 0) is True,
+        "NUL-truncated names fill")
+    check(out == {"rocksdb.a": 25, "": 10},
+          "strlen NUL truncation and u32 ticker id in fill")
 
     # Null name: logic_error with the binary's message, and
     # the mutex is unlocked on the exception path.
@@ -178,13 +195,30 @@ def main():
     # A huge shard_bits spelling refuses from the list length
     # alone, without materialising 1 << shard_bits first.
     try:
-        model.ticker_sum([{1: 1}], 10 ** 9, 1)
+        # Low six bits all set: %cl selects a shift of 63.
+        model.ticker_sum([{1: 1}], 10 ** 9 | 63, 1)
     except ValueError:
         check(True, "huge shard_bits refusal")
     else:
         check(False, "huge shard_bits refusal")
     check(model.ticker_sum([{1: 3}, {1: 4}], 1, 1) == 7,
           "genuine shard_bits still sums")
+
+    # 0x607046e `mov 0x68(%rdi),%ecx` reads shard_bits as a dword and
+    # 0x6070471 `shl %cl,%rax` masks the 64-bit shift count mod 64.
+    two = [{1: 3}, {1: 4}]
+    check(model.ticker_sum(two, 64, 1) == 3,
+          "shard_bits 64 shifts by 0: one shard")
+    check(model.ticker_sum(two, 65, 1) == 7,
+          "shard_bits 65 shifts by 1: two shards")
+    check(model.ticker_sum(two, 1 << 32, 1) == 3,
+          "shard_bits loaded at dword width")
+    try:
+        model.ticker_sum(two, 63, 1)
+    except ValueError:
+        check(True, "shift 63 exceeds the shard list")
+    else:
+        check(False, "shift 63 exceeds the shard list")
 
 
     # Exact records/containers: two shard keys masking to one
@@ -203,10 +237,12 @@ def main():
         pass
     out = {"keep": 1}
     for make in (
+            lambda: model.ticker_sum([{1: 3, 1 + (1 << 32): 4}], 0, 1),
             lambda: model.ticker_sum([{1: 3, 1 + (1 << 64): 4}], 0, 1),
+            lambda: model.ticker_sum([{-1: 3, 0xFFFFFFFF: 4}], 0, 0xFFFFFFFF),
             lambda: model.ticker_sum([{-1: 3, (1 << 64) - 1: 4}],
                                      0, (1 << 64) - 1),
-            lambda: model.ticker_sum(([{1: 3}]), 0, 1),
+            lambda: model.ticker_sum(([{1: 3}],), 0, 1),
             lambda: model.ticker_sum([LyingDict({1: 3})], 0, 1),
             lambda: model.fill_ticker_map(LyingDict(), [], shards, 2),
             lambda: model.fill_ticker_map(out, ((1, "x"),), shards, 2),
@@ -243,6 +279,34 @@ def main():
             check(True, "pinned vtable table read-only")
         else:
             check(False, "pinned vtable table read-only")
+
+    # 0x6076062 (null map) and 0x6076153 (null name): zero pointer qwords are null
+    for z in (0, 1 << 64):
+        tr = []
+        check(model.fill_ticker_map(z, [(0, "a")], [{0: 1}], 0, trace=tr) is False
+              and tr == [], "null map qword %r returns False without locking" % (z,))
+        out_z = {"old": 1}
+        tr2 = []
+        try:
+            model.fill_ticker_map(out_z, [(0, z)], [{0: 1}], 0, trace=tr2)
+        except model.LogicError as exc:
+            check(str(exc) == model.LOGIC_ERROR_MESSAGE
+                  and out_z == {}
+                  and tr2 == ["lock:+0x38", "unlock:+0x38 (exception path)"],
+                  "null name qword %r clears, locks, raises LogicError, unlocks" % (z,))
+        else:
+            check(False, "null name qword %r must raise LogicError" % (z,))
+    # bool False must not alias a null pointer qword
+    for fn, lbl in (
+        (lambda: model.fill_ticker_map(False, [], [{}], 0), "bool False out refused"),
+        (lambda: model.fill_ticker_map({}, [(0, False)], [{0: 1}], 0), "bool False name refused"),
+    ):
+        try:
+            fn()
+        except ValueError:
+            check(True, lbl)
+        else:
+            check(False, lbl)
 
     print("%d checks passed" % CHECKS[0])
 

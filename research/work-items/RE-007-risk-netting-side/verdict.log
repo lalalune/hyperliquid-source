@@ -1,0 +1,44 @@
+RE-007 #3916 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo +1.95.0 build -j 4 --locked --offline --release --manifest-path research/work-items/RE-001-i3925-vaults-error-drop/Cargo.toml --target-dir work/netting-side-error
+cargo +1.95.0 build -j 4 --locked --offline --release --manifest-path src/node115-risk-leverage-update/Cargo.toml --target-dir work/netting-side-indexmap -p leverage_update_l1
+RUSTFLAGS=-Cembed-bitcode=yes cargo +1.95.0 build -j 4 --release --offline --locked --manifest-path src/node115-overflow-event/Cargo.toml --target-dir work/netting-side-event
+tag 0 (True, False, (0, 0, 1, 1)) (True, False, (0, 0, 1, 1))
+tag 1 (False, True, (0, 0, 0, 1)) (False, True, (0, 0, 0, 1))
+tag 2 ('reject',) ('reject',)
+tag 3 (False, True, (0, 0, 0, 1)) (False, False, (0, 0, 0, 1))
+tag 256 (True, False, (0, 0, 1, 1)) (False, False, (0, 0, 1, 1))
+tag 257 (False, True, (0, 0, 0, 1)) (False, False, (0, 0, 0, 1))
+tag 258 (True, False, (0, 0, 1, 1)) (False, False, (0, 0, 1, 1))
+tag 4294967295 (False, True, (0, 0, 0, 1)) (False, False, (0, 0, 0, 1))
+2304 threshold controls
+object 776 7f4d8b36fc88985d23cb33b321bb2c0f8e23b72245a9b6f9e12f7fc91f68f959 181 instructions
+post 71 instructions 288 bytes
+post bytes 0x127 8b4c243883f9027507b002e9840000004c29fd0f808d00000048036c24780f8017010000488b542440488b742448f6c101740431ffeb10488b3bb0024885ff7853490faffe704d4801fd0f80ff000000488b1b4885db0f88d2000000480fafde0f80c80000004189ce4180f601f6c101740f4889d84801d00f80ed0000004889c34883fd9c0f9dc14883fb9c0f9dc04408f020c84881c4c80100005b415c415d415e415f5dc366c7442438c400488d7c2438e9aa000000
+post bytes 0x255 488d3d00000000ff150000000066c78424e8000000c300488dbc24e8000000eb1266c7842458010000c300488dbc2458010000e800000000e99efeffff48c1f83f48b900000000000000804831c14801d3488d3500000000480f40d931ffff1500000000e9eafeffff
+cross 0x15e
+merge 0x16e
+panic 0x255
+overflow 0x292
+release 0x288
+reject 0x130
+ret 0x1bb
+error slots 56 232 344
+fields [('0x258', '0x648be00', 2), ('0x25e', '0x64df830', 9), ('0x289', '0x46ec470', 4), ('0x2a9', '0x648ba50', 2), ('0x2b5', '0x64e4ea8', 9)]
+target 783 1864973a882a32ad43c72e5eddfbce116bf4dd6f9f15db19cef2519941667481 181 instructions
+post 71 instructions 289 bytes
+post bytes 0x127 8b44243083f8027504b002eb6b4c29fd0f808b00000048036c24700f801b010000488b4c2438488b54244085c0745b31f64801f50f8016010000488b1b4885db0f88e9000000480fafda0f80df00000083f801750f4889da4801ca0f800b0100004889d34883fd9c0f9dc14883fb9c0f9dc2340108d020c84881c4c80100005b415c415d415e415f5dc3488b334885f60f8873ffffff490faff67195e968ffffff66c7442430c400488d7c2430e9b0000000
+post bytes 0x256 488d3d1302df01ff153d3ce40166c78424a0000000c300488dbc24a0000000eb1266c7842450010000c300488dbc2450010000e852080500e99dfeffff48c1fa3f48bf00000000000000804831d74801cb488d3512fede01480f40df31ff4189c6ff155b92e4014489f0e9c6feffff
+cross 0x469bb41
+merge 0x469bae8
+panic 0x469bbe6
+overflow 0x469bc23
+release 0x469bc19
+reject 0x469bac0
+ret 0x469bb2f
+error slots 48 160 336
+fields [('0x259', '0x648be00', 2), ('0x25f', '0x64df830', 9), ('0x28a', '0x46ec470', 4), ('0x2aa', '0x648ba50', 2), ('0x2b9', '0x64e4ea8', 9)]
+position unwrap side.rs 155 49 l1/src/clearinghouse/position.rs 204 57
+drop checks 8c37b71fdfa51d01e29115c4976625caddef10948ae1cb1408e5dfffdeea2337
+operand edits rejected 46
+operand edits rejected 44
+two builds agree, 26 caller fields, unequal extents

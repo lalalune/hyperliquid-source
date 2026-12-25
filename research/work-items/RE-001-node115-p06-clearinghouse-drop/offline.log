@@ -1,0 +1,11 @@
+$ python3 build.py $WORK
+    Finished `release` profile [optimized] target(s) in <time>
+$ python3 census.py --probe $WORK/target/x86_64-unknown-linux-gnu/release/deps
+Clearinghouse compiled sizes [679] target size 679 matched 3 of 3
+$ python3 census.py --verify $WORK/target/x86_64-unknown-linux-gnu/release/deps
+rebuilt 3 windows
+{'windows': 3, 'bytes': 2037, 'raw_equal': 1785} self-test refusals 3
+$ python3 build.py $WORK-neg --control
+    Finished `release` profile [optimized] target(s) in <time>
+$ python3 census.py --probe $WORK-neg/target/x86_64-unknown-linux-gnu/release/deps
+Clearinghouse compiled sizes [429] target size 679 matched 0 of 3

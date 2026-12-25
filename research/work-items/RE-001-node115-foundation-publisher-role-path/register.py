@@ -1,0 +1,40 @@
+"""Write the window of records.json to its registry shard and pin the evidence digests."""
+from pathlib import Path
+import hashlib
+import json
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+SHARD = "research/byte-windows/foundation-publisher-role-path.json"
+
+
+def window(rel):
+    r = json.loads((HERE / "records.json").read_text())["record"]
+    return dict(
+        id=f"node115-foundation-publisher-role-path-{r['start']:x}",
+        label=f"base publisher path of a node role: format!(\"{{}}/{{}}\", role_dir(role), n) ({r['start']:#x})",
+        component="foundation", target="node115", start=r["start"], end=r["end"],
+        target_body_sha256=r["target_body_sha256"],
+        source=dict(path=f"{rel}/bodies.bin", encoding="binary", offset=0, length=r["end"] - r["start"],
+                    body_sha256=r["source_body_sha256"]),
+        source_kind="first-party clean-room rebuild",
+        boundary_basis="Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; strings and callees compared",
+        evidence=f"{rel}/records.json",
+        relocations=dict(path=f"{rel}/records.json", pointer=["record", "relocations"]))
+
+
+def main():
+    rel = HERE.relative_to(ROOT).as_posix()
+    window_ = window(rel)
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[window_]), separators=(",", ":")) + "\n")
+    path = ROOT / "research/byte-windows.json"
+    index = json.loads(path.read_text())
+    index["shards"] = sorted({*index["shards"], SHARD})
+    for name in ("bodies.bin", "records.json"):
+        index["evidence_sha256"][f"{rel}/{name}"] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+    path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    print("registered 1 in", SHARD)
+
+
+if __name__ == "__main__":
+    main()

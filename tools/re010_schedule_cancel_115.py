@@ -324,8 +324,10 @@ def decode_control(site, raw):
 
 
 def decode_rip(site, raw, prefix):
-    if type(site) is not int or type(raw) is not bytes or type(prefix) is not bytes:
-        raise ValueError('decode_rip requires exact int site and exact bytes raw/prefix')
+    # The corruption controls read from a bytearray copy of the target, so
+    # read_va hands over bytearray instructions, as decode_control accepts.
+    if type(site) is not int or type(raw) not in (bytes, bytearray) or type(prefix) is not bytes:
+        raise ValueError('decode_rip requires exact int site, exact bytes/bytearray raw and exact bytes prefix')
     if len(raw) != len(prefix) + 4 or not raw.startswith(prefix):
         raise ValueError('unexpected RIP-relative instruction')
     return site + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]

@@ -1,0 +1,101 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 36617040,
+   "end": 36617195,
+   "start_va": "0x22ebb50",
+   "label": "<TransactionSigned as Deserialize>::deserialize::<U8Deserializer<rmp_serde::decode::Error>> (from TransactionSignedWire; invalid-type error path) (0x22ebb50)",
+   "component": "evm",
+   "context": "only caller 0x18181ca in the (T0, T1) TupleVisitor::visit_seq at 0x18180d0, which reads a msgpack bin as a SeqDeserializer of u8",
+   "call_sites": [
+    "0x18181ca"
+   ],
+   "source_symbol": "_ZN14alt_evm_decode4node1_97_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_evm_decode..node..TransactionSigned$GT$11deserialize17hbcd0fd3d2f443f51E.llvm.15429878628748041069",
+   "source_offset": 0,
+   "source_body_sha256": "cd88591cd9271eb58add9bb996910f1cb3ae91be48617d0c0c9e319da107a16d",
+   "target_body_sha256": "afad4d963a2b69aaa500dedb4fe03351c1264ac8c8dc12f4a9c1284fe3ad02ce",
+   "comparison": {
+    "bytes": 155,
+    "raw_equal_bytes": 136,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 135,
+    "equal_non_relocation_bytes": 135,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x2b data '000000000000000000000000000000000100000000000000', 32 B, 1 pointer fields not compared, at 0x642c698: equal",
+    "+0x41 got _ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17haba9275042940a8bE -> slot 0x64dfed0 RELATIVE 0x5c4f380 (705 B)",
+    "+0x57 code _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h558c7b294d141b78E -> 0x2d49fb0 (16 B)",
+    "+0x63 data '0e696e76616c696420747970653a20c00b2c206578706563', 30 B, 0 pointer fields not compared, at 0x44f07a: equal",
+    "+0x6d code _ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h85e8da138d02bda7E.llvm.14901190016654043980 -> 0x18be120 (154 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 43,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.39b4f07dab3d5c8ab08b874a2f4c11a8.16.llvm.15429878628748041069",
+      "addend": -4,
+      "bytes": "0000000000000000000000000000000001000000000000000000000000000000",
+      "pointers": [
+       24
+      ]
+     }
+    },
+    {
+     "offset": 65,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17haba9275042940a8bE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 87,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h558c7b294d141b78E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 99,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.86a736086bd8653d6768e6909f59fc95.7.llvm.14901190016654043980",
+      "addend": -4,
+      "bytes": "0e696e76616c696420747970653a20c00b2c20657870656374656420c000",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 109,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h85e8da138d02bda7E.llvm.14901190016654043980",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}

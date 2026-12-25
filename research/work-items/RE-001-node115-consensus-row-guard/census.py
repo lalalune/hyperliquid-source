@@ -287,7 +287,7 @@ def build_delta(records, bodies_sha, census_sha):
         check(r["relocation_qualified"], "unqualified")
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label="core::ptr::drop_in_place for "+LABEL[r["start"]]+" (layout stand-in)",
-                            component="consensus", dependency="rust-alloc" if r["start"] == GUARD else "rust-core",
+                            component="consensus", dependency="rust-core",
                             target="node115", start=r["start"], end=r["end"],
                             target_body_sha256=r["target_body_sha256"],
                             source=dict(path=code, offset=r["source_offset"], length=r["bytes"],

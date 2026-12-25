@@ -1,0 +1,67 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ CARGO_TARGET_DIR=<target> RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 48.31s
+$ census.py --generate <target>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 9, 'total_bytes': 1942, 'raw_equal_bytes': 1838, 'unique_bodies': 3, 'callee_rows': {'different length': 8, 'equal outside relocations': 10}}
+$ CARGO_TARGET_DIR=<target> census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 0.03s
+VERIFIED: 9 FDEs, 1,942 B (1,838 raw-equal), every body rebuilt
+$ serialize_field and BookOrder::serialize sizes in <target>/release/hl_i11389_book_order_rmp (bytes, symbol without hash)
+92 Compound::serialize_field
+145 Compound::serialize_field
+167 Compound::serialize_field
+224 Compound::serialize_field
+264 Compound::serialize_field
+310 Compound::serialize_field
+1104 BookOrder::serialize
+1684 BookOrder::serialize
+$ insn_diff.py 0x44f83e0 0x44f84e8 <target>/release/hl_i11389_book_order_rmp @0000000000030c50+0000000000000108 4   (key t)
+_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field: target 264 B, built 264 B
+
+instructions: target 74, built 74, equal in place 74
+$ insn_diff.py 0x44fa140 0x44fa1e7 <target>/release/hl_i11389_book_order_rmp @0000000000030b40+00000000000000a7 4   (key c)
+_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field: target 167 B, built 167 B
+
+instructions: target 50, built 50, equal in place 50
+$ insn_diff.py 0x44f69e0 0x44f6ac0 <target>/release/hl_i11389_book_order_rmp @0000000000030a60+00000000000000e0 4   (key o)
+_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field: target 224 B, built 224 B
+
+instructions: target 63, built 63, equal in place 63
+$ insn_diff.py 0x4499aa0 0x449a0a1 <target>/release/hl_i11389_book_order_rmp BookOrder 0   (parent, not matched: #115 keeps key P out of line at 0x44fc950 and calls Marker::to_u8 for key i)
+instructions: target 376, built 414, equal in place 86
+--- negative controls (copies of the harness in <ctl>, built the same way) ---
+$ control default-units: codegen-units line removed from Cargo.toml
+    Finished `release` profile [optimized] target(s) in 46.50s
+92 Compound::serialize_field
+145 Compound::serialize_field
+167 Compound::serialize_field
+224 Compound::serialize_field
+264 Compound::serialize_field
+310 Compound::serialize_field
+1104 BookOrder::serialize
+1684 BookOrder::serialize
+$ control cgu-2: codegen-units = 2
+    Finished `release` profile [optimized] target(s) in 9.13s
+92 Compound::serialize_field
+92 Compound::serialize_field
+96 Compound::serialize_field
+96 Compound::serialize_field
+181 Compound::serialize_field
+310 Compound::serialize_field
+977 BookOrder::serialize
+1101 BookOrder::serialize
+$ control owned-vec: rmp_serde::Serializer::new(Vec::new()).with_struct_map() instead of to_vec_named (3 sites)
+    Finished `release` profile [optimized] target(s) in 9.35s
+158 Compound::serialize_field
+158 Compound::serialize_field
+218 Compound::serialize_field
+259 Compound::serialize_field
+1621 BookOrder::serialize
+1621 BookOrder::serialize

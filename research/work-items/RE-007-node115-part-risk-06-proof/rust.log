@@ -1,0 +1,69 @@
+aggregate debug
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test extreme_i64_min_size_and_u64_max_aggregate_saturate_without_panic ... ok
+test missing_keys_and_unchanged_leverage_are_noops_even_at_zero ... ok
+test old_zero_preserves_state_while_new_zero_writes_before_fault ... ok
+test opposite_side_candidate_guards_fall_back_to_base ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test directional_selection_and_two_separate_saturations ... ok
+test independent_integer_reference ... ok
+test zero_size_uses_nonpositive_side_and_division_fault_write_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+aggregate --release
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test extreme_i64_min_size_and_u64_max_aggregate_saturate_without_panic ... ok
+test missing_keys_and_unchanged_leverage_are_noops_even_at_zero ... ok
+test old_zero_preserves_state_while_new_zero_writes_before_fault ... ok
+test opposite_side_candidate_guards_fall_back_to_base ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test directional_selection_and_two_separate_saturations ... ok
+test independent_integer_reference ... ok
+test zero_size_uses_nonpositive_side_and_division_fault_write_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+registered update release
+
+running 3 tests
+test tests::saturates_underflow_then_adds_new ... ok
+test tests::unchanged_or_missing_is_noop ... ok
+test tests::updates_margin_and_leverage_on_long_and_short ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

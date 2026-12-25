@@ -11,10 +11,10 @@ class GetChecksumTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
-        cls.checked = m.verify(cls.data)
+        cls.checked = m.verify(bytes(cls.data))
 
     def alter(self, va, size, fn):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         pos = m.file_offset(secs, va, size)
         original = bytes(self.data[pos:pos + size])
         try:
@@ -97,6 +97,19 @@ class GetChecksumTests(unittest.TestCase):
                 fresh = (dest / name).read_bytes()
                 self.assertEqual(fresh, committed, name)
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('WINDOWS', lambda: m.window_hashes(b'\x00' * 100, {})), ('FUNCTION_START', lambda: m.verify(b'x')), ('STRUCTURED_CONTENTS', lambda: m.generate_cases(1, 1)), ('BOUNDARY_LENGTHS', lambda: m.generate_cases(1, 1)), ('hashlib', lambda: m.authenticate(b'x')), ('copy_string', lambda: m.run_cases([b'a']))]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
 
 if __name__ == '__main__':
     unittest.main()

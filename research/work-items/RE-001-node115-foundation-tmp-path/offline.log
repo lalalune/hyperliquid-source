@@ -1,0 +1,111 @@
+Input commit 0673df0e815577c57fdb572571b0f913cae7db60 with staged changes
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+13a152acd97372b191357df23d3eae9f9fce6e1db2965e4cd74b501f2ea841b6  src/node115-base/src/fu.rs
+870cb5035f925d8f27348cd24fe627276077e168afaa7dc244afedcb83cf4a72  tests/test_foundation_tmp_path_115.py
+5a00cde4f46a60df0796448cd468ff1b2a988dd4c770de6465cc64a1ce477c39  research/work-items/RE-009-node115-tmp-path/rebuilt.bin
+Original RE-009 --verify
+tmp_path 0x1502f90..0x1503323: 915 B, raw equal 790, masked 116, equal outside relocations False, relocations bound 26/29
+  UNBOUND +0x42 _ZN4base13static_config13STATIC_CONFIG17hd0133a2fc08e79adE -> 0x64e0918 unbound: no registered window expected for this symbol
+  UNBOUND +0x324 .data.rel.ro..Lanon.ec3ee04b4b7dff8f0a66be5f75a85b11.0 -> 0x63fc070 unbound: no registered window expected for this symbol
+  UNBOUND +0x32b .data.rel.ro..Lanon.ec3ee04b4b7dff8f0a66be5f75a85b11.2 -> 0x63fc008 unbound: no registered window expected for this symbol
+ensure_dirs (control, already registered) 0x15020f0..0x15021c2: 210 B, raw equal 186, masked 24, equal outside relocations True, relocations bound 6/6
+match.json reproduces: True
+tmp_path same length as target: True, bytes differing outside relocations: 10
+RE-001 --build (also reproduced in archive-only mode)
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "cases": 57,
+  "steps_per_body": 7932,
+  "helper_instructions": 215,
+  "writer_instructions": 48,
+  "raw_equal": 790,
+  "fixed_equal": 789,
+  "relocations": 29,
+  "qualified": false,
+  "fixed_differences": [
+    568,
+    571,
+    572,
+    577,
+    582,
+    585,
+    616,
+    619,
+    767,
+    772
+  ],
+  "lsda": 1531176,
+  "regions": [
+    [
+      0,
+      239,
+      null,
+      0
+    ],
+    [
+      239,
+      395,
+      881,
+      0
+    ],
+    [
+      413,
+      441,
+      836,
+      0
+    ],
+    [
+      498,
+      654,
+      841,
+      0
+    ],
+    [
+      681,
+      742,
+      881,
+      0
+    ],
+    [
+      742,
+      871,
+      null,
+      0
+    ],
+    [
+      871,
+      873,
+      875,
+      1
+    ],
+    [
+      873,
+      915,
+      null,
+      0
+    ]
+  ]
+}
+Focused Python tests (ResourceWarning lines and local paths omitted)
+test_both_method_bodies (test_foundation_tmp_path_115.TmpPathTests.test_both_method_bodies) ... ok
+test_comparison_and_cleanup (test_foundation_tmp_path_115.TmpPathTests.test_comparison_and_cleanup) ... ok
+test_force_site_and_cleanup_changes (test_foundation_tmp_path_115.TmpPathTests.test_force_site_and_cleanup_changes) ... ok
+test_operand_changes_and_extra_masks (test_foundation_tmp_path_115.TmpPathTests.test_operand_changes_and_extra_masks) ... ok
+test_records (test_tmp_path_115.TmpPath.test_records) ... [warning omitted]
+test_verify (test_tmp_path_115.TmpPath.test_verify) ... ok
+test_window_label (test_tmp_path_115.TmpPath.test_window_label) ... [warning omitted]
+Ran 7 tests in 16.855s
+OK
+cargo test --offline --locked, selected lines
+test fu::tests::marker_preserves_directory_spelling_and_discards_the_error ... ok
+test fu::tests::successful_attempt_is_made_once ... ok
+test fu::tests::staging_keeps_the_first_error_until_after_the_retry ... ok
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+Rust test result lines 60 passed 276 failed 0

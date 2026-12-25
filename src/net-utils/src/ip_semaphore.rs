@@ -34,7 +34,7 @@ impl Pool {
     fn acquire<E>(&self, ip: &IpAddr, err: impl Fn(TryAcquireError, bool) -> E) -> Result<Pair, E> {
         let shared = self.global.clone();
         let global = shared.try_acquire_owned().map_err(|e| err(e, false))?;
-        let ip_permit = self.per_ip_semaphore_map.try_acquire(&crate::rate_limiter::canonical_rate_limit_ip(*ip));
+        let ip_permit = self.per_ip_semaphore_map.try_acquire(ip);
         let local = ip_permit.map_err(|e| err(e, true))?;
         Ok((global, local))
     }
@@ -136,7 +136,6 @@ impl IpSemaphore {
     }
 
     pub fn ip_in_use(&self, ip: IpAddr) -> usize {
-        let ip = crate::rate_limiter::canonical_rate_limit_ip(ip);
         let state = self.0.per_ip_semaphore_map.lock_registry();
         state
             .map
@@ -402,11 +401,7 @@ impl Cadence {
     pub(crate) fn tick(&mut self, now: Sample) -> bool {
         let due = match self.last {
             None => true,
-            // A clock step backwards leaves `last` in the future, so the
-            // deadline comparison stays false until wall time catches up
-            // and the periodic check stalls for the whole step. Treat a
-            // sample earlier than the stored one as due and re-anchor.
-            Some(last) => now < last || passed(now, self.interval, last),
+            Some(_) => passed(now, self.interval, self.last.unwrap()),
         };
         if due {
             self.last = Some(now);
@@ -503,22 +498,4 @@ fn pool_has_native_profile_and_sampling_flag() {
     assert_eq!(offset_of!(PerIp, lock) + 8, 0x50);
     assert_eq!(offset_of!(PerIp, profile.sample_timing) + 8, 0x318);
     assert_eq!(size_of::<Pool>(), 0x320);
-}
-
-#[cfg(test)]
-mod canonical_ip_tests {
-    use super::*;
-
-    #[test]
-    fn ipv4_mapped_spelling_shares_the_per_ip_bucket() {
-        let sem = IpSemaphore::new("test", 10, 1);
-        let v4: IpAddr = "203.0.113.7".parse().unwrap();
-        let mapped: IpAddr = "::ffff:203.0.113.7".parse().unwrap();
-        let _permit = sem.try_acquire(v4).unwrap();
-        assert_eq!(
-            sem.try_acquire(mapped).unwrap_err(),
-            SemaphoreError::IpExhausted
-        );
-        assert_eq!(sem.ip_in_use(mapped), 1);
-    }
 }

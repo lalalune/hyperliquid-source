@@ -12,17 +12,20 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use evm::interpreter::ExitKind;
 use evm::{BlockOutput, ExecutorConfig, Transaction, TxKind, U256, keccak256};
+use evm_rpc::block_view::{BlockHeader, encode_receipt, ordered_trie_root};
 use evm_rpc::fee_history_block::{HeaderFeeFields, RewardTxFields};
 use evm_rpc::gas_price::ParentGas;
+use evm_rpc::system_tx::{
+    AccessListItem, RpcSystemTransaction, TransactionWire, TxEip1559Wire, TxEip2930Wire,
+    TxLegacyWire, TxSignature, format_rpc_transaction_json, signed_tx_encoding,
+};
 use evm_rpc::{
     DynamicFee, InMemoryEvmRpcBackend, RpcBlock, RpcLog, RpcReceipt, RpcTransaction, logs_bloom,
 };
 use global_constants::ChainName;
 
+use crate::l4_snapshot::hex;
 use crate::ledgers::{put, take};
-
-const TX_HASH_DOMAIN: &[u8] = b"hl-node-evm-tx-v1";
-const BLOCK_HASH_DOMAIN: &[u8] = b"hl-node-evm-block-v1";
 
 /// One emitted EVM log stored inside a transaction receipt.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -48,9 +51,86 @@ pub struct StoredEvmTx {
     pub dynamic_fee: Option<DynamicFee>,
     /// Receipt/envelope transaction type (`0` legacy, `1` EIP-2930, `2` EIP-1559).
     pub tx_type: u8,
+    pub signing: TxSigning,
+}
+
+/// The fields of a signed transaction that execution does not need. All default for a
+/// block of an older checkpoint and for a system transaction.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct TxSigning {
+    pub chain_id: Option<u64>,
+    pub access_list: Vec<AccessListItem>,
+    pub signature: TxSignature,
 }
 
 impl StoredEvmTx {
+    fn wire(&self) -> TransactionWire {
+        let (nonce, gas_limit, to, input) = (self.nonce, self.gas, self.to, self.input.clone());
+        let (value, chain_id) = (U256::from_u128(self.value), self.signing.chain_id);
+        let access_list = self.signing.access_list.clone();
+        match (self.tx_type, self.dynamic_fee) {
+            (2, Some(fee)) => TransactionWire::Eip1559(TxEip1559Wire {
+                chain_id: chain_id.unwrap_or(0),
+                nonce,
+                gas_limit,
+                max_fee_per_gas: fee.max_fee_per_gas,
+                max_priority_fee_per_gas: fee.max_priority_fee_per_gas,
+                to,
+                value,
+                access_list,
+                input,
+            }),
+            (1, _) => TransactionWire::Eip2930(TxEip2930Wire {
+                chain_id: chain_id.unwrap_or(0),
+                nonce,
+                gas_price: self.gas_price,
+                gas_limit,
+                to,
+                value,
+                access_list,
+                input,
+            }),
+            _ => TransactionWire::Legacy(TxLegacyWire {
+                chain_id,
+                nonce,
+                gas_price: self.gas_price,
+                gas_limit,
+                to,
+                value,
+                input,
+            }),
+        }
+    }
+
+    /// The EIP-2718 bytes, whose Keccak-256 is the transaction hash.
+    pub fn encoding(&self) -> Vec<u8> {
+        signed_tx_encoding(&self.wire(), &self.signing.signature)
+    }
+
+    /// The object of the transaction replies (`0x16ef450`, `0x299df00`). A transaction of
+    /// the block shows the block time and the price it paid; a system transaction neither.
+    fn json(&self, block: &StoredEvmBlock, index: usize, of_block: bool) -> String {
+        let tx = self.wire();
+        let cap = tx.fee_cap();
+        let base = if of_block { u128::from(block.base_fee_per_gas) } else { cap };
+        let price = match self.dynamic_fee {
+            // `0x16ef50e`: the base fee even where it is above the cap.
+            Some(fee) => base + cap.saturating_sub(base).min(fee.max_priority_fee_per_gas),
+            None => cap,
+        };
+        let row = RpcSystemTransaction {
+            tx,
+            hash: self.hash,
+            block_hash: block.hash,
+            block_number: block.number,
+            transaction_index: index as u64,
+            from: self.from,
+            effective_gas_price: price,
+        };
+        let time = of_block.then_some(block.timestamp);
+        format_rpc_transaction_json(&row, &self.signing.signature, time)
+    }
+
     pub fn to_rpc(&self, block_hash: [u8; 32], block_number: u64, tx_index: u64) -> RpcTransaction {
         RpcTransaction {
             hash: self.hash,
@@ -116,6 +196,9 @@ pub struct StoredEvmBlock {
     pub base_fee_per_gas: u64,
     pub transactions: Vec<StoredEvmTx>,
     pub receipts: Vec<StoredEvmReceipt>,
+    /// System transactions recorded for this block (`#115` `0x232dff0`), kept separate
+    /// from ordinary transaction lookup (`tx_index`) matching `evm_rpc::RpcBlock`.
+    pub system_transactions: Vec<StoredEvmTx>,
 }
 
 impl StoredEvmBlock {
@@ -146,12 +229,11 @@ impl StoredEvmBlock {
             input_txs,
             output,
             |_| false,
-            |_| false,
         )
     }
 
     /// Build a persisted `StoredEvmBlock` while deduplicating any caller-provided `tx.hash`
-    /// or derived `block.hash` against hashes already stored at other heights.
+    /// against hashes already stored at other heights.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn from_execution_checked(
         number: u64,
@@ -164,32 +246,14 @@ impl StoredEvmBlock {
         input_txs: &[Transaction],
         output: &BlockOutput,
         tx_hash_conflict: impl Fn(&[u8; 32]) -> bool,
-        block_hash_conflict: impl Fn(&[u8; 32]) -> bool,
     ) -> Self {
         let base_fee_u256 = U256::from_u64(base_fee_per_gas);
         let mut transactions = Vec::with_capacity(output.receipts.len());
         let mut receipts = Vec::with_capacity(output.receipts.len());
-        let mut bloom_logs = Vec::new();
         let mut seen_tx_hashes = BTreeSet::new();
 
-        for (block_tx_idx, (input_idx, receipt)) in output.receipts.iter().enumerate() {
+        for (input_idx, receipt) in &output.receipts {
             let tx = &input_txs[*input_idx];
-            let hash = if tx.hash != [0u8; 32]
-                && !seen_tx_hashes.contains(&tx.hash)
-                && !tx_hash_conflict(&tx.hash)
-            {
-                tx.hash
-            } else {
-                let mut salt = 0u64;
-                loop {
-                    let derived = derive_tx_hash(number, block_tx_idx as u64, salt, tx);
-                    if !seen_tx_hashes.contains(&derived) && !tx_hash_conflict(&derived) {
-                        break derived;
-                    }
-                    salt = salt.wrapping_add(1);
-                }
-            };
-            seen_tx_hashes.insert(hash);
             let to = match tx.kind {
                 TxKind::Call(addr) => Some(addr),
                 TxKind::Create => None,
@@ -205,23 +269,44 @@ impl StoredEvmBlock {
             .to_u128()
             .unwrap_or(u128::MAX);
 
-            let (tx_type, dynamic_fee, gas_price) = if tx.max_priority_fee_per_gas != tx.max_fee_per_gas {
+            // Without an envelope the fields tell the type, and the signature is zero.
+            let tx_type = match tx.envelope {
+                Some(envelope) => envelope.tx_type,
+                None if tx.max_priority_fee_per_gas != tx.max_fee_per_gas => 2,
+                None => u8::from(!tx.access_list.is_empty()),
+            };
+            let (dynamic_fee, gas_price) = if tx_type == 2 {
                 (
-                    2u8,
                     Some(DynamicFee {
                         max_fee_per_gas: max_fee,
                         max_priority_fee_per_gas: max_priority,
                     }),
                     effective_price,
                 )
-            } else if !tx.access_list.is_empty() {
-                (1u8, None, max_fee)
             } else {
-                (0u8, None, max_fee)
+                (None, max_fee)
+            };
+            let access_list = tx.access_list.iter();
+            let signing = TxSigning {
+                chain_id: match tx.envelope {
+                    Some(envelope) => envelope.chain_id,
+                    None => (tx_type != 0).then_some(cfg.chain_id),
+                },
+                access_list: access_list
+                    .map(|item| AccessListItem {
+                        address: item.address,
+                        storage_keys: item.slots.clone(),
+                    })
+                    .collect(),
+                signature: tx.envelope.map_or_else(TxSignature::default, |envelope| TxSignature {
+                    y_parity: envelope.y_parity,
+                    r: envelope.r,
+                    s: envelope.s,
+                }),
             };
 
-            transactions.push(StoredEvmTx {
-                hash,
+            let mut row = StoredEvmTx {
+                hash: tx.hash,
                 from: tx.caller,
                 to,
                 value: tx.value.to_u128().unwrap_or(u128::MAX),
@@ -231,75 +316,36 @@ impl StoredEvmBlock {
                 input: tx.data.clone(),
                 dynamic_fee,
                 tx_type,
-            });
-
-            let mut stored_logs = Vec::with_capacity(receipt.logs.len());
-            for log in &receipt.logs {
-                let topics = log.topics.clone();
-                bloom_logs.push(RpcLog {
-                    block_number: number,
-                    block_hash: [0u8; 32],
-                    tx_hash: Some(hash),
-                    tx_index: block_tx_idx as u64,
-                    log_index: bloom_logs.len() as u64,
-                    address: log.address,
-                    topics: topics.clone(),
-                    data: log.data.clone(),
-                    block_timestamp: Some(timestamp),
-                    removed: false,
-                });
-                stored_logs.push(StoredEvmLog {
-                    address: log.address,
-                    topics,
-                    data: log.data.clone(),
-                });
+                signing,
+            };
+            if row.hash == [0u8; 32] {
+                row.hash = keccak256(&row.encoding());
             }
+            // The hash is a key of the store, so a repeated one is replaced.
+            let mut preimage = row.encoding();
+            while seen_tx_hashes.contains(&row.hash) || tx_hash_conflict(&row.hash) {
+                preimage.push(0);
+                row.hash = keccak256(&preimage);
+            }
+            seen_tx_hashes.insert(row.hash);
+            transactions.push(row);
 
+            let logs = receipt.logs.iter().map(|log| StoredEvmLog {
+                address: log.address,
+                topics: log.topics.clone(),
+                data: log.data.clone(),
+            });
             receipts.push(StoredEvmReceipt {
                 status: u8::from(receipt.exit == ExitKind::Success),
                 gas_used: receipt.gas_used,
                 cumulative_gas_used: receipt.cumulative_gas_used,
-                logs: stored_logs,
+                logs: logs.collect(),
             });
         }
 
-        let bloom = logs_bloom(&bloom_logs);
-        let mut hash = compute_block_hash(
-            cfg,
+        let mut block = Self {
             number,
-            &parent_hash,
-            timestamp,
-            is_big_block,
-            gas_limit,
-            output.gas_used,
-            base_fee_per_gas,
-            &transactions,
-            &receipts,
-            &bloom,
-            0,
-        );
-        let mut salt = 1u64;
-        while block_hash_conflict(&hash) {
-            hash = compute_block_hash(
-                cfg,
-                number,
-                &parent_hash,
-                timestamp,
-                is_big_block,
-                gas_limit,
-                output.gas_used,
-                base_fee_per_gas,
-                &transactions,
-                &receipts,
-                &bloom,
-                salt,
-            );
-            salt = salt.wrapping_add(1);
-        }
-
-        Self {
-            number,
-            hash,
+            hash: [0; 32],
             parent_hash,
             timestamp,
             is_big_block,
@@ -308,7 +354,54 @@ impl StoredEvmBlock {
             base_fee_per_gas,
             transactions,
             receipts,
+            system_transactions: Vec::new(),
+        };
+        block.hash = block.header().hash();
+        block
+    }
+
+    /// The header that `0x29a6b90` seals over these transactions and receipts.
+    pub fn header(&self) -> BlockHeader {
+        let encodings: Vec<_> = self.transactions.iter().map(StoredEvmTx::encoding).collect();
+        let mut leaves = Vec::with_capacity(self.receipts.len());
+        let mut logs = Vec::new();
+        for receipt in (0..self.transactions.len()).filter_map(|index| self.rpc_receipt(index)) {
+            let (kind, success) = (receipt.tx_type, receipt.status == 1);
+            leaves.push(encode_receipt(kind, success, receipt.cumulative_gas_used, &receipt.logs));
+            logs.extend(receipt.logs);
         }
+        BlockHeader {
+            parent_hash: self.parent_hash,
+            transactions_root: ordered_trie_root(&encodings),
+            receipts_root: ordered_trie_root(&leaves),
+            logs_bloom: logs_bloom(&logs),
+            number: self.number,
+            gas_limit: self.gas_limit,
+            gas_used: self.gas_used,
+            timestamp: self.timestamp,
+            base_fee_per_gas: self.base_fee_per_gas,
+        }
+    }
+
+    /// The object of `eth_getBlockByNumber` and `eth_getBlockByHash`.
+    pub fn json(&self, full: bool) -> String {
+        let encodings: Vec<_> = self.transactions.iter().map(StoredEvmTx::encoding).collect();
+        let header = self.header();
+        let rows = self.transactions.iter().enumerate().map(|(index, tx)| {
+            if full { tx.json(self, index, true) } else { format!("\"{}\"", hex(&tx.hash)) }
+        });
+        let rows = rows.collect::<Vec<_>>().join(",");
+        header.block_json(&self.hash, header.block_size(&encodings), &format!("[{rows}]"))
+    }
+
+    pub fn transaction_json(&self, index: usize) -> Option<String> {
+        Some(self.transactions.get(index)?.json(self, index, true))
+    }
+
+    pub fn system_transactions_json(&self) -> String {
+        let rows = self.system_transactions.iter().enumerate();
+        let rows = rows.map(|(index, tx)| tx.json(self, index, false)).collect::<Vec<_>>();
+        format!("[{}]", rows.join(","))
     }
 
     pub fn fee_fields(&self) -> HeaderFeeFields {
@@ -316,8 +409,9 @@ impl StoredEvmBlock {
             base_fee_per_gas: Some(self.base_fee_per_gas),
             gas_used: self.gas_used,
             gas_limit: self.gas_limit,
-            blob_gas_used: None,
-            excess_blob_gas: None,
+            // Every sealed header has both, with the value zero (0x29a8d15..0x29a9288).
+            blob_gas_used: Some(0),
+            excess_blob_gas: Some(0),
         }
     }
 
@@ -339,10 +433,15 @@ impl StoredEvmBlock {
             gas_limit: self.gas_limit,
             gas_used: self.gas_used,
             base_fee_per_gas: self.base_fee_per_gas,
-            blob_gas_used: None,
-            excess_blob_gas: None,
+            blob_gas_used: Some(0),
+            excess_blob_gas: Some(0),
             tx_hashes: self.transactions.iter().map(|tx| tx.hash).collect(),
-            system_transactions: Vec::new(),
+            system_transactions: self
+                .system_transactions
+                .iter()
+                .enumerate()
+                .map(|(idx, tx)| tx.to_rpc(self.hash, self.number, idx as u64))
+                .collect(),
         }
     }
 
@@ -421,11 +520,14 @@ type TxRow = (
     ((u128, u64), (u128, u64)),
     (Vec<u8>, (Option<(u128, u128)>, u8)),
 );
+/// The signing fields of every transaction in order, then of the system transactions, block
+/// by block. The table stands behind the blocks, and is left out if every row is the default.
+type SigningRow = ((Option<u64>, Vec<([u8; 20], Vec<[u8; 32]>)>), (bool, ([u8; 32], [u8; 32])));
 type ReceiptRow = ((u8, u64), (u64, Vec<LogRow>));
 type BlockRow = (
     (u64, ([u8; 32], [u8; 32])),
     ((u64, bool), (u64, (u64, u64))),
-    (Vec<TxRow>, Vec<ReceiptRow>),
+    (Vec<TxRow>, (Vec<ReceiptRow>, Vec<TxRow>)),
 );
 
 impl EvmBlockStore {
@@ -478,6 +580,11 @@ impl EvmBlockStore {
                 return Err("duplicate evm transaction hash".into());
             }
         }
+        for tx in &block.system_transactions {
+            if tx.tx_type > 2 || (tx.tx_type == 2) != tx.dynamic_fee.is_some() {
+                return Err("invalid evm system transaction type or dynamic fee".into());
+            }
+        }
         for receipt in &block.receipts {
             if receipt.status > 1 {
                 return Err("invalid evm receipt status".into());
@@ -503,6 +610,25 @@ impl EvmBlockStore {
             self.tx_index.insert(tx.hash, (number, idx));
         }
         self.blocks_by_number.insert(number, block);
+        Ok(())
+    }
+
+    /// Attach or replace system transactions for an already-stored executed EVM block,
+    /// validating wire invariants while keeping them separate from `tx_index`.
+    pub fn set_system_transactions(
+        &mut self,
+        number: u64,
+        system_transactions: Vec<StoredEvmTx>,
+    ) -> Result<(), String> {
+        for tx in &system_transactions {
+            if tx.tx_type > 2 || (tx.tx_type == 2) != tx.dynamic_fee.is_some() {
+                return Err("invalid evm system transaction type or dynamic fee".into());
+            }
+        }
+        let Some(block) = self.blocks_by_number.get_mut(&number) else {
+            return Err(format!("invalid block height: {number}"));
+        };
+        block.system_transactions = system_transactions;
         Ok(())
     }
 
@@ -544,32 +670,35 @@ impl EvmBlockStore {
             .map(StoredEvmBlock::parent_gas)
     }
 
+    pub(crate) fn encode_single_block(b: &StoredEvmBlock) -> Vec<u8> {
+        let mut store = Self::new();
+        let _ = store.insert_block(b.clone());
+        store.encode()
+    }
+
     pub(crate) fn encode(&self) -> Vec<u8> {
         if self.blocks_by_number.is_empty() {
             return Vec::new();
         }
         let mut out = Vec::new();
+        let encode_tx = |tx: &StoredEvmTx| -> TxRow {
+            (
+                (tx.hash, (tx.from, tx.to)),
+                ((tx.value, tx.gas), (tx.gas_price, tx.nonce)),
+                (
+                    tx.input.clone(),
+                    (
+                        tx.dynamic_fee.map(|d| (d.max_fee_per_gas, d.max_priority_fee_per_gas)),
+                        tx.tx_type,
+                    ),
+                ),
+            )
+        };
         let rows: Vec<BlockRow> = self
             .blocks_by_number
             .values()
             .map(|b| {
-                let txs = b
-                    .transactions
-                    .iter()
-                    .map(|tx| {
-                        (
-                            (tx.hash, (tx.from, tx.to)),
-                            ((tx.value, tx.gas), (tx.gas_price, tx.nonce)),
-                            (
-                                tx.input.clone(),
-                                (
-                                    tx.dynamic_fee.map(|d| (d.max_fee_per_gas, d.max_priority_fee_per_gas)),
-                                    tx.tx_type,
-                                ),
-                            ),
-                        )
-                    })
-                    .collect();
+                let txs = b.transactions.iter().map(encode_tx).collect();
                 let receipts = b
                     .receipts
                     .iter()
@@ -582,14 +711,26 @@ impl EvmBlockStore {
                         ((r.status, r.gas_used), (r.cumulative_gas_used, logs))
                     })
                     .collect();
+                let sys_txs = b.system_transactions.iter().map(encode_tx).collect();
                 (
                     (b.number, (b.hash, b.parent_hash)),
                     ((b.timestamp, b.is_big_block), (b.gas_limit, (b.gas_used, b.base_fee_per_gas))),
-                    (txs, receipts),
+                    (txs, (receipts, sys_txs)),
                 )
             })
             .collect();
         put(&mut out, rows);
+        let blocks = self.blocks_by_number.values();
+        let txs = blocks.flat_map(|b| b.transactions.iter().chain(&b.system_transactions));
+        if txs.clone().any(|tx| tx.signing != TxSigning::default()) {
+            let signing = txs.map(|tx| {
+                let TxSigning { chain_id, access_list, signature } = &tx.signing;
+                let list = access_list.iter().map(|i| (i.address, i.storage_keys.clone())).collect();
+                let pair = (signature.r.to_be_bytes(), signature.s.to_be_bytes());
+                ((*chain_id, list), (signature.y_parity, pair))
+            });
+            put(&mut out, signing.collect::<Vec<SigningRow>>());
+        }
         out
     }
 
@@ -607,11 +748,22 @@ impl EvmBlockStore {
 
     fn decode(input: &mut &[u8]) -> Result<Self, String> {
         let rows = take::<Vec<BlockRow>>(input)?;
+        let signing =
+            if input.is_empty() { Vec::new() } else { take::<Vec<SigningRow>>(input)? };
+        // A missing or extra row does not survive the comparison in `decode_canonical`.
+        let mut signing = signing.into_iter().map(|((chain_id, list), (y_parity, (r, s)))| {
+            let access_list = list
+                .into_iter()
+                .map(|(address, storage_keys)| AccessListItem { address, storage_keys })
+                .collect();
+            let (r, s) = (U256::from_be_bytes(r), U256::from_be_bytes(s));
+            TxSigning { chain_id, access_list, signature: TxSignature { y_parity, r, s } }
+        });
         let mut store = Self::new();
         for (
             (number, (hash, parent_hash)),
             ((timestamp, is_big_block), (gas_limit, (gas_used, base_fee_per_gas))),
-            (tx_rows, receipt_rows),
+            (tx_rows, (receipt_rows, sys_tx_rows)),
         ) in rows
         {
             if tx_rows.len() != receipt_rows.len() {
@@ -653,6 +805,7 @@ impl EvmBlockStore {
                         }
                     }),
                     tx_type,
+                    signing: signing.next().unwrap_or_default(),
                 });
             }
             let mut receipts = Vec::with_capacity(receipt_rows.len());
@@ -674,6 +827,35 @@ impl EvmBlockStore {
                     logs,
                 });
             }
+            let mut system_transactions = Vec::with_capacity(sys_tx_rows.len());
+            for (
+                (tx_hash, (from, to)),
+                ((value, gas), (gas_price, nonce)),
+                (tx_input, (dynamic_fee, tx_type)),
+            ) in sys_tx_rows
+            {
+                if tx_type > 2 || (tx_type == 2) != dynamic_fee.is_some() {
+                    return Err("invalid evm system transaction type or dynamic fee".into());
+                }
+                system_transactions.push(StoredEvmTx {
+                    hash: tx_hash,
+                    from,
+                    to,
+                    value,
+                    gas,
+                    gas_price,
+                    nonce,
+                    input: tx_input,
+                    dynamic_fee: dynamic_fee.map(|(max_fee_per_gas, max_priority_fee_per_gas)| {
+                        DynamicFee {
+                            max_fee_per_gas,
+                            max_priority_fee_per_gas,
+                        }
+                    }),
+                    tx_type,
+                    signing: signing.next().unwrap_or_default(),
+                });
+            }
             store.insert_block(StoredEvmBlock {
                 number,
                 hash,
@@ -685,6 +867,7 @@ impl EvmBlockStore {
                 base_fee_per_gas,
                 transactions,
                 receipts,
+                system_transactions,
             })?;
         }
         Ok(store)
@@ -717,6 +900,7 @@ impl EvmBlockStore {
                         max_priority_fee_per_gas: 50_000_000,
                     }),
                     tx_type: 2,
+                    signing: TxSigning::default(),
                 }],
                 receipts: vec![StoredEvmReceipt {
                     status: 1,
@@ -728,94 +912,23 @@ impl EvmBlockStore {
                         data: vec![0x01, 0x02],
                     }],
                 }],
+                system_transactions: vec![StoredEvmTx {
+                    hash: [0x96; 32],
+                    from: [0x22; 20],
+                    to: Some([0x93; 20]),
+                    value: 5_000,
+                    gas: 21_000,
+                    gas_price: 0,
+                    nonce: 0,
+                    input: Vec::new(),
+                    dynamic_fee: None,
+                    tx_type: 0,
+                    signing: TxSigning::default(),
+                }],
             })
             .expect("sample block satisfies invariants");
         store
     }
-}
-
-fn derive_tx_hash(block_number: u64, tx_index: u64, salt: u64, tx: &Transaction) -> [u8; 32] {
-    let mut pre = Vec::with_capacity(264 + tx.data.len());
-    pre.extend_from_slice(TX_HASH_DOMAIN);
-    pre.extend_from_slice(&block_number.to_be_bytes());
-    pre.extend_from_slice(&tx_index.to_be_bytes());
-    pre.extend_from_slice(&tx.caller);
-    match tx.kind {
-        TxKind::Call(to) => {
-            pre.push(1);
-            pre.extend_from_slice(&to);
-        }
-        TxKind::Create => pre.push(0),
-    }
-    pre.extend_from_slice(&tx.nonce.to_be_bytes());
-    pre.extend_from_slice(&tx.value.to_be_bytes());
-    pre.extend_from_slice(&tx.gas_limit.to_be_bytes());
-    pre.extend_from_slice(&tx.max_fee_per_gas.to_be_bytes());
-    pre.extend_from_slice(&tx.max_priority_fee_per_gas.to_be_bytes());
-    pre.extend_from_slice(&(tx.data.len() as u64).to_be_bytes());
-    pre.extend_from_slice(&tx.data);
-    pre.extend_from_slice(&(tx.access_list.len() as u64).to_be_bytes());
-    for item in &tx.access_list {
-        pre.extend_from_slice(&item.address);
-        pre.extend_from_slice(&(item.slots.len() as u64).to_be_bytes());
-        for slot in &item.slots {
-            pre.extend_from_slice(slot);
-        }
-    }
-    if salt != 0 {
-        pre.extend_from_slice(&salt.to_be_bytes());
-    }
-    keccak256(&pre)
-}
-
-#[allow(clippy::too_many_arguments)]
-fn compute_block_hash(
-    cfg: &ExecutorConfig,
-    number: u64,
-    parent_hash: &[u8; 32],
-    timestamp: u64,
-    is_big_block: bool,
-    gas_limit: u64,
-    gas_used: u64,
-    base_fee_per_gas: u64,
-    transactions: &[StoredEvmTx],
-    receipts: &[StoredEvmReceipt],
-    bloom: &[u8; 256],
-    salt: u64,
-) -> [u8; 32] {
-    let mut pre = Vec::with_capacity(520 + transactions.len() * 64);
-    pre.extend_from_slice(BLOCK_HASH_DOMAIN);
-    pre.extend_from_slice(&cfg.chain_id.to_be_bytes());
-    pre.extend_from_slice(&number.to_be_bytes());
-    pre.extend_from_slice(parent_hash);
-    pre.extend_from_slice(&timestamp.to_be_bytes());
-    pre.push(u8::from(is_big_block));
-    pre.extend_from_slice(&gas_limit.to_be_bytes());
-    pre.extend_from_slice(&gas_used.to_be_bytes());
-    pre.extend_from_slice(&base_fee_per_gas.to_be_bytes());
-    pre.extend_from_slice(&cfg.coinbase);
-    pre.extend_from_slice(&cfg.prevrandao);
-    pre.extend_from_slice(bloom);
-    pre.extend_from_slice(&(transactions.len() as u64).to_be_bytes());
-    for (tx, receipt) in transactions.iter().zip(receipts) {
-        pre.extend_from_slice(&tx.hash);
-        pre.push(receipt.status);
-        pre.extend_from_slice(&receipt.cumulative_gas_used.to_be_bytes());
-        pre.extend_from_slice(&(receipt.logs.len() as u64).to_be_bytes());
-        for log in &receipt.logs {
-            pre.extend_from_slice(&log.address);
-            pre.extend_from_slice(&(log.topics.len() as u64).to_be_bytes());
-            for topic in &log.topics {
-                pre.extend_from_slice(topic);
-            }
-            pre.extend_from_slice(&(log.data.len() as u64).to_be_bytes());
-            pre.extend_from_slice(&log.data);
-        }
-    }
-    if salt != 0 {
-        pre.extend_from_slice(&salt.to_be_bytes());
-    }
-    keccak256(&pre)
 }
 
 #[cfg(test)]

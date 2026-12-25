@@ -12,6 +12,7 @@ use std::rc::Rc;
 use crate::db_adapter::{EvmDatabase, KECCAK_EMPTY};
 use crate::fork_state::HyperEvmSpecId;
 use crate::journal::{Journal, Log, TransferError};
+use crate::precompile_error::PrecompileError;
 use crate::u256::U256;
 use crate::{keccak256, Address, B256};
 
@@ -25,6 +26,28 @@ const CODE_DEPOSIT_GAS: u64 = 200;
 const COLD_ACCOUNT_ACCESS: u64 = 2_600;
 const COLD_SLOAD: u64 = 2_100;
 const WARM_ACCESS: u64 = 100;
+/// The part of an opcode's price that #115's loop takes before it calls the handler (`0x4340af9`, a u16 per
+/// opcode; `RE-011-i3918-transaction-execution`). Without that much gas the frame is out of gas, whatever the
+/// stack holds and even if the fork does not have the opcode. The handlers below charge the whole price.
+#[rustfmt::skip]
+const FIRST_GAS: [u16; 256] = [
+    0, 3, 5, 3, 5, 5, 5, 5, 8, 8, 10, 5, 0, 0, 0, 0,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 0,
+    30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    2, 100, 2, 2, 2, 3, 2, 3, 2, 3, 2, 100, 100, 2, 3, 100,
+    20, 2, 2, 2, 2, 2, 2, 5, 2, 3, 2, 2, 0, 0, 0, 0,
+    2, 3, 3, 3, 100, 0, 8, 10, 2, 2, 2, 1, 100, 100, 3, 2,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    375, 375, 375, 375, 375, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0,
+    0, 100, 100, 0, 100, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 5000,
+];
 const CALL_STIPEND: u64 = 2_300;
 
 /// Block-level execution context visible to opcodes.
@@ -56,6 +79,12 @@ pub struct ExecContext {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Halt {
     OutOfGas,
+    /// Not enough gas for the memory (status `0x21` of #115, `RE-012-i11361-out-of-gas-kinds`).
+    MemoryOutOfGas,
+    /// Not enough gas for a precompile (`0x23`).
+    PrecompileOutOfGas,
+    /// A memory offset or length of more than 64 bits (`0x24`).
+    InvalidOperand,
     InvalidOpcode(u8),
     StackUnderflow,
     StackOverflow,
@@ -71,7 +100,8 @@ pub enum Halt {
     CreateInitCodeSizeLimit,
     CreateContractStartingWithEF,
     NonceOverflow,
-    PrecompileFailure,
+    /// A precompile refused its input. The reason is known only for the transaction's own call.
+    PrecompileFailure(Option<PrecompileError>),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -110,7 +140,8 @@ impl From<Fatal> for Stop {
 pub enum PrecompileResult {
     Ok { gas_used: u64, output: Vec<u8> },
     OutOfGas,
-    Failed,
+    /// The input was refused, with the reason if #115 reports one (`0x2a6aef2`).
+    Failed(Option<PrecompileError>),
 }
 
 /// Precompile routing (`revm` `PrecompileProvider` role).
@@ -287,15 +318,12 @@ impl Frame {
         if len == 0 {
             return Ok(());
         }
-        let end = offset.checked_add(len).ok_or(Halt::OutOfGas)?;
-        if end > (1usize << 32) {
-            self.gas = 0;
-            return Err(Halt::OutOfGas);
-        }
+        let end = offset.checked_add(len).filter(|end| *end <= 1 << 32).ok_or(Halt::MemoryOutOfGas)?;
         let new_words = end.div_ceil(32) as u64;
         let cur_words = (self.memory.len() / 32) as u64;
         if new_words > cur_words {
-            self.charge(memory_cost(new_words) - memory_cost(cur_words))?;
+            let cost = memory_cost(new_words) - memory_cost(cur_words);
+            self.charge(cost).map_err(|_| Halt::MemoryOutOfGas)?;
             self.memory.resize(new_words as usize * 32, 0);
         }
         Ok(())
@@ -304,17 +332,31 @@ impl Frame {
     /// Pop-ready `(offset, len)` words to a checked, already-grown range. A zero length
     /// ignores the offset entirely.
     fn range(&mut self, offset: U256, len: U256) -> Result<(usize, usize), Halt> {
-        if len.is_zero() {
+        self.priced_range(offset, len, 0)
+    }
+
+    /// As `range`, with a price for each word of `len`. As in #115, it is paid after the check of
+    /// the length and before that of the offset: the first failure names the halt.
+    fn priced_range(&mut self, offset: U256, len: U256, per_word: u64) -> Result<(usize, usize), Halt> {
+        let len = self.priced_length(len, per_word)?;
+        if len == 0 {
             return Ok((0, 0));
         }
-        let (Some(o), Some(l)) = (offset.to_u64(), len.to_u64()) else {
-            self.gas = 0;
-            return Err(Halt::OutOfGas);
-        };
-        let (o, l) = (o as usize, l as usize);
-        self.grow(o, l)?;
-        Ok((o, l))
+        let offset = operand(offset)?;
+        self.grow(offset, len)?;
+        Ok((offset, len))
     }
+
+    fn priced_length(&mut self, len: U256, per_word: u64) -> Result<usize, Halt> {
+        let len = operand(len)?;
+        self.charge(per_word.saturating_mul(words(len)))?;
+        Ok(len)
+    }
+}
+
+/// A memory offset or length.
+fn operand(word: U256) -> Result<usize, Halt> {
+    word.to_u64().map(|word| word as usize).ok_or(Halt::InvalidOperand)
 }
 
 fn memory_cost(words: u64) -> u64 {
@@ -402,7 +444,8 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             return Ok(CallOutcome::refused(Halt::CallTooDeep, inp.gas));
         }
         let cp = self.journal.checkpoint();
-        if inp.transfers_value && (!inp.is_static || !inp.value.is_zero()) {
+        // Without a value the target is still touched, also by STATICCALL.
+        if inp.transfers_value {
             let to = if inp.kind == CallKind::CallCode { inp.caller } else { inp.target };
             match self.journal.transfer(&inp.caller, &to, inp.value) {
                 Ok(()) => {}
@@ -428,11 +471,11 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 },
                 PrecompileResult::Ok { .. } | PrecompileResult::OutOfGas => {
                     self.journal.revert(cp);
-                    CallOutcome::halt(Halt::OutOfGas)
+                    CallOutcome::halt(Halt::PrecompileOutOfGas)
                 }
-                PrecompileResult::Failed => {
+                PrecompileResult::Failed(error) => {
                     self.journal.revert(cp);
-                    CallOutcome::halt(Halt::PrecompileFailure)
+                    CallOutcome::halt(Halt::PrecompileFailure(error.filter(|_| inp.depth == 0)))
                 }
             });
         }
@@ -524,11 +567,11 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                     return Ok(CallOutcome::halt(h));
                 }
                 frame.gas -= CODE_DEPOSIT_GAS * len as u64;
-                self.journal.set_code(&address, output);
+                self.journal.set_code(&address, output.clone());
                 Ok(CallOutcome {
                     kind: ExitKind::Success,
                     gas_left: frame.gas,
-                    output: Vec::new(),
+                    output,
                     created: Some(address),
                 })
             }
@@ -570,6 +613,9 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
         let op = code[f.pc];
         f.pc += 1;
         let spec_cancun = self.cancun();
+        if f.gas < u64::from(FIRST_GAS[op as usize]) {
+            return Err(Halt::OutOfGas.into());
+        }
         match op {
             0x00 => return Ok(Flow::Exit(ExitKind::Success, Vec::new())),
             // ---- arithmetic ----
@@ -624,8 +670,8 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             // ---- keccak ----
             0x20 => {
                 let (off, len) = (f.pop()?, f.pop()?);
-                let (o, l) = f.range(off, len)?;
-                f.charge(30 + 6 * words(l))?;
+                f.charge(30)?;
+                let (o, l) = f.priced_range(off, len, 6)?;
                 let h = keccak256(&f.memory[o..o + l]);
                 f.push(U256::from_be_bytes(h))?;
             }
@@ -671,8 +717,8 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             }
             0x37 => {
                 let (dst, src, len) = (f.pop()?, f.pop()?, f.pop()?);
-                let (d, l) = f.range(dst, len)?;
-                f.charge(3 + 3 * words(l))?;
+                f.charge(3)?;
+                let (d, l) = f.priced_range(dst, len, 3)?;
                 let input = Rc::clone(&f.input);
                 copy_padded(&mut f.memory, d, l, &input, src);
             }
@@ -682,8 +728,8 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             }
             0x39 => {
                 let (dst, src, len) = (f.pop()?, f.pop()?, f.pop()?);
-                let (d, l) = f.range(dst, len)?;
-                f.charge(3 + 3 * words(l))?;
+                f.charge(3)?;
+                let (d, l) = f.priced_range(dst, len, 3)?;
                 copy_padded(&mut f.memory, d, l, &code, src);
             }
             0x3a => {
@@ -700,8 +746,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 let (addr, dst, src, len) = (f.pop()?, f.pop()?, f.pop()?, f.pop()?);
                 let a = addr.to_address();
                 self.account_access(f, &a)?;
-                let (d, l) = f.range(dst, len)?;
-                f.charge(3 * words(l))?;
+                let (d, l) = f.priced_range(dst, len, 3)?;
                 let c = self.journal.code(&a);
                 copy_padded(&mut f.memory, d, l, &c, src);
             }
@@ -712,15 +757,12 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             0x3e => {
                 let (dst, src, len) = (f.pop()?, f.pop()?, f.pop()?);
                 f.charge(3)?;
-                let end = src
-                    .to_u64()
-                    .and_then(|s| len.to_u64().and_then(|l| s.checked_add(l)))
-                    .ok_or(Halt::OutOfOffset)?;
+                let l = operand(len)? as u64;
+                let end = src.to_u64().and_then(|s| s.checked_add(l)).ok_or(Halt::OutOfOffset)?;
                 if end > f.return_data.len() as u64 {
                     return Err(Halt::OutOfOffset.into());
                 }
-                let (d, l) = f.range(dst, len)?;
-                f.charge(3 * words(l))?;
+                let (d, l) = f.priced_range(dst, len, 3)?;
                 if l > 0 {
                     let s = src.to_u64().expect("checked above") as usize;
                     f.memory[d..d + l].copy_from_slice(&f.return_data[s..s + l]);
@@ -904,10 +946,11 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             }
             0x5e if spec_cancun => {
                 let (dst, src, len) = (f.pop()?, f.pop()?, f.pop()?);
-                let (s, l) = f.range(src, len)?;
-                let (d, _) = f.range(dst, len)?;
-                f.charge(3 + 3 * words(l))?;
+                f.charge(3)?;
+                let l = f.priced_length(len, 3)?;
                 if l > 0 {
+                    let (s, d) = (operand(src)?, operand(dst)?);
+                    f.grow(s.max(d), l)?;
                     f.memory.copy_within(s..s + l, d);
                 }
             }
@@ -931,7 +974,8 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             0x80..=0x8f => {
                 f.charge(3)?;
                 let n = (op - 0x7f) as usize;
-                f.need(n)?;
+                // #115 reports a missing operand as an overflow here.
+                f.need(n).map_err(|_| Halt::StackOverflow)?;
                 let v = f.stack[f.stack.len() - n];
                 f.push(v)?;
             }
@@ -952,8 +996,10 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 for _ in 0..n {
                     topics.push(f.pop()?.to_be_bytes());
                 }
+                f.charge(375)?;
+                let bytes = operand(len)? as u64;
+                f.charge((375 * n as u64).saturating_add(bytes.saturating_mul(8)))?;
                 let (o, l) = f.range(off, len)?;
-                f.charge(375 + 375 * n as u64 + 8 * l as u64)?;
                 self.journal.log(Log {
                     address: f.address,
                     topics,
@@ -967,13 +1013,10 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 let value = f.pop()?;
                 let (off, len) = (f.pop()?, f.pop()?);
                 let salt = if op == 0xf5 { Some(f.pop()?) } else { None };
-                if spec_cancun && len > U256::from_u64(MAX_INITCODE_SIZE as u64) {
+                if spec_cancun && operand(len)? > MAX_INITCODE_SIZE {
                     return Err(Halt::CreateInitCodeSizeLimit.into());
                 }
-                let (o, l) = f.range(off, len)?;
-                if spec_cancun {
-                    f.charge(2 * words(l))?;
-                }
+                let (o, l) = f.priced_range(off, len, if spec_cancun { 2 } else { 0 })?;
                 f.charge(32_000)?;
                 if salt.is_some() {
                     f.charge(6 * words(l))?;
@@ -1033,6 +1076,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
     }
 
     fn op_call(&mut self, f: &mut Frame, op: u8) -> Result<(), Stop> {
+        f.charge(WARM_ACCESS)?;
         let gas_req = f.pop()?;
         let to = f.pop()?.to_address();
         let value = if op == 0xf1 || op == 0xf2 { f.pop()? } else { U256::ZERO };
@@ -1045,7 +1089,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
         let (ro, rl) = f.range(r_off, r_len)?;
 
         let cold = self.journal.warm_address(&to);
-        let mut cost = if cold { COLD_ACCOUNT_ACCESS } else { WARM_ACCESS };
+        let mut cost = if cold { COLD_ACCOUNT_ACCESS - WARM_ACCESS } else { 0 };
         if has_value && (op == 0xf1 || op == 0xf2) {
             cost += 9_000;
             if op == 0xf1 && self.journal.is_empty(&to) {
@@ -1102,7 +1146,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 target: to,
                 code_address: to,
                 value: U256::ZERO,
-                transfers_value: false,
+                transfers_value: true,
                 input,
                 gas: callee_gas,
                 is_static: true,

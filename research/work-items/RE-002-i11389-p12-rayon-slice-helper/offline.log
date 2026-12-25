@@ -1,0 +1,75 @@
+# RE-002 rayon slice for_each helper (node 0x29f8f40 / 0x29fb4b0): raw log (2026-12-23)
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-i11389-p12-rayon-slice-helper/build.py --build
+    Finished `release` profile [optimized] target(s) in 55.60s
+bodies 1 bytes 423 lengths {'slice_for_each_helper': 423}
+$ python3 -B research/work-items/RE-002-i11389-p12-rayon-slice-helper/build.py --register
+{
+ "windows": 2,
+ "bytes": 846,
+ "raw_equal_bytes": 708,
+ "by_probe": {
+  "slice_for_each_helper": 2
+ },
+ "already_registered_controls": 0
+}
+$ python3 -B research/work-items/RE-002-i11389-p12-rayon-slice-helper/build.py --diff
+29f8f40: 25 non-relocation bytes differ at offsets [31, 36, 49, 71, 198, 203, 228, 233, 238, 243, 248, 253, 258, 263, 268, 273, 278, 283, 288, 293, 295, 296, 341, 399, 415]
+  +0x01b  node: mov qword ptr [rsp + 0x10], rdi     build: mov qword ptr [rsp + 8], rdi
+  +0x020  node: mov qword ptr [rsp + 0x20], rcx     build: mov qword ptr [rsp + 0x78], rcx
+  +0x02d  node: mov qword ptr [rsp + 8], r14        build: mov qword ptr [rsp + 0x18], r14
+  +0x043  node: lea r14, [rsp + 8]                  build: lea r14, [rsp + 0x18]
+  +0x0c2  node: mov qword ptr [rsp + 0x18], rdx     build: mov qword ptr [rsp + 0x70], rdx
+  +0x0c7  node: mov qword ptr [rsp + 8], rdi        build: mov qword ptr [rsp + 0x10], rdi
+  +0x0e0  node: lea rcx, [rsp + 0x10]               build: lea rcx, [rsp + 8]
+  +0x0e5  node: mov qword ptr [rsp + 0x28], rcx     build: mov qword ptr [rsp + 0x18], rcx
+  +0x0ea  node: lea rcx, [rsp + 8]                  build: lea rcx, [rsp + 0x10]
+  +0x0ef  node: mov qword ptr [rsp + 0x30], rcx     build: mov qword ptr [rsp + 0x20], rcx
+  +0x0f4  node: lea rdx, [rsp + 0x18]               build: lea rdx, [rsp + 0x70]
+  +0x0f9  node: mov qword ptr [rsp + 0x38], rdx     build: mov qword ptr [rsp + 0x28], rdx
+  +0x0fe  node: mov qword ptr [rsp + 0x40], rax     build: mov qword ptr [rsp + 0x30], rax
+  +0x103  node: mov qword ptr [rsp + 0x48], r9      build: mov qword ptr [rsp + 0x38], r9
+  +0x108  node: mov qword ptr [rsp + 0x50], r14     build: mov qword ptr [rsp + 0x40], r14
+  +0x10d  node: mov qword ptr [rsp + 0x58], rcx     build: mov qword ptr [rsp + 0x48], rcx
+  +0x112  node: mov qword ptr [rsp + 0x60], rdx     build: mov qword ptr [rsp + 0x50], rdx
+  +0x117  node: mov qword ptr [rsp + 0x68], rbx     build: mov qword ptr [rsp + 0x58], rbx
+  +0x11c  node: mov qword ptr [rsp + 0x70], rdi     build: mov qword ptr [rsp + 0x60], rdi
+  +0x121  node: mov qword ptr [rsp + 0x78], r14     build: mov qword ptr [rsp + 0x68], r14
+  +0x126  node: mov rbx, 0xfffffffffffffb78         build: mov rbx, qword ptr [rip]
+  +0x151  node: lea rdi, [rsp + 0x28]               build: lea rdi, [rsp + 0x18]
+  +0x18b  node: lea rsi, [rsp + 0x28]               build: lea rsi, [rsp + 0x18]
+  +0x19b  node: lea rdx, [rsp + 0x28]               build: lea rdx, [rsp + 0x18]
+29fb4b0: 25 non-relocation bytes differ at offsets [31, 36, 49, 71, 198, 203, 228, 233, 238, 243, 248, 253, 258, 263, 268, 273, 278, 283, 288, 293, 295, 296, 341, 399, 415]
+  +0x01b  node: mov qword ptr [rsp + 0x10], rdi     build: mov qword ptr [rsp + 8], rdi
+  +0x020  node: mov qword ptr [rsp + 0x20], rcx     build: mov qword ptr [rsp + 0x78], rcx
+  +0x02d  node: mov qword ptr [rsp + 8], r14        build: mov qword ptr [rsp + 0x18], r14
+  +0x043  node: lea r14, [rsp + 8]                  build: lea r14, [rsp + 0x18]
+  +0x0c2  node: mov qword ptr [rsp + 0x18], rdx     build: mov qword ptr [rsp + 0x70], rdx
+  +0x0c7  node: mov qword ptr [rsp + 8], rdi        build: mov qword ptr [rsp + 0x10], rdi
+  +0x0e0  node: lea rcx, [rsp + 0x10]               build: lea rcx, [rsp + 8]
+  +0x0e5  node: mov qword ptr [rsp + 0x28], rcx     build: mov qword ptr [rsp + 0x18], rcx
+  +0x0ea  node: lea rcx, [rsp + 8]                  build: lea rcx, [rsp + 0x10]
+  +0x0ef  node: mov qword ptr [rsp + 0x30], rcx     build: mov qword ptr [rsp + 0x20], rcx
+  +0x0f4  node: lea rdx, [rsp + 0x18]               build: lea rdx, [rsp + 0x70]
+  +0x0f9  node: mov qword ptr [rsp + 0x38], rdx     build: mov qword ptr [rsp + 0x28], rdx
+  +0x0fe  node: mov qword ptr [rsp + 0x40], rax     build: mov qword ptr [rsp + 0x30], rax
+  +0x103  node: mov qword ptr [rsp + 0x48], r9      build: mov qword ptr [rsp + 0x38], r9
+  +0x108  node: mov qword ptr [rsp + 0x50], r14     build: mov qword ptr [rsp + 0x40], r14
+  +0x10d  node: mov qword ptr [rsp + 0x58], rcx     build: mov qword ptr [rsp + 0x48], rcx
+  +0x112  node: mov qword ptr [rsp + 0x60], rdx     build: mov qword ptr [rsp + 0x50], rdx
+  +0x117  node: mov qword ptr [rsp + 0x68], rbx     build: mov qword ptr [rsp + 0x58], rbx
+  +0x11c  node: mov qword ptr [rsp + 0x70], rdi     build: mov qword ptr [rsp + 0x60], rdi
+  +0x121  node: mov qword ptr [rsp + 0x78], r14     build: mov qword ptr [rsp + 0x68], r14
+  +0x126  node: mov rbx, 0xfffffffffffffb78         build: mov rbx, qword ptr [rip]
+  +0x151  node: lea rdi, [rsp + 0x28]               build: lea rdi, [rsp + 0x18]
+  +0x18b  node: lea rsi, [rsp + 0x28]               build: lea rsi, [rsp + 0x18]
+  +0x19b  node: lea rdx, [rsp + 0x28]               build: lea rdx, [rsp + 0x18]
+$ python3 -B research/work-items/RE-002-i11389-p12-rayon-slice-helper/build.py --units-control
+    Finished `release` profile [optimized] target(s) in 51.55s
+    Finished `release` profile [optimized] target(s) in 46.73s
+codegen-units 4 bodies {'slice_for_each_helper': 421}
+codegen-units 8 bodies {'slice_for_each_helper': 342}
+$ overlaps.py
+199464 windows 0 overlaps
+(no output)

@@ -1,0 +1,4 @@
+$ cd crate && CARGO_TARGET_DIR=$TMPDIR/ddv2 cargo build --release --offline --locked && sha256sum $TMPDIR/ddv2/release/foundation_debug_drop_vtables ../ours.elf
+a01aaea2bc1f47bbbd0665350ba5ec2e66af8711f645f700f82f0c6811f893e6  $TMPDIR/ddv2/release/foundation_debug_drop_vtables
+a01aaea2bc1f47bbbd0665350ba5ec2e66af8711f645f700f82f0c6811f893e6  ../ours.elf
+rustc 1.95.0 (59807616e 2026-04-14)

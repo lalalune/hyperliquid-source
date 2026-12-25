@@ -9,9 +9,6 @@ pub struct Tok { pub id: u64, pub key: u64, pub rest: [u64; 2] }
 
 pub struct Toks { pub toks: Vec<Tok> }
 
-impl Toks {
-    pub fn tok(&self, i: usize) -> &Tok { &self.toks[i] }
-}
 
 #[repr(C)]
 pub struct Item { pub pad: [u64; 34], pub tok: usize, pub pad2: u64 }

@@ -226,3 +226,39 @@ byte, so the four qualified bodies, including the 675-byte counter, are
 unchanged. 8 units give the same result. The partition is a build choice, not a
 property of #115. Further growth of net-utils can move it again.
 None of the records, the verifier or the three extent mismatches changed.
+
+### 8 codegen units after the ip_semaphore.rs restore (2026-12-22, #3911)
+
+[RE-012-i3911-ip-key-cadence](../RE-012-i3911-ip-key-cadence/README.md) restores
+`ip_semaphore.rs` to its digest `fe5eb83d…`, from before 92ba9612c0. That moves the
+partition again. With 14 units `replay.py` stops with `KeyError: 428` (a 428-byte local
+compute). Sweep with the restored source (`--config
+profile.release.package.net-utils.codegen-units=N`):
+
+- N = 8 and 17 print the recorded report, including the 675-byte counter and the three
+  extent mismatches;
+- 9 and 14 give the 428-byte compute;
+- 13 gives the inlined compute with the delay reset (1,194, 1,080), an unreviewed layout;
+- 10, 11, 12, 15, 16, 18 and 20 stop at a missing relocation in `reference`.
+
+8 units also gave the recorded result on the unrestored main source (see above), so
+[Cargo.toml](Cargo.toml) now uses 8. The records, the verifier and the extent mismatches
+are unchanged.
+
+### 14 codegen units again after the rate_limiter.rs correction (2026-12-23, #3911)
+
+[RE-012-i3911-rate-charge-replay](../RE-012-i3911-rate-charge-replay/README.md) removes
+`canonical_rate_limit_ip` from `rate_limiter.rs`, which this probe also compiles as part of
+net-utils. The partition moves once more. With 8 units `replay.py` stops with
+`KeyError: 428`. Sweep with this change (`--config
+profile.release.package.net-utils.codegen-units=N`):
+
+- N = 14, 15, 16 and 18 print the recorded report, including the 675-byte counter and the three
+  extent mismatches;
+- 6, 8 and 9 give the 428-byte compute;
+- 5, 7, 10, 11, 12, 13, 20 and 24 stop at a missing symbol or relocation.
+
+[Cargo.toml](Cargo.toml) uses 14 again. The records and the verifier are unchanged. One extent
+mismatch moved: the rebuilt body for `0x4780430` (1,039 native bytes) is now 1,080 bytes, not the 1,056 bytes in
+[validation.txt](validation.txt), which logs the 8-unit build before the correction. It has no byte credit either way.
+The 14-unit run after the merge (transport-lead review of PR 17979) is in [validation-14cgu.txt](validation-14cgu.txt).

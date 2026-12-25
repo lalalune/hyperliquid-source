@@ -33,11 +33,20 @@ def require(ok, message):
         raise ValueError('requirement condition must be exact bool')
     if type(message) is not str:
         raise ValueError('requirement message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('requirement message must be UTF-8 text') from None
     if not ok:
         raise ValueError(message)
 
 
 def sections(data):
+    # A bytearray/bytes-subclass image passed unchecked, so a
+    # mutable or subclassed buffer could be parsed as evidence.
+    # The target itself is mapped, not read.
+    if type(data) not in (bytes, mmap.mmap):
+        raise ValueError('sections requires exact bytes data')
     require(data[:6] == b'\x7fELF\x02\x01', 'expected ELF64 little endian')
     off = struct.unpack_from('<Q', data, 40)[0]
     entsize, count, names_index = struct.unpack_from('<HHH', data, 58)
@@ -144,7 +153,7 @@ def scan_calls(data, text):
 def extract(data, authenticate=True):
     if authenticate:
         require(hashlib.sha256(data).hexdigest() == DIGEST, 'node #115 digest mismatch')
-    sec = sections(data)
+    sec = sections(data[:] if type(data) is mmap.mmap else data)
     fde = decode_fde(data, sec['.eh_frame'])
     body = read_va(data, sec['.text'], START, END - START)
     instructions = decode_body(body)

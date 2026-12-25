@@ -1,0 +1,59 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+9d2ccdc9cb43f0130f8589f84f33965147b35d884bb56502b869f974ccc24721  src/node115-order-ring-growth/append.rs
+3c8cbbe4c0d808a6f59a3e96a72ad71e91ec96f8b1205162781289c052718879  src/node115-order-ring-growth/lib.rs
+e3f1ea7b8c18f14acb8e61dc3ed22018689c19565c01eb0a72d850f2043d84fc  tools/book_insert_ring_115.py
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests lib.rs (work/book/debug/deps/node115_order_ring_growth-c3dbcab8f656812e)
+
+running 6 tests
+test append::tests::reject_before_mutation ... ok
+test tests::empty_and_contiguous ... ok
+test tests::appending_after_growth_preserves_saved_word_and_neighbors ... ok
+test tests::smaller_segment_and_tie_choose_native_side ... ok
+test tests::target_allocation_bound ... ok
+test tests::all_full_small_rings_preserve_whole_rows ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+   Doc-tests node115_order_ring_growth
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "issue": null,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 5,
+  "selected_bytes": 1811,
+  "selected_instructions": 464,
+  "semantic_facts": 468,
+  "semantic_corruptions_rejected": [
+    "wrong ring grower",
+    "wrong capacity grower",
+    "minimum8not4",
+    "changed capacity selection",
+    "wrong alignment",
+    "wrong row width",
+    "wrapped arm reversed",
+    "tie movesprefix insteadsuffix",
+    "extension capacity condition",
+    "suffix byte stride16",
+    "writes length insteadhead",
+    "prefix destinationstride16",
+    "prefix lengthstride16",
+    "savedwordwrongsource",
+    "savedwordwrongregister"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+3.12.3 5.0.7 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5911890 08e8b4239e731ee50d74c945e5fe6ae3f8e18d12a5ee8c6ab8725363260558b6
+0x5911a6c 488b4c24288b410889442474488b01488944246c498b4e30498b46484839c875154c89f74883c730ff150e0dbd00498b4e30498b4648488d5001498956484903464031d24839c8480f43d14829d0498b4e3848c1e0054c893c01896c01080f104424680f1144010c
+store displacement corruption detected 0x5911ad3
+0x5911b30 cecc9282e700d4433aa077e63b65b50eaa287b16d6de32964b7bbb743f5b3223
+0x5911d0c 488b4c24288b410889442474488b01488944246c498b4e30498b46484839c875154c89f74883c730ff156e0abd00498b4e30498b4648488d5001498956484903464031d24839c8480f43d14829d0498b4e3848c1e0054c893c01896c01080f104424680f1144010c
+store displacement corruption detected 0x5911d73
+cases 482 full 74 nonfull 408 3ba950467abeb6ba4bb4fa37e865bac5384631c5054d83050f0ab1a584b7b5e7
+482 matched
+saved word corruption rejected

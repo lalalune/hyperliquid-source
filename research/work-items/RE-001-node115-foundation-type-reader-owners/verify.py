@@ -3,7 +3,7 @@
 Reads the #115 ELF as data (never runs it). Without --apply it only writes review.tsv and summary.json.
 With --apply it also sets component and label of the verified windows in research/byte-windows/*.json.
 """
-import csv, hashlib, json, re, struct, sys
+import csv, hashlib, importlib.util, json, re, runpy, struct, sys
 from pathlib import Path
 import capstone
 from elftools.elf.elffile import ELFFile
@@ -13,6 +13,12 @@ ROOT = PACKET.parents[2]
 OWNERS = ROOT / 'research/work-items/RE-001-node115-function-owners'
 ELF = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+# RE-012-node115-transport-owner-corrections later moved the GossipPriorityGasAuctionChange readers to action-wire on
+# caller evidence the type table does not have. restore() gives the registry view this review was made for.
+_spec = importlib.util.spec_from_file_location(
+    'corrections', ROOT / 'research/work-items/RE-012-node115-transport-owner-corrections/corrections.py')
+corrections = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(corrections)
 KIND = r'(?:tuple struct|unit struct|newtype struct|struct variant|tuple variant|newtype variant|unit variant|struct|enum)'
 COUNTED = re.compile(KIND + r' ([A-Z]\w*)(?:::\w+)? with \d+ elements?')
 WRONG_TYPE_OWNER = {
@@ -20,6 +26,28 @@ WRONG_TYPE_OWNER = {
     'ErrDurGuard': 'move-review.tsv: decoders called from l1 Exchange and Oracle, so not the node crate',
 }
 LABEL = re.compile(r'^(.*?)( family)? \((0x[0-9a-f]+)\)$')
+
+
+# Only these two placeholders already belonged to evm at review time
+# and later moved to assets in RE-001-node115-function-owners.
+EVM_READERS = {
+    'node115-fp-elf-json-struct-reader-1f32ee0': (0x1f32ee0, 0x1f33907),
+    'node115-fp-elf-json-struct-reader-403b210': (0x403b210, 0x403bcf0),
+}
+
+
+def historical_readers(windows, read):
+    restore = runpy.run_path(str(OWNERS / 'moved.py'))['restore']
+    selected = []
+    for w in windows:
+        if w['id'] not in EVM_READERS or w['component'] != 'assets' or w.get('dependency'):
+            continue
+        start, end = EVM_READERS[w['id']]
+        if (w['start'], w['end']) != (start, end) or (
+                hashlib.sha256(read(start, end - start)).hexdigest() != w['target_body_sha256']):
+            raise ValueError('changed EvmContract reader ' + w['id'])
+        selected.append(w)
+    return {w['id']: w for w in restore(selected) if w['component'] == 'evm' and not w.get('dependency')}
 
 
 def sections(blob):
@@ -65,6 +93,8 @@ def main():
         for i, w in enumerate(d.get('windows', [])):
             if w.get('target') == 'node115':
                 where[w['id']] = (p, i)
+    prior = historical_readers((shards[p]['windows'][i] for wid, (p, i) in where.items()
+                                if wid in EVM_READERS), read)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
     rows, verified = [], []
@@ -74,7 +104,8 @@ def main():
         row = {'start_va': m['start_va'], 'window_id': m['window_id'], 'proposed_owner': m['proposed_owner']}
         if not loc:
             rows.append({**row, 'verdict': 'not in registry', 'types': '', 'registered': ''}); continue
-        w = shards[loc[0]]['windows'][loc[1]]
+        w, = corrections.restore([shards[loc[0]]['windows'][loc[1]]])
+        w = prior.get(w['id'], w)
         row['registered'] = w['component'] + ('/' + w['dependency'] if w.get('dependency') else '')
         target_owner = m['proposed_owner'].split(':', 1)[1]
         if w['component'] not in ('foundation', target_owner) or w.get('dependency') or w['start'] != start:
@@ -135,7 +166,7 @@ def main():
     if apply:
         touched, moved = set(), []
         for (p, i), w, t, owner in verified:
-            if w['component'] == owner:
+            if w['id'] in prior or w['component'] == owner:
                 continue
             m = LABEL.match(w['label'])
             if not m:

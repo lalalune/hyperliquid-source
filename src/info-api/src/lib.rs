@@ -10,6 +10,8 @@
 //! with the complete 55-variant `InfoRequest` schema, 2-variant `FileSnapshotRequest`
 //! schema, and HTTP handler / snapshot-guard invariants statically observed in #115.
 
+mod cached_role;
+mod exchange_status;
 pub mod follow_up_query;
 pub mod handler;
 pub mod named_request;
@@ -26,6 +28,7 @@ pub mod service;
 // RE-012-i3921-info-api-rebuild-subaccount-reader; keep its text unchanged.
 #[allow(clippy::type_complexity)]
 pub mod subaccounts;
+pub mod user_role;
 
 pub use global_constants;
 pub use node115_json_error_position;

@@ -69,5 +69,57 @@ class SizeStateTests(unittest.TestCase):
             self.assertNotEqual(control['before'], control['after'])
 
 
+
+    def test_memory_spellings_are_exact(self):
+        # A negative size qualified an address outside every role,
+        # a bool size aliased a 1-byte access, a non-bool write flag
+        # chose the role set, and put/Machine accepted spellings no
+        # exact input named.
+        machine = subject.Machine(self.image); machine.counter = subject.COUNTER
+        for call in (lambda: machine.load(subject.VALUE + 100, -100),
+                     lambda: machine.load(subject.VALUE, True),
+                     lambda: machine.bounds(subject.VALUE, 8, write=''),
+                     lambda: machine.store(subject.OUT, True, 1),
+                     lambda: machine.store(subject.OUT, 8, True),
+                     lambda: machine.reload(True, subject.VALUE, 8),
+                     lambda: machine.spill(subject.OUT, 'x', 8),
+                     lambda: subject.put(object(), subject.OUT, 1),
+                     lambda: subject.put(machine, subject.OUT, True),
+                     lambda: subject.put(machine, subject.OUT, 1, True),
+                     lambda: subject.put(machine, subject.OUT, 1 << 64),
+                     lambda: subject.Machine(object())):
+            with self.assertRaises(ValueError):
+                call()
+        machine.bounds(subject.VALUE, 8)
+        subject.put(machine, subject.OUT, 0x55)
+        self.assertEqual(machine.load(subject.OUT, 8), 0x55)
+
+    def test_put_and_counter_stay_in_qualified_fields(self):
+        # put seeded memory at any exact address (0x1234, just past
+        # VALUE, or crossing OUT's end), bypassing the qualified
+        # fields bounds() enforces; counter=True made address 1 a
+        # qualified field. Setup fields evaluate seeds still work.
+        machine = subject.Machine(self.image); machine.counter = subject.COUNTER
+        for call in (lambda: subject.put(machine, 0x1234, 0x55),
+                     lambda: subject.put(machine, subject.VALUE + 8, 0x55),
+                     lambda: subject.put(machine, subject.OUT + 1, 0x55),
+                     lambda: subject.put(machine, subject.OUT - 1, 0x55, 2)):
+            with self.assertRaisesRegex(ValueError, 'size-state put'):
+                call()
+        self.assertEqual(machine.mem, {})
+        machine.counter = True
+        with self.assertRaisesRegex(ValueError, 'outside qualified'):
+            machine.bounds(1, 8)
+        with self.assertRaisesRegex(ValueError, 'size-state put'):
+            subject.put(machine, 1, 0x55)
+        machine.counter = subject.RECORD + 0x10
+        subject.put(machine, machine.counter, 7)
+        subject.put(machine, subject.VALUE, 251)
+        subject.put(machine, subject.cpu.STACK + 128, subject.cpu.RETURN_MARK)
+        subject.put(machine, subject.OUT, 0x55)
+        self.assertEqual(machine.load(subject.OUT, 8), 0x55)
+        self.assertEqual(machine.load(subject.VALUE, 8), 251)
+
+
 if __name__ == '__main__':
     unittest.main()

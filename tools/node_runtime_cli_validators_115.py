@@ -41,6 +41,15 @@ class Unsupported(Exception):
     pass
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     """Alloc, non-NOBITS section bytes of the ELF, plus RELATIVE slot targets."""
 
@@ -56,6 +65,7 @@ class Image:
                         self.relative[off] = add
 
     def read(self, va, n):
+        _require_fields(self, 'secs', 'data')
         for s in self.secs:
             if s['address'] <= va and va + n <= s['address'] + s['size']:
                 o = s['offset'] + va - s['address']
@@ -480,14 +490,15 @@ class Emu:
             if cnt:
                 if kind == 4:
                     res = (cur << cnt) & m
-                    self.cf = (cur >> (8 * w - cnt)) & 1
+                    self.cf = (cur >> (8 * w - cnt)) & 1 if cnt <= 8 * w else 0
                 elif kind == 5:
                     res = cur >> cnt
-                    self.cf = (cur >> (cnt - 1)) & 1
+                    self.cf = (cur >> (cnt - 1)) & 1 if cnt <= 8 * w else 0
                 else:
                     raise Unsupported('shift kind %d' % kind)
                 self.szp(res, w)
-                self.of = 0
+                if cnt == 1:
+                    self.of = ((res >> (8 * w - 1)) & 1) ^ self.cf if kind == 4 else (cur >> (8 * w - 1)) & 1
                 if rm[0] == 'r':
                     self.setr(rm[1], w, rex, res)
                 else:

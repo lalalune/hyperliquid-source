@@ -1,0 +1,36 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+vectors 222 {'assets': 56, 'users': 56, 'sides': 38, 'churn': 72}
+releases by outcome {'-': 13, 'deleted': 22, 'deleted*': 4, 'empty': 43, 'user-deleted': 16, 'user-deleted*': 5, 'user-empty': 11}
+  '-' leaves the row; 'user-' also removes the user; '*' had no EMPTY byte before the slot
+last asset row of a leaving user, erased before its table is freed {'deleted': 1, 'empty': 31}
+zero-source bsr modelled {'asset': 4, 'user': 5}
+frees {'free:160': 3, 'free:2304': 2, 'free:288': 1, 'free:304': 2, 'free:52': 33, 'free:576': 1, 'free:592': 1, 'free:72': 28, 'free:88': 4}
+functions reached 0x3ddd030 0x3ec9730 0x3ec9970 0x4483bb0 0x4487db0 0x4718140 0x4718230
+instruction mutations detected 20
+  0x4718189 assets stopped: asset index: counters 32 22 32 4 22 -> 32 21 32 5 21 slot 17 tag 0x80 row 11 ff7b0c4c48287
+  0x47181aa assets stopped: asset index: counters 32 27 32 1 27 -> 32 26 32 2 26 slot 7 tag 0x80 row 14 ff7b0c4c482877
+  0x47181a5 assets stopped: asset index: one control byte and its mirror
+  0x47181c0 assets stopped: asset index: one control byte and its mirror
+  0x47181b9 assets stopped: asset index: counters 32 28 32 0 28 -> 32 27 32 18446744073709551615 27 slot 23 tag 0xff r
+  0x47181db assets stopped: asset index: counters 32 28 32 0 28 -> 32 27 32 1 29 slot 23 tag 0xff row 5 ff7b0c4c482877
+  0x3ec99c5 assets stopped: unmodelled indirect call at 0x3ec9b2d
+  0x3ec9a12 assets stopped: lookup 27
+  0x3ec9a22 assets stopped: unmodelled indirect call at 0x3ec9b2d
+  0x3ec9a30 assets stopped: unmodelled indirect call at 0x3ec9b2d
+  0x3ec9ad1 assets stopped: lookup 2
+  0x4484277 sides stopped: row order
+  0x44842a4 assets stopped: user index: the last row fills the gap, the rest stay
+  0x4718279 users stopped: user index: counters 32 27 32 1 27 -> 32 26 32 2 26 slot 3 tag 0x80 row 0 504a467f6536ff6e
+  0x471829a users stopped: user index: counters 32 27 32 1 27 -> 32 26 32 2 26 slot 3 tag 0x80 row 0 504a467f6536ff6e
+  0x47182a9 users stopped: user index: counters 32 28 32 0 28 -> 32 27 32 18446744073709551615 27 slot 13 tag 0xff ro
+  0x47182cb users stopped: user index: counters 32 28 32 0 28 -> 32 27 32 1 29 slot 13 tag 0xff row 1 504a467f6536ff6
+  0x3ec97a9 users stopped: unmodelled indirect call at 0x3ec994d
+  0x3ec981c users stopped: unmodelled indirect call at 0x3ec994d
+  0x3ec98d7 users stopped: user index: one slot renumbered
+vectors.tsv sha256 408949f66665d1e311739131d63a47f716719735e28d084c205a1e85c51d1b11
+rust test a_row_leaves_only_when_both_sides_are_released_as_in_115 ... ok
+rust test one_user_leaving_28_assets_matches_115_at_every_release ... ok
+rust test result: ok. 5 passed
+rust test rows_leaving_and_arriving_in_one_index_match_115 ... ok
+rust test the_chains_cross_every_slot_outcome_115_took ... ok
+rust test twenty_eight_users_leaving_match_115_at_every_release ... ok

@@ -1,0 +1,88 @@
+$ sh research/work-items/RE-010-i3924-spot-deploy-partial/build.sh $TMPDIR/sdpk
+exit 0
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum research/work-items/RE-010-i3924-spot-deploy-partial/harness/main.rs research/work-items/RE-010-i3924-spot-deploy-partial/harness/ext.rs
+5ab1b3f60b6715cc43521a802557f941374e3b4c188c32f51b73cd65084730a1  research/work-items/RE-010-i3924-spot-deploy-partial/harness/main.rs
+a396a0f293066cc1a1bde170256afe2974b04825c55cb5e40147bcd76f39fc34  research/work-items/RE-010-i3924-spot-deploy-partial/harness/ext.rs
+$ nm -S $TMPDIR/sdpk/sd | grep spot_deploy
+0000000000020bf0 0000000000000af9 t _ZN2sd11spot_deploy17hdd21528ec12af260E
+$ NS=1 python3 research/work-items/RE-010-i3924-spot-deploy-partial/compare.py $TMPDIR/sdpk/sd spot_deploy 0x5439d70 2864 0 40   (NS=1: rsp displacements normalised)
+mine 2809 target 2864 ratio 0.948 equal-ins 534 of 566
+-- replace
+  M 000a sub rsp, 0x208
+  T 000a sub rsp, 0x1e8
+-- replace
+  M 00a5 cmp cl, 2
+  M 00a8 ja L
+  T 00a5 cmp cl, 3
+  T 00a8 jae L
+-- replace
+  M 0155 lea rcx, [rip - 0x19c00]
+  T 0155 lea rcx, [rip - 0x4b15a2c]
+-- replace
+  M 02d9 add rsp, 0x208
+  T 02d9 add rsp, 0x1e8
+-- insert
+  T 06c3 jae L
+  T 06c9 mov rdx, qword ptr [r12 + 0x50]
+  T 06ce cmp rdx, rax
+  T 06d1 jae L
+  T 06d7 cmp qword ptr [r12 + 8], 0
+  T 06dd je L
+  T 06e3 mov rsi, qword ptr [r12 + 0x10]
+  T 06e8 cmp rsi, rax
+-- replace
+  M 06c5 mov word ptr [rbx + 0x10], 0x158
+  T 06f1 mov word ptr [rbx + 0x16], 0
+  T 06f7 mov dword ptr [rbx + 0x12], 0
+  T 06fe mov word ptr [rbx + 0x10], 0x154
+-- insert
+  T 0737 mov rdx, qword ptr [r12 + 8]
+-- delete
+  M 082e mov rdx, qword ptr [r12 + 8]
+-- replace
+  M 08aa lea rcx, [rip - 0x1a315]
+  T 08e0 lea rcx, [rip - 0x4b16177]
+-- replace
+  M 08ba mov eax, 0x36
+  M 08bf lea rcx, [rip - 0x1a2c3]
+  T 08f0 lea rax, [rip - 0x4b15937]
+  T 08f7 mov ecx, 0x36
+  T 08fc jmp L
+  T 0901 mov word ptr [rbx + 0x10], 0x158
+-- replace
+  M 0971 mov eax, 0x31
+  M 0976 lea rcx, [rip - 0x1a31c]
+  T 09b2 lea rax, [rip - 0x4b1599b]
+  T 09b9 mov ecx, 0x31
+-- insert
+  T 09c0 mov rax, qword ptr [rsp+S]
+  T 09c8 mov qword ptr [rsp+S], rax
+  T 09d0 movups xmm0, xmmword ptr [rsp+S]
+  T 09d8 movaps xmmword ptr [rsp+S], xmm0
+-- replace
+  M 09a9 mov eax, 0x28
+  M 09ae lea rcx, [rip - 0x1a37c]
+  T 0a07 lea rax, [rip - 0x4b15a18]
+  T 0a0e mov ecx, 0x28
+-- replace
+  M 09bb mov qword ptr [rbx + 0x18], rcx
+  M 09bf mov qword ptr [rbx + 0x20], rax
+  T 0a19 mov qword ptr [rbx + 0x18], rax
+  T 0a1d mov qword ptr [rbx + 0x20], rcx
+-- delete
+  M 09e2 jmp L
+  M 09e7 mov rdx, qword ptr [r12 + 0x50]
+  M 09ec cmp rdx, rax
+  M 09ef jae L
+  M 09f1 cmp dword ptr [r12 + 8], 1
+  M 09f7 jne L
+  M 09f9 mov rsi, qword ptr [r12 + 0x10]
+  M 09fe cmp rsi, rax
+$ python3 research/work-items/RE-010-i3924-spot-deploy-partial/compare.py $TMPDIR/sdpk/sd spot_deploy 0x5439d70 2864   (raw operands, rip/branch targets normalised)
+mine 2809 target 2864 ratio 0.858 equal-ins 483 of 566
+$ python3 research/work-items/RE-010-i3924-spot-deploy-partial/compare.py $TMPDIR/sdpk/sd spot_deploy 0x5439240 2864   (twin, recording state)
+mine 2809 target 2864 ratio 0.849 equal-ins 478 of 566
+$ python3 (twin byte diff, tools/x86_115 image) 0x5439d70 vs 0x5439240, 2864 B
+differing bytes 92 offsets ['0x2f', '0x30', '0x4f', '0x50', '0x66', '0x67', '0x73', '0x74', '0x7a', '0x7b', '0xcc', '0xcd', '0xd3', '0xd4', '0xe6', '0xe7', '0x119', '0x11a', '0x151', '0x152', '0x158', '0x159', '0x177', '0x178', '0x192', '0x193', '0x1f9', '0x1fa', '0x30c', '0x30d', '0x330', '0x331', '0x359', '0x35a', '0x3a2', '0x3a3', '0x3e5', '0x3e6', '0x40e', '0x47d']

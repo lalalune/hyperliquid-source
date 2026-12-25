@@ -64,22 +64,49 @@
       "label": "JSON line for an RPC requester query (0x50e3dc0)",
       "target_body_sha256": "6ff1e216820d5a8919971af1eb3860ecd30ca20e579fb21cfe787670700daada",
       "source": {
-        "path": "research/work-items/RE-012-i3911-paired-report-writers/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1258934,
         "length": 947,
-        "body_sha256": "4551d471756852c06c5c4105e41337f14d8f1ecedbf254488662b61dc9fe41d2"
+        "body_sha256": "2069c5946d0bf55f81b6067e397d38f5c23ca31b7fb019130390494bca40a3f1"
       },
       "source_kind": "Rust 1.95.0 ThinLTO object from two tested pair writers, independently placed per caller region",
       "boundary_basis": "Full #115 .text FDE, observed producer, clocked caller and typed payload, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "pointer": [
           "records",
-          2,
+          2066,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-re012-paired-report-50e3dc0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84819392,
+        "end": 84820339,
+        "label": "JSON line for an RPC requester query (0x50e3dc0)",
+        "target_body_sha256": "6ff1e216820d5a8919971af1eb3860ecd30ca20e579fb21cfe787670700daada",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-paired-report-writers/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 947,
+          "body_sha256": "4551d471756852c06c5c4105e41337f14d8f1ecedbf254488662b61dc9fe41d2"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from two tested pair writers, independently placed per caller region",
+        "boundary_basis": "Full #115 .text FDE, observed producer, clocked caller and typed payload, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {

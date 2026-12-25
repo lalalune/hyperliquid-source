@@ -15,10 +15,10 @@
 | All FDEs of the node | 135,313 | 7,803,680 | 52,682 | 2,667,338 |
 | Registered as compared, one complete FDE | 120,961 | 6,684,904 | 43,420 | 1,923,310 |
 | Code rebuilt here and bound | 106,143 | 5,640,216 | 34,732 | 1,444,196 |
-| **Unwind record equal** | 105,828 | 5,623,692 | 34,586 | 1,438,404 |
+| **Unwind record equal** | 105,838 | 5,624,404 | 34,596 | 1,438,662 |
 | Equal except for end-of-object padding | 302 | 15,588 | | 5,467 |
-| Any other difference | 13 | 936 | | 325 |
-| Equal, and the code is raw-equal in the registry | 67,076 | 3,120,180 | 13,334 | 386,764 |
+| Any other difference | 3 | 224 | | 67 |
+| Equal, and the code is raw-equal in the registry | 67,079 | 3,120,432 | 13,337 | 386,842 |
 | Equal, with fewer than 8 code bytes outside relocation fields | 1,351 | 27,400 | 3 | 12 |
 
 `.eh_frame_hdr`: 1,082,516 of 1,082,516 bytes equal.
@@ -28,7 +28,7 @@ program, the CIE, the personality or the type entries. Every other difference is
 
 ### Where the exception table differs
 
-13 windows have no compiled candidate with the record of the node.
+3 windows have no compiled candidate with the record of the node (13 before the rebuilds of 2026-12-23 below).
 In each one the code outside relocation fields and the set of landing pads are equal, but the call sites are cut
 differently. In the case examined so far, one side gives a landing pad to a call that the other side lists as unable
 to unwind. LLVM infers that from the callee: a call to a function that cannot unwind needs no landing pad. So the
@@ -46,6 +46,52 @@ The function compiled here is then not the one in the node, or it calls another 
 compares three of these windows one by one (`0x232be90`, `0x232c5f0`, `0x232d270`). Its first build had the same
 difference, a missing leading call-site row. It got the node's tables from a build that puts the element decoder in
 another codegen unit, so LLVM can no longer see that the calls cannot unwind. That agrees with the explanation above.
+
+### The 13 windows, one by one (2026-12-23)
+
+Each window was rebuilt and compared on Linux with the reader of `tools/unwind_compare_115.py`. The ten closed
+windows were folded into results.tsv with [amend.py](amend.py), one kept build at a time (the last five rows of
+harnesses.tsv); those builds also bind 91 to 266 registered windows that have no committed row yet, which amend.py
+leaves out. In every case LLVM's view of one callee
+decides the table: if the callee is defined in the caller's codegen unit and cannot unwind, the call needs no row.
+
+Packets that recorded the ledger's verdict of a window before such a fold (RE-002-i11364-unwind-sweep-w1,
+RE-002-i11364-build-variants, the 13-window records of RE-002-i11364-callsite-windows) accept the change through
+`compare.closed_by_kept_build`: the recorded verdict was open, the row is now `equal`, its record digest is the
+node's own and the harness row it names carries amend.py's note. Any other change of the verdict, equal to open
+included, still fails their checks.
+
+| Window | Callee that decides | Direction | Build that gives the #115 record | Result |
+| --- | --- | --- | --- | --- |
+| `0x232be90`, `0x232c5f0`, `0x232d270` | `u64` element decoder | must look unwindable | [container harness](../RE-005-node115-bincode-fork-container-unwind-records/README.md), 3 units, `--cfg apart="int"` | equal |
+| `0x3bfa110` | placeholder `rebuild_keyed` | must look unwindable | `src/node115-risk-spot-keyed-refresh` as on main (the placeholder has a panic path) | equal |
+| `0x564a410` | placeholder `sk_from_slice` | must look unwindable | [wave4 harness](../RE-012-i3927-node-runtime-first-party-logic-wave4/README.md), placeholder in module `m_sk` | equal |
+| `0x3f0e920`, `0x3f0eb10` | placeholder inner vote functions | must look unwindable | [bridge wave4 harness](../RE-011-i3917-bridge-fde-wave4/README.md), placeholders in module `inner` | equal |
+| `0x3f1b650`, `0x3f219a0`, `0x3f25bd0` | tail call at `+0x3b` | must look `nounwind` | [codec census](../RE-002-node115-deps-wave-codec/README.md), the packet that registers them, one unit | equal |
+| `0x5a4e770`, `0x5a4c620` | `Arc::<T>::drop_slow` of an upstream crate, reached through the GOT | must look `nounwind` | none yet | open |
+| `0x1542210` | none: same calls, the second row starts at another instruction (below) | | | open |
+
+For the three `Result<_, serde_json::Error>` drops, #115 has no row for `0..0x44`. That region holds the call to
+`sdallocx` and the tail call at `+0x3b`, which in #115 goes to `0x3f3b450`: a 189-byte drop without exception
+table, registered as `drop_in_place::<(String, String, Option<..>, Vec<..>, u64, u64)>`. The committed rows came
+from harnesses whose tail callee LLVM cannot prove `nounwind` (the `Hip3Schema` harness keeps the row at 1, 2, 4, 8,
+16 and 32 units for `alt_state_decode`). The packet that registers the windows,
+[RE-002-node115-deps-wave-codec](../RE-002-node115-deps-wave-codec/README.md), had timed out in the full run
+(harnesses.tsv row 1014). Its single-unit build gives the #115 record both for its `VecDeque<String>` instance and
+for the tuple above, which it now also decodes; with 16 units only the tuple and one probe type do. The tuple's own
+drop compiles to the code and unwind record of `0x3f3b450`.
+
+For `0x1542210` (`BTreeMap::drop`, harness `probe_sort` of RE-002-node115-sysroot-btree-sort-wave1) the calls and
+landing pads agree. The compiled table has rows `0+0xbb` (no pad) and `0xbb+0x1b` (pad `0xf8`); #115 has `0+0xd1`
+and `0xd1+0x05`. The call at `+0xd1` (`<D72 as Drop>::drop` in the harness) gets the same pad, but in #115 its
+range starts at the call, in the harness 22 bytes earlier, at the argument set-up after `call r15`. No callee
+changes that, so this is a different instance or different IR before the call. It stays open.
+
+For `0x5a4e770` the post-LTO IR of the harness shows the cause: `drop_slow` is defined `nounwind` in the module of
+crate `dep`, but the caller's module only has a declaration without `nounwind`, and LLVM does not import
+`noinline` functions. #115 still reaches `drop_slow` through the GOT, so there the caller sat in a unit that defines
+`drop_slow` while the symbol stayed preemptible. Moving the enum into `dep` gave that, but also turned the direct
+call to `UnwindDrop352::drop` into a GOT call, so the code no longer matched. Which crate layout gives both is open.
 
 ### C and C++
 
@@ -143,7 +189,7 @@ ledger was added with `--merge`. All other crates use their own profile.
 ## Other unwind packets
 
 [prior.tsv](prior.tsv) lists the windows that other packets compared one by one. They are not added to the totals
-above. 577 windows from 16 packets. 397 of them were also rebuilt here, with the result 389 equal, 5 padding, 3 call-site-ranges. The compiled bytes those packets committed (465 call frame programs, 173 exception tables) agree with the node records read by this tool, apart from trailing zeros; 0 disagree.
+above. 577 windows from 16 packets. 397 of them were also rebuilt here, with the result 392 equal, 5 padding. The compiled bytes those packets committed (465 call frame programs, 173 exception tables) agree with the node records read by this tool, apart from trailing zeros; 0 disagree.
 
 ## Controls
 
@@ -185,6 +231,7 @@ mkdir -p work/native && cp -R research/work-items/RE-002-node115-native-libs-wav
 cp research/work-items/RE-002-node115-rocksdb-snappy-source-link/rocksdb-zlib131.lock work/native/rocksdb0210-zlib131/Cargo.lock
 python3 $p/compare.py --build work/native/rocksdb0210-zlib131 $(awk -F'\t' '$2 ~ /^research\// && $2 !~ /(@16|\.rs)$/ {print $2}' $p/harnesses.tsv)
 python3 $p/compare.py --report
+python3 $p/amend.py NAME TARGET_DIR         # add one kept build to the committed rows, without the full ledger
 python3 -m unittest tests.test_unwind_comparison_115 -v
 (cd $p && shasum -a 256 -c MANIFEST.sha256)
 ```

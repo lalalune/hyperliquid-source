@@ -1,0 +1,36 @@
+$ git rev-parse HEAD
+a59880b13335bdde013f4abb11d0855fd21ae224
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-004-node115-i3908-pair-a/replay.py
+RE-004-node115-i3908-pair-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.14.10 Capstone 5.0.7
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 research/work-items/RE-004-node115-i3908-pair-a/side.rs --crate-type=lib --emit=obj=-
++ rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 research/work-items/RE-004-node115-i3908-pair-a/side.rs --crate-type=lib --emit=obj=-
+two equal objects 741035df5decb32690ccc271852b246250f95e5a68e0e79022232d56d0b35403
+0x2271760 <- 0x2925eed raw 328/356 outside RELA 324/324 placed 356/356
+rejected 356 single-bit target changes and 8 wrong destinations
+0x41a5600 <- 0x3c4382d raw 327/356 outside RELA 324/324 placed 356/356
+rejected 356 single-bit target changes and 8 wrong destinations
+rejected truncation and wrong addend
++ rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 research/work-items/RE-004-node115-i3908-pair-a/side.rs --test -o <tmp>/test
++ <tmp>/test --test-threads=1
+
+running 2 tests
+test tests::extension_discriminator ... ok
+test tests::tuple_and_integer_widths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS 2 whole FDE comparisons, zero raw-equal, two placement matches
+$ git rev-parse HEAD
+544db51469ff99c198cfa09d95015104cc1e6d55
+$ git diff --exit-code --name-only a59880b13335bdde013f4abb11d0855fd21ae224 544db51469ff99c198cfa09d95015104cc1e6d55 -- "research/byte-windows*" research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/ research/work-items/RE-001-foundation-entry-2dba5e0/allocator.rs artifacts/node/115/hl-node
+exit 0

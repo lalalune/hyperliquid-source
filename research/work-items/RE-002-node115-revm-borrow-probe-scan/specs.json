@@ -1,0 +1,33 @@
+{
+ "prefix": "node115-revm-borrow-probe-",
+ "bin": "hl_i3929_ra_bin",
+ "objects": "hl_i3929_ra_bin-*.hl_i3929_ra_lib-*.rcgu.o.rcgu.o",
+ "crate": null,
+ "cargo_args": [
+  "--workspace",
+  "--features",
+  "alloy-primitives/rand,revm/optional_balance_check,revm/optional_block_gas_limit,revm/optional_no_base_fee"
+ ],
+ "windows": [
+  {
+   "start": "0x4f00a90",
+   "symbol": [
+    "revm_context7context62Context",
+    "7with_db17h"
+   ],
+   "component": "assets",
+   "label": "REVM 41.0.0 revm-context Context::with_db (borrowed-database probe instance)",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x4f00f10",
+   "symbol": [
+    "revm_handler..mainnet_builder..MainBuilder",
+    "13build_mainnet17h"
+   ],
+   "component": "assets",
+   "label": "REVM 41.0.0 revm-handler MainBuilder::build_mainnet for Context (borrowed-database probe instance)",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

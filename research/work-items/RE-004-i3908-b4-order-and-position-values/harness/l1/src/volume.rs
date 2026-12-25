@@ -43,7 +43,15 @@ pub fn other_insert(totals: &mut Totals, user: User, amount: Qty) {
 }
 
 #[inline(never)]
+pub fn sub_total(totals: &mut Totals, user: User, amount: u64) {
+    let indexmap::map::Entry::Occupied(mut e) = totals.users.entry(user) else { return };
+    let Some(r) = e.get().0.checked_sub(amount) else { return };
+    if r == 0 { e.swap_remove(); } else { e.get_mut().0 = r; }
+}
+
+#[inline(never)]
 pub fn anchor() {
+    black_box(sub_total as fn(&mut Totals, User, u64));
     black_box(add_total_433d6f0 as fn(&mut Totals, User, Qty));
     black_box(other_get as fn(&Totals, &User) -> Option<Qty>);
     black_box(other_get_mut as fn(&mut Totals, &User));

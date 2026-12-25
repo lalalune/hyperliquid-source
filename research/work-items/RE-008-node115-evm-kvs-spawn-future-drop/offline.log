@@ -1,0 +1,19 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 -B research/work-items/RE-008-node115-evm-kvs-spawn-future-drop/verify.py --build
+0x2aadf50 96 B, non-relocation 88/88, 2 relocations: node-runtime drop_in_place of an async fn future driven by 0x2ae27c0 (node/src/evm_kvs.rs): unresumed it owns an Option<Box<str>>-like boxed slice at +0x8, an Arc of a foreign type at +0 (drop_slow through the GOT) and 32 B of Copy data; state 3 holds the tokio 1.53.1 JoinHandle it awaits at +0x38 (0x2aadf50)
+    +0x47 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x5a got _RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcINtNtNtNtCsjrHSEGnQ3l9_3std4sync6poison5mutex5MutexINtNtB7_3vec3VechEEE9drop_slowBP_ -> slot 0x64e7298 RELATIVE 0x5a8c980 (100 B)
+PASS 1 windows, 96 B, 1 distinct bodies, 88 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+
+$ python3 -B research/work-items/RE-008-node115-evm-kvs-spawn-future-drop/verify.py --controls
+committed harness: 1/1 windows match
+control: 16 B of Copy data instead of 32 B (JoinHandle and state tag move): 0/1 windows still match; lost: 0x2aadf50
+control: Arc of a local type (drop_slow called directly, not through the GOT): 0/1 windows still match; lost: 0x2aadf50

@@ -368,6 +368,19 @@ def test_build_and_frame_reject_bool_fields():
             raise AssertionError("bool field accepted")
 
 
+
+
+def test_gate_byte_width_and_set_bit_mod_64():
+    # 0x61b1949 movzbl reads only low byte of tag; 0x61b18ba bts masks bit mod 64.
+    for wide_tag, flag_bit in ((0x100 + 3, 0x02), (0x100 + 4, 0x01), (0x200 + 13, 0x10)):
+        obj = _obj(flags18=flag_bit, limit10=1)
+        assert gate(obj, wide_tag) is False
+        assert obj.counter30 == 0
+    assert set_bit(0, 64) == (1, 1)
+    assert set_bit(1, 64) == (1, 0)
+    assert set_bit(0, 67) == (1 << 3, 1)
+
+
 if __name__ == "__main__":
     passed = 0
     for name in sorted(dir()):
@@ -413,3 +426,19 @@ def test_exact_obj_pair_link_and_callee_shapes():
     out, framed = tag3_query(_obj(flags18=0x02), (b"A", 1))
     assert framed is None and out == {"u32": 0, "u16": 0, "qword": 0}
 
+
+
+def test_append_room_lengths_must_be_exact_nonnegative():
+    from tools.tag3_tag4_queries_1af0_1e40_115 import check_append_room
+    # Bool/float/negative length spellings passed the guard and a
+    # string crashed raw; exact lengths keep the pinned boundary.
+    for bad in ((True, 8), (0, True), (1.5, 8), (0, 8.0),
+                (-1, 8), (0, -1), ("0", 8), (0, "8")):
+        try:
+            check_append_room(*bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed append length accepted: %r" % (bad,))
+    check_append_room(0, 8)
+    check_append_room(0, 0)

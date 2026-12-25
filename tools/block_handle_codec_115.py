@@ -60,12 +60,20 @@ def _exact_data(data):
     len() or inside the leaf instead of refusing cleanly.
     A memoryview still reads as its underlying bytes.
     """
-    if type(data) not in (bytes, bytearray, memoryview) or (
-            type(data) is memoryview and (data.ndim != 1
-                                          or not data.c_contiguous)):
-        # bytes() flattens a multi-dimensional view into a wire
-        # slice the caller never handed over as one buffer.
+    if type(data) not in (bytes, bytearray, memoryview):
         raise TypeError("data must be exact bytes-like")
+    if type(data) is memoryview:
+        try:
+            # bytes() flattens a multi-dimensional view into a wire
+            # slice the caller never handed over as one buffer.
+            if data.ndim != 1 or not data.c_contiguous:
+                raise TypeError("data must be exact bytes-like")
+            return bytes(data)
+        except ValueError:
+            # A released view raises ValueError from ndim/bytes();
+            # refuse it with the same static TypeError as any other
+            # malformed data instead of leaking that raw error.
+            raise TypeError("data must be exact bytes-like") from None
     return bytes(data)
 
 

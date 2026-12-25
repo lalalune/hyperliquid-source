@@ -57,8 +57,16 @@ FACTORY_COUNTS = 0x100000001
 SCALE = 0x431BDE82D7B634DB
 
 
+def _i64(value):
+    """A qword read as the signed 64-bit value imul/sar operate on."""
+    value &= 0xFFFFFFFFFFFFFFFF
+    return value - (1 << 64) if value >> 63 else value
+
+
 def scaled_add(v40):
-    """Mirror the imul/sar sequence at 0x6025f92..0x6025fae."""
+    """Mirror the imul/sar sequence at 0x6025f92..0x6025fae. The
+    operand is the signed qword at +0x40 (0x6025f9c, 0x6025fa0)."""
+    v40 = _i64(v40)
     product = SCALE * v40  # signed 128-bit product
     high = product >> 64  # arithmetic shift, floor for negatives
     return (high >> 18) + (1 if v40 < 0 else 0)
@@ -94,6 +102,14 @@ class ControlBlock:
         return "ControlBlock(use=%d, weak=%d)" % (self.use, self.weak)
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x60293f6 / 0x6029837 / 0x5fcc731 / 0x5fd2188 / 0x5fd2252 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 class SharedPtr:
     """A shared_ptr: (object, control block). Copying bumps the use
     count (0x64ed290 selector in the binary); releasing follows the
@@ -105,26 +121,39 @@ class SharedPtr:
 
     def copy(self):
         """The wrapper ctor's copy at 0x5fd00f4..0x5fd0104: bump the
-        use count and share the control block."""
-        if self.control is not None:
-            self.control.use += 1
+        32-bit use count and share the control block."""
+        if not _is_null_qword(self.control):
+            self.control.use = (self.control.use + 1) & 0xFFFFFFFF
         return SharedPtr(self.obj, self.control)
 
     def release(self):
-        """The last-use helper 0x5d35070: when the use count reaches
-        0, dispose the object (slot 0x10); then decrement the weak
-        count, and when the old weak count was 1, destroy the
-        control block (slot 0x18). Returns the events, in order."""
+        """Release the wrapped-clock shared_ptr as in 0x6029110/0x6029230:
+        fast path on packed (1, 1) zeroes both counts before dispose/destroy;
+        otherwise 32-bit decrement use_count and call 0x5d35070 when old use was 1."""
         events = []
         ctrl = self.control
-        if ctrl is None:
+        if _is_null_qword(ctrl):
             return events
-        ctrl.use -= 1
-        if ctrl.use == 0:
+        use = ctrl.use & 0xFFFFFFFF
+        weak = ctrl.weak & 0xFFFFFFFF
+        if ((weak << 32) | use) == FACTORY_COUNTS:
+            # 0x60291ee: movq $0x0,0x8(%rbx) before slot 0x10 and slot 0x18.
+            ctrl.use = 0
+            ctrl.weak = 0
             ctrl.dispose()
             events.append("dispose")
-            old_weak = ctrl.weak
-            ctrl.weak -= 1
+            ctrl.destroy()
+            events.append("destroy")
+            self.obj = None
+            self.control = None
+            return events
+        ctrl.use = (use - 1) & 0xFFFFFFFF
+        if use == 1:
+            ctrl.dispose()
+            events.append("dispose")
+            # 0x5d3508a: reload 32-bit weak_count (+0x0c) after _M_dispose.
+            old_weak = ctrl.weak & 0xFFFFFFFF
+            ctrl.weak = (old_weak - 1) & 0xFFFFFFFF
             events.append("weak--")
             if old_weak == 1:
                 ctrl.destroy()
@@ -135,16 +164,16 @@ class SharedPtr:
 
 
 def last_use_helper(control):
-    """The 0x5d35070 helper on a bare control block: dispose when
-    the use count hits 0, weak-decrement, destroy at old weak 1.
-    Mirrors SharedPtr.release without the pointer bookkeeping."""
+    """The 0x5d35070 helper on a bare control block: 32-bit use decrement,
+    dispose when old use was 1, reload 32-bit weak, destroy at old weak 1."""
     events = []
-    control.use -= 1
-    if control.use == 0:
+    use = control.use & 0xFFFFFFFF
+    control.use = (use - 1) & 0xFFFFFFFF
+    if use == 1:
         control.dispose()
         events.append("dispose")
-        old_weak = control.weak
-        control.weak -= 1
+        old_weak = control.weak & 0xFFFFFFFF
+        control.weak = (old_weak - 1) & 0xFFFFFFFF
         events.append("weak--")
         if old_weak == 1:
             control.destroy()
@@ -172,6 +201,13 @@ class OptionsVector:
         """0x6099ce0: grow when full, then copy the record. The
         string is stored inline when len<=15, heap-allocated
         otherwise (the model keeps the heap flag)."""
+        # The record name is a std::string: refuse a non-string
+        # spelling before growing, so a malformed append cannot
+        # double the capacity / free the old buffer and then raise
+        # raw on len(name), and a list/bytes name cannot alias a
+        # heap string record.
+        if type(name) is not str:
+            raise ValueError("record name must be an exact str")
         if len(self.records) == self.capacity:
             self.grow()
         heap = len(name) > self.SSO_LIMIT
@@ -181,15 +217,16 @@ class OptionsVector:
 
     def grow(self):
         """0x6099790: double the capacity (0xaaaaaaaaaaaaaaab
-        divide-by-48), bounded by the max check; move-construct the
-        records (SSO strings copied inline, heap strings moved with
-        the source nulled) and free the old buffer."""
+        divide-by-48), throwing length_error only at MAX_CAPACITY and
+        otherwise capping 2 * capacity at MAX_CAPACITY (0x6099c00..0x6099c0d);
+        move-construct the records (SSO strings copied inline, heap strings
+        moved with the source nulled) and free the old buffer."""
+        if self.capacity >= self.MAX_CAPACITY:
+            raise OverflowError("options-vector capacity overflow")
         if self.capacity == 0:
             new_capacity = 1
         else:
-            new_capacity = self.capacity * 2
-        if new_capacity > self.MAX_CAPACITY:
-            raise OverflowError("options-vector capacity overflow")
+            new_capacity = min(self.capacity * 2, self.MAX_CAPACITY)
         moved = []
         for record in self.records:
             if record["heap"]:
@@ -235,17 +272,22 @@ class Wrapper:
         obj = cls.__new__(cls)
         obj.vtable = WRAPPER_VTABLE
         obj.options = OptionsVector()
-        obj.wrapped = wrapped.copy() if wrapped is not None else None
+        obj.wrapped = wrapped.copy() if not _is_null_qword(wrapped) else None
         obj.deleted = False
         obj.size = WRAPPER_SIZE
         obj.options.append("", "this+0x20", 0x6504B80)
         return obj
 
     def dtor_d2(self):
-        """0x6029230: the wrapper D2. Releases the wrapped clock,
-        installs the base vtable and destroys the options vector."""
+        """0x6029230: the wrapper D2. Installs the wrapper vtable,
+        releases the wrapped clock, installs the base vtable and
+        destroys the options vector."""
         events = []
-        if self.wrapped is not None:
+        # 0x602924a (D2), 0x602912a (Emulated D2), 0x602951a (D0) and
+        # 0x602963a (Emulated D0): mov %rax,(%rdi) stores 0x64cdd88
+        # before the null test and release of the +0x28 control block.
+        self.vtable = WRAPPER_VTABLE
+        if not _is_null_qword(self.wrapped):
             events.extend(self.wrapped.release())
             self.wrapped = None
         self.vtable = BASE_VTABLE
@@ -289,7 +331,7 @@ class EmulatedClock(Wrapper):
         obj = cls.__new__(cls)
         obj.vtable = WRAPPER_VTABLE  # the wrapper ctor installs this
         obj.options = OptionsVector()
-        obj.wrapped = wrapped.copy() if wrapped is not None else None
+        obj.wrapped = wrapped.copy() if not _is_null_qword(wrapped) else None
         obj.deleted = False
         obj.size = EMULATED_SIZE
         obj.options.append("", "this+0x20", 0x6504B80)
@@ -297,16 +339,19 @@ class EmulatedClock(Wrapper):
         _out, value_out = get_current_time(0x4FB647D0)
         obj.seeded = value_out  # +0x30
         obj.offset40 = 0  # +0x40, zeroed by the ctor
-        obj.mode = mode
-        obj.mode_dup = mode  # +0x48 and +0x49
+        # 0x60293ee movzbl %bpl,%eax; 0x60293f4 mov %cl,%ah; 0x602940f
+        # mov %ax,0x48(%rbx): only the low byte of mode is stored.
+        obj.mode = mode & 0xFF
+        obj.mode_dup = mode & 0xFF  # +0x48 and +0x49
         obj.options.append("", "this", 0x6505960)
         obj.options.append("", "this", 0x6505920)
         return obj
 
     def dtor_d2(self):
         """0x6029110: the Emulated D2. Same shape as the wrapper
-        D2: release the wrapped clock, install the base vtable,
-        destroy the options vector."""
+        D2: install the wrapper vtable (0x602912a), release the
+        wrapped clock, install the base vtable, destroy the
+        options vector."""
         return super().dtor_d2()
 
     def dtor_d0(self):
@@ -323,14 +368,15 @@ class EmulatedClock(Wrapper):
         +0x48 set returns *(node+0x30) plus the scaled add of
         *(node+0x40); flag clear recurses to the wrapped clock,
         merges the result, then runs the scaled add when the
-        merged code is 0. Returns (code, value)."""
-        if self.mode:
-            return 0, self.seeded + scaled_add(self.offset40)
-        if self.wrapped is None:
+        merged code is 0. Returns (code, value). The flag is one byte
+        (0x6025ee9 movzbl) and the sum is a qword add (0x6025fae)."""
+        if self.mode & 0xFF:
+            return 0, _i64(self.seeded + scaled_add(self.offset40))
+        if _is_null_qword(self.wrapped):
             return 0, value_out
         code, value = self.wrapped.obj.get_current_time(value_out)
         if code == 0:
-            value += scaled_add(self.offset40)
+            value = _i64(value + scaled_add(self.offset40))
         return code, value
 
 
@@ -365,8 +411,17 @@ def manager_dispatch(thunk, dest, src, op):
     one body each: op 0 installs the vtable at (%rdi), op 1 stores
     rsi at (%rdi), op 2 clones the storage, op 3 destroys it.
     Only ops 2 and 3 are ever invoked in the binary."""
+    # The op is a native integer selector: bool/float/str spellings
+    # compare equal to a real op (True == 1 stores src, 2.0 == 2
+    # clones) and an out-of-range op fell through to the destroy
+    # arm's return 0, aliasing an honest op. Refuse both.
+    if type(op) is not int or op not in (0, 1, 2, 3):
+        raise ValueError("manager op must be an exact int in 0..3")
     if op == 0:
-        dest.storage = src  # install the vtable at (%rdi)
+        # 0x5fcc5f0 / 0x5fcc620 / 0x5fcc650: lea THUNKS[thunk](%rip),%rax; mov %rax,(%rdi)
+        if type(thunk) is not int or thunk not in THUNKS:
+            raise ValueError("manager op 0 requires a known entry thunk")
+        dest.storage = THUNKS[thunk]
         return 0
     if op == 1:
         dest.storage = src  # store rsi at (%rdi)
@@ -405,15 +460,18 @@ class RegistryNode:
         self.function = function
 
     def dtor_d2(self):
-        """0x5fcc700: destroy the stored function (op 3), then the
-        entry's D0 (slot 1)."""
+        """0x5fcc700: install node vtable (0x64cde58+0x10), destroy the
+        stored function (op 3), then tail-jump to entry->D0 if non-null."""
         events = []
-        if self.function is not None:
+        self.vtable = NODE_VTABLE
+        if not _is_null_qword(self.function):
             events.append("manager-op3")
             self.function.destroy()
             self.function = None
-        events.append("entry-d0")
-        self.entry = None
+        # 0x5fcc72d..0x5fcc734: mov 0x8(%rbx),%rdi; test %rdi,%rdi; je 0x5fcc740
+        if not _is_null_qword(self.entry):
+            events.append("entry-d0")
+            self.entry = None
         return events
 
 
@@ -429,12 +487,21 @@ class Registry:
     def insert(self, name, function):
         """0x5fd24c0: clone the function, build the node and the
         entry, lock the registry, place the node, unlock."""
+        # The registry key is the entry's std::string name: refuse
+        # a non-string spelling before cloning/locking, so an
+        # unhashable name cannot raise after the lock is taken and
+        # leave the registry locked forever, and a bool/int/float
+        # name cannot alias a distinct string entry.
+        if type(name) is not str:
+            raise ValueError("registry name must be an exact str")
         cloned = function.clone()
         entry = RegistryEntry(name, cloned)
         node = RegistryNode(entry, cloned)
         self.locked = True
-        self.nodes[name] = node
-        self.locked = False
+        try:
+            self.nodes[name] = node
+        finally:
+            self.locked = False
         return node
 
     def register_builtin_system_clocks(self):
@@ -467,7 +534,7 @@ def invoker_swap(cell, new_clock):
     clock (or None)."""
     old = cell[0]
     cell[0] = new_clock
-    if old is not None:
+    if not _is_null_qword(old):
         old.dtor_d0()
     return old
 

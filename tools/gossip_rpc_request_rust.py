@@ -12,7 +12,21 @@ def main():
  p=argparse.ArgumentParser(description=__doc__)
  p.add_argument('--rustc',required=True,type=Path);p.add_argument('--linker',type=Path)
  p.add_argument('--output',required=True,type=Path);p.add_argument('--binary',type=Path,default=ROOT/'artifacts/node/115/hl-node')
- a=p.parse_args();a.output.mkdir(parents=True,exist_ok=False)
+ a=p.parse_args()
+ # Validate every mutation binding before creating the output
+ # directory: mkdir is exist_ok=False and the count check ran inside
+ # the mutant loop after the opt0/opt3 profiles, so a drifted binding
+ # stranded a partial output and every retry failed with
+ # FileExistsError even after the source was fixed.
+ raw=(C/'lib.rs').read_text()
+ mutations={
+  'swap-fields':('Ok(Request::Variant0 { first, second })','Ok(Request::Variant0 { first: second, second: first })'),
+  'swap-unit':('1 => Ok(Request::Variant1)','1 => Ok(Request::Variant2)'),
+  'charge-five':('charged.checked_add(4)','charged.checked_add(5)'),
+  'fast-invalid-consumes':('if slow { *input = &source[1..]; }','if slow || marker >= 253 { *input = &source[1..]; }'),
+ }
+ for label,(old,new) in mutations.items():
+  assert raw.count(old)==1
  calls=[]
  def run(args,name,input=None,ok=True):
   print('$ '+name,flush=True)
@@ -25,7 +39,17 @@ def main():
  rows=[line.split('\t') for line in (C/'cases.tsv').read_text().splitlines()]
  inputs=(''.join('\t'.join(r[:4])+'\n' for r in rows)).encode()
  expected=(''.join(r[4]+'\n' for r in rows)).encode()
- version=run([a.rustc,'--version','--verbose'],'rustc-version').stdout.decode()
+ # Validate the binary, frozen cases and compiler before creating
+ # the output directory: mkdir is exist_ok=False, so creating it
+ # first would strand a partial output on any early failure and
+ # make every retry fail even after the input is fixed.
+ print('$ rustc-version',flush=True)
+ probe=subprocess.run([str(a.rustc),'--version','--verbose'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,cwd=ROOT,timeout=120)
+ if probe.returncode: raise RuntimeError('rustc-version: '+probe.stderr.decode(errors='replace'))
+ a.output.mkdir(parents=True,exist_ok=False)
+ (a.output/'rustc-version.stdout').write_bytes(probe.stdout);(a.output/'rustc-version.stderr').write_bytes(probe.stderr)
+ calls.append({'command':[str(a.rustc),'--version','--verbose'],'label':'rustc-version','exitCode':probe.returncode,'stdoutSHA256':digest(probe.stdout),'stderrSHA256':digest(probe.stderr)})
+ version=probe.stdout.decode()
  common=['--edition=2024','-Dwarnings']
  link=[] if a.linker is None else ['-Clinker='+str(a.linker),'-Clinker-flavor=ld.lld','-Clink-self-contained=yes']
  results=[]
@@ -53,19 +77,11 @@ def main():
   assert lib.read_bytes()==repeat.read_bytes(),'nonreproducible library'
   results.append({'optLevel':opt,'caseCount':len(rows),'matching':True,'repeatEqual':True,'libraryRepeatBytesEqual':True,'unitTests':4,'outputSHA256':digest(output),'librarySHA256':digest(lib.read_bytes())})
  # Compile mutations only in ignored output storage. Never alter licensed input.
- raw=(C/'lib.rs').read_text()
- mutations={
-  'swap-fields':('Ok(Request::Variant0 { first, second })','Ok(Request::Variant0 { first: second, second: first })'),
-  'swap-unit':('1 => Ok(Request::Variant1)','1 => Ok(Request::Variant2)'),
-  'charge-five':('charged.checked_add(4)','charged.checked_add(5)'),
-  'fast-invalid-consumes':('if slow { *input = &source[1..]; }','if slow || marker >= 253 { *input = &source[1..]; }'),
- }
  mutants=[];folder=a.output/'opt0'
  dep=folder/'libnode115_u64_reader_state.rlib'
  ext=['--extern','node115_u64_reader_state='+str(dep),'-L','dependency='+str(folder)]
  for label,(old,new) in mutations.items():
-  assert raw.count(old)==1
-  f=a.output/(label+'.rs');f.write_bytes(raw.replace(old,new).encode());lib=a.output/('lib'+label.replace('-','_')+'.rlib')
+  f=a.output/(label+'.rs');f.write_bytes(raw.replace(old,new,1).encode());lib=a.output/('lib'+label.replace('-','_')+'.rlib')
   run([a.rustc,f,'--crate-name','node115_gossip_rpc_request','--crate-type=rlib',*common,*ext,'-o',lib],'mutant-lib-'+label)
   exe=a.output/(label+'.exe')
   run([a.rustc,C/'probe.rs',*common,*link,*ext,'--extern','node115_gossip_rpc_request='+str(lib),'-o',exe],'mutant-probe-'+label)

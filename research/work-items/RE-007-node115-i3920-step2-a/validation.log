@@ -1,0 +1,111 @@
+Offline Linux x86-64, repository root, one job at a time
+python3 -Bu research/work-items/RE-007-node115-i3920-step2-a/build.py cleanA
+python3 -Bu research/work-items/RE-007-node115-i3920-step2-a/build.py cleanB
+8519260852ade95644b9f7cb4175b70421afb7af5236618fab01bfe6dbf991c6  work/i3920-step2-a/cleanA.log
+8519260852ade95644b9f7cb4175b70421afb7af5236618fab01bfe6dbf991c6  work/i3920-step2-a/cleanB.log
+cmp cleanA.log cleanB.log passed. Identical stdout shown once.
+RE-007-node115-i3920-step2-a #3920 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3cd8446c63d55ccd4a9908f5bf4388fc25984a79
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+projected lock 33c976ca78c9452789981a45b87d1026b5daa54932f55e0d58c9557ea0d70acd
+plain units 24 dex.rs 1d17e4eda6aca6e162bf4e1d0f6d09f3c19b76a25f69671cd49bef1525be3484
+lower units 24 dex.rs e9d582da1ca8a8fcf788bdd56e4d7c5f24deaaa3037f9d8db5efc2209f4756cc
+main-array4	26	set=7,8,96
+main-map4	129	set=7,8,96
+main-set-dup	25	set=1
+main-set-unsorted	26	set=1,5,9
+um-oiset-nil	23	err6 invalid type: unit value, expected a sequence
+um-oiset-true	23	err6 invalid type: boolean `true`, expected a sequence
+um-oiset-u5	23	err6 invalid type: integer `5`, expected a sequence
+um-oiset-neg1	23	err6 invalid type: integer `-1`, expected a sequence
+um-oiset-f64	31	err6 invalid type: floating point `1.0`, expected a sequence
+um-oiset-str	24	err6 invalid type: string "a", expected a sequence
+um-oiset-badstr	25	err7 valid_up_to=0 error_len=1
+um-oiset-bin0	24	set=
+um-oiset-bin1	25	err6 invalid type: integer `7`, expected tuple struct Perp
+um-oiset-bin3	27	err6 invalid type: integer `9`, expected tuple struct Perp
+um-oiset-map0	23	err6 invalid type: map, expected a sequence
+um-oiset-fixext1	23	err6 invalid type: newtype struct, expected a sequence
+um-oiset-reserved	23	err2 marker=c1
+um-oiset-elem-arr1	24	err2 marker=90 n=1
+256 binary singletons: usize accepts, Oid and Perp reject with different names
+256 array singletons: Perp accepts
+upper units 3 dex.rs e9d582da1ca8a8fcf788bdd56e4d7c5f24deaaa3037f9d8db5efc2209f4756cc
+main-array4	26	set=7,8,96
+main-map4	129	set=7,8,96
+main-set-dup	25	set=1
+main-set-unsorted	26	set=1,5,9
+um-oiset-nil	23	err6 invalid type: unit value, expected a sequence
+um-oiset-true	23	err6 invalid type: boolean `true`, expected a sequence
+um-oiset-u5	23	err6 invalid type: integer `5`, expected a sequence
+um-oiset-neg1	23	err6 invalid type: integer `-1`, expected a sequence
+um-oiset-f64	31	err6 invalid type: floating point `1.0`, expected a sequence
+um-oiset-str	24	err6 invalid type: string "a", expected a sequence
+um-oiset-badstr	25	err7 valid_up_to=0 error_len=1
+um-oiset-bin0	24	set=
+um-oiset-bin1	25	err6 invalid type: integer `7`, expected tuple struct Perp
+um-oiset-bin3	27	err6 invalid type: integer `9`, expected tuple struct Perp
+um-oiset-map0	23	err6 invalid type: map, expected a sequence
+um-oiset-fixext1	23	err6 invalid type: newtype struct, expected a sequence
+um-oiset-reserved	23	err2 marker=c1
+um-oiset-elem-arr1	24	err2 marker=90 n=1
+256 binary singletons: usize accepts, Oid and Perp reject with different names
+256 array singletons: Perp accepts
+python3 -B research/work-items/RE-007-node115-i3920-step2-a/verify.py cleanA cleanB
+RE-007-node115-i3920-step2-a issue #3920 3cd8446c63d55ccd4a9908f5bf4388fc25984a79 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+Two post-ThinLTO comparisons and case logs agree with records.json
+VA role source target raw_equal fields status
+0x17b9270 enum 518 661 - - extent-mismatch 
+0x1a568d0 main 10063 10063 9494 148 placed 
+0x1ab1a90 reader 2310 2310 2171 37 placed 
+0x1849960 seq 564 564 536 8 placed 
+0x24060a0 scalar 114 114 95 5 placed 
+0x2420840 fmt 25 25 21 1 placed 
+0x2d49fb0 display 16 16 16 0 raw 
+0x18be120 error 154 154 138 4 placed 
+0x26dbd40 insert 236 236 212 6 placed 
+0x2476150 drop 139 139 135 1 placed 
+0x2444c50 dying 850 834 - - extent-mismatch 
+0x4790bd0 enum 661 661 617 13 placed 
+0x4956f90 main 10063 10063 9503 148 placed 
+0x49ce8a0 reader 2126 2126 1987 37 placed 
+0x4820aa0 seq 364 364 336 8 placed 
+0x5380020 scalar 114 114 95 5 placed 
+0x53d59d0 fmt 25 25 21 1 placed 
+0x57a6f70 display 16 16 16 0 raw 
+0x4892290 error 154 154 138 4 placed 
+0x51d4920 insert 1814 351 - - extent-mismatch 
+0x5242320 drop 139 139 135 1 placed 
+0x51e1590 dying 834 834 673 - different 129
+Main path targets 22 raw 2 placed only 16 unmatched 4
+Qualifying subset 18 raw bytes 25666 / 27283 outside fields 25575 placed 27283 RELAs 427
+Controls per build 27283 target byte flips, 427 binding shifts, 427 omitted RELAs, 36 extent checks, 36 source boundary flips, 4 cross-calls, 2 wrong table slots, 2 Oid methods
+Plain usize: same caller and lower set bytes, copied-byte visitor 425 vs 564
+Excluded Hip3: 1893 and 1892 differences outside fields
+main-array4	26	set=7,8,96
+main-map4	129	set=7,8,96
+main-set-dup	25	set=1
+main-set-unsorted	26	set=1,5,9
+um-oiset-nil	23	err6 invalid type: unit value, expected a sequence
+um-oiset-true	23	err6 invalid type: boolean `true`, expected a sequence
+um-oiset-u5	23	err6 invalid type: integer `5`, expected a sequence
+um-oiset-neg1	23	err6 invalid type: integer `-1`, expected a sequence
+um-oiset-f64	31	err6 invalid type: floating point `1.0`, expected a sequence
+um-oiset-str	24	err6 invalid type: string "a", expected a sequence
+um-oiset-badstr	25	err7 valid_up_to=0 error_len=1
+um-oiset-bin0	24	set=
+um-oiset-bin1	25	err6 invalid type: integer `7`, expected tuple struct Perp
+um-oiset-bin3	27	err6 invalid type: integer `9`, expected tuple struct Perp
+um-oiset-map0	23	err6 invalid type: map, expected a sequence
+um-oiset-fixext1	23	err6 invalid type: newtype struct, expected a sequence
+um-oiset-reserved	23	err2 marker=c1
+um-oiset-elem-arr1	24	err2 marker=90 n=1
+256 binary singletons: usize accepts, Oid and Perp reject with different names
+256 array singletons: Perp accepts

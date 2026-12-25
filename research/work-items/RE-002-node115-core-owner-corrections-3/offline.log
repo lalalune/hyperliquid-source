@@ -1,0 +1,14 @@
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-3/correct.py --apply
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+previous owners {"rust-alloc": 119, "vendored-crates": 56}
+total 175 windows 30120 bytes now rust-core; 175 windows and 74 prior_candidate copies changed in this run; every source body is core::ptr::drop_in_place glue
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-3/correct.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+previous owners {"rust-alloc": 119, "vendored-crates": 56}
+total 175 windows 30120 bytes now rust-core; 0 windows and 0 prior_candidate copies changed in this run; every source body is core::ptr::drop_in_place glue
+
+# 2026-12-23 follow-up: rmp-serde shard withdrawn (56 windows restored to vendored-crates), see README
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-3/correct.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+previous owners {"rust-alloc": 119}
+total 119 windows 25864 bytes now rust-core; 0 windows and 0 prior_candidate copies changed in this run; every source body is core::ptr::drop_in_place glue

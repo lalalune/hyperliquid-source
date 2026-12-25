@@ -1,0 +1,40 @@
+[package]
+name = "p12_bloom_json"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
+prims = { path = "prims" }
+alloy-primitives = {version="=1.6.1", default-features=false, features=["serde","std"]}
+const-hex = "=1.14.0"
+alloy-consensus = {version="=2.1.1", default-features=false, features=["serde","std"]}
+primitive-types = {version="=0.12.2", default-features=false, features=["impl-serde","std"]}
+impl-serde = "=0.4.0"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[patch.crates-io]
+serde_json = {path="../../../src/node-runtime/vendor/serde_json-1.0.154"}
+itoa = {path="../../../src/node-runtime/vendor/itoa-1.0.19"}
+memchr = {path="../../../src/node-runtime/vendor/memchr-2.8.3"}
+proc-macro2 = { path = "../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../src/node-runtime/vendor/quote-1.0.47" }
+serde = { path = "../../../src/node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../../../src/node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../../../src/node-runtime/vendor/serde_derive-1.0.229" }
+syn = { path = "../../../src/node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+num-traits = {path="../../../src/node-runtime/vendor/num-traits-0.2.19"}
+byteorder = {path="../../../src/node-runtime/vendor/byteorder-1.5.0"}
+autocfg = {path="../../../src/node-runtime/vendor/autocfg-1.5.1"}
+paste = {path="../../../src/node115-l1-block-number-precompile/vendor/paste-1.0.15"}

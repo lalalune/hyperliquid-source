@@ -1,0 +1,476 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": [
+  "outlined",
+  "input"
+ ],
+ "metrics": {
+  "bytes": 2320,
+  "sections": 20,
+  "consumers": 20,
+  "cells": 580,
+  "references": 35,
+  "bases": 35,
+  "wrong_with_first_base": 75,
+  "small": 16,
+  "distinct_code_hashes": 8,
+  "multiple_bases": 5
+ },
+ "sections": [
+  {
+   "va": "0x5e1cd0",
+   "size": 120,
+   "build": "outlined",
+   "consumer": "0x214fe50",
+   "length": 4371,
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant",
+   "input_sha256": "e5b42c8cec0f11750410a340af7ee67e7181c2672a7fcc0bd88c1387f6b9ae23",
+   "refs": [
+    [
+     610,
+     0,
+     "488d0d171c49fe"
+    ],
+    [
+     642,
+     80,
+     "488d0d471c49fe"
+    ],
+    [
+     731,
+     60,
+     "488d0dda1b49fe"
+    ],
+    [
+     881,
+     100,
+     "488d0d6c1b49fe"
+    ]
+   ],
+   "secondary_cells": 15
+  },
+  {
+   "va": "0x5e1fb8",
+   "size": 120,
+   "build": "outlined",
+   "consumer": "0x2159540",
+   "length": 5733,
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant",
+   "input_sha256": "ee3a47c7f7da13a7f3f165ec10a20ad50b607fcd5a5cd4d1ef610b7607c7f82c",
+   "refs": [
+    [
+     580,
+     0,
+     "488d0d2d8848fe"
+    ],
+    [
+     612,
+     80,
+     "488d0d5d8848fe"
+    ],
+    [
+     707,
+     60,
+     "488d0dea8748fe"
+    ],
+    [
+     863,
+     100,
+     "488d0d768748fe"
+    ]
+   ],
+   "secondary_cells": 15
+  },
+  {
+   "va": "0x5f3448",
+   "size": 48,
+   "build": "input",
+   "consumer": "0x26b41f0",
+   "length": 949,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN4core3ptr92drop_in_place$LT$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$",
+   "input_sha256": "d73362527008309802bb9e19a52b75084bbcc40494968a3adb65b962f7b353b9",
+   "refs": [
+    [
+     52,
+     0,
+     "488d0d1df2f3fd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x5f8df0",
+   "size": 20,
+   "build": "outlined",
+   "consumer": "0x286d3a0",
+   "length": 741,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN238_$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..Mode$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum",
+   "input_sha256": "5b7a085ad560000602c74ed57292a6d8cfdc17a5922736b0a5f33714fea29e33",
+   "refs": [
+    [
+     37,
+     0,
+     "488d0d24bad8fd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x5f8e14",
+   "size": 20,
+   "build": "outlined",
+   "consumer": "0x286d8d0",
+   "length": 479,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN238_$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..Mode$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum",
+   "input_sha256": "e8031aa3f98ed17df91f1c38441bde7e15e7ce3993759b2f5f3dcc5e45a274af",
+   "refs": [
+    [
+     28,
+     0,
+     "488d0d21b5d8fd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x5f9830",
+   "size": 20,
+   "build": "outlined",
+   "consumer": "0x2878aa0",
+   "length": 741,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN238_$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..Mode$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum",
+   "input_sha256": "5b7a085ad560000602c74ed57292a6d8cfdc17a5922736b0a5f33714fea29e33",
+   "refs": [
+    [
+     37,
+     0,
+     "488d0d640dd8fd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x5f9844",
+   "size": 20,
+   "build": "outlined",
+   "consumer": "0x2878d90",
+   "length": 479,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN238_$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..Mode$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum",
+   "input_sha256": "e8031aa3f98ed17df91f1c38441bde7e15e7ce3993759b2f5f3dcc5e45a274af",
+   "refs": [
+    [
+     28,
+     0,
+     "488d0d910ad8fd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x79a23c",
+   "size": 368,
+   "build": "outlined",
+   "consumer": "0x36b6980",
+   "length": 8964,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN38node115_alt_trading_action_deserialize1_104_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..Action$GT$11deserialize",
+   "input_sha256": "e2f56f816ba64cacf5d53a8ac12da0cae647e62f584652497baa68f42c07fff1",
+   "refs": [
+    [
+     251,
+     0,
+     "488d0dba370efd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x79a3ac",
+   "size": 368,
+   "build": "outlined",
+   "consumer": "0x36b8c90",
+   "length": 8796,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN38node115_alt_trading_action_deserialize1_104_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..Action$GT$11deserialize",
+   "input_sha256": "cc62865ec8317a888490322f080d49e35038ba452dc80eb12d4f9431a0c1e731",
+   "refs": [
+    [
+     147,
+     0,
+     "488d0d82160efd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x79a51c",
+   "size": 368,
+   "build": "outlined",
+   "consumer": "0x36baef0",
+   "length": 8959,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN38node115_alt_trading_action_deserialize1_104_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..Action$GT$11deserialize",
+   "input_sha256": "34e0db484595f487e946dc89d9113625f467c2f5a8054a6470dd72119c64ee06",
+   "refs": [
+    [
+     246,
+     0,
+     "488d0d2ff50dfd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x79a68c",
+   "size": 368,
+   "build": "outlined",
+   "consumer": "0x36bd1f0",
+   "length": 8959,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN38node115_alt_trading_action_deserialize1_104_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..Action$GT$11deserialize",
+   "input_sha256": "34e0db484595f487e946dc89d9113625f467c2f5a8054a6470dd72119c64ee06",
+   "refs": [
+    [
+     246,
+     0,
+     "488d0d9fd30dfd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x7ab0c0",
+   "size": 120,
+   "build": "outlined",
+   "consumer": "0x3ad4580",
+   "length": 5733,
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant",
+   "input_sha256": "ee3a47c7f7da13a7f3f165ec10a20ad50b607fcd5a5cd4d1ef610b7607c7f82c",
+   "refs": [
+    [
+     580,
+     0,
+     "488d0df568cdfc"
+    ],
+    [
+     612,
+     80,
+     "488d0d2569cdfc"
+    ],
+    [
+     707,
+     60,
+     "488d0db268cdfc"
+    ],
+    [
+     863,
+     100,
+     "488d0d3e68cdfc"
+    ]
+   ],
+   "secondary_cells": 15
+  },
+  {
+   "va": "0x7ac508",
+   "size": 120,
+   "build": "outlined",
+   "consumer": "0x3b0fdf0",
+   "length": 4371,
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant",
+   "input_sha256": "e5b42c8cec0f11750410a340af7ee67e7181c2672a7fcc0bd88c1387f6b9ae23",
+   "refs": [
+    [
+     610,
+     0,
+     "488d0dafc4c9fc"
+    ],
+    [
+     642,
+     80,
+     "488d0ddfc4c9fc"
+    ],
+    [
+     731,
+     60,
+     "488d0d72c4c9fc"
+    ],
+    [
+     881,
+     100,
+     "488d0d04c4c9fc"
+    ]
+   ],
+   "secondary_cells": 15
+  },
+  {
+   "va": "0x7d4574",
+   "size": 20,
+   "build": "outlined",
+   "consumer": "0x4683480",
+   "length": 741,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN238_$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..Mode$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum",
+   "input_sha256": "5b7a085ad560000602c74ed57292a6d8cfdc17a5922736b0a5f33714fea29e33",
+   "refs": [
+    [
+     37,
+     0,
+     "488d0dc81015fc"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x7d4588",
+   "size": 20,
+   "build": "outlined",
+   "consumer": "0x4683770",
+   "length": 479,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN238_$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..Mode$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum",
+   "input_sha256": "e8031aa3f98ed17df91f1c38441bde7e15e7ce3993759b2f5f3dcc5e45a274af",
+   "refs": [
+    [
+     28,
+     0,
+     "488d0df50d15fc"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x7d4e4c",
+   "size": 20,
+   "build": "outlined",
+   "consumer": "0x468d7c0",
+   "length": 741,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN238_$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..Mode$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum",
+   "input_sha256": "5b7a085ad560000602c74ed57292a6d8cfdc17a5922736b0a5f33714fea29e33",
+   "refs": [
+    [
+     37,
+     0,
+     "488d0d607614fc"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x7d4e70",
+   "size": 20,
+   "build": "outlined",
+   "consumer": "0x468dcf0",
+   "length": 479,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN238_$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..Mode$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum",
+   "input_sha256": "e8031aa3f98ed17df91f1c38441bde7e15e7ce3993759b2f5f3dcc5e45a274af",
+   "refs": [
+    [
+     28,
+     0,
+     "488d0d5d7114fc"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x920a8c",
+   "size": 20,
+   "build": "outlined",
+   "consumer": "0x534e360",
+   "length": 741,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN238_$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..Mode$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum",
+   "input_sha256": "5b7a085ad560000602c74ed57292a6d8cfdc17a5922736b0a5f33714fea29e33",
+   "refs": [
+    [
+     37,
+     0,
+     "488d0d00275dfb"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x9211b4",
+   "size": 20,
+   "build": "outlined",
+   "consumer": "0x5355e10",
+   "length": 741,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN238_$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..Mode$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum",
+   "input_sha256": "5b7a085ad560000602c74ed57292a6d8cfdc17a5922736b0a5f33714fea29e33",
+   "refs": [
+    [
+     37,
+     0,
+     "488d0d78b35cfb"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x9311b8",
+   "size": 120,
+   "build": "outlined",
+   "consumer": "0x57978c0",
+   "length": 5733,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant",
+   "input_sha256": "ee3a47c7f7da13a7f3f165ec10a20ad50b607fcd5a5cd4d1ef610b7607c7f82c",
+   "refs": [
+    [
+     580,
+     0,
+     "488d0dad9619fb"
+    ],
+    [
+     612,
+     80,
+     "488d0ddd9619fb"
+    ],
+    [
+     707,
+     60,
+     "488d0d6a9619fb"
+    ],
+    [
+     863,
+     100,
+     "488d0df69519fb"
+    ]
+   ],
+   "secondary_cells": 15
+  }
+ ]
+}

@@ -1,65 +1,33 @@
-main a189075291 Merge node #115 work from the Claude swarm
-$ python3 -B research/work-items/RE-007-node115-dex-registry-function-inventory/verify.py --write
-callers (other components)           314    830038
-dependency                            24     23689
+callers (other components)           198    729385
+dependency                            13     18087
 registered:abci                        2       654
-registered:action-dispatch             1       314
+registered:action-dispatch             4      4325
 registered:action-dispatch/dependency     2       260
-registered:action-wire                 6     17649
-registered:action-wire/dependency      1      4234
-registered:assets                      7     11469
-registered:dex-registry              636    686749
-registered:dex-registry/dependency   118     67837
-registered:exchange                    1      8583
-registered:exchange/dependency        10      8237
-registered:foundation                  9     30644
-registered:foundation/dependency      47     36997
-registered:info-api                    5      3568
-registered:info-api/dependency         1       206
-registered:orderbook                  17     13723
-registered:orderbook/dependency        3      3131
-registered:risk                        1       481
+registered:action-wire                64     60398
+registered:action-wire/dependency      3      6566
+registered:assets                     12      7560
+registered:consensus/dependency        1       721
+registered:dex-registry              583    701212
+registered:dex-registry/dependency   147     79438
+registered:exchange                   38     32946
+registered:exchange/dependency        14     10218
+registered:foundation                 12     31382
+registered:foundation/dependency      66     51432
+registered:info-api                   16      8559
+registered:info-api/dependency         3      1309
+registered:l1-shared                   3      6792
+registered:node-runtime/dependency     1        25
+registered:orderbook                  43     50160
+registered:orderbook/dependency        6      5322
+registered:risk                       10      7680
 registered:risk/dependency             4      2253
-registry                               5     43366
-undecided                              2      8356
-registered_first_party 636
-open_registry 5
-undecided 2
-total_function_windows [641, 643]
-0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-0x1e14ba0   8281 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-0x3c48b40   1746 registry   scope-split reviewed: deploy checks: field name deployer; messages on deployer trading fee
-0x4042ae0   8695 registry   RE-001 owners proved own-type PerpDex (file)
-0x4102fb0   5888 undecided  JSON decoder of struct DeployerState; its owner is disputed (decoder 0x1ecec00 assets, exp
-0x44ad030   2468 undecided  scope-split reviewed: only std once.rs Location; callers are the parked tag-52 vault looku
-0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-wrote inventory.json
-$ python3 -B research/work-items/RE-007-node115-dex-registry-function-inventory/verify.py
-callers (other components)           314    830038
-dependency                            24     23689
-registered:abci                        2       654
-registered:action-dispatch             1       314
-registered:action-dispatch/dependency     2       260
-registered:action-wire                 6     17649
-registered:action-wire/dependency      1      4234
-registered:assets                      7     11469
-registered:dex-registry              636    686749
-registered:dex-registry/dependency   118     67837
-registered:exchange                    1      8583
-registered:exchange/dependency        10      8237
-registered:foundation                  9     30644
-registered:foundation/dependency      47     36997
-registered:info-api                    5      3568
-registered:info-api/dependency         1       206
-registered:orderbook                  17     13723
-registered:orderbook/dependency        3      3131
-registered:risk                        1       481
-registered:risk/dependency             4      2253
-registry                               5     43366
-undecided                              2      8356
-registered_first_party 636
-open_registry 5
-undecided 2
-total_function_windows [641, 643]
-pinned rows 1216, live rows 1216, decisions changed since pinning 0
+registered:staking                     1       692
+registered:vaults                      8     11072
+registry                               1      2681
+registered_first_party 583
+open_registry 1
+undecided 0
+total_function_windows [584, 584]
+0x4469de0   2681 registry   indirect-slot op (RE-007-i3920-dex-ownership-review): perp DEX creation: DEX limit, collat
+pinned rows 1255, live rows 1255, decisions changed since pinning 0
 PASS: inventory.json reproduces

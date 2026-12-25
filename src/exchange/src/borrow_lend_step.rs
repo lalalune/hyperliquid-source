@@ -6,6 +6,7 @@ use node115_assets::meta::MetaError;
 use node115_element_builder::Reserve;
 
 use crate::backstop_order::BackstopRequest;
+use crate::backstop_repayment::{Pool, SpotWallet};
 use crate::backstop_trading::{trade_backstop, BackstopAccount, BackstopStop};
 use crate::backstop_withdrawal::{account_value, withdraw, WithdrawStop};
 use crate::bole_position::LegFault;
@@ -32,16 +33,48 @@ pub struct BorrowLendState {
     pub short: bool,
 }
 
+impl BorrowLendState {
+    /// `0x2c37ee0` for the liquidator, with the arguments 4 and 6: it repays its debts and supplies
+    /// what is left. The statuses of refused operations are dropped.
+    pub fn repay_and_supply(
+        &mut self,
+        tokens: &[TokenDecimals],
+        now: [u32; 3],
+        wallet: &mut impl SpotWallet,
+    ) -> Result<(), StepFault> {
+        let mut pool = Pool {
+            enabled: self.liquidation.enabled,
+            reserves: &mut self.reserves,
+            accounts: &mut self.liquidation.accounts,
+            fee_rate: self.fee_rate,
+            tokens,
+            now,
+        };
+        pool.deposit_all(wallet).map_err(StepFault::Mark)?;
+        Ok(())
+    }
+}
+
 /// The rest of the exchange, as far as the step uses it.
-pub trait BorrowLendHost: LiquidationHost {
+pub trait BorrowLendHost: LiquidationHost + SpotWallet {
     /// The liquidator's spot balances, including what is on hold.
     fn balances(&self) -> &BTreeMap<u64, u64>;
     /// `0x3bfa910`, for an amount that the liquidator withdrew.
     fn credit(&mut self, token: u64, amount: u64);
     /// `0x2c75420`: [`crate::backstop_order::backstop_order`] and the placement of the order.
     fn trade(&mut self, request: &BackstopRequest, state: &mut BorrowLendState);
-    /// `0x2c37ee0` for the liquidator, with the arguments 4 and 6. It goes through all reserves.
-    fn after_trading(&mut self, state: &mut BorrowLendState);
+    /// What follows the trading. The target always does this.
+    fn after_trading(
+        &mut self,
+        state: &mut BorrowLendState,
+        tokens: &[TokenDecimals],
+        now: [u32; 3],
+    ) -> Result<(), StepFault>
+    where
+        Self: Sized,
+    {
+        state.repay_and_supply(tokens, now, self)
+    }
 }
 
 /// Where the target panics.
@@ -147,7 +180,7 @@ fn trade<H: BorrowLendHost>(
         Err(BackstopStop::Status(_)) => state.liquidation.enabled = false,
         Err(BackstopStop::Metadata(error)) => return Err(StepFault::Scaling(error)),
     }
-    host.after_trading(state);
+    host.after_trading(state, tokens, now)?;
     if !has_value(state, tokens)? {
         state.liquidation.enabled = false;
     }

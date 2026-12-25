@@ -1,0 +1,182 @@
+3.12.3 capstone 5.0.7
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+sdallocx RELATIVE 0x64df4a0 -> 0x635de30
+scan 0x25d3f20 0x25d4cab cd11b83dc9a67867122c303d7fd4350800d82d4585281ce7553aadde1dfa1ba7 FDE 0x1121fd4 LSDA 0x228560 ff9bc40101bc01006f00006f28931a00dc010dd01a00a80227931a00cf0287010000d6031dd01a00dc06bd029a1a00a30909f71900ec090f9a1a00850a09ee19008e0a800100008e0b0bdc1900bd0ba3019a1a00950e2af51900bf0e82030000c11127f01900e811cd010000b5130d931a00c21342000084140b951a008f14c9010000d8150d931a00e5153e0000a3160b911a00ae1689020000b71825c61900e1180dd01a008c1925f51900b6190eec1900cc1905d61901d31a0d851b01e01a2b00007f00000000 regions 32
+range 0x25d3f20 0x25d3f8f - 0 ['0x25d3f79'] []
+range 0x25d3f8f 0x25d3fb7 0x25d4c33 0 ['0x25d3f95', '0x25d3fb1'] [('resume',), ('free', 'resume')]
+range 0x25d3ffc 0x25d4009 0x25d4c70 0 ['0x25d4004'] [('directory set cleanup', 'resume'), ('directory set cleanup', 'free', 'resume')]
+range 0x25d4048 0x25d406f 0x25d4c33 0 ['0x25d405c', '0x25d406a'] [('resume',), ('free', 'resume')]
+range 0x25d406f 0x25d40f6 - 0 ['0x25d4089', '0x25d40b0'] []
+range 0x25d40f6 0x25d4113 0x25d4c70 0 ['0x25d410d'] [('directory set cleanup', 'resume'), ('directory set cleanup', 'free', 'resume')]
+range 0x25d427c 0x25d43b9 0x25d4c3a 0 ['0x25d4281', '0x25d43b3'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x25d43c3 0x25d43cc 0x25d4c17 0 ['0x25d43c6'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x25d440c 0x25d441b 0x25d4c3a 0 ['0x25d4416'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x25d4425 0x25d442e 0x25d4c0e 0 ['0x25d4428'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x25d442e 0x25d44ae - 0 ['0x25d4440', '0x25d4465', '0x25d4480'] []
+range 0x25d44ae 0x25d44b9 0x25d4bfc 0 ['0x25d44b3'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x25d44dd 0x25d4580 0x25d4c3a 0 ['0x25d44e0', '0x25d4537', '0x25d457a'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x25d4635 0x25d465f 0x25d4c15 0 ['0x25d464c', '0x25d465a'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x25d465f 0x25d47e1 - 0 ['0x25d4676', '0x25d46b7', '0x25d46d1', '0x25d4728', '0x25d474b'] []
+range 0x25d47e1 0x25d4808 0x25d4c10 0 ['0x25d47f5', '0x25d4803'] [('path vector cleanup', 'directory set cleanup', 'resume'), ('path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x25d4808 0x25d48d5 - 0 ['0x25d4847', '0x25d486b'] []
+range 0x25d48d5 0x25d48e2 0x25d4c33 0 ['0x25d48dd'] [('resume',), ('free', 'resume')]
+range 0x25d48e2 0x25d4924 - 0 ['0x25d4921'] []
+range 0x25d4924 0x25d492f 0x25d4c35 0 ['0x25d492a'] [('resume',), ('free', 'resume')]
+range 0x25d492f 0x25d49f8 - 0 ['0x25d494f', '0x25d49e0'] []
+range 0x25d49f8 0x25d4a05 0x25d4c33 0 ['0x25d4a00'] [('resume',), ('free', 'resume')]
+range 0x25d4a05 0x25d4a43 - 0 ['0x25d4a41'] []
+range 0x25d4a43 0x25d4a4e 0x25d4c31 0 ['0x25d4a49'] [('resume',), ('free', 'resume')]
+range 0x25d4a4e 0x25d4b57 - 0 ['0x25d4ad7', '0x25d4af6', '0x25d4b36'] []
+range 0x25d4b57 0x25d4b7c 0x25d4be6 0 ['0x25d4b76'] [('indirect', 'resume')]
+range 0x25d4b81 0x25d4b8e 0x25d4c70 0 ['0x25d4b88'] [('directory set cleanup', 'resume'), ('directory set cleanup', 'free', 'resume')]
+range 0x25d4bac 0x25d4bd1 0x25d4c15 0 ['0x25d4bcb'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x25d4bd6 0x25d4be4 0x25d4c0c 0 ['0x25d4bde'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x25d4bec 0x25d4bf1 0x25d4bf6 1 ['0x25d4bef'] [('abort',)]
+range 0x25d4c73 0x25d4c80 0x25d4ca5 1 ['0x25d4c7b'] [('abort',)]
+range 0x25d4c80 0x25d4cab - 0 ['0x25d4c97', '0x25d4ca0', '0x25d4ca5'] []
+0x25d4004 e867bfe8ff -> 0x245ff70
+direct 0x25d4004 clone [(3408, 0)] [('directory set cleanup', 'resume'), ('directory set cleanup', 'free', 'resume')]
+0x25d406a e891df4200 -> 0x2a02000
+direct 0x25d406a message [(3347, 0)] [('resume',), ('free', 'resume')]
+0x25d4281 e83a670200 -> 0x25fa9c0
+direct 0x25d4281 split [(3354, 0)] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+0x25d4416 e875270cff -> 0x1696b90
+direct 0x25d4416 marker [(3354, 0)] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+0x25d465a e8a1d94200 -> 0x2a02000
+direct 0x25d465a message [(3317, 0)] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+0x25d4803 e8f8d74200 -> 0x2a02000
+direct 0x25d4803 message [(3312, 0)] [('path vector cleanup', 'directory set cleanup', 'resume'), ('path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+0x25d48dd e8ce4ce7ff -> 0x24495b0
+direct 0x25d48dd tree release [(3347, 0)] [('resume',), ('free', 'resume')]
+0x25d492a e8814ce7ff -> 0x24495b0
+direct 0x25d492a tree release [(3349, 0)] [('resume',), ('free', 'resume')]
+0x25d4a00 e8ab4be7ff -> 0x24495b0
+direct 0x25d4a00 tree release [(3347, 0)] [('resume',), ('free', 'resume')]
+0x25d4a49 e8624be7ff -> 0x24495b0
+direct 0x25d4a49 tree release [(3345, 0)] [('resume',), ('free', 'resume')]
+0x25d4c5c e86f430200 -> 0x25f8fd0
+direct 0x25d4c5c accepted vector cleanup [] []
+0x25d4c69 e812570200 -> 0x25fa380
+direct 0x25d4c69 path vector cleanup [] []
+0x25d4c7b e8d0e0e9ff -> 0x2472d50
+direct 0x25d4c7b directory set cleanup [(3461, 1)] [('abort',)]
+0x25d4ca0 e8abbde103 -> 0x63f0a50
+direct 0x25d4ca0 resume [(0, 0)] []
+tail 0x25d4be6 4889c3498b074c89ffff10e9a7000000ff15c4a8f0034889c34d85ff74394c89e74c89feeb1beb2ceb074889c3eb4ceb234889c3488b7424184885f674194c89ff31d2ff1571a8f003eb0ceb02eb004889c3eb464889c3488b34244885f67411488b7c240848c1e60331d2ff1549a8f003488d7c2460e86f430200488dbc2490000000e812570200eb034889c3488dbc24a8000000e8d0e0e9ff488bb424d00000004885f67410488bbc24d800000031d2ff1503a8f0034889dfe8abbde103ff1515a8f003
+scan 0x59ffa30 0x5a007bb 23e92e995ecc417a1f4dc7cf37a9036792b985cf03c59b3f7cb6be8fa113a3c6 FDE 0x13a0944 LSDA 0x3e3190 ff9bc40101bc01006f00006f28931a00dc010dd01a00a80227931a00cf0287010000d6031dd01a00dc06bd029a1a00a30909f71900ec090f9a1a00850a09ee19008e0a800100008e0b0bdc1900bd0ba3019a1a00950e2af51900bf0e82030000c11127f01900e811cd010000b5130d931a00c21342000084140b951a008f14c9010000d8150d931a00e5153e0000a3160b911a00ae1689020000b71825c61900e1180dd01a008c1925f51900b6190eec1900cc1905d61901d31a0d851b01e01a2b00007f00000000 regions 32
+range 0x59ffa30 0x59ffa9f - 0 ['0x59ffa89'] []
+range 0x59ffa9f 0x59ffac7 0x5a00743 0 ['0x59ffaa5', '0x59ffac1'] [('resume',), ('free', 'resume')]
+range 0x59ffb0c 0x59ffb19 0x5a00780 0 ['0x59ffb14'] [('directory set cleanup', 'resume'), ('directory set cleanup', 'free', 'resume')]
+range 0x59ffb58 0x59ffb7f 0x5a00743 0 ['0x59ffb6c', '0x59ffb7a'] [('resume',), ('free', 'resume')]
+range 0x59ffb7f 0x59ffc06 - 0 ['0x59ffb99', '0x59ffbc0'] []
+range 0x59ffc06 0x59ffc23 0x5a00780 0 ['0x59ffc1d'] [('directory set cleanup', 'resume'), ('directory set cleanup', 'free', 'resume')]
+range 0x59ffd8c 0x59ffec9 0x5a0074a 0 ['0x59ffd91', '0x59ffec3'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x59ffed3 0x59ffedc 0x5a00727 0 ['0x59ffed6'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x59fff1c 0x59fff2b 0x5a0074a 0 ['0x59fff26'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x59fff35 0x59fff3e 0x5a0071e 0 ['0x59fff38'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x59fff3e 0x59fffbe - 0 ['0x59fff50', '0x59fff75', '0x59fff90'] []
+range 0x59fffbe 0x59fffc9 0x5a0070c 0 ['0x59fffc3'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x59fffed 0x5a00090 0x5a0074a 0 ['0x59ffff0', '0x5a00047', '0x5a0008a'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x5a00145 0x5a0016f 0x5a00725 0 ['0x5a0015c', '0x5a0016a'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x5a0016f 0x5a002f1 - 0 ['0x5a00186', '0x5a001c7', '0x5a001e1', '0x5a00238', '0x5a0025b'] []
+range 0x5a002f1 0x5a00318 0x5a00720 0 ['0x5a00305', '0x5a00313'] [('path vector cleanup', 'directory set cleanup', 'resume'), ('path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x5a00318 0x5a003e5 - 0 ['0x5a00357', '0x5a0037b'] []
+range 0x5a003e5 0x5a003f2 0x5a00743 0 ['0x5a003ed'] [('resume',), ('free', 'resume')]
+range 0x5a003f2 0x5a00434 - 0 ['0x5a00431'] []
+range 0x5a00434 0x5a0043f 0x5a00745 0 ['0x5a0043a'] [('resume',), ('free', 'resume')]
+range 0x5a0043f 0x5a00508 - 0 ['0x5a0045f', '0x5a004f0'] []
+range 0x5a00508 0x5a00515 0x5a00743 0 ['0x5a00510'] [('resume',), ('free', 'resume')]
+range 0x5a00515 0x5a00553 - 0 ['0x5a00551'] []
+range 0x5a00553 0x5a0055e 0x5a00741 0 ['0x5a00559'] [('resume',), ('free', 'resume')]
+range 0x5a0055e 0x5a00667 - 0 ['0x5a005e7', '0x5a00606', '0x5a00646'] []
+range 0x5a00667 0x5a0068c 0x5a006f6 0 ['0x5a00686'] [('indirect', 'resume')]
+range 0x5a00691 0x5a0069e 0x5a00780 0 ['0x5a00698'] [('directory set cleanup', 'resume'), ('directory set cleanup', 'free', 'resume')]
+range 0x5a006bc 0x5a006e1 0x5a00725 0 ['0x5a006db'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x5a006e6 0x5a006f4 0x5a0071c 0 ['0x5a006ee'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x5a006fc 0x5a00701 0x5a00706 1 ['0x5a006ff'] [('abort',)]
+range 0x5a00783 0x5a00790 0x5a007b5 1 ['0x5a0078b'] [('abort',)]
+range 0x5a00790 0x5a007bb - 0 ['0x5a007a7', '0x5a007b0', '0x5a007b5'] []
+0x59ffb14 e8073b82ff -> 0x5223620
+direct 0x59ffb14 clone [(3408, 0)] [('directory set cleanup', 'resume'), ('directory set cleanup', 'free', 'resume')]
+0x59ffb7a e8b1e64cff -> 0x4ece230
+direct 0x59ffb7a message [(3347, 0)] [('resume',), ('free', 'resume')]
+0x59ffd91 e8cad20500 -> 0x5a5d060
+direct 0x59ffd91 split [(3354, 0)] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+0x59fff26 e8656cc9fb -> 0x1696b90
+direct 0x59fff26 marker [(3354, 0)] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+0x5a0016a e8c1e04cff -> 0x4ece230
+direct 0x5a0016a message [(3317, 0)] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+0x5a00313 e818df4cff -> 0x4ece230
+direct 0x5a00313 message [(3312, 0)] [('path vector cleanup', 'directory set cleanup', 'resume'), ('path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+0x5a003ed e80ee97dff -> 0x51ded00
+direct 0x5a003ed tree release [(3347, 0)] [('resume',), ('free', 'resume')]
+0x5a0043a e8c1e87dff -> 0x51ded00
+direct 0x5a0043a tree release [(3349, 0)] [('resume',), ('free', 'resume')]
+0x5a00510 e8ebe77dff -> 0x51ded00
+direct 0x5a00510 tree release [(3347, 0)] [('resume',), ('free', 'resume')]
+0x5a00559 e8a2e77dff -> 0x51ded00
+direct 0x5a00559 tree release [(3345, 0)] [('resume',), ('free', 'resume')]
+0x5a0076c e8efc60300 -> 0x5a3ce60
+direct 0x5a0076c accepted vector cleanup [] []
+0x5a00779 e8020d0500 -> 0x5a51480
+direct 0x5a00779 path vector cleanup [] []
+0x5a0078b e830e484ff -> 0x524ebc0
+direct 0x5a0078b directory set cleanup [(3461, 1)] [('abort',)]
+0x5a007b0 e89b029f00 -> 0x63f0a50
+direct 0x5a007b0 resume [(0, 0)] []
+tail 0x5a006f6 4889c3498b074c89ffff10e9a7000000ff15b4edad004889c34d85ff74394c89e74c89feeb1beb2ceb074889c3eb4ceb234889c3488b7424184885f674194c89ff31d2ff1561edad00eb0ceb02eb004889c3eb464889c3488b34244885f67411488b7c240848c1e60331d2ff1539edad00488d7c2460e8efc60300488dbc2490000000e8020d0500eb034889c3488dbc24a8000000e830e484ff488bb424d00000004885f67410488bbc24d800000031d2ff15f3ecad004889dfe89b029f00ff1505edad00
+scan 0x4468e30 0x44699c0 421edcae1144c573c8fddfa47a31632e1c6b62fb54142b847d013f66f9cba42e FDE 0x12a4d08 LSDA 0x33a71c ff9b98010192010059000059a001981600ef0258d51600b606b3029f1600f30809fc1500bc090f9f1600d50909f31500de09760000d40a0be115008b0ba3019f1600e00d2afa15008a0e87030000911127f51500b811dd01000095130d981600a213410000e3130b9a16008f140d9816009c14470000e3140b961600fc140dd51600a71525fa1500d1150ef11500d8160d8a1701e5162b00007f0000 regions 25
+range 0x4468e30 0x4468e89 - 0 ['0x4468e73'] []
+range 0x4468e89 0x4468f29 0x4469948 0 ['0x4468e8f', '0x4468eae', '0x4468f16', '0x4468f24'] [('resume',), ('free', 'resume')]
+range 0x4468f9f 0x4468ff7 0x4469985 0 ['0x4468fa4', '0x4468ff1'] [('directory set cleanup', 'resume'), ('directory set cleanup', 'free', 'resume')]
+range 0x4469166 0x4469299 0x446994f 0 ['0x446916b', '0x4469293'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x44692a3 0x44692ac 0x446992c 0 ['0x44692a6'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x44692ec 0x44692fb 0x446994f 0 ['0x44692f6'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x4469305 0x446930e 0x4469923 0 ['0x4469308'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x446930e 0x4469384 - 0 ['0x4469320', '0x446933b', '0x4469356'] []
+range 0x4469384 0x446938f 0x4469911 0 ['0x4469389'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x44693bb 0x446945e 0x446994f 0 ['0x44693be', '0x4469415', '0x4469458'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x4469510 0x446953a 0x446992a 0 ['0x4469527', '0x4469535'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x446953a 0x44696c1 - 0 ['0x4469561', '0x44695a7', '0x44695c1', '0x4469607', '0x446962b'] []
+range 0x44696c1 0x44696e8 0x4469925 0 ['0x44696d5', '0x44696e3'] [('path vector cleanup', 'directory set cleanup', 'resume'), ('path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x44696e8 0x44697c5 - 0 ['0x4469737', '0x446975b'] []
+range 0x44697c5 0x44697d2 0x4469948 0 ['0x44697cd'] [('resume',), ('free', 'resume')]
+range 0x44697d2 0x4469813 - 0 ['0x4469811'] []
+range 0x4469813 0x446981e 0x446994a 0 ['0x4469819'] [('resume',), ('free', 'resume')]
+range 0x446983f 0x446984c 0x4469948 0 ['0x4469847'] [('resume',), ('free', 'resume')]
+range 0x446984c 0x4469893 - 0 ['0x4469891'] []
+range 0x4469893 0x446989e 0x4469946 0 ['0x4469899'] [('resume',), ('free', 'resume')]
+range 0x44698ac 0x44698b9 0x4469985 0 ['0x44698b3'] [('directory set cleanup', 'resume'), ('directory set cleanup', 'free', 'resume')]
+range 0x44698d7 0x44698fc 0x446992a 0 ['0x44698f6'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x4469901 0x446990f 0x4469921 0 ['0x4469909'] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+range 0x4469988 0x4469995 0x44699ba 1 ['0x4469990'] [('abort',)]
+range 0x4469995 0x44699c0 - 0 ['0x44699ac', '0x44699b5', '0x44699ba'] []
+0x4468f24 e897a1e9ff -> 0x43030c0
+direct 0x4468f24 message [(2840, 0)] [('resume',), ('free', 'resume')]
+0x4468fa4 e8474f4bff -> 0x391def0
+direct 0x4468fa4 clone [(2901, 0)] [('directory set cleanup', 'resume'), ('directory set cleanup', 'free', 'resume')]
+0x446916b e860c50700 -> 0x44e56d0
+direct 0x446916b split [(2847, 0)] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+0x44692f6 e895d822fd -> 0x1696b90
+direct 0x44692f6 marker [(2847, 0)] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+0x4469535 e8869be9ff -> 0x43030c0
+direct 0x4469535 message [(2810, 0)] [('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'resume'), ('free', 'accepted vector cleanup', 'path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+0x44696e3 e8d899e9ff -> 0x43030c0
+direct 0x44696e3 message [(2805, 0)] [('path vector cleanup', 'directory set cleanup', 'resume'), ('path vector cleanup', 'directory set cleanup', 'free', 'resume')]
+0x44697cd e86e044aff -> 0x3909c40
+direct 0x44697cd tree release [(2840, 0)] [('resume',), ('free', 'resume')]
+0x4469819 e822044aff -> 0x3909c40
+direct 0x4469819 tree release [(2842, 0)] [('resume',), ('free', 'resume')]
+0x4469847 e8f4034aff -> 0x3909c40
+direct 0x4469847 tree release [(2840, 0)] [('resume',), ('free', 'resume')]
+0x4469899 e8a2034aff -> 0x3909c40
+direct 0x4469899 tree release [(2838, 0)] [('resume',), ('free', 'resume')]
+0x4469971 e86a410700 -> 0x44ddae0
+direct 0x4469971 accepted vector cleanup [] []
+0x446997e e8cd930700 -> 0x44e2d50
+direct 0x446997e path vector cleanup [] []
+0x4469990 e8eb5d4cff -> 0x392f780
+direct 0x4469990 directory set cleanup [(2954, 1)] [('abort',)]
+0x44699b5 e89670f801 -> 0x63f0a50
+direct 0x44699b5 resume [(0, 0)] []
+tail 0x4469911 4889c34d85e474394c89ff4c89e6eb1beb2ceb074889c3eb4ceb234889c3488b7424204885f674194c89ff31d2ff155c5b0702eb0ceb02eb004889c3eb464889c3488b34244885f67411488b7c240848c1e60331d2ff15345b0702488d7c2468e86a410700488dbc2490000000e8cd930700eb034889c3488dbc24a8000000e8eb5d4cff488bb424d80000004885f67410488bbc24e000000031d2ff15ee5a07024889dfe89670f801ff15005b0702

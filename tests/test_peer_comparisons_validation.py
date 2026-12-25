@@ -110,6 +110,19 @@ class PeerComparisonsValidation(unittest.TestCase):
         self.refused(lambda d: d["packets"][0]["rows"][0].update(
             packet_raw_equal=1))
 
+    def test_listings_alone_are_enough_to_corroborate(self):
+        # The wave 5 and wave 8 census controls write only these fields.
+        def accounting(row=(), **top):
+            return dict(packets=[{"work_item": "RE-006-example", "rows": [
+                dict(start="0x10", end="0x20", registered_exact=["owner"], **dict(row))]}], **top)
+        self.assertEqual(pc.validate_overlap(accounting()),
+                         [("RE-006-example", 16, 32, ["owner"])])
+        for bad in (accounting(registry=""), accounting(registry=1),
+                    accounting(registry_node115_windows=-1),
+                    accounting(row={"size": 15}), accounting(row={"size": 16.0})):
+            with self.assertRaises(ValueError):
+                pc.validate_overlap(bad)
+
     def test_duplicate_packet_and_row_refused(self):
         self.refused(lambda d: d["packets"].append(copy.deepcopy(d["packets"][0])))
         def duplicate_row(data):

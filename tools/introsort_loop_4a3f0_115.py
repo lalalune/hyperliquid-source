@@ -346,22 +346,13 @@ def introsort_loop(pairs, depth):
     leaves every element within a small partition whose elements
     are already ordered relative to the other partitions).
     """
-    # The depth budget is a count of partition levels: exactly
-    # zero runs the heapsort fallback. A negative or non-integer
-    # budget never equals zero after decrementing, so it silently
-    # partitioned to the small-range floor instead of ever taking
-    # the fallback the budget exists to force; refuse it before
-    # any element moves. The budget arrives in rdx, so it is read
-    # as a signed 64-bit value first: 2**64 is the zero budget
-    # (heapsort at once), 2**64 + 1 is one level, and the wide
-    # spelling of a negative budget (2**64 - 1) refuses like -1.
+    # The budget arrives in rdx and is only ever tested against zero
+    # (test/je at 0x5d4a417 and 0x5d4a5f0) and decremented (0x5d4a429);
+    # no signed check exists. A budget with bit 63 set is therefore a
+    # nonzero budget that partitions down to the small-range floor.
     if type(depth) is not int:
-        raise ValueError("depth must be a non-negative integer")
+        raise ValueError("depth must be an exact integer")
     depth &= MASK
-    if depth >= (1 << 63):
-        depth -= 1 << 64
-    if depth < 0:
-        raise ValueError("depth must be a non-negative integer")
     out = _check(pairs)
     _loop(out, 0, len(out), depth)
     return out

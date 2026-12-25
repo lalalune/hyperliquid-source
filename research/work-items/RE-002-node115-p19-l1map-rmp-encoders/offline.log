@@ -7,17 +7,23 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 $ cargo +1.95.0 build --locked --release --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-002-node115-p19-l1map-rmp-encoders/harness/Cargo.toml
-    Finished `release` profile [optimized] target(s) in 2m 19s
+    Finished `release` profile [optimized] target(s) in 1m 22s
 $ python3 research/work-items/RE-002-node115-p19-l1map-rmp-encoders/census.py --generate $TMPDIR/pk/x86_64-unknown-linux-gnu/release/deps
-20 windows, 37059 bytes, 35376 raw-equal, 1924 relocation-field bytes, 16 distinct bodies, 0 other differences
-named callees against registered labels: {'same': 125, 'unregistered': 1}
+27 windows, 44553 bytes, 42459 raw-equal, 2392 relocation-field bytes, 20 distinct bodies, 0 other differences
+named callees against registered labels: {'same': 153, 'unregistered': 1}
 refused: []
 $ python3 research/work-items/RE-002-node115-p19-l1map-rmp-encoders/census.py --register
-20 windows, 37059 bytes, 35376 raw-equal, 1924 relocation-field bytes, 16 distinct bodies, 0 other differences
-named callees against registered labels: {'same': 125, 'unregistered': 1}
-registered 20
+27 windows, 44553 bytes, 42459 raw-equal, 2392 relocation-field bytes, 20 distinct bodies, 0 other differences
+named callees against registered labels: {'same': 153, 'unregistered': 1}
+registered 27
 $ python3 research/work-items/RE-002-node115-p19-l1map-rmp-encoders/census.py --rebuild $TMPDIR/pk/x86_64-unknown-linux-gnu/release/deps
-rebuild reproduces all 16 bodies
+rebuild reproduces all 20 bodies
 $ python3 research/work-items/RE-002-node115-p19-l1map-rmp-encoders/census.py --verify
-20 windows, 37059 bytes, 35376 raw-equal, 1924 relocation-field bytes, 16 distinct bodies, 0 other differences
-named callees against registered labels: {'same': 125, 'unregistered': 1}
+27 windows, 44553 bytes, 42459 raw-equal, 2392 relocation-field bytes, 20 distinct bodies, 0 other differences
+named callees against registered labels: {'same': 153, 'unregistered': 1}
+$ python3 -m unittest tests.test_p19_l1map_rmp_encoders_115
+Ran 5 tests in 5.629s
+
+OK
+$ overlaps.py | grep -c p19-rmpenc
+0

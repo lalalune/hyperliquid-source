@@ -234,7 +234,14 @@ def bind(data):
     }
 
 
-def _exact_evidence(value):
+def _exact_evidence(value, active=()):
+    # The recursive check had no cycle guard, so a cyclic exact
+    # dict/list recursed until RecursionError instead of refusing
+    # with ValueError. Track only the containers on the current
+    # path; a shared acyclic sub-record still renders in each
+    # place it appears.
+    if type(value) in (dict, list) and id(value) in active:
+        raise ValueError('render requires exact evidence values')
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves
     # (no float leaf occurs in this packet). Anything else (tuple,
@@ -249,10 +256,10 @@ def _exact_evidence(value):
                 key.encode('utf-8')
             except UnicodeEncodeError:
                 raise ValueError('render requires UTF-8 text keys')
-            _exact_evidence(item)
+            _exact_evidence(item, active + (id(value),))
     elif type(value) is list:
         for item in value:
-            _exact_evidence(item)
+            _exact_evidence(item, active + (id(value),))
     elif type(value) is str:
         try:
             value.encode('utf-8')

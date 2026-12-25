@@ -18,7 +18,7 @@ class PriorityThreeRustTests(unittest.TestCase):
    b=bytearray(self.data);b[self.image.off(va,1)]^=1
    with self.assertRaises(ValueError):t.native_record(bytes(b))
   p=bytearray(self.prefix);p[0xf4]=2
-  self.assertNotEqual(t.native_projection(p,4096,7,(7,11,13)),t.native_projection(self.prefix,4096,7,(7,11,13)))
+  self.assertNotEqual(t.native_projection(bytes(p),4096,7,(7,11,13)),t.native_projection(self.prefix,4096,7,(7,11,13)))
  def test_every_scalar_value_channel_and_counter_boundary(self):
   for n in range(256):
    for channel in range(3):

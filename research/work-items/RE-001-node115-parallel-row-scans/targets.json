@@ -1,0 +1,53 @@
+{
+ "shard": "research/byte-windows/parallel-row-scans.json",
+ "targets": [
+  {
+   "start": "0x37c1d50",
+   "label": "Map::try_fold over a map or queue of (u64, 64-byte value) entries",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "u8/window_rows-6ebf4c4b6715b807.window_rows.d7fc9657a7eeb338-cgu.4.rcgu.o",
+   "symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17h09c361983dae8cc9E"
+  },
+  {
+   "start": "0x3914880",
+   "label": "rayon Producer::fold_with, windows of a user map to 48-byte rows",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "u3/window_rows-fe6a6d471715400a.window_rows.bac4f2ede93493e8-cgu.1.rcgu.o",
+   "symbol": "_ZN5rayon4iter8plumbing8Producer9fold_with17hb7ee063ce8aba56cE"
+  },
+  {
+   "start": "0x3d9c150",
+   "label": "rayon Vec::par_extend, 48-byte rows (user, Vec)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "u8/row_scans-0d0efe0ee52c504e.row_scans.8d9c30934b0b02e3-cgu.6.rcgu.o",
+   "symbol": "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17h132d29c342ba0f27E"
+  },
+  {
+   "start": "0x3d9d170",
+   "label": "rayon Vec::par_extend, 40-byte plain rows",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "u8/row_scans-0d0efe0ee52c504e.row_scans.8d9c30934b0b02e3-cgu.6.rcgu.o",
+   "symbol": "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17hce84c5f9f75e867bE"
+  },
+  {
+   "start": "0x3db6290",
+   "label": "Vec::from_iter of the kept (u64, 64-byte value) entries",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "object": "u8/window_rows-6ebf4c4b6715b807.window_rows.d7fc9657a7eeb338-cgu.7.rcgu.o",
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h37f5bd48eed907edE"
+  },
+  {
+   "start": "0x3ebda40",
+   "label": "rayon bridge_producer_consumer::helper, 48-byte rows (user, Vec)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "u8/row_scans-0d0efe0ee52c504e.row_scans.8d9c30934b0b02e3-cgu.3.rcgu.o",
+   "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h05723e78ef1cbf7eE"
+  }
+ ]
+}

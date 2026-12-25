@@ -1,0 +1,105 @@
+$ python3 research/work-items/RE-002-i11389-p12-ruint-u8-serde/verify.py --build
+0x29fee40 1501 B, non-relocation 1357/1357, 36 relocations: ruint (1.20.1) <Uint<8, 1> as Deserialize>::deserialize::<&mut serde_json::Deserializer<StrRead>> (serde_json 1.0.152 unbounded_depth) (0x29fee40)
+    +0x7f code _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17h3f3e33b574587303E -> 0x1d75420 (102 B)
+    +0xb4 code _ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17he9a9ef1ba4c7991bE -> 0x1d76380 (390 B)
+    +0xfe data '000000000000000000000000000000000000000000000000', 132 B, 33 pointer fields not compared, at 0x601004: equal
+    +0x144 data '000000000000000000000000000000000100000000000000', 32 B, 1 pointer fields not compared, at 0x6440f08: equal
+    +0x154 got _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17hb1b4e239dba8545dE -> slot 0x64e0900 RELATIVE 0x5c54bd0 (94 B)
+    +0x179 code _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq17h03d90edf96ab497dE -> 0x1d77cf0 (256 B)
+    +0x1a5 got _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h9d9048a68527286bE -> slot 0x64e08f8 RELATIVE 0x5c56b60 (619 B)
+    +0x1de code _ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17he9a9ef1ba4c7991bE -> 0x1d76380 (390 B)
+    +0x22b code _ZN5ruint6string81_$LT$impl$u20$core..str..traits..FromStr$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$8from_str17h214d81640eeddf3cE -> 0x29fe120 (641 B)
+    +0x33a data '000000000000000000000000000000000100000000000000', 32 B, 1 pointer fields not compared, at 0x6440f08: equal
+    +0x34a got _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17hb1b4e239dba8545dE -> slot 0x64e0900 RELATIVE 0x5c54bd0 (94 B)
+    +0x36f code _ZN10serde_json2de21Deserializer$LT$R$GT$7end_map17h86852538c402a23eE -> 0x1d77b70 (179 B)
+    +0x380 code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h21dbf10fead6374bE -> 0x29ecce0 (103 B)
+    +0x47a code _ZN10serde_json2de21Deserializer$LT$R$GT$5error17h09ddb97c8044e0dfE -> 0x1d77b20 (71 B)
+    +0x4ac data '000000000000000000000000000000000100000000000000', 32 B, 1 pointer fields not compared, at 0x6440f08: equal
+    +0x4bc got _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$13invalid_value17h99d0c2bff9ed7bbaE -> slot 0x64e0910 RELATIVE 0x5c54c30 (94 B)
+    +0x4dd data '000000000000000000000000000000000100000000000000', 32 B, 1 pointer fields not compared, at 0x6440f08: equal
+    +0x4ed got _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17hb1b4e239dba8545dE -> slot 0x64e0900 RELATIVE 0x5c54bd0 (94 B)
+    +0x4fb code _ZN10serde_json5error5Error12fix_position17hbb41025ea9c44038E -> 0x2cf8390 (85 B)
+    +0x522 code _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17h3f3e33b574587303E -> 0x1d75420 (102 B)
+    +0x55b data '00000000000000003c000000000000003a02000009000000', 24 B, 1 pointer fields not compared, at 0x6444378: equal
+    +0x561 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0x568 data '00000000000000003a000000000000009a05000011000000', 24 B, 1 pointer fields not compared, at 0x6445548: equal
+    +0x56e got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> slot 0x64df848 RELATIVE 0x1681e40 (25 B)
+    +0x575 data '00000000000000003a00000000000000a505000011000000', 24 B, 1 pointer fields not compared, at 0x6445560: equal
+    +0x57b got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> slot 0x64df848 RELATIVE 0x1681e40 (25 B)
+    +0x582 data '00000000000000003a000000000000009a05000011000000', 24 B, 1 pointer fields not compared, at 0x6445548: equal
+    +0x588 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0x591 data '00000000000000003a00000000000000a505000011000000', 24 B, 1 pointer fields not compared, at 0x6445560: equal
+    +0x597 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0x5a4 code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h21dbf10fead6374bE: second #115 copy 0x29e1a00 (103 B) equals 0x29ecce0 outside its relocation fields
+    +0x5a4 code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h21dbf10fead6374bE -> 0x29e1a00 (103 B)
+    +0x5b1 code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h21dbf10fead6374bE: second #115 copy 0x29e1a00 (103 B) equals 0x29ecce0 outside its relocation fields
+    +0x5b1 code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h21dbf10fead6374bE -> 0x29e1a00 (103 B)
+    +0x5be code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h21dbf10fead6374bE: second #115 copy 0x29e1a00 (103 B) equals 0x29ecce0 outside its relocation fields
+    +0x5be code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h21dbf10fead6374bE -> 0x29e1a00 (103 B)
+    +0x5cb code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h21dbf10fead6374bE: second #115 copy 0x29e1a00 (103 B) equals 0x29ecce0 outside its relocation fields
+    +0x5cb code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h21dbf10fead6374bE -> 0x29e1a00 (103 B)
+    +0x5d3 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x5d9 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x29fe120 641 B, non-relocation 589/589, 13 relocations: ruint (1.20.1) <Uint<8, 1> as FromStr>::from_str (0x29fe120)
+    +0x1ee data '000000000000000039000000000000004800000018000000', 24 B, 1 pointer fields not compared, at 0x6444188: equal
+    +0x1f4 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0x23c code _ZN5ruint6string42_$LT$impl$u20$ruint..Uint$LT$_$C$_$GT$$GT$19from_str_radix_pow217heeae74778b13a6f9E -> 0x29fd310 (368 B)
+    +0x243 data '00000000000000003900000000000000cf0000000d000000', 24 B, 1 pointer fields not compared, at 0x64441e8: equal
+    +0x249 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0x250 data '00000000000000003900000000000000ce00000019000000', 24 B, 1 pointer fields not compared, at 0x64441d0: equal
+    +0x256 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0x25d data '00000000000000003900000000000000ce00000019000000', 24 B, 1 pointer fields not compared, at 0x64441d0: equal
+    +0x263 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow -> slot 0x64df870 RELATIVE 0x1681dc0 (25 B)
+    +0x26a data '000000000000000039000000000000004900000018000000', 24 B, 1 pointer fields not compared, at 0x6444170: equal
+    +0x270 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0x277 data '00000000000000003900000000000000dc00000011000000', 24 B, 1 pointer fields not compared, at 0x64441b8: equal
+    +0x27d got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow -> slot 0x64df870 RELATIVE 0x1681dc0 (25 B)
+0x2a00130 1479 B, non-relocation 1335/1335, 36 relocations: ruint (1.20.1) <Uint<128, 2> as Deserialize>::deserialize::<&mut serde_json::Deserializer<StrRead>> (serde_json 1.0.152 unbounded_depth) (0x2a00130)
+    +0x7f code _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hb7dc265826e7c513E -> 0x1d75420 (102 B)
+    +0xb4 code _ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17hea3b2beabf6de3ecE -> 0x1d76380 (390 B)
+    +0xfe data '000000000000000000000000000000000000000000000000', 132 B, 33 pointer fields not compared, at 0x601190: equal
+    +0x144 data '000000000000000000000000000000000100000000000000', 32 B, 1 pointer fields not compared, at 0x6440ee8: equal
+    +0x154 got _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17hb1b4e239dba8545dE -> slot 0x64e0900 RELATIVE 0x5c54bd0 (94 B)
+    +0x179 code _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq17hb68e327321198962E -> 0x1d77cf0 (256 B)
+    +0x1a5 got _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h9d9048a68527286bE -> slot 0x64e08f8 RELATIVE 0x5c56b60 (619 B)
+    +0x1de code _ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17hea3b2beabf6de3ecE -> 0x1d76380 (390 B)
+    +0x22b code _ZN5ruint6string81_$LT$impl$u20$core..str..traits..FromStr$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$8from_str17hc2d3da09d81bbc4aE -> 0x29fe0a0 (124 B)
+    +0x339 data '000000000000000000000000000000000100000000000000', 32 B, 1 pointer fields not compared, at 0x6440ee8: equal
+    +0x349 got _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17hb1b4e239dba8545dE -> slot 0x64e0900 RELATIVE 0x5c54bd0 (94 B)
+    +0x36e code _ZN10serde_json2de21Deserializer$LT$R$GT$7end_map17hae1258c6e960e51fE -> 0x1d77b70 (179 B)
+    +0x37f code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17hacf70881e5bb9d5fE -> 0x29ecce0 (103 B)
+    +0x479 code _ZN10serde_json2de21Deserializer$LT$R$GT$5error17h77d4894fa45cc0b4E -> 0x1d77b20 (71 B)
+    +0x4b6 data '000000000000000000000000000000000100000000000000', 32 B, 1 pointer fields not compared, at 0x6440ee8: equal
+    +0x4c6 got _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17hb1b4e239dba8545dE -> slot 0x64e0900 RELATIVE 0x5c54bd0 (94 B)
+    +0x4d4 code _ZN10serde_json5error5Error12fix_position17h5056fb00eeed9d34E -> 0x2cf8390 (85 B)
+    +0x4f8 code _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hb7dc265826e7c513E -> 0x1d75420 (102 B)
+    +0x51e data '000000000000000000000000000000000100000000000000', 32 B, 1 pointer fields not compared, at 0x6440ee8: equal
+    +0x52e got _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$13invalid_value17h99d0c2bff9ed7bbaE -> slot 0x64e0910 RELATIVE 0x5c54c30 (94 B)
+    +0x545 data '00000000000000003c000000000000003a02000009000000', 24 B, 1 pointer fields not compared, at 0x6444378: equal
+    +0x54b got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0x552 data '00000000000000003a000000000000009a05000011000000', 24 B, 1 pointer fields not compared, at 0x6445548: equal
+    +0x558 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> slot 0x64df848 RELATIVE 0x1681e40 (25 B)
+    +0x55f data '00000000000000003a00000000000000a505000011000000', 24 B, 1 pointer fields not compared, at 0x6445560: equal
+    +0x565 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> slot 0x64df848 RELATIVE 0x1681e40 (25 B)
+    +0x56c data '00000000000000003a000000000000009a05000011000000', 24 B, 1 pointer fields not compared, at 0x6445548: equal
+    +0x572 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0x57b data '00000000000000003a00000000000000a505000011000000', 24 B, 1 pointer fields not compared, at 0x6445560: equal
+    +0x581 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0x58e code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17hacf70881e5bb9d5fE: second #115 copy 0x29e1a00 (103 B) equals 0x29ecce0 outside its relocation fields
+    +0x58e code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17hacf70881e5bb9d5fE -> 0x29e1a00 (103 B)
+    +0x59b code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17hacf70881e5bb9d5fE: second #115 copy 0x29e1a00 (103 B) equals 0x29ecce0 outside its relocation fields
+    +0x59b code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17hacf70881e5bb9d5fE -> 0x29e1a00 (103 B)
+    +0x5a8 code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17hacf70881e5bb9d5fE: second #115 copy 0x29e1a00 (103 B) equals 0x29ecce0 outside its relocation fields
+    +0x5a8 code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17hacf70881e5bb9d5fE -> 0x29e1a00 (103 B)
+    +0x5b5 code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17hacf70881e5bb9d5fE: second #115 copy 0x29e1a00 (103 B) equals 0x29ecce0 outside its relocation fields
+    +0x5b5 code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17hacf70881e5bb9d5fE -> 0x29e1a00 (103 B)
+    +0x5bd code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x5c3 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+PASS 3 windows, 3621 B, 3 distinct bodies, 3281 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+
+$ python3 research/work-items/RE-002-i11389-p12-ruint-u8-serde/verify.py --controls
+committed harness: 3/3 windows match
+control: harness crate at 256 codegen units (FromStr leaves the reader unit and gets the external sret ABI): 1/3 windows still match; lost: 0x29fee40 0x29fe120
+control: serde_json without unbounded_depth (no disable_recursion_limit byte): 1/3 windows still match; lost: 0x29fee40 0x2a00130
+control: Uint<16, 1> instead of Uint<8, 1>: 1/3 windows still match; lost: 0x29fee40 0x29fe120
+control: Fees without the two plain quantity fields (u128 reader inlined differently): 2/3 windows still match; lost: 0x2a00130

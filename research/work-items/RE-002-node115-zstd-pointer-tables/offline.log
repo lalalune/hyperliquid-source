@@ -1,0 +1,22 @@
+$ python3 research/work-items/RE-002-node115-zstd-pointer-tables/verify.py CACHE   (CACHE = cargo registry cache with the locked crates; zstd-sys-2.0.13+zstd.1.5.6.crate fetched by cargo fetch --locked in RE-002-node115-native-libs-wave2-census/zstd2013-156)
+warning: version requirement `=2.0.13+zstd.1.5.6` for dependency `zstd-sys` includes semver metadata which will be ignored, removing the metadata is recommended to avoid confusion
+0x64d9ea0 320 B zstd_compress.o .data.rel.ro.blockCompressor.0             slots 40 non-null 33 null 7, 28 distinct destination windows; +-8 shift rejected
+0x64d9fe0  96 B zstd_compress.o .data.rel.ro.rowBasedBlockCompressors.1    slots 12 non-null 12 null 0, 12 distinct destination windows; +-8 shift rejected
+0x64da040  96 B zstd_opt.o     .data.rel.ro.local.getAllMatchesFns.0      slots 12 non-null 12 null 0, 12 distinct destination windows; +-8 shift rejected
+0x64da0a0  24 B zstd_v02.o     .data.rel.ro.local.decompress.4            slots  3 non-null  3 null 0, 3 distinct destination windows; +-8 shift rejected
+0x64da0c0  24 B zstd_v03.o     .data.rel.ro.local.decompress.4            slots  3 non-null  2 null 1, 2 distinct destination windows; +-8 shift rejected
+0x64da0e0  24 B zstd_v04.o     .data.rel.ro.local.decompress.4            slots  3 non-null  2 null 1, 2 distinct destination windows; +-8 shift rejected
+0x64da100  24 B zstd_v05.o     .data.rel.ro.local.decompress.3            slots  3 non-null  2 null 1, 2 distinct destination windows; +-8 shift rejected
+0x64da120  24 B zstd_v06.o     .data.rel.ro.local.decompress.5            slots  3 non-null  2 null 1, 2 distinct destination windows; +-8 shift rejected
+0x64da140  24 B zstd_v07.o     .data.rel.ro.local.defaultCustomMem        slots  3 non-null  2 null 1, 2 distinct destination windows; +-8 shift rejected
+tables 9, bytes 696, non-null slots 70, null slots 12
+030dd256c2a1dda892b0e57157ec52f9ae5fd1e054d0c66380fae1cb6c09c477 research/work-items/RE-002-node115-zstd-pointer-tables/compiled.bin
+db9715a9d80f86e69f224979ac5d99996933cc7df09d07fa87e09aca457cdf70 research/work-items/RE-002-node115-zstd-pointer-tables/records.json
+30cfbde85a6495e3a2d62fffe435980f10d706ac3b8c9207cfd4fc419664b5b5 research/data-windows/dep-native-libraries-zstd-pointer-tables.json
+OK
+
+$ python3 research/work-items/RE-002-node115-zstd-pointer-tables/verify.py
+offline {'tables': 9, 'bytes': 696, 'non_null': 70, 'null': 12}
+
+$ overlaps.py (node115 code and data windows)
+200423 windows 0 overlaps

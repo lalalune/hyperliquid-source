@@ -1,0 +1,16 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+RE-002 #11388 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target 295 7b29fd98f50fb67d36330aec72c8bd5433c08045b9ee176b9092d72ce04f3ba7 92 instructions [('0x19', 'u64'), ('0x9d', 'handle_error'), ('0xb3', '_rjem_calloc'), ('0xdc', '_rjem_sdallocx'), ('0xff', 'memcpy')]
+rust 293 6789f0183ffc52311f28bda729664bccff5fb0b0335fdf171628aae0062b4d50 89 instructions [('0x19', 'u64'), ('0x96', 'handle_error'), ('0xac', '_rjem_calloc'), ('0xd5', '_rjem_sdallocx'), ('0xf0', 'memcpy')]
+15 paths identical after CFG normalization 61c0432a58abccdf1a12396c5efad03f667c7e8c495a19cd9a584d124eac8b7f
+rejected 0x232bdd8 guard accepts short slice
+rejected 0x232bddc wrong tag
+rejected 0x232be50 zero length recheck reversed
+rejected 0x232be15 wrong allocator slot
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+assertion failed: matches!(run(&[2, 5], Some(10), 0, 1, 10), Err(InvalidBytesLength))
+missing pre-allocation guard rejected

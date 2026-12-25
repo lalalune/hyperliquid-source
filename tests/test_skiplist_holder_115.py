@@ -167,6 +167,15 @@ check("gate rejects empty", replacement_gate_passes("") is False)
 # Both gate literals are 22 chars; either hash factory name passes.
 check("gate literals both 22 chars",
       len(GATE_NAME_A) == 22 and len(GATE_NAME_B) == 22)
+# 0x5d94c5f measures Name() with strlen@plt, stopping at the first NUL byte.
+check("gate passes HashSkipListRepFactory with embedded NUL tail",
+      replacement_gate_passes("HashSkipListRepFactory\x00extra") is True)
+check("gate passes HashLinkListRepFactory with embedded NUL tail",
+      replacement_gate_passes("HashLinkListRepFactory\x00trailing") is True)
+check("gate rejects embedded NUL truncating before 22 bytes",
+      replacement_gate_passes("HashSkipListRepFactor\x00y") is False)
+check("gate rejects leading NUL",
+      replacement_gate_passes("\x00HashSkipListRepFactory") is False)
 
 # --- Decimal parse ----------------------------------------------------------
 check("parse plain", parse_decimal("50000") == 50000)
@@ -177,9 +186,18 @@ check("parse G suffix", parse_decimal("1G") == 1024 ** 3)
 check("parse T suffix", parse_decimal("1T") == 1024 ** 4)
 expect_raises("parse empty raises", parse_decimal, "")
 expect_raises("parse non-digit raises", parse_decimal, "abc")
-expect_raises("parse bad suffix raises", parse_decimal, "12X")
-expect_raises("parse trailing raises", parse_decimal, "12K3")
-expect_raises("parse overflow raises", parse_decimal, "99999999999999999999")
+# 0x61d1ef0 -> 0x61d1540: strtoull base 10 + optional K/k/M/m/G/g/T/t shift mod 2**64.
+check("parse non-suffix ignored", parse_decimal("12X") == 12)
+check("parse trailing after suffix ignored", parse_decimal("12K3") == 12 * 1024)
+check("parse lowercase k and whitespace/sign", parse_decimal("  +1k") == 1024)
+check("parse negative wraps u64", parse_decimal("-1") == (1 << 64) - 1)
+check("parse shift wraps u64", parse_decimal("18446744073709551615K") == (((1 << 64) - 1) << 10) & ((1 << 64) - 1))
+check("parse embedded NUL stops strtoull", parse_decimal("10\x00K") == 10)
+try:
+    parse_decimal("99999999999999999999")
+    check("parse overflow raises OverflowError", False)
+except OverflowError:
+    check("parse overflow raises OverflowError", True)
 
 # --- ":" split --------------------------------------------------------------
 check("split no colon", split_colon("skip_list") == (False, "skip_list", None))
@@ -400,6 +418,59 @@ check("respelled unread slot object stays unread",
 check("live holder still validates and installs",
       SharedPtrSlot().install_separate(
           build_skiplist_holder(1)).object is not None)
+
+
+# Holder.records is the exact list snapshot of the native record
+# vector. Tuple/dict/generator/list-subclass spellings are a
+# mutated holder and must refuse before validation iterates
+# them (a generator must not be consumed, dict keys must not
+# be spelled as records), leaving slot and old holder untouched.
+class _RecordsList(list):
+    pass
+
+
+for _label, _spelling in (
+        ("tuple", lambda rec: (rec,)),
+        ("dict", lambda rec: {0: rec}),
+        ("list subclass", lambda rec: _RecordsList([rec]))):
+    _old = build_skiplist_holder(1)
+    _old.records = _spelling(_old.records[0])
+    _slot = [_old]
+    expect_raises("%s holder records refused" % _label,
+                  setter_skip, "skip_list", _slot)
+    check("%s holder records leaves slot untouched" % _label,
+          _slot[0] is _old
+          and not getattr(_old, "destroyed_via_slot1", False))
+_old = build_skiplist_holder(1)
+_gen = (rec for rec in _old.records)
+_old.records = _gen
+_slot = [_old]
+expect_raises("generator holder records refused",
+              setter_skip, "skip_list", _slot)
+check("generator holder records not consumed",
+      next(_gen).key == SKIPLIST_RECORD_KEY
+      and _slot[0] is _old
+      and not getattr(_old, "destroyed_via_slot1", False))
+expect_raises("generator holder records refused on install",
+              SharedPtrSlot().install_separate, _old)
+check("live holder still validates and installs",
+      SharedPtrSlot().install_separate(
+          build_skiplist_holder(1)).object is not None)
+
+
+import skiplist_holder_115 as _sl
+for _np in (0, 1 << 64):
+    _s1 = [_np]
+    _h1 = _sl.setter_skip("skip_list:4", _s1)
+    check("setter_skip treats zero qword slot %#x as null" % _np, _s1[0] is _h1)
+    _s2 = [_np]
+    _h2 = _sl.setter_hash("hash_linkedlist:4", _s2)
+    check("setter_hash treats zero qword slot %#x as null" % _np, _s2[0] is _h2)
+try:
+    _sl.setter_skip("skip_list:4", [False])
+    check("setter_skip refuses bool slot", False)
+except ValueError:
+    check("setter_skip refuses bool slot", True)
 
 
 def main():

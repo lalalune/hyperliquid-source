@@ -1,0 +1,17 @@
+# Sources: the tracked vendored copy, unchanged. This manifest only fixes path dependencies and features.
+[package]
+name = "crossbeam-epoch"
+version = "0.9.21"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+path = "../../../../../../src/net-utils/vendor/crossbeam-epoch-0.9.21/src/lib.rs"
+
+[dependencies]
+crossbeam-utils = { path = "../crossbeam-utils-0.8.23", default-features = false, features = ["std"] }
+
+[features]
+alloc = []
+std = []

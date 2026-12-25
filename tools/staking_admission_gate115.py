@@ -409,18 +409,20 @@ def decode(read, va):
         if two == 0xAB:
             reg, rm = modrm()
             return finish("btsr", rm, ("r", reg), width)
-        if two == 0xA3:
+        if two in (0xA3, 0xB3, 0xBB):
             reg, rm = modrm()
-            return finish("btr", rm, ("r", reg), width)
+            return finish({0xA3: "bt", 0xB3: "btr", 0xBB: "btc"}[two],
+                          rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 != 4:
+            if reg & 7 not in (4, 5, 6, 7):
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("bt", rm, ("i", value), width)
+            return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7],
+                          rm, ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -511,7 +513,7 @@ def decode(read, va):
             return finish("imul2", ("r", reg), rm, width)
         if two == 0xBD:
             reg, rm = modrm()
-            return finish("bsr", ("r", reg), rm, width)
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two == 0xA4:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -676,6 +678,7 @@ class Machine:
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
 
     def add_sub(self, left, right, carry, width, subtract):
         mask = MASK[width]
@@ -690,6 +693,7 @@ class Machine:
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
     def push(self, value):
@@ -801,28 +805,39 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op == "btsr":
-            bit = self.get(row.b, width) & (8 * width - 1)
+        elif op in ("bt", "btsr", "btr", "btc"):
+            bit = (row.b[1] if row.b[0] == "i"
+                   else self.get(row.b, width)) & (8 * width - 1)
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value | 1 << bit)
-        elif op == "btr":
-            self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
+            if op == "btsr":
+                self.put(row.a, width, value | 1 << bit)
+            elif op == "btr":
+                self.put(row.a, width, value & ~(1 << bit))
+            elif op == "btc":
+                self.put(row.a, width, value ^ 1 << bit)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
-        elif op == "ror":
+        elif op in ("rol", "ror"):
             bits = 8 * width
-            count = row.b[1] % bits
+            count = self.get(row.b, 1) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
-            self.put(row.a, width, (value >> count | value << (bits - count)) & MASK[width])
-        elif op == "rol":
-            bits = 8 * width
-            count = row.b[1] % bits
-            value = self.get(row.a, width)
-            self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
-        elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            rotate = count % bits
+            if op == "rol":
+                result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
+            else:
+                result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+            self.put(row.a, width, result)
+            if count:
+                # CF is the last bit rotated; OF is defined for count 1.
+                # SF/ZF/PF are not affected by rotates.
+                self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
+                if count == 1:
+                    if op == "rol":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    else:
+                        self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -855,18 +870,30 @@ class Machine:
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "imul1":
-            left, right = self.regs[RAX], self.get(row.a, 8)
-            left -= (left >> 63) << 64
-            right -= (right >> 63) << 64
+            bits = 8 * width
+            left = self.regs[RAX] & MASK[width]
+            right = self.get(row.a, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
             product = left * right
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = (product >> 64) & MASK[8]
-            self.cf = self.of = not -(1 << 63) <= product < 1 << 63
+            if width == 1:
+                # Byte imul is AX = AL * src; RDX plays no part.
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (product & MASK[2])
+            else:
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> bits)
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
         elif op == "mul":
-            product = self.regs[RAX] * self.get(row.a, 8)
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = product >> 64
-            self.cf = self.of = self.regs[RDX] != 0
+            if width == 1:
+                # Byte mul is AX = AL * src; RDX plays no part.
+                product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
+                self.cf = self.of = product > MASK[1]
+            else:
+                product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> (8 * width))
+                self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
             bits = 8 * width
             left, right = self.get(row.b, width), row.target & MASK[width]
@@ -919,6 +946,12 @@ class Machine:
             if source == 0:
                 raise Halt("bsr of zero at %#x" % row.va)
             self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            count = 8 * width - source.bit_length() if source else 8 * width
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
             count = (row.target if row.target is not None else self.regs[RCX]) & 63
             high, low = self.get(row.a, 8), self.get(row.b, 8)
@@ -931,11 +964,19 @@ class Machine:
             divisor = self.get(row.a, width)
             if divisor == 0:
                 raise Halt("division by zero at %#x" % row.va)
-            dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
+            if width == 1:
+                # Byte div is AL = AX / src, AH = AX % src; RDX untouched.
+                dividend = self.regs[RAX] & MASK[2]
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
             quotient, remainder = divmod(dividend, divisor)
             if quotient > MASK[width]:
                 raise Halt("division overflow at %#x" % row.va)
-            self.regs[RAX], self.regs[RDX] = quotient, remainder
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
@@ -1153,6 +1194,99 @@ POISON_BYTE = 0xA5
 STACK_MARK_BYTE = 0xA5
 
 
+
+def _check_int(value, label, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError("%s must be an exact integer in %d..%d" % (label, low, high))
+    return value
+
+
+def _check_key(value, label="key"):
+    if type(value) is not bytes or len(value) != 20:
+        raise ValueError("%s must be an exact 20-byte key" % label)
+    return value
+
+
+def _check_keys(value, label="keys"):
+    if type(value) not in (list, tuple):
+        raise ValueError("%s must be an exact list or tuple" % label)
+    seen = set()
+    for item in value:
+        _check_key(item, label + " entry")
+        if item in seen:
+            raise ValueError("%s must not repeat a key the modelled set holds once" % label)
+        seen.add(item)
+    return value
+
+
+def _check_key_set(value, label):
+    if type(value) not in (set, frozenset):
+        raise ValueError("%s must be an exact set of keys" % label)
+    for item in value:
+        _check_key(item, label + " entry")
+    return value
+
+
+def _check_table(table):
+    if type(table) not in (list, tuple) or len(table) <= RAW_NICHE_INDEX:
+        raise ValueError("table must be an exact list or tuple covering the niche index")
+    for item in table:
+        _check_int(item, "table entry", 0, 255)
+    return table
+
+
+def _check_row(row, label):
+    if type(row) not in (list, tuple) or len(row) != 3:
+        raise ValueError("%s must be an exact (length, members, key) row" % label)
+    length, members, key = row
+    _check_int(length, label + " length", 0, MASK[8])
+    _check_key_set(members, label + " members")
+    _check_key(key, label + " key")
+    return row
+
+
+def _check_world(world):
+    if type(world) is not dict:
+        raise ValueError("world must be an exact dict")
+    for field in ("tag", "signer", "chain", "validators", "locks", "users", "rows", "second"):
+        if field not in world:
+            raise ValueError("world is missing %s" % field)
+    _check_int(world["tag"], "tag", 0, MASK[8])
+    _check_key(world["signer"], "signer")
+    _check_int(world["chain"], "chain", 0, MASK[8])
+    _check_key_set(world["validators"], "validators")
+    locks = world["locks"]
+    if type(locks) is not dict:
+        raise ValueError("locks must be an exact dict")
+    for name in ("chain3", "other"):
+        if name not in locks:
+            raise ValueError("locks is missing %s" % name)
+        slot = locks[name]
+        if type(slot) not in (list, tuple) or len(slot) != 2:
+            raise ValueError("locks %s must be an exact (state, keys) pair" % name)
+        _check_int(slot[0], "locks %s state" % name, 0, MASK[4])
+        _check_keys(slot[1], "locks %s keys" % name)
+    users = world["users"]
+    if type(users) not in (list, tuple):
+        raise ValueError("users must be an exact list or tuple")
+    seen = set()
+    for pair in users:
+        if type(pair) not in (list, tuple) or len(pair) != 2:
+            raise ValueError("users entries must be exact (key, value) pairs")
+        _check_key(pair[0], "user key")
+        _check_key(pair[1], "user value")
+        if pair[0] in seen:
+            raise ValueError("users must not repeat a key the modelled map holds once")
+        seen.add(pair[0])
+    rows = world["rows"]
+    if type(rows) not in (list, tuple):
+        raise ValueError("rows must be an exact list or tuple")
+    for index, row in enumerate(rows):
+        _check_row(row, "rows %d" % index)
+    _check_row(world["second"], "second")
+    return world
+
+
 class Real:
     """Every code address runs for real, but for the named stub targets."""
 
@@ -1164,10 +1298,12 @@ class Real:
 
 
 def sig(seed):
+    _check_int(seed, "seed", 0, 255)
     return bytes([0x70 + (seed & 15)] * 19) + bytes([seed & 255])
 
 
 def tag4(data):
+    _check_key(data, "tag data")
     return data.hex()[-4:]
 
 
@@ -1411,6 +1547,7 @@ class Gate:
 
 def layout(keys):
     """Nested (items, children) form of the B-tree set the fixture builds for these keys."""
+    _check_keys(keys)
     keys = sorted(keys)
     if len(keys) <= 11:
         return (keys, []), 0
@@ -1430,6 +1567,8 @@ def layout(keys):
 
 def tree_search(keys, key):
     """Found flag and the number of key compares of a node-by-node linear search."""
+    _check_keys(keys)
+    _check_key(key)
     if not keys:
         return None, 0
     node, height = layout(keys)
@@ -1450,11 +1589,20 @@ def tree_search(keys, key):
 
 
 def spec_class(word, table):
+    _check_int(word, "word", 0, MASK[8])
+    _check_table(table)
+    if word >= RAW_BASE and word - RAW_BASE >= len(table):
+        raise ValueError("word is past the class table the getter reads")
     return table[RAW_NICHE_INDEX if word < RAW_BASE else word - RAW_BASE]
 
 
 def spec_gate(entry, world, table):
     """Returns (out bytes, ordered stub log, compares) or ("panic", log, compares)."""
+    _check_int(entry, "entry", 0, MASK[8])
+    if entry not in GATES:
+        raise ValueError("entry must be one of the two gate entries the rule list models")
+    _check_world(world)
+    _check_table(table)
     word, signer = world["tag"], world["signer"]
     out = bytearray([OUT_FILL]) * OUT_SIZE
     log, compares = [], 0
@@ -1523,6 +1671,12 @@ def spec_gate(entry, world, table):
 
 def spec_search(world):
     """Result record of the node by node search: flag (0 found, 1 not found), remaining height, edge index, node length and first key."""
+    if type(world) is not dict or "keys" not in world or "key" not in world:
+        raise ValueError("search world must be an exact dict with keys and key")
+    _check_keys(world["keys"], "search keys")
+    if not world["keys"]:
+        raise ValueError("search keys must be nonempty: the result record names the first key of the node it ends in")
+    _check_key(world["key"], "search key")
     keys, key = sorted(world["keys"]), world["key"]
     node, height = layout(keys)
     compares = 0
@@ -1549,9 +1703,11 @@ class Stream:
     """xorshift64: the same numbers on every Python version."""
 
     def __init__(self, seed):
+        _check_int(seed, "seed", 0, MASK[8])
         self.state = (seed * 0x9E3779B97F4A7C15 + 0x1234567) & MASK[8] or 1
 
     def next(self, bound):
+        _check_int(bound, "bound", 1, MASK[8] + 1)
         x = self.state
         x ^= x << 13 & MASK[8]
         x ^= x >> 7
@@ -1561,14 +1717,23 @@ class Stream:
 
 
 def blank_world(tag, signer, chain=0):
+    _check_int(tag, "tag", 0, MASK[8])
+    _check_key(signer, "signer")
+    _check_int(chain, "chain", 0, MASK[8])
     return dict(tag=tag, signer=signer, chain=chain, validators=frozenset(), locks={"chain3": (0, ()), "other": (0, ())},
                 users=[], bad_index=None, rows=[], second=(0, frozenset(), sig(0xEE)))
 
 
 def lock_keys(mode, signer, base):
+    if mode not in ("empty", "in", "out"):
+        raise ValueError("mode must be one of empty, in or out")
+    _check_key(signer, "signer")
+    _check_keys(base, "base")
     if mode == "empty":
         return ()
     if mode == "in":
+        if signer in base:
+            raise ValueError("signer is already in base: the modelled set holds it once")
         return tuple(base) + (signer,)
     return tuple(base)
 
@@ -1780,6 +1945,8 @@ def mutant_task(job):
 
 def flawed_gate(entry, world, table, flaw):
     """The rule list with one deliberate mistake; it must disagree with the bytes somewhere."""
+    if flaw not in MODEL_FLAWS:
+        raise ValueError("flaw must be one of the named MODEL_FLAWS the mutant controls spell")
     word = world["tag"]
     signer = world["signer"]
     kind = spec_class(word, table)

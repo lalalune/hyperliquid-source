@@ -363,11 +363,7 @@ fn decode_block_reply(
         .map(|mut clients| {
             // Preserve the original wire charges before projecting the native maps.
             for client in &mut clients {
-                normalize_parent(&mut client.block.header.parent);
-                if let Some(proof) = &mut client.block.commit_proof {
-                    normalize_parent(&mut proof.header.parent);
-                    normalize_quorum(&mut proof.quorum_certificate);
-                }
+                normalize_block(&mut client.block);
             }
             Ok(clients)
         })
@@ -405,6 +401,16 @@ fn normalize_votes<T>(rows: &mut Vec<T>, signer: impl Fn(&T) -> [u8; 20]) {
 
 fn normalize_quorum(qc: &mut wire::QuorumCertificate) {
     normalize_votes(&mut qc.votes, |row| row.signer);
+}
+
+/// Vote maps of one block. #115 0x4fb7760 builds them for both the ClientBlocks
+/// reply reader and the live stream reader 0x4eff5f0.
+pub(crate) fn normalize_block(block: &mut wire::Block) {
+    normalize_parent(&mut block.header.parent);
+    if let Some(proof) = &mut block.commit_proof {
+        normalize_parent(&mut proof.header.parent);
+        normalize_quorum(&mut proof.quorum_certificate);
+    }
 }
 
 fn normalize_parent(parent: &mut Parent) {
@@ -466,7 +472,7 @@ fn client_payload_error(error: wire::Error) -> NodeError {
 }
 
 mod query;
-pub use query::{query_bootstrap_blocks, query_client_blocks};
+pub use query::{query_bootstrap_blocks, query_bootstrap_blocks_with, query_client_blocks};
 mod verify;
 pub use verify::verify_peer;
 

@@ -1,0 +1,112 @@
+$ bash research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/build.sh <out>   (rustc/cargo 1.95.0, offline; 33 harnesses)
+ok RE-001-i3925-lower-subaccount-address-ser
+ok RE-001-i3925-p01-agent-time-inline
+ok RE-001-i3925-p01-delayed-owned-data
+ok RE-001-i3925-p01-enum-drop-glue
+ok RE-001-i3925-p01-perp-px-check
+ok RE-001-i3925-p01-tls-write
+ok RE-001-i3925-p01-unit-enum-json-2
+ok RE-001-i3925-p01-unit-enum-json
+ok RE-001-i3925-vaults-action-and-subaccount-serialize
+ok RE-001-i3925-vaults-btreeset-collect-seq
+ok RE-001-i3925-vaults-deposit-iterator
+ok RE-001-i3925-vaults-deposit-output-drop
+ok RE-001-i3925-vaults-deposit-shares-narrow
+ok RE-001-i3925-vaults-holding-value
+ok RE-001-i3925-vaults-mode-enum-json
+ok RE-001-i3925-vaults-perp-dex-state-json
+ok RE-001-i3925-vaults-subaccount-modify-cleanup
+ok RE-001-i3925-vaults-subaccount-modify-narrow
+ok RE-001-i3925-vaults-vault-drop-glue
+ok RE-001-i3925-vaults-vault-rmp-serialize
+ok RE-007-node115-vaults-identity-batch-2
+ok RE-007-node115-vaults-identity-batch-3
+ok RE-007-node115-vaults-identity-batch-4
+ok RE-007-node115-vaults-identity-batch-5
+ok RE-007-node115-vaults-identity-batch-6
+ok RE-007-node115-vaults-identity-batch-7
+ok RE-008-alt-vault-oracle-meta
+ok RE-001-i3925-p01-withdraw-gate
+ok RE-001-i3925-vaults-deposit-core-match
+ok RE-002-i3929-rmp-address-address-seq
+ok RE-005-node115-wave20-serde-core-census
+ok RE-007-node115-vaults-identity-batch-9
+ok RE-010-alt-trading-state-json-decoders
+
+$ python3 research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/replay.py --discover --register <out>
+RE-001-i3925-lower-subaccount-address-ser RE-001-i3925-lower-subaccount-address-ser/harness cumulative 0 0
+RE-001-i3925-p01-agent-time-inline RE-001-i3925-p01-agent-time-inline/harness cumulative 0 0
+RE-001-i3925-p01-delayed-owned-data RE-001-i3925-p01-delayed-owned-data/harness cumulative 1 12
+RE-001-i3925-p01-enum-drop-glue RE-001-i3925-p01-enum-drop-glue/harness cumulative 1 12
+RE-001-i3925-p01-perp-px-check RE-001-i3925-p01-perp-px-check/harness cumulative 1 12
+RE-001-i3925-p01-tls-write RE-001-i3925-p01-tls-write/harness cumulative 126 3302
+RE-001-i3925-p01-unit-enum-json-2 RE-001-i3925-p01-unit-enum-json-2/harness cumulative 127 3342
+RE-001-i3925-p01-unit-enum-json RE-001-i3925-p01-unit-enum-json/harness cumulative 127 3342
+RE-001-i3925-vaults-action-and-subaccount-serialize RE-001-i3925-vaults-action-and-subaccount-serialize/harness cumulative 128 3359
+RE-001-i3925-vaults-btreeset-collect-seq RE-001-i3925-vaults-btreeset-collect-seq/harness cumulative 128 3359
+RE-001-i3925-vaults-deposit-iterator RE-001-i3925-vaults-deposit-iterator/harness cumulative 128 3359
+RE-001-i3925-vaults-deposit-output-drop RE-001-i3925-vaults-deposit-output-drop/harness cumulative 128 3359
+RE-001-i3925-vaults-deposit-shares-narrow RE-001-i3925-vaults-deposit-shares-narrow/harness cumulative 128 3359
+RE-001-i3925-vaults-holding-value RE-001-i3925-vaults-holding-value/harness cumulative 128 3359
+RE-001-i3925-vaults-mode-enum-json RE-001-i3925-vaults-mode-enum-json/harness cumulative 128 3359
+RE-001-i3925-vaults-perp-dex-state-json RE-001-i3925-vaults-perp-dex-state-json/harness cumulative 130 3394
+RE-001-i3925-vaults-subaccount-modify-cleanup RE-001-i3925-vaults-subaccount-modify-cleanup/harness cumulative 130 3394
+RE-001-i3925-vaults-subaccount-modify-narrow RE-001-i3925-vaults-subaccount-modify-narrow/harness cumulative 130 3394
+RE-001-i3925-vaults-vault-drop-glue RE-001-i3925-vaults-vault-drop-glue/harness cumulative 130 3394
+RE-001-i3925-vaults-vault-rmp-serialize RE-001-i3925-vaults-vault-rmp-serialize/harness cumulative 130 3394
+RE-007-node115-vaults-identity-batch-2 RE-007-node115-vaults-identity-batch-2/harness cumulative 130 3394
+RE-007-node115-vaults-identity-batch-3 RE-007-node115-vaults-identity-batch-3/harness cumulative 130 3394
+RE-007-node115-vaults-identity-batch-4 RE-007-node115-vaults-identity-batch-4/harness cumulative 130 3394
+RE-007-node115-vaults-identity-batch-5 RE-007-node115-vaults-identity-batch-5/harness cumulative 130 3394
+RE-007-node115-vaults-identity-batch-6 RE-007-node115-vaults-identity-batch-6/harness cumulative 131 3437
+RE-007-node115-vaults-identity-batch-7 RE-007-node115-vaults-identity-batch-7/harness cumulative 131 3437
+RE-008-alt-vault-oracle-meta RE-008-alt-vault-oracle-meta/harness cumulative 131 3437
+RE-001-i3925-p01-withdraw-gate RE-001-i3925-p01-withdraw-gate/harness cumulative 131 3437
+RE-001-i3925-vaults-deposit-core-match RE-001-i3925-vaults-deposit-core-match/harness cumulative 131 3437
+RE-002-i3929-rmp-address-address-seq RE-002-i3929-rmp-address-address-seq/harness cumulative 131 3437
+RE-005-node115-wave20-serde-core-census RE-005-node115-wave20-serde-core-census/harness cumulative 134 3488
+RE-007-node115-vaults-identity-batch-9 RE-007-node115-vaults-identity-batch-9/harness cumulative 134 3488
+RE-010-alt-trading-state-json-decoders RE-010-alt-trading-state-json-decoders/harness cumulative 134 3488
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"builds": {"RE-001-i3925-p01-delayed-owned-data": 1, "RE-001-i3925-p01-tls-write": 125, "RE-001-i3925-p01-unit-enum-json-2": 1, "RE-001-i3925-vaults-action-and-subaccount-serialize": 1, "RE-001-i3925-vaults-perp-dex-state-json": 2, "RE-005-node115-wave20-serde-core-census": 3, "RE-007-node115-vaults-identity-batch-6": 1}, "bytes": 3488, "components": {"abci": 1, "action-dispatch": 1, "action-wire": 1, "evm-rpc": 1, "foundation": 126, "node-runtime": 1, "vaults": 3}, "consumers": 77, "distinct_payloads": 81, "instructions": {"lea": 134}, "sections": 134} 10f6bb1c2ed183a99bf20966abd0226cc32d0a78b451c652347c539e34316877
+All input bytes equal without masks. Both shifts and three bit flips per section rejected.
+
+$ python3 research/work-items/RE-001-i3925-vaults-rodata-literals/census.py   (registry without the wave-2 rows)
+('.data', 'uncovered') 6
+('.data.rel.ro', 'cov:action-wire') 1
+('.data.rel.ro', 'cov:foundation') 78
+('.data.rel.ro', 'cov:storage') 3
+('.data.rel.ro', 'cov:vaults') 20
+('.data.rel.ro', 'uncovered') 63
+('.rodata', 'cov:action-wire') 31
+('.rodata', 'cov:dex-registry') 4
+('.rodata', 'cov:evm') 6
+('.rodata', 'cov:exchange') 6
+('.rodata', 'cov:fees') 1
+('.rodata', 'cov:foundation') 63
+('.rodata', 'cov:orderbook') 1
+('.rodata', 'cov:risk') 2
+('.rodata', 'cov:serialization') 3
+('.rodata', 'cov:vaults') 142
+('.rodata', 'uncovered') 167
+uncovered 236
+
+$ python3 research/work-items/RE-001-i3925-vaults-rodata-literals/census.py   (with the wave-2 rows)
+('.data', 'uncovered') 6
+('.data.rel.ro', 'cov:action-wire') 1
+('.data.rel.ro', 'cov:foundation') 78
+('.data.rel.ro', 'cov:storage') 3
+('.data.rel.ro', 'cov:vaults') 20
+('.data.rel.ro', 'uncovered') 63
+('.rodata', 'cov:action-wire') 31
+('.rodata', 'cov:dex-registry') 4
+('.rodata', 'cov:evm') 6
+('.rodata', 'cov:exchange') 6
+('.rodata', 'cov:fees') 1
+('.rodata', 'cov:foundation') 63
+('.rodata', 'cov:orderbook') 1
+('.rodata', 'cov:risk') 2
+('.rodata', 'cov:serialization') 3
+('.rodata', 'cov:vaults') 145
+('.rodata', 'uncovered') 164
+uncovered 233

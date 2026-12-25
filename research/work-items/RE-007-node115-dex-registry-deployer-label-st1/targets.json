@@ -1,0 +1,16 @@
+{
+ "target_path": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "dex-registry",
+ "prefix": "node115-re007-dlabel1-",
+ "crates": [
+  "dexreg_deployer_label_st1"
+ ],
+ "windows": [
+  {
+   "start": "0x2c55890",
+   "label": "l1/dex_registry set deployer label (single-layout crate copy): Err 0x108 when the state flag at +0x42ac is set, duplicate deployer label when the GOT check (label, &state+0x7c0, &state+0x90) is true, deployer label already set when the user is in the IndexMap<H160, String> at +0x2b0, else out-of-line VacantEntry::insert (0x2c55890)",
+   "symbol": "set_label"
+  }
+ ]
+}

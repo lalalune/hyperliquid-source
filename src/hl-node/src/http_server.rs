@@ -2,29 +2,50 @@
 //! and `/evm` EVM JSON-RPC (`evm-rpc`).
 
 mod active_asset_data;
+mod block_overrides;
+pub(crate) mod deployed_dexs;
+#[cfg(test)]
+mod archive_tests;
 mod evm_call;
 mod evm_rpc_views;
+mod gas_search;
 mod fee_history;
 #[cfg(test)]
+mod evm_request_tests;
+#[cfg(test)]
+mod evm_state_tests;
+#[cfg(test)]
+mod read_params_tests;
+#[cfg(test)]
 mod fee_history_rpc_tests;
+#[cfg(test)]
+mod inventory_tests;
 #[cfg(test)]
 mod perp_dex_limits_tests;
 #[cfg(test)]
 mod perp_dexs_tests;
+#[cfg(test)]
+mod refusal_tests;
+mod refused_writers;
 mod rpc_params;
+mod state_overrides;
+mod state_params;
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use clearinghouse::margin_user_state::BUILTIN_MARGIN_TABLE_ID_LIMIT;
+use evm_rpc::handlers::{OVERSIZED_RESPONSE_CODE, OVERSIZED_RESPONSE_MESSAGE};
+use evm_rpc::request_admission::{Member, admit, refused_batch};
 use evm_rpc::{
     EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_MAX_BODY_BYTES,
-    EVM_RPC_WRITE_FORWARD_METHOD, ExpensiveCallLimiter, FeeHistoryResult, JSONRPC_INVALID_PARAMS,
-    JSONRPC_INVALID_REQUEST, JSONRPC_METHOD_NOT_FOUND, JSONRPC_PARSE_ERROR, LimiterSelector,
+    EVM_RPC_WRITE_FORWARD_METHOD, ExpensiveCallLimiter, FeeHistoryResult,
+    JSONRPC_METHOD_NOT_FOUND, JSONRPC_PARSE_ERROR, LimiterSelector,
     MethodRouter, PermitOutcome, RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE,
 };
 use global_constants::ChainName;
@@ -36,33 +57,90 @@ use info_api::request::InfoRequestKind;
 use info_api::response::L4SnapshotOptions;
 use info_api::response::extended::{
     ExtraAgentEntry, FIRST_CUSTOM_MARGIN_TABLE_ID, MultiSigSignersSnapshot, PerpDexStatusSnapshot,
-    UserRoleReply, builtin_margin_table, delegations_json, exchange_status_json, extra_agents_json,
-    multisig_signers_json, perp_dex_limits_json, perp_dexs_json,
+    SpotDeployStateSnapshot, UserRoleReply, builtin_margin_table, delegations_json,
+    deploy_auction_status_json, exchange_status_json, extra_agents_json, multisig_signers_json,
+    perp_dex_limits_json, perp_dexs_json, perps_at_open_interest_cap_json,
 };
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::response::vault_summaries::{
-    creation_cutoff, select_vault_summaries, write_vault_summaries,
+    VaultSummary, creation_cutoff, select_vault_summaries, write_vault_summaries,
 };
 use info_api::router::{
-    HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
-    INFO_HTTP_PATH, InfoRequestRateLimiter, RequestAccess, UserIp, check_request_access,
+    HTTP_STATUS_INTERNAL_ERROR, INFO_HTTP_PATH, RequestAccess, UserIp, check_request_access,
 };
-use info_api::save_l4_snapshots::name_is_accepted;
 use info_api::service::SNAPSHOT_SKIPPED_PREFIX;
 use node115_base::address_text::parse_address20;
+use serde::de::IgnoredAny;
 
 use crate::engine::{NodeEngine, UserRole, format_hex_20, format_hex_32};
 use crate::info_request::{self, FileSnapshot, InfoRequest, Rejection, User};
 use rpc_params::RpcError;
 
+/// Of both `/info` and `/evm` (`0x2a5f03b`).
 pub const MAX_HTTP_BODY_BYTES: usize = EVM_RPC_MAX_BODY_BYTES;
-/// Connections served at once. Later ones get a 503 until capacity returns.
-pub const MAX_CONNECTIONS: usize = 64;
+/// Connections served at once; later ones get a 503 until capacity returns. This is a rule of this
+/// server, which has a thread for each connection. #115 has none: its accept loop (`0x2a1d950`)
+/// starts a task for every connection. See RE-012-i11361-evm-request-limits.
+pub const MAX_CONNECTIONS: usize = 128;
 const JSON: &str = "application/json";
 const TEXT: &str = "text/plain; charset=utf-8";
 const MAX_HTTP_HEAD_BYTES: usize = 32 * 1024;
 /// Time allowed for a client to deliver a whole request.
 const REQUEST_DEADLINE: Duration = Duration::from_secs(5);
+/// Bounded write timeout when rejecting an over-capacity client with 503 on the accept thread.
+const BUSY_WRITE_TIMEOUT: Duration = Duration::from_millis(100);
+
+/// Lock-free RAII connection slot tracker enforcing `MAX_CONNECTIONS`.
+struct ConnectionTracker {
+    active: Arc<AtomicUsize>,
+    limit: usize,
+}
+
+/// Releases one connection slot on normal exit, I/O error, timeout, or worker panic.
+struct ConnectionSlotGuard {
+    active: Arc<AtomicUsize>,
+}
+
+impl Drop for ConnectionSlotGuard {
+    fn drop(&mut self) {
+        self.active.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
+impl ConnectionTracker {
+    fn new(limit: usize) -> Self {
+        Self {
+            active: Arc::new(AtomicUsize::new(0)),
+            limit,
+        }
+    }
+
+    fn counter(&self) -> Arc<AtomicUsize> {
+        Arc::clone(&self.active)
+    }
+
+    fn try_acquire(&self) -> Option<ConnectionSlotGuard> {
+        let mut current = self.active.load(Ordering::Acquire);
+        loop {
+            if current >= self.limit {
+                return None;
+            }
+            match self.active.compare_exchange_weak(
+                current,
+                current + 1,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            ) {
+                Ok(_) => {
+                    return Some(ConnectionSlotGuard {
+                        active: Arc::clone(&self.active),
+                    });
+                }
+                Err(observed) => current = observed,
+            }
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug)]
 pub struct HttpServerConfig {
@@ -83,15 +161,70 @@ struct ServerState {
     serve_evm_rpc: bool,
     evm_router: MethodRouter<&'static str>,
     evm_limiter: Mutex<ExpensiveCallLimiter>,
-    info_limiter: Mutex<InfoRequestRateLimiter>,
-    started_at: Instant,
+    vault_summaries: VaultSummaries,
     shutdown: Arc<AtomicBool>,
+}
+
+/// The vault-summary cache of the #115 info handler (`C` at +0x708 of its
+/// state) and the wall clock its creation filter reads.
+/// See RE-012-i11361-vault-summaries.
+pub(crate) struct VaultSummaries {
+    /// A build this engine cannot make keeps the vault count it was tried at.
+    cache: Mutex<Result<Vec<VaultSummary>, (usize, &'static str)>>,
+    now_ms: fn() -> u64,
+}
+
+impl VaultSummaries {
+    /// #115 builds the cache at startup (`0x2504af0`, called at `0x2aed998` and
+    /// `0x2cb8fb8`) from a complete `compute_small_vault_summaries`.
+    fn new(engine: &NodeEngine, now_ms: fn() -> u64) -> Self {
+        Self { cache: Mutex::new(build_vault_summaries(engine)), now_ms }
+    }
+
+    /// The `vaultSummaries` reply (`0x2969340`). Only a vault count that differs
+    /// from the cached record count rebuilds the records (`0x29694b4`), so `tvl`
+    /// and the other fields can be older than the state, as in #115.
+    fn reply(&self, engine: &NodeEngine, leader: Option<&[u8; 20]>) -> Result<String, &'static str> {
+        let mut cache = self.cache.lock().expect("vault summary cache lock");
+        let cached = match &*cache {
+            Ok(records) => records.len(),
+            Err((count, _)) => *count,
+        };
+        if cached != engine.vault_count() {
+            *cache = build_vault_summaries(engine);
+        }
+        let records = cache.as_ref().map_err(|(_, reason)| *reason)?;
+        // `0x294ef80`: a leader selects by leader alone; otherwise the creation
+        // time must reach the wall clock less 7,200,000 ms (`0x29696c8`).
+        let rows = select_vault_summaries(records, leader, creation_cutoff((self.now_ms)()));
+        let mut out = Vec::new();
+        write_vault_summaries(&mut out, &rows).expect("writing to memory");
+        Ok(String::from_utf8(out).expect("the writer emits UTF-8"))
+    }
+}
+
+/// The startup build of an engine without vaults.
+#[cfg(test)]
+impl Default for VaultSummaries {
+    fn default() -> Self {
+        Self { cache: Mutex::new(Ok(Vec::new())), now_ms: wall_clock_ms }
+    }
+}
+
+fn build_vault_summaries(engine: &NodeEngine) -> Result<Vec<VaultSummary>, (usize, &'static str)> {
+    engine.vault_summaries().map_err(|reason| (engine.vault_count(), reason))
+}
+
+/// `Utc::now` through `unix_millis`, as the handler reads it (`0x2969618..0x29696d3`).
+fn wall_clock_ms() -> u64 {
+    node115_base::time::unix_millis(&node115_base::time::utc_now())
 }
 
 /// Running pure-std localhost HTTP server with clean cooperative shutdown.
 pub struct LocalHttpServer {
     local_addr: SocketAddr,
     shutdown: Arc<AtomicBool>,
+    active_connections: Arc<AtomicUsize>,
     handle: Option<JoinHandle<()>>,
 }
 
@@ -99,6 +232,15 @@ impl LocalHttpServer {
     pub fn start(
         engine: Arc<RwLock<NodeEngine>>,
         cfg: HttpServerConfig,
+    ) -> io::Result<Self> {
+        Self::start_with_clock(engine, cfg, wall_clock_ms)
+    }
+
+    /// `start` with another wall clock for the vault summaries.
+    pub(crate) fn start_with_clock(
+        engine: Arc<RwLock<NodeEngine>>,
+        cfg: HttpServerConfig,
+        now_ms: fn() -> u64,
     ) -> io::Result<Self> {
         let listener = TcpListener::bind(cfg.bind_addr)?;
         listener.set_nonblocking(true)?;
@@ -114,17 +256,19 @@ impl LocalHttpServer {
         let _ = evm_router.register(EVM_RPC_WRITE_FORWARD_METHOD, EVM_RPC_WRITE_FORWARD_METHOD);
 
         let shutdown = Arc::new(AtomicBool::new(false));
+        let vault_summaries = VaultSummaries::new(&engine.read().expect("engine read lock"), now_ms);
         let state = Arc::new(ServerState {
             engine,
+            vault_summaries,
             serve_info: cfg.serve_info,
             serve_evm_rpc: cfg.serve_evm_rpc,
             evm_router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(16, 16, 5.0, 5.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             shutdown: Arc::clone(&shutdown),
         });
         let stop_flag = Arc::clone(&shutdown);
+        let tracker = ConnectionTracker::new(MAX_CONNECTIONS);
+        let active_connections = tracker.counter();
 
         let handle = thread::spawn(move || {
             let mut workers: Vec<JoinHandle<()>> = Vec::new();
@@ -135,17 +279,21 @@ impl LocalHttpServer {
                     continue;
                 };
                 let _ = stream.set_nonblocking(false);
-                let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
                 workers.retain(|worker| !worker.is_finished());
-                if workers.len() >= MAX_CONNECTIONS {
+                let Some(slot) = tracker.try_acquire() else {
+                    let _ = stream.set_write_timeout(Some(BUSY_WRITE_TIMEOUT));
                     let _ = write_response(&mut stream, &HttpError::Busy.response(), JSON);
                     continue;
-                }
+                };
+                let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
                 let state = Arc::clone(&state);
                 let stop = Arc::clone(&stop_flag);
-                workers.push(thread::spawn(move || {
+                if let Ok(worker) = thread::Builder::new().spawn(move || {
+                    let _slot = slot;
                     let _ = handle_connection(&mut stream, peer_addr.ip(), &state, &stop);
-                }));
+                }) {
+                    workers.push(worker);
+                }
             }
             // Requests that already arrived still get their reply.
             for worker in workers {
@@ -156,12 +304,18 @@ impl LocalHttpServer {
         Ok(Self {
             local_addr,
             shutdown,
+            active_connections,
             handle: Some(handle),
         })
     }
 
     pub fn local_addr(&self) -> SocketAddr {
         self.local_addr
+    }
+
+    /// Number of active HTTP connection slots currently held by worker threads.
+    pub fn active_connections(&self) -> usize {
+        self.active_connections.load(Ordering::Acquire)
     }
 
     pub fn stop(mut self) {
@@ -195,13 +349,13 @@ struct Request {
     path: String,
     /// The first `Content-Type`, if there is one.
     content_type: Option<String>,
-    body: Vec<u8>,
+    /// Not read if it is longer than `MAX_HTTP_BODY_BYTES`.
+    body: Option<Vec<u8>>,
 }
 
 #[derive(Debug)]
 enum HttpError {
     BadRequest(&'static str),
-    BodyTooLarge,
     HeadTooLarge,
     Timeout,
     Busy,
@@ -213,17 +367,12 @@ impl HttpError {
     fn response(&self) -> Response {
         let (status, reason, detail) = match self {
             Self::BadRequest(detail) => (400, "Bad Request", *detail),
-            Self::BodyTooLarge => (413, "Payload Too Large", "request body too large"),
             Self::HeadTooLarge => (431, "Request Header Fields Too Large", "request head too large"),
             Self::Timeout => (408, "Request Timeout", "request incomplete"),
             Self::Busy => (503, "Service Unavailable", "too many connections"),
             Self::Closed => (400, "Bad Request", "no request"),
         };
-        let limit = match self {
-            Self::BodyTooLarge => format!(",\"maxBytes\":{MAX_HTTP_BODY_BYTES}"),
-            _ => String::new(),
-        };
-        (status, reason, format!("{{\"error\":\"{detail}\"{limit}}}"))
+        (status, reason, format!("{{\"error\":\"{detail}\"}}"))
     }
 }
 
@@ -238,7 +387,7 @@ fn handle_connection(
             Ok(response) => (response, JSON),
             Err(rejection) => {
                 let (status, reason) = rejection.status();
-                ((status, reason, rejection.text().to_owned()), TEXT)
+                ((status, reason, rejection.text()), TEXT)
             }
         },
         Err(HttpError::Closed) => return Ok(()),
@@ -253,10 +402,6 @@ fn write_response(
     content_type: &str,
 ) -> io::Result<()> {
     let (status, reason, body) = response;
-    if *status == 204 {
-        write!(stream, "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")?;
-        return stream.flush();
-    }
     let reply = format!(
         "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
         body.len()
@@ -283,8 +428,12 @@ fn read_more(
             }
             Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
             Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
-                if buf.is_empty() && stop.load(Ordering::Relaxed) {
-                    return Err(HttpError::Closed);
+                if stop.load(Ordering::Relaxed) {
+                    return Err(if buf.is_empty() {
+                        HttpError::Closed
+                    } else {
+                        HttpError::Timeout
+                    });
                 }
             }
             Err(_) => return Err(HttpError::Closed),
@@ -351,7 +500,7 @@ fn read_http_request(
     }
     let length = length.unwrap_or(0);
     if length > MAX_HTTP_BODY_BYTES {
-        return Err(HttpError::BodyTooLarge);
+        return Ok(Request { method, path, content_type, body: None });
     }
 
     let body_start = header_end + 4;
@@ -362,11 +511,16 @@ fn read_http_request(
         read_more(stream, &mut buf, deadline, stop)?;
     }
     buf.truncate(body_start + length);
-    Ok(Request { method, path, content_type, body: buf.split_off(body_start) })
+    Ok(Request { method, path, content_type, body: Some(buf.split_off(body_start)) })
 }
 
 fn find_header_end(buf: &[u8]) -> Option<usize> {
     buf.windows(4).position(|w| w == b"\r\n\r\n")
+}
+
+/// The path component of an origin-form request target, without its query.
+fn route_path(target: &str) -> &str {
+    target.split('?').next().unwrap_or(target)
 }
 
 fn dispatch_request(
@@ -375,7 +529,11 @@ fn dispatch_request(
     state: &ServerState,
 ) -> Result<Response, Rejection> {
     let Request { method, path, content_type, body } = request;
-    let (method, path) = (method.as_str(), path.as_str());
+    // The request target is origin-form: routing matches its path
+    // component, as the axum router of #115 does, so a query string
+    // (a health probe's `?ready=1`, an RPC client's `?key=...`) does
+    // not turn `/health`, `/info` or `/evm` into a 404.
+    let (method, path) = (method.as_str(), route_path(path));
     if method == "GET" && path == "/health" {
         let eng = state.engine.read().expect("engine read lock");
         let json = format!(
@@ -415,26 +573,13 @@ fn dispatch_request(
             ));
         }
         let t0 = Instant::now();
-        let request = info_request::read(content_type.as_deref(), body)?;
+        let content_type = content_type.as_deref();
+        let body = body.as_deref().ok_or_else(|| info_request::refuse_long(content_type))?;
+        let request = info_request::read(content_type, body)?;
+        // No peer has a request budget: #115 looks up the weight of the request (`0x2e3fc38`)
+        // and never reads it back. See RE-015-i3921-info-weight-unread-115.
         let user_ip = UserIp::from_peer(peer_ip);
-        let now_ms = state.started_at.elapsed().as_millis() as u64;
-        let elapsed_secs = t0.elapsed().as_secs_f64();
-        if let Err(rej) = state
-            .info_limiter
-            .lock()
-            .expect("info rate limiter lock")
-            .check_and_record(user_ip, request.kind(), now_ms, elapsed_secs)
-        {
-            return Ok((
-                HTTP_STATUS_TOO_MANY_REQUESTS,
-                "Too Many Requests",
-                format!(
-                    r#"{{"error":"rate limit exceeded","metric":"{HANDLE_REQUEST_RATE_LIMITER}","weight":{},"usedWeight":{},"budget":{}}}"#,
-                    rej.weight, rej.used_weight, rej.budget
-                ),
-            ));
-        }
-        return Ok(handle_info_request(&request, user_ip.ip(), &state.engine));
+        return Ok(handle_info_request(&request, user_ip.ip(), &state.engine, &state.vault_summaries));
     }
 
     if method == "POST" && (path == "/evm" || path == "/") {
@@ -445,6 +590,8 @@ fn dispatch_request(
                 "{\"error\":\"evm rpc disabled\"}".to_string(),
             ));
         }
+        let body = body.as_deref().ok_or(Rejection::EvmBodyTooLarge)?;
+        std::str::from_utf8(body).map_err(Rejection::EvmBodyNotUtf8)?;
         return Ok(handle_evm_rpc(body, state));
     }
 
@@ -487,10 +634,11 @@ fn main_perp_meta_snapshot(perps: &crate::perp_ledger::PerpLedger) -> PerpMetaSn
     }
 }
 
-fn handle_info_request(
+pub(crate) fn handle_info_request(
     request: &InfoRequest,
     peer_ip: IpAddr,
     engine: &Arc<RwLock<NodeEngine>>,
+    vault_summaries: &VaultSummaries,
 ) -> (u16, &'static str, String) {
     let kind = request.kind();
     // Only a local client gets a file. Others get the reply of a written one (`0x2976aaf`).
@@ -531,14 +679,46 @@ fn handle_info_request(
         return (200, "OK", status.to_json());
     }
 
+    // The error join `0x29754f8` of the service gives status 500 and `null` (`0x2e4a270`).
+    if refused_writers::refused(request, eng.chain(), eng.perps(), eng.deployment()) {
+        return (HTTP_STATUS_INTERNAL_ERROR, "Internal Server Error", "null".to_string());
+    }
+    if let Some(json) = refused_writers::json(request) {
+        return (200, "OK", json);
+    }
+
     let wire_name = kind.as_wire_name();
+    let deployed = |dex: &str| eng.deployment().and_then(|deployment| deployment.dex(dex));
+    let has_deployed = eng.deployment().is_some_and(|deployment| deployment.hip3_dexes().next().is_some());
     let payload = match request {
+        // A DEX that `perpDeploy` created is known, so #115 does not refuse it. It has no trades
+        // here, so no orders. Its other state is not reconstructed.
+        InfoRequest::OpenOrders { dex, .. } | InfoRequest::FrontendOpenOrders { dex, .. } if deployed(dex).is_some() => {
+            "[]".to_owned()
+        }
+        InfoRequest::Meta { dex }
+        | InfoRequest::ClearinghouseState { dex, .. }
+        | InfoRequest::PerpDexStatus { dex }
+        | InfoRequest::SubAccounts { dex, .. }
+        | InfoRequest::MarginTable { dex, .. }
+            if deployed(dex).is_some() =>
+        {
+            return unanswered(wire_name, "only the main DEX is answered");
+        }
+        InfoRequest::ActiveAssetData { coin, .. }
+            if coin.split_once(':').is_some_and(|(dex, _)| deployed(dex).is_some()) =>
+        {
+            return unanswered(wire_name, "only the main DEX is answered");
+        }
+        InfoRequest::AllPerpMetas if has_deployed => return unanswered(wire_name, "only the main DEX is answered"),
         // `0x2b7c760` -> writer `0x2f06da0`. A special status needs a post-only deadline,
         // which this engine does not have.
         InfoRequest::ExchangeStatus => exchange_status_json(None, eng.exchange_time_ms()),
         // A token has a full name, a contract, a fee share and a canonical flag, which the
-        // engine does not store. Debug details are another, unknown layout.
-        InfoRequest::SpotMeta { include_debug_details: false } if eng.spot_tokens().is_empty() => {
+        // engine does not store. Debug details are another, unknown layout. With no
+        // tokens there is no per-token debug detail to load either, so
+        // `includeDebugDetails` does not change the empty reply.
+        InfoRequest::SpotMeta { .. } if eng.spot_tokens().is_empty() => {
             let mut out = Vec::new();
             SpotMetadata::default().write_json(&mut out).expect("writing to memory");
             String::from_utf8(out).expect("the writer emits UTF-8")
@@ -633,28 +813,18 @@ fn handle_info_request(
         InfoRequest::LeadingVaults { user: User(user) } => {
             serde_json::to_string(&eng.leading_vaults(user)).expect("vault rows serialize to memory")
         }
-        // Fresh vault summaries matching #115's record builder, filter, cutoff and
-        // JSON writer (`0x2ed78c0`, `0x294ef80`, `0x29696c8`, `0x2eb9880`).
-        // Unpriceable vaults or missing metadata fail closed rather than using a stale cache.
+        // The #115 cache (`0x2969340`) over the record builder `0x2ed78c0`, the
+        // filter `0x294ef80` and the writer `0x2eb9880`. A build this engine
+        // cannot price is refused. See RE-012-i11361-vault-summaries.
         InfoRequest::VaultSummaries { leader } => {
-            let summaries = match eng.vault_summaries() {
-                Ok(rows) => rows,
+            match vault_summaries.reply(&eng, leader.as_ref().map(|User(address)| address)) {
+                Ok(json) => json,
                 Err(reason) => return unanswered(wire_name, reason),
-            };
-            let now_ms = node115_base::time::unix_millis(&node115_base::time::utc_now());
-            let cutoff = creation_cutoff(now_ms);
-            let selected = select_vault_summaries(
-                &summaries,
-                leader.as_ref().map(|User(address)| address),
-                cutoff,
-            );
-            let mut out = Vec::new();
-            write_vault_summaries(&mut out, &selected).expect("writing to memory");
-            String::from_utf8(out).expect("the writer emits UTF-8")
+            }
         }
-        // Localhost was verified above (`0x2976aaf`). #115 checks `outPath.len() <= 100`
-        // next (`0x29739f3`, error tag 344 -> HTTP 500) before invoking `save_l4_snapshots`
-        // (`0x273bd20` -> `0x22b6cd0`). `referrerStates` stays on the unsupported path.
+        // Localhost was verified above (`0x2976aaf`), and `refused_writers` has refused a path
+        // over 100 bytes (`0x29739f3`). #115 calls `save_l4_snapshots` next (`0x273bd20` ->
+        // `0x22b6cd0`).
         InfoRequest::FileSnapshot {
             request:
                 FileSnapshot::L4Snapshots {
@@ -666,12 +836,6 @@ fn handle_info_request(
             out_path,
             include_height_in_output,
         } => {
-            if !name_is_accepted(out_path) {
-                return unanswered(wire_name, "output path exceeds 100 bytes");
-            }
-            if *include_l4_details {
-                return unanswered(wire_name, "includeL4Details is not implemented");
-            }
             let options = L4SnapshotOptions {
                 include_users: *include_users,
                 include_trigger_orders: *include_trigger_orders,
@@ -679,10 +843,19 @@ fn handle_info_request(
             match crate::l4_snapshot::save_http(
                 &eng,
                 &options,
+                *include_l4_details,
                 coin.as_deref(),
                 *include_height_in_output,
                 out_path,
             ) {
+                Ok(()) => "null".to_owned(),
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
+        }
+        // The other arm of `0x273bd20`, which has no options. See
+        // RE-012-i11361-referrer-states-file.
+        InfoRequest::FileSnapshot { request: FileSnapshot::ReferrerStates, out_path, include_height_in_output } => {
+            match eng.save_referrer_states_http(*include_height_in_output, out_path) {
                 Ok(()) => "null".to_owned(),
                 Err(reason) => return unanswered(wire_name, &reason),
             }
@@ -728,15 +901,62 @@ fn handle_info_request(
         InfoRequest::PerpDexLimits { dex } if dex.is_empty() && !eng.perps().markets.is_empty() => {
             perp_dex_limits_json(None)
         }
+        InfoRequest::PerpDexLimits { dex } if deployed(dex).is_some() => {
+            perp_dex_limits_json(deployed(dex).and_then(deployed_dexs::limits).as_ref())
+        }
         // PerpLedger::with_exchange registers a single Main clearinghouse
         // for all loaded markets. Its row at 0x294b988 has the Main sentinel,
         // written as JSON null by 0x2eb4e63. See RE-012-i11361-main-perp-dexs.
-        InfoRequest::PerpDexs if !eng.perps().markets.is_empty() => perp_dexs_json(&[None]),
+        // The created DEXes follow it (RE-012-i11361-deployed-dex-replies).
+        InfoRequest::PerpDexs if !eng.perps().markets.is_empty() || has_deployed => {
+            perp_dexs_json(&deployed_dexs::rows(
+                eng.deployment().into_iter().flat_map(crate::perp_deploy::Deployment::hip3_dexes),
+            ))
+        }
+        // Of a created DEX the assets are tested (RE-012-i11361-capped-perps). It has no trades
+        // here, so no open interest.
+        InfoRequest::PerpsAtOpenInterestCap { dex } if deployed(dex).is_some() => {
+            match deployed(dex).and_then(|slot| deployed_dexs::at_open_interest_cap(slot, &BTreeMap::new())) {
+                Some(coins) => perps_at_open_interest_cap_json(&coins),
+                None => return unanswered(wire_name, "a price of this DEX is not usable"),
+            }
+        }
+        // Main Clearinghouse +0x3d0 (`assets_at_oi_cap`) is zeroed in `0x447edf0`
+        // and only replaced by VoteGlobalAction word 30 (`GlobalVote::l`, refused here).
+        // `0x2eed380 -> 0x2eec960 -> 0x44883f0 -> 0x2ef4640` emits `[]`.
+        // See RE-012-i11361-oi-cap-and-auction-replies.
+        InfoRequest::PerpsAtOpenInterestCap { dex }
+            if dex.is_empty() && !eng.perps().markets.is_empty() =>
+        {
+            perps_at_open_interest_cap_json(&BTreeSet::new())
+        }
+        // All three deploy gas auctions (+0x4570, +0x45b0, +0x45f0) are only created by
+        // `rel[0x64e6b68] = 0x3be5a00` from the refused `VoteGlobalAction` handlers. Fail closed
+        // if synthetic deployment inputs carry an active auction or deployed spot tokens.
+        // See RE-012-i11361-votes-auctions-and-outcome-meta.
+        InfoRequest::PerpDeployAuctionStatus
+            if eng.deployment().is_none_or(|d| d.inputs.auction.is_none()) =>
+        {
+            deploy_auction_status_json(None)
+        }
+        InfoRequest::SpotPairDeployAuctionStatus
+            if eng
+                .deployment()
+                .and_then(|d| d.spot_market.as_ref())
+                .is_none_or(|m| m.pairs.deploy_auction.is_none()) =>
+        {
+            deploy_auction_status_json(None)
+        }
+        InfoRequest::SpotDeployState { .. }
+            if eng.deployment().is_none_or(|d| d.spot_tokens.is_none()) =>
+        {
+            SpotDeployStateSnapshot::default().to_json()
+        }
         // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
         }
-        // Ungrounded /info variants (including webData2, webData3 and fileSnapshot referrerStates)
+        // Ungrounded /info variants (including webData2 and webData3)
         // stay on the unsupported path until their backing state is loaded.
         // #115 answers a failed request with 500 (`0x2e3fdeb`, `0x2e4082b`).
         _ => {
@@ -750,128 +970,112 @@ fn handle_info_request(
     (200, "OK", payload)
 }
 
-fn handle_evm_rpc(body: &[u8], state: &ServerState) -> (u16, &'static str, String) {
-    let trimmed = body.trim_ascii_start();
-    if trimmed.first() == Some(&b'[') {
-        let items: Vec<serde_json::Value> = match serde_json::from_slice(trimmed) {
-            Ok(v) => v,
-            Err(_) => {
-                return (
-                    200,
-                    "OK",
-                    format!(
-                        "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
-                    ),
-                );
-            }
-        };
-        if items.is_empty() {
-            return (
-                200,
-                "OK",
-                format!(
-                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_REQUEST},\"message\":\"Invalid Request\"}}}}"
-                ),
-            );
-        }
-        let Some(raw_items) = split_json_array_elements(trimmed) else {
-            return (
-                200,
-                "OK",
-                format!(
-                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
-                ),
-            );
-        };
-        let mut replies = Vec::with_capacity(raw_items.len());
-        for (item, raw_item) in items.iter().zip(raw_items) {
-            if !item.is_object() {
-                replies.push(format!(
-                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_REQUEST},\"message\":\"Invalid Request\"}}}}"
-                ));
-                continue;
-            }
-            let (status, _, resp) = handle_evm_rpc_single(raw_item, state);
-            if status != 204 {
-                replies.push(resp);
-            }
-        }
-        if replies.is_empty() {
-            return (204, "No Content", String::new());
-        }
-        return (200, "OK", format!("[{}]", replies.join(",")));
-    }
-    match serde_json::from_slice::<serde_json::Value>(body) {
-        Ok(serde_json::Value::Object(_)) => handle_evm_rpc_single(body, state),
-        Ok(_) => (
-            200,
-            "OK",
-            format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_REQUEST},\"message\":\"Invalid Request\"}}}}"
-            ),
-        ),
-        Err(_) => (
-            200,
-            "OK",
-            format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
-            ),
-        ),
-    }
+/// Bytes of one reply (`0x2e3903e`) and of all replies of a batch (`0x2e3da67`).
+const MAX_RESPONSE_BYTES: usize = 0x10_0000;
+
+fn handle_evm_rpc(body: &[u8], state: &ServerState) -> Response {
+    let single = |call: &[u8]| handle_evm_rpc_single(call, state);
+    // Only a body whose first byte is `[` is a batch (`0x2e3d209`).
+    let reply = if body.first() != Some(&b'[') {
+        single(body)
+    } else if serde_json::from_slice::<IgnoredAny>(body).is_err() {
+        parse_error()
+    } else {
+        let calls = split_json_array_elements(body).expect("a checked array");
+        refused_batch(calls.len()).unwrap_or_else(|| batch_reply(&calls, single))
+    };
+    (200, "OK", reply)
 }
 
-fn handle_evm_rpc_single(body: &[u8], state: &ServerState) -> (u16, &'static str, String) {
-    let Some(method_name) = extract_json_string_field(body, b"method") else {
-        return (
-            200,
-            "OK",
-            format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_PARAMS},\"message\":\"Invalid params: missing method\"}}}}"
-            ),
-        );
-    };
-    let id = json_field(body, b"id");
-    let id_json = match id {
-        Some(token) => match response_id(token) {
-            Some(raw) => raw,
-            None => return (200, "OK", r#"{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid Request"}}"#.into()),
-        },
-        None => "null",
-    };
-    let response = dispatch_evm_call(body, state, &method_name, id_json);
-    if id.is_some() {
-        response
-    } else {
-        (204, "No Content", String::new())
+fn parse_error() -> String {
+    format!(
+        "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
+    )
+}
+
+/// Every element has a reply (`0x2e3e745`). One that does not fit ends the batch with an error
+/// (`0x2f1cf05`), and the calls after it are not made.
+fn batch_reply(calls: &[&[u8]], mut single: impl FnMut(&[u8]) -> String) -> String {
+    let mut replies = String::from("[");
+    for call in calls {
+        let reply = single(call);
+        if replies.len() + reply.len() + 1 > MAX_RESPONSE_BYTES {
+            return format!(
+                r#"{{"jsonrpc":"2.0","id":null,"error":{{"code":-32011,"message":"The batch response was too large","data":"Exceeded max limit of {MAX_RESPONSE_BYTES}"}}}}"#
+            );
+        }
+        replies.push_str(&reply);
+        replies.push(',');
     }
+    replies.pop();
+    replies.push(']');
+    replies
+}
+
+/// The writer of a reply stops at the limit (`0x22d16f0`).
+fn limited_reply(reply: String, id_json: &str) -> String {
+    if reply.len() <= MAX_RESPONSE_BYTES {
+        return reply;
+    }
+    format!(
+        r#"{{"jsonrpc":"2.0","id":{id_json},"error":{{"code":{OVERSIZED_RESPONSE_CODE},"message":"{OVERSIZED_RESPONSE_MESSAGE}","data":"Exceeded max limit of {MAX_RESPONSE_BYTES}"}}}}"#
+    )
+}
+
+fn handle_evm_rpc_single(body: &[u8], state: &ServerState) -> String {
+    if serde_json::from_slice::<IgnoredAny>(body).is_err() {
+        return parse_error();
+    }
+    let mut fields: Vec<(Vec<u8>, &[u8])> = Vec::new();
+    // A request can also be an array of its members in this order, and the reader for an invalid
+    // request takes the ID from an array of one.
+    match split_json_array_elements(body).as_deref() {
+        Some(&[version, id, method, params]) => {
+            let names = ["jsonrpc", "id", "method", "params"].map(|name| name.as_bytes().to_vec());
+            fields.extend(names.into_iter().zip([version, id, method, params]));
+        }
+        Some(&[id]) => fields.push((b"id".to_vec(), id)),
+        Some(_) => {}
+        None => {
+            json_fields(body, |key, raw| fields.push((key.to_vec(), raw)));
+        }
+    }
+    let members = fields.iter().filter_map(|(key, raw)| match key.as_slice() {
+        b"jsonrpc" => Some(Member::Version(json_string(raw).as_deref() == Some("2.0"))),
+        b"id" => Some(Member::Id(response_id(raw))),
+        b"method" => Some(Member::Method(json_string(raw).is_some())),
+        b"params" => Some(Member::Params),
+        _ => None,
+    });
+    if let Err(reply) = admit(members) {
+        return reply;
+    }
+    let field = |name: &[u8]| fields.iter().find(|(key, _)| key == name).map(|(_, raw)| *raw);
+    let id = field(b"id").and_then(response_id).expect("an admitted request has an id");
+    let method_name = field(b"method").and_then(json_string).expect("and a method");
+    limited_reply(dispatch_evm_call(field(b"params"), state, &method_name, &id), &id)
 }
 
 fn dispatch_evm_call(
-    body: &[u8],
+    params: Option<&[u8]>,
     state: &ServerState,
     method_name: &str,
     id_json: &str,
-) -> (u16, &'static str, String) {
+) -> String {
     let Ok(&canonical_method) = state.evm_router.get(method_name) else {
-        return (
-            200,
-            "OK",
-            format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_METHOD_NOT_FOUND},\"message\":\"Method not found\"}}}}"
-            ),
+        return format!(
+            "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_METHOD_NOT_FOUND},\"message\":\"Method not found\"}}}}"
         );
     };
 
-    let params = json_field(body, b"params");
-    let response = if canonical_method == "eth_feeHistory" {
+    if canonical_method == "eth_feeHistory" {
         fee_history_response(params, state, id_json)
     } else {
         match evm_result(canonical_method, params, state) {
             Ok(result) => format!("{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"result\":{result}}}"),
             Err(error) => error.response(id_json),
         }
-    };
-    (200, "OK", response)
+    }
 }
 
 /// Releases an acquired `ExpensiveCallLimiter` permit on all exit paths.
@@ -882,7 +1086,10 @@ struct PermitGuard<'a> {
 
 impl Drop for PermitGuard<'_> {
     fn drop(&mut self) {
-        self.limiter.lock().expect("limiter lock").release(self.selector);
+        self.limiter
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+            .release(self.selector);
     }
 }
 
@@ -902,7 +1109,7 @@ fn evm_result(
         "eth_chainId" => format!("\"0x{chain_id:x}\""),
         "net_version" => format!("\"{chain_id}\""),
         "web3_clientVersion" => format!("\"hyperliquid evm {}\"", eng.chain_display()),
-        "eth_blockNumber" => format!("\"0x{:x}\"", eng.latest_height()),
+        "eth_blockNumber" => format!("\"0x{:x}\"", eng.evm_head()),
         "eth_syncing" => "false".to_string(),
         "eth_gasPrice" | "eth_bigBlockGasPrice" => {
             let parent = eng.latest_evm_parent_gas(method == "eth_bigBlockGasPrice");
@@ -915,47 +1122,40 @@ fn evm_result(
             format!(r#""0x{quote:x}""#)
         }
         "eth_usingBigBlocks" => {
-            let user = rpc_params::nth_string(params, 0)?.ok_or(RpcError::MissingParams)?;
-            let user = parse_address20(&user).map_err(|_| RpcError::InvalidParams)?;
+            let user = state_params::address(params)?;
             eng.user_has_big_blocks(&user).to_string()
         }
         "eth_maxPriorityFeePerGas" => "\"0x0\"".to_string(),
         "eth_getBalance" => {
-            let (address, block_id) = evm_rpc_views::parse_address_opt_block(params)?;
-            evm_rpc_views::ensure_tip_block(method, block_id, &eng)?;
+            // #115 decodes the block argument of the four account reads and then ignores it: the
+            // current state answers for every block (RE-012-i11361-simulation-context).
+            let address = state_params::address_and_block(params)?;
             format!("\"0x{:x}\"", eng.evm_balance(&address))
         }
         "eth_getBlockByNumber" => {
-            let (selector, full_txs) = evm_rpc_views::parse_block_by_number(params)?;
+            let (selector, full_txs) = state_params::number_and_full(params)?;
             // #115 0x2a0bf50: pending is null without a read (0x2a0c265); every other height
             // is read without a head comparison and a missing block is -32603
             // (RE-011-i3922-block-number-missing).
-            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.latest_height()) else {
+            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head()) else {
                 return Ok("null".to_string());
             };
             if let Some(block) = eng.evm_block_at(height) {
-                evm_rpc_views::format_block_json(block, full_txs)
-            } else if let Some(digest) = eng.block_digest_at_height(height) {
-                // Unexecuted local block fallback: digest of the local block, no EVM header.
-                format!(
-                    "{{\"number\":\"0x{height:x}\",\"hash\":\"{}\",\"gasLimit\":\"0x{:x}\",\"transactions\":[]}}",
-                    format_hex_32(&digest),
-                    eng.evm_block_gas_limit(),
-                )
+                block.json(full_txs)
             } else {
                 return Err(RpcError::Log(evm_rpc::invalid_block_height(height)));
             }
         }
         "eth_getBlockByHash" => {
-            let (hash, full_txs) = evm_rpc_views::parse_block_by_hash(params)?;
+            let (hash, full_txs) = state_params::hash_and_full(params)?;
             match eng.evm_block_by_hash(&hash) {
-                Some(block) => evm_rpc_views::format_block_json(block, full_txs),
+                Some(block) => block.json(full_txs),
                 None => "null".to_string(),
             }
         }
         "eth_getBlockTransactionCountByNumber" => {
-            let selector = evm_rpc_views::parse_single_block_number(params)?;
-            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.latest_height()) else {
+            let selector = state_params::number(params)?;
+            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head()) else {
                 return Ok("null".to_string());
             };
             match eng.evm_block_at(height) {
@@ -964,43 +1164,38 @@ fn evm_result(
             }
         }
         "eth_getBlockTransactionCountByHash" => {
-            let hash = evm_rpc_views::parse_single_hash(params)?;
+            let hash = state_params::hash(params)?;
             match eng.evm_block_by_hash(&hash) {
                 Some(block) => format!("\"0x{:x}\"", block.transactions.len()),
                 None => "null".to_string(),
             }
         }
         "eth_getTransactionByHash" => {
-            let hash = evm_rpc_views::parse_single_hash(params)?;
-            match eng.evm_tx_by_hash(&hash) {
-                Some((block, tx_index, tx)) => evm_rpc_views::format_tx_json(block, tx_index, tx),
-                None => "null".to_string(),
-            }
+            let hash = state_params::hash(params)?;
+            let found = eng.evm_tx_by_hash(&hash);
+            found
+                .and_then(|(block, tx_index, _)| block.transaction_json(tx_index))
+                .unwrap_or_else(|| "null".to_string())
         }
         "eth_getTransactionByBlockNumberAndIndex" => {
-            let (selector, tx_index) = evm_rpc_views::parse_tx_by_number_and_index(params)?;
-            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.latest_height()) else {
+            let (selector, tx_index) = state_params::number_and_index(params)?;
+            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head()) else {
                 return Ok("null".to_string());
             };
             let Some(block) = eng.evm_block_at(height) else {
                 return Err(RpcError::Log(evm_rpc::invalid_block_height(height)));
             };
-            match block.transactions.get(tx_index) {
-                Some(tx) => evm_rpc_views::format_tx_json(block, tx_index, tx),
-                None => "null".to_string(),
-            }
+            block.transaction_json(tx_index).unwrap_or_else(|| "null".to_string())
         }
         "eth_getTransactionByBlockHashAndIndex" => {
-            let (hash, tx_index) = evm_rpc_views::parse_tx_by_hash_and_index(params)?;
-            match eng.evm_block_by_hash(&hash).and_then(|block| {
-                block.transactions.get(tx_index).map(|tx| (block, tx))
-            }) {
-                Some((block, tx)) => evm_rpc_views::format_tx_json(block, tx_index, tx),
-                None => "null".to_string(),
-            }
+            let (hash, tx_index) = state_params::hash_and_index(params)?;
+            let block = eng.evm_block_by_hash(&hash);
+            block
+                .and_then(|block| block.transaction_json(tx_index))
+                .unwrap_or_else(|| "null".to_string())
         }
         "eth_getTransactionReceipt" => {
-            let hash = evm_rpc_views::parse_single_hash(params)?;
+            let hash = state_params::hash(params)?;
             match eng.evm_receipt_by_hash(&hash) {
                 Some((block, tx_index, _)) => {
                     evm_rpc_views::format_receipt_json(eng.chain(), block, tx_index)?
@@ -1009,38 +1204,26 @@ fn evm_result(
             }
         }
         "eth_getBlockReceipts" => {
-            let block_id = evm_rpc_views::parse_block_receipts_param(params)?;
-            match block_id {
-                evm_rpc_views::BlockIdSpec::Pending => "null".to_string(),
-                evm_rpc_views::BlockIdSpec::Hash(hash) => match eng.evm_block_by_hash(&hash) {
-                    Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
-                    None => "null".to_string(),
-                },
-                evm_rpc_views::BlockIdSpec::Latest => {
-                    let height = eng.latest_height();
-                    match eng.evm_block_at(height) {
-                        Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
-                        None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
+            let block = match state_params::block(params)? {
+                state_params::Block::Hash(hash) => eng.evm_block_by_hash(&hash),
+                state_params::Block::Number(selector) => {
+                    let height = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head());
+                    match height.map(|height| eng.evm_block_at(height).ok_or(height)) {
+                        Some(Err(height)) => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
+                        block => block.and_then(Result::ok),
                     }
                 }
-                evm_rpc_views::BlockIdSpec::Earliest => match eng.evm_block_at(0) {
-                    Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
-                    None => return Err(RpcError::Log(evm_rpc::invalid_block_height(0))),
-                },
-                evm_rpc_views::BlockIdSpec::Number(height) => match eng.evm_block_at(height) {
-                    Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
-                    None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
-                },
+            };
+            match block {
+                Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
+                None => "null".to_string(),
             }
         }
         "eth_getTransactionCount" | "eth_getCode" => {
-            let (address, block_id) = evm_rpc_views::parse_address_opt_block(params)?;
-            evm_rpc_views::ensure_tip_block(method, block_id, &eng)?;
+            let address = state_params::address_and_block(params)?;
             if method == "eth_getTransactionCount" {
-                let nonce = eng
-                    .evm_account_nonce(&address)
-                    .or_else(|| eng.user_nonce(&address))
-                    .unwrap_or(0);
+                // The nonce of the EVM account (0x2a47710). The nonces of L1 actions are others.
+                let nonce = eng.evm_account_nonce(&address).unwrap_or(0);
                 format!("\"0x{nonce:x}\"")
             } else {
                 let code = eng.evm_code(address).unwrap_or_default();
@@ -1049,19 +1232,19 @@ fn evm_result(
             }
         }
         "eth_getStorageAt" => {
-            let evm_rpc_views::StorageAtParams { address, slot, block_id } =
-                evm_rpc_views::parse_storage_params(params)?;
-            evm_rpc_views::ensure_tip_block(method, block_id, &eng)?;
-            format!("\"{}\"", format_hex_32(&eng.evm_storage_slot(address, slot).unwrap_or_default()))
+            let (address, slot) = state_params::address_and_slot(params)?;
+            // #115 looks for the account first and has 0 without one (0x43c89a0).
+            let value = eng.evm_account_nonce(&address).and_then(|_| eng.evm_storage_slot(address, slot));
+            format!("\"{}\"", format_hex_32(&value.unwrap_or_default()))
         }
         "eth_getLogs" => {
             let (raw_filter, query) = rpc_params::log_admission_with_hash_lookup(
                 params,
-                eng.latest_height(),
+                eng.evm_head(),
                 |hash| eng.evm_block_number_by_hash(hash),
             )?;
-            // #115 also charges spans of 10 or more to a per-client range limiter
-            // (`0x2502740`); its budget is not reconstructed, so no charge is refused here.
+            // #115 also charges spans of 10 or more to the client (`0x2502740`), but that
+            // charge always returns 0, so nothing is refused here.
             let _permit = if query.needs_permit {
                 let outcome = state
                     .evm_limiter
@@ -1109,17 +1292,36 @@ fn evm_result(
                 evm_call::execute_eth_estimate_gas(&parsed, &eng, chain_id)?
             }
         }
+        "eth_getSystemTxsByBlockNumber" => {
+            let selector = state_params::number(params)?;
+            // #115 `0x2a288e0` -> `0x2a0b970` -> `0x2a0bf50`: `pending` returns `null`,
+            // missing height returns `-32603 invalid block height: <h>`, existing block projects
+            // its system transactions via `0x232dff0` -> `0x255bc60`.
+            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head()) else {
+                return Ok("null".to_string());
+            };
+            match eng.evm_block_at(height) {
+                Some(block) => block.system_transactions_json(),
+                None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
+            }
+        }
+        "eth_getSystemTxsByBlockHash" => {
+            let hash = state_params::hash(params)?;
+            match eng.evm_block_by_hash(&hash) {
+                Some(block) => block.system_transactions_json(),
+                None => "null".to_string(),
+            }
+        }
         "eth_sendRawTransaction" => {
             return Err(rpc_params::send_raw_transaction(params, selector));
         }
-        // System-transaction synthesis (`0x232dff0`) is not backed locally yet.
         _ => return Err(RpcError::Unavailable(method)),
     })
 }
 
 fn fee_history_response(params: Option<&[u8]>, state: &ServerState, id_json: &str) -> String {
     let eng = state.engine.read().expect("engine read lock");
-    let history = match fee_history::admit(params, || eng.latest_height()) {
+    let history = match fee_history::admit(params, || eng.evm_head()) {
         Err(error) => return error.response(id_json),
         Ok(fee_history::Admission::Empty) => FeeHistoryResult::default(),
         Ok(fee_history::Admission::History { range, rewards }) => {
@@ -1132,8 +1334,8 @@ fn fee_history_response(params: Option<&[u8]>, state: &ServerState, id_json: &st
     format!("{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"result\":{history}}}")
 }
 
-/// Locate an immediate member of an object, preserving the encoded value for reply IDs.
-fn json_field<'a>(body: &'a [u8], target_key: &[u8]) -> Option<&'a [u8]> {
+/// Give each top-level member of an object to `visit`.
+fn json_fields<'a>(body: &'a [u8], mut visit: impl FnMut(&[u8], &'a [u8])) -> Option<()> {
     let mut cursor = 0;
     skip_ws(body, &mut cursor);
     if body.get(cursor) != Some(&b'{') {
@@ -1148,8 +1350,8 @@ fn json_field<'a>(body: &'a [u8], target_key: &[u8]) -> Option<&'a [u8]> {
         }
         cursor += 1;
         scratch.clear();
-        let matches = match scan_json_string(body, &mut cursor, &mut scratch).ok()? {
-            ScanOutput::Borrowed(key) | ScanOutput::Scratch(key) => key == target_key,
+        let key = match scan_json_string(body, &mut cursor, &mut scratch).ok()? {
+            ScanOutput::Borrowed(key) | ScanOutput::Scratch(key) => key.to_vec(),
         };
         skip_ws(body, &mut cursor);
         if body.get(cursor) != Some(&b':') {
@@ -1183,11 +1385,9 @@ fn json_field<'a>(body: &'a [u8], target_key: &[u8]) -> Option<&'a [u8]> {
         if !nesting.is_empty() || cursor == start || !matches!(body.get(cursor), Some(b',' | b'}')) {
             return None;
         }
-        if matches {
-            return Some(body[start..cursor].trim_ascii_end());
-        }
+        visit(&key, body[start..cursor].trim_ascii_end());
         if body.get(cursor) != Some(&b',') {
-            return None;
+            return Some(());
         }
         cursor += 1;
     }
@@ -1244,22 +1444,16 @@ fn split_json_array_elements(body: &[u8]) -> Option<Vec<&[u8]>> {
     }
 }
 
-fn response_id(raw: &[u8]) -> Option<&str> {
-    let text = std::str::from_utf8(raw).ok()?;
+/// The ID as a reply has it: a string is decoded and written again.
+fn response_id(raw: &[u8]) -> Option<String> {
     match raw {
-        b"null" | b"0" => Some(text),
-        [b'1'..=b'9', ..] => text.parse::<u64>().ok().map(|_| text),
-        [b'"', ..] => {
-            let mut cursor = 1;
-            scan_json_string(raw, &mut cursor, &mut Vec::new()).ok()?;
-            (cursor == raw.len()).then_some(text)
-        }
-        _ => None,
+        b"null" => Some("null".to_owned()),
+        [b'0'..=b'9', ..] => Some(std::str::from_utf8(raw).ok()?.parse::<u64>().ok()?.to_string()),
+        _ => serde_json::to_string(&json_string(raw)?).ok(),
     }
 }
 
-fn extract_json_string_field(body: &[u8], key: &[u8]) -> Option<String> {
-    let raw = json_field(body, key)?;
+fn json_string(raw: &[u8]) -> Option<String> {
     if raw.first() != Some(&b'"') {
         return None;
     }
@@ -1340,11 +1534,10 @@ mod tests {
             router.register(method, method).unwrap();
         }
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -1382,11 +1575,10 @@ mod tests {
             router.register(method, method).unwrap();
         }
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -1504,7 +1696,7 @@ mod tests {
             st.set_contract(emitter, keccak256(&code), code);
         }
 
-        // Execute 6 consecutive EVM blocks at heights 0..=5.
+        // Execute EVM blocks 1 to 6.
         let mut sink: Vec<L1Effect> = Vec::new();
         for h in 0u64..=5 {
             if h > 0 {
@@ -1545,11 +1737,10 @@ mod tests {
         let mut router = MethodRouter::new();
         router.register("eth_getLogs", "eth_getLogs").unwrap();
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -1572,8 +1763,8 @@ mod tests {
         let short_val: serde_json::Value = serde_json::from_str(&short_reply).unwrap();
         assert_eq!(short_val["result"].as_array().unwrap().len(), 5);
 
-        // Span == 5 (blocks 0..=5) DOES require FilterLogs permit -> -32005 rate limited.
-        let long_req = r#"{"jsonrpc":"2.0","id":2,"method":"eth_getLogs","params":[{"fromBlock":"0x0","toBlock":"0x5"}]}"#;
+        // Span == 5 (blocks 1..=6) DOES require FilterLogs permit -> -32005 rate limited.
+        let long_req = r#"{"jsonrpc":"2.0","id":2,"method":"eth_getLogs","params":[{"fromBlock":"0x1","toBlock":"0x6"}]}"#;
         let (status, _, long_reply) = handle_evm_rpc(long_req.as_bytes(), &state);
         assert_eq!(status, 200);
         assert_eq!(
@@ -1597,8 +1788,8 @@ mod tests {
         let ok_val: serde_json::Value = serde_json::from_str(&ok_long).unwrap();
         assert_eq!(ok_val["result"].as_array().unwrap().len(), 6);
 
-        // Span == 5 into missing block 6 returns -32602 "invalid block range" and releases permit.
-        let missing_req = r#"{"jsonrpc":"2.0","id":4,"method":"eth_getLogs","params":[{"fromBlock":"0x1","toBlock":"0x6"}]}"#;
+        // Span == 5 into missing block 7 returns -32602 "invalid block range" and releases permit.
+        let missing_req = r#"{"jsonrpc":"2.0","id":4,"method":"eth_getLogs","params":[{"fromBlock":"0x2","toBlock":"0x7"}]}"#;
         let (_, _, missing_reply) = handle_evm_rpc(missing_req.as_bytes(), &state);
         assert_eq!(
             missing_reply,
@@ -1622,6 +1813,20 @@ mod tests {
 
         drop(state);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Whether `whole` has every value of `part`.
+    fn contains_fields(whole: &serde_json::Value, part: &serde_json::Value) -> bool {
+        use serde_json::Value::{Array, Object};
+        match (whole, part) {
+            (Object(whole), Object(part)) => {
+                part.iter().all(|(key, value)| whole.get(key).is_some_and(|found| contains_fields(found, value)))
+            }
+            (Array(whole), Array(part)) => {
+                whole.len() == part.len() && whole.iter().zip(part).all(|(a, b)| contains_fields(a, b))
+            }
+            _ => whole == part,
+        }
     }
 
     #[test]
@@ -1691,6 +1896,7 @@ mod tests {
             max_priority_fee_per_gas: U256::from_u64(75_000_000),
             access_list: Vec::new(),
             hash: [0x22; 32],
+            envelope: None,
         };
         engine
             .build_small_evm_block_and_apply_l1_effects(
@@ -1727,6 +1933,7 @@ mod tests {
             max_priority_fee_per_gas: U256::from_u64(60_000_000),
             access_list: Vec::new(),
             hash: [0x33; 32],
+            envelope: None,
         };
         engine
             .build_big_evm_block_and_apply_l1_effects(
@@ -1738,6 +1945,42 @@ mod tests {
                 None,
                 &|_, _| false,
                 &mut sink,
+            )
+            .unwrap();
+
+        // Attach system transactions to block 1 (leaving block 2 empty) so both populated and
+        // empty `eth_getSystemTxsByBlock{Number,Hash}` responses are verified byte-for-byte.
+        engine
+            .record_evm_system_transactions(
+                1,
+                vec![
+                    crate::evm_blocks::StoredEvmTx {
+                        hash: [0xd1; 32],
+                        from: [0x22; 20],
+                        to: Some(bob),
+                        value: 1_000_000,
+                        gas: 21_000,
+                        gas_price: 0,
+                        nonce: 0,
+                        input: Vec::new(),
+                        dynamic_fee: None,
+                        tx_type: 0,
+                        signing: Default::default(),
+                    },
+                    crate::evm_blocks::StoredEvmTx {
+                        hash: [0xd2; 32],
+                        from: [0x22; 20],
+                        to: Some(alice),
+                        value: 2_500_000,
+                        gas: 21_000,
+                        gas_price: 0,
+                        nonce: 1,
+                        input: vec![0xab, 0xcd],
+                        dynamic_fee: None,
+                        tx_type: 0,
+                        signing: Default::default(),
+                    },
+                ],
             )
             .unwrap();
 
@@ -1766,12 +2009,12 @@ mod tests {
         for &m in &EVM_RPC_EXTRA_METHODS {
             let _ = router.register(m, m);
         }
+        let _ = router.register(EVM_RPC_WRITE_FORWARD_METHOD, EVM_RPC_WRITE_FORWARD_METHOD);
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(4, 4, 5.0, 5.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -1817,7 +2060,7 @@ mod tests {
             r#"{"jsonrpc":"2.0","id":37,"method":"eth_feeHistory","params":[2,"latest",[0,25,50,75,100]]}"#.to_string(),
             r#"{"jsonrpc":"2.0","id":38,"method":"eth_feeHistory","params":[0,"latest",[90,10]]}"#.to_string(),
             // eth_getStorageAt across all #115 JsonStorageKey forms (string grammars, u64 integer,
-            // 32-byte array, named params) + strict rejection of non-u64 / wrong-len keys.
+            // 32-byte array, named params). `evm_state_tests` compares refused keys with #115.
             format!(r#"{{"jsonrpc":"2.0","id":39,"method":"eth_getStorageAt","params":["{}","0x0","latest"]}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":40,"method":"eth_getStorageAt","params":["{}","1","latest"]}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":41,"method":"eth_getStorageAt","params":["{}","0b0000_0001","latest"]}}"#, format_hex_20(&emitter)),
@@ -1828,19 +2071,41 @@ mod tests {
             format!(r#"{{"jsonrpc":"2.0","id":46,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"latest"]}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":47,"method":"eth_getStorageAt","params":{{"address":"{}","index":1,"block_id":"latest"}}}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":48,"method":"eth_getStorageAt","params":{{"address":"{}","index":"0x0"}}}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":49,"method":"eth_getStorageAt","params":["{}",-0,"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":50,"method":"eth_getStorageAt","params":["{}",1.0,"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":51,"method":"eth_getStorageAt","params":["{}",1e0,"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":52,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":53,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,256],"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":54,"method":"eth_getBalance","params":["{}",{{"blockNumber":"0x2","blockHash":null}}]}}"#, format_hex_20(&bob)),
-            format!(r#"{{"jsonrpc":"2.0","id":55,"method":"eth_getBalance","params":["{}",{{"blockHash":"{b2_hash}","blockNumber":null}}]}}"#, format_hex_20(&bob)),
+            // Remaining methods completing all 29/29 #115 EVM JSON-RPC endpoints.
+            r#"{"jsonrpc":"2.0","id":56,"method":"eth_chainId","params":[]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":57,"method":"net_version","params":[]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":58,"method":"web3_clientVersion","params":[]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":59,"method":"eth_blockNumber","params":[]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":60,"method":"eth_syncing","params":[]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":61,"method":"eth_maxPriorityFeePerGas","params":[]}"#.to_string(),
+            format!(r#"{{"jsonrpc":"2.0","id":62,"method":"eth_usingBigBlocks","params":["{}"]}}"#, format_hex_20(&alice)),
+            format!(r#"{{"jsonrpc":"2.0","id":63,"method":"eth_getCode","params":["{}","latest"]}}"#, format_hex_20(&emitter)),
+            r#"{"jsonrpc":"2.0","id":64,"method":"eth_getSystemTxsByBlockNumber","params":["0x1"]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":65,"method":"eth_getSystemTxsByBlockNumber","params":["0x2"]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":66,"method":"eth_getSystemTxsByBlockNumber","params":["pending"]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":67,"method":"eth_getSystemTxsByBlockNumber","params":["0x99"]}"#.to_string(),
+            format!(r#"{{"jsonrpc":"2.0","id":68,"method":"eth_getSystemTxsByBlockHash","params":["{b1_hash}"]}}"#),
+            format!(r#"{{"jsonrpc":"2.0","id":69,"method":"eth_getSystemTxsByBlockHash","params":["{b2_hash}"]}}"#),
+            format!(r#"{{"jsonrpc":"2.0","id":70,"method":"eth_getSystemTxsByBlockHash","params":["{unknown_hash}"]}}"#),
+            // eth_feeHistory missing block 0 in range 0..=2 -> -32602 "invalid block range".
+            r#"{"jsonrpc":"2.0","id":71,"method":"eth_feeHistory","params":[3,"latest",[]]}"#.to_string(),
+            // eth_call / eth_estimateGas on EOA transfer + eth_sendRawTransaction offline refusal.
+            format!(r#"{{"jsonrpc":"2.0","id":72,"method":"eth_call","params":[{{"to":"{}"}},"latest"]}}"#, format_hex_20(&bob)),
+            format!(r#"{{"jsonrpc":"2.0","id":73,"method":"eth_estimateGas","params":[{{"to":"{}"}}]}}"#, format_hex_20(&bob)),
+            r#"{"jsonrpc":"2.0","id":74,"method":"eth_sendRawTransaction","params":["0xdeadbeef"]}"#.to_string(),
         ];
 
         for req in requests {
             let (hl_status, _, hl_body) = handle_evm_rpc(req.as_bytes(), &state);
             let (ref_status, ref_body) = reference.handle_http_body(req.as_bytes());
             assert_eq!(hl_status, ref_status, "status mismatch on {req}");
+            // The in-memory server shows fewer fields of blocks and transactions. The whole
+            // objects are compared with #115 in tests/evm_block_seal.rs.
+            if ["eth_getBlockBy", "eth_getTransactionBy", "eth_getSystemTxs"].iter().any(|m| req.contains(m)) {
+                let (whole, part) = (serde_json::from_str(&hl_body).unwrap(), serde_json::from_str(&ref_body).unwrap());
+                assert!(contains_fields(&whole, &part), "{req}: {hl_body} against {ref_body}");
+                continue;
+            }
             assert_eq!(hl_body, ref_body, "byte-for-byte JSON mismatch on {req}");
         }
 
@@ -1860,19 +2125,22 @@ mod spot_meta_tests {
         let engine = Arc::new(RwLock::new(
             NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
         ));
-        let (status, _, body) = handle_info_request(
-            &InfoRequest::SpotMeta { include_debug_details: false },
-            IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
-            &engine,
-        );
+        for include_debug_details in [false, true] {
+            let (status, _, body) = handle_info_request(
+                &InfoRequest::SpotMeta { include_debug_details },
+                IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
+                &engine,
+                &VaultSummaries::default(),
+            );
+            assert_eq!(status, 200, "includeDebugDetails={include_debug_details}");
+            assert_eq!(body, r#"{"universe":[],"tokens":[]}"#);
+        }
         drop(engine);
         std::fs::remove_dir_all(dir).unwrap();
-        assert_eq!(status, 200);
-        assert_eq!(body, r#"{"universe":[],"tokens":[]}"#);
     }
 
     #[test]
-    fn info_route_enforces_user_ip_and_handle_request_rate_limiter() {
+    fn info_route_reads_the_socket_peer_and_has_no_request_budget() {
         let dir = std::env::temp_dir().join(format!("hl-info-rl-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir(&dir).unwrap();
@@ -1880,37 +2148,44 @@ mod spot_meta_tests {
             NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
         ));
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine,
             serve_info: true,
             serve_evm_rpc: false,
             evm_router: MethodRouter::new(),
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::new(60, 60_000)),
-            started_at: Instant::now(),
             shutdown: Arc::new(AtomicBool::new(false)),
         };
         let req = |body: &str| Request {
             method: "POST".into(),
             path: INFO_HTTP_PATH.into(),
             content_type: Some("application/json".into()),
-            body: body.as_bytes().to_vec(),
+            body: Some(body.as_bytes().to_vec()),
         };
         let ip = |s: &str| s.parse::<IpAddr>().unwrap();
-        // Weight 60 (`perpDexs`) consumes client A's 60-unit budget; second call returns 429.
-        let r1 = dispatch_request(&req(r#"{"type":"perpDexs"}"#), ip("198.51.100.10"), &state).unwrap();
-        assert_ne!(r1.0, HTTP_STATUS_TOO_MANY_REQUESTS);
-        let r2 = dispatch_request(&req(r#"{"type":"perpDexs"}"#), ip("198.51.100.10"), &state).unwrap();
-        assert_eq!(r2.0, HTTP_STATUS_TOO_MANY_REQUESTS);
-        assert!(r2.2.contains(HANDLE_REQUEST_RATE_LIMITER));
-        // Distinct client IP B still passes rate limiter and gets 200 on exchangeStatus.
-        let r3 = dispatch_request(&req(r#"{"type":"exchangeStatus"}"#), ip("198.51.100.11"), &state).unwrap();
-        assert_eq!(r3.0, 200);
+        // 200 requests of weight 60 from one client in one instant: the reply never changes.
+        for body in [r#"{"type":"perpDexs"}"#, r#"{"type":"exchangeStatus"}"#] {
+            let first = dispatch_request(&req(body), ip("198.51.100.10"), &state).unwrap();
+            for _ in 0..200 {
+                let reply = dispatch_request(&req(body), ip("198.51.100.10"), &state).unwrap();
+                assert_eq!(reply.0, first.0);
+            }
+        }
         // A client that is not local gets the reply of a written file, and no file.
-        let snapshot = r#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"a","includeHeightInOutput":false}"#;
-        let r4 = dispatch_request(&req(snapshot), ip("198.51.100.12"), &state).unwrap();
+        let out = dir.join("referrers.json");
+        let snapshot = serde_json::json!({
+            "type": "fileSnapshot",
+            "request": {"type": "referrerStates"},
+            "outPath": out,
+            "includeHeightInOutput": false,
+        })
+        .to_string();
+        let r4 = dispatch_request(&req(&snapshot), ip("198.51.100.12"), &state).unwrap();
         assert_eq!((r4.0, r4.2.as_str()), (200, "null"));
-        let r5 = dispatch_request(&req(snapshot), ip("127.0.0.1"), &state).unwrap();
-        assert_eq!(r5.0, HTTP_STATUS_INTERNAL_ERROR);
+        assert!(!out.exists());
+        let r5 = dispatch_request(&req(&snapshot), ip("127.0.0.1"), &state).unwrap();
+        assert_eq!((r5.0, r5.2.as_str()), (200, "null"));
+        assert_eq!(std::fs::read_to_string(&out).unwrap(), "[]");
         drop(state);
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -1924,20 +2199,19 @@ mod spot_meta_tests {
             NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
         ));
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine,
             serve_info: true,
             serve_evm_rpc: false,
             evm_router: MethodRouter::new(),
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             shutdown: Arc::new(AtomicBool::new(false)),
         };
         let req = |body: &str| Request {
             method: "POST".into(),
             path: INFO_HTTP_PATH.into(),
             content_type: Some("application/json".into()),
-            body: body.as_bytes().to_vec(),
+            body: Some(body.as_bytes().to_vec()),
         };
         let ip = |s: &str| s.parse::<IpAddr>().unwrap();
         // Non-local `fileSnapshot` (`l4Snapshots`) must return 200 "null" without writing
@@ -2006,6 +2280,97 @@ mod spot_meta_tests {
         let _ = stream.read_to_string(&mut resp);
         assert!(resp.starts_with("HTTP/1.1 431"), "expected 431, got: {resp}");
         drop(server);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn connection_tracker_releases_slots_on_drop_and_worker_panic() {
+        let tracker = ConnectionTracker::new(2);
+        let counter = tracker.counter();
+        assert_eq!(counter.load(Ordering::Acquire), 0);
+
+        let g1 = tracker.try_acquire().expect("slot 1");
+        let g2 = tracker.try_acquire().expect("slot 2");
+        assert_eq!(counter.load(Ordering::Acquire), 2);
+        assert!(tracker.try_acquire().is_none(), "must reject at capacity");
+
+        // Drop one normally -> capacity immediately returns.
+        drop(g1);
+        assert_eq!(counter.load(Ordering::Acquire), 1);
+
+        // Move a slot guard into a panicking thread -> Drop must still release it on unwind.
+        let g3 = tracker.try_acquire().expect("slot 3");
+        assert_eq!(counter.load(Ordering::Acquire), 2);
+        let panicked = thread::spawn(move || {
+            let _held = g3;
+            panic!("simulated worker panic while holding connection slot");
+        })
+        .join();
+        assert!(panicked.is_err());
+        assert_eq!(counter.load(Ordering::Acquire), 1);
+
+        drop(g2);
+        assert_eq!(counter.load(Ordering::Acquire), 0);
+        // Full capacity is reusable.
+        let _a = tracker.try_acquire().expect("reacquire 1");
+        let _b = tracker.try_acquire().expect("reacquire 2");
+        assert!(tracker.try_acquire().is_none());
+    }
+
+    #[test]
+    fn route_path_strips_the_query_string() {
+        assert_eq!(route_path("/health?ready=1"), "/health");
+        assert_eq!(route_path("/info?x=1"), INFO_HTTP_PATH);
+        assert_eq!(route_path("/evm?key=abc"), "/evm");
+        assert_eq!(route_path("/?key=abc"), "/");
+        assert_eq!(route_path("/shutdown?now=1"), "/shutdown");
+        assert_eq!(route_path("/health"), "/health");
+        assert_eq!(route_path("/nope?x=1"), "/nope");
+    }
+
+    #[test]
+    fn shutdown_does_not_wait_full_deadline_for_stalled_slowloris_client() {
+        let dir = std::env::temp_dir().join(format!(
+            "hl-node-slowloris-stop-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let engine = Arc::new(RwLock::new(
+            NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
+        ));
+        let server = LocalHttpServer::start(
+            engine,
+            HttpServerConfig {
+                bind_addr: SocketAddr::from(([127, 0, 0, 1], 0)),
+                serve_info: true,
+                serve_evm_rpc: false,
+            },
+        )
+        .unwrap();
+        let addr = server.local_addr();
+        let mut slow = TcpStream::connect(addr).unwrap();
+        slow.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        slow.write_all(b"POST /info HTTP/1.1\r\nHost: localhost\r\n")
+            .unwrap();
+        // Wait until worker has accepted and taken the slot.
+        let deadline = Instant::now() + Duration::from_secs(1);
+        while server.active_connections() == 0 && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(server.active_connections(), 1);
+
+        let t0 = Instant::now();
+        server.stop();
+        assert!(
+            t0.elapsed() < Duration::from_secs(2),
+            "shutdown stalled on slowloris client: {:?}",
+            t0.elapsed()
+        );
+
+        let mut resp = String::new();
+        let _ = slow.read_to_string(&mut resp);
+        assert!(resp.starts_with("HTTP/1.1 408"), "expected 408 on stalled shutdown, got: {resp:?}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

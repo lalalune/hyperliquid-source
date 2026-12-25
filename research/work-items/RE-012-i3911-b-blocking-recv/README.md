@@ -53,6 +53,26 @@ three Tokio coordinates agree. TLS placement, transitive helpers, CFI
 and whole-component identity remain open. Next compare the replay
 payload specialization inside Rx::pop and its block-release calls.
 
+## Rebuild on 2026-12-19
+
+The live `src/net-utils/src/channel.rs` changed after 7444817c86 and
+79c44c2b01 moved this receive to line 134, so the old build failed its
+source-site check, and `--locked` no longer resolved because
+`src/net-utils` now requires `serde_json =1.0.152`. The driver now
+compiles the receiver from `net_utils/src/channel.rs` in this packet,
+a byte-identical copy of the historical source that
+[channel-send-history](../RE-012-i3911-channel-send-history/README.md)
+already pinned for this packet (SHA-256 `553ed5bd...`). A two-line
+`net_utils/lib.rs` keeps the `net_utils::channel` module path. The
+driver adds a direct Tokio dependency with the `sync` and
+`parking_lot` features that net-utils already enabled, and the
+`serde_json` patch points to 1.0.152. The object body in
+[rebuilt.hex](rebuilt.hex) is unchanged: 1055 of 1221 bytes are raw-equal
+and all 1021 bytes outside relocation fields are equal, with 13 equal
+LSDA rows. Only the link layout and the digest of the remapped Location
+path changed in [records.json](records.json) and [linked.hex](linked.hex).
+See the dated section at the end of [offline.log](offline.log).
+
 ## Evidence
 
 Change types: non-ui

@@ -212,6 +212,9 @@ def pt_loads(data):
 
 
 def va2off(loads, va):
+    # A float va returned a float offset and a bool va was read as 0 or 1.
+    if type(va) is not int:
+        raise TypeError('va2off requires exact int va')
     for v, o, s in loads:
         if v <= va < v + s:
             return o + (va - v)

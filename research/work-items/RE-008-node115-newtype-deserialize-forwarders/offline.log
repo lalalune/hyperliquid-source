@@ -47,3 +47,14 @@ jmp destination 47a1da0 registered as rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$r
 5a0f570 TwapId      raw 9/17, non-reloc 9/9, literal 93a73f 'TwapId' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
 PASS 7 windows, 119 bytes, two builds, callee identity, literal identity, per-byte mutation controls
 $ overlaps.py (node115 window overlap scan after registration; no output = none)
+
+== 2026-12-23 verify.py --write after Round owner move consensus -> l1-shared
+jmp destination 47a1da0 registered as rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$ser
+4d6dbd0 Nonce       raw 9/17, non-reloc 9/9, literal 9160e5 'Nonce' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+535ea20 Round       raw 9/17, non-reloc 9/9, literal 924d0a 'Round' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+535eb60 BridgeEpoch raw 9/17, non-reloc 9/9, literal 924d16 'BridgeEpoch' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+537f6e0 FpDecimal   raw 9/17, non-reloc 9/9, literal 924f08 'FpDecimal' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+53d4a10 Decibps     raw 9/17, non-reloc 9/9, literal 925483 'Decibps' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+5913df0 Oid         raw 9/17, non-reloc 9/9, literal 93800f 'Oid' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+5a0f570 TwapId      raw 9/17, non-reloc 9/9, literal 93a73f 'TwapId' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+PASS 7 windows, 119 bytes, two builds, callee identity, literal identity, per-byte mutation controls

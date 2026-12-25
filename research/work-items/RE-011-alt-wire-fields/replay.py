@@ -98,6 +98,8 @@ def replay(write):
     parents = target.direct_callers(contexts)
     registry = json.loads(M["REGISTRY"].read_bytes()) if write else V["byte_progress"].load_registry(ROOT)
     windows = registry["windows"]
+    if not write:  # owners as when this packet was built; later moves are in RE-001 moved-windows.tsv
+        windows = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-function-owners/moved.py"))["restore"](windows)
     indices = {r["start"]: i for i, r in enumerate(windows)}
     records, linked, stats = [], bytearray(), Counter()
     for start, fn in sorted(funcs.items()):

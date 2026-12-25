@@ -121,12 +121,16 @@ BOUNDARY_U64 = (0, 1, 2, 3, 0x9E3779B1, 0x85EBCA77, 0xFFFFFFFF,
 
 def authenticate(data):
     """Reject anything that is not the pinned node #115 binary."""
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('authenticate requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('target digest mismatch: not node #115')
     return True
 
 
 def unique_sections(data):
+    if type(data) is not bytes:
+        raise ValueError('unique sections requires exact bytes data')
     secs = sections(data)
     seen = {}
     for sec in secs:
@@ -137,10 +141,11 @@ def unique_sections(data):
 
 
 def file_offset(secs, va, size):
-    if type(secs) is not dict or type(va) is not int or type(size) is not int:
-        raise ValueError('file offset requires exact dict secs and int va/size')
-    if size < 0:
-        raise ValueError(f'negative size: {size}')
+    if type(secs) is not dict or type(va) is not int or type(size) is not int or va < 0 or size < 0:
+        raise ValueError('file offset requires exact dict secs and non-negative int va/size')
+    for sec in secs.values():
+        if type(sec) is not dict or any(type(sec.get(k)) is not int or sec[k] < 0 for k in ('address', 'size', 'offset', 'type')):
+            raise ValueError('file offset requires exact section address/size/offset/type')
     for sec in secs.values():
         start, end = sec['address'], sec['address'] + sec['size']
         if start <= va and va + size <= end:
@@ -273,6 +278,8 @@ def seed0_adapter(a, b):
 
 
 def window_hashes(data, secs):
+    if type(data) is not bytes or type(secs) is not dict:
+        raise ValueError('window hashes requires exact bytes data and dict secs')
     out = {}
     for label, start, end in WINDOWS:
         off = file_offset(secs, start, end - start)
@@ -281,8 +288,8 @@ def window_hashes(data, secs):
 
 
 def body_hash(data, secs, start, end):
-    if type(secs) is not dict or type(start) is not int or type(end) is not int:
-        raise ValueError('body hash requires exact dict secs and int start/end')
+    if type(data) is not bytes or type(secs) is not dict or type(start) is not int or type(end) is not int or start < 0 or end < 0:
+        raise ValueError('body hash requires exact bytes data, dict secs and non-negative int start/end')
     if end < start:
         raise ValueError(f'body range end {end:#x} before start {start:#x}')
     off = file_offset(secs, start, end - start)
@@ -290,8 +297,8 @@ def body_hash(data, secs, start, end):
 
 
 def fde_extent(data, start):
-    if type(start) is not int:
-        raise ValueError('fde extent requires exact int start')
+    if type(data) is not bytes or type(start) is not int or start < 0:
+        raise ValueError('fde extent requires exact bytes data and non-negative int start')
     """Return the .eh_frame extent starting at start, or None."""
     _, fdes = eh_frame_records(data)
     for rec in fdes:
@@ -301,18 +308,16 @@ def fde_extent(data, start):
 
 
 def _imm64(data, secs, va, off):
-    if type(secs) is not dict or type(va) is not int or type(off) is not int:
-        raise ValueError('imm64 requires exact dict secs and int va/off')
-    if off < 0:
-        raise ValueError(f'negative immediate offset: {off}')
+    if type(data) not in (bytes, bytearray) or type(secs) is not dict or type(va) is not int or type(off) is not int or va < 0 or off < 0:
+        raise ValueError('imm64 requires exact bytes data, dict secs and non-negative int va/off')
     """The 8-byte little-endian immediate at va+off."""
     base = file_offset(secs, va, off + 8)
     return struct.unpack_from('<Q', data, base + off)[0]
 
 
 def _transfer_target(data, secs, va):
-    if type(secs) is not dict or type(va) is not int:
-        raise ValueError('transfer target requires exact dict secs and int va')
+    if type(data) not in (bytes, bytearray) or type(secs) is not dict or type(va) is not int or va < 0:
+        raise ValueError('transfer target requires exact bytes data, dict secs and non-negative int va')
     """The E8/E9 relative target at va (5-byte relative transfer)."""
     off = file_offset(secs, va, 5)
     if data[off] not in (0xE8, 0xE9):
@@ -323,6 +328,9 @@ def _transfer_target(data, secs, va):
 
 def verify(data):
     """Authenticate the binary and check every pinned byte of the packet."""
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('verify requires exact bytes data')
+    data = bytes(data)
     authenticate(data)
     secs = unique_sections(data)
     if secs['.text']['address'] != 0x1419300 or secs['.rodata']['address'] != 0x430400:
@@ -385,6 +393,9 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 def run_cases(cases):
     if type(cases) is not list:
         raise ValueError('run cases requires exact list cases')
+    for case in cases:
+        if type(case) is not tuple or len(case) != 3 or any(type(v) is not int or not 0 <= v <= MASK64 for v in case):
+            raise ValueError('run cases requires exact list of u64 triples')
     """Run the transliteration against the structured model; return rows."""
     rows = []
     for a, b, c in cases:
@@ -400,15 +411,35 @@ def run_cases(cases):
 def case_aggregate(rows):
     if type(rows) is not list:
         raise ValueError('case aggregate requires exact list rows')
+    for row in rows:
+        if type(row) is not tuple or len(row) != 5 or any(type(value) is not int or not 0 <= value <= MASK64 for value in row):
+            raise ValueError('case aggregate requires exact list of u64 5-tuples')
     hasher = hashlib.sha256()
-    for a, b, c, out1, out2 in rows:
-        for value in (a, b, c, out1, out2):
+    for row in rows:
+        # Each row is the exact (a, b, c, out1, out2) qword tuple
+        # run_cases emits. Without this gate a bool/int-subclass
+        # field packs as its integer value, so a fabricated row
+        # digests identically to the genuine qword row, and a
+        # negative or over-qword field leaks struct.error instead
+        # of the ValueError every other gate here raises.
+        if type(row) is not tuple or len(row) != 5 or any(
+                type(value) is not int or not 0 <= value <= MASK64
+                for value in row):
+            raise ValueError(
+                'case aggregate requires exact qword tuple rows')
+        for value in row:
             hasher.update(struct.pack('<Q', value))
     return hasher.hexdigest()
 
 
 def generate(data, dest):
     """Write the evidence packet files into dest (deterministic)."""
+    if type(data) not in (bytes, bytearray) or not isinstance(dest, (str, Path)):
+        raise ValueError('generate requires exact bytes data and an exact dest path')
+    try:
+        str(dest).encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('generate requires exact bytes data and an exact dest path')
     checked = verify(data)
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
@@ -545,6 +576,8 @@ def _objdump_text(data, secs, start, end):
     """Whole-function objdump text for the packet excerpt files."""
     import subprocess
     import tempfile
+    if type(data) not in (bytes, bytearray) or type(secs) is not dict or type(start) is not int or type(end) is not int or not 0 <= start <= end:
+        raise ValueError('objdump text requires exact bytes data, dict secs and an exact start <= end extent')
     off = file_offset(secs, start, end - start)
     body = data[off:off + (end - start)]
     with tempfile.TemporaryDirectory() as tmp:
@@ -558,6 +591,14 @@ def _objdump_text(data, secs, start, end):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError('main requires an exact argv list of strings')
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('main requires an exact argv list of strings')
     parser = argparse.ArgumentParser(
         description='Reconstruct node #115 BijectiveHash2x64.')
     parser.add_argument('--verify', action='store_true',

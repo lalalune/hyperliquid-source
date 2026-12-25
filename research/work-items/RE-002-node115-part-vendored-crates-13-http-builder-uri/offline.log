@@ -1,0 +1,60 @@
+rustc:
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ diff research/work-items/RE-002-i3929-p01-http-builder-header-string/src/main.rs research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/src/main.rs
+126a127,129
+>         let url: String = black_box(format!("https://{}/info", black_box("api.hyperliquid.xyz")));
+>         let req = hyper::Request::builder().method("POST").uri(url).header("content-type", "application/json").body(hyper::Body::from("{}")).unwrap();
+>         let _ = black_box(client_tls.request(req).await);
+exit 0
+$ cmp research/work-items/RE-002-i3929-p01-http-builder-header-string/Cargo.toml research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/Cargo.toml
+exit 0
+$ cmp research/work-items/RE-002-i3929-p01-http-builder-header-string/Cargo.lock research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/Cargo.lock
+exit 0
+$ cmp research/work-items/RE-002-i3929-p01-http-builder-header-string/build.sh research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/build.sh
+exit 0
+$ cmp research/work-items/RE-002-i3929-p01-http-builder-header-string/extract.py research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/extract.py
+exit 0
+$ cmp research/work-items/RE-002-i3929-p01-http-builder-header-string/link.py research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/link.py
+exit 0
+$ cmp research/work-items/RE-002-i3929-p01-http-builder-header-string/target.py research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/target.py
+exit 0
+$ cmp research/work-items/RE-002-i3929-p01-http-builder-header-string/verify.py research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/verify.py
+exit 0
+$ sh research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/build.sh WORK/b
+    Finished `release` profile [optimized] target(s) in 1m 29s
+exit 0
+$ mkdir WORK/out
+exit 0
+$ env PYTHONPATH=research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/extract.py WORK/b/target/release/deps/w5_http_h2_tokio_rpc-*.rcgu.o WORK/out 0x2acbe70
+objects 1278 nodes 603 code 248 bytes 80480
+exit 0
+$ cmp WORK/out/objects.bin research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/objects.bin
+exit 0
+$ cmp WORK/out/objects.json research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/objects.json
+exit 0
+$ nm: Builder::uri instances in the build
+_RINvMs4_NtCs8jMQUxoKTiu_4http7requestNtB6_7Builder3uriNtNtCslNYArtu3iFV_5alloc6string6StringECsL6ipLmedXH_20w5_http_h2_tokio_rpc
+_RINvMs4_NtCs8jMQUxoKTiu_4http7requestNtB6_7Builder3uriReECsL6ipLmedXH_20w5_http_h2_tokio_rpc
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/verify.py
+functions 1 of 1 bytes 845
+relocations 19 {'equal': 12, 'open': 7} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 0
+control: one code byte changed in 0x2acbe70 -> functions lost 1
+ok
+exit 0
+--- negative control: the unmodified p01 harness (same Cargo.toml/lock) has no Builder::uri::<String> instance
+$ sh research/work-items/RE-002-i3929-p01-http-builder-header-string/build.sh WORK/p
+    Finished `release` profile [optimized] target(s) in 1m 36s
+exit 0
+$ count of Builder::uri symbols with a String argument
+0
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-http-builder-uri/register.py
+registered node115-vc13-httpuri-2acbe70 845 bytes in research/byte-windows/dep-vendored-crates-p13.json
+exit 0
+$ overlaps.py
+149359 windows 0 overlaps
+exit 0

@@ -1,0 +1,39 @@
+$ bash research/work-items/RE-002-node115-bole-order-collect/build.sh work/bole-order-collect
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+  --> /home/user/w/small-deps-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+48 |     target_arch = "mipsel",
+  --> /home/user/w/small-deps-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+57 |     target_arch = "powerpc64le",
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+  --> /home/user/w/small-deps-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+48 |     target_arch = "mipsel",
+  --> /home/user/w/small-deps-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+57 |     target_arch = "powerpc64le",
+$ python3 research/work-items/RE-002-node115-bole-order-collect/census.py --write work/bole-order-collect/a work/bole-order-collect/b
+2 identical builds
+verified {"fdes": 2, "bytes": 1746, "raw_equal_bytes": 1620}
+$ python3 research/work-items/RE-002-node115-bole-order-collect/census.py --reached
+0x5b2eae0 [94573168, 105772192, 'memcpy', 105772160, 'memcpy', 94573168, 'memcpy', 93731344, 'memcpy', 105772192, 105772184, 95499024, 95499024, 105772192, 95489808, '_Unwind_Resume', '_Unwind_Resume', 105772192, '_Unwind_Resume']
+0x5b31b30 [94573168, 105772192, 'memcpy', 105772160, 'memcpy', 94573168, 'memcpy', 93731344, 'memcpy', 105772192, 105772184, 95499024, 95499024, 105772192, 95489808, '_Unwind_Resume', '_Unwind_Resume', 105772192, '_Unwind_Resume']
+$ python3 research/work-items/RE-002-node115-bole-order-collect/census.py
+verified {"fdes": 2, "bytes": 1746, "raw_equal_bytes": 1620}
+$ bash research/work-items/RE-002-node115-bole-order-collect/controls.sh work/bole-order-collect-controls
+base from_iter 873 637 call_mut 225 1218
+cgu8 from_iter 631 872 call_mut 1218 225
+cgu5 from_iter 621 call_mut 227
+nodrop from_iter 843 637 call_mut 225 1221
+samemod from_iter 873 637 call_mut 225 1218
+$ scratch scan of node 115 .text for E8 rel32 calls to 0x5b2eae0 0x5b31b30 0x5a31270 (helper not in this packet)
+0x5b31b30 <- 0x54b4db0 call
+0x5b2eae0 <- 0x54c1322 call
+0x5a31270 <- 0x5b2eb4e call
+0x5a31270 <- 0x5b2ecac call
+0x5a31270 <- 0x5b31b9e call
+0x5a31270 <- 0x5b31cfc call

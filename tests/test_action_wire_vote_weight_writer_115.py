@@ -252,5 +252,68 @@ class Packet(unittest.TestCase):
             self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
 
 
+class ExactU64GuardTests(unittest.TestCase):
+    def test_u64_rejects_non_exact_int(self):
+        class Word(int):
+            pass
+        self.assertEqual(w.u64(5), 5)
+        self.assertEqual(w.u64(-1), (1 << 64) - 1)
+        for bad in (True, Word(5)):
+            with self.assertRaisesRegex(ValueError, "exact int"):
+                w.u64(bad)
+
+
+
+class VoteWeightSurrogateRender1545Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1545(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 (or an unencodable TSV cell)
+        # instead of refusing.
+        exact = {'functions': [{'a': 'x'}], 'summary': {'a': 'x', 'cases': 0, 'negative_controls': 0, 'negative_detected': 0}, 'instructions': [], 'callees': [], 'samples': [], 'coverage': [], 'negatives': []}
+        self.assertEqual(w.render(exact)['summary.json'],
+                         '{\n  "a": "x",\n  "cases": 0,\n  "negative_controls": 0,\n  "negative_detected": 0\n}\n')
+        for bad in (dict(exact, summary={'a': '\ud800'}),
+                    dict(exact, summary={'\ud800': 1}),
+                    dict(exact, summary={'a': ['\udfff']}),
+                    dict(exact, samples=[('\ud800',)])):
+            with self.assertRaises(ValueError):
+                w.render(bad)
+
+
+
+class PinnedConstants2145Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2145(self):
+        # KEY_CHOICE=b'pick' spelled another map key on the
+        # wire; OK_WORD=0 / BORROWED=0 spelled another result
+        # head; OUT_BYTES=8 truncated the observed head;
+        # a rebound SHA115 authenticated another image.
+        saved = (w.KEY_CHOICE, w.KEY_WEIGHT, w.OK_WORD,
+                 w.BORROWED, w.OUT_BYTES, w.SHA115)
+        fields = ('KEY_CHOICE', 'KEY_WEIGHT', 'OK_WORD',
+                  'BORROWED', 'OUT_BYTES', 'SHA115')
+        try:
+            for field, bad in (('KEY_CHOICE', b'pick'),
+                               ('KEY_WEIGHT', b'w'),
+                               ('OK_WORD', 0), ('BORROWED', 0),
+                               ('OUT_BYTES', 8),
+                               ('SHA115', '0' * 64)):
+                setattr(w, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        if field == 'SHA115':
+                            w.build_guard(b'')
+                        else:
+                            w.recon_record(1, 0, 5, 64, 0)
+                finally:
+                    setattr(w, field, saved[fields.index(field)])
+        finally:
+            (w.KEY_CHOICE, w.KEY_WEIGHT, w.OK_WORD, w.BORROWED,
+             w.OUT_BYTES, w.SHA115) = saved
+        got = w.recon_record(1, 0, 5, 64, 0)
+        self.assertEqual(bytes.fromhex(got[1]),
+                         b'\x82\xa6choice\xa3yes\xa6weight\x05')
+
 if __name__ == '__main__':
     unittest.main()

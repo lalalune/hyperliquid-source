@@ -1,0 +1,56 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+RE-012 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+0028cc78 0000000000000048 0028cc7c FDE cie=00000000 pc=0000000004ecece0..0000000004ecee4a
+19f4243c31a657a5356b66a799339340931ca72bcdafc5d48f77673d7f46e75d 554157415641554154534883ec18488b470848894424104883f8ff0f842f0100004889fb488b074c8b67184889442408660f6f000f100df5e85c010f110f0f100dfbe85c010f114f104d85e47470660fd7c0f7d04c8b7424084d8d6e10488b2d5c076101eb33662e0f1f840000000000f30fbcc8448d78ff4121c7c1e1044c89f04829c8488b78f8be5800000031d2ffd54489f849ffcc74256685c075d2669066410f6f45004981c600ffffff4983c510660fd7c035ffff000074e4ebb24c8b7424104d85f6743b4983feef0f838b000000498d5611488b7c2408beff000000ff158a0961014c89f04983fe087216498d46014889c148c1e9034883e0f84829c8eb0231c0488b4c240848890b4c8973084889431048c7431800000000488b7b304c8b3598066101be5800000031d241ffd6488b7b38be5800000031d24c89f04883c4185b415c415d415e415f5dffe0488d3d19fd5c01ff15e3066101488d3d84fd5c01ff15d6066101
+0x4ececf7 4883f8ff cmp rax, -1
+0x4eced5b c1e104 shl ecx, 4
+0x4eced64 488b78f8 mov rdi, qword ptr [rax - 8]
+0x4eced68 be58000000 mov esi, 0x58
+0x4eced86 4981c600ffffff add r14, -0x100
+0x4eced8d 4983c510 add r13, 0x10
+0x4eced95 35ffff0000 xor eax, 0xffff
+0x4eceda8 4983feef cmp r14, -0x11
+0x4ecedb2 498d5611 lea rdx, [r14 + 0x11]
+0x4ecedbb beff000000 mov esi, 0xff
+0x4ecedc9 4983fe08 cmp r14, 8
+0x4ecedd6 48c1e903 shr rcx, 3
+0x4ecedda 4883e0f8 and rax, 0xfffffffffffffff8
+0x4ecedfd 488b7b30 mov rdi, qword ptr [rbx + 0x30]
+0x4ecee08 be58000000 mov esi, 0x58
+0x4ecee12 488b7b38 mov rdi, qword ptr [rbx + 0x38]
+0x4ecee16 be58000000 mov esi, 0x58
+0x4eced77 7425 je 0x4eced9e
+0x4eced2c 7470 je 0x4eced9e
+0x4eced9a 74e4 je 0x4eced80
+0x4ececfb 0f842f010000 je 0x4ecee30
+0x4ecedac 0f838b000000 jae 0x4ecee3d
+fixtures 65797 3e528c8a7db8d37dfd2f43505705c83fc654786e78298bd9ce66e66860712455
+0 31 0 28 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5a restore:28,48:88,56:88
+1 31 0 28 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5a -8:88,restore:28,48:88,56:88
+32768 31 0 28 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5a -248:88,restore:28,48:88,56:88
+65535 31 0 28 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5a -8:88,-24:88,-40:88,-56:88,-72:88,-88:88,-104:88,-120:88,-136:88,-152:88,-168:88,-184:88,-200:88,-216:88,-232:88,-248:88,restore:28,48:88,56:88
+65536 3 0 3 ffffffffffffffffffffffffffffffffffffffff5a -8:88,restore:3,48:88,56:88
+65788 63 0 56 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5a restore:56,48:88,56:88
+65789 63 0 56 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5a -536:88,restore:56,48:88,56:88
+65790 63 0 56 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5a -536:88,-568:88,restore:56,48:88,56:88
+65791 63 0 56 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5a -536:88,-568:88,-600:88,-632:88,-664:88,-696:88,-728:88,-760:88,-792:88,-824:88,-856:88,-888:88,-920:88,-952:88,-984:88,restore:56,48:88,56:88
+65792 63 0 56 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5a -536:88,-568:88,-600:88,-632:88,-664:88,-696:88,-728:88,-760:88,-792:88,-824:88,-856:88,-888:88,-920:88,-952:88,-984:88,-1016:88,restore:56,48:88,56:88
+65793 0 0 0 ffffffffffffffffffffffffffffffff5a restore:0,48:88,56:88
+65794 18446744073709551615 0 91 ffffffffffffffffffffffffffffffff5a original
+65795 0 0 0 ffffffffffffffffffffffffffffffff5a detached
+65796 0 0 0 ffffffffffffffffffffffffffffffff5a detached
+debug 65797 3b401f982d572c78e833bff69adfd5c7901031b06baf9af86e9086ee62c33b62
+high 33017
+short 65793
+swap 65794
+release 65797 3b401f982d572c78e833bff69adfd5c7901031b06baf9af86e9086ee62c33b62
+high 33017
+short 65793
+swap 65794

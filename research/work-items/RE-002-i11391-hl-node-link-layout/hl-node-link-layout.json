@@ -1,0 +1,473 @@
+{
+  "candidate": {
+    "alloc_section_order": [
+      ".interp",
+      ".note.ABI-tag",
+      ".note.gnu.build-id",
+      ".dynsym",
+      ".gnu.version",
+      ".gnu.version_r",
+      ".gnu.hash",
+      ".dynstr",
+      ".rela.dyn",
+      ".rela.plt",
+      ".gcc_except_table",
+      ".rodata",
+      ".eh_frame_hdr",
+      ".eh_frame",
+      ".text",
+      ".init",
+      ".fini",
+      ".plt",
+      ".tdata",
+      ".tbss",
+      ".fini_array",
+      ".init_array",
+      ".data.rel.ro",
+      ".dynamic",
+      ".got",
+      ".got.plt",
+      ".relro_padding",
+      ".tm_clone_table",
+      ".data",
+      ".bss"
+    ],
+    "binary_size_bytes": 21985192,
+    "comment": [
+      "rustc version 1.95.0 (59807616e 2026-04-14)",
+      "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
+      "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "clang version 22.1.0-rc2"
+    ],
+    "dt_needed_candidate": [
+      "libssl.so.3",
+      "libcrypto.so.3",
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libm.so.6",
+      "libc.so.6",
+      "ld-linux-x86-64.so.2"
+    ],
+    "dt_needed_node": [
+      "libstdc++.so.6",
+      "libssl.so.3",
+      "libcrypto.so.3",
+      "libgcc_s.so.1",
+      "libm.so.6",
+      "libc.so.6",
+      "ld-linux-x86-64.so.2"
+    ],
+    "dt_needed_set_equal": true,
+    "link_compare_differs_from_node": {
+      "section_align": {
+        ".bss": [
+          64,
+          32
+        ],
+        ".rodata": [
+          128,
+          64
+        ],
+        ".text": [
+          256,
+          64
+        ]
+      },
+      "segment_section_sets": [
+        [],
+        [],
+        [
+          ".dynstr",
+          ".dynsym",
+          ".eh_frame",
+          ".eh_frame_hdr",
+          ".gcc_except_table",
+          ".gnu.hash",
+          ".gnu.version",
+          ".gnu.version_r",
+          ".interp",
+          ".note.ABI-tag",
+          ".note.gnu.build-id",
+          ".rela.dyn",
+          ".rela.plt",
+          ".rodata"
+        ],
+        [
+          ".fini",
+          ".init",
+          ".plt",
+          ".text"
+        ],
+        [
+          ".data.rel.ro",
+          ".dynamic",
+          ".fini_array",
+          ".got",
+          ".got.plt",
+          ".init_array",
+          ".relro_padding",
+          ".tbss",
+          ".tdata"
+        ],
+        [
+          ".bss",
+          ".data",
+          ".tm_clone_table"
+        ],
+        [
+          ".fini_array",
+          ".init_array",
+          ".tbss",
+          ".tdata"
+        ],
+        [
+          ".dynamic"
+        ],
+        [
+          ".data.rel.ro",
+          ".dynamic",
+          ".fini_array",
+          ".got",
+          ".got.plt",
+          ".init_array",
+          ".relro_padding",
+          ".tbss",
+          ".tdata"
+        ],
+        [
+          ".eh_frame_hdr"
+        ],
+        [],
+        [
+          ".note.ABI-tag",
+          ".note.gnu.build-id"
+        ]
+      ],
+      "segment_sections": [
+        [],
+        [],
+        [
+          ".interp",
+          ".note.ABI-tag",
+          ".note.gnu.build-id",
+          ".dynsym",
+          ".gnu.version",
+          ".gnu.version_r",
+          ".gnu.hash",
+          ".dynstr",
+          ".rela.dyn",
+          ".rela.plt",
+          ".gcc_except_table",
+          ".rodata",
+          ".eh_frame_hdr",
+          ".eh_frame"
+        ],
+        [
+          ".text",
+          ".init",
+          ".fini",
+          ".plt"
+        ],
+        [
+          ".tdata",
+          ".tbss",
+          ".fini_array",
+          ".init_array",
+          ".data.rel.ro",
+          ".dynamic",
+          ".got",
+          ".got.plt",
+          ".relro_padding"
+        ],
+        [
+          ".tm_clone_table",
+          ".data",
+          ".bss"
+        ],
+        [
+          ".tdata",
+          ".tbss",
+          ".fini_array",
+          ".init_array"
+        ],
+        [
+          ".dynamic"
+        ],
+        [
+          ".tdata",
+          ".tbss",
+          ".fini_array",
+          ".init_array",
+          ".data.rel.ro",
+          ".dynamic",
+          ".got",
+          ".got.plt",
+          ".relro_padding"
+        ],
+        [
+          ".eh_frame_hdr"
+        ],
+        [],
+        [
+          ".note.ABI-tag",
+          ".note.gnu.build-id"
+        ]
+      ]
+    },
+    "link_compare_equal_count": 19,
+    "link_compare_equal_fields": [
+      "e_type",
+      "section_names",
+      "alloc_section_order",
+      "section_attrs",
+      "segments",
+      "relro_covers",
+      "gnu_stack_flags",
+      "dynamic_tag_sequence",
+      "dt_flags",
+      "dt_flags_1",
+      "hash_style",
+      "relr",
+      "build_id",
+      "comment",
+      "has_symtab",
+      "has_debug",
+      "shstrtab_sha256",
+      "shstrtab_names_sorted",
+      "tail"
+    ],
+    "link_compare_total_fields": 22,
+    "shstrtab_sha256": "31775e8d29af6ecba15ca73d4728ef0bdaf045de6f847aa96089bb519e0aa4d7",
+    "tls_aware_segment_count": 12,
+    "tls_aware_segment_sections": [
+      [],
+      [],
+      [
+        ".interp",
+        ".note.ABI-tag",
+        ".note.gnu.build-id",
+        ".dynsym",
+        ".gnu.version",
+        ".gnu.version_r",
+        ".gnu.hash",
+        ".dynstr",
+        ".rela.dyn",
+        ".rela.plt",
+        ".gcc_except_table",
+        ".rodata",
+        ".eh_frame_hdr",
+        ".eh_frame"
+      ],
+      [
+        ".text",
+        ".init",
+        ".fini",
+        ".plt"
+      ],
+      [
+        ".tdata",
+        ".fini_array",
+        ".init_array",
+        ".data.rel.ro",
+        ".dynamic",
+        ".got",
+        ".got.plt",
+        ".relro_padding"
+      ],
+      [
+        ".tm_clone_table",
+        ".data",
+        ".bss"
+      ],
+      [
+        ".tdata",
+        ".tbss"
+      ],
+      [
+        ".dynamic"
+      ],
+      [
+        ".tdata",
+        ".tbss",
+        ".fini_array",
+        ".init_array",
+        ".data.rel.ro",
+        ".dynamic",
+        ".got",
+        ".got.plt",
+        ".relro_padding"
+      ],
+      [
+        ".eh_frame_hdr"
+      ],
+      [],
+      [
+        ".note.ABI-tag",
+        ".note.gnu.build-id"
+      ]
+    ],
+    "tls_aware_segment_sections_equal": true,
+    "verneed_candidate_count": 50,
+    "verneed_extra": [],
+    "verneed_missing": [
+      [
+        "libc.so.6",
+        "GLIBC_2.27"
+      ],
+      [
+        "libc.so.6",
+        "GLIBC_2.5"
+      ],
+      [
+        "libc.so.6",
+        "GLIBC_2.6"
+      ]
+    ],
+    "verneed_node_count": 53,
+    "verneed_overlap_count": 50
+  },
+  "double_build_determinism": {
+    "binary_size_identical": true,
+    "layout_identical": true
+  },
+  "issues": [
+    11391,
+    11358
+  ],
+  "lld_map_proof": {
+    ".gcc_except_table": {
+      "align": 4,
+      "first_input_object": "hl_node-dbe9aceb15703a3a.action_dispatch-0db6f851b4142497.action_dispatch.975c323e96d40e6e-cgu.00.rcgu.o.rcgu.o",
+      "first_input_section": ".gcc_except_table._ZN4core3ptr102drop_in_place$LT$$LP$action_dispatch..l1_vote..VoteKey$C$action_dispatch..l1_vote..TrackedVote$RP$$GT$17hb70a1f84fe636fd7E",
+      "size": "0x82c00",
+      "vma": "0x82218"
+    },
+    ".rodata": {
+      "align": 64,
+      "first_input_object": "hl_node-dbe9aceb15703a3a.action_dispatch-0db6f851b4142497.action_dispatch.975c323e96d40e6e-cgu.00.rcgu.o.rcgu.o",
+      "first_input_section": ".rodata._ZN4core3ptr54drop_in_place$LT$action_dispatch..l1_vote..VoteKey$GT$17he23fe6aae43059f4E.llvm.785431572078144911",
+      "size": "0x1b4700",
+      "vma": "0x104e40"
+    },
+    "gcc_except_table_before_rodata": true
+  },
+  "node_reference": {
+    "alloc_section_order": [
+      ".interp",
+      ".note.ABI-tag",
+      ".note.gnu.build-id",
+      ".dynsym",
+      ".gnu.version",
+      ".gnu.version_r",
+      ".gnu.hash",
+      ".dynstr",
+      ".rela.dyn",
+      ".rela.plt",
+      ".gcc_except_table",
+      ".rodata",
+      ".eh_frame_hdr",
+      ".eh_frame",
+      ".text",
+      ".init",
+      ".fini",
+      ".plt",
+      ".tdata",
+      ".tbss",
+      ".fini_array",
+      ".init_array",
+      ".data.rel.ro",
+      ".dynamic",
+      ".got",
+      ".got.plt",
+      ".relro_padding",
+      ".tm_clone_table",
+      ".data",
+      ".bss"
+    ],
+    "comment": [
+      "rustc version 1.95.0 (59807616e 2026-04-14)",
+      "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
+      "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "clang version 22.1.0-rc2"
+    ],
+    "shstrtab_sha256": "31775e8d29af6ecba15ca73d4728ef0bdaf045de6f847aa96089bb519e0aa4d7",
+    "tls_aware_segment_sections": [
+      [],
+      [],
+      [
+        ".interp",
+        ".note.ABI-tag",
+        ".note.gnu.build-id",
+        ".dynsym",
+        ".gnu.version",
+        ".gnu.version_r",
+        ".gnu.hash",
+        ".dynstr",
+        ".rela.dyn",
+        ".rela.plt",
+        ".gcc_except_table",
+        ".rodata",
+        ".eh_frame_hdr",
+        ".eh_frame"
+      ],
+      [
+        ".text",
+        ".init",
+        ".fini",
+        ".plt"
+      ],
+      [
+        ".tdata",
+        ".fini_array",
+        ".init_array",
+        ".data.rel.ro",
+        ".dynamic",
+        ".got",
+        ".got.plt",
+        ".relro_padding"
+      ],
+      [
+        ".tm_clone_table",
+        ".data",
+        ".bss"
+      ],
+      [
+        ".tdata",
+        ".tbss"
+      ],
+      [
+        ".dynamic"
+      ],
+      [
+        ".tdata",
+        ".tbss",
+        ".fini_array",
+        ".init_array",
+        ".data.rel.ro",
+        ".dynamic",
+        ".got",
+        ".got.plt",
+        ".relro_padding"
+      ],
+      [
+        ".eh_frame_hdr"
+      ],
+      [],
+      [
+        ".note.ABI-tag",
+        ".note.gnu.build-id"
+      ]
+    ]
+  },
+  "profile_release": {
+    "codegen-units": "16",
+    "lto": "\"thin\"",
+    "opt-level": "3",
+    "overflow-checks": "true",
+    "panic": "\"unwind\"",
+    "strip": "\"symbols\""
+  },
+  "schema_version": 1,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "task": "RE-002"
+}

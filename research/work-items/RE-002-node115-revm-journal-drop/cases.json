@@ -1,0 +1,112 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "flags": [
+    "--cfg=borrowed",
+    "--cfg=context1",
+    "--cfg=context2",
+    "--cfg=context3",
+    "--cfg=gas",
+    "--cfg=inspect",
+    "--cfg=local1",
+    "--cfg=owned",
+    "--cfg=run1",
+    "--cfg=run2",
+    "--cfg=run3",
+    "--cfg=run4"
+   ]
+  },
+  "few": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "flags": [
+    "--cfg=borrowed",
+    "--cfg=gas",
+    "--cfg=owned",
+    "--cfg=run1",
+    "--cfg=run4"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002-node115-revm-journal-drop: drop glue of the revm context and journal, and one Debug impl",
+  "issues": "#11389, #3918, #3929",
+  "notes": "## What the functions are\n\n- `0x29e3690`: drop glue of `revm_context::journal::inner::JournalInner`. The node has four copies of it. The other three (`0x43549d0`, `0x4f2e5c0`, `0x5626800`) are in RE-001-node115-bytes-1111.\n- `0x29ed9f0` and `0x4f33780`: drop glue of `revm_context::Context` with a database of size 0. They are two copies in two code units. They differ in the capacity tests of the inlined `LocalContext` glue: `neg`/`jo`/`jae` at `0x29ed9f0`, two separate tests at `0x4f33780`.\n- `0x4f31150`: the same glue with a borrowed database, so the fields behind the database are 8 bytes later.\n- `0x2cebd80`: the derived `Debug::fmt` of `revm_interpreter::CallInput`.\n\n`EmptyDB` is a stand-in. The code shows only the size of the database and that it has no drop glue.\n\n## What decides the bytes\n\n- **bytes 1.11.1.** The glue of a `Bytes` value passes a pointer to the data word to the vtable entry (`lea rdi`). Version 1.12 passes the word by value.\n- **revm features.** `CfgEnv` has the size the node uses with `optional_balance_check`, `optional_block_gas_limit` and `optional_no_base_fee`, as found in RE-002-revm-context-features.\n- **`revm-context-interface` as one codegen unit.** `Arc::<[u64; 256]>::drop_slow` is `#[inline(never)]`, and its only copy (`0x5be3ec0`) is in the unit that also holds the gas functions. When a caller of it from that crate is in the same unit, the function is known not to unwind there. The glue in the node units above has no landing pad at the call to `drop_slow`, and `calculate_initial_tx_gas` (`0x5be3cd0`, registered elsewhere) has none either. With the default 16 units, each has one extra pad and an extra call to `panic_in_cleanup`. That the node was built with one unit for this crate is not claimed; the split of the crate into units only has to keep the two functions together.\n\n## Harness\n\n`src/main.rs` builds and drops contexts and evms of published crates. Build devices:\n\n- Parts of the harness are behind `#[cfg(NAME)]`, and the two builds turn on different parts. Each part is one more user of the glue. The number of users decides whether a small wrapper glue is kept or inlined into its callers.\n- The build `main` has two codegen units and the build `few` has four.\n- The profile override `codegen-units = 1` for `revm-context-interface`.\n- `#[inline(never)]` on the harness functions.\n\nGlue is copied into every unit, so a call to the glue of `TxEnv`, `JournalInner` or `LocalContext` goes to another address in each region of the node. These bindings are therefore given per case. All of these addresses have their own windows.\n\n## Open\n\n`0x563a360` (454 bytes) is the glue of the whole `Evm` with a borrowed database. The best build differs in 24 of 107 instructions. The first difference is the same capacity test: the node has the separate form of `0x4f33780`, the harness the merged form of `0x29ed9f0`."
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_10revm_state7AccountECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x29ec970",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9hashbrown3rawINtB5_8RawTableTNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits7address7AddressINtNtNtNtCs[0-9A-Za-z]+_3std11collections4hash3map7HashMapINtCs[0-9A-Za-z]+_5ruint4UintKj100_Kj4_EB2H_INtNtNtBV_3map5fixed13FbBuildHasherKj20_EEEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x29eeba0",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9hashbrown3rawINtB5_8RawTableTNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits7address7AddressINtNtNtNtCs[0-9A-Za-z]+_3std11collections4hash3set7HashSetINtCs[0-9A-Za-z]+_5ruint4UintKj100_Kj4_ENtNtNtBV_3map6hasher18DefaultHashBuilderEEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x2a03a10",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_16alloy_primitives3log3LogEECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x29f0d70",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_16alloy_primitives3log3LogECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x2309a30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_12revm_context7journal14warm_addresses13WarmAddressesECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x29f1800",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5be3ec0",
+  "^_ZN5alloc2rc15Rc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5be8f70",
+  "^_ZN9const_hex12encode_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x14500d0",
+  "^_RNvMsa_NtCs[0-9A-Za-z]+_4core3fmtNtB5_9Formatter3pad(\\.llvm\\.\\d+)?$": "0x167fa70",
+  "^_RNvXs1g_NtCs[0-9A-Za-z]+_4core3fmtRINtNtNtB8_3ops5range5RangejENtB6_5Debug3fmtCs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x2a8dd40",
+  "^_RNvXs0_NtNtCs[0-9A-Za-z]+_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str(\\.llvm\\.\\d+)?$": "0x1686bd0"
+ },
+ "cases": [
+  {
+   "address": "0x29e3690",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_12revm_context7journal5inner12JournalInnerNtNtNtCs[0-9A-Za-z]+_22revm_context_interface15journaled_state5entry12JournalEntryEECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-context 41: drop_in_place<JournalInner<JournalEntry>>, copy of the unit at 0x29e3690",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x29ed9f0",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_12revm_context7context7ContextECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-context 41: drop_in_place<Context> with a database of size 0, copy of the unit at 0x29ed9f0",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_12revm_context2tx5TxEnvECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x29ecb50",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_12revm_context7journal5inner12JournalInnerNtNtNtCs[0-9A-Za-z]+_22revm_context_interface15journaled_state5entry12JournalEntryEECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x29e3690",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_12revm_context5local12LocalContextECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x29edce0"
+   }
+  },
+  {
+   "address": "0x2cebd80",
+   "build": "main",
+   "symbol": "^_ZN97_\\$LT\\$revm_interpreter\\.\\.interpreter_action\\.\\.call_inputs\\.\\.CallInput\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41: <CallInput as Debug>::fmt",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x4f31150",
+   "build": "few",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_12revm_context7context7ContextNtNtBL_5block8BlockEnvNtNtBL_2tx5TxEnvNtNtBL_3cfg6CfgEnvQINtNtCs[0-9A-Za-z]+_23revm_database_interface8empty_db12EmptyDBTypedNtNtB4_7convert10InfallibleEEECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-context 41: drop_in_place<Context> with a borrowed database (one pointer)",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_12revm_context2tx5TxEnvECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x4f32b70",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_12revm_context7journal5inner12JournalInnerNtNtNtCs[0-9A-Za-z]+_22revm_context_interface15journaled_state5entry12JournalEntryEECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x4f2e5c0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_12revm_context5local12LocalContextECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x4f33e30"
+   }
+  },
+  {
+   "address": "0x4f33780",
+   "build": "few",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_12revm_context7context7ContextECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-context 41: drop_in_place<Context> with a database of size 0, copy of the unit at 0x4f33780",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_12revm_context2tx5TxEnvECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x4f32b70",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_12revm_context7journal5inner12JournalInnerNtNtNtCs[0-9A-Za-z]+_22revm_context_interface15journaled_state5entry12JournalEntryEECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x4f2e5c0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_12revm_context5local12LocalContextECs[0-9A-Za-z]+_12revm_journal(\\.llvm\\.\\d+)?$": "0x4f33e30"
+   }
+  }
+ ]
+}

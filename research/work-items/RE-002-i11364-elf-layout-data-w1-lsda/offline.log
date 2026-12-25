@@ -1,0 +1,26 @@
+# 2026-12-24T12:39:50Z base 93a3db8cd66, Linux x86-64, python 3.12.3
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/register.py  # import run 1
+1a846d63116b96dadef50eea68782644a30e217e372266713f382406a0b0e72e  research/data-windows/elf-layout-data-w1.json
+5e79995a1e731d4d846ea9bc8cc4d19a55fe787014b8ab8640dc41ac0f010733  research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/lsda.bin
+5c49e7ec08e748ae443f6a9ae739ed47ff45efef0a1df5de517c93acb0eb0ce3  research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/records.tsv
+d96e26479fcbb654b37cccb5b1e774fe05d71221a264c45825a3ec250b806021  research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/summary.json
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/register.py  # import run 2
+1a846d63116b96dadef50eea68782644a30e217e372266713f382406a0b0e72e  research/data-windows/elf-layout-data-w1.json
+5e79995a1e731d4d846ea9bc8cc4d19a55fe787014b8ab8640dc41ac0f010733  research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/lsda.bin
+5c49e7ec08e748ae443f6a9ae739ed47ff45efef0a1df5de517c93acb0eb0ce3  research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/records.tsv
+d96e26479fcbb654b37cccb5b1e774fe05d71221a264c45825a3ec250b806021  research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/summary.json
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/register.py --check
+33849 committed tables verified against the node; files, shard and pins reproduce
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/register.py --self-test
+rejected: flipped byte: table differs from the node
+rejected: type entry bound to another DW.ref slot: filled fields do not reproduce the source bytes
+rejected: table placed 4 bytes later: table is not at the node FDE LSDA address
+rejected: function .text window gone: function no longer registered with this extent
+rejected: function .text window one byte longer: function no longer registered with this extent
+self-test passed: 5 corruptions rejected, uncorrupted control accepted
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ python3 -m unittest tests.test_elf_layout_data_w1_lsda
+Ran 2 tests in 3.977s
+
+OK

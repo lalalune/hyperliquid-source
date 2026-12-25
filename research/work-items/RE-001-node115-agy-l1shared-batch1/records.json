@@ -1,0 +1,623 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "id": "node115-agy-l1shared-collect-3dd47d0",
+      "label": "l1-shared: alloc Vec<&()>::from_iter over L1Map::iter().take(10) (40-byte compact row stride; sole caller 0x368eeb0 RawSignatureTracker::add) (0x3dd47d0)",
+      "component": "l1-shared",
+      "dependency": "rust-alloc",
+      "start": 64833488,
+      "end": 64834322,
+      "size": 834,
+      "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h5696e60d2ffa78f8E",
+      "source_offset": 0,
+      "target_body_sha256": "278ec1cfda91ab41da4316fb32848a159fff5ca7b1aaa1114aaf675f2084910c",
+      "source_body_sha256": "bd32d2ebf1a0124e3504b1eaaacc009bbf46573f9063eefe27e5217ac8f850bb",
+      "comparison": {
+        "bytes": 834,
+        "raw_equal_bytes": 805,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 802,
+        "equal_non_relocation_bytes": 802,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          101,
+          102,
+          103,
+          104,
+          295,
+          296,
+          297,
+          298,
+          305,
+          306,
+          307,
+          564,
+          565,
+          566,
+          567,
+          712,
+          713,
+          714,
+          792,
+          793,
+          794,
+          795,
+          823,
+          824,
+          825,
+          830,
+          831,
+          832,
+          833
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4base9tree_next17h3a28174994a77f49E.llvm.15944629689304546273",
+          "target": "0x37cc960"
+        },
+        {
+          "offset": 295,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "target": "0x64df498",
+          "got_target": "0x141e264"
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN4base9je_malloc17h12d2ed0e79b3c8a2E",
+          "target": "0x64df480",
+          "got_target": "0x6355830"
+        },
+        {
+          "offset": 564,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4base9tree_next17h3a28174994a77f49E.llvm.15944629689304546273",
+          "target": "0x37cc960"
+        },
+        {
+          "offset": 712,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd18f32df4eb15ca5E",
+          "target": "0x43bd910"
+        },
+        {
+          "offset": 792,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "target": "0x64df498",
+          "got_target": "0x141e264"
+        },
+        {
+          "offset": 822,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN4base11je_sdallocx17h08e8fadd9afb2208E",
+          "target": "0x64df4a0",
+          "got_target": "0x635de30"
+        },
+        {
+          "offset": 830,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-l1shared-collect-5b86f80",
+      "label": "l1-shared: alloc Vec<&K>::from_iter over L1Map::iter().take(10) (272-byte compact row stride; stand-in 232-byte key layout witness) (0x5b86f80)",
+      "component": "l1-shared",
+      "dependency": "rust-alloc",
+      "start": 95973248,
+      "end": 95974082,
+      "size": 834,
+      "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hde161dce89cbeae8E",
+      "source_offset": 834,
+      "target_body_sha256": "520b339d46ea7f7f6da164e416b614db1b41607a5d9ab251abebc6139a1c80ad",
+      "source_body_sha256": "db59fc93b2f3620ba0a0f792b9515d51c9e771673dd109477e66eeb3f5b1f79c",
+      "comparison": {
+        "bytes": 834,
+        "raw_equal_bytes": 809,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 802,
+        "equal_non_relocation_bytes": 802,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          105,
+          106,
+          107,
+          298,
+          299,
+          300,
+          307,
+          308,
+          309,
+          565,
+          566,
+          567,
+          712,
+          713,
+          714,
+          715,
+          792,
+          793,
+          794,
+          822,
+          823,
+          824,
+          830,
+          831,
+          832
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 104,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4base9tree_next17h107ab4c2fbf86ce3E.llvm.15944629689304546273",
+          "target": "0x5137e70"
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "target": "0x64df498",
+          "got_target": "0x141e264"
+        },
+        {
+          "offset": 307,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN4base9je_malloc17h12d2ed0e79b3c8a2E",
+          "target": "0x64df480",
+          "got_target": "0x6355830"
+        },
+        {
+          "offset": 564,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4base9tree_next17h107ab4c2fbf86ce3E.llvm.15944629689304546273",
+          "target": "0x5137e70"
+        },
+        {
+          "offset": 712,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd18f32df4eb15ca5E",
+          "target": "0x5963a10"
+        },
+        {
+          "offset": 792,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "target": "0x64df498",
+          "got_target": "0x141e264"
+        },
+        {
+          "offset": 822,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN4base11je_sdallocx17h08e8fadd9afb2208E",
+          "target": "0x64df4a0",
+          "got_target": "0x635de30"
+        },
+        {
+          "offset": 830,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-l1shared-collect-3dbb3a0",
+      "label": "l1-shared: alloc Vec<&Address>::from_iter over L1Map::iter().take(10) (64-byte compact row stride; caller 0x368fa30 RawSignatureTracker::add) (0x3dbb3a0)",
+      "component": "l1-shared",
+      "dependency": "rust-alloc",
+      "start": 64730016,
+      "end": 64730799,
+      "size": 783,
+      "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h171e994d95124102E",
+      "source_offset": 1668,
+      "target_body_sha256": "ab86fe17f9fbc4921213786d6a01463ba90e0cafe3bb3f93a356c1ba1e0f9b20",
+      "source_body_sha256": "bb8092ecaef853409e46ee5852f54dcc6ed91cba9612d52f56d7fd65468cfb8a",
+      "comparison": {
+        "bytes": 783,
+        "raw_equal_bytes": 752,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 751,
+        "equal_non_relocation_bytes": 751,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          97,
+          98,
+          99,
+          100,
+          271,
+          272,
+          273,
+          274,
+          280,
+          281,
+          282,
+          283,
+          532,
+          533,
+          534,
+          535,
+          662,
+          663,
+          664,
+          741,
+          742,
+          743,
+          744,
+          771,
+          772,
+          773,
+          774,
+          779,
+          780,
+          781,
+          782
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4base9tree_next17hd9c46ace426099beE.llvm.15944629689304546273",
+          "target": "0x37c6bf0"
+        },
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "target": "0x64df498",
+          "got_target": "0x141e264"
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN4base9je_malloc17h12d2ed0e79b3c8a2E",
+          "target": "0x64df480",
+          "got_target": "0x6355830"
+        },
+        {
+          "offset": 532,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4base9tree_next17hd9c46ace426099beE.llvm.15944629689304546273",
+          "target": "0x37c6bf0"
+        },
+        {
+          "offset": 662,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd18f32df4eb15ca5E",
+          "target": "0x43bd910"
+        },
+        {
+          "offset": 741,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "target": "0x64df498",
+          "got_target": "0x141e264"
+        },
+        {
+          "offset": 771,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN4base11je_sdallocx17h08e8fadd9afb2208E",
+          "target": "0x64df4a0",
+          "got_target": "0x635de30"
+        },
+        {
+          "offset": 779,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-l1shared-collect-seq-4194c60",
+      "label": "l1-shared: <&mut rmp_serde::encode::Serializer<Vec<u8>, StructMapConfig> as serde_core::ser::Serializer>::collect_seq for L1Map<NoVoter, ()> (sole caller 0x367aca0 ValueState<B32, NoVoter, ()>::serialize) (0x4194c60)",
+      "component": "l1-shared",
+      "dependency": "vendored-crates",
+      "start": 68766816,
+      "end": 68767312,
+      "size": 496,
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17ha170012d8c392b47E",
+      "source_offset": 2451,
+      "target_body_sha256": "cdffc2b9da0c2949aeab6a3039629c7c0acc4c213a913f0ff1c64ea95184bfe9",
+      "source_body_sha256": "0e0e7ee3f757c048e9f142658df6fed5bdfc24f865aa76125f3b58856c0e27b2",
+      "comparison": {
+        "bytes": 496,
+        "raw_equal_bytes": 466,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 464,
+        "equal_non_relocation_bytes": 464,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          126,
+          127,
+          128,
+          129,
+          161,
+          162,
+          163,
+          164,
+          351,
+          352,
+          353,
+          354,
+          369,
+          370,
+          371,
+          442,
+          443,
+          444,
+          460,
+          461,
+          462,
+          463,
+          484,
+          485,
+          486,
+          487,
+          492,
+          493,
+          494,
+          495
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 126,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3rmp6encode15write_array_len17h3a5364d3e32e449aE",
+          "target": "0x3d50540"
+        },
+        {
+          "offset": 161,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "target": "0x64df480",
+          "got_target": "0x6355830"
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN23agy_l1shared_cseq_probe9tree_next17h44c3c748cc8f3b0bE.llvm.10530288273934345455",
+          "target": "0x37c9b00"
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "kind": 4,
+          "addend": 5020,
+          "symbol": "",
+          "target": "0x41acd70"
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17ha55d9a9633f3bf31E",
+          "target": "0x43bd910"
+        },
+        {
+          "offset": 460,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "target": "0x64df498",
+          "got_target": "0x141e264"
+        },
+        {
+          "offset": 484,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target": "0x64df4a0",
+          "got_target": "0x635de30"
+        },
+        {
+          "offset": 492,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-l1shared-collect-seq-412c4c0",
+      "label": "l1-shared: <&mut rmp_serde::encode::Serializer<&mut BufWriter<File>, StructMapConfig> as serde_core::ser::Serializer>::collect_seq for L1Map<NoVoter, ()> (0x412c4c0)",
+      "component": "l1-shared",
+      "dependency": "vendored-crates",
+      "start": 68338880,
+      "end": 68339385,
+      "size": 505,
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h0bb94361ee8e1ee6E",
+      "source_offset": 2947,
+      "target_body_sha256": "c9a1e5abe2738d88e153366a0f5fb6508a0da1f9249d46b270070dacf1087009",
+      "source_body_sha256": "105ae0d89138d77787410b539bf5fd9e7271f4d28b9bd34c4a77be1973fa7af8",
+      "comparison": {
+        "bytes": 505,
+        "raw_equal_bytes": 476,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 473,
+        "equal_non_relocation_bytes": 473,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          126,
+          127,
+          128,
+          129,
+          161,
+          162,
+          163,
+          164,
+          351,
+          352,
+          353,
+          354,
+          372,
+          373,
+          374,
+          375,
+          433,
+          435,
+          469,
+          470,
+          471,
+          472,
+          493,
+          494,
+          495,
+          496,
+          502,
+          503,
+          504
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 126,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3rmp6encode15write_array_len17h311c8b76d1b9dc29E",
+          "target": "0x3d50270"
+        },
+        {
+          "offset": 161,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "target": "0x64df480",
+          "got_target": "0x6355830"
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN23agy_l1shared_cseq_probe9tree_next17h44c3c748cc8f3b0bE.llvm.10530288273934345455",
+          "target": "0x37c9b00"
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3rmp6encode15write_array_len17h311c8b76d1b9dc29E",
+          "target": "0x3d50270"
+        },
+        {
+          "offset": 433,
+          "width": 4,
+          "kind": 4,
+          "addend": 4700,
+          "symbol": "",
+          "target": "0x41acea0"
+        },
+        {
+          "offset": 469,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "target": "0x64df498",
+          "got_target": "0x141e264"
+        },
+        {
+          "offset": 493,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target": "0x64df4a0",
+          "got_target": "0x635de30"
+        },
+        {
+          "offset": 501,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target": "0x63f0a50"
+        }
+      ]
+    }
+  ]
+}

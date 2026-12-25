@@ -1,0 +1,28 @@
+$ sha256sum harness-a/src/l1_map.rs harness-b/src/l1_map.rs (copies of RE-001-i11390-p03-l1map-debug-map-entries/harness/src/l1_map.rs)
+061115a70357b5afd4b8dac34cc90bc233e447745242dbf4496e13f54fb6b46b  harness-a/src/l1_map.rs
+061115a70357b5afd4b8dac34cc90bc233e447745242dbf4496e13f54fb6b46b  harness-b/src/l1_map.rs
+061115a70357b5afd4b8dac34cc90bc233e447745242dbf4496e13f54fb6b46b  RE-001-i11390-p03-l1map-debug-map-entries/harness/src/l1_map.rs
+$ python3 -B research/work-items/RE-001-i11390-p03-l1map-debug-map-rows/packet.py --packet research/work-items/RE-001-i11390-p03-l1map-debug-map-rows --write FIRST_BUILD/release/deps
+0x50ed9e0 474 raw 436 split 0 {'data equal': 5, 'got function equal': 2, 'function differs': 3}
+    0xc4 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator 0x5135900 function differs (548 bytes here, 548 in target)
+    0x10d _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt 0x4f0db20 function differs (221 bytes here, 221 in target)
+    0x164 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt 0x4f0db20 function differs (221 bytes here, 221 in target)
+0x50ed260 474 raw 437 split 0 {'data equal': 5, 'got function equal': 2, 'function differs': 3}
+    0xc4 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator 0x51354a0 function differs (556 bytes here, 552 in target)
+    0x10d _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt 0x53d50f0 function differs (260 bytes here, 451 in target)
+    0x164 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt 0x53d50f0 function differs (260 bytes here, 451 in target)
+windows 2 bytes 948 raw-equal 873
+$ sh research/work-items/RE-001-i11390-p03-l1map-debug-map-rows/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 4.45s
+    Finished `release` profile [optimized] target(s) in 4.10s
+verified 2 windows 948 bytes 873 raw-equal; 868 one-bit changes rejected
+rebuild gives the same 2 bodies
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=6 for both harnesses, sizes of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 3.67s
+    Finished `release` profile [optimized] target(s) in 3.18s
+927 _ZN4core3fmt8builders8DebugMap7entries
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=5 for both harnesses, sizes of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 3.92s
+    Finished `release` profile [optimized] target(s) in 4.37s
+927 _ZN4core3fmt8builders8DebugMap7entries

@@ -1,0 +1,262 @@
+[
+ {
+  "objdir": "alt-bridge",
+  "packet": "RE-008-alt-bridge-records",
+  "build": "(cd research/work-items/RE-008-alt-bridge-records/harness && for f in release units8 units4 units5; do CARGO_TARGET_DIR=W RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --profile $f --offline --locked; done); mkdir -p OBJDIR/alt-bridge; for f in release units8 units4 units5; do for o in W/$f/deps/alt_state_decode_bin-*.alt_state_decode-*.rcgu.o.rcgu.o; do b=$(basename $o); cp $o OBJDIR/alt-bridge/${b/_bin-/_bin-$f-}; done; done"
+ },
+ {
+  "objdir": "third",
+  "packet": "RE-010-i3917-bridge2-third-reader",
+  "build": "(cd research/work-items/RE-010-i3917-bridge2-third-reader/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=W RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --profile units5 --offline --locked); mkdir -p OBJDIR/third; cp W/units5/deps/*.rcgu.o.rcgu.o OBJDIR/third/"
+ },
+ {
+  "objdir": "json-u12",
+  "packet": "RE-011-i3917-bridge2-json-reader",
+  "build": "(cd research/work-items/RE-011-i3917-bridge2-json-reader/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=W RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --profile units12 --offline --locked -p alt_trading_json_decode_bin); mkdir -p OBJDIR/json-u12; cp W/units12/deps/*.rcgu.o.rcgu.o OBJDIR/json-u12/"
+ },
+ {
+  "objdir": "json-second",
+  "packet": "RE-010-i3917-bridge2-json-reader",
+  "build": "sh research/work-items/RE-010-i3917-bridge2-json-reader/build.sh W; mkdir -p OBJDIR/json-second; cp W/units12/*.o OBJDIR/json-second/"
+ },
+ {
+  "objdir": "drain",
+  "packet": "RE-010-i3917-block-event-drain",
+  "build": "sh research/work-items/RE-010-i3917-block-event-drain/build.sh W; mkdir -p OBJDIR/drain; cp W/objects/*.o OBJDIR/drain/"
+ },
+ {
+  "objdir": "writer",
+  "packet": "RE-010-i3917-bridge-event-writer",
+  "build": "sh research/work-items/RE-010-i3917-bridge-event-writer/build.sh W; mkdir -p OBJDIR/writer; cp W/objects/*.o OBJDIR/writer/"
+ },
+ {
+  "objdir": "seq-exchange-3",
+  "packet": "RE-002-node115-state-sequence-writers",
+  "build": "bash research/work-items/RE-002-node115-state-sequence-writers/build.sh W exchange 3; mkdir -p OBJDIR/seq-exchange-3; cp W/objects/*.o OBJDIR/seq-exchange-3/"
+ },
+ {
+  "objdir": "seq-exchange-10",
+  "packet": "RE-002-node115-state-sequence-writers",
+  "build": "bash research/work-items/RE-002-node115-state-sequence-writers/build.sh W exchange 10; mkdir -p OBJDIR/seq-exchange-10; cp W/objects/*.o OBJDIR/seq-exchange-10/"
+ },
+ {
+  "objdir": "seq-state-6",
+  "packet": "RE-002-node115-state-sequence-writers",
+  "build": "bash research/work-items/RE-002-node115-state-sequence-writers/build.sh W state 6; mkdir -p OBJDIR/seq-state-6; cp W/objects/*.o OBJDIR/seq-state-6/"
+ },
+ {
+  "objdir": "cid",
+  "packet": "RE-009-node115-cid-registry-dedup-bulk-push",
+  "build": "d=$(bash research/work-items/RE-009-node115-cid-registry-dedup-bulk-push/build.sh W); mkdir -p OBJDIR/cid; cp $d/*.o OBJDIR/cid/ (ELF objects only)"
+ },
+ {
+  "objdir": "overlay-reader",
+  "packet": "RE-002-node115-contract-address-overlay-reader",
+  "build": "RUNS=first bash research/work-items/RE-002-node115-contract-address-overlay-reader/build.sh W; mkdir -p OBJDIR/overlay-reader; cp W/first/*.o OBJDIR/overlay-reader/"
+ },
+ {
+  "objdir": "overlay-json",
+  "packet": "RE-002-node115-contract-address-overlay-json",
+  "build": "RUNS=first bash research/work-items/RE-002-node115-contract-address-overlay-json/build.sh W; mkdir -p OBJDIR/overlay-json; cp W/first/*.o OBJDIR/overlay-json/"
+ },
+ {
+  "objdir": "json-structs-first",
+  "packet": "RE-002-node115-elf-json-struct-readers",
+  "build": "bash research/work-items/RE-002-node115-elf-json-struct-readers/build.sh W; mkdir -p OBJDIR/json-structs-first; cp W/first/objects/*.o OBJDIR/json-structs-first/"
+ },
+ {
+  "objdir": "json-structs-second",
+  "packet": "RE-002-node115-elf-json-struct-readers",
+  "build": "bash research/work-items/RE-002-node115-elf-json-struct-readers/build.sh W; mkdir -p OBJDIR/json-structs-second; cp W/second/objects/*.o OBJDIR/json-structs-second/"
+ },
+ {
+  "objdir": "RE-001-i3917-bridge-arbitrum-contract-registry",
+  "packet": "RE-001-i3917-bridge-arbitrum-contract-registry",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-001-i3917-bridge-arbitrum-contract-registry research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/verify.py"
+ },
+ {
+  "objdir": "RE-001-i3917-bridge-request-dispatcher",
+  "packet": "RE-001-i3917-bridge-request-dispatcher",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-001-i3917-bridge-request-dispatcher research/work-items/RE-001-i3917-bridge-request-dispatcher/verify.py"
+ },
+ {
+  "objdir": "RE-001-i3917-bridge-tag6-unlock-encoder",
+  "packet": "RE-001-i3917-bridge-tag6-unlock-encoder",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-001-i3917-bridge-tag6-unlock-encoder research/work-items/RE-001-i3917-bridge-tag6-unlock-encoder/verify.py"
+ },
+ {
+  "objdir": "RE-001-i3917-bridge-vote-tracker-serializers",
+  "packet": "RE-001-i3917-bridge-vote-tracker-serializers",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-001-i3917-bridge-vote-tracker-serializers research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/verify.py"
+ },
+ {
+  "objdir": "RE-010-node115-i3917-pair-a",
+  "packet": "RE-010-node115-i3917-pair-a",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-010-node115-i3917-pair-a research/work-items/RE-010-node115-i3917-pair-a/verify.py"
+ },
+ {
+  "objdir": "RE-010-node115-i3917-step2-a",
+  "packet": "RE-010-node115-i3917-step2-a",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-010-node115-i3917-step2-a research/work-items/RE-010-node115-i3917-step2-a/verify.py"
+ },
+ {
+  "objdir": "deposit-decision-unwinding-callee",
+  "packet": "RE-011-i3917-bridge-deposit-decision",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/unwinding_callee.py W OBJDIR/deposit-decision-unwinding-callee"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-deposit-decision",
+  "packet": "RE-011-i3917-bridge-deposit-decision",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-deposit-decision research/work-items/RE-011-i3917-bridge-deposit-decision/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-deposit-records",
+  "packet": "RE-011-i3917-bridge-deposit-records",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-deposit-records research/work-items/RE-011-i3917-bridge-deposit-records/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-deposit-report",
+  "packet": "RE-011-i3917-bridge-deposit-report",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-deposit-report research/work-items/RE-011-i3917-bridge-deposit-report/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-event-id-buffer",
+  "packet": "RE-011-i3917-bridge-event-id-buffer",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-event-id-buffer research/work-items/RE-011-i3917-bridge-event-id-buffer/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-event-json",
+  "packet": "RE-011-i3917-bridge-event-json",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-event-json research/work-items/RE-011-i3917-bridge-event-json/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-fde-wave2",
+  "packet": "RE-011-i3917-bridge-fde-wave2",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-fde-wave2 research/work-items/RE-011-i3917-bridge-fde-wave2/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-fde-wave4",
+  "packet": "RE-011-i3917-bridge-fde-wave4",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-fde-wave4 research/work-items/RE-011-i3917-bridge-fde-wave4/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-fde-wave5",
+  "packet": "RE-011-i3917-bridge-fde-wave5",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-fde-wave5 research/work-items/RE-011-i3917-bridge-fde-wave5/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-fde-wave6",
+  "packet": "RE-011-i3917-bridge-fde-wave6",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-fde-wave6 research/work-items/RE-011-i3917-bridge-fde-wave6/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-fde-wave7",
+  "packet": "RE-011-i3917-bridge-fde-wave7",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-fde-wave7 research/work-items/RE-011-i3917-bridge-fde-wave7/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-fde-wave8",
+  "packet": "RE-011-i3917-bridge-fde-wave8",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-fde-wave8 research/work-items/RE-011-i3917-bridge-fde-wave8/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-member-quorum",
+  "packet": "RE-011-i3917-bridge-member-quorum",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-member-quorum research/work-items/RE-011-i3917-bridge-member-quorum/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-withdrawal-json",
+  "packet": "RE-011-i3917-bridge-withdrawal-json",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-withdrawal-json research/work-items/RE-011-i3917-bridge-withdrawal-json/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-bridge-withdrawal-key",
+  "packet": "RE-011-i3917-bridge-withdrawal-key",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-bridge-withdrawal-key research/work-items/RE-011-i3917-bridge-withdrawal-key/verify.py"
+ },
+ {
+  "objdir": "RE-011-i3917-freeze-height-10e8",
+  "packet": "RE-011-i3917-freeze-height-10e8",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-i3917-freeze-height-10e8 research/work-items/RE-011-i3917-freeze-height-10e8/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-1",
+  "packet": "RE-011-node115-bridge-identity-batch-1",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-1 research/work-items/RE-011-node115-bridge-identity-batch-1/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-13",
+  "packet": "RE-011-node115-bridge-identity-batch-13",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-13 research/work-items/RE-011-node115-bridge-identity-batch-13/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-14",
+  "packet": "RE-011-node115-bridge-identity-batch-14",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-14 research/work-items/RE-011-node115-bridge-identity-batch-14/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-16",
+  "packet": "RE-011-node115-bridge-identity-batch-16",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-16 research/work-items/RE-011-node115-bridge-identity-batch-16/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-17",
+  "packet": "RE-011-node115-bridge-identity-batch-17",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-17 research/work-items/RE-011-node115-bridge-identity-batch-17/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-19",
+  "packet": "RE-011-node115-bridge-identity-batch-19",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-19 research/work-items/RE-011-node115-bridge-identity-batch-19/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-20",
+  "packet": "RE-011-node115-bridge-identity-batch-20",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-20 research/work-items/RE-011-node115-bridge-identity-batch-20/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-22",
+  "packet": "RE-011-node115-bridge-identity-batch-22",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-22 research/work-items/RE-011-node115-bridge-identity-batch-22/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-23",
+  "packet": "RE-011-node115-bridge-identity-batch-23",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-23 research/work-items/RE-011-node115-bridge-identity-batch-23/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-24",
+  "packet": "RE-011-node115-bridge-identity-batch-24",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-24 research/work-items/RE-011-node115-bridge-identity-batch-24/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-25",
+  "packet": "RE-011-node115-bridge-identity-batch-25",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-25 research/work-items/RE-011-node115-bridge-identity-batch-25/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-3",
+  "packet": "RE-011-node115-bridge-identity-batch-3",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-3 research/work-items/RE-011-node115-bridge-identity-batch-3/verify.py"
+ },
+ {
+  "objdir": "RE-011-node115-bridge-identity-batch-7",
+  "packet": "RE-011-node115-bridge-identity-batch-7",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-bridge-identity-batch-7 research/work-items/RE-011-node115-bridge-identity-batch-7/verify.py"
+ },
+ {
+  "objdir": "RE-001-i3917-bridge-eth-event-id-visitor",
+  "packet": "RE-001-i3917-bridge-eth-event-id-visitor",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-001-i3917-bridge-eth-event-id-visitor research/work-items/RE-001-i3917-bridge-eth-event-id-visitor/verify.py --build"
+ },
+ {
+  "objdir": "RE-011-node115-agy-bridge-batch1",
+  "packet": "RE-011-node115-agy-bridge-batch1",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/keep.py W OBJDIR/RE-011-node115-agy-bridge-batch1 research/work-items/RE-011-node115-agy-bridge-batch1/verify.py --rebuild"
+ },
+ {
+  "objdir": "unit-sweep-p02g-6",
+  "packet": "RE-001-node115-unit-sweep",
+  "build": "python3 research/work-items/RE-011-i3917-bridge-unwind-objects/sweep_objects.py W OBJDIR/unit-sweep-p02g-6 research/work-items/RE-004-i3908-p02g-order-core-pretty/harness 6"
+ }
+]

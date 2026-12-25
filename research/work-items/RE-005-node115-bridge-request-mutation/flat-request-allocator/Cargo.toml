@@ -1,0 +1,20 @@
+[package]
+name = "request-allocation"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "growth"
+path = "lib.rs"
+
+[[bin]]
+name = "request"
+path = "main.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 16

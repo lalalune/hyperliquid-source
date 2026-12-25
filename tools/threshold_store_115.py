@@ -51,10 +51,11 @@ Recompute rule, stated literally:
      otherwise set the minimum to the unsigned minimum of the
      current minimum and the value.
   5. Collection append: while the collection size is <= 7, store at
-     the inline base + size * 16 -- the inline arm zeroes the record
-     and copies only the first dword (``movl $0,(%rax)`` at
-     0x5f6c0ef, ``mov (%r12),%edx`` / ``mov %edx,(%rax)`` at
-     0x5f6c104/0x5f6c108) plus the element qword, while the heap arm
+     the inline base + size * 16 -- the inline arm writes only the
+     first dword (``movl $0,(%rax)`` at 0x5f6c0ef,
+     ``mov (%r12),%edx`` / ``mov %edx,(%rax)`` at
+     0x5f6c104/0x5f6c108) plus the element qword, so a reused slot
+     keeps its stale bytes at +0x4..+0x7, while the heap arm
      copies the full 16-byte record (``movdqu`` at 0x5f6c12b); past
      that, store at the heap end
      when it is below the heap cap end, otherwise grow the heap (new
@@ -99,11 +100,16 @@ def _exact_obj(obj):
     # __getitem__/__setitem__, and a non-dict crashes raw.
     if type(obj) is not dict:
         raise ThresholdStoreError("obj must be an exact dict")
-    if any(type(key) is not str for key in obj) or not (
-            set(obj) <= {"f28", "f30", "coll_size", "coll_inline",
-                         "coll_heap", "coll_heap_capacity",
-                         "scan_inline", "scan_heap", "scan_extra"}):
-        raise ThresholdStoreError("obj carries undocumented keys")
+    if any(type(key) is not str for key in obj) or set(obj) != {
+            "f28", "f30", "coll_size", "coll_inline",
+            "coll_heap", "coll_heap_capacity",
+            "scan_inline", "scan_heap", "scan_extra"}:
+        # The documented layout carries every field: a dropped
+        # field crashed collection/set_threshold/recompute with
+        # a raw KeyError (sometimes after the threshold store),
+        # and an extra field is a slot nobody reads.
+        raise ThresholdStoreError(
+            "obj must carry exactly the documented fields")
     return obj
 
 
@@ -142,27 +148,47 @@ def make_element(flag, value):
 
 
 def collection(obj):
-    """The rebuilt collection in scan order."""
+    """The rebuilt collection in scan order.
+
+    +0xdd8 (`coll_size`) is the inline stack count (0..8, incremented
+    only on the inline arm 0x5f6c0dd..0x5f6c0fd); records past the 8
+    inline slots live in the heap vector (`coll_heap`, +0xe68/+0xe70),
+    matching rocksdb::autovector<T, 8>.
+    """
     _exact_obj(obj)
     size = _u64(obj["coll_size"])
     head = _exact_array(obj["coll_inline"], "coll_inline")[:min(size, 8)]
-    tail = (_exact_array(obj["coll_heap"], "coll_heap")[:max(size - 8, 0)]
-            if size > 8 else [])
-    return head + tail
+    tail = (_exact_array(obj["coll_heap"], "coll_heap")
+            if size >= 8 else [])
+    return head + list(tail)
+
+
+def _stale_high_dword(slot):
+    """The bytes at +0x4..+0x7 of a reused inline slot, in place."""
+    if type(slot) not in (tuple, list) or len(slot) != 2:
+        raise ThresholdStoreError("inline slot record is not a pair")
+    return _exact(slot[0], 64, "inline slot first qword") & ~0xFFFFFFFF
 
 
 def _append_record(obj, record):
-    size = obj["coll_size"]
+    size = _u64(obj["coll_size"])
     if size <= 7:
-        # Inline arm: first qword is zeroed, then only its low dword
-        # is copied from the scan record.
-        record = (_exact(record[0], 32, "record first dword"), record[1])
+        # Inline arm (0x5f6c0dd..0x5f6c113): zero low dword + element,
+        # increment +0xdd8 inline count (up to 8), then copy low
+        # dword + element. Both first-field stores (0x5f6c0ef,
+        # 0x5f6c108) are dwords: a reused slot keeps its high dword.
+        # An unsupplied slot has no known stale bytes and reads zero.
+        first = _exact(record[0], 32, "record first dword")
         inline = obj["coll_inline"]
         if len(inline) <= size:
-            inline.append(record)
+            inline.append((first, record[1]))
         else:
-            inline[size] = record
+            inline[size] = (_stale_high_dword(inline[size]) | first,
+                            record[1])
+        obj["coll_size"] = (size + 1) & MASK64
     else:
+        # Heap arm (0x5f6c118..0x5f6c258): pushes onto +0xe68/+0xe70
+        # vector without modifying +0xdd8 (`coll_size` stays at 8).
         heap = obj["coll_heap"]
         if len(heap) >= obj["coll_heap_capacity"]:
             if len(heap) == MAX_ELEMENTS:
@@ -174,7 +200,6 @@ def _append_record(obj, record):
         # Heap arm copies the full 16-byte record (movdqu): the first
         # qword is preserved whole, at qword width.
         heap.append((_exact(record[0], 64, 'record first qword'), record[1]))
-    obj["coll_size"] = size + 1
 
 
 def recompute(obj):
@@ -189,6 +214,7 @@ def recompute(obj):
     coll_heap_capacity = _u64(obj["coll_heap_capacity"])
     # +0xd30 is a qword count: the total wraps at 64 bits.
     total = _u64(len(obj["scan_heap"]) + _u64(obj["scan_extra"]))
+    appended = 0
     for i in range(total):
         if i <= 7:
             if i >= len(obj["scan_inline"]):
@@ -204,25 +230,29 @@ def recompute(obj):
         try:
             element = record[1]
         except (TypeError, IndexError):
-            raise ThresholdStoreError("scan record is not a pair: %r" % (record,))
+            raise ThresholdStoreError("scan record is not a pair")
         if element is None:
             raise ThresholdStoreError("scan record element is null")
         if type(element) is not dict:
             # A dict subclass spells flag/value through __getitem__.
             raise ThresholdStoreError(
-                "element must be an exact dict: %r" % (element,))
+                "element must be an exact dict")
         if any(type(key) is not str for key in element) or not (
                 set(element) <= {"flag", "value"}):
             raise ThresholdStoreError(
-                "element carries undocumented keys: %r" % (element,))
+                "element carries undocumented keys")
         try:
             flag = _exact(element["flag"], 8, "flag")
             value = _u64(element["value"])
         except (TypeError, KeyError):
-            raise ThresholdStoreError("element missing flag/value: %r" % (element,))
+            raise ThresholdStoreError("element missing flag/value")
         # The record's first qword is read only on the append arm.
         if flag == 0 and 0 < value < threshold:
             _exact(record[0], 64, "record first qword")
+            # An inline append reuses the slot's stale high dword.
+            if appended < min(8, len(obj["coll_inline"])):
+                _stale_high_dword(obj["coll_inline"][appended])
+            appended += 1
     # Store the wrapped size/capacity back (after pre-validation,
     # so a refused scan changes nothing): a mutated wide capacity
     # reads at qword width in the append growth check, and the
@@ -250,18 +280,18 @@ def recompute(obj):
         try:
             element = record[1]
         except (TypeError, IndexError):
-            raise ThresholdStoreError("scan record is not a pair: %r" % (record,))
+            raise ThresholdStoreError("scan record is not a pair")
         if element is None:
             raise ThresholdStoreError("scan record element is null")
         if type(element) is not dict:
             # A dict subclass spells flag/value through __getitem__.
             raise ThresholdStoreError(
-                "element must be an exact dict: %r" % (element,))
+                "element must be an exact dict")
         try:
             flag = _exact(element["flag"], 8, "flag")
             value = _u64(element["value"])
         except (TypeError, KeyError):
-            raise ThresholdStoreError("element missing flag/value: %r" % (element,))
+            raise ThresholdStoreError("element missing flag/value")
         if flag != 0:
             continue
         if value == 0:

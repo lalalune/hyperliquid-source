@@ -185,6 +185,28 @@ def main():
                               TempString("t", 0, True)),
                   "null record raises")
 
+    # The object is first read at 0x5d51da1, after the record gate
+    # at 0x5d51d9c/0x5d51d9f: a zero gate byte returns with a null
+    # object, and a non-zero one faults on the flag read.
+    for null_obj in (None, 0, 1 << 64):
+        record = make_record(0, "old")
+        result, calls, events = run(null_obj, record,
+                                    TempString("t", 0, True))
+        check(result == "returned" and calls == [] and
+              events == ["early-return: record gate byte zero"],
+              "zero gate never reads a null object")
+        check(record == make_record(0, "old"),
+              "zero gate with null object leaves the record untouched")
+        events = []
+        expect_raises(lambda: record_reset(
+            null_obj, make_record(1, "old"), None, None, events),
+            "null object behind a non-zero gate raises")
+        check(events == [], "null object raises before the flag read")
+    for null_record in (None, 0, 1 << 64):
+        expect_raises(lambda: run(None, null_record,
+                                  TempString("t", 0, True)),
+                      "null record raises even with a null object")
+
     # Throwing emit: the landing pad disposes the temp and
     # unwinding resumes; the record reset does not run.
     for temp, disposal in (
@@ -334,6 +356,31 @@ def main():
         check(calls == [] and events in (
             [], ["read object flag 0x333"]),
             label + " refuses before build/emit")
+    # BaseException emit unwinds take the same landing pad:
+    # the temp is disposed, the record stays untouched, and
+    # the identical exception propagates.
+    for failure in (KeyboardInterrupt(), SystemExit(3)):
+        record = make_record(1, "old-ptr")
+        events = []
+
+        def build_base(slot, rec):
+            return TempString("heap-ptr", 41, False)
+
+        def emit_base(level, field, fmt, file, ptr, failure=failure):
+            raise failure
+
+        try:
+            record_reset(make_obj(0), record, build_base,
+                         emit_base, events)
+            check("base-exception emit propagates", False)
+        except BaseException as caught:
+            check("base-exception emit propagates",
+                  caught is failure)
+        check(events == ["read object flag 0x333", "build called",
+                         "delete temp pointer size 42"],
+              "base-exception emit disposes the temp")
+        check(record == {"byte_0x00": 1, "ptr_0x08": "old-ptr"},
+              "base-exception emit leaves the record untouched")
     print("%d checks pass" % CHECKS[0])
 
 

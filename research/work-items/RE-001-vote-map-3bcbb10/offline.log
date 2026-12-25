@@ -1,0 +1,36 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+8d76f45b3754a3bb301864ac484769511533eb593c813032988796ea2dc0a5ea  research/work-items/RE-001-vote-map-3bcbb10/lib.rs
+6e80a131e0d78a57e190786ee8d5919613674bcb87f896d2d0c2796d55f6a83b  research/work-items/RE-001-vote-map-3bcbb10/driver.rs
+8799a920e76764336f34c961eb887223fad0247a8217db869e44817ca82c2959  research/work-items/RE-001-vote-map-3bcbb10/build.sh
+9302edde2c84a820f91ad41c342272b49c382ea0bd14916dfcf35812383e82ee  research/work-items/RE-001-vote-map-3bcbb10/census.py
+b37a77f0b9a584b846d1c46aa9145b8e531bd1419fb0b0f009ae0a5259661e6e  research/work-items/RE-001-parallel-map-3c6d480/census.py
+6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b  research/work-items/RE-001-node115-l1map-sampler/jem.rs
+RELATIVE 0x64e9258 0x36f1bd0
+RELATIVE 0x64e92d0 0x36f5040
+RELATIVE 0x64df4c0 0x1680cab
+RELATIVE 0x64efa28 0x5cad7b0
+Python 3.12.3 capstone 5.0.7 pyelftools 0.33
+empty 0x3bcbb10 325 / 360 outside 320 control 1152 91773a7b2c6f1a77a9fc40d8d9fd7de74cfccee0c0f0dc45bd2ccbd0717973a0
+helpers [('0x3dd56c0', [702, 613], None), ('0x3d9af80', [314, 314], []), ('0x387eff0', [386, 386], []), ('0x4567f60', [357, 334], None), ('0x36f1bd0', [289, 289], []), ('0x3d02c30', [86, 86], []), ('0x3d006a0', [172, 172], [])]
+CFI equal, FDE lengths 56 52 LSDA ff9b31012d008201000082010acd02008c016c0000f8010cb80200a8020bcd0200bb020ac70201d0020ae20201da020e00007f0000000000
+empty 0x3bcbb10 325 / 360 outside 320 control 1152 91773a7b2c6f1a77a9fc40d8d9fd7de74cfccee0c0f0dc45bd2ccbd0717973a0
+helpers [('0x3dd56c0', [702, 613], None), ('0x3d9af80', [314, 314], []), ('0x387eff0', [386, 386], []), ('0x4567f60', [357, 334], None), ('0x36f1bd0', [289, 289], []), ('0x3d02c30', [86, 86], []), ('0x3d006a0', [172, 172], [])]
+CFI equal, FDE lengths 56 52 LSDA ff9b31012d008201000082010acd02008c016c0000f8010cb80200a8020bcd0200bb020ac70201d0020ae20201da020e00007f0000000000
+tuple collector equal, insertion lengths [432, 466]
+payload 0x3bcc840 342 / 380 outside 336 control 1744 5b60ebf2f8aa72263c22b58f2e1e8da48f623ce84be6b8aaa69e87c064b042c1
+helpers [('0x3dd7580', [750, 656], None), ('0x3d98b40', [702, 748], None), ('0x3884e60', [413, 413], []), ('0x4562690', [382, 376], None), ('0x436da00', [466, 466], []), ('0x36f5040', [242, 263], None), ('0x3d048f0', [94, 94], []), ('0x3d028f0', [192, 192], [22, 23, 24, 25, 26, 27, 28, 29, 30])]
+CFI equal, FDE lengths 52 52 LSDA ff9b31012d008201000082010ae102008c01700000fc010ccc0200bc020be10200cf020adb0201e4020af60201ee020e00007f0000000000
+tuple collector equal, insertion lengths [432, 466]
+payload 0x3bcc840 342 / 380 outside 336 control 1744 5b60ebf2f8aa72263c22b58f2e1e8da48f623ce84be6b8aaa69e87c064b042c1
+helpers [('0x3dd7580', [750, 656], None), ('0x3d98b40', [702, 748], None), ('0x3884e60', [413, 413], []), ('0x4562690', [382, 376], None), ('0x436da00', [466, 466], []), ('0x36f5040', [242, 263], None), ('0x3d048f0', [94, 94], []), ('0x3d028f0', [192, 192], [22, 23, 24, 25, 26, 27, 28, 29, 30])]
+CFI equal, FDE lengths 52 52 LSDA ff9b31012d008201000082010ae102008c01700000fc010ccc0200bc020be10200cf020adb0201e4020af60201ee020e00007f0000000000
+bodies.bin 62a1527f771cdaa4c478f85901fe435d28db11422f0f8df92f2372b62ebd92f0
+census.json 69036ff18ec71e1af4e14162204e37469e784df7d737578db514ffa531467cd1
+740 bytes, raw 667 outside 656
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds, lengths, flips, shifts and sort slot redirects passed

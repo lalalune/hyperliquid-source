@@ -1,0 +1,4 @@
+$ cd crate && CARGO_TARGET_DIR=$TMPDIR/vt1 cargo +1.95.0 build --release --offline --locked && cp $TMPDIR/vt1/release/l1_shared_expected_vtables ../ours.elf
+$ CARGO_TARGET_DIR=$TMPDIR/vt2 cargo +1.95.0 build --release --offline --locked && sha256sum $TMPDIR/vt2/release/l1_shared_expected_vtables ../ours.elf   (fresh target dir)
+bded7d95e199cb0e719a215b922dfa7a45057aa5f0ebbf317c0b969ca0958161  vt2/release/l1_shared_expected_vtables
+bded7d95e199cb0e719a215b922dfa7a45057aa5f0ebbf317c0b969ca0958161  ../ours.elf

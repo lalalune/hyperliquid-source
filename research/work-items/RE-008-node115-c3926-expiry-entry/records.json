@@ -1,0 +1,257 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "build",
+  "--release",
+  "--offline",
+  "--locked",
+  "--target",
+  "x86_64-unknown-linux-gnu"
+ ],
+ "rustflags": "-Csave-temps -Clinker=true -Awarnings",
+ "source_control_sizes": {
+  "the later time returned directly": 671,
+  "the duration bound to a name": 694,
+  "the clock passed by reference": 660,
+  "another interval": 671
+ },
+ "records": [
+  {
+   "role": "expiry entry",
+   "start": 81425584,
+   "end": 81426255,
+   "source_offset": 0,
+   "source_size": 671,
+   "source_body_sha256": "db652a0932a217e32c0a9a09ba45c39a9b4be6aae0eb88c7a3f1106961a542e8",
+   "target_body_sha256": "3a4246937860b75e0fbda90a614709d0973d38f3c09d877df46f04e190ebe9db",
+   "relocations": [
+    {
+     "offset": 71,
+     "kind": 2,
+     "addend": 20,
+     "symbol": "_ZN12node115_base10build_mode9ARGUMENTS #1",
+     "width": 4,
+     "destination": 105841088
+    },
+    {
+     "offset": 104,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "constant 0000000000003e40",
+     "width": 4,
+     "destination": 4558040
+    },
+    {
+     "offset": 110,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN12node115_base7cadence21duration_from_seconds #1",
+     "width": 4,
+     "destination": 105779056
+    },
+    {
+     "offset": 203,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed #1",
+     "width": 4,
+     "destination": 105779064
+    },
+    {
+     "offset": 310,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono5naive4date9NaiveDate8add_days #1",
+     "width": 4,
+     "destination": 105777824
+    },
+    {
+     "offset": 345,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "external constant #1",
+     "width": 4,
+     "destination": 4618704
+    },
+    {
+     "offset": 437,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry #1",
+     "width": 4,
+     "destination": 85903728
+    },
+    {
+     "offset": 513,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut #1",
+     "width": 4,
+     "destination": 92184656
+    },
+    {
+     "offset": 588,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "constant 4f7574206f6620626f756e647320616363657373",
+     "width": 4,
+     "destination": 9531810
+    },
+    {
+     "offset": 595,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "source location #1",
+     "width": 4,
+     "destination": 105499656
+    },
+    {
+     "offset": 606,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core6option13expect_failed #1",
+     "width": 4,
+     "destination": 105772912
+    },
+    {
+     "offset": 613,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN12node115_base10build_mode9ARGUMENTS #1",
+     "width": 4,
+     "destination": 105841088
+    },
+    {
+     "offset": 632,
+     "kind": 2,
+     "addend": 20,
+     "symbol": "_ZN12node115_base10build_mode9ARGUMENTS #1",
+     "width": 4,
+     "destination": 105841088
+    },
+    {
+     "offset": 639,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "external constant #2",
+     "width": 4,
+     "destination": 104850000
+    },
+    {
+     "offset": 646,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "external constant #3",
+     "width": 4,
+     "destination": 104850040
+    },
+    {
+     "offset": 662,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCs_3std3sys4sync4once5futexNtB5_4Once4call #1",
+     "width": 4,
+     "destination": 105773552
+    }
+   ],
+   "constants": {
+    "constant 0000000000003e40": "0000000000003e40",
+    "constant 4f7574206f6620626f756e647320616363657373": "4f7574206f6620626f756e647320616363657373"
+   },
+   "comparison": {
+    "bytes": 671,
+    "raw_equal_bytes": 609,
+    "relocation_bytes": 64,
+    "non_relocation_bytes": 607,
+    "equal_non_relocation_bytes": 607,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     71,
+     72,
+     73,
+     74,
+     104,
+     105,
+     106,
+     107,
+     110,
+     111,
+     112,
+     113,
+     203,
+     204,
+     205,
+     206,
+     310,
+     311,
+     312,
+     313,
+     345,
+     346,
+     347,
+     348,
+     437,
+     438,
+     439,
+     513,
+     514,
+     515,
+     588,
+     589,
+     590,
+     591,
+     595,
+     596,
+     597,
+     598,
+     606,
+     607,
+     608,
+     609,
+     613,
+     614,
+     615,
+     616,
+     632,
+     633,
+     634,
+     635,
+     639,
+     640,
+     641,
+     642,
+     646,
+     647,
+     648,
+     649,
+     662,
+     663,
+     664,
+     665
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "unwind": {
+    "fde_hex": "4400000000000000000000009f02000000420e10420e18420e20420e28410e30470eb00183068c058d048e038f020324020e30410e28420e20420e18420e10420e08410eb0010000",
+    "cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+    "lsda_hex": "",
+    "target_fde_hex": "4400000054ae27008057e8039f02000000420e10420e18420e20420e28410e30470eb00183068c058d048e038f020324020e30410e28420e20420e18420e10420e08410eb0010000"
+   }
+  }
+ ],
+ "source_sha256": {
+  "Cargo.lock": "e17bdfd4e72a3aae5fef49f4418634896ec116adeaa0122b8310aa38b9aa5eeb",
+  "Cargo.toml": "409548ce41a02009a2bce4aa2b48ee35a7199cf37c71f4ca3e3e62afa673bacd",
+  "bl/Cargo.toml": "17cc3ad321cc5fa3577630733efbc5636dc7f444f736c80358f84f1e6dc8ff7f",
+  "bl/l1_map.rs": "27274cca661bf2951e8b7ecfef12ad3325c0192f8a540633a585bc8786726d94",
+  "bl/lib.rs": "413b9a1735cfe77edc9c3550331ec73af19b491d20d80aca70d4a8a18d58879c",
+  "lu/Cargo.toml": "680d5228de91473a7d4a15a9a81f227edc35d2c3f82789f29cf3d28ebbf34a00",
+  "lu/lib.rs": "bc2ca6ac8d85c5ddba1df5ca327e300649e56941d4d9bb124936309cf1e1c889",
+  "main.rs": "121078c6118b9b98242394004a6daf2ea646dba52837df691fbffff363057676",
+  "node/Cargo.toml": "990aa8929329c1887c797e81fe825453500da5012311a766536837ba68191470",
+  "node/lib.rs": "d2f8b5ddd1b2a07204d5d43f87217f90a71a53a6be2cf4c931164cb78f0e5773"
+ }
+}

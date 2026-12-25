@@ -1,0 +1,81 @@
+3.12.3 5.0.7 0.32
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 13770a8 [57d2f80,57d329b) LSDA 3ce244 ff9b3d013900bc010000bc0116f90500d7021aea0500820302980500bb0305a40500a40402880500e10425f9050086056f0000f505189506018d060e0000
+mutated payload landing pad +1 rejected cleanup mismatch at 57d313b
+0x5a62925 e85606d7ff call 0x57d2f80
+57d304d e85e8c90ff call 0x50dbcb0
+57d3052 83bc248000000002 cmp dword ptr [rsp + 0x80], 2
+57d305a 0f85be000000 jne 0x57d311e
+57d3060 488d4348 lea rax, [rbx + 0x48]
+57d3064 488b8c2488000000 mov rcx, qword ptr [rsp + 0x88]
+57d306c 48894c2418 mov qword ptr [rsp + 0x18], rcx
+57d30f1 4c8b7c2418 mov r15, qword ptr [rsp + 0x18]
+57d30f6 488b7b78 mov rdi, qword ptr [rbx + 0x78]
+57d30fa 4885ff test rdi, rdi
+57d30fd 7405 je 0x57d3104
+57d30ff 488b07 mov rax, qword ptr [rdi]
+57d3102 ff10 call qword ptr [rax]
+57d3104 4c897b78 mov qword ptr [rbx + 0x78], r15
+57d3108 31ed xor ebp, ebp
+57d3137 488d7b28 lea rdi, [rbx + 0x28]
+57d313b e8406da7ff call 0x5249e80
+57d3140 488b8424c0000000 mov rax, qword ptr [rsp + 0xc0]
+57d3148 48894340 mov qword ptr [rbx + 0x40], rax
+57d314c 0f10842480000000 movups xmm0, xmmword ptr [rsp + 0x80]
+57d3154 0f108c2490000000 movups xmm1, xmmword ptr [rsp + 0x90]
+57d315c 0f109424a0000000 movups xmm2, xmmword ptr [rsp + 0xa0]
+57d3164 0f109c24b0000000 movups xmm3, xmmword ptr [rsp + 0xb0]
+57d316c 0f115b30 movups xmmword ptr [rbx + 0x30], xmm3
+57d3170 0f115320 movups xmmword ptr [rbx + 0x20], xmm2
+57d3174 0f114b10 movups xmmword ptr [rbx + 0x10], xmm1
+57d3178 0f1103 movups xmmword ptr [rbx], xmm0
+57d317b 8b442424 mov eax, dword ptr [rsp + 0x24]
+57d317f 898380000000 mov dword ptr [rbx + 0x80], eax
+57d3185 8b442404 mov eax, dword ptr [rsp + 4]
+57d3189 898384000000 mov dword ptr [rbx + 0x84], eax
+57d318f 8b0424 mov eax, dword ptr [rsp]
+57d3192 898388000000 mov dword ptr [rbx + 0x88], eax
+57d3198 488b7b78 mov rdi, qword ptr [rbx + 0x78]
+57d319c 4885ff test rdi, rdi
+57d319f 7405 je 0x57d31a6
+57d31a1 488b07 mov rax, qword ptr [rdi]
+57d31a4 ff10 call qword ptr [rax]
+57d31a6 48c7437800000000 mov qword ptr [rbx + 0x78], 0
+57d3208 48c7437800000000 mov qword ptr [rbx + 0x78], 0
+57d3210 4889c7 mov rdi, rax
+57d3213 e838d8c100 call 0x63f0a50
+57d3218 4c897b78 mov qword ptr [rbx + 0x78], r15
+57d321c 4889c7 mov rdi, rax
+57d321f e82cd8c100 call 0x63f0a50
+57d3224 4989c6 mov r14, rax
+57d3227 488b8424c0000000 mov rax, qword ptr [rsp + 0xc0]
+57d322f 48894340 mov qword ptr [rbx + 0x40], rax
+57d3233 0f10842480000000 movups xmm0, xmmword ptr [rsp + 0x80]
+57d323b 0f108c2490000000 movups xmm1, xmmword ptr [rsp + 0x90]
+57d3243 0f109424a0000000 movups xmm2, xmmword ptr [rsp + 0xa0]
+57d324b 0f109c24b0000000 movups xmm3, xmmword ptr [rsp + 0xb0]
+57d3253 0f115b30 movups xmmword ptr [rbx + 0x30], xmm3
+57d3257 0f115320 movups xmmword ptr [rbx + 0x20], xmm2
+57d325b 0f114b10 movups xmmword ptr [rbx + 0x10], xmm1
+57d325f 0f1103 movups xmmword ptr [rbx], xmm0
+57d3262 4c89f7 mov rdi, r14
+57d3265 e8e6d7c100 call 0x63f0a50
+63f0a50 -> 64ee178 -> _Unwind_Resume
+lib.rs 5f93924d30b3032e34fa4642cf719b8a57244356fe6024e60881dcfb260e8793
+reload_cache.rs db5872859be90d42d575288581c1c1ea0c0799eb9ead97c84a7f50e9cc8dd494
+rustc 1.95.0 (59807616e 2026-04-14)
+-Copt-level=0
+tag fault unwound payload metadata carrier
+0 none false 3 [1, 3, 4] 0
+0 payload true 3 [0, 1, 2] 2
+0 carrier true 3 [1, 3, 4] 0
+2 none false 1 [0, 1, 2] 4
+2 carrier true 1 [0, 1, 2] 4
+-Copt-level=3
+tag fault unwound payload metadata carrier
+0 none false 3 [1, 3, 4] 0
+0 payload true 3 [0, 1, 2] 2
+0 carrier true 3 [1, 3, 4] 0
+2 none false 1 [0, 1, 2] 4
+2 carrier true 1 [0, 1, 2] 4
+PASS 5 paths x 2 builds

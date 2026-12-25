@@ -401,5 +401,75 @@ class ModelStateDomainControls(unittest.TestCase):
                 fn(*args, **kw)
 
 
+
+class DeletedImageFieldTests(unittest.TestCase):
+    def make_image(self):
+        img = object.__new__(codec.Image)
+        img.data = bytes(64)
+        img.secs = [dict(name='.text', type=1, address=0x1000, size=64, offset=0)]
+        img.rela = dict(name='.rela.dyn', type=4, address=0x2000, size=24, offset=0)
+        img.cache = {}
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.section_of(0x1000)['name'], '.text')
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        self.assertEqual(img.relative_addends(set()), {})
+        for field, call in (('secs', lambda i: i.section_of(0x1000)),
+                            ('data', lambda i: i.read(0x1000, 4)),
+                            ('rela', lambda i: i.relative_addends(set())),
+                            ('data', lambda i: i.relative_addends(set()))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
+
+class EvmCallOutcomeSurrogateRender1545Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1545(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 (or an unencodable TSV cell)
+        # instead of refusing.
+        exact = {'functions': [{'a': 'x'}], 'instructions': [], 'callees': [], 'jump_tables': [], 'summary_heads': [], 'arms': [], 'payload_calls': [], 'enum_access': [], 'length_tables': [], 'literals': [], 'variant_refs': [], 'variant_tables': [], 'serializer': [], 'visitor': [], 'paths': [], 'negatives': [], 'summary': {'a': 'x'}}
+        self.assertEqual(codec.render(exact)['summary.json'],
+                         '{\n  "a": "x"\n}\n')
+        for bad in (dict(exact, summary={'a': '\ud800'}),
+                    dict(exact, summary={'\ud800': 1}),
+                    dict(exact, summary={'a': ['\udfff']}),
+                    dict(exact, paths=[('\ud800',)])):
+            with self.assertRaises(ValueError):
+                codec.render(bad)
+
+
+class MachineLoadStoreWidthTests(unittest.TestCase):
+    def test_load_store_native_width_gates(self):
+        class Va(int):
+            pass
+        machine = object.__new__(codec.Machine)
+        machine.mem = {}
+        machine.image = None
+        machine.store(0x1000_0000, 0x1122334455667788, 8)
+        self.assertEqual(machine.load(0x1000_0000, 8), 0x1122334455667788)
+        machine.store(0x1000_0000, 0xff, 1)
+        self.assertEqual(machine.load(0x1000_0000, 1), 0xff)
+        for call in (lambda: machine.store(0x1000_0000, True, 8),
+                     lambda: machine.store(0x1000_0000, Va(5), 8),
+                     lambda: machine.store(0x1000_0000, 5, True),
+                     lambda: machine.store(0x1000_0000, 5, 3),
+                     lambda: machine.store(0x1000_0000, 5, 0),
+                     lambda: machine.store(0x1000_0000, -1, 8),
+                     lambda: machine.store(0x1000_0000, 1 << 64, 8),
+                     lambda: machine.store(Va(0x1000_0000), 5, 8),
+                     lambda: machine.load(0x1000_0000, 0),
+                     lambda: machine.load(0x1000_0000, -1),
+                     lambda: machine.load(0x1000_0000, True),
+                     lambda: machine.load(0x1000_0000, 3)):
+            with self.assertRaises(ValueError):
+                call()
+
+
 if __name__ == '__main__':
     unittest.main()

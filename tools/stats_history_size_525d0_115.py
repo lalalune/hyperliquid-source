@@ -153,7 +153,22 @@ def _check_history(history, all_entries=False):
     slices = _exact_items(history.slices, Slice, "slices")
     walked = slices if all_entries else slices[:1]
     for slice_ in walked:
-        _exact_items(slice_.entries, Entry, "entries")
+        for entry in _exact_items(slice_.entries, Entry, "entries"):
+            # The entry fields are re-read exactly at contribution
+            # time, so a malformed field in a later slice (an sso
+            # replaced by "false", a bool/deleted capacity) must
+            # refuse here too: checking only the container let the
+            # trim loop erase earlier slices and only then raise
+            # on the slice that became oldest. An SSO entry's
+            # capacity stays unread, as in contribution().
+            if "sso" not in entry.__dict__ \
+                    or type(entry.__dict__["sso"]) is not bool:
+                raise ValueError("sso must be an exact bool")
+            if not entry.__dict__["sso"]:
+                if "capacity" not in entry.__dict__:
+                    raise ValueError(
+                        "capacity must be an exact integer")
+                _exact(entry.__dict__["capacity"], "capacity")
     return slices
 
 

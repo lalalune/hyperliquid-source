@@ -1,22 +1,93 @@
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
 $ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-spot-quote-lookup/harness/Cargo.toml 2>&1 | tail -1
-    Finished `release` profile [optimized] target(s) in 40.96s
+    Finished `release` profile [optimized] target(s) in 33.82s
 $ python3 research/work-items/RE-004-node115-spot-quote-lookup/compare.py <tmp>/x86_64-unknown-linux-gnu/release/deps
 symbol _ZN8hl_sl_l12sl6lookup17h591306600f41babcE
 == target 0x420e860 compiled size 561 target size 561
 relocation_qualified True raw_equal_bytes 534 non_relocation_difference_bytes 0
 instructions target 140 compiled 140
 $ python3 research/work-items/RE-004-node115-spot-quote-lookup/census.py --generate <tmp>/x86_64-unknown-linux-gnu/release/deps
-Generated 1 windows (561 B, raw_equal=534 B, unique_bodies=1, bodies.bin=561 B)
-$ TWIN SCAN: committed bodies.bin vs every 561-byte .text FDE (relocation-masked, tools/byte_progress.compare)
+Generated 2 windows (786 B, raw_equal=747 B, unique_bodies=2, bodies.bin=786 B)
+$ TWIN SCAN: each committed body vs every same-size .text FDE (relocation-masked, tools/byte_progress.compare)
 $ python3 research/work-items/RE-004-node115-spot-quote-lookup/checks.py twins
-561-byte FDEs scanned 42 relocation-qualified ['0x420e860']
-$ NEGATIVE CONTROL: harness copy with the literal Out { spot: b, x: v.x / 100, f1: v.f1, f2: v.f2 } (no early x read, source field order)
+0x420e860: 561-byte FDEs scanned 42 relocation-qualified ['0x420e860']
+0x420eaa0: 225-byte FDEs scanned 112 relocation-qualified ['0x420eaa0']
+$ NEGATIVE CONTROL 1: harness copy with the literal Out { spot: b, x: v.x / 100, f1: v.f1, f2: v.f2 } (no early x read, source field order)
 $ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path <copy>/Cargo.toml 2>&1 | tail -1
-    Finished `release` profile [optimized] target(s) in 31.54s
+    Finished `release` profile [optimized] target(s) in 30.32s
 $ python3 research/work-items/RE-004-node115-spot-quote-lookup/checks.py neg <tmp>/x86_64-unknown-linux-gnu/release/deps
 lookup body 561 B (target 561 B) relocation_qualified False raw_equal_bytes 507 non_relocation_difference_bytes 27
+reset body 225 B (target 225 B) relocation_qualified True raw_equal_bytes 213 non_relocation_difference_bytes 0
+$ NEGATIVE CONTROL 2: harness copy without drain_large (no second never-inlined consumer of BTreeMap<u64, Val>)
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path <copy>/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 30.03s
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/checks.py neg <tmp>/x86_64-unknown-linux-gnu/release/deps
+lookup body 561 B (target 561 B) relocation_qualified True raw_equal_bytes 534 non_relocation_difference_bytes 0
+reset body 102 B (target 225 B)
 $ python3 research/work-items/RE-004-node115-spot-quote-lookup/census.py --verify --rebuild 2>&1 | tail -2
     Finished `release` profile [optimized] target(s) in 39.51s
 Verified 1 complete first-party assets FDE(s) (561 B, raw_equal=534 B / 95.19%)
+
+== 2026-12-22 operand-content audit (l1/src/spot_meta.rs:119:33 (token lookup unwrap) and :590:25 (spot index))
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-spot-quote-lookup/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-spot-quote-lookup $T/x86_64-unknown-linux-gnu/release/deps
+0x420e860 561 node115-re004-spotql-assets-420e860 ok _ZN8hl_sl_l12sl6lookup17h591306600f41babcE 7
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/census.py --verify --rebuild
+   Compiling hl_sl_bin v0.0.0 (research/work-items/RE-004-node115-spot-quote-lookup/harness/bin)
+    Finished `release` profile [optimized] target(s) in 23.01s
+Verified 1 complete first-party assets FDE(s) (561 B, raw_equal=534 B / 95.19%)
+    Finished `release` profile [optimized] target(s) in 28.01s
+Verified 2 complete first-party assets FDE(s) (786 B, raw_equal=747 B / 95.04%)
+
+== 2026-12-22 re-run after merging the operand audit follow-up with the book reset window
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-spot-quote-lookup/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-spot-quote-lookup $T/x86_64-unknown-linux-gnu/release/deps
+0x420eaa0 225 node115-re004-spotql-assets-420eaa0 ok _ZN8hl_sl_l12sl5reset17hf29117b46a1eaf91E 3
+0x420e860 561 node115-re004-spotql-assets-420e860 ok _ZN8hl_sl_l12sl6lookup17h591306600f41babcE 7
+windows 2 checked 2 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 32.79s
+Verified 2 complete first-party assets FDE(s) (786 B, raw_equal=747 B / 95.04%)
+
+== 2026-12-22 third window 0x420e760 (new_rec: Option<Rec> constructor for the Val layout lookup reads); windows sorted by start, so it is first in bodies.bin
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-spot-quote-lookup/harness/Cargo.toml
+exit 0
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/census.py --generate $T/x86_64-unknown-linux-gnu/release/deps
+Generated 3 windows (1038 B, raw_equal=971 B, unique_bodies=3, bodies.bin=1038 B)
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-spot-quote-lookup $T/x86_64-unknown-linux-gnu/release/deps
+0x420e760 252 node115-re004-spotql-assets-420e760 ok _ZN8hl_sl_l12sl7new_rec17hf6b5b3e390266f25E 7
+0x420e860 561 node115-re004-spotql-assets-420e860 ok _ZN8hl_sl_l12sl6lookup17h97e5ae74bcff51a9E 7
+0x420eaa0 225 node115-re004-spotql-assets-420eaa0 ok _ZN8hl_sl_l12sl5reset17hee2fc375c33ff9c1E 3
+0x420e860 561 node115-re004-spotql-assets-420e860 ok _ZN8hl_sl_l12sl6lookup17h97e5ae74bcff51a9E 7
+windows 4 checked 3 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/checks.py twins
+0x420e760: 252-byte FDEs scanned 116 relocation-qualified ['0x420e760']
+0x420e860: 561-byte FDEs scanned 42 relocation-qualified ['0x420e860']
+0x420eaa0: 225-byte FDEs scanned 112 relocation-qualified ['0x420eaa0']
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/checks.py neg $T/x86_64-unknown-linux-gnu/release/deps
+lookup body 561 B (target 561 B) relocation_qualified True raw_equal_bytes 534 non_relocation_difference_bytes 0
+reset body 225 B (target 225 B) relocation_qualified True raw_equal_bytes 213 non_relocation_difference_bytes 0
+new_rec body 252 B (target 252 B) relocation_qualified True raw_equal_bytes 224 non_relocation_difference_bytes 0
+$ NEGATIVE CONTROL 3: harness copy with new_rec written as an early return (if x >= u64::MAX / 100 { return None; } then Some(..))
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path <copy>/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 37.79s
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/checks.py neg <tmp>/x86_64-unknown-linux-gnu/release/deps
+lookup body 561 B (target 561 B) relocation_qualified True raw_equal_bytes 534 non_relocation_difference_bytes 0
+reset body 225 B (target 225 B) relocation_qualified True raw_equal_bytes 213 non_relocation_difference_bytes 0
+new_rec body 252 B (target 252 B) relocation_qualified False raw_equal_bytes 161 non_relocation_difference_bytes 63
+$ NEGATIVE CONTROL 4: harness copy with Rec.pending: Option<u64> = None instead of ArrayVec<u64, 1>::new()
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path <copy>/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 32.21s
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/checks.py neg <tmp>/x86_64-unknown-linux-gnu/release/deps
+lookup body 561 B (target 561 B) relocation_qualified True raw_equal_bytes 534 non_relocation_difference_bytes 0
+reset body 225 B (target 225 B) relocation_qualified True raw_equal_bytes 213 non_relocation_difference_bytes 0
+new_rec body 243 B (target 252 B)
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/census.py --verify --rebuild 2>&1 | grep -E "Finished|Verified"
+    Finished `release` profile [optimized] target(s) in 25.20s
+Verified 3 complete first-party assets FDE(s) (1038 B, raw_equal=971 B / 93.55%)
+$ overlaps.py | grep -v storage   (box helper; the storage data-window overlaps from RE-009 m-storage-b are pre-existing on main)
+147860 windows 0 overlaps

@@ -127,7 +127,7 @@ class GatedByteConsume(unittest.TestCase):
 
 class RequireExactTests(unittest.TestCase):
     def test_require_exact_bool_and_str(self):
-        import node115_gated_byte_consume as mod
+        from tools import node115_gated_byte_consume as mod
         for condition in (1, 0, 'false', '', None, [1]):
             with self.assertRaisesRegex(ValueError, 'exact bool'):
                 mod.require(condition, 'checked fact')
@@ -138,6 +138,17 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             mod.require(False, 'checked fact')
 
+
+
+class RequireSurrogate2115Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2115(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                b.require(ok, '\ud800')
+        b.require(True, 'checked fact')
 
 if __name__ == '__main__':
     unittest.main()

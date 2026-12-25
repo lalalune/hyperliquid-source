@@ -1,0 +1,74 @@
+RE-001 Arc::drop_slow payloads: raw log (static only; the captured binary is never executed)
+2026-12-19T05:58Z
+
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 tools/fde_extents.py --release 115 --output-dir work/index
+(exit 0; writes work/index/node-115-fde.tsv)
+
+$ python3 research/work-items/RE-001-node115-alloc-arc-drop-slow-payloads/build.py --units-control
+codegen-units 2 body length and relocation-qualified against its target: {"B40": [71, false], "C70": [381, false], "E78": [141, false], "F28": [100, false], "L1Map": [100, false], "Nine": [272, false], "X200": [45, false]}
+codegen-units 3 body length and relocation-qualified against its target: {"B40": [71, false], "C70": [381, false], "E78": [141, false], "F28": [100, false], "L1Map": [178, false], "Nine": [272, false], "X200": [45, false]}
+
+$ python3 research/work-items/RE-001-node115-alloc-arc-drop-slow-payloads/build.py --build
+bodies 7 bytes 1545 lengths [126, 381, 182, 306, 178, 272, 100]
+
+$ python3 research/work-items/RE-001-node115-alloc-arc-drop-slow-payloads/build.py --register
+{
+ "windows": 7,
+ "bytes": 1545,
+ "raw_equal_bytes": 1374,
+ "by_layout": {
+  "X200": 1,
+  "B40": 1,
+  "E78": 1,
+  "L1Map": 1,
+  "F28": 1,
+  "C70": 1,
+  "Nine": 1
+ },
+ "already_registered_controls": 0
+}
+
+$ overlaps.py
+(overlaps.py printed nothing above: no overlapping node115 windows)
+
+$ python3 research/work-items/RE-001-node115-alloc-arc-drop-slow-payloads/xrefs.py 0x5a8c320 0x5a8e530 0x5a8e750 0x5a8ea90 0x5a8f070 0x5a8eef0 0x5a8eb50
+0x5a8c320 direct calls 0 pointer sections ['.rela.dyn']
+0x5a8e530 direct calls 0 pointer sections ['.rela.dyn']
+0x5a8e750 direct calls 0 pointer sections ['.rela.dyn']
+0x5a8ea90 direct calls 0 pointer sections ['.rela.dyn']
+0x5a8f070 direct calls 0 pointer sections ['.rela.dyn']
+0x5a8eef0 direct calls 0 pointer sections ['.rela.dyn']
+0x5a8eb50 direct calls 0 pointer sections ['.rela.dyn']
+0x5a8c320 GOT slot 0x64e7238 call/jmp sites 20 ['0x2a96c43', '0x2aa1815', '0x2aa198b', '0x2aa1a40', '0x2aa1a85', '0x2aa3af5', '0x2aa3c6b', '0x2aa3d20', '0x2aa3d65', '0x2acfc92', '0x2ad0132', '0x2ad016f', '0x2ad0c0a', '0x2ad3cb7', '0x2ad415a', '0x2ad4197', '0x2ad4c17', '0x2ad4fc4', '0x2ad5224', '0x2c84bf3']
+0x5a8e530 GOT slot 0x64ebc10 call/jmp sites 2 ['0x51d0551', '0x51d0d4a']
+0x5a8e750 GOT slot 0x64e72d8 call/jmp sites 6 ['0x2ac073d', '0x2ac077f', '0x5a4c169', '0x5a4c1bd', '0x5a62673', '0x5a627cf']
+0x5a8ea90 GOT slot 0x64e7228 call/jmp sites 27 ['0x2a9632a', '0x2aa58f2', '0x2ada155', '0x2c8464a', '0x2c84831', '0x2c9088b', '0x2c908ad', '0x2caf4c3', '0x2caf941', '0x2d4737a', '0x2d47631', '0x2dd69da', '0x2dd6a46', '0x2df60ac', '0x2df60ce', '0x5613e5a', '0x5614111', '0x561fdea', '0x561fe56', '0x562f77c', '0x562f79e', '0x56468e8', '0x5647178', '0x5a3d0ba', '0x5a3d2a1', '0x5a454cb', '0x5a454ed']
+0x5a8f070 GOT slot 0x64e7410 call/jmp sites 9 ['0x2aeb418', '0x2cb6a2b', '0x2cba551', '0x2d47a8f', '0x2d47d53', '0x2dd6075', '0x2dd60d9', '0x2df41fb', '0x2df422a']
+0x5a8eef0 GOT slot 0x64e7220 call/jmp sites 87 ['0x2a95750', '0x2a95b41', '0x2a973d3', '0x2a975b4', '0x2a97719', '0x2a97f4d', '0x2a98021', '0x2a98774', '0x2a98872', '0x2a98929', '0x2a9fbcd', '0x2a9fc0d', '0x2aa1255', '0x2aa14cb', '0x2aaea94', '0x2aaec0d', '0x2abd45a', '0x2abd5b0', '0x2ac2140', '0x2ac21d1', '0x2ac2246', '0x2ac22a6', '0x2ac2c6b', '0x2ac2c8d', '0x2ac6873', '0x2ac69f7', '0x2ac6bf7', '0x2aef847', '0x2aef948', '0x2af4280', '0x2af457a', '0x2af6422', '0x2af64a4', '0x2b1eda5', '0x2b1f08a', '0x2b1f405', '0x2b41e4d', '0x2b429e2', '0x2b43104', '0x2b43267', '0x2c83d70', '0x2c84161', '0x2c85434', '0x2c8548a', '0x2c855aa', '0x2c85748', '0x2c85774', '0x2c857b1', '0x2c85926', '0x2c859c8', '0x2c861ed', '0x2c862c1', '0x2c8d4e5', '0x2c8d75b', '0x2c952a4', '0x2c9541d', '0x2ca12fa', '0x2ca1450', '0x2ca5af0', '0x2ca5b81', '0x2ca5bf6', '0x2ca5c56', '0x2ca672b', '0x2ca674d', '0x2ca9073', '0x2ca91f7', '0x2ca93f7', '0x2cbae21', '0x2cbaf22', '0x2cbf49c', '0x2cbf903', '0x2cbfbd9', '0x2cc7e5b', '0x2dd9130', '0x2dd9521', '0x2e1d6cd', '0x2e1d910', '0x5a4c123', '0x5a5c829', '0x5a5c99e', '0x5a5ca53', '0x5a5ca7b', '0x5a628ae', '0x5a82092', '0x5a8503f', '0x5a87f6f', '0x5a88f1d']
+0x5a8eb50 GOT slot 0x64e7218 call/jmp sites 16 ['0x2a95718', '0x2a95b09', '0x2a9719b', '0x2a97375', '0x2c83d38', '0x2c84129', '0x2c851fb', '0x2c853d5', '0x2dd90f8', '0x2dd94e9', '0x2dd9d2b', '0x2dd9f05', '0x2e1d436', '0x2e1d59d', '0x2e1d74e', '0x2e1d889']
+
+## 2026-12-22 re-match after rebase onto main (0x5a8e750 registered first by node115-arc-release-pair-5a8e750)
+$ python3 research/work-items/RE-001-node115-alloc-arc-drop-slow-payloads/build.py --register
+{
+ "windows": 6,
+ "bytes": 1445,
+ "raw_equal_bytes": 1287,
+ "by_layout": {
+  "X200": 0,
+  "B40": 1,
+  "E78": 1,
+  "L1Map": 1,
+  "F28": 1,
+  "C70": 1,
+  "Nine": 1
+ },
+ "already_registered_controls": 1
+}
+$ overlaps.py
+(overlaps.py output ends here)

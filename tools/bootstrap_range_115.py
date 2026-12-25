@@ -4,6 +4,12 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 import decimal_scaled_u64 as cpu
 TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 STATE=cpu.INPUT;LOW=STATE+0x1000;TARGET_WORD=LOW+8
+def _pinned(name,expected):
+ # SHA is the node #115 digest and STATE/LOW/TARGET_WORD the
+ # pinned state layout: rebound, the range verdict spelled
+ # another binary or the target word aliased the lower word;
+ # deleted, they crashed raw.
+ if type(globals().get(name)) is not type(expected) or globals().get(name)!=expected:raise ValueError('%s constant is not the pinned value'%name)
 class Machine(cpu.Machine):
  def __init__(self,image):
   # Exact Image only: a subclass/fake spells the pinned bytes the
@@ -40,6 +46,8 @@ def qword(value):
  if type(value) is not int:raise ValueError('bootstrap115 qword input')
  return value&cpu.U64
 def evaluate(image,lower,target):
+ _pinned('SHA','a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+ if type(globals().get('STATE')) is not int or globals().get('LOW')!=STATE+0x1000 or globals().get('TARGET_WORD')!=LOW+8:raise ValueError('STATE/LOW/TARGET_WORD constant is not the pinned value')
  lower,target=qword(lower),qword(target)
  m=Machine(image);m.set_reg(cpu.RBX,STATE);m.set_reg(cpu.R14,LOW);m.set_reg(cpu.R15,TARGET_WORD);m.set_reg(cpu.RSP,cpu.STACK);m.set_reg(cpu.RBP,0x115)
  put(m,LOW,lower);put(m,TARGET_WORD,target);m.pc=0x5a88391
@@ -53,6 +61,7 @@ def evaluate(image,lower,target):
   m.step()
  raise ValueError('instruction bound')
 def model(lower,target):
+ _pinned('SHA','a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
  lower,target=qword(lower),qword(target)
  if target>=lower and target-lower>30000:return 'S'
  if lower>target:return 'R'

@@ -1,0 +1,139 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Linux x86_64 3.12.3 5.0.7 GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+0037652c 0000000000000010 00376530 FDE cie=00000000 pc=00000000061bd4f0..00000000061bd53b
+61bd4f0 f30f1efa                 endbr64
+61bd4f4 4889f8                   mov rax, rdi
+61bd4f7 4839f7                   cmp rdi, rsi
+61bd4fa 733c                     jae 0x61bd538
+61bd4fc 31c9                     xor ecx, ecx
+61bd4fe 4531c0                   xor r8d, r8d
+61bd501 eb1a                     jmp 0x61bd51d
+61bd503 0f1f440000               nop dword ptr [rax + rax]
+61bd508 83e77f                   and edi, 0x7f
+61bd50b d3e7                     shl edi, cl
+61bd50d 83c107                   add ecx, 7
+61bd510 4109f8                   or r8d, edi
+61bd513 83f91c                   cmp ecx, 0x1c
+61bd516 7720                     ja 0x61bd538
+61bd518 4839f0                   cmp rax, rsi
+61bd51b 731b                     jae 0x61bd538
+61bd51d 0fb638                   movzx edi, byte ptr [rax]
+61bd520 4883c001                 add rax, 1
+61bd524 4084ff                   test dil, dil
+61bd527 78df                     js 0x61bd508
+61bd529 d3e7                     shl edi, cl
+61bd52b 4409c7                   or edi, r8d
+61bd52e 893a                     mov dword ptr [rdx], edi
+61bd530 c3                       ret
+61bd531 0f1f8000000000           nop dword ptr [rax]
+61bd538 31c0                     xor eax, eax
+61bd53a c3                       ret
+model 851776cd801465e374f7a397f4f3aa42445e3bf4e7141965295d9904780f7edf
+0x5f076c0 0x95cfd0 35 556e61626c6520746f20706172736520696e7465726e616c206b6579206c656e677468 b'Unable to parse internal key length'
+1 ['inner_advance', 'inner_valid', 'reader', 'report']
+2 ['inner_advance', 'inner_valid', 'reader', 'report']
+4 ['inner_advance', 'inner_valid', 'reader', 'report']
+8 ['inner_advance', 'inner_valid', 'reader', 'report']
+0x5f07726 0x958640 34 556e61626c6520746f20706172736520696e7465726e616c206b65792076616c7565 b'Unable to parse internal key value'
+1 ['inner_advance', 'inner_valid', 'reader', 'report']
+2 ['inner_advance', 'inner_valid', 'reader', 'report']
+4 ['inner_advance', 'inner_valid', 'reader', 'report']
+8 ['inner_advance', 'inner_valid', 'reader', 'report']
+5f07670 f30f1efa                 endbr64
+5f07674 4157                     push r15
+5f07676 4156                     push r14
+5f07678 4155                     push r13
+5f0767a 4154                     push r12
+5f0767c 55                       push rbp
+5f0767d 53                       push rbx
+5f0767e 4889fb                   mov rbx, rdi
+5f07681 4881ecc8010000           sub rsp, 0x1c8
+5f07688 64488b042528000000       mov rax, qword ptr fs:[0x28]
+5f07691 48898424b8010000         mov qword ptr [rsp + 0x1b8], rax
+5f07699 31c0                     xor eax, eax
+5f0769b 4885d2                   test rdx, rdx
+5f0769e 0f8464010000             je 0x5f07808
+5f076a4 0fb606                   movzx eax, byte ptr [rsi]
+5f076a7 4889f7                   mov rdi, rsi
+5f076aa 4989d7                   mov r15, rdx
+5f076ad 89cd                     mov ebp, ecx
+5f076af 84c0                     test al, al
+5f076b1 0f8999010000             jns 0x5f07850
+5f076b7 488d542428               lea rdx, [rsp + 0x28]
+5f076bc 488d7605                 lea rsi, [rsi + 5]
+5f076c0 e82b5e2b00               call 0x61bd4f0
+5f076c5 4889c7                   mov rdi, rax
+5f076c8 8b442428                 mov eax, dword ptr [rsp + 0x28]
+5f076cc 4885ff                   test rdi, rdi
+5f076cf 0f841b030000             je 0x5f079f0
+5f076d5 83f807                   cmp eax, 7
+5f076d8 0f8683010000             jbe 0x5f07861
+5f076de 8d70f8                   lea esi, [rax - 8]
+5f076e1 89c0                     mov eax, eax
+5f076e3 48897c2430               mov qword ptr [rsp + 0x30], rdi
+5f076e8 4889742438               mov qword ptr [rsp + 0x38], rsi
+5f076ed 4c8b7407f8               mov r14, qword ptr [rdi + rax - 8]
+5f076f2 488d4c0705               lea rcx, [rdi + rax + 5]
+5f076f7 4801f8                   add rax, rdi
+5f076fa c744242c00000000         mov dword ptr [rsp + 0x2c], 0
+5f07702 4d89f4                   mov r12, r14
+5f07705 49c1ec08                 shr r12, 8
+5f07709 4839c8                   cmp rax, rcx
+5f0770c 730d                     jae 0x5f0771b
+5f0770e 440fb608                 movzx r9d, byte ptr [rax]
+5f07712 4584c9                   test r9b, r9b
+5f07715 0f8995010000             jns 0x5f078b0
+5f0771b 488d54242c               lea rdx, [rsp + 0x2c]
+5f07720 4889ce                   mov rsi, rcx
+5f07723 4889c7                   mov rdi, rax
+5f07726 e8c55d2b00               call 0x61bd4f0
+5f0772b 4989c5                   mov r13, rax
+5f0772e 4885c0                   test rax, rax
+5f07731 0f84e9020000             je 0x5f07a20
+5f07737 448b4c242c               mov r9d, dword ptr [rsp + 0x2c]
+5f0773c 488b7c2430               mov rdi, qword ptr [rsp + 0x30]
+5f07741 488b742438               mov rsi, qword ptr [rsp + 0x38]
+5f07746 4589c9                   mov r9d, r9d
+5f0781c 488b8424b8010000         mov rax, qword ptr [rsp + 0x1b8]
+5f07824 64482b042528000000       sub rax, qword ptr fs:[0x28]
+5f0782d 0f85be080000             jne 0x5f080f1
+5f07833 4881c4c8010000           add rsp, 0x1c8
+5f0783a 4889d8                   mov rax, rbx
+5f0783d 5b                       pop rbx
+5f0783e 5d                       pop rbp
+5f0783f 415c                     pop r12
+5f07841 415d                     pop r13
+5f07843 415e                     pop r14
+5f07845 415f                     pop r15
+5f07847 c3                       ret
+5f07850 89442428                 mov dword ptr [rsp + 0x28], eax
+5f07854 4883c701                 add rdi, 1
+5f07858 83f807                   cmp eax, 7
+5f0785b 0f877dfeffff             ja 0x5f076de
+5f0788b 488d4c2440               lea rcx, [rsp + 0x40]
+5f07890 4531c9                   xor r9d, r9d
+5f07893 4c8d442450               lea r8, [rsp + 0x50]
+5f07898 31d2                     xor edx, edx
+5f0789a be02000000               mov esi, 2
+5f0789f 4889df                   mov rdi, rbx
+5f078a2 e8c97d2c00               call 0x61cf670
+5f078a7 e970ffffff               jmp 0x5f0781c
+5f079f0 48c744245800000000       mov qword ptr [rsp + 0x58], 0
+5f079f9 488d05fdfc52fa           lea rax, [rip - 0x5ad0303]
+5f07a00 4889442450               mov qword ptr [rsp + 0x50], rax
+5f07a05 488d05c455a5fa           lea rax, [rip - 0x55aaa3c]
+5f07a0c 4889442440               mov qword ptr [rsp + 0x40], rax
+5f07a11 48c744244823000000       mov qword ptr [rsp + 0x48], 0x23
+5f07a1a e96cfeffff               jmp 0x5f0788b
+5f07a20 48c744245800000000       mov qword ptr [rsp + 0x58], 0
+5f07a29 488d05cdfc52fa           lea rax, [rip - 0x5ad0333]
+5f07a30 4889442450               mov qword ptr [rsp + 0x50], rax
+5f07a35 488d05040ca5fa           lea rax, [rip - 0x55af3fc]
+5f07a3c 4889442440               mov qword ptr [rsp + 0x40], rax
+5f07a41 48c744244822000000       mov qword ptr [rsp + 0x48], 0x22
+5f07a4a e93cfeffff               jmp 0x5f0788b
+256 final bytes: 128 terminal, 128 null; 2 reader failures x 4 widths
+rejected 0x5f076cf 0f851b030000 jne
+rejected 0x5f07731 0f85e9020000 jne
+rejected 0x61bd527 79df jns

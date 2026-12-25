@@ -1,0 +1,96 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 46466800,
+   "end": 46467494,
+   "symbol": "_ZN2wp4wrap17h55ccc501ca68202aE",
+   "source_offset": 0,
+   "source_body_sha256": "51768e02c036b66d99484ccad2d3b34f8873b2016397028be1cae3ffddc8b12d",
+   "target_body_sha256": "b21b7f5b296bb35725eab435737557b23eddc1732588b64fa2e710a829ab4446",
+   "unproven": 5,
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64e7c80",
+     "operand": "call",
+     "rebuilt": "_ZN3ext5parse17hd622d7bd31be3f51E",
+     "proof": null
+    },
+    {
+     "offset": 111,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64e7c80",
+     "operand": "call",
+     "rebuilt": "_ZN3ext5parse17hd622d7bd31be3f51E",
+     "proof": null
+    },
+    {
+     "offset": 214,
+     "width": 4,
+     "kind": 4,
+     "addend": 265916,
+     "destination": "0x2c509b0",
+     "operand": "call",
+     "rebuilt": "_ZN2wp5inner17hbe22fe878f883ca6E",
+     "proof": null
+    },
+    {
+     "offset": 599,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df4a0",
+     "operand": "jmp",
+     "rebuilt": "_rjem_je_sdallocx",
+     "proof": null
+    },
+    {
+     "offset": 647,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x2447830",
+     "operand": "call",
+     "rebuilt": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h982a581ffc8748e2E.llvm.17919285853941179281",
+     "proof": null
+    },
+    {
+     "offset": 676,
+     "width": 4,
+     "kind": 4,
+     "addend": 266700,
+     "destination": "0x2c81bc0",
+     "operand": "call",
+     "rebuilt": "_ZN4core3ptr77drop_in_place$LT$ext..l1_map..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$2$u5d$$GT$$GT$17h95ef67c69d36b717E",
+     "proof": "callee-body-equal"
+    },
+    {
+     "offset": 684,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x63f0a50",
+     "operand": "call",
+     "rebuilt": "_Unwind_Resume",
+     "proof": "import-name-equal"
+    },
+    {
+     "offset": 690,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df4c0",
+     "operand": "call",
+     "rebuilt": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "proof": "got-callee-body-equal"
+    }
+   ]
+  }
+ ]
+}

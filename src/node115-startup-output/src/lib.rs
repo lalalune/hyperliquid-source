@@ -20,9 +20,9 @@ impl ReplicaStyle {
     /// as the output reader. No case folding or whitespace trimming.
     pub fn parse_bytes(value: &[u8]) -> Result<Self, StyleError> {
         match value {
-            b"actions" => Ok(Self::Actions),
-            b"actions-and-responses" => Ok(Self::ActionsAndResponses),
-            b"recent-actions" => Ok(Self::RecentActions),
+            s if s == b"actions".as_slice() => Ok(Self::Actions),
+            s if s == b"actions-and-responses".as_slice() => Ok(Self::ActionsAndResponses),
+            s if s == b"recent-actions".as_slice() => Ok(Self::RecentActions),
             _ => Err(StyleError::Unrecognized),
         }
     }
@@ -97,5 +97,25 @@ impl OutputSettings {
     /// These two reader flags cannot both be set on the selected setter path.
     pub fn conflicting_stream_flags(&self) -> bool {
         self.batch_by_block && self.stream_with_block_info
+    }
+}
+
+/// Owned CLI callback for replica-cmds-style (node #115, 0x5659830).
+/// Missing options are handled separately by the settings reader.
+pub struct ReplicaStyleValidator;
+
+impl ReplicaStyleValidator {
+    pub fn validate(&self, value: String) -> Result<(), String> {
+        ReplicaStyle::parse_bytes(value.as_bytes())
+            .map(|_| ())
+            .map_err(|_| InvalidStyle.to_string())
+    }
+}
+
+struct InvalidStyle;
+
+impl std::fmt::Display for InvalidStyle {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Matching variant not found")
     }
 }

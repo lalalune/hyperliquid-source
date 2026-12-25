@@ -1,0 +1,21 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-007-p15-deficit-bridge-jobs/check.py --out $TMPDIR/dbj
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 747 B  18 relocations _ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute17h19d252ae6b64b8b8E
+       census ['0x3718f70', '0x37217c0']
+       0x3718f70 rayon-core 1.12.1 <StackJob<SpinLatch, call_b closure, LinkedList<Vec<48-byte row>>> as Job>::execute (reached through the job vtable) of the risk deficit collection (bridge_producer_consumer::helper<DrainProducer<&[u8; 20]>, FilterMapConsumer<FlatMapIterConsumer<ListVecConsumer, F>, G>> 0x3ec0cf0, registered by RE-007-i3912-risk-deficit-bridge): 675 of 675 bytes outside relocation fields equal, 676 raw-equal of 747
+       0x37217c0 rayon-core 1.12.1 <StackJob<SpinLatch, call_b closure, LinkedList<Vec<48-byte row>>> as Job>::execute (reached through the job vtable) of the risk deficit collection (bridge_producer_consumer::helper<DrainProducer<&[u8; 20]>, FilterMapConsumer<FlatMapIterConsumer<ListVecConsumer, F>, G>> 0x3ec0260, registered by RE-007-i3912-risk-deficit-bridge): 675 of 675 bytes outside relocation fields equal, 676 raw-equal of 747
+ 398 B  12 relocations _ZN10rayon_core3job25StackJob$LT$L$C$F$C$R$GT$10run_inline17hc96203f00211b23fE
+       census ['0x35c5890', '0x35c6a20']
+       0x35c5890 rayon-core 1.12.1 StackJob<SpinLatch, call_b closure, LinkedList<Vec<48-byte row>>>::run_inline: calls the bridge helper and drops the JobResult (list of Vec of 48-byte rows, or the panic payload) of the risk deficit collection (bridge_producer_consumer::helper<DrainProducer<&[u8; 20]>, FilterMapConsumer<FlatMapIterConsumer<ListVecConsumer, F>, G>> 0x3ec0260, registered by RE-007-i3912-risk-deficit-bridge): 350 of 350 bytes outside relocation fields equal, 353 raw-equal of 398
+       0x35c6a20 rayon-core 1.12.1 StackJob<SpinLatch, call_b closure, LinkedList<Vec<48-byte row>>>::run_inline: calls the bridge helper and drops the JobResult (list of Vec of 48-byte rows, or the panic payload) of the risk deficit collection (bridge_producer_consumer::helper<DrainProducer<&[u8; 20]>, FilterMapConsumer<FlatMapIterConsumer<ListVecConsumer, F>, G>> 0x3ec0cf0, registered by RE-007-i3912-risk-deficit-bridge): 350 of 350 bytes outside relocation fields equal, 352 raw-equal of 398
+       census ['0x35cd710', '0x35cf010']
+       0x35cd710 rayon-core 1.12.1 join_context::<call_b, call_b, LinkedList<Vec<48-byte row>>, ...>::{closure}: runs the left half through the bridge helper, then pops or waits for the right-half StackJob (run_inline 0x35c5890) of the risk deficit collection (bridge_producer_consumer::helper<DrainProducer<&[u8; 20]>, FilterMapConsumer<FlatMapIterConsumer<ListVecConsumer, F>, G>> 0x3ec0260, registered by RE-007-i3912-risk-deficit-bridge): 1170 of 1170 bytes outside relocation fields equal, 1177 raw-equal of 1282
+       0x35cf010 rayon-core 1.12.1 join_context::<call_b, call_b, LinkedList<Vec<48-byte row>>, ...>::{closure}: runs the left half through the bridge helper, then pops or waits for the right-half StackJob (run_inline 0x35c6a20) of the risk deficit collection (bridge_producer_consumer::helper<DrainProducer<&[u8; 20]>, FilterMapConsumer<FlatMapIterConsumer<ListVecConsumer, F>, G>> 0x3ec0cf0, registered by RE-007-i3912-risk-deficit-bridge): 1170 of 1170 bytes outside relocation fields equal, 1178 raw-equal of 1282
+       census ['0x3b8b3f0', '0x3b8cb50']
+bodies.bin 9cb5d02ebb7a8e692a1b080309d3c237e1acfce40a6e4ff3189740f247cefdfc
+records.json 62c32b2f922f9e121951d48dd0c25c62b3cce8b33b2fa807ac960a2060318465
+exit 0
+$ overlaps.py
+(no output)

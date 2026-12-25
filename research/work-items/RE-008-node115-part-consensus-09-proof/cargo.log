@@ -1,0 +1,28 @@
+   Compiling node115-certificate-long-sort v0.1.0 (/var/tmp/hl115/part-consensus-09/tree/src/node115-certificate-long-sort)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.25s
+     Running unittests lib.rs (work/09target/debug/deps/node115_certificate_long_sort-1315b563b5fbf5a3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (work/09target/debug/deps/contract-fb5ae09b96e01db7)
+
+running 9 tests
+test normalization_is_idempotent_but_reordering_conflicts_changes_winner ... ok
+test every_key_byte_is_significant_and_every_tail_byte_is_preserved ... ok
+test duplicates_across_run_edges_keep_the_last_original_whole_row ... ok
+test container_threshold_uses_retained_count_not_input_count ... ok
+test natural_runs_do_not_reverse_equal_key_groups ... ok
+test scratch_plateau_ends_at_twice_the_cap ... ok
+test conflicting_duplicates_cross_sort_small_helper_and_container_boundaries ... ok
+test all_short_three_key_sequences_and_four_key_seed_orders ... ok
+test larger_runs_and_native_scratch_capacity_transition_sizes ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.47s
+
+   Doc-tests node115_certificate_long_sort
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

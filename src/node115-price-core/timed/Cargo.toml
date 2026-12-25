@@ -1,0 +1,24 @@
+[workspace]
+
+[package]
+name = "node115-timed-price"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+node115-base = { path = "../../node115-base" }
+
+[dev-dependencies]
+node115-price-core = { path = ".." }
+
+[patch.crates-io]
+autocfg = { path = "../../node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../node-runtime/vendor/num-traits-0.2.19" }
+
+[profile.release]
+overflow-checks = true

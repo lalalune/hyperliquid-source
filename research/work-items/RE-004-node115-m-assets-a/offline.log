@@ -1,0 +1,14 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x46aae30 0x46ab03e 526 da41ab517c837c011dc6ba0a1611422c8ff19e8fac82bee745553b7fac03e5f7
+STT_FUNC 508 5e812aed9b014a2360be905c5cfa62c34bf6f4e0f4dad03a7c2bbfd93cfd9ac7 instructions (138, 131)
+caller bf010000004889eee88d113c02 relative [('0x6492f08', '0x432b6f'), ('0x64df620', '0x1680cbf'), ('0x64e5a60', '0x3c087b0')]
+object relocations [(61, 9, -4, '_ZN4wire7side_of17hf56c96c6edcc57a9E'), (495, 2, -4, ''), (504, 9, -4, '_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check')]
+rejected multiply 0x4d
+rejected saturation 0x76
+rejected decode 0x13b
+running 4 tests
+test tests::bad_row - should panic ... ok
+test tests::outcomes ... ok
+test tests::perp_ranges ... ok
+test tests::spot_overlap ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished

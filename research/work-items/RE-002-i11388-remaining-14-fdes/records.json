@@ -1,0 +1,533 @@
+{
+  "schema_version": 1,
+  "issue": "#11388",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size_bytes": 105896032
+  },
+  "summary": {
+    "uncompared_location_fdes_total": 14,
+    "uncompared_bytes_total": 151869,
+    "uncompared_by_fork": {
+      "hyper-fork": 13,
+      "reth-rpc-eth-types": 1
+    },
+    "all_have_written_reason": true,
+    "claims_byte_match_or_gate_change": false
+  },
+  "entries": [
+    {
+      "fork": "hyper-fork",
+      "family": "pool_drop_and_insert",
+      "fde_start": "0x2a9a390",
+      "fde_end": "0x2a9a9d0",
+      "size": 1600,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "3667fe5b8415e139dcc11c0c47893404ed640a6ac3ef7c239181c398714b4cce",
+      "inferred_role": "drop_in_place<Pooled<PoolClient<Body>>> (inlined Drop::drop + drop glue)",
+      "location_count": 1,
+      "source_files": [
+        "src/client/pool.rs"
+      ],
+      "locations": [
+        "src/client/pool.rs:538:17"
+      ],
+      "direct_callsites_in_text": 23,
+      "rela_dyn_relative_slots": [],
+      "prior_packets": [
+        "research/work-items/RE-002-node115-i11388-pair-a",
+        "research/work-items/RE-002-node115-part-vendored-crates-13-hyper-client-map"
+      ],
+      "written_reason": "ThinLTO inlines the 1,335 B PoolClient Drop::drop body (already matched at 0x171f2a0) into the 243 B drop glue (already matched at 0x16b6980) with a shared multi-pad LSDA (0x256ef8, 21 call-site rows) across 23 direct caller sites; isolated hyper-fork builds emit the drop glue and Drop::drop out of line instead of fusing them."
+    },
+    {
+      "fork": "hyper-fork",
+      "family": "pool_drop_and_insert",
+      "fde_start": "0x1723760",
+      "fde_end": "0x1724012",
+      "size": 2226,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "6aae750bc7362ec821708eabcfd52b5035da973c5d7681b86fb9f5ddfb34f20a",
+      "inferred_role": "hyper_fork::client::pool::Checkout::poll (vtable slot 0x640e100)",
+      "location_count": 3,
+      "source_files": [
+        "src/client/pool.rs"
+      ],
+      "locations": [
+        "src/client/pool.rs:450:32",
+        "src/client/pool.rs:755:21",
+        "src/client/pool.rs:764:21"
+      ],
+      "direct_callsites_in_text": 1,
+      "rela_dyn_relative_slots": [
+        "0x640e100"
+      ],
+      "prior_packets": [
+        "research/work-items/RE-002-node115-i11388-pair-a"
+      ],
+      "written_reason": "Async pool::Checkout::poll instantiation (src/client/pool.rs:450,755,764) behind vtable slot 0x640e100; ThinLTO inlines caller-specific WeakOpt/Mutex lock guards and tracing log branches across crate boundaries that standalone hyper-fork probes outline."
+    },
+    {
+      "fork": "hyper-fork",
+      "family": "h2_and_conn_handshake",
+      "fde_start": "0x173be30",
+      "fde_end": "0x173d39c",
+      "size": 5484,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "c16c8d04174b40513dc73f3a7ec5dd11f81e964262b90a0146bc759246fa5a75",
+      "inferred_role": "hyper_fork::proto::h2::client::handshake poll",
+      "location_count": 7,
+      "source_files": [
+        "src/common/exec.rs",
+        "src/proto/h2/client.rs"
+      ],
+      "locations": [
+        "src/common/exec.rs:46:21",
+        "src/proto/h2/client.rs:222:25",
+        "src/proto/h2/client.rs:234:25",
+        "src/proto/h2/client.rs:254:29",
+        "src/proto/h2/client.rs:266:29",
+        "src/proto/h2/client.rs:360:21",
+        "src/proto/h2/client.rs:367:25"
+      ],
+      "direct_callsites_in_text": 1,
+      "rela_dyn_relative_slots": [],
+      "prior_packets": [
+        "research/work-items/RE-001-node115-h2-writer-poll",
+        "research/work-items/RE-001-node115-http-client-units"
+      ],
+      "written_reason": "5,484 B h2 client handshake coroutine spanning src/common/exec.rs and src/proto/h2/client.rs (7 Location xrefs, 25 direct callees); its state layout and inline decisions depend on the enclosing node's concrete h2/tokio/TLS stream type and cross-crate ThinLTO partition."
+    },
+    {
+      "fork": "hyper-fork",
+      "family": "pool_drop_and_insert",
+      "fde_start": "0x2b0b1c0",
+      "fde_end": "0x2b0cc49",
+      "size": 6793,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "fa204cc40f56d71cf629d2f4f54790263a9790c27548cc8102adfe3faf04482f",
+      "inferred_role": "hyper_fork::client::pool::PoolInner::put (boxed executor arm, vtable 0x64491e0)",
+      "location_count": 9,
+      "source_files": [
+        "src/client/pool.rs",
+        "src/common/exec.rs"
+      ],
+      "locations": [
+        "src/client/pool.rs:326:13",
+        "src/client/pool.rs:329:9",
+        "src/client/pool.rs:335:49",
+        "src/client/pool.rs:358:17",
+        "src/client/pool.rs:372:25",
+        "src/client/pool.rs:376:21",
+        "src/client/pool.rs:388:21",
+        "src/client/pool.rs:420:23",
+        "src/common/exec.rs:46:21"
+      ],
+      "direct_callsites_in_text": 2,
+      "rela_dyn_relative_slots": [],
+      "prior_packets": [
+        "research/work-items/RE-002-node115-i11388-pair-a"
+      ],
+      "written_reason": "6,793 B boxed-executor variant of PoolInner::put (src/client/pool.rs + src/common/exec.rs, 9 Location xrefs) allocating a 48 B boxed IdleTask with vtable 0x64491e0 (vs the matched 5,618 B peer 0x171e817); exact register/inline schedule depends on whole-program ThinLTO import limits across hyper-fork, tokio, and tracing."
+    },
+    {
+      "fork": "hyper-fork",
+      "family": "h2_and_conn_handshake",
+      "fde_start": "0x2b73c20",
+      "fde_end": "0x2b7652d",
+      "size": 10509,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "507ba542c3a271cf8298527d6e717227b4272db1c5847e31ac21e6896995b355",
+      "inferred_role": "hyper_fork::client::conn::Builder::handshake poll (h1/h2 dual stream)",
+      "location_count": 11,
+      "source_files": [
+        "src/client/conn.rs",
+        "src/common/exec.rs",
+        "src/proto/h1/conn.rs",
+        "src/proto/h2/client.rs"
+      ],
+      "locations": [
+        "src/client/conn.rs:502:51",
+        "src/client/conn.rs:513:21",
+        "src/common/exec.rs:46:21",
+        "src/proto/h1/conn.rs:738:17",
+        "src/proto/h1/conn.rs:742:17",
+        "src/proto/h2/client.rs:222:25",
+        "src/proto/h2/client.rs:234:25",
+        "src/proto/h2/client.rs:254:29",
+        "src/proto/h2/client.rs:266:29",
+        "src/proto/h2/client.rs:360:21",
+        "src/proto/h2/client.rs:367:25"
+      ],
+      "direct_callsites_in_text": 3,
+      "rela_dyn_relative_slots": [],
+      "prior_packets": [
+        "research/work-items/RE-002-node115-part-vendored-crates-13-hyper-conn-map",
+        "research/work-items/RE-002-node115-dep-vendored-crates-futures-channel-proof"
+      ],
+      "written_reason": "10,509 B connection handshake state machine spanning src/client/conn.rs, exec.rs, h1/conn.rs, and h2/client.rs (11 Location xrefs, 40 direct callees); cross-crate ThinLTO inlining of futures-channel, h2, and tokio IO traits diverges from isolated probe CGUs."
+    },
+    {
+      "fork": "hyper-fork",
+      "family": "client_connect_to_triple",
+      "fde_start": "0x15b1340",
+      "fde_end": "0x15b3f79",
+      "size": 11321,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "d8d3f1ae080f49d8fbb2cc3bccb4e252a55afac40a4cba389073cd557e5c168f",
+      "inferred_role": "hyper_fork::client::Client::connect_to future poll (instantiation 1)",
+      "location_count": 9,
+      "source_files": [
+        "src/client/client.rs",
+        "src/client/conn.rs",
+        "src/proto/h1/io.rs",
+        "src/proto/h2/client.rs"
+      ],
+      "locations": [
+        "src/client/client.rs:484:47",
+        "src/client/client.rs:487:29",
+        "src/client/conn.rs:230:65",
+        "src/client/conn.rs:233:32",
+        "src/client/conn.rs:872:9",
+        "src/client/conn.rs:873:13",
+        "src/proto/h1/io.rs:92:9",
+        "src/proto/h2/client.rs:116:1",
+        "src/proto/h2/client.rs:138:35"
+      ],
+      "direct_callsites_in_text": 1,
+      "rela_dyn_relative_slots": [],
+      "prior_packets": [
+        "research/work-items/RE-002-node115-hyper-client-objects",
+        "research/work-items/RE-002-node115-hyper-fork-unit-sweep"
+      ],
+      "written_reason": "11,321 B Client::connect_to async state machine (9 Location xrefs across client.rs, conn.rs, h1/io.rs, h2/client.rs); randomized CGU/driver sweep in RE-002-node115-hyper-client-objects reached 11,199 B (-122 B) because the full node's ThinLTO partition and connector/executor inlining graph are not reproduced by isolated probes."
+    },
+    {
+      "fork": "hyper-fork",
+      "family": "client_connect_to_triple",
+      "fde_start": "0x16f7ec0",
+      "fde_end": "0x16fab12",
+      "size": 11346,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "8fa9fa770d5274dc93ca15b9a16f2678f85b056714b873f76b46118928413341",
+      "inferred_role": "hyper_fork::client::Client::connect_to future poll (instantiation 2)",
+      "location_count": 10,
+      "source_files": [
+        "src/client/client.rs",
+        "src/client/conn.rs",
+        "src/proto/h1/io.rs",
+        "src/proto/h2/client.rs"
+      ],
+      "locations": [
+        "src/client/client.rs:484:47",
+        "src/client/client.rs:487:29",
+        "src/client/conn.rs:230:65",
+        "src/client/conn.rs:233:32",
+        "src/client/conn.rs:234:38",
+        "src/client/conn.rs:872:9",
+        "src/client/conn.rs:873:13",
+        "src/proto/h1/io.rs:92:9",
+        "src/proto/h2/client.rs:116:1",
+        "src/proto/h2/client.rs:138:35"
+      ],
+      "direct_callsites_in_text": 1,
+      "rela_dyn_relative_slots": [],
+      "prior_packets": [
+        "research/work-items/RE-002-node115-hyper-client-objects"
+      ],
+      "written_reason": "11,346 B sibling Client::connect_to async state machine (10 Location xrefs across client.rs, conn.rs, h1/io.rs, h2/client.rs); randomized CGU/driver sweep in RE-002-node115-hyper-client-objects reached 11,243 B (-103 B) under the same cross-crate ThinLTO partition and connector/executor inlining boundary as 0x15b1340."
+    },
+    {
+      "fork": "hyper-fork",
+      "family": "client_send_request_triple",
+      "fde_start": "0x15c5390",
+      "fde_end": "0x15c8142",
+      "size": 11698,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "31f0df98027b38d967b4e4084a8bc39ee19f2f390a273368529880e61d728f15",
+      "inferred_role": "hyper_fork::client::Client::retryably_send_request poll (vtable 0x64008b0)",
+      "location_count": 7,
+      "source_files": [
+        "src/client/client.rs",
+        "src/client/pool.rs"
+      ],
+      "locations": [
+        "src/client/client.rs:196:40",
+        "src/client/client.rs:214:21",
+        "src/client/client.rs:229:49",
+        "src/client/client.rs:244:17",
+        "src/client/client.rs:338:60",
+        "src/client/pool.rs:503:29",
+        "src/client/pool.rs:507:29"
+      ],
+      "direct_callsites_in_text": 0,
+      "rela_dyn_relative_slots": [
+        "0x64008b0"
+      ],
+      "prior_packets": [
+        "research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census",
+        "research/work-items/RE-012-node115-vault-summaries-cache-writers"
+      ],
+      "written_reason": "11,698 B Future::poll behind vtable 0x64008b0 (7 Location xrefs in client.rs and pool.rs, 0 direct callsites); couples hyper-fork client retry/pool state with caller-specific Connector/Body types and tracing+log branches under whole-node ThinLTO."
+    },
+    {
+      "fork": "hyper-fork",
+      "family": "client_send_request_triple",
+      "fde_start": "0x1737fc0",
+      "fde_end": "0x173b204",
+      "size": 12868,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "86b756595c5227ea33d6de993bcad7495307bf9e6cc5ecfba6809f1420b492d8",
+      "inferred_role": "hyper_fork::client::Client::retryably_send_request poll (vtable 0x640e010)",
+      "location_count": 8,
+      "source_files": [
+        "src/client/client.rs",
+        "src/client/pool.rs",
+        "src/common/exec.rs"
+      ],
+      "locations": [
+        "src/client/client.rs:196:40",
+        "src/client/client.rs:214:21",
+        "src/client/client.rs:229:49",
+        "src/client/client.rs:244:17",
+        "src/client/client.rs:338:60",
+        "src/client/pool.rs:503:29",
+        "src/client/pool.rs:507:29",
+        "src/common/exec.rs:46:21"
+      ],
+      "direct_callsites_in_text": 0,
+      "rela_dyn_relative_slots": [
+        "0x640e010"
+      ],
+      "prior_packets": [
+        "research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census",
+        "research/work-items/RE-012-node115-vault-summaries-cache-writers"
+      ],
+      "written_reason": "12,868 B Future::poll behind vtable 0x640e010 (8 Location xrefs in client.rs, pool.rs, and exec.rs, 0 direct callsites); sibling instantiation of 0x15c5390 with boxed executor and cross-crate tracing+log ThinLTO inlining not reproducible in single-crate probes."
+    },
+    {
+      "fork": "hyper-fork",
+      "family": "client_connect_to_triple",
+      "fde_start": "0x2b43290",
+      "fde_end": "0x2b47456",
+      "size": 16838,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "fc2b910808fd646cc3146e6241acfeb475ca4f81979481bbec72f5506cda60d7",
+      "inferred_role": "hyper_fork::client::Client::connect_to future poll (instantiation 3 with pool+exec)",
+      "location_count": 12,
+      "source_files": [
+        "src/client/client.rs",
+        "src/client/conn.rs",
+        "src/client/pool.rs",
+        "src/common/exec.rs",
+        "src/proto/h1/io.rs",
+        "src/proto/h2/client.rs"
+      ],
+      "locations": [
+        "src/client/client.rs:484:47",
+        "src/client/client.rs:487:29",
+        "src/client/conn.rs:230:65",
+        "src/client/conn.rs:233:32",
+        "src/client/conn.rs:234:38",
+        "src/client/conn.rs:872:9",
+        "src/client/conn.rs:873:13",
+        "src/client/pool.rs:214:52",
+        "src/common/exec.rs:46:21",
+        "src/proto/h1/io.rs:92:9",
+        "src/proto/h2/client.rs:116:1",
+        "src/proto/h2/client.rs:138:35"
+      ],
+      "direct_callsites_in_text": 1,
+      "rela_dyn_relative_slots": [],
+      "prior_packets": [
+        "research/work-items/RE-002-futures-conn-drop",
+        "research/work-items/RE-002-hyper-dispatch-channel"
+      ],
+      "written_reason": "16,838 B Client::connect_to instantiation spanning 6 files (client.rs, conn.rs, pool.rs, exec.rs, h1/io.rs, h2/client.rs; 12 Location xrefs, 52 direct callees) where ThinLTO fuses pool checkout, boxed executor dispatch, and h1/h2 connection setup into one poll."
+    },
+    {
+      "fork": "hyper-fork",
+      "family": "h1_dispatcher_twin",
+      "fde_start": "0x2b05410",
+      "fde_end": "0x2b09711",
+      "size": 17153,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "43da0c230d1bc1d7e0e6364388eae3c830c845cc403cd7c87d24d23c3101576f",
+      "inferred_role": "hyper_fork::proto::h1::dispatch::Dispatcher::poll_inner (stream twin 1)",
+      "location_count": 26,
+      "source_files": [
+        "src/body/body.rs",
+        "src/proto/h1/conn.rs",
+        "src/proto/h1/dispatch.rs"
+      ],
+      "locations": [
+        "src/body/body.rs:547:73",
+        "src/proto/h1/conn.rs:188:9",
+        "src/proto/h1/conn.rs:217:9",
+        "src/proto/h1/conn.rs:240:17",
+        "src/proto/h1/conn.rs:266:13",
+        "src/proto/h1/conn.rs:276:13",
+        "src/proto/h1/conn.rs:377:13",
+        "src/proto/h1/conn.rs:385:17",
+        "src/proto/h1/conn.rs:388:17",
+        "src/proto/h1/conn.rs:397:9",
+        "src/proto/h1/conn.rs:415:13",
+        "src/proto/h1/conn.rs:645:18",
+        "src/proto/h1/conn.rs:665:18",
+        "src/proto/h1/conn.rs:755:17",
+        "src/proto/h1/conn.rs:790:9",
+        "src/proto/h1/dispatch.rs:178:9",
+        "src/proto/h1/dispatch.rs:200:29",
+        "src/proto/h1/dispatch.rs:212:37",
+        "src/proto/h1/dispatch.rs:242:17",
+        "src/proto/h1/dispatch.rs:268:17",
+        "src/proto/h1/dispatch.rs:335:25",
+        "src/proto/h1/dispatch.rs:353:33",
+        "src/proto/h1/dispatch.rs:360:33",
+        "src/proto/h1/dispatch.rs:572:29",
+        "src/proto/h1/dispatch.rs:590:21",
+        "src/proto/h1/dispatch.rs:638:25"
+      ],
+      "direct_callsites_in_text": 1,
+      "rela_dyn_relative_slots": [],
+      "prior_packets": [
+        "research/work-items/RE-002-i3929-elf-body-switches",
+        "research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census"
+      ],
+      "written_reason": "17,153 B HTTP/1 client dispatcher poll (26 Location xrefs in body.rs, h1/conn.rs, h1/dispatch.rs); twin of 0x14ddb10 specialized over the node's concrete TLS/TCP stream with cross-crate ThinLTO inlining of tokio IO, native-tls, and tracing+log instrumentation."
+    },
+    {
+      "fork": "hyper-fork",
+      "family": "h1_dispatcher_twin",
+      "fde_start": "0x14ddb10",
+      "fde_end": "0x14e1e42",
+      "size": 17202,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "53c31b528caad949a7490fcbde3f494118cceb4be51ec26201fd00477feca36e",
+      "inferred_role": "hyper_fork::proto::h1::dispatch::Dispatcher::poll_inner (stream twin 2)",
+      "location_count": 26,
+      "source_files": [
+        "src/body/body.rs",
+        "src/proto/h1/conn.rs",
+        "src/proto/h1/dispatch.rs"
+      ],
+      "locations": [
+        "src/body/body.rs:547:73",
+        "src/proto/h1/conn.rs:188:9",
+        "src/proto/h1/conn.rs:217:9",
+        "src/proto/h1/conn.rs:240:17",
+        "src/proto/h1/conn.rs:266:13",
+        "src/proto/h1/conn.rs:276:13",
+        "src/proto/h1/conn.rs:377:13",
+        "src/proto/h1/conn.rs:385:17",
+        "src/proto/h1/conn.rs:388:17",
+        "src/proto/h1/conn.rs:397:9",
+        "src/proto/h1/conn.rs:415:13",
+        "src/proto/h1/conn.rs:645:18",
+        "src/proto/h1/conn.rs:665:18",
+        "src/proto/h1/conn.rs:755:17",
+        "src/proto/h1/conn.rs:790:9",
+        "src/proto/h1/dispatch.rs:178:9",
+        "src/proto/h1/dispatch.rs:200:29",
+        "src/proto/h1/dispatch.rs:212:37",
+        "src/proto/h1/dispatch.rs:242:17",
+        "src/proto/h1/dispatch.rs:268:17",
+        "src/proto/h1/dispatch.rs:335:25",
+        "src/proto/h1/dispatch.rs:353:33",
+        "src/proto/h1/dispatch.rs:360:33",
+        "src/proto/h1/dispatch.rs:572:29",
+        "src/proto/h1/dispatch.rs:590:21",
+        "src/proto/h1/dispatch.rs:638:25"
+      ],
+      "direct_callsites_in_text": 1,
+      "rela_dyn_relative_slots": [],
+      "prior_packets": [
+        "research/work-items/RE-002-h1-poll-catch",
+        "research/work-items/RE-002-i3929-elf-body-switches"
+      ],
+      "written_reason": "17,202 B HTTP/1 client dispatcher poll (identical 26 Location xrefs to 0x2b05410); second concrete IO stream specialization whose body depends on cross-crate ThinLTO inlining of tokio/TLS read-write loops and tracing+log branches."
+    },
+    {
+      "fork": "hyper-fork",
+      "family": "client_send_request_triple",
+      "fde_start": "0x2b0cc50",
+      "fde_end": "0x2b115d2",
+      "size": 18818,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "9fcada84dd47f42a05e4a93b1d1d9fe5bb204f131bfa08418108a7c12d37632a",
+      "inferred_role": "hyper_fork::client::Client::retryably_send_request poll (vtable 0x6449070)",
+      "location_count": 12,
+      "source_files": [
+        "src/client/client.rs",
+        "src/client/conn.rs",
+        "src/client/pool.rs",
+        "src/common/exec.rs"
+      ],
+      "locations": [
+        "src/client/client.rs:196:40",
+        "src/client/client.rs:214:21",
+        "src/client/client.rs:229:49",
+        "src/client/client.rs:244:17",
+        "src/client/client.rs:253:47",
+        "src/client/client.rs:260:22",
+        "src/client/client.rs:338:60",
+        "src/client/conn.rs:332:17",
+        "src/client/conn.rs:400:17",
+        "src/client/pool.rs:503:29",
+        "src/client/pool.rs:507:29",
+        "src/common/exec.rs:46:21"
+      ],
+      "direct_callsites_in_text": 0,
+      "rela_dyn_relative_slots": [
+        "0x6449070"
+      ],
+      "prior_packets": [
+        "research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census",
+        "research/work-items/RE-012-node115-vault-summaries-cache-writers"
+      ],
+      "written_reason": "18,818 B Future::poll behind vtable 0x6449070 (12 Location xrefs across client.rs, conn.rs, pool.rs, exec.rs, 0 direct callsites); largest retryably_send_request instantiation fusing conn setup, pool management, and boxed executor under whole-node ThinLTO."
+    },
+    {
+      "fork": "reth-rpc-eth-types",
+      "family": "eth_fee_history_poll",
+      "fde_start": "0x2a1fd20",
+      "fde_end": "0x2a21c6d",
+      "size": 8013,
+      "covered_bytes": 0,
+      "status": "uncompared_with_written_reason",
+      "body_sha256": "0bc56ac13e111c463248040e60f6654e91eff695fde3caa0b04a0108f389ec0d",
+      "inferred_role": "eth_feeHistory async handler poll (inlining src/fee_history.rs:68,70)",
+      "location_count": 2,
+      "source_files": [
+        "src/fee_history.rs"
+      ],
+      "locations": [
+        "src/fee_history.rs:68:13",
+        "src/fee_history.rs:70:43"
+      ],
+      "direct_callsites_in_text": 0,
+      "rela_dyn_relative_slots": [
+        "0x64455a8"
+      ],
+      "prior_packets": [
+        "research/work-items/RE-002-i11388-fee-history-drop-inlining",
+        "research/work-items/RE-001-node115-fee-history-reward-construction"
+      ],
+      "written_reason": "8,013 B outer eth_feeHistory coroutine (vtable 0x64455a8) that inlines reth-rpc-eth-types/src/fee_history.rs:68:13 and 70:43; 9-configuration negative study in RE-002-i11388-fee-history-drop-inlining reached 7,862 B (0.7481 skeleton ratio) because #115 outlines 7 drop/helper callees (0x29e4c10, 0x29eaf30, 0x29e7380, 0x29ef330, 0x230e6e0, 0x2310540, 0x14258d0) that isolated harnesses inline. Core reward construction and ordered percentile selection semantics are independently verified in RE-011-node115-fee-history-reward-source and implemented in src/reth-rpc-eth-types."
+    }
+  ]
+}

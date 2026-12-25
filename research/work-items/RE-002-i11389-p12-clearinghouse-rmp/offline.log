@@ -1,0 +1,19 @@
+$ python3 research/work-items/RE-002-i11389-p12-clearinghouse-rmp/rebuild.py --build $TMPDIR/chb/b2 --write
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+    Finished `release` profile [optimized] target(s) in 1m 55s
+{"by_literals": 4, "bytes": 6858, "checked_operands": 68, "distinct_bodies": 2, "first-party bytes": 6858, "first-party functions": 4, "functions": 4, "raw_equal": 6026, "recorded_operands": 158}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+registered functions, bytes: 4 6858
+
+$ python3 research/work-items/RE-002-i11389-p12-clearinghouse-rmp/rebuild.py
+{"by_literals": 4, "bytes": 6858, "checked_operands": 68, "distinct_bodies": 2, "first-party bytes": 6858, "first-party functions": 4, "functions": 4, "raw_equal": 6026, "recorded_operands": 158}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+
+$ per-window compare (byte_progress.compare on the committed bodies)
+0x274fba0 1868 source_offset 0 raw_equal 1664 {'non_relocation_bytes': 1644, 'equal_non_relocation_bytes': 1644, 'relocation_qualified': True}
+0x27502f0 1561 source_offset 1868 raw_equal 1354 {'non_relocation_bytes': 1333, 'equal_non_relocation_bytes': 1333, 'relocation_qualified': True}
+0x5aec1f0 1868 source_offset 0 raw_equal 1659 {'non_relocation_bytes': 1644, 'equal_non_relocation_bytes': 1644, 'relocation_qualified': True}
+0x5aec940 1561 source_offset 1868 raw_equal 1349 {'non_relocation_bytes': 1333, 'equal_non_relocation_bytes': 1333, 'relocation_qualified': True}

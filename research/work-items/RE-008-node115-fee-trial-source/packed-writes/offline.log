@@ -1,0 +1,34 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bffb2431725bfe027d62f3e3acc80b2dde0f50fc18dc1d9bbabfd743f0911678  src/node115-fee-trial/lib.rs
+6a645781f5ec63c533b68ea4b455c30c53fe2462fc0413959bcffa8ab99a24de  src/node115-fee-trial/tests/packed.rs
+cargo test
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test packed_benefit_and_record_order ... masks [1128, 532, 532, 208, 532, 272, 208, 108, 532, 208, 272, 108, 208, 108, 108, 56] restored [80, 80, 80, 80]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+cargo test --release
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test packed_benefit_and_record_order ... masks [1128, 532, 532, 208, 532, 272, 208, 108, 532, 208, 272, 108, 208, 108, 108, 56] restored [80, 80, 80, 80]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+rejected swap-pairs
+assertion `left == right` failed: 1 0 1
+  left: [13844065254536904704, 13844065254536904704, 13830554455654793216, 13844065254536904704]
+ right: [13830554455654793216, 13844065254536904704, 13844065254536904704, 13844065254536904704]
+rejected quiet-payload
+assertion `left == right` failed: 13 0 1
+  left: [13830554455654793216, 18444492273895871029, 13844065254536904704, 13844065254536904704]
+ right: [13830554455654793216, 18442240474082185781, 13844065254536904704, 13844065254536904704]
+rejected lost-high-mask
+assertion `left == right` failed
+  left: Status(331)
+ right: Status(418)
+rejected skip-child
+assertion `left == right` failed
+  left: 1
+ right: 2

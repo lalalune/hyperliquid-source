@@ -57,3 +57,13 @@ OK
 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x2bdb920..0x2bdba96 table 0x60a1f0 19 distinct arm blocks
 probe {"byte_identical": false, "bytes": 377, "instructions": 115, "only_rebuilt": {"jae L": 1}, "only_target": {"jb L": 1}, "sequence_unmatched": 54, "source_body_sha256": "103af463ef951e95fb7dd287614dceb217c2bdb2afee35222d162a7c0850ffcf", "target_bytes": 374, "target_instructions": 115}
 partial: same instruction multiset except branch sense, block layout differs
+
+== 2026-12-22 python3 research/work-items/RE-010-node115-dispatch-low-group-router/verify.py (after --rebuild --write; classifier lib now includes RE-004 spot_meta.rs)
+create_vault 0x31050 129 -> 0x283b520 129
+cancel 0x2fe90 564 -> 0x2608f40 564
+vault_modify 0x310f0 129 -> 0x283c0b0 129
+vault_transfer 0x30fc0 129 -> 0x283c800 129
+asset 0x2f8e0 323 -> 0x25e3b00 323
+net 0x2f470 947 -> 0x25e3c50 981
+92/92 table destinations, 11/11 calls, rejected 24 redirects and 2 limit changes
+0x2bdb920 raw 335 / 374 outside fields 326 / 326

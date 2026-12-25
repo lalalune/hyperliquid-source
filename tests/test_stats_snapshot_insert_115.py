@@ -221,10 +221,11 @@ def test_lower_bound_position():
 def _entries():
     return [
         (b"5#alpha", b"100"),
-        (b"6#beta", b"200"),
-        (b"7#" + FORMAT_VERSION_KEY, b"999"),
-        (b"8#alpha", b"300"),
-        (b"9#gamma", b"1K"),
+        (b"5#beta", b"200"),
+        (b"5#" + FORMAT_VERSION_KEY, b"999"),
+        (b"5#alpha", b"300"),
+        (b"5#gamma", b"1K"),
+        (b"6#next_snapshot", b"unparsed-value"),
     ]
 
 
@@ -234,9 +235,9 @@ def test_insert_happy_path():
     insert(node, 0, 100, 42, _entries())
     check(node.fields["bound"] == 5, "node+0x8 gets the first sequence")
     check(node.flag == 1, "flag stays set on success")
-    check(node.entries == {b"alpha": 100, b"beta": 200, b"gamma": 1024},
+    check(node.entries == {b"alpha": 300, b"beta": 200, b"gamma": 1024},
           "map holds parsed values, version key skipped, "
-          "first alpha wins")
+          "duplicate alpha overwrites value (0x606f4d4 last occurrence wins)")
     check(b"stale" not in node.entries, "merge replaces the old map")
     check(node.released, "iterator released on the merge path")
 
@@ -270,8 +271,8 @@ def test_insert_version_key_prefix():
     node = SnapshotNode("B", {"flag_4c9": 1}, 0, 100)
     entries = [
         (b"1#k", b"1"),
-        (b"2#" + FORMAT_VERSION_KEY + b"extra", b"2"),
-        (b"3#" + FORMAT_VERSION_KEY[:20], b"3"),
+        (b"1#" + FORMAT_VERSION_KEY + b"extra", b"2"),
+        (b"1#" + FORMAT_VERSION_KEY[:20], b"3"),
     ]
     insert(node, 0, 100, 0, entries)
     check(node.entries == {b"k": 1,
@@ -280,13 +281,39 @@ def test_insert_version_key_prefix():
           "only the exact 35-byte version key is skipped")
 
 
+def test_insert_stops_on_sequence_change():
+    # 0x606f276..0x606f283 breaks out of the loop when seq != first_seq
+    # before checking the version key or parsing the value.
+    node = SnapshotNode("B", {"flag_4c9": 1}, 0, 100)
+    entries = [
+        (b"10#first", b"1"),
+        (b"10#second", b"2"),
+        (b"11#later", b"not-decimal"),
+        (b"10#after_break", b"3"),
+    ]
+    insert(node, 0, 100, 0, entries)
+    check(node.fields["bound"] == 10, "bound keeps first sequence")
+    check(node.entries == {b"first": 1, b"second": 2},
+          "sequence change ends loop without reading later entries")
+    # A key without '#' parses as MAX_U64 != first_seq and also stops.
+    node2 = SnapshotNode("B", {"flag_4c9": 1}, 0, 100)
+    insert(node2, 0, 100, 0, [(b"10#only", b"7"), (b"nohash", b"bad")])
+    check(node2.entries == {b"only": 7},
+          "delimiterless key changes sequence and ends loop")
+
+
 def test_wrapper_and_slot3():
     node = SnapshotNode("B", {"flag_4c9": 1}, 0, 100)
     node.fields["bound"] = 4
-    wrapper_refresh(node, 0, [(b"5#a", b"10"), (b"6#b", b"20")])
+    wrapper_refresh(node, 0, [(b"5#a", b"10"), (b"5#b", b"20"),
+                              (b"6#c", b"30")])
     check(node.fields["bound"] == 5,
           "wrapper passes 1+*(node+0x8) as the bound")
-    check(node.entries == {b"a": 10, b"b": 20}, "wrapper fills the map")
+    check(node.entries == {b"a": 10, b"b": 20},
+          "wrapper fills only the first sequence snapshot")
+    wrapper_refresh(node, 0, [(b"6#c", b"30")])
+    check(node.fields["bound"] == 6 and node.entries == {b"c": 30},
+          "second refresh advances to the next sequence")
     node2 = SnapshotNode("A", {"flag_4c9": 0}, 0, 100)
     node2.fields["bound"] = 4
     tree = [(5, {b"hit": 7})]
@@ -309,6 +336,14 @@ def test_node_init_paths():
     check(node2.fields["bound"] == 0 and node2.fields["payload"] is None,
           "miss writes nothing")
     check(node2.flag == 0, "miss clears the flag")
+    # 0x606c688..0x606c6a0: null source (+0x68) skips 0x5d52660, sets flag=0, returns 0.
+    for null_src in (None, 0, 1 << 64):
+        null_node = SnapshotNode("A", null_src, 0, 100)
+        check(node_init(null_node, 15, 25, tree) == 0,
+              "null source skips lookup and returns 0")
+        check(null_node.fields["bound"] == 0 and null_node.fields["payload"] is None,
+              "null source leaves bound and payload untouched")
+        check(null_node.flag == 0, "null source clears flag")
 
 
 def test_caller_build():
@@ -334,7 +369,7 @@ def test_caller_build():
         source_bound=0, entries=_entries())
     check(node2.node_type == "B", "nonzero flag builds type B")
     check(old.released, "the old node is deleted on replace")
-    check(node2.entries == {b"alpha": 100, b"beta": 200,
+    check(node2.entries == {b"alpha": 300, b"beta": 200,
                             b"gamma": 1024},
           "type B path runs the insert")
 
@@ -439,6 +474,53 @@ def test_exact_spellings_0745():
           "flag 0x100 reads as byte zero, builds type A")
 
 
+def test_respelled_field_keys_refuse():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    # Respelled slot/source/owner keys refuse in caller_build,
+    # with the slot left holding its old value.
+    slot = respell({"node": None}, "node")
+    expect_error(ValueError,
+                 lambda: caller_build({}, {"flag_4c9": 0}, 0, 9, slot),
+                 "respelled slot node refused")
+    slot = {"node": None}
+    expect_error(ValueError,
+                 lambda: caller_build(
+                     {}, respell({"flag_4c9": 1}, "flag_4c9"), 0, 9,
+                     slot),
+                 "respelled flag_4c9 refused")
+    check(slot == {"node": None}, "refused build leaves slot alone")
+    owner = respell({"header_u32": 9, "header_u16": 9,
+                     "header_ptr": "old"}, "header_u32")
+    expect_error(ValueError,
+                 lambda: caller_build(owner, {"flag_4c9": 0}, 0, 9,
+                                      slot),
+                 "respelled owner header refused")
+    check(slot == {"node": None}, "refused header leaves slot alone")
+    # An absent flag_4c9 still spells the zero flag.
+    status, node = caller_build({}, {}, 0, 9, {"node": None})
+    check(status.ok() and node.node_type == "A",
+          "absent flag_4c9 builds type A")
+    # Slot 7: respelled owner store keys and respelled node
+    # header fields refuse with the owner untouched.
+    node = SnapshotNode("A", None, 0, 9)
+    owner = respell({"header_u32": 9, "header_u16": 9,
+                     "header_ptr": "old"}, "header_ptr")
+    expect_error(ValueError, lambda: node.slot7_copy_header(owner),
+                 "respelled owner store refused")
+    check(owner["header_u32"] == 9, "refused slot 7 leaves owner")
+    respell(node.fields, "header_u16")
+    owner = {"header_u32": 9, "header_u16": 9, "header_ptr": "old"}
+    expect_error(KeyError, lambda: node.slot7_copy_header(owner),
+                 "respelled node header refused")
+    check(owner == {"header_u32": 9, "header_u16": 9,
+                    "header_ptr": "old"},
+          "refused slot 7 leaves owner untouched")
+
+
 def main():
     test_constants()
     test_state_init_bytes()
@@ -453,14 +535,105 @@ def main():
     test_insert_happy_path()
     test_insert_early_exits()
     test_insert_version_key_prefix()
+    test_insert_stops_on_sequence_change()
     test_wrapper_and_slot3()
     test_node_init_paths()
     test_caller_build()
     test_native_width_fields()
     test_null_qword_pointers()
     test_exact_spellings_0745()
+    test_respelled_field_keys_refuse()
     print("%d checks passed" % CHECKS[0])
 
 
 if __name__ == "__main__":
     main()
+
+
+def test_status_ok_and_slot2_flag_byte_width():
+    # Status::code_ is a byte at +0x00; slot2_a.txt 0x606c184 and slot2_b.txt 0x606ddf4
+    # load the flag byte at +0x60 with movzbl 0x60(%rdi),%eax.
+    import stats_snapshot_insert_115 as _m
+    st = _m.Status(0)
+    st.code = 0x100
+    assert st.ok() is True
+    st.code = 0x104
+    assert st.ok() is False
+    node = _m.SnapshotNode("A", None, 0, 10)
+    node.fields["flag"] = 0x100
+    assert node.slot2_flag() == 0
+    assert node.flag == 0
+    node.fields["flag"] = 0x101
+    assert node.slot2_flag() == 1
+    assert node.flag == 1
+
+
+test_status_ok_and_slot2_flag_byte_width()
+
+
+def test_parse_decimal_strtoull_long_digits_and_slot4_bound_u64():
+    import stats_snapshot_insert_115 as _m
+    # 0x61d15e7 (__isoc23_strtoull): arbitrary leading zeros parse cleanly;
+    # huge magnitudes raise OverflowError (ERANGE) instead of int_max_str_digits ValueError.
+    assert _m.parse_decimal("0" * 5000 + "42") == 42
+    assert _m.parse_decimal("0" * 5000) == 0
+    try:
+        _m.parse_decimal("1" * 5000)
+        raise AssertionError("expected OverflowError for >4300-digit magnitude")
+    except OverflowError:
+        pass
+    # bound_getter / slot4_a: mov 0x8(%rdi),%rax reads 64-bit unsigned bound.
+    node = _m.SnapshotNode("A", None, 0, 100)
+    node.fields["bound"] = (1 << 64) + 7
+    assert node.slot4_bound() == 7
+    node.fields["bound"] = True
+    try:
+        node.slot4_bound()
+        raise AssertionError("expected ValueError for bool bound")
+    except ValueError:
+        pass
+
+
+test_parse_decimal_strtoull_long_digits_and_slot4_bound_u64()
+
+
+def test_slot7_nul_and_type_a_map_sync():
+    import stats_snapshot_insert_115 as _m
+    # 0x606c21c -> 0x61cf610 (strlen at 0x61cf621): NUL-terminated copy.
+    n = _m.SnapshotNode('A', {}, 0, 9)
+    n.fields['header_ptr'] = 'abc\x00def'
+    assert n.slot7_copy_header({})['header_ptr'] == 'abc'
+    # 0x606c697 + 0x5d4e1a3..0x5d4e214: Type A hit copies into embedded map node+0x30..+0x48.
+    n = _m.SnapshotNode('A', {}, 0, 100)
+    n.entries = {b'stale': 1}
+    _m.node_init(n, 0, 100, [(5, {b'hit': 7})])
+    assert n.entries == {b'hit': 7}
+    # Miss keeps existing map.
+    n2 = _m.SnapshotNode('A', {}, 0, 100)
+    n2.entries = {b'keep': 1}
+    _m.node_init(n2, 50, 60, [(5, {b'hit': 7})])
+    assert n2.entries == {b'keep': 1}
+    # 0x606c609: delete frees embedded map tree, clearing payload too.
+    n.delete()
+    assert n.entries == {} and n.fields['payload'] is None
+
+
+test_slot7_nul_and_type_a_map_sync()
+
+
+def test_caller_build_zero_qword_source_as_null():
+    import stats_snapshot_insert_115 as _m
+    for _np in (0, 1 << 64):
+        _owner = {}
+        _slot = {"node": None}
+        _st, _nd = _m.caller_build(_owner, _np, 0, 10, _slot)
+        assert _st.code == 0 and _nd.node_type == "A"
+    try:
+        _m.caller_build({}, False, 0, 10, {"node": None})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool source accepted")
+
+
+test_caller_build_zero_qword_source_as_null()

@@ -1,0 +1,20 @@
+RE-011 #3918 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+41753a7cc6ae5df78655e7a68d50d9324fbf30bd0fb3d6494abeaeab95a584d5  Cargo.lock
+e03be1dcd2d6a53b3940378660f302e355817aad1e3be73a87519e904297f0b0  src/precompiles.rs
+dc16024a3c34014589992532dbb59af36053832a4fea8ec4cf92425136ffcde9  src/system.rs
+1f7c9ed3681b95ee9f46a40c41700068547df8abd7929b12e3688f1ab2cc20bc  src/core_writer_gate.rs
+evm profile=debug
+builtin cases=3600 mismatches=3600 provider=3600
+custom cases=2304 mismatches=2304 provider=2304
+inconsistent captures refused=0/14
+evm profile=release
+builtin cases=3600 mismatches=3600 provider=3600
+custom cases=2304 mismatches=2304 provider=2304
+inconsistent captures refused=0/14

@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-vendored-p05-twap-heap-1e2ebc0",
+   "label": "serde_json 1.0.154 <&mut Deserializer<StrRead> as Deserializer>::deserialize_seq::<<BinaryHeap<_> as Deserialize>::SeqVisitor<Reverse<at_1f62ed0::TwapHeapKey>>> (JSON reader of the TWAP heap of TwapTracker, 0x1e2ebc0)",
+   "component": "orderbook",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 31648704,
+   "end": 31649526,
+   "target_body_sha256": "d42e93a568645949c63f9a7e3a2909d48018f03f0154a17acc9e571a17953a05",
+   "source": {
+    "path": "research/work-items/RE-002-node115-vendored-p05-twap-heap/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 822,
+    "body_sha256": "445ffe62c0e45303c6037b66fbd85247168b437402aab2b2e14ee05f8e817003"
+   },
+   "source_kind": "Independent Rust 1.95.0 layout model (serde_json 1.0.154 generic code)",
+   "boundary_basis": "Complete #115 FDE, STT_FUNC, callees 0x1f62ed0 (TwapHeapKey reader) and 0x24b96e0 (push), panic location constants",
+   "evidence": "research/work-items/RE-002-node115-vendored-p05-twap-heap/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-vendored-p05-twap-heap/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  }
+ ]
+}

@@ -34,9 +34,12 @@ pub(crate) enum L1Err {
     Msg22(String) = 22,
     List23(Vec<String>) = 23,
     Dyn24(Box<dyn std::any::Any + Send>) = 24,
+    UserLimit = 0x34,
     UnknownAssetName(String) = 0x68,
     BadPx = 0x69,
     UnknownTokenId = 0xfa,
+    TooManyUsers = 0x19a,
+    NotPermitted = 0x19d,
     Last = 0x1a1,
 }
 

@@ -9,6 +9,11 @@ _DISASSEMBLY_FIELDS = (
                "instructionCount", "instructions"}),
     # Raw target-byte listing of an FDE (RE-009 dvp native observations).
     frozenset({"start", "end", "fde", "bytes"}),
+    # Function-order census of a whole crate range (RE-002 #11391 object
+    # order): counts and object cut points over thousands of FDEs. It
+    # compares no body and claims no window.
+    frozenset({"window", "start", "end", "functions", "named", "padding",
+               "misfits", "passes", "objects"}),
 )
 
 

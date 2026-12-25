@@ -1,0 +1,70 @@
+{
+ "auto_readme": {
+  "title": "RE-007 #11389 #3929: functions of node #115 from the dex-registry-identity-batch-8 harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "dex_codec115-u2": {
+   "manifest": "../RE-007-node115-dex-registry-identity-batch-8/harness/Cargo.toml",
+   "package": "dex_codec115",
+   "target": "dex_codec115",
+   "cargo": [
+    "--bin",
+    "dex_codec115"
+   ],
+   "units": 2
+  }
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12dex_codec115(\\.llvm\\.\\d+)?$": "0x3d50270",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IteryxENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_12dex_codec115(\\.llvm\\.\\d+)?$": "0x37c3750",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_5TupleQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementRyECs[0-9A-Za-z]+_12dex_codec115(\\.llvm\\.\\d+)?$": "0x41d16b0",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12dex_codec115(\\.llvm\\.\\d+)?$": "0x3d517e0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_12dex_codec115(\\.llvm\\.\\d+)?$": "0x41d3f60",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_12dex_codec115(\\.llvm\\.\\d+)?$": "0x41acea0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x412e100",
+   "build": "dex_codec115-u2",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_12dex_codec1155assoc9AssocIteryxEEB2l_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serialize [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvXs1q_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsTRyRxENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEECs[0-9A-Za-z]+_12dex_codec115(\\.llvm\\.\\d+)?$": "0x41c4bc0",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4sint10write_sintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12dex_codec115(\\.llvm\\.\\d+)?$": "0x3d517e0"
+   }
+  },
+  {
+   "address": "0x415b930",
+   "build": "dex_codec115-u2",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_12dex_codec1155assoc9AssocIteryxEEB2l_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serialize [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvXs1q_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsTRyRxENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEECs[0-9A-Za-z]+_12dex_codec115(\\.llvm\\.\\d+)?$": "0x41c02e0",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4sint10write_sintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12dex_codec115(\\.llvm\\.\\d+)?$": "0x3d50670"
+   }
+  },
+  {
+   "address": "0x4181260",
+   "build": "dex_codec115-u2",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_12dex_codec1155assoc9AssocIteryxEEB2l_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serialize [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvXs1q_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsTRyRxENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEECs[0-9A-Za-z]+_12dex_codec115(\\.llvm\\.\\d+)?$": "0x41c02e0",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4sint10write_sintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12dex_codec115(\\.llvm\\.\\d+)?$": "0x3d50670"
+   }
+  }
+ ]
+}

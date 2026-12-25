@@ -1,0 +1,11 @@
+[package]
+name = "l4_types"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+primitive-types = { version = "=0.12.2", default-features = false, features = ["impl-serde"] }
+l4_pxfmt = { path = "../pxfmt" }

@@ -41,9 +41,11 @@ pub fn class_token(c: &Classes, i: usize) -> TokenClass {
 }
 #[inline(never)]
 pub fn class_pair(s: &Spot, i: usize) -> TokenClass {
-    pair_class(&s.pairs, i, |t| s.classes.resolve(t))
+    s.classes.resolve(spot_meta::base_token(&s.pairs, i))
 }
 mod other;
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 fn main() {
     other::usage(&mut Default::default(), &mut Default::default());
     black_box(class_token as *const ());

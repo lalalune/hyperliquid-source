@@ -6,7 +6,7 @@
 //!
 //! Grounded directly in node #115 `.text` and `.rodata`:
 //! - `0x2e3cb60..0x2e3ed03` (`8,611 B`, `evm_rpc/src/method_router.rs`):
-//!   - `0x2e3da67`: `0x100000` (`1,048,576` B = 1 MiB) HTTP JSON-RPC request body limit.
+//!   - `0x2e3da67`: `0x100000` (`1,048,576` B = 1 MiB) limit of the replies of a batch.
 //!   - `0x616787`: `"Parse error"` (`-32700`), `0x616792`: `"Invalid request"` (`-32600`),
 //!     `0x453cf0`: `"Method not found"` (`-32601`), `0x6167a1`: `"Invalid params"` (`-32602`).
 //!   - `0x617e88` / `0x453040`: `Content-Type: application/json`.
@@ -20,8 +20,12 @@ mod storage_named;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
+use std::time::{Duration, Instant};
 
-use evm::{keccak256, EvmStateAdapter, BIG_BLOCK_GAS_LIMIT, SMALL_BLOCK_GAS_LIMIT};
+use evm::{
+    compute_mode13_gas, keccak256, EvmStateAdapter, Mode13GasInput, BIG_BLOCK_GAS_LIMIT,
+    SMALL_BLOCK_GAS_LIMIT,
+};
 use global_constants::ChainName;
 use node115_block_number_text::{parse_number_text, NumberSelector};
 use node115_raw_response_translation::{encode_selected, select::SelectionError, Data, Finished};
@@ -33,6 +37,9 @@ use crate::fee_history_block::{
     HeaderFeeFields, RewardTxFields,
 };
 use crate::fee_history_result::FeeHistoryResult;
+use crate::system_tx::{
+    build_system_transactions, format_rpc_system_transactions_json, SpotTokenRegistry, SystemTxRow,
+};
 use crate::forwarder::{
     decode_raw_tx_hex, finish_forward_body, forward_url_for_selector, ForwardError, ForwardErrorKind,
     Response,
@@ -46,14 +53,15 @@ use crate::limiter::{
 
 /// Code of the EthApiError `HeaderNotFound` arm (`0x5bdc158`, kind 7 with `.rodata` `0x452880`).
 pub const BLOCK_NOT_FOUND_CODE: i32 = -32001;
+use crate::request_admission::{admit, invalid_request, refused_batch, Member};
 use crate::method_router::{
     MethodRouter, EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_WRITE_FORWARD_METHOD,
     JSONRPC_INTERNAL_ERROR, JSONRPC_INVALID_PARAMS, JSONRPC_INVALID_REQUEST,
     JSONRPC_METHOD_NOT_FOUND, JSONRPC_PARSE_ERROR, JSONRPC_SERVER_ERROR,
 };
 
-/// Maximum HTTP request body length enforced by `0x2e3da67` (`mov $0x100000, %esi` = 1 MiB).
-pub const EVM_RPC_MAX_BODY_BYTES: usize = 0x10_0000;
+/// Bytes a request body may have: `0x200000` (`0x2a5f03b`), as no code sets another limit.
+pub const EVM_RPC_MAX_BODY_BYTES: usize = 0x20_0000;
 
 /// Exact JSON-RPC 2.0 error strings observed in node #115 `.rodata`.
 pub const MSG_PARSE_ERROR: &str = "Parse error";
@@ -116,10 +124,11 @@ impl JsonVal {
         entries.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v)
     }
 
+    /// A transaction index: a JSON number or the text of one.
     pub fn as_u64_strict(&self) -> Option<u64> {
         match self {
             Self::Number(s) => s.parse::<u64>().ok(),
-            Self::Str(s) => parse_hex_u64(s),
+            Self::Str(s) => parse_index_text(s),
             _ => None,
         }
     }
@@ -323,11 +332,18 @@ pub struct InMemoryEvmRpcBackend {
     pub syncing: bool,
     pub priority_fee_wei: u64,
     pub state: EvmStateAdapter,
+    /// Height from the live state read shared by eth_blockNumber, eth_feeHistory and
+    /// eth_getLogs (#115 callback 0x2a3eb60). This can differ from the archive tip.
+    /// Fixtures without separate live state use their greatest archived height.
+    pub state_block_number: Option<u64>,
     pub blocks_by_number: BTreeMap<u64, RpcBlock>,
     pub hash_to_number: BTreeMap<[u8; 32], u64>,
     pub transactions: BTreeMap<[u8; 32], RpcTransaction>,
     pub receipts: BTreeMap<[u8; 32], RpcReceipt>,
     pub logs: Vec<RpcLog>,
+    /// Archived header blooms keyed by block hash (row +0x100). Older in-memory
+    /// fixtures can omit a bloom, in which case the scan checks the logs directly.
+    pub header_blooms: BTreeMap<[u8; 32], [u8; 256]>,
     pub big_block_users: BTreeSet<[u8; 20]>,
     forward_replies: VecDeque<Response>,
     pub forwarded_raw_txs: Vec<Vec<u8>>,
@@ -344,6 +360,13 @@ pub struct InMemoryEvmRpcBackend {
     /// Hardfork activation conditions a variable kind consults. The constant kind never reads
     /// them; the default is empty (the #115 constructor's fork map is not reconstructed here).
     pub fork_conditions: BTreeMap<String, ForkCondition>,
+    /// Spot token contract registry consulted by `#115` `0x232dff0` -> `0x29ba3d0` -> `0x2a35640`
+    /// when deriving senders for non-empty-input system transactions with `from: None`.
+    pub spot_token_registry: SpotTokenRegistry,
+    /// Optional stored wire-form system transaction rows per block height. When present for a
+    /// block, `eth_getSystemTxsByBlock{Number,Hash}` projects them through `#115` `0x232dff0` +
+    /// `0x255bc60` instead of the legacy pre-decoded `RpcBlock.system_transactions` fallback.
+    pub system_tx_wires_by_block: BTreeMap<u64, Vec<SystemTxRow>>,
 }
 
 impl InMemoryEvmRpcBackend {
@@ -360,11 +383,13 @@ impl InMemoryEvmRpcBackend {
             syncing: false,
             priority_fee_wei: 0,
             state: EvmStateAdapter::new(),
+            state_block_number: None,
             blocks_by_number: BTreeMap::new(),
             hash_to_number: BTreeMap::new(),
             transactions: BTreeMap::new(),
             receipts: BTreeMap::new(),
             logs: Vec::new(),
+            header_blooms: BTreeMap::new(),
             big_block_users: BTreeSet::new(),
             forward_replies: VecDeque::new(),
             forwarded_raw_txs: Vec::new(),
@@ -374,6 +399,8 @@ impl InMemoryEvmRpcBackend {
             reject_log_range_charges: false,
             base_fee_params: BaseFeeParamsKind::HYPEREVM,
             fork_conditions: BTreeMap::new(),
+            spot_token_registry: SpotTokenRegistry::default(),
+            system_tx_wires_by_block: BTreeMap::new(),
         }
     }
 
@@ -382,16 +409,117 @@ impl InMemoryEvmRpcBackend {
         self.blocks_by_number.insert(block.number, block);
     }
 
+    /// Store raw `#115` `SystemTxRow` records for `block_number` so
+    /// `eth_getSystemTxsByBlock{Number,Hash}` projects them through `0x232dff0` + `0x255bc60`.
+    pub fn insert_block_system_tx_wires(&mut self, block_number: u64, rows: Vec<SystemTxRow>) {
+        self.system_tx_wires_by_block.insert(block_number, rows);
+    }
+
+    /// Format system transactions for `block`, preferring `#115` `0x232dff0` wire projection when
+    /// wire rows are stored for `block.number`.
+    #[must_use]
+    pub fn format_block_system_txs(&self, block: &RpcBlock) -> String {
+        if let Some(rows) = self.system_tx_wires_by_block.get(&block.number) {
+            let built = build_system_transactions(
+                block.number,
+                block.hash,
+                rows,
+                &self.spot_token_registry,
+            );
+            format_rpc_system_transactions_json(&built)
+        } else {
+            format_system_transactions(block)
+        }
+    }
+
     pub fn insert_tx_and_receipt(&mut self, tx: RpcTransaction, receipt: RpcReceipt) {
-        for log in &receipt.logs {
-            self.logs.push(log.clone());
+        // A receipt's stored logs carry no locator of their own: the receipt
+        // reply rebuilds it from the receipt metadata (`receipt_rpc_logs`).
+        // Stamp the copies `eth_getLogs` scans the same way, with the
+        // block-global `logIndex` after the earlier receipts in the block, or
+        // placeholder locators filter the log out of its own block and report
+        // stale fields (issue #18842). The scan still lets the block header's
+        // hash and timestamp win.
+        // Re-inserting under a different block leaves a hole in the old
+        // block's logIndex sequence; capture it so both blocks restamp.
+        let previous_block = self
+            .receipts
+            .get(&receipt.tx_hash)
+            .map(|r| r.block_number)
+            .filter(|b| *b != receipt.block_number);
+        let first_log_index = self
+            .receipts
+            .values()
+            .filter(|r| {
+                r.tx_hash != receipt.tx_hash
+                    && r.block_number == receipt.block_number
+                    && r.tx_index < receipt.tx_index
+            })
+            .fold(0u64, |sum, r| sum.saturating_add(r.logs.len() as u64));
+        // hl-node fills a block in transaction order: such a receipt replaces
+        // nothing and moves no other log, so it needs no pass over the block.
+        let replaces = self.receipts.contains_key(&receipt.tx_hash);
+        let appends = !replaces
+            && !self.receipts.values().any(|r| {
+                r.block_number == receipt.block_number && r.tx_index >= receipt.tx_index
+            });
+        let timestamp = self.blocks_by_number.get(&receipt.block_number).map(|b| b.timestamp);
+        // Re-inserting a receipt replaces its scanned copies instead of
+        // duplicating them.
+        if replaces {
+            self.logs.retain(|log| log.tx_hash != Some(receipt.tx_hash));
+        }
+        for (offset, log) in receipt.logs.iter().enumerate() {
+            self.logs.push(RpcLog {
+                block_number: receipt.block_number,
+                block_hash: receipt.block_hash,
+                tx_hash: Some(receipt.tx_hash),
+                tx_index: receipt.tx_index,
+                log_index: first_log_index.saturating_add(offset as u64),
+                block_timestamp: timestamp,
+                removed: false,
+                ..log.clone()
+            });
         }
         self.transactions.insert(tx.hash, tx);
+        let block_number = receipt.block_number;
         self.receipts.insert(receipt.tx_hash, receipt);
+        if appends {
+            return;
+        }
+        // Receipts can land out of tx order: restamp the whole block so
+        // every scanned log keeps its block-global logIndex (tx 1 inserted
+        // before tx 0 must not leave both starting at 0). A receipt moved
+        // to another block also restamps its previous block, whose remaining
+        // logs would otherwise keep a hole at the moved receipt's indices.
+        for restamp_block in std::iter::once(block_number).chain(previous_block) {
+            let mut first_by_tx: BTreeMap<[u8; 32], u64> = BTreeMap::new();
+            let mut block_receipts: Vec<&RpcReceipt> = self
+                .receipts
+                .values()
+                .filter(|r| r.block_number == restamp_block)
+                .collect();
+            block_receipts.sort_by_key(|r| r.tx_index);
+            let mut next = 0u64;
+            for r in block_receipts {
+                first_by_tx.insert(r.tx_hash, next);
+                next = next.saturating_add(r.logs.len() as u64);
+            }
+            let mut offset_by_tx: BTreeMap<[u8; 32], u64> = BTreeMap::new();
+            for log in self.logs.iter_mut().filter(|log| log.block_number == restamp_block) {
+                let Some(tx_hash) = log.tx_hash else { continue };
+                let Some(first) = first_by_tx.get(&tx_hash) else { continue };
+                let offset = offset_by_tx.entry(tx_hash).or_insert(0);
+                log.log_index = first.saturating_add(*offset);
+                *offset = offset.saturating_add(1);
+            }
+        }
     }
 
     pub fn latest_block_number(&self) -> u64 {
-        self.blocks_by_number.keys().next_back().copied().unwrap_or(0)
+        self.state_block_number
+            .or_else(|| self.blocks_by_number.keys().next_back().copied())
+            .unwrap_or(0)
     }
 
     pub fn latest_parent_gas(&self, big_block: bool) -> Option<ParentGas> {
@@ -418,6 +546,19 @@ impl InMemoryEvmRpcBackend {
         self.blocks_by_number.get(&height).map(Some).ok_or_else(|| invalid_block_height(height))
     }
 
+    /// The #115 by-hash handlers `eth_getBlockByHash` (`0x2a23350`),
+    /// `eth_getSystemTxsByBlockHash` (`0x2a28300`), `eth_getBlockTransactionCountByHash`
+    /// (`0x2a28c80`) and `eth_getTransactionByBlockHashAndIndex` (`0x2a29760`) look the hash up
+    /// through `0x2698b20`; anything but Some is their pending/None result, so an unknown hash is
+    /// `null`. A known hash becomes `Number(n)` and the same awaits as the by-number methods read
+    /// it through `0x2a0bf50`, so a block missing at `n` is -32603 (RE-011-i3922-block-hash-missing).
+    pub fn block_by_hash_115(&self, hash: &[u8; 32]) -> Result<Option<&RpcBlock>, RpcError> {
+        match self.hash_to_number.get(hash) {
+            Some(&number) => self.read_block_115(crate::block_read::BlockSelector::Number(number)),
+            None => Ok(None),
+        }
+    }
+
     // Positional number visitors pass decoded text directly to 0x143e0e0,
     // including 66-byte strings. Only BlockId visitors divert those to hashes.
     // eth_getBlockTransactionCountByNumber (0x2a29310 -> 0x2a0c2d0), eth_getSystemTxsByBlockNumber
@@ -431,22 +572,6 @@ impl InMemoryEvmRpcBackend {
             .and_then(crate::block_read::BlockSelector::from_number)
             .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
         self.read_block_115(selector)
-    }
-
-    pub fn resolve_block_param(&self, param: &JsonVal) -> Result<u64, RpcError> {
-        let Some(text) = param.as_str() else {
-            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-        };
-        let parsed =
-            parse_block_id_text(text).map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-        match parsed {
-            BlockIdText::Hash(h) => self
-                .hash_to_number
-                .get(&h)
-                .copied()
-                .ok_or_else(|| RpcError::invalid_params("unknown block hash")),
-            BlockIdText::Number(sel) => Ok(self.resolve_number_selector(sel)),
-        }
     }
 
     pub fn resolve_number_selector(&self, sel: NumberSelector) -> u64 {
@@ -486,13 +611,14 @@ impl EvmRpcServer {
     }
 
     /// Process raw HTTP POST body bytes and return `(http_status_code, json_response_body)`.
-    /// Enforces the node #115 `0x100000` (1 MiB) body cap (`0x2e3da67`), JSON-RPC 2.0
-    /// single & batch semantics, and exact node #115 error envelopes.
+    /// Enforces the node #115 body cap `EVM_RPC_MAX_BODY_BYTES`, JSON-RPC 2.0
+    /// single & batch semantics, and exact node #115 error envelopes. The limit of the replies of a batch is only in
+    /// `hl-node`.
     pub fn handle_http_body(&mut self, body: &[u8]) -> (u16, String) {
         if body.len() > EVM_RPC_MAX_BODY_BYTES {
             return (
                 413,
-                error_envelope("null", JSONRPC_INVALID_REQUEST, "Request body too large"),
+                "Failed to buffer the request body: length limit exceeded".to_owned(),
             );
         }
         let Ok(text) = std::str::from_utf8(body) else {
@@ -504,11 +630,8 @@ impl EvmRpcServer {
 
         match val {
             JsonVal::Array(items) => {
-                if items.is_empty() {
-                    return (
-                        200,
-                        error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST),
-                    );
+                if let Some(reply) = refused_batch(items.len()) {
+                    return (200, reply);
                 }
                 let mut out = String::from("[");
                 for (idx, item) in items.into_iter().enumerate() {
@@ -521,38 +644,43 @@ impl EvmRpcServer {
                 (200, out)
             }
             JsonVal::Object(_) => (200, self.handle_single_value(&val, params_source[0])),
-            _ => (
-                200,
-                error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST),
-            ),
+            _ => (200, invalid_request("null")),
         }
     }
 
     fn handle_single_value(&mut self, req: &JsonVal, params_source: ParamsSource<'_>) -> String {
-        let JsonVal::Object(_) = req else {
-            return error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
+        let JsonVal::Object(fields) = req else {
+            return invalid_request("null");
         };
-        let id_json = match req.get_field("id") {
-            Some(v @ (JsonVal::Null | JsonVal::Number(_) | JsonVal::Str(_))) => v.to_compact_json(),
-            None => "null".to_string(),
-            Some(_) => {
-                return error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
-            }
-        };
-        if let Some(ver) = req.get_field("jsonrpc") {
-            if ver.as_str() != Some("2.0") {
-                return error_envelope(&id_json, JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
-            }
+        let members = fields.iter().filter_map(|(name, value)| match name.as_str() {
+            "jsonrpc" => Some(Member::Version(value.as_str() == Some("2.0"))),
+            "id" => Some(Member::Id(match value {
+                JsonVal::Null | JsonVal::Str(_) => Some(value.to_compact_json()),
+                JsonVal::Number(text) => text.parse::<u64>().ok().map(|id| id.to_string()),
+                _ => None,
+            })),
+            "method" => Some(Member::Method(value.as_str().is_some())),
+            "params" => Some(Member::Params),
+            _ => None,
+        });
+        if let Err(reply) = admit(members) {
+            return reply;
         }
-        let Some(method_name) = req.get_field("method").and_then(JsonVal::as_str) else {
-            return error_envelope(&id_json, JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
-        };
+        let field = |name| req.get_field(name).expect("an admitted request has it");
+        let id_json = field("id").to_compact_json();
+        let method_name = field("method").as_str().expect("an admitted method is a string");
         let method = self.router.get(method_name).copied();
         let supplied = req.get_field("params");
         if matches!(method, Ok(EVM_RPC_WRITE_FORWARD_METHOD)) {
             // 0x16b3fb8 collapses only the two bytes "[]". A missing slice
             // takes the same 0x173f7f8 constructor with quoted error data.
-            if supplied.is_none() || params_source.raw == b"[]" {
+            // A null params value is the same absent slice (the sibling
+            // dispatch below likewise treats None and Null alike), so it
+            // must carry the same "No more params" data, not a bare error.
+            if supplied.is_none()
+                || matches!(supplied, Some(JsonVal::Null))
+                || params_source.raw == b"[]"
+            {
                 return Self::forward_response(
                     &id_json,
                     Response::Error {
@@ -575,13 +703,158 @@ impl EvmRpcServer {
             && matches!(supplied, Some(JsonVal::Object(_)))
         {
             self.handle_storage_named(supplied.unwrap())
+        } else if let (
+            Ok(name @ ("eth_getBlockByNumber"
+                | "eth_getBlockByHash"
+                | "eth_getTransactionByBlockNumberAndIndex"
+                | "eth_getTransactionByBlockHashAndIndex")),
+            Some(JsonVal::Object(fields)),
+        ) = (&method, supplied)
+        {
+            self.handle_block_pair_named(name, fields)
         } else {
             let Ok(canonical_method) = method else {
                 return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
             };
+            let mut owned_params: Vec<JsonVal> = Vec::new();
             let params: &[JsonVal] = match supplied {
                 None | Some(JsonVal::Null) => &[],
                 Some(JsonVal::Array(arr)) => arr.as_slice(),
+                // The #115 callbacks of the zero-argument methods release the
+                // params without reading them (RE-011-i3922-static-replies,
+                // RE-011-i3922-quantity-replies, RE-011-i3922-chain-id).
+                Some(JsonVal::Object(_))
+                    if matches!(
+                        canonical_method,
+                        "eth_blockNumber"
+                            | "eth_chainId"
+                            | "net_version"
+                            | "web3_clientVersion"
+                            | "eth_syncing"
+                            | "eth_gasPrice"
+                            | "eth_bigBlockGasPrice"
+                            | "eth_maxPriorityFeePerGas"
+                    ) =>
+                {
+                    &[]
+                }
+                Some(JsonVal::Object(fields))
+                    if matches!(
+                        canonical_method,
+                        "eth_getBalance" | "eth_getTransactionCount" | "eth_getCode"
+                    ) =>
+                {
+                    // Same #115 named visitor shape as eth_getStorageAt
+                    // (storage_named): required `address`, optional
+                    // `blockId`/`block_id` (null counts as absent), unknown
+                    // fields skipped, duplicates rejected.
+                    let (mut address, mut block) = (None, None);
+                    for (name, value) in fields {
+                        let slot = match name.as_str() {
+                            "address" => &mut address,
+                            "blockId" | "block_id" => &mut block,
+                            _ => continue,
+                        };
+                        if slot.replace(value).is_some() {
+                            return error_envelope(
+                                &id_json,
+                                JSONRPC_INVALID_PARAMS,
+                                MSG_INVALID_PARAMS,
+                            );
+                        }
+                    }
+                    let Some(address) = address else {
+                        return error_envelope(
+                            &id_json,
+                            JSONRPC_INVALID_PARAMS,
+                            MSG_INVALID_PARAMS,
+                        );
+                    };
+                    owned_params.push(address.clone());
+                    if let Some(block) = block.filter(|v| !matches!(v, JsonVal::Null)) {
+                        owned_params.push(block.clone());
+                    }
+                    owned_params.as_slice()
+                }
+                Some(JsonVal::Object(fields))
+                    if matches!(canonical_method, "eth_call" | "eth_estimateGas") =>
+                {
+                    // #115 simulation visitor (RE-011-i3922-eth-call-visitor,
+                    // modelled in hl-node evm_call.rs): required `request`,
+                    // optional `block_id`/`blockId`, then plural
+                    // `state_overrides`/`block_overrides` for eth_call or
+                    // singular `state_override` for eth_estimateGas.
+                    // Unknown fields are skipped, duplicates rejected, and
+                    // a null optional field counts as absent.
+                    let is_call = canonical_method == "eth_call";
+                    let (mut request, mut block, mut state, mut block_overrides) =
+                        (None, None, None, None);
+                    for (name, value) in fields {
+                        let slot = match name.as_str() {
+                            "request" => &mut request,
+                            "block_id" | "blockId" => &mut block,
+                            "state_overrides" | "stateOverrides" if is_call => &mut state,
+                            "state_override" | "stateOverride" if !is_call => &mut state,
+                            "block_overrides" | "blockOverrides" if is_call => {
+                                &mut block_overrides
+                            }
+                            _ => continue,
+                        };
+                        if slot.replace(value).is_some() {
+                            return error_envelope(
+                                &id_json,
+                                JSONRPC_INVALID_PARAMS,
+                                MSG_INVALID_PARAMS,
+                            );
+                        }
+                    }
+                    let Some(request) = request else {
+                        return error_envelope(
+                            &id_json,
+                            JSONRPC_INVALID_PARAMS,
+                            MSG_INVALID_PARAMS,
+                        );
+                    };
+                    // Resolve to the positional form, keeping null
+                    // placeholders so an override never shifts position
+                    // when an earlier optional field is absent.
+                    let block = block.filter(|v| !matches!(v, JsonVal::Null));
+                    let state = state.filter(|v| !matches!(v, JsonVal::Null));
+                    let block_overrides =
+                        block_overrides.filter(|v| !matches!(v, JsonVal::Null));
+                    owned_params.push(request.clone());
+                    if block.is_some() || state.is_some() || block_overrides.is_some() {
+                        owned_params.push(block.cloned().unwrap_or(JsonVal::Null));
+                    }
+                    if state.is_some() || block_overrides.is_some() {
+                        owned_params.push(state.cloned().unwrap_or(JsonVal::Null));
+                    }
+                    if let Some(block_overrides) = block_overrides {
+                        owned_params.push(block_overrides.clone());
+                    }
+                    owned_params.as_slice()
+                }
+                Some(JsonVal::Object(fields)) => {
+                    // #115 single-field map visitors retain one decoded
+                    // value and skip unrelated values. Reuse the typed positional read.
+                    let keys: &[&str] = match canonical_method {
+                        "eth_getBlockTransactionCountByNumber" | "eth_getSystemTxsByBlockNumber" => &["number"],
+                        // 0x1ec4460, 0x1e6e3c0, 0x1e74760 and 0x1f16510
+                        "eth_getBlockTransactionCountByHash" | "eth_getSystemTxsByBlockHash"
+                        | "eth_getTransactionByHash" | "eth_getTransactionReceipt" => &["hash"],
+                        "eth_getLogs" => &["filter"],
+                        // 0x1f2ab10: the one field is `address`.
+                        "eth_usingBigBlocks" => &["address"],
+                        // 0x1e64540: both spellings are one field.
+                        "eth_getBlockReceipts" => &["block_id", "blockId"],
+                        _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
+                    };
+                    let mut values = fields.iter().filter(|(name, _)| keys.contains(&name.as_str()));
+                    match (values.next(), values.next()) {
+                        (Some((_, value)), None) => std::slice::from_ref(value),
+                        _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
+                    }
+                }
                 Some(_) => {
                     return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS);
                 }
@@ -695,6 +968,32 @@ impl EvmRpcServer {
     }
 
     fn dispatch_method(&mut self, method: &str, params: &[JsonVal]) -> Result<String, RpcError> {
+        // The hl-node typed visitors for the account/storage reads
+        // (`parse_single_address`, `parse_address_opt_block`,
+        // `parse_storage_params`) report an exhausted positional list as
+        // MissingParams, which replies -32602 with data "No more params"
+        // (rpc_params.rs), the same shape eth_sendRawTransaction already
+        // uses here for missing/null/[] params. A named object missing its
+        // field never reaches dispatch and stays a bare -32602, as in
+        // hl-node. For eth_getStorageAt the slot is read before the address
+        // text is validated, so ["0xzz"] is missing-params too, while a
+        // non-string address fails deserialization first and stays bare.
+        let missing_required = (matches!(
+            method,
+            "eth_usingBigBlocks"
+                | "eth_getBalance"
+                | "eth_getTransactionCount"
+                | "eth_getCode"
+                | "eth_getStorageAt"
+        ) && params.is_empty())
+            || (method == "eth_getStorageAt" && matches!(params, [JsonVal::Str(_)]));
+        if missing_required {
+            return Err(RpcError::with_data(
+                JSONRPC_INVALID_PARAMS,
+                MSG_INVALID_PARAMS,
+                r#""No more params""#,
+            ));
+        }
         match method {
             "eth_blockNumber" => Ok(format!(r#""{:#x}""#, self.backend.latest_block_number())),
             "eth_chainId" => Ok(format!(r#""{:#x}""#, evm_chain_id_for(self.backend.chain))),
@@ -730,7 +1029,7 @@ impl EvmRpcServer {
             "eth_getBalance" => {
                 let addr = parse_address_param(params.first())?;
                 if let Some(blk) = params.get(1) {
-                    let _ = self.backend.resolve_block_param(blk)?;
+                    decode_block_id(blk)?;
                 }
                 let bal = self.backend.state.account(&addr).map_or(0, |a| a.balance);
                 Ok(format!(r#""{bal:#x}""#))
@@ -738,7 +1037,7 @@ impl EvmRpcServer {
             "eth_getTransactionCount" => {
                 let addr = parse_address_param(params.first())?;
                 if let Some(blk) = params.get(1) {
-                    let _ = self.backend.resolve_block_param(blk)?;
+                    decode_block_id(blk)?;
                 }
                 let nonce = self.backend.state.account(&addr).map_or(0, |a| a.nonce);
                 Ok(format!(r#""{nonce:#x}""#))
@@ -746,7 +1045,7 @@ impl EvmRpcServer {
             "eth_getCode" => {
                 let addr = parse_address_param(params.first())?;
                 if let Some(blk) = params.get(1) {
-                    let _ = self.backend.resolve_block_param(blk)?;
+                    decode_block_id(blk)?;
                 }
                 let code = self.backend.state.code_at(&addr).unwrap_or(&[]);
                 Ok(json_quote(&encode_0x_bytes(code)))
@@ -755,7 +1054,7 @@ impl EvmRpcServer {
                 let addr = parse_address_param(params.first())?;
                 let slot = parse_slot_param(params.get(1))?;
                 if let Some(blk) = params.get(2) {
-                    let _ = self.backend.resolve_block_param(blk)?;
+                    decode_block_id(blk)?;
                 }
                 let val = self.backend.state.storage_peek(&addr, &slot);
                 Ok(json_quote(&encode_0x_bytes(&val)))
@@ -781,19 +1080,16 @@ impl EvmRpcServer {
                 })
             }
             "eth_getBlockByHash" => {
-                let hash = parse_hash32_param(params.first())?;
+                // Same B256 reader as the other by-hash methods: the 32-byte
+                // array form is accepted, not only the hex string.
+                let hash = parse_single_hash_param(params.first())?;
                 let full_txs = match params.get(1) {
                     None => false,
                     Some(v) => v
                         .as_bool()
                         .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
                 };
-                let blk = self
-                    .backend
-                    .hash_to_number
-                    .get(&hash)
-                    .and_then(|n| self.backend.blocks_by_number.get(n));
-                Ok(match blk {
+                Ok(match self.backend.block_by_hash_115(&hash)? {
                     Some(b) => self.format_block_json(b, full_txs),
                     None => "null".to_string(),
                 })
@@ -808,21 +1104,21 @@ impl EvmRpcServer {
                 })
             }
             "eth_getBlockTransactionCountByHash" => {
-                let hash = parse_hash32_param(params.first())?;
-                let blk = self
-                    .backend
-                    .hash_to_number
-                    .get(&hash)
-                    .and_then(|n| self.backend.blocks_by_number.get(n));
-                Ok(match blk {
+                let hash = parse_single_hash_param(params.first())?;
+                Ok(match self.backend.block_by_hash_115(&hash)? {
                     Some(b) => format!(r#""{:#x}""#, b.tx_hashes.len()),
                     None => "null".to_string(),
                 })
             }
             "eth_getTransactionByHash" => {
-                let hash = parse_hash32_param(params.first())?;
+                let hash = parse_single_hash_param(params.first())?;
                 Ok(match self.backend.transactions.get(&hash) {
-                    Some(tx) => format_tx_json(tx),
+                    Some(tx) => {
+                        let base = self.backend.blocks_by_number.get(&tx.block_number)
+                            .filter(|b| b.hash == tx.block_hash)
+                            .map(|b| b.base_fee_per_gas);
+                        format_tx_json(tx, base)
+                    }
                     None => "null".to_string(),
                 })
             }
@@ -840,36 +1136,48 @@ impl EvmRpcServer {
                 let tx = block
                     .and_then(|b| b.tx_hashes.get(idx))
                     .and_then(|h| self.backend.transactions.get(h));
-                Ok(match tx {
-                    Some(t) => format_tx_json(t),
-                    None => "null".to_string(),
+                Ok(match (block, tx) {
+                    // Locator from the containing block and the requested
+                    // index, not the stored row's (possibly stale) fields.
+                    (Some(b), Some(t)) => {
+                        format_tx_at(t, &b.hash, b.number, idx as u64, Some(b.base_fee_per_gas))
+                    }
+                    _ => "null".to_string(),
                 })
             }
             "eth_getTransactionByBlockHashAndIndex" => {
-                let hash = parse_hash32_param(params.first())?;
+                // The outer poll decodes this hash through 0x2d0fc60, the same
+                // entry as the single-hash methods, so a 32-byte array hash is
+                // accepted here too, not only the hex-string form.
+                let hash = parse_single_hash_param(params.first())?;
                 let idx = params
                     .get(1)
                     .and_then(JsonVal::as_u64_strict)
                     .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
                     as usize;
-                let tx = self
-                    .backend
-                    .hash_to_number
-                    .get(&hash)
-                    .and_then(|n| self.backend.blocks_by_number.get(n))
+                let block = self.backend.block_by_hash_115(&hash)?;
+                let tx = block
                     .and_then(|b| b.tx_hashes.get(idx))
                     .and_then(|h| self.backend.transactions.get(h));
-                Ok(match tx {
-                    Some(t) => format_tx_json(t),
-                    None => "null".to_string(),
+                Ok(match (block, tx) {
+                    (Some(b), Some(t)) => {
+                        format_tx_at(t, &b.hash, b.number, idx as u64, Some(b.base_fee_per_gas))
+                    }
+                    _ => "null".to_string(),
                 })
             }
             "eth_getTransactionReceipt" => {
-                let hash = parse_hash32_param(params.first())?;
-                Ok(match self.backend.receipts.get(&hash) {
-                    Some(r) => self.backend.receipt_reply(r)?.unwrap_or_else(|| "null".to_string()),
-                    None => "null".to_string(),
-                })
+                let hash = parse_single_hash_param(params.first())?;
+                // #115 0x2a2712c looks up a (height, index) pair. The archive reads that
+                // height before checking either index. This backend stores the pair on the
+                // transaction and represents the block's parallel rows by hash.
+                let Some(position) = self.backend.transactions.get(&hash) else {
+                    return Ok("null".to_string());
+                };
+                let height = position.block_number;
+                let block = self.backend.blocks_by_number.get(&height).ok_or_else(|| invalid_block_height(height))?;
+                let receipt = self.backend.receipt_at(block, height, position.tx_index)?;
+                Ok(receipt.unwrap_or_else(|| "null".to_string()))
             }
             "eth_getBlockReceipts" => {
                 let Some(blk_param) = params.first() else {
@@ -880,18 +1188,62 @@ impl EvmRpcServer {
                 // 0x2a23cc9) and `pending` (0x6014b4 entry 4) reply null; latest, safe and
                 // finalized take the head, earliest 0, and the read of that height through
                 // 0x2a0bf50 (0x2a23d76) turns a missing block into -32603 (0x2a23ea8).
-                let Some(text) = blk_param.as_str() else {
-                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-                };
-                let selector = match parse_block_id_text(text)
-                    .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?
-                {
-                    BlockIdText::Hash(h) => match self.backend.hash_to_number.get(&h) {
-                        Some(&n) => crate::block_read::BlockSelector::Number(n),
-                        None => return Ok("null".to_string()),
-                    },
-                    BlockIdText::Number(sel) => crate::block_read::BlockSelector::from_number(sel)
-                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                // The BlockId reader 0x26e32c0 also takes an object (0x26e33b7): `blockHash`
+                // with an optional bool `requireCanonical`, or `blockNumber` alone. Repeated
+                // or mixed keys and any other key (0x26e3cec) are errors. The handler never
+                // reads the `requireCanonical` byte (state +0xb1): 0x2a23c63 passes only the
+                // 32 hash bytes from +0xb2 to the lookup.
+                let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+                let selector = match blk_param {
+                    JsonVal::Str(text) => {
+                        match parse_block_id_text(text).map_err(|_| invalid())? {
+                            BlockIdText::Hash(h) => match self.backend.hash_to_number.get(&h) {
+                                Some(&n) => crate::block_read::BlockSelector::Number(n),
+                                None => return Ok("null".to_string()),
+                            },
+                            BlockIdText::Number(sel) => {
+                                crate::block_read::BlockSelector::from_number(sel)
+                                    .ok_or_else(invalid)?
+                            }
+                        }
+                    }
+                    JsonVal::Object(fields) => {
+                        let mut block_hash = None;
+                        let mut block_number = None;
+                        let mut require_canonical = None;
+                        for (name, value) in fields {
+                            let slot = match name.as_str() {
+                                "blockHash" => &mut block_hash,
+                                "blockNumber" => &mut block_number,
+                                "requireCanonical" => &mut require_canonical,
+                                _ => return Err(invalid()),
+                            };
+                            if slot.replace(value).is_some() {
+                                return Err(invalid());
+                            }
+                        }
+                        match (block_hash, block_number, require_canonical) {
+                            (Some(hash), None, require) => {
+                                if require.is_some_and(|value| value.as_bool().is_none()) {
+                                    return Err(invalid());
+                                }
+                                // 0x26e3776 reads the hash through 0x298e150.
+                                let hash = parse_single_hash_param(Some(hash))?;
+                                let Some(&n) = self.backend.hash_to_number.get(&hash) else {
+                                    return Ok("null".to_string());
+                                };
+                                crate::block_read::BlockSelector::Number(n)
+                            }
+                            (None, Some(number), None) => {
+                                let text = number.as_str().ok_or_else(invalid)?;
+                                let sel = parse_number_text(text).map_err(|_| invalid())?;
+                                crate::block_read::BlockSelector::from_number(sel)
+                                    .ok_or_else(invalid)?
+                            }
+                            _ => return Err(invalid()),
+                        }
+                    }
+                    _ => return Err(invalid()),
                 };
                 let Some(blk) = self.backend.read_block_115(selector)? else {
                     return Ok("null".to_string());
@@ -904,18 +1256,8 @@ impl EvmRpcServer {
                 // without a stored receipt has no #115 counterpart (the lists are parallel); it
                 // is skipped and the others keep their block position (assumption).
                 let mut replies = Vec::new();
-                for (index, hash) in blk.tx_hashes.iter().enumerate() {
-                    let Some(r) = self.backend.receipts.get(hash) else {
-                        continue;
-                    };
-                    let located = RpcReceipt {
-                        tx_hash: *hash,
-                        block_hash: blk.hash,
-                        block_number: blk.number,
-                        tx_index: index as u64,
-                        ..r.clone()
-                    };
-                    replies.extend(self.backend.receipt_reply(&located)?);
+                for index in 0..blk.tx_hashes.len() {
+                    replies.extend(self.backend.receipt_at(blk, blk.number, index as u64)?);
                 }
                 let out = format!("[{}]", replies.join(","));
                 Ok(out)
@@ -927,19 +1269,14 @@ impl EvmRpcServer {
                 let Some(blk) = self.backend.archive_block(blk_param)? else {
                     return Ok("null".to_string());
                 };
-                Ok(format_system_transactions(blk))
+                Ok(self.backend.format_block_system_txs(blk))
             }
             "eth_getSystemTxsByBlockHash" => {
-                let hash = parse_hash32_param(params.first())?;
-                let Some(blk) = self
-                    .backend
-                    .hash_to_number
-                    .get(&hash)
-                    .and_then(|n| self.backend.blocks_by_number.get(n))
-                else {
+                let hash = parse_single_hash_param(params.first())?;
+                let Some(blk) = self.backend.block_by_hash_115(&hash)? else {
                     return Ok("null".to_string());
                 };
-                Ok(format_system_transactions(blk))
+                Ok(self.backend.format_block_system_txs(blk))
             }
             "eth_call" => self.handle_eth_call(params),
             "eth_estimateGas" => self.handle_eth_estimate_gas(params),
@@ -960,10 +1297,40 @@ impl EvmRpcServer {
         // 0x22a8dc7 returns None (tag 2) for null; presence is retained above
         // until duplicate checking finishes, like the native tag-3 sentinel.
         if let Some(block) = block.filter(|value| !matches!(value, JsonVal::Null)) {
-            let _ = self.backend.resolve_block_param(block)?;
+            decode_block_id(block)?;
         }
         let value = self.backend.state.storage_peek(&address, &slot);
         Ok(json_quote(&encode_0x_bytes(&value)))
+    }
+
+    /// Named parameters of the reads with two fields. The #115 readers are `0x1f8bba0`
+    /// (`number`, `full`), `0x1f4cb80` (`hash`, `full`), `0x1ebbd40` (`number`, `index`) and
+    /// `0x1f1ee60` (`hash`, `index`). Both fields are required and may not repeat, and other
+    /// keys are skipped. The typed positional read checks the values.
+    fn handle_block_pair_named(
+        &mut self,
+        method: &str,
+        fields: &[(String, JsonVal)],
+    ) -> Result<String, RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let keys = match method {
+            "eth_getBlockByNumber" => ["number", "full"],
+            "eth_getBlockByHash" => ["hash", "full"],
+            "eth_getTransactionByBlockNumberAndIndex" => ["number", "index"],
+            _ => ["hash", "index"],
+        };
+        let mut values = [None, None];
+        for (name, value) in fields {
+            if let Some(slot) = keys.iter().position(|key| key == name) {
+                if values[slot].replace(value).is_some() {
+                    return Err(invalid());
+                }
+            }
+        }
+        let [Some(selector), Some(second)] = values else {
+            return Err(invalid());
+        };
+        self.dispatch_method(method, &[selector.clone(), second.clone()])
     }
 
     fn handle_fee_history(&self, params: Option<&JsonVal>) -> Result<String, RpcError> {
@@ -1014,7 +1381,8 @@ impl EvmRpcServer {
             validate_reward_percentiles(values).map_err(fee_history_error)?;
         }
 
-        let latest = self.backend.latest_block_number();
+        // The explicit-number branch at 0x2a1fea4 skips the shared state read.
+        let latest = newest_sel.number.unwrap_or_else(|| self.backend.latest_block_number());
         let range_opt = compute_fee_history_range(block_count, newest_sel, latest)
             .map_err(fee_history_error)?;
 
@@ -1068,12 +1436,588 @@ impl EvmRpcServer {
         Ok(res.to_string())
     }
 
+    /// Calldata of a call request. `data` and `input` are aliases for the
+    /// same bytes (hl-node `http_server/evm_call.rs` `parse_sim_params`):
+    /// when both are present they must decode to identical bytes, otherwise
+    /// the request is invalid params. Picking one silently would estimate
+    /// (or call with) different calldata than the client also supplied --
+    /// e.g. `data:"0x"` with a full `input` payload estimated as a plain
+    /// 21_000 transfer.
+    fn call_request_data(obj: &JsonVal) -> Result<Vec<u8>, RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        // A repeated alias is invalid params, not last-wins: hl-node's typed
+        // RawCallRequest deserialization rejects duplicate fields (#115
+        // 0x1e28583), while get_field would silently drop the earlier value
+        // (estimating dropped calldata as a plain transfer, or accepting a
+        // malformed first value shadowed by a valid second one).
+        if let JsonVal::Object(fields) = obj {
+            for alias in ["data", "input"] {
+                if fields.iter().filter(|(name, _)| name == alias).count() > 1 {
+                    return Err(invalid());
+                }
+            }
+        }
+        let decode = |value: Option<&JsonVal>| -> Result<Option<Vec<u8>>, RpcError> {
+            match value {
+                None | Some(JsonVal::Null) => Ok(None),
+                Some(JsonVal::Str(text)) => {
+                    decode_raw_tx_hex(text.as_bytes()).map(Some).map_err(|_| invalid())
+                }
+                Some(_) => Err(invalid()),
+            }
+        };
+        match (decode(obj.get_field("data"))?, decode(obj.get_field("input"))?) {
+            (Some(data), Some(input)) if data != input => Err(invalid()),
+            (Some(data), _) => Ok(data),
+            (None, Some(input)) => Ok(input),
+            (None, None) => Ok(Vec::new()),
+        }
+    }
+
+    /// #115 `Vec<SignedAuthorization>::deserialize` (`0x1e37810 -> 0x26874f0 ->
+    /// 0x1e24f80`, flattened `Authorization` at `0x26fb120`):
+    /// - Entry must be a JSON object (`0x1e24ffd: cmp esi, 0x7b`).
+    /// - Required fields: `chainId` (ruint U256, `0x1fd2600 -> 0x29fe3b0`),
+    ///   `address` (exact 20B hex or 20B array, `0x1fd60f0`), `nonce` (ruint u64,
+    ///   `0x1fe7720`), `r` & `s` (ruint U256, `0x1e254e6`/`0x1e2554f -> 0x29ff420`),
+    ///   and at least one non-null `yParity` or `v` (ruint u64, `0x22a7090 ->
+    ///   0x29fee40`; `0x268769c..0x26876ad` prefers `yParity` and errors
+    ///   `"missing yParity or v"` at `0x26877e7` if both are absent/null).
+    /// - Duplicate known fields are rejected (`0x2e31fb0` / `0x26fb6d8`);
+    ///   unknown fields are ignored (`0x26fb399 -> 0x21d8eb0` `IgnoredAny`).
+    fn validate_authorization_list(obj: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let items = match obj.get_field("authorizationList") {
+            None | Some(JsonVal::Null) => return Ok(()),
+            Some(JsonVal::Array(items)) => items,
+            Some(_) => return Err(invalid()),
+        };
+        for item in items {
+            let JsonVal::Object(fields) = item else {
+                return Err(invalid());
+            };
+            let mut seen: BTreeSet<&str> = BTreeSet::new();
+            let mut has_chain_id = false;
+            let mut has_address = false;
+            let mut has_nonce = false;
+            let mut has_r = false;
+            let mut has_s = false;
+            let mut has_y_parity = false;
+            let mut has_v = false;
+            for (name, value) in fields {
+                let field = name.as_str();
+                let known = matches!(
+                    field,
+                    "chainId" | "address" | "nonce" | "r" | "s" | "yParity" | "v"
+                );
+                if !known {
+                    // 0x26fb399 -> 0x21d8eb0 (IgnoredAny) skips unknown fields.
+                    continue;
+                }
+                if !seen.insert(field) {
+                    return Err(invalid());
+                }
+                match field {
+                    "chainId" => {
+                        Self::validate_quantity(value, 256)?;
+                        has_chain_id = true;
+                    }
+                    "address" => {
+                        Self::validate_fixed(value, 20)?;
+                        has_address = true;
+                    }
+                    "nonce" => {
+                        Self::validate_quantity(value, 64)?;
+                        has_nonce = true;
+                    }
+                    "r" => {
+                        Self::validate_quantity(value, 256)?;
+                        has_r = true;
+                    }
+                    "s" => {
+                        Self::validate_quantity(value, 256)?;
+                        has_s = true;
+                    }
+                    "yParity" => {
+                        if !matches!(value, JsonVal::Null) {
+                            Self::validate_quantity(value, 64)?;
+                            has_y_parity = true;
+                        }
+                    }
+                    "v" => {
+                        if !matches!(value, JsonVal::Null) {
+                            Self::validate_quantity(value, 64)?;
+                            has_v = true;
+                        }
+                    }
+                    _ => unreachable!(),
+                }
+            }
+            if !(has_chain_id
+                && has_address
+                && has_nonce
+                && has_r
+                && has_s
+                && (has_y_parity || has_v))
+            {
+                return Err(invalid());
+            }
+        }
+        Ok(())
+    }
+
+    /// The #115 simulation visitor caps `eth_call` at request, block,
+    /// state overrides and block overrides, and `eth_estimateGas` at
+    /// request, block and state override. Override values deserialize into
+    /// the typed shapes modelled in `hl-node` `state_overrides.rs` and
+    /// `block_overrides.rs`; a malformed override is invalid params, not a
+    /// successful call computed without it.
+    fn parse_quantity_word(value: &JsonVal, max_bits: u32) -> Result<[u8; 32], RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let word = match value {
+            JsonVal::Number(text) => {
+                let number = json_unsigned_integer(text).ok_or_else(invalid)?;
+                let mut word = [0; 32];
+                word[24..].copy_from_slice(&number.to_be_bytes());
+                word
+            }
+            JsonVal::Str(text) => {
+                // Same padding rule as the #115 Quantity reader: a 64-digit
+                // string must not be read as a bare fixed hex word.
+                let padded = match (text.len(), text.get(..2)) {
+                    (64, Some(radix @ ("0b" | "0B"))) => format!("{radix}0{}", &text[2..]),
+                    (64, Some("0x" | "0X" | "0o" | "0O")) => text.clone(),
+                    (64, _) => format!("0{text}"),
+                    _ => text.clone(),
+                };
+                storage_slot_text::decode_storage_slot_text(&padded).map_err(|_| invalid())?
+            }
+            _ => return Err(invalid()),
+        };
+        let keep = (max_bits / 8) as usize;
+        if word[..32 - keep].iter().any(|byte| *byte != 0) {
+            return Err(invalid());
+        }
+        Ok(word)
+    }
+
+    fn validate_quantity(value: &JsonVal, max_bits: u32) -> Result<(), RpcError> {
+        Self::parse_quantity_word(value, max_bits).map(|_| ())
+    }
+
+    /// #115 AccessList::deserialize (0x1e2b8f0 -> 0x2684490 -> 0x1f99770
+    /// alloy_eips::eip2930::AccessListItem):
+    /// - Object form ignores unknown fields (0x1f9999a -> 0x1d75560 IgnoredAny),
+    ///   rejects duplicate `address`/`storageKeys`, and requires BOTH `address`
+    ///   and `storageKeys` (0x1f99bdd "storageKeys" -> 0x1f99c08 "missing field").
+    /// - Array form requires 2 elements `[address, storageKeys]` (0x5d29ea
+    ///   "struct AccessListItem with 2 elements").
+    /// - `address` uses 0x298d2f0 (exact 20-byte hex optional 0x, or 20-byte array).
+    /// - `storageKeys` uses 0x1e398d0 -> 0x298e150 (array of exact 32-byte hex
+    ///   optional 0x, or 32-byte array).
+    fn validate_access_list(value: &JsonVal) -> Result<(u64, u64), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let JsonVal::Array(entries) = value else {
+            return Err(invalid());
+        };
+        let validate_keys = |keys_val: &JsonVal| -> Result<u64, RpcError> {
+            let JsonVal::Array(keys) = keys_val else {
+                return Err(invalid());
+            };
+            for key in keys {
+                Self::validate_fixed(key, 32)?;
+            }
+            Ok(keys.len() as u64)
+        };
+        let mut slots = 0u64;
+        for entry in entries {
+            match entry {
+                JsonVal::Object(fields) => {
+                    let mut address: Option<&JsonVal> = None;
+                    let mut storage_keys: Option<&JsonVal> = None;
+                    for (name, val) in fields {
+                        match name.as_str() {
+                            "address" => {
+                                if address.replace(val).is_some() {
+                                    return Err(invalid());
+                                }
+                            }
+                            "storageKeys" => {
+                                if storage_keys.replace(val).is_some() {
+                                    return Err(invalid());
+                                }
+                            }
+                            // 0x1f9999a calls 0x1d75560 (IgnoredAny) for unknown fields.
+                            _ => {}
+                        }
+                    }
+                    let addr = address.ok_or_else(invalid)?;
+                    let keys = storage_keys.ok_or_else(invalid)?;
+                    Self::validate_fixed(addr, 20)?;
+                    slots += validate_keys(keys)?;
+                }
+                JsonVal::Array(items) => {
+                    if items.len() != 2 {
+                        return Err(invalid());
+                    }
+                    Self::validate_fixed(&items[0], 20)?;
+                    slots += validate_keys(&items[1])?;
+                }
+                _ => return Err(invalid()),
+            }
+        }
+        Ok((entries.len() as u64, slots))
+    }
+
+    /// #115 TransactionRequest::deserialize (0x1e26230..0x1e28e9d, 14-field jump
+    /// table 0x5cfd88) plus fee-conflict validation (.rodata 0x941260 / 0x941518):
+    /// - Rejects duplicate occurrences of any of the 14 known fields (0x2e31fb0).
+    /// - `from`/`to`: Address/TxKind (0x298d2f0 / 0x26e5b70 -> exact 20B hex or 20B array).
+    /// - `gas`/`nonce`/`chainId`: ruint u64 (0x29a0530 -> 0x29ffb40).
+    /// - `type`: ruint u8 (0x29aec70 -> 0x29fee40 + cmp rax, 0x100).
+    /// - `value`: ruint U256 (0x22a8980 -> 0x29ff420).
+    /// - `gasPrice`/`maxFeePerGas`/`maxPriorityFeePerGas`/`maxFeePerBlobGas`:
+    ///   ruint u128 (0x29aeb00 -> 0x2a00130).
+    /// - `blobVersionedHashes`: Vec<B256> (0x22ad210 -> 0x1e398d0 -> 0x298e150).
+    /// - `accessList`: AccessList (0x1e2b8f0 -> 0x2684490 -> 0x1f99770).
+    /// - Rejects gasPrice combined with maxFeePerGas/maxPriorityFeePerGas (0x941260)
+    ///   and maxPriorityFeePerGas > maxFeePerGas (0x941518 / 0x941f2e).
+    fn validate_call_request(obj: &JsonVal) -> Result<(u64, u64), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let JsonVal::Object(entries) = obj else {
+            return Err(invalid());
+        };
+        let mut seen: BTreeSet<&str> = BTreeSet::new();
+        let mut gas_price = false;
+        let mut max_fee: Option<[u8; 32]> = None;
+        let mut max_priority: Option<[u8; 32]> = None;
+        let mut access_counts = (0u64, 0u64);
+        for (name, value) in entries {
+            let field = name.as_str();
+            let is_known = matches!(
+                field,
+                "from"
+                    | "to"
+                    | "gasPrice"
+                    | "maxFeePerGas"
+                    | "maxPriorityFeePerGas"
+                    | "maxFeePerBlobGas"
+                    | "gas"
+                    | "value"
+                    | "nonce"
+                    | "chainId"
+                    | "accessList"
+                    | "type"
+                    | "blobVersionedHashes"
+                    | "authorizationList"
+            );
+            if !is_known {
+                continue;
+            }
+            if !seen.insert(field) {
+                return Err(invalid());
+            }
+            if matches!(value, JsonVal::Null) {
+                continue;
+            }
+            match field {
+                "from" | "to" => Self::validate_fixed(value, 20)?,
+                "gas" | "nonce" | "chainId" => Self::validate_quantity(value, 64)?,
+                "type" => Self::validate_quantity(value, 8)?,
+                "value" => Self::validate_quantity(value, 256)?,
+                "gasPrice" => {
+                    Self::validate_quantity(value, 128)?;
+                    gas_price = true;
+                }
+                "maxFeePerGas" => {
+                    max_fee = Some(Self::parse_quantity_word(value, 128)?);
+                }
+                "maxPriorityFeePerGas" => {
+                    max_priority = Some(Self::parse_quantity_word(value, 128)?);
+                }
+                "maxFeePerBlobGas" => Self::validate_quantity(value, 128)?,
+                "blobVersionedHashes" => {
+                    let JsonVal::Array(hashes) = value else {
+                        return Err(invalid());
+                    };
+                    for hash in hashes {
+                        Self::validate_fixed(hash, 32)?;
+                    }
+                }
+                "accessList" => {
+                    access_counts = Self::validate_access_list(value)?;
+                }
+                "authorizationList" => {}
+                _ => unreachable!(),
+            }
+        }
+        if gas_price && (max_fee.is_some() || max_priority.is_some()) {
+            return Err(invalid());
+        }
+        if let (Some(fee), Some(priority)) = (max_fee, max_priority) {
+            if priority > fee {
+                return Err(invalid());
+            }
+        }
+        Ok(access_counts)
+    }
+
+    fn validate_fixed(value: &JsonVal, bytes: usize) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let valid = match value {
+            JsonVal::Str(text) => {
+                let digits = text.strip_prefix("0x").unwrap_or(text);
+                digits.len() == 2 * bytes && digits.bytes().all(|b| b.is_ascii_hexdigit())
+            }
+            JsonVal::Array(items) => {
+                items.len() == bytes && items.iter().all(|item| hash_byte(item).is_some())
+            }
+            _ => false,
+        };
+        valid.then_some(()).ok_or_else(invalid)
+    }
+
+    fn validate_code(value: &JsonVal, apply: bool) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let code: Vec<u8> = match value {
+            JsonVal::Str(text) => decode_raw_tx_hex(text.as_bytes()).map_err(|_| invalid())?,
+            JsonVal::Array(items) => items
+                .iter()
+                .map(|item| hash_byte(item).ok_or_else(invalid))
+                .collect::<Result<_, _>>()?,
+            _ => return Err(invalid()),
+        };
+        // Code starting `ef01` must have 23 bytes and version 0; #115 refuses the
+        // rest with these texts (RE-012-i11361-state-overrides). That refusal is
+        // hl-node's apply stage (`check_code`), so it only runs for the entry
+        // that survives a repeated account; the hex/array reader above runs for
+        // every entry, replaced or not.
+        if apply && code.starts_with(&[0xef, 0x01]) {
+            if code.len() != 23 {
+                return Err(RpcError::invalid_params(
+                    "Invalid bytecode: Eip7702 is not 23 bytes long",
+                ));
+            }
+            if code[2] != 0 {
+                return Err(RpcError::invalid_params(
+                    "Invalid bytecode: Unsupported Eip7702 version.",
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    fn validate_slots(value: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let JsonVal::Object(entries) = value else {
+            return Err(invalid());
+        };
+        for (key, slot) in entries {
+            Self::validate_fixed(&JsonVal::Str(key.clone()), 32)?;
+            Self::validate_fixed(slot, 32)?;
+        }
+        Ok(())
+    }
+
+    fn validate_account_override(
+        account: &str,
+        value: &JsonVal,
+        apply: bool,
+    ) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        // Field order of the array form, as in hl-node AccountOverride.
+        let fields: [Option<&JsonVal>; 6] = match value {
+            JsonVal::Array(items) => {
+                if items.len() > 6 {
+                    return Err(invalid());
+                }
+                let mut fields = [None; 6];
+                for (slot, item) in fields.iter_mut().zip(items) {
+                    *slot = Some(item);
+                }
+                fields
+            }
+            JsonVal::Object(entries) => {
+                let mut fields = [None; 6];
+                for (name, item) in entries {
+                    let index = match name.as_str() {
+                        "balance" => 0,
+                        "nonce" => 1,
+                        "code" => 2,
+                        "state" => 3,
+                        "stateDiff" => 4,
+                        "movePrecompileToAddress" => 5,
+                        _ => return Err(invalid()),
+                    };
+                    if fields[index].replace(item).is_some() {
+                        return Err(invalid());
+                    }
+                }
+                fields
+            }
+            _ => return Err(invalid()),
+        };
+        let present = |index: usize| fields[index].filter(|v| !matches!(v, JsonVal::Null));
+        if let Some(balance) = present(0) {
+            Self::validate_quantity(balance, 256)?;
+        }
+        if let Some(nonce) = present(1) {
+            Self::validate_quantity(nonce, 64)?;
+        }
+        if let Some(code) = present(2) {
+            Self::validate_code(code, apply)?;
+        }
+        if let Some(state) = present(3) {
+            Self::validate_slots(state)?;
+        }
+        if let Some(diff) = present(4) {
+            Self::validate_slots(diff)?;
+        }
+        if let Some(moved) = present(5) {
+            Self::validate_fixed(moved, 20)?;
+        }
+        // #115 reads both maps, then refuses to apply them together with
+        // this text (hl-node state_overrides.rs apply); a malformed field
+        // above is refused first, as in its reader. Only the last entry of a
+        // repeated account is applied.
+        if apply && present(3).is_some() && present(4).is_some() {
+            let digits = account.strip_prefix("0x").unwrap_or(account);
+            return Err(RpcError::invalid_params(format!(
+                "account 0x{} has both 'state' and 'stateDiff'",
+                digits.to_ascii_lowercase()
+            )));
+        }
+        Ok(())
+    }
+
+    fn validate_state_overrides(value: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        match value {
+            JsonVal::Null => Ok(()),
+            JsonVal::Object(entries) => {
+                // hl-node reads the map into `BTreeMap<Fixed<20>, _>`: a
+                // repeated account (in any accepted spelling) replaces the
+                // earlier entry, so apply-stage refusals only see the last
+                // entry per account. Reader-stage validation still runs for
+                // every entry, as deserialization does.
+                let account_key = |account: &str| {
+                    account
+                        .strip_prefix("0x")
+                        .unwrap_or(account)
+                        .to_ascii_lowercase()
+                };
+                let last_entry: std::collections::HashMap<String, usize> = entries
+                    .iter()
+                    .enumerate()
+                    .map(|(index, (account, _))| (account_key(account), index))
+                    .collect();
+                for (index, (account, change)) in entries.iter().enumerate() {
+                    Self::validate_fixed(&JsonVal::Str(account.clone()), 20)?;
+                    let apply = last_entry.get(&account_key(account)) == Some(&index);
+                    Self::validate_account_override(account, change, apply)?;
+                }
+                Ok(())
+            }
+            _ => Err(invalid()),
+        }
+    }
+
+    fn validate_block_overrides(value: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        // Field order of the array form, as in hl-node BlockOverrides.
+        // Unknown object keys are ignored; a repeated known field, by
+        // either name, is an error even when it is null.
+        let fields: [Option<&JsonVal>; 10] = match value {
+            JsonVal::Null => return Ok(()),
+            JsonVal::Array(items) => {
+                if items.len() > 10 {
+                    return Err(invalid());
+                }
+                let mut fields = [None; 10];
+                for (slot, item) in fields.iter_mut().zip(items) {
+                    *slot = Some(item);
+                }
+                fields
+            }
+            JsonVal::Object(entries) => {
+                let mut fields = [None; 10];
+                for (name, item) in entries {
+                    let index = match name.as_str() {
+                        "number" | "blockNumber" => 0,
+                        "difficulty" => 1,
+                        "time" | "timestamp" => 2,
+                        "gasLimit" => 3,
+                        "coinbase" | "feeRecipient" => 4,
+                        "random" | "prevRandao" => 5,
+                        "baseFee" | "baseFeePerGas" => 6,
+                        "blobBaseFee" => 7,
+                        "beaconRoot" | "parentBeaconBlockRoot" => 8,
+                        "blockHash" => 9,
+                        _ => continue,
+                    };
+                    if fields[index].replace(item).is_some() {
+                        return Err(invalid());
+                    }
+                }
+                fields
+            }
+            _ => return Err(invalid()),
+        };
+        let present = |index: usize| fields[index].filter(|v| !matches!(v, JsonVal::Null));
+        for index in [0, 1, 6, 7] {
+            if let Some(quantity) = present(index) {
+                Self::validate_quantity(quantity, 256)?;
+            }
+        }
+        for index in [2, 3] {
+            if let Some(quantity) = present(index) {
+                Self::validate_quantity(quantity, 64)?;
+            }
+        }
+        if let Some(coinbase) = present(4) {
+            Self::validate_fixed(coinbase, 20)?;
+        }
+        for index in [5, 8] {
+            if let Some(hash) = present(index) {
+                Self::validate_fixed(hash, 32)?;
+            }
+        }
+        if let Some(hashes) = present(9) {
+            let JsonVal::Object(entries) = hashes else {
+                return Err(invalid());
+            };
+            for (number, hash) in entries {
+                // blockHash keys are decimal only.
+                if number.is_empty()
+                    || !number.bytes().all(|b| b.is_ascii_digit())
+                    || number.parse::<u64>().is_err()
+                {
+                    return Err(invalid());
+                }
+                Self::validate_fixed(hash, 32)?;
+            }
+        }
+        Ok(())
+    }
+
     fn handle_eth_call(&mut self, params: &[JsonVal]) -> Result<String, RpcError> {
-        let Some(JsonVal::Object(_)) = params.first() else {
+        if params.len() > 4 {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        }
+        let Some(obj @ JsonVal::Object(_)) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
+        let _ = Self::call_request_data(obj)?;
+        let _ = Self::validate_call_request(obj)?;
+        Self::validate_authorization_list(obj)?;
         if let Some(blk) = params.get(1) {
-            let _ = self.backend.resolve_block_param(blk)?;
+            decode_block_id(blk)?;
+        }
+        if let Some(overrides) = params.get(2) {
+            Self::validate_state_overrides(overrides)?;
+        }
+        if let Some(overrides) = params.get(3) {
+            Self::validate_block_overrides(overrides)?;
         }
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
@@ -1088,23 +2032,57 @@ impl EvmRpcServer {
     }
 
     fn handle_eth_estimate_gas(&mut self, params: &[JsonVal]) -> Result<String, RpcError> {
+        if params.len() > 3 {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        }
         let Some(obj @ JsonVal::Object(_)) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
+        // Decoded before the permit, then ignored: every estimate runs on the current state.
+        if let Some(block) = params.get(1) {
+            decode_block_id(block)?;
+        }
+        if let Some(overrides) = params.get(2) {
+            Self::validate_state_overrides(overrides)?;
+        }
+        let data = Self::call_request_data(obj)?;
+        let (access_addresses, access_slots) = Self::validate_call_request(obj)?;
+        Self::validate_authorization_list(obj)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
         let outcome = match &self.backend.estimate_gas_override {
             Some(Ok(gas)) => Ok(format!(r#""{gas:#x}""#)),
             Some(Err(msg)) => Err(RpcError::server(msg.clone())),
-            None => {
+            None => (|| {
                 let is_create = obj.get_field("to").is_none()
                     || matches!(obj.get_field("to"), Some(JsonVal::Null));
-                let base = if is_create { 53_000u64 } else { 21_000u64 };
+                // The estimate must cover intrinsic gas: calldata tokens,
+                // access-list entries, authorizations, and (for creates)
+                // initcode words, under the same mode-13 schedule admission
+                // uses, plus the EIP-7623 floor. A flat 21_000/53_000 is
+                // below intrinsic for any call carrying data, so a client
+                // using it as the gas limit gets an out-of-gas failure.
+                let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+                let mut input = Mode13GasInput::from_calldata(&data, is_create);
+                input.access_addresses = access_addresses;
+                input.access_slots = access_slots;
+                if let Some(authorizations) = obj
+                    .get_field("authorizationList")
+                    .filter(|value| !matches!(value, JsonVal::Null))
+                {
+                    let JsonVal::Array(items) = authorizations else {
+                        return Err(invalid());
+                    };
+                    input.auth_items = items.len() as u64;
+                }
+                let breakdown = compute_mode13_gas(input).ok_or_else(|| {
+                    RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR)
+                })?;
+                let base = breakdown.initial.max(breakdown.floor);
                 let cap = if obj
                     .get_field("from")
-                    .and_then(JsonVal::as_str)
-                    .and_then(parse_address_str)
+                    .and_then(parse_address_val)
                     .is_some_and(|a| self.backend.big_block_users.contains(&a))
                 {
                     BIG_BLOCK_GAS_LIMIT
@@ -1112,7 +2090,7 @@ impl EvmRpcServer {
                     SMALL_BLOCK_GAS_LIMIT
                 };
                 Ok(format!(r#""{:#x}""#, base.min(cap)))
-            }
+            })()
         };
         self.limiter.release(LimiterSelector::CallOrEstimateGas);
         outcome
@@ -1125,11 +2103,29 @@ impl EvmRpcServer {
         let Some(filter) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
+        let logs = self.get_logs_with_clock(filter, Instant::now)?;
+        let mut out = String::from("[");
+        for (i, log) in logs.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            out.push_str(&format_log_json(log));
+        }
+        out.push(']');
+        Ok(out)
+    }
+
+    /// Execute the decoded filter with a caller-supplied monotonic clock. The
+    /// permit's timeout applies to the entire scan, measured after acquisition.
+    pub fn get_logs_with_clock(
+        &mut self,
+        filter: &JsonVal,
+        now: impl FnMut() -> Instant,
+    ) -> Result<Vec<RpcLog>, RpcError> {
         let backend = &self.backend;
         let query = admit_log_filter(filter, backend.latest_block_number(), |hash| {
             backend.hash_to_number.get(hash).copied()
         })?;
-        let LogAdmission { addresses: addrs, topics: topic_filters, from_block, to_block, .. } = query;
         let (range_charge, permit) = (query.range_charge, query.needs_permit);
         if let Some(units) = range_charge {
             self.backend.log_range_charges.push(units);
@@ -1141,30 +2137,34 @@ impl EvmRpcServer {
         {
             return Err(RpcError::new(RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE));
         }
-        let mut out = String::from("[");
-        let scanned = scan_logs(&self.backend, filter, &addrs, &topic_filters, from_block, to_block);
+        let timeout = permit.then(|| self.limiter.timeout_secs(LimiterSelector::FilterLogs));
+        let scanned = scan_logs(&self.backend, filter, &query, timeout, now);
         if permit {
             self.limiter.release(LimiterSelector::FilterLogs);
         }
-        for (i, log) in scanned?.into_iter().enumerate() {
-            if i != 0 {
-                out.push(',');
-            }
-            out.push_str(&format_log_json(&log));
-        }
-        out.push(']');
-        Ok(out)
+        scanned
     }
 
+    // #115 admits only zero ommers (0x41d5f1b), serialized before transactions (0x299e332).
     fn format_block_json(&self, b: &RpcBlock, full_txs: bool) -> String {
         let txs_json = if full_txs {
             let mut s = String::from("[");
-            for h in &b.tx_hashes {
+            for (index, h) in b.tx_hashes.iter().enumerate() {
                 if let Some(tx) = self.backend.transactions.get(h) {
                     if s.len() > 1 {
                         s.push(',');
                     }
-                    s.push_str(&format_tx_json(tx));
+                    // Locator from the containing block, like the
+                    // eth_getBlockReceipts mapper and system-tx projection:
+                    // a stored row's own blockHash/blockNumber/tx_index can
+                    // be stale after the block at that height is replaced.
+                    s.push_str(&format_tx_at(
+                        tx,
+                        &b.hash,
+                        b.number,
+                        index as u64,
+                        Some(b.base_fee_per_gas),
+                    ));
                 }
             }
             s.push(']');
@@ -1172,6 +2172,16 @@ impl EvmRpcServer {
         } else {
             format_hash_array(&b.tx_hashes)
         };
+        // #115 0x22dba85 writes header +0x100 even for an all-zero bloom.
+        // Older fixtures without an archived header retain the contributing logs.
+        let bloom = self.backend.header_blooms.get(&b.hash).copied().unwrap_or_else(|| {
+            accrue_bloom(
+                b.tx_hashes
+                    .iter()
+                    .filter_map(|hash| self.backend.receipts.get(hash))
+                    .flat_map(|receipt| &receipt.logs),
+            )
+        });
         // #115 0x22dbc3a omits the key only when the option tag is zero.
         let blob_gas = b
             .blob_gas_used
@@ -1182,15 +2192,32 @@ impl EvmRpcServer {
             .excess_blob_gas
             .map(|gas| format!(r#","excessBlobGas":"{gas:#x}""#))
             .unwrap_or_default();
+        // The constant header fields of the #115 block object
+        // (`block_view::BlockHeader::block_json`, the serializer the hl-node
+        // block replies use): a zero beneficiary and state root, zero
+        // difficulty, no extra data, a zero mix hash and nonce, the empty
+        // withdrawals root, a zero parent beacon root and no withdrawals.
+        // Omitting them here made `eth_getBlockByNumber`/`ByHash` through
+        // this server disagree with the hl-node reply for the same block,
+        // and strict Ethereum JSON-RPC clients reject a block object
+        // without `miner`/`stateRoot`/`difficulty`/`extraData`/`mixHash`/
+        // `nonce`. Quantities stay minimal hex; fixed data stays full width.
         format!(
-            r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"transactions":{}}}"#,
-            b.number,
+            r#"{{"hash":"{}","parentHash":"{}","miner":"{}","stateRoot":"{}","logsBloom":"{}","difficulty":"0x0","number":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","timestamp":"{:#x}","extraData":"0x","mixHash":"{}","nonce":"{}","baseFeePerGas":"{:#x}","withdrawalsRoot":"{}"{blob_gas}{excess},"parentBeaconBlockRoot":"{}","uncles":[],"transactions":{},"withdrawals":[]}}"#,
             encode_0x_bytes(&b.hash),
             encode_0x_bytes(&b.parent_hash),
-            b.timestamp,
+            encode_0x_bytes(&[0u8; 20]),
+            encode_0x_bytes(&[0u8; 32]),
+            encode_0x_bytes(&bloom),
+            b.number,
             b.gas_limit,
             b.gas_used,
+            b.timestamp,
+            encode_0x_bytes(&[0u8; 32]),
+            encode_0x_bytes(&[0u8; 8]),
             b.base_fee_per_gas,
+            encode_0x_bytes(&crate::block_view::EMPTY_ROOT),
+            encode_0x_bytes(&[0u8; 32]),
             txs_json
         )
     }
@@ -1308,9 +2335,11 @@ fn fee_history_error(error: FeeHistoryError) -> RpcError {
 // #115 0x232dff0 stages fresh metadata for each system row before serialization.
 /// Reward percentiles of one stored block (reward window `0x2a20d80..0x2a210d0`).
 ///
-/// The in-memory record keeps one price per transaction. It is supplied as the zero-prefix
-/// cap, so the reward is `gas_price - base_fee` (saturating). That equals the native
-/// effective tip when the stored price is the effective gas price (assumption). Receipts
+/// A legacy / EIP-2930 record supplies `gas_price` as the zero-prefix cap, so its reward
+/// is `gas_price - base_fee` (saturating). A dynamic-fee record (tags 2-4) instead carries
+/// its caps in `dynamic_fee` -- `gas_price` is the legacy field `format_tx_at` and
+/// `receipt_price` ignore for such rows -- so it is supplied as a prefix-2 row: the reward
+/// is `min(max_priority_fee_per_gas, max_fee_per_gas - base_fee)` (saturating). Receipts
 /// supply cumulative gas in block order; a decrease panics natively and is an internal error here.
 fn fee_history_rewards(
     backend: &InMemoryEvmRpcBackend,
@@ -1321,9 +2350,17 @@ fn fee_history_rewards(
         .tx_hashes
         .iter()
         .filter_map(|hash| backend.transactions.get(hash))
-        .map(|tx| RewardTxFields {
-            zero_cap: tx.gas_price,
-            ..RewardTxFields::default()
+        .map(|tx| match tx.dynamic_fee {
+            None => RewardTxFields {
+                zero_cap: tx.gas_price,
+                ..RewardTxFields::default()
+            },
+            Some(fee) => RewardTxFields {
+                prefix: 2,
+                other_cap: fee.max_fee_per_gas,
+                priority_cap: fee.max_priority_fee_per_gas,
+                ..RewardTxFields::default()
+            },
         })
         .collect();
     let cumulative: Vec<u64> = block
@@ -1342,35 +2379,69 @@ fn format_system_transactions(block: &RpcBlock) -> String {
         if index != 0 {
             out.push(',');
         }
-        out.push_str(&format_tx_at(tx, &block.hash, block.number, index as u64));
+        out.push_str(&format_tx_at(tx, &block.hash, block.number, index as u64, None));
     }
     out.push(']');
     out
 }
 
-fn format_tx_json(tx: &RpcTransaction) -> String {
-    format_tx_at(tx, &tx.block_hash, tx.block_number, tx.tx_index)
+/// Stored transaction projection shared with the node's archive replies.
+/// Ordinary hits carry the header base fee. System rows omit it at 0x232e462.
+pub fn format_tx_json(tx: &RpcTransaction, base_fee: Option<u64>) -> String {
+    format_tx_at(tx, &tx.block_hash, tx.block_number, tx.tx_index, base_fee)
 }
 
-fn format_tx_at(tx: &RpcTransaction, hash: &[u8; 32], number: u64, index: u64) -> String {
+fn format_tx_at(
+    tx: &RpcTransaction,
+    hash: &[u8; 32],
+    number: u64,
+    index: u64,
+    base_fee: Option<u64>,
+) -> String {
     let to_json = match tx.to {
         Some(addr) => json_quote(&encode_0x_bytes(&addr)),
         None => "null".to_string(),
     };
-    format!(
-        r#"{{"hash":"{}","blockHash":"{}","blockNumber":"{:#x}","transactionIndex":"{:#x}","from":"{}","to":{},"value":"{:#x}","gas":"{:#x}","gasPrice":"{:#x}","nonce":"{:#x}","input":"{}"}}"#,
+    // #115 0x2961ff4 / 0x298a1bd write gasPrice inside the legacy fee group.
+    // 0x29898ed, 0x2989d35 and 0x2989680 write two independent u128 caps.
+    // The outer writer at 0x22e06e4 emits the constructor price for these rows.
+    let mut out = String::with_capacity(416);
+    let _ = write!(out, r#"{{"nonce":"{:#x}","#, tx.nonce);
+    let _ = match tx.dynamic_fee {
+        None => write!(out, r#""gasPrice":"{:#x}","gas":"{:#x}""#, tx.gas_price, tx.gas),
+        Some(fee) => write!(
+            out,
+            r#""gas":"{:#x}","maxFeePerGas":"{:#x}","maxPriorityFeePerGas":"{:#x}""#,
+            tx.gas, fee.max_fee_per_gas, fee.max_priority_fee_per_gas,
+        ),
+    };
+    let _ = write!(
+        out,
+        r#","to":{},"value":"{:#x}","input":"{}","hash":"{}","blockHash":"{}","blockNumber":"{:#x}","transactionIndex":"{:#x}","from":"{}""#,
+        to_json,
+        tx.value,
+        encode_0x_bytes(&tx.input),
         encode_0x_bytes(&tx.hash),
         encode_0x_bytes(hash),
         number,
         index,
         encode_0x_bytes(&tx.from),
-        to_json,
-        tx.value,
-        tx.gas,
-        tx.gas_price,
-        tx.nonce,
-        encode_0x_bytes(&tx.input),
-    )
+    );
+    if let Some(fee) = tx.dynamic_fee {
+        // Constructor 0x16ef450, including the base-above-cap arm at
+        // 0x16ef50e. The receipt builder returns the cap on that arm.
+        let price = match base_fee {
+            None => fee.max_fee_per_gas,
+            Some(base) => {
+                let base = u128::from(base);
+                let room = fee.max_fee_per_gas.saturating_sub(base);
+                base + room.min(fee.max_priority_fee_per_gas)
+            }
+        };
+        let _ = write!(out, r#","gasPrice":"{price:#x}""#);
+    }
+    out.push('}');
+    out
 }
 
 /// One `Log` as the #115 writer `0x299e070` emits it (RE-011-i3922-log-json): keys `address`,
@@ -1483,6 +2554,25 @@ pub fn receipt_rpc_logs(r: &RpcReceipt, block_timestamp: u64, first_log_index: u
 }
 
 impl InMemoryEvmRpcBackend {
+    // #115 0x2a26d40 selects a transaction and receipt at the saved index, returns
+    // absence if either is missing, and reads the selected transaction's hash at
+    // 0x2a27a69. Both receipt paths get the block hash from the block record.
+    fn receipt_at(&self, block: &RpcBlock, height: u64, index: u64) -> Result<Option<String>, RpcError> {
+        let Some(&tx_hash) = usize::try_from(index).ok().and_then(|i| block.tx_hashes.get(i)) else {
+            return Ok(None);
+        };
+        let Some(row) = self.receipts.get(&tx_hash) else {
+            return Ok(None);
+        };
+        self.receipt_reply(&RpcReceipt {
+            tx_hash,
+            block_hash: block.hash,
+            block_number: height,
+            tx_index: index,
+            ..row.clone()
+        })
+    }
+
     /// One `eth_getTransactionReceipt` / `eth_getBlockReceipts` element as #115 assembles it
     /// (RE-011-i3922-receipt-logs): the block is read by the transaction's height, and a height
     /// without a readable block replies [`invalid_block_height`] (RE-011-i3922-receipt-block-read);
@@ -1539,13 +2629,15 @@ pub fn invalid_block_height(height: u64) -> RpcError {
 /// accrual `0x144f630` per log: the address, then each topic): three 11-bit indexes from the
 /// first six bytes of each keccak-256, bit `i` set in byte `255 - i / 8` (RE-011-i3922-receipt-logs).
 pub fn logs_bloom(logs: &[RpcLog]) -> [u8; 256] {
+    accrue_bloom(logs)
+}
+
+fn accrue_bloom<'a>(logs: impl IntoIterator<Item = &'a RpcLog>) -> [u8; 256] {
     let mut bloom = [0u8; 256];
     for log in logs {
         for item in std::iter::once(&log.address[..]).chain(log.topics.iter().map(|t| &t[..])) {
-            let hash = keccak256(item);
-            for i in [0, 2, 4] {
-                let bit = (usize::from(hash[i]) << 8 | usize::from(hash[i + 1])) & 0x7ff;
-                bloom[255 - bit / 8] |= 1 << (bit % 8);
+            for (byte, mask) in bloom_bits(item) {
+                bloom[byte] |= mask;
             }
         }
     }
@@ -1576,8 +2668,10 @@ pub fn create_address(sender: &[u8; 20], nonce: u64) -> [u8; 20] {
 /// RE-011-i3922-receipt-logs: `type` first, the inner receipt (`0x298a370`: `status`,
 /// `cumulativeGasUsed`, `logs`, `logsBloom`), then `transactionHash`, `transactionIndex`,
 /// `blockHash`, `blockNumber`, `gasUsed`, `effectiveGasPrice`, `blobGasUsed` when present
-/// (`0x299ddf7`), `blobGasPrice` when present (`0x299de29`), `from`, `to` (`null` for a
-/// creation) and `contractAddress` (`null` unless a creation).
+/// (`0x299ddf7`), `from`, `to` (`null` for a creation) and `contractAddress` (`null` unless a
+/// creation). `blobGasPrice` never appears: the assembler passes a zeroed blob-price `Option`,
+/// so the stored value is always `None` on #115 and the writer skips the key at `0x299de29`;
+/// a stored row carrying `Some(..)` must not resurrect it.
 /// `effectiveGasPrice` is the u128 the builder stores at output `+0x1c0` ([`receipt_price`]);
 /// `blob_gas_used` is the builder's derived `Option` (`0x16c1a02`), written when `Some`.
 fn format_receipt_json(
@@ -1596,13 +2690,10 @@ fn format_receipt_json(
         logs_json.push_str(&format_log_json(log));
     }
     logs_json.push(']');
-    // #115 0x299ddf7 and 0x299de29 skip these keys for None. The price payload is 128 bits.
+    // #115 0x299ddf7 skips blobGasUsed for None. blobGasPrice is never emitted (see above),
+    // whatever the stored receipt row carries.
     let blob_used = blob_gas_used
         .map(|used| format!(r#","blobGasUsed":"{used:#x}""#))
-        .unwrap_or_default();
-    let blob_price = r
-        .blob_gas_price
-        .map(|price| format!(r#","blobGasPrice":"{price:#x}""#))
         .unwrap_or_default();
     let bloom = logs_bloom(logs);
     let to = match tx.to {
@@ -1615,7 +2706,7 @@ fn format_receipt_json(
     };
     // #115 0x299dcf7 serializes the inner receipt before transaction metadata.
     format!(
-        r#"{{"type":"{:#x}","status":"{:#x}","cumulativeGasUsed":"{:#x}","logs":{},"logsBloom":"{}","transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","blockNumber":"{:#x}","gasUsed":"{:#x}","effectiveGasPrice":"{:#x}"{blob_used}{blob_price},"from":"{}","to":{to},"contractAddress":{contract}}}"#,
+        r#"{{"type":"{:#x}","status":"{:#x}","cumulativeGasUsed":"{:#x}","logs":{},"logsBloom":"{}","transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","blockNumber":"{:#x}","gasUsed":"{:#x}","effectiveGasPrice":"{:#x}"{blob_used},"from":"{}","to":{to},"contractAddress":{contract}}}"#,
         r.tx_type,
         r.status,
         r.cumulative_gas_used,
@@ -1643,6 +2734,40 @@ fn format_hash_array(hashes: &[[u8; 32]]) -> String {
     out
 }
 
+fn bloom_bits(item: &[u8]) -> [(usize, u8); 3] {
+    let hash = keccak256(item);
+    [0, 2, 4].map(|i| {
+        let bit = (usize::from(hash[i]) << 8 | usize::from(hash[i + 1])) & 0x7ff;
+        (255 - bit / 8, 1 << (bit % 8))
+    })
+}
+
+/// One of the address probes and one probe from each constrained topic
+/// position must fit in the header (0x2a2de09..0x2a2e341). A hit still needs
+/// exact matching. See RE-011-node115-i3922-a for the sparse representation.
+struct LogBloomFilter([Vec<[(usize, u8); 3]>; 5]);
+
+impl LogBloomFilter {
+    fn new(query: &LogAdmission) -> Self {
+        Self(std::array::from_fn(|index| {
+            if index == 0 {
+                query.addresses.iter().map(|a| bloom_bits(a)).collect()
+            } else {
+                query.topics[index - 1].iter().map(|t| bloom_bits(t)).collect()
+            }
+        }))
+    }
+
+    fn matches(&self, bloom: &[u8; 256]) -> bool {
+        self.0.iter().all(|group| {
+            group.is_empty()
+                || group.iter().any(|probe| {
+                    probe.iter().all(|&(byte, mask)| bloom[byte] & mask != 0)
+                })
+        })
+    }
+}
+
 /// The #115 log scan (`0x2a2cb70` from `0x2a2d637`, RE-011-i3922-get-logs-scan): blocks are
 /// read in inclusive chunks of `LOG_SCAN_CHUNK` from `from_block` (`step_by(5)` at
 /// `0x2a2d743`, end `start + 4` at `0x2a2dbb5`) and a chunk with a missing block fails as
@@ -1650,16 +2775,17 @@ fn format_hash_array(hashes: &[[u8; 32]]) -> String {
 /// collector `0x16bffa0` skips a block whose hash differs from a `blockHash` filter and every
 /// block when `toBlock` is `earliest`; logs keep block, receipt and log order. The
 /// response budget (`LOG_RESPONSE_BUDGET`, `0x2a2d67e`) is charged per matching log.
-/// Not modelled: the header bloom prefilter (the in-memory store has no blooms; it only
-/// skips blocks whose bloom is inconsistent with their logs) and the permit's time budget.
+/// The caller has already acquired any required permit (0x2a2d528).
 fn scan_logs(
     backend: &InMemoryEvmRpcBackend,
     filter: &JsonVal,
-    addresses: &BTreeSet<[u8; 20]>,
-    topics: &[BTreeSet<[u8; 32]>; 4],
-    from_block: u64,
-    to_block: u64,
+    query: &LogAdmission,
+    timeout: Option<f64>,
+    mut now: impl FnMut() -> Instant,
 ) -> Result<Vec<RpcLog>, RpcError> {
+    let start = now();
+    let probes = LogBloomFilter::new(query);
+    let (from_block, to_block) = (query.from_block, query.to_block);
     let (block_hash, to_earliest) = match log_filter_bounds(filter)? {
         LogBounds::Hash(hash) => (Some(hash), false),
         LogBounds::Range(_, to) => (None, matches!(to, Some(NumberSelector { raw_mode: 3, .. }))),
@@ -1675,6 +2801,17 @@ fn scan_logs(
     let mut out = Vec::new();
     for number in from_block..=to_block {
         if (number - from_block) % LOG_SCAN_CHUNK == 0 {
+            // 0x2a2dada..0x2a2dbac and 0x2a2e603..0x2a2e62e: compare
+            // seconds as f64 before the archive read, including the first one.
+            if let Some(seconds) = timeout {
+                if now().saturating_duration_since(start).as_secs_f64() >= seconds {
+                    // 0x15ed960 also converts a negative budget to zero.
+                    let duration = Duration::try_from_secs_f64(seconds).unwrap_or_default();
+                    return Err(RpcError::server(format!(
+                        "execution aborted (timeout = {duration:?})"
+                    )));
+                }
+            }
             let end = number.saturating_add(LOG_SCAN_CHUNK - 1).min(to_block);
             let stored = backend.blocks_by_number.range(number..=end).count() as u64;
             if stored != end - number + 1 {
@@ -1684,9 +2821,10 @@ fn scan_logs(
         }
         let header = &backend.blocks_by_number[&number];
         let header_hash = header.hash;
-        let skip = to_earliest || block_hash.is_some_and(|hash| hash != header_hash);
+        let skip = to_earliest || block_hash.is_some_and(|hash| hash != header_hash)
+            || backend.header_blooms.get(&header_hash).is_some_and(|b| !probes.matches(b));
         while let Some(log) = pending.next_if(|log| log.block_number == number) {
-            if skip || !log_matches(addresses, topics, &log.address, &log.topics) {
+            if skip || !log_matches(&query.addresses, &query.topics, &log.address, &log.topics) {
                 continue;
             }
             let cost = log_response_cost(log.topics.len(), log.data.len());
@@ -1697,9 +2835,15 @@ fn scan_logs(
                     format!("\"Exceeded max limit of {LOG_RESPONSE_BUDGET}\""),
                 )
             })?;
-            // 0x16bffa0 copies the header timestamp (row +0x238) into every log and passes
-            // `removed = false`.
-            out.push(RpcLog { block_timestamp: Some(header.timestamp), removed: false, ..log.clone() });
+            // 0x16c01cd..0x16c0212: the block's transaction array can be
+            // shorter than its receipts. Such a receipt still contributes logs.
+            out.push(RpcLog {
+                block_hash: header_hash,
+                block_timestamp: Some(header.timestamp),
+                tx_hash: header.tx_hashes.get(log.tx_index as usize).copied(),
+                removed: false,
+                ..log.clone()
+            });
         }
     }
     Ok(out)
@@ -1768,9 +2912,22 @@ pub fn admit_log_filter(
     head: u64,
     block_by_hash: impl Fn(&[u8; 32]) -> Option<u64>,
 ) -> Result<LogAdmission, RpcError> {
-    let JsonVal::Object(_) = filter else {
+    let JsonVal::Object(fields) = filter else {
         return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
     };
+    // The #115 filter visitor `0x26e6df0` knows five members. A repeated one is a
+    // `duplicate field` error (`0x26e9319`, `0x26e93b9`, `0x26e9426`, `0x26e952a`,
+    // `0x26e9597`) and any other name is an `unknown field` error (`0x26e7d4e`).
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    for (name, _) in fields {
+        let known = matches!(
+            name.as_str(),
+            "fromBlock" | "toBlock" | "address" | "topics" | "blockHash"
+        );
+        if !known || !seen.insert(name.as_str()) {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        }
+    }
     // Each position is a hash set in #115, so the limits count distinct values.
     let mut addrs: BTreeSet<[u8; 20]> = BTreeSet::new();
     if let Some(addr_v) = filter.get_field("address") {
@@ -1782,14 +2939,36 @@ pub fn admit_log_filter(
                 );
             }
             JsonVal::Array(arr) => {
+                // The #115 filter visitor `0x26e6df0` reads `address` as
+                // `ValueOrArray<Option<Address>>`: a `null` entry is a
+                // wildcard, so an array containing one is the empty set
+                // (alloy `FilterSet` conversion). Non-null entries are
+                // still decoded, so a malformed one stays invalid params.
+                let mut wildcard = false;
                 for item in arr {
-                    let s = item
-                        .as_str()
-                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                    if matches!(item, JsonVal::Null) {
+                        wildcard = true;
+                        continue;
+                    }
+                    // Set entries are `Address` values, so the 20-byte
+                    // array form resolves here too, not only the hex
+                    // string (the fixed-bytes reader the state-override
+                    // fields already take).
+                    let addr = match item {
+                        JsonVal::Str(s) => parse_address_str(s),
+                        JsonVal::Array(bytes) if bytes.len() == 20 => bytes
+                            .iter()
+                            .map(hash_byte)
+                            .collect::<Option<Vec<u8>>>()
+                            .and_then(|v| v.try_into().ok()),
+                        _ => None,
+                    };
                     addrs.insert(
-                        parse_address_str(s)
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                        addr.ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
                     );
+                }
+                if wildcard {
+                    addrs.clear();
                 }
             }
             JsonVal::Null => {}
@@ -1797,7 +2976,8 @@ pub fn admit_log_filter(
         }
     }
     let mut topic_filters: [BTreeSet<[u8; 32]>; 4] = Default::default();
-    if let Some(topics_v) = filter.get_field("topics") {
+    // A null `topics` is absent, like a null `address`/bound/`blockHash` above and below.
+    if let Some(topics_v) = filter.get_field("topics").filter(|v| !matches!(v, JsonVal::Null)) {
         let Some(arr) = topics_v.as_array() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
@@ -1813,13 +2993,23 @@ pub fn admit_log_filter(
                     topic_filters[pos].insert(h);
                 }
                 JsonVal::Array(sub) => {
+                    // Each position is a `ValueOrArray<Option<B256>>` in
+                    // the #115 filter visitor `0x26e6df0`: a `null` entry
+                    // makes the whole position a wildcard (empty set),
+                    // while non-null entries are still decoded.
+                    let mut wildcard = false;
                     for item in sub {
-                        let s = item
-                            .as_str()
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                        let h = parse_hash32_str(s)
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                        topic_filters[pos].insert(h);
+                        if matches!(item, JsonVal::Null) {
+                            wildcard = true;
+                            continue;
+                        }
+                        // Set entries are `B256` values read through
+                        // 0x298e150, so the 32-byte array form resolves
+                        // here too, not only the hex string.
+                        topic_filters[pos].insert(parse_single_hash_param(Some(item))?);
+                    }
+                    if wildcard {
+                        topic_filters[pos].clear();
                     }
                 }
                 _ => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
@@ -1898,9 +3088,12 @@ fn log_filter_bounds(filter: &JsonVal) -> Result<LogBounds, RpcError> {
         Some(_) if from.is_some() || to.is_some() => {
             Err(RpcError::invalid_params(MSG_INVALID_PARAMS))
         }
-        Some(JsonVal::Str(text)) => parse_hash32_str(text)
-            .map(LogBounds::Hash)
-            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS)),
+        // The filter hash is the same B256 the single-hash and BlockId
+        // readers take through 0x298e150, so the 32-byte array form
+        // resolves here too, not only the hex string.
+        Some(value @ (JsonVal::Str(_) | JsonVal::Array(_))) => {
+            parse_single_hash_param(Some(value)).map(LogBounds::Hash)
+        }
         Some(_) => Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
     }
 }
@@ -1939,17 +3132,35 @@ fn json_quote(s: &str) -> String {
     out
 }
 
-fn parse_hex_u64(s: &str) -> Option<u64> {
-    let rest = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X"))?;
-    if rest.is_empty() || rest.len() > 16 || !rest.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return None;
+/// The text of a transaction index, as #115's alloy `Index` decoder
+/// `0x26e6440` reads it: hex after the two bytes `0x` (`0x26e65fe`), decimal
+/// without them. Both arms are Rust's integer parsers, so one leading `+` and
+/// any number of leading zeros are accepted and only a value past `u64` is too
+/// long. `0X1` has no `0x` prefix and is not a decimal number either.
+fn parse_index_text(s: &str) -> Option<u64> {
+    match s.strip_prefix("0x") {
+        Some(digits) => u64::from_str_radix(digits, 16).ok(),
+        None => s.parse().ok(),
     }
-    u64::from_str_radix(rest, 16).ok()
 }
 
 fn parse_address_str(s: &str) -> Option<[u8; 20]> {
     let bytes = decode_raw_tx_hex(s.as_bytes()).ok()?;
     bytes.try_into().ok()
+}
+
+/// #115 Address::deserialize (0x298d2f0): exact 20-byte hex string (optional 0x,
+/// via const_hex 0x167a9c0) or 20-byte JSON array (0x2694df0).
+fn parse_address_val(value: &JsonVal) -> Option<[u8; 20]> {
+    match value {
+        JsonVal::Str(s) => parse_address_str(s),
+        JsonVal::Array(items) if items.len() == 20 => items
+            .iter()
+            .map(hash_byte)
+            .collect::<Option<Vec<u8>>>()
+            .and_then(|v| v.try_into().ok()),
+        _ => None,
+    }
 }
 
 fn parse_address_param(val: Option<&JsonVal>) -> Result<[u8; 20], RpcError> {
@@ -1963,10 +3174,76 @@ fn parse_hash32_str(s: &str) -> Option<[u8; 32]> {
     bytes.try_into().ok()
 }
 
+/// Decode an `Option<BlockId>` argument without resolving it. #115 decodes the block of
+/// `eth_getBalance`, `eth_getCode`, `eth_getTransactionCount`, `eth_getStorageAt`, `eth_call` and
+/// `eth_estimateGas` and then ignores it, so a malformed value is invalid params and any well-formed
+/// one is accepted, whether or not the block is known (RE-012-i11361-simulation-context).
+/// The BlockId visitor reads `requireCanonical` as a plain bool (`0x26e372e` -> `0x1e3e5e0`).
+fn decode_block_id(value: &JsonVal) -> Result<(), RpcError> {
+    let valid = match value {
+        JsonVal::Null => true,
+        JsonVal::Str(text) => parse_block_id_text(text).is_ok(),
+        JsonVal::Object(fields) => match fields.as_slice() {
+            [(name, JsonVal::Str(text))] if name == "blockNumber" => parse_number_text(text).is_ok(),
+            _ => {
+                let canonical = value.get_field("requireCanonical");
+                // 0x26e3776 reads this hash through 0x298e150, the single-hash
+                // reader, so the 32-byte array form is accepted here too, not
+                // only the hex string (as in eth_getBlockReceipts above).
+                let hash = value.get_field("blockHash");
+                fields.len() == 1 + usize::from(canonical.is_some())
+                    && matches!(canonical, None | Some(JsonVal::Bool(_)))
+                    && hash.is_some_and(|hash| parse_single_hash_param(Some(hash)).is_ok())
+            }
+        },
+        _ => false,
+    };
+    valid.then_some(()).ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))
+}
+
 fn parse_hash32_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
     val.and_then(JsonVal::as_str)
         .and_then(parse_hash32_str)
         .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))
+}
+
+// These four single-hash methods reach #115 0x298e150 via both the
+// named visitor and 0x2d0fc60 -> 0x1d6b6b0 for positional requests.
+fn parse_single_hash_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
+    match val {
+        Some(JsonVal::Array(items)) => {
+            // At 0x2694568 a successful 33rd byte is a length error. A
+            // failed probe is dropped, but 0x1d77cf0 must still see ']'.
+            // Scalar errors consume the token. Containers leave the opener.
+            let bytes = match items.as_slice() {
+                [prefix @ .., last] if prefix.len() == 32
+                    && !matches!(last, JsonVal::Array(_) | JsonVal::Object(_))
+                    && hash_byte(last).is_none() => prefix,
+                _ => items,
+            };
+            parse_fixed_bytes(bytes)
+        }
+        _ => parse_hash32_param(val),
+    }
+}
+
+// 0x26944d0 reads 32 ordered bytes. The scalar reader at 0x1df1480
+// accepts integer payloads below 256, excluding floating values like -0.
+fn hash_byte(item: &JsonVal) -> Option<u8> {
+    let JsonVal::Number(text) = item else { return None; };
+    u8::try_from(json_unsigned_integer(text)?).ok()
+}
+
+fn parse_fixed_bytes(items: &[JsonVal]) -> Result<[u8; 32], RpcError> {
+    let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+    let mut bytes = [0; 32];
+    if items.len() != bytes.len() {
+        return Err(invalid());
+    }
+    for (byte, item) in bytes.iter_mut().zip(items) {
+        *byte = hash_byte(item).ok_or_else(invalid)?;
+    }
+    Ok(bytes)
 }
 
 // #115 Content U64 (tag 4) succeeds in the numeric arm at 0x21cfe6e.
@@ -1978,28 +3255,19 @@ fn parse_slot_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
         Some(JsonVal::Str(text)) => storage_slot_text::decode_storage_slot_text(text)
             .map_err(|_| invalid()),
         Some(JsonVal::Number(text)) => {
-            let number = storage_slot_unsigned(text).ok_or_else(invalid)?;
+            let number = json_unsigned_integer(text).ok_or_else(invalid)?;
             let mut slot = [0; 32];
             slot[24..].copy_from_slice(&number.to_be_bytes());
             Ok(slot)
         }
-        Some(JsonVal::Array(items)) if items.len() == 32 => {
-            let mut slot = [0; 32];
-            for (byte, item) in slot.iter_mut().zip(items) {
-                let JsonVal::Number(text) = item else { return Err(invalid()); };
-                *byte = storage_slot_unsigned(text)
-                    .and_then(|value| u8::try_from(value).ok())
-                    .ok_or_else(invalid)?;
-            }
-            Ok(slot)
-        }
+        Some(JsonVal::Array(items)) => parse_fixed_bytes(items),
         _ => Err(invalid()),
     }
 }
 
 // Preserve JSON number classification despite JsonVal retaining number text.
 // Strings deliberately use the separate, wider U256 grammar above.
-fn storage_slot_unsigned(text: &str) -> Option<u64> {
+fn json_unsigned_integer(text: &str) -> Option<u64> {
     if text.is_empty() || (text.len() > 1 && text.starts_with('0'))
         || !text.bytes().all(|byte| byte.is_ascii_digit())
     {
@@ -2382,6 +3650,50 @@ mod unknown_method_tests {
         assert_eq!(
             body,
             error_envelope("2", JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND)
+        );
+    }
+}
+
+#[cfg(test)]
+mod zero_arg_named_params_tests {
+    use super::*;
+
+    #[test]
+    fn zero_arg_methods_ignore_named_params() {
+        let mut server = EvmRpcServer::new(
+            InMemoryEvmRpcBackend::new(ChainName::Mainnet),
+            ExpensiveCallLimiter::new(2, 2, 5.0, 5.0),
+        );
+        for (id, method, result) in [
+            (1, "eth_blockNumber", r#""0x0""#),
+            (2, "eth_chainId", r#""0x3e7""#),
+            (3, "net_version", r#""999""#),
+            (4, "web3_clientVersion", r#""hyperliquid evm Mainnet""#),
+            (5, "eth_syncing", "false"),
+            (6, "eth_gasPrice", r#""0x5f5e100""#),
+            (7, "eth_bigBlockGasPrice", r#""0x5f5e100""#),
+            (8, "eth_maxPriorityFeePerGas", r#""0x0""#),
+        ] {
+            let request = format!(
+                r#"{{"jsonrpc":"2.0","id":{id},"method":"{method}","params":{{}}}}"#
+            );
+            let (status, body) = server.handle_http_body(request.as_bytes());
+            assert_eq!(status, 200, "{method}");
+            assert_eq!(
+                body,
+                format!(r#"{{"jsonrpc":"2.0","id":{id},"result":{result}}}"#),
+                "{method}"
+            );
+        }
+
+        // The params are never read, so their contents do not matter.
+        let (status, body) = server.handle_http_body(
+            br#"{"jsonrpc":"2.0","id":9,"method":"eth_blockNumber","params":{"number":"0x1"}}"#,
+        );
+        assert_eq!(status, 200);
+        assert_eq!(
+            body,
+            r#"{"jsonrpc":"2.0","id":9,"result":"0x0"}"#
         );
     }
 }

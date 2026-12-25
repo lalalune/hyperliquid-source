@@ -42,13 +42,13 @@
    "alloc": "0x30 bytes via operator new",
    "init_call": "0x5ff6880 at 0x5ff6b30",
    "shared_ptr_argument": "aliasing shared_ptr: ptr = &wrapper+0x10 (the in-place cipher), control = the wrapper object itself, passed as the 16-byte struct at 0x10(%rsp)",
-   "wrapper_release": "after the provider takes its reference, the factory releases its own reference to the wrapper via the control-block release 0x5d350c0 (slot 0x18(%rsp))"
+   "wrapper_release": "after storing the new provider into *out_slot and destroying the old provider (0x5ff6b35..0x5ff6be9), the factory releases its own reference to the wrapper via the control-block release 0x5d350c0 (slot 0x18(%rsp) at 0x5ff6bf7)"
   },
   "old_provider_destruction": {
    "dispatch": "vtable slot 1 of the old provider is compared against the CTREncryptionProvider destructor 0x5ff30b0 (held in GOT slot 0x64ed998); if different, the derived deleting destructor is called and the factory returns; if equal, the destruction is inlined below",
    "inline_steps": [
     "vtable reset to 0x64cffb0 (CTREncryptionProvider)",
-    "cipher shared_ptr released via 0x5d350c0 on +0x28",
+    "cipher shared_ptr released via 0x5d350c0 on +0x28 when +0x28 is non-null (skipped on empty holders)",
     "vtable reset to 0x64d3430 (rocksdb::Configurable)",
     "option-groups vector at +0x08..+0x10 destroyed element by element (0x30-byte steps, each element's heap name string freed when present)",
     "vector buffer freed (sized delete, size = end - begin)",
@@ -197,7 +197,7 @@
  "release_helper_0x5d350c0": {
   "address": "0x5d350c0",
   "fde": "0x5d350c0..0x5d35145",
-  "role": "shared_ptr control-block release (_Sp_counted_base release): reads the (use_count, weak_count) pair at +0x08; the (1, 1) pair takes the dispose+destroy fast path; otherwise the use_count is decremented (plain add when __libc_single_threaded is set, lock add otherwise) and the dispose path runs when it reaches zero",
+  "role": "shared_ptr control-block release (_Sp_counted_base release): reads the (use_count, weak_count) pair at +0x08; the (1, 1) pair stores qword 0 at +0x08 (zeroing both use_count and weak_count) and runs dispose+destroy; otherwise the 32-bit use_count is decremented (plain add when __libc_single_threaded is set, lock add otherwise) and when pre-decrement use_count == 1 it tail-jumps to 0x5d35070 to dispose the managed object, decrement 32-bit weak_count at +0x0c, and destroy the control block only when pre-decrement weak_count == 1",
   "note": "Sibling of the 0x5d35070 release helper pinned by #4349."
  },
  "context_cited_not_repinned": {

@@ -1,0 +1,28 @@
+   Compiling node115-restart-threshold v0.1.0 (/var/tmp/hl115/part-node-runtime-11/tree/src/node115-restart-threshold)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.60s
+     Running unittests src/lib.rs (work/runtime11-target/debug/deps/node115_restart_threshold-ea19b617fe27a2a0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/transitions.rs (work/runtime11-target/debug/deps/transitions-c8f9a2561742e736)
+
+running 9 tests
+test extended_fraction_adjustment_uses_time_of_day ... ok
+test ordered_600_boundary_and_conditional_nonfinite_inputs ... ok
+test receive_pending_is_unchanged_and_ready_polls_wait_in_same_call ... ok
+test restart_day_rollover_and_exception_edges ... ok
+test full_width_threshold_and_allocation_boundaries ... ok
+test later_wait_resume_skips_counter_setting_and_message_construction ... ok
+test crossed_release_precedes_wait_and_no_enclosing_future_claim ... ok
+test nanosecond_crossing_drives_restart_counter ... ok
+test threshold_grid_checked_with_wide_integer_oracle ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_restart_threshold
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

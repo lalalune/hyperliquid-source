@@ -5,9 +5,12 @@
 use super::{MempoolTx, NvReplay, NvStream, ReplaySpanExit};
 use crate::{
     SharedStreamMsg,
-    gossip_rpc::wire::{
-        Error, FrameError, ReplayError, ReplayPayload, decode_replay_frame,
-        replay_parent_projection,
+    gossip_rpc::{
+        normalize_block,
+        wire::{
+            Error, FrameError, ReplayError, ReplayPayload, decode_replay_frame,
+            replay_parent_projection,
+        },
     },
 };
 use bincode_fork::{
@@ -79,6 +82,7 @@ fn frame_error(error: FrameError) -> DecodeError {
 }
 
 /// One typed frame returned by the live reader at 0x5a80de7.
+/// Certificate votes are in signer order with the last vote per signer.
 pub struct NvWireMessage(pub ReplayPayload);
 
 impl Decode for NvWireMessage {
@@ -105,7 +109,15 @@ impl Decode for NvWireMessage {
             let delta = usize::try_from(delta).map_err(|_| DecodeError::LimitExceeded)?;
             decoder.claim_bytes_read(delta)?;
         }
-        result.map(Self).map_err(frame_error)
+        result
+            .map(|mut payload| {
+                // All wire rows are charged above before the maps drop repeated signers.
+                if let ReplayPayload::Block { block, .. } = &mut payload {
+                    normalize_block(block);
+                }
+                Self(payload)
+            })
+            .map_err(frame_error)
     }
 }
 

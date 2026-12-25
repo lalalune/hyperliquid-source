@@ -1,5 +1,6 @@
 import csv
 import json
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -8,6 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-reviewed-type-owners"
+# Later packets that settled an owner from callers in the ELF; their own tests check that evidence.
+TRANSPORT = ROOT / "research/work-items/RE-012-node115-transport-owner-corrections"
+STAKING = ROOT / "research/work-items/RE-008-i3928-staking-type-owner-chains-115"
 
 
 def registry():
@@ -32,8 +36,9 @@ class ReviewedTypeOwnersTests(unittest.TestCase):
         reg = registry()
         moved = list(csv.DictReader((PACKET / "moved.tsv").open(), delimiter="\t"))
         self.assertEqual(len(moved), 3)
+        restore = runpy.run_path(str(TRANSPORT / "corrections.py"))["restore"]
         for r in moved:
-            w = reg[r["window_id"]]
+            w, = restore([reg[r["window_id"]]])
             self.assertEqual(w["component"], "transport")
             self.assertFalse(w.get("dependency"))
             self.assertIn("GossipPriorityGasAuctionChange", w["label"])
@@ -43,8 +48,14 @@ class ReviewedTypeOwnersTests(unittest.TestCase):
         rows = list(csv.DictReader((PACKET / "review.tsv").open(), delimiter="\t"))
         kept = [r for r in rows if r["verdict"].startswith("kept")]
         self.assertEqual(len(kept), 64)
+        # Staking settled its PendingWithdrawals readers by their callers, so those rows have an owner now.
+        settled = {r["reader"] for r in csv.DictReader((STAKING / "readers.tsv").open(), delimiter="\t")}
         for r in kept:
-            self.assertEqual(reg[r["window_id"]]["component"], "foundation", r["window_id"])
+            owner = "foundation"
+            if r["start_va"] in settled:
+                self.assertEqual(r["type"], "PendingWithdrawals")
+                owner = "staking"
+            self.assertEqual(reg[r["window_id"]]["component"], owner, r["window_id"])
 
 
 if __name__ == "__main__":

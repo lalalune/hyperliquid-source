@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from amount_wrappers_115 import Error, half_up, range_controls, scaler_model
+import amount_wrappers_115 as subject
 
 
 def test_scaler_in_width_words():
@@ -128,6 +129,48 @@ def test_model_pair_table_bytes_refuse_wider_than_u8():
             raise AssertionError("table byte wider than u8 accepted: %r" % (bad,))
 
 
+
+def test_deleted_module_fields_refused():
+    cases = [('BOUND', lambda: subject.scaler_model(0, 5, 0, 0, 2, 0)),
+             ('Error', lambda: subject.scaler_model(0, 5, 0, 0, 2, 0)),
+             ('_exact_word', lambda: subject.scaler_model(0, 5, 0, 0, 2, 0)),
+             ('cpu', lambda: next(subject.lcg(1))),
+             ('OK', lambda: subject.wrap_model(('ok', 1), False)),
+             ('ARRAY_LEN', lambda: subject.model('const6', {'dec': (0, 5, 0, 0)})),
+             ('hashlib', lambda: subject.run('/tmp')),
+             ('json', lambda: subject.run('/tmp')),
+             ('WRAPPERS', lambda: subject.byte_mutants(b''))]
+    for field, call in cases:
+        saved = getattr(subject, field)
+        delattr(subject, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert 'missing field' in str(exc)
+            else:
+                raise AssertionError('deleted %s accepted' % field)
+        finally:
+            setattr(subject, field, saved)
+
+
+def test_model_assetrec_wrapper_kind():
+    # w5 (0x3c42660) is registered in WRAPPERS with kind assetrec and
+    # every other path accepts that kind, so model() must model it with
+    # the asset rule instead of refusing the kind outright. Without
+    # this, run() raises on w5 before comparing model against bytes.
+    from amount_wrappers_115 import model
+    base = {"dec": (0, 5, 0, 0), "asset": 30001, "sizes": [1] * 40}
+    assert model("assetrec", base) == (418, 500000)
+    assert model("assetrec", dict(base, dec=(0, 0, 0, 0))) == (173, None)
+    assert model("assetrec", dict(base, asset=20001)) == "panic"
+    assert model("assetrec", dict(base, sizes=[7] * 40)) == "panic"
+    assert model("assetrec", base, "div_1000") == "panic"
+    for name, entry, kind in subject.WRAPPERS:
+        case = subject.battery(kind, 1)[0]
+        assert model(kind, case) == model(kind, case)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
@@ -138,6 +181,195 @@ def main():
     return 0
 
 
+
+def test_refuses_malformed_input_0815():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    for bad in (['\ud800'], ['--out', '\ud800'], '\ud800', '--out', [123], 123):
+        try:
+            subject.main(bad)
+        except Error:
+            pass
+        else:
+            raise AssertionError('main accepted %r' % (bad,))
+    try:
+        subject.main(['--help'])
+    except SystemExit as exc:
+        assert exc.code == 0
+    else:
+        raise AssertionError('main --help did not exit')
+
+
+
+def test_refuses_malformed_input_0745():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import amount_wrappers_115 as tool
+    for bad in ('\ud800', '', None, 123, []):
+        try:
+            tool.run(bad)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('run accepted %r' % (bad,))
+    assert tool.range_controls() and all(d for _label, d in tool.range_controls())
+
+
+
+def test_refuses_malformed_input_0715():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import amount_wrappers_115 as tool
+    _dec = (0, 5, 0, 0)
+    for fn, args in ((tool.make_machine, (None, '\ud800', {'dec': _dec})),
+                     (tool.make_machine, (None, 'bogus', {'dec': _dec, 'asset': 30001, 'sizes': [1] * 40})),
+                     (tool.make_machine, (None, 'const6', {'dec': ('\ud800', 5, 0, 0)})),
+                     (tool.make_machine, (None, 'const6', {'dec': (0, 1 << 32, 0, 0)})),
+                     (tool.make_machine, (None, 'const6', '\ud800')),
+                     (tool.execute, (None, '\ud800', 'const6', {'dec': _dec})),
+                     (tool.execute, (None, -1, 'const6', {'dec': _dec})),
+                     (tool.execute, (None, 0, 'bogus', {'dec': _dec}))):
+        try:
+            fn(*args)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('%s accepted %r' % (fn.__name__, args))
+    assert tool.range_controls() and all(d for _label, d in tool.range_controls())
+
+
+
+def test_refuses_malformed_input_0645():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import amount_wrappers_115 as tool
+    class _M:
+        def load(self, at, size):
+            return tool.OK if size == 2 else 42
+    class _Img:
+        data = '\ud800'
+        text_va = 0
+        text_off = 0
+    for fn, args in ((tool.read_result, (_M(), '\ud800', {})),
+                     (tool.read_result, (_M(), 'bogus', {})),
+                     (tool.read_result, (_M(), 'assetrec', {'asset': '\ud800'})),
+                     (tool.execute_counted, (None, '\ud800', 'const6', {}, [0])),
+                     (tool.execute_counted, (None, -1, 'const6', {}, [0])),
+                     (tool.execute_counted, (None, 0, '\ud800', {}, [0])),
+                     (tool.execute_counted, (None, 0, 'const6', {}, '\ud800')),
+                     (tool.byte_mutants, (_Img(),))):
+        try:
+            fn(*args)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('%s accepted %r' % (fn.__name__, args))
+    assert tool.read_result(_M(), 'const6', {}) == (tool.OK, 42)
+
+
+
+def test_refuses_malformed_input_0615():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import amount_wrappers_115 as tool
+    for fn, args in ((tool.make_decimal, (tool.lcg(1), '\ud800')),
+                     (tool.make_decimal, (tool.lcg(1), -1)),
+                     (tool.make_decimal, (tool.lcg(1), 20)),
+                     (tool.sample_row, ('\ud800', 1, 'const6', {'dec': (0, 5, 0, 0)}, 'panic', 3)),
+                     (tool.sample_row, ('w1', -1, 'const6', {'dec': (0, 5, 0, 0)}, 'panic', 3)),
+                     (tool.sample_row, ('w1', 1, '\ud800', {'dec': (0, 5, 0, 0)}, 'panic', 3)),
+                     (tool.sample_row, ('w1', 1, 'const6', {'dec': ('\ud800', 5, 0, 0)}, 'panic', 3)),
+                     (tool.sample_row, ('w1', 1, 'const6', {'dec': (0, 5, 0, 0)}, 'panic', -1))):
+        try:
+            fn(*args)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('%s accepted %r' % (fn.__name__, args))
+    assert tool.make_decimal(tool.lcg(7), 6) == tool.make_decimal(tool.lcg(7), 6)
+    assert len(tool.make_decimal(tool.lcg(7), 19)) == 4
+    assert tool.sample_row('w1', 1, 'const6', {'dec': (0, 5, 0, 0)}, 'panic', 3).startswith('w1\t1\t')
+
+
+
+def test_refuses_malformed_input_0545():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import types
+    import amount_wrappers_115 as tool
+    _img = types.SimpleNamespace(text_va=0x1000, text_off=0x40)
+    _data = bytes(0x50)
+    for args in (('\ud800', _img, []), (_data, _img, [('\ud800', 0, 1)]),
+                 (_data, _img, [(0x0fff, 0, 1)]), (_data, _img, [(0x1010, 0, 256)]),
+                 (_data, _img, [(0x1010, -1, 1)])):
+        try:
+            tool.patch_bytes(*args)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('patch_bytes accepted %r' % (args,))
+    assert tool.patch_bytes(_data, _img, [(0x1000, 0, 7)])[0x40] == 7
+    assert tool.patch_bytes(_data, _img, []) == _data
+    # A file-backed byte immediately after .text is outside the wrapper.
+    _img.text_size = 8
+    assert tool.patch_bytes(_data, _img, [(0x1007, 0, 7)])[0x47] == 7
+    try:
+        tool.patch_bytes(_data, _img, [(0x1008, 0, 7)])
+    except tool.Error:
+        pass
+    else:
+        raise AssertionError('patch_bytes accepted the exclusive end of .text')
+
+
+
+def test_refuses_malformed_input_0545_pr17336():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import amount_wrappers_115 as tool
+    for fn, args in ((tool.make_case, ('\ud800', 7)), (tool.make_case, ('bogus', 7)),
+                     (tool.make_case, ('const6', -1)), (tool.cases, ('const6', -1, 1000)),
+                     (tool.cases, ('\ud800', 1, 1000)), (tool.battery, ('bogus', 2)),
+                     (tool.battery, ('pair', -1))):
+        try:
+            fn(*args)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('%s accepted %r' % (fn.__name__, args))
+    assert len(list(tool.cases('const6', 3, 1000))) == 3
+    assert len(tool.battery('assetrec', 2)) == 2
+    assert tool.make_case('digits', 7) == tool.make_case('digits', 7)
+
+
+
+def test_refuses_malformed_input_0515():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import types
+    import amount_wrappers_115 as tool
+    for fn, args in ((tool.lcg, ('\ud800',)), (tool.lcg, (-1,)),
+                     (tool.zero, (types.SimpleNamespace(mem={}), '\ud800', 4)),
+                     (tool.zero, (types.SimpleNamespace(mem={}), 0, -1)),
+                     (tool.text_offset, (types.SimpleNamespace(text_va=0x1000, text_off=0x40), '\ud800'))):
+        try:
+            fn(*args)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('%s accepted %r' % (fn.__name__, args))
+    assert next(tool.lcg(7)) == next(tool.lcg(7))
+    _m = types.SimpleNamespace(mem={})
+    tool.zero(_m, 0x1000, 3)
+    assert _m.mem == {0x1000: 0, 0x1001: 0, 0x1002: 0}
+    assert tool.text_offset(types.SimpleNamespace(text_va=0x1000, text_off=0x40), 0x1010) == 0x50
 if __name__ == "__main__":
     raise SystemExit(main())
 

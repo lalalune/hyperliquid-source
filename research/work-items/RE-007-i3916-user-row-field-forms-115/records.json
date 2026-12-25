@@ -1,0 +1,146 @@
+{
+  "callee_bytes": 7724,
+  "callees": 49,
+  "callees_sha256": "d5387143fb8076d446bbbe75e930519138bbd8b1478965006f71f71881b15f85",
+  "inputs": 786,
+  "list_writer": "0x416a630",
+  "mutations": [
+    {
+      "at": "0x33f77dc",
+      "change": "0x33f75a0: js -> jns: the sign test on an unsigned number for NtliPriv",
+      "changed": [
+        "u 9223372036854775807",
+        "u 9223372036854775808"
+      ],
+      "original": 120,
+      "replacement": 121
+    },
+    {
+      "at": "0x33e9a2c",
+      "change": "0x33e97f0: js -> jns: the sign test on an unsigned number for SziPriv",
+      "changed": [
+        "s u64 5",
+        "s 18446744073709551615"
+      ],
+      "original": 120,
+      "replacement": 121
+    },
+    {
+      "at": "0x33ee5cf",
+      "change": "0x33ee380: js -> jns: the sign test on a signed number for NtlPriv",
+      "changed": [
+        "e i64 5",
+        "e -9223372036854775808"
+      ],
+      "original": 120,
+      "replacement": 121
+    },
+    {
+      "at": "0x348eb94",
+      "change": "0x348e980: jns -> js: the sign test on a signed number for a u64",
+      "changed": [
+        "r i64 5",
+        "r -9223372036854775808"
+      ],
+      "original": 121,
+      "replacement": 120
+    },
+    {
+      "at": "0x14b7cb4",
+      "change": "0x14b7aa0: jns -> js: the sign test on a signed number for a usize",
+      "changed": [
+        "p.n i64 5",
+        "p.n -9223372036854775808"
+      ],
+      "original": 121,
+      "replacement": 120
+    },
+    {
+      "at": "0x348645d",
+      "change": "0x34861d0: jb -> jae: the test that a number fits 32 bits",
+      "changed": [
+        "M u64 5",
+        "M 4294967296",
+        "M u64 0"
+      ],
+      "original": 130,
+      "replacement": 131
+    },
+    {
+      "at": "0x3486238",
+      "change": "0x34861d0: jne -> je after `test cl,cl` at 0x3486235: the branch a one-byte number takes when it is not zero",
+      "changed": [
+        "u 1",
+        "u 9223372036854775807",
+        "u [5]",
+        "s u64 5",
+        "s [5]",
+        "e i64 5",
+        "e -9223372036854775808",
+        "e [5]",
+        "e []",
+        "r i64 5",
+        "r -9223372036854775808",
+        "p.n i64 5",
+        "p.n -9223372036854775808",
+        "M 1",
+        "M u64 5",
+        "M 4294967296",
+        "names unknown name in the row",
+        "names u twice"
+      ],
+      "original": 133,
+      "replacement": 132
+    },
+    {
+      "at": "0x23bb7b8",
+      "change": "0x23bb7a0: je -> jne after `test r12d,r12d`: the empty-list test for NtliPriv",
+      "changed": [
+        "u [5]",
+        "u []"
+      ],
+      "original": 116,
+      "replacement": 117
+    },
+    {
+      "at": "0x25cdb98",
+      "change": "0x25cdb80: je -> jne: the empty-list test for SziPriv",
+      "changed": [
+        "s [5]",
+        "s []"
+      ],
+      "original": 116,
+      "replacement": 117
+    },
+    {
+      "at": "0x2d114b8",
+      "change": "0x2d114a0: je -> jne: the empty-list test for NtlPriv",
+      "changed": [
+        "e [5]",
+        "e []"
+      ],
+      "original": 116,
+      "replacement": 117
+    },
+    {
+      "at": "0x1a219d5",
+      "change": "0x1a212f0: `cmp qword [rsp+0x1c0],1` -> 2 before `je`: the test that `u` was already read",
+      "changed": [
+        "names u twice"
+      ],
+      "original": 1,
+      "replacement": 2
+    }
+  ],
+  "outcomes": {
+    "read": 367,
+    "refused": 419
+  },
+  "reader": [
+    "0x1929ae0",
+    "0x192cc37"
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "steps": 10734309,
+  "vectors_sha256": "4ec06eed9b15a43e1947f9ee7cd538eeefb91f109c76d16d117e62900b3db7d5"
+}

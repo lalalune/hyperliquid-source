@@ -1,0 +1,51 @@
+{
+ "id": "node115-p14-factory-capture",
+ "shard": "research/byte-windows/fp-p14-factory-capture.json",
+ "builds": [
+  {
+   "name": "f",
+   "harness": "research/work-items/RE-002-node115-part-vendored-crates-14-factory-capture/harness",
+   "units": 16,
+   "objects": [
+    ""
+   ],
+   "rustflags": [
+    "-C linker=true",
+    "-C llvm-args=-inline-cold-callsite-threshold=60"
+   ],
+   "target": "x86_64-unknown-linux-gnu"
+  }
+ ],
+ "targets": [
+  "0x2cfe530",
+  "0x2cfe8a0"
+ ],
+ "control_edit": [
+  [
+   "src/main.rs",
+   "struct Inner { on: bool, a: Arc<P1>, b: Arc<P2>, c: Arc<P3> }",
+   "struct Inner { a: Arc<P1>, b: Arc<P2>, c: Arc<P3>, on: bool }"
+  ]
+ ],
+ "report": {
+  "Make::copy": "Make.GT.4copy",
+  "Make::shared": "Make.GT.6shared",
+  "Make::build": "Make.GT.5build"
+ },
+ "ownership": [
+  {
+   "symbol": "Make.GT.4copy$",
+   "label": "RPC factory clone, second factory table 0x64504b8 (callback at +0, capture bool + four Arcs; Arc payload types modelled, not established)",
+   "component": "evm-rpc",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO, router-captures Factory/Make model (RE-011-i3922-router-captures) with a five-field capture"
+  },
+  {
+   "symbol": "Make.GT.6shared$",
+   "label": "RPC factory consume and prepare shared request, second factory table 0x64504b8 (callback at +0, capture bool + four Arcs; Arc payload types modelled, not established)",
+   "component": "evm-rpc",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO, router-captures Factory/Make model (RE-011-i3922-router-captures) with a five-field capture"
+  }
+ ]
+}

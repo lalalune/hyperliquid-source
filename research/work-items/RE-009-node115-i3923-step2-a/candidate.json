@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete #115 .text FDE and rustc 1.95.0 ThinLTO STT_FUNC with FDE",
+      "component": "foundation",
+      "end": 81678490,
+      "evidence": "research/work-items/RE-009-node115-i3923-step2-a/records.json",
+      "id": "node115-foundation-history-split-4de4a60",
+      "label": "L1Map::split_off over 40-byte history rows, inlined ring search",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-i3923-step2-a/records.json",
+        "pointer": [
+          "comparison",
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "d784952a218d1e093019151982f7c8eabcc25d307586d3d949cc8e659c31a4ab",
+        "encoding": "binary",
+        "length": 1594,
+        "offset": 0,
+        "path": "research/work-items/RE-009-node115-i3923-step2-a/compiler.bin"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 81676896,
+      "target": "node115",
+      "target_body_sha256": "f4293b49d1b3f77d4cdc098a62416dde274b5b1c507382cafbaceca933b94e0f"
+    }
+  ]
+}

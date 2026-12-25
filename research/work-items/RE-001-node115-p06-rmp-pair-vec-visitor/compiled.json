@@ -1,0 +1,744 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 93085376,
+      "end": 93086172,
+      "symbol": "_ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hde4be34aec914d10E",
+      "target_body_sha256": "4d709ffa0d70f51a7f002136118cc09e456435a0c45188b77105b9dce1f83a97",
+      "source_offset": 0,
+      "source_length": 796,
+      "source_body_sha256": "1f3383b6ecc46e36f0e37142c41eb4c33707d664a48d5d018f5e99587506eeb1",
+      "relocations": [
+        {
+          "offset": 77,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 96,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 475,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 622,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 654,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 666,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 672,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 687,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 695,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 717,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 749,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 757,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 763,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 778,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 786,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 792,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "links": [
+        {
+          "offset": 77,
+          "kind": 9,
+          "instruction": "0x58c5f0b",
+          "source_symbol": "malloc",
+          "effective_va": "0x64df480",
+          "got_destination": "0x6355830"
+        },
+        {
+          "offset": 96,
+          "kind": 9,
+          "instruction": "0x58c5f1e",
+          "source_symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "effective_va": "0x64df498",
+          "got_destination": "0x141e264"
+        },
+        {
+          "offset": 303,
+          "kind": 4,
+          "instruction": "0x58c5fee",
+          "source_symbol": "_ZN10serde_core2de7Visitor8visit_u817h9eec250387829948E",
+          "effective_va": "0x5898230",
+          "data": "serde Visitor::visit_u8 of the 2-tuple visitor; dyn Expected vtable 0x64b3c90, expecting() 0x5941c90 writes \"a tuple of size 2\""
+        },
+        {
+          "offset": 475,
+          "kind": 9,
+          "instruction": "0x58c6099",
+          "source_symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h8a5142ce6bcb5ae1E",
+          "effective_va": "0x64e5110",
+          "got_destination": "0x43bc210"
+        },
+        {
+          "offset": 622,
+          "kind": 4,
+          "instruction": "0x58c612d",
+          "source_symbol": "_ZN4core3ptr31drop_in_place$LT$l..pair..V$GT$17h5c30b2a0750ebcf2E.llvm.9750785395729062406",
+          "effective_va": "0x5b0d830"
+        },
+        {
+          "offset": 654,
+          "kind": 9,
+          "instruction": "0x58c614c",
+          "source_symbol": "sdallocx",
+          "effective_va": "0x64df4a0",
+          "got_destination": "0x635de30"
+        },
+        {
+          "offset": 666,
+          "kind": 2,
+          "instruction": "0x58c6157",
+          "source_symbol": "anon.fa9b25c3352d5134cefe8501428c8135.14.llvm.6230669308492788408",
+          "effective_va": "0x649cef8",
+          "data": "Location serde_core/src/de/value.rs:1096:17"
+        },
+        {
+          "offset": 672,
+          "kind": 9,
+          "instruction": "0x58c615e",
+          "source_symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "effective_va": "0x64df520",
+          "got_destination": "0x1681da0"
+        },
+        {
+          "offset": 687,
+          "kind": 4,
+          "instruction": "0x58c616e",
+          "source_symbol": "_ZN4core3ptr45drop_in_place$LT$$LP$u64$C$l..pair..V$RP$$GT$17hffb9e62958f7ed65E.llvm.12626654230055742226",
+          "effective_va": "0x5946e00"
+        },
+        {
+          "offset": 695,
+          "kind": 9,
+          "instruction": "0x58c6175",
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "effective_va": "0x64df4c0",
+          "got_destination": "0x1680cab"
+        },
+        {
+          "offset": 717,
+          "kind": 4,
+          "instruction": "0x58c618c",
+          "source_symbol": "_ZN4core3ptr31drop_in_place$LT$l..pair..V$GT$17h5c30b2a0750ebcf2E.llvm.9750785395729062406",
+          "effective_va": "0x5b0d830"
+        },
+        {
+          "offset": 749,
+          "kind": 9,
+          "instruction": "0x58c61ab",
+          "source_symbol": "sdallocx",
+          "effective_va": "0x64df4a0",
+          "got_destination": "0x635de30"
+        },
+        {
+          "offset": 757,
+          "kind": 4,
+          "instruction": "0x58c61b4",
+          "source_symbol": "_Unwind_Resume",
+          "effective_va": "0x63f0a50"
+        },
+        {
+          "offset": 763,
+          "kind": 9,
+          "instruction": "0x58c61b9",
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "effective_va": "0x64df4c0",
+          "got_destination": "0x1680cab"
+        },
+        {
+          "offset": 778,
+          "kind": 4,
+          "instruction": "0x58c61c9",
+          "source_symbol": "_ZN4core3ptr68drop_in_place$LT$alloc..vec..Vec$LT$$LP$u64$C$l..pair..V$RP$$GT$$GT$17h61f2dfb9850179fbE.llvm.12626654230055742226",
+          "effective_va": "0x594c3e0"
+        },
+        {
+          "offset": 786,
+          "kind": 4,
+          "instruction": "0x58c61d1",
+          "source_symbol": "_Unwind_Resume",
+          "effective_va": "0x63f0a50"
+        },
+        {
+          "offset": 792,
+          "kind": 9,
+          "instruction": "0x58c61d6",
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "effective_va": "0x64df4c0",
+          "got_destination": "0x1680cab"
+        }
+      ],
+      "comparison": {
+        "bytes": 796,
+        "raw_equal_bytes": 744,
+        "relocation_bytes": 68,
+        "non_relocation_bytes": 728,
+        "equal_non_relocation_bytes": 728,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          77,
+          78,
+          79,
+          96,
+          97,
+          98,
+          303,
+          304,
+          305,
+          306,
+          475,
+          476,
+          477,
+          622,
+          623,
+          624,
+          654,
+          655,
+          656,
+          666,
+          667,
+          668,
+          672,
+          673,
+          674,
+          687,
+          688,
+          689,
+          695,
+          696,
+          697,
+          717,
+          718,
+          719,
+          749,
+          750,
+          751,
+          757,
+          758,
+          759,
+          763,
+          764,
+          765,
+          778,
+          779,
+          780,
+          786,
+          787,
+          788,
+          792,
+          793,
+          794
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 93089488,
+      "end": 93090284,
+      "symbol": "_ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hde4be34aec914d10E",
+      "target_body_sha256": "4435285795daf8f16f85a8e46cad93f03168315ad6f2dce22176e09b396671a1",
+      "source_offset": 796,
+      "source_length": 796,
+      "source_body_sha256": "1f3383b6ecc46e36f0e37142c41eb4c33707d664a48d5d018f5e99587506eeb1",
+      "relocations": [
+        {
+          "offset": 77,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 96,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 475,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 622,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 654,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 666,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 672,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 687,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 695,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 717,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 749,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 757,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 763,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 778,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 786,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 792,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "links": [
+        {
+          "offset": 77,
+          "kind": 9,
+          "instruction": "0x58c6f1b",
+          "source_symbol": "malloc",
+          "effective_va": "0x64df480",
+          "got_destination": "0x6355830"
+        },
+        {
+          "offset": 96,
+          "kind": 9,
+          "instruction": "0x58c6f2e",
+          "source_symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "effective_va": "0x64df498",
+          "got_destination": "0x141e264"
+        },
+        {
+          "offset": 303,
+          "kind": 4,
+          "instruction": "0x58c6ffe",
+          "source_symbol": "_ZN10serde_core2de7Visitor8visit_u817h9eec250387829948E",
+          "effective_va": "0x589e730",
+          "data": "serde Visitor::visit_u8 of the 2-tuple visitor; dyn Expected vtable 0x64b3c50, expecting() 0x5941c90 writes \"a tuple of size 2\""
+        },
+        {
+          "offset": 475,
+          "kind": 9,
+          "instruction": "0x58c70a9",
+          "source_symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h8a5142ce6bcb5ae1E",
+          "effective_va": "0x64e5120",
+          "got_destination": "0x43bc210"
+        },
+        {
+          "offset": 622,
+          "kind": 4,
+          "instruction": "0x58c713d",
+          "source_symbol": "_ZN4core3ptr31drop_in_place$LT$l..pair..V$GT$17h5c30b2a0750ebcf2E.llvm.9750785395729062406",
+          "effective_va": "0x5b0d830"
+        },
+        {
+          "offset": 654,
+          "kind": 9,
+          "instruction": "0x58c715c",
+          "source_symbol": "sdallocx",
+          "effective_va": "0x64df4a0",
+          "got_destination": "0x635de30"
+        },
+        {
+          "offset": 666,
+          "kind": 2,
+          "instruction": "0x58c7167",
+          "source_symbol": "anon.fa9b25c3352d5134cefe8501428c8135.14.llvm.6230669308492788408",
+          "effective_va": "0x649cef8",
+          "data": "Location serde_core/src/de/value.rs:1096:17"
+        },
+        {
+          "offset": 672,
+          "kind": 9,
+          "instruction": "0x58c716e",
+          "source_symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "effective_va": "0x64df520",
+          "got_destination": "0x1681da0"
+        },
+        {
+          "offset": 687,
+          "kind": 4,
+          "instruction": "0x58c717e",
+          "source_symbol": "_ZN4core3ptr45drop_in_place$LT$$LP$u64$C$l..pair..V$RP$$GT$17hffb9e62958f7ed65E.llvm.12626654230055742226",
+          "effective_va": "0x5946e00"
+        },
+        {
+          "offset": 695,
+          "kind": 9,
+          "instruction": "0x58c7185",
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "effective_va": "0x64df4c0",
+          "got_destination": "0x1680cab"
+        },
+        {
+          "offset": 717,
+          "kind": 4,
+          "instruction": "0x58c719c",
+          "source_symbol": "_ZN4core3ptr31drop_in_place$LT$l..pair..V$GT$17h5c30b2a0750ebcf2E.llvm.9750785395729062406",
+          "effective_va": "0x5b0d830"
+        },
+        {
+          "offset": 749,
+          "kind": 9,
+          "instruction": "0x58c71bb",
+          "source_symbol": "sdallocx",
+          "effective_va": "0x64df4a0",
+          "got_destination": "0x635de30"
+        },
+        {
+          "offset": 757,
+          "kind": 4,
+          "instruction": "0x58c71c4",
+          "source_symbol": "_Unwind_Resume",
+          "effective_va": "0x63f0a50"
+        },
+        {
+          "offset": 763,
+          "kind": 9,
+          "instruction": "0x58c71c9",
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "effective_va": "0x64df4c0",
+          "got_destination": "0x1680cab"
+        },
+        {
+          "offset": 778,
+          "kind": 4,
+          "instruction": "0x58c71d9",
+          "source_symbol": "_ZN4core3ptr68drop_in_place$LT$alloc..vec..Vec$LT$$LP$u64$C$l..pair..V$RP$$GT$$GT$17h61f2dfb9850179fbE.llvm.12626654230055742226",
+          "effective_va": "0x594a190"
+        },
+        {
+          "offset": 786,
+          "kind": 4,
+          "instruction": "0x58c71e1",
+          "source_symbol": "_Unwind_Resume",
+          "effective_va": "0x63f0a50"
+        },
+        {
+          "offset": 792,
+          "kind": 9,
+          "instruction": "0x58c71e6",
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "effective_va": "0x64df4c0",
+          "got_destination": "0x1680cab"
+        }
+      ],
+      "comparison": {
+        "bytes": 796,
+        "raw_equal_bytes": 744,
+        "relocation_bytes": 68,
+        "non_relocation_bytes": 728,
+        "equal_non_relocation_bytes": 728,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          77,
+          78,
+          79,
+          96,
+          97,
+          98,
+          303,
+          304,
+          305,
+          306,
+          475,
+          476,
+          477,
+          622,
+          623,
+          624,
+          654,
+          655,
+          656,
+          666,
+          667,
+          668,
+          672,
+          673,
+          674,
+          687,
+          688,
+          689,
+          695,
+          696,
+          697,
+          717,
+          718,
+          719,
+          749,
+          750,
+          751,
+          757,
+          758,
+          759,
+          763,
+          764,
+          765,
+          778,
+          779,
+          780,
+          786,
+          787,
+          788,
+          792,
+          793,
+          794
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "controls": [
+    {
+      "control": "3 codegen units in crate l",
+      "body_bytes": [
+        462,
+        502,
+        685,
+        718,
+        794,
+        856
+      ],
+      "relocation_qualified": {
+        "0x58c5ec0": false,
+        "0x58c6ed0": false
+      }
+    },
+    {
+      "control": "4 codegen units in crate l",
+      "body_bytes": [
+        297,
+        297,
+        416,
+        495,
+        502,
+        701,
+        718,
+        872
+      ],
+      "relocation_qualified": {
+        "0x58c5ec0": false,
+        "0x58c6ed0": false
+      }
+    },
+    {
+      "control": "6 codegen units in crate l",
+      "body_bytes": [
+        299,
+        310,
+        416,
+        469,
+        510,
+        669,
+        796,
+        826
+      ],
+      "relocation_qualified": {
+        "0x58c5ec0": true,
+        "0x58c6ed0": true
+      }
+    },
+    {
+      "control": "8 codegen units in crate l",
+      "body_bytes": [
+        299,
+        310,
+        469,
+        510,
+        655,
+        669,
+        780,
+        826
+      ],
+      "relocation_qualified": {
+        "0x58c5ec0": false,
+        "0x58c6ed0": false
+      }
+    },
+    {
+      "control": "V and X at the crate root instead of module pair",
+      "body_bytes": [
+        299,
+        310,
+        448,
+        510,
+        655,
+        669,
+        796,
+        826
+      ],
+      "relocation_qualified": {
+        "0x58c5ec0": false,
+        "0x58c6ed0": false
+      }
+    },
+    {
+      "control": "Vec instead of VecDeque in X (tagged layout, Err tag 2 instead of the capacity niche)",
+      "body_bytes": [
+        299,
+        310,
+        448,
+        510,
+        553,
+        561,
+        655,
+        669,
+        709,
+        754
+      ],
+      "relocation_qualified": {
+        "0x58c5ec0": false,
+        "0x58c6ed0": false
+      }
+    },
+    {
+      "control": "no standalone readers of V (rmp_v and rmp_vmap removed)",
+      "body_bytes": [
+        299,
+        310,
+        443,
+        469,
+        510,
+        669,
+        687,
+        826
+      ],
+      "relocation_qualified": {
+        "0x58c5ec0": false,
+        "0x58c6ed0": false
+      }
+    }
+  ]
+}

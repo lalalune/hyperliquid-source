@@ -164,5 +164,18 @@ class ExactWidthHelperTests(unittest.TestCase):
             packet._hx(True)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('_MASK64', lambda: packet._hx(1)), ('_STORE_BASES', lambda: packet._base_mnem('mov')), ('MEMCPY_SLOT', lambda: packet._memcpy_sites([])), ('hashlib', lambda: packet._digest(b'', [], 0, 0))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

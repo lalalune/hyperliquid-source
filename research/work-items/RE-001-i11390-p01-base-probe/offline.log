@@ -1,0 +1,24 @@
+$ bash research/work-items/RE-001-i11390-p01-base-probe/build.sh OUT
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-001-i11390-p01-base-probe/build.sh CTL control
+rustc 1.95.0 (59807616e 2026-04-14)
+7712b30fb4b76787ad3435d0caa398f2ab7aa66971334d77c724514828f5168d  OUT/release/deps/app-a26461ac77e91779.app.d8e2fc6cde0945f4-cgu.0.rcgu.o
+57282598fe366b1f5cf1ddebdf1f7149c73cabc531fbcdeff124015a4ea0256e  OUT/release/deps/app-a26461ac77e91779.base-952e50a8d548a29a.base.41754273f14458f3-cgu.07.rcgu.o.rcgu.o
+bde1059ec7f5a48748d34f41a900a0528f91b4390dd1cd236b68ce66f29781b9  OUT/release/deps/app-a26461ac77e91779.base-952e50a8d548a29a.base.41754273f14458f3-cgu.18.rcgu.o.rcgu.o
+a21f693bd6537bdf58fad5893277b166f7fdc4795e025803c819f6317baa0e4a  OUT/release/deps/app-a26461ac77e91779.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o
+57282598fe366b1f5cf1ddebdf1f7149c73cabc531fbcdeff124015a4ea0256e  CTL/release/deps/app-a26461ac77e91779.base-952e50a8d548a29a.base.41754273f14458f3-cgu.07.rcgu.o.rcgu.o
+15308b816b7b36f159c36e80a5d1c6fa1091af4f7b1cd18839b33006975b3a70  CTL/release/deps/app-a26461ac77e91779.base-952e50a8d548a29a.base.41754273f14458f3-cgu.18.rcgu.o.rcgu.o
+20c664087cdc75686db82cb470d79c470bac752333a92774fc4b47ff60232a34  CTL/release/deps/app-a26461ac77e91779.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o
+$ python3 research/work-items/RE-001-i11390-p01-base-probe/pack.py OUT CTL
+objects 206 functions 694; free FDEs 135313; hits 2859 / 339681 B ; no contradicted reference 1582 / 276520 B ; every reference equal 1505 / 204775 B
+match 1589080 340 B raw_equal 318 relocation fields 6 equal 6 differs 0 unverified 0
+match 1537f70 225 B raw_equal 209 relocation fields 5 equal 5 differs 0 unverified 0
+objects 202 functions 675; free FDEs 135313; hits 2759 / 322272 B ; no contradicted reference 1495 / 258073 B ; every reference equal 1422 / 187595 B
+control {'start': '0x1589080', 'build': 'build.sh OUT control (no other drop_in_place::<std::io::Error> users)', 'matched': False, 'compiled_lengths': [480]}
+$ python3 tools/run_tests.py --only tests/test_node115_p01_base_probe.py
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+== 2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x1537f70 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.
+   Checks: see research/work-items/RE-002-node115-core-owner-corrections-4/offline.log

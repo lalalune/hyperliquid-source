@@ -462,6 +462,10 @@ class Harness:
         # and a non-str text crashed the Halt concatenation unclearly.
         if type(condition) is not bool or type(text) is not str:
             raise ValueError('expect requires exact bool condition and str text')
+        try:
+            text.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('expect requires UTF-8 text') from None
         if not condition:
             raise Halt("stub check failed: " + text)
 

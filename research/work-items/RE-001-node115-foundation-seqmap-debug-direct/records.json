@@ -1,0 +1,158 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "flags": [
+  "--edition=2024",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin"
+ ],
+ "records": [
+  {
+   "start": 45381152,
+   "end": 45381284,
+   "symbol": "_ZN85_$LT$p..SeqMap$LT$p..KeyLast$LT$3_usize$C$u64$GT$$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h67236430b5efda54E",
+   "source_offset": 0,
+   "source_body_sha256": "5a7533abaad46c87593f61e02a086d603d1d3e555ed90da17751f5a46a509c44",
+   "target_body_sha256": "3fde9c243b102b66320d08ed6d00b621aed7bdf957474f10c5fb92701906acb3",
+   "relocations": [
+    {
+     "offset": 34,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN104_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hd19f5c46f01c71ddE",
+     "destination": "0x2cfc0f0",
+     "callee_equal": false
+    },
+    {
+     "offset": 45,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN58_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hc8ffc43eebe00df2E",
+     "destination": "0x2e365f0",
+     "callee_equal": false
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5f2cd8c2fd98918bE",
+     "destination": "0x246fde0",
+     "callee_equal": false
+    },
+    {
+     "offset": 91,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "slot_value": "0x635de30"
+    },
+    {
+     "offset": 114,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr75drop_in_place$LT$p..L1Map$LT$$RF$u64$C$$RF$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$17h2ca1ec446614cd81E",
+     "destination": "0x2a93630",
+     "callee_equal": true
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50"
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "slot_value": "0x1680cab"
+    }
+   ]
+  },
+  {
+   "start": 82637504,
+   "end": 82637636,
+   "symbol": "_ZN85_$LT$p..SeqMap$LT$p..KeyLast$LT$3_usize$C$u64$GT$$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h67236430b5efda54E",
+   "source_offset": 0,
+   "source_body_sha256": "5a7533abaad46c87593f61e02a086d603d1d3e555ed90da17751f5a46a509c44",
+   "target_body_sha256": "65abd95cb5a7e6d690eb11141762cdc34f35850cfa53e5aa8dc2e95760ae7360",
+   "relocations": [
+    {
+     "offset": 34,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN104_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hd19f5c46f01c71ddE",
+     "destination": "0x4d55660",
+     "callee_equal": false
+    },
+    {
+     "offset": 45,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN58_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hc8ffc43eebe00df2E",
+     "destination": "0x4e03ec0",
+     "callee_equal": false
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5f2cd8c2fd98918bE",
+     "destination": "0x52448f0",
+     "callee_equal": false
+    },
+    {
+     "offset": 91,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "slot_value": "0x635de30"
+    },
+    {
+     "offset": 114,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr75drop_in_place$LT$p..L1Map$LT$$RF$u64$C$$RF$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$17h2ca1ec446614cd81E",
+     "destination": "0x4e4daf0",
+     "callee_equal": true
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50"
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "slot_value": "0x1680cab"
+    }
+   ]
+  }
+ ]
+}

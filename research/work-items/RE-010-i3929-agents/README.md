@@ -67,8 +67,8 @@ balance first. What the tests expect is unchanged.
 - The sweep in #115 also removes the agents of owners that `0x4e37630` does not return, and
   nonces older than two days. Neither is done here. The window check refuses such nonces.
 - `approveAgent` refuses the block if the state has no begin-block period, because an agent
-  would then never expire. It also does so on the local chain, where #115 panics for a named
-  agent.
+  would then never expire. It also does so on the local chain for a named agent with a key,
+  where #115 panics (`0x2c75c73`, `0x46f401e`).
 - `/info` reports only the agents with a name, as `extraAgents`.
 
 ## Evidence

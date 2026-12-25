@@ -391,7 +391,291 @@ def decode_location(image, va):
 # ---------------------------------------------------------------------------
 # Independent specification, written from the listing
 # ---------------------------------------------------------------------------
+def _pinned(name, expected):
+    # MAX_LEVELS/MIN_LEVELS are the 4000/10 seeding level limits, BANDS
+    # the market-cap bands, PRICE_MAX/Y_MAX/START_MIN/LIM the price,
+    # yield, start-value and product limits,
+    # ENTRY/SIZE/CAP_CHECK/CAP_SIZE/WINDOW the seeding body and cap-
+    # check extents, OK_TAG/ERR_TAG/MIN the result tags and i64 floor,
+    # MSG/MSG_LEN the refusal message addresses and lengths
+    # message/classify spell, SITES/BYTE_PATCHES/SPEC_MUTANTS/CLASSES
+    # the control plan, the
+    # ROWS/TOKS/NAMES/SUP/MNODES/RNODES/RRING/ROBJ/LEVELS/OUT model
+    # bases with DEFAULT_R/ONCE_CTX/ONCE_DFLT/CTX_INIT/TOKEN_STRIDE/ROW_
+    # STRIDE/CASES/CONTROL_CASES and SHA the node #115 identity: rebound
+    # or deleted, another limit, band or refusal passed as the recorded
+    # seeding check.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('ENTRY', 0x38bc000)
+    _pinned('SIZE', 0xa91)
+    _pinned('CAP_CHECK', 0x38bcaa0)
+    _pinned('CAP_SIZE', 0xd4)
+    _pinned('WINDOW', 0xb80)
+    _pinned('MIN', 0x8000000000000000)
+    _pinned('OK_TAG', 0x1a2)
+    _pinned('ERR_TAG', 0xee)
+    _pinned('LIM', 0x1999999999999999)
+    _pinned('MAX_LEVELS', 0xfa0)
+    _pinned('MIN_LEVELS', 0xa)
+    _pinned('PRICE_MAX', 0x38d7ea4c68000)
+    _pinned('Y_MAX', 0xf4240)
+    _pinned('START_MIN', 0xf4240)
+    _pinned('BANDS', ((1000000000, 100000000000), (0, 10000000)))
+    _pinned('ROWS', 0x72100000)
+    _pinned('TOKS', 0x72110000)
+    _pinned('NAMES', 0x72120000)
+    _pinned('SUP', 0x72130000)
+    _pinned('MNODES', 0x72200000)
+    _pinned('RNODES', 0x72300000)
+    _pinned('RRING', 0x72400000)
+    _pinned('ROBJ', 0x72500000)
+    _pinned('LEVELS', 0x72600000)
+    _pinned('OUT', 0x72700000)
+    _pinned('DEFAULT_R', 0x64fd958)
+    _pinned('ONCE_CTX', 0x64f01d8)
+    _pinned('ONCE_DFLT', 0x64fd9a8)
+    _pinned('CTX_INIT', 0x123456789abc)
+    _pinned('TOKEN_STRIDE', 0x158)
+    _pinned('ROW_STRIDE', 0x20)
+    _pinned('SITES', {280: 'find_a',
+ 390: 'entry_lookup',
+ 696: 'once_exists',
+ 715: 'ring',
+ 883: 'drop_quote',
+ 982: 'supply',
+ 1013: 'drop_supply',
+ 1142: 'libm',
+ 1444: 'balance1',
+ 1493: 'levels',
+ 1680: 'insert',
+ 1719: 'free_old',
+ 1761: 'drop_balance',
+ 1780: 'balance2',
+ 1857: 'once_dflt',
+ 2093: 'tick',
+ 2163: 'price_ok',
+ 2182: 'cap_ok',
+ 2300: 'free_vec',
+ 2352: 'cost',
+ 2494: 'once_ctx',
+ 2870: 'once_cap',
+ 2525: 'drop_cost',
+ 2556: 'free_cost',
+ 2590: 'panic_rows',
+ 2603: 'panic_tokens',
+ 2630: 'panic_none'})
+    _pinned('MSG', {'too_many': 7997593,
+ 'cannot_seed': 7997559,
+ 'exists': 7997530,
+ 'quote': 7997450,
+ 'hold': 7997493,
+ 'too_few': 7997388,
+ 'no_supply': 7997417,
+ 'config': 7997352,
+ 'start_price': 7997277,
+ 'balance': 7997316,
+ 'zero_size': 7996994,
+ 'start_value': 7997024,
+ 'price': 7997127,
+ 'mcap': 7997158,
+ 'funds': 7997083})
+    _pinned('MSG_LEN', {'too_many': 30,
+ 'cannot_seed': 34,
+ 'exists': 29,
+ 'quote': 43,
+ 'hold': 37,
+ 'too_few': 29,
+ 'no_supply': 33,
+ 'config': 36,
+ 'start_price': 39,
+ 'balance': 36,
+ 'zero_size': 30,
+ 'start_value': 59,
+ 'price': 31,
+ 'mcap': 119,
+ 'funds': 44})
+    _pinned('CLASSES', ('ok',
+ 'ok',
+ 'ok_a',
+ 'ok_zero',
+ 'ok_zero',
+ 'many',
+ 'seed',
+ 'exists',
+ 'rows',
+ 'hold',
+ 'quote',
+ 'nosup',
+ 'few',
+ 'cfg_a',
+ 'cfg_b',
+ 'cfg_c',
+ 'cfg_d',
+ 'zero',
+ 'bal_rax',
+ 'bal_rdx',
+ 'lv_empty',
+ 'startval',
+ 'startprice',
+ 'pbig',
+ 'ptick',
+ 'pok0',
+ 'cok0',
+ 'hype',
+ 'toks_oob',
+ 'pzero',
+ 'cost_rax',
+ 'cost_over',
+ 'ok_hype_both',
+ 'exists_tree1',
+ 'y_edge',
+ 'startval_eq',
+ 'pmax'))
+    _pinned('BYTE_PATCHES', (('max_levels',
+  b'I\x81\xfd\xa0\x0f\x00\x00',
+  3,
+  161,
+  'level limit 4000 -> 4001'),
+ ('min_levels', b'I\x83\xfd\n', 3, 11, 'level floor 10 -> 11'),
+ ('y_limit',
+  b'H\x81\xf9@B\x0f\x00',
+  3,
+  65,
+  'count limit 1000000 -> 1000001'),
+ ('mul_limit',
+  b'H\xbe\x99\x99\x99\x99\x99\x99\x99\x19',
+  9,
+  26,
+  'product limit top byte raised'),
+ ('price_limit',
+  b'H\xb9\x00\x80\xc6\xa4~\x8d\x03\x00',
+  3,
+  129,
+  'price limit 1e15 -> 1e15+256'),
+ ('band_end_lo',
+  b'H\xc7D$x\x00\xca\x9a;',
+  6,
+  203,
+  'end band lower 1e9 raised'),
+ ('band_start_hi',
+  b'H\xc7\x84$\x98\x00\x00\x00\x80\x96\x98\x00',
+  8,
+  129,
+  'start band upper 1e7 raised'),
+ ('hype_text', b'\x818HYPE', 2, 73, 'exempt name HYPE -> IYPE'),
+ ('hype_len', b'H\x83x@\x04', 4, 5, 'exempt name length 4 -> 5'),
+ ('tag_err', b'f\xc7\x07\xee\x00', 3, 239, 'refusal tag 0xee -> 0xef'),
+ ('tag_ok', b'f\xc7\x07\xa2\x01', 3, 163, 'success tag 0x1a2 -> 0x1a3'),
+ ('token_stride',
+  b'HiL$\x18X\x01\x00\x00',
+  5,
+  89,
+  'token record stride 0x158 -> 0x159'),
+ ('row_shift', b'H\xc1\xe2\x05', 3, 4, 'row stride 32 -> 16'),
+ ('seed_borrow', b'I)\xc2s', 3, 114, 'seed count borrow test inverted'),
+ ('tok_bound', b'H9\xf3\x0f\x83', 4, 130, 'row bounds test inverted'),
+ ('bal_one',
+  b'H\x83\xf8\x01\x0f\x85',
+  5,
+  132,
+  'balance flag test inverted'),
+ ('bal_cmp',
+  b'H9\xea\x0f\x85',
+  4,
+  132,
+  'balance equality test inverted'),
+ ('first_last',
+  b'H9\xc1\x0f\x85',
+  4,
+  132,
+  'start/end price equality test inverted'),
+ ('price_gt', b'I9\xcc\x0f\x87', 4, 131, 'price limit test ja -> jae'),
+ ('cap_gt',
+  b'H;\x94$\xc0\x00\x00\x00\x0f\x87',
+  9,
+  131,
+  'funding cap test ja -> jae'),
+ ('ctx_store',
+  b'H\x89\x88\x08\x01\x00\x00',
+  3,
+  144,
+  'context write base register changed'),
+ ('pow_blocks',
+  b'\x81\xe1\xf8\x0f\x00\x00',
+  2,
+  240,
+  'multiplication block mask 0xff8 -> 0xff0'),
+ ('pow_rest',
+  b'\x83\xe0\x07',
+  2,
+  6,
+  'multiplication remainder mask 7 -> 6'),
+ ('band_low_mul',
+  b'\xba`\xae\n\x00',
+  1,
+  97,
+  'lower band factor 700000 -> 700001'),
+ ('band_high_mul',
+  b'\xba \xd6\x13\x00',
+  1,
+  33,
+  'upper band factor 1300000 -> 1300001'),
+ ('band_low_cmp',
+  b'\x0f\x93\xc2',
+  1,
+  146,
+  'lower band test setae -> setb'),
+ ('band_high_cmp',
+  b'\x0f\x96\xc0',
+  1,
+  151,
+  'upper band test setbe -> seta'),
+ ('band_and', b' \xd0', 0, 8, 'both band tests and -> or'),
+ ('band_scale',
+  b'\xbad\x00\x00\x00',
+  1,
+  101,
+  'first band scale 100 -> 101'),
+ ('one_usdc',
+  b'H=@B\x0f\x00',
+  2,
+  65,
+  'starting value floor 1e6 -> 1e6+1'),
+ ('msg_len_seed',
+  b'A\xbf"\x00\x00\x00',
+  2,
+  33,
+  'seed refusal length 34 -> 33')))
+    _pinned('SPEC_MUTANTS', (('many_gt', 'level limit test uses > 4001'),
+ ('few_off', 'level floor one higher'),
+ ('lim_off', 'final product limit dropped'),
+ ('hype_any', 'market cap band applies to HYPE too'),
+ ('ctx_skip', 'context write dropped'),
+ ('no_empty_path', 'empty seed treated as a normal seed'),
+ ('seed_le', 'seed count refused at equality'),
+ ('exists_inv', 'duplicate test inverted'),
+ ('hold_inv', 'holdings test inverted'),
+ ('y_ge', 'count limit refused at equality'),
+ ('bal_loose', 'balance equality not checked'),
+ ('prod_le', 'starting value refused at the floor'),
+ ('price_ge', 'price limit refused at the limit'),
+ ('order_swap', 'bands applied to the wrong price'),
+ ('cost_ge', 'funding refused at the cap'),
+ ('supply_skip', 'missing supply not refused'),
+ ('same_ok', 'equal start and end price accepted'),
+ ('low_mul', 'lower band factor 700001'),
+ ('high_lt', 'upper band excludes equality')))
+    _pinned('CASES', 0x2ee0)
+    _pinned('CONTROL_CASES', 0x2bc)
+
 def message(image, name):
+    _pinned_constants()
     a, off, _ = image.rodata
     return image.data[MSG[name] - a + off:MSG[name] - a + off + MSG_LEN[name]]
 
@@ -415,6 +699,7 @@ def tree_search(height, keys, children, key):
 
 
 def trunc_signed(v):
+    _pinned_constants()
     if type(v) is not float:
         raise ValueError('trunc_signed requires an exact float operand')
     if v != v or not -(2.0 ** 63) <= v < 2.0 ** 63:
@@ -424,6 +709,7 @@ def trunc_signed(v):
 
 def saturate(x, consts):
     """The double-to-u64 conversion at the end of the level-count formula."""
+    _pinned_constants()
     if (type(x) is not float or type(consts) is not tuple or len(consts) != 3
             or any(type(item) is not float for item in consts)):
         raise ValueError('saturate requires an exact float value and a tuple of three float constants')
@@ -586,6 +872,7 @@ def spec(image, case, consts, mut=()):
 
 
 def band_ok(lo, hi, mcap, mut=()):
+    _pinned_constants()
     if type(lo) is not int or type(hi) is not int or type(mcap) is not int or type(mut) is not tuple:
         raise ValueError('band ok requires exact int lo/hi/mcap and tuple mut')
     """0x38bcaa0: the market cap must lie within 0.7x of the lower and 1.3x of the upper band, in 1e-2 units."""
@@ -943,6 +1230,7 @@ def compare(image, case, mut=()):
 
 
 def classify(got):
+    _pinned_constants()
     if type(got) is not tuple:
         raise ValueError('classify requires exact tuple result')
     if got[0] == "panic":
@@ -1018,6 +1306,7 @@ def patched_image(image, patch):
 
 
 def check_digest(data):
+    _pinned_constants()
     if type(data) is not bytes:
         raise ValueError('check digest requires exact bytes data')
     return hashlib.sha256(data).hexdigest() == SHA

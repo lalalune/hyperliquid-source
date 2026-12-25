@@ -182,12 +182,40 @@ bytes (0x1d7f620, 0x3efb050).
 
 ### Exchange layout
 
-`state/l/src/exchange.rs` declares `Exchange` with its 59 elements in serde order,
-and `cargo check --features sizes` asserts all 59 box offsets of
-RE-008-abci-state-fields-115 (`fields.tsv`). They hold with rustc 1.95.0 for
-x86_64-unknown-linux-gnu. The compiler groups the 8-byte-aligned fields by the
-size of their largest niche and keeps serde order inside a group, and the
-node's offsets follow that rule:
+The node has two forms of `Exchange` ([`state-fields/runtime.py`](state-fields/runtime.py),
+log [`runtime.txt`](state-fields/runtime.txt)):
+
+- The readers build a value of 0x27a8 bytes. The map reader 0x1850600 copies
+  the `HyperEvm` reader's 0xbb8-byte value to +0x1108. It stores every field
+  placed after `hyper_evm` 0x1b20 lower than the offsets of the abci hash
+  builder: `partial_liquidation_cooldown` at +0x1cc0 against 0x37e0, the flags
+  at +0x278c..+0x278f, and `pmi` at +0x2790. `pmi` is an option of a 20-byte
+  value (stores up to +0x27a5).
+- 0x3c13610 frees such a boxed value (size 0x27a8) and boxes the result of
+  0x3c2e860 in 0x42c8 bytes. 0x3c2e860 is the value the node keeps and the abci
+  hash builder reads. It passes the read `HyperEvm` (+0x1108) to 0x434b9f0 and
+  copies the 0x26d8-byte result to +0x1108.
+- 0x434b9f0 builds the in-memory HyperEVM state. It calls 0x38b3830 and
+  0x44681e0 (labelled in the catalogue as preparing an EVM home and restoring
+  an EVM checkpoint), copies 0x1b20 bytes of the restored database into a
+  0x1b40-byte head, and places the read block and the two block contexts
+  (0x378, 0x3b0 and 0x3b0 bytes from +0x0, +0x388 and +0x738 of the read
+  value) at +0x1b40, +0x1ec8 and +0x2278. The read form keeps only a marker for
+  the database (`EvmDbSerde::NoEvmDb` in RE-008-alt-state-type-decoders), which
+  explains the 0x1b20 bytes.
+
+So family C's 0xbb8-byte `HyperEvm` is the read form, and the 0x26d8 bytes are
+its in-memory form. `state/l/src/exchange.rs` declares the read `Exchange`
+with its 59 elements in serde order. `cargo check --features sizes` asserts:
+
+- its size, 0x27a8;
+- a 0xbb8-byte `hyper_evm`;
+- all 59 hash-builder offsets of RE-008-abci-state-fields-115 (`fields.tsv`),
+  less 0x1b20 for the fields after `hyper_evm`.
+
+They hold with rustc 1.95.0 for x86_64-unknown-linux-gnu. The compiler groups
+the 8-byte-aligned fields by the size of their largest niche and keeps serde
+order inside a group, and the node's offsets follow that rule:
 
 - 11 fields whose niche is a widened option tag: `locus` ... `msc`, from 0x0.
 - 3 `Option<GasAuction>` (one tag value used), from 0x3a00.
@@ -196,6 +224,8 @@ node's offsets follow that rule:
 - 7 fields with a `NonZeroU64` niche (bucket guards, `Hip3Limits`), from 0x4158.
 - 11 fields without a niche, from 0x41e8.
 - The three `Time` fields, then the four flags and `pmi`.
+
+The offsets above are hash-builder offsets.
 
 So the offsets also check each type's size and niche kind. Types and where they
 come from:
@@ -221,15 +251,26 @@ come from:
 
 Stand-ins and inferences:
 
-- `hyper_evm` occupies 0x26d8 bytes (0x1108..0x37e0). The `HyperEvm` of
-  RE-008-alt-state-type-decoders (`harness/evm`) is 0xbb8 bytes (3,000; checked
-  with a `size_of` assertion on a scratch copy), so it is not the node's
-  in-memory type, or a skipped field shares that range. Here it is a stand-in
-  of the right size whose niche is a widened option tag, as in the sibling's
-  `mrb: Option<u64>`.
-- 16 bytes at 0x4278 are not read by the decoders (`pmn` uses the plain `u64`
-  element decoder); they are modelled as a skipped field without a niche.
-- `pmi` is one or two bytes; the total size of `Exchange` is not checked.
+- `hyper_evm` is a 0xbb8-byte stand-in. It has a widened-tag niche (as the
+  `mrb: Option<u64>` of family C's type) and maps and vectors, so that its drop
+  is out of line as 0x18a8830 is. Family C's `HyperEvm` is also 0xbb8 bytes
+  (checked with a `size_of` assertion on a scratch copy), but its crate's
+  dependency versions conflict with this one.
+- 16 bytes at hash offset 0x4278 are not read by the decoders (`pmn` uses the
+  plain `u64` element decoder). The map reader writes only the first word (0)
+  as their default, so they are modelled as a skipped cell around an option,
+  which has no niche. Which cell type it is, is not known.
+- `pmi` is `Option<User>`, from its stores.
+- Defaults read from the JSON reader 0x1f2bd40:
+  - `hip3_stale_mark_px_guard` is a 3,000 ms bucket guard (division by 0xbb8);
+  - `hip3_no_cross` and `dex_abstraction_enabled` default to true (`cmp al, 2`
+    and `cmovne` of 1);
+  - `hil` defaults to mode 2, no half life, 0.0 and 1000, as family B's
+    `Hip3BackstopLiquidatorParams` does, which is used;
+  - `hlp_start_of_day_account_value` is an option of the integer `Ntl`
+    (its reader parses an integer for `NtlPriv`);
+  - `oh` is a deque whose 40-byte elements free a vector of 96-byte items
+    (its drop 0x1d9e0f0, a copy of `drop_in_place::<WrapDeq40Vec96>`).
 - Stand-ins are also used for the value types of `oh`, the staking link
   value, the reserve accumulator key, the vote tracker's type arguments, and
   the vote action key.
@@ -249,6 +290,160 @@ partly built value through out-of-line drops (`drop_in_place::<trackers::PerpDex
 `<HashSignatureTracker<AbciDigest>>`, ...), which is what a build would have
 to reproduce.
 
+## Lane A near misses (not registered)
+
+Closest rebuilt bodies of lane-A shapes and of two open L1Map reader shapes,
+with the first differences. None of them is a window. Raw output is kept in
+`lane-a/`.
+
+Four of these targets have since been matched by other packets, so this
+packet registers none of them:
+
+| #115 function | Matched by |
+|---|---|
+| `SettledOutcomeHistory` JSON 0x1e8c2c0 | 9d359babfa, RE-010-node115-settled-history-json-first (a small crate at 6 codegen units) |
+| `SettledOutcomeHistory` MessagePack 0x18d5760 | 62c168dc30, `residual-unit-sweep` shard |
+| `Level` JSON 0x1eb84c0, 0x1f21030 | 6d100236e8, `fp-orderbook` shard |
+| `Slab` JSON 0x1ecbce0, 0x1f4b070 | 1242e6728e, RE-006-node115-book-json-readers |
+
+The default state build ([`near.py`](lane-a/near.py), log
+[`near.log`](lane-a/near.log)) gives these ratios on normalised instruction text:
+
+| #115 function | #115 bytes | Rebuilt bytes | Ratio |
+|---|---:|---:|---:|
+| `SettledOutcomeHistory` JSON 0x1e8c2c0 | 10,509 | 10,648 | 0.9912 |
+| `SettledOutcomeHistory` MessagePack 0x18d5760 | 11,458 | 11,666 | 0.6337 |
+| `Level<PerpMarket>` JSON 0x1eb84c0 | 6,281 | 6,321 | 0.7055 |
+| `Slab` JSON 0x1f4b070 | 4,083 | 4,121 | 0.9936 |
+
+- `SettledOutcomeHistory` JSON reader 0x1e8c2c0. The two bodies agree up to
+  instruction 1739. They differ only in cleanup blocks that free the entries
+  vector of `sots`:
+  - #115 calls 0x1da6080, a 40-byte `drop_in_place` of the vector of 192-byte
+    buckets that calls 0x23248a0 and frees the buffer, with no landing pad;
+  - the rebuilt reader inlines the freeing of that buffer in three cleanup
+    blocks. Its own `drop_in_place::<Vec<Bucket<SettledOutcome, SettledOutcomeSpec>>>`
+    is 0x5e bytes and keeps a landing pad around the call to `Vec::drop`.
+
+  The element drop (0x23248a0, five byte buffers per bucket) is the same in
+  both. So the difference is where the vector drop is compiled and whether
+  `Vec::drop` is known not to unwind there, not the field types.
+  `near.py` also lists the codegen units of the rebuilt functions:
+  - the reader is in unit 01, with its own local copy of the vector drop;
+  - copies of that drop sit in units 00, 01, 02 and 15;
+  - `Vec::drop` is in unit 13 alone, so each copy reaches it through an invoke
+    with a landing pad.
+
+  #115 also has one such copy per reader family: 0x1da6080 next to the JSON
+  reader and 0x1893e40 next to the MessagePack one. Each calls 0x23248a0 with
+  a plain call.
+- `Slab` JSON reader 0x1f4b070. It has the same kind of difference: the rebuilt
+  reader inlines an extra capacity test and free (`test r12, r12; je;
+  imul rsi, r12, 0x110`) of the 0x110-byte entry vector in a cleanup block.
+- `SettledOutcomeHistory` MessagePack `any_inner` 0x18d5760. The first
+  difference is the frame size, 0x7b8 against 0x7c8. In the array path the
+  same blocks are laid out in a different order.
+- `Level` JSON reader 0x1eb84c0. Field placeholders and result layout agree
+  (an 0x80-byte result):
+  - three `Option<Option<BookOrderKey>>` slots start at 2;
+  - `p` starts at 0x8000000000000001 and `q` at 0x8000000000000000;
+  - `s` starts with tag 0.
+
+  The frame is 16 bytes larger (0x2f8 against 0x2e8). The extra code is a byte
+  flag for "`p` not seen". The rebuilt reader sets `[rsp + 0x108]` to 1, clears
+  it when `p` is read, and tests it for the duplicate check and the default.
+  #115 compares the slot itself with 0x8000000000000001 (`cmp rcx, r13`). The
+  flag comes from where the drop of `p` is compiled, not from the type of `p`:
+  - #115 calls 0x1d989c0 four times. This 0xab-byte function tests the store
+    tag, then either frees a ring of 24-byte rows or walks the tree through
+    0x2447830, so it reads as the drop of `L1Map<PriorityKey, BookOrderKey>`
+    with the tree drop inlined into it;
+  - the rebuilt reader inlines that drop, whose tag test is the flag, and calls
+    `BTreeMap::drop` four times instead.
+
+  No source variant of `p` was built for this reason.
+
+Codegen units. A diagnostic run of RE-012-node115-tcp-write-polls `cgusim.py`
+on the state library at default units ([`cgusim.log`](lane-a/cgusim.log))
+predicts the partition only in part:
+- 34 of 61 initial unit sizes equal rustc's own estimates;
+- 51,467 of 73,502 items land in the predicted unit, and 73,410 when unit
+  numbering is ignored.
+
+[`units.py`](lane-a/units.py) replays the merge at other counts
+([`units.log`](lane-a/units.log)). The JSON readers start in initial unit 1,
+`Vec::drop` in 13 and `BTreeMap::drop` in 12. Only 2 units puts all three in
+one unit. With the library at 2 units ([`near-u2.log`](lane-a/near-u2.log))
+the JSON readers of `SettledOutcomeHistory`, `Level` and `Slab` no longer
+exist as functions, because they are inlined into their callers. The
+MessagePack reader becomes 11,654 B (ratio 0.7324).
+
+- L1Map MessagePack map readers, shape 980: 0x5990340 and 0x5980c10, 1,321 B
+  each. [`levelkey.sh`](lane-a/levelkey.sh) builds the state harness with an
+  edit of `book.rs` and runs [`first-diff.py`](lane-a/first-diff.py). #115 reads
+  each key with an inline marker read and a call to 0x33ed210. That function is
+  `rmp_serde::decode::any_num` for the `NonZero<i64>` visitor (window label in
+  `dep-vendored-crates-06`). The rows are built by 0x4db5310, and the 136-byte
+  rows sort with a signed compare (RE-001-node115-l1map-signed-rows).
+  - The harness keys the level map of a book half by `Px` (a `NonZeroU64`
+    newtype read through `deserialize_newtype_struct`). Its
+    `Rows<Px, Level<PerpMarket>>::visit_map` is 1,129 B, ratio 0.4895
+    ([`levelkey-px.log`](lane-a/levelkey-px.log)).
+  - With [`levelkey.edit`](lane-a/levelkey.edit), `Half::levels` becomes
+    `L1Map<NonZeroI64, Level<M>>`. The reader is then 1,271 B, ratio 0.9261, 7
+    differing runs ([`levelkey-nz.log`](lane-a/levelkey-nz.log)), and it calls
+    the same `any_num::<NonZero<i64> visitor>`. The remaining difference is
+    cleanup: #115 inlines the drop of the row vector as a loop over the row drop
+    0x5b10a50, and the rebuild calls `Vec::drop` out of line.
+  - The same edit with the library at 6 units, where `units.py` puts the row
+    reader and `Vec::drop` in one unit, is worse: 1,457 B, ratio 0.8576
+    ([`levelkey-nz6.log`](lane-a/levelkey-nz6.log)).
+
+  - [`rows.edit`](lane-a/rows.edit) adds to that key `#[inline(never)]` on
+    `L1Map::from_unique_rows`, and the duplicate test of
+    RE-001-node115-alt-l1map-bulk. #115 calls the constructor out of line from
+    both reader shapes. The result is the same: 1,272 B, ratio 0.9261
+    ([`levelkey-rows.log`](lane-a/levelkey-rows.log)).
+
+  So the keys of a book half's level map are probably signed nonzero 64-bit
+  integers in #115, not the unsigned `Px`. That is an inference from the key
+  reader and the sort; the harness is not changed. Which code owns the sign
+  (for example, bids stored negated) is not known.
+- L1Map MessagePack map readers, shape 889: 0x5984e20 and 0x5982040, 1,427 B
+  each. Each reads its key through `deserialize_newtype_struct` (0x479cce0),
+  builds rows with an out-of-line `from_unique_rows` (0x4dafed0, 0x4dbada0)
+  and drops a tree in its rows. The closest rebuilt reader is
+  `Rows<User, BTreeSet<Token>>::visit_map` at 1,230 B, ratio 0.3815 in all
+  four builds. The value readers 0x4c04870 and 0x4a879e0 call the `BTreeSet`
+  sequence visitor, so the value is a set. Its element type is not identified,
+  and the #115 frame is 0x30 bytes larger (0x158 against 0x128).
+- `TrailingStopOrder` writer 0x2d38310 (1,231 B, shape with 6 copies:
+  0x2d38310, 0x2d38fb0, 0x38cc0a0, 0x38cc570, 0x5a1f670, 0x5a20360). The writer
+  harness of RE-004-node115-order-record-writers rebuilds it at 1,231 B, with
+  two differing instructions ([`tsw-v0.log`](lane-a/tsw-v0.log), from
+  `writers.py --near`). In both, before the keys `a` and `b` of the two skipped
+  options, #115 tests the struct-map flag with `cmp byte ptr [r14 + 0x1b], 0; je`
+  and the build tests it with `cmp ..., 1; jne`. The same flip shows in
+  `Relationships` 0x260dfe0 for its skipped options `p` and `s`. The key of the
+  non-skipped field `c` uses `cmp 1; jne` in both. Negative control
+  ([`tsw.sh`](lane-a/tsw.sh) with [`v1.edit`](lane-a/v1.edit), tail of the log
+  in [`tsw-v1-tail.log`](lane-a/tsw-v1-tail.log)): skipping with
+  `Option::is_none` instead of `is_default` makes `Relationships` worse. #115
+  keeps the skip decision in a byte (`test bpl, bpl`, `cmp byte ptr [rsp + 0x20], 0`),
+  which the `is_default` build reproduces and the `is_none` build does not. The
+  callees are the rmp 0.8.14 functions in both builds. The cause of the flip is
+  not known.
+  Four more variants ([`variants.sh`](lane-a/variants.sh), log
+  [`tsw-v2-v5.log`](lane-a/tsw-v2-v5.log)) do not remove it:
+  - `codegen-units = 1` inlines differently and rebuilds the writer at 1,081 B;
+  - `lto = "fat"` and dropping the `to_vec` instances print nothing, because
+    `writers.py --near` no longer finds all of its rebuilt functions;
+  - a hand-written `Serialize` for `TrailingStopOrder`
+    ([`v5.edit`](lane-a/v5.edit)), which skips with `if let Some`, gives the
+    same 1,231 B and the same two flipped tests.
+
+  So the flip does not come from the derive.
+
 ## Replay
 
 ```sh
@@ -258,6 +453,25 @@ python3 "$p/census.py" --verify --rebuild "$s" "$t" "$e" "$w"
 python3 "$p/state-fields/fields.py" | diff - "$p/state-fields/fields.tsv"
 (cd "$p/state" && cargo +1.95.0 check --offline --target x86_64-unknown-linux-gnu --features sizes)
 python3 -m unittest tests/test_fam_a_order_decoders_115.py -v
+python3 "$p/state-fields/runtime.py" | diff - "$p/state-fields/runtime.txt"
+# lane-A near misses (deps folder of `build.sh state`; RE-004-node115-order-record-writers and RE-001-node115-alt-indexmap-dupkey-visitors must be checked out for tsw.sh)
+python3 "$p/lane-a/near.py" "$s"
+# near-u2.log: the same with CARGO_ARGS="--config profile.release.package.fam_a_decode.codegen-units=2" for build.sh state
+# codegen units (diagnostic -Z flags, RUSTC_BOOTSTRAP; RE-012-node115-tcp-write-polls checked out); the host linker
+# must be a real one because the library has build scripts
+python3 -B research/work-items/RE-012-node115-tcp-write-polls/cgusim.py --manifest "$p/state/Cargo.toml" \
+    --package fam_a_decode --units 16 --default-units --cargo-arg=--config \
+    --cargo-arg='target.x86_64-unknown-linux-gnu.linker="cc"' --show SettledOutcomeHistory \
+    --show 'Vec<.*Bucket<.*SettledOutcome, .*SettledOutcomeSpec>' --show 'L1Map<.*PriorityKey, .*BookOrderKey>' \
+    --show 'BTreeMap<.*PriorityKey, .*BookOrderKey>' --show 'book::Level<' --dump work/cgu-base.json
+python3 -B "$p/lane-a/units.py" work/cgu-base.json 16 2 3 4 5 6 7 8 10 12 16 24 32
+"$p/lane-a/levelkey.sh" px none
+"$p/lane-a/levelkey.sh" nz "$p/lane-a/levelkey.edit"
+"$p/lane-a/levelkey.sh" nz6 "$p/lane-a/levelkey.edit" 6
+"$p/lane-a/levelkey.sh" rows "$p/lane-a/rows.edit"
+"$p/lane-a/tsw.sh" v0 pass
+"$p/lane-a/tsw.sh" v1 "$(cat "$p/lane-a/v1.edit")"
+"$p/lane-a/variants.sh"
 ```
 
 Builds are offline and use crates vendored in this repository. On a host without

@@ -1,0 +1,228 @@
+$ sh .../build.sh work/ed1 && python3 -B .../census.py --write work/ed1/objects     (first clean build)
+('assets', '') 6 10972
+('bridge', '') 1 6301
+('foundation', 'rust-core') 4 5164
+('node-runtime', '') 4 4026
+windows 15 bytes 26463 {'already registered': 1256}
+$ sh .../build.sh work/ed2 && python3 -B .../census.py --verify --rebuild work/ed2/objects     (second clean build)
+verified 15 windows 26463 bytes 24242 raw-equal
+$ python3 -B .../census.py --callees work/ed2/objects
+0x51affa0 0x1680cab core::panicking::panic_in_cleanup
+0x51affa0 0x51c3060 section 102-4
+0x51affa0 0x51c7b90 section 105-4
+0x51affa0 0x51dcf80 <alloc::collections::btree::map::IntoIter<[u8; 20: usize], alloc::vec::Vec<u64>>>::dying_next
+0x51affa0 0x5b118c0 core::ptr::drop_in_place::<events::book::Match>
+0x51affa0 0x635de30 _rjem_sdallocx
+0x51affa0 0x63f0a50 _Unwind_Resume
+0x51b0ea0 0x1680cab core::panicking::panic_in_cleanup
+0x51b0ea0 0x51c3060 section 102-4
+0x51b0ea0 0x51c7b90 section 105-4
+0x51b0ea0 0x51dcf80 <alloc::collections::btree::map::IntoIter<[u8; 20: usize], alloc::vec::Vec<u64>>>::dying_next
+0x51b0ea0 0x5b118c0 core::ptr::drop_in_place::<events::book::Match>
+0x51b0ea0 0x635de30 _rjem_sdallocx
+0x51b0ea0 0x63f0a50 _Unwind_Resume
+0x51b2500 0x1680cab core::panicking::panic_in_cleanup
+0x51b2500 0x51c3060 section 102-4
+0x51b2500 0x51c7b90 section 105-4
+0x51b2500 0x51dcf80 <alloc::collections::btree::map::IntoIter<[u8; 20: usize], alloc::vec::Vec<u64>>>::dying_next
+0x51b2500 0x5b13310 core::ptr::drop_in_place::<events::book::Wide>
+0x51b2500 0x635de30 _rjem_sdallocx
+0x51b2500 0x63f0a50 _Unwind_Resume
+0x51b3c20 0x1680cab core::panicking::panic_in_cleanup
+0x51b3c20 0x51c3060 section 102-4
+0x51b3c20 0x51c7b90 section 105-4
+0x51b3c20 0x51dcf80 <alloc::collections::btree::map::IntoIter<[u8; 20: usize], alloc::vec::Vec<u64>>>::dying_next
+0x51b3c20 0x5b13310 core::ptr::drop_in_place::<events::book::Wide>
+0x51b3c20 0x635de30 _rjem_sdallocx
+0x51b3c20 0x63f0a50 _Unwind_Resume
+0x51ca170 0x15ed960 node115_base::cadence::duration_from_seconds
+0x51ca170 0x16290d0 <chrono::naive::date::NaiveDate>::add_days
+0x51ca170 0x1629690 <chrono::offset::utc::Utc>::now
+0x51ca170 0x162a9a0 <chrono::naive::time::NaiveTime>::overflowing_add_signed
+0x51ca170 0x4e3b2e0 <base::records::Writer>::write::<block_events::recorders::Group<[events::BookDiff; 1: usize]>>
+0x51ca170 0x4e3bc40 <base::records::Writer>::write::<events::BookDiff>
+0x51ca170 0x5962690 <alloc::raw_vec::RawVec<events::BookDiff>>::grow_one
+0x51ca170 0x635de30 _rjem_sdallocx
+0x51ca170 0x63f0a50 _Unwind_Resume
+0x51ca4e0 0x15ed960 node115_base::cadence::duration_from_seconds
+0x51ca4e0 0x16290d0 <chrono::naive::date::NaiveDate>::add_days
+0x51ca4e0 0x1629690 <chrono::offset::utc::Utc>::now
+0x51ca4e0 0x162a9a0 <chrono::naive::time::NaiveTime>::overflowing_add_signed
+0x51ca4e0 0x1680cab core::panicking::panic_in_cleanup
+0x51ca4e0 0x4e3be20 <base::records::Writer>::write::<block_events::recorders::Group<[events::MiscEvent; 1: usize]>>
+0x51ca4e0 0x4e3c5a0 <base::records::Writer>::write::<events::MiscEvent>
+0x51ca4e0 0x51c15a0 section 109-4
+0x51ca4e0 0x5962a80 <alloc::raw_vec::RawVec<events::MiscEvent>>::grow_one
+0x51ca4e0 0x63f0a50 _Unwind_Resume
+0x51ca4e0 0x64df508 memcpy
+0x51ca7d0 0x15ed960 node115_base::cadence::duration_from_seconds
+0x51ca7d0 0x16290d0 <chrono::naive::date::NaiveDate>::add_days
+0x51ca7d0 0x1629690 <chrono::offset::utc::Utc>::now
+0x51ca7d0 0x162a9a0 <chrono::naive::time::NaiveTime>::overflowing_add_signed
+0x51ca7d0 0x1680cab core::panicking::panic_in_cleanup
+0x51ca7d0 0x4e3a200 <base::records::Writer>::write::<events::OrderStatus>
+0x51ca7d0 0x4e3cd20 <base::records::Writer>::write::<block_events::recorders::Group<[events::OrderStatus; 1: usize]>>
+0x51ca7d0 0x51b4130 section 15-4
+0x51ca7d0 0x51c3060 section 102-4
+0x51ca7d0 0x51c3890 section 85-4
+0x51ca7d0 0x51c5b80 section 7-4
+0x51ca7d0 0x5963500 <alloc::raw_vec::RawVec<events::OrderStatus>>::grow_one
+0x51ca7d0 0x635de30 _rjem_sdallocx
+0x51ca7d0 0x63f0a50 _Unwind_Resume
+0x51ca7d0 0x64df508 memcpy
+0x51cab10 0x15ed960 node115_base::cadence::duration_from_seconds
+0x51cab10 0x16290d0 <chrono::naive::date::NaiveDate>::add_days
+0x51cab10 0x1629690 <chrono::offset::utc::Utc>::now
+0x51cab10 0x162a9a0 <chrono::naive::time::NaiveTime>::overflowing_add_signed
+0x51cab10 0x4e39a80 <base::records::Writer>::write::<events::Fill>
+0x51cab10 0x4e3c780 <base::records::Writer>::write::<block_events::recorders::Group<[events::Fill; 1: usize]>>
+0x51cab10 0x51c4100 section 107-4
+0x51cab10 0x59625b0 <alloc::raw_vec::RawVec<events::Fill>>::grow_one
+0x51cab10 0x635de30 _rjem_sdallocx
+0x51cab10 0x63f0a50 _Unwind_Resume
+0x51cab10 0x64df508 memcpy
+0x51cae90 0x15ed960 node115_base::cadence::duration_from_seconds
+0x51cae90 0x16290d0 <chrono::naive::date::NaiveDate>::add_days
+0x51cae90 0x1629690 <chrono::offset::utc::Utc>::now
+0x51cae90 0x162a9a0 <chrono::naive::time::NaiveTime>::overflowing_add_signed
+0x51cae90 0x4e3a5c0 <base::records::Writer>::write::<block_events::recorders::Group<[events::Trade; 1: usize]>>
+0x51cae90 0x4e3b100 <base::records::Writer>::write::<events::Trade>
+0x51cae90 0x5962c40 <alloc::raw_vec::RawVec<events::Trade>>::grow_one
+0x51cae90 0x635de30 _rjem_sdallocx
+0x51cae90 0x63f0a50 _Unwind_Resume
+0x51cae90 0x64df508 memcpy
+0x51ce9b0 0x15ed960 node115_base::cadence::duration_from_seconds
+0x51ce9b0 0x16290d0 <chrono::naive::date::NaiveDate>::add_days
+0x51ce9b0 0x1629690 <chrono::offset::utc::Utc>::now
+0x51ce9b0 0x162a9a0 <chrono::naive::time::NaiveTime>::overflowing_add_signed
+0x51ce9b0 0x4e3b4c0 <base::records::Writer>::write::<block_events::recorders::Group<[events::Twap; 1: usize]>>
+0x51ce9b0 0x4e3c960 <base::records::Writer>::write::<events::Twap>
+0x51ce9b0 0x51c3020 section 96-4
+0x51ce9b0 0x5962e00 <alloc::raw_vec::RawVec<events::Twap>>::grow_one
+0x51ce9b0 0x635de30 _rjem_sdallocx
+0x51ce9b0 0x63f0a50 _Unwind_Resume
+0x51ce9b0 0x64df508 memcpy
+0x51cee20 0x1629690 <chrono::offset::utc::Utc>::now
+0x51cee20 0x1680cab core::panicking::panic_in_cleanup
+0x51cee20 0x51c3060 section 102-4
+0x51cee20 0x51c3890 section 85-4
+0x51cee20 0x51c7b90 section 105-4
+0x51cee20 0x51ca7d0 section 121-4
+0x51cee20 0x5963500 <alloc::raw_vec::RawVec<events::OrderStatus>>::grow_one
+0x51cee20 0x59d39b0 <alloc::vec::into_iter::IntoIter<events::OrderStatus> as core::ops::drop::Drop>::drop
+0x51cee20 0x635de30 _rjem_sdallocx
+0x51cee20 0x63f0a50 _Unwind_Resume
+0x51cee20 0x64df508 memcpy
+0x51f9c70 0x141e264 alloc::raw_vec::handle_error
+0x51f9c70 0x1629690 <chrono::offset::utc::Utc>::now
+0x51f9c70 0x1680c10 core::option::unwrap_failed
+0x51f9c70 0x1680c30 core::result::unwrap_failed
+0x51f9c70 0x1680cab core::panicking::panic_in_cleanup
+0x51f9c70 0x1681e40 core::panicking::panic_const::panic_const_sub_overflow
+0x51f9c70 0x2f14860 events::perp::body
+0x51f9c70 0x3915c40 <events::perp::Meta>::name_of
+0x51f9c70 0x44e0810 core::ptr::drop_in_place::<events::book::Failure>
+0x51f9c70 0x50bea90 events::perp::px_to_f64::<()>
+0x51f9c70 0x50beb30 events::perp::sz_to_f64::<()>
+0x51f9c70 0x50e9eb0 events::perp::scale::<()>
+0x51f9c70 0x50fd0e0 section 5-4
+0x51f9c70 0x51b5f10 section 9-4
+0x51f9c70 0x51c4100 section 107-4
+0x51f9c70 0x51c44d0 section 116-4
+0x51f9c70 0x51ca170 section 133-4
+0x51f9c70 0x51cab10 section 127-4
+0x51f9c70 0x51cae90 section 130-4
+0x51f9c70 0x51ce9b0 <block_events::recorders::Recorders>::twap
+0x51f9c70 0x51cee20 <block_events::recorders::Recorders>::order
+0x51f9c70 0x545fa30 events::perp::fill::<()>
+0x51f9c70 0x6355830 _rjem_malloc
+0x51f9c70 0x635de30 _rjem_sdallocx
+0x51f9c70 0x63f0a50 _Unwind_Resume
+0x51f9c70 0x64df508 memcpy
+0x51fa7a0 0x141e264 alloc::raw_vec::handle_error
+0x51fa7a0 0x141e3a0 alloc::fmt::format::format_inner
+0x51fa7a0 0x1629690 <chrono::offset::utc::Utc>::now
+0x51fa7a0 0x1680c10 core::option::unwrap_failed
+0x51fa7a0 0x1680cbf core::panicking::panic_bounds_check
+0x51fa7a0 0x1681e40 core::panicking::panic_const::panic_const_sub_overflow
+0x51fa7a0 0x1689420 <u64 as core::fmt::Display>::fmt
+0x51fa7a0 0x168a370 <char as core::fmt::Display>::fmt
+0x51fa7a0 0x2f14860 events::perp::body
+0x51fa7a0 0x3c087b0 events::spot::outcome_of
+0x51fa7a0 0x45274c0 <events::spot::Meta>::name_of
+0x51fa7a0 0x50be9e0 events::spot::px_to_f64::<()>
+0x51fa7a0 0x50bebc0 events::spot::sz_to_f64::<()>
+0x51fa7a0 0x50ea210 events::spot::scale::<()>
+0x51fa7a0 0x51b7980 section 11-4
+0x51fa7a0 0x51c4100 section 107-4
+0x51fa7a0 0x51c44d0 section 116-4
+0x51fa7a0 0x51ca170 section 133-4
+0x51fa7a0 0x51cab10 section 127-4
+0x51fa7a0 0x51cae90 section 130-4
+0x51fa7a0 0x51ce9b0 <block_events::recorders::Recorders>::twap
+0x51fa7a0 0x51cee20 <block_events::recorders::Recorders>::order
+0x51fa7a0 0x545eaf0 events::spot::fill::<()>
+0x51fa7a0 0x6355830 _rjem_malloc
+0x51fa7a0 0x635de30 _rjem_sdallocx
+0x51fa7a0 0x63f0a50 _Unwind_Resume
+0x51fa7a0 0x64df508 memcpy
+0x51fb4a0 0x141e264 alloc::raw_vec::handle_error
+0x51fb4a0 0x15ed960 node115_base::cadence::duration_from_seconds
+0x51fb4a0 0x16290d0 <chrono::naive::date::NaiveDate>::add_days
+0x51fb4a0 0x1629690 <chrono::offset::utc::Utc>::now
+0x51fb4a0 0x162a9a0 <chrono::naive::time::NaiveTime>::overflowing_add_signed
+0x51fb4a0 0x1680c10 core::option::unwrap_failed
+0x51fb4a0 0x1680cab core::panicking::panic_in_cleanup
+0x51fb4a0 0x1681e40 core::panicking::panic_const::panic_const_sub_overflow
+0x51fb4a0 0x38b9f40 events::oracle::prices
+0x51fb4a0 0x4dd8ec0 <events::l1_map::L1Map<alloc::string::String, f64>>::insert
+0x51fb4a0 0x4e3b6a0 <base::records::Writer>::write::<block_events::recorders::Group<[events::OracleUpdate; 1: usize]>>
+0x51fb4a0 0x4e3cb40 <base::records::Writer>::write::<events::OracleUpdate>
+0x51fb4a0 0x50feba0 section 3-4
+0x51fb4a0 0x51af760 section 57-4
+0x51fb4a0 0x51c32d0 section 90-4
+0x51fb4a0 0x51c7530 section 118-4
+0x51fb4a0 0x59623f0 <alloc::raw_vec::RawVec<events::OracleUpdate>>::grow_one
+0x51fb4a0 0x6355830 _rjem_malloc
+0x51fb4a0 0x635de30 _rjem_sdallocx
+0x51fb4a0 0x63f0a50 _Unwind_Resume
+0x51fb4a0 0x64df508 memcpy
+0x51fd0d0 0x14c3950 <base::records::Liner>::file
+0x51fd0d0 0x14c4d00 core::ptr::drop_in_place::<std::io::error::Error>
+0x51fd0d0 0x1533e80 <std::io::buffered::bufwriter::BufWriter<std::fs::File>>::flush_buf
+0x51fd0d0 0x15ed960 node115_base::cadence::duration_from_seconds
+0x51fd0d0 0x16290d0 <chrono::naive::date::NaiveDate>::add_days
+0x51fd0d0 0x1629690 <chrono::offset::utc::Utc>::now
+0x51fd0d0 0x162a9a0 <chrono::naive::time::NaiveTime>::overflowing_add_signed
+0x51fd0d0 0x1680cab core::panicking::panic_in_cleanup
+0x51fd0d0 0x4e398a0 <base::records::Writer>::write::<block_events::recorders::Group<alloc::vec::Vec<events::OrderStatus>>>
+0x51fd0d0 0x4e39c60 <base::records::Writer>::write::<block_events::recorders::Group<alloc::vec::Vec<events::SystemAction>>>
+0x51fd0d0 0x4e3a3e0 <base::records::Writer>::write::<block_events::recorders::Group<alloc::vec::Vec<events::BookDiff>>>
+0x51fd0d0 0x4e3ad40 <base::records::Writer>::write::<block_events::recorders::Group<alloc::vec::Vec<events::Fill>>>
+0x51fd0d0 0x4e3c3c0 <base::records::Writer>::write::<block_events::recorders::Group<alloc::vec::Vec<events::OracleUpdate>>>
+0x51fd0d0 0x4e3cf00 <base::records::Writer>::write::<block_events::recorders::Group<alloc::vec::Vec<events::Trade>>>
+0x51fd0d0 0x4e3d0e0 <base::records::Writer>::write::<block_events::recorders::Group<alloc::vec::Vec<events::Twap>>>
+0x51fd0d0 0x4e3d4a0 <base::records::Writer>::write::<block_events::recorders::Group<alloc::vec::Vec<events::MiscEvent>>>
+0x51fd0d0 0x51aee30 section 68-4
+0x51fd0d0 0x51b2a20 section 34-4
+0x51fd0d0 0x51b2e30 section 30-4
+0x51fd0d0 0x51b4350 section 28-4
+0x51fd0d0 0x51b4550 section 20-4
+0x51fd0d0 0x51b4620 section 17-4
+0x51fd0d0 0x51b4720 section 32-4
+0x51fd0d0 0x51b6ac0 section 23-4
+0x51fd0d0 0x51b8840 section 26-4
+0x51fd0d0 0x51c4d20 section 82-4
+0x51fd0d0 0x51c53a0 section 78-4
+0x51fd0d0 0x51c5fa0 section 70-4
+0x51fd0d0 0x51c6110 section 62-4
+0x51fd0d0 0x51c61e0 section 59-4
+0x51fd0d0 0x51c62e0 section 80-4
+0x51fd0d0 0x51c7c10 section 65-4
+0x51fd0d0 0x5b1be90 core::ptr::drop_in_place::<events::MiscEvent>
+0x51fd0d0 0x5b1d0f0 core::ptr::drop_in_place::<events::SystemAction>
+0x51fd0d0 0x5b1e430 core::ptr::drop_in_place::<events::Order>
+0x51fd0d0 0x5b1eb10 core::ptr::drop_in_place::<events::OracleUpdate>
+0x51fd0d0 0x5b1f0d0 core::ptr::drop_in_place::<events::OrderStatus>
+0x51fd0d0 0x635de30 _rjem_sdallocx
+0x51fd0d0 0x63f0a50 _Unwind_Resume

@@ -114,35 +114,35 @@ class TableMethodTests(unittest.TestCase):
         # breaks the binding derivation.
         changed=bytearray(self.data);changed[self.rela_field_offset(subject.METHOD_SLOT,16)]^=1
         with self.assertRaisesRegex(ValueError,'table binding'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_table_word_counterfactual(self):
         # The literal +0x8 table word (0x18) is pinned from the file.
         with self.assertRaisesRegex(ValueError,'table word'):
-            subject.analyze(self.mutate(subject.TABLE+8))
+            subject.analyze(bytes(self.mutate(subject.TABLE+8)))
 
     def test_memcpy_binding_counterfactual(self):
         # Flipping a byte of the memcpy slot's relocation info
         # (symbol index) breaks the binding derivation.
         changed=bytearray(self.data);changed[self.rela_field_offset(subject.MEMCPY_SLOT,8)+7]^=1
         with self.assertRaisesRegex(ValueError,'memcpy binding'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_body_counterfactuals(self):
         for va in (0x141e901,0x141e928,0x141e943):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'body changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_boundary_counterfactual(self):
         with self.assertRaisesRegex(ValueError,'body changed'):
-            subject.analyze(self.mutate(0x141c980))
+            subject.analyze(bytes(self.mutate(0x141c980)))
 
     def test_lea_target_counterfactual(self):
         # One byte inside a table lea displacement removes that
         # reference from the census.
         with self.assertRaisesRegex(ValueError,'census'):
-            subject.analyze(self.mutate(0x141e4ad+3))
+            subject.analyze(bytes(self.mutate(0x141e4ad+3)))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -159,3 +159,40 @@ class TableMethodTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+class _B(bytes):
+    pass
+
+
+class _S(str):
+    pass
+
+
+def _load_pin():
+    # Extract _pin() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "table_method_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "_pin"]
+    assert len(nodes) == 1
+    ns = {"EvidenceError": type("EvidenceError", (Exception,), {}),
+          "DerivationError": type("DerivationError", (Exception,), {})}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "table_method_static.py", "exec"), ns)
+    return ns
+
+
+class PinExactTests(_ut.TestCase):
+    def test_pin_exact(self):
+        ns = _load_pin()
+        for args in [(_B(b'ab'), 0, 0, '61', 'x'), (b'ab', True, 1, '61', 'x'), (b'ab', 0, True, '62', 'x'), (b'ab', 0, 0, _S('61'), 'x'), (b'ab', 0, 0, '61', 123)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["_pin"](*args)
+        ns['_pin'](b'ab', 0, 0, '61', 'checked pin')
+        ns['_pin'](bytearray(b'ab'), 0, 1, '62', 'checked pin')
+

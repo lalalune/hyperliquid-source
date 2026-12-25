@@ -449,5 +449,84 @@ def test_default_rehash_preserves_node_identity():
     assert nodes[0].value == 42
     assert set(map(id, table.nodes_in_order())) >= set(map(id, nodes))
 
+
+def test_post_policy_reloads_buckets_marker_and_size():
+    # 0x5f0e7a0..0x5f0e7af reloads table.buckets and table.buckets[bucket]
+    # after _M_need_rehash returns even when needed is False; 0x5f0e7c5
+    # (addq $1, 0x18(%r12)) increments the current table.size rather than
+    # the pre-policy snapshot.
+    table = Table(4)
+    pre = insert(table, b"pre", 6)  # bucket 2
+
+    def mutate_no_rehash(bc, ec, ins):
+        # Populate bucket 1 and update table.size before returning False.
+        table.buckets[1] = pre
+        table.size = 10
+        return False, bc
+
+    new = insert(table, b"new", 5, need=mutate_no_rehash)  # bucket 1
+    assert pre.next is new
+    assert table.buckets[1] is pre
+    assert table.size == 11
+
+    # Also reload table.size when rehash updates it.
+    table2 = Table(4)
+
+    def rehash_updates_size(t, new_count, saved):
+        from hash_table_find_insert_115 import _reference_rehash
+        _reference_rehash(t, new_count)
+        t.size = 20
+
+    insert(table2, b"k", 5,
+           need=lambda bc, ec, i: (True, 8),
+           rehash=rehash_updates_size)
+    assert table2.size == 21
+
+    # Post-policy / post-rehash non-list table.buckets must refuse cleanly
+    # with ValueError rather than raising raw TypeError from len().
+    for needed_val in (False, True):
+        t_bad = Table(4)
+
+        def corrupt_buckets_policy(bc, ec, ins, n=needed_val):
+            if not n:
+                t_bad.buckets = 123
+            return n, 8
+
+        def corrupt_buckets_rehash(t, new_count, saved):
+            t.buckets = 123
+
+        try:
+            find_or_insert(t_bad, b"x", 5, corrupt_buckets_policy,
+                           rehash=corrupt_buckets_rehash)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("corrupted buckets did not raise ValueError")
+
+
+def test_zero_qword_bucket_head_and_next_treated_as_null():
+    no_rehash = lambda b, n, ins: (False, 0)
+    for null_ptr in (0, 1 << 64):
+        t = Table(4)
+        t.buckets = [null_ptr] * 4
+        t.head = null_ptr
+        n1, inserted = find_or_insert(t, b"k1", 5, no_rehash)
+        assert inserted and n1.next is None and t.size == 1
+        n1.next = null_ptr
+        hit, ins2 = find_or_insert(t, b"k1", 5, no_rehash)
+        assert not ins2 and hit is n1
+        n2, ins3 = find_or_insert(t, b"k2", 5, no_rehash)
+        assert ins3 and t.size == 2
+        assert [x.key for x in t.nodes_in_order()] == [b"k2", b"k1"]
+    t_bool = Table(4)
+    t_bool.buckets[1] = False
+    try:
+        find_or_insert(t_bool, b"k", 5, no_rehash)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool bucket slot accepted")
+
+
 if __name__ == "__main__":
     _run_all()

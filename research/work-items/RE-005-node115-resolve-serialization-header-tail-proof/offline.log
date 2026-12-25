@@ -1,0 +1,79 @@
+RE-005 #3907 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x13be61c [0x5b56660,0x5b5694c) cie=0x103d604 lsda=0x3f70c0
+LSDA ff9b21011c00f3030000f30317ce05008a04c7010000d1050de60501de050e0000 [(0, 499, 0, 0), (499, 23, 718, 0), (522, 199, 0, 0), (721, 13, 742, 1), (734, 14, 0, 0)] 0x5b56865->0x5b5692e cleanup=0x5b10cf0
+control: corrupt vector LSDA lands inside instruction, rejected
+FDE 0x13b7edc [0x5b1fc50,0x5b1fe0b) cie=0x103d604 lsda=0x3f32c4
+LSDA ff9b1901156f089b030077ae020000a50308b50301ad030e0000 [(111, 8, 411, 0), (119, 302, 0, 0), (421, 8, 437, 1), (429, 14, 0, 0)] 0x5b1fcc2->0x5b1fdeb cleanup=0x5b25910
+FDE 0x13b7af8 [0x5b1e320,0x5b1e430) cie=0x103d604 lsda=0x3f3070
+LSDA ff9b1d011690010bf301009b015f0000fa01088a020182020e0000 [(144, 11, 243, 0), (155, 95, 0, 0), (250, 8, 266, 1), (258, 14, 0, 0)] 0x5b1e3b6->0x5b1e413 cleanup=0x5b14c20
+0x5b5684b mov qword ptr [rsp + 0x360], r14
+0x5b56872 cmp al, 0x12
+0x5b56874 jne 0x5b568ce
+0x5b56903 je 0x5b5691c
+0x5b5690d shl r14, 5
+0x5b5691c lea rdi, [rsp + 0x378]
+0x5b56931 lea rdi, [rsp + 0x360]
+0x5b1fcc7 mov rax, qword ptr [rbx + 0x90]
+0x5b1fdee add rbx, 0x90
+0x5b1e3cd mov rax, qword ptr [rbx + 0x68]
+0x5b1e416 add rbx, 0x68
+0x5b1e3d6 add rbx, 0x70
+0x5b1e3f4 imul rsi, rax, 0x68
+_rjem_sdallocx ['0x5b56916', '0x5b1fd19', '0x5b1e385', '0x5b1e403'] => 0x64df4a0
+tail..Parent ['0x5b56924'] => 0x5b1fc50
+dying_next ['0x5b1fd96', '0x5b1fdd6', '0x5b1e3b6'] => 0x51dda90
+BTreeMap ['0x5b1e3e6'] => 0x524e570
+FDE 0x102d9c8 [0x635de30,0x635ded5) cie=0xca6ed8 lsda=0x0
+FDE 0x132eb88 [0x51dda90,0x51dde3a) cie=0x103d604 lsda=0x395ca0
+FDE 0x1336df0 [0x524e570,0x524e8c1) cie=0x103d604 lsda=0x39bac4
+FDE 0x139e17c [0x59d5ea0,0x59d6516) cie=0x103d604 lsda=0x3e1390
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes -Clto=thin --crate-type=lib --emit=obj -Crelocation-model=pie -Cllvm-args=-inline-cold-callsite-threshold=45 tail.rs
+FDE 0xfcf65c [0x5b10cf0,0x5b10d1c) cie=0xca6ed8 lsda=0x0
+tail..Signed raw object 488b374885f6741b53488b470848c1e6054889fb4889c731d2ff15000000004889df5b4883c718e900000000
+RELA offset/type/symbol/addend [(27, 9, '_rjem_sdallocx', -4), (40, 4, '.text._ZN4core3ptr33drop_in_place$LT$tail..Parent$GT$17he03d1b5ab8d8a5ceE', -4)]
+raw differences [27, 28, 29, 40, 41] outside fields 0
+FDE 0xfd177c [0x5b25910,0x5b259cb) cie=0xca6ed8 lsda=0x0
+option..Option raw object 488b0748b901000000000000804839c80f84a40000004889c148f7d9701a0f8396000000488b7f0848c1e005488d344031d2ff25000000004156534883ec68488b4f084885c97435488b5710488b471848c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b901000000eb0431c931c048894c240848894c24284889442448488d5c24504c8d742408660f1f4400004889df4c89f6e80000000048837c24500075ed4883c4685b415ec3
+RELA offset/type/symbol/addend [(52, 9, '_rjem_sdallocx', -4), (167, 4, '.text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hc891c76a67a9b6d8E', -4)]
+raw differences [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 167, 168, 169, 170] outside fields 148
+FDE 0xfd0218 [0x5b14c20,0x5b14c47) cie=0xca6ed8 lsda=0x0
+tail..Votes raw object 488b074889c148f7d97003720ac34883c708e900000000488b7f08486bf06831d2ff2500000000
+RELA offset/type/symbol/addend [(19, 4, '.text._ZN4core3ptr119drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$$u5b$u8$u3b$$u20$20$u5d$$C$$LP$u64$C$tail..Sig$RP$$GT$$GT$17h50c46b84d7a7ece1E', -4), (35, 9, '_rjem_sdallocx', -4)]
+raw differences [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 38] outside fields 22
+rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes -Clto=thin --crate-type=cdylib -Ccodegen-units=16 -Csave-temps tail.rs
+FDE 0xfcf65c [0x5b10cf0,0x5b10d1c) cie=0xca6ed8 lsda=0x0
+tail..Signed raw object 488b374885f6741b53488b470848c1e6054889fb4889c731d2ff15000000004889df5b4883c718e900000000
+RELA offset/type/symbol/addend [(27, 9, '_rjem_sdallocx', -4), (40, 4, '.text._ZN4core3ptr33drop_in_place$LT$tail..Parent$GT$17he03d1b5ab8d8a5ceE', -4)]
+raw differences [27, 28, 29, 40, 41] outside fields 0
+target sha256 3faa263e2cdc736cdc8ca8dadbdb5ddcd164756d46bdab0dcc1bb94325dac9ad
+FDE object 18000000ac000000000000002c00000000490e1083025a0e08c30000 linked 18000000888732008c16b4042c00000000490e1083025a0e08c30000
++0x1b call _rjem_sdallocx disp=10282897 equal
++0x28 jmp tail..Parent disp=61236 equal
+0x5b10cf0 raw=39/44 placed=44/44
+FDE 0xfd177c [0x5b25910,0x5b259cb) cie=0xca6ed8 lsda=0x0
+option..Option raw object 488b074889c148f7d9703048b901000000000000804839c80f849c0000004885c00f8493000000488b7f0848c1e005488d344031d2ff25000000004156534883ec68488b4f084885c97435488b5710488b471848c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b901000000eb0431c931c048894c240848894c24284889442448488d5c24504c8d7424080f1f004889df4c89f6e80000000048837c24500075ed4883c4685b415ec3
+RELA offset/type/symbol/addend [(55, 9, '_rjem_sdallocx', -4), (167, 4, '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hc891c76a67a9b6d8E.llvm.18179875152416952495', -4)]
+raw differences [55, 56, 57, 167, 168, 169, 170] outside fields 0
+target sha256 639d273f5e60cafce8c61039990c595b584703880d2fd8c6f589e77ed2bcf84d
+FDE object 28000000dc00000000000000bb000000007d0e10410e18440e800183038e0202750e18410e10420e08c3ce00 linked 28000000a8a832008c41b504bb000000007d0e10410e18440e800183038e0202750e18410e10420e08c3ce00
++0x37 jmp _rjem_sdallocx disp=10197845 equal
++0xa7 call dying_next disp=-9731883 equal
+control: substituting timeout tree drop for iterator rejected
+0x5b25910 raw=180/187 placed=187/187
+FDE 0xfd0218 [0x5b14c20,0x5b14c47) cie=0xca6ed8 lsda=0x0
+tail..Votes raw object 488b074889c148f7d971094883c708e9000000007310488b7f08486bf06831d2ff2500000000c3
+RELA offset/type/symbol/addend [(16, 4, '_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hf699c9a17fd6d467E', -4), (34, 9, '_rjem_sdallocx', -4)]
+raw differences [16, 17, 18, 19, 34, 35, 36] outside fields 0
+target sha256 8af7f408f908b6e8cbb1852b858e0793777d99de4980ea62095ddef2a668cdeb
+FDE object 10000000c8000000000000002700000000000000 linked 1000000044933200004ab4042700000000000000
++0x10 jmp BTreeMap disp=-9201348 equal
++0x22 jmp _rjem_sdallocx disp=10266714 equal
+0x5b14c20 raw=32/39 placed=39/39
+3 cleanup FDEs raw=251/270 outside RELA=246/246 placed=270/270

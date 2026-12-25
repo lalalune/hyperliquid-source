@@ -1,0 +1,38 @@
+sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+python3 -B research/work-items/RE-010-node115-i3924-step2-a/verify.py
+RE-010-node115-i3924-step2-a #3924 base 08e782023b18634e8586235b0457bd5b641c9e5c node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.14.10 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+8 CGU control: L1Map 1175 vs 823, BTreeMap 331 vs 501, prior callee hash reproduced
+Two 5 CGU builds agree. Raw object hashes, complete functions, references and unwind records checked.
+0x4ddd750 823 raw 793 outside 787 fields 9 placed 823
+0x51d7a30 501 raw 461 outside 461 fields 10 placed 501
+0x4d348f0 758 raw 750 outside 750 fields 2 placed 758
+0x4d28630 3106 raw 2986 outside 2986 fields 30 placed 3106
+Rejected {'bit_flips': 501, 'wrong_extent': 3, 'missing_field': 1, 'moved_fields': 10, 'wrong_target': 1, 'wrong_binding': 1, 'masked_only_accepts_redirect': True}
+
+running 6 tests
+test cases::absent_rechecks_small_tree ... ok
+test cases::first_split_and_root_collapse ... initial=0 freed (leaf, internal)=(0, 0) collapse_count=None
+initial=1 freed (leaf, internal)=(0, 0) collapse_count=None
+initial=11 freed (leaf, internal)=(0, 0) collapse_count=None
+initial=12 freed (leaf, internal)=(1, 1) collapse_count=Some(10)
+ok
+test cases::mixed_deletes_through_demotion ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+6c61a613ae1f5a9373b82fae29d55cbac748a9cf5517a5457b3a1c8240807105 records.json
+65dd74dedbf784109d54fba6cf8801ed2a50843b86060c5f75d5520b471c3814 target.tsv
+da844197a90b8a62ccc9979e7f8c270f33b3f370a126a9c56b36074c71ed1e1d remove.hex
+2c17787fb810a25b73d780b7c3ec4f1d894375ee297895f7a6c1ad1aef777da3 candidate.json

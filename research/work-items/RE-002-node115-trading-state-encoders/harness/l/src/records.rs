@@ -9,8 +9,8 @@ use super::*;
 #[derive(Ser, PartialEq)] pub struct ReserveAccumulator { pub spot: u64, pub order_ntl: Ntl, pub max_px: f64, pub ema: small::DeterministicEma }
 #[derive(Ser, PartialEq)] pub struct SubAccount { #[serde(rename = "n")] pub n: String, #[serde(rename = "s")] pub s: User, #[serde(rename = "m")] pub m: User }
 /// Fee share of one additional builder.
-#[derive(Ser, PartialEq)]  pub struct BuilderShare { pub b: User, pub s: Decibps }
-#[derive(Ser, PartialEq)]  pub struct OrderBuilderInfo { pub b: Address, pub f: Decibps, #[serde(skip_serializing_if = "is_default")] pub s: Vec<BuilderShare> }
+#[derive(Ser, PartialEq, Clone)]  pub struct BuilderShare { pub b: User, pub s: Decibps }
+#[derive(Ser, PartialEq, Clone)]  pub struct OrderBuilderInfo { pub b: Address, pub f: Decibps, #[serde(skip_serializing_if = "is_default")] pub s: Vec<BuilderShare> }
 pub fn run() {
     all::<Hip3Limits>();
     all::<TokenSpec>();

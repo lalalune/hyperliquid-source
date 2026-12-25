@@ -1,0 +1,132 @@
+{
+ "applied": 250,
+ "apply_errors": 3,
+ "btree_tracker_scenarios": 27,
+ "entries": 603,
+ "entries_by_outcome": {
+  "decided": 250,
+  "expired": 6,
+  "finished_before": 54,
+  "no_round": 53
+ },
+ "instructions_reached": {
+  "0x23489f0": "200/221",
+  "0x262ec80": "108/146",
+  "0x3688520": "450/604",
+  "0x3d9bd70": "25/25",
+  "0x4e19e90": "108/146",
+  "0x50ee500": "168/178",
+  "0x5b8b5a0": "122/141",
+  "0x5b94490": "122/141"
+ },
+ "interpreted": [
+  "0x231dc90:233",
+  "0x231e050:142",
+  "0x2337c00:2902",
+  "0x23489f0:1063",
+  "0x234d370:975",
+  "0x262ec80:613",
+  "0x2823850:194",
+  "0x2beecd0:1990",
+  "0x2bf2a60:525",
+  "0x2ca1930:82",
+  "0x3688520:2668",
+  "0x37c5980:534",
+  "0x37c7030:545",
+  "0x39094e0:938",
+  "0x391c6a0:968",
+  "0x3d3a500:595",
+  "0x3d9bd70:119",
+  "0x4506a70:571",
+  "0x4e19e90:613",
+  "0x50ee500:723",
+  "0x54ca6b0:1990",
+  "0x54cae80:1990",
+  "0x54cf1b0:525",
+  "0x54cf3c0:525",
+  "0x563cb50:82",
+  "0x5963650:233",
+  "0x5963a10:142",
+  "0x59d4f10:194",
+  "0x5b8b5a0:653",
+  "0x5b94490:653",
+  "0x5b97860:975"
+ ],
+ "layouts": {
+  "A": {
+   "apply": "0x2913750",
+   "collect": "0x23489f0",
+   "dispatcher": "0x2beecd0",
+   "error_drop": "0x2c94f00",
+   "setter": "0x2bf2a60",
+   "signer_set": "S+0xdb8",
+   "tracker": "S+0x4058"
+  },
+  "B": {
+   "apply": "0x50d3f40",
+   "collect": "0x5b94490",
+   "dispatcher": "0x54cae80",
+   "error_drop": "0x5630000",
+   "setter": "0x54cf1b0",
+   "signer_set": "S+0xdb8",
+   "tracker": "S+0x4058"
+  },
+  "C": {
+   "apply": "0x50d3530",
+   "collect": "0x5b8b5a0",
+   "dispatcher": "0x54ca6b0",
+   "error_drop": "0x5630000",
+   "setter": "0x54cf3c0",
+   "signer_set": "S+0x1928",
+   "tracker": "S+0x4bc8"
+  }
+ },
+ "layouts_identical": true,
+ "mutants": {
+  "killed": 137,
+  "sites": 146,
+  "survived_reached": [],
+  "unreached": [
+   "0x368857e",
+   "0x36886f7",
+   "0x3688868",
+   "0x36889e6",
+   "0x3688b6d",
+   "0x3688d3f",
+   "0x3688d48",
+   "0x3688ded",
+   "0x3688df6"
+  ]
+ },
+ "mutation_sample": [
+  "mixed_rows_q0.5",
+  "mixed_tree1_q0.75",
+  "mixed_rows_qnan",
+  "disabled_q0",
+  "empty_tracker",
+  "expiry",
+  "expiry_after_first",
+  "forced_finished",
+  "apply_errors",
+  "signers_empty_q0",
+  "signers_empty_q",
+  "forty_voters",
+  "many_tree",
+  "spare_capacity"
+ ],
+ "negative_controls_scenarios": {
+  "closed_rounds_rescanned": 1,
+  "enabled_ignored": 2,
+  "expiry_ignored": 2,
+  "expiry_inclusive": 2,
+  "finished_not_skipped": 1,
+  "signer_share_ge": 15,
+  "stake_skipped": 23,
+  "stale_signer_fraction": 48,
+  "zero_not_bypassed": 1
+ },
+ "runs": 198,
+ "scenarios": 66,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vote_add_packet_verify_sha256": "215adf26c402de2c2726eb4f02cfa224826cbf1a502d341f68168436709cdd3b"
+}

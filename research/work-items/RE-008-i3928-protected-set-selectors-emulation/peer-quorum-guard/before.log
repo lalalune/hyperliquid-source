@@ -1,0 +1,21 @@
+running 1 test
+test peer_quorum_drains_before_selector_b_can_veto_the_jail ... FAILED
+
+failures:
+
+---- peer_quorum_drains_before_selector_b_can_veto_the_jail stdout ----
+
+thread 'peer_quorum_drains_before_selector_b_can_veto_the_jail' (pid) panicked at tests/protected_set_selectors_115.rs:283:9:
+assertion `left == right` failed: peer
+  left: true
+ right: false
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    peer_quorum_drains_before_selector_b_can_veto_the_jail
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test protected_set_selectors_115`
+101

@@ -1,0 +1,115 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_count": 1,
+ "total_bytes": 116,
+ "total_raw_equal_bytes": 88,
+ "bodies_sha256": "932b658060e3b5572221d2299e042b148a4a10372e017100b192b31052a5d375",
+ "windows": [
+  {
+   "start": 48251776,
+   "end": 48251892,
+   "component": "exchange",
+   "call_sites": [
+    47347425
+   ],
+   "symbol": "drop_in_place::<S>",
+   "offset": 0,
+   "length": 116,
+   "body_sha256": "932b658060e3b5572221d2299e042b148a4a10372e017100b192b31052a5d375",
+   "target_body_sha256": "abade395faae3d9daf96119ac9abb4476304961596131e87cafee5615ad5a502",
+   "raw_equal_bytes": 88,
+   "relocation_qualified": true,
+   "callees": [
+    {
+     "offset": 15,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr55drop_in_place$LT$alloc..boxed..Box$LT$main..Big$GT$$GT$17hfcb42fada76c6a6eE",
+     "destination": 48246160
+    },
+    {
+     "offset": 41,
+     "kind": 9,
+     "symbol": "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsgEmfK2I1SDS_4core4sync6atomic9AtomicU64E9drop_slowCs4VchZokeOHP_2up",
+     "got_slot": 105805560,
+     "destination": 94945520
+    },
+    {
+     "offset": 56,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr28drop_in_place$LT$main..C$GT$17h3f3b3d390f2b88a0E",
+     "destination": 48199440
+    },
+    {
+     "offset": 90,
+     "kind": 9,
+     "symbol": "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsgEmfK2I1SDS_4core4sync6atomic9AtomicU64E9drop_slowCs4VchZokeOHP_2up",
+     "got_slot": 105805560,
+     "destination": 94945520
+    },
+    {
+     "offset": 98,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr28drop_in_place$LT$main..C$GT$17h3f3b3d390f2b88a0E",
+     "destination": 48199440
+    },
+    {
+     "offset": 106,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "offset": 112,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "got_slot": 105772224,
+     "destination": 23596203
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 15,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 41,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 56,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 90,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 106,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 112,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}

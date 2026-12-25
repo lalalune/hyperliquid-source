@@ -1,0 +1,101 @@
+{
+ "builds": {
+  "units": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  },
+  "names": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "cargo": [
+    "--features",
+    "names-unit"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "RE-005 · Equality of outcome deployment operations in four codegen units",
+  "issues": "#3912, #3929",
+  "notes": "## What the functions do\n\nThe four functions are the derived `PartialEq::eq` of the 13-variant outcome deployment operation (type and field names inferred by the packets named below). They compare the variant tags, then the payload\nthrough a 13-entry switch. The bodies differ from each other only in which slice comparisons are inlined and in one shared tail.\n\n- `0x293a3a0` (1,117 bytes): called by the vote comparison 0x2937a80. The loop over templates (stride 0x98) is inline, the list of template instances goes through 0x2941740, the slice comparison with its length check.\n- `0x26f81a0` (1,144 bytes): the template loop is inline but calls 0x2939bb0, the `Template::eq` of the unit of 0x293a3a0, while the direct comparison calls this unit's own copy 0x26eaec0. So the loop was imported by ThinLTO.\n- `0x2e46010` (1,241 bytes): as before, and the loop over the 22-byte sub-deployer rows is inline.\n- `0x37b9d30` (1,205 bytes): the loop over name pairs is inline; the template loop is out of line (0x44e6060, 345 bytes, with `Template::eq` inlined).\n\n## Why they were still open (observed in builds)\n\nRE-001-node115-alt-vote-ordering has the same types in one module and gives 1,104 bytes. Two things were missing.\n\n1. **Home units.** `<[T] as SlicePartialEq>::equal_same_length` is compiled in the unit of the module that defines `T`. It is inlined in a user of that unit, and other units import or call it. Here the text, the name pair, the sub-deployer rows and the\n   other action types are in modules of their own, and each module that needs one has a user of the comparison. The first build has users in the module of the templates, in the module of the sub-deployer rows and in a module without types. The second build\n   (feature `names-unit`) has its user in the module of the name pair instead of the module of the templates.\n2. **MIR inlining.** With plain derived wrappers rustc 1.95.0 inlines the comparisons of `TemplateInstance` (MIR cost between 90 and 95) and `SettleQuestion2` (between 95 and 100) into the enum, because the limit for `#[inline]` functions is 100 (costs measured with\n   `-Zinline-mir-hint-threshold`, for diagnosis only). In the node both survive to LLVM: `TemplateInstance::eq` is called (0x262f480, 0x283c9b0, 0x2cf1210, 0x35c4340), because the call is in a block below LLVM's 2% cold limit. A comparison of\n   `UnvalidatedCollection` that goes through an accessor adds the missing cost. The accessor is an inference from this effect; nothing in the node names it.\n\nThe second build also contains bodies equal to 0x4e0a200 (1,093 bytes) and 0x5432280 (1,188 bytes), which RE-005-outcome-eq-4e0a200 and RE-005-i3912-outcome-eq-upper matched with `#[inline(never)]` helpers and a hand-written loop.\n\nBuild devices: 16 codegen units, filler functions that keep small modules above rustc's minimum unit size, function pointers as further users of the comparison. The types come from RE-001-node115-alt-vote-ordering."
+ },
+ "bindings": {
+  "^bcmp(\\.llvm\\.\\d+)?$": "bcmp",
+  "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_16outcome_eq_units5names18NameAndDescriptionINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x2320080",
+  "^_RNvXs_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionINtB4_21UnvalidatedCollectionINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB4_16TemplateInstanceEENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB6_(\\.llvm\\.\\d+)?$": "0x2941740",
+  "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_16outcome_eq_units6action8TemplateINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x44e6060"
+ },
+ "cases": [
+  {
+   "address": "0x26f81a0",
+   "build": "units",
+   "symbol": "^_RNvXs2q_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_22OutcomeDeployOperationNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "OutcomeDeployOperation::eq, imported template loop inline (0x26f81a0)",
+   "bindings": {
+    "^_RNvXs1W_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_16TemplateInstanceNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x262f480",
+    "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_16outcome_eq_units3sub19SetSubDeployerInputINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x2e2fad0",
+    "^_RNvXs1_NtCs[0-9A-Za-z]+_16outcome_eq_units6l1_mapINtB5_5L1MapNtNtB7_4text4TextBW_ENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB7_(\\.llvm\\.\\d+)?$": "0x2e3b250",
+    "^_RNvXs0_NtCs[0-9A-Za-z]+_16outcome_eq_units5namesNtB5_18NameAndDescriptionNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x2668f20",
+    "^_RNvXs1t_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB6_8BTreeMapNtNtCs[0-9A-Za-z]+_16outcome_eq_units6action17OutcomeSettlementNtNtB8_7set_val9SetValZSTENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB1c_(\\.llvm\\.\\d+)?$": "0x246d940",
+    "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_16outcome_eq_units4text4TextINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x24e6b80",
+    "^_RNvXs1s_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_11OutcomeArgsNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x26fa3b0",
+    "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_16outcome_eq_units6action16TemplateInstanceINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x29341b0",
+    "^_RNvXs1Q_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_8TemplateNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq$": "0x26eaec0",
+    "^_RNvXs1Q_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_8TemplateNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq\\.llvm\\.\\d+$": "0x2939bb0"
+   }
+  },
+  {
+   "address": "0x293a3a0",
+   "build": "units",
+   "symbol": "^_RNvXs2q_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_22OutcomeDeployOperationNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "OutcomeDeployOperation::eq in the unit of the template types (0x293a3a0)",
+   "bindings": {
+    "^_RNvXs1W_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_16TemplateInstanceNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x283c9b0",
+    "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_16outcome_eq_units3sub19SetSubDeployerInputINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x2e2fad0",
+    "^_RNvXs1_NtCs[0-9A-Za-z]+_16outcome_eq_units6l1_mapINtB5_5L1MapNtNtB7_4text4TextBW_ENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB7_(\\.llvm\\.\\d+)?$": "0x2e3b250",
+    "^_RNvXs0_NtCs[0-9A-Za-z]+_16outcome_eq_units5namesNtB5_18NameAndDescriptionNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x285eb30",
+    "^_RNvXs1Q_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_8TemplateNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x2939bb0",
+    "^_RNvXs1t_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB6_8BTreeMapNtNtCs[0-9A-Za-z]+_16outcome_eq_units6action17OutcomeSettlementNtNtB8_7set_val9SetValZSTENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB1c_(\\.llvm\\.\\d+)?$": "0x246d940",
+    "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_16outcome_eq_units4text4TextINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x24e6b80",
+    "^_RNvXs1s_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_11OutcomeArgsNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x2941450"
+   }
+  },
+  {
+   "address": "0x2e46010",
+   "build": "units",
+   "symbol": "^_RNvXs2q_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_22OutcomeDeployOperationNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "OutcomeDeployOperation::eq in the unit of the sub-deployer rows (0x2e46010)",
+   "bindings": {
+    "^_RNvXs1W_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_16TemplateInstanceNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x2cf1210",
+    "^_RNvXs1_NtCs[0-9A-Za-z]+_16outcome_eq_units6l1_mapINtB5_5L1MapNtNtB7_4text4TextBW_ENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB7_(\\.llvm\\.\\d+)?$": "0x2e3b250",
+    "^_RNvXs0_NtCs[0-9A-Za-z]+_16outcome_eq_units5namesNtB5_18NameAndDescriptionNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x2cfe3f0",
+    "^_RNvXs1t_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB6_8BTreeMapNtNtCs[0-9A-Za-z]+_16outcome_eq_units6action17OutcomeSettlementNtNtB8_7set_val9SetValZSTENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB1c_(\\.llvm\\.\\d+)?$": "0x246d940",
+    "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_16outcome_eq_units4text4TextINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x24e6b80",
+    "^_RNvXs1s_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_11OutcomeArgsNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x2e4b560",
+    "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_16outcome_eq_units6action16TemplateInstanceINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x29341b0",
+    "^_RNvXs1Q_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_8TemplateNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq$": "0x2e458f0",
+    "^_RNvXs1Q_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_8TemplateNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq\\.llvm\\.\\d+$": "0x2939bb0"
+   }
+  },
+  {
+   "address": "0x37b9d30",
+   "build": "names",
+   "symbol": "^_RNvXs2q_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_22OutcomeDeployOperationNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "OutcomeDeployOperation::eq in the unit of the name pair (0x37b9d30)",
+   "bindings": {
+    "^_RNvXs1W_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_16TemplateInstanceNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x35c4340",
+    "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_16outcome_eq_units3sub19SetSubDeployerInputINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x46f31b0",
+    "^_RNvXs1_NtCs[0-9A-Za-z]+_16outcome_eq_units6l1_mapINtB5_5L1MapNtNtB7_4text4TextBW_ENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB7_(\\.llvm\\.\\d+)?$": "0x3d231d0",
+    "^_RNvXs0_NtCs[0-9A-Za-z]+_16outcome_eq_units5namesNtB5_18NameAndDescriptionNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x364d2f0",
+    "^_RNvXs1Q_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_8TemplateNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x37b9bd0",
+    "^_RNvXs1t_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB6_8BTreeMapNtNtCs[0-9A-Za-z]+_16outcome_eq_units6action17OutcomeSettlementNtNtB8_7set_val9SetValZSTENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB1c_(\\.llvm\\.\\d+)?$": "0x392be20",
+    "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_16outcome_eq_units4text4TextINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x457ce70",
+    "^_RNvXs1s_NtCs[0-9A-Za-z]+_16outcome_eq_units6actionNtB6_11OutcomeArgsNtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eq(\\.llvm\\.\\d+)?$": "0x37bdb90",
+    "^_RNvXs2_NtNtCs[0-9A-Za-z]+_4core5slice3cmpNtNtCs[0-9A-Za-z]+_16outcome_eq_units6action16TemplateInstanceINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_(\\.llvm\\.\\d+)?$": "0x44e5fe0"
+   }
+  }
+ ]
+}

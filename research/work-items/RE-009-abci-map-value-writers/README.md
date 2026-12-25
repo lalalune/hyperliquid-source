@@ -21,6 +21,10 @@ for the two incoming calls per parent, key VAs, instructions and tree address ar
 | code_to_referrer | 0x56795d0 / 0x5679a5f | 0x4daa060..0x4daa149 | 0x52d1910 / 0x51391c0 | 48 / 24 | 24 / 20 |
 | reserve_accumulators | 0x5676f80 / 0x5676fbc | 0x4daa150..0x4daa239 | 0x52ca490 / 0x51362c0 | 80 / 8 | 8 / 72 |
 
+Owner note (2026-12-23, abci-lead): the code_to_referrer writer is registered under fees, because its parent 0x56795d0 is the
+FeeTracker field writer; token_to_genesis and token_to_max_supply are registered under risk, because their parent 0x5aefeb0 is
+the SpotClearinghouse serializer (risk). See RE-001-node115-function-owners/abci_moves.py. The other two stay abci.
+
 The supply FDE ends at the byte after ret, before int3 (218 bytes).
 Each writer selects between the sign-bit niche for a tree and the ring representation,
 including zero length and a wrap split. It fills nine words at rsp+8..rsp+0x50.

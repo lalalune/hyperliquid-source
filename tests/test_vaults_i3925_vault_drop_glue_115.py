@@ -39,7 +39,8 @@ class VaultsVaultDropGlueTests(unittest.TestCase):
             ws = [w for w in reg['windows'] if w['id'] == rec['id']]
             self.assertEqual(len(ws), 1)
             w = ws[0]
-            self.assertEqual((w['start'], w['end'], w['component']), (rec['start'], rec['end'], 'vaults'))
+            # Drop glue is sysroot:core by the owners-packet convention; RE-001-i3925-vaults-function-inventory moved it.
+            self.assertEqual((w['start'], w['end'], w['component'], w.get('dependency')), (rec['start'], rec['end'], 'foundation', 'rust-core'))
             self.assertEqual(w['target_body_sha256'], rec['target_body_sha256'])
             overlap = [o['id'] for o in reg['windows']
                        if o['id'] != w['id'] and o['start'] < w['end'] and w['start'] < o['end']]

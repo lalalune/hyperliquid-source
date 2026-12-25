@@ -57,8 +57,12 @@ def derive():
         o = S[sec]["offset"] + va - S[sec]["address"]; return node[o:o + n]
     cur = registered(); old = dict((r["id"], r) for r in rows); lit = 0; want = set()
     for w in cur.values():
-        r = old.get(w["id"], dict()); dep = r.get("old_dependency") or w.get("dependency") or ""; lab = r.get("old_label", w["label"])
-        if w["target"] == "node115" and dep.startswith("rust-") and (TRAIT.search(lab) or SYMBOL.search(lab)): want.add(w["id"])
+        # A later placement may relabel a row; the rows it kept as prior_candidate still name the symbol.
+        r = old.get(w["id"], dict()); row = w
+        while row:
+            dep = r.get("old_dependency") or row.get("dependency") or ""; lab = r.get("old_label", row.get("label", ""))
+            if w["target"] == "node115" and dep.startswith("rust-") and (TRAIT.search(lab) or SYMBOL.search(lab)): want.add(w["id"])
+            row = row.get("prior_candidate")
     for r in rows:
         if "literal" not in r: continue
         body = at(".text", r["start"], r["end"] - r["start"]); i = body.index(b"\x48\x8d\x35"); j = body.index(b"\xba")

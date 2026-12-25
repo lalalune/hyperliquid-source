@@ -1,0 +1,68 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-hyper-proto-drop/census.py --build ../../tmp/vendored-crates-p13/b/hp-1
+built codegen-units 16 objects 276
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-hyper-proto-drop/census.py --build ../../tmp/vendored-crates-p13/b/hp-2
+built codegen-units 16 objects 276
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-hyper-proto-drop/census.py --write ../../tmp/vendored-crates-p13/b/hp-1 ../../tmp/vendored-crates-p13/b/hp-2
+2 identical builds; excluded {}
+verified {"fdes": 2, "bytes": 853, "raw_equal_bytes": 699, "shapes": 2, "by_crate": {"core": [1, 61], "futures_util": [1, 792]}}
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-hyper-proto-drop/census.py
+verified {"fdes": 2, "bytes": 853, "raw_equal_bytes": 699, "shapes": 2, "by_crate": {"core": [1, 61], "futures_util": [1, 792]}}
+$ objdump -dr of the matched harness body 0x15bc820 (codegen-units 16 build), relocation kinds and targets (hash and llvm suffix cut)
+      5 R_X86_64_GOTPCREL _rjem_sdallocx-0x4
+      6 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
+      5 R_X86_64_GOTPCREL _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow
+      2 R_X86_64_GOTPCREL _ZN68_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$core..ops..drop..Drop$GT$4drop
+      2 R_X86_64_PLT32 .text._ZN4core3ptr104drop_in_place$LT$h2..client..SendRequest$LT$hyper..proto..h2..SendBuf$LT$bytes..bytes..Bytes$GT$$GT$$GT$
+      1 R_X86_64_PLT32 .text._ZN4core3ptr119drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$core..option..Option$LT$hyper..body..body..Body$GT$$GT$$GT$$GT$
+      1 R_X86_64_PLT32 .text._ZN4core3ptr122drop_in_place$LT$hyper..proto..h1..io..WriteBuf$LT$hyper..proto..h1..encode..EncodedBuf$LT$bytes..bytes..Bytes$GT$$GT$$GT$
+      4 R_X86_64_PLT32 .text._ZN4core3ptr173drop_in_place$LT$hyper..client..dispatch..Receiver$LT$http..request..Request$LT$hyper..body..body..Body$GT$$C$http..response..Res
+      2 R_X86_64_PLT32 .text._ZN4core3ptr50drop_in_place$LT$hyper..proto..h1..conn..State$GT$
+      2 R_X86_64_PLT32 .text._ZN4core3ptr74drop_in_place$LT$core..option..Option$LT$hyper..body..body..Sender$GT$$GT$
+      1 R_X86_64_PLT32 .text._ZN4core3ptr86drop_in_place$LT$hyper..proto..h1..dispatch..Client$LT$hyper..body..body..Body$GT$$GT$
+      1 R_X86_64_PLT32 .text._ZN4core3ptr90drop_in_place$LT$futures_channel..oneshot..Receiver$LT$hyper..common..never..Never$GT$$GT$
+      2 R_X86_64_PLT32 _Unwind_Resume-0x4
+      1 R_X86_64_PLT32 _ZN4core3ptr173drop_in_place$LT$hyper..client..dispatch..Callback$LT$http..request..Request$LT$hyper..body..body..Body$GT$$C$http..response..Response$
+      1 R_X86_64_PLT32 _ZN4core3ptr44drop_in_place$LT$hyper..body..body..Body$GT$
+      2 R_X86_64_PLT32 _ZN4core3ptr85drop_in_place$LT$futures_channel..mpsc..Sender$LT$hyper..common..never..Never$GT$$GT$
+      1 R_X86_64_PLT32 _ZN4core3ptr98drop_in_place$LT$hyper_tls..stream..MaybeHttpsStream$LT$tokio..net..tcp..stream..TcpStream$GT$$GT$
+      1 R_X86_64_PLT32 _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+$ objdump -dr of the matched harness body 0x2e6def0 (codegen-units 16 build)
+0000000000000000 <_ZN4core3ops8function6FnOnce9call_once17hd0b705f0067dd485E.llvm.10387688655120430426>:
+   0:	mov    rax,QWORD PTR fs:0x0
+   9:	lea    rax,[rax+0x0]
+			c: R_X86_64_TPOFF32	_ZN5hyper6common4date6CACHED29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h4a4e2e61fbf30127E
+  10:	cmp    BYTE PTR fs:0x0,0x0
+			14: R_X86_64_TPOFF32	_ZN5hyper6common4date6CACHED29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h4a4e2e61fbf30127E+0x40
+  19:	je     1c <_ZN4core3ops8function6FnOnce9call_once17hd0b705f0067dd485E.llvm.10387688655120430426+0x1c>
+  1b:	ret
+  1c:	push   rbx
+  1d:	mov    rsi,rdi
+  20:	mov    rcx,QWORD PTR fs:0x0
+  29:	lea    rdi,[rcx+0x0]
+			2c: R_X86_64_TPOFF32	_ZN5hyper6common4date6CACHED29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h4a4e2e61fbf30127E
+  30:	mov    rbx,rax
+  33:	call   38 <_ZN4core3ops8function6FnOnce9call_once17hd0b705f0067dd485E.llvm.10387688655120430426+0x38>
+			34: R_X86_64_PLT32	_ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17h5431138a397cf04bE-0x4
+  38:	mov    rax,rbx
+  3b:	pop    rbx
+  3c:	ret
+$ objdump -d -M intel --start-address=0x2e6def0 --stop-address=0x2e6df2d artifacts/node/115/hl-node
+ 2e6def0:	mov    rax,QWORD PTR fs:0x0
+ 2e6def9:	lea    rax,[rax-0x570]
+ 2e6df00:	cmp    BYTE PTR fs:0xfffffffffffffad0,0x0
+ 2e6df09:	je     2e6df0c
+ 2e6df0b:	ret
+ 2e6df0c:	push   rbx
+ 2e6df0d:	mov    rsi,rdi
+ 2e6df10:	mov    rcx,QWORD PTR fs:0x0
+ 2e6df19:	lea    rdi,[rcx-0x570]
+ 2e6df20:	mov    rbx,rax
+ 2e6df23:	call   2e712b0
+ 2e6df28:	mov    rax,rbx
+ 2e6df2b:	pop    rbx
+ 2e6df2c:	ret
+$ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -E "^0x(15bc820|2e6def0)"
+0x15bc820	0x15bcb38	792	0	unknown		none	no evidence of its own; its callers have different owners		
+0x2e6def0	0x2e6df2d	61	0	lead	crate:hyper	callers-dependency	all 1 callers		

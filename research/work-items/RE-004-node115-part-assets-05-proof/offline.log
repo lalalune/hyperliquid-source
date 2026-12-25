@@ -1,0 +1,43 @@
+RE-004 #3908 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE 0x64e6b78 -> 0x3c41fd0
+RELATIVE 0x64e6dc0 -> 0x3c43150
+FDE 0x1348a70 CIE 0x103d604 0x538cd30..0x5397b4d fe615521c3cebf329ae984293dd270e6aefd1a74dec4f2b7989b12a555ef833d
+0x5392890 ff15e2421501 call qword ptr [rip + 0x11542e2]
+0x5392896 0fb7442420 movzx eax, word ptr [rsp + 0x20]
+0x539289b 0fb65c2422 movzx ebx, byte ptr [rsp + 0x22]
+0x53928a0 3da2010000 cmp eax, 0x1a2
+0x53928a5 0f854c390000 jne 0x53961f7
+FDE 0xe5393c CIE 0xca6ed8 0x3c43150..0x3c432f4 a4854157cc006779c4207eacafc063d1b2364e74928449ec793974f7ba3abc1f
+FDE 0xed06d0 CIE 0xca6ed8 0x4556c50..0x4556d6b 9df5403fa946c9fa02eb09214f1b45f887d1ed73e722e596e00f33e8539a41c2
+0x3c4315d 83fa32 cmp edx, 0x32
+0x3c4322c e81f3a9100 call 0x4556c50
+0x3c43289 48894f10 mov qword ptr [rdi + 0x10], rcx
+FDE 0xe538e0 CIE 0xca6ed8 0x3c41fd0..0x3c42125 20f820b1027c04a18c0f8a34c4b3c0d68f4d274271588f4370c9984158cfbbdf
+CFG reachable starts 85 decoded 85
+0x3c41fef 4869d210270000 imul rdx, rdx, 0x2710
+0x3c41ffc 483b4610 cmp rax, qword ptr [rsi + 0x10]
+0x3c4200e 8b540118 mov edx, dword ptr [rcx + rax + 0x18]
+0x3c42015 ff15a54d8a02 call qword ptr [rip + 0x28a4da5]
+0x3c4201b 488b542410 mov rdx, qword ptr [rsp + 0x10]
+0x3c42033 b003 mov al, 3
+0x3c42060 488b89c8010000 mov rcx, qword ptr [rcx + 0x1c8]
+0x3c420be 6683b9c201000000 cmp word ptr [rcx + 0x1c2], 0
+0x3c420ca 48894b08 mov qword ptr [rbx + 8], rcx
+0x3c420ce 66b86400 mov ax, 0x64
+0x3c420d4 48837a1800 cmp qword ptr [rdx + 0x18], 0
+0x3c420ef 488d0c89 lea rcx, [rcx + rcx*4]
+0x3c420fb 0fb64118 movzx eax, byte ptr [rcx + 0x18]
+0x3c42101 b003 mov al, 3
+0x3c42103 884302 mov byte ptr [rbx + 2], al
+0x3c42106 66b8a201 mov ax, 0x1a2
+rustc 1.95.0 (59807616e 2026-04-14) LLVM version: 22.1.2 capstone 5.0.7 pyelftools 0.32
+test tests::first_logical_row_in_wrapped_deque ... ok
+test tests::first_tree_leaf_and_empty_tree ... ok
+test tests::modulo_bounds_preserve_original_id_and_no_cap ... ok
+rustc _ZN10asset_tier9read_tier17hc312cb4319bfda48E f0848aab203d5e28e2b46f051f3d7c7c390446cb2e8a493cc59c3b6f1ab16c32 534883ec204889d148ba4b598638d6c56d344889c848f7e24889fb48c1ea0b4869d2102700004889c84829d0483b46100f83c4000000488b4e0848c1e0058b5401184889e7ff1500000000488b542410488b024889c148f7d90f81a5000000488b4a08b0034885c90f84c5000000488b52104885d274774889d64883e6070f84c200000031ff662e0f1f840000000000488b89c801000048ffc74839fe75f14889d64829fe4883fa0872430f1f440000488b89c8010000488b89c8010000488b89c8010000488b89c8010000488b89c8010000488b89c8010000488b89c8010000488b89c80100004883c6f875c26683b9c2010000007533eb3948894b0866b86400eb3648837a18007426488b4a1031f64839c1480f43f0488b42084829f1488d0c89488d0cc84883c1080fb64118eb02b00388430266b8a2016689034889d84883c4205bc34889d64883fa080f835dffffffeb99
++71 R_X86_64_GOTPCREL _ZN9tier_meta19resolve_asset_table17ha34a7222f18d2b1bE -4
+connected helper length 433 target 420
+raw equal 337 / 341 diff [71, 72, 73, 74] target operand a54d8a02 outside field 337/337
+rejected empty deque fallback non-relocation bytes
+rejected call displacement resolver binding
+rejected wrong RELATIVE addend resolver binding

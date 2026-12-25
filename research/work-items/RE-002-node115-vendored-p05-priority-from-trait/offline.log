@@ -1,0 +1,24 @@
+$ git rev-parse origin/main
+15d8025a2ab1c0a9fa255bc9284495e7fca9ebc9
+$ bash build.sh $TMPDIR/pf1; bash build.sh $TMPDIR/pf2   (rustc -Vv lines and last line of each)
+rustc 1.95.0 (59807616e 2026-04-14)
+release: 1.95.0
+LLVM version: 22.1.2
+0000000000000174 T _RINvNtCsaxVVSXyGiqE_10serde_json2de10from_traitNtNtB4_4read7StrReadNtNtNtCsfbePeUK4DGZ_19json_struct_readers7structs10at_5260b0024NodeGossipPriorityConfigEB19_
+rustc 1.95.0 (59807616e 2026-04-14)
+release: 1.95.0
+LLVM version: 22.1.2
+0000000000000174 T _RINvNtCsaxVVSXyGiqE_10serde_json2de10from_traitNtNtB4_4read7StrReadNtNtNtCsfbePeUK4DGZ_19json_struct_readers7structs10at_5260b0024NodeGossipPriorityConfigEB19_
+$ python3 census.py --write $TMPDIR/pf1 $TMPDIR/pf2
+2 identical builds; excluded {}
+verified {"fdes": 2, "bytes": 744, "raw_equal_bytes": 685, "shapes": 1}
+$ records (start end bytes raw_equal crate symbol)
+0x1d74720 0x1d74894 372 342 serde_json _RINvNtCsaxVVSXyGiqE_10serde_json2de10from_traitNtNtB4_4read7StrReadNtNtNtCsfbePeUK4DGZ_19json_struct_readers7structs10at_5260b0024NodeGossipPriorityConfigEB19_
+0x5257cb0 0x5257e24 372 343 serde_json _RINvNtCsaxVVSXyGiqE_10serde_json2de10from_traitNtNtB4_4read7StrReadNtNtNtCsfbePeUK4DGZ_19json_struct_readers7structs10at_5260b0024NodeGossipPriorityConfigEB19_
+$ objdump -d hl-node | grep -E "call +(5257cb0|1d74720) "   (callers)
+ 26a3b52:	call   1d74720 
+ 50dbb52:	call   5257cb0 
+$ overlaps.py
+148529 windows 0 overlaps
+$ python3 tools/run_tests.py --only tests/test_vendored_p05_priority_from_trait_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.

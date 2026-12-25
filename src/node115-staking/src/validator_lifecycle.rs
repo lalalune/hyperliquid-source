@@ -313,20 +313,7 @@ impl ValidatorLifecycleState {
     ) -> Result<(), JailingError> {
         match action {
             JailingAction::ManualUnjail => return self.manual_unjail(signer, now),
-            JailingAction::SelfJail => {
-                // 0x3c35ddd receives the owner key after the signer match.
-                let blocked = self
-                    .signer_owner(signer)
-                    .is_some_and(|owner| !self.permits_signer_change(owner));
-                if !blocked {
-                    record_jail(
-                        &mut self.jailed_signers,
-                        &mut self.jailed_until,
-                        signer,
-                        None,
-                    );
-                }
-            }
+            JailingAction::SelfJail => self.jail_signer(signer, None),
             JailingAction::VoteToJail { target, jail_until } => {
                 // 0x3c3c401 compares the profile signer, not the map key.
                 if let Some(weights) = weights
@@ -875,13 +862,26 @@ impl ValidatorLifecycleState {
     ) {
         if let Some(median) = submit_vote(&mut self.jail_votes, voter, target, jail_until, weights)
         {
-            record_jail(
-                &mut self.jailed_signers,
-                &mut self.jailed_until,
-                target,
-                Some(median),
-            );
+            // 0x3c3c97b reaches the guard only after the tracker drains.
+            self.jail_signer(target, Some(median));
         }
+    }
+
+    // 0x3c35ddd checks the matched owner against selector B even for
+    // a dated jail. A veto preserves both membership and the old deadline.
+    fn jail_signer(&mut self, signer: Address, until: Option<JailingTime>) {
+        if self
+            .signer_owner(signer)
+            .is_some_and(|owner| !self.permits_signer_change(owner))
+        {
+            return;
+        }
+        record_jail(
+            &mut self.jailed_signers,
+            &mut self.jailed_until,
+            signer,
+            until,
+        );
     }
 }
 

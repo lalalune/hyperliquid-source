@@ -1,0 +1,9 @@
+[package]
+name = "trading_state_views"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+trading_state_encoders = { path = "../l" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }

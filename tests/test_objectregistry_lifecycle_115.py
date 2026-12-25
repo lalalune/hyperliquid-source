@@ -58,9 +58,11 @@ def test_get_deleter_star_names_return_none():
     assert cb.get_deleter("*") is None
 
 
-def test_get_deleter_matching_typeinfo_returns_object():
+def test_get_deleter_control_block_typeinfo_returns_none():
+    # 0x61f8180 compares only against GOT 0x64ecdc8 / 0x96c770 ("St19_Sp_make_shared_tag"),
+    # never against the control block's own typeinfo.
     cb = m.ControlBlock(m.CONTROL_BLOCK_VTABLE)
-    assert cb.get_deleter(m.CONTROL_BLOCK_TYPEINFO) is cb
+    assert cb.get_deleter(m.CONTROL_BLOCK_TYPEINFO) is None
 
 
 def test_get_deleter_other_typeinfo_returns_none():
@@ -74,6 +76,17 @@ def test_release_fast_path_disposes_and_destroys():
     shared = m.SharedPtr(owner, cb)
     assert shared.release() is True
     assert cb.disposed and cb.destroyed
+    assert (cb.use, cb.weak) == (0, 0)
+
+    # Fast path (1, 1) zeroes both counts BEFORE _M_dispose runs (0x61f8a97 movq $0, 0x8(%rbp)).
+    seen = []
+    class ObservingOwner:
+        def dispose(self):
+            seen.append((cb2.use, cb2.weak))
+    cb2 = m.ControlBlock(m.CONTROL_BLOCK_VTABLE, use=1, weak=1)
+    assert cb2.release_use(ObservingOwner()) is True
+    assert seen == [(0, 0)]
+    assert (cb2.use, cb2.weak) == (0, 0)
 
 
 def test_release_non_last_use_only_decrements():
@@ -82,6 +95,12 @@ def test_release_non_last_use_only_decrements():
     assert shared.release() is False
     assert cb.use == 1
     assert not cb.disposed and not cb.destroyed
+    # 0x61f8a10..0x61f8a55: 32-bit dword wrap on use=0 does NOT dispose.
+    cb0 = m.ControlBlock(m.CONTROL_BLOCK_VTABLE, use=0, weak=2)
+    assert cb0.release_use(object()) is False
+    assert cb0.use == 0xFFFFFFFF and not cb0.disposed and not cb0.destroyed
+    cb0._update(1)
+    assert cb0.use == 0
 
 
 def test_selector_switches_count_mechanism():
@@ -89,10 +108,14 @@ def test_selector_switches_count_mechanism():
     m.selector = 0
     cb._update(-1)
     assert cb.events[-1] == "lock xadd"
-    m.selector = 1
+    # 0x61f8a44 / 0x61f8f37 / 0x61f8f93: cmpb $0x0,(%rax) tests only low byte.
+    m.selector = 0x100
     cb._update(1)
+    assert cb.events[-1] == "lock xadd"
+    m.selector = 1
+    cb._update(-1)
     assert cb.events[-1] == "plain addl"
-    assert cb.use == 2
+    assert cb.use == 1
     m.selector = 0
 
 
@@ -102,6 +125,16 @@ def test_weak_release_destroys_block_at_zero():
     weak.release()
     assert cb.weak == 0
     assert cb.destroyed
+    # 32-bit dword wrap on weak=0 does NOT destroy.
+    cb0 = m.ControlBlock(m.CONTROL_BLOCK_VTABLE, use=0, weak=0)
+    m.selector = 0x100
+    cb0.release_weak()
+    assert cb0.weak == 0xFFFFFFFF and not cb0.destroyed
+    assert cb0.events[-1] == "lock xadd"
+    m.selector = 1
+    cb0.release_weak()
+    assert cb0.events[-1] == "plain addl"
+    m.selector = 0
 
 
 def test_add_library_happy_path():
@@ -112,6 +145,10 @@ def test_add_library_happy_path():
     assert [s.obj.name for s in registry.libraries.items] == ["MockEnv"]
     assert calls == [("MockEnv", "MockEnv")]
     assert registry.mutex_locked is False
+    # 0x61f8f68 -> 0x61f8fd0 (saved/restored across temp.release at 0x61f9083/0x61f909e):
+    # add_library returns creator's 32-bit int return value (%eax).
+    assert registry.add_library("CustomRet", lambda lib, name: 7) == 7
+    assert registry.add_library("NegRet", lambda lib, name: (1 << 32) - 2) == -2
 
 
 def test_add_library_empty_name_returns_minus_one():
@@ -379,6 +416,57 @@ def test_non_callable_creator_refused_before_registering():
     else:
         raise AssertionError("non-callable registrar creator accepted")
     assert seen == []
+
+
+def test_get_deleter_strcmp_nul_truncation():
+    # 0x61f81a2..0x61f81b3 tests byte 0 against '*' then calls strcmp@plt
+    # against "St19_Sp_make_shared_tag", which stops at the first NUL byte.
+    cb = m.ControlBlock(m.CONTROL_BLOCK_VTABLE)
+    assert cb.get_deleter(m.MAKE_SHARED_TAG + "\x00trailing") is cb
+    assert cb.get_deleter("*" + m.MAKE_SHARED_TAG + "\x00trailing") is None
+    assert cb.get_deleter("St19_Sp_make_shared\x00_tag") is None
+
+
+def test_zero_pointer_qwords_treated_as_null():
+    # 0x61f8773 / 0x61f87ba / 0x61f87d0 / 0x61f8827 / 0x61f88cb / 0x61f8def / 0x61f8f6c:
+    # 64-bit zero pointer qwords (0 and 1<<64) behave as null pointers.
+    for null_ptr in (0, 1 << 64):
+        sp = m.SharedPtr("obj", null_ptr)
+        assert sp.copy().cb == null_ptr
+        assert sp.release() is False
+        wp = m.WeakPtr("obj", null_ptr)
+        assert wp.release() is None
+
+        vec = m.SharedPtrVector()
+        vec.append(m.SharedPtr("obj", null_ptr))
+        assert len(vec.items) == 1
+
+        node = m.MapNode("k", null_ptr)
+        node.left = null_ptr
+        node.right = null_ptr
+        ev = []
+        node.destroy(ev)
+        assert ev == ["destroy key k", "delete node k"]
+
+        rmap = m.RegistryMap()
+        rmap.root = null_ptr
+        rmap.destroy([])
+        rmap.root = null_ptr
+        rmap.insert("b", null_ptr)
+        rmap.root.left = null_ptr
+        rmap.root.right = null_ptr
+        rmap.insert("a", null_ptr)
+        rmap.insert("c", null_ptr)
+        assert rmap.count == 3
+
+        reg = m.ObjectRegistry()
+        reg.parent = null_ptr
+        assert reg.add_library("lib", null_ptr) == -1
+        reg.dispose()
+        assert "release parent" not in reg.events
+
+        built = m.construct(m.ObjectLibrary("default"), [("skip", null_ptr)])
+        assert built.names == []
 
 
 if __name__ == '__main__':

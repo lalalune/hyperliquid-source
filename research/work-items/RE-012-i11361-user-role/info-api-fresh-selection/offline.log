@@ -1,0 +1,560 @@
+RE-012 #3921 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+python3 -B research/work-items/RE-012-i11361-user-role/info-api-fresh-selection/replay.py
+rustc 1.95.0 (59807616e 2026-04-14)
+src/info-api/src/user_role.rs ccdab5e8072d9cafdb6bd15381c9f02f5a2b95f59aa926da798745100afa5446
+src/info-api/Cargo.lock 73f1a76806fe08f045fc0e8159ad157420b582410ead18823cd5e626b25491e5
+tools/x86_115.py f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92
+FDE 0x2a55500 0x2a55b19 300db293d323131be8af99aa67be5a5874e5eaf142e9a6a4f5455dacde24ce62
+0x2a55634 e877771200 call 0x2b7cdb0
+0x2a557c6 e8e5751200 call 0x2b7cdb0
+FDE 0x2b7cdb0 0x2b7d096 5e126881817e6048d5eb471a747b3a89425c133c46c65c7ab38eec7ad13af3e7
+0x2b7cdb0 55 push rbp
+0x2b7cdb1 4157 push r15
+0x2b7cdb3 4156 push r14
+0x2b7cdb5 4155 push r13
+0x2b7cdb7 4154 push r12
+0x2b7cdb9 53 push rbx
+0x2b7cdba 4883ec48 sub rsp, 0x48
+0x2b7cdbe 4989d7 mov r15, rdx
+0x2b7cdc1 4889f5 mov rbp, rsi
+0x2b7cdc4 4989fe mov r14, rdi
+0x2b7cdc7 8b4210 mov eax, dword ptr [rdx + 0x10]
+0x2b7cdca 89442410 mov dword ptr [rsp + 0x10], eax
+0x2b7cdce 0f1002 movups xmm0, xmmword ptr [rdx]
+0x2b7cdd1 0f290424 movaps xmmword ptr [rsp], xmm0
+0x2b7cdd5 488dbef0460000 lea rdi, [rsi + 0x46f0]
+0x2b7cddc 4889e6 mov rsi, rsp
+0x2b7cddf e81c9db901 call 0x4716b00
+0x2b7cde4 4885c0 test rax, rax
+0x2b7cde7 7428 je 0x2b7ce11
+0x2b7cde9 8b4810 mov ecx, dword ptr [rax + 0x10]
+0x2b7cdec 41894e11 mov dword ptr [r14 + 0x11], ecx
+0x2b7cdf0 f30f6f00 movdqu xmm0, xmmword ptr [rax]
+0x2b7cdf4 f3410f7f4601 movdqu xmmword ptr [r14 + 1], xmm0
+0x2b7cdfa b102 mov cl, 2
+0x2b7cdfc 41880e mov byte ptr [r14], cl
+0x2b7cdff 4c89f0 mov rax, r14
+0x2b7ce02 4883c448 add rsp, 0x48
+0x2b7ce06 5b pop rbx
+0x2b7ce07 415c pop r12
+0x2b7ce09 415d pop r13
+0x2b7ce0b 415e pop r14
+0x2b7ce0d 415f pop r15
+0x2b7ce0f 5d pop rbp
+0x2b7ce10 c3 ret
+0x2b7ce11 418b4710 mov eax, dword ptr [r15 + 0x10]
+0x2b7ce15 89442410 mov dword ptr [rsp + 0x10], eax
+0x2b7ce19 f3410f6f07 movdqu xmm0, xmmword ptr [r15]
+0x2b7ce1e 660f7f0424 movdqa xmmword ptr [rsp], xmm0
+0x2b7ce23 31c0 xor eax, eax
+0x2b7ce25 483b8588150000 cmp rax, qword ptr [rbp + 0x1588]
+0x2b7ce2c 0f81c2000000 jno 0x2b7cef4
+0x2b7ce32 4c89742420 mov qword ptr [rsp + 0x20], r14
+0x2b7ce37 488b8590150000 mov rax, qword ptr [rbp + 0x1590]
+0x2b7ce3e 4885c0 test rax, rax
+0x2b7ce41 0f84d4000000 je 0x2b7cf1b
+0x2b7ce47 48896c2430 mov qword ptr [rsp + 0x30], rbp
+0x2b7ce4c 488b8d98150000 mov rcx, qword ptr [rbp + 0x1598]
+0x2b7ce53 48894c2428 mov qword ptr [rsp + 0x28], rcx
+0x2b7ce58 4989e4 mov r12, rsp
+0x2b7ce5b 4c8b2dee2c9603 mov r13, qword ptr [rip + 0x3962cee]
+0x2b7ce62 488db0f0070000 lea rsi, [rax + 0x7f0]
+0x2b7ce69 4889442440 mov qword ptr [rsp + 0x40], rax
+0x2b7ce6e 0fb780ce080000 movzx eax, word ptr [rax + 0x8ce]
+0x2b7ce75 4889442438 mov qword ptr [rsp + 0x38], rax
+0x2b7ce7a 8d048500000000 lea eax, [rax*4]
+0x2b7ce81 488d2c80 lea rbp, [rax + rax*4]
+0x2b7ce85 48c7c3ffffffff mov rbx, 0xffffffffffffffff
+0x2b7ce8c 0f1f4000 nop dword ptr [rax]
+0x2b7ce90 4885ed test rbp, rbp
+0x2b7ce93 7433 je 0x2b7cec8
+0x2b7ce95 4c8d7614 lea r14, [rsi + 0x14]
+0x2b7ce99 ba14000000 mov edx, 0x14
+0x2b7ce9e 4c89e7 mov rdi, r12
+0x2b7cea1 41ffd5 call r13
+0x2b7cea4 4898 cdqe
+0x2b7cea6 4885c0 test rax, rax
+0x2b7cea9 0f98c1 sets cl
+0x2b7ceac 0f9fc0 setg al
+0x2b7ceaf 28c8 sub al, cl
+0x2b7ceb1 48ffc3 inc rbx
+0x2b7ceb4 4883c5ec add rbp, -0x14
+0x2b7ceb8 4c89f6 mov rsi, r14
+0x2b7cebb 3c01 cmp al, 1
+0x2b7cebd 74d1 je 0x2b7ce90
+0x2b7cebf 0fb6c0 movzx eax, al
+0x2b7cec2 85c0 test eax, eax
+0x2b7cec4 7449 je 0x2b7cf0f
+0x2b7cec6 eb05 jmp 0x2b7cecd
+0x2b7cec8 488b5c2438 mov rbx, qword ptr [rsp + 0x38]
+0x2b7cecd 488b4c2428 mov rcx, qword ptr [rsp + 0x28]
+0x2b7ced2 4883e901 sub rcx, 1
+0x2b7ced6 488b6c2430 mov rbp, qword ptr [rsp + 0x30]
+0x2b7cedb 488b442440 mov rax, qword ptr [rsp + 0x40]
+0x2b7cee0 7239 jb 0x2b7cf1b
+0x2b7cee2 48894c2428 mov qword ptr [rsp + 0x28], rcx
+0x2b7cee7 488b84d8d0080000 mov rax, qword ptr [rax + rbx*8 + 0x8d0]
+0x2b7ceef e96effffff jmp 0x2b7ce62
+0x2b7cef4 488dbd88150000 lea rdi, [rbp + 0x1588]
+0x2b7cefb 4889e6 mov rsi, rsp
+0x2b7cefe e84d0595ff call 0x24cd450
+0x2b7cf03 4885c0 test rax, rax
+0x2b7cf06 7518 jne 0x2b7cf20
+0x2b7cf08 b103 mov cl, 3
+0x2b7cf0a e9edfeffff jmp 0x2b7cdfc
+0x2b7cf0f b103 mov cl, 3
+0x2b7cf11 4c8b742420 mov r14, qword ptr [rsp + 0x20]
+0x2b7cf16 e9e1feffff jmp 0x2b7cdfc
+0x2b7cf1b 4c8b742420 mov r14, qword ptr [rsp + 0x20]
+0x2b7cf20 418b4710 mov eax, dword ptr [r15 + 0x10]
+0x2b7cf24 89442410 mov dword ptr [rsp + 0x10], eax
+0x2b7cf28 f3410f6f07 movdqu xmm0, xmmword ptr [r15]
+0x2b7cf2d 660f7f0424 movdqa xmmword ptr [rsp], xmm0
+0x2b7cf32 4c8ba520480000 mov r12, qword ptr [rbp + 0x4820]
+0x2b7cf39 4d85e4 test r12, r12
+0x2b7cf3c 0f849c000000 je 0x2b7cfde
+0x2b7cf42 4983fc01 cmp r12, 1
+0x2b7cf46 7534 jne 0x2b7cf7c
+0x2b7cf48 488b8518480000 mov rax, qword ptr [rbp + 0x4818]
+0x2b7cf4f f30f6f4008 movdqu xmm0, xmmword ptr [rax + 8]
+0x2b7cf54 660f6e4c2410 movd xmm1, dword ptr [rsp + 0x10]
+0x2b7cf5a 660f6e5018 movd xmm2, dword ptr [rax + 0x18]
+0x2b7cf5f 660f740424 pcmpeqb xmm0, xmmword ptr [rsp]
+0x2b7cf64 660f74d1 pcmpeqb xmm2, xmm1
+0x2b7cf68 660fdbc2 pand xmm0, xmm2
+0x2b7cf6c 660fd7c8 pmovmskb ecx, xmm0
+0x2b7cf70 81f9ffff0000 cmp ecx, 0xffff
+0x2b7cf76 7566 jne 0x2b7cfde
+0x2b7cf78 31d2 xor edx, edx
+0x2b7cf7a eb3f jmp 0x2b7cfbb
+0x2b7cf7c 4c8dad10480000 lea r13, [rbp + 0x4810]
+0x2b7cf83 488bbd48480000 mov rdi, qword ptr [rbp + 0x4848]
+0x2b7cf8a 488bb550480000 mov rsi, qword ptr [rbp + 0x4850]
+0x2b7cf91 4c89fa mov rdx, r15
+0x2b7cf94 e8a7a4b901 call 0x4717440
+0x2b7cf99 4889e2 mov rdx, rsp
+0x2b7cf9c 4c89ef mov rdi, r13
+0x2b7cf9f 4889c6 mov rsi, rax
+0x2b7cfa2 e809563501 call 0x3ed25b0
+0x2b7cfa7 a801 test al, 1
+0x2b7cfa9 7433 je 0x2b7cfde
+0x2b7cfab 4c39e2 cmp rdx, r12
+0x2b7cfae 0f83cc000000 jae 0x2b7d080
+0x2b7cfb4 488b8518480000 mov rax, qword ptr [rbp + 0x4818]
+0x2b7cfbb 488d0c52 lea rcx, [rdx + rdx*2]
+0x2b7cfbf 48c1e104 shl rcx, 4
+0x2b7cfc3 8b54082c mov edx, dword ptr [rax + rcx + 0x2c]
+0x2b7cfc7 41895611 mov dword ptr [r14 + 0x11], edx
+0x2b7cfcb f30f6f44081c movdqu xmm0, xmmword ptr [rax + rcx + 0x1c]
+0x2b7cfd1 f3410f7f4601 movdqu xmmword ptr [r14 + 1], xmm0
+0x2b7cfd7 b104 mov cl, 4
+0x2b7cfd9 e91efeffff jmp 0x2b7cdfc
+0x2b7cfde 488b9de8140000 mov rbx, qword ptr [rbp + 0x14e8]
+0x2b7cfe5 4885db test rbx, rbx
+0x2b7cfe8 0f848b000000 je 0x2b7d079
+0x2b7cfee 4883fb01 cmp rbx, 1
+0x2b7cff2 753a jne 0x2b7d02e
+0x2b7cff4 488b85e0140000 mov rax, qword ptr [rbp + 0x14e0]
+0x2b7cffb f3410f6f07 movdqu xmm0, xmmword ptr [r15]
+0x2b7d000 f30f6f4848 movdqu xmm1, xmmword ptr [rax + 0x48]
+0x2b7d005 660f74c8 pcmpeqb xmm1, xmm0
+0x2b7d009 66410f6e4710 movd xmm0, dword ptr [r15 + 0x10]
+0x2b7d00f 660f6e5058 movd xmm2, dword ptr [rax + 0x58]
+0x2b7d014 660f74d0 pcmpeqb xmm2, xmm0
+0x2b7d018 660fdbd1 pand xmm2, xmm1
+0x2b7d01c 660fd7c2 pmovmskb eax, xmm2
+0x2b7d020 3dffff0000 cmp eax, 0xffff
+0x2b7d025 7552 jne 0x2b7d079
+0x2b7d027 b101 mov cl, 1
+0x2b7d029 e9cefdffff jmp 0x2b7cdfc
+0x2b7d02e 488bbd10150000 mov rdi, qword ptr [rbp + 0x1510]
+0x2b7d035 488bb518150000 mov rsi, qword ptr [rbp + 0x1518]
+0x2b7d03c 4c89fa mov rdx, r15
+0x2b7d03f e8fc14ffff call 0x2b6e540
+0x2b7d044 488b8de0140000 mov rcx, qword ptr [rbp + 0x14e0]
+0x2b7d04b 4c893c24 mov qword ptr [rsp], r15
+0x2b7d04f 48894c2408 mov qword ptr [rsp + 8], rcx
+0x2b7d054 48895c2410 mov qword ptr [rsp + 0x10], rbx
+0x2b7d059 4881c5f0140000 add rbp, 0x14f0
+0x2b7d060 4889e2 mov rdx, rsp
+0x2b7d063 4889ef mov rdi, rbp
+0x2b7d066 4889c6 mov rsi, rax
+0x2b7d069 e86216b8ff call 0x26fe6d0
+0x2b7d06e b101 mov cl, 1
+0x2b7d070 4885c0 test rax, rax
+0x2b7d073 0f8583fdffff jne 0x2b7cdfc
+0x2b7d079 31c9 xor ecx, ecx
+0x2b7d07b e97cfdffff jmp 0x2b7cdfc
+0x2b7d080 488d05a96a9103 lea rax, [rip + 0x3916aa9]
+0x2b7d087 4889d7 mov rdi, rdx
+0x2b7d08a 4c89e6 mov rsi, r12
+0x2b7d08d 4889c2 mov rdx, rax
+0x2b7d090 ff158a259603 call qword ptr [rip + 0x396258a]
+FDE 0x4716b00 0x4716bd5 cb3b710fa97021fd268d57608398ce84de44efd8222c1fa7f2d23efe7d3ed262
+0x4716b0b 488b5f10 mov rbx, qword ptr [rdi + 0x10]
+0x4716b26 f3410f6f4c2408 movdqu xmm1, xmmword ptr [r12 + 8]
+0x4716b36 66410f6e542418 movd xmm2, dword ptr [r12 + 0x18]
+0x4716ba3 488d0440 lea rax, [rax + rax*2]
+FDE 0x24cd450 0x24cd62d 25246a0c353e3f5c8d7e5c50bf4bc14c49ce6c5959de70fc50b9b8cd9865d1a3
+0x24cd45b 488b4718 mov rax, qword ptr [rdi + 0x18]
+0x24cd465 746c je 0x24cd4d3
+0x24cd4da 4801e8 add rax, rbp
+0x24cd61b 4c89f2 mov rdx, r14
+0 0 1234 00
+0 1 1234 00
+0 2 1234 00
+0 3 1234 00
+0 4 1234 00
+0 5 1234 00
+0 6 1234 00
+0 7 1234 00
+0 8 1234 00
+0 9 1234 00
+0 10 1234 00
+0 11 1234 00
+0 12 1234 00
+0 13 1234 00
+0 14 1234 00
+0 15 1234 00
+0 16 1234 00
+0 17 1234 00
+0 18 1234 00
+0 19 1234 00
+0 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+0 21 1234 00
+1 0 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 1 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 2 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 3 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 4 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 5 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 6 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 7 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 8 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 9 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 10 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 11 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 12 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 13 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 14 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 15 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 16 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 17 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 18 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 19 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+1 21 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+2 0 12 03
+2 1 12 03
+2 2 12 03
+2 3 12 03
+2 4 12 03
+2 5 12 03
+2 6 12 03
+2 7 12 03
+2 8 12 03
+2 9 12 03
+2 10 12 03
+2 11 12 03
+2 12 12 03
+2 13 12 03
+2 14 12 03
+2 15 12 03
+2 16 12 03
+2 17 12 03
+2 18 12 03
+2 19 12 03
+2 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+2 21 12 03
+3 0 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 1 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 2 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 3 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 4 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 5 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 6 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 7 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 8 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 9 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 10 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 11 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 12 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 13 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 14 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 15 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 16 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 17 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 18 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 19 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+3 21 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+4 0 123 04636465666768696a6b6c6d6e6f70717273747576
+4 1 123 04636465666768696a6b6c6d6e6f70717273747576
+4 2 123 04636465666768696a6b6c6d6e6f70717273747576
+4 3 123 04636465666768696a6b6c6d6e6f70717273747576
+4 4 123 04636465666768696a6b6c6d6e6f70717273747576
+4 5 123 04636465666768696a6b6c6d6e6f70717273747576
+4 6 123 04636465666768696a6b6c6d6e6f70717273747576
+4 7 123 04636465666768696a6b6c6d6e6f70717273747576
+4 8 123 04636465666768696a6b6c6d6e6f70717273747576
+4 9 123 04636465666768696a6b6c6d6e6f70717273747576
+4 10 123 04636465666768696a6b6c6d6e6f70717273747576
+4 11 123 04636465666768696a6b6c6d6e6f70717273747576
+4 12 123 04636465666768696a6b6c6d6e6f70717273747576
+4 13 123 04636465666768696a6b6c6d6e6f70717273747576
+4 14 123 04636465666768696a6b6c6d6e6f70717273747576
+4 15 123 04636465666768696a6b6c6d6e6f70717273747576
+4 16 123 04636465666768696a6b6c6d6e6f70717273747576
+4 17 123 04636465666768696a6b6c6d6e6f70717273747576
+4 18 123 04636465666768696a6b6c6d6e6f70717273747576
+4 19 123 04636465666768696a6b6c6d6e6f70717273747576
+4 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+4 21 123 04636465666768696a6b6c6d6e6f70717273747576
+5 0 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 1 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 2 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 3 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 4 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 5 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 6 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 7 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 8 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 9 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 10 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 11 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 12 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 13 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 14 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 15 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 16 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 17 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 18 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 19 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+5 21 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+6 0 12 03
+6 1 12 03
+6 2 12 03
+6 3 12 03
+6 4 12 03
+6 5 12 03
+6 6 12 03
+6 7 12 03
+6 8 12 03
+6 9 12 03
+6 10 12 03
+6 11 12 03
+6 12 12 03
+6 13 12 03
+6 14 12 03
+6 15 12 03
+6 16 12 03
+6 17 12 03
+6 18 12 03
+6 19 12 03
+6 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+6 21 12 03
+7 0 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 1 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 2 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 3 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 4 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 5 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 6 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 7 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 8 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 9 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 10 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 11 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 12 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 13 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 14 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 15 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 16 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 17 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 18 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 19 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+7 21 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+8 0 1234 01
+8 1 1234 01
+8 2 1234 01
+8 3 1234 01
+8 4 1234 01
+8 5 1234 01
+8 6 1234 01
+8 7 1234 01
+8 8 1234 01
+8 9 1234 01
+8 10 1234 01
+8 11 1234 01
+8 12 1234 01
+8 13 1234 01
+8 14 1234 01
+8 15 1234 01
+8 16 1234 01
+8 17 1234 01
+8 18 1234 01
+8 19 1234 01
+8 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+8 21 1234 01
+9 0 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 1 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 2 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 3 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 4 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 5 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 6 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 7 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 8 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 9 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 10 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 11 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 12 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 13 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 14 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 15 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 16 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 17 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 18 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 19 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+9 21 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+10 0 12 03
+10 1 12 03
+10 2 12 03
+10 3 12 03
+10 4 12 03
+10 5 12 03
+10 6 12 03
+10 7 12 03
+10 8 12 03
+10 9 12 03
+10 10 12 03
+10 11 12 03
+10 12 12 03
+10 13 12 03
+10 14 12 03
+10 15 12 03
+10 16 12 03
+10 17 12 03
+10 18 12 03
+10 19 12 03
+10 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+10 21 12 03
+11 0 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 1 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 2 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 3 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 4 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 5 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 6 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 7 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 8 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 9 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 10 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 11 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 12 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 13 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 14 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 15 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 16 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 17 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 18 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 19 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+11 21 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+12 0 123 04636465666768696a6b6c6d6e6f70717273747576
+12 1 123 04636465666768696a6b6c6d6e6f70717273747576
+12 2 123 04636465666768696a6b6c6d6e6f70717273747576
+12 3 123 04636465666768696a6b6c6d6e6f70717273747576
+12 4 123 04636465666768696a6b6c6d6e6f70717273747576
+12 5 123 04636465666768696a6b6c6d6e6f70717273747576
+12 6 123 04636465666768696a6b6c6d6e6f70717273747576
+12 7 123 04636465666768696a6b6c6d6e6f70717273747576
+12 8 123 04636465666768696a6b6c6d6e6f70717273747576
+12 9 123 04636465666768696a6b6c6d6e6f70717273747576
+12 10 123 04636465666768696a6b6c6d6e6f70717273747576
+12 11 123 04636465666768696a6b6c6d6e6f70717273747576
+12 12 123 04636465666768696a6b6c6d6e6f70717273747576
+12 13 123 04636465666768696a6b6c6d6e6f70717273747576
+12 14 123 04636465666768696a6b6c6d6e6f70717273747576
+12 15 123 04636465666768696a6b6c6d6e6f70717273747576
+12 16 123 04636465666768696a6b6c6d6e6f70717273747576
+12 17 123 04636465666768696a6b6c6d6e6f70717273747576
+12 18 123 04636465666768696a6b6c6d6e6f70717273747576
+12 19 123 04636465666768696a6b6c6d6e6f70717273747576
+12 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+12 21 123 04636465666768696a6b6c6d6e6f70717273747576
+13 0 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 1 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 2 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 3 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 4 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 5 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 6 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 7 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 8 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 9 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 10 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 11 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 12 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 13 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 14 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 15 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 16 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 17 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 18 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 19 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+13 21 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+14 0 12 03
+14 1 12 03
+14 2 12 03
+14 3 12 03
+14 4 12 03
+14 5 12 03
+14 6 12 03
+14 7 12 03
+14 8 12 03
+14 9 12 03
+14 10 12 03
+14 11 12 03
+14 12 12 03
+14 13 12 03
+14 14 12 03
+14 15 12 03
+14 16 12 03
+14 17 12 03
+14 18 12 03
+14 19 12 03
+14 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+14 21 12 03
+15 0 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 1 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 2 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 3 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 4 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 5 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 6 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 7 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 8 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 9 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 10 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 11 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 12 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 13 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 14 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 15 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 16 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 17 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 18 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 19 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 20 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+15 21 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd
+debug 352 exact selector results and reached indexes 7c395028018046ebb3a4ec76c39dcb1d837877b3800e1ad2d7c8a645a218c9f3
+release 352 exact selector results and reached indexes 7c395028018046ebb3a4ec76c39dcb1d837877b3800e1ad2d7c8a645a218c9f3
+detected 0x2b7cdeb 15 21 1 02f0efeeedecebeae9e8e7e6e5e4e3e2e1dfdedd00
+detected 0x2b7cf09 6 21 12 02cccccccccccccccccccccccccccccccccccccccc
+detected 0x2b7cfd0 4 21 123 046465666768696a6b6c6d6e6f7071727373747576
+detected 0x2b7d013 8 21 1234 00

@@ -2,15 +2,33 @@
 //!
 //! This is not the original async future or a socket implementation. The caller
 //! supplies byte fragments and signals EOF explicitly; native scheduling,
-//! timeout, error payloads and allocator ABI remain outside this interface.
+//! wall-clock timing, error payloads and allocator ABI remain outside this interface.
 
 use node115_lz4_decode::{decode, DecodeError};
-use node115_tcp_frame_plan::{admit, decode_header, next_chunk, Plan};
+use node115_tcp_frame_plan::{admit, decode_header, next_chunk, Plan, CHUNK_BYTES};
+
+/// One exact read. The exclusive body offset identifies the same timer
+/// across partial reads and a fresh timer for each subsequent chunk.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Deadline {
+    Header,
+    Body { end: u64 },
+}
+
+impl Deadline {
+    pub fn seconds(self) -> u64 {
+        match self {
+            Self::Header => 40,
+            Self::Body { .. } => 20,
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FrameError {
     OverLimit,
     EarlyEof,
+    Timeout(Deadline),
     Decode(DecodeError),
     Allocation,
     AlreadyTerminal,
@@ -39,6 +57,22 @@ pub struct DecodeCounts {
     pub operations: u64,
 }
 
+/// Ordered call arguments from the reader. Timing and native formatting are omitted.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReadEvent {
+    Progress {
+        completed: u64,
+        total: u64,
+    },
+    /// Includes attempts that fail inside the LZ4 adapter.
+    DecodeStart {
+        encoded_bytes: u64,
+        maximum: u64,
+    },
+    /// The successful input reporter receives the actual decoded length.
+    Decoded(DecodeCounts),
+}
+
 enum State {
     Header { bytes: [u8; 5], used: usize },
     Body { plan: Plan, bytes: Vec<u8> },
@@ -49,6 +83,7 @@ enum State {
 /// next frame. This explicit local policy does not claim native connection reuse.
 pub struct FrameReader {
     maximum: u64,
+    time_header: bool,
     state: State,
     requested: u64,
     counts: DecodeCounts,
@@ -58,6 +93,7 @@ impl FrameReader {
     pub fn new(maximum: u64) -> Self {
         Self {
             maximum,
+            time_header: false,
             requested: 0,
             counts: DecodeCounts::default(),
             state: State::Header {
@@ -65,6 +101,41 @@ impl FrameReader {
                 used: 0,
             },
         }
+    }
+
+    /// Enable the optional header deadline for timer-aware polls.
+    pub fn with_header_timer(maximum: u64) -> Self {
+        Self {
+            time_header: true,
+            ..Self::new(maximum)
+        }
+    }
+
+    /// Supply all currently readable bytes followed by socket Pending.
+    /// The callback returns true for an elapsed timer. A ready read wins
+    /// before the timer is checked, including when it starts a new chunk.
+    /// Plain feed calls assume that all timers remain pending.
+    pub fn feed_with_timer(
+        &mut self,
+        input: &[u8],
+        elapsed: impl FnOnce(Deadline) -> bool,
+    ) -> Outcome {
+        let mut outcome = self.feed(input);
+        if outcome.status != Status::Pending {
+            return outcome;
+        }
+        let deadline = match self.state {
+            State::Header { .. } if self.time_header => Deadline::Header,
+            State::Body { .. } => Deadline::Body {
+                end: self.requested - 5,
+            },
+            _ => return outcome,
+        };
+        if elapsed(deadline) {
+            self.state = State::Terminal;
+            outcome.status = Status::Failed(FrameError::Timeout(deadline));
+        }
+        outcome
     }
 
     /// Total wire bytes requested for this frame, including unfinished reads.
@@ -82,6 +153,29 @@ impl FrameReader {
     /// Supply bytes without implying EOF. An empty slice is a no-progress event.
     /// Bytes following a complete frame are left unconsumed for the caller.
     pub fn feed(&mut self, input: &[u8]) -> Outcome {
+        self.feed_with_progress(input, |_, _| {})
+    }
+
+    /// Report cumulative completed body bytes and announced body length at
+    /// each native progress print, before starting another read or decoding.
+    pub fn feed_with_progress(
+        &mut self,
+        input: &[u8],
+        mut report: impl FnMut(u64, u64),
+    ) -> Outcome {
+        self.feed_with_events(input, |event| {
+            if let ReadEvent::Progress { completed, total } = event {
+                report(completed, total);
+            }
+        })
+    }
+
+    /// Like feed, with synchronous observations in reader call order.
+    pub fn feed_with_events(
+        &mut self,
+        input: &[u8],
+        mut observe: impl FnMut(ReadEvent),
+    ) -> Outcome {
         let mut consumed = 0;
         loop {
             match &mut self.state {
@@ -143,8 +237,21 @@ impl FrameReader {
                                 status: Status::Pending,
                             };
                         }
+                        // RPC 0x5ab555d and listener 0x2b79856 compare the
+                        // cumulative count, including a short final read.
+                        let completed = bytes.len() as u64;
+                        if completed >= CHUNK_BYTES {
+                            observe(ReadEvent::Progress {
+                                completed,
+                                total: plan.payload_len.into(),
+                            });
+                        }
                     } else {
                         let transformed = if plan.decompress_after_read {
+                            observe(ReadEvent::DecodeStart {
+                                encoded_bytes: bytes.len() as u64,
+                                maximum: self.maximum,
+                            });
                             decode(bytes, self.maximum)
                                 .inspect(|decoded| {
                                     self.counts = DecodeCounts {
@@ -152,6 +259,7 @@ impl FrameReader {
                                         encoded_bytes: bytes.len() as u64,
                                         operations: 1,
                                     };
+                                    observe(ReadEvent::Decoded(self.counts));
                                 })
                                 .map_err(FrameError::Decode)
                         } else {

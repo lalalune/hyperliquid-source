@@ -1,0 +1,17 @@
+# offline checks on Linux x86_64, Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py --self-test
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+inputs=79 written_back=48 rewritten=35 certificates=36 trees=12 functions=34 controls=5
+$ cargo test --offline --locked --test live_connection_wire_115
+     Running tests/firewall_gossip_quorum_emulation_115.rs
+running 3 tests
+test aws_name_skip_mask_and_constants_match_115 ... ok
+test differential_all_emulated_firewall_gossip_quorum_115_vectors ... ok
+test gossip_rpc_retain_client_evicts_oldest_above_150000_limit ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+     Running tests/live_connection_wire_115.rs
+running 3 tests
+test one_connection_uses_the_same_frames ... ok
+test readers_and_writers_match_interpreted_node ... ok
+test long_certificates_and_block_times_match_interpreted_node ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

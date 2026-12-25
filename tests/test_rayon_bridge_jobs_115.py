@@ -4,7 +4,11 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import runpy
+import sys
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import registered_owner  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-rayon-bridge-jobs"
@@ -87,8 +91,15 @@ class BridgeTests(unittest.TestCase):
         shard = json.loads(self.m["SHARD"].read_bytes())["windows"]
         expected = {w["id"]: w for w in self.m["windows"](self.doc, self.image)}
         self.assertGreater(len(shard), 0)
-        for w in shard:
+        own = [w for w in shard if w["id"].startswith(self.m["PREFIX"])]
+        self.assertGreater(len(own), 0)
+        for w in own:
             self.assertEqual(w, expected[w["id"]])
+        # Other packets add rows to this shard and own some of these functions:
+        # each function still has one owner over the same extent and target body.
+        registry = registered_owner.registry_windows(ROOT)
+        for w in expected.values():
+            registered_owner.owner(registry, w["start"], w["end"], w["target_body_sha256"])
 
 
 if __name__ == "__main__":

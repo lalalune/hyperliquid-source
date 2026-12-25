@@ -152,5 +152,21 @@
   ],
   "variants": "the packet's build.sh for its four harnesses: state, second (state with the second JSON band), exchange (state that also reads Exchange) and wires; v0 mangling, profile codegen units",
   "check_may_fail": "build.sh exits non-zero when a harness writes no optimized object; the objects of the other harnesses are read"
+ },
+ "RE-012-i3927-node-runtime-first-party-logic-wave10": {
+  "command": [
+   "bash",
+   "-c",
+   "RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 CARGO_TARGET_DIR={out}/release16 cargo +1.95.0 build -q --release --offline --locked --manifest-path research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave10/harness/Cargo.toml"
+  ],
+  "variants": "the build of the packet's verify.py (build_harness_bodies: cargo build --release, no --target, profile 16 units), with RUSTFLAGS='-C save-temps' so that the per-unit objects are kept; the packet itself reads the linked binary"
+ },
+ "RE-005-node115-wave20-rmp-serde-c-census": {
+  "command": [
+   "bash",
+   "-c",
+   "RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 CARGO_TARGET_DIR={out}/readme cargo +1.95.0 build -q --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-005-node115-wave20-rmp-serde-c-census/harness/Cargo.toml"
+  ],
+  "variants": "the packet README build: --release --target x86_64-unknown-linux-gnu, RUSTFLAGS='-C save-temps', profile 16 units (the same harness built without --target binds the same 24 windows)"
  }
 }

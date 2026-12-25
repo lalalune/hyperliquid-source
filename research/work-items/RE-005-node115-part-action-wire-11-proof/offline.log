@@ -1,0 +1,86 @@
+RE-005 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 capstone 5.0.7 pyelftools 0.32
+FDE 10e9734 [228dc90,228dedf) insns=150 direct jumps=18
+FDE cf517c [22962a0,2296405) insns=94 direct jumps=11
+FDE 10ea650 [22999e0,2299b24) insns=96 direct jumps=13
+FDE d0b19c [241cb90,241cfa8) insns=265 direct jumps=32
+FDE d2c304 [25e7c10,25e7d33) insns=83 direct jumps=9
+FDE d2c4ec [25e8bf0,25e8e7a) insns=173 direct jumps=23
+FDE d2c61c [25e9f10,25ea295) insns=240 direct jumps=23
+FDE d2c810 [25eab50,25eab9e) insns=26 direct jumps=5
+FDE d9ee34 [2eabb50,2eabcde) insns=96 direct jumps=13
+RELATIVE 64e4d08 -> 2eabb50; GLOB_DAT 64df508 -> memcpy
+455d40 b'0123456789abcdef'
+228dc9e 4889d5 mov rbp, rdx
+228dca1 4889f2 mov rdx, rsi
+228dca7 48bb0000000000000080 movabs rbx, 0x8000000000000000
+228dcb1 80791c02 cmp byte ptr [rcx + 0x1c], 2
+228dcb5 7504 jne 0x228dcbb
+228dcb7 31c0 xor eax, eax
+228dcb9 eb1f jmp 0x228dcda
+228dccc c6043092 mov byte ptr [rax + rsi], 0x92
+228dcd7 4889d8 mov rax, rbx
+228dcda 4889442428 mov qword ptr [rsp + 0x28], rax
+228dce8 48c744243800000000 mov qword ptr [rsp + 0x38], 0
+228dcf1 48894c2440 mov qword ptr [rsp + 0x40], rcx
+228dcf6 c744244802000000 mov dword ptr [rsp + 0x48], 2
+228dd03 488d742428 lea rsi, [rsp + 0x28]
+228dd08 e893850000 call 0x22962a0
+228dd16 0f85c7000000 jne 0x228dde3
+228dd26 4939df cmp r15, rbx
+228dd29 0f848e000000 je 0x228ddbd
+228ddc2 4889ee mov rsi, rbp
+228ddc5 4c89ea mov rdx, r13
+228ddc8 e8c3ed1800 call 0x241cb90
+228ddd2 7565 jne 0x228de39
+228dddc e8ffbb0000 call 0x22999e0
+22962c4 48f7d8 neg rax
+22962c7 7109 jno 0x22962d2
+22962cd e9a2000000 jmp 0x2296374
+22962d2 4889542418 mov qword ptr [rsp + 0x18], rdx
+22962db 418b5720 mov edx, dword ptr [r15 + 0x20]
+22962e7 e824193500 call 0x25e7c10
+2296310 7436 je 0x2296348
+2296367 4d8927 mov qword ptr [r15], r12
+229636a 488b542418 mov rdx, qword ptr [rsp + 0x18]
+229638b be2a000000 mov esi, 0x2a
+2296390 b914000000 mov ecx, 0x14
+2296395 4531c0 xor r8d, r8d
+2296398 ff156ae92404 call qword ptr [rip + 0x424e96a]
+22963a1 4889c6 mov rsi, rax
+22963a4 e847283500 call 0x25e8bf0
+2299a01 48f7d8 neg rax
+2299a04 0f8098000000 jo 0x2299aa2
+2299aa2 4983c604 add r14, 4
+25e7c2b 83fa10 cmp edx, 0x10
+25e7c31 bd90000000 mov ebp, 0x90
+25e7c36 0f43e8 cmovae ebp, eax
+25e7c3d e80e2f0000 call 0x25eab50
+25eab6f 7422 je 0x25eab93
+25eab93 4080e60f and sil, 0xf
+25eab97 4080ce90 or sil, 0x90
+2eabb62 66c7073078 mov word ptr [rdi], 0x7830
+2eabb77 41c1ea04 shr r10d, 4
+2eabb84 4584d8 test r8b, r11b
+2eabb87 7514 jne 0x2eabb9d
+2eabb95 884702 mov byte ptr [rdi + 2], al
+2eabc29 420fb6041a movzx eax, byte ptr [rdx + r11]
+2eabc31 41c1e904 shr r9d, 4
+2eabc44 83e00f and eax, 0xf
+2eabc5a 75c4 jne 0x2eabc20
+2eabc6a 4c89ca mov rdx, r9
+25e8bfe 83fb20 cmp ebx, 0x20
+25e8c28 81fb00010000 cmp ebx, 0x100
+25e8c44 42c6043fd9 mov byte ptr [rdi + r15], 0xd9
+25e8c59 42881c3f mov byte ptr [rdi + r15], bl
+25e8cf9 ff150968ef03 call qword ptr [rip + 0x3ef6809]
+241cb9d 0fb66a1b movzx ebp, byte ptr [rdx + 0x1b]
+241cbc9 0fb66e08 movzx ebp, byte ptr [rsi + 8]
+241cd21 488b06 mov rax, qword ptr [rsi]
+241cd2f e8dcd11c00 call 0x25e9f10
+rejected mutation 228dccc
+rejected mutation 228ddc8
+rejected mutation 2296390
+rejected mutation 25e8c44
+rejected mutation 455d40
+rustc 1.95.0 (59807616e 2026-04-14)
+pair fixtures matched 7680 min 50 max 77

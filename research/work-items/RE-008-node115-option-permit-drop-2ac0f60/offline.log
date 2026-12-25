@@ -1,0 +1,50 @@
+$ python3 research/work-items/RE-008-node115-option-permit-drop-2ac0f60/verify.py
+0x2ac0f60 drop_in_place of Option<Permit> (Permit holds an Arc at +0; None = null): Permit::drop through the GOT, then the Arc release; the landing pad releases the Arc and resumes 80 bytes, 60 raw, 5 edges
+PASS #115 Option<Permit> drop 0x2ac0f60, 1 FDEs, 80 bytes, 80 corruption controls, two fresh builds, source control differs
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x2ac0f60 --stop-address=0x2ac0fb0 artifacts/node/115/hl-node
+ 2ac0f60:	push   r15
+ 2ac0f62:	push   r14
+ 2ac0f64:	push   rbx
+ 2ac0f65:	mov    r15,QWORD PTR [rdi]
+ 2ac0f68:	test   r15,r15
+ 2ac0f6b:	je     2ac0f8a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32874a6>
+ 2ac0f6d:	mov    rbx,rdi
+ 2ac0f70:	call   QWORD PTR [rip+0x3a2631a]        # 64e7290 <__register_atfork@plt+0xf5700>
+ 2ac0f76:	lock dec QWORD PTR [r15]
+ 2ac0f7a:	jne    2ac0f8a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32874a6>
+ 2ac0f7c:	mov    rdi,rbx
+ 2ac0f7f:	pop    rbx
+ 2ac0f80:	pop    r14
+ 2ac0f82:	pop    r15
+ 2ac0f84:	jmp    QWORD PTR [rip+0x3a262ee]        # 64e7278 <__register_atfork@plt+0xf56e8>
+ 2ac0f8a:	pop    rbx
+ 2ac0f8b:	pop    r14
+ 2ac0f8d:	pop    r15
+ 2ac0f8f:	ret
+ 2ac0f90:	mov    r14,rax
+ 2ac0f93:	lock dec QWORD PTR [r15]
+ 2ac0f97:	jne    2ac0fa2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328748e>
+ 2ac0f99:	mov    rdi,rbx
+ 2ac0f9c:	call   QWORD PTR [rip+0x3a262d6]        # 64e7278 <__register_atfork@plt+0xf56e8>
+ 2ac0fa2:	mov    rdi,r14
+ 2ac0fa5:	call   63f0a50 <_Unwind_Resume@plt>
+ 2ac0faa:	call   QWORD PTR [rip+0x3a1e510]        # 64df4c0 <__register_atfork@plt+0xed930>
+$ direct callers of 0x2ac0f60 (rel32 scan of .text)
+0x2ac0f60 0x2aa5d0e call
+0x2ac0f60 0x2aa5e20 call
+0x2ac0f60 0x2aa5e84 call
+0x2ac0f60 0x2aa7a6e call
+0x2ac0f60 0x2aa7b80 call
+0x2ac0f60 0x2aa7be4 call
+0x2ac0f60 0x2acfb35 call
+0x2ac0f60 0x2acffc8 call
+0x2ac0f60 0x2ad0d77 call
+0x2ac0f60 0x2ad3b5a call
+0x2ac0f60 0x2ad3ff0 call
+0x2ac0f60 0x2ad4d7e call
+$ owner rows (owners.tsv.gz) of 0x2ac0f60 and the caller functions
+0x2aa59f0	0x2aa5ea6	1206	0	unknown		none	no evidence of its own; its callers have different owners		
+0x2aa7750	0x2aa7c06	1206	0	unknown		none	no evidence of its own; its callers have different owners		
+0x2ac0f60	0x2ac0fb0	80	0	unknown		none	no evidence of its own; its callers have different owners		
+0x2accee0	0x2ad0db0	16080	0	proved	component:node-runtime	own-location	node/src/connections.rs:224		node-runtime
+0x2ad0db0	0x2ad4db7	16391	0	proved	component:node-runtime	own-location	node/src/connections.rs:224		node-runtime

@@ -1,0 +1,62 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+5f087ee 488b7b50                 mov rdi, qword ptr [rbx + 0x50]
+5f087f2 488b07                   mov rax, qword ptr [rdi]
+5f087f5 ff5020                   call qword ptr [rax + 0x20]
+5f087f8 488b7b50                 mov rdi, qword ptr [rbx + 0x50]
+5f087fc 488b07                   mov rax, qword ptr [rdi]
+5f087ff ff5010                   call qword ptr [rax + 0x10]
+5f08802 4c8b6b60                 mov r13, qword ptr [rbx + 0x60]
+5f08806 884358                   mov byte ptr [rbx + 0x58], al
+5f08809 4d85ed                   test r13, r13
+5f0880c 0f8586000000             jne 0x5f08898
+5f08812 4c8d25c7c5ffff           lea r12, [rip - 0x3a39]
+5f08819 488b03                   mov rax, qword ptr [rbx]
+5f0881c 488b5010                 mov rdx, qword ptr [rax + 0x10]
+5f08820 4c39e2                   cmp rdx, r12
+5f08823 0f85df000000             jne 0x5f08908
+5f08829 807b5800                 cmp byte ptr [rbx + 0x58], 0
+5f0882d 0f8484000000             je 0x5f088b7
+5f08833 807b6800                 cmp byte ptr [rbx + 0x68], 0
+5f08837 757e                     jne 0x5f088b7
+5f08839 488b4050                 mov rax, qword ptr [rax + 0x50]
+5f0883d 483b056c4f5e00           cmp rax, qword ptr [rip + 0x5e4f6c]
+5f08844 0f85db000000             jne 0x5f08925
+5f0884a 488b7b50                 mov rdi, qword ptr [rbx + 0x50]
+5f0884e 488b07                   mov rax, qword ptr [rdi]
+5f08851 ff5018                   call qword ptr [rax + 0x18]
+5f08854 c7042400000000           mov dword ptr [rsp], 0
+5f0885b 4889c7                   mov rdi, rax
+5f0885e 0fb600                   movzx eax, byte ptr [rax]
+5f08861 84c0                     test al, al
+5f08863 0f8997010000             jns 0x5f08a00
+5f08869 4889e2                   mov rdx, rsp
+5f0886c 488d7705                 lea rsi, [rdi + 5]
+5f08870 e87b4c2b00               call 0x61bd4f0
+5f08875 8b1424                   mov edx, dword ptr [rsp]
+5f08878 48894500                 mov qword ptr [rbp], rax
+5f0887c 89d0                     mov eax, edx
+5f0887e 48894508                 mov qword ptr [rbp + 8], rax
+5f08882 b800010000               mov eax, 0x100
+5f08887 66894510                 mov word ptr [rbp + 0x10], ax
+5f0888b b801000000               mov eax, 1
+5f08890 eb27                     jmp 0x5f088b9
+5f088b9 488b542418               mov rdx, qword ptr [rsp + 0x18]
+5f088be 64482b142528000000       sub rdx, qword ptr fs:[0x28]
+5f088c7 0f8559010000             jne 0x5f08a26
+5f088cd 4883c428                 add rsp, 0x28
+5f088d1 5b                       pop rbx
+5f088d2 5d                       pop rbp
+5f088d3 415c                     pop r12
+5f088d5 415d                     pop r13
+5f088d7 c3                       ret
+rejected 0x5f08854 c7042401000000
+rejected 0x5f08887 66894511
+rejected 0x5f0888b b800000000
+model a33e619260223998f60792fea7a1eae54d9ad70a7e7f9c87d44828411aaca5ba
+888080808000 static (True, (None, 0, 256)) model varint exceeds the 5-byte bound at entry [['inner_advance', 'inner_valid']]
+8080808000 static (True, (5, 0, 256)) model (True, (5, 0, 256)) at entry [['inner_advance', 'inner_valid']]
+88808080100000000000000000 static (True, (5, 8, 256)) model (True, (5, 8, 256)) at entry [['inner_advance', 'inner_valid']]
+model d72f81b975fe2f8e7026e19e5d826f81e97d4546c3ece89466a6253e52587886
+888080808000 static (True, (None, 0, 256)) model varint exceeds the 5-byte bound at entry [['inner_advance', 'inner_valid', 'default_buffer']]
+8080808000 static (True, (5, 0, 256)) model (True, (5, 0, 256)) at entry [['inner_advance', 'inner_valid', 'default_buffer']]
+88808080100000000000000000 static (True, (5, 8, 256)) model (True, (5, 8, 256)) at entry [['inner_advance', 'inner_valid', 'default_buffer']]

@@ -1,0 +1,14 @@
+$ python3 research/work-items/RE-002-node115-vendored-p16-epoch-values/verify.py
+RE-002-node115-vendored-p16-epoch-values a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked --quiet
+clean cargo +1.95.0 build --release --offline --locked --quiet
+rejected opcode +0 - difference outside relocation fields
+rejected target +20 - difference outside relocation fields
+rejected target +3 - difference outside relocation fields
+rejected short - extent
+rejected missing relocations - difference outside relocation fields
+rejected R_X86_64_64 kind - relocation kind at +88
+0x3be68f0 <state_serializers::epoch::EpochValues<state_serializers::epoch::V72> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> 669 B: 605 raw equal, 597/597 outside relocation fields equal
+0x3be6b90 <state_serializers::epoch::EpochValues<state_serializers::epoch::V24> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> 669 B: 606 raw equal, 597/597 outside relocation fields equal
+ok 2 windows 1338 bytes
+exit status 0

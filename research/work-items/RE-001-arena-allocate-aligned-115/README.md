@@ -86,12 +86,13 @@ cursor, and what does the slow installer do when the cursor runs out?
   gate is zero the window calls the block callee directly with
   (object, block hint). Installation sets remaining (+ 0x8d0) to
   hint - size; with consume set, cursor (+ 0x8c8) becomes block
-  start + size and end (+ 0x8c0) becomes block start + hint; with
-  consume clear, cursor becomes block start and end becomes block
-  start + remaining. Both install arms return the block start. The
-  consume-clear end value (block start + remaining, not block start
-  + hint) is recorded literally; its interpretation is left open
-  because no modelled caller reads + 0x8c0.
+  start + size, end (+ 0x8c0) becomes block start + hint, and the
+  window returns block start; with consume clear (0x605d750..0x605d769),
+  cursor becomes block start, `add %rdx,%rax` at 0x605d757 advances
+  `%rax` to block start + remaining, end becomes block start +
+  remaining, and the window returns block start + remaining (the
+  high slice `[block + remaining, block + hint)` disjoint from
+  `[block, block + remaining)`).
 
 - The census, stated literally. Main window direct callers (each
   confirmed as a real e8 call in objdump output disassembled from

@@ -4,6 +4,8 @@
 pub mod err;
 pub mod meta;
 pub mod parse;
+pub mod perp_meta;
+pub mod spot_meta;
 pub mod text;
 
 #[inline(never)]

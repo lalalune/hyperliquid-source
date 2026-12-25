@@ -1,0 +1,77 @@
+"""Check the committed compiled functions against node #115 (offline, no build).
+
+verify.py          compare with records.json
+verify.py --write  regenerate records.json
+"""
+import collections, hashlib, json, sys
+from link import HERE, Linker, load, place, plain
+from target import Target
+
+
+def rows(T, N, blob, addresses):
+    L = Linker(T, N, blob)
+    out = []
+    placed = place(L, addresses)
+    for a in addresses:
+        good = [(n, refs) for n, ok, refs in placed[a] if ok]
+        if not good:
+            continue
+        n, refs = max(good, key=lambda g: (sum(s[0] == 'equal' for _, s in g[1]), -g[0]))
+        d = N[n]
+        out.append({
+            'start': a, 'end': a + d['size'],
+            'target_body_sha256': hashlib.sha256(T.bytes(a, d['size'])).hexdigest(),
+            'source_offset': d['offset'], 'source_body_sha256': d['sha256'],
+            'symbols': sorted({plain(N[g[0]]['name']) for g in good}),
+            'relocations': [{'offset': r[0], 'kind': r[6], 'form': r[1], 'addend': r[2], 'symbol': r[3],
+                             'target': s[1] if isinstance(s[1], (int, type(None))) else None,
+                             'import': s[1][7:] if isinstance(s[1], str) else None,
+                             'result': s[0]} for r, s in refs]})
+    return out
+
+
+def controls(T, N, blob, addresses, good):
+    """Each edit of our own compiled data must lose functions; none may be unnoticed."""
+    base, res = len(good), []
+
+    def lost(nodes, b):
+        return base - len(rows(T, nodes, b, addresses))
+
+    f = next(i for i, d in enumerate(N) if d["code"] and d["offset"] == good[0]["source_offset"])
+    b = bytearray(blob)
+    b[N[f]["offset"]] ^= 1
+    res.append(("one code byte changed", lost(N, bytes(b))))
+    M = json.loads(json.dumps(N))
+    eq = next(x for x in M[f]["relocations"] if x[4] is not None and x[4] >= 0 and N[x[4]]["code"] and not x[5])
+    eq[4] = next(i for i, d in enumerate(N) if not d["code"])
+    res.append(("call to an equal compiled callee repointed at a data object", lost(M, blob)))
+    return res
+
+
+def main():
+    T = Target()
+    N, blob = load()
+    for d in N:
+        assert hashlib.sha256(blob[d['offset']:][:d['size']]).hexdigest() == d['sha256']
+    path = HERE + '/records.json'
+    addresses = [int(x.split()[0], 16) for x in open(HERE + '/addresses.txt')]
+    got = rows(T, N, blob, addresses)
+    if '--write' in sys.argv:
+        with open(path, 'w') as f:
+            f.write('{"records":[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in got) + '\n]}\n')
+    assert json.load(open(path))['records'] == got, 'records.json is not reproduced'
+    c = collections.Counter(q['result'] for r in got for q in r['relocations'])
+    raw = sum(not r['relocations'] for r in got)
+    print('functions', len(got), 'of', len(addresses), 'bytes', sum(r['end'] - r['start'] for r in got))
+    print('relocations', sum(c.values()), dict(sorted(c.items())), '| functions without any', raw)
+    full = [r for r in got if all(q['result'] == 'equal' for q in r['relocations'])]
+    print('functions with every reference equal', len(full), 'bytes', sum(r['end'] - r['start'] for r in full))
+    print('functions with more than one equal instance', sum(len(r['symbols']) > 1 for r in got))
+    for what, n in controls(T, N, blob, addresses, got):
+        print('control:', what, '-> functions lost', n)
+        assert n > 0
+    print('ok')
+
+
+if __name__ == '__main__':
+    main()

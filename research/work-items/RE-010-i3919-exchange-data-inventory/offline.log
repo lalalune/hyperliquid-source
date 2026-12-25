@@ -147,3 +147,171 @@ $ python3 (list link-data.json fields whose verdict is not equal or prefix)
 6 vtable or object pointers not compared 0x64978f0 1 pointers, 0 differ, 1 not compared, 0 plain bytes differ
 7 vtable or object pointers not compared 0x649a358 1 pointers, 0 differ, 1 not compared, 0 plain bytes differ
 fields 6696 bodies 1061
+
+$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py   [rerun after owned-inventory rule 8, base 70a3e1e00f]
+{
+ "exclusive": {
+  "bytes": 215071,
+  "differs_by_link_packets_bytes": 0,
+  "equal_by_field_links_bytes": 2212,
+  "equal_by_link_packets_bytes": 37537,
+  "equal_bytes": 166380,
+  "equal_objects": 820,
+  "objects": 1855,
+  "open_by_kind": {
+   "Rust vtable": 1632,
+   "binary data, referenced": 168,
+   "constant loaded by code": 1180,
+   "jump table": 35360,
+   "panic location": 1752,
+   "string pointer table": 32,
+   "string slices": 1152,
+   "text, length from a slice": 48,
+   "text, referenced": 7367
+  },
+  "open_bytes": 48691,
+  "open_bytes_all_users_compared": 9867,
+  "open_bytes_some_user_uncompared": 38824
+ },
+ "field_links_bytes": 2212,
+ "field_links_cells": 553,
+ "field_links_cells_equal": 553,
+ "field_links_tables": 17,
+ "shared": {
+  "bytes": 13941,
+  "differs_by_link_packets_bytes": 24,
+  "equal_by_field_links_bytes": 0,
+  "equal_by_link_packets_bytes": 521,
+  "equal_bytes": 7189,
+  "equal_objects": 490,
+  "objects": 973,
+  "open_by_kind": {
+   "Rust vtable": 720,
+   "binary data, referenced": 36,
+   "constant loaded by code": 300,
+   "function pointer table": 64,
+   "panic location": 1920,
+   "plain words, type undecided": 24,
+   "powers of ten, f64": 400,
+   "string pointer table": 8,
+   "text, length from a slice": 103,
+   "text, referenced": 3161,
+   "zero words, referenced": 16
+  },
+  "open_bytes": 6752,
+  "open_bytes_all_users_compared": 1609,
+  "open_bytes_some_user_uncompared": 5143
+ }
+}
+
+$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py --check
+check equal
+
+=== 2026-12-23 rerun after owned-inventory rules 9-19, plus describe2/ (RE-009 owned-tree-map-readers), base commit 63c508653b ===
+$ (cd research/work-items/RE-002-node115-data-objects && python3 scan.py 4)
+135440 ranges (127 without FDE), 955404 references, 19974 jump-table candidates, 4 undecoded bytes
+$ (cd research/work-items/RE-010-i3919-exchange-data-inventory/describe2 && python3 select.py)   [run before the build; froze 8 windows, extract.py trims]
+windows 8
+$ bash research/work-items/RE-009-node115-owned-tree-map-readers/build.sh $TMPDIR/d2/RE-009-node115-owned-tree-map-readers   [the build step of describe2/build.sh]
+$TMPDIR/d2/RE-009-node115-owned-tree-map-readers/rmp
+$TMPDIR/d2/RE-009-node115-owned-tree-map-readers/second
+$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/describe2/extract.py $TMPDIR/d2
+windows described 8 not rebuilt []
+fields 889 {'table': 22, 'object': 50, 'code': 675, 'unresolved': 6, 'jump': 13, 'location': 45, 'bytes': 76, 'pool': 2} left open because equal bodies differ 0
+$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/link_data.py --verify
+{"constant / differs": {"fields": 3}, "constant / equal": {"fields": 906}, "jump table / equal": {"fields": 1031}, "literal / equal": {"fields": 1248}, "literal / prefix": {"fields": 486}, "panic location / differs": {"fields": 24}, "panic location / equal": {"fields": 1151}, "string table / differs": {"fields": 12}, "string table / equal": {"fields": 1019}, "vtable or object / equal": {"fields": 973}, "vtable or object / pointers not compared": {"fields": 51}}
+$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py --arms
+field-links: 17 tables, 553 cells, 553 equal, 2212 bytes
+$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py
+{
+ "exclusive": {
+  "bytes": 217555,
+  "differs_by_link_packets_bytes": 0,
+  "equal_by_field_links_bytes": 2212,
+  "equal_by_link_packets_bytes": 39623,
+  "equal_bytes": 168048,
+  "equal_objects": 862,
+  "objects": 2120,
+  "open_by_kind": {
+   "Rust vtable": 2016,
+   "binary data, referenced": 202,
+   "constant loaded by code": 1296,
+   "jump table": 32724,
+   "panic location": 2040,
+   "string pointer table": 32,
+   "string slices": 1216,
+   "text, length from a slice": 299,
+   "text, referenced": 9681,
+   "zero bytes, referenced": 1
+  },
+  "open_bytes": 49507,
+  "open_bytes_all_users_compared": 15468,
+  "open_bytes_some_user_uncompared": 34039
+ },
+ "field_links_bytes": 2212,
+ "field_links_cells": 553,
+ "field_links_cells_equal": 553,
+ "field_links_tables": 17,
+ "shared": {
+  "bytes": 18563,
+  "differs_by_link_packets_bytes": 24,
+  "equal_by_field_links_bytes": 0,
+  "equal_by_link_packets_bytes": 869,
+  "equal_bytes": 8996,
+  "equal_objects": 591,
+  "objects": 1186,
+  "open_by_kind": {
+   "Rust vtable": 1040,
+   "binary data, referenced": 159,
+   "constant loaded by code": 548,
+   "function pointer table": 72,
+   "panic location": 2856,
+   "plain words, type undecided": 32,
+   "powers of ten, f64": 1000,
+   "string pointer table": 8,
+   "string slices": 64,
+   "text, length from a slice": 50,
+   "text, referenced": 3722,
+   "zero words, referenced": 16
+  },
+  "open_bytes": 9567,
+  "open_bytes_all_users_compared": 2219,
+  "open_bytes_some_user_uncompared": 7348
+ }
+}
+
+$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py --check
+check equal
+$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/link_data.py --check
+check equal
+--- open exclusive bytes whose users are all compared, by the evidence packet of the user windows (scratch grouping script, registry at the base commit) ---
+1971 research/work-items/RE-001-node115-unit-sweep/records.json {'jump table': 1968, 'text, referenced': 3} ['0x4be02c', '0x4be3b0', '0x4be3f8']
+1968 research/work-items/RE-002-node115-part-vendored-crates-14-question/records.json {'jump table': 1968} ['0x6815c4', '0x681948', '0x681990']
+1593 research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json {'jump table': 944, 'string slices': 336, 'constant loaded by code': 64, 'text, referenced': 249} ['0x5ec060', '0x5
+1202 research/work-items/RE-002-node115-deps-wave-deployments/census.json {'jump table': 680, 'Rust vtable': 384, 'string slices': 96, 'text, referenced': 42} ['0x5dce50', '0x5dce8c', '0x6428a68']
+928 research/work-items/RE-010-i3919-exchange-field-links/comparison.json {'constant loaded by code': 928} ['0x451010', '0x456150', '0x4527d0']
+681 research/work-items/RE-010-node115-ledger-delta-json/records.json {'jump table': 100, 'text, referenced': 581} ['0x9237b4', '0x459f5c', '0x9253ea']
+578 research/work-items/RE-010-i3919-exchange-counter-json/census.json {'jump table': 400, 'Rust vtable': 128, 'text, referenced': 26, 'binary data, referenced': 24} ['0x5d0b1c', '0x64252d0', '0x5d451
+452 research/work-items/RE-010-alt-trading-state-json-trackers-and-value/census.json {'text, referenced': 20, 'string slices': 64, 'Rust vtable': 128, 'jump table': 240} ['0x5d653a', '0x6422938', '0x6
+432 research/work-items/RE-002-node115-vendored-p16-json-readers/records.json {'jump table': 384, 'string slices': 16, 'Rust vtable': 32} ['0x7c13b0', '0x7c12f0', '0x647d610']
+424 research/work-items/RE-010-node115-abci-bole-pool-json/census.json {'jump table': 184, 'text, referenced': 48, 'Rust vtable': 128, 'string slices': 64} ['0x5d19a8', '0x5d26b5', '0x64266b0']
+362 research/work-items/RE-010-alt-trading-state-json-decoders/census.json {'string slices': 112, 'Rust vtable': 224, 'text, referenced': 6, 'jump table': 20} ['0x6422928', '0x6424950', '0x647db18']
+344 research/work-items/RE-001-node115-exact-copy-registration/strict.json {'jump table': 344} ['0x5ebb0c', '0x5f0b98', '0x5f0bb8']
+299 research/work-items/RE-009-node115-abci-exchange-misc-json/census.json {'jump table': 140, 'text, referenced': 63, 'string slices': 32, 'Rust vtable': 64} ['0x5d025c', '0x5d2fce', '0x5d2fd1']
+278 research/work-items/RE-010-i3919-exchange-state-readers/census.json {'jump table': 132, 'text, referenced': 98, 'string slices': 16, 'Rust vtable': 32} ['0x5d18e8', '0x5d3084', '0x5d306b']
+236 research/work-items/RE-001-node115-state-json-readers/census.json {'jump table': 88, 'Rust vtable': 64, 'text, referenced': 68, 'string slices': 16} ['0x5d0f8c', '0x6425810', '0x5d2dc8']
+200 research/work-items/RE-001-node115-l1-ust-key/windows.json {'jump table': 200} ['0x7c72f0']
+187 research/work-items/RE-002-node115-trading-state-encoders/comparison.json | research/work-items/RE-005-i3912-abstraction-kind-pretty/comparison.json {'text, length from a slice': 187} ['0x5ed55d',
+170 research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json {'text, referenced': 42, 'Rust vtable': 128} ['0x938530', '0x937d06', '0x64b6bc0']
+168 research/work-items/RE-002-node115-trading-state-encoders/comparison.json {'jump table': 168} ['0x5ec8f8', '0x5ec914', '0x7b3808']
+161 research/work-items/RE-010-i3919-exchange-rodata-got-placements/linked-comparison.json {'text, referenced': 161} ['0x7d1bd4', '0x79c54d', '0x7d16e6']
+148 research/work-items/RE-010-i3919-exchange-flush-records/census.json {'jump table': 148} ['0x5ecadc', '0x5ecaf8', '0x5ecb18']
+120 research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json {'jump table': 120} ['0x5f572c', '0x5f5754', '0x7b375c']
+112 research/work-items/RE-002-node115-vendored-p05-ust-row-first/records.json {'Rust vtable': 64, 'jump table': 44, 'text, referenced': 4} ['0x64206d8', '0x5d0594', '0x6424bb0']
+112 research/work-items/RE-001-node115-l1-ust-row/windows.json {'Rust vtable': 64, 'jump table': 44, 'text, referenced': 4} ['0x647cfb0', '0x7c071c', '0x6480980']
+109 research/work-items/RE-001-node115-exchange-item-writers/records.json {'jump table': 60, 'text, referenced': 33, 'constant loaded by code': 16} ['0x91d214', '0x91f2ea', '0x91f2f8']
+96 research/work-items/RE-010-i3919-exchange-reader-links/comparison.json {'string slices': 32, 'Rust vtable': 64} ['0x64223e8', '0x6424770', '0x647d6b8']
+96 research/work-items/RE-010-i3919-json-reserves/records.json {'string slices': 32, 'Rust vtable': 64} ['0x64203b8', '0x6426cd0', '0x647b6e0']
+96 research/work-items/RE-001-node115-exact-copy-registration/differing.json {'jump table': 64, 'string slices': 32} ['0x5ec94c', '0x5ec96c', '0x6432d18']
+90 research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json | research/work-items/RE-010-node115-exchange-state-serializers/record {'text, length from a slice': 48, 'text, refer
+84 research/work-items/RE-005-i3912-abstraction-kind-pretty/comparison.json {'jump table': 84} ['0x5ec930', '0x7b3824', '0x915204']

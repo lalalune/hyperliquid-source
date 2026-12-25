@@ -1,0 +1,205 @@
+RE-011-i3917-pair23-A-bridge-votes #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Upstream 235301406f18926c24928a38a6b54c74c360257e plus two tests.
+Build host aarch64-apple-darwin, rustc 1.95.0 (59807616e 2026-04-14), debug=0 incremental=0 jobs=1.
+Isolated paths redacted. See README.md for the run commands and inputs.txt for file identities.
+Historical counterexample 979e2fa219541d989738686f494d3d5c00d0d557
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling bridge v0.1.0 (src/bridge)
+    Finished `test` profile [unoptimized] target(s) in 7.74s
+     Running tests/deposit_finish_emulated.rs (<target>/debug/deps/deposit_finish_emulated-81b74ee1f214f877)
+
+running 1 test
+test finish_after_pruning_then_serialize_the_queue ... FAILED
+
+failures:
+
+---- finish_after_pruning_then_serialize_the_queue stdout ----
+
+thread 'finish_after_pruning_then_serialize_the_queue' (144395502) panicked at tests/deposit_finish_emulated.rs:162:5:
+different from #115 at [(5, "queue"), (6, "queue"), (7, "queue"), (8, "queue"), (9, "queue"), (10, "result"), (10, "balance"), (10, "queue"), (11, "balance"), (11, "queue"), (12, "balance"), (12, "queue"), (13, "balance"), (13, "queue"), (14, "result"), (14, "balance"), (14, "finished"), (14, "queue"), (15, "balance"), (15, "cutoff"), (15, "finished"), (15, "queue")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    finish_after_pruning_then_serialize_the_queue
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `--test deposit_finish_emulated`
+
+Upstream bridge with regression
+   Compiling node115-token-id-permutation-adapter v0.1.0 (src/node115-token-id/permutation-adapter)
+   Compiling node115-validator-snapshot-publication v0.1.0 (src/node115-validator-snapshot-publication)
+   Compiling node115-bridge-permutation v0.1.0 (src/node115-bridge-preimage/permutation-adapter)
+   Compiling node115-vote-choice-weight v0.1.0 (src/node115-vote-choice-weight)
+   Compiling node115-spot-mark-codec v0.1.0 (src/node115-spot-mark-codec)
+   Compiling node115-link-staking-state v0.1.0 (src/node115-link-staking-state)
+   Compiling node115-staking-projection v0.1.0 (src/node115-staking-projection)
+   Compiling node115-staking-error-text v0.1.0 (src/node115-staking-error-text)
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+   Compiling global-constants v0.1.0 (src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling node115-bridge-preimage v0.1.0 (src/node115-bridge-preimage)
+   Compiling node115-token-id v0.1.0 (src/node115-token-id)
+   Compiling node115-bridge-event-name-decoder v0.1.0 (src/node115-bridge-event-name-decoder)
+   Compiling node115-bridge-word-flatten v0.1.0 (src/node115-bridge-word-flatten)
+   Compiling node115-bridge-request-abi v0.1.0 (src/node115-bridge-request-abi)
+   Compiling node115-bridge-request-mutation v0.1.0 (src/node115-bridge-request-mutation)
+   Compiling bridge v0.1.0 (src/bridge)
+    Finished `test` profile [unoptimized] target(s) in 49.92s
+     Running tests/bridge_stats_emulation_115.rs (<target>/debug/deps/bridge_stats_emulation_115-bbeffb44404906c5)
+
+running 2 tests
+test static_twin_constants_match_node115_metadata ... ok
+test every_emulated_vector_matches_rust_reconstruction ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deposit_finish_emulated.rs (<target>/debug/deps/deposit_finish_emulated-d79a296053497372)
+
+running 1 test
+test finish_after_pruning_then_serialize_the_queue ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deposit_recheck_emulated.rs (<target>/debug/deps/deposit_recheck_emulated-93194a6f6cd09e69)
+
+running 1 test
+test every_interpreted_step_is_reproduced ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/deposit_votes_emulated.rs (<target>/debug/deps/deposit_votes_emulated-4e482deca6b36c54)
+
+running 2 tests
+test every_interpreted_vote_is_reproduced ... ok
+test a_voter_has_a_bounded_number_of_open_reports ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.63s
+
+     Running tests/dvp_rmp_emulated.rs (<target>/debug/deps/dvp_rmp_emulated-99c2e524e551d926)
+
+running 4 tests
+test times_outside_the_chrono_domain_have_no_text ... ok
+test date_text_agrees_with_the_generator_calendar ... ok
+test every_row_matches_interpreted_115_bytes ... ok
+test controls_are_told_apart_by_the_oracle ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/joint_sequence_emulated.rs (<target>/debug/deps/joint_sequence_emulated-461c269f280269bd)
+
+running 1 test
+test every_interpreted_joint_step_is_reproduced ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/state_bytes_sequence_emulated.rs (<target>/debug/deps/state_bytes_sequence_emulated-960b425afb328bde)
+
+running 3 tests
+test records_mature_when_0x57f2610_takes_them ... ok
+test joint::every_interpreted_joint_step_is_reproduced ... ok
+test every_step_leaves_the_serialized_state_of_115 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+
+     Running tests/state_machine.rs (<target>/debug/deps/state_machine-91437b50f45da4f7)
+
+running 6 tests
+test bridge2_field_offsets_match_node115_serializer_layout ... ok
+test quorum_strict_two_thirds_and_u128_overflow_boundaries ... ok
+test validator_epoch_crossing_after_reweight ... ok
+test a_finished_deposit_is_credited_once ... ok
+test validator_set_signing_finalization_and_pruning_match_node115 ... ok
+test withdrawal_request_signing_adversarial_errors_and_finalization ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/state_rmp_emulated.rs (<target>/debug/deps/state_rmp_emulated-b4261836800e2ee4)
+
+running 13 tests
+test live_deposit_votes_with_validators_and_members_encode_end_to_end ... ok
+test a_state_with_invalid_rows_is_refused_and_all_five_trackers_encode ... ok
+test finished_rows_with_changed_values_differ ... ok
+test every_member_is_varied_by_some_row ... ok
+test controls_are_told_apart_by_the_oracle ... ok
+test withdrawal_signature_controls_are_told_apart ... ok
+test every_row_matches_interpreted_115_bytes ... ok
+test validator_set_vote_map_rows_match_interpreted_115_bytes ... ok
+test withdrawal_signature_rows_match_interpreted_115_bytes ... ok
+test deposit_vote_rows_match_interpreted_115_bytes ... ok
+test deposit_vote_map_controls_are_told_apart ... ok
+test withdrawal_finalized_vote_rows_match_interpreted_115_bytes ... ok
+test validator_set_vote_map_controls_are_told_apart ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+Upstream isolated checkpoint codec with regression
+    Blocking waiting for file lock on artifact directory
+   Compiling node115-u64-reader-state v0.1.0 (src/node115-u64-reader-state)
+   Compiling node115-bulk-record-decoder v0.1.0 (src/node115-bulk-record-decoder)
+   Compiling node115-attachment-reader v0.1.0 (src/node115-attachment-reader)
+   Compiling node115-gossip-address-vector v0.1.0 (src/node115-gossip-address-vector)
+   Compiling node115-tcp-bincode-error v0.1.0 (src/node115-tcp-bincode-error)
+   Compiling node115-varint-buffer-writer v0.1.0 (src/node115-varint-buffer-writer)
+   Compiling node115-u32-varint v0.1.0 (src/node115-u32-varint)
+   Compiling node115-field1-5-varint-reader v0.1.0 (src/node115-field1-5-varint-reader)
+   Compiling node115-signed-scalar v0.1.0 (src/node115-signed-scalar)
+   Compiling bincode-fork v0.1.0 (src/bincode-fork)
+    Finished `dev` profile [unoptimized] target(s) in 16.23s
+
+running 1 test
+test bridge_ledger::tests::queue_after_prune_and_recheck_preserves_the_interpreted_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Linux cross check
+    Checking node115-validator-epoch-ring v0.1.0 (src/node115-validator-epoch-ring)
+    Checking node115-token-id-permutation-adapter v0.1.0 (src/node115-token-id/permutation-adapter)
+    Checking node115-vote-choice-weight v0.1.0 (src/node115-vote-choice-weight)
+    Checking node115-validator-unregister v0.1.0 (src/node115-validator-unregister)
+    Checking node115-governance-vote-state v0.1.0 (src/node115-governance-vote-state)
+    Checking node115-staking-projection v0.1.0 (src/node115-staking-projection)
+    Checking node115-governance-codec v0.1.0 (src/node115-governance-codec)
+    Checking node115-spot-mark-codec v0.1.0 (src/node115-spot-mark-codec)
+    Checking node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+    Checking node115-bridge-permutation v0.1.0 (src/node115-bridge-preimage/permutation-adapter)
+    Checking node115-validator-snapshot-publication v0.1.0 (src/node115-validator-snapshot-publication)
+    Checking node115-staking-weight-comparison v0.1.0 (src/node115-staking-weight-comparison)
+    Checking node115-link-staking-state v0.1.0 (src/node115-link-staking-state)
+    Checking node115-staking-error-text v0.1.0 (src/node115-staking-error-text)
+    Checking node115-staking v0.1.0 (src/node115-staking)
+    Checking node115-bridge-preimage v0.1.0 (src/node115-bridge-preimage)
+    Checking global-constants v0.1.0 (src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Checking node115-token-id v0.1.0 (src/node115-token-id)
+    Checking node115-bridge-request-abi v0.1.0 (src/node115-bridge-request-abi)
+    Checking node115-bridge-request-mutation v0.1.0 (src/node115-bridge-request-mutation)
+    Checking node115-bridge-event-name-decoder v0.1.0 (src/node115-bridge-event-name-decoder)
+    Checking node115-bridge-word-flatten v0.1.0 (src/node115-bridge-word-flatten)
+    Checking bridge v0.1.0 (src/bridge)
+    Finished `dev` profile [unoptimized] target(s) in 17.55s

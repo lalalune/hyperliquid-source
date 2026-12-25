@@ -1,0 +1,23 @@
+RE-007-node115-reference-oracle-config-change-rmp offline log (issue 3920), rustc 1.95.0, 2026-12-23
+
+$ python3 verify.py --write   (compiler warnings from vendored crates removed)
+control --cfg no_twin: 0x4d74060 lengths [3, 408, 415, 1175, 1184, 1241] against 1182, not qualified
+control --cfg no_twin: 0x4d73bb0 lengths [3, 408, 415, 1175, 1184, 1241] against 1191, not qualified
+control --cfg no_twin: 0x4d737d0 does not depend on this control (qualified: True)
+0x4d74060..0x4d744fe 1182 B: 1119 raw equal, 80 relocation, 1102 single-byte changes rejected
+0x4d73bb0..0x4d74057 1191 B: 1104 raw equal, 104 relocation, 1087 single-byte changes rejected
+0x4d737d0..0x4d73ba9 985 B: 894 raw equal, 108 relocation, 877 single-byte changes rejected
+PASS 3 windows, 3358 B, 3117 raw equal, 292 relocation
+
+$ python3 verify.py
+0x4d74060..0x4d744fe 1182 B: 1119 raw equal, 80 relocation, 1102 single-byte changes rejected
+0x4d73bb0..0x4d74057 1191 B: 1104 raw equal, 104 relocation, 1087 single-byte changes rejected
+0x4d737d0..0x4d73ba9 985 B: 894 raw equal, 108 relocation, 877 single-byte changes rejected
+PASS 3 windows, 3358 B, 3117 raw equal, 292 relocation
+
+Lab observations behind the README (probe copies outside the repository; not rerun by verify.py):
+- key-tracker probe with its serialize_f64 inline(never) control and this record added: ReferenceOracleConfigChange bodies 1023, 1102, 1281 B (none 1182 or 1191).
+- without the control, without the ConfigChangeTwin record: 1175, 1184, 1241 B; 1175 differs from 0x4d74060 only where the target passes the key c to serialize_field (lea rdx missing, ecx/edx).
+- a record with two other Option<bool> fields (a, w) next to it did not change this; the twin record whose last field is w did: 1182 and 1191, both equal outside relocations.
+- 0x4d72770 (ReferenceOracleMode serialize, already registered by RE-010-i3912-direct-action-serializers) is equal to the probe DecayMode writer, diff 0 outside relocations.
+- holder record with d of the key-tracker KeyDecay type and kto through the Assoc Serialize impl: 844 B (KeyDecay shared with PerpDexKeyTracker is out of line, then Assoc::serialize is out of line). With its own config type (ReferenceOracleConfig) and an inline(always) kto wrapper that calls collect_seq itself: 985 B, equal to 0x4d737d0 outside relocations.

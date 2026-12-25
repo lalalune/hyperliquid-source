@@ -1,5 +1,7 @@
 //! Normal sequential publication with valid initialized owners and successful
 //! allocation/lock helpers. No native concurrency or pointer payload destruction.
+mod cleanup;
+pub use cleanup::Cleanup;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 #[derive(Debug, PartialEq, Eq)]
@@ -48,6 +50,7 @@ pub struct Queue {
 }
 #[derive(Debug, PartialEq, Eq)]
 pub enum Sent {
+    Returned0,
     Returned5 { ticket: Option<u64> },
     BeforeWake { ticket: u64, waker: u64 },
     BeforeClosedPayloadDrop(Box<Record>),

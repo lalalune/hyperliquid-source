@@ -1,0 +1,16 @@
+$ cargo +1.95.0 fetch --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml
+$ python3 census.py --verify --rebuild
+0x47383a0   277 B raw-equal   245 relocations   9 foundation [rust-core]: core (rustc 1.95.0) drop_in_place for log4rs 1.3.0 encode::pattern::FormattedChunk
+functions 1, bytes 277, raw-equal 245, differences outside relocation fields 0
+clean rebuild gives all 1 bodies
+$ python3 census.py --operands
+0x47383a0
+  +0x2e .rodata._ZN4core3ptr60drop_in_place$LT$log4rs..encode..pattern..FormattedChunk$GT$17h9244e | 0x7def60 .rodata b'\x96\x94\xf5\x03{\x94\xf5\x03{\x94\xf5\x03{\x94\xf5\x03{\x94\xf5\x03{\x94\xf5\x03'
+  +0x50 _ZN4core3ptr61drop_in_place$LT$$u5b$log4rs..encode..pattern..Chunk$u5d$$GT$17hf5e47b72ec4e | 0x474df40 function of 164 B
+  +0x74 _ZN4core3ptr61drop_in_place$LT$$u5b$log4rs..encode..pattern..Chunk$u5d$$GT$17hf5e47b72ec4e | 0x474df40 function of 164 B
+  +0x89 _ZN4core3ptr61drop_in_place$LT$$u5b$log4rs..encode..pattern..Chunk$u5d$$GT$17hf5e47b72ec4e | 0x474df40 function of 164 B
+  +0x9e _ZN4core3ptr61drop_in_place$LT$$u5b$log4rs..encode..pattern..Chunk$u5d$$GT$17hf5e47b72ec4e | 0x474df40 function of 164 B
+  +0xc7 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0xe8 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x109 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x111 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'

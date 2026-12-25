@@ -1,0 +1,44 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 research/work-items/RE-001-node115-lru-record-drop/rebuild.py --build work/lb1
+152 |         seed = mix(seed, func_ptr as usize as u64);
+help: first cast to a pointer `as *const ()`
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+compiled functions 510 matched FDEs 2
+build reproduces the stored result
+{"functions": 2, "bytes": 844, "raw_equal": 689, "checked_literals": 14, "callee_extent_equal": 6, "callee_extent_differs": 10, "negative_controls_failed_as_expected": 4, "distinct_bodies": 1}
+$ python3 research/work-items/RE-001-node115-lru-record-drop/rebuild.py --build work/lb2
+152 |         seed = mix(seed, func_ptr as usize as u64);
+help: first cast to a pointer `as *const ()`
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+compiled functions 510 matched FDEs 2
+build reproduces the stored result
+{"functions": 2, "bytes": 844, "raw_equal": 689, "checked_literals": 14, "callee_extent_equal": 6, "callee_extent_differs": 10, "negative_controls_failed_as_expected": 4, "distinct_bodies": 1}
+$ python3 research/work-items/RE-001-node115-lru-record-drop/rebuild.py
+{"functions": 2, "bytes": 844, "raw_equal": 689, "checked_literals": 14, "callee_extent_equal": 6, "callee_extent_differs": 10, "negative_controls_failed_as_expected": 4, "distinct_bodies": 1}
+$ callees per copy (comparison.json, compiled name -> #115 destination)
+0x2aa1fe0 [('_Unwind_Resume', '0x63f0a50'), ('_ZN48_$LT$lrp..X$u20$as$u20$core..ops..drop..Drop$GT$4drop17', '0x2a931a0'), ('_ZN4core3ptr58drop_in_place$LT$core..option..Option$LT$lrp..', '0x2ac80c0'), ('_ZN57_$LT$lrp..U$LT$_$GT$$u20$as$u20$core..ops..drop..Drop$G', '0x2ab4880'), ('_ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..op', '0x24e7690'), ('_ZN9hashbrown3raw13RawTableInner16drop_inner_table17h074cb67', '0x2a349b0')]
+0x2c8dee0 [('_Unwind_Resume', '0x63f0a50'), ('_ZN48_$LT$lrp..X$u20$as$u20$core..ops..drop..Drop$GT$4drop17', '0x2c820f0'), ('_ZN4core3ptr58drop_in_place$LT$core..option..Option$LT$lrp..', '0x2caaef0'), ('_ZN57_$LT$lrp..U$LT$_$GT$$u20$as$u20$core..ops..drop..Drop$G', '0x2c9a120'), ('_ZN72_$LT$lru..LruCache$LT$K$C$V$C$S$GT$$u20$as$u20$core..op', '0x24e7690'), ('_ZN9hashbrown3raw13RawTableInner16drop_inner_table17h074cb67', '0x2a349b0')]
+$ direct callers in .text 0x2a00000..0x2d00000
+2a966cb: call 2aa1fe0
+2aa9e69: call 2aa1fe0
+2aa9ec5: call 2aa1fe0
+2aa9f89: call 2aa1fe0
+2aa9fab: call 2aa1fe0
+2aeed61: call 2aa1fe0
+2aeee02: call 2aa1fe0
+2aef398: call 2aa1fe0
+2aef6e1: call 2aa1fe0
+2c8491b: call 2c8dee0
+2c926b9: call 2c8dee0
+2c92715: call 2c8dee0
+2c927d9: call 2c8dee0
+2c927fb: call 2c8dee0
+2cba2f1: call 2c8dee0
+2cba392: call 2c8dee0
+2cba95c: call 2c8dee0
+2cbab0b: call 2c8dee0

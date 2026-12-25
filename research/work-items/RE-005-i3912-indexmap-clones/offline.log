@@ -71,3 +71,50 @@ $ python3 tools/byte_window_overlaps.py
 exit 0
 $ python3 research/work-items/RE-005-i3912-indexmap-clones/clones.py --verify   (headline)
 43 windows 34752 bytes 32266 raw-equal 33 bodies {'cgu6': {'
+
+== 2026-12-23 follow-up (action-wire-p03): build cgu7 adds the IndexMapCore clones of Outcome/OutcomeSpec and Question/QuestionSpec with clone_into inlined ==
+$ (cd /tmp/node115-re005-i3912-indexmap-clones/research/work-items/RE-005-i3912-indexmap-clones/harness && cargo +1.95.0 build --release --offline --locked --config profile.release.package.family_c.codegen-units=7)
+error: linking with `cc` failed: exit status: 1
+error: could not compile `family_b_bin` (bin "family_b_bin") due to 1 previous error
+undefined _rjem_* references (the final link only; the compared objects are written before it)
+$ python3 research/work-items/RE-005-i3912-indexmap-clones/clones.py --write <scratch>/release/deps --build cgu7
+46 windows 36611 bytes 33973 raw-equal 36 bodies {'cgu6': {'registered': 240, 'operand': 0, 'not clone code': 1970, 'stored by an earlier build': 24}, 'cgu9': {'registered': 241, 'operand': 0, 'not clone code': 2059, 'stored by an earlier build': 17}, 'cgu3': {'registered': 224, 'operand': 0, 'not clone code': 1558, 'stored by an earlier build': 15}, 'cgu7': {'registered': 240, 'operand': 0, 'not clone code': 2052, 'stored by an earlier build': 17}}
+  assets first-party cgu6 3 windows 1529 bytes
+  exchange first-party cgu6 6 windows 4014 bytes
+  foundation rust-alloc cgu3 2 windows 1834 bytes
+  foundation rust-alloc cgu6 16 windows 17567 bytes
+  foundation rust-alloc cgu9 3 windows 2440 bytes
+  foundation rust-core cgu3 6 windows 4043 bytes
+  foundation rust-core cgu9 1 windows 451 bytes
+  foundation vendored-crates cgu3 2 windows 1017 bytes
+  foundation vendored-crates cgu6 4 windows 1857 bytes
+  foundation vendored-crates cgu7 3 windows 1859 bytes
+$ python3 research/work-items/RE-005-i3912-indexmap-clones/clones.py --register
+registered 46 in research/byte-windows/action-wire-i3912-indexmap-clones.json
+$ python3 research/work-items/RE-005-i3912-indexmap-clones/clones.py --verify --rebuild <scratch>/release/deps --build cgu7
+rebuild cgu7 reproduces 3 windows
+46 windows 36611 bytes 33973 raw-equal 36 bodies {'cgu6': {'registered': 240, 'operand': 0, 'not clone code': 1970, 'stored by an earlier build': 24}, 'cgu9': {'registered': 241, 'operand': 0, 'not clone code': 2059, 'stored by an earlier build': 17}, 'cgu3': {'registered': 224, 'operand': 0, 'not clone code': 1558, 'stored by an earlier build': 15}, 'cgu7': {'registered': 240, 'operand': 0, 'not clone code': 2052, 'stored by an earlier build': 17}}
+  assets first-party cgu6 3 windows 1529 bytes
+  exchange first-party cgu6 6 windows 4014 bytes
+  foundation rust-alloc cgu3 2 windows 1834 bytes
+  foundation rust-alloc cgu6 16 windows 17567 bytes
+  foundation rust-alloc cgu9 3 windows 2440 bytes
+  foundation rust-core cgu3 6 windows 4043 bytes
+  foundation rust-core cgu9 1 windows 451 bytes
+  foundation vendored-crates cgu3 2 windows 1017 bytes
+  foundation vendored-crates cgu6 4 windows 1857 bytes
+  foundation vendored-crates cgu7 3 windows 1859 bytes
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ python3 research/work-items/RE-005-i3912-indexmap-clones/clones.py --verify   (headline)
+46 windows 36611 bytes 33973 raw-equal 36 bodies {'cgu6': {'registered': 240, 'operand': 0, 'not clone code': 1970, 'stored by an earlier build': 24}, 'cgu9': {'registered': 241, 'operand': 0, 'not clone code': 2059, 'stored by an earlier build': 17}, 'cgu3': {'registered': 224, 'operand': 0, 'not clone code': 1558, 'stored by an earlier build': 15}, 'cgu7': {'registered': 240, 'operand': 0, 'not clone code': 2052, 'stored by an earlier build': 17}}
+  assets first-party cgu6 3 windows 1529 bytes
+  exchange first-party cgu6 6 windows 4014 bytes
+  foundation rust-alloc cgu3 2 windows 1834 bytes
+  foundation rust-alloc cgu6 16 windows 17567 bytes
+  foundation rust-alloc cgu9 3 windows 2440 bytes
+  foundation rust-core cgu3 6 windows 4043 bytes
+  foundation rust-core cgu9 1 windows 451 bytes
+  foundation vendored-crates cgu3 2 windows 1017 bytes
+  foundation vendored-crates cgu6 4 windows 1857 bytes
+  foundation vendored-crates cgu7 3 windows 1859 bytes

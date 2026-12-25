@@ -6,7 +6,7 @@ publish = false
 license = "MIT"
 
 [dependencies]
-node115-risk-margin-table-serde = { path = "../node115-risk-margin-table-serde" }
+node115-risk-margin-table-serde = { default-features = false, path = "../node115-risk-margin-table-serde" }
 serde = "=1.0.229"
 rmp-serde = "=1.3.0"
 

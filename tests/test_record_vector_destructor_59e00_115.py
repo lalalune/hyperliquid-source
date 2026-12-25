@@ -30,6 +30,30 @@ def test_release_outcomes():
     assert release(0x100000002) == "decrement"
 
 
+def test_last_use_count_is_low_dword():
+    # After the qword sentinel compare the count is decremented as a
+    # dword and tested with `cmp $0x1,%eax` (0x5d59e6e, 0x5d59fbb,
+    # helper 0x5d350ec): use count 1 destroys for any weak count.
+    for weak in (0, 2, 3, 0xFFFFFFFF):
+        assert release((weak << 32) | 1) == "destroy"
+        assert release((weak << 32) | 2) == "decrement"
+    assert release((1 << 64) + 0x200000001) == "destroy"
+    # A count is not a pointer: a non-null control block whose count
+    # reads zero is still decremented, never skipped.
+    for zero in (0, 1 << 64, 1 << 32):
+        assert release(zero) == "decrement"
+    assert shared_vector([0x200000001, None, 0x200000002], None) == [
+        ("release", "destroy"), ("release", "decrement")]
+    rec = empty_record()
+    rec["inlined"] = {"0x2f8": 0x200000001}
+    rec["helpers"] = {"0x2c0": 0x300000001}
+    rec["last"] = 0x200000001
+    assert destroy_record(rec) == [
+        ("release", "0x2f8", "destroy"),
+        ("release", "0x2c0", "destroy"),
+        ("release", "0x58", "destroy")]
+
+
 def test_string_short_form_rule():
     ops = string_vector(
         [{"inline": True, "capacity": 15},
@@ -169,3 +193,36 @@ def test_aliased_record_and_heap_element_refused():
         ("free_outer_buffer", 0x600)]
     inline_el = {"inline": True, "capacity": 15}
     assert string_vector([inline_el, inline_el], None) == []
+
+
+def test_respelled_field_keys_refuse_and_null_outer_unread():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    def refused(fn, what):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(what)
+    for name in ("inlined", "strings", "helpers", "shared",
+                 "plain", "last"):
+        rec = respell(empty_record(), name)
+        refused(lambda rec=rec: destroy_record(rec),
+                "respelled %s accepted" % name)
+        # A null outer begin never walks the record.
+        assert destroy_vector([rec], None) == []
+    for member, field, value in (("inlined", "0x2f8", 1),
+                                 ("helpers", "0x2c0", 1),
+                                 ("plain", "0xb0", 0x40)):
+        rec = empty_record()
+        rec[member] = respell({field: value}, field)
+        refused(lambda rec=rec: destroy_record(rec),
+                "respelled %s field accepted" % member)
+    for name in ("inline", "capacity"):
+        el = respell({"inline": False, "capacity": 7}, name)
+        refused(lambda el=el: string_vector([el], None),
+                "respelled string %s accepted" % name)

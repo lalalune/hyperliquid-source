@@ -1,0 +1,65 @@
+$ python3 research/work-items/RE-004-node115-assets-identity-inventory/inventory.py
+rows 1232 bytes 1726467
+call candidates (E8 and GOT) not confirmed by disassembly: 0
+lead-assets-lead-callers open          89    165263
+lead-assets-lead-callers registered   146     77795
+lead-mixed-callers       open          33     91295
+lead-mixed-callers       registered    29     28602
+lead-no-direct-caller    open           1       758
+lead-no-direct-caller    registered    38     12687
+lead-other-callers       open         195    506572
+lead-other-callers       registered   279    162172
+lead-proved-assets-callers open           2       990
+lead-proved-assets-callers registered    28     22047
+proved                   open           8     30398
+proved                   registered   384    627888
+$ python3 research/work-items/RE-004-node115-assets-identity-inventory/summary.py
+$ summary: proved + lead-proved-assets-callers (rows, bytes, open rows, open bytes)
+422 681323 10 31388
+$ summary: plus lead-assets-lead-callers (rows, bytes, open rows, open bytes)
+657 924381 99 196651
+$ summary: lead-other-callers (rows, bytes)
+474 668744
+$ summary: registered proved rows by registered_as
+    359 assets
+      1 assets/vendored-crates
+     20 foundation/vendored-crates
+      1 orderbook
+      3 risk/vendored-crates
+$ summary: open rows of the strong set (start end size class)
+1f3dfb0	1f3f217	4711	proved
+2271760	22718c4	356	lead-proved-assets-callers
+2f18430	2f186aa	634	lead-proved-assets-callers
+2f88180	2f8874d	1485	proved
+38d9ee0	38da9e0	2816	proved
+3bf5120	3bf5fb3	3731	proved
+4021c60	4023a36	7638	proved
+4061e10	40630c4	4788	proved
+47dad40	47db407	1735	proved
+47dc830	47dd5d6	3494	proved
+$ summary: assets-called leads registered to another first-party component without dependency tag (row)
+2315400	2315465	101	lead-assets-lead-callers	registered	info-api	2	2379dc0:assets
+23e6390	23e656d	477	lead-assets-lead-callers	registered	dex-registry	1	2c53850:assets
+2bbbb40	2bbbb96	86	lead-assets-lead-callers	registered	exchange	1	2bb2ec0:assets
+2d39480	2d39aca	1610	lead-assets-lead-callers	registered	orderbook	1	23ddd90:assets
+2d39ad0	2d3a15b	1675	lead-assets-lead-callers	registered	orderbook	1	23e02c0:assets
+2d55bf0	2d55d2a	314	lead-assets-lead-callers	registered	action-dispatch	1	2bed270:assets
+366cc80	366ce1c	412	lead-assets-lead-callers	registered	risk	1	447ab80:assets
+3bcc710	3bcc837	295	lead-assets-lead-callers	registered	foundation	1	44789d0:assets
+3c6d940	3c6dabb	379	lead-assets-lead-callers	registered	foundation	1	44770f0:assets
+3c6ddd0	3c6df5a	394	lead-assets-lead-callers	registered	foundation	1	3bf4430:assets
+4dac0d0	4dac1b2	226	lead-assets-lead-callers	registered	foundation	2	55aca20:assets,55b2720:assets
+4dbfd70	4dbfe83	275	lead-assets-lead-callers	registered	action-dispatch	2	54c6f10:assets,54c7b10:assets
+5480200	5480641	1089	lead-assets-lead-callers	registered	evm	2	55ffc90:assets,5600b00:assets
+5480650	548094c	764	lead-assets-lead-callers	registered	evm	2	55ffc90:assets,5600b00:assets
+5493020	5493076	86	lead-assets-lead-callers	registered	exchange	2	547d430:assets,547d910:assets
+5672dc0	5672ffa	570	lead-assets-lead-callers	registered	exchange	2	55d7010:assets,55d8810:assets
+5a20830	5a20e7a	1610	lead-assets-lead-callers	registered	orderbook	1	58ec4f0:assets
+5a20e80	5a2150b	1675	lead-assets-lead-callers	registered	orderbook	1	58eeb20:assets
+5af60d0	5af62e5	533	lead-assets-lead-callers	registered	evm	2	5828a30:assets
+5b57860	5b579f6	406	lead-assets-lead-callers	registered	storage	1	51fc3e0:assets
+5b72fa0	5b731b4	532	lead-assets-lead-callers	registered	orderbook	2	58eb9d0:assets,58ed0f0:assets
+5b83370	5b83584	532	lead-assets-lead-callers	registered	orderbook	2	58eb380:assets,58ecac0:assets
+$ summary: issue 3908 views
+366d200	366df0c	3340	lead-assets-lead-callers	open	-	3	2c509b0:assets,55bef10:assets,55c0010:assets
+3c10000	3c1128e	4750	lead-other-callers	open	-	3	241a3c0:exchange,593be40:unknown,593cad0:unknown
