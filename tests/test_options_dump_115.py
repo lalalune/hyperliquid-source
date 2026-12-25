@@ -375,6 +375,35 @@ class TestFieldTableSync(unittest.TestCase):
         self.assertEqual(len(model.FIELDS), 93)
         self.assertEqual(model.FIELD_COUNT, 93)
 
+    def test_zero_pointer_qwords(self):
+        for z in (0, 1 << 64):
+            opts = {
+                "comparator": "cmp",
+                "memtable_factory": "SkipListFactory",
+                "table_factory": "BlockBasedTable",
+                "merge_operator": z,
+                "compaction_filter": z,
+                "compaction_filter_factory": z,
+                "sst_partitioner_factory": z,
+                "prefix_extractor": z,
+                "memtable_insert_with_hint_prefix_extractor": z,
+                "blob_cache": z,
+            }
+            lines = model.dump_lines(opts)
+            self.assertIn("Options.merge_operator: None", lines)
+            self.assertIn("Options.compaction_filter: None", lines)
+            self.assertIn("Options.compaction_filter_factory: None", lines)
+            self.assertIn("Options.sst_partitioner_factory: None", lines)
+            self.assertIn("Options.prefix_extractor: nullptr", lines)
+            self.assertIn(
+                "Options.memtable_insert_with_hint_prefix_extractor: nullptr",
+                lines)
+            self.assertFalse(any(l.startswith("Options.blob_cache:") for l in lines))
+            self.assertFalse(any(l.startswith("blob_cache options:") for l in lines))
+            self.assertFalse(any(l.startswith("blob_cache prepopulated:") for l in lines))
+        # bool False must not alias a null pointer qword
+        self.assertFalse(model._is_null_qword(False))
+
     def test_function_ranges(self):
         self.assertEqual(model.DUMP_FUNCTION, (0x60B50C0, 0x60B79A6))
         self.assertEqual(model.HELPER_FUNCTION, (0x5FCEDA0, 0x5FCEE93))
