@@ -613,24 +613,24 @@ def decode(read, va):
         if 0x90 <= two <= 0x9F:
             _, rm = modrm()
             return finish("set", rm, w=1, cc=two & 15)
-        if two == 0xAF:
+        if two == 0xAF and not rep and not repne:
             reg, rm = modrm()
             return finish("imul2", ("r", reg), rm, width)
         if two == 0xBD:
             reg, rm = modrm()
             return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
-        if two == 0xA4:
+        if two == 0xA4 and not rep and not repne:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
             return finish("shld", rm, ("r", reg), width, target=value)
-        if two == 0xAC:
+        if two == 0xAC and not rep and not repne:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
             return finish("shrd", rm, ("r", reg), width, target=value)
         if two == 0xB1:
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), width)
-        if two == 0xAD:
+        if two == 0xAD and not rep and not repne:
             reg, rm = modrm()
             return finish("shrd", rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
