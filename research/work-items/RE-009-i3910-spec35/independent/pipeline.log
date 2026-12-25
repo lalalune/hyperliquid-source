@@ -1,0 +1,26 @@
+
+dce
+cgu27.no-opt.bc f756fa1f33c5a943a5259ab2e72809d704c6e90d96ddef3b68a30055f345376f 218 lines
+_ZN5alloc3vec16in_place_collect18from_iter_in_place17h00e75f7b7a9f730fE
+DCE alone, lines 218 -> 204
+load 20 -> 13
+getelementptr 16 -> 11
+llvm.assume( 4 -> 2
+cgu27.bc e8fa21fad023c7f341a05382c8bd43ab5a0108a71db8e57c6ffd17d532b06f6d 95 lines
+br i1 %30, label %31, label %41 next shrink
+cgu27.o.rcgu.thin-lto-after-import.bc 94d21f695f76941470128d025cc8fb7f5b587737ff77019989944d08bc3becf9 95 lines
+br i1 %30, label %31, label %41 next shrink
+cgu27.o.rcgu.thin-lto-after-pm.bc 1bcf06da3ccf2e91e252f2917d06fb47e38068d45d38f6f7380588570f128b20 155 lines
+br i1 %62, label %63, label %73 next shrink
+finalize-isel
+    %55:gr8 = SETCCr 5, implicit $eflags
+    %56:gr64 = COPY %3
+    %29:gr64 = IMUL64rri32 killed %56, 992, implicit-def dead $eflags
+    %57:gr64 = SUB64rr %2, %29, implicit-def $eflags
+    %58:gr8 = SETCCr 5, implicit $eflags
+    %59:gr8 = AND8rr %55, killed %58, implicit-def dead $eflags
+    %60:gr8 = SUB8ri %59, 1, implicit-def $eflags
+    JCC_1 %bb.20, 5, implicit $eflags
+    JMP_1 %bb.15
+cgu10.o.rcgu.thin-lto-after-pm.bc 4c88e6d3254dfa5995d43b93415623c538dc00e338e304ebe8a471117dc16e45 32-byte alloca %14
+lifetime markers 0 direct callee _ZN5alloc3vec16in_place_collect18from_iter_in_place17h1a28af44ffa14737E

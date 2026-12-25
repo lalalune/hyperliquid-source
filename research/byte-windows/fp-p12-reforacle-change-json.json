@@ -1,86 +1,146 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i11389-p12-reforacle-change-json-2753090",
-   "label": "ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x2753090)",
-   "component": "risk",
-   "target": "node115",
-   "start": 41234576,
-   "end": 41234991,
-   "target_body_sha256": "3187744a51a92726bdc5d09b1595ccab880887190cbd17ebcfc11011214d631b",
-   "source": {
-    "path": "research/work-items/RE-002-i11389-p12-reforacle-change-json/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 415,
-    "body_sha256": "ea496aaaba146878e87c97d9a5bed805a92257f149f2e6b5dbbfcef61e39d879"
-   },
-   "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, serde_json 1.0.154, serde 1.0.229)",
-   "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
-   "evidence": "research/work-items/RE-002-i11389-p12-reforacle-change-json/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-i11389-p12-reforacle-change-json/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i11389-p12-reforacle-change-json-4209210",
-   "label": "ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x4209210)",
-   "component": "risk",
-   "target": "node115",
-   "start": 69243408,
-   "end": 69243823,
-   "target_body_sha256": "b1aeeecd3979e8c0631a8bb97f07fa7b180a1aa99dfed9fdb146d5f2cde0605a",
-   "source": {
-    "path": "research/work-items/RE-002-i11389-p12-reforacle-change-json/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 415,
-    "body_sha256": "ea496aaaba146878e87c97d9a5bed805a92257f149f2e6b5dbbfcef61e39d879"
-   },
-   "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, serde_json 1.0.154, serde 1.0.229)",
-   "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
-   "evidence": "research/work-items/RE-002-i11389-p12-reforacle-change-json/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-i11389-p12-reforacle-change-json/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i11389-p12-reforacle-change-json-4d74500",
-   "label": "ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x4d74500)",
-   "component": "risk",
-   "target": "node115",
-   "start": 81216768,
-   "end": 81217183,
-   "target_body_sha256": "14e06d2f2082836ceeb8c87ef6d547eed8fad473172328cc6220ca8a68b09e1b",
-   "source": {
-    "path": "research/work-items/RE-002-i11389-p12-reforacle-change-json/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 415,
-    "body_sha256": "ea496aaaba146878e87c97d9a5bed805a92257f149f2e6b5dbbfcef61e39d879"
-   },
-   "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, serde_json 1.0.154, serde 1.0.229)",
-   "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
-   "evidence": "research/work-items/RE-002-i11389-p12-reforacle-change-json/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-i11389-p12-reforacle-change-json/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i11389-p12-reforacle-change-json-2753090",
+      "label": "ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x2753090)",
+      "component": "risk",
+      "target": "node115",
+      "start": 41234576,
+      "end": 41234991,
+      "target_body_sha256": "3187744a51a92726bdc5d09b1595ccab880887190cbd17ebcfc11011214d631b",
+      "source": {
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 275729,
+        "length": 415,
+        "body_sha256": "3187744a51a92726bdc5d09b1595ccab880887190cbd17ebcfc11011214d631b"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i11389-p12-reforacle-change-json-2753090",
+        "label": "ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x2753090)",
+        "component": "risk",
+        "target": "node115",
+        "start": 41234576,
+        "end": 41234991,
+        "target_body_sha256": "3187744a51a92726bdc5d09b1595ccab880887190cbd17ebcfc11011214d631b",
+        "source": {
+          "path": "research/work-items/RE-002-i11389-p12-reforacle-change-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 415,
+          "body_sha256": "ea496aaaba146878e87c97d9a5bed805a92257f149f2e6b5dbbfcef61e39d879"
+        },
+        "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, serde_json 1.0.154, serde 1.0.229)",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+        "evidence": "research/work-items/RE-002-i11389-p12-reforacle-change-json/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i11389-p12-reforacle-change-json/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i11389-p12-reforacle-change-json-4209210",
+      "label": "ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x4209210)",
+      "component": "risk",
+      "target": "node115",
+      "start": 69243408,
+      "end": 69243823,
+      "target_body_sha256": "b1aeeecd3979e8c0631a8bb97f07fa7b180a1aa99dfed9fdb146d5f2cde0605a",
+      "source": {
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 614274,
+        "length": 415,
+        "body_sha256": "b1aeeecd3979e8c0631a8bb97f07fa7b180a1aa99dfed9fdb146d5f2cde0605a"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i11389-p12-reforacle-change-json-4209210",
+        "label": "ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x4209210)",
+        "component": "risk",
+        "target": "node115",
+        "start": 69243408,
+        "end": 69243823,
+        "target_body_sha256": "b1aeeecd3979e8c0631a8bb97f07fa7b180a1aa99dfed9fdb146d5f2cde0605a",
+        "source": {
+          "path": "research/work-items/RE-002-i11389-p12-reforacle-change-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 415,
+          "body_sha256": "ea496aaaba146878e87c97d9a5bed805a92257f149f2e6b5dbbfcef61e39d879"
+        },
+        "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, serde_json 1.0.154, serde 1.0.229)",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+        "evidence": "research/work-items/RE-002-i11389-p12-reforacle-change-json/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i11389-p12-reforacle-change-json/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i11389-p12-reforacle-change-json-4d74500",
+      "label": "ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x4d74500)",
+      "component": "risk",
+      "target": "node115",
+      "start": 81216768,
+      "end": 81217183,
+      "target_body_sha256": "14e06d2f2082836ceeb8c87ef6d547eed8fad473172328cc6220ca8a68b09e1b",
+      "source": {
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 820693,
+        "length": 415,
+        "body_sha256": "14e06d2f2082836ceeb8c87ef6d547eed8fad473172328cc6220ca8a68b09e1b"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i11389-p12-reforacle-change-json-4d74500",
+        "label": "ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x4d74500)",
+        "component": "risk",
+        "target": "node115",
+        "start": 81216768,
+        "end": 81217183,
+        "target_body_sha256": "14e06d2f2082836ceeb8c87ef6d547eed8fad473172328cc6220ca8a68b09e1b",
+        "source": {
+          "path": "research/work-items/RE-002-i11389-p12-reforacle-change-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 415,
+          "body_sha256": "ea496aaaba146878e87c97d9a5bed805a92257f149f2e6b5dbbfcef61e39d879"
+        },
+        "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, serde_json 1.0.154, serde 1.0.229)",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+        "evidence": "research/work-items/RE-002-i11389-p12-reforacle-change-json/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i11389-p12-reforacle-change-json/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

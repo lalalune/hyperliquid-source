@@ -27,8 +27,11 @@ class ConsensusRecentInsert115Test(unittest.TestCase):
         shard = json.loads(SHARD.read_text())
         self.assertEqual(len(shard['windows']), 3)
         for w in shard['windows']:
-            records = json.loads((ROOT / w['relocations']['path']).read_text())['records']
-            r = records[w['relocations']['pointer'][1]]
+            orig = w
+            while 'prior_candidate' in orig:
+                orig = orig['prior_candidate']
+            records = json.loads((ROOT / orig['relocations']['path']).read_text())['records']
+            r = records[orig['relocations']['pointer'][1]]
             self.assertEqual((w['start'], w['end'], w['target_body_sha256']),
                              (r['start'], r['end'], r['target_body_sha256']))
             self.assertEqual(w['component'], 'consensus')

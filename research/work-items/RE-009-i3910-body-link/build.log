@@ -1,0 +1,43 @@
+artifacts/node/115/hl-node: OK
+inputs 178
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+LLVM (http://llvm.org/):
+  LLVM version 22.1.2-rust-1.95.0-stable
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3 numpy 2.3.5 Capstone 5.0.7
+patching file src/node115-db/archive-block/Cargo.toml
+patching file src/node115-db/archive-block/reader.rs
+patching file src/node115-db/archive-block/stored.rs
+patching file src/node115-db/archive-block/reader.rs
+patching file research/work-items/RE-009-i3910-archive-scan/Cargo.toml
+patching file research/work-items/RE-009-i3910-archive-scan/Cargo.lock
+patching file research/work-items/RE-009-i3910-archive-scan/probe.rs
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+a5412931d8a1412a68b3d83dccb5d96e8205c5a19e724216d546e2377b12a34d  src/node115-db/archive-block/Cargo.toml
+d89c10e552ece7c2e063ba53bcf0e1366009bdd33a030a48c018b6d9c85c250d  src/node115-db/archive-block/wire.rs
+66280db2d29ba9f980640d25d24aeebdc54012f51ef98579e076da2a6907ace8  src/node115-db/archive-block/scan.rs
+cf52c92e2726eb131a5653d0b8c43ae86815d77beef64c6d446356df9fa8f8c5  src/node115-db/archive-block/reader.rs
+2466fc0fbdd5434d61a85f2bdb47131745adabf66f4630bea8a4be3a3ff62a5e  research/work-items/RE-009-i3910-archive-scan/Cargo.toml
+6028710cf0098880451e18b7eaf552010623c3695d27023b9f4465f538948e9c  research/work-items/RE-009-i3910-archive-scan/Cargo.lock
+94e852e3e3085dcb9fc22352bd0b749ec5dce5ce897c6d1002e02bd88f756615  research/work-items/RE-009-i3910-archive-scan/probe.rs
+Compiling plain
+b56087cc43b6a49e820abe0dd5d4198dd38c66e3d1351bb270d02fcff73bf017  probe
+cc656b8a6a0b406e8932baf4a41a07e1406b795c7781d6aafccc2143b5b2afd3  compiler.log
+b1b5d89a40e6fe8948625584bdad36de3b0813ef7291d2f800b02e7d863f3441  link.map
+Compiling early
+19d555c19f332feecd7a8d56833d7d49ee523765d3e92eac4cb3cfb1d7828702  probe
+5faa5b17f66736d9a103326a87e737cfc0989182c0cc85528ede52d4b674322e  compiler.log
+d1d6ec605513b4286080ddb2557c67c86ebe4b6a989f7e730ee482b3727af7dc  link.map
+Compiling joint
+293a586d31d88b409830a6f107056f95e4a620d19973750b02eb2ca8602f46bb  probe
+fc2e3550f41236a8d7b362b80e07e6416f4a69de4463be9d0430f0ae5b53ac0e  compiler.log
+49fc486c6ae6b888fc63b4cd88dd0ae96ccdb0da70fb71ae764b16c21fba5d07  link.map

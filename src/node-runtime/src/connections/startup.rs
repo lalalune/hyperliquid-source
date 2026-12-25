@@ -92,6 +92,49 @@ pub trait GossipStateRestore {
     fn capture(&mut self, state: &Self::State) -> ReductionNode;
 }
 
+/// A native restore can fail while materializing the shard or projecting
+/// the checked message. Borrow the worker's original bytes during capture so
+/// a typed decoder need not retain a second copy of the state greeting.
+pub trait TryGossipStateRestore {
+    type Decoded: Send + 'static;
+    type State;
+
+    fn try_decode(serialized: &[u8]) -> Result<(u64, Self::Decoded), NodeError>;
+    fn try_build(
+        &mut self,
+        decoded: Self::Decoded,
+        home: &EvmCheckpointHome,
+        height: u64,
+    ) -> Result<(Chain, Self::State), NodeError>;
+    fn try_capture(
+        &mut self,
+        state: &Self::State,
+        serialized: &[u8],
+    ) -> Result<ReductionNode, NodeError>;
+}
+
+impl<R: GossipStateRestore> TryGossipStateRestore for R {
+    type Decoded = R::Decoded;
+    type State = R::State;
+
+    fn try_decode(serialized: &[u8]) -> Result<(u64, Self::Decoded), NodeError> {
+        R::decode(serialized).ok_or_else(|| NodeError::AbciStateDeserialize(String::new()))
+    }
+
+    fn try_build(
+        &mut self,
+        decoded: Self::Decoded,
+        home: &EvmCheckpointHome,
+        height: u64,
+    ) -> Result<(Chain, Self::State), NodeError> {
+        Ok(self.build(decoded, home, height))
+    }
+
+    fn try_capture(&mut self, state: &Self::State, _: &[u8]) -> Result<ReductionNode, NodeError> {
+        Ok(self.capture(state))
+    }
+}
+
 /// State and original greeting evidence carried by the successful join.
 #[derive(Debug, PartialEq, Eq)]
 pub struct RestoredGossipState<S> {
@@ -159,7 +202,11 @@ impl EvmCheckpointHome {
         let admitted = Self::state_greeting(stream, group, quorum)?;
         self.restore_admitted(
             admitted,
-            |limit| stream.recv_limited_bincode(limit).map_err(|e| e.to_string()),
+            |limit| {
+                stream
+                    .recv_limited_bincode(limit)
+                    .map_err(|e| e.to_string())
+            },
             chain,
             store,
             restore,
@@ -168,7 +215,7 @@ impl EvmCheckpointHome {
 
     /// Continue a checked greeting on its original connection. The reader
     /// must enforce the supplied limit on both framing and decoding.
-    pub fn restore_admitted<R: GossipStateRestore>(
+    pub fn restore_admitted<R: TryGossipStateRestore>(
         &self,
         admitted: AdmittedState,
         mut read: impl FnMut(u64) -> Result<net_utils::EvmKvsMsg, String>,
@@ -185,7 +232,7 @@ impl EvmCheckpointHome {
         } = admitted;
         // 0x2ad8f28 launches the decoder before the first directory probe.
         let worker = std::thread::spawn(move || {
-            let decoded = R::decode(&serialized_state.0);
+            let decoded = R::try_decode(&serialized_state.0);
             (decoded, serialized_state)
         });
         // On this edge the receiver already cleaned up the failed height.
@@ -193,21 +240,22 @@ impl EvmCheckpointHome {
         let evm_bytes = self.receive_from(height, &mut read, store)?;
         let result = (|| {
             let (decoded, serialized_state) = worker.join().map_err(|_| NodeError::ThreadJoin)?;
-            let (found, decoded) =
-                decoded.ok_or_else(|| NodeError::AbciStateDeserialize(String::new()))?;
+            let (found, decoded) = decoded?;
             if height != found {
                 return Err(NodeError::L1HashHeightMismatch {
                     expected: height,
                     found,
                 });
             }
-            let (actual_chain, state) = restore.build(decoded, self, height);
+            let (actual_chain, state) = restore.try_build(decoded, self, height)?;
             if actual_chain != chain {
                 return Err(NodeError::Chain);
             }
-            let tree = restore.capture(&state);
-            let computed = compute_reduction_node_root(&tree)
-                .expect("capture exceeds MessagePack array width");
+            let tree = restore.try_capture(&state, &serialized_state.0)?;
+            // 0x41c526f and 0x41c5273 clear both halves on serialization
+            // failure. The join compares that digest normally. An unavailable
+            // capture already returned above and cannot take this path.
+            let computed = compute_reduction_node_root(&tree).unwrap_or([0; 32]);
             if computed != abci_digest {
                 return Err(NodeError::AbciDigestMismatch {
                     computed,

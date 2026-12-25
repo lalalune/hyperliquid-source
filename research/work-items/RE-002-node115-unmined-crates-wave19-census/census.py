@@ -37,7 +37,7 @@ from fde_extents import fde_extents  # noqa: E402
 sys.path.insert(0, str(HERE.parent / 'RE-002-node115-wave13-monomorph-census/peer-readers'))
 from dependency_peer_reports import PeerReports  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
-from census_evidence import is_target_disassembly  # noqa: E402
+from census_evidence import own_placements, is_target_disassembly  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -206,6 +206,7 @@ def load_occupied_intervals():
     intervals = []
     bw = load_registry(ROOT)
     peers = PeerReports(ROOT, HERE, bw, WINDOW_PREFIX)
+    placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
@@ -243,6 +244,9 @@ def load_occupied_intervals():
             if isinstance(e, str):
                 e = int(e, 16) if e.startswith('0x') else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
+                digest = w.get('source_body_sha256', w.get('sha256', w.get('target_body_sha256')))
+                if (p, w.get('id'), s, e, digest) in placements:
+                    continue
                 intervals.append((s, e))
     intervals.sort()
     merged = []

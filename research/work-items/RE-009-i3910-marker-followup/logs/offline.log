@@ -1,0 +1,32 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS masking every caller, four 24-byte data records and four RELA entries
+0x63fc108 base/src/fu.rs:256:23 1 packed pair, 0 textual, disp32 fields 0x1692e89 0x1696b34 0x2ad9761 0x2b2b5c4 0x2cb11e1 0x4468517 0x4468bc2
+0x64089c8 db/src/db_hub.rs:62:41 1 packed pair, 0 textual, disp32 fields 0x1692eea
+0x64089e0 db/src/db_hub.rs:66:14 1 packed pair, 0 textual, disp32 fields 0x1692f6f
+0x64089f8 db/src/db_hub.rs:68:14 1 packed pair, 0 textual, disp32 fields 0x1692f16
+Hub order 0x64089c8 0x64089e0 0x64089f8 disp32 matches 3
+Hub order 0x64089c8 0x64089f8 0x64089e0 disp32 matches 1
+Hub order 0x64089e0 0x64089c8 0x64089f8 disp32 matches 1
+Hub order 0x64089e0 0x64089f8 0x64089c8 disp32 matches 0
+Hub order 0x64089f8 0x64089c8 0x64089e0 disp32 matches 0
+Hub order 0x64089f8 0x64089e0 0x64089c8 disp32 matches 1
+old natural objects 1501 linked 1512 classified 66/77
+old untracked objects 702 linked 710 classified 28/32
+old calibrated objects 1501 linked 1512 classified 71/77
+old diagnostic objects 1501 linked 1508 classified 65/77
+publish natural objects 1501 linked 1509 classified 66/77
+current natural objects 1501 linked 1509 classified 66/77
+current untracked objects 702 linked 710 classified 28/32
+current calibrated objects 1501 linked 1509 classified 71/77
+current diagnostic objects 1501 linked 1505 classified 65/77
+current shift objects 1501 linked 1509 classified 66/77
+repeat natural objects 1501 linked 1512 classified 66/77
+Graph delta 0x1692ca0 0x20 1cd50400 2cd50400 0x3618d0 0x3618e0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now
+Graph delta 0x1692ca0 0x199 a3d30400 b3d30400 0x3618d0 0x3618e0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now
+Graph delta 0x1692ca0 0x1c5 a7d20400 b7d20400 0x361800 0x361810 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec
+Fixes: five matching positions under calibration, three other callee differences
+Earlier fixture rejected the 115-byte helper at +0x46 and +0x5c outside all eight fields
+Rejected 8 code edits, 12 unwind edits and all 154 shifted target and linked fields
+Rejected alternative 0x1436050 at 0x1692ca0+0x11c
+Rejected alternative 0x25d3e50 at 0x1692ff0+0x1c
+PASS all five line controls rejected. No inferred coordinate credited.

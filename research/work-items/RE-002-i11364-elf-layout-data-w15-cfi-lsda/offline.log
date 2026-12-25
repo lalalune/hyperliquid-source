@@ -1,0 +1,42 @@
+# 2026-12-25T19:36:46Z base 4e81ffb4f8, Linux x86-64, python 3.12.3, capstone 5.0.7
+# input: node115 .text inside registered .text windows, .rodata jump tables, .eh_frame_hdr placement, .eh_frame record extents, .rela.plt/.dynsym/.dynstr/.plt; registered data windows; no build
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/register.py  # import run 1, from scratch
+19d5bfc8ebc195f4cca73137fe43f2c3be2a976484064ecdc8a259d2fc45beac research/data-windows/elf-layout-data-w15-eh-frame.json
+b23c6d2f4eca9cb32a5d2e772d211242ec4f62485404e08e0a685579e9fbdc92 research/data-windows/elf-layout-data-w15-eh-frame-hdr.json
+171df12c234e312ffe360f10fdf706b76637c3702a141f17fd1fd942cc48e1f9 research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/records.tsv
+527557097083efefa22587a4ef93c00af81166eed20e686bd6b0ae874ed6dce3 research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/eh_frame.bin
+4235df0c4eda36580740650c55d42687683ad8019e614472e035ec96d815818d research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/hdr.bin
+9c61bba8f42d7837fa546c6d93ea2baf1967308d14244ad25628c7142c33a87c research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/summary.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/register.py  # import run 2, from scratch
+19d5bfc8ebc195f4cca73137fe43f2c3be2a976484064ecdc8a259d2fc45beac research/data-windows/elf-layout-data-w15-eh-frame.json
+b23c6d2f4eca9cb32a5d2e772d211242ec4f62485404e08e0a685579e9fbdc92 research/data-windows/elf-layout-data-w15-eh-frame-hdr.json
+171df12c234e312ffe360f10fdf706b76637c3702a141f17fd1fd942cc48e1f9 research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/records.tsv
+527557097083efefa22587a4ef93c00af81166eed20e686bd6b0ae874ed6dce3 research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/eh_frame.bin
+4235df0c4eda36580740650c55d42687683ad8019e614472e035ec96d815818d research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/hdr.bin
+9c61bba8f42d7837fa546c6d93ea2baf1967308d14244ad25628c7142c33a87c research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/summary.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/register.py --check
+1653 committed rows rebuilt again and equal to the node; LSDA table predictions, windows, blobs and pins verified
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/register.py --self-test
+rejected: _Unwind_Resume stub address 16 bytes off (LSDA rule only): 0x14326a0: rebuilt FDE differs from the node
+rejected: LastInSection padding dropped: 0x141b0e0: rebuilt FDE differs from the node
+rejected: LSDA table addresses 4 bytes later: 2884 LSDA table predictions differ from records.tsv, first 0x141a250
+rejected: search-table entry in the next slot: 0x141b0e0: search-table entry differs from the node
+rejected: function .text window gone: 0x141b0e0: 0x141b0e0 is not a registered .text window start
+self-test passed: 5 corruptions rejected, uncorrupted control accepted (337 rows rely on the _Unwind_Resume rule, 60 on LastInSection padding)
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/register.py --validate
+{
+ "lsda: differs": 3506,
+ "lsda: equal": 42361,
+ "lsda: refused": 2775,
+ "plain: differs": 2277,
+ "plain: equal": 75612,
+ "plain: refused": 3183
+}
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/register.py --check
+3805 committed FDEs rebuilt again and equal to the node; windows, blobs and pins verified
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ python3 -m unittest tests.test_elf_layout_data_w15_cfi_lsda tests.test_elf_layout_data_w14_cfi_synth
+Ran 11 tests in 34.124s
+
+OK

@@ -18,7 +18,7 @@
 
 | | Tables | Windows | Bytes | Filled type-entry bytes | Compiled bytes |
 |---|---:|---:|---:|---:|---:|
-| `.gcc_except_table`, registered | 33,849 | 13,062 | 1,473,041 | 8 | 1,473,033 |
+| `.gcc_except_table`, registered | 33,849 | 12,873 | 1,473,041 | 8 | 1,473,033 |
 
 Left out: none of the 33,849 input tables. Section size: 2,900,276 B; this shard covers 50.8% of it.
 Of the bytes, 62,322 are zero bytes after a table. Before they were taken there were 25,389 windows with 1,410,719 bytes; tables that
@@ -51,6 +51,8 @@ a flipped byte, a changed zero byte after a table, a type entry bound to another
 that is gone, and one that is one byte longer; the uncorrupted control is accepted.
 `register.py --check` verifies every committed table against the node again and fails if one no longer
 reproduces or if the shard, records or pins differ.
+Owners are labels that later packets correct, so the check keeps those of the shard and prints how many tables have
+another owner now; `--extend` refreshes them.
 Two consecutive runs gave identical shard, summary and index hashes ([offline.log](offline.log)).
 
 ## Reproduce

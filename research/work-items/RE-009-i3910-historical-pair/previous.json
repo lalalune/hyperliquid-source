@@ -1,0 +1,56 @@
+[
+  {
+    "id": "node115-foundation-insert-borrow-2dc2a60",
+    "target": "node115",
+    "component": "foundation",
+    "label": "foundation L1Map insert String / snapshot pair or trio of Vecs (208-byte stride) (0x2dc2a60, layout witnesses)",
+    "start": 47983200,
+    "end": 47985072,
+    "target_body_sha256": "721abf716a1a778acb4e308668e2aa0b3be3ec21dbd842803753e77809b683f3",
+    "source": {
+      "path": "research/work-items/RE-001-foundation-insert-2dc2a60/bodies.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "length": 1872,
+      "body_sha256": "bb7c225a592c19220d8ac1d2419dd5f20c299be94329cccac384ea75334dbc29"
+    },
+    "source_kind": "First-party Rust insert with layout witnesses, callee identities open",
+    "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 FUNC from ThinLTO insert harness agree outside object relocations. Caller and destination checks in census.py.",
+    "evidence": "research/work-items/RE-001-foundation-insert-2dc2a60/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-foundation-insert-2dc2a60/census.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-dcopy-2dc31b0",
+    "label": "same compiled body as node115-foundation-insert-borrow-2dc2a60 (0x2dc2a60), but 9 of 25 callee/data referents differ: +0xc8 0x234fb30->0x235fc00, +0x132 0x2480b30->0x24832e0, +0x1bb 0x23b5020->0x239f4d0, +0x299 0x24c0350->0x24bb5a0, +0x2ae 0x25006c0->0x24ff0b0, +0x343 0x2480b30->0x24832e0, +0x5f3 0x26d6fb0->0x26dcf60, +0x729 0x2dd7600->0x2dd80f0 and 1 more. Concrete type not established",
+    "component": "foundation",
+    "target": "node115",
+    "start": 47985072,
+    "end": 47986944,
+    "target_body_sha256": "6d2b68f8c22fc324686e1ffbe72cc29743206149652e85cf88f58c19827935ff",
+    "source": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+      "encoding": "binary",
+      "offset": 403797,
+      "length": 1872,
+      "body_sha256": "0d6db3953be89a7343b479a20065d0a3b08569dd131e7dccb70204d5cf281836"
+    },
+    "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "pointer": [
+        "records",
+        85,
+        "relocations"
+      ]
+    }
+  }
+]

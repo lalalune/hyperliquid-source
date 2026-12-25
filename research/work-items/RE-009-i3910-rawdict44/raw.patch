@@ -1,0 +1,204 @@
+--- a/zstd.rs
++++ b/zstd.rs
+@@ -1,4 +1,4 @@
+-//! Modern, dictionary-free Zstandard streams from RocksDB tags 7 and 64.
++//! Modern Zstandard streams with optional raw dictionaries from RocksDB tags 7 and 64.
+ //! See RFC 8878 sections 3–4 for the format. #115 uses one-shot decoding.
+ mod fse;
+ mod literals;
+@@ -14,6 +14,17 @@
+ /// dictionary ID alone cannot establish this: a hidden dictionary may
+ /// change the initial repeat distances without changing the frame bytes.
+ pub(super) fn decode(data: &[u8], limit: usize) -> Result<Vec<u8>> {
++    decode_with_dictionary(data, limit, &[])
++}
++
++/// Supply the dictionary bytes selected by this SST's metadata. An empty
++/// slice means no dictionary. Raw bytes are borrowed as preceding history
++/// and are never charged against the output capacity.
++pub(super) fn decode_with_dictionary(
++    data: &[u8],
++    limit: usize,
++    dictionary: &[u8],
++) -> Result<Vec<u8>> {
+     // Every supported table version has this RocksDB prefix. It describes
+     // total destination capacity, separately from each frame's content size.
+     let (n, used) = decode_varint64(&data[..data.len().min(5)], 0).ok_or(InvalidZstd)?;
+@@ -28,7 +39,7 @@
+     let mut output = Vec::new();
+     while !input.is_empty() {
+         match number(&mut input, 4)? {
+-            0xfd2f_b528 => frame(&mut input, &mut output, capacity)?,
++            0xfd2f_b528 => frame(&mut input, &mut output, capacity, dictionary)?,
+             0x184d_2a50..=0x184d_2a5f => {
+                 let len = number(&mut input, 4)?;
+                 take(&mut input, len)?;
+@@ -39,7 +50,17 @@
+     Ok(output)
+ }
+
+-fn frame(input: &mut &[u8], output: &mut Vec<u8>, capacity: usize) -> Result<()> {
++fn frame(
++    input: &mut &[u8],
++    output: &mut Vec<u8>,
++    capacity: usize,
++    dictionary: &[u8],
++) -> Result<()> {
++    // A shorter slice, even one beginning with the magic, is pure content.
++    // A full dictionary also supplies entropy tables and repeat offsets.
++    if dictionary.len() >= 8 && dictionary.starts_with(&0xec30_a437u32.to_le_bytes()) {
++        return Err(ContentsError::UnsupportedZstdDictionary);
++    }
+     let flags = byte(input)?;
+     if flags & 8 != 0 {
+         return Err(InvalidZstd);
+@@ -81,7 +102,7 @@
+     let block_max = window.or(size_field).ok_or(InvalidZstd)?.min(128 * 1024);
+     // A concatenated frame starts fresh, including the repeat-offset list.
+     let mut literal_state = literals::Literals::default();
+-    let mut history = sequences::History::default();
++    let mut history = sequences::History::with_dictionary(dictionary);
+     loop {
+         let header = number(input, 3)?;
+         let count = header >> 3;
+@@ -286,3 +307,48 @@
+         assert_eq!(decode(&frame, 6).unwrap(), b"XYZZZZ");
+     }
+ }
++
++#[cfg(test)]
++mod dictionary_tests {
++    use super::*;
++
++    // LL=0, explicit distance 1, length 3, RLE sequence tables.
++    const MATCH: &[u8] = &[
++        0x28, 0xb5, 0x2f, 0xfd, 0, 0, 0x3d, 0, 0, 0, 1, 0x54, 0, 2, 0, 4,
++    ];
++
++    #[test]
++    fn short_history_repeats_across_the_dictionary_boundary() {
++        let bytes = [&[3][..], MATCH].concat();
++        assert_eq!(decode(&bytes, 3), Err(InvalidZstd));
++        assert_eq!(decode_with_dictionary(&bytes, 3, b"x").unwrap(), b"xxx");
++        assert_eq!(
++            decode_with_dictionary(&bytes, 2, b"x"),
++            Err(OutputLimit { size: 3, limit: 2 })
++        );
++    }
++
++    #[test]
++    fn dictionary_restarts_after_each_frame() {
++        let raw = [0x28, 0xb5, 0x2f, 0xfd, 0x20, 1, 9, 0, 0, b'a'];
++        let bytes = [&[7][..], MATCH, &raw, MATCH].concat();
++        assert_eq!(
++            decode_with_dictionary(&bytes, 7, b"xyz").unwrap(),
++            b"zzzazzz"
++        );
++    }
++
++    #[test]
++    fn distinguish_full_dictionary_header_from_short_raw_bytes() {
++        let input = [&[3][..], MATCH].concat();
++        let header = [0x37, 0xa4, 0x30, 0xec, 1, 2, 3, 4];
++        assert_eq!(
++            decode_with_dictionary(&input, 3, &header[..7]).unwrap(),
++            [3; 3]
++        );
++        assert_eq!(
++            decode_with_dictionary(&input, 3, &header),
++            Err(ContentsError::UnsupportedZstdDictionary)
++        );
++    }
++}
+--- a/zstd/sequences.rs
++++ b/zstd/sequences.rs
+@@ -90,24 +90,14 @@
+ const LL: [(usize, u8); 36] = lengths(0, 16);
+ const ML: [(usize, u8); 53] = lengths(3, 32);
+
+-pub(super) struct History {
++pub(super) struct History<'a> {
++    dictionary: &'a [u8],
+     distances: [usize; 3],
+     literal: Option<Table>,
+     offset: Option<Table>,
+     matched: Option<Table>,
+ }
+
+-impl Default for History {
+-    fn default() -> Self {
+-        Self {
+-            distances: [1, 4, 8],
+-            literal: None,
+-            offset: None,
+-            matched: None,
+-        }
+-    }
+-}
+-
+ fn distance(recent: &mut [usize; 3], code: usize, empty: bool) -> Result<usize> {
+     // A zero-length literal run shifts the three repeat meanings by one.
+     let value = if code > 3 {
+@@ -130,7 +120,44 @@
+     Ok(value)
+ }
+
+-impl History {
++// A match can start in the dictionary, cross into this frame, and
++// then overlap the bytes just written. Never read a previous frame.
++fn copy_match(
++    dictionary: &[u8],
++    output: &mut Vec<u8>,
++    frame_start: usize,
++    back: usize,
++    end: usize,
++) -> Result<()> {
++    let written = output.len() - frame_start;
++    if back > written {
++        let before = back - written;
++        let index = dictionary.len().checked_sub(before).ok_or(InvalidZstd)?;
++        let count = before.min(end - output.len());
++        output.extend_from_slice(&dictionary[index..index + count]);
++        if output.len() == end {
++            return Ok(());
++        }
++    }
++    let from = output.len() - back;
++    while output.len() < end {
++        let n = (output.len() - from).min(end - output.len());
++        output.extend_from_within(from..from + n);
++    }
++    Ok(())
++}
++
++impl<'a> History<'a> {
++    pub(super) fn with_dictionary(dictionary: &'a [u8]) -> Self {
++        Self {
++            dictionary,
++            distances: [1, 4, 8],
++            literal: None,
++            offset: None,
++            matched: None,
++        }
++    }
++
+     pub(super) fn expand(
+         &mut self,
+         mut input: &[u8],
+@@ -173,15 +200,7 @@
+                 let fresh = take(&mut literals, run)?;
+                 let end = room(output, run + length, bound)?;
+                 output.extend_from_slice(fresh);
+-                if back > output.len() - frame_start {
+-                    return Err(InvalidZstd);
+-                }
+-                let from = output.len() - back;
+-                while output.len() < end {
+-                    // The copied prefix is itself available for overlap.
+-                    let n = (output.len() - from).min(end - output.len());
+-                    output.extend_from_within(from..from + n);
+-                }
++                copy_match(self.dictionary, output, frame_start, back, end)?;
+                 if i + 1 < count {
+                     literal_state = a.next(&mut bits)?;
+                     match_state = c.next(&mut bits)?;

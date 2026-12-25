@@ -1,0 +1,131 @@
+--- fixture.rs
++++ fixture.rs
+@@ -6,3 +6,2 @@
+-use db_hub::{
+-    checkpoint_dir, checkpoint_evm, checkpoint_shard, read_marker, write_marker, DbHub, Home,
+-};
++use db_hub::{read_marker, checkpoint_dir, checkpoint_evm, checkpoint_shard, write_marker, DbHub, Home};
++use rocks_db::create_checkpoint;
+@@ -11,2 +10 @@
+-use rocks_db::create_checkpoint;
+-use rocksdb::{Options, DB};
++use rocksdb::{DB, Options};
+@@ -39,3 +37 @@
+-    assert!(values[&EvmState]
+-        .values()
+-        .all(|v| v.as_ref().unwrap().parse::<u64>().is_ok()));
++    assert!(values[&EvmState].values().all(|v| v.as_ref().unwrap().parse::<u64>().is_ok()));
+@@ -46,4 +42 @@
+-    assert_eq!(
+-        EvmState.checkpoint_complete_marker_path(Path::new(&dest)),
+-        Path::new(&done)
+-    );
++    assert_eq!(EvmState.checkpoint_complete_marker_path(Path::new(&dest)), Path::new(&done));
+@@ -55,7 +48,2 @@
+-    let read = || {
+-        DB::open_for_read_only(&Options::default(), &path, false)
+-            .unwrap()
+-            .get(b"probe")
+-            .unwrap()
+-            .unwrap()
+-    };
++    let read = || DB::open_for_read_only(&Options::default(), &path, false)
++        .unwrap().get(b"probe").unwrap().unwrap();
+@@ -67,3 +55 @@
+-        assert!(shard
+-            .checkpoint_complete_marker_path(Path::new(&dest))
+-            .is_file());
++        assert!(shard.checkpoint_complete_marker_path(Path::new(&dest)).is_file());
+@@ -79,4 +65,3 @@
+-    let skip = node115_rocksdb_checkpoint::checkpoint_evm(&hub.dbs, &home, height, |_| {
+-        panic!("reads after marker")
+-    })
+-    .unwrap();
++    let skip = node115_rocksdb_checkpoint::checkpoint_evm(
++        &hub.dbs, &home, height, |_| panic!("reads after marker")
++    ).unwrap();
+@@ -84,4 +69,3 @@
+-    let next = node115_rocksdb_checkpoint::checkpoint_evm(&hub.dbs, &home, height + 1, |stats| {
+-        assert_eq!(stats[&EvmState].len(), PROPERTY_NAMES.len())
+-    })
+-    .unwrap();
++    let next = node115_rocksdb_checkpoint::checkpoint_evm(
++        &hub.dbs, &home, height+1, |stats| assert_eq!(stats[&EvmState].len(), PROPERTY_NAMES.len())
++    ).unwrap();
+@@ -89,4 +73,2 @@
+-    assert_eq!(next.directory, hub.home.path(height + 1));
+-    let archived =
+-        DB::open_for_read_only(&Options::default(), next.directory.join("EvmState"), false)
+-            .unwrap();
++    assert_eq!(next.directory, hub.home.path(height+1));
++    let archived = DB::open_for_read_only(&Options::default(), next.directory.join("EvmState"), false).unwrap();
+@@ -94,4 +76 @@
+-    assert_eq!(
+-        checkpoint_evm(&hub, height + 1),
+-        (next.directory.to_str().unwrap().into(), false)
+-    );
++    assert_eq!(checkpoint_evm(&hub, height+1), (next.directory.to_str().unwrap().into(), false));
+@@ -100,3 +79 @@
+-    assert!(error
+-        .to_string()
+-        .starts_with(&format!("read_marker {extra}: ")));
++    assert!(error.to_string().starts_with(&format!("read_marker {extra}: ")));
+@@ -108,3 +85 @@
+-    assert!(error
+-        .to_string()
+-        .starts_with(&format!("ensure_dirs {extra}: ")));
++    assert!(error.to_string().starts_with(&format!("ensure_dirs {extra}: ")));
+--- base/src/fu.rs
++++ base/src/fu.rs
+@@ -1 +0,0 @@
+-use crate::retry::sleep_retry;
+@@ -4 +3,2 @@
+-pub use predicates::{ensure_directory, is_dir, is_file, remove_dir_if_dir};
++pub use predicates::{remove_dir_if_dir, ensure_directory, is_dir, is_file};
++use crate::retry::sleep_retry;
+--- predicates/src/lib.rs
++++ predicates/src/lib.rs
+@@ -5,2 +4,0 @@
+-#[path = "../../../RE-009-i3910-storage-dec24-shell-files/harness/base/fu.rs"]
+-pub mod fu;
+@@ -9,2 +6,0 @@
+-#[path = "../../../RE-009-i3910-storage-dec24-shell-files/harness/base/shell.rs"]
+-pub mod shell;
+@@ -14,0 +11,4 @@
++#[path = "../../../RE-009-i3910-storage-dec24-shell-files/harness/base/shell.rs"]
++pub mod shell;
++#[path = "../../../RE-009-i3910-storage-dec24-shell-files/harness/base/fu.rs"]
++pub mod fu;
+--- db/src/db_hub.rs
++++ db/src/db_hub.rs
+@@ -11 +11,2 @@
+-static BUILD_MODE: LazyLock<String> = LazyLock::new(|| build_mode::build_mode(std::env::args()));
++static BUILD_MODE: LazyLock<String> =
++    LazyLock::new(|| build_mode::build_mode(std::env::args()));
+@@ -53,11 +54,6 @@
+-        let stats: Properties<'_> = hub
+-            .dbs
+-            .iter()
+-            .map(|(&shard, db)| {
+-                let values = names
+-                    .iter()
+-                    .map(|&name| (name, db.property_value(name).unwrap_or_default()))
+-                    .collect();
+-                (shard, values)
+-            })
+-            .collect();
++        let stats: Properties<'_> = hub.dbs.iter().map(|(&shard, db)| {
++            let values = names.iter().map(|&name| {
++                (name, db.property_value(name).unwrap_or_default())
++            }).collect();
++            (shard, values)
++        }).collect();
+@@ -88 +84 @@
+-pub fn read_marker(path: &str) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
++pub fn read_marker(path: &str) -> anyhow::Result<Vec<u8>> {
+@@ -90 +86 @@
+-        return Err(anyhow::anyhow!("read_marker {path}: not a file").into());
++        anyhow::bail!("read_marker {path}: not a file");
+@@ -92 +88 @@
+-    Ok(std::fs::read(path)?)
++    std::fs::read(path).map_err(|e| anyhow::anyhow!("read_marker {path}: {e}"))

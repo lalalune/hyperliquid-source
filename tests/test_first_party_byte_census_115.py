@@ -88,8 +88,8 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual((collector['start'], collector['bytes']), (0x3713300, 547))
         self.assertGreaterEqual(collector['raw_equal_bytes'], 507)
         self.assertEqual(collector['raw_equal_bytes'], collector['non_relocation_bytes'])
-        # The second relocation wave registers the placed body; the unplaced one is its prior.
-        if 'RE-010-i3912-recovery-collector-match' not in collector['evidence']:
+        # The relocation waves register the placed bodies; the unplaced one is below them.
+        while 'RE-010-i3912-recovery-collector-match' not in collector['evidence']:
             collector = collector['prior_candidate']
         # Wave 1 filled eight fields from target-derived anchors. Only the
         # unplaced compiler body with all ten relocations is credited now.

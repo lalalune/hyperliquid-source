@@ -1,0 +1,83 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+GNU ar (GNU Binutils for Ubuntu) 2.42
+allocator.rs: OK
+rule.rs: OK
+
+running 4 tests
+test harness::layouts ... ok
+test harness::scenarios ... ok
+test rule::tests::mode_matrix ... ok
+test rule::tests::threshold_and_saturation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Sibling Rust compilations agree on both store bodies, fields, frames and transaction writer
+0x57c49f0 FDE 1840 B, Rust 1821 B, equal at 180 common offsets, first difference +0x11, full match false, no mask
+38 RELA fields, fewer role occurrences {'sdallocx': 1} no placement claim
+0x57c5120 FDE 1967 B, Rust 1915 B, equal at 220 common offsets, first difference +0xd, full match false, no mask
+40 RELA fields, fewer role occurrences {} no placement claim
+Existing transaction encoder 0x5b57740: 242/274 raw, 274/274 after six call and two checked name placements, eight redirects rejected
+Existing concat 0x5b3df10: 378/406 raw, 406/406 after nine placements, nine redirects rejected
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+inputs 630 sha256 fdb2a7467e2600b2ffc6974f76b267773368bfb728620201b9332bad85ae5f9e
+interpreted [0x57c49f0,0x57c5120) 342 distinct instruction starts
+interpreted [0x57c5120,0x57c58cf) 356 distinct instruction starts
+interpreted [0x51ebd90,0x51ec32e) 232 distinct instruction starts
+interpreted [0x51eb7f0,0x51ebd8e) 232 distinct instruction starts
+interpreted [0x57c4710,0x57c4869) 59 distinct instruction starts
+interpreted [0x57c4870,0x57c48e9) 25 distinct instruction starts
+interpreted [0x51b9af0,0x51b9b57) 20 distinct instruction starts
+interpreted [0x4c439f0,0x4c447cc) 91 distinct instruction starts
+interpreted [0x5b3df10,0x5b3e0a6) 72 distinct instruction starts
+interpreted [0x58287c0,0x5828935) 76 distinct instruction starts
+interpreted [0x5b57740,0x5b57852) 78 distinct instruction starts
+interpreted [0x57d00b0,0x57d0245) 91 distinct instruction starts
+interpreted [0x57d0250,0x57d03cd) 55 distinct instruction starts
+interpreted [0x57d0510,0x57d06a2) 56 distinct instruction starts
+interpreted [0x57d0750,0x57d08dd) 56 distinct instruction starts
+interpreted [0x57d08e0,0x57d0a7a) 86 distinct instruction starts
+interpreted [0x57ce100,0x57ce3df) 79 distinct instruction starts
+interpreted [0x57ceba0,0x57cee7f) 79 distinct instruction starts
+interpreted [0x57cf860,0x57cfd11) 96 distinct instruction starts
+interpreted [0x57d0b20,0x57d0b6e) 25 distinct instruction starts
+interpreted [0x5963650,0x5963739) 57 distinct instruction starts
+interpreted [0x57e1970,0x57e1a3e) 16 distinct instruction starts
+rust/target trace equality sha256 41bd8d00feba90da9697a427c29d9c19e350e7cf0ad0fa8359765984f4893e66
+0x57c49f0 cases 315, null 18, empty values 24, seek 101, write 269, destroy without write 46
+0x57c5120 cases 315, null 18, empty values 24, seek 101, write 269, destroy without write 46
+Rust object 0x57c49f0 338 instruction starts, 27/38 RELA sites reached
+Rust object 0x57c5120 355 instruction starts, 27/40 RELA sites reached
+Rust objects with shared callee contracts sha256 41bd8d00feba90da9697a427c29d9c19e350e7cf0ad0fa8359765984f4893e66
+equal allocation, growth and sized-free sequences 630
+reject 0x57c49f0 0x57c4a22 xor 0x01 row gate: value vector
+reject 0x57c49f0 0x57c4a41 xor 0x01 tracking: tracking
+reject 0x57c49f0 0x57c4aca xor 0x01 key width: key width
+reject 0x57c49f0 0x57c4bc7 xor 0x01 count gate: different trace
+reject 0x57c49f0 0x57c4d22 xor 0x01 writer gate: different trace
+reject 0x57c49f0 0x57c4dcf xor 0x01 encoder edge: unmodelled call to 0x57d00af at 0x57c4dce
+reject 0x57c49f0 0x57c4e36 xor 0x01 batch slot: unmodelled indirect call at 0x57c4e34
+reject 0x57c49f0 0x57c4e64 xor 0x01 free size: free size
+reject 0x57c49f0 0x57c4e7e xor 0x01 count mask: different trace
+reject 0x57c49f0 0x57c4ead xor 0x20 skip mask: different trace
+reject 0x57c49f0 0x57c4f16 xor 0x80 format mask: different trace
+reject 0x57c49f0 0x57c4fc3 xor 0x01 submit edge: unmodelled call to 0x58287bf at 0x57c4fc2
+reject 0x57c5120 0x57c5152 xor 0x01 row gate: value vector
+reject 0x57c5120 0x57c516e xor 0x01 tracking: tracking
+reject 0x57c5120 0x57c51ea xor 0x01 key width: key width
+reject 0x57c5120 0x57c52dc xor 0x01 count gate: different trace
+reject 0x57c5120 0x57c542e xor 0x01 writer gate: different trace
+reject 0x57c5120 0x57c54f9 xor 0x01 encoder edge: unmodelled call to 0x5b5773f at 0x57c54f8
+reject 0x57c5120 0x57c5587 xor 0x01 batch slot: unmodelled indirect call at 0x57c5585
+reject 0x57c5120 0x57c55b4 xor 0x01 free size: free size
+reject 0x57c5120 0x57c55cb xor 0x01 count mask: different trace
+reject 0x57c5120 0x57c55fb xor 0x20 skip mask: different trace
+reject 0x57c5120 0x57c5666 xor 0x80 format mask: different trace
+reject 0x57c5120 0x57c573e xor 0x01 submit edge: unmodelled call to 0x58287c1 at 0x57c573d

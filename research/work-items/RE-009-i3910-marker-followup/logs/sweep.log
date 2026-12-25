@@ -1,0 +1,206 @@
+src/node115-db/rocksdb-checkpoint/kv.rs: OK
+src/node115-db/src/db_home/restore.rs: OK
+src/node115-db/src/db_home/publish.rs: OK
+src/node115-db/rocksdb-checkpoint/kv.rs: OK
+src/node115-db/src/db_home/restore.rs: OK
+Fri Dec 25 09:37:48 AM UTC 2026
+graph=old mode=diagnostic
+e8cc2f18dd93493fa517cb824873c1a5a72169ee24093da24d445546e219649b  src/node115-db/rocksdb-checkpoint/kv.rs
+e6f9b88d8730341e6ad41f2a31623f68393f8ac4a7ee8f3ee029427711d70b77  src/node115-db/src/db_home/publish.rs
+1e0dcd70906b6ecfcf2d8b28d5a875f33edb76545d8c0ac083698f6caf4203ba  src/node115-db/src/db_home/restore.rs
+patching file fixture.rs
+patching file base/src/fu.rs
+patching file predicates/src/lib.rs
+patching file db/src/db_hub.rs
+db/src/db_hub.rs: OK
+bfe860e2aa82a62192dbbd47cd06cc8c12a9481e3f077c2a56098368c11436de  Cargo.toml
+22675feaa4c230f451c468429af1417500595a2c73b5f0bf786466d772f7ef7a  Cargo.lock
+d4a4c10d8b2f7ab5a3dddb6475932b7ce435c6823bf31b9aef364be5ea55fb1e  fixture.rs
+cc035f831c1f4dbd96c3e4cecd128185ebd3814b111f0c8a906c5b4f8c66568c  probe.rs
+5ee41f90e51a98a0a2759fbcd6f62dbe5d5eda6f874fe3a623454a3fedaf0e6c  base/Cargo.toml
+a76b0283ee43c9792ea9101e293f4a63fb0e161aa9234c7d27aaed03c30a3ec4  predicates/Cargo.toml
+9ee8f1693ec51a4b6b778a5e6ae87b8bf435e952f33b55bf8b85f8b22fb9b22d  base/src/fu.rs
+86ce1155d3dc0d4c3e993f51a0741289421ee508e50f70f6d67ede6fcd004028  base/src/lib.rs
+7f9ac691ee3a635c112a74ea4aeda739dfa8d71530e15be8500a77f0235155b2  db/src/db_hub.rs
+7d48e3597de731cb772219c6a93d5d2e98a75aa413af3a7c86dda535622fd550  db/src/rocks_db.rs
+69aed99070e645cf4d43ac581751720030f69330e071373a67e101bb5944e45d  predicates/src/lib.rs
+   Compiling marker-reference v0.1.0 (/home/user/storage-1223/marker32/run/work/old/calibrated/research/work-items/RE-009-i3910-marker-reference)
+    Finished `release` profile [optimized] target(s) in 10.07s
+9c7b734b5e25022c5c63c394a8de0af7214ae5b8886bca3360dee5efe03c8463  /home/user/storage-1223/marker32/run/work/old/results/../diagnostic.cargo.log
+d9b0b11ef68c5b8c3e4ebd442c6d604b8fa5b16d769437b5f2f9c7c16ef6f00f  marker-reference
+PASS native stale replacement, three property reads, retained marker, skipped copy, direct copy, three shard markers, production cross-read and two file collisions
+diagnostic d9b0b11ef68c5b8c3e4ebd442c6d604b8fa5b16d769437b5f2f9c7c16ef6f00f 204 linked post-ThinLTO objects
+4 windows, 1793 B, 77 fields: 33 code, 11 data, 0 table, 19 symbol, 2 location, 6 cell, 5 position, 0 callees, 1 other; every reference equal in 1 windows, 264 B
+PASS old diagnostic
+Fri Dec 25 09:38:01 AM UTC 2026
+graph=publish mode=natural
+e8cc2f18dd93493fa517cb824873c1a5a72169ee24093da24d445546e219649b  src/node115-db/rocksdb-checkpoint/kv.rs
+bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d  src/node115-db/src/db_home/publish.rs
+1e0dcd70906b6ecfcf2d8b28d5a875f33edb76545d8c0ac083698f6caf4203ba  src/node115-db/src/db_home/restore.rs
+bfe860e2aa82a62192dbbd47cd06cc8c12a9481e3f077c2a56098368c11436de  Cargo.toml
+22675feaa4c230f451c468429af1417500595a2c73b5f0bf786466d772f7ef7a  Cargo.lock
+a8f0c6422ffe9a7974b8c9a9a349c52addae18dfd6d44c8ecb30d6318073b795  fixture.rs
+cc035f831c1f4dbd96c3e4cecd128185ebd3814b111f0c8a906c5b4f8c66568c  probe.rs
+5ee41f90e51a98a0a2759fbcd6f62dbe5d5eda6f874fe3a623454a3fedaf0e6c  base/Cargo.toml
+a76b0283ee43c9792ea9101e293f4a63fb0e161aa9234c7d27aaed03c30a3ec4  predicates/Cargo.toml
+2eca4c72cc260aaf6bc4cfc8831b81b25be756f6d1d68a8d471e7cfe6e5e923b  base/src/fu.rs
+86ce1155d3dc0d4c3e993f51a0741289421ee508e50f70f6d67ede6fcd004028  base/src/lib.rs
+10ec1e8cc5444db00c35f4e6d41de7b21e0899ee56113b395a14a5a9e044ec77  db/src/db_hub.rs
+7d48e3597de731cb772219c6a93d5d2e98a75aa413af3a7c86dda535622fd550  db/src/rocks_db.rs
+ba42988867a95e304c5b633f53e0b58bfdbc5ef7fc374414459e714a60833c94  predicates/src/lib.rs
+   Compiling marker-reference v0.1.0 (/home/user/storage-1223/marker32/run/work/old/calibrated/research/work-items/RE-009-i3910-marker-reference)
+    Finished `release` profile [optimized] target(s) in 14.23s
+241d119f098dde9944bdcff488787f98c8971763441cea12f996e255729cf0c8  /home/user/storage-1223/marker32/run/work/publish/results/../natural.cargo.log
+f0682e30ced1a3612ac5d829a30a0264c89bbb3807a226cd5f2053cd93577ed9  marker-reference
+PASS native stale replacement, three property reads, retained marker, skipped copy, direct copy, three shard markers, production cross-read and two file collisions
+natural f0682e30ced1a3612ac5d829a30a0264c89bbb3807a226cd5f2053cd93577ed9 204 linked post-ThinLTO objects
+4 windows, 1793 B, 77 fields: 34 code, 11 data, 0 table, 19 symbol, 2 location, 6 cell, 5 position, 0 callees, 0 other; every reference equal in 1 windows, 264 B
+PASS publish natural
+Fri Dec 25 09:38:19 AM UTC 2026
+graph=current mode=natural
+208ff9ec83c1ddf0f560d901620c2d7d9b98d8bad2826fd5f093876379fc2c95  src/node115-db/rocksdb-checkpoint/kv.rs
+bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d  src/node115-db/src/db_home/publish.rs
+bb5604f7b3d710a9fe7979623ce3901dc46a7114fb7000db121aaf96c0e4f523  src/node115-db/src/db_home/restore.rs
+bfe860e2aa82a62192dbbd47cd06cc8c12a9481e3f077c2a56098368c11436de  Cargo.toml
+22675feaa4c230f451c468429af1417500595a2c73b5f0bf786466d772f7ef7a  Cargo.lock
+a8f0c6422ffe9a7974b8c9a9a349c52addae18dfd6d44c8ecb30d6318073b795  fixture.rs
+cc035f831c1f4dbd96c3e4cecd128185ebd3814b111f0c8a906c5b4f8c66568c  probe.rs
+5ee41f90e51a98a0a2759fbcd6f62dbe5d5eda6f874fe3a623454a3fedaf0e6c  base/Cargo.toml
+a76b0283ee43c9792ea9101e293f4a63fb0e161aa9234c7d27aaed03c30a3ec4  predicates/Cargo.toml
+2eca4c72cc260aaf6bc4cfc8831b81b25be756f6d1d68a8d471e7cfe6e5e923b  base/src/fu.rs
+86ce1155d3dc0d4c3e993f51a0741289421ee508e50f70f6d67ede6fcd004028  base/src/lib.rs
+10ec1e8cc5444db00c35f4e6d41de7b21e0899ee56113b395a14a5a9e044ec77  db/src/db_hub.rs
+7d48e3597de731cb772219c6a93d5d2e98a75aa413af3a7c86dda535622fd550  db/src/rocks_db.rs
+ba42988867a95e304c5b633f53e0b58bfdbc5ef7fc374414459e714a60833c94  predicates/src/lib.rs
+   Compiling marker-reference v0.1.0 (/home/user/storage-1223/marker32/run/work/old/calibrated/research/work-items/RE-009-i3910-marker-reference)
+    Finished `release` profile [optimized] target(s) in 14.53s
+3018203791778f4f389ccd71e5392ac9510d700ef96a705f4ed1e0f61c6d63c7  /home/user/storage-1223/marker32/run/work/current/results/../natural.cargo.log
+f0682e30ced1a3612ac5d829a30a0264c89bbb3807a226cd5f2053cd93577ed9  marker-reference
+PASS native stale replacement, three property reads, retained marker, skipped copy, direct copy, three shard markers, production cross-read and two file collisions
+natural f0682e30ced1a3612ac5d829a30a0264c89bbb3807a226cd5f2053cd93577ed9 204 linked post-ThinLTO objects
+4 windows, 1793 B, 77 fields: 34 code, 11 data, 0 table, 19 symbol, 2 location, 6 cell, 5 position, 0 callees, 0 other; every reference equal in 1 windows, 264 B
+PASS current natural
+Fri Dec 25 09:38:37 AM UTC 2026
+graph=current mode=untracked
+208ff9ec83c1ddf0f560d901620c2d7d9b98d8bad2826fd5f093876379fc2c95  src/node115-db/rocksdb-checkpoint/kv.rs
+bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d  src/node115-db/src/db_home/publish.rs
+bb5604f7b3d710a9fe7979623ce3901dc46a7114fb7000db121aaf96c0e4f523  src/node115-db/src/db_home/restore.rs
+bfe860e2aa82a62192dbbd47cd06cc8c12a9481e3f077c2a56098368c11436de  Cargo.toml
+22675feaa4c230f451c468429af1417500595a2c73b5f0bf786466d772f7ef7a  Cargo.lock
+a8f0c6422ffe9a7974b8c9a9a349c52addae18dfd6d44c8ecb30d6318073b795  fixture.rs
+cc035f831c1f4dbd96c3e4cecd128185ebd3814b111f0c8a906c5b4f8c66568c  probe.rs
+5ee41f90e51a98a0a2759fbcd6f62dbe5d5eda6f874fe3a623454a3fedaf0e6c  base/Cargo.toml
+a76b0283ee43c9792ea9101e293f4a63fb0e161aa9234c7d27aaed03c30a3ec4  predicates/Cargo.toml
+2eca4c72cc260aaf6bc4cfc8831b81b25be756f6d1d68a8d471e7cfe6e5e923b  base/src/fu.rs
+86ce1155d3dc0d4c3e993f51a0741289421ee508e50f70f6d67ede6fcd004028  base/src/lib.rs
+10ec1e8cc5444db00c35f4e6d41de7b21e0899ee56113b395a14a5a9e044ec77  db/src/db_hub.rs
+7d48e3597de731cb772219c6a93d5d2e98a75aa413af3a7c86dda535622fd550  db/src/rocks_db.rs
+ba42988867a95e304c5b633f53e0b58bfdbc5ef7fc374414459e714a60833c94  predicates/src/lib.rs
+   Compiling marker-reference v0.1.0 (/home/user/storage-1223/marker32/run/work/old/calibrated/research/work-items/RE-009-i3910-marker-reference)
+    Finished `release` profile [optimized] target(s) in 10.57s
+e5d9ac99b76f72435f10556634f32111a8295a5a0d13adac5f1611663a004944  /home/user/storage-1223/marker32/run/work/current/results/../untracked.cargo.log
+f0fb5f51b8ad9d2a829cce9c481982d5185f57b2cb650e0ecacdb98364cc01be  marker-reference
+PASS native stale replacement, three property reads, retained marker, skipped copy, direct copy, three shard markers, production cross-read and two file collisions
+untracked f0fb5f51b8ad9d2a829cce9c481982d5185f57b2cb650e0ecacdb98364cc01be 204 linked post-ThinLTO objects
+2 windows, 824 B, 32 fields: 13 code, 5 data, 0 table, 9 symbol, 1 location, 3 cell, 0 position, 0 callees, 1 other; every reference equal in 1 windows, 264 B
+PASS current untracked
+Fri Dec 25 09:38:50 AM UTC 2026
+graph=current mode=calibrated
+208ff9ec83c1ddf0f560d901620c2d7d9b98d8bad2826fd5f093876379fc2c95  src/node115-db/rocksdb-checkpoint/kv.rs
+bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d  src/node115-db/src/db_home/publish.rs
+bb5604f7b3d710a9fe7979623ce3901dc46a7114fb7000db121aaf96c0e4f523  src/node115-db/src/db_home/restore.rs
+Position control only: db/src/db_hub.rs 62:41, 66:14, 68:14; base/src/fu.rs 256:23
+bfe860e2aa82a62192dbbd47cd06cc8c12a9481e3f077c2a56098368c11436de  Cargo.toml
+22675feaa4c230f451c468429af1417500595a2c73b5f0bf786466d772f7ef7a  Cargo.lock
+a8f0c6422ffe9a7974b8c9a9a349c52addae18dfd6d44c8ecb30d6318073b795  fixture.rs
+cc035f831c1f4dbd96c3e4cecd128185ebd3814b111f0c8a906c5b4f8c66568c  probe.rs
+5ee41f90e51a98a0a2759fbcd6f62dbe5d5eda6f874fe3a623454a3fedaf0e6c  base/Cargo.toml
+a76b0283ee43c9792ea9101e293f4a63fb0e161aa9234c7d27aaed03c30a3ec4  predicates/Cargo.toml
+1267a3d6b98551bca17247a9d82c72c5dd0bc0005c540d33010d17e782d4c45c  base/src/fu.rs
+86ce1155d3dc0d4c3e993f51a0741289421ee508e50f70f6d67ede6fcd004028  base/src/lib.rs
+3b23aa4373b20177d4e8c143474f58e6499c2f01e67a01f1b87c51fa0f9c28cd  db/src/db_hub.rs
+7d48e3597de731cb772219c6a93d5d2e98a75aa413af3a7c86dda535622fd550  db/src/rocks_db.rs
+ba42988867a95e304c5b633f53e0b58bfdbc5ef7fc374414459e714a60833c94  predicates/src/lib.rs
+   Compiling marker-reference v0.1.0 (/home/user/storage-1223/marker32/run/work/old/calibrated/research/work-items/RE-009-i3910-marker-reference)
+    Finished `release` profile [optimized] target(s) in 11.20s
+07146554018d55a2f02f6e9bd2595cc44601b494a76a70e18cdf8ee98eb8ce29  /home/user/storage-1223/marker32/run/work/current/results/../calibrated.cargo.log
+db3ae0dc9c5da7dffa9d47a1719b78fe43b667e6e10777510b05f890d4c6a69a  marker-reference
+PASS native stale replacement, three property reads, retained marker, skipped copy, direct copy, three shard markers, production cross-read and two file collisions
+calibrated db3ae0dc9c5da7dffa9d47a1719b78fe43b667e6e10777510b05f890d4c6a69a 204 linked post-ThinLTO objects
+4 windows, 1793 B, 77 fields: 34 code, 11 data, 0 table, 19 symbol, 7 location, 6 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 392 B
+PASS current calibrated
+Fri Dec 25 09:39:03 AM UTC 2026
+graph=current mode=diagnostic
+208ff9ec83c1ddf0f560d901620c2d7d9b98d8bad2826fd5f093876379fc2c95  src/node115-db/rocksdb-checkpoint/kv.rs
+bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d  src/node115-db/src/db_home/publish.rs
+bb5604f7b3d710a9fe7979623ce3901dc46a7114fb7000db121aaf96c0e4f523  src/node115-db/src/db_home/restore.rs
+patching file fixture.rs
+patching file base/src/fu.rs
+patching file predicates/src/lib.rs
+patching file db/src/db_hub.rs
+db/src/db_hub.rs: OK
+bfe860e2aa82a62192dbbd47cd06cc8c12a9481e3f077c2a56098368c11436de  Cargo.toml
+22675feaa4c230f451c468429af1417500595a2c73b5f0bf786466d772f7ef7a  Cargo.lock
+d4a4c10d8b2f7ab5a3dddb6475932b7ce435c6823bf31b9aef364be5ea55fb1e  fixture.rs
+cc035f831c1f4dbd96c3e4cecd128185ebd3814b111f0c8a906c5b4f8c66568c  probe.rs
+5ee41f90e51a98a0a2759fbcd6f62dbe5d5eda6f874fe3a623454a3fedaf0e6c  base/Cargo.toml
+a76b0283ee43c9792ea9101e293f4a63fb0e161aa9234c7d27aaed03c30a3ec4  predicates/Cargo.toml
+9ee8f1693ec51a4b6b778a5e6ae87b8bf435e952f33b55bf8b85f8b22fb9b22d  base/src/fu.rs
+86ce1155d3dc0d4c3e993f51a0741289421ee508e50f70f6d67ede6fcd004028  base/src/lib.rs
+7f9ac691ee3a635c112a74ea4aeda739dfa8d71530e15be8500a77f0235155b2  db/src/db_hub.rs
+7d48e3597de731cb772219c6a93d5d2e98a75aa413af3a7c86dda535622fd550  db/src/rocks_db.rs
+69aed99070e645cf4d43ac581751720030f69330e071373a67e101bb5944e45d  predicates/src/lib.rs
+   Compiling marker-reference v0.1.0 (/home/user/storage-1223/marker32/run/work/old/calibrated/research/work-items/RE-009-i3910-marker-reference)
+    Finished `release` profile [optimized] target(s) in 12.14s
+6c9a4d10a7e0dede359f115fc00fbc8077631179921ca0d0718c6505dd21dd31  /home/user/storage-1223/marker32/run/work/current/results/../diagnostic.cargo.log
+87d4455c93117ba1edd1b578ef033dbd0a83fdf0255b72b2c53b8889ca1e3663  marker-reference
+PASS native stale replacement, three property reads, retained marker, skipped copy, direct copy, three shard markers, production cross-read and two file collisions
+diagnostic 87d4455c93117ba1edd1b578ef033dbd0a83fdf0255b72b2c53b8889ca1e3663 204 linked post-ThinLTO objects
+4 windows, 1793 B, 77 fields: 33 code, 11 data, 0 table, 19 symbol, 2 location, 6 cell, 5 position, 0 callees, 1 other; every reference equal in 1 windows, 264 B
+PASS current diagnostic
+Fri Dec 25 09:39:18 AM UTC 2026
+graph=current mode=shift
+208ff9ec83c1ddf0f560d901620c2d7d9b98d8bad2826fd5f093876379fc2c95  src/node115-db/rocksdb-checkpoint/kv.rs
+bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d  src/node115-db/src/db_home/publish.rs
+bb5604f7b3d710a9fe7979623ce3901dc46a7114fb7000db121aaf96c0e4f523  src/node115-db/src/db_home/restore.rs
+bfe860e2aa82a62192dbbd47cd06cc8c12a9481e3f077c2a56098368c11436de  Cargo.toml
+22675feaa4c230f451c468429af1417500595a2c73b5f0bf786466d772f7ef7a  Cargo.lock
+a8f0c6422ffe9a7974b8c9a9a349c52addae18dfd6d44c8ecb30d6318073b795  fixture.rs
+cc035f831c1f4dbd96c3e4cecd128185ebd3814b111f0c8a906c5b4f8c66568c  probe.rs
+5ee41f90e51a98a0a2759fbcd6f62dbe5d5eda6f874fe3a623454a3fedaf0e6c  base/Cargo.toml
+a76b0283ee43c9792ea9101e293f4a63fb0e161aa9234c7d27aaed03c30a3ec4  predicates/Cargo.toml
+b53b6e408b1d693e527280d7c85d2bd846e767248691f31bf01430c2108c1c9e  base/src/fu.rs
+86ce1155d3dc0d4c3e993f51a0741289421ee508e50f70f6d67ede6fcd004028  base/src/lib.rs
+3cadf6142b85d0765674843e165f4f0aff67e497b0c23844bdbb539d25ae71f8  db/src/db_hub.rs
+7d48e3597de731cb772219c6a93d5d2e98a75aa413af3a7c86dda535622fd550  db/src/rocks_db.rs
+ba42988867a95e304c5b633f53e0b58bfdbc5ef7fc374414459e714a60833c94  predicates/src/lib.rs
+   Compiling marker-reference v0.1.0 (/home/user/storage-1223/marker32/run/work/old/calibrated/research/work-items/RE-009-i3910-marker-reference)
+    Finished `release` profile [optimized] target(s) in 9.72s
+6e86ca6d53f95825529cc5fb0610c058d13be36d493b64025163c174516831ca  /home/user/storage-1223/marker32/run/work/current/results/../shift.cargo.log
+3566049409e0121d0eeba5769703aedf9f9736b0231c7cb646387b70519b800f  marker-reference
+PASS native stale replacement, three property reads, retained marker, skipped copy, direct copy, three shard markers, production cross-read and two file collisions
+shift 3566049409e0121d0eeba5769703aedf9f9736b0231c7cb646387b70519b800f 204 linked post-ThinLTO objects
+4 windows, 1793 B, 77 fields: 34 code, 11 data, 0 table, 19 symbol, 2 location, 6 cell, 5 position, 0 callees, 0 other; every reference equal in 1 windows, 264 B
+PASS current shift
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Prior 4 windows, 1793 B, 77 fields: 15 code, 11 data, 0 table, 16 symbol, 2 location, 6 cell, 3 position, 0 callees, 24 other; every reference equal in 0 windows, 0 B
+Native probe 4 windows, 1793 B, 77 fields: 34 code, 11 data, 0 table, 19 symbol, 2 location, 6 cell, 5 position, 0 callees, 0 other; every reference equal in 1 windows, 264 B
+Root        bytes  object  linked  placed  fields  accepted  FDE/CIE/LSDA
+0x1692ca0 841 692 691 841 39 32 equal
+0x1692ff0 560 482 482 560 21 18 equal
+0x1696b10 128 107 107 128 6 5 equal
+0x1698c00 264 220 229 264 11 11 equal
+Placement rules {'unique': 52, 'restore path pair': 1, 'root assignment': 2, 'Once sibling': 10, 'marker users': 2, 'directory diagnostic': 1, 'adjacent text': 2, 'adjacent vtable': 2, 'location order': 3, 'receipt copy': 2}
+Startup cell 46 byte initializer vs 2364 bytes in #115
+Natural positions 66/77 accepted. No caller bytes added to the registry.
+Outside 0x16941f3 e8a8720000 -> 0x169b4a0
+Outside 0x1694298 e883dbffff -> 0x1691e20
+Outside 0x1694324 ff1566dde404 via 0x64e2090 -> 0x1698e30
+Outside 0x169707f ff155bb0e404 via 0x64e20e0 -> 0x5d341d0 rocksdb_checkpoint_object_create
+Outside 0x1696f11 ff15b9b1e404 via 0x64e20d0 -> 0x5d342b0 rocksdb_checkpoint_create
+Earlier fixture rejected the 115-byte helper at +0x46 and +0x5c outside all eight fields
+Untracked control lost two 7-byte LEAs and the parent's shard callee
+Position-informed control changed exactly 5 locations, 71/77 accepted
+Rejected 8 code edits, 12 unwind edits and all 154 shifted target and linked fields
+Rejected alternative 0x1436050 at 0x1692ca0+0x11c
+Rejected alternative 0x25d3e50 at 0x1692ff0+0x1c

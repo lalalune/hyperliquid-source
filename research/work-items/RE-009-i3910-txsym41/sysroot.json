@@ -1,0 +1,215 @@
+{
+ "core": {
+  "archive": "libcore-120cbae4e86ec454.rlib",
+  "archive_sha256": "ab33e4effb345047ed8302d2d278518b04ab70d53f21cc9924066394bfc8d4e2",
+  "member": "core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o",
+  "member_sha256": "d9de26ab4919f58f58b75e9030a0d3fe3e5e9a249cdb79aa9cfd1ab639b29cba",
+  "methods": {
+   "panic": {
+    "fields": [
+     [
+      14,
+      9,
+      -4,
+      "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+     ]
+    ],
+    "frame": {
+     "cfa": "00410e108602430d06000000",
+     "cie": "1400000000000000017a5200017810011b0c070890010000",
+     "filters": null,
+     "lsda": null,
+     "personality": null,
+     "range": 18,
+     "sites": null,
+     "types": null
+    },
+    "names": [
+     "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+    ],
+    "raw": "554889e5488d347501000000ff1500000000"
+   },
+   "panic_fmt": {
+    "fields": [
+     [
+      40,
+      9,
+      -4,
+      "_RNvCsfLfy6EI15iL_7___rustc17rust_begin_unwind"
+     ]
+    ],
+    "frame": {
+     "cfa": "00410e108602430d06000000",
+     "cie": "1400000000000000017a5200017810011b0c070890010000",
+     "filters": null,
+     "lsda": null,
+     "personality": null,
+     "range": 44,
+     "sites": null,
+     "types": null
+    },
+    "names": [
+     "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+    ],
+    "raw": "554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff1500000000"
+   },
+   "unwrap": {
+    "fields": [
+     [
+      10,
+      2,
+      -4,
+      ".rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.130"
+     ],
+     [
+      21,
+      9,
+      -4,
+      "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+     ]
+    ],
+    "frame": {
+     "cfa": "00410e108602430d06000000",
+     "cie": "1400000000000000017a5200017810011b0c070890010000",
+     "filters": null,
+     "lsda": null,
+     "personality": null,
+     "range": 25,
+     "sites": null,
+     "types": null
+    },
+    "names": [
+     "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    ],
+    "raw": "554889e54889fa488d3d00000000be2b000000ff1500000000"
+   }
+  }
+ },
+ "std": {
+  "archive": "libstd-d1237ef7159db0a2.rlib",
+  "archive_sha256": "2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95",
+  "member": "std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o",
+  "member_sha256": "ed7c4fbd4b8f6874e87861bbd8c887d53a71384bad51eb78e2e0bc157ff9e87b",
+  "methods": {
+   "once": {
+    "fields": [
+     [
+      45,
+      9,
+      -4,
+      "syscall"
+     ],
+     [
+      52,
+      9,
+      -4,
+      "__errno_location"
+     ],
+     [
+      278,
+      9,
+      -4,
+      "syscall"
+     ],
+     [
+      300,
+      2,
+      -4,
+      ".rodata.unlikely._RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+     ],
+     [
+      424,
+      9,
+      -4,
+      "syscall"
+     ],
+     [
+      435,
+      9,
+      -4,
+      "__errno_location"
+     ],
+     [
+      474,
+      2,
+      -4,
+      ".rodata..Lanon.eb89d4395b0ead844ef0b45b8b54da85.243"
+     ],
+     [
+      488,
+      9,
+      -4,
+      "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+     ],
+     [
+      528,
+      9,
+      -4,
+      "syscall"
+     ],
+     [
+      536,
+      4,
+      -4,
+      "_Unwind_Resume"
+     ]
+    ],
+    "frame": {
+     "cfa": "0400000000410e108602430d064d83078c068d058e048f030317010c0708410c06100000",
+     "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+     "filters": {},
+     "lsda": "ffff011100e8010000e8010fec0300f701a5020000",
+     "personality": "rust_eh_personality",
+     "range": 540,
+     "sites": [
+      [
+       0,
+       232,
+       0,
+       0
+      ],
+      [
+       232,
+       15,
+       492,
+       0
+      ],
+      [
+       247,
+       293,
+       0,
+       0
+      ]
+     ],
+     "types": []
+    },
+    "names": [
+     "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+    ],
+    "raw": "554889e54157415641554154534883ec3848894db0488955b84889fb8b074c8d6dc885f60f84ff0000004c8b35000000004c8b3d00000000eb13660f1f44000083ca01f00fb1130f848b00000089c183e10389c283e2048d71fe83fe0272e183f9010f85b20000004189c485d275104183cc04b801000000f0440fb12375ce48c745c000000000660f1f8400000000008b034439e0753a807dc00041b8000000004d0f45c5c70424ffffffffbfca0000004889deba890000004489e14531c931c041ffd64885c0790841ffd783380474bf8b03e975ffffff83f9020f94c2c745c0000000008855c4488d75c0488b7db8488b45b0ff50208b45c08703a804741abfca0000004889deba81000000b9ffffff7f31c0ff15000000004883c4385b415c415d415e415f5dc34c8d3d00000000eb0e83c90131d24489e0f00fb10b749e89c283e20389c183e104496314974c01fa4189c4ffe285c975104183cc04b801000000f0440fb12375d64d89c648c745c0000000008b034439e07540807dc00041b8000000004d0f45c5c70424ffffffffbfca0000004889deba890000004489e14531c931c0ff15000000004885c0790bff150000000083380474b9448b234489e083e0034489e183e104496304874c01f84d89f0ffe0488d3d00000000be550000004c89c2ff15000000004989c6b8020000008703a804741abfca0000004889deba81000000b9ffffff7f31c0ff15000000004c89f7e800000000",
+    "switch": [
+     [
+      0,
+      2,
+      282
+     ],
+     [
+      4,
+      2,
+      346
+     ],
+     [
+      8,
+      2,
+      479
+     ],
+     [
+      12,
+      2,
+      318
+     ]
+    ]
+   }
+  }
+ }
+}

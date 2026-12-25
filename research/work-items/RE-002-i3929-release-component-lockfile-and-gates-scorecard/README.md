@@ -90,3 +90,7 @@ python3 -m unittest -v tests/test_audit_i8595_component_gates_scorecard_115.py
 ```
 
 Raw replay output is preserved in [offline.log](offline.log).
+
+## Latest refresh (`92d195d997`)
+
+- Regenerated `scorecard.json` and `offline.log` against live `main` (`71/92` gates, `19/23` declared `total_function_windows`, `445` locked packages in `src/hl-node/Cargo.lock`, `0` external sources), incorporating refreshed `RR-06` (`146` release test binaries / `1093` passed), `RR-07` (`ade514c595`, 64/64 notices, 3 RocksDB shards, 2 MiB 413), `RR-09` (`24` suites / `171` tests), `RR-10` (`27` suites / `96` tests), and 23-component owner/denominator reconciliation `RE-001-i3929-owner-denominator-reconciliation-w2` (`8b745b9bd4`).

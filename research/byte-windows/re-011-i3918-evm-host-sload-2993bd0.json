@@ -8,24 +8,43 @@
       "start": 43596752,
       "end": 43597794,
       "target_body_sha256": "b06f3fdd173ca87426f4afc4c6a5a25fb7bf4c6c7456209afd39f9fe9184209c",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "label": "revm_interpreter::instructions::host::sload<EthInterpreter, Context<Db1>> (0x2993bd0)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/records.json",
-        "pointer": [
-          "windows",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 981880,
         "length": 1042,
-        "body_sha256": "d16832a4938b0fc54f881e8453e6b30b377af55b4afde62af9b8b484c9ed71fa"
+        "body_sha256": "b06f3fdd173ca87426f4afc4c6a5a25fb7bf4c6c7456209afd39f9fe9184209c"
+      },
+      "prior_candidate": {
+        "id": "node115-i3918-evm-host-sload-2993bd0",
+        "target": "node115",
+        "component": "evm",
+        "start": 43596752,
+        "end": 43597794,
+        "target_body_sha256": "b06f3fdd173ca87426f4afc4c6a5a25fb7bf4c6c7456209afd39f9fe9184209c",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "revm_interpreter::instructions::host::sload<EthInterpreter, Context<Db1>> (0x2993bd0)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/records.json",
+          "pointer": [
+            "windows",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1042,
+          "body_sha256": "d16832a4938b0fc54f881e8453e6b30b377af55b4afde62af9b8b484c9ed71fa"
+        }
       }
     },
     {
@@ -35,24 +54,43 @@
       "start": 43597808,
       "end": 43598850,
       "target_body_sha256": "b6505eaffe7f6542f2c5c9e76a67140911e66177b8e3c48a13058c68bc75762d",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "label": "revm_interpreter::instructions::host::sload<EthInterpreter, Context<Db2>> (0x2993ff0)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/records.json",
-        "pointer": [
-          "windows",
-          1,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1042,
+        "offset": 982922,
         "length": 1042,
-        "body_sha256": "d16832a4938b0fc54f881e8453e6b30b377af55b4afde62af9b8b484c9ed71fa"
+        "body_sha256": "b6505eaffe7f6542f2c5c9e76a67140911e66177b8e3c48a13058c68bc75762d"
+      },
+      "prior_candidate": {
+        "id": "node115-i3918-evm-host-sload-2993ff0",
+        "target": "node115",
+        "component": "evm",
+        "start": 43597808,
+        "end": 43598850,
+        "target_body_sha256": "b6505eaffe7f6542f2c5c9e76a67140911e66177b8e3c48a13058c68bc75762d",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "revm_interpreter::instructions::host::sload<EthInterpreter, Context<Db2>> (0x2993ff0)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/records.json",
+          "pointer": [
+            "windows",
+            1,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/bodies.bin",
+          "encoding": "binary",
+          "offset": 1042,
+          "length": 1042,
+          "body_sha256": "d16832a4938b0fc54f881e8453e6b30b377af55b4afde62af9b8b484c9ed71fa"
+        }
       }
     }
   ]

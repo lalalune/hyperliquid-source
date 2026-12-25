@@ -1,0 +1,423 @@
+{
+  "schema_version": 1,
+  "target": "node115",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "staking",
+  "unlinked_path": "research/work-items/RE-008-node115-agy-staking-batch1/unlinked.bin",
+  "unlinked_sha256": "608c6262c44330ba8a92eba6128a1027127e9b058496eca65f636ea9e29b00f0",
+  "bodies_path": "research/work-items/RE-008-node115-agy-staking-batch1/bodies.bin",
+  "bodies_sha256": "76659095d0bc1e3745a4480266548ae840ca597786400f37d9f3f5e17bde5c77",
+  "records": [
+    {
+      "id": "node115-agy-staking-proposal-rmp-owned-3c322c0",
+      "component": "staking",
+      "target": "node115",
+      "start": 63120064,
+      "end": 63121235,
+      "size": 1171,
+      "compiled_symbol": "_ZN20staking_open_writers1_87_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$staking_open_writers..Proposal$GT$9serialize17hb4dd83f380300c02E",
+      "unlinked_offset": 0,
+      "unlinked_body_sha256": "a023ce71b35c1e82faab2df1a86bceb995a7b4b92a804ffc890c270348810779",
+      "source_offset": 0,
+      "source_body_sha256": "f2415fb9fadadf2312321c7159984d1c076db162a4d9f2d5ba54268c41f62394",
+      "target_body_sha256": "f2415fb9fadadf2312321c7159984d1c076db162a4d9f2d5ba54268c41f62394",
+      "raw_equal_unlinked_bytes": 1108,
+      "fixed_bytes_equal": 1091,
+      "fixed_bytes_total": 1091,
+      "unwind_verdict": "equal",
+      "relocations": [
+        {
+          "offset": 159,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN3rmp6encode3str9write_str17h9a936cafb386d87aE",
+          "target_va": "0x41c6610",
+          "target_section": ".text"
+        },
+        {
+          "offset": 266,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN3rmp6encode3str9write_str17h9a936cafb386d87aE",
+          "target_va": "0x41c6610",
+          "target_section": ".text"
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "type": 2,
+          "type_name": "R_X86_64_PC32",
+          "addend": -4,
+          "compiled_symbol": ".Lanon.f3fd6b2f9dd7894544654d85d51f3b6a.36",
+          "target_va": "0x459f78",
+          "target_section": ".rodata"
+        },
+        {
+          "offset": 375,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": ".text._ZN20staking_open_writers9send_time17ha0e0437bde191744E",
+          "target_va": "0x419a5c0",
+          "target_section": ".text"
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "type": 2,
+          "type_name": "R_X86_64_PC32",
+          "addend": -4,
+          "compiled_symbol": ".rodata..Lanon.f3fd6b2f9dd7894544654d85d51f3b6a.14",
+          "target_va": "0x7ba1bb",
+          "target_section": ".rodata"
+        },
+        {
+          "offset": 413,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN3rmp6encode3str9write_str17h9a936cafb386d87aE",
+          "target_va": "0x41c6610",
+          "target_section": ".text"
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17hca663c7448817713E",
+          "target_va": "0x4561f00",
+          "target_section": ".text"
+        },
+        {
+          "offset": 608,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h658e8d18a5b60873E",
+          "target_va": "0x414bf40",
+          "target_section": ".text"
+        },
+        {
+          "offset": 633,
+          "width": 4,
+          "type": 2,
+          "type_name": "R_X86_64_PC32",
+          "addend": -4,
+          "compiled_symbol": ".Lanon.f3fd6b2f9dd7894544654d85d51f3b6a.15",
+          "target_va": "0x459ad0",
+          "target_section": ".rodata"
+        },
+        {
+          "offset": 646,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN3rmp6encode3str9write_str17h9a936cafb386d87aE",
+          "target_va": "0x41c6610",
+          "target_section": ".text"
+        },
+        {
+          "offset": 673,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN73_$LT$staking_open_writers..H160$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hb637afb85155bc19E",
+          "target_va": "0x4200580",
+          "target_section": ".text"
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h42a4e7c53be9fb65E",
+          "target_va": "0x3d32ea0",
+          "target_section": ".text"
+        },
+        {
+          "offset": 728,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h8fd94a05f398a062E",
+          "target_va": "0x3d337b0",
+          "target_section": ".text"
+        },
+        {
+          "offset": 885,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x43bd910",
+          "target_section": ".text"
+        },
+        {
+          "offset": 921,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x43bd910",
+          "target_section": ".text"
+        },
+        {
+          "offset": 963,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x43bd910",
+          "target_section": ".text"
+        },
+        {
+          "offset": 1012,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x43bd910",
+          "target_section": ".text"
+        },
+        {
+          "offset": 1063,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x43bd910",
+          "target_section": ".text"
+        },
+        {
+          "offset": 1109,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x43bd910",
+          "target_section": ".text"
+        },
+        {
+          "offset": 1151,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x43bd910",
+          "target_section": ".text"
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-staking-link-rmp-owned-25d9810",
+      "component": "staking",
+      "target": "node115",
+      "start": 39688208,
+      "end": 39689456,
+      "size": 1248,
+      "compiled_symbol": "_ZN20staking_open_writers1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$staking_open_writers..StakingLink$GT$9serialize17hfd1df79e953e820fE",
+      "unlinked_offset": 1171,
+      "unlinked_body_sha256": "2813cd99dd344e340fddd07eb1d4671552ac9485c9feb5a0fd3569cd2803037b",
+      "source_offset": 1171,
+      "source_body_sha256": "4f3abc81e8c2b1a0058d7da925e4eab61325cb343802a837f68db6a06bc0ec99",
+      "target_body_sha256": "4f3abc81e8c2b1a0058d7da925e4eab61325cb343802a837f68db6a06bc0ec99",
+      "raw_equal_unlinked_bytes": 1180,
+      "fixed_bytes_equal": 1180,
+      "fixed_bytes_total": 1180,
+      "unwind_verdict": "equal",
+      "relocations": [
+        {
+          "offset": 561,
+          "width": 4,
+          "type": 2,
+          "type_name": "R_X86_64_PC32",
+          "addend": -4,
+          "compiled_symbol": "anon.d96409c69b1642f3822133a6c86530be.11.llvm.8631618457266374249",
+          "target_va": "0x5ed201",
+          "target_section": ".rodata"
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN20staking_open_writers9send_addr17h292c44703519332eE",
+          "target_va": "0x226e3e0",
+          "target_section": ".text"
+        },
+        {
+          "offset": 651,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 690,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 729,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 771,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 814,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 856,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 899,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 938,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 980,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 1023,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 1062,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 1104,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 1147,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 1186,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        },
+        {
+          "offset": 1228,
+          "width": 4,
+          "type": 4,
+          "type_name": "R_X86_64_PLT32",
+          "addend": -4,
+          "compiled_symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h44440086ba30a1d4E",
+          "target_va": "0x231e050",
+          "target_section": ".text"
+        }
+      ]
+    }
+  ]
+}

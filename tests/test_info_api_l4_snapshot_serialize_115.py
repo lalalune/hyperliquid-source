@@ -7,6 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
 from byte_progress import load_registry  # noqa: E402
 
 PACKET = ROOT / "research/work-items/RE-006-i3921-l4-snapshot-serialize"
@@ -32,6 +33,7 @@ class InfoApiL4SnapshotSerializeTest(unittest.TestCase):
                              (record["end"], "info-api" if first else "foundation",
                               None if first else "vendored-crates"))
             self.assertEqual(row["target_body_sha256"], record["target_sha256"])
+            row = packet_row(row, PACKET.name)
             self.assertEqual(row["source"]["offset"], record["source_offset"])
             if row["evidence"] != own:
                 self.assertIn(row["id"], (ROOT / row["evidence"]).read_text())

@@ -1,0 +1,19 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ python3 -B research/work-items/RE-015-i3921-functions-r4d-115/verify.py --rebuild --controls
+rebuilt 2 bodies equal to bodies.bin
+0x2a3a2c0 3238 bytes 2986 raw equal 63 fields 112 lsda
+0x2e49700 2928 bytes 2625 raw equal 76 fields 176 lsda
+verified 2 functions 6166 bytes
+controls rejected: 18 not applicable: 2
+exit 0
+$ python3 -B research/work-items/RE-015-i3921-functions-r4d-115/near.py
+0x2a3f6f0 node 3117 bytes 561 instructions; built 3082 bytes 561 instructions; 80 differing runs, 258 node and 258 built instructions in them; unwind different ; exception table different
+  first difference at +0x11: node "mov QWORD PTR [rsp+0x1c8],rdi", built "mov rbx,rdi"
+exit 0
+$ python3 -B research/work-items/RE-015-i3921-functions-r4d-115/verify.py
+0x2a3a2c0 3238 bytes 2986 raw equal 63 fields 112 lsda
+0x2e49700 2928 bytes 2625 raw equal 76 fields 176 lsda
+verified 2 functions 6166 bytes
+exit 0

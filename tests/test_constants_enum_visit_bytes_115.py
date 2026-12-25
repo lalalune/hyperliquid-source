@@ -4,8 +4,11 @@ import importlib.util
 import json
 import unittest
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
 PACKET = ROOT / 'research/work-items/RE-015-node115-enum-visit-bytes'
 SPEC = importlib.util.spec_from_file_location('re015_enum_visit_bytes_verify', PACKET / 'verify.py')
 verify = importlib.util.module_from_spec(SPEC)
@@ -43,11 +46,48 @@ class EnumVisitBytesTests(unittest.TestCase):
     def test_registered_once(self):
         shards = {n: json.loads((ROOT / f'research/byte-windows/fp-{n}.json').read_text())['windows'] for n in ('risk', 'constants')}
         owners = [('risk', 'risk'), ('constants', 'evm'), ('constants', 'evm'), ('constants', 'node-runtime')]
-        for f, (shard, owner) in zip(self.rec['functions'], owners):
-            w, = [w for s in shards.values() for w in s if w['start'] == int(f['start'], 16)]
+        # Only the EVM visitor used from Storage gained a second placement.
+        waves = [('RE-007-i3916-risk-relocations-wave2', 20, 1, 312),
+                 ('RE-011-i3918-evm-relocations-wave2', 0, 5, 384),
+                 ('RE-011-i3918-evm-relocations-wave2', 1, 4, 188), None]
+        image = verify.Elf((ROOT / verify.NODE).read_bytes())
+        for i, (f, (shard, owner)) in enumerate(zip(self.rec['functions'], owners, strict=True)):
+            start = int(f['start'], 16)
+            w, = [w for s in shards.values() for w in s if w['start'] == start]
             self.assertIn(w, shards[shard])
+            node = image.read(start, f['size'])
+            if start == 0x22dc350:
+                base = 'research/work-items/RE-009-i3910-evm34'
+                self.assertNotIn('relocations', w)
+                self.assertEqual(w['evidence'], base + '/records.json')
+                self.assertEqual(w['source'], dict(path=base + '/placed.bin', encoding='binary', offset=0,
+                                                    length=203, body_sha256=f['node_sha256']))
+                self.assertEqual((ROOT / w['source']['path']).read_bytes()[:203], node)
+                self.assertEqual(w['component'], owner)
+                self.assertEqual(w['target_body_sha256'], f['node_sha256'])
+                self.assertEqual(w['end'], start + 203)
+                w = w['prior_candidate']
+            if waves[i]:
+                name, index, count, raw = waves[i]
+                path = 'research/work-items/' + name
+                self.assertEqual(w['evidence'], path + '/comparison.json')
+                self.assertEqual(w['relocations'], dict(path=w['evidence'], pointer=['records', index, 'relocations']))
+                r = json.loads((ROOT / w['evidence']).read_bytes())['records'][index]
+                self.assertEqual((r['start'], r['end'], r['component']), (start, start + f['size'], owner))
+                self.assertEqual(len(r['relocations']), count)
+                pos = r['source_offset']
+                self.assertEqual(w['source'], dict(path=path + '/placed.bin', encoding='binary', offset=pos,
+                                                    length=f['size'], body_sha256=r['source_body_sha256']))
+                body = (ROOT / w['source']['path']).read_bytes()[pos:pos + f['size']]
+                self.assertEqual(hashlib.sha256(body).hexdigest(), r['source_body_sha256'])
+                comparison = verify.byte_progress.compare(body, node, r['relocations'])
+                self.assertTrue(comparison['relocation_qualified'])
+                self.assertEqual(comparison['raw_equal_bytes'], raw)
+                for key in ('start', 'end', 'id', 'component', 'target_body_sha256'):
+                    self.assertEqual(w[key], w['prior_candidate'][key])
+                w = w['prior_candidate']
             self.assertEqual((w['end'], w['component'], w['target_body_sha256']), (int(f['end'], 16), owner, f['node_sha256']))
-            self.assertEqual(w['source']['body_sha256'], f['ours_sha256'])
+            self.assertEqual(packet_row(w, PACKET.name)['source']['body_sha256'], f['ours_sha256'])
 
 
 if __name__ == '__main__':

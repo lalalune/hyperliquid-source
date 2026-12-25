@@ -8,24 +8,44 @@
       "start": 83608512,
       "end": 83608977,
       "target_body_sha256": "38e0c5d9ef62f76828c3050c6ccc773de47caa2df170ab946472f853e0d863da",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "label": "ProfiledMutex<FxHashMap<Key40, u64>> batch remove and saturating max update (0x4fbc3c0)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 352983,
         "length": 465,
-        "body_sha256": "f118ba2d47b59090acf2f378e0bd1d44e8fa36ca151267c6e78599c9d4e2d805"
+        "body_sha256": "38e0c5d9ef62f76828c3050c6ccc773de47caa2df170ab946472f853e0d863da"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-i3927-profiled-mutex-batch-remove-4fbc3c0",
+        "target": "node115",
+        "component": "node-runtime",
+        "start": 83608512,
+        "end": 83608977,
+        "target_body_sha256": "38e0c5d9ef62f76828c3050c6ccc773de47caa2df170ab946472f853e0d863da",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "ProfiledMutex<FxHashMap<Key40, u64>> batch remove and saturating max update (0x4fbc3c0)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 465,
+          "body_sha256": "f118ba2d47b59090acf2f378e0bd1d44e8fa36ca151267c6e78599c9d4e2d805"
+        }
       }
     },
     {
@@ -35,24 +55,44 @@
       "start": 83608992,
       "end": 83609554,
       "target_body_sha256": "e65312c4b48f29fabbc49ccff0125950b60cfcf82392fa1bc829511af9561478",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "label": "ProfiledMutex<Arc<T>>::replace swapping guarded Arc and returning old value (0x4fbc5a0)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 465,
+        "offset": 353448,
         "length": 562,
-        "body_sha256": "cff82547ee0ca957632f2306cbd076a92f7345700e1f81ad9ba2227a65c3e6c5"
+        "body_sha256": "e65312c4b48f29fabbc49ccff0125950b60cfcf82392fa1bc829511af9561478"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-i3927-profiled-mutex-arc-replace-4fbc5a0",
+        "target": "node115",
+        "component": "node-runtime",
+        "start": 83608992,
+        "end": 83609554,
+        "target_body_sha256": "e65312c4b48f29fabbc49ccff0125950b60cfcf82392fa1bc829511af9561478",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "ProfiledMutex<Arc<T>>::replace swapping guarded Arc and returning old value (0x4fbc5a0)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 465,
+          "length": 562,
+          "body_sha256": "cff82547ee0ca957632f2306cbd076a92f7345700e1f81ad9ba2227a65c3e6c5"
+        }
       }
     },
     {
@@ -62,24 +102,17 @@
       "start": 44257680,
       "end": 44258242,
       "target_body_sha256": "0df1bbdb9506435bd314424af57ae76ec8900351266bc276d1ceda0c08ea0ce0",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "label": "ProfiledMutex<Arc<T>>::replace swapping guarded Arc and returning old value (0x2a35190)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          118,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 119711,
+        "offset": 161829,
         "length": 562,
-        "body_sha256": "4a6ec1068768b17e5ee6ebfcf2b518c1cfbb14dcd1fa15fa462f34e228edbe47"
+        "body_sha256": "0df1bbdb9506435bd314424af57ae76ec8900351266bc276d1ceda0c08ea0ce0"
       },
       "prior_candidate": {
         "id": "node115-fp-i3922-profiled-mutex-arc-replace-2a35190",
@@ -91,21 +124,48 @@
         "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
         "label": "ProfiledMutex<Arc<T>>::replace swapping guarded Arc and returning old value (0x2a35190)",
         "boundary_basis": "Complete .eh_frame FDE span",
-        "evidence": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            2,
+            118,
             "relocations"
           ]
         },
         "source": {
-          "path": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/bodies.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 1027,
+          "offset": 119711,
           "length": 562,
-          "body_sha256": "cff82547ee0ca957632f2306cbd076a92f7345700e1f81ad9ba2227a65c3e6c5"
+          "body_sha256": "4a6ec1068768b17e5ee6ebfcf2b518c1cfbb14dcd1fa15fa462f34e228edbe47"
+        },
+        "prior_candidate": {
+          "id": "node115-fp-i3922-profiled-mutex-arc-replace-2a35190",
+          "target": "node115",
+          "component": "evm-rpc",
+          "start": 44257680,
+          "end": 44258242,
+          "target_body_sha256": "0df1bbdb9506435bd314424af57ae76ec8900351266bc276d1ceda0c08ea0ce0",
+          "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+          "label": "ProfiledMutex<Arc<T>>::replace swapping guarded Arc and returning old value (0x2a35190)",
+          "boundary_basis": "Complete .eh_frame FDE span",
+          "evidence": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/records.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          },
+          "source": {
+            "path": "research/work-items/RE-012-i3927-node-runtime-profiled-mutex-wave1/bodies.bin",
+            "encoding": "binary",
+            "offset": 1027,
+            "length": 562,
+            "body_sha256": "cff82547ee0ca957632f2306cbd076a92f7345700e1f81ad9ba2227a65c3e6c5"
+          }
         }
       }
     }

@@ -1,0 +1,52 @@
+Fri Dec 25 02:14:46 PM UTC 2026
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba  tools/unwind_compare_115.py
+src/node115-db/archive-block/checked.rs: OK
+src/node115-db/archive-block/transaction.rs: OK
+src/node115-db/archive-block/tests/admission.rs: OK
+PASS archive-admission 3 original input hashes
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6ac51c68220a51a9897810bd3c4a8501786ff218fddcb8f7da61f8d83359244  /home/user/storage-1223/decode-followup/work/link/x86_64-unknown-linux-gnu/release/deps/liballoy_consensus-1bf5954cc1f88c75.rlib
+e7acc1e620a5dbcd1f4335fc96acf8e3eb37121146b7daa021aae056e87b147a  /home/user/storage-1223/decode-followup/work/link/x86_64-unknown-linux-gnu/release/deps/liballoy_eips-46687a244e82e1e6.rlib
+fb693ba92a1cb6387fa289bdbdea76b5c9d70997e7c649645e545b1247b59a3c  /home/user/storage-1223/decode-followup/work/link/x86_64-unknown-linux-gnu/release/deps/liballoy_primitives-a167f93b067658d5.rlib
+99ef130bc2d25146b7738aefdb6eceb30f65b9881f13b9fff51f7dbafa2b890b  /home/user/storage-1223/decode-followup/work/link/x86_64-unknown-linux-gnu/release/deps/liballoy_serde-94c04a59594c1407.rlib
+91cc4987809a0b6e810511a7cfe127a1eb067ae1d8398e923616f5366ef6a96b  /home/user/storage-1223/decode-followup/work/link/x86_64-unknown-linux-gnu/release/deps/libserde-e7155dc28d6d5bd4.rlib
+e765ba6efb2f00420c5327854148b4df21fa7b4225f2dc1ec4a8ed3bc197b006  /home/user/storage-1223/decode-followup/work/link/x86_64-unknown-linux-gnu/release/deps/libnode115_base-fb13a043eecbfe38.rlib
+62174f2976618f3de2bcd2b72987252c30b6d34be773c98daf5ed662f71ac027  /home/user/storage-1223/decode-followup/work/link/x86_64-unknown-linux-gnu/release/deps/libonce_cell-e6a7cee8a965ba3a.rlib
+1de35f029c197bd1eb6a3c0009746fca1843fb2124c05b50eb423f13d8a1305f  /home/user/storage-1223/decode-followup/work/link/x86_64-unknown-linux-gnu/release/deps/librmp_serde-017f3a93f13dd8b4.rlib
+aaf7968fa4760afccaf3316cfad457cd26fe76dca78f684eb91ec62e3092e76c  /home/user/storage-1223/decode-followup/work/link/x86_64-unknown-linux-gnu/release/deps/libtikv_jemallocator-90a15bdec7b27a6e.rlib
+75af4e0b6a8728932667115ce24ad6927908c00436abc72a97c017a7a49fafd2  work/compared/original/lib.rs
+11a54b6c940a4716c26892511b337e2b9a05a25327ce1b843a4c31c3c06fdaa1  work/compared/original/checked.rs
+983d1945f01742f00b7696147da079e77543d7668730f14251d2a5f67cbd2ce3  work/compared/original/transaction.rs
+d89c10e552ece7c2e063ba53bcf0e1366009bdd33a030a48c018b6d9c85c250d  work/compared/original/wire.rs
+75af4e0b6a8728932667115ce24ad6927908c00436abc72a97c017a7a49fafd2  work/compared/retained/lib.rs
+07c2088aa5b28b63ecb0cb7e00cb450e9c20389e640ebe44f04678ae5c9368ca  work/compared/retained/checked.rs
+122f795950dd961bb7b106478d5789ce17c885aadddb56c0a02f4d080875819c  work/compared/retained/transaction.rs
+d89c10e552ece7c2e063ba53bcf0e1366009bdd33a030a48c018b6d9c85c250d  work/compared/retained/wire.rs
+drop layout.o 644 b6c3fbeffb7ffdfc8e5a04fb913eecfc770cdc9e8b9eeac445b0c81408e32d0b
+original compiler frame {'range': 644, 'cfa': '00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f038602036d020e38410e30420e28420e20420e18420e10410e08000000', 'cie': '1400000000000000017a5200017810011b0c070890010000', 'personality': None, 'lsda': None, 'types': None}
+original fields [(30, 2, -4), (97, 9, -4), (184, 9, -4), (253, 9, -4), (338, 9, -4), (464, 9, -4), (541, 9, -4), (602, 9, -4)]
+original switch [(0, 2, 43), (4, 2, 316), (8, 2, 79), (12, 2, 170)]
+drop layout.o 637 15df457e313d3aea16befecee4900b7f48e7eebcb82b0ac3c903174122f1f0af
+retained compiler frame {'range': 637, 'cfa': '00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020366020e38410e30420e28420e20420e18420e10410e08000000', 'cie': '1400000000000000017a5200017810011b0c070890010000', 'personality': None, 'lsda': None, 'types': None}
+retained fields [(30, 2, -4), (97, 9, -4), (184, 9, -4), (253, 9, -4), (338, 9, -4), (464, 9, -4), (541, 9, -4), (595, 9, -4)]
+retained switch [(0, 2, 43), (4, 2, 316), (8, 2, 79), (12, 2, 170)]
+layout.json 7021 4d62e0c41fa6472c185bd397a33033374a09b5309bc1f7efa7f2ed3007d4c215
+
+running 3 tests
+test layout_corresponds_to_writer_and_drop ... alloy, wire, transaction x 2, system, receipt offset [136, 128, 224, 224, 288, 224] fields [0, 104, 96, 124, 32, 64]
+ok
+test malformed_and_truncated_wire_agreement ... tested all 411 proper prefixes and low-bit mutations
+tested all 575 proper prefixes and low-bit mutations
+ok
+test same_wire_payload_and_converted_fields_for_all_parity_bytes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Fri Dec 25 02:15:06 PM UTC 2026

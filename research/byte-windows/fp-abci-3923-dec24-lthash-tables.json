@@ -2,84 +2,123 @@
   "schema_version": 1,
   "windows": [
     {
-      "id": "node115-abci-3923-dec24-lthash-36c6100",
-      "target": "node115",
+      "boundary_basis": "Full Linux #115 FDE and previous Rust extent. Placed 9 fields using disjoint evidence with the caller and FDE hidden. No claim about every transitive callee.",
       "component": "abci",
-      "label": "LtHash row expansion: BLAKE3 XOF to 2048 bytes, consumes the encoded row",
-      "source_kind": "first-party clean-room rebuild",
-      "start": 57434368,
       "end": 57434766,
-      "target_body_sha256": "aec3e5d70e2ce3ab9f5621ead68ce2e0dbcdfb5fe6b470dac91fc680687498f2",
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees, exception table",
-      "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
-        "encoding": "binary",
-        "offset": 99239,
-        "length": 398,
-        "body_sha256": "e872d93d822ca19a2239ef444d7ce58227c7484206ad95e686239e2f64ca5e6f"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          135,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-i3910-mixed41/comparison.json",
+      "id": "node115-abci-3923-dec24-lthash-36c6100",
+      "label": "LtHash row expansion: BLAKE3 XOF to 2048 bytes, consumes the encoded row",
       "prior_candidate": {
-        "id": "node115-abci-3923-dec24-lthash-36c6100",
-        "target": "node115",
-        "component": "abci",
-        "label": "LtHash row expansion: BLAKE3 XOF to 2048 bytes, consumes the encoded row",
-        "source_kind": "first-party clean-room rebuild",
-        "start": 57434368,
-        "end": 57434766,
-        "target_body_sha256": "aec3e5d70e2ce3ab9f5621ead68ce2e0dbcdfb5fe6b470dac91fc680687498f2",
-        "evidence": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
         "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees, exception table",
-        "source": {
-          "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/bodies.bin",
-          "encoding": "binary",
-          "offset": 0,
-          "length": 398,
-          "body_sha256": "60c1a4c0412602bcb6562aab84a7dc62200206791ac29de8987bcfbdc1a98e53"
+        "component": "abci",
+        "end": 57434766,
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
+        "id": "node115-abci-3923-dec24-lthash-36c6100",
+        "label": "LtHash row expansion: BLAKE3 XOF to 2048 bytes, consumes the encoded row",
+        "prior_candidate": {
+          "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees, exception table",
+          "component": "abci",
+          "end": 57434766,
+          "evidence": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+          "id": "node115-abci-3923-dec24-lthash-36c6100",
+          "label": "LtHash row expansion: BLAKE3 XOF to 2048 bytes, consumes the encoded row",
+          "relocations": {
+            "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "60c1a4c0412602bcb6562aab84a7dc62200206791ac29de8987bcfbdc1a98e53",
+            "encoding": "binary",
+            "length": 398,
+            "offset": 0,
+            "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/bodies.bin"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 57434368,
+          "target": "node115",
+          "target_body_sha256": "aec3e5d70e2ce3ab9f5621ead68ce2e0dbcdfb5fe6b470dac91fc680687498f2"
         },
         "relocations": {
-          "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            135,
             "relocations"
           ]
-        }
-      }
+        },
+        "source": {
+          "body_sha256": "e872d93d822ca19a2239ef444d7ce58227c7484206ad95e686239e2f64ca5e6f",
+          "encoding": "binary",
+          "length": 398,
+          "offset": 99239,
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 57434368,
+        "target": "node115",
+        "target_body_sha256": "aec3e5d70e2ce3ab9f5621ead68ce2e0dbcdfb5fe6b470dac91fc680687498f2"
+      },
+      "source": {
+        "path": "research/work-items/RE-009-i3910-mixed41/placed.bin",
+        "encoding": "binary",
+        "offset": 1688,
+        "length": 398,
+        "body_sha256": "aec3e5d70e2ce3ab9f5621ead68ce2e0dbcdfb5fe6b470dac91fc680687498f2"
+      },
+      "source_kind": "Earlier Rust compiler body with independently placed PC-relative references",
+      "start": 57434368,
+      "target": "node115",
+      "target_body_sha256": "aec3e5d70e2ce3ab9f5621ead68ce2e0dbcdfb5fe6b470dac91fc680687498f2"
     },
     {
       "id": "node115-abci-3923-dec24-lthash-3c27f30",
       "target": "node115",
       "component": "abci",
       "label": "LtHash accounts table: cached hash or rebuild from the prefix scan",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "start": 63078192,
       "end": 63078928,
       "target_body_sha256": "7668cd3267a79ecb0069dbf5e6c9c221914eff76556ae0948dd18a3471a0d7a9",
-      "evidence": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
       "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees, exception table",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/bodies.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 398,
+        "offset": 316979,
         "length": 736,
-        "body_sha256": "f7b422f6d301a474a9302c69bbb87c5f8520124680377bfd9357dc49d4429680"
+        "body_sha256": "7668cd3267a79ecb0069dbf5e6c9c221914eff76556ae0948dd18a3471a0d7a9"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-abci-3923-dec24-lthash-3c27f30",
+        "target": "node115",
+        "component": "abci",
+        "label": "LtHash accounts table: cached hash or rebuild from the prefix scan",
+        "source_kind": "first-party clean-room rebuild",
+        "start": 63078192,
+        "end": 63078928,
+        "target_body_sha256": "7668cd3267a79ecb0069dbf5e6c9c221914eff76556ae0948dd18a3471a0d7a9",
+        "evidence": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+        "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees, exception table",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/bodies.bin",
+          "encoding": "binary",
+          "offset": 398,
+          "length": 736,
+          "body_sha256": "f7b422f6d301a474a9302c69bbb87c5f8520124680377bfd9357dc49d4429680"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -87,26 +126,46 @@
       "target": "node115",
       "component": "abci",
       "label": "LtHash storage table: cached hash or rebuild from the prefix scan",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "start": 63078928,
       "end": 63079664,
       "target_body_sha256": "a2e3233eb38a49c65c888a3ffb0243f1e57e79255f0a906054db81359e8f2bfc",
-      "evidence": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
       "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees, exception table",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/bodies.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1134,
+        "offset": 317715,
         "length": 736,
-        "body_sha256": "f7b422f6d301a474a9302c69bbb87c5f8520124680377bfd9357dc49d4429680"
+        "body_sha256": "a2e3233eb38a49c65c888a3ffb0243f1e57e79255f0a906054db81359e8f2bfc"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-abci-3923-dec24-lthash-3c28210",
+        "target": "node115",
+        "component": "abci",
+        "label": "LtHash storage table: cached hash or rebuild from the prefix scan",
+        "source_kind": "first-party clean-room rebuild",
+        "start": 63078928,
+        "end": 63079664,
+        "target_body_sha256": "a2e3233eb38a49c65c888a3ffb0243f1e57e79255f0a906054db81359e8f2bfc",
+        "evidence": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+        "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees, exception table",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/bodies.bin",
+          "encoding": "binary",
+          "offset": 1134,
+          "length": 736,
+          "body_sha256": "f7b422f6d301a474a9302c69bbb87c5f8520124680377bfd9357dc49d4429680"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -114,26 +173,46 @@
       "target": "node115",
       "component": "abci",
       "label": "LtHash contracts table: cached hash or rebuild from the prefix scan",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "start": 63079664,
       "end": 63080400,
       "target_body_sha256": "a7ee4240d0d58220a3d975142b02bcf3cd40c183e07ad31b7d492044a30a71d2",
-      "evidence": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
       "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees, exception table",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/bodies.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1870,
+        "offset": 318451,
         "length": 736,
-        "body_sha256": "f7b422f6d301a474a9302c69bbb87c5f8520124680377bfd9357dc49d4429680"
+        "body_sha256": "a7ee4240d0d58220a3d975142b02bcf3cd40c183e07ad31b7d492044a30a71d2"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
-        "pointer": [
-          "records",
-          3,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-abci-3923-dec24-lthash-3c284f0",
+        "target": "node115",
+        "component": "abci",
+        "label": "LtHash contracts table: cached hash or rebuild from the prefix scan",
+        "source_kind": "first-party clean-room rebuild",
+        "start": 63079664,
+        "end": 63080400,
+        "target_body_sha256": "a7ee4240d0d58220a3d975142b02bcf3cd40c183e07ad31b7d492044a30a71d2",
+        "evidence": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+        "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees, exception table",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/bodies.bin",
+          "encoding": "binary",
+          "offset": 1870,
+          "length": 736,
+          "body_sha256": "f7b422f6d301a474a9302c69bbb87c5f8520124680377bfd9357dc49d4429680"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     }
   ]

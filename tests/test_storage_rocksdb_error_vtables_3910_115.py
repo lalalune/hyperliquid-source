@@ -35,9 +35,43 @@ class RocksdbErrorVtables115(unittest.TestCase):
             rel = "research/work-items/RE-009-i3910-rocksdb-error-vtables/" + name
             self.assertEqual(registry["evidence_sha256"][rel], hashlib.sha256((PACKET / name).read_bytes()).hexdigest())
         blob = (PACKET / "bodies.bin").read_bytes()
-        for w in mine:
+        for live in mine:
+            w = live
+            if live["start"] == 0x169b460:
+                # The new jump placement retains this packet's full compiler
+                # record. Check the resolved GOT slot and its loader target.
+                w = live["prior_candidate"]
+                for key in ("id", "target", "component", "dependency", "start", "end", "target_body_sha256"):
+                    self.assertEqual(live[key], w[key], key)
+                self.assertIsNone(live["relocations"])
+                base = "research/work-items/RE-009-i3910-db-ffi/"
+                self.assertEqual(live["evidence"], base + "records.json")
+                source = live["source"]
+                self.assertEqual(source["path"], base + "placed.bin")
+                for path in (live["evidence"], source["path"]):
+                    self.assertEqual(match.digest((ROOT / path).read_bytes()), registry["evidence_sha256"][path])
+                proof = json.loads((ROOT / live["evidence"]).read_bytes())
+                row, = [r for r in proof["records"] if r["id"] == live["id"]]
+                self.assertEqual(proof["target_sha256"], match.SHA)
+                self.assertEqual((source["offset"], source["length"], source["encoding"]),
+                                 (row["source_offset"], 6, "binary"))
+                start = source["offset"]
+                body = (ROOT / source["path"]).read_bytes()[start:start + 6]
+                node = match.Node()
+                self.assertEqual(body, node.read(w["start"], 6))
+                self.assertEqual(match.digest(body), source["body_sha256"])
+                self.assertEqual(source["body_sha256"], w["target_body_sha256"])
+                self.assertEqual(body[:2], bytes.fromhex("ff25"))
+                slot = w["end"] + int.from_bytes(body[2:], "little", signed=True)
+                field, = row["fields"]
+                self.assertEqual((field["offset"], field["kind"], field["resolved"]), (2, 9, slot))
+                self.assertEqual((slot, node.relative[slot]), (0x64dfc18, 0x14566a0))
             i = w["relocations"]["pointer"][1]
             r = doc["records"][i]
+            self.assertEqual(w["relocations"], {"path": w["evidence"], "pointer": ["records", i, "relocations"]})
+            self.assertEqual(w["evidence"], str((PACKET / "comparison.json").relative_to(ROOT)))
+            self.assertEqual(w["source"]["path"], str((PACKET / "bodies.bin").relative_to(ROOT)))
+            self.assertEqual(w["source"]["offset"], r["source_offset"])
             self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))
             self.assertEqual(w["component"], "storage")
             self.assertIn(w["dependency"], ("vendored-crates", "rust-core"))

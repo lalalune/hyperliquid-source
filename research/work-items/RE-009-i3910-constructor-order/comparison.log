@@ -1,0 +1,139 @@
+First build, work/final. nm -Sn reports release, group and router lengths in hexadecimal.
+typed
+      6 0000000000000099
+      1 0000000000000146
+      6 0000000000000420
+typed-reverse
+      6 0000000000000099
+      1 0000000000000146
+      6 0000000000000420
+typed-v0
+      6 0000000000000099
+      1 0000000000000146
+      6 0000000000000420
+typed-v0-reverse
+      6 0000000000000099
+      1 0000000000000146
+      6 0000000000000420
+erased
+      4 0000000000000099
+      1 0000000000000146
+      4 0000000000000420
+erased-reverse
+      4 0000000000000099
+      1 0000000000000146
+      4 0000000000000420
+erased-v0
+      4 0000000000000099
+      1 0000000000000146
+      4 0000000000000420
+erased-v0-reverse
+      4 0000000000000099
+      1 0000000000000146
+      4 0000000000000420
+erased-separate
+      6 0000000000000099
+      1 0000000000000146
+      6 0000000000000420
+erased-v0-separate
+      6 0000000000000099
+      1 0000000000000146
+      6 0000000000000420
+typed-rpc
+      3 0000000000000099
+      1 0000000000000146
+      3 0000000000000420
+typed-evm
+      3 0000000000000099
+      3 0000000000000420
+typed-metadata
+      6 0000000000000099
+      1 0000000000000146
+      6 0000000000000420
+typed-name
+      6 0000000000000099
+      1 0000000000000146
+      6 0000000000000420
+typed-direct
+      6 0000000000000099
+      1 0000000000000146
+      6 000000000000041d
+typed-first
+      6 0000000000000093
+      1 0000000000000146
+      6 0000000000000420
+OK
+Initial cross-directory comparison, before adding the writer destination column.
+extract typed-first
+builds.json 4f92b747146b323d9e5185bca36c0fda135914c4b5ab371564278fbfa65c62fd 55566 bytes
+/home/user/storage-1223/constructor-order/work/check/builds.json /home/user/storage-1223/constructor-order/research/work-items/RE-009-i3910-constructor-order/builds.json differ: byte 861, line 1
+Recapture with complete tree and writer destinations from work/final.
+extract typed
+extract typed-reverse
+extract typed-v0
+extract typed-v0-reverse
+extract erased
+extract erased-reverse
+extract erased-v0
+extract erased-v0-reverse
+extract erased-separate
+extract erased-v0-separate
+extract typed-rpc
+extract typed-evm
+extract typed-metadata
+extract typed-name
+extract typed-direct
+extract typed-first
+builds.json fa8b42ffb35b330357f6ffa1cd2709505fcfba42a1d683012705cbc749b639a1 57298 bytes
+typed                13/13/13  AC CO BL TX NU ST      AC CO ST BL NU TX
+typed-reverse        13/13/13  AC CO BL TX NU ST      AC CO ST BL NU TX
+typed-v0             13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+typed-v0-reverse     13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+erased               13/13/9   AC TX=NU=CO BL ST      AC TX=NU=CO ST BL
+erased-reverse       13/13/9   AC TX=NU=CO BL ST      AC TX=NU=CO ST BL
+erased-v0            13/13/9   AC TX=NU=CO ST BL      AC TX=NU=CO ST BL
+erased-v0-reverse    13/13/9   AC TX=NU=CO ST BL      AC TX=NU=CO ST BL
+erased-separate      13/13/13  AC CO BL TX NU ST      AC CO ST BL NU TX
+erased-v0-separate   13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+typed-rpc            7/7/7     BL TX NU               BL NU TX
+typed-evm            6/6/6     AC CO ST               AC CO ST
+typed-metadata       13/13/13  AC NU BL ST TX CO      AC CO ST BL NU TX
+typed-name           13/13/13  AC TX CO BL NU ST      AC CO TX ST BL NU
+typed-direct         13/13/13  AC CO BL TX NU ST      AC CO ST BL NU TX
+typed-first          13/13/13  TX BL CO AC ST NU      AC CO ST BL NU TX
+PASS 16 compilations, constructor symbols, IR/object/link order, code, RELA and unwind shapes
+Recapture with complete tree and writer destinations from work/check.
+extract typed
+extract typed-reverse
+extract typed-v0
+extract typed-v0-reverse
+extract erased
+extract erased-reverse
+extract erased-v0
+extract erased-v0-reverse
+extract erased-separate
+extract erased-v0-separate
+extract typed-rpc
+extract typed-evm
+extract typed-metadata
+extract typed-name
+extract typed-direct
+extract typed-first
+builds.json a3411d5505dad072675e04c41a10439f763aec36b0955d6f6d3872af00423423 57252 bytes
+typed                13/13/13  NU AC ST CO TX BL      AC CO ST BL NU TX
+typed-reverse        13/13/13  NU AC ST CO TX BL      AC CO ST BL NU TX
+typed-v0             13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+typed-v0-reverse     13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+erased               13/13/9   TX=NU=CO AC ST BL      AC TX=NU=CO ST BL
+erased-reverse       13/13/9   TX=NU=CO AC ST BL      AC TX=NU=CO ST BL
+erased-v0            13/13/9   AC TX=NU=CO ST BL      AC TX=NU=CO ST BL
+erased-v0-reverse    13/13/9   AC TX=NU=CO ST BL      AC TX=NU=CO ST BL
+erased-separate      13/13/13  NU AC ST CO TX BL      AC CO ST BL NU TX
+erased-v0-separate   13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+typed-rpc            7/7/7     NU TX BL               BL NU TX
+typed-evm            6/6/6     AC ST CO               AC CO ST
+typed-metadata       13/13/13  AC ST TX NU CO BL      AC CO ST BL NU TX
+typed-name           13/13/13  TX NU AC ST CO BL      AC CO TX ST BL NU
+typed-direct         13/13/13  NU AC ST CO TX BL      AC CO ST BL NU TX
+typed-first          13/13/13  ST CO TX AC BL NU      AC CO ST BL NU TX
+PASS 16 compilations, constructor symbols, IR/object/link order, code, RELA and unwind shapes

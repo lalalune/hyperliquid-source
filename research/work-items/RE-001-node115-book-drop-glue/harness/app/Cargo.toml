@@ -1,0 +1,24 @@
+[workspace]
+
+[package]
+name = "book-drop"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+hashbrown = { path = "../../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2", default-features = false, features = ["inline-more", "allocator-api2"] }
+indexmap = { path = "../../../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1" }
+jem_alloc = { path = "../jem_alloc" }
+
+[patch.crates-io]
+allocator-api2 = { path = "../../../RE-001-node115-lru-record-drop/vendor/allocator-api2-0.2.22" }
+equivalent = { path = "../../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+hashbrown = { path = "../../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16

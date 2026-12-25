@@ -17,8 +17,8 @@ use crate::ledgers::{Ledgers, put, take};
 /// of the epochs, then the decay. An error refuses the block.
 pub(crate) fn end_block(ledgers: &mut Ledgers, chain: ChainName) -> Result<(), String> {
     let decay = ledgers.rewards.buckets != StakingPeriodicBuckets::default() && pay(ledgers, chain)?;
-    let Ledgers { epochs, validators, delegations, .. } = ledgers;
-    epochs.end_block(validators, delegations);
+    let Ledgers { epochs, validators, delegations, l1_validators, .. } = ledgers;
+    epochs.end_block_with_members(validators, delegations, &l1_validators.members);
     if decay {
         delegations.decay_stakes();
     }

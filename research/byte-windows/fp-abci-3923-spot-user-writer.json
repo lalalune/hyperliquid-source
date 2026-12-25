@@ -5,77 +5,97 @@
       "boundary_basis": "Whole .text FDE, Rust STT_FUNC, incoming call, exception table and CFA",
       "component": "abci",
       "end": 62912264,
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
       "id": "node115-vendored-p16-spot-user-state-vec-3bff1d0",
       "label": "Spot user_states value b/D/S, owned MessagePack buffer",
       "prior_candidate": {
         "boundary_basis": "Whole .text FDE, Rust STT_FUNC, incoming call, exception table and CFA",
         "component": "abci",
         "end": 62912264,
-        "evidence": "research/work-items/RE-009-i3923-abci-spot-user-writer/records.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "id": "node115-vendored-p16-spot-user-state-vec-3bff1d0",
         "label": "Spot user_states value b/D/S, owned MessagePack buffer",
         "prior_candidate": {
-          "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a ThinLTO save-temps object (same extent, not byte-identical)",
+          "boundary_basis": "Whole .text FDE, Rust STT_FUNC, incoming call, exception table and CFA",
           "component": "abci",
           "end": 62912264,
-          "evidence": "research/work-items/RE-002-node115-vendored-p16-spot-user-state-vec/README.md",
+          "evidence": "research/work-items/RE-009-i3923-abci-spot-user-writer/records.json",
           "id": "node115-vendored-p16-spot-user-state-vec-3bff1d0",
-          "label": "<SpotUserState as Serialize>::serialize, rmp-serde struct writer over Vec<u8>; unmatched same-extent candidate, partial: 2 bytes differ (is_named check before key b: cmp 0/je vs cmp 1/jne) (0x3bff1d0)",
+          "label": "Spot user_states value b/D/S, owned MessagePack buffer",
+          "prior_candidate": {
+            "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a ThinLTO save-temps object (same extent, not byte-identical)",
+            "component": "abci",
+            "end": 62912264,
+            "evidence": "research/work-items/RE-002-node115-vendored-p16-spot-user-state-vec/README.md",
+            "id": "node115-vendored-p16-spot-user-state-vec-3bff1d0",
+            "label": "<SpotUserState as Serialize>::serialize, rmp-serde struct writer over Vec<u8>; unmatched same-extent candidate, partial: 2 bytes differ (is_named check before key b: cmp 0/je vs cmp 1/jne) (0x3bff1d0)",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-vendored-p16-spot-user-state-vec/records.json",
+              "pointer": [
+                "records",
+                0,
+                "relocations"
+              ]
+            },
+            "source": {
+              "body_sha256": "a36c79350e4a3eb2d62a06012d36363705cc5e89e4138d3f514b99736c47444b",
+              "encoding": "binary",
+              "length": 1336,
+              "offset": 0,
+              "path": "research/work-items/RE-002-node115-vendored-p16-spot-user-state-vec/rebuilt.bin"
+            },
+            "source_kind": "Rust 1.95.0 rebuild of the bin target of the committed RE-002-node115-outcome-spec-pretty harness with this packet probe.rs, 8 codegen units",
+            "start": 62910928,
+            "target": "node115",
+            "target_body_sha256": "8ceb33361673148ba563e83d274cd75c1a6b288d926d450c6985d1dfee65577b"
+          },
           "relocations": {
-            "path": "research/work-items/RE-002-node115-vendored-p16-spot-user-state-vec/records.json",
+            "path": "research/work-items/RE-009-i3923-abci-spot-user-writer/records.json",
             "pointer": [
-              "records",
-              0,
               "relocations"
             ]
           },
           "source": {
-            "body_sha256": "a36c79350e4a3eb2d62a06012d36363705cc5e89e4138d3f514b99736c47444b",
+            "body_sha256": "8022c3c556e220a2f6335314213c5371972d15d4720e20d9f9c7f3058be5cabf",
             "encoding": "binary",
             "length": 1336,
             "offset": 0,
-            "path": "research/work-items/RE-002-node115-vendored-p16-spot-user-state-vec/rebuilt.bin"
+            "path": "research/work-items/RE-009-i3923-abci-spot-user-writer/writer.bin"
           },
-          "source_kind": "Rust 1.95.0 rebuild of the bin target of the committed RE-002-node115-outcome-spec-pretty harness with this packet probe.rs, 8 codegen units",
+          "source_kind": "Independent Rust 1.95.0 ThinLTO Serialize with checked arithmetic",
           "start": 62910928,
           "target": "node115",
           "target_body_sha256": "8ceb33361673148ba563e83d274cd75c1a6b288d926d450c6985d1dfee65577b"
         },
         "relocations": {
-          "path": "research/work-items/RE-009-i3923-abci-spot-user-writer/records.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
+            "records",
+            140,
             "relocations"
           ]
         },
         "source": {
-          "body_sha256": "8022c3c556e220a2f6335314213c5371972d15d4720e20d9f9c7f3058be5cabf",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
+          "offset": 101308,
           "length": 1336,
-          "offset": 0,
-          "path": "research/work-items/RE-009-i3923-abci-spot-user-writer/writer.bin"
+          "body_sha256": "614070bc6ac970f2f723ea4996d5c109b2fb7a218d425fef08799b24e5a02780"
         },
         "source_kind": "Independent Rust 1.95.0 ThinLTO Serialize with checked arithmetic",
         "start": 62910928,
         "target": "node115",
         "target_body_sha256": "8ceb33361673148ba563e83d274cd75c1a6b288d926d450c6985d1dfee65577b"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          140,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 101308,
+        "offset": 305040,
         "length": 1336,
-        "body_sha256": "614070bc6ac970f2f723ea4996d5c109b2fb7a218d425fef08799b24e5a02780"
+        "body_sha256": "8ceb33361673148ba563e83d274cd75c1a6b288d926d450c6985d1dfee65577b"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO Serialize with checked arithmetic",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "start": 62910928,
       "target": "node115",
       "target_body_sha256": "8ceb33361673148ba563e83d274cd75c1a6b288d926d450c6985d1dfee65577b"

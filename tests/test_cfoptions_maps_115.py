@@ -408,9 +408,12 @@ _spec.loader.exec_module(TOOL_MOD)
 
 
 class DoubleExactTests(_ut.TestCase):
-    def test_type10_requires_finite_decimal_double(self):
+    def test_type10_is_the_stod_of_0x61d1e30(self):
         entry = {"type": 10}
-        for raw in ("nan", "inf", "-inf", "1e999", "1_0", " 1.5", "1.5 ", "", 1.5, None):
+        for raw, value in (("inf", float("inf")), ("-inf", float("-inf")), ("1_0", 1.0), (" 1.5", 1.5), ("1.5 ", 1.5)):
+            self.assertEqual(TOOL_MOD._coerce(entry, raw), value)
+        self.assertNotEqual(TOOL_MOD._coerce(entry, "nan"), TOOL_MOD._coerce(entry, "nan"))
+        for raw in ("1e999", "", "x", 1.5, None):
             with self.assertRaisesRegex(ValueError, "bad type 10 value"):
                 TOOL_MOD._coerce(entry, raw)
         self.assertEqual(TOOL_MOD._coerce(entry, "1.5"), 1.5)

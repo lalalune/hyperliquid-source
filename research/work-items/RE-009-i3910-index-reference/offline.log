@@ -1,0 +1,43 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+native 27ec06a0eb3d78fee0b8063a0a9d4cefda2a9f1902ecaae41c17a39f901c6a4d roots (7, 3326, 121, 121) additional bodies (6, 19335, 303, 253)
+omitted fbea6e011d941b55149246b9aea2ddf5536105a05dda1a5b94949101ccfc991a roots (7, 3326, 121, 118) additional bodies (6, 19335, 303, 261)
+siblings d79251f797e542fb7cde0abc9e6b9112362c04ce3b91e861d519104f79db06d7 roots (7, 3345, 122, 113) additional bodies (1, 5436, 83, 72)
+predicted {'diagnostic': 9, 'format': 3, 'import': 7, 'locality': 4, 'native': 50, 'plt': 18, 'scan': 4, 'shard-name': 3, 'sibling': 4, 'table': 1, 'unique': 35, 'visitor-EOF': 1, 'visitor-number': 1}
+all predicted bytes agree 3810 c34949a28468f28df1b09a264db6644a644c946f05a3e30e3e9254eef5fc924a
+old 9 windows, 3810 B, 140 fields: 45 code, 7 data, 1 table, 75 symbol, 0 location, 0 cell, 0 position, 0 callees, 12 other; every reference equal in 3 windows, 562 B
+new 9 windows, 3810 B, 140 fields: 57 code, 7 data, 1 table, 75 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 9 windows, 3810 B
+resolved 0x2697f20 +0x9a 0x231fef0 406 -> 392 linked 0xe4550
+resolved 0x26985d0 +0x49 0x1968f20 11803 -> 12255 linked 0x8a320
+resolved 0x26985d0 +0x80 0x26e2a80 12 -> 430 linked 0xd5a50
+resolved 0x2698760 +0xa9 0x231fef0 406 -> 392 linked 0xe4550
+resolved 0x2698760 +0x10c 0x231fef0 406 -> 392 linked 0xe4550
+resolved 0x2698760 +0x1aa 0x1a17fb0 5425 -> 5436 linked 0x9a530
+resolved 0x2698760 +0x263 0x26e2a80 12 -> 430 linked 0xd4300
+resolved 0x2698b20 +0xa7 0x231fef0 406 -> 392 linked 0xe4550
+resolved 0x2698b20 +0x10a 0x231fef0 406 -> 392 linked 0xe4550
+resolved 0x2698b20 +0x2af 0x26e2a80 12 -> 430 linked 0xd4300
+resolved 0x2698f40 +0x28 0x26990d0 244 -> 241 linked 0xd5ce0
+resolved 0x26990d0 +0x15 0x2697f20 227 -> 224 linked 0xd5c00
+native get_pinned +0x1a4 build, node 4531ed31db 4531ed31db three callers
+omitted get_pinned +0x1a4 build, node 31db4531ed 4531ed31db three callers
+rejected call destination
+rejected direct code
+rejected missing field
+rejected constant
+rejected table
+rejected external name
+rejected historical mismatch relabelled
+rejected compiler GOT type
+rejected linked opcode with refreshed hash
+rejected held-out access
+rejected bad compiler input
+cleanup 0x2675650 +0x1f6 to 0x26a9b50 stack
+cleanup 0x26763a0 +0x248 to 0x26a9b50 stack
+cleanup 0x2679770 +0x1e6 to 0x26a9b50 stack
+cleanup 0x2685830 +0x1fc to 0x26a9b50 stack
+cleanup 0x26aede0 +0xa9c to 0x26abed0 other
+cleanup 0x26b2250 +0x1a5 to 0x26abed0 other
+cleanup 0x26b41f0 +0x320 to 0x26a9b50 other
+rejected contradictory nearby call
+12 corruptions rejected, prediction unchanged with all nine roots poisoned
+PASS

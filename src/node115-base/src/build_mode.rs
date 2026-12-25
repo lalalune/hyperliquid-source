@@ -26,10 +26,12 @@ impl BuildMode {
     }
 }
 
-// #115 cell 0x64f01c0. The initializer selects text from the entire
-// argument vector, independently of the enum used for the path labels.
-static ARGUMENTS: std::sync::LazyLock<String> =
-    std::sync::LazyLock::new(|| argument_summary(std::env::args()));
+// #115 0x64f01c0. The initializer constructs the argument iterator before the loop.
+static ARGUMENTS: std::sync::LazyLock<String> = std::sync::LazyLock::new(from_env);
+
+fn from_env() -> String {
+    summarize(std::env::args)
+}
 
 /// Return the cached, case-preserving argument summary at 0x1560a40.
 ///
@@ -40,20 +42,16 @@ pub fn cached_arguments() -> &'static str {
     &ARGUMENTS
 }
 
-/// Reconstruct the string assembled at 0x1568de0, including argv[0].
-///
-/// # Panics
-/// A non-flag argument containing `/cham/` ends in a slash.
-pub fn argument_summary(args: impl Iterator<Item = String>) -> String {
+fn summarize<I: Iterator<Item = String>>(args: impl FnOnce() -> I) -> String {
     let mut text = String::new();
-    for mut arg in args {
+    for mut arg in args() {
         if arg.starts_with("--") {
             continue;
         }
         if arg.contains("/cham/") {
             assert!(!arg.ends_with('/'));
             if let Some(slash) = arg.rfind('/') {
-                arg = arg[slash + 1..].to_owned();
+                arg = arg[slash + 1..arg.len()].to_owned();
                 if let Some(dash) = arg.rfind('-') {
                     arg = arg[..dash].to_owned();
                 }
@@ -64,4 +62,12 @@ pub fn argument_summary(args: impl Iterator<Item = String>) -> String {
         text = format!("{} {}", text, arg.trim());
     }
     text.trim().to_owned()
+}
+
+/// Reconstruct the string assembled at 0x1568de0, including argv[0].
+///
+/// # Panics
+/// A non-flag argument containing `/cham/` ends in a slash.
+pub fn argument_summary(args: impl Iterator<Item = String>) -> String {
+    summarize(|| args)
 }

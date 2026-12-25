@@ -12,8 +12,9 @@
 ## After the owner moves
 
 [RE-001-node115-four-list-owner-moves](../RE-001-node115-four-list-owner-moves/README.md) moved the registry rows of this list to their owners.
-The tables and the offline log of this packet are recomputed after it: **5,919 functions**, 5,674 raw-equal, 239 equal outside relocation fields
-(compare states of that day). Types that belong to action-wire by the holder rule (`NewPriorityRateDelayParams` and others) came in, 22 rows that share a type with a five-component owner wait in [rulings.tsv](rulings.tsv), and `ActionDelayer` went to exchange.
+The tables and the offline log of this packet are recomputed after it: **5,919 functions**, 5,914 raw-equal, 0 equal outside relocation fields
+(compare states recomputed after c9c8c7b9dc, which filled the last 239 with destinations read from #115; for 149 of them the compiled texts still
+name other enum variants than #115, see RE-010-i3912-action-wire-named-variants-relocations-final when it is on main). Types that belong to action-wire by the holder rule (`NewPriorityRateDelayParams` and others) came in, 22 rows that share a type with a five-component owner wait in [rulings.tsv](rulings.tsv), and `ActionDelayer` went to exchange.
 The sections below describe the first version of the list; where they say that rows still carry an old owner, that is done.
 
 ## Result

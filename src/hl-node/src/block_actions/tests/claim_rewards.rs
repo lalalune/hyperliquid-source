@@ -32,6 +32,7 @@ fn run(
     events: &mut Vec<ClaimEvent>,
 ) -> Result<Vec<ActionResult>, String> {
     let action = Planned {
+        multi_sig: None,
         context: ActionContext {
             chain: ChainSelector::Testnet,
             nonce,

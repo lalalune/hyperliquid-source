@@ -1,0 +1,52 @@
+# First independent Linux release run. One low-priority build job, package completion lines only.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3
+capstone 5.0.7
+# bash build.sh REBUILD
+    Finished `release` profile [optimized] target(s) in 2m 18s
+    Finished `release` profile [optimized] target(s) in 2m 06s
+    Finished `release` profile [optimized] target(s) in 3m 38s
+    Finished `release` profile [optimized] target(s) in 2m 01s
+build exit 0
+# Isolated archive-admission lock and control, default package units
+d03e268200d11e268050800027c65336fe693e7031aed2a1c3dd4bbe3cb1e903  adm3/research/work-items/RE-009-node115-archive-admission/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 27.98s
+0000000000000000 000000000000000c t _ZN21node115_archive_block6stored13encoded_input17hff6e2c49a3e944b6E
+# Same lock, profile.release.package.node115-archive-block.codegen-units=1
+    Finished `release` profile [optimized] target(s) in 39.86s
+units 1
+0000000000000000 00000000000001ae t _ZN21node115_archive_block6stored13encoded_input17he9636c2e6163deccE
+one-unit capture exit 0
+# Export data SHA-256 from the 25-window run
+0301d349c025a1b7b64f1c9f6961e2edc09fec7908979ddef065f2d033abc1cf  compiler.json
+1b3fea7d45de6a3f61054a66f26a3414b97c49badf931d64a9353789194e67df  records.json
+f34e61542701a983cb239ed477691892addca00112049d396009f6609e33b757  placed.bin
+5035385cc2a1b867b694d60af14bc4ac576b8ab4be483215d79b6f3378bac42b  unwind.bin
+# Independent offline byte check on the integration tree
+Python 3.12.14
+capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+# python3 -BO research/work-items/RE-009-i3910-db-ffi/verify.py
+records.json 145037 1b3fea7d45de6a3f61054a66f26a3414b97c49badf931d64a9353789194e67df
+placed.bin 5814 f34e61542701a983cb239ed477691892addca00112049d396009f6609e33b757
+unwind.bin 629 5035385cc2a1b867b694d60af14bc4ac576b8ab4be483215d79b6f3378bac42b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {"data_bytes": 629, "data_records": 21, "fields": {"2": 34, "22": 1, "4": 51, "9": 133}, "instructions": 1518, "negative": 5791, "new": 103, "outside": 4935, "placed": 5814, "prior": 5414, "raw": 4968, "recomputed": 116, "unwind": {"equal": 23, "padding": 2}}
+# python3 -B research/work-items/RE-009-i3910-db-ffi/verify.py
+records.json 145037 1b3fea7d45de6a3f61054a66f26a3414b97c49badf931d64a9353789194e67df
+placed.bin 5814 f34e61542701a983cb239ed477691892addca00112049d396009f6609e33b757
+unwind.bin 629 5035385cc2a1b867b694d60af14bc4ac576b8ab4be483215d79b6f3378bac42b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {"data_bytes": 629, "data_records": 21, "fields": {"2": 34, "22": 1, "4": 51, "9": 133}, "instructions": 1518, "negative": 5791, "new": 103, "outside": 4935, "placed": 5814, "prior": 5414, "raw": 4968, "recomputed": 116, "unwind": {"equal": 23, "padding": 2}}
+# Clean admission.sh repeat, profile.release.package.node115-archive-block.codegen-units=1
+    Finished `release` profile [optimized] target(s) in 4m 55s
+0000000000000000 00000000000001ae t _ZN21node115_archive_block6stored13encoded_input17h74008360c8fc3994E
+admission.sh exit 0
+# First capture and clean repeat, private vtable ordinal verified by its definition
+25 fresh STT_FUNC windows and 13 helper projections
+25 fresh STT_FUNC windows and 13 helper projections

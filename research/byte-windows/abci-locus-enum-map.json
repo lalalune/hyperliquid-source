@@ -8,25 +8,45 @@
       "label": "uaR seven-variant visitor (0x3b82f10)",
       "target_body_sha256": "08c76d6559327a1f62908127041b9ffe98368c9e53ba0a87bc30bf0884448266",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-locus-enum-map/bodies.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 295969,
         "length": 534,
-        "body_sha256": "0bb75834fe0fb63b53c6b87b0537a0dbeef2714b829584276c11df8bc7326632"
+        "body_sha256": "08c76d6559327a1f62908127041b9ffe98368c9e53ba0a87bc30bf0884448266"
       },
-      "evidence": "research/work-items/RE-009-node115-abci-locus-enum-map/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-locus-enum-map/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "start": 62402320,
       "end": 62402854,
-      "source_kind": "Independent Rust 1.95.0 visitor, ThinLTO",
-      "boundary_basis": "Whole STT_FUNC and indexed #115 FDE, descriptor methods and caller checked"
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Whole STT_FUNC and indexed #115 FDE, descriptor methods and caller checked",
+      "prior_candidate": {
+        "id": "node115-abci-locus-3b82f10",
+        "target": "node115",
+        "component": "abci",
+        "label": "uaR seven-variant visitor (0x3b82f10)",
+        "target_body_sha256": "08c76d6559327a1f62908127041b9ffe98368c9e53ba0a87bc30bf0884448266",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-locus-enum-map/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 534,
+          "body_sha256": "0bb75834fe0fb63b53c6b87b0537a0dbeef2714b829584276c11df8bc7326632"
+        },
+        "evidence": "research/work-items/RE-009-node115-abci-locus-enum-map/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-locus-enum-map/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "start": 62402320,
+        "end": 62402854,
+        "source_kind": "Independent Rust 1.95.0 visitor, ThinLTO",
+        "boundary_basis": "Whole STT_FUNC and indexed #115 FDE, descriptor methods and caller checked"
+      }
     },
     {
       "id": "node115-abci-locus-3c6aad0",
@@ -35,24 +55,17 @@
       "label": "moh Perp pair map visitor (0x3c6aad0)",
       "target_body_sha256": "28f437314129d95b8f889e3cef23d8bd90321b321f2f2df5654e0d28eb85b52b",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 130780,
+        "offset": 424596,
         "length": 933,
-        "body_sha256": "4ce67a07e8702aa91b20a602968fe188da158f7a0bfc7296e34eeeacd94f6931"
+        "body_sha256": "28f437314129d95b8f889e3cef23d8bd90321b321f2f2df5654e0d28eb85b52b"
       },
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          172,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "start": 63351504,
       "end": 63352437,
-      "source_kind": "Independent Rust 1.95.0 visitor, ThinLTO",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Whole STT_FUNC and indexed #115 FDE, descriptor methods and caller checked",
       "prior_candidate": {
         "id": "node115-abci-locus-3c6aad0",
@@ -61,25 +74,52 @@
         "label": "moh Perp pair map visitor (0x3c6aad0)",
         "target_body_sha256": "28f437314129d95b8f889e3cef23d8bd90321b321f2f2df5654e0d28eb85b52b",
         "source": {
-          "path": "research/work-items/RE-009-node115-abci-locus-enum-map/bodies.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 534,
+          "offset": 130780,
           "length": 933,
-          "body_sha256": "e71d9882319e5b31c03893b119142f5c1ae79a666e6f530c309b2803e951d41d"
+          "body_sha256": "4ce67a07e8702aa91b20a602968fe188da158f7a0bfc7296e34eeeacd94f6931"
         },
-        "evidence": "research/work-items/RE-009-node115-abci-locus-enum-map/records.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-node115-abci-locus-enum-map/records.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            172,
             "relocations"
           ]
         },
         "start": 63351504,
         "end": 63352437,
         "source_kind": "Independent Rust 1.95.0 visitor, ThinLTO",
-        "boundary_basis": "Whole STT_FUNC and indexed #115 FDE, descriptor methods and caller checked"
+        "boundary_basis": "Whole STT_FUNC and indexed #115 FDE, descriptor methods and caller checked",
+        "prior_candidate": {
+          "id": "node115-abci-locus-3c6aad0",
+          "target": "node115",
+          "component": "abci",
+          "label": "moh Perp pair map visitor (0x3c6aad0)",
+          "target_body_sha256": "28f437314129d95b8f889e3cef23d8bd90321b321f2f2df5654e0d28eb85b52b",
+          "source": {
+            "path": "research/work-items/RE-009-node115-abci-locus-enum-map/bodies.bin",
+            "encoding": "binary",
+            "offset": 534,
+            "length": 933,
+            "body_sha256": "e71d9882319e5b31c03893b119142f5c1ae79a666e6f530c309b2803e951d41d"
+          },
+          "evidence": "research/work-items/RE-009-node115-abci-locus-enum-map/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-abci-locus-enum-map/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          },
+          "start": 63351504,
+          "end": 63352437,
+          "source_kind": "Independent Rust 1.95.0 visitor, ThinLTO",
+          "boundary_basis": "Whole STT_FUNC and indexed #115 FDE, descriptor methods and caller checked"
+        }
       }
     }
   ]

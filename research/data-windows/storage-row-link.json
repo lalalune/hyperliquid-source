@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-storage-row-link-10f67e0",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-alloc",
+      "label": "Archive FDE for 0x231bc30",
+      "address": 17786848,
+      "size": 80,
+      "section": ".eh_frame",
+      "target_body_sha256": "7d31eaa102dcaed581b9e0f391222a87840ac60a4e2f33ce26ffeafcca952589",
+      "evidence": "research/work-items/RE-009-i3910-row-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-row-link/unwind.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 80,
+        "body_sha256": "7d31eaa102dcaed581b9e0f391222a87840ac60a4e2f33ce26ffeafcca952589"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind data",
+      "boundary_basis": "Complete compiler record placed from the unwind index and both neighboring frame and exception boundaries"
+    },
+    {
+      "id": "node115-storage-row-link-20eefc",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-alloc",
+      "label": "Archive LSDA for 0x231bc30",
+      "address": 2158332,
+      "size": 52,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "2dd0287b15b271eab4917155cd490d2ce0fe0720f1c3c54bb8284780f3c8f2d1",
+      "evidence": "research/work-items/RE-009-i3910-row-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-row-link/unwind.bin",
+        "encoding": "binary",
+        "offset": 80,
+        "length": 52,
+        "body_sha256": "2dd0287b15b271eab4917155cd490d2ce0fe0720f1c3c54bb8284780f3c8f2d1"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind data",
+      "boundary_basis": "Complete compiler record placed from the unwind index and both neighboring frame and exception boundaries"
+    }
+  ]
+}

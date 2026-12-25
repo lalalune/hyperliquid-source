@@ -1,0 +1,9 @@
+cmp native logs equal
+da7581e1515a92f9e8447d8a7c98bf5b6afb7a030afef5c38ce8f96cbde5a24a  repeat-native.log
+da7581e1515a92f9e8447d8a7c98bf5b6afb7a030afef5c38ce8f96cbde5a24a  encoded.log
+471bc01885057f30ccdb5e87fbd355c9ed3488dba69ddcc5d54d8d6a1fe46503  repeat/pinned-files/fixtures.txt
+8a2ef816ad07388482a34e27f3cfe9748b5194cc129294b83bdf3719f93a64fd  repeat/pinned-files/negative.txt
+301b885348aa6f242bdd9f74120b542b00d177b55073ab158b109f70e907c0a3  repeat/pinned-files/special.txt
+e26a3c89afe234f0e3660e7b108dc3f211a038b7d3abe34255d68b4402d48762  repeat/pinned-files/encoded.txt
+4e4f32e9addb6162ab2a90a4b085077d6c15f4357433abcf0ef284f7b8a497e1  repeat/pinned-files/observations.log
+cmp all 54 final SST paths equal across two codec pairs and repeat

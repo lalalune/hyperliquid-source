@@ -245,28 +245,20 @@ def build_scorecard(repo_root: Path) -> dict:
                 'Approved by verifier (e2f3def23c+3b97347786, RE-002-i3929-release-source-license-bom): 0 unlinked compatible src/ libs, '
                 f'{len(first_party) - len(unlicensed)}/{len(first_party)} first-party MIT manifests, '
                 f'{len(vendored)}/{len(vendored)} permissive vendored crates, 1,132 compiled C/C++ files (0 GPL-only), '
-                '63/63 container notices verified, 8/8 z_forks permissive upstream bases; 0 production include_bytes!/binary refs.'
+                '64/64 container notices verified, 8/8 z_forks permissive upstream bases; 0 production include_bytes!/binary refs.'
             ),
         },
         {
             'id': 'RR-06',
             'name': 'Integrated executable',
             'status': 'approved',
-            'summary': (
-                'Approved by verifier (20fc48bec2, RE-012-i3929-hl-node-integrated-executable); repeated with native RocksDB '
-                'and OpenSSL: offline Rust 1.95.0 + LLD 22.1.2 build of 442 packages, 121 release test binaries (881 passed), '
-                '7/7 DT_NEEDED, 14/14 subcommands, restart, SIGKILL recovery and clean shutdown (0), corrupt lt_hashes.json refused (4).'
-            ),
+            'summary': 'Approved by verifier (20fc48bec2, refreshed 0b5f178f3a in RE-012-i3929-hl-node-integrated-executable): offline Rust 1.95.0 + LLD 22.1.2 thin-LTO/strip build of 443 packages (native RocksDB + OpenSSL), 146 release test binaries (1093 passed), 7/7 DT_NEEDED, 14/14 subcommands, 2 MiB EVM body 413, restart, SIGKILL recovery and clean shutdown (0), corrupt lt_hashes.json refused (4).',
         },
         {
             'id': 'RR-07',
             'name': 'Docker delivery',
             'status': 'approved',
-            'summary': (
-                'Approved by verifier (3eb5cd7ef7, RE-012-i3929-hl-node-docker-delivery); repeated with native RocksDB and OpenSSL: '
-                'two --no-cache --network=none linux/amd64 builds give the same hl-node and notices (63 packages + MIT + 7 Rust files), '
-                'UID 10000, live /health+/info+/evm, SIGKILL recovery, and block sync between two containers.'
-            ),
+            'summary': 'Approved by verifier (3eb5cd7ef7, refreshed ade514c595 in RE-012-i3929-hl-node-docker-delivery): two --no-cache --network=none linux/amd64 builds of 443 locked packages (thin-LTO/strip, 3 RocksDB shards + OpenSSL) give byte-identical hl-node and notices (64/64 vendored + 17/17 native + 7 Rust + MIT), UID 10000 read-only rootfs, 2 MiB EVM body 413, live HEALTHCHECK + /health+/info+/evm, SIGKILL recovery, and two-container trade+funding block sync.',
         },
         {
             'id': 'RR-08',
@@ -278,23 +270,13 @@ def build_scorecard(repo_root: Path) -> dict:
             'id': 'RR-09',
             'name': 'Synchronization and validation',
             'status': 'partial',
-            'summary': (
-                'Partial: verifier 400ff1992b (RE-012-i3929-hl-node-sync-and-validation) covered '
-                '8 suites / 41 offline & loopback-process sync tests (0 remote, 6/6 negative controls), '
-                'checkpoint bootstrap, local BLAKE3 root verification, corrupt rejection, and crash/restart recovery. '
-                'RR-08 remains open; these local formats and roots do not establish synchronization with a #115 node.'
-            ),
+            'summary': 'Partial: verifier 400ff1992b (refreshed 92d195d997 in RE-012-i3929-hl-node-sync-and-validation) covered 24 suites / 171 offline & loopback-process sync/validation tests (0 remote, 6/6 negative controls), checkpoint & state-file bootstrap, native RocksDB shards, gossip/QC sync, failover, corrupt rejection, and SIGKILL restart recovery. RR-08 remains open; local formats and roots do not establish synchronization with a #115 node.',
         },
         {
             'id': 'RR-10',
             'name': 'APIs and operations',
             'status': 'partial',
-            'summary': (
-                'Partial: verifier 400ff1992b (RE-012-i3929-hl-node-apis-and-operations) covered '
-                '11 suites / 30 local tests (0 remote, 6/6 negative controls) for /health, /info, /evm, '
-                'persistence, resource limits, and fail-closed errors. RR-08 remains open; serving local state '
-                'does not establish the required APIs and operations from #115-synchronized state.'
-            ),
+            'summary': 'Partial: verifier 400ff1992b (refreshed 92d195d997 in RE-012-i3929-hl-node-apis-and-operations) covered 27 suites / 96 local API/ops/resilience tests (0 remote, 6/6 negative controls) for /health, 55/55 /info & 29/29 /evm routes (RE-012-i11361-request-inventory), 120-block RSS/disk telemetry, RLIMIT_FSIZE/EFBIG, persistence, startup/config/visor-state, and fail-closed errors. RR-08 remains open; serving local state does not establish the required APIs and operations from #115-synchronized state.',
         },
         {
             'id': 'RR-11',

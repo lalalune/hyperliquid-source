@@ -1,0 +1,49 @@
+Base 994184598469a56a96b80e896f9828b17449ee20
+Prior manifest research/work-items/RE-012-i3929-send-slack-alert-shlex-quoting/MANIFEST.sha256
+0bb9638587a7930fbe0aef80c67887df0c77255509e9916d0e0545f02763479d  src/node115-db/Cargo.toml
+Source and test lines from quotes34.log (full log SHA-256 d8c778a40b7045ca73f1b2e7ccfaa2ea13886149482d6f3f47f45d9fb3ba12f4)
++ sha256sum research/work-items/RE-012-i11358-account-class-setter-admission/vectors.tsv src/hl-node/Cargo.toml src/hl-node/Cargo.lock src/hl-node/src/send_slack_alert.rs src/hl-node/tests/send_slack_alert.rs src/node115-db/Cargo.toml src/node115-db/Cargo.lock src/node115-db/src/db_home/publish.rs src/node115-db/tests/shell_runner.rs
+81721a8085561f6e0e2701e261fa09a82a71c4937b26f3a0ee2ac3b8aa082e21  research/work-items/RE-012-i11358-account-class-setter-admission/vectors.tsv
+be6f647880ded145c9e1bf3d22df6c3ca5ef9f8cdb164ffeecd67543eeb80370  src/hl-node/Cargo.toml
+014e150b78d32aa20b1e26e74bc88dc3ed348e5a0ebbd8fc68512637fb48e5c7  src/hl-node/Cargo.lock
+c13b14817170d5c46eb16adeaebfe92bd54c982c9cdaf076f6ec58855e5171b0  src/hl-node/src/send_slack_alert.rs
+0f4930d7ff326919bed133790529c478a5893e87a443cef204a56cca2dd947ee  src/hl-node/tests/send_slack_alert.rs
+4884ebefb0b011188d807f7b4e21637d84f18c592612511b9a3eaf21d731d04a  src/node115-db/Cargo.toml
+9fcaebe683c210717784f22d2b059de005d3b9db070a1438513682741853a609  src/node115-db/Cargo.lock
+bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d  src/node115-db/src/db_home/publish.rs
+5e0bef05a818fba8387676e571242359a54739fd552156a32fcb4e9153dd245e  src/node115-db/tests/shell_runner.rs
++ cargo test --manifest-path src/node115-db/Cargo.toml --locked --offline --features shared-arguments --test shell_runner
+     Running tests/shell_runner.rs (work/receipt/target/debug/deps/shell_runner-ff6d27693e5fbe8e)
+test blank_words_are_dropped_before_the_join ... ok
+test discard_wrapping_follows_the_three_branches ... ok
+test unquoted_words_join_with_one_space ... ok
+test foreign_spellings_are_refused ... ok
+test words_shlex_would_quote_are_quoted ... ok
+test a_failing_shell_move_names_the_wrapped_command ... ok
+test a_successful_shell_move_publishes_the_file ... ok
+test quoted_words_run_through_the_shell ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo test --manifest-path src/hl-node/Cargo.toml --locked --offline --lib quoted_runner_texts_are_grounded_only_when_they_reparse -- --test-threads=1
+     Running unittests src/lib.rs (work/receipt/target/debug/deps/hl_node-cfb1add3cf75d73d)
+test send_slack_alert::tests::quoted_runner_texts_are_grounded_only_when_they_reparse ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 461 filtered out; finished in 0.00s
++ cargo test --manifest-path src/hl-node/Cargo.toml --locked --offline --test send_slack_alert quoted_home -- --test-threads=1
+     Running tests/send_slack_alert.rs (work/receipt/target/debug/deps/send_slack_alert-175f2bee30e7516c)
+test a_failed_move_below_a_quoted_home_names_the_quoted_command ... ok
+test a_quoted_home_publishes_the_default_trackers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 5.12s
+
+Base 994184598469a56a96b80e896f9828b17449ee20
+Prior manifest research/work-items/RE-012-i3927-firewall-gossip-quorum-emulation-115/MANIFEST.sha256
+d07deb78f218f1eb51b1d7a5f39516cfe1b71e2fd185d69fa927e07dcbbee7d2  src/node-runtime/src/connections.rs
+Source and test lines from quorum34.log (full log SHA-256 c98436181b71306899ea4e617ad89bc5f7a9f4352a2fee30e0b7f8ae3f55f687)
+29cc9693336010a0fc35815df59f16f2f4c00384e41f54f4a1c825006781888d  src/node-runtime/src/connections.rs
+8766beab2b0b1cad961cfe79641dc5b6159d3fc85b1694c379bd3f1e4f62ea8b  src/node-runtime/src/connections/startup.rs
+14fd154f31caff2e8ea4b77580190c4afbfd544ddb87a7c4df00b1a5ee0d63a7  src/node-runtime/src/connections/quorum.rs
+387331f27a6b5ebb5d7bbfe752150dd1c5dc87f02e2d491dd2f7418a0feabdde  src/node-runtime/tests/firewall_gossip_quorum_emulation_115.rs
++ cargo test --manifest-path src/node-runtime/Cargo.toml --locked --offline --test firewall_gossip_quorum_emulation_115
+     Running tests/firewall_gossip_quorum_emulation_115.rs (work/receipt/target/debug/deps/firewall_gossip_quorum_emulation_115-d15e241c6c12c5ec)
+test aws_name_skip_mask_and_constants_match_115 ... ok
+test differential_all_emulated_firewall_gossip_quorum_115_vectors ... ok
+test gossip_rpc_retain_client_evicts_oldest_above_150000_limit ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s

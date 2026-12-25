@@ -2,9 +2,12 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from registry_history import packet_row  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-002-i11389-revm-inspect-log"
 spec = importlib.util.spec_from_file_location("revm_inspect_log", PACKET / "census.py")
 census = importlib.util.module_from_spec(spec)
@@ -26,6 +29,7 @@ class RevmInspectLogTests(unittest.TestCase):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (1, 428, 392, 7, 0))
         self.assertEqual(len(self.doc["models"]), 1)
         shard = json.loads((ROOT / census.SHARD).read_text())
+        shard["windows"] = [packet_row(self, w, PACKET.name) for w in shard["windows"]]
         self.assertEqual(shard, census.windows(self.doc))
 
     def test_symbols_name_the_target(self):

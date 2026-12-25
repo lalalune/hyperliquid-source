@@ -1,0 +1,960 @@
+[
+  {
+    "shard": "research/byte-windows/dep-vendored-crates-05.json",
+    "row": {
+      "id": "node115-foundation-anyhow-14cbdd0",
+      "label": "anyhow msg for timestamp errors (0x14cbdd0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 21806544,
+      "end": 21806654,
+      "target_body_sha256": "4553de10e3d5c4c772c48f62b6a1441b4e692a8a367b9013392362b18a18be38",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-time-errors/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 120,
+        "body_sha256": "40e8812be82c7604df514dbc46f07eab8370bf564a2ce9859b72a5306cb86a88"
+      },
+      "source_kind": "published-crate rebuild",
+      "dependency": "vendored-crates",
+      "boundary_basis": "Complete node #115 ELF FDE, linked call or vtable slot from timestamp error, rustc 1.95.0 post-ThinLTO FUNC extent",
+      "evidence": "research/work-items/RE-001-node115-foundation-time-errors/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-time-errors/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/fp-foundation.json",
+    "row": {
+      "id": "node115-fp-foundation-bucket-limited_display",
+      "label": "Foundation bucket timestamp limited_display",
+      "component": "foundation",
+      "target": "node115",
+      "start": 21817184,
+      "end": 21817304,
+      "target_body_sha256": "bea4a0e7ad053416421c333c8aaa2f1a599db7ffb6396b9c9e24ed0aad7c358d",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-bucket-timestamp/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 426,
+        "body_sha256": "ba490f6e68a620b9a62866d725fbd648f98724806ad43efbd5621cd5180a9c4b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete ELF FDE; reached from bucket conversion, direct formatter reference or verified writer vtable; compiler FUNC extent",
+      "evidence": "research/work-items/RE-001-node115-foundation-bucket-timestamp/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-bucket-timestamp/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "row": {
+      "id": "node115-foundation-restart-14fcb40",
+      "label": "foundation config path Display (0x14fcb40)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22006592,
+      "end": 22006612,
+      "target_body_sha256": "d49e46d08fbf855791afbcb2016938c4ed90573017fb1158de5f2dc7a9a6be1c",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-restart/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+      "evidence": "research/work-items/RE-001-node115-foundation-restart/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-restart/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "row": {
+      "id": "node115-foundation-listing-1531e10",
+      "label": "foundation String Display (0x1531e10)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22224400,
+      "end": 22224420,
+      "target_body_sha256": "bb91b15d01bae09e41a31f03d38f13360ad5f3735653b7b694c901ec726e1088",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-listing/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 301,
+        "body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+      "evidence": "research/work-items/RE-001-node115-foundation-listing/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-listing/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "row": {
+      "id": "node115-foundation-listing-1539de0",
+      "label": "foundation sorted bulk build (0x1539de0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22257120,
+      "end": 22257327,
+      "target_body_sha256": "65f89e998d756e9cdf953f342cfdeb16bbbe815b7e3f61638ff82da412eb2228",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-listing/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 388,
+        "body_sha256": "a1a2c654c3ce24a7abec04d11fd88748eaf5fcc6584f6189fddc79b5f3e6b771"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+      "evidence": "research/work-items/RE-001-node115-foundation-listing/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-listing/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
+    }
+  },
+  {
+    "shard": "research/byte-windows/fde-twins-foundation.json",
+    "row": {
+      "id": "node115-fde-twin-1536620",
+      "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22242848,
+      "end": 22242963,
+      "target_body_sha256": "55f9c9d59a729b5df48e0f4e22d7ba997f595d3b3e3cc82b800768095b01cb1f",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 1616,
+        "length": 115,
+        "body_sha256": "0e87b012532fdf9b809d41a5d6ad66bcbd33d3dff6ea861c99d152bb68e169a6"
+      },
+      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          16,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-fde-twin-1536620",
+        "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22242848,
+        "end": 22242963,
+        "target_body_sha256": "55f9c9d59a729b5df48e0f4e22d7ba997f595d3b3e3cc82b800768095b01cb1f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            52,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/fde-twins-foundation.json",
+    "row": {
+      "id": "node115-fde-twin-15366a0",
+      "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22242976,
+      "end": 22243091,
+      "target_body_sha256": "b6bc8530aa0ec32ef77c067f80d52036f0e6292e77640d42232696b2ca0c0986",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 1731,
+        "length": 115,
+        "body_sha256": "d3f45937a1308dbeb0546157af605161ccde561efe74070e41d3b6dce9b00646"
+      },
+      "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+      "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          17,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-fde-twin-15366a0",
+        "label": "foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22242976,
+        "end": 22243091,
+        "target_body_sha256": "b6bc8530aa0ec32ef77c067f80d52036f0e6292e77640d42232696b2ca0c0986",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "2bac6bda12370bb54f30f03418f77bfe179cf44234ee9b074cbb7566fef02224"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            53,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/fp-foundation.json",
+    "row": {
+      "id": "node115-fp-rejection-task-51c3960",
+      "label": "Drop of the rolling record writer, with its last flush, copy (0x51c3960)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 85735776,
+      "end": 85736136,
+      "target_body_sha256": "b4aae249ccc08ce5d6344df2e0ca71da2c96ca45130d9dd463d06921ce806340",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 1266680,
+        "length": 360,
+        "body_sha256": "75abff44df1570575a5932a64ae328ea70e9447bdac4699e1aa838e0b372eb0d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          2097,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-rejection-task-51c3960",
+        "label": "Drop of the rolling record writer, with its last flush, copy (0x51c3960)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 85735776,
+        "end": 85736136,
+        "target_body_sha256": "b4aae249ccc08ce5d6344df2e0ca71da2c96ca45130d9dd463d06921ce806340",
+        "source": {
+          "path": "research/work-items/RE-012-node115-node-runtime-rejection-task/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 634,
+          "body_sha256": "3d5515a2f21efc195f9f272138a9f495d3ea089e3314e185a861d5521d0a4ab3"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-node115-node-runtime-rejection-task/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-node-runtime-rejection-task/records.json",
+          "pointer": [
+            "records",
+            17,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/fp-foundation.json",
+    "row": {
+      "id": "node115-fp-foundation-liner-14c3950",
+      "label": "foundation lazy append writer (0x14c3950)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 21772624,
+      "end": 21772978,
+      "target_body_sha256": "f26acecc5704cee80cf94324f7e8643f996440ff74e642b6596472f462060e5f",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 3150,
+        "length": 354,
+        "body_sha256": "d6c86f7809993278fd81d667b9f3b13811299e6e982e456bbb39a4df09be7098"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 8 operands predicted before comparison, 3 open.",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+        "pointer": [
+          "records",
+          11,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
+        "pointer": [
+          "windows",
+          1
+        ]
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/fde-twins-foundation.json",
+    "row": {
+      "id": "node115-fde-twin-2009c20",
+      "label": "serde_core (1.0.229) _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_option17h1c052f57390276aeE [FDE twin of 0x2009f00; relocation destinations unverified]",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 33594400,
+      "end": 33594657,
+      "target_body_sha256": "54c9925ceb415ef3c2028609d2419e88cb3d723a36a55394c618e0f7afccad45",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 26430,
+        "length": 257,
+        "body_sha256": "1de2382409a6decda69d653c8e35e480a75f4e74542e6e463b8b42da7c7a412b"
+      },
+      "source_kind": "published-crate rebuild (reused for an FDE twin)",
+      "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          104,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-fde-twin-2009c20",
+        "label": "serde_core (1.0.229) _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_option17h1c052f57390276aeE [FDE twin of 0x2009f00; relocation destinations unverified]",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 33594400,
+        "end": 33594657,
+        "target_body_sha256": "54c9925ceb415ef3c2028609d2419e88cb3d723a36a55394c618e0f7afccad45",
+        "source": {
+          "path": "research/work-items/RE-002-node115-ser-encode-wave14-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 6859,
+          "body_sha256": "bcc6b1c1faf4486197e0fe12e14a60bb27ec86ea1b6a46a08c0a8521399d4571"
+        },
+        "source_kind": "published-crate rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            242,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/fde-twins-foundation.json",
+    "row": {
+      "id": "node115-fde-twin-26b3210",
+      "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr80drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_XPAP$GT$$GT$17h10164c9b23aa8753E [layout-equivalent type parameters; original node types unknown; profile release] [FDE twin of 0x3d106d0; relocation destinations unverified]",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 40579600,
+      "end": 40579792,
+      "target_body_sha256": "92a400ee2def00ec45848403e6661f17935bd050a0513243f5d83cd53760c100",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 90979,
+        "length": 192,
+        "body_sha256": "dce65249ec1af15b1ae255701437a1d15a62773ca2063172d680aa22bbb09372"
+      },
+      "source_kind": "sysroot-crate rebuild (reused for an FDE twin)",
+      "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          300,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-fde-twin-26b3210",
+        "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr80drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_XPAP$GT$$GT$17h10164c9b23aa8753E [layout-equivalent type parameters; original node types unknown; profile release] [FDE twin of 0x3d106d0; relocation destinations unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 40579600,
+        "end": 40579792,
+        "target_body_sha256": "92a400ee2def00ec45848403e6661f17935bd050a0513243f5d83cd53760c100",
+        "source": {
+          "path": "research/work-items/RE-001-node115-wave20-unattributed-b-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 15243,
+          "body_sha256": "63fa4d2052d955402c14814b5388b182c4bca58b7003d9d894f7e90490177d21"
+        },
+        "source_kind": "sysroot-crate rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            599,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/fde-twins-foundation.json",
+    "row": {
+      "id": "node115-fde-twin-2781b80",
+      "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr80drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_XPAP$GT$$GT$17h10164c9b23aa8753E [layout-equivalent type parameters; original node types unknown; profile release] [FDE twin of 0x3d106d0; relocation destinations unverified]",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 41425792,
+      "end": 41425984,
+      "target_body_sha256": "292b5b4e993664f7b56b9710b77611b527db98e7c3b2958bd7ecbef23919361f",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 98065,
+        "length": 192,
+        "body_sha256": "09a78a976bf2b443852ea02d35a45e5cb6007ba6e208f6f1c76fc033a81c3396"
+      },
+      "source_kind": "sysroot-crate rebuild (reused for an FDE twin)",
+      "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          340,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-fde-twin-2781b80",
+        "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr80drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_XPAP$GT$$GT$17h10164c9b23aa8753E [layout-equivalent type parameters; original node types unknown; profile release] [FDE twin of 0x3d106d0; relocation destinations unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 41425792,
+        "end": 41425984,
+        "target_body_sha256": "292b5b4e993664f7b56b9710b77611b527db98e7c3b2958bd7ecbef23919361f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-wave20-unattributed-b-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 15243,
+          "body_sha256": "63fa4d2052d955402c14814b5388b182c4bca58b7003d9d894f7e90490177d21"
+        },
+        "source_kind": "sysroot-crate rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            650,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/fde-twins-foundation.json",
+    "row": {
+      "id": "node115-fde-twin-2abb810",
+      "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr80drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_XPAP$GT$$GT$17h10164c9b23aa8753E [layout-equivalent type parameters; original node types unknown; profile release] [FDE twin of 0x3d106d0; relocation destinations unverified]",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 44808208,
+      "end": 44808400,
+      "target_body_sha256": "1103808d478a0e14ba8399121e22d801a3cb5fa3f091f5821af6698d0b660a03",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 141737,
+        "length": 192,
+        "body_sha256": "ec7f25bead593036d57183a4e25669cbdf4e60c268dfebe765fdb8cf2e1b6968"
+      },
+      "source_kind": "sysroot-crate rebuild (reused for an FDE twin)",
+      "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          457,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-fde-twin-2abb810",
+        "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr80drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_XPAP$GT$$GT$17h10164c9b23aa8753E [layout-equivalent type parameters; original node types unknown; profile release] [FDE twin of 0x3d106d0; relocation destinations unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 44808208,
+        "end": 44808400,
+        "target_body_sha256": "1103808d478a0e14ba8399121e22d801a3cb5fa3f091f5821af6698d0b660a03",
+        "source": {
+          "path": "research/work-items/RE-001-node115-wave20-unattributed-b-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 15243,
+          "body_sha256": "63fa4d2052d955402c14814b5388b182c4bca58b7003d9d894f7e90490177d21"
+        },
+        "source_kind": "sysroot-crate rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            739,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/foundation-vec-drop-variants.json",
+    "row": {
+      "id": "node115-vecdrop-variant-26a7a70",
+      "label": "core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x3e8, align 8, out-of-line drop of the field at offset 0x8 [layout-equivalent representative E<1, 123>; element drop callee unverified]",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 40532592,
+      "end": 40532786,
+      "target_body_sha256": "f25e0a696eb28fb9b402d3f76a03939ed1892bf367e99b407bf1063219b14cb9",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-vec-drop-variants/bodies.bin",
+        "encoding": "binary",
+        "offset": 8500,
+        "length": 194,
+        "body_sha256": "65b8c06ec89d36816dc4ccd760c07a5bfbfb989694f933826416fd2d3d1bee52"
+      },
+      "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+      "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same element size",
+      "evidence": "research/work-items/RE-001-node115-foundation-vec-drop-variants/windows.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-vec-drop-variants/windows.json",
+        "pointer": [
+          "records",
+          57,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/foundation-vec-drop-variants.json",
+    "row": {
+      "id": "node115-vecdrop-variant-1769c30",
+      "label": "core (rustc 1.95.0) drop of alloc::vec::IntoIter<T>, element size 0x130, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representative E<0, 37>; element drop callee unverified]",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 24550448,
+      "end": 24550642,
+      "target_body_sha256": "227139c8ee7b4cb159e5dfe106bbbca71440b49629e59c4273e4fa2776f42f7c",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-vec-drop-variants/bodies.bin",
+        "encoding": "binary",
+        "offset": 1358,
+        "length": 194,
+        "body_sha256": "534c6dfff25512f733d63192e5f703146246d3ad2fed4211152a541d2f4c4f9e"
+      },
+      "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+      "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same element size",
+      "evidence": "research/work-items/RE-001-node115-foundation-vec-drop-variants/windows.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-vec-drop-variants/windows.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows.json",
+    "row": {
+      "id": "node115-fp-abci-latency-record-4e39e40",
+      "label": "Rolling record writer, one per record type (0x4e39e40)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 82026048,
+      "end": 82026525,
+      "target_body_sha256": "0e593e5fa682242de50e2de6845f5e481aab4dfa43e8ced1f43c121e113868bb",
+      "source": {
+        "path": "research/work-items/RE-001-node115-alt-line-writer-placements/linked-code.bin",
+        "encoding": "binary",
+        "offset": 4973,
+        "length": 477,
+        "body_sha256": "48a6d8cabdc4428bc8783f248b3969c3406439dfcf04dcf292013934796d1507"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields. 9 shared operands predicted before comparison, 1 open.",
+      "evidence": "research/work-items/RE-001-node115-alt-line-writer-placements/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-alt-line-writer-placements/records.json",
+        "pointer": [
+          "records",
+          14,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-012-node115-abci-latency-record/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 573,
+          "body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0"
+        },
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-node115-abci-latency-record/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-abci-latency-record/records.json",
+          "pointer": [
+            "records",
+            11,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows.json",
+    "row": {
+      "id": "node115-fp-abci-latency-record-4e3a980",
+      "label": "Rolling record writer, one per record type (0x4e3a980)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 82028928,
+      "end": 82029405,
+      "target_body_sha256": "f0063fd5a4d4cba9a0f07a0a91ce6ad5d2ba9bbbbe2fc333053dba4913e67ae7",
+      "source": {
+        "path": "research/work-items/RE-001-node115-alt-line-writer-placements/linked-code.bin",
+        "encoding": "binary",
+        "offset": 7835,
+        "length": 477,
+        "body_sha256": "325fb1b95ce969eca84d4cba600c5ed39eaf2d972fd4b5e9cf5dfbe589b5a19e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields. 9 shared operands predicted before comparison, 1 open.",
+      "evidence": "research/work-items/RE-001-node115-alt-line-writer-placements/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-alt-line-writer-placements/records.json",
+        "pointer": [
+          "records",
+          20,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-012-node115-abci-latency-record/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 573,
+          "body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0"
+        },
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-node115-abci-latency-record/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-abci-latency-record/records.json",
+          "pointer": [
+            "records",
+            17,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows.json",
+    "row": {
+      "id": "node115-fp-abci-latency-record-4e3ab60",
+      "label": "Rolling record writer, one per record type (0x4e3ab60)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 82029408,
+      "end": 82029885,
+      "target_body_sha256": "7397aa370646ec88c0f7a875e4cb465de94dd22cf0458fb095495da9401e04dd",
+      "source": {
+        "path": "research/work-items/RE-001-node115-alt-line-writer-placements/linked-code.bin",
+        "encoding": "binary",
+        "offset": 8312,
+        "length": 477,
+        "body_sha256": "8f271817d64a0fe3eb4087c266c800464220821c94a3c16e09ef5f602758f0f1"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields. 9 shared operands predicted before comparison, 1 open.",
+      "evidence": "research/work-items/RE-001-node115-alt-line-writer-placements/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-alt-line-writer-placements/records.json",
+        "pointer": [
+          "records",
+          21,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-012-node115-abci-latency-record/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 573,
+          "body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0"
+        },
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-node115-abci-latency-record/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-abci-latency-record/records.json",
+          "pointer": [
+            "records",
+            18,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows.json",
+    "row": {
+      "id": "node115-fp-abci-latency-record-4e3c1e0",
+      "label": "Rolling record writer, one per record type (0x4e3c1e0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 82035168,
+      "end": 82035645,
+      "target_body_sha256": "17db999fa5acd243f5ac0cb20bfbc7f80ca49e6b45b4af573427bf19fbac4211",
+      "source": {
+        "path": "research/work-items/RE-001-node115-alt-line-writer-placements/linked-code.bin",
+        "encoding": "binary",
+        "offset": 14036,
+        "length": 477,
+        "body_sha256": "32e05ee0299937d4fa57bc051626bca2fe1a42a327d6082a7297d4dfe63dded8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields. 9 shared operands predicted before comparison, 1 open.",
+      "evidence": "research/work-items/RE-001-node115-alt-line-writer-placements/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-alt-line-writer-placements/records.json",
+        "pointer": [
+          "records",
+          33,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-012-node115-abci-latency-record/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 573,
+          "body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0"
+        },
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-node115-abci-latency-record/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-abci-latency-record/records.json",
+          "pointer": [
+            "records",
+            30,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-vendored-crates-05.json",
+    "row": {
+      "id": "node115-foundation-modified-time-14cb740",
+      "label": "foundation anyhow TryFromIntError object_drop (0x14cb740)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 21804864,
+      "end": 21804936,
+      "target_body_sha256": "0ea6a883218b5350a2de0d45bbcd0f90de5b085eb001fdab3cc5436eea320bf8",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-modified-time/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 1319,
+        "body_sha256": "69ccf648661e4b77723f079290449ac5cefd46f8bdefcd61baed0fc2e0ce99ca"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+      "evidence": "research/work-items/RE-001-node115-foundation-modified-time/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-modified-time/records.json",
+        "pointer": [
+          "records",
+          15,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-rust-std.json",
+    "row": {
+      "id": "node115-foundation-liner-1533e80",
+      "label": "foundation BufWriter::flush_buf (0x1533e80)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22232704,
+      "end": 22233050,
+      "target_body_sha256": "fd5bae463b4820dc5fc2014b24294ddee43883247220489f977e48f17f52f3f8",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-liner/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 1137,
+        "body_sha256": "05d62ad29688fd07f67eb3174452f7b1a54f79cf1e7264164a44a7fec30f156e"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+      "evidence": "research/work-items/RE-001-node115-foundation-liner/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-liner/records.json",
+        "pointer": [
+          "records",
+          8,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-rsc-1533e80",
+        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::io::buffered::bufwriter::BufWriter<..>>::flush_buf _RNvMs_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB4_9BufWriterNtNtBa_2fs4FileE9flush_bufCsfrfESlZ41Yd_15hl_rsc_e_io_lib.llvm.15571074181464157608",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 22232704,
+        "end": 22233050,
+        "target_body_sha256": "fd5bae463b4820dc5fc2014b24294ddee43883247220489f977e48f17f52f3f8",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 23866,
+          "body_sha256": "05d62ad29688fd07f67eb3174452f7b1a54f79cf1e7264164a44a7fec30f156e"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
+        "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "pointer": [
+            "records",
+            39,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-rust-core-02.json",
+    "row": {
+      "id": "node115-core-family-tree-38f8cd0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "label": "core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<alloc::string::String, state::Family>> (representative layout, 0x38f8cd0)",
+      "start": 59739344,
+      "end": 59740309,
+      "target_body_sha256": "a98fc0b23ef31e12263b114b7a1f4c4bc142a2808d492ee5f64e681fc25bce8d",
+      "source": {
+        "path": "research/work-items/RE-001-family-tree-38f8cd0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 965,
+        "body_sha256": "add76e5b9126d7efff7304ae577410e2229963951bd7b1b8043aeecbf3de3a90"
+      },
+      "source_kind": "Rust 1.95.0 core drop glue, String and opaque RocksDB column family handle",
+      "boundary_basis": "Complete .eh_frame FDE and object STT_FUNC with caller, CFI, LSDA, Locations and operand checks",
+      "evidence": "research/work-items/RE-001-family-tree-38f8cd0/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-family-tree-38f8cd0/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  }
+]

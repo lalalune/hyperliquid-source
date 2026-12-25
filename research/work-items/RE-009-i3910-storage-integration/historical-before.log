@@ -1,0 +1,110 @@
+d4566b0aaf3c228b9e6c77965a486df9ebc61e9d
+3b807a18c8bb5874385b616a9877dd6248ab338e
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Fri Dec 25 04:42:17 PM UTC 2026
+
+[1/4] test_audit_i3929_harness_same_extent_census_115.py
+test_classifier_negative_controls (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_classifier_negative_controls) ... ok
+test_counts_match_log (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_counts_match_log) ... ok
+test_flipped_byte_breaks_qualified_window (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_flipped_byte_breaks_qualified_window) ... ok
+test_named_peer_evidence_preserves_failed_candidates (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_named_peer_evidence_preserves_failed_candidates) ... FAIL
+test_staged_load_coverage (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_staged_load_coverage) ... ok
+test_verify_and_manifest (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_verify_and_manifest) ... VERIFIED: 1482 same-extent windows, 370,491 B, 1014 relocation-qualified, 321,020 raw-equal B; 39 superseded by same-extent windows
+ok
+
+======================================================================
+FAIL: test_named_peer_evidence_preserves_failed_candidates (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_named_peer_evidence_preserves_failed_candidates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_audit_i3929_harness_same_extent_census_115.py", line 70, in test_named_peer_evidence_preserves_failed_candidates
+    with self.assertRaises(AssertionError):
+AssertionError: AssertionError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 92.224s
+
+FAILED (failures=1)
+Unittest child exited with status 1
+
+[2/4] test_btree_layout_census_115.py
+test_external_symbols_are_registered_jemalloc (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_external_symbols_are_registered_jemalloc) ... ok
+test_generated_harness_is_current (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_generated_harness_is_current) ... ok
+test_manifest (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_manifest) ... ok
+test_referenced_locations_are_rustc_library (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_referenced_locations_are_rustc_library)
+Every panic Location a matched #115 function takes the address of is a rustc 1.95.0 library path. ... ok
+test_residual_classes_cover_scan (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_residual_classes_cover_scan) ... ok
+test_windows_do_not_overlap (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_windows_do_not_overlap) ... ok
+test_windows_registered_and_qualified (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_windows_registered_and_qualified) ... FAIL
+
+======================================================================
+FAIL: test_windows_registered_and_qualified (test_btree_layout_census_115.BTreeLayoutCensus115Tests.test_windows_registered_and_qualified)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_btree_layout_census_115.py", line 121, in test_windows_registered_and_qualified
+    self.assertEqual(storage_starts, [0x24d2dd0])
+AssertionError: Lists differ: [] != [38612432]
+
+Second list contains 1 additional elements.
+First extra element 0:
+38612432
+
+- []
++ [38612432]
+
+----------------------------------------------------------------------
+Ran 7 tests in 9.027s
+
+FAILED (failures=1)
+Unittest child exited with status 1
+
+[3/4] test_first_party_wave4_consolidation_115.py
+test_io_error_imports_match_the_constants_body (test_first_party_wave4_consolidation_115.FirstPartyWave4Consolidation115Tests.test_io_error_imports_match_the_constants_body) ... ok
+test_negative_control_byte_mutation (test_first_party_wave4_consolidation_115.FirstPartyWave4Consolidation115Tests.test_negative_control_byte_mutation) ... ok
+test_packet_verifies_and_manifest (test_first_party_wave4_consolidation_115.FirstPartyWave4Consolidation115Tests.test_packet_verifies_and_manifest) ... VERIFIED RE-001-node115-first-party-wave4-consolidation: 511 windows, 116,064 bytes across 19 components
+ok
+test_registry_rows_keep_crate_attribution_and_are_disjoint (test_first_party_wave4_consolidation_115.FirstPartyWave4Consolidation115Tests.test_registry_rows_keep_crate_attribution_and_are_disjoint) ... FAIL
+
+======================================================================
+FAIL: test_registry_rows_keep_crate_attribution_and_are_disjoint (test_first_party_wave4_consolidation_115.FirstPartyWave4Consolidation115Tests.test_registry_rows_keep_crate_attribution_and_are_disjoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_first_party_wave4_consolidation_115.py", line 87, in test_registry_rows_keep_crate_attribution_and_are_disjoint
+    self.assertEqual({r['id'] for r in original_deps}, expected | {'node115-fp-w4-1609960'})
+AssertionError: Items in the first set but not the second:
+'node115-fp-w4-57d0ec0'
+'node115-fp-w4-3d525a0'
+'node115-fp-w4-25eaba0'
+
+----------------------------------------------------------------------
+Ran 4 tests in 45.447s
+
+FAILED (failures=1)
+Unittest child exited with status 1
+
+[4/4] test_foundation_build_mode_arguments_115.py
+test_manifest (test_foundation_build_mode_arguments_115.BuildModeArgumentsTests.test_manifest) ... ok
+test_records_reproduce (test_foundation_build_mode_arguments_115.BuildModeArgumentsTests.test_records_reproduce) ... ok
+test_registered_once_as_unmatched (test_foundation_build_mode_arguments_115.BuildModeArgumentsTests.test_registered_once_as_unmatched) ... ERROR
+test_stated_numbers (test_foundation_build_mode_arguments_115.BuildModeArgumentsTests.test_stated_numbers) ... ok
+
+======================================================================
+ERROR: test_registered_once_as_unmatched (test_foundation_build_mode_arguments_115.BuildModeArgumentsTests.test_registered_once_as_unmatched)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_foundation_build_mode_arguments_115.py", line 40, in test_registered_once_as_unmatched
+    self.assertEqual((w['end'], w['component'], w['comparison_mode']), (0x156971c, 'foundation', 'extent-mismatch'))
+                                                ~^^^^^^^^^^^^^^^^^^^
+KeyError: 'comparison_mode'
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.209s
+
+FAILED (errors=1)
+Unittest child exited with status 1
+
+Isolated unittest discovery: 4 files attempted; 4 failed.
+FAILED FILE: test_audit_i3929_harness_same_extent_census_115.py
+FAILED FILE: test_btree_layout_census_115.py
+FAILED FILE: test_first_party_wave4_consolidation_115.py
+FAILED FILE: test_foundation_build_mode_arguments_115.py
+Fri Dec 25 04:44:52 PM UTC 2026

@@ -1,0 +1,20 @@
+OK 0x2480b30 ( 194 B): 7/7 non-cell (+0 cell) [storage-reference-fixes-wave3:snapshot-drops]
+OK 0x24832e0 ( 194 B): 7/7 non-cell (+0 cell) [storage-reference-fixes-wave3:snapshot-drops]
+OK 0x2428410 ( 952 B): 26/26 non-cell (+0 cell) [storage-reference-fixes-wave3:snapshot-drops]
+OK 0x2428930 ( 952 B): 26/26 non-cell (+0 cell) [storage-reference-fixes-wave3:snapshot-drops]
+OK 0x230af10 ( 297 B): 11/11 non-cell (+0 cell) [storage-reference-fixes-wave3:snapshot-drops]
+OK 0x2ddea30 ( 153 B): 8/8 non-cell (+0 cell) [storage-reference-fixes-wave3:route-release]
+OK 0x51b2d90 ( 153 B): 6/8 non-cell (+0 cell) [storage-reference-fixes-wave3:route-release]
+OK 0x5b0a510 ( 153 B): 4/8 non-cell (+0 cell) [storage-reference-fixes-wave3:route-release]
+OK 0x5b0d4b0 ( 153 B): 6/8 non-cell (+0 cell) [storage-reference-fixes-wave3:route-release]
+OK 0x5b27940 ( 153 B): 6/8 non-cell (+0 cell) [storage-reference-fixes-wave3:route-release]
+OK 0x1697b60 ( 409 B): 20/20 non-cell (+0 cell) [storage-reference-fixes-wave3:route-release-db]
+OK 0x26e2a80 ( 430 B): 15/15 non-cell (+0 cell) [storage-reference-fixes-wave3:shared-callees]
+OK 0x231e050 ( 142 B): 3/3 non-cell (+0 cell) [storage-reference-fixes-wave3:shared-callees]
+OK 0x43034f0 (  58 B): 3/3 non-cell (+0 cell) [storage-reference-fixes-wave3:shared-callees]
+CHECK PASS: 14 windows, 4393 B, 148/158 non-cell equal (+0 cell), 10/14 at 100.00%, bodies.bin sha256=577227af0375e9be8289a7e452c8bdad0cd7a64b8c367033afb952e09e236451
+NEGATIVE bit_flip_body rejected at byte +0x0
+NEGATIVE corrupt_destination rejected: 0x2480b30+0x19: destination
+NEGATIVE swapped_class_to_code rejected: 0x51b2d90+0x3c: code recorded, other found
+NEGATIVE corrupt_masked_sha256 rejected: 0x2480b30: code differs outside the fields
+SELF-TEST PASS: 4/4 mutation controls rejected

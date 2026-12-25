@@ -1,0 +1,11 @@
+running 2 tests
+v5 dict-bad-rawtest block_reader::block_contents::zstd::legacy::tests::seven_generations ... ok
+ expected ok 8, got Err(InvalidZstd)
+v5 dict-bad-self expected ok 24, got Err(InvalidZstd)
+v6 dict-bad-raw expected ok 8, got Err(InvalidZstd)
+v6 dict-bad-self expected ok 24, got Err(InvalidZstd)
+v7 dict-bad-raw expected ok 8, got Err(InvalidZstd)
+v7 dict-bad-self expected ok 24, got Err(InvalidZstd)
+v7 bad-id-direct-1 expected ok 8, got Err(InvalidZstd)
+v7 bad-id-direct-2 expected ok 8, got Err(InvalidZstd)
+v7 bad-id-direct-4 expected ok 8, got Err(InvalidZstd)

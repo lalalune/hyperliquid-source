@@ -1,0 +1,434 @@
+diff --git a/src/node115-db/Cargo.lock b/src/node115-db/Cargo.lock
+index 1f3e50ae0a..7422228489 100644
+--- a/src/node115-db/Cargo.lock
++++ b/src/node115-db/Cargo.lock
+@@ -5,66 +4,0 @@ version = 4
+-[[package]]
+-name = "anyhow"
+-version = "1.0.86"
+-
+-[[package]]
+-name = "autocfg"
+-version = "1.5.1"
+-
+-[[package]]
+-name = "chrono"
+-version = "0.4.38"
+-dependencies = [
+- "num-traits",
+-]
+-
+-[[package]]
+-name = "node115-base"
+-version = "0.1.0"
+-dependencies = [
+- "anyhow",
+- "chrono",
+- "node115-billion-remainder",
+- "node115-bounded-offset",
+- "node115-buffer-hash32",
+- "node115-byte-prefix-step-projection",
+- "node115-command-construction",
+- "node115-cpu-quota",
+- "node115-date-time-display",
+- "node115-daycount-date",
+- "node115-elf-build-id",
+- "node115-f64-powi-leaf",
+- "node115-file-write-lifecycle",
+- "node115-gated-byte-consume",
+- "node115-host-ip-gates",
+- "node115-iso-week-date",
+- "node115-json-error-position",
+- "node115-json-string-scanner",
+- "node115-latency-ema-projection",
+- "node115-newline-requests",
+- "node115-nonce-ring",
+- "node115-nonce-text",
+- "node115-numeric-selector",
+- "node115-owned-cstring",
+- "node115-ready-identity",
+- "node115-recursive-directory-create",
+- "node115-reverse-path-components",
+- "node115-reverse-word256",
+- "node115-rng-buffer-selection",
+- "node115-rng-refill",
+- "node115-scalar-reduction",
+- "node115-shortstring-intern",
+- "node115-stable-record-insertion",
+- "node115-tagged-count",
+- "node115-three-digit-decimal",
+- "node115-time-producer",
+- "node115-timespec-difference",
+- "node115-two-span-projection",
+- "node115-u128-binary64",
+- "node115-utf8-admission",
+- "node115-wide-byte-select",
+-]
+-
+-[[package]]
+-name = "node115-billion-remainder"
+-version = "0.1.0"
+-
+@@ -75,20 +8,0 @@ version = "0.1.0"
+-[[package]]
+-name = "node115-bounded-offset"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-buffer-hash32"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-byte-prefix-step-projection"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-checkpoint-clock-text"
+-version = "0.1.0"
+-dependencies = [
+- "node115-date-time-display",
+- "node115-time-producer",
+-]
+-
+@@ -106,19 +19,0 @@ version = "0.1.0"
+-[[package]]
+-name = "node115-command-construction"
+-version = "0.1.0"
+-dependencies = [
+- "node115-owned-cstring",
+-]
+-
+-[[package]]
+-name = "node115-cpu-quota"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-date-time-display"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-daycount-date"
+-version = "0.1.0"
+-
+@@ -129 +23,0 @@ dependencies = [
+- "node115-base",
+@@ -149,20 +42,0 @@ version = "0.1.0"
+-[[package]]
+-name = "node115-elf-build-id"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-f64-powi-leaf"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-file-write-lifecycle"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-gated-byte-consume"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-host-ip-gates"
+-version = "0.1.0"
+-
+@@ -173,35 +46,0 @@ version = "0.1.0"
+-[[package]]
+-name = "node115-iso-week-date"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-json-error-position"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-json-string-scanner"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-latency-ema-projection"
+-version = "0.1.0"
+-dependencies = [
+- "node115-checkpoint-clock-text",
+- "zmij",
+-]
+-
+-[[package]]
+-name = "node115-newline-requests"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-nonce-ring"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-nonce-text"
+-version = "0.1.0"
+-dependencies = [
+- "node115-nonce-ring",
+-]
+-
+@@ -212,4 +50,0 @@ version = "0.1.0"
+-[[package]]
+-name = "node115-owned-cstring"
+-version = "0.1.0"
+-
+@@ -220,8 +54,0 @@ version = "0.1.0"
+-[[package]]
+-name = "node115-ready-identity"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-recursive-directory-create"
+-version = "0.1.0"
+-
+@@ -244,27 +70,0 @@ version = "0.1.0"
+-[[package]]
+-name = "node115-reverse-word256"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-rng-buffer-selection"
+-version = "0.1.0"
+-dependencies = [
+- "node115-rng-refill",
+-]
+-
+-[[package]]
+-name = "node115-rng-refill"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-scalar-reduction"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-shortstring-intern"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-stable-record-insertion"
+-version = "0.1.0"
+-
+@@ -279,39 +78,0 @@ version = "0.1.0"
+-[[package]]
+-name = "node115-tagged-count"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-three-digit-decimal"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-time-producer"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-timespec-difference"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-two-span-projection"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-u128-binary64"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-utf8-admission"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "node115-wide-byte-select"
+-version = "0.1.0"
+-
+-[[package]]
+-name = "num-traits"
+-version = "0.2.19"
+-dependencies = [
+- "autocfg",
+-]
+-
+@@ -329,4 +89,0 @@ version = "2.1.5"
+-
+-[[package]]
+-name = "zmij"
+-version = "1.0.23"
+diff --git a/src/node115-db/Cargo.toml b/src/node115-db/Cargo.toml
+index 189ee233ff..370f0ce76f 100644
+--- a/src/node115-db/Cargo.toml
++++ b/src/node115-db/Cargo.toml
+@@ -9,5 +8,0 @@ description = "Integrated node #115 storage and db library joining all verified
+-[features]
+-# 0x64f01c0 is the same Once in the DB and base. The integrated node
+-# links node115-base already. Keep the isolated offline probes independent.
+-shared-arguments = ["dep:node115-base"]
+-
+@@ -15 +9,0 @@ shared-arguments = ["dep:node115-base"]
+-node115-base = { path = "../node115-base", optional = true }
+@@ -35,4 +28,0 @@ exclude = ["vendor/shlex-1.3.0", "vendor/snap-1.1.1", "vendor/twox-hash-2.1.5"]
+-
+-[patch.crates-io]
+-num-traits = { path = "../node-runtime/vendor/num-traits-0.2.19" }
+-autocfg = { path = "../node-runtime/vendor/autocfg-1.5.1" }
+diff --git a/src/node115-db/rocksdb-checkpoint/kv.rs b/src/node115-db/rocksdb-checkpoint/kv.rs
+index 8711e9750f..c0933a51c8 100644
+--- a/src/node115-db/rocksdb-checkpoint/kv.rs
++++ b/src/node115-db/rocksdb-checkpoint/kv.rs
+@@ -36,21 +35,0 @@ impl NativeShardKvStore {
+-        visit: impl FnMut(&[u8], &[u8]) -> io::Result<()>,
+-    ) -> io::Result<()> {
+-        let shard = RocksDbShard::EvmState;
+-        let dir = home.checkpoint_dir_for_height(height);
+-        if !home.checkpoint_subdir().symlink_metadata()?.is_dir()
+-            || !dir.symlink_metadata()?.is_dir()
+-            || !shard
+-                .checkpoint_complete_marker_path(&dir)
+-                .symlink_metadata()?
+-                .is_file()
+-        {
+-            return Err(io::ErrorKind::InvalidInput.into());
+-        }
+-        Self::visit_evm_state(&dir, visit)
+-    }
+-
+-    /// INFERRED #115 RE-012-peer-ingress. Operator-supplied native
+-    /// checkpoints can place EvmState directly beside the state file.
+-    /// Gossip receipts must first pass visit_evm_receipt's marker check.
+-    pub fn visit_evm_state(
+-        dir: &Path,
+@@ -60 +39 @@ impl NativeShardKvStore {
+-        shard.check_home(dir)?;
++        let dir = home.checkpoint_dir_for_height(height);
+@@ -61,0 +41 @@ impl NativeShardKvStore {
++        shard.check_home(&dir)?;
+@@ -64 +44,8 @@ impl NativeShardKvStore {
+-        if !path.symlink_metadata()?.is_dir() || !path.join("CURRENT").symlink_metadata()?.is_file()
++        for entry in [home.checkpoint_subdir(), dir.clone(), path.clone()] {
++            if !entry.symlink_metadata()?.is_dir() {
++                return Err(io::ErrorKind::InvalidInput.into());
++            }
++        }
++        let marker = shard.checkpoint_complete_marker_path(&dir);
++        if !marker.symlink_metadata()?.is_file()
++            || !path.join("CURRENT").symlink_metadata()?.is_file()
+diff --git a/src/node115-db/src/owned_db_home.rs b/src/node115-db/src/owned_db_home.rs
+index b0af7ea599..bba303fcaa 100644
+--- a/src/node115-db/src/owned_db_home.rs
++++ b/src/node115-db/src/owned_db_home.rs
+@@ -79 +78,0 @@ impl OwnedDbOpenConfig {
+-#[cfg(any(not(feature = "shared-arguments"), test))]
+@@ -86 +84,0 @@ mod directory;
+-#[cfg(not(feature = "shared-arguments"))]
+@@ -90 +87,0 @@ pub use directory::OwnedDbDir;
+-#[cfg(not(feature = "shared-arguments"))]
+diff --git a/src/node115-db/src/owned_db_home/directory.rs b/src/node115-db/src/owned_db_home/directory.rs
+index a52bb476bd..821df21c8e 100644
+--- a/src/node115-db/src/owned_db_home/directory.rs
++++ b/src/node115-db/src/owned_db_home/directory.rs
+@@ -3 +2,0 @@
+-#[cfg(not(feature = "shared-arguments"))]
+@@ -5,5 +4 @@ use super::singleton::Singleton;
+-#[cfg(feature = "shared-arguments")]
+-use node115_base::registration::Registration as Singleton;
+-use std::sync::Arc;
+-#[cfg(not(feature = "shared-arguments"))]
+-use std::sync::LazyLock;
++use std::sync::{Arc, LazyLock};
+@@ -20,5 +14,0 @@ impl OwnedDbDir {
+-        // All Storage checks and the base argument accessor force
+-        // the same String at 0x64f01c0 in the integrated graph.
+-        #[cfg(feature = "shared-arguments")]
+-        let _ = node115_base::build_mode::cached_arguments();
+-        #[cfg(not(feature = "shared-arguments"))]
+@@ -35,4 +24,0 @@ impl OwnedDbDir {
+-        // #115 0x1696370 registers the same joined key that 0x16967b2 releases.
+-        #[cfg(feature = "shared-arguments")]
+-        let registration = Singleton::strict("OwnedDbDir", &dir);
+-        #[cfg(not(feature = "shared-arguments"))]
+@@ -54 +40 @@ impl Drop for OwnedDbDir {
+-        Self::initialize_build_mode();
++        let _ = &*BUILD_MODE;
+@@ -59 +44,0 @@ impl Drop for OwnedDbDir {
+-#[cfg(not(feature = "shared-arguments"))]
+diff --git a/src/node115-db/tests/shared_registration.rs b/src/node115-db/tests/shared_registration.rs
+deleted file mode 100644
+index 0179205d71..0000000000
+--- a/src/node115-db/tests/shared_registration.rs
++++ /dev/null
+@@ -1,73 +0,0 @@
+-//! #115 0x1696370 and 0x16967b2 use the Foundation name registry in both directions.
+-#![cfg(feature = "shared-arguments")]
+-
+-use node115_base::registration::Registration;
+-use node115_db::owned_db_home::{OwnedDbDir, acquire_core_directories};
+-use std::panic::{UnwindSafe, catch_unwind};
+-use std::sync::Arc;
+-
+-fn duplicate<T>(name: &str, claim: impl FnOnce() -> T + UnwindSafe) {
+-    let error = catch_unwind(claim).err().expect("duplicate claim accepted");
+-    assert_eq!(
+-        error.downcast_ref::<String>().unwrap(),
+-        &format!("Singleton already created: {name}")
+-    );
+-}
+-
+-#[test]
+-fn foundation_claim_excludes_an_owner_until_release() {
+-    let path = "synthetic/foundation-first";
+-    let token = Registration::strict("OwnedDbDir", path);
+-    duplicate(path, || OwnedDbDir::new(path.into()));
+-    drop(OwnedDbDir::new(format!("{path}/.")));
+-    duplicate(path, || OwnedDbDir::new(path.into()));
+-    drop(token);
+-    assert_eq!(OwnedDbDir::new(path.into()).path(), path);
+-}
+-
+-#[test]
+-fn only_the_last_strong_owner_releases_the_foundation_key() {
+-    let path = "synthetic/directory-first";
+-    let owner = OwnedDbDir::new(path.into());
+-    let weak = Arc::downgrade(&owner);
+-    let second = Arc::clone(&owner);
+-    drop(owner);
+-    duplicate(path, || Registration::strict("OwnedDbDir", path));
+-    let renamed = Registration::with_fallback("OwnedDbDir", path, || 17);
+-    assert!(renamed.renamed());
+-    assert_eq!(renamed.name(), format!("{path}_17"));
+-    drop(renamed);
+-    duplicate(path, || Registration::strict("OwnedDbDir", path));
+-    drop(second);
+-    assert!(weak.upgrade().is_none());
+-    drop(Registration::strict("OwnedDbDir", path));
+-}
+-
+-#[test]
+-fn failed_rpc_claim_releases_exchange_during_unwind() {
+-    let root = "synthetic/partial-acquisition";
+-    let rpc = format!("{root}/Rpc");
+-    let exchange = format!("{root}/Exchange");
+-    let token = Registration::strict("OwnedDbDir", &rpc);
+-    duplicate(&rpc, || acquire_core_directories(root.into()));
+-    drop(Registration::strict("OwnedDbDir", &exchange));
+-    drop(token);
+-    let owners = acquire_core_directories(root.into());
+-    duplicate(&exchange, || Registration::strict("OwnedDbDir", &exchange));
+-    duplicate(&rpc, || Registration::strict("OwnedDbDir", &rpc));
+-    drop(owners);
+-    drop(Registration::strict("OwnedDbDir", &rpc));
+-}
+-
+-#[test]
+-fn key_equality_uses_the_joined_group_and_name() {
+-    let path = "synthetic::joined";
+-    let token = Registration::strict("OwnedDbDir::synthetic", "joined");
+-    duplicate(path, || OwnedDbDir::new(path.into()));
+-    drop(token);
+-    let owner = OwnedDbDir::new(path.into());
+-    duplicate("joined", || {
+-        Registration::strict("OwnedDbDir::synthetic", "joined")
+-    });
+-    drop(owner);
+-}

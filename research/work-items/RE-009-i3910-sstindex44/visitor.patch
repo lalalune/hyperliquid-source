@@ -1,0 +1,81 @@
+--- index.rs
++++ index.rs
+@@ -15,7 +15,7 @@
+ }
+ use IndexLookupError::*;
+ 
+-fn length(input: &mut &[u8]) -> Result<usize, IndexLookupError> {
++pub(super) fn length(input: &mut &[u8]) -> Result<usize, IndexLookupError> {
+     let (n, used) = decode_varint64(input, 0)
+         .filter(|&(n, used)| used <= 5 && n <= u32::MAX.into())
+         .ok_or(Malformed)?;
+@@ -32,7 +32,7 @@
+ 
+ // Compare just the unshared user bytes before overwriting the previous key.
+ // Prefix compression may extend into a packed sequence/type trailer.
+-fn advance<'a>(
++pub(super) fn advance<'a>(
+     key: &'a mut Vec<u8>,
+     shared: usize,
+     suffix: &[u8],
+@@ -94,6 +94,25 @@
+     snapshot: u64,
+     data_end: u64,
+ ) -> Result<Option<BlockHandle>, IndexLookupError> {
++    let mut selected = None;
++    visit_index_handles(index, policy, user_key, snapshot, data_end, |handle| {
++        selected = Some(handle);
++        false
++    })?;
++    Ok(selected)
++}
++
++/// Visit candidates in Get order. Return true only after exhausting a block.
++/// A first-key gap or false return stops further visits. Later index errors
++/// still invalidate the result, so only commit the lookup after success.
++pub(super) fn visit_index_handles(
++    index: &[u8],
++    policy: IndexPolicy,
++    user_key: &[u8],
++    snapshot: u64,
++    data_end: u64,
++    mut visit: impl FnMut(BlockHandle) -> bool,
++) -> Result<(), IndexLookupError> {
+     if !matches!(
+         policy.kind,
+         IndexKind::Binary | IndexKind::BinaryWithFirstKey
+@@ -127,14 +146,14 @@
+         return Err(Malformed);
+     }
+     if entries.is_empty() {
+-        return if count == 1 { Ok(None) } else { Err(Malformed) };
++        return if count == 1 { Ok(()) } else { Err(Malformed) };
+     }
+ 
+     let mut remaining = entries;
+     let mut key = Vec::new();
+     let mut previous = BlockHandle::default();
+     let mut end = 0;
+-    let mut found = None;
++    let mut visiting = true;
+     while !remaining.is_empty() {
+         let pos = entries.len() - remaining.len();
+         let shared = length(&mut remaining)?;
+@@ -215,13 +234,13 @@
+             pos == 0,
+             first,
+         )?;
+-        if found.is_none() && separator >= target {
+-            // Preserve a first-key gap as a final miss, even with later blocks.
+-            found = Some(first.is_none_or(|(user, _)| user <= user_key).then_some(h));
++        if visiting && separator >= target {
++            // #115 Get repeats this guard on every successor at 0x610a667.
++            visiting = first.is_none_or(|(user, _)| user <= user_key) && visit(h);
+         }
+     }
+     if restarts.next().is_some() {
+         return Err(Malformed);
+     }
+-    Ok(found.flatten())
++    Ok(())
+ }

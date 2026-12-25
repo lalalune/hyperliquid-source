@@ -1,0 +1,295 @@
+{
+ "allowing_panic_cleanup_return_bypasses_copy": true,
+ "alternatives": [
+  [
+   43349840,
+   1230,
+   57467264,
+   "wrong destination"
+  ],
+  [
+   43349840,
+   1230,
+   63891376,
+   "wrong destination"
+  ],
+  [
+   43349840,
+   1230,
+   90316448,
+   "wrong destination"
+  ],
+  [
+   43349840,
+   1230,
+   94620512,
+   "wrong destination"
+  ],
+  [
+   43349840,
+   1254,
+   57490816,
+   "wrong destination"
+  ],
+  [
+   43349840,
+   1254,
+   90351488,
+   "wrong destination"
+  ],
+  [
+   56413728,
+   965,
+   43914544,
+   "wrong destination"
+  ],
+  [
+   56413728,
+   965,
+   63891376,
+   "wrong destination"
+  ],
+  [
+   56413728,
+   965,
+   90316448,
+   "wrong destination"
+  ],
+  [
+   56413728,
+   965,
+   94620512,
+   "wrong destination"
+  ],
+  [
+   56386544,
+   284,
+   43933840,
+   "wrong destination"
+  ],
+  [
+   56386544,
+   284,
+   90351488,
+   "wrong destination"
+  ],
+  [
+   62434128,
+   946,
+   43914544,
+   "wrong destination"
+  ],
+  [
+   62434128,
+   946,
+   57467264,
+   "wrong destination"
+  ],
+  [
+   62434128,
+   946,
+   90316448,
+   "wrong destination"
+  ],
+  [
+   62434128,
+   946,
+   94620512,
+   "wrong destination"
+  ],
+  [
+   88389824,
+   965,
+   43914544,
+   "wrong destination"
+  ],
+  [
+   88389824,
+   965,
+   57467264,
+   "wrong destination"
+  ],
+  [
+   88389824,
+   965,
+   63891376,
+   "wrong destination"
+  ],
+  [
+   88389824,
+   965,
+   94620512,
+   "wrong destination"
+  ],
+  [
+   88373152,
+   284,
+   43933840,
+   "wrong destination"
+  ],
+  [
+   88373152,
+   284,
+   57490816,
+   "wrong destination"
+  ],
+  [
+   94238064,
+   946,
+   43914544,
+   "wrong destination"
+  ],
+  [
+   94238064,
+   946,
+   57467264,
+   "wrong destination"
+  ],
+  [
+   94238064,
+   946,
+   63891376,
+   "wrong destination"
+  ],
+  [
+   94238064,
+   946,
+   90316448,
+   "wrong destination"
+  ]
+ ],
+ "assignments": {
+  "distinct": 720,
+  "merged_first_two": [
+   [
+    43914544,
+    43933840
+   ],
+   [
+    43914544,
+    57490816
+   ],
+   [
+    57467264,
+    43933840
+   ],
+   [
+    57467264,
+    57490816
+   ]
+  ],
+  "primary": [
+   [
+    43914544,
+    43933840
+   ],
+   [
+    43914544,
+    57490816
+   ],
+   [
+    43914544,
+    90351488
+   ],
+   [
+    57467264,
+    43933840
+   ],
+   [
+    57467264,
+    57490816
+   ],
+   [
+    57467264,
+    90351488
+   ],
+   [
+    63891376,
+    43933840
+   ],
+   [
+    63891376,
+    57490816
+   ],
+   [
+    63891376,
+    90351488
+   ],
+   [
+    90316448,
+    43933840
+   ],
+   [
+    90316448,
+    57490816
+   ],
+   [
+    90316448,
+    90351488
+   ],
+   [
+    94620512,
+    43933840
+   ],
+   [
+    94620512,
+    57490816
+   ],
+   [
+    94620512,
+    90351488
+   ]
+  ],
+  "unrestricted": 84375,
+  "without_result_locality": [
+   43933840,
+   57490816,
+   90351488
+  ]
+ },
+ "build": {
+  "comment": [
+   "rustc version 1.95.0 (59807616e 2026-04-14)",
+   "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)"
+  ],
+  "links": {
+   "base": [
+    1,
+    2
+   ],
+   "controller": [
+    2,
+    2,
+    2
+   ],
+   "pin": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "twin": [
+    2,
+    2
+   ],
+   "unused": [
+    1,
+    2
+   ]
+  }
+ },
+ "controller_edge": "broken edge controller local",
+ "copy_address": "job and transfer",
+ "drop_tag_bound": "instruction 0x29e6090+5",
+ "field_single_bit_rejections": 32,
+ "missing_landing": "unwind sources",
+ "overlapping_blocks": "overlapping mandatory blocks",
+ "pending_pointer": "instruction 0x2957750+552",
+ "result_receiver": "instruction 0x2957750+1245",
+ "tag": "instruction 0x2957750+130",
+ "transfer_length": "instruction 0x2957750+670",
+ "unresolved_merged_blocks": "contiguity primary count=2",
+ "wrong_CFI": "CIE or complete CFI 0x2957750",
+ "wrong_compiler_edge": "bad compiler edge injected+965",
+ "wrong_helper_kind": "whole FDE"
+}

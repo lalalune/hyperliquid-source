@@ -36,6 +36,35 @@ class TestUnwindRegistry115(unittest.TestCase):
         with self.assertRaises(ValueError):
             ur.validate_unwind_record({**rec, "record": node}, 0x447F950, self.target)
 
+    def test_compiled_record_ledgers_are_imported(self):
+        # The digest comes from the stored FDE, CIE and table, so the row's own claim of equality is not what is imported.
+        import json
+
+        merged = ur.import_ledgers(self.target, ROOT)
+        for rel in ur.COMPILED_RECORD_LEDGERS:
+            rows = [json.loads(line) for line in (ROOT / rel).read_text().splitlines()]
+            self.assertGreater(len(rows), 0, rel)
+            with_table = 0
+            for row in rows:
+                made = ur.compiled_frame(row)
+                same = ur.frame_digest(made) == ur.frame_digest(self.target.frame(row["start"]))
+                self.assertEqual(same, row.get("result", "equal") == "equal", hex(row["start"]))
+                if same:
+                    self.assertEqual(merged[row["start"]]["result"], "equal", hex(row["start"]))
+                with_table += made["lsda"] is not None
+                fde = bytearray.fromhex(row["fde"])
+                fde[12] ^= 1  # The function size.
+                self.assertNotEqual(ur.frame_digest(ur.compiled_frame({**row, "fde": fde.hex()})), ur.frame_digest(made))
+                if row["lsda"] is not None:
+                    table = bytearray.fromhex(row["lsda"])
+                    table[-1] ^= 1
+                    try:
+                        changed = ur.frame_digest(ur.compiled_frame({**row, "lsda": table.hex()}))
+                    except ValueError:
+                        continue  # Refused: the changed table does not parse.
+                    self.assertNotEqual(changed, ur.frame_digest(made))
+            self.assertGreater(with_table, 0, rel)
+
     def test_negative_controls(self):
         va = 0x1419300
         fr = self.target.frame(va)

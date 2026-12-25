@@ -1,0 +1,33 @@
+two builds agree with bodies.bin and records.json
+0x36a1330..0x36a1c1b 2283 bytes, 2204 raw-equal, 0 differences outside 84 operand bytes
+  +43 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$4find -> 0x3cc6ac0: NOT PROVEN: compiled callee has [985] bytes, destination 995 (foundation L1Map::entry for an L1Map row layout [stand-in types] (0x3cc6ac0))
+  +1063 kind 4 _ZN2up3row8problems -> 0x369f950: NOT PROVEN: compiled callee has [823] bytes, destination 1470 (unregistered)
+  +1095 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1160 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1630 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1971 kind 9 memcpy -> memcpy: same import
+  +1992 kind 4 _ZN2up3row8problems -> 0x369f950: NOT PROVEN: compiled callee has [823] bytes, destination 1470 (unregistered)
+  +2018 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2104 kind 4 _ZN2up6l1_map5entry24VacantEntry$LT$K$C$V$GT$12insert_entry -> 0x3f1a150: NOT PROVEN: compiled callee has [142] bytes, destination 164 (<p06entry::l1_map::VacantEntry<u64, [u64; 22: usize]>>::insert_entry (0x3f1a150))
+  +2117 kind 4 _ZN2up6l1_map5entry26OccupiedEntry$LT$K$C$V$GT$8into_mut -> 0x3f1a680: compiled callee equals the 98-byte destination outside its operands
+  +2127 kind 4 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops. -> 0x3da4ab0: compiled callee equals the 66-byte destination outside its operands
+  +2158 kind 2 const:4f7574206f6620626f756e647320616363657373 -> 0x7c624d: the node has the same constant b'Out of bounds access' there
+  +2165 kind 2 location:base/src/l1_map/entry.rs:60:13 -> 0x647dc70: the node has the same panic location there
+  +2176 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x1680bd0: compiled callee equals the 52-byte destination outside its operands
+  +2183 kind 2 const:4f7574206f6620626f756e647320616363657373 -> 0x7c624d: the node has the same constant b'Out of bounds access' there
+  +2190 kind 2 location:base/src/l1_map/entry.rs:64:17 -> 0x647dc88: the node has the same panic location there
+  +2201 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x1680bd0: compiled callee equals the 52-byte destination outside its operands
+  +2237 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2245 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +2271 kind 4 _ZN4core3ptr65drop_in_place$LT$alloc..vec..Vec$LT$alloc..str -> 0x36de8c0: compiled callee equals the 124-byte destination outside its operands
+  +2279 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+rejected: calls moved one byte off an FDE start (13)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (21)
+rejected: one-bit code changes (2199)
+rejected: starts inside an FDE (1)
+rejected: truncated bodies (1)

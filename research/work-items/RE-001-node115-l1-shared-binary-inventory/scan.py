@@ -14,14 +14,17 @@ sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-function-owner
 sys.path.insert(0, str(ROOT / 'tools'))
 from decode import Image, SHA, TARGET  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+sys.path.insert(0, str(HERE))
+import bodykeys  # noqa: E402
 
 CACHE = ROOT / 'work/l1-shared-binary-inventory/scan.pkl'
 # twin      digest of the body with every rel32 and rip-relative field zeroed
 # calls     (offset, call|jmp|gotcall|gotjmp, target); for got* the target is the GOT slot. Jumps inside the function are left out
 # refs      (offset, lea|mem, target, count); count is an immediate moved within four instructions, or 0
-# texts     &str passed as address and length; inline: printable immediates of 4 or 8 bytes and 16-byte constants
+# texts     &str passed as address and length; inline: printable immediates of 4 or 8 bytes, short MessagePack strings (also of one letter, stored as bytes) and 16-byte constants
+# pieces    names that the body stores or compares in several parts or byte by byte (bodykeys.py)
 # indirect  calls and jumps whose target is not in the code; decoded: the decoder reached the end of the function
-Row = collections.namedtuple('Row', 'start end lsda twin calls refs texts inline indirect decoded')
+Row = collections.namedtuple('Row', 'start end lsda twin calls refs texts inline indirect decoded pieces')
 IDENT = re.compile(rb'[A-Za-z0-9_]+')
 _IM = None
 
@@ -40,13 +43,15 @@ def _scan(chunk):
     for va, end, lsda in chunk:
         code = _IM.read('.text', va, end - va)
         masked, calls, refs, inline = bytearray(code), [], [], []
-        imm, last, indirect = collections.defaultdict(list), 0, 0
-        for k, i in enumerate(md.disasm(code, va)):
+        imm, last, indirect, short = collections.defaultdict(list), 0, 0, False
+        body = list(md.disasm(code, va))
+        for k, i in enumerate(body):
             at, enc = i.address - va, i.encoding
             last = at + i.size
             is_call = i.group(X.X86_GRP_CALL)
             branch = is_call or i.group(X.X86_GRP_JUMP)
-            if enc.modrm_offset and enc.disp_size == 4 and i.modrm & 0xC7 == 5:
+            # The decoder reports a 2-byte displacement for a 0x66 prefix; with this ModRM byte it always has 4 bytes.
+            if enc.modrm_offset and enc.disp_offset and i.modrm & 0xC7 == 5:
                 d, = struct.unpack_from('<i', code, at + enc.disp_offset)
                 masked[at + enc.disp_offset:at + enc.disp_offset + 4] = bytes(4)
                 to = va + last + d
@@ -63,21 +68,31 @@ def _scan(chunk):
                         calls.append((at, 'call' if is_call else 'jmp', to))
                 else:
                     indirect += 1
+            if i.id == X.X86_INS_MOV and i.operands[0].type == X.X86_OP_MEM and i.operands[0].size == 1 and i.operands[1].type == X.X86_OP_IMM:
+                # A MessagePack string of one letter, stored as two bytes: 0xa1, then the letter.
+                letter = i.operands[1].imm & 255
+                if letter != 0xa1 and short and chr(letter).isalpha() and letter < 128:
+                    inline.append(chr(letter))
+                short = letter == 0xa1
             if enc.imm_offset and enc.imm_size and not branch:
                 for o in i.operands:
                     if o.type == X.X86_OP_IMM:
                         if 0 < o.imm <= 400 and i.id in (X.X86_INS_MOV, X.X86_INS_PUSH):
                             imm[k].append(o.imm)
-                        if enc.imm_size in (4, 8):
-                            b = code[at + enc.imm_offset:at + enc.imm_offset + enc.imm_size]
-                            if IDENT.fullmatch(b):
-                                inline.append(b.decode())
+                        b = code[at + enc.imm_offset:at + enc.imm_offset + enc.imm_size]
+                        if enc.imm_size in (4, 8) and IDENT.fullmatch(b):
+                            inline.append(b.decode())
+                        elif enc.imm_size in (2, 4, 8) and 0xa0 < b[0] < 0xa8 and IDENT.fullmatch(b[1:b[0] - 0x9f]) and not any(b[b[0] - 0x9f:]):
+                            inline.append(b[1:b[0] - 0x9f].decode())  # a short MessagePack string, stored whole
         texts, kept = [], []
         for k, at, kind, to in refs:
             near = [n for j in range(k - 4, k + 5) for n in imm.get(j, ())]
             count = 0
             if kind == 'lea' and _IM.inside('.rodata', to):
                 texts += [t for t in (_IM.text(to, n) for n in near) if t]
+                # Two names of one letter can share the instruction that loads their length, some instructions further on.
+                if any(1 in imm.get(j, ()) for j in range(k - 12, k + 13)) and (t := _IM.text(to, 1)) and t.isalpha():
+                    texts.append(t)
             elif kind == 'lea' and near:
                 count = max(near)
             elif kind == 'mem' and _IM.inside('.rodata', to, 16):
@@ -86,12 +101,12 @@ def _scan(chunk):
                     inline.append(b.decode())
             kept.append((at, kind, to, count))
         out.append((va, end, lsda, hashlib.blake2b(bytes(masked), digest_size=8).hexdigest(), tuple(calls), tuple(kept),
-                    tuple(dict.fromkeys(texts)), tuple(dict.fromkeys(inline)), indirect, last == end - va))
+                    tuple(dict.fromkeys(texts)), tuple(dict.fromkeys(inline)), indirect, last == end - va, bodykeys.pieces(body, _IM)))
     return out
 
 
 def load(jobs=3):
-    key = SHA + hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    key = SHA + hashlib.sha256(Path(__file__).read_bytes() + Path(bodykeys.__file__).read_bytes()).hexdigest()
     if CACHE.is_file():
         with CACHE.open('rb') as f:
             if pickle.load(f) == key:

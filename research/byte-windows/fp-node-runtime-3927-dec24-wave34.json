@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w34-50d96c0",
-   "label": "download of a signed upload by path or from the publisher, with its checked content (typed stand-ins) (0x50d96c0)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 84776640,
-   "end": 84778063,
-   "target_body_sha256": "44adc231fef1666f7555ad0eda9459b09b799aba8e4df9b682b83ff1074ed047",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave34/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1423,
-    "body_sha256": "8c8bb7fc9f02130b8c36f58a1c291645680a6abfb6de70824275132a8b07b67c"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave34/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave34/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w34-50d96c0",
+      "label": "download of a signed upload by path or from the publisher, with its checked content (typed stand-ins) (0x50d96c0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 84776640,
+      "end": 84778063,
+      "target_body_sha256": "44adc231fef1666f7555ad0eda9459b09b799aba8e4df9b682b83ff1074ed047",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 399549,
+        "length": 1423,
+        "body_sha256": "44adc231fef1666f7555ad0eda9459b09b799aba8e4df9b682b83ff1074ed047"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w34-50d96c0",
+        "label": "download of a signed upload by path or from the publisher, with its checked content (typed stand-ins) (0x50d96c0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 84776640,
+        "end": 84778063,
+        "target_body_sha256": "44adc231fef1666f7555ad0eda9459b09b799aba8e4df9b682b83ff1074ed047",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave34/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1423,
+          "body_sha256": "8c8bb7fc9f02130b8c36f58a1c291645680a6abfb6de70824275132a8b07b67c"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave34/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave34/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

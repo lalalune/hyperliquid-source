@@ -1,0 +1,87 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+0ae23178246ac13b51af6119554ab392874430b27475f04b6c4b4deac144380d  research/work-items/RE-001-node115-rust-core-p06-route-writer-option-drop/build.sh
+e4b6ec5d98d42e0a5bb4c688f3ec632d5452dc76f14d20fb408b45542e5344e3  research/work-items/RE-001-node115-rust-core-p06-route-writer-option-drop/probe/Cargo.lock
+warning: patch `anyhow v1.0.86 ($ROOT/src/node115-base/vendor/anyhow-1.0.86)` was not used in the crate graph
+warning: patch `bytes v1.12.2 ($ROOT/src/net-utils/vendor/bytes-1.12.2)` was not used in the crate graph
+warning: patch `cfg-if v1.0.5 ($ROOT/src/net-utils/vendor/cfg-if-1.0.5)` was not used in the crate graph
+warning: patch `lock_api v0.4.14 ($ROOT/src/net-utils/vendor/lock_api-0.4.14)` was not used in the crate graph
+warning: patch `mio v1.2.5 ($ROOT/src/net-utils/vendor/mio-1.2.5)` was not used in the crate graph
+warning: patch `parking_lot v0.12.3 ($ROOT/src/net-utils/vendor/parking_lot-0.12.3)` was not used in the crate graph
+warning: patch `parking_lot_core v0.9.12 ($ROOT/src/net-utils/vendor/parking_lot_core-0.9.12)` was not used in the crate graph
+warning: patch `pin-project-lite v0.2.19 ($ROOT/src/net-utils/vendor/pin-project-lite-0.2.19)` was not used in the crate graph
+warning: patch `scopeguard v1.2.0 ($ROOT/src/net-utils/vendor/scopeguard-1.2.0)` was not used in the crate graph
+warning: patch `smallvec v1.16.6 ($ROOT/src/net-utils/vendor/smallvec-1.16.6)` was not used in the crate graph
+warning: patch `socket2 v0.6.5 ($ROOT/src/net-utils/vendor/socket2-0.6.5)` was not used in the crate graph
+warning: patch `tokio v1.53.1 ($ROOT/src/net-utils/vendor/tokio-1.53.1)` was not used in the crate graph
+warning: patch `tokio-macros v2.7.2 ($ROOT/src/net-utils/vendor/tokio-macros-2.7.2)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling proc-macro2 v1.0.107 ($ROOT/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 ($ROOT/src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 ($ROOT/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 ($ROOT/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1 ($ROOT/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 ($ROOT/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 ($ROOT/src/node-runtime/vendor/syn-3.0.10)
+   Compiling zmij v1.0.23 ($ROOT/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling shlex v2.0.1 ($ROOT/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 ($ROOT/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling serde v1.0.229 ($ROOT/src/node-runtime/vendor/serde-1.0.229)
+   Compiling cc v1.14.0 ($ROOT/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling serde_derive v1.0.229 ($ROOT/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling libc v0.2.191 ($ROOT/src/net-utils/vendor/libc-0.2.191)
+   Compiling serde_json v1.0.154 ($ROOT/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 ($ROOT/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling memchr v2.8.3 ($ROOT/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling itoa v1.0.19 ($ROOT/src/node-runtime/vendor/itoa-1.0.19)
+   Compiling chrono v0.4.38 ($ROOT/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> $ROOT/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling base v0.0.0 ($ROOT/research/work-items/RE-001-node115-rust-core-p06-route-writer-option-drop/probe/base)
+   Compiling evm v0.0.0 ($ROOT/research/work-items/RE-001-node115-rust-core-p06-route-writer-option-drop/probe/evm)
+   Compiling tikv-jemallocator v0.6.0 ($ROOT/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> $ROOT/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> $ROOT/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling hl v0.0.0 ($ROOT/research/work-items/RE-001-node115-rust-core-p06-route-writer-option-drop/probe/hl)
+    Finished `release` profile [optimized] target(s) in 1m 27s

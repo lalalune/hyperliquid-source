@@ -566,7 +566,8 @@ def write_manifest(rel_paths: list[str]) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--rebuild", action="store_true", help="Compile harness offline and regenerate artifacts")
+    ap.add_argument("--rebuild", action="store_true", help="Compile harness offline and verify (or with --write, regenerate) artifacts")
+    ap.add_argument("--write", action="store_true", help="With --rebuild, write regenerated artifacts and MANIFEST.sha256 (default: read-only check)")
     ap.add_argument("--check", action="store_true", help="Verify stored artifacts path-independently")
     ap.add_argument("--double-build", action="store_true", help="Run deterministic second build and verify bit-identical bodies")
     ap.add_argument("--controls", action="store_true", help="Run fail-closed negative controls")
@@ -664,7 +665,7 @@ def main() -> int:
                 })
                 comparison_records.append({
                     "id": spec["id"],
-                    "compiled_symbol": sym,
+                    "compiled_symbol": f"twap_add_twins::TwapTracker::{spec['key']}",
                     "start": spec["start"],
                     "end": spec["end"],
                     "size": size,
@@ -696,7 +697,6 @@ def main() -> int:
             if args.controls:
                 run_source_negative_control(target_map, t1 / "target")
 
-        (HERE / "bodies.bin").write_bytes(bodies)
         records_doc = {
             "schema": "node115-re-records-v1",
             "target": TARGET_REL,
@@ -706,9 +706,6 @@ def main() -> int:
             "bodies_sha256": sha256_hex(bodies),
             "records": records,
         }
-        (HERE / "records.json").write_text(
-            json.dumps(records_doc, indent=2) + "\n", encoding="utf-8"
-        )
         comparison_doc = {
             "packet": "RE-006-i3915-twap-add-twins-5a10870",
             "component": "orderbook",
@@ -725,22 +722,41 @@ def main() -> int:
             "summary": summary,
             "records": comparison_records,
         }
-        (HERE / "comparison.json").write_text(
-            json.dumps(comparison_doc, indent=2) + "\n", encoding="utf-8"
-        )
-        manifest_files = [
-            "README.md",
-            "bodies.bin",
-            "comparison.json",
-            "harness/Cargo.lock",
-            "harness/Cargo.toml",
-            "harness/dep/Cargo.toml",
-            "harness/dep/src/lib.rs",
-            "harness/src/main.rs",
-            "records.json",
-            "verify.py",
-        ]
-        write_manifest(manifest_files)
+        if args.write:
+            (HERE / "bodies.bin").write_bytes(bodies)
+            (HERE / "records.json").write_text(
+                json.dumps(records_doc, indent=2) + "\n", encoding="utf-8"
+            )
+            (HERE / "comparison.json").write_text(
+                json.dumps(comparison_doc, indent=2) + "\n", encoding="utf-8"
+            )
+            manifest_files = [
+                "README.md",
+                "bodies.bin",
+                "comparison.json",
+                "harness/Cargo.lock",
+                "harness/Cargo.toml",
+                "harness/dep/Cargo.toml",
+                "harness/dep/src/lib.rs",
+                "harness/src/main.rs",
+                "records.json",
+                "verify.py",
+            ]
+            write_manifest(manifest_files)
+        else:
+            verify_manifest()
+            require(
+                (HERE / "bodies.bin").read_bytes() == bodies,
+                "rebuilt bodies.bin differs from committed bodies.bin",
+            )
+            require(
+                json.loads((HERE / "records.json").read_text(encoding="utf-8")) == records_doc,
+                "rebuilt records.json differs from committed records.json",
+            )
+            require(
+                json.loads((HERE / "comparison.json").read_text(encoding="utf-8")) == comparison_doc,
+                "rebuilt comparison.json differs from committed comparison.json",
+            )
         print(
             f"REBUILD OK: 2 twins, {summary['total_bytes']} B, "
             f"{summary['raw_equal_bytes']}/{summary['total_bytes']} B ({summary['raw_equal_pct']}%) raw-equal, "

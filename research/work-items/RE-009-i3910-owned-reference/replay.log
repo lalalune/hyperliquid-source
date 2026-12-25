@@ -1,0 +1,22 @@
+Disjoint evidence 102 code 44 slots 57 data
+Cells 0x64f01c0 mode 0x64e0918 GOT -> 0x64f06c0 config
+Registration 0x1560e30 0x1570bf0
+0x16961b0 raw 1280 placed 1401 RELA 35 CIE/FDE/LSDA 32 84 36
+0x1696780 raw 175 placed 231 RELA 14 CIE/FDE/LSDA 32 72 32
+0x57c4420 raw 439 placed 508 RELA 21 CIE/FDE/LSDA 32 60 28
+0x57c6530 raw 2667 placed 2948 RELA 90 CIE/FDE/LSDA 32 84 228
+4 windows, 5088 B, 160 fields: 64 code, 36 data, 0 table, 43 symbol, 9 location, 4 cell, 0 position, 0 callees, 4 other; every reference equal in 1 windows, 1401 B
+Rejected corruptions {'destination': 160, 'byte': 5088, 'truncation': 4, 'frame': 12, 'field': 4} and 5 binding substitutions
+Chain 2 windows, 770 B, 23 fields: 17 code, 1 data, 0 table, 5 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 770 B
+Replayed negative/alternative Rust builds 14 groups
+Residual 0x1696780 0xe cell 0x64f01c0 cell
+Residual 0x1696780 0x62 cell 0x64f01c0 cell
+Residual 0x1696780 0x75 cell 0x64f01c0 cell
+Residual 0x57c4420 0x34 cell 0x64f06c0 cell
+Residual 0x57c6530 0x74c other 0x57e1970 170
+Residual 0x57c6530 0x800 other 0x51df460 922
+Residual 0x57c6530 0x84d other 0x51df460 922
+Residual 0x57c6530 0x986 other 0x57e1970 170
+Separate 1147 -> 6343 B control 2 windows, 1144 B, 13 fields: 2 code, 0 data, 0 table, 9 symbol, 2 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 1144 B
+Rejected 2948 B by-reference drop at 0x747 and 0x981
+OK a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301

@@ -1,0 +1,13 @@
+error: failed to select a version for `serde_core`.
+    ... required by package `serde v1.0.228`
+    ... which satisfies dependency `serde = "=1.0.228"` of package `node115-archive-block v0.1.0 ($STAGE/src/node115-db/archive-block)`
+    ... which satisfies path dependency `node115-archive-block` of package `hl-node v0.1.0 ($STAGE/src/hl-node)`
+versions that meet the requirements `=1.0.228` are: 1.0.228
+
+all possible versions conflict with previously selected packages.
+
+  previously selected package `serde_core v1.0.229 ($STAGE/src/node-runtime/vendor/serde_core-1.0.229)`
+    ... which satisfies dependency `serde_core = "=1.0.229"` (locked to 1.0.229) of package `serde v1.0.229 ($STAGE/src/node-runtime/vendor/serde-1.0.229)`
+    ... which satisfies path dependency `serde` (locked to 1.0.229) of package `hl-node v0.1.0 ($STAGE/src/hl-node)`
+
+failed to select a version for `serde_core` which could resolve this conflict

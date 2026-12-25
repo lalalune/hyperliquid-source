@@ -81,14 +81,54 @@ class Machine(cpu.Machine):
         data = self.image.data
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         if len(key) == 2 and key[1] == 0x76 and insn.wide16:
-            if self.operand(insn) != ("r", reg):
-                raise cpu.ToolError("pcmpeqd of two different registers")
-            self.xmm[reg] = b"\xff" * 16
+            # 66 0F 76 pcmpeqd: per-dword equality against any xmm/m128
+            # source, not only the same-register all-ones form.
+            operand = self.operand(insn)
+            if operand == ("r", reg):
+                self.xmm[reg] = b"\xff" * 16
+                return
+            dest = self.xmm[reg]
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:  # a legacy SSE m128 operand must be aligned (#GP)
+                    raise cpu.ToolError("unaligned m128 source at %#x" % at)
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if dest is None or src is None:
+                self.xmm[reg] = None
+            else:
+                a, b = struct.unpack("<4I", dest), struct.unpack("<4I", src)
+                self.xmm[reg] = struct.pack("<4I", *[0xffffffff if x == y else 0 for x, y in zip(a, b)])
             return
         if len(key) == 2 and key[1] == 0x2a and insn.rep == 0xf2:
-            value = self.read(self.operand(insn), 64)
-            signed = value - (1 << 64) if value >> 63 else value
-            self.xmm[reg] = struct.pack("<dQ", float(signed), 0)
+            # F2 0F 2A cvtsi2sd reads r/m32, F2 REX.W 0F 2A reads r/m64;
+            # the destination high quadword is preserved, not zeroed.  A
+            # register without a value keeps the low half usable: its
+            # unknown high half reads as zero, which no caller looks at.
+            width = 64 if insn.rex & 8 else 32
+            value = self.read(self.operand(insn), width)
+            if value is None:
+                self.xmm[reg] = None
+                return
+            signed = value - (1 << width) if value >> (width - 1) else value
+            dest = self.xmm[reg]
+            self.xmm[reg] = struct.pack("<d", float(signed)) + (dest[8:] if dest is not None else bytes(8))
+            return
+        if len(key) == 2 and key[1] == 0x2a and insn.rep == 0xf3 and not insn.wide16:
+            # F3 0F 2A cvtsi2ss reads r/m32, F3 REX.W 0F 2A reads r/m64;
+            # only the low dword of the destination changes.
+            width = 64 if insn.rex & 8 else 32
+            value = self.read(self.operand(insn), width)
+            if value is None:
+                self.xmm[reg] = None
+                return
+            signed = value - (1 << width) if value >> (width - 1) else value
+            if abs(signed) >> 53:  # keep 53 bits and a sticky bit, so the value is rounded only once
+                signed = (signed >> 11 | (signed & 0x7FF != 0)) << 11
+            dest = self.xmm[reg]
+            self.xmm[reg] = struct.pack("<f", float(signed)) + (dest[4:] if dest is not None else bytes(12))
             return
         if len(key) == 2 and key[1] == 0x5e and insn.rep == 0xf2:
             operand = self.operand(insn)
@@ -833,12 +873,16 @@ class FloatMachine(Machine):
             self.flags = [unordered or left < right, unordered or left == right, False, False, unordered]  # ucomisd PF=1 iff unordered
             self.pf = unordered
             return
-        if two == 0x2c and insn.rep == 0xf2 and insn.rex & 8:
+        if two == 0x2c and insn.rep == 0xf2:
+            # F2 0F 2C cvttsd2si writes r32 (indefinite 0x80000000),
+            # F2 REX.W 0F 2C writes r64 (indefinite 2**63).
+            width = 64 if insn.rex & 8 else 32
             value = self.xd(self.operand(insn))
-            if value != value or not -(2.0 ** 63) <= value < 2.0 ** 63:
-                self.put(reg, 64, 1 << 63)
+            bound = 2.0 ** (width - 1)
+            if value != value or not -bound <= value < bound:
+                self.put(reg, width, 1 << (width - 1))
             else:
-                self.put(reg, 64, int(value) & U64)
+                self.put(reg, width, int(value) & ((1 << width) - 1))
             return
         if two == 0x4b:
             taken = not self.pf

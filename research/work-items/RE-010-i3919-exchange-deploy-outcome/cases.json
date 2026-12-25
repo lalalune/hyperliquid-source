@@ -1,0 +1,62 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-010 node #115: deploy an outcome without a question (three copies)",
+  "issues": "#3919",
+  "notes": "See README.md."
+ },
+ "bindings": {
+  "^anon\\.[0-9a-f]+\\.7(\\.llvm\\.\\d+)?$": "0x7bb1e5",
+  "^_ZN117_\\$LT\\$rayon\\.\\.iter\\.\\.plumbing\\.\\.bridge\\.\\.Callback\\$LT\\$C\\$GT\\$\\$u20\\$as\\$u20\\$rayon\\.\\.iter\\.\\.plumbing\\.\\.ProducerCallback\\$LT\\$I\\$GT\\$\\$GT\\$8callback17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3ddbac0",
+  "^_ZN2l18outcomes8Outcomes10check_rate17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c0a180",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN2l18outcomes8Outcomes12check_unique17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c0a790",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264"
+ },
+ "cases": [
+  {
+   "address": "0x2c60f60",
+   "build": "main",
+   "symbol": "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$14deploy_outcome17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::exchange::Exchange<_>::deploy_outcome [probe names]",
+   "bindings": {
+    "^_ZN4core5array25try_from_trusted_iterator17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cac4d0",
+    "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$5place17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2c5d4b0",
+    "^_ZN4core3ptr37drop_in_place\\$LT\\$l1\\.\\.names\\.\\.Names\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2c820c0"
+   }
+  },
+  {
+   "address": "0x55dde10",
+   "build": "main",
+   "symbol": "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$14deploy_outcome17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::exchange::Exchange<_>::deploy_outcome [probe names]",
+   "bindings": {
+    "^_ZN4core5array25try_from_trusted_iterator17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5644610",
+    "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$5place17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x55d7010",
+    "^_ZN4core3ptr37drop_in_place\\$LT\\$l1\\.\\.names\\.\\.Names\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5620ac0"
+   }
+  },
+  {
+   "address": "0x55de450",
+   "build": "main",
+   "symbol": "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$14deploy_outcome17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::exchange::Exchange<_>::deploy_outcome [probe names]",
+   "bindings": {
+    "^_ZN4core5array25try_from_trusted_iterator17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5644610",
+    "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$5place17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x55d8810",
+    "^_ZN4core3ptr37drop_in_place\\$LT\\$l1\\.\\.names\\.\\.Names\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5620ac0"
+   }
+  }
+ ]
+}

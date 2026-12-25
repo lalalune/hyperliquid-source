@@ -6,6 +6,7 @@ body and owner (or the owner from which
 RE-001-node115-four-list-owner-moves moved this window), and its own stored body passes the registry comparison: every
 byte without a relocation mask, every byte outside it with one.
 """
+import csv
 import hashlib
 import json
 import re
@@ -21,10 +22,30 @@ SAME = ("id", "target", "start", "end", "target_body_sha256", "component", "depe
 OWNER = ("component", "dependency")
 MOVES = Path(__file__).absolute().parents[1] / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"
 _before = []
+TAGS = Path(__file__).absolute().parents[1] / "research/work-items/RE-001-node115-function-owners/tag-moves.tsv"
+_tags = {}
+MOVED = TAGS.with_name("moved-windows.tsv")
+_moved = {}
 
 
 def owner_moved(prior, row):
-    """Whether that packet moved this window, from the owner of `prior` to the owner of `row`."""
+    """Whether that packet, or a recorded owner or tag move, took this window from the owner of `prior` to the owner of `row`."""
+    if not _tags:
+        with TAGS.open() as table:
+            _tags.update({r["window_id"]: r for r in csv.DictReader(table, delimiter="\t")})
+    tag = _tags.get(row["id"])
+    if (tag and tag["target_body_sha256"] == row["target_body_sha256"] and int(tag["start_va"], 16) == row["start"]
+            and (tag["old_component"], tag["old_dependency"]) == (prior.get("component"), prior.get("dependency"))
+            and (tag["owner"], None) == (row.get("component"), row.get("dependency"))):
+        return True
+    if not _moved:
+        with MOVED.open() as table:
+            for r in csv.DictReader(table, delimiter="\t"):
+                _moved.setdefault((r["window_id"], int(r["start_va"], 16)), []).append(r)
+    for r in _moved.get((row["id"], row["start"]), ()):
+        if ((r["old_component"], r["old_dependency"] or None) == (prior.get("component"), prior.get("dependency"))
+                and (r["new_component"], r["new_dependency"] or None) == (row.get("component"), row.get("dependency"))):
+            return True
     if not _before:
         _before.append(runpy.run_path(str(MOVES))["before"])
     old, = _before[0]([row])
@@ -126,10 +147,17 @@ def unfilled(row):
     A `-relocations-final` or `-relocations-waveN` packet changes nothing but the relocation fields of the registered body and keeps
     the row it replaced, over the same window, target body and owner. The packet's own test recomputes the filled body.
     """
-    while re.search(r"-relocations-(final|wave\d+)/comparison\.json$", row.get("evidence", "")) and "prior_candidate" in row:
+    while re.search(r"(-relocations-(final|wave\d+)/comparison\.json|-relocation-fields/records\.json)$", row.get("evidence", "")) and "prior_candidate" in row:
         prior = row["prior_candidate"]
         moved = owner_moved(prior, row)
         for key in SAME:
             require(prior.get(key) == row.get(key) or moved and key in OWNER, f"{row['id']}: replaced row has another {key}")
         row = prior
     return row
+
+
+def packet_rows(root, rows, packet, same=SAME):
+    """Each row as `packet` registered it. Every later replacement must equal node #115 outside its relocation fields."""
+    chain = ReplacedRows(root, json.loads((Path(root) / "research/byte-windows.json").read_bytes()))
+    prefix = f"research/work-items/{packet}/"
+    return [chain.pinned(row, lambda old: old["evidence"].startswith(prefix), same) for row in rows]

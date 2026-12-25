@@ -12,10 +12,10 @@ def undo(registry):
         rows = {int(r["start"], 16): r for r in csv.DictReader(handle, delimiter="\t")}
     for window in registry["windows"]:
         row = rows.get(window["start"]) if window["target"] == "node115" else None
-        while row and window["component"] == row["new_component"]:
+        while row and isinstance(window, dict) and window.get("component") == row["new_component"]:
             window["component"] = row["old_component"]
             window["label"] = row["old_label"]
-            if not window["evidence"].endswith("-relocations-final/comparison.json"):
+            if not window.get("evidence", "").endswith("-relocations-final/comparison.json"):
                 break
-            window = window["prior_candidate"]  # a filled row holds the row it filled, with the same owner
+            window = window.get("prior_candidate")  # a filled row holds the row it filled, with the same owner
     return registry

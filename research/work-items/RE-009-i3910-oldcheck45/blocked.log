@@ -1,0 +1,44 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+unchanged check() 06afc955872be19b1b6b37ddeff30774d60f718d218eb6faf455d53f9a1e761d
+load original differences 74 current 23
+save original differences 20 current 10
+scan original differences 16 current 16
+Current sources with the original scripts
+$ python3 -B research/work-items/RE-009-i3910-load-reference/check.py
+exit 1 ValueError: reference changed: verify.py
+$ python3 -B research/work-items/RE-009-i3910-save-reference/replay.py
+exit 1 ValueError: reference changed: verify.py
+$ python3 -B research/work-items/RE-009-i3910-save-followup/evidence.py
+exit 1 ValueError: reference changed: verify.py
+$ python3 -B research/work-items/RE-009-i3910-scan-reference/replay.py
+exit 1 ValueError: changed audit verify.py
+$ python3 -B research/work-items/RE-009-i3910-marker-reference/check.py --self-test
+exit 1 ValueError: verify.py
+$ python3 -B research/work-items/RE-009-i3910-checked-reference/check.py --self-test
+exit 1 ValueError: research/work-items/RE-009-i3910-storage-reference-check/verify.py
+$ python3 -B research/work-items/RE-009-i3910-checked-reference/callbacks.py --self-test
+exit 1 ValueError: research/work-items/RE-009-i3910-storage-reference-check/verify.py
+$ python3 -B research/work-items/RE-009-i3910-checked-reference/expectation.py --self-test
+exit 1 ValueError: research/work-items/RE-009-i3910-storage-reference-check/verify.py
+$ python3 -B research/work-items/RE-009-i3910-checked-reference/residuals.py --self-test
+exit 1 ValueError: research/work-items/RE-009-i3910-storage-reference-check/verify.py
+$ python3 -B research/work-items/RE-009-i3910-hub-followup/verify_hubs.py
+exit 1 ValueError: research/work-items/RE-009-i3910-storage-reference-check/verify.py
+$ python3 -B research/work-items/RE-009-i3910-hub-reference/replay.py
+exit 1 ValueError: comparison.json
+$ python3 -B research/work-items/RE-009-i3910-hub-reference/replay.py --archives
+exit 1 ValueError: comparison.json from record.log
+Original verifier with current differences.tsv
+$ python3 -B research/work-items/RE-009-i3910-load-reference/check.py
+exit 1 ValueError: reference differences
+Original verifier and table with current hub lock
+$ python3 -B research/work-items/RE-009-i3910-hub-followup/verify_hubs.py
+exit 1 ValueError: changed hub probe or comparison inputs
+$ python3 -B research/work-items/RE-009-i3910-hub-reference/replay.py --archives
+exit 1 ValueError: comparison.json from record.log
+Independent damage to classifier source and frozen records
+$ python3 -B research/work-items/RE-009-i3910-load-reference/check.py
+exit 1 ValueError: reference changed: refs.py
+$ python3 -B research/work-items/RE-009-i3910-load-reference/check.py
+exit 1 ValueError: reference changed: records.json
+PASS 12 original failures, 3 incomplete restorations and 2 damaged inputs rejected

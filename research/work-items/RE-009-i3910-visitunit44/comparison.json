@@ -1,0 +1,1201 @@
+{
+  "base": "c295616751a1ad74f1c2441cd8f9eb0902e19035",
+  "controls": {
+    "denied": [
+      "0x35c31a0",
+      "0x430a160",
+      "0x44e7560",
+      "0x44f3030",
+      "0x46f5490",
+      "0x2600ae0",
+      "0x2600b50"
+    ],
+    "mutations": [
+      [
+        "0x6484e98",
+        "occupied",
+        "reserve order"
+      ],
+      [
+        "0x648cb88",
+        "occupied",
+        "nonzero"
+      ],
+      [
+        "0x648da60",
+        "occupied",
+        "backstop prefix"
+      ],
+      [
+        "0x6465368",
+        "removed LEA",
+        "missing disjoint LEA"
+      ],
+      [
+        "0x6482800",
+        "removed LEA",
+        "missing disjoint LEA"
+      ],
+      [
+        "0x6484b28",
+        "removed LEA",
+        "missing disjoint LEA"
+      ],
+      [
+        "0x6488138",
+        "removed LEA",
+        "missing disjoint LEA"
+      ],
+      [
+        "0x648cb38",
+        "removed LEA",
+        "missing disjoint LEA"
+      ],
+      [
+        "0x648c8a0",
+        "removed LEA",
+        "missing disjoint LEA"
+      ],
+      [
+        "0x6484e70",
+        "swapped 8 byte receiver",
+        "spot key methods"
+      ]
+    ]
+  },
+  "frozen_sha256": "3a9e1d512fdfa990ddf2bfece0d2cd44bd483a0f0ac430bd17eed7808dac8c67",
+  "inputs_sha256": "626423deb8d4564fce1abe0abd2511c88df075d221af99470c5b037462d16107",
+  "previous_sha256": "808dfd9b5174d6cdf02064078a25f8a68c544ad1027654ed0cfaff15922edb3f",
+  "records": [
+    {
+      "alternatives": [
+        {
+          "alternate": 105272008,
+          "result": {
+            "bytes": 94,
+            "equal_non_relocation_bytes": 93,
+            "non_relocation_bytes": 94,
+            "non_relocation_difference_offsets": [
+              15
+            ],
+            "raw_difference_offsets": [
+              15
+            ],
+            "raw_equal": false,
+            "raw_equal_bytes": 93,
+            "relocation_bytes": 0,
+            "relocation_qualified": false
+          },
+          "role": "usdc_ntl"
+        }
+      ],
+      "basis": "Repeated UsdcNtl from pvs and BolePool.mbs with neighboring descriptors",
+      "compiler_measure": {
+        "bytes": 94,
+        "equal_non_relocation_bytes": 86,
+        "non_relocation_bytes": 86,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          15,
+          16,
+          17,
+          18,
+          85,
+          86,
+          87
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 87,
+        "relocation_bytes": 8,
+        "relocation_qualified": true
+      },
+      "compiler_sha256": "30890340cb078b10ed09cb6ae4bf82ee40104646a1ba87fb12a4039c6ce0fd4f",
+      "end": 56373758,
+      "fde": {
+        "cie": 13266648,
+        "end": 56373758,
+        "fde": 14541792,
+        "lsda": null,
+        "start": 56373664
+      },
+      "fields": [
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": true,
+          "observed": 105272168,
+          "offset": 15,
+          "predicted": 105272168,
+          "prior_forecast": {
+            "equal": false,
+            "kind": "table",
+            "observed": 105272168,
+            "offset": 15,
+            "predicted": 105272008
+          },
+          "role": "usdc_ntl",
+          "section": 100,
+          "symbol": 77
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 4,
+          "newly_placed": false,
+          "observed": 68870784,
+          "offset": 85,
+          "predicted": 68870784,
+          "prior_forecast": {
+            "equal": true,
+            "kind": "group",
+            "observed": 68870784,
+            "offset": 85,
+            "predicted": 68870784
+          },
+          "role": "group2",
+          "section": 37,
+          "symbol": 34
+        }
+      ],
+      "frame": {
+        "cfa": "00440e5002590e08",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 94,
+        "types": null
+      },
+      "key": "parent",
+      "measure": {
+        "bytes": 94,
+        "equal_non_relocation_bytes": 94,
+        "non_relocation_bytes": 94,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [],
+        "raw_equal": true,
+        "raw_equal_bytes": 94,
+        "relocation_bytes": 0,
+        "relocation_qualified": true
+      },
+      "placed_offset": 0,
+      "placed_sha256": "506f369de626c9fb2d9c13876f389346946a69fea8894baff4b0d5b6ae6ba736",
+      "prior_forecast_measure": {
+        "bytes": 94,
+        "equal_non_relocation_bytes": 93,
+        "non_relocation_bytes": 94,
+        "non_relocation_difference_offsets": [
+          15
+        ],
+        "raw_difference_offsets": [
+          15
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 93,
+        "relocation_bytes": 0,
+        "relocation_qualified": false
+      },
+      "prior_measure": {
+        "bytes": 94,
+        "equal_non_relocation_bytes": 90,
+        "non_relocation_bytes": 90,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          15,
+          16,
+          17,
+          18
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 90,
+        "relocation_bytes": 4,
+        "relocation_qualified": true
+      },
+      "residual": [],
+      "start": 56373664,
+      "target_sha256": "506f369de626c9fb2d9c13876f389346946a69fea8894baff4b0d5b6ae6ba736"
+    },
+    {
+      "alternatives": [
+        {
+          "alternate": 105332848,
+          "result": {
+            "bytes": 190,
+            "equal_non_relocation_bytes": 188,
+            "non_relocation_bytes": 190,
+            "non_relocation_difference_offsets": [
+              23,
+              24
+            ],
+            "raw_difference_offsets": [
+              23,
+              24
+            ],
+            "raw_equal": false,
+            "raw_equal_bytes": 188,
+            "relocation_bytes": 0,
+            "relocation_qualified": false
+          },
+          "role": "spot"
+        },
+        {
+          "alternate": 105391920,
+          "result": {
+            "bytes": 190,
+            "equal_non_relocation_bytes": 188,
+            "non_relocation_bytes": 190,
+            "non_relocation_difference_offsets": [
+              43,
+              44
+            ],
+            "raw_difference_offsets": [
+              43,
+              44
+            ],
+            "raw_equal": false,
+            "raw_equal_bytes": 188,
+            "relocation_bytes": 0,
+            "relocation_qualified": false
+          },
+          "role": "ntl"
+        },
+        {
+          "alternate": 105402008,
+          "result": {
+            "bytes": 190,
+            "equal_non_relocation_bytes": 188,
+            "non_relocation_bytes": 190,
+            "non_relocation_difference_offsets": [
+              64,
+              65
+            ],
+            "raw_difference_offsets": [
+              64,
+              65
+            ],
+            "raw_equal": false,
+            "raw_equal_bytes": 188,
+            "relocation_bytes": 0,
+            "relocation_qualified": false
+          },
+          "role": "float"
+        }
+      ],
+      "basis": "Spot key methods, typed order_ntl and max_px, and a unique 8/8/48 gap",
+      "compiler_measure": {
+        "bytes": 190,
+        "equal_non_relocation_bytes": 170,
+        "non_relocation_bytes": 170,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          22,
+          23,
+          24,
+          25,
+          43,
+          44,
+          45,
+          46,
+          64,
+          65,
+          66,
+          67,
+          81,
+          82,
+          83,
+          84,
+          178,
+          179,
+          180,
+          181
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 170,
+        "relocation_bytes": 20,
+        "relocation_qualified": true
+      },
+      "compiler_sha256": "1bb257ae1231e41279294d7f39ccf881c14b39df43c6608e2424fd0f83b47360",
+      "end": 70296094,
+      "fde": {
+        "cie": 13266648,
+        "end": 70296094,
+        "fde": 15305144,
+        "lsda": null,
+        "start": 70295904
+      },
+      "fields": [
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": true,
+          "observed": 105401968,
+          "offset": 22,
+          "predicted": 105401968,
+          "prior_forecast": {
+            "equal": true,
+            "kind": "table",
+            "observed": 105401968,
+            "offset": 22,
+            "predicted": 105401968
+          },
+          "role": "spot",
+          "section": 102,
+          "symbol": 78
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": true,
+          "observed": 105402008,
+          "offset": 43,
+          "predicted": 105402008,
+          "prior_forecast": {
+            "equal": false,
+            "kind": "table",
+            "observed": 105402008,
+            "offset": 43,
+            "predicted": 105391920
+          },
+          "role": "ntl",
+          "section": 104,
+          "symbol": 79
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": true,
+          "observed": 105392128,
+          "offset": 64,
+          "predicted": 105392128,
+          "prior_forecast": {
+            "equal": false,
+            "kind": "table",
+            "observed": 105392128,
+            "offset": 64,
+            "predicted": 105402008
+          },
+          "role": "float",
+          "section": 106,
+          "symbol": 80
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": false,
+          "observed": 105402048,
+          "offset": 81,
+          "predicted": 105402048,
+          "prior_forecast": {
+            "equal": true,
+            "kind": "table",
+            "observed": 105402048,
+            "offset": 81,
+            "predicted": 105402048
+          },
+          "role": "ema",
+          "section": 108,
+          "symbol": 81
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 4,
+          "newly_placed": false,
+          "observed": 68868512,
+          "offset": 178,
+          "predicted": 68868512,
+          "prior_forecast": {
+            "equal": true,
+            "kind": "group",
+            "observed": 68868512,
+            "offset": 178,
+            "predicted": 68868512
+          },
+          "role": "group4",
+          "section": 40,
+          "symbol": 38
+        }
+      ],
+      "frame": {
+        "cfa": "00470e900102b60e08000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 190,
+        "types": null
+      },
+      "key": "reserve",
+      "measure": {
+        "bytes": 190,
+        "equal_non_relocation_bytes": 190,
+        "non_relocation_bytes": 190,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [],
+        "raw_equal": true,
+        "raw_equal_bytes": 190,
+        "relocation_bytes": 0,
+        "relocation_qualified": true
+      },
+      "placed_offset": 94,
+      "placed_sha256": "fa646d91cd4c780bc0c9a1aff84ce696a319973552e1611d01a42d1de0620350",
+      "prior_forecast_measure": {
+        "bytes": 190,
+        "equal_non_relocation_bytes": 186,
+        "non_relocation_bytes": 190,
+        "non_relocation_difference_offsets": [
+          43,
+          44,
+          64,
+          65
+        ],
+        "raw_difference_offsets": [
+          43,
+          44,
+          64,
+          65
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 186,
+        "relocation_bytes": 0,
+        "relocation_qualified": false
+      },
+      "prior_measure": {
+        "bytes": 190,
+        "equal_non_relocation_bytes": 178,
+        "non_relocation_bytes": 178,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          22,
+          23,
+          24,
+          25,
+          43,
+          44,
+          45,
+          46,
+          64,
+          65,
+          66,
+          67
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 178,
+        "relocation_bytes": 12,
+        "relocation_qualified": true
+      },
+      "residual": [],
+      "start": 70295904,
+      "target_sha256": "fa646d91cd4c780bc0c9a1aff84ce696a319973552e1611d01a42d1de0620350"
+    },
+    {
+      "alternatives": [
+        {
+          "alternate": 105433872,
+          "result": {
+            "bytes": 273,
+            "equal_non_relocation_bytes": 272,
+            "non_relocation_bytes": 273,
+            "non_relocation_difference_offsets": [
+              81
+            ],
+            "raw_difference_offsets": [
+              81
+            ],
+            "raw_equal": false,
+            "raw_equal_bytes": 272,
+            "relocation_bytes": 0,
+            "relocation_qualified": false
+          },
+          "role": "nonzero"
+        },
+        {
+          "alternate": 105433912,
+          "result": {
+            "bytes": 273,
+            "equal_non_relocation_bytes": 272,
+            "non_relocation_bytes": 273,
+            "non_relocation_difference_offsets": [
+              103
+            ],
+            "raw_difference_offsets": [
+              103
+            ],
+            "raw_equal": false,
+            "raw_equal_bytes": 272,
+            "relocation_bytes": 0,
+            "relocation_qualified": false
+          },
+          "role": "count"
+        },
+        {
+          "alternate": 105433992,
+          "result": {
+            "bytes": 273,
+            "equal_non_relocation_bytes": 271,
+            "non_relocation_bytes": 273,
+            "non_relocation_difference_offsets": [
+              102,
+              103
+            ],
+            "raw_difference_offsets": [
+              102,
+              103
+            ],
+            "raw_equal": false,
+            "raw_equal_bytes": 271,
+            "relocation_bytes": 0,
+            "relocation_qualified": false
+          },
+          "role": "count"
+        }
+      ],
+      "basis": "Four u64 fields, one nonzero reader, and a separate usize used by Hip3State",
+      "compiler_measure": {
+        "bytes": 273,
+        "equal_non_relocation_bytes": 257,
+        "non_relocation_bytes": 257,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          22,
+          23,
+          24,
+          25,
+          81,
+          82,
+          83,
+          84,
+          102,
+          103,
+          104,
+          105,
+          261,
+          262,
+          263,
+          264
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 257,
+        "relocation_bytes": 16,
+        "relocation_qualified": true
+      },
+      "compiler_sha256": "15a85baf5dad5ad0c89cd218f29f45449f13d4d0ee878c1f5cce09e52050e638",
+      "end": 72250993,
+      "fde": {
+        "cie": 13266648,
+        "end": 72250993,
+        "fde": 15485192,
+        "lsda": null,
+        "start": 72250720
+      },
+      "fields": [
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": true,
+          "observed": 105433912,
+          "offset": 22,
+          "predicted": 105433912,
+          "prior_forecast": {
+            "equal": true,
+            "kind": "table",
+            "observed": 105433912,
+            "offset": 22,
+            "predicted": 105433912
+          },
+          "role": "unsigned",
+          "section": 103,
+          "symbol": 79
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": true,
+          "observed": 105433992,
+          "offset": 81,
+          "predicted": 105433992,
+          "prior_forecast": {
+            "equal": false,
+            "kind": "table",
+            "observed": 105433992,
+            "offset": 81,
+            "predicted": 105433872
+          },
+          "role": "nonzero",
+          "section": 105,
+          "symbol": 80
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": true,
+          "observed": 105414968,
+          "offset": 102,
+          "predicted": 105414968,
+          "prior_forecast": {
+            "equal": false,
+            "kind": "table",
+            "observed": 105414968,
+            "offset": 102,
+            "predicted": 105433992
+          },
+          "role": "count",
+          "section": 101,
+          "symbol": 78
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 4,
+          "newly_placed": false,
+          "observed": 68869776,
+          "offset": 261,
+          "predicted": 68869776,
+          "prior_forecast": {
+            "equal": true,
+            "kind": "group",
+            "observed": 68869776,
+            "offset": 261,
+            "predicted": 68869776
+          },
+          "role": "group6",
+          "section": 51,
+          "symbol": 50
+        }
+      ],
+      "frame": {
+        "cfa": "00470ed0010309010e080000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 273,
+        "types": null
+      },
+      "key": "limits",
+      "measure": {
+        "bytes": 273,
+        "equal_non_relocation_bytes": 273,
+        "non_relocation_bytes": 273,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [],
+        "raw_equal": true,
+        "raw_equal_bytes": 273,
+        "relocation_bytes": 0,
+        "relocation_qualified": true
+      },
+      "placed_offset": 284,
+      "placed_sha256": "eb065f04a4db1f3970eaff2615ea1753dd94e11069f7fe898807fc7db93c6463",
+      "prior_forecast_measure": {
+        "bytes": 273,
+        "equal_non_relocation_bytes": 270,
+        "non_relocation_bytes": 273,
+        "non_relocation_difference_offsets": [
+          81,
+          102,
+          103
+        ],
+        "raw_difference_offsets": [
+          81,
+          102,
+          103
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 270,
+        "relocation_bytes": 0,
+        "relocation_qualified": false
+      },
+      "prior_measure": {
+        "bytes": 273,
+        "equal_non_relocation_bytes": 261,
+        "non_relocation_bytes": 261,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          22,
+          23,
+          24,
+          25,
+          81,
+          82,
+          83,
+          84,
+          102,
+          103,
+          104,
+          105
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 261,
+        "relocation_bytes": 12,
+        "relocation_qualified": true
+      },
+      "residual": [],
+      "start": 72250720,
+      "target_sha256": "eb065f04a4db1f3970eaff2615ea1753dd94e11069f7fe898807fc7db93c6463"
+    },
+    {
+      "alternatives": [
+        {
+          "alternate": 105414968,
+          "result": {
+            "bytes": 190,
+            "equal_non_relocation_bytes": 188,
+            "non_relocation_bytes": 190,
+            "non_relocation_difference_offsets": [
+              60,
+              61
+            ],
+            "raw_difference_offsets": [
+              60,
+              61
+            ],
+            "raw_equal": false,
+            "raw_equal_bytes": 188,
+            "relocation_bytes": 0,
+            "relocation_qualified": false
+          },
+          "role": "float"
+        },
+        {
+          "alternate": 105433912,
+          "result": {
+            "bytes": 190,
+            "equal_non_relocation_bytes": 189,
+            "non_relocation_bytes": 190,
+            "non_relocation_difference_offsets": [
+              82
+            ],
+            "raw_difference_offsets": [
+              82
+            ],
+            "raw_equal": false,
+            "raw_equal_bytes": 189,
+            "relocation_bytes": 0,
+            "relocation_qualified": false
+          },
+          "role": "count"
+        }
+      ],
+      "basis": "Named mode, option, f64 and usize with disjoint Hip3 reuse",
+      "compiler_measure": {
+        "bytes": 190,
+        "equal_non_relocation_bytes": 170,
+        "non_relocation_bytes": 170,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          22,
+          23,
+          24,
+          25,
+          39,
+          40,
+          41,
+          42,
+          60,
+          61,
+          62,
+          63,
+          81,
+          82,
+          83,
+          84,
+          178,
+          179,
+          180,
+          181
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 170,
+        "relocation_bytes": 20,
+        "relocation_qualified": true
+      },
+      "compiler_sha256": "f960082e1b40e4e0555a9f1529b474ac1ae5918bc0ea2a2f3197924e5e4f6681",
+      "end": 72298734,
+      "fde": {
+        "cie": 13266648,
+        "end": 72298734,
+        "fde": 15489184,
+        "lsda": null,
+        "start": 72298544
+      },
+      "fields": [
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": false,
+          "observed": 105437752,
+          "offset": 22,
+          "predicted": 105437752,
+          "prior_forecast": {
+            "equal": true,
+            "kind": "table",
+            "observed": 105437752,
+            "offset": 22,
+            "predicted": 105437752
+          },
+          "role": "mode",
+          "section": 95,
+          "symbol": 75
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": false,
+          "observed": 105437792,
+          "offset": 39,
+          "predicted": 105437792,
+          "prior_forecast": {
+            "equal": true,
+            "kind": "table",
+            "observed": 105437792,
+            "offset": 39,
+            "predicted": 105437792
+          },
+          "role": "option",
+          "section": 97,
+          "symbol": 76
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": true,
+          "observed": 105433248,
+          "offset": 60,
+          "predicted": 105433248,
+          "prior_forecast": {
+            "equal": false,
+            "kind": "table",
+            "observed": 105433248,
+            "offset": 60,
+            "predicted": 105414968
+          },
+          "role": "float",
+          "section": 99,
+          "symbol": 77
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": true,
+          "observed": 105414968,
+          "offset": 81,
+          "predicted": 105414968,
+          "prior_forecast": {
+            "equal": false,
+            "kind": "table",
+            "observed": 105414968,
+            "offset": 81,
+            "predicted": 105433912
+          },
+          "role": "count",
+          "section": 101,
+          "symbol": 78
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 4,
+          "newly_placed": false,
+          "observed": 68868512,
+          "offset": 178,
+          "predicted": 68868512,
+          "prior_forecast": {
+            "equal": true,
+            "kind": "group",
+            "observed": 68868512,
+            "offset": 178,
+            "predicted": 68868512
+          },
+          "role": "group4",
+          "section": 48,
+          "symbol": 46
+        }
+      ],
+      "frame": {
+        "cfa": "00470e900102b60e08000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 190,
+        "types": null
+      },
+      "key": "backstop",
+      "measure": {
+        "bytes": 190,
+        "equal_non_relocation_bytes": 190,
+        "non_relocation_bytes": 190,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [],
+        "raw_equal": true,
+        "raw_equal_bytes": 190,
+        "relocation_bytes": 0,
+        "relocation_qualified": true
+      },
+      "placed_offset": 557,
+      "placed_sha256": "b4c57968bea96f72cdd4f4bf06e4d3a9c292995aa5d7d24e42f668dd8882b6c2",
+      "prior_forecast_measure": {
+        "bytes": 190,
+        "equal_non_relocation_bytes": 187,
+        "non_relocation_bytes": 190,
+        "non_relocation_difference_offsets": [
+          60,
+          61,
+          82
+        ],
+        "raw_difference_offsets": [
+          60,
+          61,
+          82
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 187,
+        "relocation_bytes": 0,
+        "relocation_qualified": false
+      },
+      "prior_measure": {
+        "bytes": 190,
+        "equal_non_relocation_bytes": 182,
+        "non_relocation_bytes": 182,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          60,
+          61,
+          62,
+          63,
+          81,
+          82,
+          83,
+          84
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 182,
+        "relocation_bytes": 8,
+        "relocation_qualified": true
+      },
+      "residual": [],
+      "start": 72298544,
+      "target_sha256": "b4c57968bea96f72cdd4f4bf06e4d3a9c292995aa5d7d24e42f668dd8882b6c2"
+    },
+    {
+      "alternatives": [
+        {
+          "alternate": 105401608,
+          "result": {
+            "bytes": 101,
+            "equal_non_relocation_bytes": 99,
+            "non_relocation_bytes": 101,
+            "non_relocation_difference_offsets": [
+              15,
+              16
+            ],
+            "raw_difference_offsets": [
+              15,
+              16
+            ],
+            "raw_equal": false,
+            "raw_equal_bytes": 99,
+            "relocation_bytes": 0,
+            "relocation_qualified": false
+          },
+          "role": "unsigned"
+        },
+        {
+          "alternate": 105401088,
+          "result": {
+            "bytes": 101,
+            "equal_non_relocation_bytes": 100,
+            "non_relocation_bytes": 101,
+            "non_relocation_difference_offsets": [
+              36
+            ],
+            "raw_difference_offsets": [
+              36
+            ],
+            "raw_equal": false,
+            "raw_equal_bytes": 100,
+            "relocation_bytes": 0,
+            "relocation_qualified": false
+          },
+          "role": "usdc_tag"
+        }
+      ],
+      "basis": "Shared unsigned amount and Usdc marker from three exterior quantity visitors",
+      "compiler_measure": {
+        "bytes": 101,
+        "equal_non_relocation_bytes": 89,
+        "non_relocation_bytes": 89,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          15,
+          16,
+          17,
+          18,
+          36,
+          37,
+          38,
+          39,
+          92,
+          93,
+          94,
+          95
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 89,
+        "relocation_bytes": 12,
+        "relocation_qualified": true
+      },
+      "compiler_sha256": "742585251d15d708ed4157eb337b75b48d65b1caf2a0a88d5b83c3d9ec42f0bf",
+      "end": 74405109,
+      "fde": {
+        "cie": 13266648,
+        "end": 74405109,
+        "fde": 15700540,
+        "lsda": null,
+        "start": 74405008
+      },
+      "fields": [
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": true,
+          "observed": 105392328,
+          "offset": 15,
+          "predicted": 105392328,
+          "prior_forecast": {
+            "equal": true,
+            "kind": "table",
+            "observed": 105392328,
+            "offset": 15,
+            "predicted": 105392328
+          },
+          "role": "unsigned",
+          "section": 92,
+          "symbol": 73
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 2,
+          "newly_placed": true,
+          "observed": 105401128,
+          "offset": 36,
+          "predicted": 105401128,
+          "prior_forecast": {
+            "equal": false,
+            "kind": "table",
+            "observed": 105401128,
+            "offset": 36,
+            "predicted": 105401088
+          },
+          "role": "usdc_tag",
+          "section": 94,
+          "symbol": 74
+        },
+        {
+          "addend": -4,
+          "equal": true,
+          "kind": 4,
+          "newly_placed": false,
+          "observed": 68870784,
+          "offset": 92,
+          "predicted": 68870784,
+          "prior_forecast": {
+            "equal": true,
+            "kind": "group",
+            "observed": 68870784,
+            "offset": 92,
+            "predicted": 68870784
+          },
+          "role": "group2",
+          "section": 37,
+          "symbol": 34
+        }
+      ],
+      "frame": {
+        "cfa": "00440e5002600e08",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 101,
+        "types": null
+      },
+      "key": "usdc_ntl",
+      "measure": {
+        "bytes": 101,
+        "equal_non_relocation_bytes": 101,
+        "non_relocation_bytes": 101,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [],
+        "raw_equal": true,
+        "raw_equal_bytes": 101,
+        "relocation_bytes": 0,
+        "relocation_qualified": true
+      },
+      "placed_offset": 747,
+      "placed_sha256": "a194a34fab90fcf32ef9e1ffc136edcd24d770417210c4812ac9fe6beee687f5",
+      "prior_forecast_measure": {
+        "bytes": 101,
+        "equal_non_relocation_bytes": 100,
+        "non_relocation_bytes": 101,
+        "non_relocation_difference_offsets": [
+          36
+        ],
+        "raw_difference_offsets": [
+          36
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 100,
+        "relocation_bytes": 0,
+        "relocation_qualified": false
+      },
+      "prior_measure": {
+        "bytes": 101,
+        "equal_non_relocation_bytes": 93,
+        "non_relocation_bytes": 93,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          15,
+          16,
+          17,
+          18,
+          36,
+          37,
+          38,
+          39
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 93,
+        "relocation_bytes": 8,
+        "relocation_qualified": true
+      },
+      "residual": [],
+      "start": 74405008,
+      "target_sha256": "a194a34fab90fcf32ef9e1ffc136edcd24d770417210c4812ac9fe6beee687f5"
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "totals": {
+    "alternate_controls": 11,
+    "byte_controls": 848,
+    "frames": 5,
+    "group": 5,
+    "new_fields": 11,
+    "new_mask_bytes": 0,
+    "operand_bit_controls": 608,
+    "prior_raw_equal": 804,
+    "prior_wrong": 8,
+    "raw_equal": 848,
+    "size": 848,
+    "table": 14
+  }
+}

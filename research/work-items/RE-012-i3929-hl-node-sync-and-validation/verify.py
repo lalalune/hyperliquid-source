@@ -10,7 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-REQUIRED_BINS = ['loopback_processes', 'gossip_checkpoint', 'gossip_execution', 'gossip_batch', 'checkpoint_kill', 'checkpoint_commit_watermark', 'checkpoint_write_bound', 'root_chain']
+REQUIRED_BINS = ['loopback_processes', 'loopback_peer_limits_and_failover', 'i11360_slice2_compat', 'client_blocks_qc_sync', 'sync_gossip', 'sync_metadata', 'verify_gossip', 'gossip_checkpoint', 'native_gossip_checkpoint', 'gossip_execution', 'gossip_batch', 'gossip_ring_validation', 'consensus_batch_height_overflow', 'checkpoint_kill', 'checkpoint_commit_watermark', 'checkpoint_write_bound', 'checkpoint_root', 'checkpoint_evm_rocksdb_root_115', 'checkpoint_inspect_interrupted', 'checkpoint_vote_keys', 'checkpoint_spot_books_orders', 'checkpoint_tree_maps_batch3', 'native_rocksdb_store', 'state_file_start']
 REQUIRED_CAPS = ['genesis_and_checkpoint_bootstrap', 'block_consensus_signature_and_state_root_verification', 'corrupt_and_hostile_input_rejection', 'multi_process_loopback_catchup_and_sigkill_restart']
 
 

@@ -1,0 +1,68 @@
+rawdict44 -> modern43 -> rawdict44 exact, modern43 verifier reproduced
+Linux #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x628dee0 ZSTD_decompress_usingDict size=24 fde=0x1026e84
+0x628cec0 ZSTD_decompressMultiFrame size=4124 fde=0x1026e00
+0x628cc30 ZSTD_decompressBegin_usingDict size=381 fde=0x1026da4
+0x62aa6a0 ZSTD_checkContinuity size=75 fde=0x1027dd4
+0x628dee8 push 0
+0x628deea push qword ptr [rsp + 0x18]
+0x628deee call 0x628cec0
+0x628cee0 mov r14, qword ptr [rsp + 0xe8]
+0x628cee8 mov qword ptr [rsp + 0x28], r9
+0x628ceed mov qword ptr [rsp + 0x18], r14
+0x628cf05 test r14, r14
+0x628cf08 je 0x628cf27
+0x628cf61 mov rax, qword ptr [rsp + 0x18]
+0x628cf66 test rax, rax
+0x628cf69 je 0x628d238
+0x628d238 mov rdx, qword ptr [rsp + 0xe0]
+0x628d240 mov rsi, qword ptr [rsp + 0x28]
+0x628d245 mov rdi, r12
+0x628d248 call 0x628cc30
+0x628cc40 mov r12, rdx
+0x628cc44 mov rbp, rsi
+0x628cc48 mov rbx, rdi
+0x628ccd1 mov dword ptr [rbx + 0x75f8], 0
+0x628ccfa test rbp, rbp
+0x628ccfd je 0x628cd04
+0x628ccff test r12, r12
+0x628cd02 jne 0x628cd10
+0x628cd10 cmp r12, 7
+0x628cd14 jbe 0x628cd1f
+0x628cd16 cmp dword ptr [rbp], 0xec30a437
+0x628cd1d je 0x628cd40
+0x628cd1f add r12, rbp
+0x628cd22 mov qword ptr [rbx + 0x74d0], rbp
+0x628cd29 mov qword ptr [rbx + 0x74c8], rbp
+0x628cd30 mov qword ptr [rbx + 0x74c0], r12
+0x628cd37 jmp 0x628cd04
+0x628cd40 mov eax, dword ptr [rbp + 4]
+0x628cd49 mov dword ptr [rbx + 0x75f8], eax
+0x628cd4f call 0x628c970
+0x628d250 cmp rax, -0x78
+0x628d254 jbe 0x628cf87
+0x628cf87 mov rsi, qword ptr [rsp + 8]
+0x628cf8c mov rdx, r13
+0x628cf8f mov rdi, r12
+0x628cf92 call 0x62aa6a0
+0x62aa6a4 mov rax, qword ptr [rdi + 0x74c0]
+0x62aa6ab test rdx, rdx
+0x62aa6ae je 0x62aa6ea
+0x62aa6b0 cmp rax, rsi
+0x62aa6b3 je 0x62aa6ea
+0x62aa6b5 mov rdx, rax
+0x62aa6b8 movq xmm2, rax
+0x62aa6bd movq xmm0, rsi
+0x62aa6c2 mov rcx, rsi
+0x62aa6c5 sub rdx, qword ptr [rdi + 0x74c8]
+0x62aa6cc punpcklqdq xmm0, xmm0
+0x62aa6d0 sub rcx, rdx
+0x62aa6d3 movups xmmword ptr [rdi + 0x74c0], xmm0
+0x62aa6da movq xmm1, rcx
+0x62aa6df punpcklqdq xmm1, xmm2
+0x62aa6e3 movups xmmword ptr [rdi + 0x74d0], xmm1
+57 instruction predicates, 7 altered operands rejected
+24 independent tag 7/64 handles covering every v0..5 with and without history
+dictionary required 226 wrong history rejected 112 wrong result accepted 114
+encoded history decoded 44d77515b54073e45c0ce18f4df234dbe71e536801f2362c7fc1e19b53974494 opaque source produces 71cd04a5b33586adb8de332ccba82e7527315ce3600527d59340c4239b603279
+count 2704 differences 0 transcript SHA256 18f24ba0fa9d9129159b72c55863c7a0ff4c76ae144cfabc86b7f8541d7622bf

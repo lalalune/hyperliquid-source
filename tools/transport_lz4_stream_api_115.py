@@ -257,6 +257,7 @@ def decode(img, va):
 def decode_uncached(img, va):
     p = va
     opsize16 = False
+    rep = False
     rex = 0
     while True:
         b = img.byte(p)
@@ -264,6 +265,7 @@ def decode_uncached(img, va):
             opsize16 = True
             p += 1
         elif b == 0xf3:
+            rep = True
             p += 1
         else:
             break
@@ -487,6 +489,16 @@ def decode_uncached(img, va):
         rel = struct.unpack('<b', bytes([img.byte(p)]))[0]
         p += 1
         return done('jmp', imm=p + rel)
+    if 0xe0 <= b <= 0xe3 and not (opsize16 or rep):
+        # LOOPNE/LOOPE/LOOP/JRCXZ rel8: the loop forms decrement
+        # RCX (full 64 bits; the 67h ECX form is not in the subset)
+        # and branch on the result, LOOPE/LOOPNE also on ZF;
+        # JRCXZ branches on RCX == 0 without decrementing.  Flags
+        # are untouched.  Prefixed forms stay outside the subset.
+        rel = struct.unpack('<b', bytes([img.byte(p)]))[0]
+        p += 1
+        return done(('loopne', 'loope', 'loop', 'jrcxz')[b - 0xe0],
+                    imm=p + rel)
     if b == 0xc3:
         return done('ret')
     if b == 0x90:
@@ -868,6 +880,13 @@ class Machine:
             return nxt
         if op == 'jcc':
             return ins.imm if self.cond(ins.cc) else nxt
+        if op in ('loop', 'loope', 'loopne', 'jrcxz'):
+            if op == 'jrcxz':
+                return ins.imm if r[1] == 0 else nxt
+            r[1] = (r[1] - 1) & M64
+            take = r[1] != 0 and (
+                op == 'loop' or (op == 'loope') == bool(self.flags['zf']))
+            return ins.imm if take else nxt
         if op == 'jmp':
             return self.read(ins.dst, 64) if ins.dst is not None else ins.imm
         if op == 'call':

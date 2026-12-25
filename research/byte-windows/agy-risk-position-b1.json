@@ -6,26 +6,46 @@
       "component": "risk",
       "target": "node115",
       "label": "Position::serialize rmp_serde owned Vec<u8> writer",
-      "evidence": "research/work-items/RE-007-node115-agy-risk-position-b1/records.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "start": 71869568,
       "end": 71871019,
       "target_body_sha256": "701cbe454462a3a35368af82d0e107b75a5ca7ecf3ce05e556e6fed6a25e61fc",
       "source": {
-        "path": "research/work-items/RE-007-node115-agy-risk-position-b1/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 642174,
         "length": 1451,
-        "body_sha256": "e26744316fdd2a325219a8a87571b0942c2a3c1ec852d1158e115291eea990a4"
+        "body_sha256": "701cbe454462a3a35368af82d0e107b75a5ca7ecf3ce05e556e6fed6a25e61fc"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete #115 .eh_frame FDE extent and rustc 1.95.0 ThinLTO STT_FUNC",
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-agy-risk-position-b1/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-risk-position-rmp-vec-448a480",
+        "component": "risk",
+        "target": "node115",
+        "label": "Position::serialize rmp_serde owned Vec<u8> writer",
+        "evidence": "research/work-items/RE-007-node115-agy-risk-position-b1/records.json",
+        "start": 71869568,
+        "end": 71871019,
+        "target_body_sha256": "701cbe454462a3a35368af82d0e107b75a5ca7ecf3ce05e556e6fed6a25e61fc",
+        "source": {
+          "path": "research/work-items/RE-007-node115-agy-risk-position-b1/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1451,
+          "body_sha256": "e26744316fdd2a325219a8a87571b0942c2a3c1ec852d1158e115291eea990a4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE extent and rustc 1.95.0 ThinLTO STT_FUNC",
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-agy-risk-position-b1/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -33,26 +53,46 @@
       "component": "risk",
       "target": "node115",
       "label": "Position::serialize rmp_serde &mut Vec<u8> writer",
-      "evidence": "research/work-items/RE-007-node115-agy-risk-position-b1/records.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "start": 71871024,
       "end": 71872026,
       "target_body_sha256": "289604651373c340034a20cfc8f3a9f5989c5d2eb94f0bd67fd490fcf7368ca1",
       "source": {
-        "path": "research/work-items/RE-007-node115-agy-risk-position-b1/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1451,
+        "offset": 643625,
         "length": 1002,
-        "body_sha256": "e055d20fa518fb06c75b2a43af5762c82db5cbcdb4e146a4e31bae43b7dd356b"
+        "body_sha256": "289604651373c340034a20cfc8f3a9f5989c5d2eb94f0bd67fd490fcf7368ca1"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete #115 .eh_frame FDE extent and rustc 1.95.0 ThinLTO STT_FUNC",
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-agy-risk-position-b1/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-risk-position-rmp-ref-448aa30",
+        "component": "risk",
+        "target": "node115",
+        "label": "Position::serialize rmp_serde &mut Vec<u8> writer",
+        "evidence": "research/work-items/RE-007-node115-agy-risk-position-b1/records.json",
+        "start": 71871024,
+        "end": 71872026,
+        "target_body_sha256": "289604651373c340034a20cfc8f3a9f5989c5d2eb94f0bd67fd490fcf7368ca1",
+        "source": {
+          "path": "research/work-items/RE-007-node115-agy-risk-position-b1/bodies.bin",
+          "encoding": "binary",
+          "offset": 1451,
+          "length": 1002,
+          "body_sha256": "e055d20fa518fb06c75b2a43af5762c82db5cbcdb4e146a4e31bae43b7dd356b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE extent and rustc 1.95.0 ThinLTO STT_FUNC",
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-agy-risk-position-b1/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {

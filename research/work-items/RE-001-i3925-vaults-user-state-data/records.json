@@ -1,0 +1,89 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "objects": [
+  {
+   "address": "0x64200b8",
+   "size": 16,
+   "kind": "record",
+   "symbol": "R_USER_STATE_4",
+   "offset": 0,
+   "sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
+   "section": ".data.rel.ro",
+   "reader": "0x1e8fbd0",
+   "instruction": "0x1e90358",
+   "text": "struct UserState with 4 elements",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4552192
+    }
+   ]
+  },
+  {
+   "address": "0x6424d70",
+   "size": 32,
+   "kind": "vtable",
+   "symbol": "V_USER_STATE",
+   "offset": 16,
+   "sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "section": ".data.rel.ro",
+   "reader": "0x1e8fbd0",
+   "instruction": "0x1e90433",
+   "text": "struct UserState",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 43175184
+    }
+   ],
+   "method": "488b3e488b4608488b4018488d3500000000ba10000000ffe0",
+   "method_field": 14
+  },
+  {
+   "address": "0x647b3a8",
+   "size": 16,
+   "kind": "record",
+   "symbol": "R_USER_STATE_4",
+   "offset": 48,
+   "sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
+   "section": ".data.rel.ro",
+   "reader": "0x4010050",
+   "instruction": "0x4010800",
+   "text": "struct UserState with 4 elements",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4552192
+    }
+   ]
+  },
+  {
+   "address": "0x647fda0",
+   "size": 32,
+   "kind": "vtable",
+   "symbol": "V_USER_STATE",
+   "offset": 64,
+   "sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "section": ".data.rel.ro",
+   "reader": "0x4010050",
+   "instruction": "0x401092f",
+   "text": "struct UserState",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 72206672
+    }
+   ],
+   "method": "488b3e488b4608488b4018488d3500000000ba10000000ffe0",
+   "method_field": 14
+  }
+ ]
+}

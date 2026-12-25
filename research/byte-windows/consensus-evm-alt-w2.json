@@ -6,26 +6,18 @@
       "target": "node115",
       "component": "consensus",
       "label": "Consensus messages: drop_in_place of a message to peers with Status inlined, seven variants (0x57e22a0) [layout stand-in types]",
-      "source_kind": "Independent Rust 1.95.0 layout model (src/bin)",
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
       "start": 92152480,
       "end": 92153221,
       "target_body_sha256": "af2c6f7fd2e87a50a6a8ba466bd1decb9dd3b74159017ed0a296099483e01041",
-      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+      "boundary_basis": "Exact #115 .text FDE; 14 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 173470,
+        "offset": 244803,
         "length": 741,
-        "body_sha256": "ab4fdf2dc5459b6b670a121d65c5fb0dc65791bb2b0e8db3c24bab981a87d748"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          255,
-          "relocations"
-        ]
+        "body_sha256": "af2c6f7fd2e87a50a6a8ba466bd1decb9dd3b74159017ed0a296099483e01041"
       },
       "prior_candidate": {
         "id": "node115-alt-future-drop-57e22a0",
@@ -37,21 +29,48 @@
         "end": 92153221,
         "target_body_sha256": "af2c6f7fd2e87a50a6a8ba466bd1decb9dd3b74159017ed0a296099483e01041",
         "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-        "evidence": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "source": {
-          "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 0,
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 173470,
           "length": 741,
-          "body_sha256": "3201bb60d3312febb97950b7baf5e91b6c6be486a01abf3aa55960d29adfbdce"
+          "body_sha256": "ab4fdf2dc5459b6b670a121d65c5fb0dc65791bb2b0e8db3c24bab981a87d748"
         },
         "relocations": {
-          "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            0,
+            255,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alt-future-drop-57e22a0",
+          "target": "node115",
+          "component": "consensus",
+          "label": "Consensus messages: drop_in_place of a message to peers with Status inlined, seven variants (0x57e22a0) [layout stand-in types]",
+          "source_kind": "Independent Rust 1.95.0 layout model (src/bin)",
+          "start": 92152480,
+          "end": 92153221,
+          "target_body_sha256": "af2c6f7fd2e87a50a6a8ba466bd1decb9dd3b74159017ed0a296099483e01041",
+          "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+          "evidence": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
+          "source": {
+            "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "length": 741,
+            "body_sha256": "3201bb60d3312febb97950b7baf5e91b6c6be486a01abf3aa55960d29adfbdce"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -172,26 +191,45 @@
       "target": "node115",
       "component": "consensus",
       "label": "Consensus state: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer } (0x2dd9aa0) [layout stand-in types]",
-      "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
       "start": 48077472,
       "end": 48078632,
       "target_body_sha256": "dbd2ff92b44ef8f795407246e0f9137ffabd0331453a74e449c81746ef86e851",
-      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-      "evidence": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+      "boundary_basis": "Exact #115 .text FDE; 44 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 98653,
         "length": 1160,
-        "body_sha256": "4d3ce1a93c6aa356c0687f87e72c84d18e40942b1e837bcbcec7ccbf9290dc20"
+        "body_sha256": "dbd2ff92b44ef8f795407246e0f9137ffabd0331453a74e449c81746ef86e851"
       },
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-alt-owner-drop-2dd9aa0",
+        "target": "node115",
+        "component": "consensus",
+        "label": "Consensus state: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer } (0x2dd9aa0) [layout stand-in types]",
+        "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
+        "start": 48077472,
+        "end": 48078632,
+        "target_body_sha256": "dbd2ff92b44ef8f795407246e0f9137ffabd0331453a74e449c81746ef86e851",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+        "source": {
+          "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 1160,
+          "body_sha256": "4d3ce1a93c6aa356c0687f87e72c84d18e40942b1e837bcbcec7ccbf9290dc20"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -199,26 +237,45 @@
       "target": "node115",
       "component": "consensus",
       "label": "Consensus state: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer }, second copy (0x2a96f10) [layout stand-in types]",
-      "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
       "start": 44658448,
       "end": 44659608,
       "target_body_sha256": "5ea9c5fbc25b9f0d1f79ae19a9f3636f27ce130c5699067b8905f86706bef7d9",
-      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-      "evidence": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+      "boundary_basis": "Exact #115 .text FDE; 44 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1160,
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 66024,
         "length": 1160,
-        "body_sha256": "4d3ce1a93c6aa356c0687f87e72c84d18e40942b1e837bcbcec7ccbf9290dc20"
+        "body_sha256": "5ea9c5fbc25b9f0d1f79ae19a9f3636f27ce130c5699067b8905f86706bef7d9"
       },
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-alt-owner-drop-2a96f10",
+        "target": "node115",
+        "component": "consensus",
+        "label": "Consensus state: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer }, second copy (0x2a96f10) [layout stand-in types]",
+        "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
+        "start": 44658448,
+        "end": 44659608,
+        "target_body_sha256": "5ea9c5fbc25b9f0d1f79ae19a9f3636f27ce130c5699067b8905f86706bef7d9",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+        "source": {
+          "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1160,
+          "length": 1160,
+          "body_sha256": "4d3ce1a93c6aa356c0687f87e72c84d18e40942b1e837bcbcec7ccbf9290dc20"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -422,26 +479,46 @@
       "target": "node115",
       "component": "node-runtime",
       "label": "Node runtime: start of the node slow abci_state driver thread with its slow abci block channel (0x5a6cbc0)",
-      "source_kind": "Independent reconstruction with vendored tokio 1.53.1 and layout stand-in types (up/src/lib.rs, src/main.rs)",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "start": 94817216,
       "end": 94818215,
       "target_body_sha256": "10c2e66e1eb467cdc47e3860a3c3e5efb7414d2d563ac42a78e39ce1b8394571",
       "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-      "evidence": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-012-node115-slow-abci-driver-start/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 576365,
         "length": 999,
-        "body_sha256": "f609a1a003598f758a4576b6c3ab27a4cf4b5b01de29a500fce845f0dfb2e650"
+        "body_sha256": "10c2e66e1eb467cdc47e3860a3c3e5efb7414d2d563ac42a78e39ce1b8394571"
       },
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-slow-abci-driver-5a6cbc0",
+        "target": "node115",
+        "component": "node-runtime",
+        "label": "Node runtime: start of the node slow abci_state driver thread with its slow abci block channel (0x5a6cbc0)",
+        "source_kind": "Independent reconstruction with vendored tokio 1.53.1 and layout stand-in types (up/src/lib.rs, src/main.rs)",
+        "start": 94817216,
+        "end": 94818215,
+        "target_body_sha256": "10c2e66e1eb467cdc47e3860a3c3e5efb7414d2d563ac42a78e39ce1b8394571",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
+        "source": {
+          "path": "research/work-items/RE-012-node115-slow-abci-driver-start/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 999,
+          "body_sha256": "f609a1a003598f758a4576b6c3ab27a4cf4b5b01de29a500fce845f0dfb2e650"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

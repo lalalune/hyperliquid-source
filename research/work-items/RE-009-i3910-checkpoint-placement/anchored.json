@@ -1,0 +1,185 @@
+{
+  "audit": {
+    "dynamic_symbols": [],
+    "external_e8_e9": [],
+    "external_lea": [],
+    "local_object_order": [
+      "slot",
+      "account",
+      "contract"
+    ],
+    "relative_relocations": []
+  },
+  "controls": {
+    "duplicate_dispatchers": 3,
+    "shifted": 12,
+    "subsets": [
+      {
+        "orders": 6,
+        "sites": []
+      },
+      {
+        "orders": 2,
+        "sites": [
+          "0x3d4bc27"
+        ]
+      },
+      {
+        "orders": 2,
+        "sites": [
+          "0x3d4bea7"
+        ]
+      },
+      {
+        "orders": 2,
+        "sites": [
+          "0x3d4c127"
+        ]
+      },
+      {
+        "orders": 1,
+        "sites": [
+          "0x3d4bc27",
+          "0x3d4bea7"
+        ]
+      },
+      {
+        "orders": 1,
+        "sites": [
+          "0x3d4bc27",
+          "0x3d4c127"
+        ]
+      },
+      {
+        "orders": 1,
+        "sites": [
+          "0x3d4bea7",
+          "0x3d4c127"
+        ]
+      },
+      {
+        "orders": 1,
+        "sites": [
+          "0x3d4bc27",
+          "0x3d4bea7",
+          "0x3d4c127"
+        ]
+      }
+    ],
+    "swaps": 3
+  },
+  "dispatchers": {
+    "account": "0x3d9c4c0",
+    "contract": "0x3d9d480",
+    "slot": "0x3d9da90"
+  },
+  "observed_fields": {
+    "0x3d4bc27": "55180500",
+    "0x3d4bea7": "15060500"
+  },
+  "predicted_fields": 159,
+  "raw_equal": 8446,
+  "records": [
+    {
+      "end": 64267833,
+      "predicted_fields": 30,
+      "raw_equal": 1097,
+      "relocations": [],
+      "role": "prefix",
+      "source_body_sha256": "091e363ab4bf44d88ba2c7243ec3a56849dd2a1b1dc3d9b56a089acb94cbbb03",
+      "source_offset": 0,
+      "start": 64266736,
+      "target_body_sha256": "091e363ab4bf44d88ba2c7243ec3a56849dd2a1b1dc3d9b56a089acb94cbbb03"
+    },
+    {
+      "end": 64269540,
+      "predicted_fields": 34,
+      "raw_equal": 1700,
+      "relocations": [],
+      "role": "slot",
+      "source_body_sha256": "dc004ae55acd5eebd1f5c41339b0c67a6432b44183628d912652c3c3ac7c6236",
+      "source_offset": 1097,
+      "start": 64267840,
+      "target_body_sha256": "dc004ae55acd5eebd1f5c41339b0c67a6432b44183628d912652c3c3ac7c6236"
+    },
+    {
+      "end": 64271372,
+      "predicted_fields": 33,
+      "raw_equal": 1820,
+      "relocations": [],
+      "role": "account",
+      "source_body_sha256": "5777c621a34bd50a7767217256bff9b75dc388c8282f1be3a4286158dbe4526b",
+      "source_offset": 2797,
+      "start": 64269552,
+      "target_body_sha256": "5777c621a34bd50a7767217256bff9b75dc388c8282f1be3a4286158dbe4526b"
+    },
+    {
+      "end": 64273294,
+      "predicted_fields": 43,
+      "raw_equal": 1918,
+      "relocations": [],
+      "role": "contract",
+      "source_body_sha256": "60a10d5d706b06a82e4f2eaf5692205a28551a448ace605b2751ad67d69f1d07",
+      "source_offset": 4617,
+      "start": 64271376,
+      "target_body_sha256": "60a10d5d706b06a82e4f2eaf5692205a28551a448ace605b2751ad67d69f1d07"
+    },
+    {
+      "end": 64273935,
+      "predicted_fields": 6,
+      "raw_equal": 636,
+      "relocations": [
+        {
+          "addend": -4,
+          "offset": 151,
+          "symbol": "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17h3ccb1b1cec59add3E",
+          "type": 4,
+          "width": 4
+        }
+      ],
+      "role": "contract_fold",
+      "source_body_sha256": "bee6ead052e1285c7616b6e57871f49ed9c1ec26113406e697238f8f5f3f0b4b",
+      "source_offset": 6535,
+      "start": 64273296,
+      "target_body_sha256": "e170540ad809429c5b50038b50faefc5faa6e8a3f15beffa920b3c9022bd3b26"
+    },
+    {
+      "end": 64274575,
+      "predicted_fields": 6,
+      "raw_equal": 636,
+      "relocations": [
+        {
+          "addend": -4,
+          "offset": 151,
+          "symbol": "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17h9e5fa7d67ce56accE",
+          "type": 4,
+          "width": 4
+        }
+      ],
+      "role": "account_fold",
+      "source_body_sha256": "5714afcc3d671e79ee72909b2ea62bc6de0c2569a338883762f43424bb597abf",
+      "source_offset": 7174,
+      "start": 64273936,
+      "target_body_sha256": "8dcff258abe530c425450e04ca5802be56102bc6c889af6fd8f31be610208764"
+    },
+    {
+      "end": 64275215,
+      "predicted_fields": 7,
+      "raw_equal": 639,
+      "relocations": [],
+      "role": "slot_fold",
+      "source_body_sha256": "afdaf772e39267ee2893157dbc715d2d1ca7927abc270a036b6d2c4a81ac7990",
+      "source_offset": 7813,
+      "start": 64274576,
+      "target_body_sha256": "afdaf772e39267ee2893157dbc715d2d1ca7927abc270a036b6d2c4a81ac7990"
+    }
+  ],
+  "roles": {
+    "account": "0x3d4be10",
+    "contract": "0x3d4bb90",
+    "slot": "0x3d4c090"
+  },
+  "source_bytes": 8452,
+  "source_sha256": "fb0971d37d95e1525d3c74934d4dbb78afde90f7e35958a61cac323405db4f33",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

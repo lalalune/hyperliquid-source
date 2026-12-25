@@ -1,0 +1,18 @@
+Linux x86_64
+Python 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+ NI PSR COMMAND
+ 17   0 bash
+Cpus_allowed_list:	0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+ccb4c530a5041ecf75bd09973d9ce8a6d097604c5c30a85cb64fa330e47a8961  research/work-items/RE-009-i3910-zlib43/verify.py
+Repeat native build log agrees
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Capstone 5.0.7 prior reach 37 native FDEs, 50 edges
+Fresh 4488 bytes, 3 complete FDEs, 71 placements, no masks, all shifted controls rejected
+Tag 2 arms {'0x97ba60': {'slot': '0x97ba68', 'arm': '0x616c5d3'}, '0x97bb64': {'slot': '0x97bb6c', 'arm': '0x616c947'}} checked instructions 60
+Initialization {'zero_bytes': 112, 'allocation': 64, 'release': 72, 'bits': -14, 'returned': -2, 'status': 2}
+solo {'direct': 25, 'point_reads': 30, 'damaged_prefix_reads': 8, 'compressed_index': 1, 'callbacks': 4, 'calls': {'init': 41, 'inflate': 0, 'dict': 0, 'end': 0}}
+hosted {'direct': 24, 'point_reads': 30, 'damaged_prefix_reads': 8, 'compressed_index': 1, 'callbacks': 4, 'calls': {'init': 40, 'inflate': 43, 'dict': 1, 'end': 40}}
+Six valid raw streams, both framings and checksum priority verified
+records.json b63b6cf1ed290599255b283559a2380091fbb39dce537b2c0a81e356abe9c3db
+Repeat verification agrees

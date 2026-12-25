@@ -1,0 +1,71 @@
+Linux x86-64, static object comparison only
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bef6f82013a2c7df9dbf616ad5f93cd0a0541be28565157d3d8cdef8ce4f4467  research/work-items/RE-009-node115-archive-index-clone/Cargo.lock
+27d095f36ece3c69bc29d62fec606ed9c4f2b113e6edbed27d0e55b6ba7deedf  pin/research/work-items/RE-009-node115-archive-index-clone/Cargo.lock
+f9797c722632b9d792958be134fe91d57ddff61eaf1702c499d687bd94887c0f  pin/src/node115-db/archive-block/index.rs
+Offline preparation (private CARGO_HOME)
+error: failed to download `serde v1.0.228`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e  cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde-1.0.228.crate
+41d385c7d4ca58e59fc732af25c3983b67ac852c1a25000afe1175de458b67ad  cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.228.crate
+d540f220d3187173da220f885ab66608367b6574e925011a9353e4badda91d79  cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_derive-1.0.228.crate
+Build 1, compatibility test with older db dependency
+warning: `librocksdb-sys` (lib) generated 204 warnings
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 2m 24s
+Current db manifest, original lock
+error: cannot update the lock file /home/user/storage-1223/index-clone/pin/research/work-items/RE-009-node115-archive-index-clone/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 (/home/user/storage-1223/index-clone/pin/src/node115-db/vendor/shlex-1.3.0)
+Build 2, 3ec973d625a1aced38545d4d46000651ed099323 path inputs, scratch lock
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: `librocksdb-sys` (lib) generated 204 warnings
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 58.27s
+Exit 0
+readers 537 cef186135b82fe6e274a4440e46a85c7a6c75bf57c9f50c39d35b4f29094f647 fields 13 CIE 32 FDE 76 LSDA 40
+drop 50 09d7c153b7119040edcbf4e8ca0009856af5d9885f0ed3862a19f9a29c2121a7 fields 2 CIE 24 FDE 32 LSDA 0
+clone 507 f0d1502f23e78082c20bb05418b2305af89b7d8da0777711877642128df805b4 fields 13 CIE 32 FDE 76 LSDA 40
+d7e2908ff11b147020d45b1a79652f40e09d41b5dd1ac10a3da3c4bb6d0b8a61  object.json
+171da89d1bee15b6b015abcd388f32fda92bf004d217492718798f146fc76a9b  research/work-items/RE-009-i3910-index-clone/object.json
+Both extractions agree apart from Rust symbol hash suffixes
+control clone-vs-0x232e7d0: target 537 B, rebuilt sizes [507], match False
+control readers-vs-0x232e7d0: target 537 B, rebuilt sizes [537], match True
+control clone-vs-0x232ae70: target 507 B, rebuilt sizes [507], match True
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 direct caller 0x2a0654c
+ArchiveIndex::clone 0x232ae70 raw 455 of 507 placed 507 b32a47e480ab4af45020e8b31d16ba672b2c4f48c2d6ffe584d291049f2c3fdc
+drop 8 template hits 8 placed hits, selected 0x22fc9b0
+readers 1 template hits 1 placed hits, selected 0x232e7d0
++025 0x64df480 reader field 0x232e7f5
++040 0x64df508 reader field 0x232e810
++095 0x64df480 reader field 0x232e86b
++0b0 0x64df508 reader field 0x232e886
++106 0x64df480 reader field 0x232e8eb
++121 0x64df508 reader field 0x232e906
++1af 0x64df498 reader field 0x232e99d
++1bd 0x64df498 reader field 0x232e9ab
++1cd 0x64df498 reader field 0x232e9bb
++1dc 0x22fc9b0 reader field 0x232e9ca
++1e9 0x22fc9b0 reader field 0x232e9d7
++1f1 0x63f0a50 reader field 0x232e9df
++1f7 0x64df4c0 reader field 0x232e9e5
+unwind {'cie': '0x103d604', 'cie_hex': '1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000', 'fde': '0x10f8fb4', 'fde_hex': '48000000b4b90b00b41e2301fb01000004f37811ff420e10420e18420e20420e28410e30440e800183068c058d048e038f02038e010e30410e28420e20420e18420e10420e08410e80010000', 'lsda': '0x2108b8', 'lsda_bytes': 40}
+call sites [[0, 435, 0, 0], [435, 449, 482, 0], [451, 465, 467, 0], [470, 493, 501, 1], [493, 507, 0, 0]]
+checks {'byte_flips': {'body': 507, 'FDE': 76, 'CIE': 32, 'LSDA': 40}, 'shifted_text': [-1, 1], 'bad_operands': 13, 'alternate_drop_pairs': 7, 'hidden_fills': ['cc', '90']}
+171da89d1bee15b6b015abcd388f32fda92bf004d217492718798f146fc76a9b  research/work-items/RE-009-i3910-index-clone/object.json
+ff480c20daf5ce5230842deb9b359a03891d2dfa83f7c16c48883c16dde252e8  research/work-items/RE-009-i3910-index-clone/comparison.json
+b32a47e480ab4af45020e8b31d16ba672b2c4f48c2d6ffe584d291049f2c3fdc  research/work-items/RE-009-i3910-index-clone/placed.bin
+Optimized Python replay exit 0

@@ -4,9 +4,12 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from registry_history import packet_row  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-002-node115-revm-bytecode-default"
 
 
@@ -55,10 +58,44 @@ class RevmBytecodeDefaultTests(unittest.TestCase):
 
     def test_registry_rows(self):
         live = dict((w["id"], w) for w in self.m.join.load_registry(ROOT)["windows"])
-        rows = [w for w in self.m.windows(self.doc) if w["id"] in live]
-        self.assertGreater(len(rows), 0)
-        for w in rows:
-            self.assertEqual(live[w["id"]], w)
+        data, _, _, frames, shift = self.m.join.image()
+        rows = self.m.windows(self.doc)
+        self.assertEqual(len(rows), 3)
+        for original, record in zip(rows, self.doc["records"], strict=True):
+            row = live[original["id"]]
+            self.assertEqual(packet_row(self, row, PACKET.name), original)
+            start, end = original["start"], original["end"]
+            self.assertEqual(frames[start], end)
+            target = data[start + shift:end + shift]
+            self.assertEqual(hashlib.sha256(target).hexdigest(), original["target_body_sha256"])
+            # Later placements must preserve the entire original compiler row.
+            # Check each intervening body and allow only a reduction of the mask.
+            newer = None
+            while row != original:
+                for key in ("id", "target", "component", "dependency", "start", "end", "target_body_sha256"):
+                    self.assertEqual(row[key], original[key])
+                fields = []
+                if row.get("relocations"):
+                    spec = row["relocations"]
+                    fields = json.loads((ROOT / spec["path"]).read_bytes())
+                    for k in spec["pointer"]:
+                        fields = fields[k]
+                self.assertTrue(all(field in record["relocations"] for field in fields))
+                offsets = {field["offset"] for field in fields}
+                self.assertEqual(len(offsets), len(fields))
+                if newer is not None:
+                    self.assertLess(newer, offsets)
+                newer = offsets
+                src = row["source"]
+                self.assertEqual(src["encoding"], "binary")
+                off = src["offset"]
+                body = (ROOT / src["path"]).read_bytes()[off:off + end - start]
+                self.assertEqual(hashlib.sha256(body).hexdigest(), src["body_sha256"])
+                self.assertTrue(self.m.join.compare(body, target, fields)["relocation_qualified"])
+                row = row["prior_candidate"]
+            if newer is not None:
+                self.assertLess(newer, {field["offset"] for field in record["relocations"]})
+            self.assertEqual(row, original)
 
 
 if __name__ == "__main__":

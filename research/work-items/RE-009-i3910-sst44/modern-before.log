@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "research/work-items/RE-009-i3910-modern43/verify.py", line 161, in <module>
+    main()
+  File "research/work-items/RE-009-i3910-modern43/verify.py", line 125, in main
+    pinned(args.proposal/CODE/name, digest)
+  File "research/work-items/RE-009-i3910-modern43/verify.py", line 32, in pinned
+    assert sha256(data).hexdigest() == digest, path
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: src/node115-db/src/block_reader/block_contents/zstd.rs

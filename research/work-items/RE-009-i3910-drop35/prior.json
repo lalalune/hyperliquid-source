@@ -1,0 +1,144 @@
+{
+  "windows": [
+    {
+      "id": "node115-evm-node-drop-23001a0",
+      "label": "HyperEVM node rethp::TransactionSigned drop (0x23001a0)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 36700576,
+      "end": 36700906,
+      "target_body_sha256": "b52034d31e9642ec0b2122106d70825c1839da40ba8cf8df4d0a366cccc61846",
+      "source": {
+        "path": "research/work-items/RE-011-evm-node-drops-23046c0/bodies.bin",
+        "encoding": "binary",
+        "offset": 607,
+        "length": 330,
+        "body_sha256": "b95e87101066a0a4f23a4c0b32892a2d6bc4863d2b17156e3e8cdb73d501d971"
+      },
+      "source_kind": "independent model with sysroot and published-crate rebuild",
+      "boundary_basis": "Full #115 FDE, rustc 1.95.0 post-ThinLTO FUNC, caller and child bindings, CFI and LSDA",
+      "evidence": "research/work-items/RE-011-evm-node-drops-23046c0/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-node-drops-23046c0/census.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-hse-2310540",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 36767040,
+      "end": 36767279,
+      "label": "core::ptr::drop_in_place, type not identified: same compiled body as 0x26ae430, 6 of 6 destinations equal",
+      "target_body_sha256": "695a9238a9bc69c3f229cff6b47f9b9c65c2c217eeacbd3a04d98f8afcef0d09",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 492934,
+        "length": 239,
+        "body_sha256": "114ef2b5f1a41d6d06ff56f1d3e4a37dab63c45b32d4b9d0cd022c390f2f0de5"
+      },
+      "source_kind": "Rust 1.95.0 body of another registered window, reused for a copy of the same code",
+      "boundary_basis": "Complete .eh_frame .text FDE, equal in length and in all bytes outside relocation fields",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          1655,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3929-hse-2310540",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 36767040,
+        "end": 36767279,
+        "label": "core::ptr::drop_in_place, type not identified: same compiled body as 0x26ae430, 6 of 6 destinations equal",
+        "target_body_sha256": "695a9238a9bc69c3f229cff6b47f9b9c65c2c217eeacbd3a04d98f8afcef0d09",
+        "source": {
+          "path": "research/work-items/RE-002-node115-hashbrown-alloy-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2762,
+          "length": 239,
+          "body_sha256": "36b8514f1fc76f190c1456e58a1863213a0d9609fec233bf7479bcc614db2ef5"
+        },
+        "source_kind": "Rust 1.95.0 body of another registered window, reused for a copy of the same code",
+        "boundary_basis": "Complete .eh_frame .text FDE, equal in length and in all bytes outside relocation fields",
+        "evidence": "research/work-items/RE-002-node115-partial-sibling-bodies/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-partial-sibling-bodies/census.json",
+          "pointer": [
+            "records",
+            16,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3929-hse-2310540",
+          "label": "alloy_consensus unmatched same-extent candidate: _ZN4core3ptr73drop_in_place$LT$alloy_consensus..receipt..receipts..ReceiptWithBloom$GT$17h277e37",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 36767040,
+          "end": 36767279,
+          "target_body_sha256": "695a9238a9bc69c3f229cff6b47f9b9c65c2c217eeacbd3a04d98f8afcef0d09",
+          "source": {
+            "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 57742,
+            "length": 239,
+            "body_sha256": "fc20b40fcd1c5e97d10519854ba8d052a0224be9c8b1d19c39d7a95bf2f31f90"
+          },
+          "source_kind": "published-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-alloy-rlp-vendor-census harness rebuild (unmatched same-extent candidate)",
+          "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+            "pointer": [
+              "records",
+              961,
+              "relocations"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "node115-dcopy-18a11d0",
+      "label": "same compiled body as node115-evm-block-drop-176bf90 (0x176bf90), but 2 of 4 callee/data referents differ: +0x2c 0x176bde0->0x188f050, +0x3e 0x176bde0->0x188f050. Concrete type not established",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 25825744,
+      "end": 25825824,
+      "target_body_sha256": "ef111e3209b7db114dbeca34745d44e143ca1f672f6e26990721f20c86639605",
+      "source": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+        "encoding": "binary",
+        "offset": 946197,
+        "length": 80,
+        "body_sha256": "e5c7c3d6300af6da957b2119b5584157316943d973f4b279a883f2a63f2321bc"
+      },
+      "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+      "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "pointer": [
+          "records",
+          1315,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

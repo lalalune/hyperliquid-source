@@ -1,0 +1,57 @@
+ 16:18:45 up 2 days, 19:23,  1 user,  load average: 0.68, 0.93, 1.11
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1       294G  278G  3.4G  99% /home
+ NI PSR COMMAND
+ 17   0 bash
+Cpus_allowed_list:	0
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling crossbeam-utils v0.8.23 (/home/user/storage-1223/locusjob43/src/net-utils/vendor/crossbeam-utils-0.8.23)
+   Compiling crossbeam-epoch v0.9.21 (/home/user/storage-1223/locusjob43/src/net-utils/vendor/crossbeam-epoch-0.9.21)
+   Compiling rayon-core v1.12.1 (/home/user/storage-1223/locusjob43/src/net-utils/vendor/rayon-core-1.12.1)
+   Compiling crossbeam-deque v0.8.5 (/home/user/storage-1223/locusjob43/research/work-items/RE-002-node115-rayon-bridge-jobs/vendor/crossbeam-deque-0.8.5)
+warning: creating a shared reference to mutable static
+   --> /home/user/storage-1223/locusjob43/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> /home/user/storage-1223/locusjob43/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling either v1.19.0 (/home/user/storage-1223/locusjob43/src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling rayon v1.10.0 (/home/user/storage-1223/locusjob43/src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0)
+    Finished `release` profile [optimized] target(s) in 2.99s
+16M	/home/user/storage-1223/locusjob43/second
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling libc v0.2.191
+   Compiling rayon-core v1.12.1
+   Compiling crossbeam-deque v0.8.5
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling either v1.19.0
+   Compiling rayon v1.10.0
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 3.55s
+40M	/home/user/storage-1223/locusjob43/second
+40M	/home/user/storage-1223/locusjob43/second
+49M	/home/user/storage-1223/locusjob43/second
+54M	/home/user/storage-1223/locusjob43/second
+61M	/home/user/storage-1223/locusjob43/second

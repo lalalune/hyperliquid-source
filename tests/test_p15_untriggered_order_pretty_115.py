@@ -2,9 +2,12 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from registry_history import packet_row  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-004-p15-untriggered-order-pretty"
 spec = importlib.util.spec_from_file_location("p15_untriggered_order_pretty", PACKET / "check.py")
 check = importlib.util.module_from_spec(spec)
@@ -44,7 +47,8 @@ class UntriggeredOrderPretty(unittest.TestCase):
         self.assertFalse(result["relocation_qualified"])
 
     def test_registered_windows_are_the_records(self):
-        self.assertEqual(self.windows, check.windows(self.records))
+        rows = [packet_row(self, w, PACKET.name) for w in self.windows]
+        self.assertEqual(rows, check.windows(self.records))
 
     def test_evidence_digests_are_pinned(self):
         pinned = json.loads(check.INDEX.read_text())["evidence_sha256"]

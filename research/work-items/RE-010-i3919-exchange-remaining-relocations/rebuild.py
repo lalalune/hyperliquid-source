@@ -468,11 +468,16 @@ def historical_scan(wins: list[dict]) -> tuple[list[dict], list[dict]]:
             continue
         if w.get("dependency"):
             continue
-        if w.get("evidence", "").startswith(BATCH1_REL):
+        _layer = w
+        _in_b1 = False
+        while isinstance(_layer, dict):
+            if _layer.get("evidence", "").startswith(BATCH1_REL):
+                _in_b1 = True
+                break
+            _layer = _layer.get("prior_candidate")
+        if _in_b1:
             continue
         cur = unwrap_original_census_window(w)
-        if cur.get("evidence", "").startswith(BATCH1_REL):
-            continue
         _ev_parts = cur.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         if ev_name in ELIGIBLE_CENSUS_NAMES:
             raw_exchange_windows.append(cur)

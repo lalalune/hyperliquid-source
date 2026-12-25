@@ -1,0 +1,20 @@
+research/work-items/RE-009-i3910-twins40/compiler.json
+research/work-items/RE-009-i3910-twins40/display.json
+research/work-items/RE-009-i3910-twins40/inputs.py
+research/work-items/RE-009-i3910-twins40/predict.py
+research/work-items/RE-009-i3910-twins40/verify.py
+tools/byte_progress.py
+tools/elf_index.py
+tools/fde_extents.py
+tools/unwind_compare_115.py
+Traceback (most recent call last):
+  File "research/work-items/RE-009-i3910-twins40/verify.py", line 24, in <module>
+    import unwind_compare_115 as u
+  File "tools/unwind_compare_115.py", line 23, in <module>
+    from byte_progress import relaxation_bytes
+  File "tools/byte_progress.py", line 7, in <module>
+    from elf_index import sections
+  File "tools/elf_index.py", line 22, in <module>
+    from reproduce import load_inventory  # noqa: E402,F401  (re-exported)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'reproduce'

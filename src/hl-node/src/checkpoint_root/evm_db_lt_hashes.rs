@@ -4,12 +4,13 @@
 //! Binary anchors (`RE-009-node115-checkpoint-hash-batches`, `RE-009-node115-checkpoint-hash-cache`):
 //! - `0x3c29090`: `Ea` (`DbKind::EvmStateAccounts`) 92-byte element `address[20] || balance_be[32] || nonce_be[8] || code_hash[32]`
 //! - `0x3c29210`: `Ec` (`DbKind::EvmStateContracts`) element `code_hash[32] || original_bytecode`
-//! - `0x3c29390`: `Es` (`DbKind::EvmStateStorage`) 84-byte element `address[20] || slot_be[32] || value_be[32]`
+//! - `0x3c29370`: `Es` (`DbKind::EvmStateStorage`) 84-byte element `address[20] || slot_be[32] || value_be[32]`
 //! - `0x3c27f30..0x3c28210`: `LT_HASH_REBUILD_BATCH_SIZE` (`1_000_000`) batch fold via `LtHash::from_rebuild_batches`
 //! - `0x422e730` / `0x422f1cd`: `{dir}/lt_hashes.json` native JSON sidecar read/write
 
 use std::{fmt, fs, io, path::Path};
 
+use alloy_primitives::{U256, hex};
 use node115_abci::lt_hash::{LT_HASH_BYTES, LT_HASH_REBUILD_BATCH_SIZE, LtHash, LtHashes};
 use node115_db::db_hub::{DbKind, decode_storage_value};
 use node115_rocksdb_checkpoint::{NativeShardKvStore, OwnedDatabase};
@@ -25,18 +26,22 @@ pub const KECCAK_EMPTY: [u8; 32] = [
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct Fixed32([u8; 32]);
+struct CodeHash([u8; 32]);
 
-impl Default for Fixed32 {
-    fn default() -> Self {
-        Self([0u8; 32])
+// #115 0x167a9c0 and 0x167afd0 strip lowercase "0x" only.
+// The local hex crate also strips "0X". Reject that prefix before decoding.
+fn code_text<E: de::Error>(text: &str) -> Result<&str, E> {
+    if text.starts_with("0X") {
+        Err(E::custom("unexpected uppercase hex prefix"))
+    } else {
+        Ok(text)
     }
 }
 
-struct Fixed32Visitor;
+struct CodeHashVisitor;
 
-impl<'de> Visitor<'de> for Fixed32Visitor {
-    type Value = Fixed32;
+impl<'de> Visitor<'de> for CodeHashVisitor {
+    type Value = CodeHash;
 
     fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("32-byte binary value")
@@ -46,7 +51,13 @@ impl<'de> Visitor<'de> for Fixed32Visitor {
         let arr: [u8; 32] = v
             .try_into()
             .map_err(|_| E::invalid_length(v.len(), &self))?;
-        Ok(Fixed32(arr))
+        Ok(CodeHash(arr))
+    }
+
+    fn visit_str<E: de::Error>(self, text: &str) -> Result<Self::Value, E> {
+        let mut hash = [0; 32];
+        hex::decode_to_slice(code_text::<E>(text)?, &mut hash).map_err(E::custom)?;
+        Ok(CodeHash(hash))
     }
 
     fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
@@ -56,31 +67,35 @@ impl<'de> Visitor<'de> for Fixed32Visitor {
                 .next_element()?
                 .ok_or_else(|| de::Error::invalid_length(i, &self))?;
         }
-        if seq.next_element::<de::IgnoredAny>()?.is_some() {
+        // 0x3d44f22..0x3d44fc5 probes one more u8. Only a successfully
+        // decoded extra byte takes the length error. rmp-serde checks leftovers.
+        if let Ok(Some(_)) = seq.next_element::<u8>() {
             return Err(de::Error::invalid_length(33, &self));
         }
-        Ok(Fixed32(out))
+        Ok(CodeHash(out))
     }
 }
 
-impl<'de> Deserialize<'de> for Fixed32 {
+impl<'de> Deserialize<'de> for CodeHash {
     fn deserialize<D: Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
-        de.deserialize_bytes(Fixed32Visitor)
+        de.deserialize_bytes(CodeHashVisitor)
     }
 }
 
 #[derive(Debug, Deserialize, PartialEq, Eq)]
 struct EvmAccountRow {
     #[serde(rename = "b", alias = "balance", default)]
-    balance_be: Fixed32,
+    // 0x3262fcd uses the binary U256 reader. The code hash has a
+    // separate reader at 0x3262eae which also accepts arrays and hex.
+    balance: U256,
     #[serde(rename = "n", alias = "nonce", default)]
     nonce: u64,
     #[serde(rename = "c", alias = "code_hash", default = "default_code_hash")]
-    code_hash: Fixed32,
+    code_hash: CodeHash,
 }
 
-fn default_code_hash() -> Fixed32 {
-    Fixed32(KECCAK_EMPTY)
+fn default_code_hash() -> CodeHash {
+    CodeHash(KECCAK_EMPTY)
 }
 
 struct ByteBufVisitor;
@@ -94,6 +109,10 @@ impl<'de> Visitor<'de> for ByteBufVisitor {
 
     fn visit_bytes<E: de::Error>(self, v: &[u8]) -> Result<Self::Value, E> {
         Ok(v.to_vec())
+    }
+
+    fn visit_str<E: de::Error>(self, text: &str) -> Result<Self::Value, E> {
+        hex::decode(code_text::<E>(text)?).map_err(E::custom)
     }
 
     fn visit_byte_buf<E: de::Error>(self, v: Vec<u8>) -> Result<Self::Value, E> {
@@ -113,7 +132,7 @@ struct ByteBuf(Vec<u8>);
 
 impl<'de> Deserialize<'de> for ByteBuf {
     fn deserialize<D: Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
-        de.deserialize_bytes(ByteBufVisitor).map(Self)
+        de.deserialize_byte_buf(ByteBufVisitor).map(Self)
     }
 }
 
@@ -129,7 +148,7 @@ pub fn encode_account_row(suffix: &[u8], value: &[u8]) -> Option<Vec<u8>> {
     let account: EvmAccountRow = decode_rmp(value)?;
     let mut out = Vec::with_capacity(92);
     out.extend_from_slice(address);
-    out.extend_from_slice(&account.balance_be.0);
+    out.extend_from_slice(&account.balance.to_be_bytes::<32>());
     out.extend_from_slice(&account.nonce.to_be_bytes());
     out.extend_from_slice(&account.code_hash.0);
     Some(out)
@@ -149,7 +168,7 @@ pub fn encode_contract_row(suffix: &[u8], value: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// Encode one `Es` storage row into the 84-byte `#115` `LtHash` preimage (`0x3c29390`).
+/// Encode one `Es` storage row into the 84-byte `#115` `LtHash` preimage (`0x3c29370`).
 pub fn encode_storage_row(suffix: &[u8], value: &[u8]) -> Option<Vec<u8>> {
     let key: &[u8; 52] = suffix.try_into().ok()?;
     let decoded = decode_storage_value(value).ok()?;

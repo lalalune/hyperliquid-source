@@ -18,7 +18,14 @@ class SpotStatePretty(unittest.TestCase):
         code = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
         records = json.loads((PACKET / "bindings.json").read_text())["records"]
         evidence = str((PACKET / "bindings.json").relative_to(ROOT))
-        windows = [w for w in load_registry(ROOT)["windows"] if w.get("evidence") == evidence]
+        def _unwrap_ev(w):
+            cur = w
+            while isinstance(cur, dict):
+                if cur.get("evidence") == evidence:
+                    return cur
+                cur = cur.get("prior_candidate")
+            return None
+        windows = [u for w in load_registry(ROOT)["windows"] if (u := _unwrap_ev(w)) is not None]
         self.assertEqual([(w["start"], w["end"]) for w in windows], [(0x5AF02C0, 0x5AF02C0 + 889)])
         self.assertEqual(len(records), 1)
         row, window = records[0], windows[0]

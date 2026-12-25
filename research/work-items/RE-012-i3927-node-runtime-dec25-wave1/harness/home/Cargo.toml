@@ -1,0 +1,15 @@
+[package]
+name = "home"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+anyhow = "=1.0.86"
+parking_lot = "=0.12.3"
+chrono = { version = "=0.4.38", default-features = false, features = ["now"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth", "preserve_order"] }
+hashbrown = { version = "=0.15.2", default-features = false, features = ["allocator-api2", "inline-more", "equivalent", "raw-entry"] }
+base = { path = "../base" }

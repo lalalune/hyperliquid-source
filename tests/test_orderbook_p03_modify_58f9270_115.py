@@ -6,9 +6,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research/work-items/RE-006-node115-orderbook-p03-modify-58f9270"
-sys.path.insert(0, str(REPO / "tools"))
+sys.path[:0] = [str(REPO / "tools"), str(REPO / "tests")]
 import byte_progress
 import elf_index
+from replaced_rows import ReplacedRows
 
 IDS = {0x58F9270: "node115-fp-orderbook-p03-modify-58f9270",
        0x58F9900: "node115-fp-orderbook-p03-modify-58f9900"}
@@ -23,11 +24,15 @@ class Modify115(unittest.TestCase):
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
         data = json.loads((PACKET / "compiled.json").read_text())
         blob = (PACKET / "bodies.bin").read_bytes()
-        # The equal windows of RE-006-node115-book-modify-target replaced these rows and keep them as their prior_candidate.
+        # Later equal/relocation-qualified replacements keep these rows in prior_candidate.
+        reg = byte_progress.load_registry(REPO)
+        rr = ReplacedRows(REPO, reg)
+        prefix = f"research/work-items/{PACKET.name}/"
         windows = {}
-        for w in byte_progress.load_registry(REPO)["windows"]:
-            prior = w.get("prior_candidate") or {}
-            w = prior if prior.get("id") in IDS.values() else w
+        for w in reg["windows"]:
+            if w["start"] in IDS:
+                w = rr.pinned(w, lambda r: r["evidence"].startswith(prefix),
+                              same=("target", "start", "end", "target_body_sha256", "component"))
             windows[w["id"]] = w
         self.assertEqual(sorted(r["start"] for r in data["records"]), sorted(IDS))
         for rec in data["records"]:

@@ -64,22 +64,42 @@
       "end": 26397751,
       "target_body_sha256": "2edf769d88d3ebd5c7ca281fe2151df1d9f0a8cfc6361a327c76126d6cb9c361",
       "source": {
-        "path": "research/work-items/RE-009-node115-owned-tree-map-readers/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3110,
+        "offset": 25489,
         "length": 12631,
-        "body_sha256": "f6dc227fb28b16cd7a5f02c12a7efe3d5ae8e6537beb7883a2e302316cad767c"
+        "body_sha256": "2edf769d88d3ebd5c7ca281fe2151df1d9f0a8cfc6361a327c76126d6cb9c361"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
-        "pointer": [
-          "windows",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-owned-tree-1929ae0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::trackers::UserStates as serde_core::de::Deserialize>::deserialize::__Visitor> (0x1929ae0)",
+        "component": "risk",
+        "target": "node115",
+        "start": 26385120,
+        "end": 26397751,
+        "target_body_sha256": "2edf769d88d3ebd5c7ca281fe2151df1d9f0a8cfc6361a327c76126d6cb9c361",
+        "source": {
+          "path": "research/work-items/RE-009-node115-owned-tree-map-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 3110,
+          "length": 12631,
+          "body_sha256": "f6dc227fb28b16cd7a5f02c12a7efe3d5ae8e6537beb7883a2e302316cad767c"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
+          "pointer": [
+            "windows",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -91,22 +111,41 @@
       "end": 51412689,
       "target_body_sha256": "79841c2d5ede1494f901c96502344affd685b7196b6b3d677b28bd2edab23c6b",
       "source": {
-        "path": "research/work-items/RE-009-node115-owned-tree-map-readers/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 15741,
+        "offset": 980354,
         "length": 11761,
-        "body_sha256": "cb7f554507e4d4f05c9649b4f5456a9455ea5bf6115cd7733bf4682c2610087f"
+        "body_sha256": "79841c2d5ede1494f901c96502344affd685b7196b6b3d677b28bd2edab23c6b"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
-        "pointer": [
-          "windows",
-          3,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-owned-tree-31050e0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::misc::ExchangeMisc as serde_core::de::Deserialize>::deserialize::__Visitor> (0x31050e0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 51400928,
+        "end": 51412689,
+        "target_body_sha256": "79841c2d5ede1494f901c96502344affd685b7196b6b3d677b28bd2edab23c6b",
+        "source": {
+          "path": "research/work-items/RE-009-node115-owned-tree-map-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 15741,
+          "length": 11761,
+          "body_sha256": "cb7f554507e4d4f05c9649b4f5456a9455ea5bf6115cd7733bf4682c2610087f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
+          "pointer": [
+            "windows",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -118,22 +157,41 @@
       "end": 67174473,
       "target_body_sha256": "e03d533bec80e566a49ecbedfc0dd828051bd9b5bbf328894973acceb71ce27e",
       "source": {
-        "path": "research/work-items/RE-009-node115-owned-tree-map-readers/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 27502,
+        "offset": 1344276,
         "length": 12681,
-        "body_sha256": "730be0d1a4bad50f7a158eb97a88a934e8d56ebdf59a8f73ad4ec1b052abcae9"
+        "body_sha256": "e03d533bec80e566a49ecbedfc0dd828051bd9b5bbf328894973acceb71ce27e"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
-        "pointer": [
-          "windows",
-          4,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-owned-tree-400cec0",
+        "label": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<family_b::misc::ExchangeMisc as serde_core::de::Deserialize>:: (0x400cec0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 67161792,
+        "end": 67174473,
+        "target_body_sha256": "e03d533bec80e566a49ecbedfc0dd828051bd9b5bbf328894973acceb71ce27e",
+        "source": {
+          "path": "research/work-items/RE-009-node115-owned-tree-map-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 27502,
+          "length": 12681,
+          "body_sha256": "730be0d1a4bad50f7a158eb97a88a934e8d56ebdf59a8f73ad4ec1b052abcae9"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
+          "pointer": [
+            "windows",
+            4,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -253,23 +311,16 @@
       "end": 78792295,
       "target_body_sha256": "ba4fd8b37a6c82169b22e5dc9b6b9d16e20a1b543fbacfa5fa955bd6b61e28ef",
       "source": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 304085,
+        "offset": 771693,
         "length": 12631,
-        "body_sha256": "4db4e5b82aea6a75d1414ce221ebc83ffcf239b5910dee85712ed144e16d294e"
+        "body_sha256": "ba4fd8b37a6c82169b22e5dc9b6b9d16e20a1b543fbacfa5fa955bd6b61e28ef"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          149,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-owned-tree-4b21510",
         "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::trackers::UserStates as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4b21510)",
@@ -279,22 +330,49 @@
         "end": 78792295,
         "target_body_sha256": "ba4fd8b37a6c82169b22e5dc9b6b9d16e20a1b543fbacfa5fa955bd6b61e28ef",
         "source": {
-          "path": "research/work-items/RE-009-node115-owned-tree-map-readers/bodies.bin",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 3110,
+          "offset": 304085,
           "length": 12631,
-          "body_sha256": "f6dc227fb28b16cd7a5f02c12a7efe3d5ae8e6537beb7883a2e302316cad767c"
+          "body_sha256": "4db4e5b82aea6a75d1414ce221ebc83ffcf239b5910dee85712ed144e16d294e"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
+        "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
           "pointer": [
-            "windows",
-            7,
+            "records",
+            149,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-owned-tree-4b21510",
+          "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::trackers::UserStates as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4b21510)",
+          "component": "risk",
+          "target": "node115",
+          "start": 78779664,
+          "end": 78792295,
+          "target_body_sha256": "ba4fd8b37a6c82169b22e5dc9b6b9d16e20a1b543fbacfa5fa955bd6b61e28ef",
+          "source": {
+            "path": "research/work-items/RE-009-node115-owned-tree-map-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 3110,
+            "length": 12631,
+            "body_sha256": "f6dc227fb28b16cd7a5f02c12a7efe3d5ae8e6537beb7883a2e302316cad767c"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-owned-tree-map-readers/census.json",
+            "pointer": [
+              "windows",
+              7,
+              "relocations"
+            ]
+          }
         }
       }
     }

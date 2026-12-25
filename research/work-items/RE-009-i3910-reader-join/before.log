@@ -1,0 +1,24 @@
+0c24c1ca1c1b529b1610eaa5007a99df342ea32c
+rustc 1.95.0 (59807616e 2026-04-14)
+84df72143f33372c8b5dc7bfa08cf48c520bf45d4b345dec13fb9abc96be6e5c  src/node115-db/archive-block/Cargo.toml
+13b3de76788aef0a368cd24947839050d7228b553f7a2f9538b0c39d6acbd412  src/node115-db/archive-block/Cargo.lock
+4532c2a101ec969423b719f1b13bea77cfd0a69db1edde692200561c0e493da7  src/node115-db/archive-block/async_reader.rs
+203ee53cbf1ee3d924ed5812a1bf83593a652245160126c6dc567a3f1b80248f  src/node115-db/archive-block/tests/reader_error.rs
+     Running tests/reader_error.rs (work/receipt/target/debug/deps/reader_error-4ef669f0c3be08b3)
+
+running 2 tests
+
+thread 'join_preserves_the_cause_chain_in_the_internal_diagnostic' (2551577) panicked at tests/reader_error.rs:12:5:
+"Tokio spawn_blocking join: archive worker failed"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test neighboring_reader_tags_preserve_their_display_conversions ... ok
+test join_preserves_the_cause_chain_in_the_internal_diagnostic ... FAILED
+
+failures:
+
+failures:
+    join_preserves_the_cause_chain_in_the_internal_diagnostic
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test reader_error`

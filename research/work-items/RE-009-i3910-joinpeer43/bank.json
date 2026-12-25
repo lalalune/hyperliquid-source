@@ -1,0 +1,1266 @@
+{
+ "cold": {
+  "binding": [
+   "STB_GLOBAL",
+   "STV_HIDDEN"
+  ],
+  "body": "41574156534881ecd00000004889f34889f831ffff104885c00f84330100004989c6488d7c2410baa80000004889deff1500000000488b9ba80000004c89742408c68424b8000000004c8b3b4c8bb380000000488d3500000000488d5424084889dfe8000000004d31fe48ba0000000001000000488dbb58010000f0834c24c0006666666666662e0f1f840000000000488b83700100004885d075134889c14809d1f0480fb18b7001000075e3eb034889c189c8c1e8100fb7c94839c80f829c0000004983fe020f92c239c80f95c04885c9740420c27454488b7c2408ff15000000000fb68424b800000083f801741b83f8027544488bbc24c0000000488bb424c8000000ff15000000000fb68424b90000003c05743b0fb69424ba0000004881c4d00000005b415e415fc3be01000000ff1500000000eb9f488d3d00000000488d1500000000be28000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff15000000000f0b4889c3488d7c2408e8000000004889dfe800000000ff1500000000",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "380000005c00000000000000890100000400000000420e10420e18410e20470ef00183048e038f02031a010e20410e18420e10420e08410ef0010000",
+  "fields": [
+   [
+    49,
+    "memcpy",
+    9,
+    -4
+   ],
+   [
+    86,
+    "_RNvXs2_NtCsaBGY8ht3s8E_10rayon_core3jobINtB5_8StackJobINtNtB7_5latch8LatchRefNtBT_9LockLatchENCNCINvMs4_NtB7_8registryNtB1E_8Registry14in_worker_coldNCINvNtB7_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB2Z_3zip11ZipProducerINtNtB31_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB31_3vec13DrainProducerRSRDINtNtB5J_13root_dispatch9RootInputB6H_EEL_EEINtNtB2Z_3map11MapConsumerINtNtB2Z_10try_reduce17TryReduceConsumerINvNvNtB2Z_16ParallelIterator12try_for_each2okINtNtB57_6result6ResultuNtB7U_10VisitErrorEENvYuNtNtB57_7default7Default7defaultENCNvNtB5J_4root6launch0EE0NCB2S_s_0Ban_Ban_E0TBan_Ban_EE00Bcp_ENtB5_3Job7executeB5J_",
+    2,
+    -4
+   ],
+   [
+    99,
+    "_ZN15crossbeam_deque5deque17Injector$LT$T$GT$4push17hc92b278d1e3ba5e8E",
+    4,
+    -4
+   ],
+   [
+    223,
+    "_ZN10rayon_core5latch9LockLatch14wait_and_reset17hc6caa6ad56c6dbfdE",
+    9,
+    -4
+   ],
+   [
+    263,
+    "_ZN10rayon_core6unwind16resume_unwinding17hdf049105124339adE",
+    9,
+    -4
+   ],
+   [
+    307,
+    "_ZN10rayon_core5sleep5Sleep16wake_any_threads17h4dcb537ccdb8a5d1E",
+    9,
+    -4
+   ],
+   [
+    316,
+    "anon.private.11",
+    2,
+    -4
+   ],
+   [
+    323,
+    "anon.private.12",
+    2,
+    -4
+   ],
+   [
+    334,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+    9,
+    -4
+   ],
+   [
+    341,
+    "anon.private.1",
+    2,
+    -4
+   ],
+   [
+    347,
+    "_RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error",
+    9,
+    -4
+   ],
+   [
+    354,
+    "anon.private.1",
+    2,
+    -4
+   ],
+   [
+    360,
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+    9,
+    -4
+   ],
+   [
+    375,
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsaBGY8ht3s8E_10rayon_core3job8StackJobINtNtBL_5latch8LatchRefNtB1r_9LockLatchENCNCINvMs4_NtBL_8registryNtB2d_8Registry14in_worker_coldNCINvNtBL_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3y_3zip11ZipProducerINtNtB3A_5slice15IterMutProducerINtNtB4_6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3A_3vec13DrainProducerRSRDINtNtB62_13root_dispatch9RootInputB70_EEL_EEINtNtB3y_3map11MapConsumerINtNtB3y_10try_reduce17TryReduceConsumerINvNvNtB3y_16ParallelIterator12try_for_each2okINtNtB4_6result6ResultuNtB8d_10VisitErrorEENvYuNtNtB4_7default7Default7defaultENCNvNtB62_4root6launch0EE0NCB3r_s_0BaG_BaG_E0TBaG_BaG_EE00BcG_EEB62_",
+    4,
+    -4
+   ],
+   [
+    383,
+    "_Unwind_Resume",
+    4,
+    -4
+   ],
+   [
+    389,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    9,
+    -4
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ff9b31012b00530000539001ee0200e301490000ac020bee0200b702280000df020dee0200f1020a830301fb020e00007f00000000000000",
+  "section": 8,
+  "symbol": "_RINvMs2_NtNtCsjrHSEGnQ3l9_3std6thread5localINtB6_8LocalKeyNtNtCsaBGY8ht3s8E_10rayon_core5latch9LockLatchE4withNCINvMs4_NtBY_8registryNtB1T_8Registry14in_worker_coldNCINvNtBY_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3e_3zip11ZipProducerINtNtB3g_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtBa_2io4util4SinkEEEINtNtB3g_3vec13DrainProducerRSRDINtNtB5Y_13root_dispatch9RootInputB6W_EEL_EEINtNtB3e_3map11MapConsumerINtNtB3e_10try_reduce17TryReduceConsumerINvNvNtB3e_16ParallelIterator12try_for_each2okINtNtB5m_6result6ResultuNtB7U_10VisitErrorEENvYuNtNtB5m_7default7Default7defaultENCNvNtB5Y_4root6launch0EE0NCB37_s_0Ban_Ban_E0TBan_Ban_EE0Bcp_EB5Y_",
+  "unit": 4
+ },
+ "cold_drop": {
+  "binding": [
+   "STB_GLOBAL",
+   "STV_HIDDEN"
+  ],
+  "body": "415741565348837f0800742648c747300800000048c747380000000048c787800000000800000048c787880000000000000080bfb000000002724a488b9fb80000004c8bbfc0000000498b074885c074054889dfffd0498b77084885f67426498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff25000000005b415e415fc34989c6498b77084885f67421498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889dfff15000000004c89f7e800000000",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "3c0000006801000000000000c00000000400000000420e10420e18410e2083048e038f0202760e18420e10420e08460e20410e18420e10420e08410e20000000",
+  "fields": [
+   [
+    129,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    180,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    188,
+    "_Unwind_Resume",
+    4,
+    -4
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ffff010951058b0100566a0000000000",
+  "section": 20,
+  "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsaBGY8ht3s8E_10rayon_core3job8StackJobINtNtBL_5latch8LatchRefNtB1r_9LockLatchENCNCINvMs4_NtBL_8registryNtB2d_8Registry14in_worker_coldNCINvNtBL_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3y_3zip11ZipProducerINtNtB3A_5slice15IterMutProducerINtNtB4_6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3A_3vec13DrainProducerRSRDINtNtB62_13root_dispatch9RootInputB70_EEL_EEINtNtB3y_3map11MapConsumerINtNtB3y_10try_reduce17TryReduceConsumerINvNvNtB3y_16ParallelIterator12try_for_each2okINtNtB4_6result6ResultuNtB8d_10VisitErrorEENvYuNtNtB4_7default7Default7defaultENCNvNtB62_4root6launch0EE0NCB3r_s_0BaG_BaG_E0TBaG_BaG_EE00BcG_EEB62_",
+  "unit": 4
+ },
+ "cold_job": {
+  "binding": [
+   "STB_GLOBAL",
+   "STV_HIDDEN"
+  ],
+  "body": "554157415641554154534881ecc80000000f10470848837f080048c74708000000000f84f50000004889fb488b0500000000644c8b304d85f60f84c3000000488d73180f29442420488d7c2430ba98000000ff1500000000488d7c24204c89f6e8000000004189c489d541b60180bbb00000000272454c8babb80000004c8bbbc0000000498b074885c074054c89efffd0498b77084885f67421498b4710f3480fbcc831d24839f00f47d14883f8110f43d14c89efff15000000004488b3b00000004488a3b10000004088abb2000000488b442410488983b8000000488b442418488983c0000000488b3be8000000004881c4c80000005b415c415d415e415f5dc3488d3d00000000488d1500000000be36000000ff1500000000eb75488d3d00000000ff1500000000eb66498b77084885f67421498b4710f3480fbcc831d24839f00f47d14883f8110f43d14c89efff15000000004488b3b00000004488a3b10000004088abb2000000488b442410488983b8000000488b442418488983c0000000eb02eb13488d7c240fff15000000000f0bff15000000004889c7ff1500000000488b0d00000000f048ff096448ff0c25000000004889442410488954241864c60425000000000041b60280bbb0000000020f839cfeffffe9dcfeffff",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "500000001c03000000000000df0100000400000000410e10420e18420e20420e28420e30410e38470e800283078c068d058e048f03860202e60e38410e30420e28420e20420e18420e10410e08410e8002000000",
+  "fields": [
+   [
+    46,
+    "_ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17hc2366db95143a05eE",
+    22,
+    -4
+   ],
+   [
+    84,
+    "memcpy",
+    9,
+    -4
+   ],
+   [
+    97,
+    ".text._RNCINvNtCsaBGY8ht3s8E_10rayon_core4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtBY_3zip11ZipProducerINtNtB10_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB10_3vec13DrainProducerRSRDINtNtB3H_13root_dispatch9RootInputB4F_EEL_EEINtNtBY_3map11MapConsumerINtNtBY_10try_reduce17TryReduceConsumerINvNvNtBY_16ParallelIterator12try_for_each2okINtNtB35_6result6ResultuNtB5S_10VisitErrorEENvYuNtNtB35_7default7Default7defaultENCNvNtB3H_4root6launch0EE0NCBR_s_0B8i_B8i_E0B3H_",
+    4,
+    -4
+   ],
+   [
+    183,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    236,
+    ".text._RNvXsd_NtCsaBGY8ht3s8E_10rayon_core5latchINtB5_8LatchRefNtB5_9LockLatchENtB5_5Latch3setCsdY07NDvUtcK_15rayon_user_rows",
+    4,
+    -4
+   ],
+   [
+    261,
+    ".rodata..Lanon.private.1",
+    2,
+    -4
+   ],
+   [
+    268,
+    ".data.rel.ro..Lanon.private.6",
+    2,
+    -4
+   ],
+   [
+    279,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+    9,
+    -4
+   ],
+   [
+    288,
+    ".data.rel.ro..Lanon.private.13",
+    2,
+    -4
+   ],
+   [
+    294,
+    "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+    9,
+    -4
+   ],
+   [
+    338,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    398,
+    "_ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5373a2d8315ae2b6E",
+    9,
+    -4
+   ],
+   [
+    406,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    9,
+    -4
+   ],
+   [
+    415,
+    "_RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup",
+    9,
+    -4
+   ],
+   [
+    422,
+    "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT",
+    9,
+    -4
+   ],
+   [
+    435,
+    "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL",
+    23,
+    0
+   ],
+   [
+    453,
+    "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL",
+    23,
+    8
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ff9b35012700580000580d8503078c0105ac0200eb01058703008202199a03059d020d87030087030b9403017f000000017d01000000000000000000",
+  "section": 51,
+  "symbol": "_RNvXs2_NtCsaBGY8ht3s8E_10rayon_core3jobINtB5_8StackJobINtNtB7_5latch8LatchRefNtBT_9LockLatchENCNCINvMs4_NtB7_8registryNtB1E_8Registry14in_worker_coldNCINvNtB7_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB2Z_3zip11ZipProducerINtNtB31_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB31_3vec13DrainProducerRSRDINtNtB5J_13root_dispatch9RootInputB6H_EEL_EEINtNtB2Z_3map11MapConsumerINtNtB2Z_10try_reduce17TryReduceConsumerINvNvNtB2Z_16ParallelIterator12try_for_each2okINtNtB57_6result6ResultuNtB7U_10VisitErrorEENvYuNtNtB57_7default7Default7defaultENCNvNtB5J_4root6launch0EE0NCB2S_s_0Ban_Ban_E0TBan_Ban_EE00Bcp_ENtB5_3Job7executeB5J_",
+  "unit": 0
+ },
+ "controller": {
+  "binding": [
+   "STB_GLOBAL",
+   "STV_HIDDEN"
+  ],
+  "body": "41574156534881ecb00000004c8b3d0000000064498b374885f675284889fbff1500000000488b004c8db08000000064498b374885f6741d48398610010000754c4889df4881c4b00000005b415e415fe9000000004989e7baa80000004c89ff4889deff15000000004c89b424a8000000488d3d000000004c89fee8000000004881c4b00000005b415e415fc34c89f74889da4881c4b00000005b415e415fe900000000",
+  "cie": "1400000000000000017a5200017810011b0c070890010000",
+  "fde": "4c0000004800000000000000a400000000420e10420e18410e20470ed00183048e038f027f0e20410e18420e10420e08450ed001720e20410e18420e10420e08410ed0014d0e20410e18420e10420e08",
+  "fields": [
+   [
+    15,
+    "_ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17hc2366db95143a05eE",
+    22,
+    -4
+   ],
+   [
+    33,
+    "_ZN10rayon_core8registry15global_registry17h886867786f7e66ffE",
+    9,
+    -4
+   ],
+   [
+    81,
+    ".text._RNCINvNtCsaBGY8ht3s8E_10rayon_core4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtBY_3zip11ZipProducerINtNtB10_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB10_3vec13DrainProducerRSRDINtNtB3H_13root_dispatch9RootInputB4F_EEL_EEINtNtBY_3map11MapConsumerINtNtBY_10try_reduce17TryReduceConsumerINvNvNtBY_16ParallelIterator12try_for_each2okINtNtB35_6result6ResultuNtB5S_10VisitErrorEENvYuNtNtB35_7default7Default7defaultENCNvNtB3H_4root6launch0EE0NCBR_s_0B8i_B8i_E0B3H_",
+    4,
+    -4
+   ],
+   [
+    101,
+    "memcpy",
+    9,
+    -4
+   ],
+   [
+    116,
+    ".data.rel.ro..Lanon.private.0",
+    2,
+    -4
+   ],
+   [
+    124,
+    "_RINvMs2_NtNtCsjrHSEGnQ3l9_3std6thread5localINtB6_8LocalKeyNtNtCsaBGY8ht3s8E_10rayon_core5latch9LockLatchE4withNCINvMs4_NtBY_8registryNtB1T_8Registry14in_worker_coldNCINvNtBY_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3e_3zip11ZipProducerINtNtB3g_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtBa_2io4util4SinkEEEINtNtB3g_3vec13DrainProducerRSRDINtNtB5Y_13root_dispatch9RootInputB6W_EEL_EEINtNtB3e_3map11MapConsumerINtNtB3e_10try_reduce17TryReduceConsumerINvNvNtB3e_16ParallelIterator12try_for_each2okINtNtB5m_6result6ResultuNtB7U_10VisitErrorEENvYuNtNtB5m_7default7Default7defaultENCNvNtB5Y_4root6launch0EE0NCB37_s_0Ban_Ban_E0TBan_Ban_EE0Bcp_EB5Y_",
+    4,
+    -4
+   ],
+   [
+    160,
+    ".text.unlikely._RINvMs4_NtCsaBGY8ht3s8E_10rayon_core8registryNtB6_8Registry15in_worker_crossNCINvNtB8_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1O_3zip11ZipProducerINtNtB1Q_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB1Q_3vec13DrainProducerRSRDINtNtB4y_13root_dispatch9RootInputB5w_EEL_EEINtNtB1O_3map11MapConsumerINtNtB1O_10try_reduce17TryReduceConsumerINvNvNtB1O_16ParallelIterator12try_for_each2okINtNtB3W_6result6ResultuNtB6J_10VisitErrorEENvYuNtNtB3W_7default7Default7defaultENCNvNtB4y_4root6launch0EE0NCB1H_s_0B9c_B9c_E0TB9c_B9c_EEB4y_",
+    4,
+    -4
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "",
+  "section": 14,
+  "symbol": "_RINvNtCsaBGY8ht3s8E_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1p_3zip11ZipProducerINtNtB1r_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB1r_3vec13DrainProducerRSRDINtNtB49_13root_dispatch9RootInputB57_EEL_EEINtNtB1p_3map11MapConsumerINtNtB1p_10try_reduce17TryReduceConsumerINvNvNtB1p_16ParallelIterator12try_for_each2okINtNtB3x_6result6ResultuNtB6k_10VisitErrorEENvYuNtNtB3x_7default7Default7defaultENCNvNtB49_4root6launch0EE0NCB1i_s_0B8N_B8N_E0TB8N_B8N_EEB49_",
+  "unit": 2
+ },
+ "cross": {
+  "binding": [
+   "STB_LOCAL",
+   "STV_DEFAULT"
+  ],
+  "body": "4157415641554154534881ece00000004889d04889f34989ff488d8e10010000488b960001000048898c24c000000048c78424c80000000000000048899424d0000000c68424d8000000014989e6baa80000004c89f74889c6ff1500000000c68424a8000000004d8b2f4d8ba780000000488d35000000004c89ff4c89f2e8000000004c8db424c80000004d31ec48ba0000000001000000498dbf58010000f0834c24c00066662e0f1f840000000000498b87700100004885d075134889c14809d1f0490fb18f7001000075e3eb034889c189c8c1e8100fb7c94839c80f82a00000004983fc020f92c239c80f95c04885c9740420c27465488b8424c80000004883f80375490fb68424a800000083f801741b83f8027552488bbc24b0000000488bb424b8000000ff15000000000fb68424a90000000fb69424aa0000004881c4e00000005b415c415d415e415fc34889df4c89f6ff1500000000eba9be01000000ff1500000000eb8e488d3d00000000488d1500000000be28000000ff1500000000488d3d00000000ff15000000000f0b4889c34889e7e8000000004889dfe800000000ff1500000000",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "480000006c00000000000000ab0100000400000000420e10420e18420e20420e28410e30470e900283068c058d048e038f020335010e30410e28420e20420e18420e10420e08410e90020000",
+  "fields": [
+   [
+    91,
+    "memcpy",
+    9,
+    -4
+   ],
+   [
+    116,
+    "_RNvXs2_NtCsaBGY8ht3s8E_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvMs4_NtB7_8registryNtB1m_8Registry15in_worker_crossNCINvNtB7_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB2I_3zip11ZipProducerINtNtB2K_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB2K_3vec13DrainProducerRSRDINtNtB5s_13root_dispatch9RootInputB6q_EEL_EEINtNtB2I_3map11MapConsumerINtNtB2I_10try_reduce17TryReduceConsumerINvNvNtB2I_16ParallelIterator12try_for_each2okINtNtB4Q_6result6ResultuNtB7D_10VisitErrorEENvYuNtNtB4Q_7default7Default7defaultENCNvNtB5s_4root6launch0EE0NCB2B_s_0Ba6_Ba6_E0TBa6_Ba6_EE0Bc8_ENtB5_3Job7executeB5s_",
+    2,
+    -4
+   ],
+   [
+    127,
+    "_ZN15crossbeam_deque5deque17Injector$LT$T$GT$4push17hc92b278d1e3ba5e8E",
+    4,
+    -4
+   ],
+   [
+    298,
+    "_ZN10rayon_core6unwind16resume_unwinding17hdf049105124339adE",
+    9,
+    -4
+   ],
+   [
+    343,
+    "_ZN10rayon_core8registry12WorkerThread15wait_until_cold17h96c1047fe4f2750bE",
+    9,
+    -4
+   ],
+   [
+    356,
+    "_ZN10rayon_core5sleep5Sleep16wake_any_threads17h4dcb537ccdb8a5d1E",
+    9,
+    -4
+   ],
+   [
+    365,
+    "anon.private.11",
+    2,
+    -4
+   ],
+   [
+    372,
+    "anon.private.12",
+    2,
+    -4
+   ],
+   [
+    383,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+    9,
+    -4
+   ],
+   [
+    390,
+    "anon.private.1",
+    2,
+    -4
+   ],
+   [
+    396,
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+    9,
+    -4
+   ],
+   [
+    409,
+    ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsaBGY8ht3s8E_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvMs4_NtBL_8registryNtB1U_8Registry15in_worker_crossNCINvNtBL_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3g_3zip11ZipProducerINtNtB3i_5slice15IterMutProducerINtNtB4_6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3i_3vec13DrainProducerRSRDINtNtB5K_13root_dispatch9RootInputB6I_EEL_EEINtNtB3g_3map11MapConsumerINtNtB3g_10try_reduce17TryReduceConsumerINvNvNtB3g_16ParallelIterator12try_for_each2okINtNtB4_6result6ResultuNtB7V_10VisitErrorEENvYuNtNtB4_7default7Default7defaultENCNvNtB5K_4root6launch0EE0NCB39_s_0Bao_Bao_E0TBao_Bao_EE0Bco_EEB5K_",
+    4,
+    -4
+   ],
+   [
+    417,
+    "_Unwind_Resume",
+    4,
+    -4
+   ],
+   [
+    423,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    9,
+    -4
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ff9b31012b0071000071129203008301cc010000cf0219920300e8021b000083030d920300950308a503019d030e00007f00000000000000",
+  "section": 6,
+  "symbol": "_RINvMs4_NtCsaBGY8ht3s8E_10rayon_core8registryNtB6_8Registry15in_worker_crossNCINvNtB8_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1O_3zip11ZipProducerINtNtB1Q_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB1Q_3vec13DrainProducerRSRDINtNtB4y_13root_dispatch9RootInputB5w_EEL_EEINtNtB1O_3map11MapConsumerINtNtB1O_10try_reduce17TryReduceConsumerINvNvNtB1O_16ParallelIterator12try_for_each2okINtNtB3W_6result6ResultuNtB6J_10VisitErrorEENvYuNtNtB3W_7default7Default7defaultENCNvNtB4y_4root6launch0EE0NCB1H_s_0B9c_B9c_E0TB9c_B9c_EEB4y_",
+  "unit": 2
+ },
+ "cross_drop": {
+  "binding": [
+   "STB_LOCAL",
+   "STV_DEFAULT"
+  ],
+  "body": "415741565348833f00742348c747280800000048c747300000000048c747780800000048c787800000000000000080bfa800000002724a488b9fb00000004c8bbfb8000000498b074885c074054889dfffd0498b77084885f67426498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff25000000005b415e415fc34989c6498b77084885f67421498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889dfff15000000004c89f7e800000000",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "3c0000004001000000000000bc0000000400000000420e10420e18410e2083048e038f0202720e18420e10420e08460e20410e18420e10420e08410e20000000",
+  "fields": [
+   [
+    125,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    176,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    184,
+    "_Unwind_Resume",
+    4,
+    -4
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ffff01094d05870100526a0000000000",
+  "section": 21,
+  "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsaBGY8ht3s8E_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvMs4_NtBL_8registryNtB1U_8Registry15in_worker_crossNCINvNtBL_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3g_3zip11ZipProducerINtNtB3i_5slice15IterMutProducerINtNtB4_6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3i_3vec13DrainProducerRSRDINtNtB5K_13root_dispatch9RootInputB6I_EEL_EEINtNtB3g_3map11MapConsumerINtNtB3g_10try_reduce17TryReduceConsumerINvNvNtB3g_16ParallelIterator12try_for_each2okINtNtB4_6result6ResultuNtB7V_10VisitErrorEENvYuNtNtB4_7default7Default7defaultENCNvNtB5K_4root6launch0EE0NCB39_s_0Bao_Bao_E0TBao_Bao_EE0Bco_EEB5K_",
+  "unit": 2
+ },
+ "cross_job": {
+  "binding": [
+   "STB_GLOBAL",
+   "STV_HIDDEN"
+  ],
+  "body": "554157415641554154534881ecc80000000f100748833f0048c707000000000f84560100004889fb488b0500000000644c8b304d85f60f8421010000488d73100f29442420488d7c2430ba98000000ff1500000000488d7c24204c89f6e8000000004189c489d541b60180bba80000000272454c8babb00000004c8bbbb8000000498b074885c074054c89efffd0498b77084885f67421498b4710f3480fbcc831d24839f00f47d14883f8110f43d14c89efff15000000004488b3a80000004488a3a90000004088abaa000000488b442410488983b0000000488b442418488983b80000000fb6abd8000000488b83c0000000488b384080fd01750ff048ff070f8e1001000048897c2408488bb3d0000000b803000000488783c80000004883f802750c4881c7d8010000e8000000004084ed7416488b442408f048ff08750b488d7c2408ff15000000004881c4c80000005b415c415d415e415f5dc3488d3d00000000488d1500000000be36000000ff1500000000e99b000000488d3d00000000ff1500000000e989000000498b77084885f67421498b4710f3480fbcc831d24839f00f47d14883f8110f43d14c89efff15000000004488b3a80000004488a3a90000004088abaa000000488b442410488983b0000000488b442418488983b8000000eb254084ed7420488b442408f048ff087515488d7c2408ff1500000000eb08ff1500000000eb13488d7c2407ff15000000000f0bff15000000004889c7ff1500000000488b0d00000000f048ff096448ff0c25000000004889442410488954241864c60425000000000041b60280bba8000000020f8315feffffe955feffff",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "500000001404000000000000630200000400000000410e10420e18420e20420e28420e30410e38470e800283078c068d058e048f0386020341010e38410e30420e28420e20420e18420e10410e08410e80020000",
+  "fields": [
+   [
+    43,
+    "_ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17hc2366db95143a05eE",
+    22,
+    -4
+   ],
+   [
+    81,
+    "memcpy",
+    9,
+    -4
+   ],
+   [
+    94,
+    ".text._RNCINvNtCsaBGY8ht3s8E_10rayon_core4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtBY_3zip11ZipProducerINtNtB10_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB10_3vec13DrainProducerRSRDINtNtB3H_13root_dispatch9RootInputB4F_EEL_EEINtNtBY_3map11MapConsumerINtNtBY_10try_reduce17TryReduceConsumerINvNvNtBY_16ParallelIterator12try_for_each2okINtNtB35_6result6ResultuNtB5S_10VisitErrorEENvYuNtNtB35_7default7Default7defaultENCNvNtB3H_4root6launch0EE0NCBR_s_0B8i_B8i_E0B3H_",
+    4,
+    -4
+   ],
+   [
+    180,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    300,
+    "_ZN10rayon_core5sleep5Sleep20wake_specific_thread17h3b6f3149713569cdE",
+    4,
+    -4
+   ],
+   [
+    327,
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h16f6e2ddfd40b812E",
+    9,
+    -4
+   ],
+   [
+    352,
+    ".rodata..Lanon.private.1",
+    2,
+    -4
+   ],
+   [
+    359,
+    ".data.rel.ro..Lanon.private.3",
+    2,
+    -4
+   ],
+   [
+    370,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+    9,
+    -4
+   ],
+   [
+    382,
+    ".data.rel.ro..Lanon.private.13",
+    2,
+    -4
+   ],
+   [
+    388,
+    "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+    9,
+    -4
+   ],
+   [
+    435,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    509,
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h16f6e2ddfd40b812E",
+    9,
+    -4
+   ],
+   [
+    517,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    9,
+    -4
+   ],
+   [
+    530,
+    "_ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5373a2d8315ae2b6E",
+    9,
+    -4
+   ],
+   [
+    538,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    9,
+    -4
+   ],
+   [
+    547,
+    "_RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup",
+    9,
+    -4
+   ],
+   [
+    554,
+    "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT",
+    9,
+    -4
+   ],
+   [
+    567,
+    "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL",
+    23,
+    0
+   ],
+   [
+    585,
+    "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL",
+    23,
+    8
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ff9b41013300550000550d8904078901058d0300ab0205e60300c0020b8b0400dd02199e0405fb020d8b0400f6030b8304018b040b9804017f000000017d01000000000000000000",
+  "section": 60,
+  "symbol": "_RNvXs2_NtCsaBGY8ht3s8E_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvMs4_NtB7_8registryNtB1m_8Registry15in_worker_crossNCINvNtB7_4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB2I_3zip11ZipProducerINtNtB2K_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB2K_3vec13DrainProducerRSRDINtNtB5s_13root_dispatch9RootInputB6q_EEL_EEINtNtB2I_3map11MapConsumerINtNtB2I_10try_reduce17TryReduceConsumerINvNvNtB2I_16ParallelIterator12try_for_each2okINtNtB4Q_6result6ResultuNtB7D_10VisitErrorEENvYuNtNtB4Q_7default7Default7defaultENCNvNtB5s_4root6launch0EE0NCB2B_s_0Ba6_Ba6_E0TBa6_Ba6_EE0Bc8_ENtB5_3Job7executeB5s_",
+  "unit": 0
+ },
+ "injected": {
+  "binding": [
+   "STB_LOCAL",
+   "STV_DEFAULT"
+  ],
+  "body": "554157415641554154534881ec580100004889f34989fc488b475048894424600f1047400f294424500f10070f104f100f1057200f105f300f295c24400f295424300f294c24200f29442410488d8610010000488b8e00010000488984248000000048c78424880000000000000048898c2490000000c684249800000000c644246800488b86180100004c8ba8080100004c8bb800010000488b86180100004c8bb008010000488b8000010000488bb6280100004c89f14829c14839f17c1f4885f60f88a00200004801f6488dbb18010000e800000000488bb3280100004885f60f84630200004d29fd48b9000000000100000048ffce488b83200100004c21f648c1e6044c8d3d000000004c893c30488d6c241048896c3008488b831801000049ffc64c89b008010000488bb310010000488dbed80100000f1f8000000000488b86f00100004885c875134889c24809caf0480fb196f001000075e3eb034889c289d0c1e8100fb7ca4839c80f82e60100004d85ed0f9ec239c80f95c04885c9740820c20f8480010000498b442458498b4c2460410f10442468410f104c24780f298c24b00000000f298424a0000000410f10842488000000410f108c24980000000f298c24d00000000f298424c0000000488b38488b11488b49084c8d8424a00000004c8d8c24c0000000be01000000e8000000008844240f4c8da3380100004c8dac24c00000004c8db3180100006666666666662e0f1f840000000000488b8424880000004883f80374764c89f7e8000000004885c075250f1f4400004c89ef4c89e6e800000000488b8424c00000004883f80274e74885c0751f31c04885c0742d4889e94831d14889c64c31fe4809ce74544889d7ffd0eba3488b8424c8000000488b9424d00000004885c075d3488b8424880000004883f8030f85900000000fb644246883f801741583f8027568488b7c2470488b742478ff15000000000fb6542469eb2a488d9c24c0000000488d742410ba900000004889dfff15000000004889dfbe01000000e80000000089c20fb644240f4881c4580100005b415c415d415e415f5dc3be01000000ff1500000000e970feffff488d3d00000000488d1500000000be28000000ff15000000004889df488db42488000000ff1500000000e95affffff488d3d00000000ff1500000000eb5d488d3d00000000ff1500000000eb4e488d3d00000000ff1500000000eb3feb434889c7ff15000000004889d1488b1500000000f048ff0a6448ff0c250000000064c6042500000000004889df488db424800000004889c2ff15000000000f0beb02eb004889c3488d7c2410e8000000004889dfe800000000ff1500000000",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "500000006c01000000000000d70300000400000000410e10420e18420e20420e28420e30410e38470e900383078c068d058e048f03860203ef020e38410e30420e28420e20420e18420e10410e08410e90030000",
+  "fields": [
+   [
+    211,
+    "_RNvMs4_NtCsink9L1GSRs2_15crossbeam_deque5dequeINtB5_6WorkerNtNtCsaBGY8ht3s8E_10rayon_core3job6JobRefE6resizeCsdY07NDvUtcK_15rayon_user_rows",
+    4,
+    -4
+   ],
+   [
+    264,
+    "_RNvXs2_NtCsaBGY8ht3s8E_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCsgEmfK2I1SDS_4core6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorENCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3C_3zip11ZipProducerINtNtB3E_5slice15IterMutProducerINtNtB1U_6option6OptionINtNtB2w_13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3E_3vec13DrainProducerRSRDINtB2u_9RootInputB6E_EEL_EEINtNtB3C_3map11MapConsumerINtNtB3C_10try_reduce17TryReduceConsumerINvNvNtB3C_16ParallelIterator12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvNtB2w_4root6launch0EEs_0E0B1P_ENtB5_3Job7executeB2w_",
+    2,
+    -4
+   ],
+   [
+    499,
+    "_RINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB6_3zip11ZipProducerINtNtB8_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB8_3vec13DrainProducerRSRDINtNtB2O_13root_dispatch9RootInputB3M_EEL_EEINtNtB6_3map11MapConsumerINtNtB6_10try_reduce17TryReduceConsumerINvNvNtB6_16ParallelIterator12try_for_each2okINtNtB2c_6result6ResultuNtB4Y_10VisitErrorEENvYuNtNtB2c_7default7Default7defaultENCNvNtB2O_4root6launch0EEB2O_",
+    4,
+    -4
+   ],
+   [
+    562,
+    "_RNvMs4_NtCsink9L1GSRs2_15crossbeam_deque5dequeINtB5_6WorkerNtNtCsaBGY8ht3s8E_10rayon_core3job6JobRefE3popCsdY07NDvUtcK_15rayon_user_rows",
+    4,
+    -4
+   ],
+   [
+    583,
+    "_RNvMs8_NtCsink9L1GSRs2_15crossbeam_deque5dequeINtB5_7StealerNtNtCsaBGY8ht3s8E_10rayon_core3job6JobRefE5stealCsdY07NDvUtcK_15rayon_user_rows",
+    4,
+    -4
+   ],
+   [
+    703,
+    "_ZN10rayon_core6unwind16resume_unwinding17hdf049105124339adE",
+    9,
+    -4
+   ],
+   [
+    737,
+    "memcpy",
+    9,
+    -4
+   ],
+   [
+    750,
+    "_RNvMs1_NtCsaBGY8ht3s8E_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCsgEmfK2I1SDS_4core6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorENCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3C_3zip11ZipProducerINtNtB3E_5slice15IterMutProducerINtNtB1U_6option6OptionINtNtB2w_13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3E_3vec13DrainProducerRSRDINtB2u_9RootInputB6E_EEL_EEINtNtB3C_3map11MapConsumerINtNtB3C_10try_reduce17TryReduceConsumerINvNvNtB3C_16ParallelIterator12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvNtB2w_4root6launch0EEs_0E0B1P_E10run_inlineB2w_",
+    4,
+    -4
+   ],
+   [
+    786,
+    "_ZN10rayon_core5sleep5Sleep16wake_any_threads17h4dcb537ccdb8a5d1E",
+    9,
+    -4
+   ],
+   [
+    798,
+    "anon.private.11",
+    2,
+    -4
+   ],
+   [
+    805,
+    "anon.private.12",
+    2,
+    -4
+   ],
+   [
+    816,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+    9,
+    -4
+   ],
+   [
+    833,
+    "_ZN10rayon_core8registry12WorkerThread15wait_until_cold17h96c1047fe4f2750bE",
+    9,
+    -4
+   ],
+   [
+    845,
+    "anon.private.1",
+    2,
+    -4
+   ],
+   [
+    851,
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+    9,
+    -4
+   ],
+   [
+    860,
+    ".data.rel.ro..Lanon.private.15",
+    2,
+    -4
+   ],
+   [
+    866,
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+    9,
+    -4
+   ],
+   [
+    875,
+    "anon.private.2",
+    2,
+    -4
+   ],
+   [
+    881,
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+    9,
+    -4
+   ],
+   [
+    894,
+    "_RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup",
+    9,
+    -4
+   ],
+   [
+    904,
+    "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT",
+    9,
+    -4
+   ],
+   [
+    917,
+    "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL",
+    23,
+    0
+   ],
+   [
+    925,
+    "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL",
+    23,
+    8
+   ],
+   [
+    946,
+    "_ZN10rayon_core4join23join_recover_from_panic17h8494c3f6b1342a51E",
+    9,
+    -4
+   ],
+   [
+    965,
+    ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsaBGY8ht3s8E_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtB4_6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorENCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3U_3zip11ZipProducerINtNtB3W_5slice15IterMutProducerINtNtB4_6option6OptionINtNtB2O_13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3W_3vec13DrainProducerRSRDINtB2M_9RootInputB6V_EEL_EEINtNtB3U_3map11MapConsumerINtNtB3U_10try_reduce17TryReduceConsumerINvNvNtB3U_16ParallelIterator12try_for_each2okB2n_ENvYuNtNtB4_7default7Default7defaultENCNvNtB2O_4root6launch0EEs_0E0B2n_EEB2O_",
+    4,
+    -4
+   ],
+   [
+    973,
+    "_Unwind_Resume",
+    4,
+    -4
+   ],
+   [
+    979,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    9,
+    -4
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ff9b510146cb010cb80700dd031ef90603ae0408ba0700c0040bbc0700f60405ba0700fb04900100008b060bb8070096061e0000b40611f70600ca066cb80700bf070ad10701c9070e00007f000100000000000000000000",
+  "section": 21,
+  "symbol": "_RNCINvNtCsaBGY8ht3s8E_10rayon_core4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtBY_3zip11ZipProducerINtNtB10_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB10_3vec13DrainProducerRSRDINtNtB3H_13root_dispatch9RootInputB4F_EEL_EEINtNtBY_3map11MapConsumerINtNtBY_10try_reduce17TryReduceConsumerINvNvNtBY_16ParallelIterator12try_for_each2okINtNtB35_6result6ResultuNtB5S_10VisitErrorEENvYuNtNtB35_7default7Default7defaultENCNvNtB3H_4root6launch0EE0NCBR_s_0B8i_B8i_E0B3H_",
+  "unit": 0
+ },
+ "inline": {
+  "binding": [
+   "STB_GLOBAL",
+   "STV_HIDDEN"
+  ],
+  "body": "5541574156534883ec484889fb488b074885c00f84a3000000488b4b08488b38482b390f82a2000000488b4310488b10488b48080f1043180f104b280f294c24100f2904240f1043380f104b480f294c24300f29442420400fb6f64989e04c8d4c2420e80000000089c5807b5802723f4c8b7360488b5b68488b034885c074054c89f7ffd0488b73084885f67421488b4310f3480fbcc831d24839f00f47d14883f8110f43d14c89f7ff150000000089e84883c4485b415e415f5dc3488d3d00000000ff1500000000eb0d488d3d00000000ff15000000000f0b4989c7488b73084885f6743a488b4310f3480fbcc831d24839f00f47d14883f8110f43d14c89f7ff15000000004c89ffe800000000eb004989c74883c3584889dfe8000000004c89ffe800000000ff1500000000",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "3c00000014020000000000002e0100000400000000410e10420e18420e20410e28440e7083058e048f03860202ab0e28410e20420e18420e10410e08410e7000",
+  "fields": [
+   [
+    100,
+    "_RINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB6_3zip11ZipProducerINtNtB8_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB8_3vec13DrainProducerRSRDINtNtB2O_13root_dispatch9RootInputB3M_EEL_EEINtNtB6_3map11MapConsumerINtNtB6_10try_reduce17TryReduceConsumerINvNvNtB6_16ParallelIterator12try_for_each2okINtNtB2c_6result6ResultuNtB4Y_10VisitErrorEENvYuNtNtB2c_7default7Default7defaultENCNvNtB2O_4root6launch0EEB2O_",
+    4,
+    -4
+   ],
+   [
+    171,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    191,
+    "anon.private.10",
+    2,
+    -4
+   ],
+   [
+    197,
+    "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+    9,
+    -4
+   ],
+   [
+    206,
+    "anon.private.5",
+    2,
+    -4
+   ],
+   [
+    212,
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+    9,
+    -4
+   ],
+   [
+    259,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    267,
+    "_Unwind_Resume",
+    4,
+    -4
+   ],
+   [
+    284,
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_4cell10UnsafeCellINtNtCsaBGY8ht3s8E_10rayon_core3job9JobResultINtNtB4_6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorEEEEB2f_",
+    4,
+    -4
+   ],
+   [
+    292,
+    "_Unwind_Resume",
+    4,
+    -4
+   ],
+   [
+    298,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    9,
+    -4
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ff9b2d01275711910200800105da0100bc010d910200cb010d8f0200d801400000980208a80201a0020e00007f00000000000000",
+  "section": 35,
+  "symbol": "_RNvMs1_NtCsaBGY8ht3s8E_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCsgEmfK2I1SDS_4core6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorENCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3C_3zip11ZipProducerINtNtB3E_5slice15IterMutProducerINtNtB1U_6option6OptionINtNtB2w_13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3E_3vec13DrainProducerRSRDINtB2u_9RootInputB6E_EEL_EEINtNtB3C_3map11MapConsumerINtNtB3C_10try_reduce17TryReduceConsumerINvNvNtB3C_16ParallelIterator12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvNtB2w_4root6launch0EEs_0E0B1P_E10run_inlineB2w_",
+  "unit": 0
+ },
+ "local": {
+  "binding": [
+   "STB_LOCAL",
+   "STV_DEFAULT"
+  ],
+  "body": "554157415641554154534881ec580100004889f34989fc488b475048894424600f1047400f294424500f10070f104f100f1057200f105f300f295c24400f295424300f294c24200f29442410488d8610010000488b8e00010000488984248000000048c78424880000000000000048898c2490000000c684249800000000c644246800488b86180100004c8ba8080100004c8bb800010000488b86180100004c8bb008010000488b8000010000488bb6280100004c89f14829c14839f17c1f4885f60f888d0200004801f6488dbb18010000e800000000488bb3280100004885f60f84500200004d29fd48b9000000000100000048ffce488b83200100004c21f648c1e6044c8d3d000000004c893c30488d6c241048896c3008488b831801000049ffc64c89b008010000488bb310010000488dbed80100000f1f8000000000488b86f00100004885c875134889c24809caf0480fb196f001000075e3eb034889c289d0c1e8100fb7ca4839c80f82d30100004d85ed0f9ec239c80f95c04885c9740820c20f846d010000498b442458498b4c2460410f10442468410f104c24780f298c24b00000000f298424a0000000410f10842488000000410f108c24980000000f298c24d00000000f298424c0000000488b38488b11488b49084c8d8424a00000004c8d8c24c000000031f6e8000000008844240f4c8da3380100004c8dac24c00000004c8db3180100006690488b8424880000004883f80374764c89f7e8000000004885c075250f1f4400004c89ef4c89e6e800000000488b8424c00000004883f80274e74885c0751f31c04885c0742d4889e94831d14889c64c31fe4809ce74544889d7ffd0eba3488b8424c8000000488b9424d00000004885c075d3488b8424880000004883f8030f858d0000000fb644246883f801741583f8027565488b7c2470488b742478ff15000000000fb6542469eb27488d9c24c0000000488d742410ba900000004889dfff15000000004889df31f6e80000000089c20fb644240f4881c4580100005b415c415d415e415f5dc3be01000000ff1500000000e983feffff488d3d00000000488d1500000000be28000000ff15000000004889df488db42488000000ff1500000000e95dffffff488d3d00000000ff1500000000eb5d488d3d00000000ff1500000000eb4e488d3d00000000ff1500000000eb3feb434889c7ff15000000004889d1488b1500000000f048ff0a6448ff0c250000000064c6042500000000004889df488db424800000004889c2ff15000000000f0beb02eb004889c3488d7c2410e8000000004889dfe800000000ff1500000000",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "500000001402000000000000c40300000400000000410e10420e18420e20420e28420e30410e38470e900383078c068d058e048f03860203dc020e38410e30420e28420e20420e18420e10410e08410e90030000",
+  "fields": [
+   [
+    211,
+    "_RNvMs4_NtCsink9L1GSRs2_15crossbeam_deque5dequeINtB5_6WorkerNtNtCsaBGY8ht3s8E_10rayon_core3job6JobRefE6resizeCsdY07NDvUtcK_15rayon_user_rows",
+    4,
+    -4
+   ],
+   [
+    264,
+    "_RNvXs2_NtCsaBGY8ht3s8E_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCsgEmfK2I1SDS_4core6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorENCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3C_3zip11ZipProducerINtNtB3E_5slice15IterMutProducerINtNtB1U_6option6OptionINtNtB2w_13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3E_3vec13DrainProducerRSRDINtB2u_9RootInputB6E_EEL_EEINtNtB3C_3map11MapConsumerINtNtB3C_10try_reduce17TryReduceConsumerINvNvNtB3C_16ParallelIterator12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvNtB2w_4root6launch0EEs_0E0B1P_ENtB5_3Job7executeB2w_",
+    2,
+    -4
+   ],
+   [
+    496,
+    "_RINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB6_3zip11ZipProducerINtNtB8_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB8_3vec13DrainProducerRSRDINtNtB2O_13root_dispatch9RootInputB3M_EEL_EEINtNtB6_3map11MapConsumerINtNtB6_10try_reduce17TryReduceConsumerINvNvNtB6_16ParallelIterator12try_for_each2okINtNtB2c_6result6ResultuNtB4Y_10VisitErrorEENvYuNtNtB2c_7default7Default7defaultENCNvNtB2O_4root6launch0EEB2O_",
+    4,
+    -4
+   ],
+   [
+    546,
+    "_RNvMs4_NtCsink9L1GSRs2_15crossbeam_deque5dequeINtB5_6WorkerNtNtCsaBGY8ht3s8E_10rayon_core3job6JobRefE3popCsdY07NDvUtcK_15rayon_user_rows",
+    4,
+    -4
+   ],
+   [
+    567,
+    "_RNvMs8_NtCsink9L1GSRs2_15crossbeam_deque5dequeINtB5_7StealerNtNtCsaBGY8ht3s8E_10rayon_core3job6JobRefE5stealCsdY07NDvUtcK_15rayon_user_rows",
+    4,
+    -4
+   ],
+   [
+    687,
+    "_ZN10rayon_core6unwind16resume_unwinding17hdf049105124339adE",
+    9,
+    -4
+   ],
+   [
+    721,
+    "memcpy",
+    9,
+    -4
+   ],
+   [
+    731,
+    "_RNvMs1_NtCsaBGY8ht3s8E_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCsgEmfK2I1SDS_4core6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorENCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3C_3zip11ZipProducerINtNtB3E_5slice15IterMutProducerINtNtB1U_6option6OptionINtNtB2w_13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3E_3vec13DrainProducerRSRDINtB2u_9RootInputB6E_EEL_EEINtNtB3C_3map11MapConsumerINtNtB3C_10try_reduce17TryReduceConsumerINvNvNtB3C_16ParallelIterator12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvNtB2w_4root6launch0EEs_0E0B1P_E10run_inlineB2w_",
+    4,
+    -4
+   ],
+   [
+    767,
+    "_ZN10rayon_core5sleep5Sleep16wake_any_threads17h4dcb537ccdb8a5d1E",
+    9,
+    -4
+   ],
+   [
+    779,
+    "anon.private.11",
+    2,
+    -4
+   ],
+   [
+    786,
+    "anon.private.12",
+    2,
+    -4
+   ],
+   [
+    797,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+    9,
+    -4
+   ],
+   [
+    814,
+    "_ZN10rayon_core8registry12WorkerThread15wait_until_cold17h96c1047fe4f2750bE",
+    9,
+    -4
+   ],
+   [
+    826,
+    "anon.private.1",
+    2,
+    -4
+   ],
+   [
+    832,
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+    9,
+    -4
+   ],
+   [
+    841,
+    ".data.rel.ro..Lanon.private.3",
+    2,
+    -4
+   ],
+   [
+    847,
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+    9,
+    -4
+   ],
+   [
+    856,
+    "anon.private.2",
+    2,
+    -4
+   ],
+   [
+    862,
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+    9,
+    -4
+   ],
+   [
+    875,
+    "_RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup",
+    9,
+    -4
+   ],
+   [
+    885,
+    "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT",
+    9,
+    -4
+   ],
+   [
+    898,
+    "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL",
+    23,
+    0
+   ],
+   [
+    906,
+    "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL",
+    23,
+    8
+   ],
+   [
+    927,
+    "_ZN10rayon_core4join23join_recover_from_panic17h8494c3f6b1342a51E",
+    9,
+    -4
+   ],
+   [
+    946,
+    ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsaBGY8ht3s8E_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtB4_6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorENCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3U_3zip11ZipProducerINtNtB3W_5slice15IterMutProducerINtNtB4_6option6OptionINtNtB2O_13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3W_3vec13DrainProducerRSRDINtB2M_9RootInputB6V_EEL_EEINtNtB3U_3map11MapConsumerINtNtB3U_10try_reduce17TryReduceConsumerINvNvNtB3U_16ParallelIterator12try_for_each2okB2n_ENvYuNtNtB4_7default7Default7defaultENCNvNtB2O_4root6launch0EEs_0E0B2n_EEB2O_",
+    4,
+    -4
+   ],
+   [
+    954,
+    "_Unwind_Resume",
+    4,
+    -4
+   ],
+   [
+    960,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    9,
+    -4
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ff9b510146cb010ca50700dd031be606039e0408a70700b0040ba90700e60405a70700eb048d010000f8050ba5070083061e0000a10611e40600b7066ca50700ac070abe0701b6070e00007f000100000000000000000000",
+  "section": 30,
+  "symbol": "_RNCINvNtCsaBGY8ht3s8E_10rayon_core4join12join_contextNCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtBY_3zip11ZipProducerINtNtB10_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB10_3vec13DrainProducerRSRDINtNtB3H_13root_dispatch9RootInputB4F_EEL_EEINtNtBY_3map11MapConsumerINtNtBY_10try_reduce17TryReduceConsumerINvNvNtBY_16ParallelIterator12try_for_each2okINtNtB35_6result6ResultuNtB5S_10VisitErrorEENvYuNtNtB35_7default7Default7defaultENCNvNtB3H_4root6launch0EE0NCBR_s_0B8i_B8i_E0B3H_",
+  "unit": 2
+ },
+ "result": {
+  "binding": [
+   "STB_GLOBAL",
+   "STV_HIDDEN"
+  ],
+  "body": "4157415653803f027244488b5f084c8b7f10498b074885c074054889dfffd0498b77084885f67426498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff25000000005b415e415fc34989c6498b77084885f67421498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889dfff15000000004c89f7e800000000",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "380000002400000000000000890000000400000000420e10420e18410e2083048e038f027f0e18420e10420e08460e20410e18420e10420e08410e20",
+  "fields": [
+   [
+    74,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    125,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    133,
+    "_Unwind_Resume",
+    4,
+    -4
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ffff01081a0554001f6a0000",
+  "section": 4,
+  "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_4cell10UnsafeCellINtNtCsaBGY8ht3s8E_10rayon_core3job9JobResultINtNtB4_6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorEEEEB2f_",
+  "unit": 0
+ },
+ "right": {
+  "binding": [
+   "STB_GLOBAL",
+   "STV_HIDDEN"
+  ],
+  "body": "554157415641554154534883ec68488b0f488b470848c707000000004885c90f84230100004889fb488b39482b380f8226010000488d4338488b4b10488b11488b49080f1043180f104b280f294c24300f294424200f10000f1048100f294c24500f294424404c8d4424204c8d4c2440be01000000e80000000089c541b501807b5802723f4c8b63604c8b7368498b064885c074054c89e7ffd0498b76084885f67421498b4610f3480fbcc831d24839f00f47d14883f8110f43d14c89e7ff150000000044886b5840886b594c897b60488b442418488943680fb6ab88000000488b4370488b384080fd01750ff048ff070f8e2601000048897c2410488bb380000000b803000000488743784883f802750c4881c7d8010000e8000000004084ed7416488b442410f048ff08750b488d7c2410ff15000000004883c4685b415c415d415e415f5dc3488d3d00000000ff1500000000e9c3000000488d3d00000000ff1500000000e9b1000000498b76084885f67421498b4610f3480fbcc831d24839f00f47d14883f8110f43d14c89e7ff150000000044886b5840886b594c897b60488b44241848894368eb654084ed7460488b442410f048ff087555488d7c2410ff1500000000eb48ff1500000000eb004889c7ff1500000000488b0d00000000f048ff096448ff0c25000000004989c7488954241864c60425000000000041b502807b58020f8378feffffe9b2feffff488d7c240fff15000000000f0bff1500000000",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "50000000bc04000000000000250200000400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f038602032f010e38410e30420e28420e20420e18420e10410e08410ea0010000",
+  "fields": [
+   [
+    118,
+    "_RINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB6_3zip11ZipProducerINtNtB8_5slice15IterMutProducerINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtCsdY07NDvUtcK_15rayon_user_rows13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB8_3vec13DrainProducerRSRDINtNtB2O_13root_dispatch9RootInputB3M_EEL_EEINtNtB6_3map11MapConsumerINtNtB6_10try_reduce17TryReduceConsumerINvNvNtB6_16ParallelIterator12try_for_each2okINtNtB2c_6result6ResultuNtB4Y_10VisitErrorEENvYuNtNtB2c_7default7Default7defaultENCNvNtB2O_4root6launch0EEB2O_",
+    4,
+    -4
+   ],
+   [
+    192,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    282,
+    "_ZN10rayon_core5sleep5Sleep20wake_specific_thread17h3b6f3149713569cdE",
+    4,
+    -4
+   ],
+   [
+    309,
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h16f6e2ddfd40b812E",
+    9,
+    -4
+   ],
+   [
+    331,
+    ".data.rel.ro..Lanon.private.13",
+    2,
+    -4
+   ],
+   [
+    337,
+    "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+    9,
+    -4
+   ],
+   [
+    349,
+    "anon.private.5",
+    2,
+    -4
+   ],
+   [
+    355,
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+    9,
+    -4
+   ],
+   [
+    402,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    452,
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h16f6e2ddfd40b812E",
+    9,
+    -4
+   ],
+   [
+    460,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    9,
+    -4
+   ],
+   [
+    471,
+    "_RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup",
+    9,
+    -4
+   ],
+   [
+    478,
+    "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT",
+    9,
+    -4
+   ],
+   [
+    491,
+    "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL",
+    23,
+    0
+   ],
+   [
+    507,
+    "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL",
+    23,
+    8
+   ],
+   [
+    537,
+    "_ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5373a2d8315ae2b6E",
+    9,
+    -4
+   ],
+   [
+    545,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    9,
+    -4
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ff9b3901296614d00307950105ec0200990205ad0300ae0227920400da020dd20305bd030bca030192040b9f04017f000000017d010000000000000000000000",
+  "section": 66,
+  "symbol": "_RNvXs2_NtCsaBGY8ht3s8E_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCsgEmfK2I1SDS_4core6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorENCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3C_3zip11ZipProducerINtNtB3E_5slice15IterMutProducerINtNtB1U_6option6OptionINtNtB2w_13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3E_3vec13DrainProducerRSRDINtB2u_9RootInputB6E_EEL_EEINtNtB3C_3map11MapConsumerINtNtB3C_10try_reduce17TryReduceConsumerINvNvNtB3C_16ParallelIterator12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvNtB2w_4root6launch0EEs_0E0B1P_ENtB5_3Job7executeB2w_",
+  "unit": 0
+ },
+ "stack_injected": {
+  "binding": [
+   "STB_LOCAL",
+   "STV_DEFAULT"
+  ],
+  "body": "415741565348833f00741048c747280800000048c7473000000000807f58027244488b5f604c8b7f68498b074885c074054889dfffd0498b77084885f67426498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff25000000005b415e415fc34989c6498b77084885f67421498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889dfff15000000004c89f7e800000000",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "3c0000009c00000000000000a00000000400000000420e10420e18410e2083048e038f0202560e18420e10420e08460e20410e18420e10420e08410e20000000",
+  "fields": [
+   [
+    97,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    148,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    156,
+    "_Unwind_Resume",
+    4,
+    -4
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ffff010831056b00366a0000",
+  "section": 10,
+  "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsaBGY8ht3s8E_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtB4_6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorENCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3U_3zip11ZipProducerINtNtB3W_5slice15IterMutProducerINtNtB4_6option6OptionINtNtB2O_13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3W_3vec13DrainProducerRSRDINtB2M_9RootInputB6V_EEL_EEINtNtB3U_3map11MapConsumerINtNtB3U_10try_reduce17TryReduceConsumerINvNvNtB3U_16ParallelIterator12try_for_each2okB2n_ENvYuNtNtB4_7default7Default7defaultENCNvNtB2O_4root6launch0EEs_0E0B2n_EEB2O_",
+  "unit": 0
+ },
+ "stack_local": {
+  "binding": [
+   "STB_LOCAL",
+   "STV_DEFAULT"
+  ],
+  "body": "415741565348833f00741048c747280800000048c7473000000000807f58027244488b5f604c8b7f68498b074885c074054889dfffd0498b77084885f67426498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff25000000005b415e415fc34989c6498b77084885f67421498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889dfff15000000004c89f7e800000000",
+  "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+  "fde": "3c0000008001000000000000a00000000400000000420e10420e18410e2083048e038f0202560e18420e10420e08460e20410e18420e10420e08410e20000000",
+  "fields": [
+   [
+    97,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    148,
+    "_rjem_sdallocx",
+    9,
+    -4
+   ],
+   [
+    156,
+    "_Unwind_Resume",
+    4,
+    -4
+   ]
+  ],
+  "flags": 6,
+  "group": "controller",
+  "lsda": "ffff010831056b00366a0000",
+  "section": 24,
+  "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsaBGY8ht3s8E_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtB4_6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorENCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3U_3zip11ZipProducerINtNtB3W_5slice15IterMutProducerINtNtB4_6option6OptionINtNtB2O_13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3W_3vec13DrainProducerRSRDINtB2M_9RootInputB6V_EEL_EEINtNtB3U_3map11MapConsumerINtNtB3U_10try_reduce17TryReduceConsumerINvNvNtB3U_16ParallelIterator12try_for_each2okB2n_ENvYuNtNtB4_7default7Default7defaultENCNvNtB2O_4root6launch0EEs_0E0B2n_EEB2O_",
+  "unit": 2
+ }
+}

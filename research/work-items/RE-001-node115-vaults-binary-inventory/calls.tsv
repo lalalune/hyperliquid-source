@@ -31,8 +31,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x17fbba0	5	0x1fa2f70	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN10serde_core2de5Error15unknown_variant17h4e4b6f5e91d79109E
 0x17fc1c0	1	0x1aec430	call	vaults	raw-equal	<<family_b::trackers::Vault as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::Se
 0x17fdca0	1	0x1c46fa0	call	vaults	relocation-qualified	serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<S2<_, _> as serde_core::de::Deserialize>::deserialize::__Visitor<f64, L1<u64>> as serd
-0x17fdd80	1	0x1949fc0	call	foundation	relocation-qualified	MessagePack struct reader family (0x17fdd80)
-0x18030a0	1	0x1949fc0	call	foundation	relocation-qualified	MessagePack struct reader family (0x18030a0)
+0x17fdd80	1	0x1949fc0	call	vaults	relocation-qualified	MessagePack struct reader family (0x17fdd80)
+0x18030a0	1	0x1949fc0	call	vaults	relocation-qualified	MessagePack struct reader family (0x18030a0)
 0x180b900	1	0x1afe870	call	vaults	raw-equal	MessagePack action reader of SubAccount family (0x180b900)
 0x180f510	1	0x1afe870	call	vaults	raw-equal	MessagePack field visitor of SubAccount (0x180f510)
 0x1811450	1	0x18c1e80	call	vaults	raw-equal	SubAccountTracker MessagePack visit_seq over copied bytes (0x1811450)
@@ -100,9 +100,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x1db9760	1	0x2863220	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.154) _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed17h5612f5d97a692b6cE
 0x1dbbef0	1	0x2863220	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.140) _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$15next_valu
 0x1dbe700	7	0x1e8fbd0	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: <serde_json::de::SeqAccess<R> as serde_core::de::SeqAccess>::next_element_seed::has_next_element [serde_json 1.0.154 raw_value+unb
-0x1defea0	1	0x28bb610	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12vari
+0x1defea0	1	0x28bb610	call	vaults	raw-equal	serde_json (1.0.154) _ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12vari
 0x1df1b70	1	0x2863eb0	call	foundation/vendored-crates	relocation-qualified	core relocation-qualified match: _ZN86_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serde_core..de..DeserializeSeed$GT$11des
-0x1e23c40	1	0x28bb610	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.154) _ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12
+0x1e23c40	1	0x28bb610	call	vaults	relocation-qualified	serde_json (1.0.154) _ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12
 0x1e24050	2	0x1ea8510	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: <&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_f64 [serde_json 1.0.154 raw_value+unbounded_de
 0x1e31a30	1	0x1f368f0	call	foundation/vendored-crates	relocation-qualified	_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq (0x1e31a30)
 0x1e37a20	1	0x1f368f0	call	foundation/vendored-crates	relocation-qualified	<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_seq::hb7c524c94d5d7db8 (0x1e37a20)
@@ -113,13 +113,13 @@ target	functions	first_user	how	owner	compare_state	label
 0x1e3e7c0	1	0x28bb610	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.154) _ZN88_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$12u
 0x1e41b20	2	0x1ec1710	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: <&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_string [serde_json 1.0.154 raw_value+unbounded
 0x1ea8510	1	0x1e8fbd0	call	vaults	raw-equal	JSON struct reader of Ownership (0x1ea8510)
-0x1ed3f10	1	0x1ec1710	call	foundation/vendored-crates	relocation-qualified	<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h271b595a7f723eea (0x1ed3f10)
-0x1fa2f70	1	0x2861210	call	foundation/vendored-crates	relocation-qualified	serde (1.0.229) _ZN101_$LT$serde..private..de..content..EnumDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Enu
-0x1fa7d70	1	0x2861370	call	foundation/vendored-crates	relocation-qualified	serde (1.0.229) _ZN101_$LT$serde..private..de..content..EnumDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Enu
+0x1ed3f10	1	0x1ec1710	call	vaults	relocation-qualified	<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h271b595a7f723eea (0x1ed3f10)
+0x1fa2f70	1	0x2861210	call	vaults	relocation-qualified	serde (1.0.229) _ZN101_$LT$serde..private..de..content..EnumDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Enu
+0x1fa7d70	1	0x2861370	call	vaults	relocation-qualified	serde (1.0.229) _ZN101_$LT$serde..private..de..content..EnumDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Enu
 0x1fbd440	1	0x2862730	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any
 0x1fc9c30	1	0x2862730	call	vaults	raw-equal	<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_any::<<<alt_state_decode::tr
 0x1fcfa30	1	0x2867660	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any
-0x1fe6bc0	1	0x2867660	jump	foundation/vendored-crates	relocation-qualified	serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h2644
+0x1fe6bc0	1	0x2867660	jump	vaults	relocation-qualified	serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h2644
 0x1feaf10	1	0x1fe6bc0	call	foundation/vendored-crates	relocation-qualified	serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq17h3be3
 0x1fec5f0	1	0x1fc9c30	call	foundation/vendored-crates	relocation-qualified	serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq17h3d37
 0x21cf560	1	0x2863220	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN108_$LT$serde..private..de..content..TagContentOtherFieldVisitor$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize17
@@ -276,8 +276,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x285fdf0	1	0x1aec430	call	vaults	raw-equal	vaults Vault field visitor, raw-bytes key, MessagePack error layout (0x285fdf0)
 0x2860430	1	0x1ec1710	call	vaults	raw-equal	vaults Vault field visitor, text key, JSON error layout (0x2860430)
 0x28606a0	1	0x1aec430	call	vaults	raw-equal	vaults Vault field visitor, text key, MessagePack error layout (0x28606a0)
-0x28615d0	1	0x1949fc0	call	foundation	relocation-qualified	MessagePack struct reader family (0x28615d0)
-0x28616d0	1	0x1e8fbd0	call	foundation	relocation-qualified	MessagePack struct reader family (0x28616d0)
+0x28615d0	1	0x1949fc0	call	vaults	relocation-qualified	MessagePack struct reader family (0x28615d0)
+0x28616d0	1	0x1e8fbd0	call	vaults	relocation-qualified	MessagePack struct reader family (0x28616d0)
 0x2863220	1	0x1ed3f10	call	vaults	raw-equal	<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map::<serde
 0x2863eb0	1	0x1ed3f10	call	vaults	raw-equal	VaultRelationship JSON visit_seq (0x2863eb0)
 0x28656c0	1	0x1fa2f70	call	action-wire	raw-equal	action-wire action-wire enum visit_bytes [D, U] (0x28656c0) visit_bytes (0x28656c0)
@@ -286,7 +286,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2868d80	1	0x28bb8a0	call	vaults	raw-equal	VaultRelationship::Parent content {childAddresses} (adjacently tagged) pretty JSON Serialize, copy 1 (0x2868d80)
 0x28ba5b0	1	0x28ba7f0	call	vaults	raw-equal	vaults <FollowerOwnership as Serialize>::serialize JSON pretty CGU-1 (RE-007 i3925-b8; lead l1/src/vault/mod.rs)
 0x28bb180	1	0x17fdd80	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
-0x28bb610	1	0x1ec1710	call	foundation	relocation-qualified	alt_trading_json_w2::votes::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::votes::Side>::deserialize, type name not confirmed (0x28bb61
+0x28bb610	1	0x1ec1710	call	vaults	relocation-qualified	alt_trading_json_w2::votes::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::votes::Side>::deserialize, type name not confirmed (0x28bb61
 0x292e450	1	0x2867730	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place<core::result::Result<alt_trading_json_w2::trackers::VaultRelationship,serde_json::error::Error>>::hfcdd8745f61affda (0x292e45
 0x2932170	1	0x2867730	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h2210129f94d20a7fE
 0x2932240	2	0x2867730	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h0d3dea60905bacb4E.llvm.17814043642161245554
@@ -297,21 +297,21 @@ target	functions	first_user	how	owner	compare_state	label
 0x293bcc0	2	0x28ba160	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17h4b905755adcdfd69E
 0x293c870	1	0x28b9990	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone relationship-vec (1882 B) 0x293c870
 0x293d110	1	0x28b9e30	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone s-direct (139 B) 0x293d110
-0x293d5d0	1	0x28b9e30	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone leader_commission-direct (126 B) 0x293d5d0
-0x293d950	1	0x28b9990	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone f64-vec-immediate-key (391 B) 0x293d950
-0x293e6c0	1	0x28b9990	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone leader_commission-vec (400 B) 0x293e6c0
-0x293e850	1	0x28b9e30	call	vaults	raw-equal	Vault::user_states::serialize_field CGU1 (0x293e850)
+0x293d5d0	1	0x28b9e30	call	foundation/vendored-crates	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone leader_commission-direct (126 B) 0x293d5d0
+0x293d950	1	0x28b9990	call	foundation/vendored-crates	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone f64-vec-immediate-key (391 B) 0x293d950
+0x293e6c0	1	0x28b9990	call	foundation/vendored-crates	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone leader_commission-vec (400 B) 0x293e6c0
+0x293e850	1	0x28b9e30	call	foundation/vendored-crates	raw-equal	Vault::user_states::serialize_field CGU1 (0x293e850)
 0x293f740	1	0x28b9e30	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone relationship-direct (798 B) 0x293f740
 0x293fa60	1	0x28b9e30	call	foundation/vendored-crates	raw-equal	rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17he119ed7e54aa6b
 0x2940610	1	0x28b9990	call	vaults	raw-equal	Vault Vec user_states field with resolved calls 0x2940610
-0x2940ae0	1	0x28b9e30	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone lockup_duration-direct (126 B) 0x2940ae0
+0x2940ae0	1	0x28b9e30	call	foundation/vendored-crates	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone lockup_duration-direct (126 B) 0x2940ae0
 0x2940df0	1	0x28b9990	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone s-vec-immediate-key (500 B) 0x2940df0
 0x29410e0	1	0x28b9990	call	foundation/vendored-crates	raw-equal	rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h7ec98e845a19f4
 0x2942e20	1	0x2867730	call	foundation/vendored-crates	relocation-qualified	<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_any::<serde::private::de::content::Untagge
 0x2a34910	2	0x18c1e80	call	foundation/vendored-crates	raw-equal	hashbrown (0.15.2) _ZN9hashbrown3raw13RawTableInner16drop_inner_table17h01c2d9a197ffb4eeE
 0x2b64570	1	0x1811450	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h17657667d09eb63bE
 0x2b64960	1	0x1811450	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h17657667d09eb63bE
-0x2c3c800	1	0x2bdd3b0	call	vaults	relocation-qualified	vaults createVault account wrapper: class, 0x7b8/0x7b9/0x42af flag gates, rate check, DEX 0 preparation, the handler closure and the restoring move (R
+0x2c3c800	1	0x2bdd3b0	call	exchange	relocation-qualified	vaults createVault account wrapper: class, 0x7b8/0x7b9/0x42af flag gates, rate check, DEX 0 preparation, the handler closure and the restoring move (R
 0x2c9d6a0	1	0x2bef4a0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$hl_w20_unb_lib..gen_drops..L_PPPPOO$GT$17h902dc0ade7806271E [layout-equivalent type paramet
 0x2c9ed60	1	0x2bdd3b0	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place sized release (0x2c9ed60)
 0x2cf1300	7	0x1e8fbd0	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17hdcf7413dea69d3eeE
@@ -337,8 +337,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x2f7fef0	5	0x3941ce0	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN10serde_core2de5Error15unknown_variant17h4e4b6f5e91d79109E
 0x2f80510	1	0x3112830	call	vaults	raw-equal	<<family_b::trackers::Vault as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::Se
 0x2f81d60	1	0x332a1f0	call	vaults	relocation-qualified	serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<S2<_, _> as serde_core::de::Deserialize>::deserialize::__Visitor<f64, L1<u64>> as serd
-0x2f81e40	1	0x32e6100	call	foundation	relocation-qualified	MessagePack struct reader family (0x2f81e40)
-0x2f87570	1	0x32e6100	call	foundation	relocation-qualified	MessagePack struct reader family (0x2f87570)
+0x2f81e40	1	0x32e6100	call	vaults	relocation-qualified	MessagePack struct reader family (0x2f81e40)
+0x2f87570	1	0x32e6100	call	vaults	relocation-qualified	MessagePack struct reader family (0x2f87570)
 0x2f906b0	1	0x307c910	call	vaults	raw-equal	MessagePack action reader of SubAccount family (0x2f906b0)
 0x2f94620	1	0x307c910	call	vaults	raw-equal	MessagePack field visitor of SubAccount (0x2f94620)
 0x2f96470	1	0x318db60	call	vaults	raw-equal	<<family_b::exch::SubAccountTracker as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::v
@@ -427,12 +427,12 @@ target	functions	first_user	how	owner	compare_state	label
 0x3913600	1	0x3feb630	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
 0x3935f50	10	0x2f80510	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x3936fe0	1	0x3112830	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
-0x3941ce0	1	0x4440270	call	foundation/vendored-crates	relocation-qualified	serde (1.0.229) _ZN101_$LT$serde..private..de..content..EnumDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Enu
-0x3949e30	1	0x4440530	call	foundation/vendored-crates	relocation-qualified	serde (1.0.229) _ZN101_$LT$serde..private..de..content..EnumDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Enu
+0x3941ce0	1	0x4440270	call	vaults	relocation-qualified	serde (1.0.229) _ZN101_$LT$serde..private..de..content..EnumDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Enu
+0x3949e30	1	0x4440530	call	vaults	relocation-qualified	serde (1.0.229) _ZN101_$LT$serde..private..de..content..EnumDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Enu
 0x3956660	1	0x4444750	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any
 0x39586c0	1	0x4444750	call	vaults	raw-equal	<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_any::<<<alt_state_decode::tr
 0x395ce10	1	0x4447ba0	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any
-0x3965b80	1	0x4447ba0	jump	foundation/vendored-crates	relocation-qualified	serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h2644
+0x3965b80	1	0x4447ba0	jump	vaults	relocation-qualified	serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h2644
 0x3967f50	1	0x3965b80	call	foundation/vendored-crates	relocation-qualified	serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq17h3be3
 0x396aaa0	1	0x39586c0	call	foundation/vendored-crates	relocation-qualified	serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq17h3d37
 0x3b2a2c0	1	0x4443c50	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN108_$LT$serde..private..de..content..TagContentOtherFieldVisitor$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize17
@@ -514,9 +514,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x3f48530	1	0x4443c50	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.154) _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed17h5612f5d97a692b6cE
 0x3f4ad00	1	0x4443c50	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.140) _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$15next_valu
 0x3f4cb30	7	0x3feb630	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element17h01a4
-0x3f7d250	1	0x44a7ec0	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12vari
-0x3f868e0	1	0x4445600	call	foundation/vendored-crates	relocation-qualified	<core::marker::PhantomData<T> as serde_core::de::DeserializeSeed>::deserialize::hefc3f6c9e6189245 (0x3f868e0)
-0x3fb8b50	1	0x44a7ec0	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.154) _ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12
+0x3f7d250	1	0x44a7ec0	call	vaults	raw-equal	serde_json (1.0.154) _ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12vari
+0x3f868e0	1	0x4445600	call	vaults	relocation-qualified	<core::marker::PhantomData<T> as serde_core::de::DeserializeSeed>::deserialize::hefc3f6c9e6189245 (0x3f868e0)
+0x3fb8b50	1	0x44a7ec0	call	vaults	relocation-qualified	serde_json (1.0.154) _ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12
 0x3fbc520	2	0x3feb630	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: <&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_f64
 0x3fbd270	1	0x4447c70	call	foundation/vendored-crates	relocation-qualified	serde_json 1.0.157 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq17h683d53a1
 0x3fc7ad0	1	0x401c770	call	foundation/vendored-crates	relocation-qualified	<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_seq::h722b7c269d2cd6cf (0x3fc7ad0)
@@ -527,7 +527,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x3fd2750	1	0x44a7ec0	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.154) _ZN88_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$12u
 0x3fd60a0	2	0x3feb630	call	foundation/vendored-crates	raw-equal	serde_json (1.0.140) _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deseriali (one of 2 identical bodies)
 0x402c950	1	0x4010050	call	vaults	raw-equal	JSON struct reader of Ownership (0x402c950)
-0x40737f0	1	0x3feb630	call	foundation/vendored-crates	relocation-qualified	<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hcf315d2b334eb3ff (0x40737f0)
+0x40737f0	1	0x3feb630	call	vaults	relocation-qualified	<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hcf315d2b334eb3ff (0x40737f0)
 0x413fd30	1	0x366bfa0	call	vaults	relocation-qualified	SubAccountTracker, sequence of (user, [SubAccount]) (0x413fd30)
 0x415d040	1	0x366bfa0	call	vaults/vendored-crates	relocation-qualified	rmp-serde generic over layout stand-in types (_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer
 0x4161ca0	1	0x44f5fb0	call	staking	raw-equal	exact copy of node115-staking-write-set-owned-41516c0 (0x41516c0); every callee and data referent is equivalent. Source window: rmp-serde collect_seq 
@@ -541,7 +541,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x41c6110	8	0x366b850	call	foundation/vendored-crates	raw-equal	rmp (0.8.14) _ZN3rmp6encode3str9write_str17h20278b576b88f0fbE
 0x41c6610	4	0x366b9f0	call	foundation/vendored-crates	raw-equal	rmp (0.8.14) _ZN3rmp6encode3str9write_str17h21a3aa8f05e6cd09E
 0x41ca200	1	0x44a97b0	address	abci	relocation-qualified	same compiled body as node115-fp-abci-evm-checkpoint-directory-41ca800 (0x41ca800), but 1 of 5 callee/data referents differ: +0x1a 0x44dbc00->0x46dcd1
-0x41ca680	1	0x44a97b0	address	vaults	relocation-qualified	same compiled body as node115-fp-abci-evm-checkpoint-directory-41ca800 (0x41ca800), but 1 of 5 callee/data referents differ: +0x1a 0x44dbc00->0x44dbab
+0x41ca680	1	0x44a97b0	address	foundation	relocation-qualified	same compiled body as node115-fp-abci-evm-checkpoint-directory-41ca800 (0x41ca800), but 1 of 5 callee/data referents differ: +0x1a 0x44dbc00->0x44dbab
 0x41ca880	1	0x44a97b0	address	abci	relocation-qualified	same compiled body as node115-fp-abci-evm-checkpoint-directory-41ca800 (0x41ca800), but 1 of 5 callee/data referents differ: +0x1a 0x44dbc00->0x46dcc4
 0x41ca900	1	0x44a97b0	address	abci	raw-equal	ABCI EVM checkpoint message (0x41ca900)
 0x41ce910	1	0x413fd30	call	foundation/vendored-crates	relocation-qualified	Rust dependency template from 0x41d1a60
@@ -611,8 +611,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x443ddc0	1	0x3112830	call	vaults	raw-equal	vaults Vault field visitor, raw-bytes key, MessagePack error layout (0x443ddc0)
 0x443e420	1	0x3112830	call	vaults	raw-equal	vaults Vault field visitor, text key, MessagePack error layout (0x443e420)
 0x443e690	1	0x3feb630	call	vaults	raw-equal	vaults Vault field visitor, text key, JSON error layout (0x443e690)
-0x4440870	1	0x32e6100	call	foundation	relocation-qualified	MessagePack struct reader family (0x4440870)
-0x4440970	1	0x4010050	call	foundation	relocation-qualified	MessagePack struct reader family (0x4440970)
+0x4440870	1	0x32e6100	call	vaults	relocation-qualified	MessagePack struct reader family (0x4440870)
+0x4440970	1	0x4010050	call	vaults	relocation-qualified	MessagePack struct reader family (0x4440970)
 0x4443c50	1	0x40737f0	call	vaults	raw-equal	<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map::<serde
 0x4445600	1	0x40737f0	call	vaults	raw-equal	VaultRelationship JSON visit_seq (0x4445600)
 0x4446840	1	0x3941ce0	call	action-wire	raw-equal	action-wire action-wire enum visit_bytes [D, U] (0x4446840) visit_bytes (0x4446840)
@@ -623,7 +623,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x4472ea0	3	0x44a97b0	call	assets	relocation-qualified	Checked unsigned account credit and touched membership (0x4472ea0)
 0x447db40	3	0x44a97b0	call	assets	relocation-qualified	Checked unsigned account debit and touched membership (0x447db40)
 0x44a6f30	1	0x44a7170	call	vaults	raw-equal	vaults <FollowerOwnership as Serialize>::serialize JSON pretty CGU-2 (RE-007 i3925-b8; lead l1/src/vault/mod.rs)
-0x44a7ec0	1	0x3feb630	call	foundation	relocation-qualified	alt_trading_json_w2::votes::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::votes::Side>::deserialize, type name not confirmed (0x44a7ec
+0x44a7ec0	1	0x3feb630	call	vaults	relocation-qualified	alt_trading_json_w2::votes::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::votes::Side>::deserialize, type name not confirmed (0x44a7ec
 0x44a9430	9	0x44a97b0	call	vaults	relocation-qualified	vaults vault_amount (RE-007 i3925-b3 reconstruction; lead l1/src/vault/mod.rs)
 0x44abfb0	1	0x44ab4a0	call	vaults	relocation-qualified	vaults max_withdrawable (RE-007 i3925-b5 reconstruction; lead l1/src/vault/mod.rs)
 0x44ac610	1	0x44a97b0	call	vaults	relocation-qualified	vaults max_distributable (RE-007 i3925-b6 reconstruction; lead l1/src/vault/mod.rs)
@@ -646,14 +646,14 @@ target	functions	first_user	how	owner	compare_state	label
 0x44f4760	1	0x44a6320	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field
 0x44f4f10	2	0x44a6320	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17h4b905755adcdfd69E
 0x44f5fb0	1	0x44a6a20	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone relationship-vec (1882 B) 0x44f5fb0
-0x44f6ac0	1	0x44a66f0	call	vaults	raw-equal	Vault::user_states::serialize_field CGU2 (0x44f6ac0)
+0x44f6ac0	1	0x44a66f0	call	foundation/vendored-crates	raw-equal	Vault::user_states::serialize_field CGU2 (0x44f6ac0)
 0x44f8060	1	0x44a66f0	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone relationship-direct (798 B) 0x44f8060
-0x44f9110	1	0x44a66f0	call	vaults	raw-equal	Vault borrowed leader_commission field with serialize_f64 tail at 0x44f9110
-0x44f9e90	1	0x44a6a20	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone f64-vec-immediate-key (391 B) 0x44f9e90
+0x44f9110	1	0x44a66f0	call	foundation/vendored-crates	raw-equal	Vault borrowed leader_commission field with serialize_f64 tail at 0x44f9110
+0x44f9e90	1	0x44a6a20	call	foundation/vendored-crates	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone f64-vec-immediate-key (391 B) 0x44f9e90
 0x44fa3c0	1	0x44a6a20	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone s-vec-immediate-key (500 B) 0x44fa3c0
 0x44fad20	1	0x44a6a20	call	vaults	raw-equal	Vault Vec user_states field with resolved calls 0x44fad20
-0x44faec0	1	0x44a66f0	call	vaults	raw-equal	Vault borrowed lockup_duration field with serialize_f64 tail at 0x44faec0
-0x44faf30	1	0x44a6a20	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone leader_commission-vec (400 B) 0x44faf30
+0x44faec0	1	0x44a66f0	call	foundation/vendored-crates	raw-equal	Vault borrowed lockup_duration field with serialize_f64 tail at 0x44faec0
+0x44faf30	1	0x44a6a20	call	foundation/vendored-crates	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone leader_commission-vec (400 B) 0x44faf30
 0x44fb6f0	1	0x44a66f0	call	foundation/vendored-crates	raw-equal	rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17he119ed7e54aa6b
 0x44fbe10	1	0x44a6a20	call	foundation/vendored-crates	relocation-qualified	rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h7ec98e845a19f4
 0x44fc0b0	1	0x44a66f0	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone s-direct (139 B) 0x44fc0b0
@@ -715,8 +715,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x47d2d80	5	0x4d63350	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN10serde_core2de5Error15unknown_variant17h4e4b6f5e91d79109E
 0x47d33a0	1	0x498ca00	call	vaults	raw-equal	<<family_b::trackers::Vault as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::Se
 0x47d4bf0	1	0x4bc4210	call	vaults	relocation-qualified	serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<S2<_, _> as serde_core::de::Deserialize>::deserialize::__Visitor<f64, L1<u64>> as serd
-0x47d4cd0	1	0x4973dc0	call	foundation/vendored-crates	relocation-qualified	rmp-serde copied byte sequence visitor for four-field UserState
-0x47da3b0	1	0x4973dc0	call	foundation	relocation-qualified	MessagePack struct reader family (0x47da3b0)
+0x47d4cd0	1	0x4973dc0	call	vaults	relocation-qualified	rmp-serde copied byte sequence visitor for four-field UserState
+0x47da3b0	1	0x4973dc0	call	vaults	relocation-qualified	MessagePack struct reader family (0x47da3b0)
 0x47e30d0	1	0x4c06d70	call	vaults	raw-equal	MessagePack action reader of SubAccount family (0x47e30d0)
 0x47e6e30	1	0x4c06d70	call	vaults	raw-equal	MessagePack field visitor of SubAccount (0x47e6e30)
 0x47e8c70	1	0x4c0b3f0	call	vaults	raw-equal	SubAccountTracker MessagePack visit_seq over copied bytes (0x47e8c70)
@@ -810,7 +810,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x4d51660	1	0x568dad0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_u6417h0631522c0630df5bE
 0x4d60650	1	0x498ca00	call	vaults	raw-equal	vaults Vault field visitor, raw-bytes key, MessagePack error layout (0x4d60650)
 0x4d60c90	1	0x498ca00	call	vaults	raw-equal	vaults Vault field visitor, text key, MessagePack error layout (0x4d60c90)
-0x4d611c0	1	0x4973dc0	call	foundation	relocation-qualified	MessagePack struct reader family (0x4d611c0)
+0x4d611c0	1	0x4973dc0	call	vaults	relocation-qualified	MessagePack struct reader family (0x4d611c0)
 0x4d63350	1	0x567dc80	call	action-wire	raw-equal	action-wire action-wire enum visit_bytes [D, U] (0x4d63350) visit_bytes (0x4d63350)
 0x4d63610	1	0x4d800c0	call	vaults	raw-equal	VaultRelationship::Parent content {childAddresses} (adjacently tagged) pretty JSON Serialize, copy 3 (0x4d63610)
 0x4d6df50	1	0x52962f0	call	vaults	raw-equal	vaults struct serialize SubAccount (rmp_named, copy 3, 0x4d6df50)
@@ -821,14 +821,14 @@ target	functions	first_user	how	owner	compare_state	label
 0x4e0acf0	1	0x4d7ea60	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field
 0x4e0afa0	1	0x4d7ea60	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field
 0x4e0b200	2	0x4d7ea60	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17h4b905755adcdfd69E
-0x4e0b9b0	1	0x4d7e5d0	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone f64-vec-immediate-key (391 B) 0x4e0b9b0
-0x4e0c400	1	0x4d7e5d0	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone leader_commission-vec (400 B) 0x4e0c400
+0x4e0b9b0	1	0x4d7e5d0	call	foundation/vendored-crates	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone f64-vec-immediate-key (391 B) 0x4e0b9b0
+0x4e0c400	1	0x4d7e5d0	call	foundation/vendored-crates	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone leader_commission-vec (400 B) 0x4e0c400
 0x4e0c820	1	0x4d7e5d0	call	vaults	raw-equal	Vault Vec user_states field with resolved calls 0x4e0c820
 0x4e0cbf0	1	0x4d7ee30	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone relationship-direct (798 B) 0x4e0cbf0
 0x4e0d420	1	0x4d7e5d0	call	foundation/vendored-crates	relocation-qualified	rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h7ec98e845a19f4
 0x4e0d660	1	0x4d7ee30	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone s-direct (139 B) 0x4e0d660
-0x4e0dab0	1	0x4d7ee30	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone lockup_duration-direct (126 B) 0x4e0dab0
-0x4e0de30	1	0x4d7ee30	call	vaults	raw-equal	Vault::user_states::serialize_field CGU3 (0x4e0de30)
+0x4e0dab0	1	0x4d7ee30	call	foundation/vendored-crates	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone lockup_duration-direct (126 B) 0x4e0dab0
+0x4e0de30	1	0x4d7ee30	call	foundation/vendored-crates	raw-equal	Vault::user_states::serialize_field CGU3 (0x4e0de30)
 0x4e0e390	1	0x4d7e5d0	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone s-vec-immediate-key (500 B) 0x4e0e390
 0x4e0e590	1	0x4d7e5d0	call	vaults	raw-equal	vaults Vault msgpack SerializeStruct::serialize_field clone relationship-vec (1882 B) 0x4e0e590
 0x4e0ee30	1	0x4d7ee30	call	abci	raw-equal	ABCI rmp_serde SerializeStruct::serialize_field for f64 with a dynamic key, copy 0x4e0ee30
@@ -868,7 +868,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5242510	5	0x47d33a0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x524fc70	1	0x498ca00	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
 0x527bfb0	1	0x4e0e590	call	foundation/vendored-crates	relocation-qualified	rmp-serde (1.3.0) collect_seq<BTreeSet<H160>> owned Vec<u8> struct-map serializer 0x527bfb0
-0x52962f0	1	0x4d6e720	call	foundation/vendored-crates	relocation-qualified	rmp-serde generic over layout stand-in types (_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer
+0x52962f0	1	0x4d6e720	call	vaults	relocation-qualified	rmp-serde generic over layout stand-in types (_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer
 0x52a3070	1	0x4e0c820	call	foundation/vendored-crates	relocation-qualified	rmp-serde (1.3.0) _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h21ab9723
 0x52a50f0	1	0x4e0cbf0	call	foundation/vendored-crates	relocation-qualified	serde/rmp-serde generic instance, caller not established (_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser
 0x52b5fc0	1	0x4d6e720	call	foundation/vendored-crates	relocation-qualified	rmp-serde generic over layout stand-in types (_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer
@@ -891,7 +891,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x563a1b0	2	0x54a45a0	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place sized release (0x563a1b0)
 0x5656770	1	0x498ca00	call	node-runtime	relocation-qualified	Duration RMP deserialize entry (marker peek/decode + finite >= 0.0 guard, #3927 wave6)
 0x56568c0	1	0x498ca00	call	node-runtime	raw-equal	Duration RMP deserialize missing-field/non-negative-f64 guard (#3927 wave5)
-0x567dc80	1	0x4d60f00	call	foundation/vendored-crates	relocation-qualified	serde (1.0.229) _ZN101_$LT$serde..private..de..content..EnumDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Enu
+0x567dc80	1	0x4d60f00	call	vaults	relocation-qualified	serde (1.0.229) _ZN101_$LT$serde..private..de..content..EnumDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Enu
 0x56886a0	1	0x4d623a0	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any
 0x568dad0	1	0x4d623a0	call	vaults	raw-equal	<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_any::<<<alt_state_decode::tr
 0x5692a20	1	0x568dad0	call	foundation/vendored-crates	relocation-qualified	serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq17h4a4d

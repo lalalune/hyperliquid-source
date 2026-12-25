@@ -1,0 +1,53 @@
+4adc757b45d6aad35e7b3e1df943e7b19360984204dc731efd4ac470b66bf992  research/work-items/RE-002-node115-deps-wave-alloy-serde/Cargo.toml
+7a582ebf7ffa334f60a18f030a1a547323f3dc147a0f733df658eaeddf915059  research/work-items/RE-002-node115-deps-wave-alloy-serde/Cargo.lock
+warning: patch `bindgen v0.65.1 (/src/src/node115-db/vendor/bindgen-0.65.1)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling proc-macro2 v1.0.107 (/src/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (/src/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (/src/src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (/src/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling syn v3.0.10 (/src/src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde v1.0.229 (/src/src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_derive v1.0.229 (/src/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling autocfg v1.5.1 (/src/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (/src/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling paste v1.0.15 (/src/src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling syn v2.0.119 (/src/src/node115-l1-block-number-precompile/vendor/syn-2.0.119)
+   Compiling alloy-rlp-derive v0.3.17 (/src/src/node115-db/vendor/alloy-rlp-derive-0.3.17)
+   Compiling bytes v1.12.2 (/src/src/net-utils/vendor/bytes-1.12.2)
+   Compiling ruint v1.21.1 (/src/src/node115-db/vendor/ruint-1.21.1)
+   Compiling arrayvec v0.7.9 (/src/src/hl-node/vendor/arrayvec-0.7.9)
+   Compiling byteorder v1.5.1 (/src/src/node115-db/vendor/byteorder-1.5.1)
+   Compiling rmp v0.8.14 (/src/src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> /src/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling alloy-rlp v0.3.17 (/src/src/node115-db/vendor/alloy-rlp-0.3.17)
+   Compiling ruint-macro v1.2.1 (/src/src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1)
+   Compiling rmp-serde v1.3.0 (/src/src/node-runtime/vendor/rmp-serde-1.3.0)
+    Finished `release` profile [optimized] target(s) in 12.19s
+bfabc02845c2103b67db5502326cf4ac86ab5b0acd9f591cc55be4dd6f0f71a4  liballoy_rlp-f3937d318fe36faf.rlib
+99972dcb9151034767258782ca30323a3836a6330fcbf44aa4848473e96ce526  libarrayvec-c37fb233218caf1c.rlib
+d4b5d5f346298341cf70c62f7e0546959f0ae7e4a6c97b5d6cd830f5182c576f  libautocfg-cc1494db4ec403b2.rlib
+ad0ae49d744e97add87c2e20a99ca011cd9b6cd10bc04028a034da8da8d1559b  libbyteorder-dc5b5972941ef606.rlib
+07284e5e4d845e50f6841ae41ff46b61aa3664b6b394615dac93e92854f7ee2c  libbytes-dead8dbfcd846a36.rlib
+9b0c8139552b449c907da4f41989b683fb1a40b5e938c22aaa49dfdc05810237  libnum_traits-7c8ff10b40e84a45.rlib
+01110224f699442144955de9945f604a2c171928f6267c7d2ed0624e67890516  libproc_macro2-e9da2999227ba1a5.rlib
+8382ba092d109f623a34c3a49dcef007e90c2f7b7440e5bf8072d01b144e193d  libquote-9d8b31707240076b.rlib
+739b4998f552aff14f8052f0737533f57827918d41f994660e4fefe7abf55862  librmp-d566df79cda31a98.rlib
+c55aa53af29ce0981968e03e7242942586dcbb1325997f754dec862c478ed433  librmp_serde-e1df709b8bb18f12.rlib
+925853441349dfdb6609d034005041879628db50f38da1b53a47df589d1f09df  libruint-a323d8f0c3d237ca.rlib
+d7cac6e929d7e32b79f1ad39a7beac1f066b4383f75edb6886528724202f9791  libserde-8a2e9738c5c30ccd.rlib
+ae9080431a80a3801ad40373c5f6defea0d5fbbaa11bd12a18b6e4745f9a6370  libserde_core-2478b639ff350711.rlib
+3bd06cd4daa0ed08576ba07e7cf6ce97635b4c2e6404f811330fd0f7a3fd23e9  libsyn-75720279b86a2442.rlib
+5eb938fb0b19d4c214ad42ad4d7c3c992fc6eb25d980805f98ae459329c0957d  libsyn-82c2120fe9f448ce.rlib
+666cb283befbe41fad1e7e94608837029e98a152f8174cd8e2234e4027a6841f  libunicode_ident-25d65e86e2b4ea99.rlib

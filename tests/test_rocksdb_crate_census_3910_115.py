@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 REL = "research/work-items/RE-009-i3910-rocksdb-crate-census"
@@ -48,6 +49,60 @@ class RocksdbCrateCensus115Tests(unittest.TestCase):
             p = PACKET / rel
             self.assertTrue(p.is_file(), rel)
             self.assertEqual(_sha(p.read_bytes()), digest, rel)
+
+    def test_placement_input_requires_exact_archive_and_sole_owner(self):
+        bw = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        owner = next(w for w in bw["windows"] if w["id"] == "node115-i3910-rocks-2455f90")
+        prior = owner["prior_candidate"]
+        inputs = Path(owner["evidence"]).with_name("inputs.json")
+        row = next(r for r in json.loads((ROOT / inputs).read_bytes()) if r["id"] == owner["id"])
+        pins = {r["evidence"]: bw["evidence_sha256"][r["evidence"]] for r in (owner, prior)}
+        registry = {"windows": [owner], "evidence_sha256": pins}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(self.mod, "ROOT", Path(tmp)):
+            root = Path(tmp)
+            for rel in pins:
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_bytes((ROOT / rel).read_bytes())
+
+            def occupied(*candidates):
+                (root / "research/byte-windows.json").write_text(json.dumps(registry))
+                (root / inputs).write_text(json.dumps(candidates))
+                return self.mod.overlaps_any(self.mod.load_occupied_intervals(), owner["start"], owner["end"])
+
+            self.assertFalse(occupied(row))
+            self.assertTrue(occupied(row, row))
+            self.assertTrue(occupied(dict(row, id="other")))
+            self.assertTrue(occupied(dict(row, end=row["end"] - 1)))
+            self.assertTrue(occupied(dict(row, dependency="rust-core")))
+            self.assertTrue(occupied(dict(row, target_body_sha256=owner["target_body_sha256"])))
+            for role in ("prior", "object"):
+                for key in ("source", "relocations"):
+                    bad = json.loads(json.dumps(row))
+                    bad[role][key]["path"] += ".other"
+                    self.assertTrue(occupied(bad), (role, key))
+            bad = json.loads(json.dumps(row))
+            bad["object"]["source"]["offset"] = False  # False == 0 in Python
+            self.assertTrue(occupied(bad))
+            # A second owner even in a shard must turn the input into a conflict.
+            shard = "research/other.json"
+            (root / shard).write_text(json.dumps({"schema_version": 1, "windows": [dict(owner, id="other")]}))
+            registry["shards"] = [shard]
+            self.assertTrue(occupied(row))
+            del registry["shards"]
+            for report in (owner["evidence"], prior["evidence"]):
+                original = pins.pop(report)
+                self.assertTrue(occupied(row), report)
+                pins[report] = "0" * 64
+                self.assertTrue(occupied(row), report)
+                pins[report] = original
+                # A repeat measurement with the same extent and digest
+                # still fails authentication if the report bytes changed.
+                document = root / report
+                before = document.read_bytes()
+                document.write_bytes(before + b"\n")
+                self.assertTrue(occupied(row), report)
+                document.write_bytes(before)
+                self.assertFalse(occupied(row), report)
 
     def test_harness_licenses_and_attribution(self):
         src = (PACKET / "harness/src/main.rs").read_text()

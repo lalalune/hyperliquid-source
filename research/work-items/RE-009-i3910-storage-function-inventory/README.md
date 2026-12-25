@@ -24,60 +24,69 @@ Only two settings differ from evm-rpc:
   registered storage window.
 - [typed-callees.tsv](typed-callees.tsv) lists one row and [closure-bodies.tsv](closure-bodies.tsv) none.
   `verify.py` skips the closure controls when that list is empty, and its seed control drops the counted
-  caller of a private-callee row (storage has no B row to drop).
+  caller of the private writer with the writer’s registration withheld.
 
-## Result ([summary.json](summary.json), [offline.log](offline.log))
+## Results for #3910
 
-| Set | Functions | Bytes | Compared |
-| --- | ---: | ---: | ---: |
-| A registered (storage, no dependency tag) | 145 | 115,773 | 145 (143 raw-equal) |
-| C private callee | 0 | 0 | 0 |
-| C typed callee | 0 | 0 | 0 |
-| **Counted** | **145** | **115,773** | **145** |
-| library, only storage callers (rocksdb crate) | 1 | 1,625 | not counted |
+[The current replay](recount.log) checks all registered Storage functions
+against the decoded graph and [generated coverage](../../catalogue/byte-coverage.json).
+[The earlier log](offline.log) retains the upstream 145-row run, including two normalized entries.
 
-`total_function_windows` for storage is 145 and all 145 are compared: 143 raw-equal and 2 equal only outside
-relocation fields, 0x2ddea30 (153 B) and 0x5828a30 (1,355 B).
+| Set | Functions | Bytes | Compared | Byte-equal after placement |
+| --- | ---: | ---: | ---: | ---: |
+| A registered first-party Storage | 130 | 111,507 | 130 | 130 |
+| B and C | 0 | 0 | 0 | 0 |
+| Library with only Storage callers | 1 | 1,625 | 1 | Excluded |
+Every counted function has a matching full extent with zero masked bytes.
+Some earlier registrations used observed operands, including the two
+[checkpoint folds](../RE-009-i3910-checkpoint-placement/README.md) and
+the [archive constructor](../RE-009-i3910-constructor-order/README.md).
+This count measures placed bytes. It cannot establish independent prediction
+of every relocation or identity of each callee.
 
-Refresh 2026-12-25 on main 0b5f178f3a: `research/progress.json` still said 135 while the registry already held more
-storage windows than that. The four C rows of the last count (0x1696780, 0x57c49f0, 0x57c5120, 0x5828a30) are registered
-and compared now, so they are A rows. Twelve functions join A: 0x15024a0, 0x15028f0, 0x1505a50, 0x1535fd0, 0x22b6070,
-0x22b6220, 0x2698000 and 0x41d5d90 (`node115-storage-3910-dec24-*`), and the copies 0x277fc00, 0x2ddea30, 0x2ee7a10 and
-0x3d8fc80. Two left it because the registry gives them to another owner: 0x3d48680 (121 B) and 0x5a2ee00 (61 B). Raw-equal rises from 41
-to 143 because later packets placed the relocation fields. With no C row left, `verify.py` tests its C controls on an A
-row that satisfies the C rule (no Location, only counted callers).
+The [archive writer at 0x5828a30](../RE-009-i3910-archive-private-placement/README.md)
+has one caller, the forwarder at 0x5b57860. With the writer's registration
+withheld, the original private-callee rule still selects its 1,355-byte
+extent. Removing that caller or shifting the writer by four bytes must
+fail. A separate control rejects a renamed registration. The registered
+[owned directory release at 0x1696780](../RE-009-i3910-owned-placement/README.md)
+still has a typed caller check through the foundation release at 0x1570bf0.
 
-Refresh 2026-12-24: the first count (130) was made before
-[RE-009-i3910-table-entry-count](../RE-009-i3910-table-entry-count/README.md) registered five
-`BTreeMap::Entry::or_insert_with` instances whose inlined closure is storage code (0x3704210, 0x3704880,
-0x3704e80, 0x51eb7f0, 0x51ebd90, 7,577 B). They are now A rows. Two of them were library rows before;
-the third library row, 0x51eb190 (1,625 B, the same function for an eight-byte suffix, caller 0x5828a30),
-is not registered and stays a library row, so it is not counted.
+The [eight-byte tracker at 0x51eb190](../RE-009-i3910-entry8/README.md)
+is called by the block writer at 0x5828b02. Both independent source
+images reproduce 1,625 bytes with 41 fields. Following the ownership
+decision in 9b47f3206e the live registration is rust-alloc. Its
+Storage-specific closure stays in the comparison as supplemental evidence.
+It adds zero bytes to A.
 
-## Cross-check ([checks.py](checks.py))
+The [MessagePack adapters](../RE-009-i3910-db-markers/README.md) at
+0x25eaba0, 0x3d525a0 and 0x57d0ec0 remain vendored dependencies.
+The [IP formatter at 0x5a2ee00](../RE-009-i3910-ip-ownership/README.md)
+belongs to consensus.
 
-Against the owner-checked [storage inventory](../RE-009-i3910-storage-inventory-owners/README.md): all 27 `proved` rows and 103 of its
-112 `lead` rows are A rows here. 15 A rows (13,311 B) are outside its proved and lead sets. No A window has an owners-table `proved`
-owner other than storage. The 9 other `lead` rows (6,474 B) are **not counted**: 0x231bc30, 0x231e880, 0x231eb90, 0x231ef30 and
-0x2b3ddb0 are registered under storage with a dependency tag, 0x1505de0 is registered as foundation, 0x38c3240 and 0x3d48680 as evm, and
-0x5a2ee00 as consensus. All nine are registered.
+## Cross-check and limits
 
-GOT-edge control (checks.py): the caller graph above has no edge for a call through a `.got` slot. Adding all 419,235 such edges and
-rerunning the rules changes no row.
+The [earlier owner audit](../RE-009-i3910-storage-inventory-owners/README.md)
+has 27 proved rows and 112 leads. All 27 proved rows and 100 leads
+are in A. The [cross-check](checks.py) finds four first-party functions
+registered elsewhere and eight dependencies among the remaining 12 leads
+(7,452 bytes). All have registrations. Another 15 (13,311 bytes) counted rows
+lie outside the proved and lead sets. The owners table gives no A row
+a proved alternative owner. Adding all 419,235 GOT edges changes zero rows.
 
-## Limits
-
-- Observation: the count includes only functions that rules A to C reach. Generic storage code
-  instantiated and called from other components, task bodies reached through tokio vtables, and the 9
-  rows above are outside it. The true storage total is at least 145.
-- Inference: the library row is a rocksdb crate instance that only storage calls. It stays dependency
-  code and is not counted, as in RE-011.
-- Unknown: functions inlined entirely into callers of other components leave no FDE and cannot be counted.
+The denominator is a lower bound under rules A through C. Inlining removes
+independent boundaries. Shared helpers and typed wrappers can have callers
+in other components. Native library behavior, persistent formats and
+runtime-initialized data require separate checks.
 
 ## Reproduce
 
 ```sh
+make catalogue
 P=research/work-items/RE-009-i3910-storage-function-inventory
 (cd "$P" && python3 -B inventory.py && python3 -B verify.py && python3 -B checks.py)
 python3 tools/run_tests.py --only tests/test_storage_function_inventory_3910_115.py
 ```
+
+2026-12-25: the inventory was generated again after 12 more functions moved to `foundation` and `abci`
+(`RE-009-i3910-disputed-owners`). It counts 130 functions, 111,507 B, all raw-equal.

@@ -1,0 +1,161 @@
+diff --git a/src/node115-db/archive-block/checked.rs b/src/node115-db/archive-block/checked.rs
+--- a/src/node115-db/archive-block/checked.rs
++++ b/src/node115-db/archive-block/checked.rs
+@@ -9,8 +9,8 @@
+     },
+ };
+ use alloy_consensus::{
+-    BlockBody, EMPTY_ROOT_HASH, EthereumTxEnvelope, EthereumTypedTransaction, Header, TxEip1559,
+-    TxEip2930, TxEip4844, TxEip7702, TxLegacy,
++    BlockBody, EMPTY_ROOT_HASH, EthereumTxEnvelope, Header, Signed, TxEip1559, TxEip2930,
++    TxEip4844, TxEip7702, TxLegacy,
+     proofs::{calculate_ommers_root, calculate_transaction_root, calculate_withdrawals_root},
+ };
+ use alloy_primitives::{Address, B256};
+@@ -53,12 +53,14 @@
+ }
+
+ // The archived signed pairs at 0x176efd0 carry no transaction hash.
++// #115 0x176d6c0 computes it before returning each signed envelope.
++// From<Signed<T>> materializes the hash through into_parts and caches it.
+ // Represent the blob variant without a sidecar, as on the 0x3ef37d0 path.
+ impl From<TransactionSignedWire> for SignedTransaction {
+     fn from(value: TransactionSignedWire) -> Self {
+         macro_rules! convert {
+-            ($tx:ident, $variant:ident, $ty:ident, $($field:ident),*) => {
+-                EthereumTypedTransaction::$variant($ty {
++            ($tx:ident, $ty:ident, $($field:ident),*) => {
++                Signed::new_unhashed($ty {
+                     chain_id: $tx.chain_id,
+                     nonce: $tx.nonce,
+                     gas_limit: $tx.gas_limit,
+@@ -66,15 +68,14 @@
+                     value: $tx.value,
+                     input: $tx.input,
+                     $($field: $tx.$field,)*
+-                })
++                }, value.signature).into()
+             };
+         }
+         match value.transaction {
+-            TransactionWire::Legacy(t) => convert!(t, Legacy, TxLegacy, gas_price),
+-            TransactionWire::Eip2930(t) => convert!(t, Eip2930, TxEip2930, gas_price, access_list),
++            TransactionWire::Legacy(t) => convert!(t, TxLegacy, gas_price),
++            TransactionWire::Eip2930(t) => convert!(t, TxEip2930, gas_price, access_list),
+             TransactionWire::Eip1559(t) => convert!(
+                 t,
+-                Eip1559,
+                 TxEip1559,
+                 max_fee_per_gas,
+                 max_priority_fee_per_gas,
+@@ -82,7 +83,6 @@
+             ),
+             TransactionWire::Eip4844(t) => convert!(
+                 t,
+-                Eip4844,
+                 TxEip4844,
+                 max_fee_per_gas,
+                 max_priority_fee_per_gas,
+@@ -92,7 +92,6 @@
+             ),
+             TransactionWire::Eip7702(t) => convert!(
+                 t,
+-                Eip7702,
+                 TxEip7702,
+                 max_fee_per_gas,
+                 max_priority_fee_per_gas,
+@@ -100,7 +99,6 @@
+                 authorization_list
+             ),
+         }
+-        .into_envelope(value.signature)
+     }
+ }
+
+diff --git a/src/node115-db/archive-block/tests/admission.rs b/src/node115-db/archive-block/tests/admission.rs
+--- a/src/node115-db/archive-block/tests/admission.rs
++++ b/src/node115-db/archive-block/tests/admission.rs
+@@ -107,18 +107,77 @@
+     }
+ }
+
++fn signed_pair(name: &str) -> TransactionSignedWire {
++    let mut input = vec![0x92, 0x93];
++    input.extend(support::bin(32, 1));
++    input.extend(support::bin(32, 2));
++    input.extend(support::bin(8, 0));
++    input.extend(support::transaction(name));
++    rmp_serde::from_slice(&input).unwrap()
++}
++
++// #115 0x176d6c0 returns a populated hash cell. Signed::map preserves it.
++// A transparent wrapper counts fallback calculations without modifying a transaction.
++fn fallback_hashes<T>(signed: alloy_consensus::Signed<T>, expected: B256) -> usize
++where
++    T: alloy_consensus::transaction::TxHashable<alloy_primitives::Signature>,
++{
++    use alloy_consensus::transaction::TxHashable;
++    use alloy_eips::Typed2718;
++    use alloy_primitives::Signature;
++    use std::cell::Cell;
++
++    struct Counted<T>(T, Cell<usize>);
++
++    impl<T: Typed2718> Typed2718 for Counted<T> {
++        fn ty(&self) -> u8 {
++            self.0.ty()
++        }
++    }
++
++    impl<T: TxHashable<Signature>> TxHashable<Signature> for Counted<T> {
++        fn tx_hash_with_type(&self, signature: &Signature, ty: u8) -> B256 {
++            self.1.set(self.1.get() + 1);
++            self.0.tx_hash_with_type(signature, ty)
++        }
++    }
++
++    let checked = signed.map(|tx| Counted(tx, Cell::new(0)));
++    assert_eq!(*checked.hash(), expected);
++    assert_eq!(*checked.hash(), expected);
++    checked.tx().1.get()
++}
++
++#[test]
++fn archive_conversion_returns_populated_transaction_hashes() {
++    use alloy_consensus::Signed;
++    let mut counts = Vec::new();
++    for name in ["Legacy", "Eip2930", "Eip1559", "Eip4844", "Eip7702"] {
++        let pair = signed_pair(name);
++        let expected = keccak256(SignedTransaction::from(pair.clone()).encoded_2718());
++        let n = match SignedTransaction::from(pair) {
++            SignedTransaction::Legacy(tx) => {
++                let cold = Signed::new_unhashed(tx.tx().clone(), *tx.signature());
++                assert_eq!(fallback_hashes(cold, expected), 1);
++                fallback_hashes(tx, expected)
++            }
++            SignedTransaction::Eip2930(tx) => fallback_hashes(tx, expected),
++            SignedTransaction::Eip1559(tx) => fallback_hashes(tx, expected),
++            SignedTransaction::Eip4844(tx) => fallback_hashes(tx, expected),
++            SignedTransaction::Eip7702(tx) => fallback_hashes(tx, expected),
++        };
++        counts.push(n);
++    }
++    assert_eq!(counts, [0; 5]);
++}
++
+ #[test]
+ fn all_five_signed_payloads_feed_the_ordered_trie() {
+     for (tag, name) in ["Legacy", "Eip2930", "Eip1559", "Eip4844", "Eip7702"]
+         .into_iter()
+         .enumerate()
+     {
+-        let mut input = vec![0x92, 0x93];
+-        input.extend(support::bin(32, 1));
+-        input.extend(support::bin(32, 2));
+-        input.extend(support::bin(8, 0));
+-        input.extend(support::transaction(name));
+-        let read = || rmp_serde::from_slice::<TransactionSignedWire>(&input).unwrap();
++        let read = || signed_pair(name);
+         let envelope = SignedTransaction::from(read()).encoded_2718();
+         if tag == 0 {
+             assert!(envelope[0] >= 0xc0)

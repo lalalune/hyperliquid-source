@@ -1,0 +1,8 @@
+Early application level 3 control retaining the original reader and archive threshold 251
+Use the cold46 source and replace its final flags by -Copt-level=3
+cf52c92e2726eb131a5653d0b8c43ae86815d77beef64c6d446356df9fa8f8c5  src/node115-db/archive-block/reader.rs
+f4a6fb2b5de95f7adeb7fb9828e845f331356d47de90dea53ef93131922b259b  probe
+00000000003bdfd0 00000000000005d6 T _ZN21node115_archive_block6reader11BlockReader4scan17h7341998d3fe28432E
+00000000003bf910 00000000000000de t _ZN21node115_archive_block6reader6Prefix10key_prefix17hdb67bfbba1424adcE
+00000000003bf9f0 00000000000000f1 t _ZN21node115_archive_block6reader6Prefix3key17hcd711103240854cfE
+00000000003d6d20 00000000000002b8 t _ZN4core3ptr493drop_in_place$LT$$LP$u64$C$node115_archive_block..EvmArchiveBlock$LT$node115_archive_block..checked..CheckedBlock$C$node115_archive_block..wire..ReceiptWire$C$node115_archive_block..wire..SystemTxWire$C$node115_archive_block..wire..UniqueMap$LT$alloy_primitives..bits..address..Address$C$node115_archive_block..wire..UniqueMap$LT$node115_archive_block..wire..ReadPrecompileInput$C$node115_archive_block..wire..ReadPrecompileResult$GT$$GT$$C$alloy_primitives..bits..address..Address$GT$$RP$$GT$17h006309b7a1d5ab97E.llvm.10599966368426516652

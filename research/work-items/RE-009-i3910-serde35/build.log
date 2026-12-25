@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+398fa8c6f3639a124eb0d559e0cdf41467fc908daa28ac569a760c53f1e552f7  research/work-items/RE-002-node115-deps-wave-newtypes/Cargo.toml
+bc3cb3c914360a36e76d651d951efec866c46a79eb9be063c66c65a35a3b1034  research/work-items/RE-002-node115-deps-wave-newtypes/Cargo.lock
+9377340d2094d4b199960301d770e37e84c635f3654d9e529a71c17fc979fffd  research/work-items/RE-002-node115-deps-wave-newtypes/jem/Cargo.toml
+86bdd9f9206962f39a182664c998dd77715e8c4347f0bffaa58884a2f0077d30  research/work-items/RE-002-node115-deps-wave-newtypes/src/main.rs
+bb2477df70b87ab336ac26e8416d008cb3d0016eaf70ae9acbff40dc80a72789  research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.rs
+73a7459934f94e0baf62f4030403664d4fcaf3ded83c6ba8d5517c5d70a093f6  /home/user/storage-1223/serde35/repeat/tree/research/work-items/RE-002-node115-deps-wave-newtypes/src/main.rs
+Offline release, ThinLTO, 16 CGUs, one build job, save-temps
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling serde_core v1.0.229
+   Compiling num-traits v0.2.19
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde_derive v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling rmp v0.8.15
+   Compiling byteorder v1.5.0
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling rmp-serde v1.3.0
+   Compiling jem_abi v0.0.0 (/home/user/storage-1223/serde35/repeat/tree/research/work-items/RE-002-node115-deps-wave-newtypes/jem)
+   Compiling deps_newtype v0.0.0 (/home/user/storage-1223/serde35/repeat/tree/research/work-items/RE-002-node115-deps-wave-newtypes)
+    Finished `release` profile [optimized] target(s) in 26.31s
+93a648daea4dd0d28c480af21b91cf941c05b957b3e9b1feb62c62d5056c8154  deps_newtype-5218b73fb00a48ca.deps_newtype.280a8e29260fa19f-cgu.00.rcgu.o
+97e1e1ede20c6ab4d35371cdd08123c55889450e9b1f597693b7947b1871350c  deps_newtype-5218b73fb00a48ca.deps_newtype.280a8e29260fa19f-cgu.02.rcgu.o
+22231094ec2517a799471137bb26b8721bfb21feb53502ebf80a62b313b3c3b0  deps_newtype-5218b73fb00a48ca.deps_newtype.280a8e29260fa19f-cgu.09.rcgu.o
+df69d8385ca065369ebf92cdaf95b8549e8e8c8374bca762ce83bad84bb41fea  deps_newtype-5218b73fb00a48ca.deps_newtype.280a8e29260fa19f-cgu.13.rcgu.o
+bdeef16e5d41fbc10612058a4a025c692e37c6255a6445c523c7610ef42caa8b  deps_newtype-5218b73fb00a48ca.deps_newtype.280a8e29260fa19f-cgu.14.rcgu.o
+4a6d8168447d490356b729805667a7dc2ccc834e6d9040679490c15c96ffb3f3  deps_newtype-5218b73fb00a48ca.core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o.rcgu.o
+775a1fec491b0ca44a4ce4cb0c9095e0056be343678751ddab3c00c2c2f37c02  deps_newtype-5218b73fb00a48ca.serde_json-faef4011b8f89c1c.serde_json.40a668ba8f049615-cgu.02.rcgu.o.rcgu.o
+26f4e80f970859353479299655a2f1165fc4aa6df602b61519a8f054d89850e4  deps_newtype-5218b73fb00a48ca.jem_abi-e82b0bf261570e4d.jem_abi.fbeeca1443f6e25d-cgu.0.rcgu.o.rcgu.o

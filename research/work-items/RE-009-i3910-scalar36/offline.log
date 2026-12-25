@@ -1,0 +1,9 @@
+PASS two masked projections a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS independent evidence controls {'boundary_reads': 20, 'corrupted_peer_fields': 104, 'invalid_serializer_offsets': 9, 'wrong_vtable_slots': 4, 'swapped_roles': {'0x1419900': 'word', '0x14199b0': 'double', '0x1419d40': 'byte'}}
+PASS direct compiler check 3 windows, 512 B, 24 fields: 18 code, 3 data, 0 table, 3 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 3 windows, 512 B
+0x1419900 double ET_REL 144 ABCI 146 Storage 145 wave3 158 placed 172/172 sha256 4d6794a2cc905535ac80dc33db3adf8a7e17b792ec8c6b28b867233fe4a8a554
+0x14199b0 word ET_REL 141 ABCI 142 Storage 142 wave3 154 placed 169/169 sha256 55f7009672ff7238a48723f4ff111f96378a7577f3f211a394440bb0aaa60d9d
+0x1419d40 byte ET_REL 143 ABCI 144 Storage 144 wave3 156 placed 171/171 sha256 f9b4487354b5635d9bb41298bf212938ce54dbe5abf63743064e2ac74c7851b1
+PASS 512/512 bytes, prior 468 (+44), 15 outstanding fields placed, 24 checked, 9 dispatches
+PASS 24/24 index, 120/120 FDE, 108/108 LSDA, 15 call-site rows
+PASS 4,096 code bit flips, 252 metadata flips, 228 alternative cleanup assignments, 48 operand shifts and 24 corrupted referents

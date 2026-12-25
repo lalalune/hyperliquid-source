@@ -1,0 +1,186 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+94848c064cb19c4951a9be08ab64f7d222fee31e911aa7e1aeb90ed248182bea  base/src/build_mode.rs
+dc333bd64dae4ef72f22ebfbc7edfb3701a2b3fd3c720001c1ddd74f556f3303  Cargo.toml
+35365ef1ad96f18bea6dc38f1ebcda7dac17b814f9953a23cd2868cbb6596d5f  Cargo.lock
+83809584c28c8441b871fd387594cd979e4699863fee6b7be3a86b40dabe5967  db/src/db_home.rs
+568a2b494c9dd4ca455ada0c49012c731ef22c7697f7e32758ab99896ab3b732  paths.rs
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling snap v1.1.1 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-startup-admission)
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling node115-reverse-path-components v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-reverse-path-components)
+   Compiling anyhow v1.0.86
+   Compiling node115-replica-end-height v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-checkpoint-discovery)
+   Compiling node115-checkpoint-plan v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-owned-db-open/checkpoint-plan)
+   Compiling twox-hash v2.1.5 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-restore-copy v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-owned-db-open/restore-copy)
+   Compiling node115-indexed-artifact-variant v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-indexed-artifact-variant)
+   Compiling node115-block-handle-codec v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-block-handle-codec)
+   Compiling node115-db-hub-byte-key v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-db-hub-byte-key)
+   Compiling node115-storage-value-decode v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-storage-value-decode)
+   Compiling node115-owned-db-open v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-owned-db-open)
+   Compiling shlex v1.3.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> /home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-db v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/src/node115-db)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling iana-time-zone v0.1.65
+   Compiling chrono v0.4.38
+   Compiling markers v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling checkpoint-scan v0.1.0 (/home/user/storage-1223/jointheight44/work/jointheight44-b/stage/work/scan)
+warning: unexpected `cfg` condition name: `driver`
+ --> db/src/db_home.rs:7:7
+  |
+7 | #[cfg(driver)] #[global_allocator]
+  |       ^^^^^^
+  |
+  = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+  = help: consider using a Cargo feature instead
+  = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+           [lints.rust]
+           unexpected_cfgs = { level = "warn", check-cfg = ['cfg(driver)'] }
+  = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(driver)");` to the top of the `build.rs`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+  = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `driver`
+  --> db/src/db_home.rs:96:11
+   |
+96 |     #[cfg(driver)]
+   |           ^^^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(driver)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(driver)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `driver`
+  --> db/src/db_home.rs:98:11
+   |
+98 |     #[cfg(driver)]
+   |           ^^^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(driver)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(driver)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `driver`
+   --> db/src/db_home.rs:100:11
+    |
+100 |     #[cfg(driver)]
+    |           ^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(driver)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(driver)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `driver`
+   --> db/src/db_home.rs:179:15
+    |
+179 |         #[cfg(driver)]
+    |               ^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(driver)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(driver)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `checkpoint-scan` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 2m 08s
+Rust object files 106
+6a436f12c59f255b7917dc42b686ec8dd65326ee2953dc39dcf33237577dbc32  /home/user/storage-1223/jointheight44/work/jointheight44-b/link/probe

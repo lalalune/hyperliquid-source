@@ -1,0 +1,63 @@
+--- a/research/work-items/RE-009-i3910-storage-reference-check/verify.py
++++ b/research/work-items/RE-009-i3910-storage-reference-check/verify.py
+@@ -1 +1 @@
+-"""Check records.json against node #115 (read as data, never executed). No compiler is needed.
++"""Check records.json and added.json against node #115 (read as data, never executed). No compiler is needed.
+@@ -6,0 +7 @@
++                                 NAME:0xADDR,...=FOLDER takes only these windows, when several have the same code
+@@ -18,0 +20,4 @@
++# The byte-window registry pins records.json, so windows added after it are recorded here.
++ADDED = HERE / 'added.json'
++# Records of later harnesses stay in their packets; a window takes the record with the most equal fields.
++LATER = [HERE / 'later.json', HERE.parent / 'RE-009-i3910-storage-checkpoint-group/records.json']
+@@ -36,0 +42,19 @@
++
++
++def recorded():
++    return json.loads(RECORDS.read_text()) + json.loads(ADDED.read_text())
++
++
++def write(rows):
++    pinned = {r['start'] for r in json.loads(RECORDS.read_text())}
++    for path, part in ((RECORDS, [r for r in rows if r['start'] in pinned]),
++                       (ADDED, [r for r in rows if r['start'] not in pinned])):
++        path.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in part) + '\n]\n')
++
++
++def current():
++    """One record per window of records.json and added.json: from there or from a later harness."""
++    rows = recorded()
++    require(len({r['start'] for r in rows}) == len(rows), 'window recorded twice')
++    wanted = {r['start'] for r in rows}
++    return refs.best(rows + [r for path in LATER for r in json.loads(path.read_text()) if r['start'] in wanted])
+@@ -125 +149 @@
+-        rows, library = json.loads(RECORDS.read_text()) if RECORDS.exists() else [], refs.placer.library()
++        rows, library = recorded(), refs.placer.library()
+@@ -128 +152,3 @@
+-            new = [dict(r, harness=name) for r in refs.windows(folder, target, wanted, library)]
++            name, _, only = name.partition(':')
++            starts = [int(a, 16) for a in only.split(',')] if only else wanted
++            new = [dict(r, harness=name) for r in refs.windows(folder, target, starts, library)]
+@@ -135,3 +161,2 @@
+-        RECORDS.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in refs.best(rows)) + '\n]\n')
+-    records = json.loads(RECORDS.read_text())
+-    require(len({r['start'] for r in records}) == len(records), 'window recorded twice')
++        write(refs.best(rows))
++    records = current()
+--- a/research/work-items/RE-009-i3910-storage-reference-check/offline.log
++++ b/research/work-items/RE-009-i3910-storage-reference-check/offline.log
+@@ -2 +2 @@
+-PASS 97 windows, 89314 B, 2555 fields: 816 code, 315 data, 15 table, 787 symbol, 110 location, 151 cell, 37 position, 11 callees, 313 other; every reference equal in 22 windows, 4142 B
++PASS 139 windows, 112275 B, 3157 fields: 1232 code, 372 data, 19 table, 973 symbol, 134 location, 151 cell, 18 position, 12 callees, 246 other; every reference equal in 59 windows, 21531 B
+--- a/research/work-items/RE-009-node115-db-hub-ownership/Cargo.lock
++++ b/research/work-items/RE-009-node115-db-hub-ownership/Cargo.lock
+@@ -18 +18 @@
+- "shlex",
++ "shlex 2.0.1",
+@@ -82,0 +83 @@
++ "shlex 1.3.0",
+@@ -128,0 +130,4 @@
++version = "1.3.0"
++
++[[package]]
++name = "shlex"

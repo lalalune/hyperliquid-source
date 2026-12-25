@@ -1,4 +1,5 @@
 """Replay the DailyLiner constructor, Once dispatch and cleanup evidence."""
+from hashlib import sha256
 import json
 from pathlib import Path
 import runpy
@@ -64,6 +65,18 @@ class DailyOpen(unittest.TestCase):
         shard = ROOT / "research/byte-windows/foundation-daily-open.json"
         window, = json.loads(shard.read_bytes())["windows"]
         self.assertEqual((window["start"], window["end"]), (0x1546700, 0x1546A6A))
-        self.assertEqual(window["source"]["body_sha256"], self.doc["source_body_sha256"])
+        proof = ROOT / "research/work-items/RE-009-i3910-liner35"
+        prior = json.loads((proof / "prior.json").read_bytes())[0]["row"]
+        self.assertEqual(window["prior_candidate"], prior)
+        self.assertEqual(prior["source"]["body_sha256"], self.doc["source_body_sha256"])
+        digest = "ea471466000d2cfe90a277a4fc1390a5fa42071fb30e7369d94a7079e54762b3"
+        self.assertEqual(window["target_body_sha256"], digest)
+        self.assertNotIn("relocations", window)
+        self.assertEqual(window["source"], {
+            "path": "research/work-items/RE-009-i3910-liner35/placed.bin",
+            "encoding": "binary", "offset": 0, "length": 874, "body_sha256": digest,
+        })
+        placed = (proof / "placed.bin").read_bytes()[0:874]
+        self.assertEqual(sha256(placed).hexdigest(), digest)
         self.assertEqual(len(self.doc["relocations"]), 31)
         self.assertEqual(len(bytes.fromhex(self.doc["lsda"]["bytes"])), 64)

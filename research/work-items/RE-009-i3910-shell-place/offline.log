@@ -1,0 +1,38 @@
+$ python3 -B verify.py --rebuild --write
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc original: 1614 B, 65 fields, sha256 8275260ede9d51ee7abb01a44bf680e63b24047003965dfa15ac7af7d8119ca5, empty CARGO_HOME
+rustc keep: 1614 B, 65 fields, sha256 8275260ede9d51ee7abb01a44bf680e63b24047003965dfa15ac7af7d8119ca5, empty CARGO_HOME
+rustc inline: 1616 B, 65 fields, sha256 44069c60b36dcb032a59c11b9e02927a4f40c60fb887e943c5c7d056179607b3, empty CARGO_HOME
+predicted 65 fields with 1614 target bytes erased, sha256 fec49f3080f33e421de1b1741eb045092e73287d6186b12d6e5c60ba42458c73
+unplaced 1371/1614, outside fields 1354/1354, placed 1614/1614, no masks
+unwind: complete FDE range, CIE, CFA, personality and 17 LSDA sites equal
+rejected +/-1 shifts and controls {"incorrect_destination": {"7process5ChildE": [1393, 22453968], "7process7CommandE": [913, 22454288], "18handle_alloc_error": [1241, 105772712], "embedded_redirect": [262, 4465394], "swapped_diagnostic": [729, 22242976]}, "field_flips": 65, "opcode_flips": 6, "shifted_mask_rejected": true, "stale_lsda_rejected": true, "personality_rejected": true, "cie_cfi_lsda_corruptions": 3}
+PASS regenerated node115-storage-3910-dec24-1535fd0
+$ python3 -O -B verify.py --rebuild
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc original: 1614 B, 65 fields, sha256 8275260ede9d51ee7abb01a44bf680e63b24047003965dfa15ac7af7d8119ca5, empty CARGO_HOME
+rustc keep: 1614 B, 65 fields, sha256 8275260ede9d51ee7abb01a44bf680e63b24047003965dfa15ac7af7d8119ca5, empty CARGO_HOME
+rustc inline: 1616 B, 65 fields, sha256 44069c60b36dcb032a59c11b9e02927a4f40c60fb887e943c5c7d056179607b3, empty CARGO_HOME
+predicted 65 fields with 1614 target bytes erased, sha256 fec49f3080f33e421de1b1741eb045092e73287d6186b12d6e5c60ba42458c73
+unplaced 1371/1614, outside fields 1354/1354, placed 1614/1614, no masks
+unwind: complete FDE range, CIE, CFA, personality and 17 LSDA sites equal
+rejected +/-1 shifts and controls {"incorrect_destination": {"7process5ChildE": [1393, 22453968], "7process7CommandE": [913, 22454288], "18handle_alloc_error": [1241, 105772712], "embedded_redirect": [262, 4465394], "swapped_diagnostic": [729, 22242976]}, "field_flips": 65, "opcode_flips": 6, "shifted_mask_rejected": true, "stale_lsda_rejected": true, "personality_rejected": true, "cie_cfi_lsda_corruptions": 3}
+PASS replayed node115-storage-3910-dec24-1535fd0
+$ python3 -B verify.py
+predicted 65 fields with 1614 target bytes erased, sha256 fec49f3080f33e421de1b1741eb045092e73287d6186b12d6e5c60ba42458c73
+unplaced 1371/1614, outside fields 1354/1354, placed 1614/1614, no masks
+unwind: complete FDE range, CIE, CFA, personality and 17 LSDA sites equal
+rejected +/-1 shifts and controls {"incorrect_destination": {"7process5ChildE": [1393, 22453968], "7process7CommandE": [913, 22454288], "18handle_alloc_error": [1241, 105772712], "embedded_redirect": [262, 4465394], "swapped_diagnostic": [729, 22242976]}, "field_flips": 65, "opcode_flips": 6, "shifted_mask_rejected": true, "stale_lsda_rejected": true, "personality_rejected": true, "cie_cfi_lsda_corruptions": 3}
+PASS replayed node115-storage-3910-dec24-1535fd0

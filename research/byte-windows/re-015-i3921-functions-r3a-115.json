@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-info-api-i3921-r3-2b7cdb0",
-   "component": "info-api",
-   "target": "node115",
-   "start": 45600176,
-   "end": 45600918,
-   "label": "role of a user: agent, vault, sub-account, user or missing (0x2b7cdb0)",
-   "target_body_sha256": "5e126881817e6048d5eb471a747b3a89425c133c46c65c7ab38eec7ad13af3e7",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-functions-r3a-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 742,
-    "body_sha256": "93d5590c90dea214df31d43c1dbd04c09a2ff64910c4d73ef05c18218b70a7bf"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-functions-r3a-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-functions-r3a-115/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-info-api-i3921-r3-2b7cdb0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 45600176,
+      "end": 45600918,
+      "label": "role of a user: agent, vault, sub-account, user or missing (0x2b7cdb0)",
+      "target_body_sha256": "5e126881817e6048d5eb471a747b3a89425c133c46c65c7ab38eec7ad13af3e7",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 246278,
+        "length": 742,
+        "body_sha256": "5e126881817e6048d5eb471a747b3a89425c133c46c65c7ab38eec7ad13af3e7"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r3-2b7cdb0",
+        "component": "info-api",
+        "target": "node115",
+        "start": 45600176,
+        "end": 45600918,
+        "label": "role of a user: agent, vault, sub-account, user or missing (0x2b7cdb0)",
+        "target_body_sha256": "5e126881817e6048d5eb471a747b3a89425c133c46c65c7ab38eec7ad13af3e7",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r3a-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 742,
+          "body_sha256": "93d5590c90dea214df31d43c1dbd04c09a2ff64910c4d73ef05c18218b70a7bf"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r3a-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r3a-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
+      }
+    }
+  ]
 }

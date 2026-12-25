@@ -75,6 +75,12 @@ def compile_source(variant='baseline', tests=False):
              '--remap-path-prefix=' + str(harness) + '=/reconstruction/evm-sealedblock']
     env = dict(os.environ, RUSTFLAGS=' '.join(flags), CARGO_TARGET_DIR=str(WORK / 'target'))
     build_env = dict(env, RUSTFLAGS=' '.join(flags + ([] if NATIVE else ['-Clinker=true'])))
+    if not NATIVE and 'X86_64_UNKNOWN_LINUX_GNU_JEMALLOC_OVERRIDE' not in build_env and 'JEMALLOC_OVERRIDE' not in build_env:
+        # Only saved Rust CGU objects are read; cross-compiling C jemalloc is unnecessary off Linux.
+        stub = WORK / 'libjemalloc.a'
+        stub.parent.mkdir(parents=True, exist_ok=True)
+        stub.write_bytes(b'!<arch>\n')
+        build_env['X86_64_UNKNOWN_LINUX_GNU_JEMALLOC_OVERRIDE'] = str(stub)
     command = ['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked',
                '--manifest-path', str(harness / 'Cargo.toml'), '--features', 'wire-only', *CROSS_FLAGS]
     # Drop the binary's saved objects before each link, so stale CGUs cannot qualify.

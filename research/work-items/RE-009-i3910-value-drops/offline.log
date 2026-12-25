@@ -1,0 +1,52 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Linux x86-64 static
+PASS disjoint placement under 0xcc and 0x00 text fills, 43 each of code, header, FDE and LSDA
+Map clusters [('0x1855de6', '0x2e03336'), ('0x2fb32b6', '0x4530353'), ('0x482d656', '0x5ba4c08')]
+Outside controls 27 maps and pairs, 18 vectors, 11 blocks, 30 diagnostic pairs
+Converter 0x176d6c0 intersection of five store sets [14, 10, 16, 19, 6]
+PASS CIE 0x103d604 32/32 bytes and personality slot 0x64efa28
+0x1768680 object 916/1056 fields 35 placed 1056/1056 FDE 64 LSDA 104
+0x176bde0 object 385/429 fields 13 placed 429/429 FDE 104 LSDA 48
+0x176ef00 object 385/427 fields 11 placed 427/427 FDE 84 LSDA 56
+0x176fa90 object 916/1056 fields 35 placed 1056/1056 FDE 64 LSDA 104
+0x188f050 object 397/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x1da3ea0 object 397/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x26ac2d0 object 396/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x27785d0 object 916/1056 fields 35 placed 1056/1056 FDE 64 LSDA 104
+0x277aef0 object 397/446 fields 13 placed 446/446 FDE 104 LSDA 48
+NEGATIVE 0x29e67d0 next LSDA alone gives 0x24c380, 28 differences, outside copies give 0x24c350
+0x29e67d0 object 396/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x2aa5160 object 395/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x2c8ff60 object 396/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x2de7700 object 379/429 fields 13 placed 429/429 FDE 104 LSDA 48
+0x2df9510 object 64/80 fields 4 placed 80/80 FDE 48 LSDA 28
+0x3016d70 object 397/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x30291f0 object 64/80 fields 4 placed 80/80 FDE 48 LSDA 28
+0x38f5730 object 379/411 fields 10 placed 411/411 FDE 84 LSDA 40
+0x39403e0 object 385/430 fields 12 placed 430/430 FDE 84 LSDA 60
+0x3cfbf50 object 397/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x3d0c6b0 object 64/80 fields 4 placed 80/80 FDE 48 LSDA 28
+0x3d59810 object 916/1056 fields 35 placed 1056/1056 FDE 64 LSDA 104
+0x3f2e610 object 379/429 fields 13 placed 429/429 FDE 104 LSDA 48
+0x3f3beb0 object 64/80 fields 4 placed 80/80 FDE 48 LSDA 28
+0x4231a30 object 381/429 fields 13 placed 429/429 FDE 104 LSDA 48
+0x4232010 object 64/80 fields 4 placed 80/80 FDE 48 LSDA 28
+0x4355e70 object 65/80 fields 4 placed 80/80 FDE 48 LSDA 28
+0x452f820 object 396/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x4530ce0 object 348/388 fields 10 placed 388/388 FDE 84 LSDA 48
+0x4534290 object 64/80 fields 4 placed 80/80 FDE 48 LSDA 28
+0x4863860 object 395/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x4875680 object 64/80 fields 4 placed 80/80 FDE 48 LSDA 28
+0x4def3d0 object 400/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x4df6040 object 64/80 fields 4 placed 80/80 FDE 48 LSDA 28
+0x4f30850 object 916/1056 fields 35 placed 1056/1056 FDE 64 LSDA 104
+0x51b9ce0 object 398/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x51c0000 object 377/411 fields 10 placed 411/411 FDE 84 LSDA 40
+0x5254400 object 387/430 fields 12 placed 430/430 FDE 84 LSDA 60
+0x5626f50 object 944/1056 fields 35 placed 1056/1056 FDE 64 LSDA 104
+0x562b310 object 407/446 fields 13 placed 446/446 FDE 104 LSDA 48
+0x57db6f0 object 393/429 fields 13 placed 429/429 FDE 104 LSDA 48
+0x57dcb00 object 353/388 fields 10 placed 388/388 FDE 84 LSDA 48
+0x594a500 object 944/1056 fields 35 placed 1056/1056 FDE 64 LSDA 104
+0x5a44fa0 object 407/446 fields 13 placed 446/446 FDE 104 LSDA 48
+PASS 43 complete {'raw': 17547, 'size': 19832, 'non_fields': 17368, 'fields': 616, 'indirect': 121, 'fde': 3548, 'lsda': 2292, 'header': 344, 'sites': 314}
+PASS 26016 flips, 172 truncations and shifts, 831 destination shifts and 43 sibling substitutions

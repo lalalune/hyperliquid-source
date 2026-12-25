@@ -1,0 +1,90 @@
+rust-lld: error: undefined symbol: ZSTD_freeDCtx
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::ZSTDUncompressCachedData::~ZSTDUncompressCachedData()) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: ZSTD_freeCDict
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::CompressionDict::~CompressionDict()) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: ZSTD_createCCtx
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::CompressionContext::CreateNativeContext(rocksdb::CompressionType)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: ZSTD_freeCCtx
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::CompressionContext::DestroyNativeContext()) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: deflateInit2_
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::Zlib_Compress(rocksdb::CompressionInfo const&, unsigned int, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: deflateSetDictionary
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::Zlib_Compress(rocksdb::CompressionInfo const&, unsigned int, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: deflateEnd
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::Zlib_Compress(rocksdb::CompressionInfo const&, unsigned int, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::Zlib_Compress(rocksdb::CompressionInfo const&, unsigned int, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: deflateBound
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::Zlib_Compress(rocksdb::CompressionInfo const&, unsigned int, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: deflate
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::Zlib_Compress(rocksdb::CompressionInfo const&, unsigned int, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: inflateInit2_
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::Zlib_Uncompress(rocksdb::UncompressionInfo const&, char const*, unsigned long, unsigned long*, unsigned int, rocksdb::MemoryAllocator*, int)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: inflateSetDictionary
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::Zlib_Uncompress(rocksdb::UncompressionInfo const&, char const*, unsigned long, unsigned long*, unsigned int, rocksdb::MemoryAllocator*, int)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: inflate
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::Zlib_Uncompress(rocksdb::UncompressionInfo const&, char const*, unsigned long, unsigned long*, unsigned int, rocksdb::MemoryAllocator*, int)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: inflateEnd
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::Zlib_Uncompress(rocksdb::UncompressionInfo const&, char const*, unsigned long, unsigned long*, unsigned int, rocksdb::MemoryAllocator*, int)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::Zlib_Uncompress(rocksdb::UncompressionInfo const&, char const*, unsigned long, unsigned long*, unsigned int, rocksdb::MemoryAllocator*, int)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: BZ2_bzCompressInit
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::BZip2_Compress(rocksdb::CompressionInfo const&, unsigned int, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: BZ2_bzCompress
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::BZip2_Compress(rocksdb::CompressionInfo const&, unsigned int, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: BZ2_bzCompressEnd
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::BZip2_Compress(rocksdb::CompressionInfo const&, unsigned int, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: BZ2_bzDecompressInit
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::BZip2_Uncompress(char const*, unsigned long, unsigned long*, unsigned int, rocksdb::MemoryAllocator*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: BZ2_bzDecompress
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::BZip2_Uncompress(char const*, unsigned long, unsigned long*, unsigned int, rocksdb::MemoryAllocator*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: BZ2_bzDecompressEnd
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::BZip2_Uncompress(char const*, unsigned long, unsigned long*, unsigned int, rocksdb::MemoryAllocator*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::BZip2_Uncompress(char const*, unsigned long, unsigned long*, unsigned int, rocksdb::MemoryAllocator*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: undefined symbol: LZ4_compressBound
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::LZ4_Compress(rocksdb::CompressionInfo const&, unsigned int, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+>>> referenced by compressed_secondary_cache.cc
+>>>               ec5269789d1af65a-compressed_secondary_cache.o:(rocksdb::LZ4HC_Compress(rocksdb::CompressionInfo const&, unsigned int, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*)) in archive /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+
+rust-lld: error: too many errors emitted, stopping now (use --error-limit=0 to see all errors)
+collect2: error: ld returned 1 exit status

@@ -1,0 +1,26 @@
+Linux 7.0.0-44-generic x86_64
+Python 3.12.3
+Capstone 5.0.7 pyelftools 0.33 NumPy 2.3.5
+77 direct pins verified
+a6c1b868a73299cd77494428f4ad24839fbde29777a56293b4a3d2f1fea443bf  ../deps.sha256
+280 distinct src/ files from the Rust dep-info verified
+f9ab0cee7e20735b937df17f5896620f5297eb27c3c5751cea4160bdba2357e5  research/work-items/RE-009-i3910-router-reference/project.py
+869a752a901a262b0e695ac854ed68533fac486be54aef53ba4ab6a84362fdf5  research/work-items/RE-009-i3910-router-reference/build.sh
+4da95ff1e4e57334533ac814cc1529b1e805bc6704ee9670d0b38ab874b798c5  research/work-items/RE-009-i3910-router-reference/export.py
+2a1edd13d34741524d50cfd79e778aaf3994970f1fee1d60d439313ebaf03559  research/work-items/RE-009-i3910-router-reference/review.py
+613918f98b9bef6402a451a927caee3afabadd581edad90268275b94054797d1  research/work-items/RE-009-i3910-router-reference/predict.py
+ebc25b65e8cf17ef75d2aded8b13d1147b3abf4b0a8910f49ae392950f8196c4  research/work-items/RE-009-i3910-router-reference/check_router.py
+620fdbf8abf86c1cdeb50eabbd6169be6070f7d56f2df15887e83796a614229c  research/work-items/RE-009-i3910-router-reference/Cargo.lock
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Identical predictions with zero and 0xcc erasures including 0x5b57a00
+Before 6 windows, 6336 B, 222 fields: 54 code, 30 data, 0 table, 42 symbol, 18 location, 48 cell, 6 position, 0 callees, 24 other; every reference equal in 0 windows, 0 B
+After  6 windows, 6336 B, 222 fields: 72 code, 36 data, 0 table, 42 symbol, 24 location, 48 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+0x3d4c7c0 stride 48 37 operands, 1056 text, 84 FDE, 68 LSDA 0x6479df0 0x64e0f98 0x64e0fa0 0x646e350 0x3934540
+0x3d4cbe0 stride 36 37 operands, 1056 text, 84 FDE, 68 LSDA 0x6479df0 0x64e0f98 0x64e0fa0 0x646e350 0x392e6b0
+0x3d4d000 stride 72 37 operands, 1056 text, 84 FDE, 68 LSDA 0x6479df0 0x64e0f98 0x64e0fa0 0x646e350 0x392dd50
+0x57c58d0 stride 48 37 operands, 1056 text, 84 FDE, 68 LSDA 0x64b1038 0x64e0f98 0x64e0fa0 0x649d960 0x524a160
+0x57c5cf0 stride 32 37 operands, 1056 text, 84 FDE, 68 LSDA 0x64b1038 0x64e0f98 0x64e0fa0 0x649d960 0x5246b60
+0x57c6110 stride 48 37 operands, 1056 text, 84 FDE, 68 LSDA 0x64b1038 0x64e0f98 0x64e0fa0 0x649d960 0x524a160
+Negative controls {'text flips': 6336, 'shifted spans': 36, 'FDE flips': 504, 'LSDA flips': 408, 'wrong targets': 540, 'corrupted references': 30}
+SHA-256 b93dd9f35be2f1e2f328719ece23e4c6018882ffc3db068970d3eeb6adf7bbde placed.bin
+PASS 30 resolved, 48 writable references remain cells, zero coverage change

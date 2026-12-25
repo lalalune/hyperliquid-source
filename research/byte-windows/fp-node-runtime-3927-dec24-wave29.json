@@ -1,86 +1,146 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w29-2a962a0",
-   "label": "drop_in_place of the checkpoint transfer future, with a worker thread handle (layout stand-in) (0x2a962a0)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 44655264,
-   "end": 44656047,
-   "target_body_sha256": "f0569eafa509104a703fd82211442ad8860468e9aec0c3ea64cfc98907798961",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 783,
-    "body_sha256": "918d93686482b077b8673879b9a193408c64403d0c2df781f3afa0714d74accd"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-nr-dec24-w29-2c845c0",
-   "label": "drop_in_place of the checkpoint transfer future, with a worker thread handle (layout stand-in) (0x2c845c0)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 46679488,
-   "end": 46680308,
-   "target_body_sha256": "b9df8349465abac200fe0708f536a41c4d75f32982cf5cdc3faf6d0a99317670",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/bodies.bin",
-    "encoding": "binary",
-    "offset": 783,
-    "length": 820,
-    "body_sha256": "7f3d793f6ceb2a5aa9eb4fdaa5f52d448b50c77231ce99943af27d9eb6d50086"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-nr-dec24-w29-5a3d030",
-   "label": "drop_in_place of the checkpoint transfer future, with a worker thread handle (layout stand-in) (0x5a3d030)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 94621744,
-   "end": 94622564,
-   "target_body_sha256": "d6ecaf21932c8b1a00930e81be66f29e4bcfea7c31ecfa1905ddb4dfd0ea01f2",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/bodies.bin",
-    "encoding": "binary",
-    "offset": 783,
-    "length": 820,
-    "body_sha256": "7f3d793f6ceb2a5aa9eb4fdaa5f52d448b50c77231ce99943af27d9eb6d50086"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w29-2a962a0",
+      "label": "drop_in_place of the checkpoint transfer future, with a worker thread handle (layout stand-in) (0x2a962a0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 44655264,
+      "end": 44656047,
+      "target_body_sha256": "f0569eafa509104a703fd82211442ad8860468e9aec0c3ea64cfc98907798961",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 131845,
+        "length": 783,
+        "body_sha256": "f0569eafa509104a703fd82211442ad8860468e9aec0c3ea64cfc98907798961"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w29-2a962a0",
+        "label": "drop_in_place of the checkpoint transfer future, with a worker thread handle (layout stand-in) (0x2a962a0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 44655264,
+        "end": 44656047,
+        "target_body_sha256": "f0569eafa509104a703fd82211442ad8860468e9aec0c3ea64cfc98907798961",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 783,
+          "body_sha256": "918d93686482b077b8673879b9a193408c64403d0c2df781f3afa0714d74accd"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-nr-dec24-w29-2c845c0",
+      "label": "drop_in_place of the checkpoint transfer future, with a worker thread handle (layout stand-in) (0x2c845c0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 46679488,
+      "end": 46680308,
+      "target_body_sha256": "b9df8349465abac200fe0708f536a41c4d75f32982cf5cdc3faf6d0a99317670",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 176400,
+        "length": 820,
+        "body_sha256": "b9df8349465abac200fe0708f536a41c4d75f32982cf5cdc3faf6d0a99317670"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w29-2c845c0",
+        "label": "drop_in_place of the checkpoint transfer future, with a worker thread handle (layout stand-in) (0x2c845c0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 46679488,
+        "end": 46680308,
+        "target_body_sha256": "b9df8349465abac200fe0708f536a41c4d75f32982cf5cdc3faf6d0a99317670",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/bodies.bin",
+          "encoding": "binary",
+          "offset": 783,
+          "length": 820,
+          "body_sha256": "7f3d793f6ceb2a5aa9eb4fdaa5f52d448b50c77231ce99943af27d9eb6d50086"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-nr-dec24-w29-5a3d030",
+      "label": "drop_in_place of the checkpoint transfer future, with a worker thread handle (layout stand-in) (0x5a3d030)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 94621744,
+      "end": 94622564,
+      "target_body_sha256": "d6ecaf21932c8b1a00930e81be66f29e4bcfea7c31ecfa1905ddb4dfd0ea01f2",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 549436,
+        "length": 820,
+        "body_sha256": "d6ecaf21932c8b1a00930e81be66f29e4bcfea7c31ecfa1905ddb4dfd0ea01f2"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w29-5a3d030",
+        "label": "drop_in_place of the checkpoint transfer future, with a worker thread handle (layout stand-in) (0x5a3d030)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94621744,
+        "end": 94622564,
+        "target_body_sha256": "d6ecaf21932c8b1a00930e81be66f29e4bcfea7c31ecfa1905ddb4dfd0ea01f2",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/bodies.bin",
+          "encoding": "binary",
+          "offset": 783,
+          "length": 820,
+          "body_sha256": "7f3d793f6ceb2a5aa9eb4fdaa5f52d448b50c77231ce99943af27d9eb6d50086"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave29/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

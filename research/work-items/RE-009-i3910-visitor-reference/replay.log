@@ -1,0 +1,131 @@
+compiler and disjoint support 2d8072ddf9ac13023f454a10ed233cb9c7cd817440585d3bc1ef24692eb46170
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+57270df0b2d6cc7a21134ed97127ab92fe71f09d1dabf9d64e40f3fa244c03c2  /home/user/storage-1223/archive-private/exact1/deps/release/build/tikv-jemalloc-sys-e4e8c1dee43283f4/out/lib/libjemalloc_pic.a
+src/node115-db/checkpoint-hash/Cargo.lock: OK
+research/work-items/RE-009-node115-db-table-delete/Cargo.lock: OK
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> /home/user/storage-1223/visitor-reference/src/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/visitor-reference/src/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/visitor-reference/src/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/visitor-reference/src/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/visitor-reference/src/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: creating a shared reference to mutable static
+   --> /home/user/storage-1223/visitor-reference/src/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> /home/user/storage-1223/visitor-reference/src/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.23s
+    Finished `release` profile [optimized] target(s) in 0.40s
+ Downgrading bytes v1.12.2 -> v1.11.1
+note: pass `--verbose` to see 10 unchanged dependencies behind latest
+/home/user/storage-1223/visitor-reference/second/revm/Cargo.lock: OK
+    Finished `release` profile [optimized] target(s) in 0.17s
+/home/user/storage-1223/visitor-reference/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/revm-bytecode-43.0.0.crate: OK
+/home/user/storage-1223/visitor-reference/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/revm-primitives-43.0.0.crate: OK
+1e0a9f8e7fe312e936bd3412b6d07c34ab55be9cbcf0dfd11c3b40b2957d4ef6  /home/user/storage-1223/visitor-reference/second/scanners/probe.rs
+1ee3cc713ec1814cbd94ab201854886d104a4efa70d1728796806e403687dcba  /home/user/storage-1223/visitor-reference/second/delete/combined.rs
+independent prediction 5720 8e60992659812020e69ff8903042670e62ef396e2e783cee5113ceb3af890990
+same-length account sibling refused at +0x25
+4 windows, 5720 B, 125 fields: 43 code, 0 data, 0 table, 79 symbol, 3 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 4 windows, 5720 B
+0x3d4a640 equal equal [('extend', 769, True), ('bridge', 1022, False)]
+0x3d4acf0 equal equal [('extend', 769, True), ('bridge', 1038, False)]
+0x3d4b410 equal equal [('extend', 769, True), ('bridge', 1022, False)]
+0x3d4c6a0 equal equal []
+prediction 8e60992659812020e69ff8903042670e62ef396e2e783cee5113ceb3af890990 bytes 5720
+refused 16 masked endpoint reads, 11 disjoint witness mutations and 4 missing GOT entries
+before 4 windows, 5720 B, 125 fields: 28 code, 0 data, 0 table, 79 symbol, 3 location, 0 cell, 0 position, 0 callees, 15 other; every reference equal in 0 windows, 0 B
+after 4 windows, 5720 B, 125 fields: 43 code, 0 data, 0 table, 79 symbol, 3 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 4 windows, 5720 B
+0x3d4a640 object 1571 / 1700 unmasked 1564 / 1564 placed 1700 new code fields 3 object and linked unwind equal equal
+0x3d4acf0 object 1695 / 1820 unmasked 1688 / 1688 placed 1820 new code fields 4 object and linked unwind equal equal
+0x3d4b410 object 1755 / 1918 unmasked 1746 / 1746 placed 1918 new code fields 7 object and linked unwind equal equal
+0x3d4c6a0 object 226 / 282 unmasked 222 / 222 placed 282 new code fields 1 object and linked unwind equal equal
+PASS 15 gains, no losses, 387 record mutations and false account-key identity refused

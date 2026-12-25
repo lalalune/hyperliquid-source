@@ -10,24 +10,45 @@
    "end": 44099200,
    "target_body_sha256": "6b2169aec9ca67b0c2ca5de22e1ea8dcd229d714803191660f0eb7740611d2ac",
    "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave17/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
+    "path": "research/work-items/RE-009-i3910-receipt-open/placed.hex",
+    "encoding": "hex",
+    "offset": 1485,
     "length": 1392,
-    "body_sha256": "8e58fdd61a445ee88bed0a0928e81ac346e53378b41d7ea0511eae9a83651327"
+    "body_sha256": "6b2169aec9ca67b0c2ca5de22e1ea8dcd229d714803191660f0eb7740611d2ac"
    },
-   "source_kind": "Rust 1.95.0 ThinLTO build of the vendored crate",
+   "source_kind": "Rust 1.95.0 object with compiler operands placed from separate evidence",
    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave17/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave17/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   },
-   "dependency": "vendored-crates"
+   "evidence": "research/work-items/RE-009-i3910-receipt-open/records.json",
+   "relocations": null,
+   "dependency": "vendored-crates",
+   "prior_candidate": {
+    "id": "node115-nr-dec24-w17-2a0e110",
+    "label": "rocksdb 0.21.0 DB::open with a borrowed path (0x2a0e110)",
+    "component": "node-runtime",
+    "target": "node115",
+    "start": 44097808,
+    "end": 44099200,
+    "target_body_sha256": "6b2169aec9ca67b0c2ca5de22e1ea8dcd229d714803191660f0eb7740611d2ac",
+    "source": {
+     "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave17/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 1392,
+     "body_sha256": "8e58fdd61a445ee88bed0a0928e81ac346e53378b41d7ea0511eae9a83651327"
+    },
+    "source_kind": "Rust 1.95.0 ThinLTO build of the vendored crate",
+    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+    "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave17/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave17/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    },
+    "dependency": "vendored-crates"
+   }
   },
   {
    "id": "node115-nr-dec24-w17-2a0db40",
@@ -38,24 +59,45 @@
    "end": 44097805,
    "target_body_sha256": "f4c7627281f299ee87dae71d7abe43c82e8e619126f54849a98565da83522daf",
    "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave17/bodies.bin",
-    "encoding": "binary",
-    "offset": 1392,
+    "path": "research/work-items/RE-009-i3910-receipt-open/placed.hex",
+    "encoding": "hex",
+    "offset": 0,
     "length": 1485,
-    "body_sha256": "2d2d2108bf17910246c2ef859cd2391f83dd270cf01ff443f4f0a7b8e46513fb"
+    "body_sha256": "f4c7627281f299ee87dae71d7abe43c82e8e619126f54849a98565da83522daf"
    },
-   "source_kind": "Rust 1.95.0 ThinLTO build of the vendored crate",
+   "source_kind": "Rust 1.95.0 object with compiler operands placed from separate evidence",
    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave17/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave17/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   },
-   "dependency": "vendored-crates"
+   "evidence": "research/work-items/RE-009-i3910-receipt-open/records.json",
+   "relocations": null,
+   "dependency": "vendored-crates",
+   "prior_candidate": {
+    "id": "node115-nr-dec24-w17-2a0db40",
+    "label": "rocksdb 0.21.0 DB::open_for_read_only with an owned path (0x2a0db40)",
+    "component": "node-runtime",
+    "target": "node115",
+    "start": 44096320,
+    "end": 44097805,
+    "target_body_sha256": "f4c7627281f299ee87dae71d7abe43c82e8e619126f54849a98565da83522daf",
+    "source": {
+     "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave17/bodies.bin",
+     "encoding": "binary",
+     "offset": 1392,
+     "length": 1485,
+     "body_sha256": "2d2d2108bf17910246c2ef859cd2391f83dd270cf01ff443f4f0a7b8e46513fb"
+    },
+    "source_kind": "Rust 1.95.0 ThinLTO build of the vendored crate",
+    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+    "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave17/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave17/records.json",
+     "pointer": [
+      "records",
+      1,
+      "relocations"
+     ]
+    },
+    "dependency": "vendored-crates"
+   }
   }
  ]
 }

@@ -14,7 +14,7 @@ REL = PACKET.relative_to(ROOT).as_posix()
 sys.path[:0] = [str(ROOT / "research/work-items/RE-001-node115-relocation-engine"), str(ROOT / "tools"), str(ROOT / "tests")]
 import byte_progress  # noqa: E402
 import engine  # noqa: E402
-from replaced_rows import ReplacedRows  # noqa: E402
+from replaced_rows import ReplacedRows, owner_moved  # noqa: E402
 
 VALIDATOR_SET, USER_NONCE = "struct BridgeValidatorSet with 2 elements", "struct UserAndNonce with 2 elements"
 # Operands whose text is not the one of the compiled type.
@@ -68,8 +68,10 @@ class BridgeSharedRows(unittest.TestCase):
             self.assertEqual((row["start"], row["end"], row["source"]["body_sha256"]), (r["start"], r["end"], r["source_body_sha256"]))
             self.assertEqual(chain.compare(row)["raw_equal"], r["raw_equal"])
             self.assertEqual(row["prior_candidate"]["source"], old["source"])
-            for field in ("component", "dependency"):
-                self.assertEqual(row.get(field), row["prior_candidate"].get(field), "the packet changes no owner")
+            prior = row["prior_candidate"]
+            if not owner_moved(prior, row):  # RE-001-node115-four-list-owner-moves moved some of them later
+                for field in ("component", "dependency"):
+                    self.assertEqual(row.get(field), prior.get(field), "the packet changes no owner")
 
 
 if __name__ == "__main__":

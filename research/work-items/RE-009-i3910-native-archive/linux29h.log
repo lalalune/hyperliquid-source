@@ -1,0 +1,287 @@
+Linux x86_64
+9eea34cf5015d8a1707e4c6096dbd29160cc1e22
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+src/hl-node/Cargo.lock: OK
+src/hl-node/Cargo.toml: OK
+src/hl-node/src/cli.rs: OK
+src/hl-node/src/cli/evm_checkpoint.rs: OK
+src/hl-node/src/engine.rs: OK
+src/hl-node/src/evm_blocks.rs: OK
+src/hl-node/src/evm_blocks/archive.rs: OK
+src/hl-node/src/gossip/checkpoint.rs: OK
+src/hl-node/tests/checkpoint_kill.rs: OK
+src/hl-node/tests/evm_block_seal.rs: OK
+src/hl-node/tests/native_receipt.rs: OK
+src/hl-node/tests/native_rocksdb_store.rs: OK
+src/node115-db/archive-block/Cargo.toml: OK
+src/node115-db/archive-block/lib.rs: OK
+src/node115-db/archive-block/submit.rs: OK
+src/node115-db/archive-block/submit/tests.rs: OK
+src/node115-db/archive-block/tests/archive_submit.rs: OK
+src/node115-db/archive-block/tests/encode.rs: OK
+src/node115-db/archive-block/tests/map_binary.rs: OK
+src/node115-db/archive-block/tests/reader_error.rs: OK
+src/node115-db/archive-block/transaction.rs: OK
+src/node115-db/archive-block/wire.rs: OK
+src/node115-db/rocksdb-checkpoint/kv.rs: OK
+research/work-items/RE-009-i3910-native-archive/compare.py: OK
+15565ab35d3d911a6eaebaab6678489591b264428d1cd85ac792a2b76595e68e  src/node115-db/archive-block/Cargo.toml
+f207af4487b2e1501d7a0d2593d6fc26c30b9906d10419d03a5834b8856a75d3  src/node115-db/archive-block/Cargo.lock
+df79817cfb987f9eb99edea0d84000799975436f614d4b893eef355f598d03f3  src/node115-db/rocksdb-checkpoint/Cargo.toml
+e1333caedc2dbe104b132728b9ee85f23b6d940f502bf3469163bdd73a4c81f3  src/node115-db/rocksdb-checkpoint/Cargo.lock
+6da5a83d2b12ea2a60eec8c5a6ae94467b5a7e0a7b3a1279baf4326d7d132989  src/hl-node/Cargo.toml
+0a99582f6332871a22da62f6c1101a1671d91435f8263a01b43a857d7ad4ba9b  src/hl-node/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+prlimit from util-linux 2.39.3
+Fri Dec 25 07:42:00 AM UTC 2026
++ cargo test --locked --offline --manifest-path src/node115-db/archive-block/Cargo.toml --features async-reader,archive-index -- --test-threads=1
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+test submit::tests::archive_batch_trace ... ok
+test submit::tests::failed_block_encoding_still_submits_an_empty_value ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/admission.rs (work/receipt/target/debug/deps/admission-2e37969f9c895436)
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test archive_header_and_body_boundaries ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test x86_64_row_strides ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/archive_index.rs (work/receipt/target/debug/deps/archive_index-c150d417e2c02cb3)
+test hash_lookups_and_height_reader_hold_independent_leases ... ok
+test u64_lookup_rejects_malformed_values_and_survives_reopen ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/archive_submit.rs (work/receipt/target/debug/deps/archive_submit-e2c73622286ed260)
+test interrupted::prefix_survives_a_partial_final_wal_record ... ok
+test interrupted::wal_child ... ok
+test overwrite_does_not_delete_other_keys_and_uses_the_supplied_seal ... ok
+test three_tables_survive_reopen_with_duplicate_signed_transactions ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.72s
+     Running tests/binary_payload.rs (work/receipt/target/debug/deps/binary_payload-87eec32e6e15dcca)
+test binary_payload_is_a_sequence_of_unsigned_bytes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_reader_emulation_115.rs (work/receipt/target/debug/deps/block_reader_emulation_115-74cc1bc49e1c1a00)
+test decode_stored_and_checked_block_match_115_emulation ... ok
+test native_point_stored_and_tx_index_match_115_emulation ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/encode.rs (work/receipt/target/debug/deps/encode-85ab0e520ffe1a91)
+test authorization_parity_is_an_integer_in_both_input_shapes ... ok
+test both_precompile_map_sizes_write_sorted_pairs ... ok
+test every_transaction_variant_and_legacy_without_chain_id ... ok
+test fixed_width_quantities_and_signature_scalars_are_big_endian ... ok
+test named_row_matches_every_byte_and_rejects_partial_values ... ok
+test named_storage_preserves_hash_and_checked_admission ... ok
+test nonempty_access_list_and_receipt_options_keep_their_wire_keys ... ok
+test ommers_use_the_header_writer_and_withdrawals_use_fixed_width_quantities ... ok
+test precompile_failures_are_bare_strings ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/envelope.rs (work/receipt/target/debug/deps/envelope-badd6e83826f0139)
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/map_binary.rs (work/receipt/target/debug/deps/map_binary-352649a5e497ec36)
+test binary_elements_are_single_bytes_and_cannot_supply_a_pair ... ok
+test empty_binary_means_no_pairs_in_compact_and_named_archive_rows ... ok
+test readable_mode_and_scalar_rejections_report_the_target_description ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/payload.rs (work/receipt/target/debug/deps/payload-c5361d70cd37722d)
+test binary_signature_parity_and_address_boundaries ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test legacy_map_alias_and_missing_price ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/reader_error.rs (work/receipt/target/debug/deps/reader_error-6bb59d957b03d5f9)
+test join_preserves_the_cause_chain_in_the_internal_diagnostic ... ok
+test neighboring_reader_tags_preserve_their_display_conversions ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/variant_bytes.rs (work/receipt/target/debug/deps/variant_bytes-6de1edc5e8085dbe)
+test archive_identifier_dispatch ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2abd971f6bec023744840455d259f4ee3c72b0be6c17f1cfc0311d005908b3ab  work/receipt/trace-29h.log
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+interpreter export a78633bcfd160b4649e2a08dba2a2404af0f56b9116fe6152c8570bcc320baf8
+trace 2abd971f6bec023744840455d259f4ee3c72b0be6c17f1cfc0311d005908b3ab
+119 events, 838 ordered attempts, 240 injected failures, 0 mismatches
+119 En, 600 Et, 119 Eb with fixture payload, 9 corrupt traces rejected
+Fri Dec 25 07:42:14 AM UTC 2026
++ cargo test --locked --offline --manifest-path src/hl-node/Cargo.toml --test native_receipt --test evm_block_seal --test evm_whole_blocks --test evm_rpc_synchronized_ops_w2 --test evm_restart --test evm_blocks_and_rpc --test native_gossip_checkpoint --test checkpoint_kill --test native_rocksdb_store --test gossip_checkpoint --test nonvalidator_startup --test checkpoint_evm_rocksdb_root_115 -- --test-threads=1
+     Running tests/checkpoint_evm_rocksdb_root_115.rs (work/receipt/target/debug/deps/checkpoint_evm_rocksdb_root_115-b8c00d1d56c59f8e)
+test evm_lt_hashes_sidecar_rejects_corrupt_and_non_regular_files_and_rebuilds_from_rocksdb ... ok
+test evm_rocksdb_checkpoint_restore_rebuilds_lt_hashes_and_computes_59_of_59_state_root ... ok
+test evm_rocksdb_mutations_and_malformed_rows_follow_node115_semantics ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+     Running tests/checkpoint_kill.rs (work/receipt/target/debug/deps/checkpoint_kill-f235ef9aeddb5f76)
+test child_writer ... ok
+test each_step_of_a_replacement_reopens_at_a_verified_state ... ok
+test killed_writer_always_reopens_and_never_loses_a_height ... ok
+test live_evm_store_returns_to_the_restored_checkpoint ... ok
+test replacing_a_checkpoint_keeps_neighbouring_shard_files ... ok
+test unfinished_first_checkpoint_does_not_block_the_next_start ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.13s
+     Running tests/evm_block_seal.rs (work/receipt/target/debug/deps/evm_block_seal-971ace5c8a87c534)
+test executed_blocks_have_the_hash_and_the_replies_of_node115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.72s
+     Running tests/evm_blocks_and_rpc.rs (work/receipt/target/debug/deps/evm_blocks_and_rpc-d9c545b46cb5869f)
+test eth_get_logs_filtering_limits_and_oversized_response_budget ... ok
+test executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_restart ... ok
+test negative_controls_ignored_block_argument_missing_heights_and_strict_param_validation ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+     Running tests/evm_restart.rs (work/receipt/target/debug/deps/evm_restart-edffc73d4b9e9a4c)
+test altered_adapter_state_is_refused ... ok
+test history_and_block_numbers_continue_after_a_restart ... ok
+test served_code_and_storage_survive_a_restart ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+     Running tests/evm_rpc_synchronized_ops_w2.rs (work/receipt/target/debug/deps/evm_rpc_synchronized_ops_w2-a9b96ad6c8e01e4c)
+test all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower ... ok
+test full_disk_rlimit_fsize_preserves_prior_checkpoint_and_cleans_staging ... ok
+test synchronized_node_records_bounded_memory_and_disk_growth_over_120_blocks ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+     Running tests/evm_whole_blocks.rs (work/receipt/target/debug/deps/evm_whole_blocks-e1dd427f9a16387a)
+test blocks_built_from_the_pools_match_115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.18s
+     Running tests/gossip_checkpoint.rs (work/receipt/target/debug/deps/gossip_checkpoint-0a8282f3c2b509f8)
+test a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty ... ok
+test map_quorum_precedes_the_first_checkpoint_page ... ok
+test mode_two_keeps_the_selected_connection_through_restore ... ok
+test rejected_second_page_removes_only_its_incomplete_height ... ok
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test signed_gossip_policy_rejects_unlisted_public_signature ... ok
+test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+     Running tests/native_gossip_checkpoint.rs (work/receipt/target/debug/deps/native_gossip_checkpoint-3105b081d120b0aa)
+test bulk_load_compact_publish_reopen_and_prune ... ok
+test failed_read_empty_page_and_root_mismatch_remove_only_the_failed_height ... ok
+test incomplete_last_wal_fragment_does_not_install_half_a_page ... 
+test killed_before_done_recovers_wal_without_publishing ... 
+test only_receiver_paths_inside_the_private_tree_are_accepted ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/native_receipt.rs (work/receipt/target/debug/deps/native_receipt-36bddd24c6bb143c)
+test a_failed_marker_move_is_best_effort_and_keeps_the_staged_file ... ok
+test a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure ... ok
+test admission_and_failures_bound_exactly_which_height_is_removed ... ok
+test an_existing_marker_is_untouched_and_a_blocked_open_reads_no_frames ... ok
+test decoder_budget_and_counted_database_bytes_are_independent ... ok
+test failed_greeting_never_opens_the_height_or_consumes_a_page ... ok
+test framed_receipt_checks_wire_and_lz4_limits_and_stops_at_done ... ok
+test killed_before_done_keeps_complete_pages_private_and_retry_replaces_them ... ok
+test native_receipt_replaces_compacts_stages_restores_and_prunes ... ok
+test paths_are_bound_to_the_admitted_height_and_bad_manifests_prevent_open ... ok
+test receipt_child ... ok
+test state_greeting_uses_its_own_budget_before_switching_to_page_limit ... ok
+test torn_last_wal_fragment_cannot_publish_a_partial_batch ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+     Running tests/native_rocksdb_store.rs (work/receipt/target/debug/deps/native_rocksdb_store-1520d3714d56c586)
+test engine_home_guard_rejects_reserved_shard_names_before_opening_any_store ... ok
+test exchange_and_rpc_shards_persist_repair_and_roll_back_natively ... ok
+test invalid_checkpoint_does_not_create_a_fresh_native_store ... ok
+test native_layout_and_exact_checkpoint_repair_are_observable ... ok
+test native_shard_open_checks_the_group_before_creating_files ... ok
+test uncheckpointed_native_writes_roll_back_on_restart ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+     Running tests/nonvalidator_startup.rs (work/receipt/target/debug/deps/nonvalidator_startup-e16ccf892e5ef18c)
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test chain_gate_precedes_loading_and_listener ... ok
+test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Fri Dec 25 07:58:38 AM UTC 2026
++ cargo test --locked --offline --manifest-path src/node115-db/rocksdb-checkpoint/Cargo.toml -- --test-threads=1
+test kv::tests::native_batches_reopen_and_unknown_families_change_nothing ... ok
+test retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/crash_durability_115.rs (work/receipt/target/debug/deps/crash_durability_115-ee54a58d65778845)
+test all_three_shards_atomic_batch_rejects_mixed_invalid_cf ... ok
+test committed_write_batch_survives_sigkill_and_reopens ... ok
+test corrupted_current_and_manifest_fail_closed ... ok
+test interrupted_evm_receipt_retries_cleanly_after_sigkill ... ok
+test sigkill_child_helper_noop_unless_selected ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+     Running tests/explicit_failure_order.rs (work/receipt/target/debug/deps/explicit_failure_order-21cc7ec643f247f9)
+test copy_error_stops_before_marker_and_allows_retry ... ok
+test directory_error_precedes_missing_shard ... ok
+test missing_shard_leaves_prepared_directory_empty ... ok
+test nonempty_core_hub_still_misses_selector_two ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/lifecycle_checkpoint_restore_prune_115.rs (work/receipt/target/debug/deps/lifecycle_checkpoint_restore_prune_115-cf6c61ab0b3c5bf0)
+test checkpoint_refuses_live_overlap_and_corrupt_checkpoint_fails_closed ... ok
+test full_lifecycle_open_write_checkpoint_restore_and_prune_on_native_rocksdb_811 ... ok
+test lifecycle_sigkill_child_helper_noop_unless_selected ... ok
+test sigkill_during_checkpoint_publication_leaves_live_db_intact_and_retry_recovers ... ok
+test sigkill_during_restore_preserves_source_checkpoint_and_retry_recovers ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+     Running tests/native_rocksdb_format_roundtrip_115.rs (work/receipt/target/debug/deps/native_rocksdb_format_roundtrip_115-d57ece5efda563f3)
+test corrupted_real_rocksdb_files_fail_closed_in_pure_rust_readers ... ok
+test native_rocksdb_current_options_manifest_and_snappy_sst_roundtrip ... ok
+test native_rocksdb_range_deletion_sst_decodes_exact_tombstone ... ok
+test native_rocksdb_unflushed_wal_decodes_exact_put_and_delete_mutations ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Fri Dec 25 07:58:41 AM UTC 2026
++ cargo test --locked --offline --manifest-path src/node115-db/archive-block/Cargo.toml -- --test-threads=1
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/envelope.rs (work/receipt/target/debug/deps/envelope-ae80d01fe75a3b52)
+
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/map_binary.rs (work/receipt/target/debug/deps/map_binary-d04805333fa2e271)
+
+running 3 tests
+test binary_elements_are_single_bytes_and_cannot_supply_a_pair ... ok
+test empty_binary_means_no_pairs_in_compact_and_named_archive_rows ... FAILED
+test readable_mode_and_scalar_rejections_report_the_target_description ... FAILED
+
+failures:
+
+---- empty_binary_means_no_pairs_in_compact_and_named_archive_rows stdout ----
+
+thread 'empty_binary_means_no_pairs_in_compact_and_named_archive_rows' (2308662) panicked at tests/map_binary.rs:32:54:
+called `Result::unwrap()` on an `Err` value: Syntax("invalid type: byte array, expected a map or a sequence of key-value pairs")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- readable_mode_and_scalar_rejections_report_the_target_description stdout ----
+
+thread 'readable_mode_and_scalar_rejections_report_the_target_description' (2308663) panicked at tests/map_binary.rs:72:5:
+assertion failed: error.to_string().contains(expected)
+
+
+failures:
+    empty_binary_means_no_pairs_in_compact_and_named_archive_rows
+    readable_mode_and_scalar_rejections_report_the_target_description
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test map_binary`
+Fri Dec 25 07:58:45 AM UTC 2026

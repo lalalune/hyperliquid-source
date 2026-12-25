@@ -8,24 +8,44 @@
       "start": 89724464,
       "end": 89726163,
       "target_body_sha256": "d8ae8bc58f8939a6f5173356e8e26536e46ce4eed742b0cf10ccc1284351e711",
-      "source_kind": "rust-reconstructed",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "label": "RecordingExchange::with_asset_rate_limited wrapper (0x5591630, 1,699 B)",
       "boundary_basis": "eh_frame_fde",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 690466,
         "length": 1699,
-        "body_sha256": "37a5a20ad15782783f5cc29b731f14c4f55dae81753e70e774d56c8779f355ea"
+        "body_sha256": "d8ae8bc58f8939a6f5173356e8e26536e46ce4eed742b0cf10ccc1284351e711"
+      },
+      "prior_candidate": {
+        "id": "node115-dex-registry-abs-w4-rl-rec-5591630",
+        "target": "node115",
+        "component": "dex-registry",
+        "start": 89724464,
+        "end": 89726163,
+        "target_body_sha256": "d8ae8bc58f8939a6f5173356e8e26536e46ce4eed742b0cf10ccc1284351e711",
+        "source_kind": "rust-reconstructed",
+        "label": "RecordingExchange::with_asset_rate_limited wrapper (0x5591630, 1,699 B)",
+        "boundary_basis": "eh_frame_fde",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1699,
+          "body_sha256": "37a5a20ad15782783f5cc29b731f14c4f55dae81753e70e774d56c8779f355ea"
+        }
       }
     },
     {
@@ -35,24 +55,44 @@
       "start": 89733136,
       "end": 89734835,
       "target_body_sha256": "c903c69c3e9f882095294f4702f74111f6edd07ee6641243cc33b56fb9e84ca8",
-      "source_kind": "rust-reconstructed",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "label": "TimedExchange::with_asset_rate_limited wrapper (0x5593810, 1,699 B)",
       "boundary_basis": "eh_frame_fde",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1699,
+        "offset": 699102,
         "length": 1699,
-        "body_sha256": "665fa15466249e1517787e204f083fb5037553ae429263b01608a6cfb0e1ff3d"
+        "body_sha256": "c903c69c3e9f882095294f4702f74111f6edd07ee6641243cc33b56fb9e84ca8"
+      },
+      "prior_candidate": {
+        "id": "node115-dex-registry-abs-w4-rl-timed-5593810",
+        "target": "node115",
+        "component": "dex-registry",
+        "start": 89733136,
+        "end": 89734835,
+        "target_body_sha256": "c903c69c3e9f882095294f4702f74111f6edd07ee6641243cc33b56fb9e84ca8",
+        "source_kind": "rust-reconstructed",
+        "label": "TimedExchange::with_asset_rate_limited wrapper (0x5593810, 1,699 B)",
+        "boundary_basis": "eh_frame_fde",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/bodies.bin",
+          "encoding": "binary",
+          "offset": 1699,
+          "length": 1699,
+          "body_sha256": "665fa15466249e1517787e204f083fb5037553ae429263b01608a6cfb0e1ff3d"
+        }
       }
     },
     {
@@ -62,24 +102,17 @@
       "start": 89701248,
       "end": 89703661,
       "target_body_sha256": "92c555fe5e9fc8b6c62a09e11fa845d7da32e85447f5f095d0d3d4df60991aff",
-      "source_kind": "rust-reconstructed",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "label": "RecordingExchange::with_asset_rate_limited inlined-action wrapper (0x558bb80, 2,413 B)",
       "boundary_basis": "eh_frame_fde",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          274,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 544406,
+        "offset": 667351,
         "length": 2413,
-        "body_sha256": "7256e6063534da537da8d99863df2f7227cfdd050bca1008a76e77cbfa19e39d"
+        "body_sha256": "92c555fe5e9fc8b6c62a09e11fa845d7da32e85447f5f095d0d3d4df60991aff"
       },
       "prior_candidate": {
         "id": "node115-dex-registry-abs-w4-rl-inlined-rec-558bb80",
@@ -91,21 +124,48 @@
         "source_kind": "rust-reconstructed",
         "label": "RecordingExchange::with_asset_rate_limited inlined-action wrapper (0x558bb80, 2,413 B)",
         "boundary_basis": "eh_frame_fde",
-        "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            2,
+            274,
             "relocations"
           ]
         },
         "source": {
-          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 3398,
+          "offset": 544406,
           "length": 2413,
-          "body_sha256": "9b1dad9b45b7bf9ddacab9004fd94e0967590591a675ae647b741fa0d26afb86"
+          "body_sha256": "7256e6063534da537da8d99863df2f7227cfdd050bca1008a76e77cbfa19e39d"
+        },
+        "prior_candidate": {
+          "id": "node115-dex-registry-abs-w4-rl-inlined-rec-558bb80",
+          "target": "node115",
+          "component": "dex-registry",
+          "start": 89701248,
+          "end": 89703661,
+          "target_body_sha256": "92c555fe5e9fc8b6c62a09e11fa845d7da32e85447f5f095d0d3d4df60991aff",
+          "source_kind": "rust-reconstructed",
+          "label": "RecordingExchange::with_asset_rate_limited inlined-action wrapper (0x558bb80, 2,413 B)",
+          "boundary_basis": "eh_frame_fde",
+          "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          },
+          "source": {
+            "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/bodies.bin",
+            "encoding": "binary",
+            "offset": 3398,
+            "length": 2413,
+            "body_sha256": "9b1dad9b45b7bf9ddacab9004fd94e0967590591a675ae647b741fa0d26afb86"
+          }
         }
       }
     },
@@ -116,24 +176,17 @@
       "start": 89726176,
       "end": 89728589,
       "target_body_sha256": "70c237ff2e8b5d32d5c78c393190e50669187283b0ff801dd70673166e3623e5",
-      "source_kind": "rust-reconstructed",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "label": "TimedExchange::with_asset_rate_limited inlined-action wrapper (0x5591ce0, 2,413 B)",
       "boundary_basis": "eh_frame_fde",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          279,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 553133,
+        "offset": 692165,
         "length": 2413,
-        "body_sha256": "f806c1652099672aa48b588e81e389e491b52c43de83cdd9440c44ca2272d876"
+        "body_sha256": "70c237ff2e8b5d32d5c78c393190e50669187283b0ff801dd70673166e3623e5"
       },
       "prior_candidate": {
         "id": "node115-dex-registry-abs-w4-rl-inlined-timed-5591ce0",
@@ -145,21 +198,48 @@
         "source_kind": "rust-reconstructed",
         "label": "TimedExchange::with_asset_rate_limited inlined-action wrapper (0x5591ce0, 2,413 B)",
         "boundary_basis": "eh_frame_fde",
-        "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            3,
+            279,
             "relocations"
           ]
         },
         "source": {
-          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 5811,
+          "offset": 553133,
           "length": 2413,
-          "body_sha256": "d385bbe979eadbf7f4e617fd7dd909cddb50eed251bbcab6b5798d87e17f3d81"
+          "body_sha256": "f806c1652099672aa48b588e81e389e491b52c43de83cdd9440c44ca2272d876"
+        },
+        "prior_candidate": {
+          "id": "node115-dex-registry-abs-w4-rl-inlined-timed-5591ce0",
+          "target": "node115",
+          "component": "dex-registry",
+          "start": 89726176,
+          "end": 89728589,
+          "target_body_sha256": "70c237ff2e8b5d32d5c78c393190e50669187283b0ff801dd70673166e3623e5",
+          "source_kind": "rust-reconstructed",
+          "label": "TimedExchange::with_asset_rate_limited inlined-action wrapper (0x5591ce0, 2,413 B)",
+          "boundary_basis": "eh_frame_fde",
+          "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/records.json",
+            "pointer": [
+              "records",
+              3,
+              "relocations"
+            ]
+          },
+          "source": {
+            "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave4/bodies.bin",
+            "encoding": "binary",
+            "offset": 5811,
+            "length": 2413,
+            "body_sha256": "d385bbe979eadbf7f4e617fd7dd909cddb50eed251bbcab6b5798d87e17f3d81"
+          }
         }
       }
     }

@@ -8,24 +8,44 @@
       "start": 62957456,
       "end": 62958371,
       "target_body_sha256": "3d62758b60fe81d5faca907072974f5848889d67dcbc168e9fa5d839567a368c",
-      "source_kind": "first-party rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "label": "risk OutcomeTracker::check_new_standalone_outcome (0x3c0a790, 915 B)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-007-i3916-outcome-duplicate-check-3c0a790/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-outcome-duplicate-check-3c0a790/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-007-i3916-outcome-duplicate-check-3c0a790/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 515840,
         "length": 915,
-        "body_sha256": "d3cbd5474ae906d37a301c014905db655775b8d971a0457c6abcfd9e59f26ef8"
+        "body_sha256": "3d62758b60fe81d5faca907072974f5848889d67dcbc168e9fa5d839567a368c"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-i3916-outcome-duplicate-check-3c0a790",
+        "target": "node115",
+        "component": "risk",
+        "start": 62957456,
+        "end": 62958371,
+        "target_body_sha256": "3d62758b60fe81d5faca907072974f5848889d67dcbc168e9fa5d839567a368c",
+        "source_kind": "first-party rebuild",
+        "label": "risk OutcomeTracker::check_new_standalone_outcome (0x3c0a790, 915 B)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-007-i3916-outcome-duplicate-check-3c0a790/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3916-outcome-duplicate-check-3c0a790/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-007-i3916-outcome-duplicate-check-3c0a790/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 915,
+          "body_sha256": "d3cbd5474ae906d37a301c014905db655775b8d971a0457c6abcfd9e59f26ef8"
+        }
       }
     }
   ]

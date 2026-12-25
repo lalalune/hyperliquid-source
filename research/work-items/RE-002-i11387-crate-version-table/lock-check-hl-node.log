@@ -1,13 +1,9 @@
-MISSING alloy-consensus table 2.3.0 lock -
-MISSING alloy-eip2930 table 0.2.3 lock -
-MISSING alloy-eip7702 table 0.6.3 lock -
-MISSING alloy-eips table 2.3.0,2.4.0,2.4.1,2.4.2 lock -
+CONFLICT alloy-consensus table 2.3.0 lock 2.1.1
+CONFLICT alloy-eips table 2.3.0,2.4.0,2.4.1,2.4.2 lock 2.1.1
 MISSING alloy-evm table 0.37.0,0.37.1 lock -
-MISSING alloy-primitives table 1.6.1 lock -
-MISSING alloy-rlp table 0.3.15,0.3.16 lock -
+CONFLICT alloy-primitives table 1.6.1 lock 1.7.3
 MISSING alloy-rpc-types-eth table 2.0.0,2.0.1,2.0.2,2.0.3,2.0.4,2.0.5,2.1.0,2.1.1,2.2.0,2.3.0 lock -
 MISSING alloy-sol-types table 1.6.1 lock -
-MISSING alloy-trie table 0.9.5,0.9.6,0.9.7,0.9.8 lock -
 MISSING arc-swap table 1.7.0,1.7.1,1.8.0,1.8.1,1.8.2,1.9.0,1.9.1,1.9.2,1.9.3,1.9.4 lock -
 MISSING ark-bn254 table 0.5.0 lock -
 MISSING ark-ec table 0.5.0 lock -
@@ -16,10 +12,9 @@ MISSING aurora-engine-modexp table 1.2.0 lock -
 MISSING axum table 0.6.20 lock -
 MISSING axum-core table 0.3.4 lock -
 MISSING axum-extra table 0.4.0-rc.1,0.4.0-rc.2,0.4.0,0.4.1,0.4.2,0.5.0,0.6.0,0.7.0,0.7.1,0.7.2,0.7.3,0.7.4,0.7.5,0.7.6,0.7.7,0.8.0 lock -
-MISSING base64-0.20.0 table 0.20.0 lock -
 MISSING bitvec table 1.0.1 lock -
 MISSING blake3 table 1.7.0 lock -
-MISSING block-buffer-0.9.0 table 0.9.0 lock -
+CONFLICT block-buffer-0.9.0 table 0.9.0 lock 0.10.4,0.12.1
 MISSING blst table 0.3.17 lock -
 MISSING bs58 table 0.5.1 lock -
 MISSING clap table 2.34.0 lock -
@@ -30,12 +25,11 @@ MISSING crossbeam-epoch table 0.9.20 lock -
 MISSING curve25519-dalek-ng table 3.0.2,3.0.3,4.0.0,4.0.1,4.1.0,4.1.1 lock -
 MISSING ethabi table 18.0.0 lock -
 MISSING ethers-core table 2.0.14 lock -
-MISSING foldhash table 0.2.0 lock -
 MISSING form_urlencoded table 1.2.1 lock -
 MISSING futures-channel table 0.3.31 lock -
 MISSING h2 table 0.3.26 lock -
-MISSING hashbrown-0.15.2 table 0.15.2 lock -
-MISSING hashbrown-0.16.1 table 0.16.1 lock -
+CONFLICT hashbrown-0.15.2 table 0.15.2 lock 0.17.2
+CONFLICT hashbrown-0.16.1 table 0.16.1 lock 0.17.2
 MISSING http-0.2.12 table 0.2.12 lock -
 MISSING httparse table 1.9.4 lock -
 MISSING httpdate table 1.0.3 lock -
@@ -45,7 +39,7 @@ MISSING icu_collections table 1.5.0 lock -
 MISSING icu_normalizer table 1.5.0 lock -
 MISSING idna table 1.0.3 lock -
 MISSING idna_adapter table 1.2.0 lock -
-MISSING indexmap table 2.10.0 lock -
+CONFLICT indexmap table 2.10.0 lock 2.14.2
 MISSING itertools-0.13.0 table 0.13.0 lock -
 MISSING jsonrpsee-core table 0.26.0 lock -
 MISSING jsonrpsee-types table 0.26.0 lock -
@@ -56,13 +50,8 @@ MISSING log4rs table 1.3.0 lock -
 MISSING lru table 0.16.2,0.16.3,0.16.4 lock -
 MISSING lz4_flex table 0.11.6 lock -
 MISSING matchit table 0.7.3 lock -
-CONFLICT memchr table 2.7.4 lock 2.8.2
 MISSING mime table 0.3.17 lock -
-CONFLICT mio table 1.2.2 lock 1.2.5
 MISSING num_cpus table 1.14.0,1.15.0,1.16.0,1.17.0 lock -
-MISSING nybbles table 0.4.8 lock -
-CONFLICT openssl table 0.10.72 lock 0.10.73
-CONFLICT openssl-sys table 0.9.107 lock 0.9.109
 MISSING percent-encoding table 2.3.1 lock -
 MISSING primitive-types table 0.12.1,0.12.2 lock -
 MISSING rayon table 1.10.0 lock -
@@ -75,7 +64,6 @@ MISSING revm-inspector table 41.0.0 lock -
 MISSING revm-interpreter table 41.0.0 lock -
 MISSING revm-state table 41.0.0 lock -
 MISSING ripemd table 0.1.2,0.1.3 lock -
-MISSING ruint table 1.20.0 lock -
 MISSING rustc-hex table 2.1.0 lock -
 MISSING sec1 table 0.7.3 lock -
 CONFLICT secp256k1 table 0.31.0,0.31.1 lock 0.29.0
@@ -83,13 +71,11 @@ CONFLICT secp256k1-0.30.0 table 0.30.0 lock 0.29.0
 CONFLICT secp256k1-sys table 0.11.0 lock 0.10.0
 CONFLICT serde_json table 1.0.151 lock 1.0.152
 MISSING serde_path_to_error table 0.1.16 lock -
-MISSING sha2 table 0.10.0,0.10.1,0.10.2,0.10.3,0.10.4,0.10.5,0.10.6,0.10.7,0.10.8,0.10.9 lock -
-MISSING sha2-0.9.9 table 0.9.9 lock -
+CONFLICT sha2-0.9.9 table 0.9.9 lock 0.10.9
 MISSING signal-hook-registry table 1.4.2 lock -
 MISSING slab table 0.4.9 lock -
-CONFLICT socket2 table 0.6.4 lock 0.6.5
-CONFLICT socket2-0.4.10 table 0.4.10 lock 0.6.5
-CONFLICT socket2-0.5.7 table 0.5.7 lock 0.6.5
+CONFLICT socket2-0.4.10 table 0.4.10 lock 0.6.4
+CONFLICT socket2-0.5.7 table 0.5.7 lock 0.6.4
 MISSING subtle table 2.6.1 lock -
 MISSING sysinfo table 0.29.11 lock -
 MISSING textwrap table 0.11.0 lock -
@@ -100,4 +86,4 @@ MISSING tower-0.4.13 table 0.4.13 lock -
 MISSING unicode-width table 0.1.13 lock -
 MISSING url table 2.5.4 lock -
 MISSING want table 0.3.1 lock -
-SUMMARY {"conflict": 12, "match": 29, "missing": 90}
+SUMMARY {"conflict": 15, "match": 43, "missing": 73}

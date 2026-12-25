@@ -1,0 +1,459 @@
+diff --git a/research/work-items/RE-009-i3910-storage-reference-check/verify.py b/research/work-items/RE-009-i3910-storage-reference-check/verify.py
+--- a/research/work-items/RE-009-i3910-storage-reference-check/verify.py
++++ b/research/work-items/RE-009-i3910-storage-reference-check/verify.py
+@@ -1 +1 @@
+-"""Check records.json against node #115 (read as data, never executed). No compiler is needed.
++"""Check records.json and added.json against node #115 (read as data, never executed). No compiler is needed.
+@@ -6,0 +7 @@
++                                 NAME:0xADDR,...=FOLDER takes only these windows, when several have the same code
+@@ -18,0 +20,2 @@
++# The byte-window registry pins records.json, so windows added after it are recorded here.
++ADDED = HERE / 'added.json'
+@@ -40,0 +44,11 @@
++def recorded():
++    return json.loads(RECORDS.read_text()) + json.loads(ADDED.read_text())
++
++
++def write(rows):
++    pinned = {r['start'] for r in json.loads(RECORDS.read_text())}
++    for path, part in ((RECORDS, [r for r in rows if r['start'] in pinned]),
++                       (ADDED, [r for r in rows if r['start'] not in pinned])):
++        path.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in part) + '\n]\n')
++
++
+@@ -42,2 +56,2 @@
+-    """One record per window of records.json: from there or from a later harness."""
+-    rows = json.loads(RECORDS.read_text())
++    """One record per window of records.json and added.json: from there or from a later harness."""
++    rows = recorded()
+@@ -135 +149 @@
+-        rows, library = json.loads(RECORDS.read_text()) if RECORDS.exists() else [], refs.placer.library()
++        rows, library = recorded(), refs.placer.library()
+@@ -138 +152,3 @@
+-            new = [dict(r, harness=name) for r in refs.windows(folder, target, wanted, library)]
++            name, _, only = name.partition(':')
++            starts = [int(a, 16) for a in only.split(',')] if only else wanted
++            new = [dict(r, harness=name) for r in refs.windows(folder, target, starts, library)]
+@@ -145 +161 @@
+-        RECORDS.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in refs.best(rows)) + '\n]\n')
++        write(refs.best(rows))
+diff --git a/research/work-items/RE-001-node115-exact-copy-registration/search.py b/research/work-items/RE-001-node115-exact-copy-registration/search.py
+--- a/research/work-items/RE-001-node115-exact-copy-registration/search.py
++++ b/research/work-items/RE-001-node115-exact-copy-registration/search.py
+@@ -91 +91,2 @@
+-    A record in kept (see refreshed()) stays as it was, because the archived row reads its relocations."""
++    A record in kept (see refreshed()) stays live and as it was, because the archived row reads it. That holds even if the
++    search now lists the function in the other group or not at all: dropping it would drop the other packet's window."""
+@@ -95 +96 @@
+-        out.append({**r, 'replaced': True} if now is None else r if r['start'] in kept else now)
++        out.append(r if r['start'] in kept else {**r, 'replaced': True} if now is None else now)
+@@ -124 +125,2 @@
+-    def body(self, w):
++    def body(self, w, gone=False):
++        """The source body of a window or record; None if it may be gone and its file has other bytes there now."""
+@@ -125,0 +128,2 @@
++        if gone and not (ROOT / s['path']).exists():
++            return None
+@@ -130,0 +135,2 @@
++        if gone and sha(b) != s['body_sha256']:
++            return None
+@@ -378,2 +384,3 @@
+-def taken_by_others():
+-    """free(record): no window of another packet overlaps the record any more."""
++def taken_by_others(own=None):
++    """free(record): no window overlaps the record any more, apart from those in own (default: both shards of this packet)."""
++    own = own_ids() if own is None else own
+@@ -381 +388 @@
+-             and w['id'] not in own_ids() and w.get('comparison_mode') != 'extent-mismatch']
++             and w['id'] not in own and w.get('comparison_mode') != 'extent-mismatch']
+@@ -424 +430,0 @@
+-    free = taken_by_others()
+@@ -426,0 +433,2 @@
++    # A copy that changed group has its window in the other shard, so only the windows of this group are its own here.
++    free = taken_by_others(shard)
+@@ -458 +466,3 @@
+-    rows = sorted((r for r in doc[group] if free(r)), key=pinned)
++    # A copy that another packet refreshed in place stays in its group, even if the search now lists it in this one.
++    other = refreshed(next(g for g in SHARDS if g != group))
++    rows = sorted((r for r in doc[group] if free(r) and r['start'] not in other), key=pinned)
+@@ -500 +510 @@
+-    by_start = {w['start']: w for w in out['windows']}
++    by_start, kept = {w['start']: w for w in out['windows']}, refreshed(group)
+@@ -504,2 +514,2 @@
+-        if w is None:
+-            continue    # another packet has taken the window since --register
++        if w is None or r['start'] in kept:
++            continue    # another packet has taken the window since --register, or refreshed it in place
+@@ -593 +603 @@
+-    controls, moves = 0, recorded_moves()
++    controls, gone, moves = 0, 0, recorded_moves()
+@@ -604,3 +613,0 @@
+-        if r.get('replaced'):
+-            assert sha(im.read(s, n)) == r['target_body_sha256'], at
+-            continue    # its owner and compiled body are no longer this packet's claim
+@@ -609 +616,4 @@
+-        if r['owner_rule'] == 'vtable':
++        # Another packet has these functions. Their owner is no longer this packet's claim, and no rerun updates the record.
++        past = r.get('replaced', False) or s in kept
++        rule = None if past else r['owner_rule']
++        if rule == 'vtable':
+@@ -612 +622 @@
+-        if r['owner_rule'] == 'reviewed':
++        if rule == 'reviewed':
+@@ -619 +629 @@
+-        if r['owner_rule'] == 'own-name':
++        if rule == 'own-name':
+@@ -633 +643 @@
+-        if s in moves and r['owner_rule'] not in ('own-name', 'reviewed'):
++        if s in moves and rule not in (None, 'own-name', 'reviewed'):
+@@ -635,2 +645,2 @@
+-        assert r['owner_rule'] != 'recorded-move' or s in moves, at
+-        if r['owner_rule'] == 'callers':
++        assert rule != 'recorded-move' or s in moves, at
++        if rule == 'callers':
+@@ -639 +649 @@
+-        body, target = so.body({**r, 'id': at}), im.read(s, n)
++        target, filled = im.read(s, n), r.get('filled_fields', [])
+@@ -641,7 +650,0 @@
+-        # The filled body is the compiled body plus placed(); a record without fields has nothing left to fill.
+-        compiled = so.body({**r, 'id': at, 'source': r.get('compiled_source', r['source'])})
+-        again, filled = placed(im, r, compiled)
+-        # A window refreshed in place before its record was filled leaves the record with the compiled body.
+-        if s in FROZEN or s in kept and 'filled_fields' not in r:
+-            again, filled = compiled, []
+-        assert again == body and filled == r.get('filled_fields', []), at
+@@ -648,0 +652,12 @@
++        # The packet that compiled a body may have rebuilt its file since. A filled body stays: PLACED[group] only grows.
++        body = so.body({**r, 'id': at}, gone=past and not filled)
++        compiled = so.body({**r, 'id': at, 'source': r.get('compiled_source', r['source'])}, gone=past)
++        gone += compiled is None
++        if body is None:
++            continue
++        if compiled is not None:
++            # The filled body is the compiled body plus placed(); a record without fields has nothing left to fill.
++            # A window refreshed in place before its record was filled leaves the record with the compiled body.
++            plain = s in FROZEN or past and not filled
++            assert ((compiled, []) if plain else placed(im, r, compiled)) == (body, filled), at
++            assert all(body[i] == compiled[i] for i in range(n) if not any(o <= i < o + 4 for o in filled)), at
+@@ -650 +664,0 @@
+-            assert all(body[i] == compiled[i] for i in range(n) if not any(o <= i < o + 4 for o in filled)), at
+@@ -675,0 +690 @@
++    print(group, 'refreshed in place', len(kept), '| compiled body no longer in the tree, of these and the replaced', gone)
+diff --git a/tests/test_exact_copy_registration_115.py b/tests/test_exact_copy_registration_115.py
+--- a/tests/test_exact_copy_registration_115.py
++++ b/tests/test_exact_copy_registration_115.py
+@@ -1,0 +2 @@
++import copy
+@@ -14 +15 @@
+-sys.path[:0] = [str(PACKET), str(ROOT / 'tools')]
++sys.path[:0] = [str(PACKET), str(ROOT / 'tools'), str(ROOT / 'tests')]
+@@ -15,0 +17 @@
++from replaced_rows import ReplacedRows  # noqa: E402
+@@ -40,0 +43,2 @@
++        # A copy that another packet refreshed in place stays live, whether or not the search still lists it in this group.
++        self.assertEqual(search.settled(old, [], kept={10: None})[0], old[0])
+@@ -48,0 +53,21 @@
++
++    def test_a_refreshed_record_outlives_its_compiled_body(self):
++        # No rerun updates such a record, so --check must accept that the packet which compiled its body rebuilds the file.
++        doc = json.loads((PACKET / 'strict.json').read_text())
++        kept = search.refreshed('strict')
++        first = [r for r in doc['records'] if r['start'] in search.FROZEN]
++        rows = [r for r in search.live(doc['records']) if r['start'] not in search.FROZEN]
++        for refreshed, filled in ((True, False), (True, True), (False, False)):
++            row = copy.deepcopy(next(r for r in rows if (r['start'] in kept, 'filled_fields' in r) == (refreshed, filled)))
++            row['compiled_source' if filled else 'source']['body_sha256'] = '0' * 64
++            with tempfile.TemporaryDirectory() as tmp, mock.patch.object(search, 'HERE', Path(tmp)):
++                table = {**doc, 'records': [*first, row], 'summary': search.totals([*first, row])}
++                (Path(tmp) / 'strict.json').write_text(json.dumps(table))
++                if refreshed:
++                    self.assertEqual(search.check('strict')[0], len(first) + 1)
++                    # What is left of the record is still compared.
++                    row['raw_equal_bytes'] += filled
++                    row['end'] += not filled
++                    (Path(tmp) / 'strict.json').write_text(json.dumps(table))
++                with self.assertRaises(AssertionError):
++                    search.check('strict')
+@@ -63,0 +89 @@
++            kept = search.refreshed(group)
+@@ -64,0 +91,2 @@
++                # No rerun updates the record of a copy that another packet refreshed in place; there the window has the owner.
++                w = kept.get(r['start'], r)
+@@ -66 +94,9 @@
+-                    self.assertEqual((r['component'], r.get('dependency')), moves[r['start']], hex(r['start']))
++                    self.assertEqual((w['component'], w.get('dependency')), moves[r['start']], hex(r['start']))
++
++    def test_a_copy_that_changed_group_is_not_free(self):
++        # --fill used to count the windows of the other group as its own, and registered such a copy a second time.
++        shards = {g: json.loads((ROOT / search.SHARDS[g]).read_text())['windows'] for g in GROUPS}
++        for group in GROUPS:
++            free = search.taken_by_others({w['id'] for w in shards[group]})
++            for g, windows in shards.items():
++                self.assertEqual({free(w) for w in windows}, {g == group}, (group, g))
+@@ -96,0 +133 @@
++        uncovered = search.taken_by_others(own=())
+@@ -112 +149,2 @@
+-                    # Another packet has the function; the record keeps its index for the row that packet archived.
++                    # Another packet has the function, or the other group here; the record keeps its index for the row that packet
++                    # archived. settled() sets the mark for every function the search no longer lists, so look for that window.
+@@ -113,0 +152 @@
++                    self.assertFalse(uncovered(r), f'{ident} is marked replaced, but no window covers the function')
+@@ -192 +231,2 @@
+-        self.assertEqual(window['source']['path'], packet + 'bodies.bin')
++        # RE-011-i3917-bridge-relocations-final filled the call; the row it replaced must be the one of the probe.
++        window = ReplacedRows(ROOT, registry).pinned(window, lambda w: w['source']['path'] == packet + 'bodies.bin')
+diff --git a/src/node115-db/archive-block/checked.rs b/src/node115-db/archive-block/checked.rs
+--- a/src/node115-db/archive-block/checked.rs
++++ b/src/node115-db/archive-block/checked.rs
+@@ -12,2 +12,2 @@ use alloy_consensus::{
+-    BlockBody, EMPTY_ROOT_HASH, EthereumTxEnvelope, EthereumTypedTransaction, Header, TxEip1559,
+-    TxEip2930, TxEip4844, TxEip7702, TxLegacy,
++    BlockBody, EMPTY_ROOT_HASH, EthereumTxEnvelope, Header, Signed, TxEip1559, TxEip2930,
++    TxEip4844, TxEip7702, TxLegacy,
+@@ -55,0 +56,2 @@ impl CheckedBlock {
++// #115 0x176d6c0 computes it before returning each signed envelope.
++// From<Signed<T>> materializes the hash through into_parts and caches it.
+@@ -60,2 +62,2 @@ impl From<TransactionSignedWire> for SignedTransaction {
+-            ($tx:ident, $variant:ident, $ty:ident, $($field:ident),*) => {
+-                EthereumTypedTransaction::$variant($ty {
++            ($tx:ident, $ty:ident, $($field:ident),* $(; $extra:ident = $expr:expr)?) => {
++                Signed::new_unhashed($ty {
+@@ -69 +71,2 @@ impl From<TransactionSignedWire> for SignedTransaction {
+-                })
++                    $($extra: $expr,)?
++                }, value.signature).into()
+@@ -73,2 +76,2 @@ impl From<TransactionSignedWire> for SignedTransaction {
+-            TransactionWire::Legacy(t) => convert!(t, Legacy, TxLegacy, gas_price),
+-            TransactionWire::Eip2930(t) => convert!(t, Eip2930, TxEip2930, gas_price, access_list),
++            TransactionWire::Legacy(t) => convert!(t, TxLegacy, gas_price),
++            TransactionWire::Eip2930(t) => convert!(t, TxEip2930, gas_price, access_list),
+@@ -77 +79,0 @@ impl From<TransactionSignedWire> for SignedTransaction {
+-                Eip1559,
+@@ -85 +86,0 @@ impl From<TransactionSignedWire> for SignedTransaction {
+-                Eip4844,
+@@ -95 +95,0 @@ impl From<TransactionSignedWire> for SignedTransaction {
+-                Eip7702,
+@@ -99,2 +99,2 @@ impl From<TransactionSignedWire> for SignedTransaction {
+-                access_list,
+-                authorization_list
++                access_list;
++                authorization_list = t.authorization_list.into_iter().map(Into::into).collect()
+@@ -103 +102,0 @@ impl From<TransactionSignedWire> for SignedTransaction {
+-        .into_envelope(value.signature)
+diff --git a/src/node115-db/archive-block/tests/admission.rs b/src/node115-db/archive-block/tests/admission.rs
+--- a/src/node115-db/archive-block/tests/admission.rs
++++ b/src/node115-db/archive-block/tests/admission.rs
+@@ -109,0 +110,125 @@ fn genesis_override_and_nonzero_withdrawals_presence() {
++fn signed_pair(name: &str) -> TransactionSignedWire {
++    let mut input = vec![0x92, 0x93];
++    input.extend(support::bin(32, 1));
++    input.extend(support::bin(32, 2));
++    input.extend(support::bin(8, 0));
++    input.extend(support::transaction(name));
++    rmp_serde::from_slice(&input).unwrap()
++}
++
++// #115 0x176d6c0 returns a populated hash cell. Signed::map preserves it.
++// A transparent wrapper counts fallback calculations without modifying a transaction.
++fn fallback_hashes<T>(signed: alloy_consensus::Signed<T>, expected: B256) -> usize
++where
++    T: alloy_consensus::transaction::TxHashable<alloy_primitives::Signature>,
++{
++    use alloy_consensus::transaction::TxHashable;
++    use alloy_eips::Typed2718;
++    use alloy_primitives::Signature;
++    use std::cell::Cell;
++
++    struct Counted<T>(T, Cell<usize>);
++
++    impl<T: Typed2718> Typed2718 for Counted<T> {
++        fn ty(&self) -> u8 {
++            self.0.ty()
++        }
++    }
++
++    impl<T: TxHashable<Signature>> TxHashable<Signature> for Counted<T> {
++        fn tx_hash_with_type(&self, signature: &Signature, ty: u8) -> B256 {
++            self.1.set(self.1.get() + 1);
++            self.0.tx_hash_with_type(signature, ty)
++        }
++    }
++
++    let checked = signed.map(|tx| Counted(tx, Cell::new(0)));
++    assert_eq!(*checked.hash(), expected);
++    assert_eq!(*checked.hash(), expected);
++    checked.tx().1.get()
++}
++
++#[test]
++fn archive_conversion_returns_populated_transaction_hashes() {
++    use alloy_consensus::Signed;
++    let mut counts = Vec::new();
++    for name in ["Legacy", "Eip2930", "Eip1559", "Eip4844", "Eip7702"] {
++        let pair = signed_pair(name);
++        let expected = keccak256(SignedTransaction::from(pair.clone()).encoded_2718());
++        let n = match SignedTransaction::from(pair) {
++            SignedTransaction::Legacy(tx) => {
++                let cold = Signed::new_unhashed(tx.tx().clone(), *tx.signature());
++                assert_eq!(fallback_hashes(cold, expected), 1);
++                fallback_hashes(tx, expected)
++            }
++            SignedTransaction::Eip2930(tx) => fallback_hashes(tx, expected),
++            SignedTransaction::Eip1559(tx) => fallback_hashes(tx, expected),
++            SignedTransaction::Eip4844(tx) => fallback_hashes(tx, expected),
++            SignedTransaction::Eip7702(tx) => fallback_hashes(tx, expected),
++        };
++        counts.push(n);
++    }
++    assert_eq!(counts, [0; 5]);
++}
++
++#[cfg(all(target_arch = "x86_64", target_os = "linux"))]
++#[test]
++fn archive_authorization_stride_and_writer_offsets() {
++    use node115_archive_block::transaction::SignedAuthorizationWire as Wire;
++    use std::mem::{offset_of, size_of};
++
++    // 0x52818e0 walks the vector. 0x5b64580 emits these six fields in order.
++    assert_eq!(size_of::<Wire>(), 128);
++    assert_eq!(
++        [
++            offset_of!(Wire, chain_id),
++            offset_of!(Wire, address),
++            offset_of!(Wire, nonce),
++            offset_of!(Wire, y_parity),
++            offset_of!(Wire, r),
++            offset_of!(Wire, s),
++        ],
++        [0, 104, 96, 124, 32, 64],
++    );
++}
++
++#[test]
++fn authorization_records_reach_the_checked_transaction_in_order() {
++    use alloy_eips::eip7702::{Authorization, SignedAuthorization};
++    use alloy_primitives::U256;
++    use node115_archive_block::transaction::{SignedAuthorizationWire, TransactionWire};
++
++    // Admission carries every u8 through, including values outside {0, 1}.
++    let expected: Vec<_> = (0..=u8::MAX)
++        .map(|parity| {
++            let i = U256::from(parity);
++            SignedAuthorization::new_unchecked(
++                Authorization {
++                    chain_id: U256::MAX - i,
++                    address: Address::repeat_byte(parity),
++                    nonce: u64::MAX - u64::from(parity),
++                },
++                parity,
++                i,
++                i + U256::ONE,
++            )
++        })
++        .collect();
++    let mut pair = signed_pair("Eip7702");
++    let TransactionWire::Eip7702(tx) = &mut pair.transaction else {
++        unreachable!()
++    };
++    tx.authorization_list = expected.iter().map(SignedAuthorizationWire::from).collect();
++    for encoded in [rmp_serde::to_vec(&pair), rmp_serde::to_vec_named(&pair)] {
++        let wire: TransactionSignedWire = rmp_serde::from_slice(&encoded.unwrap()).unwrap();
++        assert_eq!(wire, pair);
++        let signed = SignedTransaction::from(wire);
++        let digest = keccak256(signed.encoded_2718());
++        let SignedTransaction::Eip7702(tx) = signed else {
++            unreachable!()
++        };
++        assert_eq!(tx.tx().authorization_list, expected);
++        assert_eq!(fallback_hashes(tx, digest), 0);
++    }
++}
++
+@@ -116,6 +241 @@ fn all_five_signed_payloads_feed_the_ordered_trie() {
+-        let mut input = vec![0x92, 0x93];
+-        input.extend(support::bin(32, 1));
+-        input.extend(support::bin(32, 2));
+-        input.extend(support::bin(8, 0));
+-        input.extend(support::transaction(name));
+-        let read = || rmp_serde::from_slice::<TransactionSignedWire>(&input).unwrap();
++        let read = || signed_pair(name);
+diff --git a/src/node115-db/archive-block/transaction.rs b/src/node115-db/archive-block/transaction.rs
+--- a/src/node115-db/archive-block/transaction.rs
++++ b/src/node115-db/archive-block/transaction.rs
+@@ -115,2 +115 @@ pub struct TxEip7702Wire {
+-    #[serde(with = "authorization_list")]
+-    pub authorization_list: Vec<SignedAuthorization>,
++    pub authorization_list: Vec<SignedAuthorizationWire>,
+@@ -120,7 +119,15 @@ pub struct TxEip7702Wire {
+-// #115 0x5b64580 writes a six-field record. At 0x5b646fb yParity goes to
+-// the unsigned integer writer. Alloy's flattened SignedAuthorization instead
+-// serializes the parity as binary U8 and cannot read the six-element sequence.
+-mod authorization_list {
+-    use super::*;
+-    use alloy_eips::eip7702::Authorization;
+-    use serde::{Deserializer, Serializer};
++/// The list writer at 0x52818e0 advances by 128 bytes. Keep its six-field
++/// record until conversion to a signed transaction. At 0x5b646fb the
++/// writer uses an integer for yParity, whereas Alloy uses a binary byte
++/// and its flattened record cannot read the six-element sequence.
++#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
++#[serde(rename_all = "camelCase")]
++pub struct SignedAuthorizationWire {
++    pub chain_id: U256,
++    pub address: Address,
++    #[serde(with = "alloy_serde::quantity")]
++    pub nonce: u64,
++    pub y_parity: u8,
++    pub r: U256,
++    pub s: U256,
++}
+@@ -128,10 +135,8 @@ mod authorization_list {
+-    #[derive(Deserialize, Serialize)]
+-    #[serde(rename_all = "camelCase")]
+-    struct SignedAuthorizationWire {
+-        chain_id: U256,
+-        address: Address,
+-        #[serde(with = "alloy_serde::quantity")]
+-        nonce: u64,
+-        y_parity: u8,
+-        r: U256,
+-        s: U256,
++impl From<SignedAuthorizationWire> for SignedAuthorization {
++    fn from(auth: SignedAuthorizationWire) -> Self {
++        let inner = alloy_eips::eip7702::Authorization {
++            chain_id: auth.chain_id,
++            address: auth.address,
++            nonce: auth.nonce,
++        };
++        Self::new_unchecked(inner, auth.y_parity, auth.r, auth.s)
+@@ -138,0 +144 @@ mod authorization_list {
++}
+@@ -140,5 +146,3 @@ mod authorization_list {
+-    pub(super) fn serialize<S: Serializer>(
+-        list: &[SignedAuthorization],
+-        serializer: S,
+-    ) -> Result<S::Ok, S::Error> {
+-        serializer.collect_seq(list.iter().map(|auth| SignedAuthorizationWire {
++impl From<&SignedAuthorization> for SignedAuthorizationWire {
++    fn from(auth: &SignedAuthorization) -> Self {
++        Self {
+@@ -151,18 +155 @@ mod authorization_list {
+-        }))
+-    }
+-
+-    pub(super) fn deserialize<'de, D: Deserializer<'de>>(
+-        deserializer: D,
+-    ) -> Result<Vec<SignedAuthorization>, D::Error> {
+-        let entries = Vec::<SignedAuthorizationWire>::deserialize(deserializer)?;
+-        Ok(entries
+-            .into_iter()
+-            .map(|auth| {
+-                let inner = Authorization {
+-                    chain_id: auth.chain_id,
+-                    address: auth.address,
+-                    nonce: auth.nonce,
+-                };
+-                SignedAuthorization::new_unchecked(inner, auth.y_parity, auth.r, auth.s)
+-            })
+-            .collect())
++        }

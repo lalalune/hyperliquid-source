@@ -8,24 +8,43 @@
       "label": "Locus visitor over 16 captures (0x3d2a000)",
       "start": 64135168,
       "end": 64136482,
-      "evidence": "research/work-items/RE-009-node115-abci-locus-parallel/records.json",
-      "source_kind": "Rust 1.95.0 with Rayon 1.10.0 and typed SnapshotRoot inputs",
-      "boundary_basis": "Complete node #115 FDE, rustc STT_FUNC, CFI, descriptor and caller edges",
+      "evidence": "research/work-items/RE-009-i3910-raytail42/comparison.json",
+      "source_kind": "Rust reconstruction with exterior PC-relative placements",
+      "boundary_basis": "Full node115 ABCI FDE. Compiler fields placed from disjoint helper and descriptor evidence. Callback selection assumes a live use of the co-compiled specialization.",
       "target_body_sha256": "fba0ae91861a13f04a335b59d64b6a6fb111643f70e0b7d6f39bc2dd90279625",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-locus-parallel/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-raytail42/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 3726,
         "length": 1314,
-        "body_sha256": "94390d337a48e03c7c148b1b5f43bf0f65171637c4a2da2083ae048f64c61960"
+        "body_sha256": "fba0ae91861a13f04a335b59d64b6a6fb111643f70e0b7d6f39bc2dd90279625"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-locus-parallel/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-abci-locus-parallel-3d2a000",
+        "target": "node115",
+        "component": "abci",
+        "label": "Locus visitor over 16 captures (0x3d2a000)",
+        "start": 64135168,
+        "end": 64136482,
+        "evidence": "research/work-items/RE-009-node115-abci-locus-parallel/records.json",
+        "source_kind": "Rust 1.95.0 with Rayon 1.10.0 and typed SnapshotRoot inputs",
+        "boundary_basis": "Complete node #115 FDE, rustc STT_FUNC, CFI, descriptor and caller edges",
+        "target_body_sha256": "fba0ae91861a13f04a335b59d64b6a6fb111643f70e0b7d6f39bc2dd90279625",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-locus-parallel/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1314,
+          "body_sha256": "94390d337a48e03c7c148b1b5f43bf0f65171637c4a2da2083ae048f64c61960"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-locus-parallel/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

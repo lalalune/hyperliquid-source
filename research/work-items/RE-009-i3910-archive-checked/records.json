@@ -1,0 +1,539 @@
+{
+  "records": [
+    {
+      "conditional_body_sha256": "72919df983d7b7fc0957e541a264f61c100d3310ddf9c65d9acc8a88ba04219d",
+      "conditional_differences": 0,
+      "controls": {
+        "VA_plus_one": 1,
+        "non_relocation_bit_flips": 764,
+        "shifts": 2,
+        "source_controls": {
+          "short": {
+            "differences": [
+              640,
+              641
+            ],
+            "sha256": "eac4caecd07d1c0af25f53bb6734b0f75054956230590d8e169f3232ddd127fa"
+          },
+          "wrong_tag": {
+            "differences": [
+              505
+            ],
+            "sha256": "5fc3cac9842083dc973e00b4e148e5bba37d80c7e4284dad74b988681a71096a"
+          }
+        },
+        "truncations": 1,
+        "wrong_destinations": 16
+      },
+      "end": 69034188,
+      "inbound": {
+        "sites": [
+          {
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "end": "0x17bbec5",
+            "id": "node115-alt-decode4-17bbcf0",
+            "site": "0x17bbdd9",
+            "start": "0x17bbcf0"
+          },
+          {
+            "component": "storage",
+            "dependency": null,
+            "end": "0x196beff",
+            "id": "alt-state-type-1968f20",
+            "site": "0x19693ee",
+            "start": "0x1968f20"
+          },
+          {
+            "component": "storage",
+            "dependency": null,
+            "end": "0x196beff",
+            "id": "alt-state-type-1968f20",
+            "site": "0x1969b95",
+            "start": "0x1968f20"
+          },
+          {
+            "component": "evm",
+            "dependency": null,
+            "end": "0x22eb998",
+            "id": "node115-evm-block-json-22eb590",
+            "site": "0x22eb847",
+            "start": "0x22eb590"
+          },
+          {
+            "component": "evm",
+            "dependency": null,
+            "end": "0x22ebaaa",
+            "id": "node115-evm-seqvis-22eb9a0",
+            "site": "0x22eba13",
+            "start": "0x22eb9a0"
+          },
+          {
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "end": "0x2f3ef25",
+            "id": "node115-alt-decode4-2f3ed50",
+            "site": "0x2f3ee39",
+            "start": "0x2f3ed50"
+          },
+          {
+            "component": "evm",
+            "dependency": "vendored-crates",
+            "end": "0x3b6b675",
+            "id": "node115-evm-hyper-drop-3b6b4e0",
+            "site": "0x3b6b576",
+            "start": "0x3b6b4e0"
+          },
+          {
+            "component": "evm",
+            "dependency": null,
+            "end": "0x4212d5a",
+            "id": "node115-evm-seqvis-4212c50",
+            "site": "0x4212cc3",
+            "start": "0x4212c50"
+          },
+          {
+            "component": "unassigned",
+            "dependency": null,
+            "end": "0x421315c",
+            "id": null,
+            "site": "0x421300e",
+            "start": "0x4212d60"
+          },
+          {
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "end": "0x4793065",
+            "id": "node115-alt-decode4-4792e90",
+            "site": "0x4792f79",
+            "start": "0x4792e90"
+          },
+          {
+            "component": "evm",
+            "dependency": null,
+            "end": "0x5af83ca",
+            "id": "node115-evm-seqvis-5af82c0",
+            "site": "0x5af8333",
+            "start": "0x5af82c0"
+          }
+        ],
+        "slot": "0x64e25a8"
+      },
+      "operands": [
+        {
+          "addend": -4,
+          "base": 105784024,
+          "conditional": false,
+          "offset": 23,
+          "role": "assemble",
+          "symbol": "_ZN7checked8assemble17hbe10ee9da9bca445E",
+          "target_operand": 105784024,
+          "type": 9,
+          "witness": "node115-evm-block-node-176cc20"
+        },
+        {
+          "addend": -4,
+          "base": 105773184,
+          "conditional": false,
+          "offset": 89,
+          "role": "hash_slow",
+          "symbol": "_ZN15alloy_consensus5block6header6Header9hash_slow17h1fb868055802cbf3E",
+          "target_operand": 105773184,
+          "type": 9,
+          "witness": "node115-w3-thinlto-vendored-crates-1426dc0"
+        },
+        {
+          "addend": -4,
+          "base": 70433088,
+          "conditional": false,
+          "offset": 160,
+          "role": "ommers_root",
+          "symbol": ".text._ZN7checked11ommers_root17h74605f32bb6e8f9fE",
+          "target_operand": 70433088,
+          "type": 4,
+          "witness": "node115-alloy-ommers-432b940"
+        },
+        {
+          "addend": -4,
+          "base": 70336752,
+          "conditional": false,
+          "offset": 184,
+          "role": "tx_root",
+          "symbol": ".text._ZN7checked7tx_root17h19a2f5c122b65f17E",
+          "target_operand": 70336752,
+          "type": 4,
+          "witness": "node115-alloy-block-roots-43140f0"
+        },
+        {
+          "addend": -4,
+          "base": 21208000,
+          "conditional": false,
+          "offset": 226,
+          "role": "withdrawals_root",
+          "symbol": ".text._ZN7checked16withdrawals_root17h5dcc311de9d003f8E",
+          "target_operand": 21208000,
+          "type": 4,
+          "witness": "node115-i3929-p01awr-1439bc0"
+        },
+        {
+          "addend": 12,
+          "base": 4553792,
+          "conditional": false,
+          "literal": "56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+          "offset": 330,
+          "role": "EMPTY_ROOT_HASH",
+          "symbol": ".Lanon.bf9c5ebf08219cfbb92984fb8e2dc54a.0",
+          "target_operand": 4553808,
+          "type": 2,
+          "witness": "EMPTY_ROOT_HASH"
+        },
+        {
+          "addend": -4,
+          "base": 4553792,
+          "conditional": false,
+          "literal": "56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+          "offset": 342,
+          "role": "EMPTY_ROOT_HASH",
+          "symbol": ".Lanon.bf9c5ebf08219cfbb92984fb8e2dc54a.0",
+          "target_operand": 4553792,
+          "type": 2,
+          "witness": "EMPTY_ROOT_HASH"
+        },
+        {
+          "addend": -4,
+          "base": 69409328,
+          "conditional": true,
+          "offset": 561,
+          "role": "drop_body",
+          "symbol": ".text._ZN4core3ptr176drop_in_place$LT$alloy_consensus..block..BlockBody$LT$alloy_consensus..transaction..envelope..EthereumTxEnvelope$LT$alloy_consensus..transaction..eip4844..TxEip4844$GT$$GT$$GT$17hed72675e22c60058E",
+          "target_operand": 69409328,
+          "type": 4,
+          "witness": "node115-rust-core-storage-archive-value-ownership-4231a30"
+        },
+        {
+          "addend": -4,
+          "base": 4553792,
+          "conditional": false,
+          "literal": "56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+          "offset": 591,
+          "role": "EMPTY_ROOT_HASH",
+          "symbol": ".Lanon.bf9c5ebf08219cfbb92984fb8e2dc54a.0",
+          "target_operand": 4553792,
+          "type": 2,
+          "witness": "EMPTY_ROOT_HASH"
+        },
+        {
+          "addend": -4,
+          "base": 105772296,
+          "conditional": false,
+          "offset": 737,
+          "role": "memcpy",
+          "symbol": "memcpy",
+          "target_operand": 105772296,
+          "type": 9,
+          "witness": "memcpy"
+        },
+        {
+          "addend": -4,
+          "base": 71093616,
+          "conditional": false,
+          "offset": 770,
+          "role": "initialize",
+          "symbol": ".text.unlikely._ZN9once_cell3imp17OnceCell$LT$T$GT$10initialize17h2d8155e72ad3a4feE",
+          "target_operand": 71093616,
+          "type": 4,
+          "witness": "node115-unmined-w19-43ccd70"
+        },
+        {
+          "addend": -4,
+          "base": 69409328,
+          "conditional": true,
+          "offset": 786,
+          "role": "drop_body",
+          "symbol": ".text._ZN4core3ptr176drop_in_place$LT$alloy_consensus..block..BlockBody$LT$alloy_consensus..transaction..envelope..EthereumTxEnvelope$LT$alloy_consensus..transaction..eip4844..TxEip4844$GT$$GT$$GT$17hed72675e22c60058E",
+          "target_operand": 69409328,
+          "type": 4,
+          "witness": "node115-rust-core-storage-archive-value-ownership-4231a30"
+        },
+        {
+          "addend": -4,
+          "base": 105772224,
+          "conditional": false,
+          "offset": 794,
+          "role": "panic_in_cleanup",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target_operand": 105772224,
+          "type": 9,
+          "witness": "node115-std-1680cab"
+        },
+        {
+          "addend": -4,
+          "base": 69410832,
+          "conditional": true,
+          "offset": 810,
+          "role": "drop_block",
+          "symbol": ".text._ZN4core3ptr41drop_in_place$LT$checked..SealedBlock$GT$17h4ae13cd8dabe914cE",
+          "target_operand": 69410832,
+          "type": 4,
+          "witness": "node115-rust-core-storage-archive-value-ownership-4232010"
+        },
+        {
+          "addend": -4,
+          "base": 104794704,
+          "conditional": false,
+          "offset": 818,
+          "role": "_Unwind_Resume",
+          "symbol": "_Unwind_Resume",
+          "target_operand": 104794704,
+          "type": 4,
+          "witness": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "base": 105772224,
+          "conditional": false,
+          "offset": 824,
+          "role": "panic_in_cleanup",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target_operand": 105772224,
+          "type": 9,
+          "witness": "node115-std-1680cab"
+        }
+      ],
+      "placed": {
+        "bytes": 828,
+        "equal_non_relocation_bytes": 816,
+        "non_relocation_bytes": 816,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          561,
+          562,
+          563,
+          786,
+          787,
+          788,
+          810,
+          811,
+          812
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 819,
+        "relocation_bytes": 12,
+        "relocation_qualified": true
+      },
+      "raw": {
+        "bytes": 828,
+        "equal_non_relocation_bytes": 764,
+        "non_relocation_bytes": 764,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          23,
+          24,
+          25,
+          26,
+          89,
+          90,
+          91,
+          92,
+          160,
+          161,
+          162,
+          184,
+          185,
+          186,
+          226,
+          227,
+          228,
+          229,
+          330,
+          331,
+          332,
+          333,
+          342,
+          343,
+          344,
+          345,
+          561,
+          562,
+          563,
+          591,
+          592,
+          593,
+          594,
+          737,
+          738,
+          739,
+          740,
+          770,
+          771,
+          772,
+          786,
+          787,
+          788,
+          794,
+          795,
+          796,
+          797,
+          810,
+          811,
+          812,
+          818,
+          819,
+          820,
+          821,
+          824,
+          825,
+          826,
+          827
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 770,
+        "relocation_bytes": 64,
+        "relocation_qualified": true
+      },
+      "raw_source_sha256": "1547ee83d5e11f5b4f42c0f3f7119d2d891b09cd1cf62da4824c480e64b28d45",
+      "relocations": [
+        {
+          "addend": -4,
+          "base": 69409328,
+          "conditional": true,
+          "offset": 561,
+          "role": "drop_body",
+          "symbol": ".text._ZN4core3ptr176drop_in_place$LT$alloy_consensus..block..BlockBody$LT$alloy_consensus..transaction..envelope..EthereumTxEnvelope$LT$alloy_consensus..transaction..eip4844..TxEip4844$GT$$GT$$GT$17hed72675e22c60058E",
+          "target_operand": 69409328,
+          "type": 4,
+          "witness": "node115-rust-core-storage-archive-value-ownership-4231a30"
+        },
+        {
+          "addend": -4,
+          "base": 69409328,
+          "conditional": true,
+          "offset": 786,
+          "role": "drop_body",
+          "symbol": ".text._ZN4core3ptr176drop_in_place$LT$alloy_consensus..block..BlockBody$LT$alloy_consensus..transaction..envelope..EthereumTxEnvelope$LT$alloy_consensus..transaction..eip4844..TxEip4844$GT$$GT$$GT$17hed72675e22c60058E",
+          "target_operand": 69409328,
+          "type": 4,
+          "witness": "node115-rust-core-storage-archive-value-ownership-4231a30"
+        },
+        {
+          "addend": -4,
+          "base": 69410832,
+          "conditional": true,
+          "offset": 810,
+          "role": "drop_block",
+          "symbol": ".text._ZN4core3ptr41drop_in_place$LT$checked..SealedBlock$GT$17h4ae13cd8dabe914cE",
+          "target_operand": 69410832,
+          "type": 4,
+          "witness": "node115-rust-core-storage-archive-value-ownership-4232010"
+        }
+      ],
+      "source_body_sha256": "0a02f0c83aafc051d184a238f1da6a93027744d11439e4a4d6bd1864c6fcf500",
+      "source_offset": 0,
+      "start": 69033360,
+      "support": {
+        "companion_groups": [
+          {
+            "direct_sites": [
+              "0x29a8d83",
+              "0x29a8da0",
+              "0x29a8db4",
+              "0x29a98b0",
+              "0x29a98c0"
+            ],
+            "fde_start": "0x29a6b90"
+          },
+          {
+            "direct_sites": [
+              "0x560413d",
+              "0x5604154",
+              "0x5604168",
+              "0x5605724",
+              "0x5605734"
+            ],
+            "fde_start": "0x5601e50"
+          },
+          {
+            "direct_sites": [
+              "0x5608110",
+              "0x5608127",
+              "0x560813b",
+              "0x560964a",
+              "0x560965a"
+            ],
+            "fde_start": "0x5605ee0"
+          }
+        ],
+        "drop_candidates": [
+          "0x1719c00",
+          "0x176bf90",
+          "0x18a11d0",
+          "0x1daea80",
+          "0x230bc40",
+          "0x29e9590",
+          "0x29ed650",
+          "0x2ab4130",
+          "0x2c999f0",
+          "0x2df9510",
+          "0x30291f0",
+          "0x3d0c6b0",
+          "0x3f3beb0",
+          "0x4232010",
+          "0x4355e70",
+          "0x4534290",
+          "0x4875680",
+          "0x4df6040",
+          "0x5635980",
+          "0x5a4ca80"
+        ],
+        "error_display": {
+          "arm": "0x46f12b7",
+          "message": "0x7ddeb9",
+          "table": "0x7d8c1c"
+        },
+        "header_hash_callbacks": {
+          "0x172dfc0": {
+            "closures": [
+              "0x1725ff0",
+              "0x172e010"
+            ],
+            "vtable": "0x640dbb0"
+          },
+          "0x176eca0": {
+            "closures": [
+              "0x176d460",
+              "0x176ecf0"
+            ],
+            "vtable": "0x6410878"
+          },
+          "0x43ccd70": {
+            "closures": [
+              "0x4354360",
+              "0x43ccdc0"
+            ],
+            "vtable": "0x6487df8"
+          }
+        },
+        "initializer_candidates": [
+          "0x172dfc0",
+          "0x176eca0",
+          "0x2b7b530",
+          "0x2f33d90",
+          "0x43ccd70",
+          "0x4752c90",
+          "0x5cc9c00"
+        ]
+      },
+      "target_body_sha256": "72919df983d7b7fc0957e541a264f61c100d3310ddf9c65d9acc8a88ba04219d",
+      "unwind": {
+        "cie": "0x103d604",
+        "cie_bytes": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+        "fde": "0x12967d8",
+        "fde_bytes": "30000000d8912500b0f5f3023c03000004f7b709ff420e10410e18470ee00883038e020335020e18410e10420e08410ee0080000",
+        "lsda": "0x331fe0",
+        "lsda_bytes": "ff9b31012d004a00004a9c019e0600aa04038b0600ad04c4010000f105159e06008e0608980601a1060db60601ae060e00007f0000000000",
+        "personality_slot": "0x64efa28"
+      }
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

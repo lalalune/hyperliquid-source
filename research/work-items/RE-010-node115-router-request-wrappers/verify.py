@@ -75,8 +75,14 @@ def compile_sources():
     work.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         tmp = Path(tmp)
+        env = dict(os.environ, CARGO_TARGET_DIR=str(tmp / "deps"))
+        if CROSS_FLAGS and "X86_64_UNKNOWN_LINUX_GNU_JEMALLOC_OVERRIDE" not in env and "JEMALLOC_OVERRIDE" not in env:
+            # Only the Rust rlib is read; cross-compiling C jemalloc is unnecessary off Linux.
+            stub = tmp / "libjemalloc.a"
+            stub.write_bytes(b"!<arch>\n")
+            env["X86_64_UNKNOWN_LINUX_GNU_JEMALLOC_OVERRIDE"] = str(stub)
         subprocess.run(["cargo", "+1.95.0", "build", "--quiet", "--locked", "--release", "--offline", "-p", "probe", *CROSS_FLAGS],
-                       cwd=HARNESS, check=True, env=dict(os.environ, CARGO_TARGET_DIR=str(tmp / "deps")))
+                       cwd=HARNESS, check=True, env=env)
         deps = tmp / "deps" / (CROSS_FLAGS[0].removeprefix("--target=") if CROSS_FLAGS else "") / "release/deps"
         lib, = deps.glob("libtikv_jemallocator-*.rlib")
         rows = {}

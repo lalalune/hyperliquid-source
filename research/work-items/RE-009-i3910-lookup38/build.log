@@ -1,0 +1,37 @@
+32b55bf312927467062b88f1d4417a3b9ed2c7a1031fbce50ec06a9ad06e762e  /home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libbase64-687f7f4cd108e89e.rlib
+1ce26ce137264a0b6d3da3ab30766e728e4892fe232158a160e1bcee874a615f  /home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libserde-22530cfd6917047a.rlib
+98bb97575fb1023a7039c1d1300351c68482c2f2ee60eff2dcc7d7daa4d27830  /home/user/storage-1223/spec35/envelope/fresh/target/release/deps/librmp_serde-4f41994e102cb864.rlib
+442ae4fa03c6ecc0830c0334f3133f03c1ad23d60c982e88b099205d4d34ba9f  reader.rs
+a3dfbb5638f6d24ef8ce1cfdd62dfbaf981100d905e1e7307431a4959a8cbec1  retained.rs
+37450fa6136274894e1310be581c83d472035b0b778748053ad272317f71bcde  check.rs
+17b16b7063c116f6bdf022e58bad54f828e9dabdde90d91ff43b502a33ed43bb  entry.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Cllvm-args=-threads=1 -L dependency=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps --extern base64=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libbase64-687f7f4cd108e89e.rlib --extern serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libserde-22530cfd6917047a.rlib --extern rmp_serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/librmp_serde-4f41994e102cb864.rlib --crate-name lookup38 --crate-type lib --emit=obj --out-dir unretained reader.rs
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Cllvm-args=-threads=1 -L dependency=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps --extern base64=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libbase64-687f7f4cd108e89e.rlib --extern serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libserde-22530cfd6917047a.rlib --extern rmp_serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/librmp_serde-4f41994e102cb864.rlib --crate-name lookup38 --crate-type lib --emit=obj --out-dir library retained.rs
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Cllvm-args=-threads=1 -L dependency=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps --extern base64=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libbase64-687f7f4cd108e89e.rlib --extern serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libserde-22530cfd6917047a.rlib --extern rmp_serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/librmp_serde-4f41994e102cb864.rlib --crate-name lookup38 --crate-type rlib -Cembed-bitcode=yes -o liblookup38.rlib retained.rs
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Cllvm-args=-threads=1 -L dependency=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps --extern base64=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libbase64-687f7f4cd108e89e.rlib --extern serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libserde-22530cfd6917047a.rlib --extern rmp_serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/librmp_serde-4f41994e102cb864.rlib --crate-name root --crate-type bin -Clto=thin -Cembed-bitcode=yes --extern lookup38=/home/user/storage-1223/lookup38/probe1/liblookup38.rlib -Clinker-flavor=gcc -Clinker=/home/user/storage-1223/lookup38/probe1/link.sh -Clink-arg=-fuse-ld=lld -Cstrip=debuginfo -Clink-arg=-Wl,--threads=1 -Clink-arg=-Wl,--emit-relocs entry.rs -o probe
++ sha256sum probe
+e6c6171c9d1b7a2b3fc86d411f15ba939a40dba31ccb58eebf9797bcaf2532a7  probe
++ set +x
+0000000000000000 0000000000001553 T _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17heaa6dd4d1d10d701E
+0000000000000000 0000000000005408 T _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hf006cb74a83b4314E
+0000000000000000 0000000000001553 T _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17heaa6dd4d1d10d701E
+0000000000000000 0000000000005436 T _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hf006cb74a83b4314E
+0000000000000000 0000000000001553 T _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17heaa6dd4d1d10d701E
+0000000000000000 0000000000005436 T _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hf006cb74a83b4314E
+
+running 5 tests
+test tests::binary_sequence_checks_the_whole_payload_first ... ok
+test tests::diagnostic_uses_the_original_pin ... ok
+test tests::field_identifiers_stop_at_duplicate_or_missing ... ok
+test tests::recursive_skip_obeys_the_depth_counter ... ok
+test tests::tuple_limit_and_trailing_data_are_different ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,20 +1,82 @@
-=== RE-012-i3929-hl-node-sync-and-validation (RR-09) Empty-CARGO_HOME Release Verification ===
+=== RR-09 (Synchronization and validation) Offline Release Test Run ===
 target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-SUITE loopback_processes: result=ok passed=4 failed=0 ignored=0
+source_commit=92d195d997e0719b45816af9b8021d23ece8d392
+locked_packages=445 remote_sources=0 empty_cargo_home=True
+
+SUITE loopback_processes: result=ok passed=5 failed=0 ignored=0
+  test gossip_permits_are_held_during_decode_and_unknown_sources_cannot_read_blocks ... ok
   test a_signed_cancel_reaches_a_follower_and_survives_its_kill ... ok
   test peers_with_another_state_are_refused_and_do_not_block_a_good_one ... ok
   test nodes_relay_blocks_and_recover_from_kills ... ok
   test hostile_replies_leave_the_state_unchanged ... ok
+SUITE loopback_peer_limits_and_failover: result=ok passed=4 failed=0 ignored=0
+  test gossip_rpc_range_and_rate_limits_return_node_115_errors ... ok
+  test gossip_4001_sends_node_115_rejection_greetings ... ok
+  test stalled_peer_does_not_delay_follower_sync_from_healthy_peer ... ok
+  test stalled_peer_does_not_delay_qc_follower_sync_from_healthy_peer ... ok
+SUITE i11360_slice2_compat: result=ok passed=3 failed=0 ignored=0
+  test malformed_frames_rejected_on_4001_and_4002_without_leaking_slots ... ok
+  test listener_enforces_override_gossip_config_limits_reserved_peers_and_live_reload ... ok
+  test dialer_handles_all_refusal_tags_malformed_stream_frames_and_multi_peer_failover ... ok
+SUITE client_blocks_qc_sync: result=ok passed=15 failed=0 ignored=0
+  test direct_gossip_decode_stream_apply_tc_sink_sync_and_direct_voter_canonicalization ... ok
+  test compact_action_bodies_execute_like_their_named_form ... ok
+  test loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer ... ok
+  test negative_controls_corrupt_payload_and_no_fallback_to_unsigned_local_blocks ... ok
+  test negative_controls_0x5a81650_commit_proof_round_and_stake_history_bounds ... ok
+  test negative_controls_duplicate_voter_stuffing_and_last_row_overwrite ... ok
+  test negative_controls_missing_voter_sub_quorum_exact_two_thirds_fraction_and_unknown_voter ... ok
+  test negative_controls_skipped_height_wrong_round_hash_hardfork_and_tampered_tx ... ok
+  test negative_controls_wrong_signature_domain_and_wrong_proposer_rejected_before_execution ... ok
+  test positive_multi_validator_quorum_acceptance_execution_chaining_and_timeout_skip ... ok
+  test loopback_tcp_sync_server_follower_peer_loopback_and_consensus_hook ... ok
+  test wire_roundtrip_multi_validator_qc_batch_and_node115_fixture_byte_for_byte ... ok
+  test negative_controls_signed_action_bundle_and_verified_clients_persistence ... ok
+  test post_checkpoint_restart_commit_progression_hardfork_restore_and_fork_rejection ... ok
+  test real_signed_action_bundle_sync_execution_restart_and_relay ... ok
+SUITE sync_gossip: result=ok passed=7 failed=0 ignored=0
+  test admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer ... ok
+  test follow_discards_pending_blocks_on_reconnect_and_advances_from_the_durable_tip ... ok
+  test follow_stops_on_fork_mismatch_and_local_checkpoint_failure ... ok
+  test follow_retries_failed_replay_from_the_last_persisted_page_row ... ok
+  test sync_requires_a_trusted_checkpoint_and_explicit_exclusive_mode ... ok
+  test recover_a_missing_parent_verify_split_payloads_and_restart_at_the_saved_digest ... ok
+  test follow_changes_roots_and_split_group_only_after_an_accepted_session ... ok
+SUITE sync_metadata: result=ok passed=4 failed=0 ignored=0
+  test ordered_release_payload_requires_both_signer_sets_and_the_correct_chain_and_index ... ok
+  test public_roots_require_local_signed_metadata_even_when_a_loopback_root_is_first ... ok
+  test signed_release_cannot_upgrade_a_genesis_checkpoint ... ok
+  test signed_startup_preserves_fork_109_through_replay_persistence_and_restart ... ok
+SUITE verify_gossip: result=ok passed=13 failed=0 ignored=0
+  test admitted_bytes_anchor_the_first_timeout_without_rereading_the_snapshot ... ok
+  test native_batches_do_not_advance_execution_history_on_timeout ... ok
+  test clock::named_clock_preserves_one_nanosecond_steps_across_restart_and_checks_deadlines ... ok
+  test native_batches_chain_across_proofs_in_one_gap_page_and_the_retained_live_row ... ok
+  test canonical_checkpoint_admission_is_read_only_and_fail_closed ... ok
+  test paired_native_shard_verifies_without_a_cache_and_rejects_stale_inputs ... ok
+  test replay::named_replay_discards_the_private_engine_after_a_late_failure ... ok
+  test paired_root_requires_the_exact_state_and_three_external_evm_records ... ok
+  test signed_named_checkpoint_queries_status_before_asking_for_a_stream ... ok
+  test post_fork_root_requires_a_valid_first_certificate_and_preserves_explicit_pins ... ok
+  test replay::named_replay_compares_the_projected_root_after_the_last_requested_batch ... ok
+  test startup_directory_does_not_trust_a_receipt_or_silently_fall_back_to_file_mode ... ok
+  test signed_native_snapshot_verifies_gap_then_checks_an_explicit_nonzero_tip ... ok
 SUITE gossip_checkpoint: result=ok passed=9 failed=0 ignored=0
   test a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty ... ok
-  test signed_gossip_policy_rejects_unlisted_public_signature ... ok
-  test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
   test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
   test map_quorum_precedes_the_first_checkpoint_page ... ok
-  test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
   test rejected_second_page_removes_only_its_incomplete_height ... ok
+  test signed_gossip_policy_rejects_unlisted_public_signature ... ok
+  test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
+  test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
   test mode_two_keeps_the_selected_connection_through_restore ... ok
   test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+SUITE native_gossip_checkpoint: result=ok passed=5 failed=0 ignored=0
+  test incomplete_last_wal_fragment_does_not_install_half_a_page ... ok
+  test only_receiver_paths_inside_the_private_tree_are_accepted ... ok
+  test killed_before_done_recovers_wal_without_publishing ... ok
+  test bulk_load_compact_publish_reopen_and_prune ... ok
+  test failed_read_empty_page_and_root_mismatch_remove_only_the_failed_height ... ok
 SUITE gossip_execution: result=ok passed=4 failed=0 ignored=0
   test independent_base_rounds_and_wrapped_stakes_drive_the_same_proposer ... ok
   test missing_jailed_stops_before_the_second_warning ... ok
@@ -24,29 +86,115 @@ SUITE gossip_batch: result=ok passed=6 failed=0 ignored=0
   test batch_schedule_counts_live_zero_weight_rows_across_the_ring_seam ... ok
   test batch_schedule_uses_execution_history_in_lookup_order ... ok
   test retained_batch_requires_the_local_stake_set_and_authentic_signature ... ok
-  test worker::mempool_recovers_the_broadcaster_before_decoding_actions ... ok
   test proof_bearing_rpc_batch_fails_before_first_publication ... ok
+  test worker::mempool_recovers_the_broadcaster_before_decoding_actions ... ok
   test worker::failed_greeting_then_rejected_signer_then_local_closure ... ok
+SUITE gossip_ring_validation: result=ok passed=1 failed=0 ignored=0
+  test execution_proposers_rejects_malformed_ring_snapshots ... ok
+SUITE consensus_batch_height_overflow: result=ok passed=1 failed=0 ignored=0
+  test verify_client_block_batch_rejects_height_overflow_without_panicking ... ok
 SUITE checkpoint_kill: result=ok passed=6 failed=0 ignored=0
   test child_writer ... ok
-  test unfinished_first_checkpoint_does_not_block_the_next_start ... ok
-  test live_evm_store_returns_to_the_restored_checkpoint ... ok
   test replacing_a_checkpoint_keeps_neighbouring_shard_files ... ok
+  test live_evm_store_returns_to_the_restored_checkpoint ... ok
+  test unfinished_first_checkpoint_does_not_block_the_next_start ... ok
   test each_step_of_a_replacement_reopens_at_a_verified_state ... ok
   test killed_writer_always_reopens_and_never_loses_a_height ... ok
 SUITE checkpoint_commit_watermark: result=ok passed=2 failed=0 ignored=0
-  test checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate ... ok
   test restart_reads_the_fields_of_formatted_checkpoint_sidecars ... ok
+  test checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate ... ok
 SUITE checkpoint_write_bound: result=ok passed=1 failed=0 ignored=0
   test checkpoint_writer_stays_within_its_restore_byte_limit ... ok
-SUITE root_chain: result=ok passed=9 failed=0 ignored=0
-  test long_display_flags_use_the_name_before_the_first_equals ... ok
-  test attached_display_text_is_still_a_chain_value ... ok
-  test chain_callbacks_precede_occurrence_limit ... ok
-  test pending_chain_counts_the_next_chain_as_an_option ... ok
-  test pending_chain_leaves_display_flags_at_the_root ... ok
-  test pending_style_leaves_short_display_flags_with_the_child ... ok
-  test repeated_pending_chain_defers_to_child_and_display_actions ... ok
-  test recursive_results_precede_the_parent_callback ... ok
-  test repeated_pending_chain_validates_only_supplied_values ... ok
-TOTAL_SUITES=8 TOTAL_PASSED=41 TOTAL_FAILED=0 TOTAL_IGNORED=0
+SUITE checkpoint_root: result=ok passed=57 failed=0 ignored=0
+  test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+  test both_address_sets_stream_all_twenty_bytes_in_tree_order ... ok
+  test both_compact_signature_trackers_match_the_independent_raw_oracle ... ok
+  test all_three_gas_auctions_share_the_nested_option_and_six_group_layout ... ok
+  test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+  test bridge2_keeps_all_fifteen_children_and_zero_child_branches ... ok
+  test all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows ... ok
+  test bridge2_populated_trackers_keep_unit_keys_and_raw_record_columns_distinct ... ok
+  test c_staking_follows_each_nested_map_and_both_variant_tables ... ok
+  test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+  test compact_agents_visit_five_dense_tables_and_fan_out_optional_times ... ok
+  test compact_sub_accounts_hash_dense_members_and_each_separate_vector_length ... ok
+  test c_staking_keeps_twenty_six_positions_and_historical_sets_distinct ... ok
+  test delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags ... ok
+  test empty_address_sets_are_count_only_but_missing_nodes_stay_unknown ... ok
+  test every_position_agrees_with_the_pinned_writer_join ... ok
+  test exchange_msc_preserves_all_twelve_children_and_a_fixed_array_of_three_vectors ... ok
+  test dexes_reduce_four_groups_and_share_book_values_without_losing_per_dex_lengths ... ok
+  test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+  test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+  test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+  test hyperliquidity_nested_ranges_preserve_both_option_levels_and_real_empty_vectors ... ok
+  test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+  test default_hip3_limits_order_is_not_memory_order ... ok
+  test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+  test multi_sig_map_concatenates_members_but_counts_each_tree_individually ... ok
+  test names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data ... ok
+  test oh_keeps_row_counts_vector_lengths_triples_and_two_quantity_streams_separate ... ok
+  test one_materialized_flag_only_changes_its_own_capture ... ok
+  test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+  test partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest ... ok
+  test local_roots_and_restart_never_supply_native_captures ... ok
+  test pt_missing_vector_ignores_payload_and_differs_from_a_present_empty_vector ... ok
+  test pt_permutations_preserve_sparse_options_and_zero_word_partners ... ok
+  test hil_modes_keep_a_single_nested_child_before_the_optional_half_life ... ok
+  test each_guard_input_bit_changes_only_its_native_child ... ok
+  test remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary ... ok
+  test reserve_accumulators_reorder_all_eight_word_columns_and_handle_absent_clocks ... ok
+  test signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation ... ok
+  test signature_tracker_tree_rejects_corrupt_columns_and_cross_collection_reuse ... ok
+  test remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers ... ok
+  test spot_twap_tracker_keeps_two_map_shapes_and_seven_common_children_distinct ... ok
+  test staking_traverses_three_map_levels_with_a_separate_clocked_map_and_wide_set ... ok
+  test two_visited_rows_with_one_address_do_not_materialize_a_map ... ok
+  test spot_books_keep_paired_side_wrapper_and_dense_indices_across_books ... ok
+  test user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally ... ok
+  test validator_stream_preserves_its_single_child_and_reverse_ordered_clock_fields ... ok
+  test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+  test validator_vote_tracker_keeps_sparse_keys_and_traverses_both_member_columns ... ok
+  test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+  test vtg_fixture::low_word_vtg_variants_and_invalid_outer_inputs_are_distinguished ... ok
+  test vtg_fixture::action_child_twenty_matches_all_119_preserved_p_cases ... ok
+  test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+  test wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts ... ok
+  test wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams ... ok
+  test vtg_fixture::vtg_tree_cases_preserve_all_record_and_candidate_oracles ... ok
+  test signature_tracker_tree_and_ring_mixtures_reproduce_the_oracle_inputs ... ok
+SUITE checkpoint_evm_rocksdb_root_115: result=ok passed=3 failed=0 ignored=0
+  test evm_lt_hashes_sidecar_rejects_corrupt_and_non_regular_files_and_rebuilds_from_rocksdb ... ok
+  test evm_rocksdb_mutations_and_malformed_rows_follow_node115_semantics ... ok
+  test evm_rocksdb_checkpoint_restore_rebuilds_lt_hashes_and_computes_59_of_59_state_root ... ok
+SUITE checkpoint_inspect_interrupted: result=ok passed=2 failed=0 ignored=0
+  test inspect_reads_sole_checkpoint_left_as_replaced ... ok
+  test inspect_prefers_replaced_newer_height_over_older_live ... ok
+SUITE checkpoint_vote_keys: result=ok passed=8 failed=0 ignored=0
+  test duplicates_ignore_padding_and_allocation_ids_but_repeated_tags_keep_their_streams ... ok
+  test nonempty_ten_and_eleven_visit_records_and_each_map_length ... ok
+  test invalid_niches_lengths_members_and_allocation_cycles_leave_slot_missing ... ok
+  test set_and_byte_map_have_distinct_leaf_layouts ... ok
+  test all_five_tree_layouts_mix_with_ring_arms ... ok
+  test text_map_tree_visits_left_parent_right_and_matches_wrapped_ring ... ok
+  test every_tree_allocation_must_be_present_distinct_and_complete ... ok
+  test wrapped_ring_reaches_all_thirteen_arms_and_the_existing_outer_text_arm ... ok
+SUITE checkpoint_spot_books_orders: result=ok passed=2 failed=0 ignored=0
+  test spot_books_orders_and_multi_height_set_match_pinned_node115_root ... ok
+  test spot_books_orders_negative_controls_isolate_slot2 ... ok
+SUITE checkpoint_tree_maps_batch3: result=ok passed=2 failed=0 ignored=0
+  test tree_and_ring_maps_match_pinned_node115_roots_for_slots_8_and_10 ... ok
+  test tree_map_negative_controls_isolate_slots_8_and_10 ... ok
+SUITE native_rocksdb_store: result=ok passed=6 failed=0 ignored=0
+  test engine_home_guard_rejects_reserved_shard_names_before_opening_any_store ... ok
+  test invalid_checkpoint_does_not_create_a_fresh_native_store ... ok
+  test uncheckpointed_native_writes_roll_back_on_restart ... ok
+  test native_shard_open_checks_the_group_before_creating_files ... ok
+  test native_layout_and_exact_checkpoint_repair_are_observable ... ok
+  test exchange_and_rpc_shards_persist_repair_and_roll_back_natively ... ok
+SUITE state_file_start: result=ok passed=5 failed=0 ignored=0
+  test blocks_that_need_more_of_the_state_are_refused ... ok
+  test only_a_complete_file_of_this_chain_starts_a_new_directory ... ok
+  test blocks_run_on_a_state_file_with_or_without_a_restart ... ok
+  test the_state_file_decides_what_an_action_does ... ok
+  test the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on ... ok

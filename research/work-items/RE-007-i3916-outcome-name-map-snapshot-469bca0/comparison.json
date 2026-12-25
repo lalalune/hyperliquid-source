@@ -1,0 +1,100 @@
+{
+  "packet": "RE-007-i3916-outcome-name-map-snapshot-469bca0",
+  "component": "risk",
+  "issue": 3916,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "zero_peeking": {
+    "target_text_reads_during_prediction": 0,
+    "anchors_strictly_non_risk": true,
+    "elf_dynamic_tables_used": [
+      ".rela.plt",
+      ".rela.dyn",
+      ".dynsym",
+      ".dynstr",
+      ".got",
+      ".plt"
+    ]
+  },
+  "bodies_sha256": "e0b12805e3b54fa06194a77a2274ebddce56a3deaebe7b271ad38f636f215813",
+  "summary": {
+    "total_bytes": 384,
+    "raw_equal_bytes": 384,
+    "raw_equal_pct": 100.0,
+    "records": [
+      {
+        "id": "node115-fp-i3916-outcome-name-map-snapshot-469bca0",
+        "start": 74038432,
+        "end": 74038816,
+        "size": 384,
+        "raw_equal_bytes": 384,
+        "surviving_relocations": 0,
+        "non_reloc_diffs": 0
+      }
+    ]
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3916-outcome-name-map-snapshot-469bca0",
+      "compiled_symbol": "outcome_name_map_snapshot::snapshot_named_map",
+      "start": 74038432,
+      "end": 74038816,
+      "size": 384,
+      "total_relocations": 6,
+      "placed_relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_malloc_got",
+          "target_va": 105772160
+        },
+        {
+          "offset": 65,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 289,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "from_iter",
+          "target_va": 64415408
+        },
+        {
+          "offset": 350,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "handle_error_got",
+          "target_va": 105772184
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "target_va": 104794704
+        }
+      ],
+      "surviving_relocations": [],
+      "source_offset": 0,
+      "source_body_sha256": "e0b12805e3b54fa06194a77a2274ebddce56a3deaebe7b271ad38f636f215813"
+    }
+  ]
+}

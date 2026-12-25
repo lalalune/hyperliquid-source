@@ -8,24 +8,44 @@
       "start": 58438896,
       "end": 58439317,
       "target_body_sha256": "21bf7fcfc90f99ce47487b28fe8b3037d4ba8e6001b7ef0cae1bceae6affddfd",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "label": "node115-fp-i3923-abci-book-flags-b-37bb4f0",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-009-i3923-abci-book-flags-b-37bb4f0/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-book-flags-b-37bb4f0/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-book-flags-b-37bb4f0/bodies.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 279173,
         "length": 421,
-        "body_sha256": "9cb670da3f22a27cca7dab29b109a8ce758806ab11159b44cf2e68f433823dfb"
+        "body_sha256": "21bf7fcfc90f99ce47487b28fe8b3037d4ba8e6001b7ef0cae1bceae6affddfd"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-i3923-abci-book-flags-b-37bb4f0",
+        "target": "node115",
+        "component": "abci",
+        "start": 58438896,
+        "end": 58439317,
+        "target_body_sha256": "21bf7fcfc90f99ce47487b28fe8b3037d4ba8e6001b7ef0cae1bceae6affddfd",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "node115-fp-i3923-abci-book-flags-b-37bb4f0",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-009-i3923-abci-book-flags-b-37bb4f0/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-book-flags-b-37bb4f0/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-book-flags-b-37bb4f0/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 421,
+          "body_sha256": "9cb670da3f22a27cca7dab29b109a8ce758806ab11159b44cf2e68f433823dfb"
+        }
       }
     }
   ]

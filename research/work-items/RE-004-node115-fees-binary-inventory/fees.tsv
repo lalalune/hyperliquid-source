@@ -949,7 +949,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x293b310	0x293b347	55	library	no	by-hand	serde_json SerializeStruct::serialize_field with a constant key (total_fees_collected): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	foundation/vendored-crates	yes	
 0x293d7c0	0x293d851	145	fees	yes	name	total_fees_collected	fees	yes	yes
 0x293d860	0x293d950	240	other:assets	no	owner-on-main	no derive text, vtable or field of fees; unit: between 0x293d7c0 and 0x293f620	assets	yes	
-0x293d950	0x293dad7	391	other:vaults	no	owner-on-main	no derive text, vtable or field of fees; unit: between 0x293d7c0 and 0x293f620	vaults	yes	
+0x293d950	0x293dad7	391	library	no	owner-on-main	names no fees type; unit: between 0x293d7c0 and 0x293f620	foundation/vendored-crates	yes	
 0x293dae0	0x293dc77	407	other:bridge	no	owner-on-main	no derive text, vtable or field of fees; unit: between 0x293d7c0 and 0x293f620	bridge	yes	
 0x293dc80	0x293dcd6	86	other:abci	no	owner-on-main	no derive text, vtable or field of fees; unit: between 0x293d7c0 and 0x293f620	abci	yes	
 0x293dce0	0x293de14	308	library	no	owner-on-main	names no fees type; unit: between 0x293d7c0 and 0x293f620	action-wire/vendored-crates	yes	
@@ -962,8 +962,8 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x293e4c0	0x293e5f5	309	library	no	owner-on-main	names no fees type; unit: between 0x293d7c0 and 0x293f620	foundation/vendored-crates	yes	
 0x293e600	0x293e65c	92	library	no	owner-on-main	names no fees type; unit: between 0x293d7c0 and 0x293f620	bridge/vendored-crates	yes	
 0x293e660	0x293e6bc	92	library	no	owner-on-main	names no fees type; unit: between 0x293d7c0 and 0x293f620	bridge/vendored-crates	yes	
-0x293e6c0	0x293e850	400	other:vaults	no	owner-on-main	no derive text, vtable or field of fees; unit: between 0x293d7c0 and 0x293f620	vaults	yes	
-0x293e850	0x293e971	289	other:vaults	no	owner-on-main	no derive text, vtable or field of fees; unit: between 0x293d7c0 and 0x293f620	vaults	yes	
+0x293e6c0	0x293e850	400	library	no	owner-on-main	names no fees type; unit: between 0x293d7c0 and 0x293f620	foundation/vendored-crates	yes	
+0x293e850	0x293e971	289	library	no	owner-on-main	names no fees type; unit: between 0x293d7c0 and 0x293f620	foundation/vendored-crates	yes	
 0x293e980	0x293ea98	280	library	no	owner-on-main	names no fees type; unit: between 0x293d7c0 and 0x293f620	foundation/vendored-crates	yes	
 0x293eaa0	0x293ec07	359	other:assets	no	owner-on-main	no derive text, vtable or field of fees; unit: between 0x293d7c0 and 0x293f620	assets	yes	
 0x293ec10	0x293ecde	206	library	no	owner-on-main	names no fees type; unit: between 0x293d7c0 and 0x293f620	action-wire/vendored-crates	yes	
@@ -973,7 +973,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x293efb0	0x293f13a	394	library	no	owner-on-main	names no fees type; unit: between 0x293d7c0 and 0x293f620	foundation/vendored-crates	yes	
 0x293f140	0x293f269	297	other:assets	no	owner-on-main	no derive text, vtable or field of fees; unit: between 0x293d7c0 and 0x293f620	assets	yes	
 0x293f270	0x293f3b9	329	other:assets	no	owner-on-main	no derive text, vtable or field of fees; unit: between 0x293d7c0 and 0x293f620	assets	yes	
-0x293f3c0	0x293f50d	333	library	no	owner-on-main	names no fees type; unit: between 0x293d7c0 and 0x293f620	foundation/vendored-crates	yes	
+0x293f3c0	0x293f50d	333	other:vaults	no	owner-on-main	no derive text, vtable or field of fees; unit: between 0x293d7c0 and 0x293f620	vaults	yes	
 0x293f510	0x293f618	264	library	no	owner-on-main	names no fees type; unit: between 0x293d7c0 and 0x293f620	foundation/vendored-crates	yes	
 0x293f620	0x293f73e	286	fees	yes	name	collected_builder_fees	fees	yes	yes
 0x29467e0	0x2947ff0	6160	other:action-dispatch	no	by-hand	handler of hip3_deploy, listed in RE-010-node115-action-dispatch-mapped-inventory [tested: calls:0x2a8a770]		no	
@@ -999,8 +999,8 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x2a8a600	0x2a8a76f	367	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; callee: called by 0x2b91990; reached from 0x296a390 0x2a430d0 0x2a50320 0x2b807f0	fees	yes	yes
 0x2a8a770	0x2a8a8df	367	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x22e56a0 0x22e5c90 0x23989e0 0x23994a0	fees	yes	yes
 0x2a8aa70	0x2a8ab6c	252	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x22ed900 0x28cd7a0 0x2bf1e90	fees	yes	yes
-0x2a8ae60	0x2a8b095	565	fees	yes	location	l1/src/scaled_vlm.rs:16 l1/src/raw_vlm.rs:17	fees	yes	no
-0x2a8b0a0	0x2a8b2d5	565	fees	yes	location	l1/src/scaled_vlm.rs:16 l1/src/raw_vlm.rs:17	fees	yes	no
+0x2a8ae60	0x2a8b095	565	fees	yes	location	l1/src/scaled_vlm.rs:16 l1/src/raw_vlm.rs:17	fees	yes	yes
+0x2a8b0a0	0x2a8b2d5	565	fees	yes	location	l1/src/scaled_vlm.rs:16 l1/src/raw_vlm.rs:17	fees	yes	yes
 0x2a8b400	0x2a8b85e	1118	other:exchange	no	owner-on-main	no derive text, vtable or field of fees; calls 0x28b7980	exchange	yes	
 0x2a8b860	0x2a8bbb1	849	other:abci	no	owner-on-main	no derive text, vtable or field of fees; calls 0x28b7cf0	abci	yes	
 0x2a95ff0	0x2a96017	39	other:foundation	no	owner-on-main	no derive text, vtable or field of fees; reached-only: from 0x1c0f1a0 0x1ed4320	foundation	yes	
@@ -1035,7 +1035,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x2bdd310	0x2bdd321	17	fees	yes	type-name	passes the type name RawVlm	fees	yes	yes
 0x2bdd330	0x2bdd3a2	114	library	no	owner-on-main	names no fees type; reached only from counted functions	foundation/vendored-crates	yes	
 0x2bdf8f0	0x2beafa1	46769	not-fees	no	foreign-location	its Locations are in l1/src/books.rs l1/src/clearinghouse/oracle/oracle.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/dex_registry.rs l1/src/dex_registry/perp_dex.rs l1/src/exchange/begin_block.rs l1/src/spot_meta.rs; the link to fees is: caller: calls 0x2beafb0 through 0x2bed270		no	
-0x2beafb0	0x2bec9c8	6680	fees	yes	location	l1/src/scaled_vlm.rs:16	fees	yes	no
+0x2beafb0	0x2bec9c8	6680	fees	yes	location	l1/src/scaled_vlm.rs:16	fees	yes	yes
 0x2bed270	0x2bedca2	2610	other:action-dispatch	no	by-hand	entry of an action handler, counted in RE-010-node115-action-dispatch-function-inventory; it asks the FeeTracker for a rate or volume		no	
 0x2bf1e90	0x2bf2a54	3012	not-fees	no	foreign-location	its Locations are in l1/src/dex_registry/clearinghouses.rs; the link to fees is: calls 0x2a8aa70		no	
 0x2bf2ed0	0x2bf8ad4	23556	not-fees	no	foreign-location	its Locations are in l1/src/books.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/exchange/impl_abstraction.rs l1/src/exchange/impl_global.rs l1/src/perp_meta.rs; the link to fees is: calls 0x2a8a770 0x2cd7450		no	
@@ -1065,7 +1065,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x2c3b470	0x2c3bd48	2264	other:exchange	no	owner-on-main	no derive text, vtable or field of fees; calls 0x2a8a770	exchange	yes	
 0x2c3bd50	0x2c3c2ae	1374	other:exchange	no	owner-on-main	no derive text, vtable or field of fees; calls 0x2a8a770	exchange	yes	
 0x2c3c2b0	0x2c3c7fc	1356	other:exchange	no	owner-on-main	no derive text, vtable or field of fees; calls 0x2a8a770	exchange	yes	
-0x2c3c800	0x2c3cb7b	891	other:vaults	no	owner-on-main	no derive text, vtable or field of fees; calls 0x2a8a770	vaults	yes	
+0x2c3c800	0x2c3cb7b	891	other:exchange	no	owner-on-main	no derive text, vtable or field of fees; calls 0x2a8a770	exchange	yes	
 0x2c44c50	0x2c46074	5156	not-fees	no	foreign-location	its Locations are in l1/src/dex_registry/clearinghouses.rs; the link to fees is: calls 0x2a8a770		no	
 0x2c46270	0x2c472b3	4163	undecided	no	none	only link to fees: calls 0x2a8a770. No Location, type, key or vtable names an owner. A match that names its Rust source, or the owner of its callers 0x2c47660, would decide it		no	
 0x2c47660	0x2c4d2e9	23689	undecided	no	none	only link to fees: calls 0x2a8a770. No Location, type, key or vtable names an owner. A match that names its Rust source, or the owner of its callers 0x29467e0, would decide it		no	
@@ -2226,7 +2226,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x38758a0	0x387590e	110	library	no	owner-on-main	names no fees type; reached-only: from 0x1a001c0 0x324bbc0 0x4b0ab40	foundation/vendored-crates	yes	
 0x3875f30	0x3875fb0	128	library	no	owner-on-main	names no fees type; twin: of 0x386d180	foundation/vendored-crates	yes	
 0x3876030	0x38760a8	120	library	no	owner-on-main	names no fees type; reached-only: from 0x1a0b760 0x3092010 0x4b1f3f0	foundation/vendored-crates	yes	
-0x3876290	0x3876b72	2274	fees	yes	reached-only	from 0x3c18a80	fees	yes	no
+0x3876290	0x3876b72	2274	fees	yes	reached-only	from 0x3c18a80	fees	yes	yes
 0x387ab00	0x387ac7c	380	library	no	owner-on-main	names no fees type; twin: of 0x23b46c0 0x3880a50 0x5161320	foundation/rust-alloc	yes	
 0x387c8c0	0x387ca52	402	library	no	owner-on-main	names no fees type; reached-only: from 0x3c17590; callee: called by 0x3c17590	foundation/rust-alloc	yes	
 0x387cdd0	0x387cf75	421	library	no	owner-on-main	names no fees type; twin: of 0x515dfa0	foundation/rust-alloc	yes	
@@ -2518,21 +2518,21 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x3c10000	0x3c1128e	4750	fees	yes	by-hand	settles a spot fill: adds the fill to the volumes and the fee to the fee ledger (RE-004-i3913-spot-fill-writer, fees-credit-caller-115). Issue 3913 names settlement and volume as fees; its only other Location is the token decimals of spot_meta.rs [tested: calls:0x3c1ae50 location:l1/src/spot_meta.rs]		no	
 0x3c11de0	0x3c12005	549	other:assets	no	owner-on-main	no derive text, vtable or field of fees; caller: calls 0x3c16680	assets	yes	
 0x3c13960	0x3c154c1	7009	other:abci	no	owner-on-main	no derive text, vtable or field of fees; name-shared: FeeTracker	abci	yes	
-0x3c154d0	0x3c15802	818	fees	yes	anchor	FeeTracker_active_staking_discount_and_zero_fee_sys_addrs (RE-004-node115-fees-closure)	fees	yes	no
-0x3c15810	0x3c15b93	899	fees	yes	anchor	FeeTracker_referrer_reward_fraction_1b_cap_and_stake_delta (RE-004-node115-fees-closure)	fees	yes	no
-0x3c15ba0	0x3c16675	2773	fees	yes	anchor	FeeTracker_calculate_fee_perp_spot (RE-004-node115-fees-closure)	fees	yes	no
-0x3c16680	0x3c17390	3344	fees	yes	anchor	FeeTracker_calculate_fee_detailed_breakdown (RE-004-node115-fees-closure)	fees	yes	no
-0x3c17390	0x3c17590	512	fees	yes	anchor	FeeTracker_active_referral_discount_25m_cap (RE-004-node115-fees-closure)	fees	yes	no
-0x3c17590	0x3c17fb9	2601	fees	yes	anchor	FeeTracker_set_referrer_bucket_quota_and_errors (RE-004-node115-fees-closure)	fees	yes	no
-0x3c17fc0	0x3c18252	658	fees	yes	anchor	FeeTracker_claim_rewards_1_dollar_min_threshold (RE-004-node115-fees-closure)	fees	yes	no
+0x3c154d0	0x3c15802	818	fees	yes	anchor	FeeTracker_active_staking_discount_and_zero_fee_sys_addrs (RE-004-node115-fees-closure)	fees	yes	yes
+0x3c15810	0x3c15b93	899	fees	yes	anchor	FeeTracker_referrer_reward_fraction_1b_cap_and_stake_delta (RE-004-node115-fees-closure)	fees	yes	yes
+0x3c15ba0	0x3c16675	2773	fees	yes	anchor	FeeTracker_calculate_fee_perp_spot (RE-004-node115-fees-closure)	fees	yes	yes
+0x3c16680	0x3c17390	3344	fees	yes	anchor	FeeTracker_calculate_fee_detailed_breakdown (RE-004-node115-fees-closure)	fees	yes	yes
+0x3c17390	0x3c17590	512	fees	yes	anchor	FeeTracker_active_referral_discount_25m_cap (RE-004-node115-fees-closure)	fees	yes	yes
+0x3c17590	0x3c17fb9	2601	fees	yes	anchor	FeeTracker_set_referrer_bucket_quota_and_errors (RE-004-node115-fees-closure)	fees	yes	yes
+0x3c17fc0	0x3c18252	658	fees	yes	anchor	FeeTracker_claim_rewards_1_dollar_min_threshold (RE-004-node115-fees-closure)	fees	yes	yes
 0x3c18260	0x3c18389	297	fees	yes	anchor	FeeTracker_user_fee_state_zero_fee_and_default_scale (RE-004-node115-fees-closure)	fees	yes	yes
 0x3c18390	0x3c18a7e	1774	fees	yes	anchor	FeeTracker_start_fee_trial_90d_cooldown_14d_duration (RE-004-node115-fees-closure)	fees	yes	yes
 0x3c18a80	0x3c193c5	2373	fees	yes	anchor	FeeTracker_set_fee_schedule_tier_clone (RE-004-node115-fees-closure)	fees	yes	yes
-0x3c193d0	0x3c1a24b	3707	fees	yes	anchor	FeeTracker_register_referrer_10k_vlm_100_char_cap (RE-004-node115-fees-closure)	fees	yes	no
-0x3c1a250	0x3c1a3eb	411	fees	yes	anchor	FeeTracker_credit_fee_secondary (RE-004-node115-fees-closure)	fees	yes	no
-0x3c1a3f0	0x3c1a50b	283	fees	yes	anchor	FeeTracker_credit_fee_extra (RE-004-node115-fees-closure)	fees	yes	no
-0x3c1a510	0x3c1ae41	2353	fees	yes	anchor	FeeTracker_approve_builder_fee_10_builder_cap (RE-004-node115-fees-closure)	fees	yes	no
-0x3c1ae50	0x3c1b378	1320	fees	yes	anchor	FeeTracker_distribute_fill_fee_ledger (RE-004-node115-fees-closure)	fees	yes	no
+0x3c193d0	0x3c1a24b	3707	fees	yes	anchor	FeeTracker_register_referrer_10k_vlm_100_char_cap (RE-004-node115-fees-closure)	fees	yes	yes
+0x3c1a250	0x3c1a3eb	411	fees	yes	anchor	FeeTracker_credit_fee_secondary (RE-004-node115-fees-closure)	fees	yes	yes
+0x3c1a3f0	0x3c1a50b	283	fees	yes	anchor	FeeTracker_credit_fee_extra (RE-004-node115-fees-closure)	fees	yes	yes
+0x3c1a510	0x3c1ae41	2353	fees	yes	anchor	FeeTracker_approve_builder_fee_10_builder_cap (RE-004-node115-fees-closure)	fees	yes	yes
+0x3c1ae50	0x3c1b378	1320	fees	yes	anchor	FeeTracker_distribute_fill_fee_ledger (RE-004-node115-fees-closure)	fees	yes	yes
 0x3c1b380	0x3c1b66e	750	fees	yes	type-name	passes the type name FeeRateMapSerde	fees	yes	yes
 0x3c1b670	0x3c1ba39	969	fees	yes	type-name	passes the type name FeeRateMapSerde	fees	yes	yes
 0x3c1ba40	0x3c1bd55	789	fees	yes	by-hand	JSON writer of the day rates {b, n, e} in the compact FeeTracker; the other two copies 0x5497eb0 and 0x28b6160 are counted [tested: callers:0x465f420 name:b name:n name:e only-from-fees calls:0x4667920]	fees	yes	yes
@@ -2550,7 +2550,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x3c1e650	0x3c1eb36	1254	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; twin: of 0x28b8f50 0x549a720; unit: between 0x3c1dc70 and 0x3c1f380; reached from 0x41bcac0	fees	yes	yes
 0x3c1eb40	0x3c1ebbd	125	library	no	owner-on-main	names no fees type; reached-only: from 0x3393070; unit: between 0x3c1dc70 and 0x3c1f380	foundation/vendored-crates	yes	
 0x3c1ebc0	0x3c1ec3d	125	library	no	owner-on-main	names no fees type; reached-only: from 0x2f932a0; unit: between 0x3c1dc70 and 0x3c1f380	foundation/vendored-crates	yes	
-0x3c1ec40	0x3c1eded	429	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; unit: between 0x3c1dc70 and 0x3c1f380; reached from 0x2f10640	fees	yes	no
+0x3c1ec40	0x3c1eded	429	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; unit: between 0x3c1dc70 and 0x3c1f380; reached from 0x2f10640	fees	yes	yes
 0x3c1edf0	0x3c1f0f3	771	fees	yes	reached-only	from 0x3c1f380	fees	yes	yes
 0x3c1f100	0x3c1f252	338	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; twin: of 0x2766bb0 0x5198040; unit: between 0x3c1dc70 and 0x3c1f380; reached from 0x41bcd10	fees	yes	yes
 0x3c1f260	0x3c1f371	273	fees	yes	reached-only	from 0x3c1fd80	fees	yes	yes
@@ -2997,7 +2997,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x447d1d0	0x447d75b	1419	not-fees	no	foreign-location	its Locations are in l1/src/perp_meta.rs; the link to fees is: calls 0x44e8ae0		no	
 0x44859a0	0x448678d	3565	other:risk	no	by-hand	fee pass of a perpetual fill, but its code is a method in clearinghouse/cl_trait.rs; settled for risk in RE-001-node115-function-owners and listed in RE-007-node115-risk-function-inventory. Not registered: it must still be matched, under risk [tested: location:l1/src/clearinghouse/cl_trait.rs calls:0x3c15ba0]		no	
 0x4487fa0	0x44881ad	525	other:risk	no	owner-on-main	no derive text, vtable or field of fees; caller: calls 0x3c15ba0	risk	yes	
-0x44896f0	0x448a362	3186	fees	yes	by-hand	settles a perpetual fill: adds the fill to the daily volume lanes and the fee to the fee ledger (RE-004-node115-volume-maker-lane-115, RE-004-node115-fill-fee-scaling). Issue 3913 names settlement and volume as fees; every first-party Location is a quantity type [tested: calls:0x3c1ae50 calls:0x3c1a3f0 calls:0x46a6860 no-foreign-location]	fees	yes	no
+0x44896f0	0x448a362	3186	fees	yes	by-hand	settles a perpetual fill: adds the fill to the daily volume lanes and the fee to the fee ledger (RE-004-node115-volume-maker-lane-115, RE-004-node115-fill-fee-scaling). Issue 3913 names settlement and volume as fees; every first-party Location is a quantity type [tested: calls:0x3c1ae50 calls:0x3c1a3f0 calls:0x46a6860 no-foreign-location]	fees	yes	yes
 0x44a1d80	0x44a1fb6	566	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x41bf3a0	fees	yes	yes
 0x44a1fc0	0x44a2240	640	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x4141c40	fees	yes	yes
 0x44dc550	0x44dc569	25	other:dex-registry	no	owner-on-main	no derive text, vtable or field of fees; type-shared: Hip3DeployerFeeState	dex-registry	yes	
@@ -3171,7 +3171,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x469a340	0x469a351	17	fees	yes	type-name	passes the type name ScaledVlm	fees	yes	yes
 0x46a62d0	0x46a6342	114	library	no	owner-on-main	names no fees type; reached-only: from 0x2f910b0 0x3393070	foundation/vendored-crates	yes	
 0x46a6350	0x46a6361	17	other:foundation	no	owner-on-main	no derive text, vtable or field of fees; reached-only: from 0x3393070	foundation	yes	
-0x46a6860	0x46a69cf	367	fees	yes	location	l1/src/fees/compute.rs:45	fees	yes	no
+0x46a6860	0x46a69cf	367	fees	yes	location	l1/src/fees/compute.rs:45	fees	yes	yes
 0x46dc8b0	0x46dc977	199	other:assets	no	owner-on-main	no derive text, vtable or field of fees; reached-only: from 0x3c18a80	assets	yes	
 0x46dd8d0	0x46dd8e9	25	fees	yes	derive-text	derive text names ScaledVlm	fees	yes	yes
 0x46e99c0	0x46e9a7f	191	library	no	owner-on-main	names no fees type; reached-only: from 0x3393070 0x40ebcb0	foundation/rust-core	yes	
@@ -3422,7 +3422,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x4e07ec0	0x4e0804f	399	other:foundation	no	owner-on-main	no derive text, vtable or field of fees; reached-only: from 0x51981a0 0x5198570 0x56795d0	foundation	yes	
 0x4e081f0	0x4e08381	401	other:foundation	no	owner-on-main	no derive text, vtable or field of fees; twin: of 0x2e3ba60 0x4e086d0	foundation	yes	
 0x4e086d0	0x4e08861	401	other:foundation	no	owner-on-main	no derive text, vtable or field of fees; reached-only: from 0x54996a0 0x56795d0	foundation	yes	
-0x4e11020	0x4e13b2a	11018	library	no	by-hand	serde content reader called only by the action-wire function 0x47eafa0; the fee names are fields of the actions it lists (RE-010-node115-action-wire-function-inventory) [tested: callers:0x47eafa0]		no	
+0x4e11020	0x4e13b2a	11018	library	no	by-hand	serde content reader called only by the action-wire function 0x47eafa0; the fee names are fields of the actions it lists (RE-010-node115-action-wire-function-inventory) [tested: callers:0x47eafa0]	action-wire	yes	
 0x4e13fa0	0x4e1402e	142	library	no	owner-on-main	names no fees type; reached-only: from 0x47e5be0	foundation/vendored-crates	yes	
 0x4e16120	0x4e161c5	165	library	no	owner-on-main	names no fees type; reached-only: from 0x47e1480	foundation/vendored-crates	yes	
 0x4e1d650	0x4e1d6d4	132	library	no	owner-on-main	names no fees type; reached-only: from 0x4a95b10	foundation/vendored-crates	yes	
@@ -3822,12 +3822,12 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x54a3a00	0x54a4468	2664	other:action-dispatch	no	owner-on-main	no derive text, vtable or field of fees; caller: calls 0x54c2af0 through 0x5536770	action-dispatch	yes	
 0x54a9c70	0x54b66a2	51762	not-fees	no	foreign-location	its Locations are in l1/src/books.rs l1/src/clearinghouse/oracle/oracle.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/dex_registry.rs l1/src/dex_registry/perp_dex.rs l1/src/exchange/begin_block.rs l1/src/exchange/impl_bole.rs l1/src/spot_meta.rs; the link to fees is: caller: calls 0x54c4510 through 0x54c6f10		no	
 0x54b66b0	0x54c2ae8	50232	not-fees	no	foreign-location	its Locations are in l1/src/books.rs l1/src/clearinghouse/oracle/oracle.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/dex_registry.rs l1/src/dex_registry/perp_dex.rs l1/src/exchange/begin_block.rs l1/src/exchange/impl_bole.rs l1/src/spot_meta.rs; the link to fees is: caller: calls 0x54c2af0 through 0x54c7b10		no	
-0x54c2af0	0x54c4508	6680	fees	yes	location	l1/src/scaled_vlm.rs:16	fees	yes	no
-0x54c4510	0x54c5f28	6680	fees	yes	location	l1/src/scaled_vlm.rs:16	fees	yes	no
+0x54c2af0	0x54c4508	6680	fees	yes	location	l1/src/scaled_vlm.rs:16	fees	yes	yes
+0x54c4510	0x54c5f28	6680	fees	yes	location	l1/src/scaled_vlm.rs:16	fees	yes	yes
 0x54c6a10	0x54c6c8d	637	other:exchange	no	by-hand	moved to exchange by RE-001-node115-four-list-owner-moves: calls order placement and the spot writers, and no fees Location, type or key. The meaning of the bucket guard and of the 0xfe..fe address would decide it	exchange	yes	
 0x54c6c90	0x54c6f0d	637	other:exchange	no	by-hand	moved to exchange by RE-001-node115-four-list-owner-moves: calls order placement and the spot writers, and no fees Location, type or key. The meaning of the bucket guard and of the 0xfe..fe address would decide it	exchange	yes	
-0x54c6f10	0x54c7b0b	3067	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; caller: calls 0x54c4510 through 0x5b33240; reached from 0x5397b50 0x54a9c70 0x552f1f0 0x55faa80	fees	yes	no
-0x54c7b10	0x54c870b	3067	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; caller: calls 0x54c2af0 through 0x5b33d50; reached from 0x538cd30 0x54b66b0 0x5528ee0 0x55f99b0	fees	yes	no
+0x54c6f10	0x54c7b0b	3067	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; caller: calls 0x54c4510 through 0x5b33240; reached from 0x5397b50 0x54a9c70 0x552f1f0 0x55faa80	fees	yes	yes
+0x54c7b10	0x54c870b	3067	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; caller: calls 0x54c2af0 through 0x5b33d50; reached from 0x538cd30 0x54b66b0 0x5528ee0 0x55f99b0	fees	yes	yes
 0x54cfa90	0x54d57a4	23828	not-fees	no	foreign-location	its Locations are in l1/src/books.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/exchange/impl_global.rs l1/src/perp_meta.rs; the link to fees is: calls 0x5659c30		no	
 0x54d57b0	0x54db474	23748	not-fees	no	foreign-location	its Locations are in l1/src/books.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/exchange/impl_global.rs l1/src/perp_meta.rs; the link to fees is: calls 0x5659c30		no	
 0x54e2920	0x54e3026	1798	other:assets	no	owner-on-main	no derive text, vtable or field of fees; caller: calls 0x3c17fc0	assets	yes	
@@ -3854,8 +3854,8 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x553f3d0	0x553fc00	2096	other:action-dispatch	no	owner-on-main	no derive text, vtable or field of fees; caller: calls 0x3c1a510 through 0x55f4580	action-dispatch	yes	
 0x55556a0	0x55581e0	11072	not-fees	no	foreign-location	its Locations are in l1/src/books.rs l1/src/spot_meta.rs; the link to fees is: caller: calls 0x3c16680 through 0x3c02190		no	
 0x55581e0	0x555ad20	11072	not-fees	no	foreign-location	its Locations are in l1/src/books.rs l1/src/spot_meta.rs; the link to fees is: caller: calls 0x3c16680 through 0x3c02190		no	
-0x5569580	0x5569c06	1670	fees	yes	location	l1/src/scaled_vlm.rs:16 l1/src/raw_vlm.rs:17	fees	yes	no
-0x5569c10	0x556a296	1670	fees	yes	location	l1/src/scaled_vlm.rs:16 l1/src/raw_vlm.rs:17	fees	yes	no
+0x5569580	0x5569c06	1670	fees	yes	location	l1/src/scaled_vlm.rs:16 l1/src/raw_vlm.rs:17	fees	yes	yes
+0x5569c10	0x556a296	1670	fees	yes	location	l1/src/scaled_vlm.rs:16 l1/src/raw_vlm.rs:17	fees	yes	yes
 0x55a8820	0x55a9d56	5430	not-fees	no	foreign-location	its Locations are in l1/src/dex_registry/clearinghouses.rs; the link to fees is: caller: calls 0x543dc50 through 0x55cfa30		no	
 0x55ab210	0x55ac2de	4302	undecided	no	none	only link to fees: caller: calls 0x543dc50 through 0x55cfa30. No Location, type, key or vtable names an owner. A match that names its Rust source, or the owner of its callers 0x55aca20, would decide it		no	
 0x55aca20	0x55b271b	23803	undecided	no	none	only link to fees: caller: calls 0x543dc50 through 0x55bd0d0. No Location, type, key or vtable names an owner. A match that names its Rust source, or the owner of its callers 0x52562e0, would decide it		no	
@@ -3900,7 +3900,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x5616d50	0x5616d69	25	fees	yes	derive-text	derive text names VipFees	fees	yes	yes
 0x56185e0	0x56186c0	224	other:abci	no	owner-on-main	no derive text, vtable or field of fees; caller: calls 0x54c2af0 through 0x5a04e40	abci	yes	
 0x56187a0	0x5618886	230	library	no	owner-on-main	names no fees type; twin: of 0x36a4070	evm-rpc/vendored-crates	yes	
-0x56195a0	0x5619837	663	fees	yes	location	l1/src/scaled_vlm.rs:16 l1/src/raw_vlm.rs:17	fees	yes	no
+0x56195a0	0x5619837	663	fees	yes	location	l1/src/scaled_vlm.rs:16 l1/src/raw_vlm.rs:17	fees	yes	yes
 0x5619840	0x561999a	346	library	no	owner-on-main	names no fees type; unit: between 0x56195a0 and 0x561dba0	foundation/rust-core	yes	
 0x56199a0	0x5619a8b	235	library	no	owner-on-main	names no fees type; unit: between 0x56195a0 and 0x561dba0	foundation/rust-core	yes	
 0x5619a90	0x5619b38	168	library	no	owner-on-main	names no fees type; unit: between 0x56195a0 and 0x561dba0	foundation/rust-core	yes	
@@ -3939,7 +3939,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x561d770	0x561d89f	303	library	no	owner-on-main	names no fees type; unit: between 0x56195a0 and 0x561dba0	foundation/rust-core	yes	
 0x561d8a0	0x561da74	468	library	no	owner-on-main	names no fees type; unit: between 0x56195a0 and 0x561dba0	foundation/rust-core	yes	
 0x561da80	0x561db91	273	library	no	owner-on-main	names no fees type; unit: between 0x56195a0 and 0x561dba0	foundation/rust-core	yes	
-0x561dba0	0x561de37	663	fees	yes	location	l1/src/scaled_vlm.rs:16 l1/src/raw_vlm.rs:17	fees	yes	no
+0x561dba0	0x561de37	663	fees	yes	location	l1/src/scaled_vlm.rs:16 l1/src/raw_vlm.rs:17	fees	yes	yes
 0x562f7c0	0x562f988	456	other:node-runtime	no	owner-on-main	no derive text, vtable or field of fees; reached only from counted functions	node-runtime	yes	
 0x5636040	0x56365c1	1409	library	no	owner-on-main	names no fees type; registered as a dependency of fees	fees/rust-core	yes	
 0x5659c30	0x5659df8	456	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x54cfa90 0x54d57b0	fees	yes	yes
@@ -4235,8 +4235,8 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x5ad98e0	0x5ad9a55	373	library	no	owner-on-main	names no fees type; reached-only: from 0x4a95b10	foundation/rust-alloc	yes	
 0x5adc380	0x5adc503	387	library	no	owner-on-main	names no fees type; reached-only: from 0x4a95b10	foundation/rust-alloc	yes	
 0x5addcc0	0x5adde28	360	library	no	owner-on-main	names no fees type; reached-only: from 0x4a95b10	foundation/rust-alloc	yes	
-0x5b012a0	0x5b01591	753	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x54c6f10 0x54c7b10	fees	yes	no
-0x5b015a0	0x5b01891	753	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x54c6f10 0x54c7b10	fees	yes	no
+0x5b012a0	0x5b01591	753	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x54c6f10 0x54c7b10	fees	yes	yes
+0x5b015a0	0x5b01891	753	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x54c6f10 0x54c7b10	fees	yes	yes
 0x5b07dc0	0x5b07e56	150	fees	yes	by-hand	stays counted because main has it under fees, but #115 points to the owner of AgentTracker: copy of the 150-byte newtype reader, reached only from the reader of AgentTracker	fees	yes	no
 0x5b08870	0x5b0893d	205	library	no	owner-on-main	names no fees type; twin: of 0x3d81880	foundation/rust-core	yes	
 0x5b08df0	0x5b08e09	25	other:l1-shared	no	owner-on-main	no derive text, vtable or field of fees; reached only from counted functions	l1-shared	yes	

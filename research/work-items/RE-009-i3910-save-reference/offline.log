@@ -1,0 +1,1024 @@
+$ p=research/work-items/RE-009-i3910-save-reference
+$ nice -n19 bash "$p/build.sh" a
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling proc-macro2 v1.0.107
+   Compiling cc v1.13.0
+   Compiling autocfg v1.5.1
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling num-traits v0.2.19
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling snap v1.1.1 (src/node115-db/vendor/snap-1.1.1)
+   Compiling serde_core v1.0.228
+   Compiling node115-startup-admission v0.1.0 (src/node115-startup-admission)
+   Compiling node115-reverse-path-components v0.1.0 (src/node115-reverse-path-components)
+   Compiling anyhow v1.0.86
+   Compiling paste v1.0.15
+   Compiling node115-replica-end-height v0.1.0 (src/node115-replica-end-height)
+   Compiling syn v2.0.119
+   Compiling node115-checkpoint-discovery v0.1.0 (src/node115-checkpoint-discovery)
+   Compiling node115-owned-db-open v0.1.0 (src/node115-owned-db-open)
+   Compiling shlex v1.3.0 (src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-checkpoint-plan v0.1.0 (src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-block-handle-codec v0.1.0 (src/node115-block-handle-codec)
+   Compiling node115-db-hub-byte-key v0.1.0 (src/node115-db-hub-byte-key)
+   Compiling twox-hash v2.1.5 (src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-indexed-artifact-variant v0.1.0 (src/node115-indexed-artifact-variant)
+   Compiling node115-restore-copy v0.1.0 (src/node115-owned-db-open/restore-copy)
+   Compiling node115-storage-value-decode v0.1.0 (src/node115-storage-value-decode)
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.228
+   Compiling node115-db v0.1.0 (src/node115-db)
+   Compiling serde_derive v1.0.228
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115-spot-mark-codec v0.1.0 (src/node115-spot-mark-codec)
+   Compiling node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+   Compiling serde_json v1.0.157
+   Compiling byteorder v1.5.1
+   Compiling rmp v0.8.14
+   Compiling global-constants v0.1.0 (src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling memchr v2.8.4
+   Compiling iana-time-zone v0.1.65
+   Compiling itoa v1.0.11
+   Compiling chrono v0.4.38
+   Compiling rmp-serde v1.3.0
+   Compiling hub-ownership v0.1.0 (research/work-items/RE-009-node115-db-hub-ownership)
+   Compiling markers v0.1.0 (research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling shlex v1.3.0
+   Compiling copy-evm v0.1.0 (work/save-reference-a/app)
+warning: unused import: `std::collections::BTreeSet`
+ --> base/src/fu.rs:5:5
+  |
+5 | use std::collections::BTreeSet;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (lib) generated 1 warning (run `cargo fix --lib -p copy-evm` to apply 1 suggestion)
+warning: field `0` is never read
+  --> preflight.rs:34:13
+   |
+34 | struct Wide([u8; 32]);
+   |        ---- ^^^^^^^^
+   |        |
+   |        field in this struct
+   |
+   = help: consider removing this field
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (bin "preflight") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 39s
+preflight 145 post-LTO objects
+a884a8423c7537733f7b1b24ee95eeee470ff86a230d984d848c58bdb7c11ab0  work/save-reference-a/preflight/probe
+   Compiling autocfg v1.5.2
+   Compiling snap v1.1.1 (work/save-reference-a/stage/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 (work/save-reference-a/stage/src/node115-startup-admission)
+   Compiling num-traits v0.2.19
+   Compiling node115-reverse-path-components v0.1.0 (work/save-reference-a/stage/src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 (work/save-reference-a/stage/src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (work/save-reference-a/stage/src/node115-checkpoint-discovery)
+   Compiling node115-indexed-artifact-variant v0.1.0 (work/save-reference-a/stage/src/node115-indexed-artifact-variant)
+   Compiling shlex v1.3.0 (work/save-reference-a/stage/src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> work/save-reference-a/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-a/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-a/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-a/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-a/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling twox-hash v2.1.5 (work/save-reference-a/stage/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-owned-db-open v0.1.0 (work/save-reference-a/stage/src/node115-owned-db-open)
+   Compiling node115-checkpoint-plan v0.1.0 (work/save-reference-a/stage/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-db-hub-byte-key v0.1.0 (work/save-reference-a/stage/src/node115-db-hub-byte-key)
+   Compiling node115-restore-copy v0.1.0 (work/save-reference-a/stage/src/node115-owned-db-open/restore-copy)
+   Compiling node115-storage-value-decode v0.1.0 (work/save-reference-a/stage/src/node115-storage-value-decode)
+   Compiling node115-block-handle-codec v0.1.0 (work/save-reference-a/stage/src/node115-block-handle-codec)
+   Compiling node115-db v0.1.0 (work/save-reference-a/stage/src/node115-db)
+   Compiling chrono v0.4.38
+   Compiling markers v0.1.0 (work/save-reference-a/stage/research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling checkpoint-scan v0.1.0 (work/save-reference-a/stage/work/scan)
+warning: enum `BuildMode` is never used
+ --> db/src/../../../../src/node115-base/src/build_mode.rs:4:10
+  |
+4 | pub enum BuildMode {
+  |          ^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `as_str` and `parse` are never used
+  --> db/src/../../../../src/node115-base/src/build_mode.rs:11:18
+   |
+10 | impl BuildMode {
+   | -------------- associated items in this implementation
+11 |     pub const fn as_str(self) -> &'static str {
+   |                  ^^^^^^
+...
+19 |     pub fn parse(s: &str) -> Option<Self> {
+   |            ^^^^^
+
+warning: `checkpoint-scan` (bin "checkpoint-scan") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 16.12s
+prune 102 post-LTO objects
+a008bc7935771f49ad5687afa3967392c298e84500faf721b0bbc27fe2950975  work/save-reference-a/prune/probe
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> work/save-reference-a/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-a/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-a/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-a/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-a/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling checkpoint-scan v0.1.0 (work/save-reference-a/stage/work/scan)
+warning: enum `BuildMode` is never used
+ --> db/src/../../../../src/node115-base/src/build_mode.rs:4:10
+  |
+4 | pub enum BuildMode {
+  |          ^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `as_str` and `parse` are never used
+  --> db/src/../../../../src/node115-base/src/build_mode.rs:11:18
+   |
+10 | impl BuildMode {
+   | -------------- associated items in this implementation
+11 |     pub const fn as_str(self) -> &'static str {
+   |                  ^^^^^^
+...
+19 |     pub fn parse(s: &str) -> Option<Self> {
+   |            ^^^^^
+
+warning: `checkpoint-scan` (bin "checkpoint-scan") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 7.82s
+scan 100 post-LTO objects
+1f10317c8256fc22110ec3d01d9c9ccf5e76263f8b60e8bba099e892a143d9a8  work/save-reference-a/scan/probe
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+warning: unused import: `std::collections::BTreeSet`
+ --> base/src/fu.rs:5:5
+  |
+5 | use std::collections::BTreeSet;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (lib) generated 1 warning (run `cargo fix --lib -p copy-evm` to apply 1 suggestion)
+   Compiling copy-evm v0.1.0 (work/save-reference-a/app)
+warning: unused import: `sync::LazyLock`
+ --> db/src/db_home.rs:6:55
+  |
+6 | use std::{collections::BTreeMap, fs, hint::black_box, sync::LazyLock};
+  |                                                       ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (bin "copy-evm") generated 1 warning (run `cargo fix --bin "copy-evm" -p copy-evm` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 7.63s
+save 187 post-LTO objects
+e32b4c6f0fad946467e0e387c827de509d015593ab8e65c742098bed821920a3  work/save-reference-a/save/probe
+$ nice -n19 python3 -B "$p/replay.py" --link work/save-reference-a --save
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+baseline 5a8dd2bcae9754ab69a95107be844da4539a318b 5 windows, 3153 B, 113 fields: 34 code, 15 data, 0 table, 31 symbol, 4 location, 9 cell, 0 position, 3 callees, 17 other; every reference equal in 0 windows, 0 B
+0x38b3830 object equal 522 linked equal 522 / 657 extra CFI padding 4 LSDA equal fields {'cell': 5, 'code': 13, 'data': 8, 'location': 3, 'symbol': 5}
+0x38c51f0 object equal 1130 linked equal 1132 / 1268 extra CFI padding 0 LSDA equal fields {'callees': 1, 'cell': 4, 'code': 17, 'data': 5, 'location': 1, 'symbol': 9}
+0x422ebf0 object equal 154 linked equal 152 / 197 extra CFI padding 0 LSDA equal fields {'code': 6, 'data': 1, 'symbol': 5}
+0x422f320 object equal 770 linked equal 768 / 834 extra CFI padding 0 LSDA equal fields {'code': 9, 'data': 1, 'other': 1, 'symbol': 7}
+0x422f670 object equal 155 linked equal 151 / 197 extra CFI padding 0 LSDA equal fields {'code': 6, 'data': 1, 'symbol': 5}
+alternate prune 4 CGUs 1130 1131 1 windows, 1268 B, 37 fields: 17 code, 5 data, 0 table, 9 symbol, 1 location, 4 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x41cae90 six calls to 0x41c9110, clock helper differences in 6 versus 4 CGUs [1571, 1572, 1573, 1574, 1575, 1576, 1578, 1579]
+0x3d517e0 independent 626-byte write_uint and 8 calls checked, 788 bytes in save link
+0x25d3f20 scanner object equal 3069 linked equal 3070 / 3467 fields {'callees': 3, 'cell': 15, 'code': 40, 'data': 13, 'location': 7, 'symbol': 24}
+0x4468e30 scanner object equal 2632 linked equal 2638 / 2960 fields {'cell': 9, 'code': 40, 'data': 11, 'location': 5, 'symbol': 19}
+0x59ffa30 scanner object equal 3137 linked equal 3154 / 3467 fields {'cell': 15, 'code': 43, 'data': 13, 'location': 7, 'symbol': 24}
+separate scanner delta against load-reference {'remaining': 3, 'resolved': 15} 3 windows, 9894 B, 288 fields: 123 code, 37 data, 0 table, 67 symbol, 19 location, 39 cell, 0 position, 3 callees, 0 other; every reference equal in 0 windows, 0 B
+damaged clock helper refused
+saved context.json 389f7b449f87e245fabd716613774dfcaedcb15056c6b392d27c3f6274afb143
+current 5 windows, 3153 B, 113 fields: 51 code, 16 data, 0 table, 31 symbol, 4 location, 9 cell, 0 position, 1 callees, 1 other; every reference equal in 2 windows, 394 B
+delta {'resolved': 18, 'remaining': 2}
+controls refused 15
+saved records.json cb96be1c03f568abed3d555e126066e8970ef9cf86068147887ee64d1444b05b
+$ nice -n19 bash "$p/build.sh" b
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+   Compiling proc-macro2 v1.0.107
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling autocfg v1.5.1
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling num-traits v0.2.19
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling node115-startup-admission v0.1.0 (src/node115-startup-admission)
+   Compiling serde_core v1.0.228
+   Compiling snap v1.1.1 (src/node115-db/vendor/snap-1.1.1)
+   Compiling anyhow v1.0.86
+   Compiling node115-reverse-path-components v0.1.0 (src/node115-reverse-path-components)
+   Compiling paste v1.0.15
+   Compiling node115-replica-end-height v0.1.0 (src/node115-replica-end-height)
+   Compiling syn v2.0.119
+   Compiling node115-checkpoint-discovery v0.1.0 (src/node115-checkpoint-discovery)
+   Compiling node115-db-hub-byte-key v0.1.0 (src/node115-db-hub-byte-key)
+   Compiling node115-indexed-artifact-variant v0.1.0 (src/node115-indexed-artifact-variant)
+   Compiling node115-restore-copy v0.1.0 (src/node115-owned-db-open/restore-copy)
+   Compiling node115-block-handle-codec v0.1.0 (src/node115-block-handle-codec)
+   Compiling serde v1.0.228
+   Compiling node115-owned-db-open v0.1.0 (src/node115-owned-db-open)
+   Compiling twox-hash v2.1.5 (src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling zmij v1.0.23
+   Compiling shlex v1.3.0 (src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-checkpoint-plan v0.1.0 (src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-storage-value-decode v0.1.0 (src/node115-storage-value-decode)
+   Compiling node115-db v0.1.0 (src/node115-db)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling serde_derive v1.0.228
+   Compiling node115-spot-mark-codec v0.1.0 (src/node115-spot-mark-codec)
+   Compiling node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+   Compiling byteorder v1.5.1
+   Compiling serde_json v1.0.157
+   Compiling rmp v0.8.14
+   Compiling global-constants v0.1.0 (src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling memchr v2.8.4
+   Compiling iana-time-zone v0.1.65
+   Compiling itoa v1.0.11
+   Compiling chrono v0.4.38
+   Compiling rmp-serde v1.3.0
+   Compiling hub-ownership v0.1.0 (research/work-items/RE-009-node115-db-hub-ownership)
+   Compiling markers v0.1.0 (research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling shlex v1.3.0
+   Compiling copy-evm v0.1.0 (work/save-reference-b/app)
+warning: unused import: `std::collections::BTreeSet`
+ --> base/src/fu.rs:5:5
+  |
+5 | use std::collections::BTreeSet;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (lib) generated 1 warning (run `cargo fix --lib -p copy-evm` to apply 1 suggestion)
+warning: field `0` is never read
+  --> preflight.rs:34:13
+   |
+34 | struct Wide([u8; 32]);
+   |        ---- ^^^^^^^^
+   |        |
+   |        field in this struct
+   |
+   = help: consider removing this field
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (bin "preflight") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 39s
+preflight 145 post-LTO objects
+a884a8423c7537733f7b1b24ee95eeee470ff86a230d984d848c58bdb7c11ab0  work/save-reference-b/preflight/probe
+   Compiling snap v1.1.1 (work/save-reference-b/stage/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 (work/save-reference-b/stage/src/node115-startup-admission)
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling node115-reverse-path-components v0.1.0 (work/save-reference-b/stage/src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 (work/save-reference-b/stage/src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (work/save-reference-b/stage/src/node115-checkpoint-discovery)
+   Compiling node115-db-hub-byte-key v0.1.0 (work/save-reference-b/stage/src/node115-db-hub-byte-key)
+   Compiling node115-checkpoint-plan v0.1.0 (work/save-reference-b/stage/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-storage-value-decode v0.1.0 (work/save-reference-b/stage/src/node115-storage-value-decode)
+   Compiling node115-owned-db-open v0.1.0 (work/save-reference-b/stage/src/node115-owned-db-open)
+   Compiling shlex v1.3.0 (work/save-reference-b/stage/src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> work/save-reference-b/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-b/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-b/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-b/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-b/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-indexed-artifact-variant v0.1.0 (work/save-reference-b/stage/src/node115-indexed-artifact-variant)
+   Compiling node115-block-handle-codec v0.1.0 (work/save-reference-b/stage/src/node115-block-handle-codec)
+   Compiling node115-restore-copy v0.1.0 (work/save-reference-b/stage/src/node115-owned-db-open/restore-copy)
+   Compiling twox-hash v2.1.5 (work/save-reference-b/stage/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-db v0.1.0 (work/save-reference-b/stage/src/node115-db)
+   Compiling chrono v0.4.38
+   Compiling markers v0.1.0 (work/save-reference-b/stage/research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling checkpoint-scan v0.1.0 (work/save-reference-b/stage/work/scan)
+warning: enum `BuildMode` is never used
+ --> db/src/../../../../src/node115-base/src/build_mode.rs:4:10
+  |
+4 | pub enum BuildMode {
+  |          ^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `as_str` and `parse` are never used
+  --> db/src/../../../../src/node115-base/src/build_mode.rs:11:18
+   |
+10 | impl BuildMode {
+   | -------------- associated items in this implementation
+11 |     pub const fn as_str(self) -> &'static str {
+   |                  ^^^^^^
+...
+19 |     pub fn parse(s: &str) -> Option<Self> {
+   |            ^^^^^
+
+warning: `checkpoint-scan` (bin "checkpoint-scan") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 15.90s
+prune 102 post-LTO objects
+ac26c6565f94522538d9a128f40f5e4722e4cf7f370fe70d3b2d7432c5df4434  work/save-reference-b/prune/probe
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> work/save-reference-b/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-b/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-b/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-b/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> work/save-reference-b/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling checkpoint-scan v0.1.0 (work/save-reference-b/stage/work/scan)
+warning: enum `BuildMode` is never used
+ --> db/src/../../../../src/node115-base/src/build_mode.rs:4:10
+  |
+4 | pub enum BuildMode {
+  |          ^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `as_str` and `parse` are never used
+  --> db/src/../../../../src/node115-base/src/build_mode.rs:11:18
+   |
+10 | impl BuildMode {
+   | -------------- associated items in this implementation
+11 |     pub const fn as_str(self) -> &'static str {
+   |                  ^^^^^^
+...
+19 |     pub fn parse(s: &str) -> Option<Self> {
+   |            ^^^^^
+
+warning: `checkpoint-scan` (bin "checkpoint-scan") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 8.51s
+scan 100 post-LTO objects
+3f9dbf7a0f9188ae7dcc41d993441768e210e4fd89a70962c7b736bde750da47  work/save-reference-b/scan/probe
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+warning: unused import: `std::collections::BTreeSet`
+ --> base/src/fu.rs:5:5
+  |
+5 | use std::collections::BTreeSet;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (lib) generated 1 warning (run `cargo fix --lib -p copy-evm` to apply 1 suggestion)
+   Compiling copy-evm v0.1.0 (work/save-reference-b/app)
+warning: unused import: `sync::LazyLock`
+ --> db/src/db_home.rs:6:55
+  |
+6 | use std::{collections::BTreeMap, fs, hint::black_box, sync::LazyLock};
+  |                                                       ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (bin "copy-evm") generated 1 warning (run `cargo fix --bin "copy-evm" -p copy-evm` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 7.84s
+save 187 post-LTO objects
+e32b4c6f0fad946467e0e387c827de509d015593ab8e65c742098bed821920a3  work/save-reference-b/save/probe
+$ nice -n19 python3 -B "$p/replay.py" --link work/save-reference-b
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+baseline 5a8dd2bcae9754ab69a95107be844da4539a318b 5 windows, 3153 B, 113 fields: 34 code, 15 data, 0 table, 31 symbol, 4 location, 9 cell, 0 position, 3 callees, 17 other; every reference equal in 0 windows, 0 B
+0x38b3830 object equal 522 linked equal 522 / 657 extra CFI padding 4 LSDA equal fields {'cell': 5, 'code': 13, 'data': 8, 'location': 3, 'symbol': 5}
+0x38c51f0 object equal 1130 linked equal 1130 / 1268 extra CFI padding 0 LSDA equal fields {'callees': 1, 'cell': 4, 'code': 17, 'data': 5, 'location': 1, 'symbol': 9}
+0x422ebf0 object equal 154 linked equal 152 / 197 extra CFI padding 0 LSDA equal fields {'code': 6, 'data': 1, 'symbol': 5}
+0x422f320 object equal 770 linked equal 768 / 834 extra CFI padding 0 LSDA equal fields {'code': 9, 'data': 1, 'other': 1, 'symbol': 7}
+0x422f670 object equal 155 linked equal 151 / 197 extra CFI padding 0 LSDA equal fields {'code': 6, 'data': 1, 'symbol': 5}
+alternate prune 4 CGUs 1130 1136 1 windows, 1268 B, 37 fields: 17 code, 5 data, 0 table, 9 symbol, 1 location, 4 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x41cae90 six calls to 0x41c9110, clock helper differences in 6 versus 4 CGUs [1571, 1572, 1573, 1574, 1575, 1576, 1578, 1579]
+0x3d517e0 independent 626-byte write_uint and 8 calls checked, 788 bytes in save link
+0x25d3f20 scanner object equal 3069 linked equal 3071 / 3467 fields {'callees': 3, 'cell': 15, 'code': 40, 'data': 13, 'location': 7, 'symbol': 24}
+0x4468e30 scanner object equal 2632 linked equal 2638 / 2960 fields {'cell': 9, 'code': 40, 'data': 11, 'location': 5, 'symbol': 19}
+0x59ffa30 scanner object equal 3137 linked equal 3143 / 3467 fields {'cell': 15, 'code': 43, 'data': 13, 'location': 7, 'symbol': 24}
+separate scanner delta against load-reference {'remaining': 3, 'resolved': 15} 3 windows, 9894 B, 288 fields: 123 code, 37 data, 0 table, 67 symbol, 19 location, 39 cell, 0 position, 3 callees, 0 other; every reference equal in 0 windows, 0 B
+damaged clock helper refused
+current 5 windows, 3153 B, 113 fields: 51 code, 16 data, 0 table, 31 symbol, 4 location, 9 cell, 0 position, 1 callees, 1 other; every reference equal in 2 windows, 394 B
+delta {'resolved': 18, 'remaining': 2}
+controls refused 15
+fresh compiler objects, linked references and recorded classifications reproduced
+$ nice -n19 python3 -B "$p/replay.py"
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+baseline 5a8dd2bcae9754ab69a95107be844da4539a318b 5 windows, 3153 B, 113 fields: 34 code, 15 data, 0 table, 31 symbol, 4 location, 9 cell, 0 position, 3 callees, 17 other; every reference equal in 0 windows, 0 B
+0x38b3830 object equal 522 linked equal 522 / 657 extra CFI padding 4 LSDA equal fields {'cell': 5, 'code': 13, 'data': 8, 'location': 3, 'symbol': 5}
+0x38c51f0 object equal 1130 linked equal 1132 / 1268 extra CFI padding 0 LSDA equal fields {'callees': 1, 'cell': 4, 'code': 17, 'data': 5, 'location': 1, 'symbol': 9}
+0x422ebf0 object equal 154 linked equal 152 / 197 extra CFI padding 0 LSDA equal fields {'code': 6, 'data': 1, 'symbol': 5}
+0x422f320 object equal 770 linked equal 768 / 834 extra CFI padding 0 LSDA equal fields {'code': 9, 'data': 1, 'other': 1, 'symbol': 7}
+0x422f670 object equal 155 linked equal 151 / 197 extra CFI padding 0 LSDA equal fields {'code': 6, 'data': 1, 'symbol': 5}
+alternate prune 4 CGUs 1130 1131 1 windows, 1268 B, 37 fields: 17 code, 5 data, 0 table, 9 symbol, 1 location, 4 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x41cae90 six calls to 0x41c9110, clock helper differences in 6 versus 4 CGUs [1571, 1572, 1573, 1574, 1575, 1576, 1578, 1579]
+0x3d517e0 independent 626-byte write_uint and 8 calls checked, 788 bytes in save link
+0x25d3f20 scanner object equal 3069 linked equal 3070 / 3467 fields {'callees': 3, 'cell': 15, 'code': 40, 'data': 13, 'location': 7, 'symbol': 24}
+0x4468e30 scanner object equal 2632 linked equal 2638 / 2960 fields {'cell': 9, 'code': 40, 'data': 11, 'location': 5, 'symbol': 19}
+0x59ffa30 scanner object equal 3137 linked equal 3154 / 3467 fields {'cell': 15, 'code': 43, 'data': 13, 'location': 7, 'symbol': 24}
+separate scanner delta against load-reference {'remaining': 3, 'resolved': 15} 3 windows, 9894 B, 288 fields: 123 code, 37 data, 0 table, 67 symbol, 19 location, 39 cell, 0 position, 3 callees, 0 other; every reference equal in 0 windows, 0 B
+damaged clock helper refused
+current 5 windows, 3153 B, 113 fields: 51 code, 16 data, 0 table, 31 symbol, 4 location, 9 cell, 0 position, 1 callees, 1 other; every reference equal in 2 windows, 394 B
+delta {'resolved': 18, 'remaining': 2}
+controls refused 15
+replayed saved observations against target and earlier placements

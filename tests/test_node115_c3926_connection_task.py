@@ -37,7 +37,10 @@ class ConnectionTask(unittest.TestCase):
     def test_registered_window(self):
         shard = json.loads((ROOT / "research/byte-windows/consensus-3926-dec24.json").read_text())
         row, = [w for w in shard["windows"] if w["start"] == START]
-        self.assertEqual((row["end"], row["target_body_sha256"], row["source"]["body_sha256"]),
+        orig = row
+        while "prior_candidate" in orig:
+            orig = orig["prior_candidate"]
+        self.assertEqual((row["end"], row["target_body_sha256"], orig["source"]["body_sha256"]),
                          (START+SIZE, self.record["target_body_sha256"], self.record["source_body_sha256"]))
 
     def test_sources(self):

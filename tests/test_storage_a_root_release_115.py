@@ -10,6 +10,11 @@ spec = importlib.util.spec_from_file_location("root_release", P / "verify_root.p
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
+history_spec = importlib.util.spec_from_file_location(
+    "storage_vector_history", ROOT / "research/work-items/RE-009-i3910-vector-link/historical.py")
+history = importlib.util.module_from_spec(history_spec)
+history_spec.loader.exec_module(history)
+
 
 class RootRelease(unittest.TestCase):
     @classmethod
@@ -20,7 +25,7 @@ class RootRelease(unittest.TestCase):
 
     def test_both_extents_and_all_displacements(self):
         rows = self.report["records"]
-        self.assertEqual(m.shard(rows), json.loads(m.SHARD.read_text()))
+        self.assertEqual(m.shard(rows), history.original(m.SHARD))
         self.assertEqual([r["start"] for r in rows], [m.NODE, m.CHILD])
         for r in rows:
             start = r["start"]

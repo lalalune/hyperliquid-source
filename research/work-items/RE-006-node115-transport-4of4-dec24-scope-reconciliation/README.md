@@ -7,15 +7,17 @@
 
 ## Rerun of 2026-12-25 (#3929)
 
-On main `10aff042f7` the function inventory counts 245 functions and all of them are registered to transport: no counted function rests on
-an inventory rule alone, and no transport window is missing from the count.
+After the owner moves of bc4b651261 the function inventory counts 238 functions (c8cc532789) and all of them are registered to
+transport: no counted function rests on an inventory rule alone, and no transport window is missing from the count.
 
 ```
- 151  105175 B  both
-  94   44741 B  counted only: registered to the component
-   2     947 B  mapped only: registered as library code
+ 152  105672 B  both
+  86   43245 B  counted only: registered to the component
+   1     450 B  mapped only: registered as library code
   39   30892 B  mapped only: registered to another component
 ```
+
+The rerun before those moves, on `10aff042f7`, had 245 counted functions.
 
 The sections below keep the original reading.
 

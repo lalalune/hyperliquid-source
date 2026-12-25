@@ -2,9 +2,12 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from registry_history import packet_row  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-002-i11389-revm-rand"
 spec = importlib.util.spec_from_file_location("revm_rand", PACKET / "census.py")
 census = importlib.util.module_from_spec(spec)
@@ -26,15 +29,7 @@ class RevmRandTests(unittest.TestCase):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (13, 13089, 12408, 45, 10))
         self.assertEqual(len(self.doc["models"]), 8)
         shard = json.loads((ROOT / census.SHARD).read_text())
-        for i, w in enumerate(shard["windows"]):
-            # A later packet may own a window with a fully linked body. It keeps this row.
-            if "prior_candidate" in w:
-                prior = w["prior_candidate"]
-                self.assertIsNone(w["relocations"])
-                self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
-                for k in ("id", "start", "end", "target_body_sha256"):
-                    self.assertEqual(w[k], prior[k])
-                shard["windows"][i] = prior
+        shard["windows"] = [packet_row(self, w, PACKET.name) for w in shard["windows"]]
         self.assertEqual(shard, census.windows(self.doc))
 
     def test_symbols_name_the_target(self):

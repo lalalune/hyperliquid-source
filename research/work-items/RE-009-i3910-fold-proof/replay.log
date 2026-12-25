@@ -1,0 +1,31 @@
+3fb6212953dfe1548ab4bee6ec99f86ecc7dd5d2706090204150f611fd50fb48  out/librows.rlib
+TFG-kv
+
+running 3 tests
+test tests::both_merges_saturate_counters_and_wrap_big_endian_lanes ... ok
+test tests::rejected_rows_and_original_code_length ... ok
+test tests::slot_rows_preserve_key_order_and_partition_independence ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+TFG-vk
+
+running 3 tests
+test tests::both_merges_saturate_counters_and_wrap_big_endian_lanes ... ok
+test tests::rejected_rows_and_original_code_length ... ok
+test tests::slot_rows_preserve_key_order_and_partition_independence ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+73f251424c453618eba20fcbf7a4a31e4fda5545d7620eab914db5d2c0953e0a  links.json
+73f251424c453618eba20fcbf7a4a31e4fda5545d7620eab914db5d2c0953e0a  out/links.json
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rejected 113855 possible table references. Found all 5 known jump-table entries.
+Node exterior {'bridge': 'asc', 'consumer': 'sca', 'decode': 'sac', 'encode': 'acs', 'extend': 'acs', 'scan': 'sac'}
+Compiler exterior {'bridge': 'csa', 'decode': 'sac', 'encoder': 'acs', 'extend': 'acs', 'scan': 'sac'}
+Linked probe counts [('acs', 3), ('asc', 1), ('cas', 2), ('csa', 1), ('sac', 2), ('sca', 3)]
+PT_LOAD bytes 1023673 before masking nine rel32 fields and 20 build-ID bytes
+Same projected SHA-256 13c3c2edd4754a4876fb2f838e0069119c9308f00e0b21f9c20b23de4f9cc0b7
+Negative controls rejected digest, erasure, dynamic, table, deep, family, operand, slot, source, unwind
+Six role orders remain feasible in the probe. No independent #115 assignment.
+All twelve independent relinks reproduce the record

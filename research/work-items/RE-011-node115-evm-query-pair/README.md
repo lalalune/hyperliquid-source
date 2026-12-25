@@ -29,7 +29,8 @@ one-item projection is written straight into the array: here LLVM knew that the 
 real functions with bodies, not external declarations. The one-item function is the generic itself, the two-item function is a wrapper that inlined it;
 with a wrapper for one item too, a store of `None` is duplicated (687 instead of 680 bytes).
 
-Not covered: the collector 0x23759e0 (516 bytes), which the two-item query calls. The harness compiles the 479-byte body of its twin 0x5b883e0 instead.
+Not covered: the collector 0x23759e0 (516 bytes), which the two-item query calls. The harness compiles the 479-byte body of its twin 0x5b883e0 instead. It is matched in
+[RE-011-node115-evm-query-collector](../RE-011-node115-evm-query-collector/README.md).
 
 ## What is compared
 

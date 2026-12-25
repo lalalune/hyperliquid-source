@@ -1,0 +1,22 @@
+[workspace]
+members = ["node", "bl", "stake", "exec"]
+resolver = "3"
+[package]
+name = "probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+[[bin]]
+name = "probe"
+path = "main.rs"
+[dependencies]
+node = { path = "node" }
+exec = { path = "exec" }
+bl = { path = "bl" }
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+[profile.release.package.exec]
+codegen-units = 3

@@ -1,105 +1,165 @@
 {
  "windows": {
-  "action-wire": 4860,
-  "bridge": 370,
-  "fees": 434,
-  "transport": 246
+  "action-wire": 5914,
+  "bridge": 387,
+  "fees": 485,
+  "transport": 238
  },
  "fields": {
   "action-wire": {
    "differs": {
-    "fields": 3,
-    "windows": 3
+    "fields": 332,
+    "windows": 181
    },
    "equal": {
-    "fields": 27093,
-    "windows": 3115
+    "fields": 50973,
+    "windows": 4552
    },
    "not recorded in the evidence": {
-    "fields": 13594,
-    "windows": 1889
+    "fields": 14160,
+    "windows": 1683
    },
    "only a path or line difference": {
-    "fields": 1423,
-    "windows": 213
+    "fields": 2367,
+    "windows": 733
    }
   },
   "bridge": {
    "equal": {
-    "fields": 910,
-    "windows": 130
+    "fields": 1697,
+    "windows": 169
    },
    "not recorded in the evidence": {
-    "fields": 1050,
-    "windows": 162
+    "fields": 726,
+    "windows": 145
    },
    "only a path or line difference": {
-    "fields": 14,
-    "windows": 12
+    "fields": 51,
+    "windows": 20
    }
   },
   "fees": {
    "differs": {
-    "fields": 4,
-    "windows": 1
+    "fields": 34,
+    "windows": 9
    },
    "equal": {
-    "fields": 1218,
-    "windows": 203
+    "fields": 2862,
+    "windows": 329
    },
    "not recorded in the evidence": {
-    "fields": 1546,
-    "windows": 239
+    "fields": 913,
+    "windows": 182
    },
    "only a path or line difference": {
-    "fields": 101,
-    "windows": 29
+    "fields": 369,
+    "windows": 73
    }
   },
   "transport": {
    "differs": {
-    "fields": 20,
-    "windows": 11
+    "fields": 13,
+    "windows": 6
    },
    "equal": {
-    "fields": 584,
-    "windows": 97
-   },
-   "not recorded in the evidence": {
-    "fields": 467,
-    "windows": 84
+    "fields": 956,
+    "windows": 167
    },
    "only a path or line difference": {
-    "fields": 205,
-    "windows": 31
+    "fields": 302,
+    "windows": 54
    }
   }
  },
+ "fields_of_joined_windows": {
+  "action-wire": {
+   "differs": {
+    "fields": 74,
+    "windows": 56
+   },
+   "equal": {
+    "fields": 19583,
+    "windows": 972
+   },
+   "not recorded in the evidence": {
+    "fields": 5715,
+    "windows": 393
+   },
+   "only a path or line difference": {
+    "fields": 593,
+    "windows": 388
+   }
+  },
+  "bridge": {
+   "equal": {
+    "fields": 491,
+    "windows": 27
+   },
+   "not recorded in the evidence": {
+    "fields": 46,
+    "windows": 22
+   },
+   "only a path or line difference": {
+    "fields": 33,
+    "windows": 9
+   }
+  },
+  "fees": {
+   "equal": {
+    "fields": 965,
+    "windows": 67
+   },
+   "not recorded in the evidence": {
+    "fields": 395,
+    "windows": 41
+   },
+   "only a path or line difference": {
+    "fields": 127,
+    "windows": 25
+   }
+  },
+  "transport": {
+   "equal": {
+    "fields": 4,
+    "windows": 2
+   },
+   "only a path or line difference": {
+    "fields": 4,
+    "windows": 2
+   }
+  }
+ },
+ "joined_windows": {
+  "action-wire": 1049,
+  "bridge": 44,
+  "fees": 87,
+  "transport": 2
+ },
  "reused_bodies": {
   "action-wire": {
-   "a specific callee agrees": 169,
+   "a specific callee agrees": 164,
    "a specific callee agrees, another differs": 35,
-   "a text or constant agrees": 729,
+   "a text or constant agrees": 785,
    "callees differ, no text or specific callee agrees": 38,
    "no witness: only shape": 23,
-   "only general callees agree": 137,
-   "some texts agree, some differ": 6,
-   "texts or data differ, none agrees": 11,
+   "only general callees agree": 139,
+   "some texts agree, some differ": 5,
+   "texts or data differ, none agrees": 10,
    "the row's own compiled content agrees": 2
   },
   "bridge": {
-   "a specific callee agrees": 15,
+   "a specific callee agrees": 18,
    "a specific callee agrees, another differs": 5,
-   "a text or constant agrees": 27,
-   "callees differ, no text or specific callee agrees": 18,
+   "a text or constant agrees": 26,
+   "callees differ, no text or specific callee agrees": 17,
    "no witness: only shape": 1,
-   "some texts agree, some differ": 3,
-   "texts or data differ, none agrees": 3
+   "some texts agree, some differ": 1,
+   "texts or data differ, none agrees": 4
   },
   "fees": {
    "a specific callee agrees": 8,
    "a specific callee agrees, another differs": 3,
-   "a text or constant agrees": 42,
+   "a text or constant agrees": 51,
    "callees differ, no text or specific callee agrees": 4,
    "only general callees agree": 2,
    "some texts agree, some differ": 2,
@@ -107,49 +167,48 @@
    "the row's own compiled content agrees": 2
   },
   "transport": {
-   "a specific callee agrees": 21,
-   "a specific callee agrees, another differs": 3,
+   "a specific callee agrees": 17,
+   "a specific callee agrees, another differs": 1,
    "a text or constant agrees": 5,
-   "no witness: only shape": 1,
-   "texts or data differ, none agrees": 3
+   "no witness: only shape": 1
   }
  },
  "not_recorded_by_origin": [
   [
-   "RE-002-node115-deps-wave-operations",
-   2070
+   "RE-010-alt-action-deserializers",
+   1521
+  ],
+  [
+   "RE-002-node115-deps-wave-deployments",
+   1356
   ],
   [
    "RE-001-node115-vote-global-rmp-pair",
    1120
   ],
   [
-   "RE-010-alt-action-deserializers",
-   1113
-  ],
-  [
-   "RE-002-node115-serde-family-b",
-   1011
+   "RE-002-node115-deps-wave-requests",
+   784
   ],
   [
    "RE-005-i3912-spot-deploy-readers",
    682
   ],
   [
-   "RE-002-node115-deps-wave-requests",
-   627
+   "RE-008-i3926-global-vote-53b2db0",
+   566
   ],
   [
-   "RE-002-node115-deps-wave-content",
-   420
+   "RE-008-alt-state-type-decoders",
+   468
   ],
   [
    "RE-010-alt-action-serializers",
-   419
+   425
   ],
   [
-   "RE-008-alt-exchange-book-records",
-   346
+   "RE-002-node115-deps-wave-content",
+   387
   ],
   [
    "RE-008-i3912-oid-global-set-readers",
@@ -160,16 +219,8 @@
    271
   ],
   [
-   "RE-010-alt-trading-state-json-decoders",
-   243
-  ],
-  [
    "RE-001-node115-set-bole-content",
    229
-  ],
-  [
-   "RE-008-alt-bridge-records",
-   207
   ],
   [
    "RE-005-i3912-eip712-type-builders",
@@ -180,8 +231,12 @@
    189
   ],
   [
-   "RE-008-alt-top-state-trackers",
-   187
+   "RE-005-i3912-byte-element-4e11020",
+   182
+  ],
+  [
+   "RE-005-boxed-action-4d3f940",
+   181
   ],
   [
    "RE-005-i3912-eip712-struct-hashes",
@@ -192,8 +247,12 @@
    179
   ],
   [
-   "RE-001-node115-first-party-serde-wave3-census",
-   152
+   "RE-010-alt-trading-state-json-decoders",
+   170
+  ],
+  [
+   "RE-005-i3912-create-vault-content",
+   143
   ],
   [
    "RE-005-i3912-vote-global-pretty-dispatch",
@@ -202,14 +261,6 @@
   [
    "RE-010-i3912-direct-action-serializers",
    134
-  ],
-  [
-   "RE-002-node115-deps-wave-deployments",
-   131
-  ],
-  [
-   "RE-001-node115-first-party-serde-thinlto-census",
-   129
   ],
   [
    "RE-001-node115-vote-global-json",
@@ -224,24 +275,52 @@
    126
   ],
   [
-   "RE-010-i3917-bridge2-third-reader",
-   99
+   "RE-001-node115-l1-fee-tracker",
+   123
+  ],
+  [
+   "RE-005-action-order-2026bb0",
+   114
+  ],
+  [
+   "RE-005-i3912-buffered-actions",
+   104
+  ],
+  [
+   "RE-002-node115-deps-wave-annotation",
+   104
   ],
   [
    "RE-005-i3912-decoders-unit-layouts",
-   91
+   99
   ],
   [
-   "RE-002-node115-elf-json-struct-readers",
-   91
+   "RE-010-i3917-bridge2-third-reader",
+   99
   ],
   [
    "RE-005-i3912-set-bole-compact",
    91
   ],
   [
+   "RE-005-i3912-json-outcome-readers",
+   90
+  ],
+  [
+   "RE-005-action-register-1e0a620",
+   85
+  ],
+  [
+   "RE-005-action-vote-jail-218bdf0",
+   83
+  ],
+  [
    "RE-005-i3912-buffered-dex-vote-match",
    81
+  ],
+  [
+   "RE-005-i3912-vote-fee-json",
+   80
   ],
   [
    "RE-005-i3912-eip712-digest-wrappers",
@@ -252,20 +331,12 @@
    80
   ],
   [
-   "RE-007-node115-stream-e2-debug-byte-matches",
-   77
-  ],
-  [
    "RE-005-node115-serialization-template-role",
    75
   ],
   [
-   "RE-001-node115-first-party-serde-wave2-census",
-   75
-  ],
-  [
-   "RE-010-i3917-bridge2-json-reader",
-   75
+   "RE-007-node115-stream-e2-debug-byte-matches",
+   70
   ],
   [
    "RE-001-node115-first-party-serialize-wave4-census",
@@ -276,20 +347,12 @@
    68
   ],
   [
-   "RE-004-node115-volume-folds",
-   66
-  ],
-  [
-   "RE-004-node115-open-order-cap",
-   65
-  ],
-  [
    "RE-001-node115-alt-vote-ordering",
    62
   ],
   [
-   "RE-008-alt-state-type-decoders",
-   55
+   "RE-008-alt-vote-trackers",
+   54
   ],
   [
    "RE-011-i3917-bridge2-json-reader",
@@ -300,18 +363,6 @@
    52
   ],
   [
-   "RE-012-i3911-tcp-write-encode-peers",
-   51
-  ],
-  [
-   "RE-010-i3912-direct-action-decoders-wave2",
-   49
-  ],
-  [
-   "RE-004-i3913-fees-rmp-serializers-wave1",
-   49
-  ],
-  [
    "RE-005-i3912-pretty-approvals",
    48
   ],
@@ -320,8 +371,8 @@
    48
   ],
   [
-   "RE-012-node115-transport-rejection-encode",
-   48
+   "RE-004-i3913-fees-rmp-serializers-wave1",
+   47
   ],
   [
    "RE-005-i3912-set-bole-pretty",
@@ -332,11 +383,7 @@
    46
   ],
   [
-   "RE-005-node115-transport-runtime-logic-wave2-byte-matches",
-   45
-  ],
-  [
-   "RE-010-alt-trading-state-json-trackers-and-value",
+   "RE-002-node115-elf-json-struct-readers",
    44
   ],
   [
@@ -344,35 +391,11 @@
    44
   ],
   [
-   "RE-001-node115-first-party-ws-thinlto-wave1-census",
-   42
-  ],
-  [
-   "RE-008-node115-consensus-staking-byte-matches",
-   42
-  ],
-  [
-   "RE-008-node115-consensus-staking-debug-byte-matches",
-   42
-  ],
-  [
-   "RE-011-i3917-bridge-withdrawal-json",
-   42
-  ],
-  [
-   "RE-004-node115-schedule-request",
-   42
-  ],
-  [
    "RE-010-node115-error-drop-copies",
    40
   ],
   [
    "RE-010-i3912-action-wire-relocations-wave1",
-   40
-  ],
-  [
-   "RE-001-i3917-bridge-vote-tracker-serializers",
    40
   ],
   [
@@ -388,20 +411,24 @@
    40
   ],
   [
-   "RE-008-alt-vote-trackers",
-   39
-  ],
-  [
    "RE-010-i3912-vault-change-rmp",
    39
   ],
   [
-   "RE-011-node115-stream-f-logic-byte-matches",
+   "RE-010-i3925-vault-modification-readers",
    38
   ],
   [
-   "RE-010-i3925-vault-modification-readers",
-   38
+   "RE-010-i3912-direct-action-decoders-wave2",
+   37
+  ],
+  [
+   "RE-008-alt-bridge-records",
+   36
+  ],
+  [
+   "RE-001-node115-first-party-ws-thinlto-wave1-census",
+   36
   ],
   [
    "RE-010-i3912-action-reply-converters",
@@ -412,11 +439,23 @@
    36
   ],
   [
-   "RE-012-node115-timed-decode",
+   "RE-005-i3912-json-vote-register",
+   35
+  ],
+  [
+   "RE-005-i3912-vote-jail-time",
+   35
+  ],
+  [
+   "RE-005-i3912-modify-aqav2",
    35
   ],
   [
    "RE-001-i3917-bridge-eth-event-id-visitor",
+   33
+  ],
+  [
+   "RE-008-alt-epoch-records",
    33
   ],
   [
@@ -428,10 +467,6 @@
    32
   ],
   [
-   "RE-001-node115-first-party-serde-wave4-census",
-   32
-  ],
-  [
    "RE-005-i3912-validator-pretty",
    32
   ],
@@ -440,12 +475,16 @@
    31
   ],
   [
+   "RE-001-foundation-modify-aqav2",
+   29
+  ],
+  [
    "RE-004-node115-fee-referrer-state",
    29
   ],
   [
-   "RE-010-i3917-bridge-event-writer",
-   29
+   "RE-004-fees-trial-json",
+   28
   ],
   [
    "RE-005-action-send-2407020",
@@ -457,10 +496,6 @@
   ],
   [
    "RE-005-i3912-outcome-json-visit",
-   28
-  ],
-  [
-   "RE-012-node115-chunk-write",
    28
   ],
   [
@@ -476,10 +511,6 @@
    27
   ],
   [
-   "RE-005-i3912-json-vote-register",
-   26
-  ],
-  [
    "RE-005-i3912-eip712-struct-hash-bytes",
    26
   ],
@@ -488,23 +519,27 @@
    26
   ],
   [
+   "RE-001-i3917-bridge-vote-tracker-serializers",
+   25
+  ],
+  [
+   "RE-010-i3912-direct-action-decoders",
+   25
+  ],
+  [
    "RE-005-i3912-pretty-sends",
    25
   ],
   [
-   "RE-007-node115-stream-e2-logic-byte-matches",
+   "RE-004-fees-optional-state",
    24
   ],
   [
-   "RE-012-node115-greeting-write",
+   "RE-011-i3917-bridge-withdrawal-json",
    24
   ],
   [
    "RE-005-action-outcome-183f9a0",
-   23
-  ],
-  [
-   "RE-012-node115-transport-evm-decode",
    23
   ],
   [
@@ -520,24 +555,16 @@
    22
   ],
   [
-   "RE-004-node115-fees-reassess",
-   22
-  ],
-  [
-   "RE-008-alt-spot-evm-outcome",
-   21
-  ],
-  [
-   "RE-008-alt-global-votes",
-   21
-  ],
-  [
    "RE-002-node115-vendored-p16-modify-referrer",
    21
   ],
   [
    "RE-005-pretty-validator-vote-50cc490",
    21
+  ],
+  [
+   "RE-004-fees-user-collection",
+   20
   ],
   [
    "RE-005-oracle-array-21d57a0",
@@ -552,7 +579,11 @@
    19
   ],
   [
-   "RE-010-i3912-direct-action-decoders",
+   "RE-001-node115-l1-trial-cleanup",
+   19
+  ],
+  [
+   "RE-004-fees-user-json",
    19
   ],
   [
@@ -560,8 +591,8 @@
    19
   ],
   [
-   "RE-012-node115-tcp-client",
-   19
+   "RE-005-action-modify-aqav2-214fe50",
+   18
   ],
   [
    "RE-005-action-liquidate-25e63d0",
@@ -572,7 +603,15 @@
    18
   ],
   [
+   "RE-005-i3912-buffered-vault-modification",
+   18
+  ],
+  [
    "RE-005-grouping-outcomes-50d8800",
+   17
+  ],
+  [
+   "RE-001-node115-first-party-serde-thinlto-census",
    17
   ],
   [
@@ -590,6 +629,10 @@
   [
    "RE-005-i3912-pretty-liquidate",
    17
+  ],
+  [
+   "RE-004-fees-user-record",
+   16
   ],
   [
    "RE-005-node115-wire-low-grouping",
@@ -616,11 +659,11 @@
    15
   ],
   [
-   "RE-010-node115-gossip-gas-auction-change-visit-seq",
+   "RE-005-node115-wave20-serde-core-census",
    15
   ],
   [
-   "RE-004-node115-rolling-window-twins",
+   "RE-010-node115-gossip-gas-auction-change-visit-seq",
    15
   ],
   [
@@ -640,8 +683,8 @@
    15
   ],
   [
-   "RE-006-node115-stream-e1-thinlto-byte-matches",
-   15
+   "RE-001-node115-first-party-serde-wave3-census",
+   14
   ],
   [
    "RE-005-gov-propose-2407a90",
@@ -660,7 +703,7 @@
    14
   ],
   [
-   "RE-004-node115-stake-delta",
+   "RE-010-p15-trailing-stop-content-partial",
    14
   ],
   [
@@ -676,6 +719,10 @@
    14
   ],
   [
+   "RE-001-node115-l1-fee-insert",
+   14
+  ],
+  [
    "RE-005-outcome-inputs-50c9a90",
    14
   ],
@@ -684,8 +731,8 @@
    14
   ],
   [
-   "RE-012-node115-connect-poll",
-   14
+   "RE-008-alt-spot-evm-outcome",
+   13
   ],
   [
    "RE-001-node115-state-json-readers",
@@ -693,10 +740,6 @@
   ],
   [
    "RE-005-action-compact-25e68b0",
-   13
-  ],
-  [
-   "RE-012-i3911-stream-connect-and-drops",
    13
   ],
   [
@@ -712,16 +755,12 @@
    13
   ],
   [
-   "RE-012-i3911-alert-decoder",
-   13
-  ],
-  [
    "RE-005-outcome-template-50c1800",
    13
   ],
   [
-   "RE-006-i3911-transport-dec24-forward-loop",
-   13
+   "RE-001-node115-first-party-serde-wave4-census",
+   12
   ],
   [
    "RE-010-i3912-user-outcome-match",
@@ -749,6 +788,14 @@
   ],
   [
    "RE-001-i3912-outcome-deploy-clone",
+   12
+  ],
+  [
+   "RE-010-alt-trading-state-json-trackers-and-value",
+   12
+  ],
+  [
+   "RE-004-node115-schedule-request",
    12
   ],
   [
@@ -788,10 +835,6 @@
    11
   ],
   [
-   "RE-012-i3911-owned-lock",
-   11
-  ],
-  [
    "RE-005-outcome-owned-50c01d0",
    11
   ],
@@ -800,11 +843,11 @@
    11
   ],
   [
-   "RE-012-node115-ip-config-reader",
+   "RE-005-user-abstraction-240dc20",
    10
   ],
   [
-   "RE-005-user-abstraction-240dc20",
+   "RE-002-node115-rmp-serde-json-monomorph-census",
    10
   ],
   [
@@ -832,10 +875,6 @@
    10
   ],
   [
-   "RE-011-i3917-bridge-event-json",
-   10
-  ],
-  [
    "RE-011-i3917-bridge-event-id-buffer",
    10
   ],
@@ -860,11 +899,7 @@
    10
   ],
   [
-   "RE-005-node115-action-delayer-json",
-   10
-  ],
-  [
-   "RE-004-node115-fees-volume-writer",
+   "RE-005-i3912-json-delayed-action",
    10
   ],
   [
@@ -884,8 +919,8 @@
    10
   ],
   [
-   "RE-001-node115-first-party-wave4-consolidation",
-   10
+   "RE-004-fees-trial-reader",
+   9
   ],
   [
    "RE-005-i3912-spot-fields-array",
@@ -920,7 +955,7 @@
    9
   ],
   [
-   "RE-002-node115-state-sequence-writers",
+   "RE-002-node115-serde-family-b",
    8
   ],
   [
@@ -936,23 +971,15 @@
    8
   ],
   [
-   "RE-004-node115-fee-owned-vec-rmp",
-   8
-  ],
-  [
-   "RE-004-node115-vip-fees-rmp",
-   8
-  ],
-  [
-   "RE-004-fees-user-collection",
-   8
-  ],
-  [
    "RE-004-node115-fee-skip-zero-quad-rmp",
    8
   ],
   [
    "RE-010-node115-signed-action-json",
+   8
+  ],
+  [
+   "RE-005-i3912-buffered-set-global",
    8
   ],
   [
@@ -965,6 +992,10 @@
   ],
   [
    "RE-005-i3912-priced-template",
+   8
+  ],
+  [
+   "RE-005-i3912-pretty-gas-change",
    8
   ],
   [
@@ -988,6 +1019,10 @@
    8
   ],
   [
+   "RE-002-node115-state-sequence-writers",
+   7
+  ],
+  [
    "RE-006-i3921-referrer-cum-stats-rmp",
    7
   ],
@@ -996,15 +1031,19 @@
    7
   ],
   [
+   "RE-011-i3917-bridge-settle-expired",
+   7
+  ],
+  [
+   "RE-001-node115-first-party-debug-wave1-census",
+   7
+  ],
+  [
    "RE-001-node115-alt-vote-clones",
    7
   ],
   [
-   "RE-012-node115-transport-greeting-formatters",
-   7
-  ],
-  [
-   "RE-012-node115-receive-select",
+   "RE-005-i3912-buffered-deployer-fee",
    7
   ],
   [
@@ -1045,10 +1084,6 @@
   ],
   [
    "RE-005-i3912-pretty-signature",
-   7
-  ],
-  [
-   "RE-012-node115-timed-acquire",
    7
   ],
   [
@@ -1116,7 +1151,11 @@
    6
   ],
   [
-   "RE-010-i3919-exchange-decoder-links",
+   "RE-011-i3917-bridge-event-json",
+   6
+  ],
+  [
+   "RE-008-node115-consensus-staking-byte-matches",
    6
   ],
   [
@@ -1125,10 +1164,6 @@
   ],
   [
    "RE-010-i3924-perp-deploy-variant-visitor",
-   6
-  ],
-  [
-   "RE-004-node115-fee-skip-zero-pair-rmp",
    6
   ],
   [
@@ -1145,10 +1180,6 @@
   ],
   [
    "RE-022-i3924-delayed-action-vecref-serialize",
-   6
-  ],
-  [
-   "RE-004-fees-indexed-distribution",
    6
   ],
   [
@@ -1178,10 +1209,6 @@
   [
    "RE-005-node115-p08-hip3-deploy-clone",
    6
-  ],
-  [
-   "RE-001-node115-p11-newtype-content-shims",
-   5
   ],
   [
    "RE-005-order-type-25dad80",
@@ -1224,10 +1251,6 @@
    5
   ],
   [
-   "RE-004-node115-fees-solvency-leaf",
-   5
-  ],
-  [
    "RE-005-i3912-eip712-field-tokens",
    5
   ],
@@ -1244,15 +1267,7 @@
    5
   ],
   [
-   "RE-007-node115-dex-registry-identity-batch-6",
-   5
-  ],
-  [
    "RE-005-i3912-tagged-arm-send-asset",
-   5
-  ],
-  [
-   "RE-012-node115-rw-tracking-ctor",
    5
   ],
   [
@@ -1264,15 +1279,15 @@
    5
   ],
   [
+   "RE-001-node115-list-writers",
+   5
+  ],
+  [
    "RE-005-i3912-clone-wire",
    5
   ],
   [
-   "RE-006-node115-transport-4of4-dec24-raw-equal-wave10",
-   4
-  ],
-  [
-   "RE-007-node115-serde-field-visitors-2",
+   "RE-001-i3906-foundation-relocations-wave4",
    4
   ],
   [
@@ -1292,11 +1307,11 @@
    4
   ],
   [
-   "RE-010-i3912-json-trigger",
+   "RE-001-delayed-json-38aeb70",
    4
   ],
   [
-   "RE-004-node115-maker-fraction-tier-rmp",
+   "RE-010-i3912-json-trigger",
    4
   ],
   [
@@ -1305,10 +1320,6 @@
   ],
   [
    "RE-005-i3912-tagged-arm-evm-raw-tx",
-   4
-  ],
-  [
-   "RE-012-node115-async-greeting",
    4
   ],
   [
@@ -1372,11 +1383,11 @@
    4
   ],
   [
-   "RE-012-node115-rate-config",
+   "RE-002-node115-json-state-records",
    4
   ],
   [
-   "RE-002-node115-json-state-records",
+   "RE-008-i3926-vote-payment-5afe850",
    4
   ],
   [
@@ -1396,7 +1407,7 @@
    3
   ],
   [
-   "RE-012-node115-gossip-tcp-greeting",
+   "RE-010-i3919-exchange-decoder-links",
    3
   ],
   [
@@ -1413,10 +1424,6 @@
   ],
   [
    "RE-004-node115-cached-fee-state",
-   3
-  ],
-  [
-   "RE-004-node115-indexed-fee-credit",
    3
   ],
   [
@@ -1468,7 +1475,7 @@
    3
   ],
   [
-   "RE-004-node115-owned-fee-scaling",
+   "RE-007-node115-dex-registry-identity-batch-6",
    3
   ],
   [
@@ -1492,22 +1499,6 @@
    3
   ],
   [
-   "RE-012-node115-lock-profiles",
-   3
-  ],
-  [
-   "RE-012-i3911-alert-save",
-   3
-  ],
-  [
-   "RE-012-i3911-alert-writer",
-   3
-  ],
-  [
-   "RE-012-i3911-b-write-sampling",
-   3
-  ],
-  [
    "RE-005-priced-instance-50c9430",
    3
   ],
@@ -1528,20 +1519,16 @@
    3
   ],
   [
-   "RE-004-node115-daily-fee-sweep-twins",
+   "RE-001-i3925-vaults-withdraw3",
    3
   ],
   [
-   "RE-001-i3925-vaults-withdraw3",
+   "RE-008-i3926-user-usd",
    3
   ],
   [
    "RE-011-i3917-withdrawal-un",
    3
-  ],
-  [
-   "RE-004-fees-user-record",
-   2
   ],
   [
    "RE-001-node115-delayed-broadcaster",
@@ -1556,7 +1543,7 @@
    2
   ],
   [
-   "RE-008-node115-error-ip",
+   "RE-001-node115-p11-newtype-content-shims",
    2
   ],
   [
@@ -1596,23 +1583,11 @@
    2
   ],
   [
-   "RE-004-fees-user-sequence",
-   2
-  ],
-  [
    "RE-005-node115-hash-or-unit-rmp-reader",
    2
   ],
   [
    "RE-010-node115-agy-wire-compact-decoders",
-   2
-  ],
-  [
-   "RE-004-node115-set-referrer",
-   2
-  ],
-  [
-   "RE-004-node115-approve-builder-fee",
    2
   ],
   [
@@ -1640,6 +1615,10 @@
    2
   ],
   [
+   "RE-001-node115-l1shared-high-visitors",
+   2
+  ],
+  [
    "RE-004-node115-reward-rows",
    2
   ],
@@ -1664,11 +1643,11 @@
    2
   ],
   [
-   "RE-012-i3911-writer-drain",
+   "RE-001-node115-l1-fee-visitor",
    2
   ],
   [
-   "RE-001-node115-l1-fee-visitor",
+   "RE-002-node115-elf-rmp-message-readers",
    2
   ],
   [
@@ -1696,7 +1675,11 @@
    2
   ],
   [
-   "RE-004-node115-stake-discount-tier-rmp",
+   "RE-002-node115-neighbour-layout-variants",
+   2
+  ],
+  [
+   "RE-002-node115-trading-state-encoders",
    2
   ],
   [
@@ -1709,10 +1692,6 @@
   ],
   [
    "RE-002-node115-outcome-template-json",
-   1
-  ],
-  [
-   "RE-008-node115-consensus-identity-batch-23",
    1
   ],
   [
@@ -1732,7 +1711,7 @@
    1
   ],
   [
-   "RE-002-i3929-alloy-rlp-vendor-census",
+   "RE-007-node115-serde-field-visitors-2",
    1
   ],
   [
@@ -1768,23 +1747,15 @@
    1
   ],
   [
+   "RE-004-node115-fees-solvency-leaf",
+   1
+  ],
+  [
    "RE-011-node115-bridge-identity-batch-7",
    1
   ],
   [
-   "RE-004-node115-referral-volume",
-   1
-  ],
-  [
-   "RE-004-node115-reward-writer",
-   1
-  ],
-  [
    "RE-004-node115-set-fee-schedule",
-   1
-  ],
-  [
-   "RE-004-node115-referral-total",
    1
   ],
   [
@@ -1820,7 +1791,7 @@
    1
   ],
   [
-   "RE-001-node115-outcome-keyword-entry",
+   "RE-004-node115-fees-volume-writer",
    1
   ],
   [
@@ -1844,31 +1815,11 @@
    1
   ],
   [
-   "RE-012-i3911-rwlock-delay-entry",
-   1
-  ],
-  [
-   "RE-006-node115-transport-4of4-dec24-raw-equal-wave9",
-   1
-  ],
-  [
-   "RE-012-node115-json-framing",
-   1
-  ],
-  [
-   "RE-012-node115-tcp-stream-polls",
-   1
-  ],
-  [
    "RE-005-settlement-4d3cf40",
    1
   ],
   [
    "RE-005-compact-finalize-50d61a0",
-   1
-  ],
-  [
-   "RE-006-node115-transport-4of4-dec24-raw-equal-wave7",
    1
   ],
   [
@@ -1885,10 +1836,6 @@
   ],
   [
    "RE-005-i3912-hip3-star-drop-inlined",
-   1
-  ],
-  [
-   "RE-001-node115-upper-twins",
    1
   ],
   [

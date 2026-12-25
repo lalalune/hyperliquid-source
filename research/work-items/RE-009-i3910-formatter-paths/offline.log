@@ -1,0 +1,60 @@
+PASS node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.14 Capstone 5.0.7 scanner NumPy 2.4.4
+PASS executable references 106 relocation references 8
+PASS 0x2773207 5 constructions, path targets 0x141e8f0
+PASS 0x2d4a4e7 3 constructions, path targets 0x141e8f0
+PASS 0x38dba57 15 constructions, path targets 0x141e8f0
+PASS 0x3d5ca2a 3 constructions, path targets excluded for all observed kinds
+PASS 0x44e5daa 1 constructions, path targets 0x5ca92d0, 0x5ca5c70
+PASS 0x57e937a 3 constructions, path targets 0x141e8f0
+PASS 0x5aa77aa 1 constructions, path targets 0x5ca92d0, 0x5ca5c70
+PASS 0x5b09407 12 constructions, path targets 0x141e8f0
+PASS checked FDEs 107 instruction rows 1143 relocations 36
+REJECT extra formatter pointer - exact pointer destinations
+REJECT missing alternate root - unexpected direct target or missing source
+REJECT additional direct call - unexpected direct target or missing source
+REJECT misdirected writer - relocation at 0x63f3d68
+REJECT wrong Expected - relocation at 0x646bde8
+REJECT removed argument - program 0x44f07a
+REJECT method +32 - 0x452a057 got mov rcx, qword ptr [rcx + 0x20], expected mov rcx, qword ptr [rcx + 0x18]
+REJECT different closure address - 0x37de6d7 got lea rax, @0x2d49fb0, expected lea rax, @0x452a050
+REJECT formatter metadata overwritten - 0x168065a got mov qword ptr [rbp - 0x40], r14, expected mov qword ptr [rbp - 0x40], rcx
+REJECT wrong kind - 0x38c2874 got mov esi, 0x15, expected mov esi, 0x1b
+REJECT inverted kind test - 0x3d4c9c4 got jae 0x3d4c9ad, expected jb 0x3d4c9ad
+REJECT panic erased payload - relocation at 0x64c31e8
+REJECT abort writer alias - relocation at 0x64c2ed8
+REJECT wrong stderr descriptor - 0x5ca5ca5 got mov edi, 1, expected mov edi, 2
+PASS records.json 04b540b4f3f9c64e84f7edc5e848199450bda39d39ecda1110386dd6f4bbddbe
+PASS fde.tsv 431cee7f35bcd87b05ddbbeba07080f3f655ab10c21ca683a5ee60344c72e020
+PASS instructions.tsv c2f885d0959d1f449fd4b647bf05e19634fc557d948d00578f027d239c2fc2ba
+PASS references.tsv 6de00af84a35758fb8180e4b8670c85e1e6924bc9b6710dc31bc1508432112ef
+PASS node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.14 Capstone 5.0.7 scanner scalar
+PASS executable references 106 relocation references 8
+PASS 0x2773207 5 constructions, path targets 0x141e8f0
+PASS 0x2d4a4e7 3 constructions, path targets 0x141e8f0
+PASS 0x38dba57 15 constructions, path targets 0x141e8f0
+PASS 0x3d5ca2a 3 constructions, path targets excluded for all observed kinds
+PASS 0x44e5daa 1 constructions, path targets 0x5ca92d0, 0x5ca5c70
+PASS 0x57e937a 3 constructions, path targets 0x141e8f0
+PASS 0x5aa77aa 1 constructions, path targets 0x5ca92d0, 0x5ca5c70
+PASS 0x5b09407 12 constructions, path targets 0x141e8f0
+PASS checked FDEs 107 instruction rows 1143 relocations 36
+REJECT extra formatter pointer - exact pointer destinations
+REJECT missing alternate root - unexpected direct target or missing source
+REJECT additional direct call - unexpected direct target or missing source
+REJECT misdirected writer - relocation at 0x63f3d68
+REJECT wrong Expected - relocation at 0x646bde8
+REJECT removed argument - program 0x44f07a
+REJECT method +32 - 0x452a057 got mov rcx, qword ptr [rcx + 0x20], expected mov rcx, qword ptr [rcx + 0x18]
+REJECT different closure address - 0x37de6d7 got lea rax, @0x2d49fb0, expected lea rax, @0x452a050
+REJECT formatter metadata overwritten - 0x168065a got mov qword ptr [rbp - 0x40], r14, expected mov qword ptr [rbp - 0x40], rcx
+REJECT wrong kind - 0x38c2874 got mov esi, 0x15, expected mov esi, 0x1b
+REJECT inverted kind test - 0x3d4c9c4 got jae 0x3d4c9ad, expected jb 0x3d4c9ad
+REJECT panic erased payload - relocation at 0x64c31e8
+REJECT abort writer alias - relocation at 0x64c2ed8
+REJECT wrong stderr descriptor - 0x5ca5ca5 got mov edi, 1, expected mov edi, 2
+PASS records.json 04b540b4f3f9c64e84f7edc5e848199450bda39d39ecda1110386dd6f4bbddbe
+PASS fde.tsv 431cee7f35bcd87b05ddbbeba07080f3f655ab10c21ca683a5ee60344c72e020
+PASS instructions.tsv c2f885d0959d1f449fd4b647bf05e19634fc557d948d00578f027d239c2fc2ba
+PASS references.tsv 6de00af84a35758fb8180e4b8670c85e1e6924bc9b6710dc31bc1508432112ef

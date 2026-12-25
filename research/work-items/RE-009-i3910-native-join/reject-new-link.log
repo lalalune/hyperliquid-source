@@ -1,0 +1,15 @@
+sha256 2003ed8ce5ee7b7551078b189d039bb553d8c380e2c71123e62e17bbe0ecc75d
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x64f01c0 0000000000000000000000000000000000000000000000000300000000000000 initializer 0x1568de0
+cache 0x1e4bed8 32 node115_base::build_mode::ARGUMENTS
+body 0x1ca58b0 9 50ff152105150058c3
+GOT 0x1ca58b1 -> 0x1df5dd8 -> 0x1d0f570
+body 0x1d0f570 27 50488d3d60c91300488b0581910e00ffd04889c7e88743010059c3
+GOT 0x1d0f578 -> 0x1df8700 -> 0x1d16020
+Traceback (most recent call last):
+  File "/home/user/storage-1223/build29/../reg35/link.py", line 232, in <module>
+    check(args.path, args.registry or args.byte_lock, args.byte_lock)
+  File "/home/user/storage-1223/build29/../reg35/link.py", line 138, in check
+    require(len(names) == 1, 'initializer shim')
+  File "/home/user/storage-1223/build29/../reg35/link.py", line 16, in require
+    raise ValueError(why)
+ValueError: initializer shim

@@ -10,6 +10,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(HERE))
 import byte_progress
+import packet_files
 import record
 
 CANONICAL_WINDOW_ID = "node115-fp-abci-root-leaf-drop-41d4490"
@@ -60,7 +61,7 @@ def audit():
     windows = registry["windows"]
     matches = [w for w in windows if w["start"] == record.START and w["end"] == record.END]
     assert len(matches) == 1
-    window = matches[0]
+    window = packet_files.packet_row(matches[0], "RE-009-i3923-abci-root-leaf-drop")
     assert window["id"] == CANONICAL_WINDOW_ID
     assert window["target_body_sha256"] == data["target"]["body_sha256"]
     assert window.get("comparison_mode", "aligned") == "aligned"

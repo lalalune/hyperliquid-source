@@ -1,0 +1,22 @@
+Python 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+chrono 0.4.38 link 6703ed0651006451403ff72574b83d9bccb3f9a8cf7474f0409aeedc857fb6ca 11 functions, 9 data roles clock sizes 261 201
+chrono 0.4.41 link 1a6c2abdf709e1da4b98ac9412ac612b0e9f18e93681b46db938cb7f85b9da57 11 functions, 9 data roles clock sizes 261 201
+chrono 0.4.38 compact fb21ce547c49a064fe12a1b7258ff9da2e6c9075090fdeef7b66b791d18e49e2 same code and data, 4 more DW_CFA_nop bytes
+chrono 0.4.41 compact 827136f0e7049fa27aca2f797e509a7043afe5a7dbfef027161d29ff528822d3 same code and data, 4 more DW_CFA_nop bytes
+Predicted with 00 and cc fills 462 36081603c1ef020a584e83f0d621af9fbaea2475ba033deaa2e281f40c058172
+utc 0x1629690 5 Storage calls, 9 compiler fields, 237 -> 261 bytes, 24 -> 0 masked
+  rejected {'shifted_fields': 18, 'flipped_bytes': 261, 'truncation': 1, 'shifted_body': 1, 'wrong_clock_table': {'sha256': 'fbe0e8fc614c4e5c7666fca433bf9d8d4a635f017e7093b70ea2bacae5a0c577', 'differences': [224, 225]}}
+timespec 0x5c842e0 15 Storage calls, 16 compiler fields, 149 -> 201 bytes, 64 -> 0 masked
+  rejected {'shifted_fields': 32, 'flipped_bytes': 201, 'truncation': 1, 'shifted_body': 1}
+PASS 2 FDEs, 462/462 bytes, 25/25 placed fields, 0 masks, 20 incoming Storage calls
+36081603c1ef020a584e83f0d621af9fbaea2475ba033deaa2e281f40c058172  research/work-items/RE-009-i3910-time35/placed.bin
+75df1d38bf4405acf5d4ac107bdb6fbee088351276a4d5c67f06b52cb531108b  research/work-items/RE-009-i3910-time35/records.json
+dea0d553e5863cf7108b5fbf0d6ab1492a68e1737a2896777e5279c5e9941d50  replacements.json

@@ -9,6 +9,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tests"))
+from registry_history import packet_row  # noqa: E402
 PACKET = ROOT / "research" / "work-items" / "RE-007-node115-risk-leverage-update"
 EXPECTED = ("0x44831a0..0x44834f3: relocation-qualified 851/851 B "
             "(13 relocs = 52 B, 799/799 non-reloc equal, 0 diffs, 3/3 negative controls rejected)")
@@ -56,6 +58,7 @@ class LeverageUpdate115Test(unittest.TestCase):
         ours = [w for w in windows if w["id"] == rec["id"]]
         self.assertEqual(len(ours), 1)
         window, = ours
+        window = packet_row(self, window, PACKET.name)
         self.assertNotEqual(window.get("comparison_mode"), "extent-mismatch")
         self.assertEqual((window["start"], window["end"]), (rec["start"], rec["end"]))
         self.assertEqual(window["target_body_sha256"], rec["target_body_sha256"])

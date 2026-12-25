@@ -1,0 +1,160 @@
+# RE-009 #3910. Static node #115 comparison.
+# Transcript paths are relative to the repository root.
+# First check the changed files against both source revisions.
+# The last two lines report SHA-256 of the prior and current input lists.
+p=research/work-items/RE-009-i3910-construct-followup
+set -euo pipefail
+before=ff4f64cdc1ce52546e824625647824f2a264e3a4
+after=86493149fb170fc178b3f1a73e99608c458b777a
+for ref in "$before" "$after"; do git rev-parse "$ref"; done
+while read -r file old new; do
+    test "$file" = path && continue
+    test "$(git show "$before:$file" | sha256sum | cut -d' ' -f1)" = "$old"
+    test "$(git show "$after:$file" | sha256sum | cut -d' ' -f1)" = "$new"
+    test "$old" != "$new"
+    grep -Fx "$new  $file" "$p/inputs.sha256"
+done < "$p/prior-pins.tsv"
+awk 'NR==FNR {if (FNR>1) old[$1]=$2; next} $2 in old {$1=old[$2]} {print $1 "  " $2}' "$p/prior-pins.tsv" "$p/inputs.sha256" | sha256sum
+sha256sum < "$p/inputs.sha256"
+
+ff4f64cdc1ce52546e824625647824f2a264e3a4
+86493149fb170fc178b3f1a73e99608c458b777a
+6e6ab2264289cb01a9482ba3fa79ddd02622d399ab3e30cab185ccc5c6dfd7f9  src/node115-base/src/production.rs
+bdfa1fb971697171a18a6b4b64fe94cde9e91918ac155fb4499ec6d6886f5e4d  src/node115-db/src/db_home/publish.rs
+bb5604f7b3d710a9fe7979623ce3901dc46a7114fb7000db121aaf96c0e4f523  src/node115-db/src/db_home/restore.rs
+d720a49b2b75c1cc6b0732364baf4a2a049203b6b0cc4588f5d3494b6e41e151  -
+89f7335c7d334ebeef2da68f9eb71d1c8afbe34232c12e4b0b08c7c2f735b39e  -
+
+# Linux x86-64 with Rust 1.95.0, one worker, private offline Cargo cache.
+# The scratch output directories must be new.
+export CARGO_BUILD_JOBS=1 RUSTUP_TOOLCHAIN=1.95.0 RAYON_NUM_THREADS=1
+export CARGO_NET_OFFLINE=true OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+uname -s -m
+python3 -B -c 'import platform, capstone, elftools, numpy;print("Python",platform.python_version(), "Capstone",capstone.__version__, "pyelftools",elftools.__version__, "NumPy",numpy.__version__)'
+sha256sum artifacts/node/115/hl-node "$p/inputs.sha256"
+sha256sum --quiet -c "$p/inputs.sha256"
+nice -n 17 bash "$p/build.sh" work/construct
+nice -n 17 python3 -B "$p/replay.py" --objects work/construct --sources --self-test
+sha256sum "$p"/{build.sh,construct.py,replay.py,link.py,records.json,controls.json,compiler.json,children.json,comparison.json}
+for mode in locals stream pending; do
+    printf "%s " "$mode"
+    find "work/construct/$mode/objects" -name '*.o' -type f | wc -l
+done
+
+# Platform, node and inputs
+Linux x86_64
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33 NumPy 2.3.5
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+89f7335c7d334ebeef2da68f9eb71d1c8afbe34232c12e4b0b08c7c2f735b39e  research/work-items/RE-009-i3910-construct-followup/inputs.sha256
+
+# build.sh (exit 0)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+locals
+0daaeabb58235c0fda551ae01e22124b29bc497ea27f0d51b82d5722b765ccab  db_hub.rs
+2243f19e5a637c7f57eefa2f84c6dfe9ea2746f82dee20b0139dd69aa505a0da  shard-router
+0000000000065600 0000000000000146 t shard_router::index
+0000000000065750 0000000000000420 t shard_router::route
+0000000000065b70 0000000000000420 t shard_router::route
+0000000000065f90 0000000000000420 t shard_router::route
+00000000000663b0 0000000000000420 t shard_router::route
+0000000000068140 0000000000000099 t core::ptr::drop_in_place<shard_router::Route<4_usize>>
+00000000000681e0 0000000000000099 t core::ptr::drop_in_place<shard_router::Route<8_usize>>
+stream
+131127d5b83bfcbb85bf66b3f964a8669cd7b6e45f8c71ea305e98c8899f1c07  db_hub.rs
+5b2d9244ba67cd476a992d43e79f08473a52e26dbe973063b89389d55c62e8a6  shard-router
+0000000000065600 0000000000000146 t shard_router::index
+0000000000065750 000000000000041d t shard_router::route
+0000000000065b70 000000000000041d t shard_router::route
+0000000000065f90 000000000000041d t shard_router::route
+00000000000663b0 000000000000041d t shard_router::route
+0000000000068140 0000000000000099 t core::ptr::drop_in_place<shard_router::Route<4_usize>>
+00000000000681e0 0000000000000099 t core::ptr::drop_in_place<shard_router::Route<8_usize>>
+pending
+08f4f269bf7ec9368d7254ed57818ad83e4738229571ba4a55af340f72ed9772  db_hub.rs
+d2974bf2d02a5aedfe1a039d48eefb243c18ed1417ebe5fcc4a0affba44fec77  shard-router
+0000000000065650 0000000000000146 t shard_router::index
+00000000000657a0 0000000000000420 t shard_router::route
+0000000000065bc0 0000000000000420 t shard_router::route
+0000000000065fe0 0000000000000420 t shard_router::route
+0000000000066400 0000000000000420 t shard_router::route
+0000000000068320 0000000000000093 t core::ptr::drop_in_place<shard_router::Route<4_usize>>
+00000000000683c0 0000000000000093 t core::ptr::drop_in_place<shard_router::Route<8_usize>>
+
+# replay.py --objects (exit 0)
+PASS source list
+locals 1 windows, 326 B, 13 fields: 9 code, 1 data, 0 table, 3 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 326 B
+stream 1 windows, 326 B, 13 fields: 7 code, 1 data, 0 table, 3 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+pending 1 windows, 326 B, 13 fields: 5 code, 1 data, 0 table, 3 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+PASS linked PIE, all 13 operands identified, both calls use one specialization
+PIE SHA-256 2243f19e5a637c7f57eefa2f84c6dfe9ea2746f82dee20b0139dd69aa505a0da index 0x65600 targets in field order 0x65b70 0x65b70 0xf1ed0 0x1b50e 0x47b20 0x477a0 0xf1ed0 0x68140 0x681e0 0x681e0 0x68140 0xe75b0 0x4294b
+0x5b57a00 0x27 0x57c58d0 {'equal': 2, 'symbol': 1}
+0x5b57a00 0x3c 0x57c6110 {'equal': 2, 'symbol': 1}
+0x5b57a00 0x6c 0x1546700 {'symbol': 2, 'extent': 1, 'equal': 1}
+0x5b57a00 0x7d 0x1546000 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x10b 0x5b0a510 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x118 0x5b27940 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x127 0x5b0d4b0 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x134 0x5b0a510 {'extent': 2, 'equal': 2, 'symbol': 1}
+direct E8/E9 across gained references, counting repeated uses {'equal': 15, 'symbol': 9, 'extent': 11}
+PASS 11 prior field records identical, gained [(39, '0x57c58d0'), (60, '0x57c6110')]
+PASS 1 windows, 326 B, 13 fields: 9 code, 1 data, 0 table, 3 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 326 B
+LIMIT both router copies agree outside the 37 fields and name the same 37 destinations
+PASS both selector and result-slot bindings [(39, 176, 21), (60, 424, 22)]
+PASS withheld predictions {'ambiguous': 5, 'unique': 8} {'raw_equal': 280, 'proposal_equal': 306, 'actual_sha256': 'd656eae6b27d44023d820cb4534feca0093d3a88ca8c933ea352f5bbdc8dfbc6', 'proposal_sha256': 'ea7cc226b83dfdd03554b546f6665e3e1301ccb14f7fac492ef8fc0d2ba16dbb'}
+0x5b57a00 0x27 0x57c58d0 {'equal': 2, 'symbol': 1}
+0x5b57a00 0x3c 0x57c6110 {'equal': 2, 'symbol': 1}
+0x5b57a00 0x6c 0x1546700 {'symbol': 2, 'extent': 1, 'equal': 1}
+0x5b57a00 0x7d 0x1546000 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x10b 0x5b0a510 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x118 0x5b27940 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x127 0x5b0d4b0 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x134 0x5b0a510 {'extent': 2, 'equal': 2, 'symbol': 1}
+direct E8/E9 across gained references, counting repeated uses {'equal': 15, 'symbol': 9, 'extent': 11}
+PASS 9 damaged records rejected
+
+# Packet files and object counts
+5c00c5a1e18a10ce2c2103e2e69086bcc8fef1b8dff56a31794b4a3f39da2589  research/work-items/RE-009-i3910-construct-followup/build.sh
+fca03e69294ab650ffe7c580f919c7d458ac9e7186bfe54dabff33f4d17ad53d  research/work-items/RE-009-i3910-construct-followup/construct.py
+d3b069d04e525383ddbcb8a162851f86f1a0311a490d05d0a735f124dcb35288  research/work-items/RE-009-i3910-construct-followup/replay.py
+8ace8bf6e9be054dded98e9e597dbfa975edf630daaa4fe59c08a3d3901502b3  research/work-items/RE-009-i3910-construct-followup/link.py
+568fd4d8f4382a155ac68424754eff77fbd7aba2c05b7df21680ecf461dd34bb  research/work-items/RE-009-i3910-construct-followup/records.json
+9ed025fe1a7feeb9f2c7ced5a3bd0a68d00aa43261eecf9a401b86103439185e  research/work-items/RE-009-i3910-construct-followup/controls.json
+4871796d1ea9ae0425a3d9e38a544d0b662df39489f2f856f613bb63dd5db5ba  research/work-items/RE-009-i3910-construct-followup/compiler.json
+5db0010edf7a437c8b21576bfec57a21944f9c1443f25d43d3cd3a87c698b727  research/work-items/RE-009-i3910-construct-followup/children.json
+a0bb282e0e88a4f11e6d3e1ab4fde8adb694458d5e1448bce0b90e0aa4c5fec5  research/work-items/RE-009-i3910-construct-followup/comparison.json
+locals 186
+stream 186
+pending 186
+
+# Separate static replay on the staged checkout
+python3 -B -c 'import platform, capstone, elftools, numpy; print(platform.system(), platform.machine(),platform.python_version(), capstone.__version__, elftools.__version__, numpy.__version__)'
+git rev-parse HEAD
+shasum -a 256 artifacts/node/115/hl-node
+nice -n 17 python3 -B "$p/replay.py" --root . --sources --self-test
+
+Darwin arm64 3.12.14 5.0.7 0.33 2.4.4
+55e6c914e837e273f9368d5eaf731c1096efef20
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+PASS source list
+PASS 11 prior field records identical, gained [(39, '0x57c58d0'), (60, '0x57c6110')]
+PASS 1 windows, 326 B, 13 fields: 9 code, 1 data, 0 table, 3 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 326 B
+LIMIT both router copies agree outside the 37 fields and name the same 37 destinations
+PASS both selector and result-slot bindings [(39, 176, 21), (60, 424, 22)]
+PASS withheld predictions {'ambiguous': 5, 'unique': 8} {'raw_equal': 280, 'proposal_equal': 306, 'actual_sha256': 'd656eae6b27d44023d820cb4534feca0093d3a88ca8c933ea352f5bbdc8dfbc6', 'proposal_sha256': 'ea7cc226b83dfdd03554b546f6665e3e1301ccb14f7fac492ef8fc0d2ba16dbb'}
+0x5b57a00 0x27 0x57c58d0 {'equal': 2, 'symbol': 1}
+0x5b57a00 0x3c 0x57c6110 {'equal': 2, 'symbol': 1}
+0x5b57a00 0x6c 0x1546700 {'symbol': 2, 'extent': 1, 'equal': 1}
+0x5b57a00 0x7d 0x1546000 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x10b 0x5b0a510 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x118 0x5b27940 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x127 0x5b0d4b0 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x134 0x5b0a510 {'extent': 2, 'equal': 2, 'symbol': 1}
+direct E8/E9 across gained references, counting repeated uses {'equal': 15, 'symbol': 9, 'extent': 11}
+PASS 9 damaged records rejected

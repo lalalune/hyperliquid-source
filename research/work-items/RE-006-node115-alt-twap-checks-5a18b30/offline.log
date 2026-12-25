@@ -1,0 +1,133 @@
+two builds agree with bodies.bin and records.json
+0x5a1a490..0x5a1b096 3078 bytes, 2988 raw-equal, 0 differences outside 104 operand bytes
+  +438 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x51356d0: NOT PROVEN: compiled callee has [5] bytes, destination 552 (alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equiva)
+  +905 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x5139a50: NOT PROVEN: compiled callee has [5] bytes, destination 534 (rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::I)
+  +949 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$4find -> 0x4dc3590: NOT PROVEN: compiled callee has [985] bytes, destination 995 (foundation L1Map entry (0x4dc3590))
+  +992 kind 4 _ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$14or_insert_with -> 0x4da5330: NOT PROVEN: compiled callee has [149] bytes, destination 263 (Foundation L1Map lazy value (0x4da5330))
+  +1075 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59624d0: compiled callee equals the 100-byte destination outside its operands
+  +1175 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59624d0: compiled callee equals the 100-byte destination outside its operands
+  +1510 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x51356d0: NOT PROVEN: compiled callee has [5] bytes, destination 552 (alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equiva)
+  +1945 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x5137810: NOT PROVEN: compiled callee has [5] bytes, destination 534 (rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::I)
+  +2005 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$4find -> 0x4dc3590: NOT PROVEN: compiled callee has [985] bytes, destination 995 (foundation L1Map entry (0x4dc3590))
+  +2053 kind 4 _ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$14or_insert_with -> 0x4da5330: NOT PROVEN: compiled callee has [149] bytes, destination 263 (Foundation L1Map lazy value (0x4da5330))
+  +2100 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59624d0: compiled callee equals the 100-byte destination outside its operands
+  +2274 kind 4 _ZN2up7tracker11finish_spot -> 0x5a18840: NOT PROVEN: compiled callee has [497] bytes, destination 750 (node115_twap_removal::removal::finish_spot::<node115_twap_removal::state::ShortState> [pro)
+  +2311 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2449 kind 4 _ZN2up7tracker20Tracker$LT$T$C$U$GT$6unwait -> 0x5a11970: NOT PROVEN: compiled callee has [625] bytes, destination 522 (TWAP secondary occupied entry removal (0x5a11970))
+  +2601 kind 4 _ZN2up7tracker10start_spot -> 0x5a10b10: NOT PROVEN: compiled callee has [1986] bytes, destination 661 (TWAP start on spot books: state, event, heap and user index (0x5a10b10))
+  +2631 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2771 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2839 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x51db960: NOT PROVEN: compiled callee has [938] bytes, destination 938 (rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next)
+  +2917 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2959 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2988 kind 4 _ZN4core3ptr57drop_in_place$LT$up..l1_map..L1Map$LT$usize$C$ -> 0x5a426a0: compiled callee equals the 155-byte destination outside its operands
+  +3020 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3043 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +3060 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3068 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +3074 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+0x5a1b0a0..0x5a1bca6 3078 bytes, 2988 raw-equal, 0 differences outside 104 operand bytes
+  +438 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x51356d0: NOT PROVEN: compiled callee has [5] bytes, destination 552 (alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equiva)
+  +905 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x5139a50: NOT PROVEN: compiled callee has [5] bytes, destination 534 (rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::I)
+  +949 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$4find -> 0x4dc3590: NOT PROVEN: compiled callee has [985] bytes, destination 995 (foundation L1Map entry (0x4dc3590))
+  +992 kind 4 _ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$14or_insert_with -> 0x4da5330: NOT PROVEN: compiled callee has [149] bytes, destination 263 (Foundation L1Map lazy value (0x4da5330))
+  +1075 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59624d0: compiled callee equals the 100-byte destination outside its operands
+  +1175 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59624d0: compiled callee equals the 100-byte destination outside its operands
+  +1510 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x51356d0: NOT PROVEN: compiled callee has [5] bytes, destination 552 (alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equiva)
+  +1945 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x5137810: NOT PROVEN: compiled callee has [5] bytes, destination 534 (rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::I)
+  +2005 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$4find -> 0x4dc3590: NOT PROVEN: compiled callee has [985] bytes, destination 995 (foundation L1Map entry (0x4dc3590))
+  +2053 kind 4 _ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$14or_insert_with -> 0x4da5330: NOT PROVEN: compiled callee has [149] bytes, destination 263 (Foundation L1Map lazy value (0x4da5330))
+  +2100 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59624d0: compiled callee equals the 100-byte destination outside its operands
+  +2274 kind 4 _ZN2up7tracker11finish_spot -> 0x5a18550: NOT PROVEN: compiled callee has [497] bytes, destination 750 (node115_twap_removal::removal::finish_spot::<node115_twap_removal::state::ShortState> [pro)
+  +2311 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2449 kind 4 _ZN2up7tracker20Tracker$LT$T$C$U$GT$6unwait -> 0x5a11970: NOT PROVEN: compiled callee has [625] bytes, destination 522 (TWAP secondary occupied entry removal (0x5a11970))
+  +2601 kind 4 _ZN2up7tracker10start_spot -> 0x5a10b10: NOT PROVEN: compiled callee has [1986] bytes, destination 661 (TWAP start on spot books: state, event, heap and user index (0x5a10b10))
+  +2631 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2771 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2839 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x51db960: NOT PROVEN: compiled callee has [938] bytes, destination 938 (rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next)
+  +2917 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2959 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2988 kind 4 _ZN4core3ptr57drop_in_place$LT$up..l1_map..L1Map$LT$usize$C$ -> 0x5a426a0: compiled callee equals the 155-byte destination outside its operands
+  +3020 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3043 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +3060 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3068 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +3074 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+0x5a18b30..0x5a197dc 3244 bytes, 3131 raw-equal, 0 differences outside 132 operand bytes
+  +489 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x51356d0: NOT PROVEN: compiled callee has [5] bytes, destination 552 (alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equiva)
+  +934 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x5139a50: NOT PROVEN: compiled callee has [5] bytes, destination 534 (rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::I)
+  +977 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$4find -> 0x4dc14b0: NOT PROVEN: compiled callee has [985] bytes, destination 995 (foundation L1Map entry (0x4dc14b0))
+  +1020 kind 4 _ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$14or_insert_with -> 0x4da3d30: NOT PROVEN: compiled callee has [149] bytes, destination 489 (Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x7c0)
+  +1099 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59624d0: compiled callee equals the 100-byte destination outside its operands
+  +1207 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59624d0: compiled callee equals the 100-byte destination outside its operands
+  +1593 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x51356d0: NOT PROVEN: compiled callee has [5] bytes, destination 552 (alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equiva)
+  +1990 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x5137810: NOT PROVEN: compiled callee has [5] bytes, destination 534 (rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::I)
+  +2046 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$4find -> 0x4dc14b0: NOT PROVEN: compiled callee has [985] bytes, destination 995 (foundation L1Map entry (0x4dc14b0))
+  +2094 kind 4 _ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$14or_insert_with -> 0x4da3d30: NOT PROVEN: compiled callee has [149] bytes, destination 489 (Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x7c0)
+  +2141 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59624d0: compiled callee equals the 100-byte destination outside its operands
+  +2303 kind 4 _ZN2up7tracker11finish_perp -> 0x5a17dd0: NOT PROVEN: compiled callee has [497] bytes, destination 955 (node115_twap_removal::removal::finish::<node115_twap_removal::state::ShortState> [probe na)
+  +2337 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2499 kind 4 _ZN2up7tracker20Tracker$LT$T$C$U$GT$6unwait -> 0x5a11b80: NOT PROVEN: compiled callee has [625] bytes, destination 522 (TWAP secondary occupied entry removal (0x5a11b80))
+  +2612 kind 4 _ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ -> 0x44e0810: NOT PROVEN: compiled callee has [605] bytes, destination 842 (Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810)
+  +2721 kind 4 _ZN2up7tracker5start -> 0x5a10870: NOT PROVEN: compiled callee has [1986] bytes, destination 661 (TWAP start on perpetual books: state, event, heap and user index (0x5a10870))
+  +2754 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2882 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2935 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x51db960: NOT PROVEN: compiled callee has [938] bytes, destination 938 (rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next)
+  +2978 kind 2 const:63616c6c65642060526573756c743a3a756e77726170282960206f -> 0x7d3212: the node has the same constant b'called `Result::unwrap()` on an `Err` value' there
+  +2985 kind 2 vtable:&_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$  -> 0x648c5f8: NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands
+  +2992 kind 2 location:l1/src/dex_registry/clearinghouses.rs:11:29 -> 0x648b990: the node has the same panic location there
+  +3008 kind 9 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 0x1680c30: compiled callee equals the 82-byte destination outside its operands
+  +3023 kind 4 _ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ -> 0x44e0810: NOT PROVEN: compiled callee has [605] bytes, destination 842 (Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810)
+  +3031 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +3077 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3125 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3154 kind 4 _ZN4core3ptr57drop_in_place$LT$up..l1_map..L1Map$LT$usize$C$ -> 0x5a42600: compiled callee equals the 155-byte destination outside its operands
+  +3186 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3209 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +3226 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3234 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +3240 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+0x5a197e0..0x5a1a48c 3244 bytes, 3130 raw-equal, 0 differences outside 132 operand bytes
+  +489 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x51356d0: NOT PROVEN: compiled callee has [5] bytes, destination 552 (alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equiva)
+  +934 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x5139a50: NOT PROVEN: compiled callee has [5] bytes, destination 534 (rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::I)
+  +977 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$4find -> 0x4dc14b0: NOT PROVEN: compiled callee has [985] bytes, destination 995 (foundation L1Map entry (0x4dc14b0))
+  +1020 kind 4 _ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$14or_insert_with -> 0x4da45a0: NOT PROVEN: compiled callee has [149] bytes, destination 489 (Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x1330)
+  +1099 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59624d0: compiled callee equals the 100-byte destination outside its operands
+  +1207 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59624d0: compiled callee equals the 100-byte destination outside its operands
+  +1593 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x51356d0: NOT PROVEN: compiled callee has [5] bytes, destination 552 (alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equiva)
+  +1990 kind 4 _ZN2up6l1_map4iter9tree_next -> 0x5137810: NOT PROVEN: compiled callee has [5] bytes, destination 534 (rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::I)
+  +2046 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$4find -> 0x4dc14b0: NOT PROVEN: compiled callee has [985] bytes, destination 995 (foundation L1Map entry (0x4dc14b0))
+  +2094 kind 4 _ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$14or_insert_with -> 0x4da45a0: NOT PROVEN: compiled callee has [149] bytes, destination 489 (Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x1330)
+  +2141 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59624d0: compiled callee equals the 100-byte destination outside its operands
+  +2303 kind 4 _ZN2up7tracker16finish_perp_long -> 0x5a18190: NOT PROVEN: compiled callee has [679] bytes, destination 955 (node115_twap_removal::removal::finish::<node115_twap_removal::state::LongState> [probe nam)
+  +2337 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2499 kind 4 _ZN2up7tracker20Tracker$LT$T$C$U$GT$6unwait -> 0x5a11b80: NOT PROVEN: compiled callee has [625] bytes, destination 522 (TWAP secondary occupied entry removal (0x5a11b80))
+  +2612 kind 4 _ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ -> 0x44e0810: NOT PROVEN: compiled callee has [605] bytes, destination 842 (Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810)
+  +2721 kind 4 _ZN2up7tracker5start -> 0x5a10870: NOT PROVEN: compiled callee has [1986] bytes, destination 661 (TWAP start on perpetual books: state, event, heap and user index (0x5a10870))
+  +2754 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2882 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +2935 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x51db960: NOT PROVEN: compiled callee has [938] bytes, destination 938 (rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next)
+  +2978 kind 2 const:63616c6c65642060526573756c743a3a756e77726170282960206f -> 0x7d3212: the node has the same constant b'called `Result::unwrap()` on an `Err` value' there
+  +2985 kind 2 vtable:&_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$  -> 0x648c5f8: NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands
+  +2992 kind 2 location:l1/src/dex_registry/clearinghouses.rs:11:29 -> 0x648b990: the node has the same panic location there
+  +3008 kind 9 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 0x1680c30: compiled callee equals the 82-byte destination outside its operands
+  +3023 kind 4 _ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ -> 0x44e0810: NOT PROVEN: compiled callee has [605] bytes, destination 842 (Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810)
+  +3031 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +3077 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3125 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3154 kind 4 _ZN4core3ptr57drop_in_place$LT$up..l1_map..L1Map$LT$usize$C$ -> 0x5a42600: compiled callee equals the 155-byte destination outside its operands
+  +3186 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3209 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +3226 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +3234 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +3240 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+rejected: calls moved one byte off an FDE start (70)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (118)
+rejected: one-bit code changes (12172)
+rejected: starts inside an FDE (4)
+rejected: truncated bodies (4)

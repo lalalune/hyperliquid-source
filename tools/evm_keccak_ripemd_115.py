@@ -336,6 +336,8 @@ def decode(read, va):
         return finish("pushi", ("i", value), w=8)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
+    if byte in (0xF5, 0xF8, 0xF9):
+        return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc"}[byte], w=1)
     if byte == 0x99:
         return finish("cqo" if wide else "cwd" if opsize else "cdq")
     if byte == 0xA9:
@@ -360,11 +362,11 @@ def decode(read, va):
         reg, rm = modrm()
         value = immediate(1)
         return finish("imul3", ("r", reg), rm, width, target=value)
-    if byte == 0xD3:
+    if byte in (0xD2, 0xD3):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
             raise EvidenceError("unsupported shift at %#x" % va)
-        return finish(SHIFTS[reg & 7], rm, ("r", RCX), width)
+        return finish(SHIFTS[reg & 7], rm, ("r", RCX), 1 if byte == 0xD2 else width)
     if byte in (0xD1, 0xD0):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
@@ -419,9 +421,9 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
-    if byte == 0x87:
+    if byte in (0x86, 0x87):
         reg, rm = modrm()
-        return finish("xchg", rm, ("r", reg), width)
+        return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -429,7 +431,7 @@ def decode(read, va):
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
-        if two == 0xC6 and opsize:
+        if two == 0xC6 and opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufpd", ("x", reg), rm, 16, target=value)
@@ -444,12 +446,12 @@ def decode(read, va):
             return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
-            if reg & 7 not in (4, 6):
+            if reg & 7 not in (2, 4, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             if rm[0] != "x":
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("psrad" if reg & 7 == 4 else "pslld", rm, ("i", value), 16)
+            return finish({2: "psrld", 4: "psrad", 6: "pslld"}[reg & 7], rm, ("i", value), 16)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
             if reg & 7 != 2:
@@ -471,10 +473,10 @@ def decode(read, va):
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 != 4:
+            if reg & 7 < 4:
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("bt", rm, ("i", value), width)
+            return finish({4: "bt", 5: "btsi", 6: "btri", 7: "btci"}[reg & 7], rm, ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -516,6 +518,11 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrlw", 4: "psraw", 6: "psllw"}[reg & 7], rm, ("i", value), 16)
+        if two == 0x17 and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movhps register operand at %#x" % va)
+            return finish("movhpsout", rm, ("x", reg), 8)
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)
             if two == 0x10:
@@ -541,6 +548,9 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss", 0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -555,6 +565,12 @@ def decode(read, va):
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, width)
+        if two == 0xC4 and opsize:
+            reg, rm = modrm(True)
+            value = immediate(1) & 7
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            return finish("pinsrw", ("x", reg), rm, 16, target=value)
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -967,6 +983,17 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+        elif op in ("btsi", "btri", "btci"):
+            bit = row.b[1] & (8 * width - 1)
+            value = self.get(row.a, width)
+            self.cf = bool(value >> bit & 1)
+            if op == "btsi":
+                value |= 1 << bit
+            elif op == "btri":
+                value &= ~(1 << bit)
+            else:
+                value ^= 1 << bit
+            self.put(row.a, width, value)
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
         elif op == "calli":
@@ -1073,6 +1100,8 @@ class Machine:
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
             self.regs[RAX] = ((self.regs[RAX] & 0xFFFF) ^ 0x8000) - 0x8000 & MASK[4]
+        elif op in ("clc", "stc", "cmc"):
+            self.cf = (not self.cf) if op == "cmc" else op == "stc"
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "cwd":
@@ -1192,6 +1221,42 @@ class Machine:
             else:
                 result = left if left > right else right
             self.set_low(row.a[1], to_bits(result))
+        elif op in ("addss", "subss", "mulss", "divss", "minss", "maxss"):
+            # Scalar single precision: only the low dword of the
+            # destination changes; bits 127:32 are preserved.
+            def f32(bits):
+                return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+            src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+            left_bits = self.xmm[row.a[1]] & MASK[4]
+            nan_bits = None
+            for bits in (left_bits, src):
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    nan_bits = bits | (1 << 22)
+                    break
+            if nan_bits is not None and op not in ("minss", "maxss"):
+                result_bits = nan_bits
+            elif op in ("minss", "maxss"):
+                # The second operand is returned unchanged unless the first one wins, also for a NaN or two zeros.
+                left, right = f32(left_bits), f32(src)
+                result_bits = left_bits if (left < right if op == "minss" else left > right) else src
+            else:
+                left, right = f32(left_bits), f32(src)
+                if op == "addss":
+                    result = left + right
+                elif op == "subss":
+                    result = left - right
+                elif op == "mulss":
+                    result = left * right
+                elif op == "divss":
+                    result = left / right if right else float("nan") if left == 0 or left != left else float("-inf") if (left_bits ^ src) & 0x80000000 else float("inf")
+                if result != result:
+                    result_bits = 0xFFC00000
+                else:
+                    try:
+                        result_bits = struct.unpack("<I", struct.pack("<f", result))[0]
+                    except OverflowError:
+                        result_bits = 0xFF800000 if result < 0 else 0x7F800000
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result_bits
         elif op == "ucomisd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
@@ -1274,12 +1339,14 @@ class Machine:
             self.put(row.a, 4, self.xmm[row.b[1]] & MASK[4])
         elif op == "punpcklqdq":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
-        elif op in ("pslld", "psrad"):
+        elif op in ("pslld", "psrad", "psrld"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in (0, 32, 64, 96):
                 lane = (value >> shift) & MASK[4]
                 if op == "pslld":
                     lane = (lane << row.b[1]) & MASK[4]
+                elif op == "psrld":
+                    lane = 0 if row.b[1] > 31 else lane >> row.b[1]
                 else:
                     lane = ((lane - (1 << 32) if lane & SIGN[4] else lane) >> row.b[1]) & MASK[4]
                 lanes |= lane << shift
@@ -1332,6 +1399,11 @@ class Machine:
                     lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
+        elif op == "pinsrw":
+            shift = 16 * (row.target & 7)
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+        elif op == "movhpsout":
+            self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 

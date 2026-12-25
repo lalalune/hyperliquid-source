@@ -1,0 +1,105 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "role": "join",
+      "start": 43349840,
+      "end": 43351112,
+      "source_offset": 0,
+      "source_body_sha256": "021d041bb20dbd0291615894b8808207e389d77d2c3318cb4190c110b6c5397b",
+      "target_body_sha256": "2160b9086e232e8434a57288a75c9f0ac7e49d1223fe36257e631f765cfdf8d7",
+      "relocations": [
+        {
+          "offset": 1230,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsaBGY8ht3s8E_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtB4_6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorENCINvNvNtNtCsbT6HM7zmmWr_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3U_3zip11ZipProducerINtNtB3W_5slice15IterMutProducerINtNtB4_6option6OptionINtNtB2O_13snapshot_root12SnapshotRootNtNtNtCsjrHSEGnQ3l9_3std2io4util4SinkEEEINtNtB3W_3vec13DrainProducerRSRDINtB2M_9RootInputB6V_EEL_EEINtNtB3U_3map11MapConsumerINtNtB3U_10try_reduce17TryReduceConsumerINvNvNtB3U_16ParallelIterator12try_for_each2okB2n_ENvYuNtNtB4_7default7Default7defaultENCNvNtB2O_4root6launch0EEs_0E0B2n_EEB2O_"
+        },
+        {
+          "offset": 1254,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_4cell10UnsafeCellINtNtCsaBGY8ht3s8E_10rayon_core3job9JobResultINtNtB4_6result6ResultuNtNtCsdY07NDvUtcK_15rayon_user_rows13root_dispatch10VisitErrorEEEEB2f_"
+        }
+      ],
+      "comparison": {
+        "bytes": 1272,
+        "raw_equal_bytes": 1266,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 1264,
+        "equal_non_relocation_bytes": 1264,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          1230,
+          1231,
+          1232,
+          1254,
+          1255,
+          1256
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "role": "cold_job",
+      "start": 44124208,
+      "end": 44124817,
+      "source_offset": 1272,
+      "source_body_sha256": "1cd301227b4f4968ece960a29c453331c65ebf3fd435b3c5a3fdf602987dfcb0",
+      "target_body_sha256": "1cd301227b4f4968ece960a29c453331c65ebf3fd435b3c5a3fdf602987dfcb0",
+      "relocations": [],
+      "comparison": {
+        "bytes": 609,
+        "raw_equal_bytes": 609,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 609,
+        "equal_non_relocation_bytes": 609,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "role": "cross_job",
+      "start": 44136704,
+      "end": 44137442,
+      "source_offset": 1881,
+      "source_body_sha256": "41ded34fb8ad37e34d67a6930e50dc9dec53bfdff5690b25a55dbc3926bd2cc4",
+      "target_body_sha256": "41ded34fb8ad37e34d67a6930e50dc9dec53bfdff5690b25a55dbc3926bd2cc4",
+      "relocations": [],
+      "comparison": {
+        "bytes": 738,
+        "raw_equal_bytes": 738,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 738,
+        "equal_non_relocation_bytes": 738,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "role": "right",
+      "start": 44139792,
+      "end": 44140354,
+      "source_offset": 2619,
+      "source_body_sha256": "8a939dd4c2ecea10544fe62e9e95a210b29e88aaec7fe19514742632813d657b",
+      "target_body_sha256": "8a939dd4c2ecea10544fe62e9e95a210b29e88aaec7fe19514742632813d657b",
+      "relocations": [],
+      "comparison": {
+        "bytes": 562,
+        "raw_equal_bytes": 562,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 562,
+        "equal_non_relocation_bytes": 562,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

@@ -30,8 +30,13 @@ class TestEvmRpcPermitTimeoutDrop115(unittest.TestCase):
     def test_registry_entries(self):
         records = json.loads((PACKET / "records.json").read_text())["records"]
         shard = json.loads((ROOT / "research/byte-windows/fp-evm-rpc.json").read_text())
-        by_start = {w["start"]: w for w in shard["windows"]
-                    if w["source"]["path"].startswith("research/work-items/" + PACKET.name)}
+        def _origin(w):
+            cur = w
+            while not cur["source"]["path"].startswith("research/work-items/" + PACKET.name) and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            return cur
+        by_start = {w["start"]: _origin(w) for w in shard["windows"]
+                    if _origin(w)["source"]["path"].startswith("research/work-items/" + PACKET.name)}
         self.assertEqual(len(by_start), 1)
         for i, rec in enumerate(records):
             w = by_start[rec["start"]]

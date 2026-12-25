@@ -10,23 +10,15 @@
       "end": 59521681,
       "target_body_sha256": "da3afcc0d5dd68a09b90a79fe7bf5e80ce4d52171257e59b75361ab4d2a06623",
       "source": {
-        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-009-i3910-evm34/placed.bin",
         "encoding": "binary",
-        "offset": 22185,
+        "offset": 203,
         "length": 2129,
-        "body_sha256": "3706ee9ad74e4de3d8b501c4a12c6773e964a5a0c25d03de3bf5def5193873ef"
+        "body_sha256": "da3afcc0d5dd68a09b90a79fe7bf5e80ce4d52171257e59b75361ab4d2a06623"
       },
       "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
-      "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          24,
-          "relocations"
-        ]
-      },
+      "boundary_basis": "Whole node #115 FDE, independent Rust 1.95.0 function and 35 compiler fields. Four EVM callers withheld during prediction. See the packet for layout assumptions.",
+      "evidence": "research/work-items/RE-009-i3910-evm34/records.json",
       "prior_candidate": {
         "id": "node115-storage-3910-dec24-38c3240",
         "label": "commit an EVM state into the state LtHash tables (0x38c3240)",
@@ -36,22 +28,74 @@
         "end": 59521681,
         "target_body_sha256": "da3afcc0d5dd68a09b90a79fe7bf5e80ce4d52171257e59b75361ab4d2a06623",
         "source": {
-          "path": "research/work-items/RE-009-i3910-storage-dec24-evm-state-commit/bodies.bin",
+          "path": "research/work-items/RE-009-i3910-commit-placement/bounded.bin",
           "encoding": "binary",
           "offset": 0,
           "length": 2129,
-          "body_sha256": "b4bea108299b796e8362f5de1970799f98b5f51cf3ebec3ad291fd505b610db1"
+          "body_sha256": "7fe85fe9eab7c94aebb2b5ebe28ad85b27ae44d15b66731c168a12ad6a0cfd63"
         },
-        "source_kind": "first-party clean-room rebuild",
-        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
-        "evidence": "research/work-items/RE-009-i3910-storage-dec24-evm-state-commit/records.json",
+        "source_kind": "Rust 1.95.0 object with compiler operands placed from separate evidence",
+        "boundary_basis": "Complete #115 .eh_frame FDE and same-length rustc 1.95.0 ThinLTO function section. The placement evidence covers the recorded compiler operands.",
+        "evidence": "research/work-items/RE-009-i3910-commit-placement/records.json",
         "relocations": {
-          "path": "research/work-items/RE-009-i3910-storage-dec24-evm-state-commit/records.json",
+          "path": "research/work-items/RE-009-i3910-commit-placement/records.json",
           "pointer": [
-            "records",
-            0,
-            "relocations"
+            "bounded_relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-storage-3910-dec24-38c3240",
+          "label": "commit an EVM state into the state LtHash tables (0x38c3240)",
+          "component": "evm",
+          "target": "node115",
+          "start": 59519552,
+          "end": 59521681,
+          "target_body_sha256": "da3afcc0d5dd68a09b90a79fe7bf5e80ce4d52171257e59b75361ab4d2a06623",
+          "source": {
+            "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/placed.bin",
+            "encoding": "binary",
+            "offset": 22185,
+            "length": 2129,
+            "body_sha256": "3706ee9ad74e4de3d8b501c4a12c6773e964a5a0c25d03de3bf5def5193873ef"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+          "evidence": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-i3918-evm-relocations-wave2/comparison.json",
+            "pointer": [
+              "records",
+              24,
+              "relocations"
+            ]
+          },
+          "prior_candidate": {
+            "id": "node115-storage-3910-dec24-38c3240",
+            "label": "commit an EVM state into the state LtHash tables (0x38c3240)",
+            "component": "evm",
+            "target": "node115",
+            "start": 59519552,
+            "end": 59521681,
+            "target_body_sha256": "da3afcc0d5dd68a09b90a79fe7bf5e80ce4d52171257e59b75361ab4d2a06623",
+            "source": {
+              "path": "research/work-items/RE-009-i3910-storage-dec24-evm-state-commit/bodies.bin",
+              "encoding": "binary",
+              "offset": 0,
+              "length": 2129,
+              "body_sha256": "b4bea108299b796e8362f5de1970799f98b5f51cf3ebec3ad291fd505b610db1"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+            "evidence": "research/work-items/RE-009-i3910-storage-dec24-evm-state-commit/records.json",
+            "relocations": {
+              "path": "research/work-items/RE-009-i3910-storage-dec24-evm-state-commit/records.json",
+              "pointer": [
+                "records",
+                0,
+                "relocations"
+              ]
+            }
+          }
         }
       }
     }

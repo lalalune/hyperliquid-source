@@ -1,0 +1,76 @@
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+Linux 7.0.0-44-generic x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+60731df26cfd3946f7469238450aa0a57f71f7c127be5702b6efc7fd43246b86  ../checkpoint-placement/cold-a/joined/keep/probe.probe.16840bf11b9b0e7e-cgu.02.rcgu.o
+334b7243a35119e497f8d0e0b2064dd3e69782a7b587042b28efef4004652322  ../checkpoint-placement/cold-a/joined/object.json
+4695218d3c9974eb758e323ce2efff81233ef5315bd3ca3356c9972891f9ffcb  ../checkpoint-placement/cold-a/direct/keep/probe.probe.16840bf11b9b0e7e-cgu.02.rcgu.o
+03359615d853ccb4c0a88222db52d84c99de13198b80b6e9676e9841706589e0  ../checkpoint-placement/cold-a/direct/object.json
+CGU object 49032 60731df26cfd3946f7469238450aa0a57f71f7c127be5702b6efc7fd43246b86
+0x3d4a1f0 prefix equal ef05cf823e84fbe5 FDE 84 LSDA 69 sites 10
+0x3d4a640 slot equal fa8fedf27e483a82 FDE 92 LSDA 61 sites 9
+0x3d4acf0 account equal 9783cfbba707bbbd FDE 92 LSDA 73 sites 11
+0x3d4b410 contract equal 66b5aa35b5aacd09 FDE 92 LSDA 121 sites 19
+0x3d4bb90 contract_fold equal 55ab3f47d2a1fada FDE 92 LSDA 16 sites 2
+0x3d4be10 account_fold equal 55ab3f47d2a1fada FDE 92 LSDA 16 sites 2
+0x3d4c090 slot_fold equal 55ab3f47d2a1fada FDE 92 LSDA 16 sites 2
+
+running 3 tests
+test tests::both_merges_saturate_counters_and_wrap_big_endian_lanes ... ok
+test tests::rejected_rows_and_original_code_length ... ok
+test tests::slot_rows_preserve_key_order_and_partition_independence ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+60731df26cfd3946f7469238450aa0a57f71f7c127be5702b6efc7fd43246b86  ../checkpoint-placement/cold-b/joined/keep/probe.probe.16840bf11b9b0e7e-cgu.02.rcgu.o
+334b7243a35119e497f8d0e0b2064dd3e69782a7b587042b28efef4004652322  ../checkpoint-placement/cold-b/joined/object.json
+4695218d3c9974eb758e323ce2efff81233ef5315bd3ca3356c9972891f9ffcb  ../checkpoint-placement/cold-b/direct/keep/probe.probe.16840bf11b9b0e7e-cgu.02.rcgu.o
+03359615d853ccb4c0a88222db52d84c99de13198b80b6e9676e9841706589e0  ../checkpoint-placement/cold-b/direct/object.json
+CGU object 49032 60731df26cfd3946f7469238450aa0a57f71f7c127be5702b6efc7fd43246b86
+0x3d4a1f0 prefix equal ef05cf823e84fbe5 FDE 84 LSDA 69 sites 10
+0x3d4a640 slot equal fa8fedf27e483a82 FDE 92 LSDA 61 sites 9
+0x3d4acf0 account equal 9783cfbba707bbbd FDE 92 LSDA 73 sites 11
+0x3d4b410 contract equal 66b5aa35b5aacd09 FDE 92 LSDA 121 sites 19
+0x3d4bb90 contract_fold equal 55ab3f47d2a1fada FDE 92 LSDA 16 sites 2
+0x3d4be10 account_fold equal 55ab3f47d2a1fada FDE 92 LSDA 16 sites 2
+0x3d4c090 slot_fold equal 55ab3f47d2a1fada FDE 92 LSDA 16 sites 2
+
+running 3 tests
+test tests::both_merges_saturate_counters_and_wrap_big_endian_lanes ... ok
+test tests::rejected_rows_and_original_code_length ... ok
+test tests::slot_rows_preserve_key_order_and_partition_independence ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+Rejected disjoint-input and hidden-read controls 23
+All seven prior unlinked bodies and field ranges agree in one codegen unit.
+Direct-drop control lengths {'prefix': 1097, 'slot': 1668, 'account': 1804, 'contract': 1918}
+Six layouts, mismatching bytes [8, 16, 16, 12, 12, 0]
+Minimum pairwise byte distance 8
+0x3d4a1f0..0x3d4a639 prefix size 1097 raw 990 group 1097 fields 30 / 30 cross offsets -
+0x3d4a640..0x3d4ace4 slot size 1700 raw 1571 group 1696 fields 32 / 34 cross offsets 0x39e,0x4e0
+0x3d4acf0..0x3d4b40c account size 1820 raw 1695 group 1816 fields 31 / 33 cross offsets 0x40e,0x550
+0x3d4b410..0x3d4bb8e contract size 1918 raw 1755 group 1914 fields 41 / 43 cross offsets 0x31d,0x4d8
+0x3d4bb90..0x3d4be0f contract_fold size 639 raw 612 group 636 fields 6 / 7 cross offsets 0x97
+0x3d4be10..0x3d4c08f account_fold size 639 raw 612 group 636 fields 6 / 7 cross offsets 0x97
+0x3d4c090..0x3d4c30f slot_fold size 639 raw 612 group 636 fields 6 / 7 cross offsets 0x97
+cie 0x103d604 32 9e6e9615ae59244ee5831acac36746f21d8a6be07b7aa0468edb6c0bed2de386
+fde 0x125b3c8 636 59eae76e04b356c00ec1ede2186f256e96106549837b55b3a0913ba11794f477
+lsda 0x305068 384 a6cd602bdeff14bd136f247e3f23a84dd383d4d87a6c09b502a858c024b5689e
+8452 code bytes. Raw 7847 group 8431 per body 8452
+Rejected 8452 code and 1052 unwind flips, 161 field shifts, 5 wrong assignments
+calls.tsv 13676 eb0ea1c167289139f541800ed3d77cdb9f53635a4c40ad732e42f49c11d0736a
+raw.bin 8452 ac43cfff889cc80e04f30be670971c8c8bd57021e0d64c6d63183219766e2ee1
+group.bin 8452 41ed8aeac65b773f6131fd34d138a56094f3020389d5e3e948403ec52087decc
+placed.bin 8452 b08abe00651abbeec7fbc21ac35d7865cf203ed46f90fc9259fa1697d587c49e
+unwind.bin 1052 a15033a182042c3b221094c99eb28c7de5f746ea5665010a65c94a25e23eed6f
+comparison.json 78245 d563cacd1f2c2a1fccb5fe2b838906501896c86a2b215c97ae5b4e4d0b97be97
+PASS

@@ -1,0 +1,74 @@
++ cd ../base
++ out=../props-link
+++ git rev-parse HEAD
++ test 7f21f18d2f99514a8d8d5c84635931ecb883bada = 7f21f18d2f99514a8d8d5c84635931ecb883bada
++ bash ../props-link/build.sh ../props-link/second
+research/work-items/RE-009-node115-rocksdb-checkpoint-properties/Cargo.lock: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+     Locking 2 packages to latest Rust 1.95.0 compatible versions
+      Adding libz-sys v1.1.33 (/home/user/storage-1223/base/src/node115-db/vendor/libz-sys-1.1.33)
+      Adding zstd-sys v2.2.0+zstd.1.6.0 (/home/user/storage-1223/base/src/node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0)
+810db4455bf3c9207e2938053efd903059a1e2e1a825320fa0e1504827c376c1  /home/user/storage-1223/props-link/second/copy/research/work-items/RE-009-node115-rocksdb-checkpoint-properties/Cargo.lock
+   Compiling libc v0.2.191
+   Compiling jobserver v0.1.35
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling pkg-config v0.3.34
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling glob v0.3.4
+   Compiling unicode-ident v1.0.27
+   Compiling clang-sys v1.9.1
+   Compiling prettyplease v0.2.37
+   Compiling cfg-if v1.0.5
+   Compiling regex-syntax v0.8.12
+   Compiling minimal-lexical v0.2.1
+   Compiling memchr v2.8.4
+   Compiling nom v7.1.3
+   Compiling regex-automata v0.4.19
+   Compiling libloading v0.8.9
+   Compiling syn v2.0.119
+   Compiling vcpkg v0.2.15
+   Compiling bindgen v0.65.1
+   Compiling libz-sys v1.1.33 (/home/user/storage-1223/base/src/node115-db/vendor/libz-sys-1.1.33)
+   Compiling regex v1.13.2
+   Compiling cexpr v0.6.0
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling zstd-sys v2.2.0+zstd.1.6.0 (/home/user/storage-1223/base/src/node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0)
+   Compiling lz4-sys v1.11.1+lz4-1.10.0
+   Compiling shlex v1.3.0
+   Compiling lazy_static v1.5.1
+   Compiling rustc-hash v1.1.0
+   Compiling bitflags v1.3.2
+   Compiling lazycell v1.3.0
+   Compiling peeking_take_while v0.1.2
+   Compiling librocksdb-sys v0.11.0+8.1.1
+   Compiling node115-startup-admission v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-startup-admission)
+   Compiling snap v1.1.1 (/home/user/storage-1223/props-link/second/copy/src/node115-db/vendor/snap-1.1.1)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling node115-reverse-path-components v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-checkpoint-discovery)
+   Compiling node115-checkpoint-plan v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-storage-value-decode v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-storage-value-decode)
+   Compiling node115-db-hub-byte-key v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-db-hub-byte-key)
+   Compiling twox-hash v2.1.5 (/home/user/storage-1223/props-link/second/copy/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-restore-copy v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-owned-db-open/restore-copy)
+   Compiling node115-owned-db-open v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-owned-db-open)
+   Compiling node115-indexed-artifact-variant v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-indexed-artifact-variant)
+   Compiling node115-block-handle-codec v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-block-handle-codec)
+   Compiling node115-db v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-db)
+   Compiling rocksdb v0.21.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115-rocksdb-checkpoint v0.1.0 (/home/user/storage-1223/props-link/second/copy/src/node115-db/rocksdb-checkpoint)
+   Compiling checkpoint-properties v0.1.0 (/home/user/storage-1223/props-link/second/copy/research/work-items/RE-009-node115-rocksdb-checkpoint-properties)
+    Finished `release` profile [optimized] target(s) in 3m 49s
+../props-link/build.sh: line 36: unexpected EOF while looking for matching `"'

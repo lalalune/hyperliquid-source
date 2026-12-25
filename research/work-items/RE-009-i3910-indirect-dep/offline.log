@@ -1,0 +1,22 @@
+Python 3.12.3 Capstone 5.0.7
+464528f3d25d3d08634d6d49eaf54255d5b0b189c61f463c9c94871f0982b766  tools/byte_progress.py
+3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba  tools/unwind_compare_115.py
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+OPENBLAS_NUM_THREADS=1 taskset -c 5 nice -n 17 python3 -B "$p/verify.py" --snapshot
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"functions":456,"body_bytes":149060,"with_sites":157,"sites":360,"static":180,"table":29,"dynamic":151,"unresolved":0,"mechanisms":{"bytes_drop":92,"error_drop":8,"fmt_write":43,"got_register":157,"jump_table":29,"pad_adapter":14,"payload_drop":4,"snapshot_callback":2,"task_method":7,"trait_method":2,"waker_drop":2},"scopes":{"fixed":136,"formatter":14,"local":29,"producer":7,"receiver":151,"symbol":23},"table_entries":728,"distinct_table_destinations":195,"distinct_static_fdes":14}
+Rejected missing transfer (sites mismatch)
+Rejected wrong node (target_sha256 mismatch)
+Rejected invented Bytes drop callee (sites mismatch)
+Rejected other snapshot delegate (sites mismatch)
+Rejected swapped task table (sites mismatch)
+Rejected short table (sites mismatch)
+Rejected counter as callback (sites mismatch)
+Rejected conflicting register sources (inconsistent GOT sources: {105772192, 105772296})
+Rejected data address as code (not a text FDE start)
+Rejected read .bss as initialized bytes (outside file-backed section)
+Rejected shifted GOT counter (panic counter GOT)
+Rejected nameless dynamic import (named import)
+Rejected truncated data window (table extent)
+PASS 360027885eec30a55402b7bbb4e4c2cbb3112d6ec3049cd98019bb5315f395c0 records.json

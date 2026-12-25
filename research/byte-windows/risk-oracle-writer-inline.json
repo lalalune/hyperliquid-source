@@ -1,59 +1,99 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-risk-oracle-writer-inline-2d18590",
-   "component": "risk",
-   "target": "node115",
-   "start": 47285648,
-   "end": 47287183,
-   "label": "Clearinghouse Oracle MessagePack writer, owned Vec<u8> sink, msoe and L1Map fields inlined (0x2d18590)",
-   "source_kind": "first-party clean-room rebuild",
-   "target_body_sha256": "c2231d27c1fb9a0c0b40e65043e5e4e857bf72973d63bdd286b63b5742a6a522",
-   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Oracle as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
-   "evidence": "research/work-items/RE-007-i3916-risk-oracle-writer-inline/records.json",
-   "source": {
-    "path": "research/work-items/RE-007-i3916-risk-oracle-writer-inline/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1535,
-    "body_sha256": "4dc1c7bc2d217acfffb1b9f8249638d16b67c35395763ed6a2214b8904f9ebe5"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-007-i3916-risk-oracle-writer-inline/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-risk-oracle-writer-inline-2d18e80",
-   "component": "risk",
-   "target": "node115",
-   "start": 47287936,
-   "end": 47289179,
-   "label": "Clearinghouse Oracle MessagePack writer, FallibleWriter sink, msoe and L1Map fields inlined (0x2d18e80)",
-   "source_kind": "first-party clean-room rebuild",
-   "target_body_sha256": "b7b90a6977e608dcb265869c3742186cf03c770b3730cbb69e6cc878dac0978b",
-   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Oracle as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
-   "evidence": "research/work-items/RE-007-i3916-risk-oracle-writer-inline/records.json",
-   "source": {
-    "path": "research/work-items/RE-007-i3916-risk-oracle-writer-inline/bodies.bin",
-    "encoding": "binary",
-    "offset": 1535,
-    "length": 1243,
-    "body_sha256": "1027332931db3637f584ae9d624278f346f65e906c5080f369fbaad6fb8edeca"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-007-i3916-risk-oracle-writer-inline/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-risk-oracle-writer-inline-2d18590",
+      "component": "risk",
+      "target": "node115",
+      "start": 47285648,
+      "end": 47287183,
+      "label": "Clearinghouse Oracle MessagePack writer, owned Vec<u8> sink, msoe and L1Map fields inlined (0x2d18590)",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "target_body_sha256": "c2231d27c1fb9a0c0b40e65043e5e4e857bf72973d63bdd286b63b5742a6a522",
+      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Oracle as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 296963,
+        "length": 1535,
+        "body_sha256": "c2231d27c1fb9a0c0b40e65043e5e4e857bf72973d63bdd286b63b5742a6a522"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-risk-oracle-writer-inline-2d18590",
+        "component": "risk",
+        "target": "node115",
+        "start": 47285648,
+        "end": 47287183,
+        "label": "Clearinghouse Oracle MessagePack writer, owned Vec<u8> sink, msoe and L1Map fields inlined (0x2d18590)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "c2231d27c1fb9a0c0b40e65043e5e4e857bf72973d63bdd286b63b5742a6a522",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Oracle as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+        "evidence": "research/work-items/RE-007-i3916-risk-oracle-writer-inline/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-i3916-risk-oracle-writer-inline/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1535,
+          "body_sha256": "4dc1c7bc2d217acfffb1b9f8249638d16b67c35395763ed6a2214b8904f9ebe5"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-i3916-risk-oracle-writer-inline/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-risk-oracle-writer-inline-2d18e80",
+      "component": "risk",
+      "target": "node115",
+      "start": 47287936,
+      "end": 47289179,
+      "label": "Clearinghouse Oracle MessagePack writer, FallibleWriter sink, msoe and L1Map fields inlined (0x2d18e80)",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "target_body_sha256": "b7b90a6977e608dcb265869c3742186cf03c770b3730cbb69e6cc878dac0978b",
+      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Oracle as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 299238,
+        "length": 1243,
+        "body_sha256": "b7b90a6977e608dcb265869c3742186cf03c770b3730cbb69e6cc878dac0978b"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-risk-oracle-writer-inline-2d18e80",
+        "component": "risk",
+        "target": "node115",
+        "start": 47287936,
+        "end": 47289179,
+        "label": "Clearinghouse Oracle MessagePack writer, FallibleWriter sink, msoe and L1Map fields inlined (0x2d18e80)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "b7b90a6977e608dcb265869c3742186cf03c770b3730cbb69e6cc878dac0978b",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Oracle as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+        "evidence": "research/work-items/RE-007-i3916-risk-oracle-writer-inline/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-i3916-risk-oracle-writer-inline/bodies.bin",
+          "encoding": "binary",
+          "offset": 1535,
+          "length": 1243,
+          "body_sha256": "1027332931db3637f584ae9d624278f346f65e906c5080f369fbaad6fb8edeca"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-i3916-risk-oracle-writer-inline/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

@@ -254,6 +254,97 @@ fn check(server: &LocalHttpServer, blocks: &[Value]) {
     }
 }
 
+// Open the native database after the engine has released its handles.
+// The expectations below come from the #115 seal and receipt fixtures.
+fn check_archive(home: &std::path::Path, blocks: &[Value], system: &Value) {
+    use node115_archive_block::{
+        EvmBlockWire,
+        index::{ArchiveIndex, EvmTxLookup},
+        transaction::TransactionWire as ArchiveTx,
+        wire::TxTypeWire,
+    };
+    let hub = node115_rocksdb_checkpoint::OwnedHome::<false>::new(home.to_str().unwrap().to_owned())
+        .into_hub(Some(0));
+    let archive = ArchiveIndex::new(&hub).unwrap();
+    let reader = archive.block_reader();
+    let system_rows = system["rows"].as_array().unwrap();
+    let replies: Vec<Value> = serde_json::from_str(system["result"].as_str().unwrap()).unwrap();
+    assert_eq!(system_rows.len(), replies.len());
+    for block in blocks {
+        let height = block["number"].as_u64().unwrap();
+        let hash: [u8; 32] = array(&block["hash"]);
+        assert_eq!(archive.block_number(&hash), Some(height));
+        let row = reader.block(height).unwrap();
+        let EvmBlockWire::Reth115(checked) = row.block;
+        assert_eq!(checked.hash().0, hash);
+        let txs = &checked.body().transactions;
+        let rows = block["rows"].as_array().unwrap();
+        let hashes: Value = serde_json::from_str(block["hashes"].as_str().unwrap()).unwrap();
+        assert_eq!(txs.len(), rows.len());
+        assert_eq!(row.receipts.len(), rows.len());
+        assert!(row.read_precompile_calls.0.is_empty());
+        assert_eq!(row.highest_precompile_address, None);
+        if height == system["number"].as_u64().unwrap() {
+            // The engine retains the sender after registry resolution. The
+            // read fixture covers two inferred senders and an explicit one.
+            assert_eq!(row.system_txs.len(), system_rows.len());
+            for ((stored, input), reply) in row.system_txs.iter().zip(system_rows).zip(&replies) {
+                assert_eq!(format!("{:#x}", stored.from.unwrap()), reply["from"]);
+                assert!(stored.receipt.is_none());
+                let ArchiveTx::Legacy(tx) = &stored.tx else {
+                    panic!("expected a legacy system transaction")
+                };
+                assert_eq!(input["kind"], "legacy");
+                assert_eq!(tx.chain_id, input["chain_id"].as_u64());
+                assert_eq!(tx.nonce, input["nonce"].as_u64().unwrap());
+                assert_eq!(tx.gas_price, u128::from(input["gas_price"].as_u64().unwrap()));
+                assert_eq!(tx.gas_limit, input["gas_limit"].as_u64().unwrap());
+                assert_eq!(tx.to.to().unwrap().as_slice(), bytes(&input["to"]));
+                assert_eq!(tx.value, alloy_primitives::U256::from(input["value"].as_u64().unwrap()));
+                assert_eq!(tx.input.as_ref(), bytes(&input["input"]));
+                // Only the ordinary signed transactions produce Et keys.
+                let digest: [u8; 32] = array(&Value::from(
+                    reply["hash"].as_str().unwrap().strip_prefix("0x").unwrap(),
+                ));
+                assert_eq!(archive.transaction(&digest), None);
+            }
+        } else {
+            assert!(row.system_txs.is_empty());
+        }
+        let mut gas = 0;
+        for (i, expected) in rows.iter().enumerate() {
+            let digest = txs[i].tx_hash();
+            assert_eq!(hashes["transactions"][i], format!("{digest:#x}"));
+            assert_eq!(
+                archive.transaction(&digest.0),
+                Some(EvmTxLookup { block_number: height, index: i as u64 })
+            );
+            let receipt = &row.receipts[i];
+            let kind = match expected["tx"]["kind"].as_str().unwrap() {
+                "legacy" => TxTypeWire::Legacy,
+                "eip2930" => TxTypeWire::Eip2930,
+                "eip1559" => TxTypeWire::Eip1559,
+                other => panic!("unrecognized seal fixture {other}"),
+            };
+            assert_eq!(receipt.tx_type, kind);
+            gas += expected["gas"].as_u64().unwrap();
+            assert_eq!(receipt.cumulative_gas_used, gas);
+            assert_eq!(receipt.success, expected["status"] == 1);
+            let logs = expected["logs"].as_array().unwrap();
+            assert_eq!(receipt.logs.len(), logs.len());
+            for (log, raw) in receipt.logs.iter().zip(logs) {
+                assert_eq!(log.address.as_slice(), bytes(&raw["address"]));
+                assert_eq!(log.data.data.as_ref(), bytes(&raw["data"]));
+                let topics = raw["topics"].as_array().unwrap();
+                assert_eq!(log.data.topics().len(), topics.len());
+                for (topic, word) in log.data.topics().iter().zip(topics) {
+                    assert_eq!(topic.as_slice(), bytes(word));
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn executed_blocks_have_the_hash_and_the_replies_of_node115() {
     let vectors: Value = serde_json::from_str(VECTORS).unwrap();
@@ -288,15 +379,17 @@ fn executed_blocks_have_the_hash_and_the_replies_of_node115() {
     }
     let system = reads["system"]["rows"].as_array().unwrap();
     let system = system.iter().map(|row| system_transaction(row, &registry)).collect();
-    engine.record_evm_system_transactions(2, system).unwrap();
+    engine.record_evm_system_transactions(reads["system"]["number"].as_u64().unwrap(), system).unwrap();
     engine.persist_checkpoint().unwrap();
     let server = serve(engine);
     check(&server, blocks);
     check_reads(&server, blocks, &reads);
     server.stop();
+    check_archive(&dir.0, blocks, &reads["system"]);
     // The checkpoint keeps everything that the replies show.
     let server = serve(NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap());
     check(&server, blocks);
     check_reads(&server, blocks, &reads);
     server.stop();
+    check_archive(&dir.0, blocks, &reads["system"]);
 }

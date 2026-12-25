@@ -1,0 +1,38 @@
+Offline compile and extraction run
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+f7cbff1ab37ace6e89227b7ca908a0edb8aa37e492d68a4ffa63444a1eeaaef8  markers
+be69a481e40befa5c827c7398fc70b267556058915943f12da8921302f8dbf64  reverse-data
+2740607c703c50db04f1fe5678180b11c347520f052a933c63f98ac56b70bd12  shuffle-code
+markers f7cbff1ab37ace6e89227b7ca908a0edb8aa37e492d68a4ffa63444a1eeaaef8
+reverse-data be69a481e40befa5c827c7398fc70b267556058915943f12da8921302f8dbf64
+shuffle-code 2740607c703c50db04f1fe5678180b11c347520f052a933c63f98ac56b70bd12
+compiler markers child/name/IO abc abc abc
+compiler reverse-data child/name/IO abc cba abc
+compiler shuffle-code child/name/IO cab abc bca
+PASS matched all object and link captures
+Offline compile and extraction fresh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+f7cbff1ab37ace6e89227b7ca908a0edb8aa37e492d68a4ffa63444a1eeaaef8  markers
+be69a481e40befa5c827c7398fc70b267556058915943f12da8921302f8dbf64  reverse-data
+2740607c703c50db04f1fe5678180b11c347520f052a933c63f98ac56b70bd12  shuffle-code
+markers f7cbff1ab37ace6e89227b7ca908a0edb8aa37e492d68a4ffa63444a1eeaaef8
+reverse-data be69a481e40befa5c827c7398fc70b267556058915943f12da8921302f8dbf64
+shuffle-code 2740607c703c50db04f1fe5678180b11c347520f052a933c63f98ac56b70bd12
+compiler markers child/name/IO abc abc abc
+compiler reverse-data child/name/IO abc cba abc
+compiler shuffle-code child/name/IO cab abc bca
+PASS matched all object and link captures

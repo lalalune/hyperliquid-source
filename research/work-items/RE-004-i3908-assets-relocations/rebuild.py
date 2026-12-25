@@ -442,7 +442,11 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     tmpl_slot_dests_by_reg: dict[tuple, dict[tuple[int, int], set[int]]] = {}
 
     for w in wins:
-        if w["component"] == "assets" or w.get("comparison_mode", "offset-aligned") != "offset-aligned":
+        if (
+            w["component"] == "assets"
+            or load_original_assets_window(w, load_json_ev=load_json_ev).get("component") == "assets"
+            or w.get("comparison_mode", "offset-aligned") != "offset-aligned"
+        ):
             continue
         cur = _unwrap_merged(w, load_json_ev=load_json_ev)
         ev_path = cur.get("evidence", w.get("evidence", ""))
@@ -513,7 +517,11 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     # For from_utf8_lossy: extract strictly from held-out non-assets serde-wave2/wave3 visit_bytes
     utf8_witnesses: set[int] = set()
     for w in wins:
-        if w["component"] == "assets" or w.get("comparison_mode", "offset-aligned") != "offset-aligned":
+        if (
+            w["component"] == "assets"
+            or load_original_assets_window(w, load_json_ev=load_json_ev).get("component") == "assets"
+            or w.get("comparison_mode", "offset-aligned") != "offset-aligned"
+        ):
             continue
         cur = _unwrap_merged(w, predicate=lambda x: x.get("relocations") is None, load_json_ev=load_json_ev)
         ev_name = cur.get("evidence", w["evidence"]).split("/")[-2]
@@ -589,14 +597,13 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         "RE-010-node115-exchange-wide",
         "RE-004-i3908-assets-relocations",
     }
-    raw_assets_windows = [
-        load_original_assets_window(w, load_json_ev=load_json_ev)
-        for w in wins
-        if w.get("component") == "assets"
-        and "dependency" not in w
-        and w.get("comparison_mode", "offset-aligned") == "offset-aligned"
-        and load_original_assets_window(w, load_json_ev=load_json_ev).get("evidence", "").split("/")[-2] in eligible_ev_dirs
-    ]
+    raw_assets_windows = []
+    for w in wins:
+        if "dependency" in w or w.get("comparison_mode", "offset-aligned") != "offset-aligned":
+            continue
+        orig = load_original_assets_window(w, load_json_ev=load_json_ev)
+        if orig.get("component") == "assets" and orig.get("evidence", "").split("/")[-2] in eligible_ev_dirs:
+            raw_assets_windows.append(orig)
 
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}
 

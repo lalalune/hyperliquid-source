@@ -1,0 +1,40 @@
+# 2026-12-25T18:24:08Z base 0133994d449, Linux x86-64, Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+# input: committed data windows of other shards, the node (compare/placement only), rustc probe; no node execution
+$ cd /tmp/lsdaprobe && rustc +1.95.0 --crate-type=lib -C opt-level=3 --emit=obj,asm -o p.o probe/p.rs
+$ readelf -SW p.o | grep gcc_except_table
+  [ 5] .gcc_except_table._ZN1p1f17hb1ccea3ba713c7c4E PROGBITS        0000000000000000 000114 000028 00   A  0   0  4
+  [10] .gcc_except_table._ZN1p1h17h8e6455334caac054E PROGBITS        0000000000000000 0001d8 00001c 00   A  0   0  4
+$ grep -A1 "section	.gcc_except_table" p.s; grep -c "p2align	2, 0x0" p.s
+	.section	.gcc_except_table._ZN1p1f17hb1ccea3ba713c7c4E,"a",@progbits
+	.p2align	2, 0x0
+--
+	.section	.gcc_except_table._ZN1p1h17h8e6455334caac054E,"a",@progbits
+	.p2align	2, 0x0
+6
+$ tail of each table section (od)
+ 00 00 00 00
+ 00 00 00 00
+$ python3 -B research/work-items/RE-002-i11364-elf-layout-data-w13-lsda-fill/register.py  # import run 1, from scratch
+59935e0b097394c9ee7ad02821edd9916be50bcead0e5c41a88057ce397d0217  research/data-windows/elf-layout-data-w13-lsda-fill.json
+c1bd3932171a79f4002f7acd01401a8ed99269a2fdf241291311232bb2b331c6  research/work-items/RE-002-i11364-elf-layout-data-w13-lsda-fill/fill.bin
+72c3645bb11aa8dfcd385af3d669f8ee57d1403e5ccad5bc095af59326cbba48  research/work-items/RE-002-i11364-elf-layout-data-w13-lsda-fill/records.tsv
+e410726533b85b6864498d34346c3b6d1f986f520eab0461acfa4d5f0a84e9be  research/work-items/RE-002-i11364-elf-layout-data-w13-lsda-fill/summary.json
+$ python3 -B research/work-items/RE-002-i11364-elf-layout-data-w13-lsda-fill/register.py  # import run 2, from scratch
+59935e0b097394c9ee7ad02821edd9916be50bcead0e5c41a88057ce397d0217  research/data-windows/elf-layout-data-w13-lsda-fill.json
+c1bd3932171a79f4002f7acd01401a8ed99269a2fdf241291311232bb2b331c6  research/work-items/RE-002-i11364-elf-layout-data-w13-lsda-fill/fill.bin
+72c3645bb11aa8dfcd385af3d669f8ee57d1403e5ccad5bc095af59326cbba48  research/work-items/RE-002-i11364-elf-layout-data-w13-lsda-fill/records.tsv
+e410726533b85b6864498d34346c3b6d1f986f520eab0461acfa4d5f0a84e9be  research/work-items/RE-002-i11364-elf-layout-data-w13-lsda-fill/summary.json
+$ python3 -B research/work-items/RE-002-i11364-elf-layout-data-w13-lsda-fill/register.py --check
+10591 committed fills verified against the node; files, shard and pins reproduce
+$ python3 -B research/work-items/RE-002-i11364-elf-layout-data-w13-lsda-fill/register.py --self-test
+rejected: fill one byte earlier (last table byte claimed): fill does not start at the parsed table end
+rejected: fill one byte longer: fill does not end at the next multiple of four
+rejected: fill placed 4 bytes later: table bytes not all registered
+rejected: table of a __gxx_personality_v0 FDE: not a rust_eh_personality table
+rejected: node fill byte changed: fill differs from the node
+rejected: table window gone: table bytes not all registered
+self-test passed: 6 corruptions rejected, uncorrupted control accepted
+$ python3 tools/byte_window_overlaps.py  # with re-006-i3915-twap-add-twins-5a10870.json windows emptied locally (duplicate ids of another slot stop the tool); file restored afterwards
+exit 0
+$ python3 tools/byte_window_overlaps.py  # unmodified tree
+byte_window_overlaps: research/byte-windows/re-006-i3915-twap-add-twins-5a10870.json duplicate window id: node115-fp-i3915-twap-add-perp-5a10870

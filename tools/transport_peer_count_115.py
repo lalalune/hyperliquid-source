@@ -313,6 +313,15 @@ def decode(code, base, va):
     if opcode == 0xEB:
         rel = imm(1)
         return done("jmp", target=va + pos + rel)
+    if 0xE0 <= opcode <= 0xE3 and not (opsize or lock):
+        # LOOPNE/LOOPE/LOOP/JRCXZ rel8: the loop forms decrement
+        # RCX (full 64 bits; the 67h ECX form is not in the subset)
+        # and branch on the result, LOOPE/LOOPNE also on ZF;
+        # JRCXZ branches on RCX == 0 without decrementing.  Flags
+        # are untouched.  Prefixed forms stay outside the subset.
+        rel = imm(1)
+        return done(("loopne", "loope", "loop", "jrcxz")[opcode - 0xE0],
+                    target=va + pos + rel)
     if 0x70 <= opcode <= 0x7F:
         rel = imm(1)
         return done("jcc", cc=CC[opcode & 15], target=va + pos + rel)
@@ -742,8 +751,9 @@ class Machine:
         elif op == "xadd":
             old, add = self.get(i.a, w, i), self.get(i.b, w, i)
             r = self.alu("add", old, add, w)
-            self.put(i.b, old, w, i)
-            self.put(i.a, r, w, i)
+            self.put(i.a, r, w, i)  # a memory operand uses its address before the register changes
+            if i.a != i.b:
+                self.put(i.b, old, w, i)
         elif op == "movups":
             if i.a[0] == "x":
                 self.xmm[i.a[1]] = self.xmm[i.b[1]] if i.b[0] == "x" else self.mem.u(self.addr(i.b, i), 16)
@@ -753,6 +763,13 @@ class Machine:
             self.xmm[i.a[1]] ^= self.xmm[i.b[1]]
         elif op == "jmp":
             return i.target
+        elif op in ("loop", "loope", "loopne", "jrcxz"):
+            if op == "jrcxz":
+                return i.target if self.regs[1] == 0 else None
+            self.regs[1] = (self.regs[1] - 1) & MASK[8]
+            take = self.regs[1] != 0 and (
+                op == "loop" or (op == "loope") == bool(self.f["z"]))
+            return i.target if take else None
         elif op == "jmpm":
             return self.get(i.a, 8, i)
         elif op == "jcc":

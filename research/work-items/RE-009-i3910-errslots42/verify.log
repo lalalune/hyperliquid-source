@@ -1,0 +1,40 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS predictions 11 full FDEs redacted twice d82422953912e01ba8ef2045bf9541f8b1800772be20401a29c2669f883562fe
+primary 0x14cb790 string 6 fields 719984bf31f7d220272f85ee6c4cc7cf9cab88a8efcba287f542e6f9fc20901f
+primary 0x14cb850 io 7 fields 756b66bb5eda9cd046c613f69357872aa5ee213da9954a34341fecefaea26613
+primary 0x169af40 rocks 6 fields 19a0f441f555f45d40eee30fb55ef39c89c0eb7c82a6468bc3d294fdf42e8f66
+primary 0x2a01a40 short 10 fields 12f1194b625252b783a24c3b68609827c2891aee9fffe2766f767c9e4c91dba1
+primary 0x4ecddc0 string 6 fields ccab660e7c985f265d2224520eca7039f6bcea6e3702ba4be33409cbfa9ee71c
+held-out 0x16bfa30 string 6 fields ca043818693b295e7a2e0f57d29f5412780ed809a6b3609fad02b9d72076934a
+held-out 0x3f46c20 io 7 fields c93ad3c5246fdfed9b0391d0b55637b88792a68df79f495bfe7a7a15992f1692
+held-out 0x3f46c90 string 6 fields 7ac7ac2328de6bfbdfdd0cf7f88fc2eef9c32ac75a6da93cb3b30e8bc5e9c0d1
+held-out 0x477a990 string 6 fields fd5fc3ecde439e928e8c8636a33bb3e115d09c4c1fc90029d468ed998843c1ef
+held-out 0x477aa10 io 7 fields 8d9cd249fa2076ed86da58f0e5b6bd1be4165ef49c9f21518b1f7315572c4fa9
+held-out 0x4ecdcc0 io 7 fields 5b8d869e05145290af5eeebc6d97f87fa03dd2bf6ccb4906a5a3d1b6b6c5101d
+primary 0x14cb790 string 114 / 114 fields 6 / 6 misses [] 719984bf31f7d220272f85ee6c4cc7cf9cab88a8efcba287f542e6f9fc20901f
+primary 0x14cb850 io 101 / 101 fields 7 / 7 misses [] 756b66bb5eda9cd046c613f69357872aa5ee213da9954a34341fecefaea26613
+primary 0x169af40 rocks 114 / 114 fields 6 / 6 misses [] 19a0f441f555f45d40eee30fb55ef39c89c0eb7c82a6468bc3d294fdf42e8f66
+primary 0x2a01a40 short 183 / 183 fields 10 / 10 misses [] 12f1194b625252b783a24c3b68609827c2891aee9fffe2766f767c9e4c91dba1
+primary 0x4ecddc0 string 114 / 114 fields 6 / 6 misses [] ccab660e7c985f265d2224520eca7039f6bcea6e3702ba4be33409cbfa9ee71c
+test 0x16bfa30 string 114 / 114 fields 6 / 6 misses [] ca043818693b295e7a2e0f57d29f5412780ed809a6b3609fad02b9d72076934a
+test 0x3f46c20 io 91 / 101 fields 5 / 7 misses [27, 62] c93ad3c5246fdfed9b0391d0b55637b88792a68df79f495bfe7a7a15992f1692
+test 0x3f46c90 string 114 / 114 fields 6 / 6 misses [] 7ac7ac2328de6bfbdfdd0cf7f88fc2eef9c32ac75a6da93cb3b30e8bc5e9c0d1
+test 0x477a990 string 114 / 114 fields 6 / 6 misses [] fd5fc3ecde439e928e8c8636a33bb3e115d09c4c1fc90029d468ed998843c1ef
+test 0x477aa10 io 95 / 101 fields 5 / 7 misses [27, 62] 8d9cd249fa2076ed86da58f0e5b6bd1be4165ef49c9f21518b1f7315572c4fa9
+test 0x4ecdcc0 io 101 / 101 fields 7 / 7 misses [] 5b8d869e05145290af5eeebc6d97f87fa03dd2bf6ccb4906a5a3d1b6b6c5101d
+PASS primary {"addresses": 35, "byte_flips": 626, "bytes": 626, "compiler_masks": 140, "compiler_raw": 489, "conflicting_roles": 20, "exact": 5, "fields": 35, "old_field_controls": 30, "old_masks": 120, "old_raw": 509, "prior_rows": 6, "proven_frames": 5, "raw_equal": 626, "single_role_rejections": 20, "windows": 5, "wrong_destinations": 126}
+PASS held-out incl. two negatives {"addresses": 35, "bytes": 645, "compiler_masks": 156, "compiler_raw": 489, "exact": 4, "fields": 39, "proven_frames": 6, "raw_equal": 629, "windows": 6}
+placed.bin 872720d3bff335f2f8abdc00575669d24bedc3719f1b9b41205cb0ca40eb7caf
+comparison.json d6e85bbad927ed96f74621de81c1af151bdda0a9cb61bcdb5f566a8e1ccfc981
+I/O new 0x14cc980 construct 0x14cc070 failure drop 0x14c4d00
+I/O new 0x4303420 construct 0x43032d0 failure drop 0x4232440
+I/O new 0x4775ea0 construct 0x4775bf0 failure drop 0x4775060
+I/O new 0x4ece740 construct 0x4ece680 failure drop 0x4e509c0
+PASS supplementary I/O 101+209, one O3 thin two-unit probe, no added registrations
+gold-all.so 0xd60 0xd60
+gold-none.so 0x11d0 0xd60
+gold-safe.so 0x11d0 0xd60
+lld-all.so 0x27d0 0x22d0
+lld-none.so 0x2880 0x2320
+lld-safe.so 0x2880 0x2320
+PASS five proposed replacements 98a58c8da2a3367bdc9666cfc364e19b546b6d314688fcbdeee6e17f36808c26

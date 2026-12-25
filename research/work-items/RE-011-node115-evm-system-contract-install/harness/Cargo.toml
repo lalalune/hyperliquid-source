@@ -1,0 +1,21 @@
+[package]
+name = "evm_contract_install"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+bytes = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+code = { path = "code" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.evm_contract_install]
+codegen-units = 16
+
+[workspace]
+members = ["code"]

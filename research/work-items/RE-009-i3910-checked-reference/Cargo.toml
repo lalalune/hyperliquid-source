@@ -1,0 +1,47 @@
+[package]
+name = "checked-reference"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# Comparison-only profile. Reuse the actual default archive sources with
+# the Alloy versions/features of the independently rebuilt block roots.
+[lib]
+name = "node115_archive_block"
+path = "../../../src/node115-db/archive-block/lib.rs"
+
+[dependencies]
+alloy-consensus = { version = "=2.1.1", default-features = false, features = ["std", "serde"] }
+alloy-eips = { version = "=2.1.1", default-features = false, features = ["serde"] }
+alloy-primitives = { version = "=1.6.1", features = ["std", "rlp", "serde", "asm-keccak"] }
+alloy-eip2930 = "=0.2.3"
+alloy-eip7702 = "=0.6.3"
+alloy-rlp = { version = "=0.3.16", features = ["std", "derive"] }
+alloy-rlp-derive = "=0.3.16"
+alloy-serde = { version = "=2.1.1", default-features = false }
+alloy-trie = { version = "=0.9.5", features = ["std", "ethereum", "serde"] }
+bytes = "=1.11.1"
+keccak-asm = "=0.1.6"
+log = { version = "=0.4.35", features = ["max_level_off"] }
+node115-base = { path = "../../../src/node115-base" }
+nybbles = "=0.4.8"
+once_cell = "=1.21.4"
+rmp-serde = "=1.3.0"
+serde = { version = "=1.0.228", features = ["derive"] }
+smallvec = "=1.13.2"
+ruint = "=1.20.0"
+tikv-jemallocator = "=0.6.0"
+tracing = { version = "=0.1.41", features = ["log"] }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+# The library source also supports optional database features. This
+# comparison links its default features only.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("archive-index", "async-reader", "native"))'] }
+
+[workspace]

@@ -1,0 +1,23 @@
+stock 0x2698000 -> 0x3ba160 object 1330 PIE 1332 placed 1484 of 1484 sites 15 references 40/41
+stock 0x26b51d0 -> 0x3d2210 object 602 PIE 617 placed 696 of 696 sites 14 references 22/24
+stock projection 514 bytes, 119 differences, first +0x134; frame differs
+explicit 0x2698000 -> 0x3ba160 object 1330 PIE 1332 placed 1484 of 1484 sites 15 references 40/41
+explicit 0x26b51d0 -> 0x3d2210 object 602 PIE 617 placed 696 of 696 sites 14 references 22/24
+explicit projection 514 bytes, 119 differences, first +0x134; frame differs
+dce 0x2698000 -> 0x3ba160 object 1330 PIE 1332 placed 1484 of 1484 sites 15 references 41/41
+dce 0x26b51d0 -> 0x3d2210 object 602 PIE 617 placed 696 of 696 sites 14 references 22/24
+dce projection CFI has four additional terminal DW_CFA_nop in object and PIE
+dce 0x231bc30 -> 0x3dbae0 object 470 PIE 467 placed 514 of 514 sites 7 references 12/12
+adce 0x2698000 -> 0x3ba160 object 1330 PIE 1332 placed 1484 of 1484 sites 15 references 41/41
+adce 0x26b51d0 -> 0x3d2210 object 602 PIE 617 placed 696 of 696 sites 14 references 22/24
+adce projection CFI has four additional terminal DW_CFA_nop in object and PIE
+adce 0x231bc30 -> 0x3dbae0 object 470 PIE 467 placed 514 of 514 sites 7 references 12/12
+independent source staging 40e4652f79016dfbe165ce28f3ff184d6c657bb60bfc16c8b9c564a328b29039
+dce 0x2698000 -> 0x3ba120 object 1330 PIE 1333 placed 1484 of 1484 sites 15 references 41/41
+dce 0x26b51d0 -> 0x3d21d0 object 602 PIE 617 placed 696 of 696 sites 14 references 22/24
+dce 0x231bc30 -> 0x3dba90 object 470 PIE 467 placed 514 of 514 sites 7 references 12/12
+0x2698000 raw frame matches in object and PIE True
+0x26b51d0 raw frame matches in object and PIE True
+0x231bc30 raw frame matches in object and PIE True
+Rejected 176 {'linked field': 77, 'placement': 77, 'cie': 3, 'cfa': 3, 'lsda': 3, 'personality': 3, 'landing range': 3, 'object symbol': 2, 'stock projection': 1, 'another ELF': 1, 'lost field': 1, 'reader offset': 1, 'CFI trailer': 1}
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 caller and both live edges

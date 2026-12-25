@@ -11,6 +11,7 @@ ROOT = HERE.parents[2]
 M = runpy.run_path(str(HERE.parent / "RE-008-alt-staking-field-placement/replay.py"))
 V, check, sha, compare = M["V"], M["check"], M["sha"], M["compare"]
 OWNERS = runpy.run_path(str(HERE.parent / "RE-008-node115-consensus-owner-corrections/corrections.py"))["undo"]
+VAULTS = runpy.run_path(str(HERE.parent / "RE-001-node115-vaults-binary-inventory/vaults_moves.py"))["before"]  # owners before the moves of that packet
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 REPORT = str((HERE / "linked-comparison.json").relative_to(ROOT))
 CODE = str((HERE / "linked.bin").relative_to(ROOT))
@@ -137,7 +138,7 @@ def replay(write):
     check(sha(image) == DIGEST, "wrong target")
     target = V["Target"](image)
     registry = json.loads(M["REGISTRY"].read_bytes()) if write else OWNERS(V["byte_progress"].load_registry(ROOT))
-    windows = registry["windows"]
+    windows = registry["windows"] if write else VAULTS(registry["windows"])
     indices = {r["start"]: i for i, r in enumerate(windows)}
     sources = candidates()
     plans = plan(target, sources, {r["start"]: r for r in windows})

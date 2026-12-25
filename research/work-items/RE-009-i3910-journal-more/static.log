@@ -1,0 +1,23 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 3 windows, 3428 B, 75 fields: 46 code, 11 data, 0 table, 15 symbol, 1 location, 2 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 2594 B
+PASS default initializer 00000000000000000300000000000000 via GOT 0x64e6c78, runtime contents unknown
+Supporting comparisons 18 windows, 8667 B, 191 fields: 79 code, 36 data, 2 table, 33 symbol, 23 location, 3 cell, 0 position, 0 callees, 15 other; every reference equal in 12 windows, 4272 B
+PASS 0x38dcca0 32 fields, 1156 B placed, sha256 50fbf8d1da70606333c3dc6eefbc9ad1d3bc796dc843c9590a9f0109f2dbcdcf
+PASS 0x38dd130 27 fields, 1438 B placed, sha256 94003c6e7737903070dc18818fff38f263c5fd849cef82130823c52ae2dbac7d
+PASS 0x3916520 16 fields, 834 B placed, sha256 0583e908bf5f90bf54a03314677304570c378b51b91a66d88a57749098fea32b
+Rejected compact-only 0x4661d50 compiler 668 B, node 352 B
+Rejected single 0x31a0a10 compiler 2126 B, node 2137 B
+Rejected default 0x5bde030 13 B differ outside fields 0x4e5 0x4e6 0x4e7 0x4e8 0x4e9 0x4ea 0x4eb 0x4ec 0x4ee 0x4ef 0x4f0 0x4f1 0x4f2
+Rejected both 0x31a0a10 4 B differ outside fields 0x56 0x57 0x64 0x65
+PASS 15 legacy references, 4 alternative builds and 16 corrupted initializer bytes rejected
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33 capstone 5.0.7
+0x2f92360 seq raw=424/443 fields=5 placed=443/443 FDE=64 LSDA=0
+0x2f96fe0 field raw=226/230 fields=1 placed=230/230 FDE=20 LSDA=0
+0x38dc850 code_line raw=1006/1101 fields=26 placed=1101/1101 FDE=68 LSDA=88
+0x38dcca0 slot_line raw=1039/1156 fields=32 placed=1156/1156 FDE=84 LSDA=40
+0x38dd130 account_line raw=1342/1438 fields=27 placed=1438/1438 FDE=84 LSDA=48
+0x3916360 encode raw=397/441 fields=12 placed=441/441 FDE=56 LSDA=52
+0x3916520 decode raw=771/834 fields=16 placed=834/834 FDE=68 LSDA=64
+raw=5205/5643 placed=5643/5643 masks=0 fields=119 new_windows=0
+controls {"GOT_referent_instead_of_slot": 44, "alternative_copies": 20, "caller_reads_denied": 7, "code_bit_flips": 5643, "extent_or_shift": 21, "fde_bit_flips": 444, "location_mutants": 3, "lsda_bit_flips": 292, "shifted_fields": 119, "switch_mutants": 1}
+placed.bin sha256 754392021b195298f62e62fb939b657ddbf72cbfab051bca73c74be8656b5777

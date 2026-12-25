@@ -43,7 +43,7 @@ FUNCTIONS = [
     (r"^_RNvYNCNKNv.*WORKER_THREAD_STATE", 0x5BBD780, "FnOnce9call_once"),
     (r"^_RNvNt\w+rayon_core8registry15global_registry$", 0x5BBC210, "global_registry"),
     (r"^_RNvXs6_\w+14CollectReducer\w+5BatchINt\w+7CheckedE+6reduce", 0x5ADF8C0, "CollectReducer"),
-    (DROP + r"INtNt\w{0,30}5alloc3vec3VecINtNtB4_6result6ResultuNt\w+5batch6StatusE+Cs", 0x5B0C670, "batch producer input vector drop"),
+    (DROP + r"INtNt\w{0,30}5alloc3vec3VecINtNtB4_6result6ResultAhj14_Nt\w+5batch6StatusE+Cs", 0x5B0C670, "batch producer input vector drop"),
     (DROP + r"INtNt\w{0,30}5alloc3vec3VecNt\w{0,30}5batch7CheckedEE", 0x5B16EF0, "batch output vector drop"),
     (DROP + r"INtNt\w{0,30}5rayon3vec13DrainProducerTRNt\w+5BatchINt", 0x5B17C70, "drop group producer"),
     (DROP + r"INtNtNtNt\w{0,30}5rayon4iter7collect8consumer13CollectResultTRNt\w+5BatchINt", 0x5B1AA00, "drop partial groups"),

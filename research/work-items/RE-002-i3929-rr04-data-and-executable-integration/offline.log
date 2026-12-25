@@ -1,28 +1,27 @@
 Target #115: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (105896032 B)
-Initialization closure: .init_array 168/168 (100%, {'rust-std': 1, 'gcc-crt-frame_dummy': 1, 'native-libraries': 166}); .fini_array 1/1 (100%)
-.data.rel.ro closure: 52198/52267 (99.868%) semantically classified; 571/571 .data ptrs paired w/ vtables; 28236/28236 exact .text FDE starts
-Live coverage: 103966 windows, .data.rel.ro unique FDEs 11176/13973 (79.9828%, FP=3346); CIEs=0x0:69511/82631(74.2901%B), 0x39672c:29765/48005(52.7887%B), 0x730230:4677/4677(100.0%B)
-PASS wrong_node115_digest: rejected (Target #115 digest or size mismatch)
-PASS premature_rr04_closed_inflation: rejected (RR-04 must stay honestly open until whole-binary executable integration closes)
-PASS unaccounted_init_array_ctor: rejected (Incomplete .init_array closure: {'init_array_total': 168, 'init_array_accounted': 168, 'init_array_by_owner': {'rust-std': 1, 'gcc-crt-frame_dummy': 1, 'native-libraries': 166}, 'init_array_crt_entries': [{'index': 1, 'va': '0x14193e0', 'role': 'frame_dummy (endbr64; jmp register_tm_clones)'}], 'init_array_unaccounted': ['0x1234567'], 'fini_array_total': 1, 'fini_array_entries': [{'index': 0, 'va': '0x14193a0', 'role': '__do_global_dtors_aux', 'head_hex': 'f30f1efa803d956a0e0500752b554883'}]})
-PASS mid_fde_text_pointer: rejected (Mid-FDE or outside-FDE .text pointer in .data.rel.ro)
-PASS unclassified_relro_spike: rejected (Semantic .data.rel.ro closure dropped below 99.8%: 93.13)
-PASS regressed_cpp_cie_coverage: rejected (C++ CIE 0x730230 regression: {'total_fdes': 4677, 'matched_fdes': 4676, 'total_bytes': 3908670, 'matched_bytes': 3908670, 'matched_fde_pct': 100.0, 'matched_bytes_pct': 100.0})
-PASS missing_toolchain_pin: rejected (Toolchain alignment check failed: rust_toolchain_toml_pinned_1_95_0)
-PASS missing_sibling_rr04_packet: rejected (Missing sibling RR-04 packets: ['research/work-items/RE-002-i3929-release-executable-elf-audit/README.md'])
-ALL CHECKS PASSED (8/8 negative controls rejected; rr04_status=open)
-
-Current-main initialization-closure refresh at 6480651f7658ed2e6fea0d52c8879119b74b26a9 (static target inspection only):
-Target #115: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (105896032 B)
 Initialization closure: .init_array 168/168 (100%, {'rust-std': 1, 'native-libraries': 167}); .fini_array 1/1 (100%)
-.data.rel.ro closure: 52198/52267 (99.868%) semantically classified; 571/571 .data ptrs paired w/ vtables; 28236/28236 exact .text FDE starts
-Live coverage: 117760 windows, .data.rel.ro unique FDEs 12304/13973 (88.0555%, FP=3502); CIEs=0x0:76026/82631(85.6986%B), 0x39672c:37038/48005(69.1504%B), 0x730230:4677/4677(100.0%B)
+.data.rel.ro closure: 52267/52267 (100.0%) semantically classified; 571/571 .data ptrs paired w/ vtables; 28236/28236 exact .text FDE starts
+Live coverage: 134126 windows, .data.rel.ro unique FDEs 13934/13973 (99.7209%, FP=3711); CIEs=0x0:82452/82631(98.9765%B), 0x39672c:46979/48005(92.4159%B), 0x730230:4677/4677(100.0%B)
+jemalloc mallctl tree: 464 named nodes, 395 leaves, 11 index functions, 69 child pointers
+Open non-.text bytes: .rela.dyn 897312/1457352, .gcc_except_table 558278/2900276, .eh_frame 513364/7803772, .rodata 191063/7792192, .data.rel.ro 85888/964136, .got 60672/60672, .eh_frame_hdr 49616/1082516, .plt 4464/4464, .data 4389/66536, .init_array 1344/1344, .note.gnu.build-id 36/36, .init 27/27, .tdata 14/2848, .fini 13/13, .fini_array 8/8
 PASS wrong_node115_digest: rejected (Target #115 digest or size mismatch)
 PASS premature_rr04_closed_inflation: rejected (RR-04 must stay honestly open until whole-binary executable integration closes)
 PASS unaccounted_init_array_ctor: rejected (Incomplete .init_array closure: {'init_array_total': 168, 'init_array_accounted': 168, 'init_array_by_owner': {'rust-std': 1, 'native-libraries': 167}, 'init_array_crt_entries': [], 'init_array_unaccounted': ['0x1234567'], 'fini_array_total': 1, 'fini_array_entries': [{'index': 0, 'va': '0x14193a0', 'role': '__do_global_dtors_aux', 'head_hex': 'f30f1efa803d956a0e0500752b554883'}]})
 PASS mid_fde_text_pointer: rejected (Mid-FDE or outside-FDE .text pointer in .data.rel.ro)
-PASS unclassified_relro_spike: rejected (Semantic .data.rel.ro closure dropped below 99.8%: 93.13)
+PASS unidentified_relro_pointer: rejected (Unidentified .data.rel.ro pointers: 52266/52267, [{'slot': '0x64da4d8', 'target': '0x64da500'}])
+PASS lost_ctl_index_function: rejected (jemalloc ctl tree does not account for its child slots: {'super_root_node': '0x64da4c0', 'named_nodes': 464, 'index_functions': {'experimental.arenas.<i>': '0x6379810', 'stats.arenas.<i>': '0x63798f0', 'stats.arenas.<i>.hpa_shard.nonfull_slabs.<i>': '0x636c860', 'stats.arenas.<i>.extents.<i>': '0x636c840', 'stats.arenas.<i>.lextents.<i>': '0x636c820', 'stats.arenas.<i>.bins.<i>': '0x636c800', 'prof.stats.lextents.<i>': '0x636c8c0', 'prof.stats.bins.<i>': '0x636c880', 'arenas.lextent.<i>': '0x636c7e0', 'arenas.bin.<i>': '0x636c7c0'}, 'leaves': 395, 'child_slots': 69, 'leaf_names_sha256': '4f70ec1a003cfa776a2e879859e878913d63b647940f43754a254ccc1bf40e9d'})
+PASS ctl_leaf_without_handler: rejected (jemalloc ctl node 0x3000: leaf without a handler function)
+PASS ctl_index_function_returns_nothing: rejected (jemalloc index function 0x100: returns 0 nodes)
+PASS ctl_cycle: rejected (jemalloc ctl node 0x1000: reached twice)
+PASS partial_window_cover: rejected (one uncovered byte leaves an FDE open)
 PASS regressed_cpp_cie_coverage: rejected (C++ CIE 0x730230 regression: {'total_fdes': 4677, 'matched_fdes': 4676, 'total_bytes': 3908670, 'matched_bytes': 3908670, 'matched_fde_pct': 100.0, 'matched_bytes_pct': 100.0})
 PASS missing_toolchain_pin: rejected (Toolchain alignment check failed: rust_toolchain_toml_pinned_1_95_0)
 PASS missing_sibling_rr04_packet: rejected (Missing sibling RR-04 packets: ['research/work-items/RE-002-i3929-release-executable-elf-audit/README.md'])
-ALL CHECKS PASSED (8/8 negative controls rejected; rr04_status=open)
+ALL CHECKS PASSED (13/13 negative controls rejected; rr04_status=open)
+
+ctl_source.py:
+18 node arrays of ctl.c equal the target in names, order and kind (165 entries): arenas config experimental experimental_hooks experimental_prof_recent experimental_thread experimental_utilization opt prof prof_stats root stats stats_background_thread tcache thread thread_peak thread_prof thread_tcache
+Not compared, macro-built: stats_arenas_i_mutexes stats_mutexes; not reached through named children: arena_i arenas_bin_i arenas_lextent_i experimental_arenas_i prof_stats_bins_i prof_stats_lextents_i stats_arenas_i stats_arenas_i_bins_j stats_arenas_i_extents_j stats_arenas_i_hpa_shard stats_arenas_i_hpa_shard_empty_slabs stats_arenas_i_hpa_shard_full_slabs stats_arenas_i_hpa_shard_nonfull_slabs_j stats_arenas_i_large stats_arenas_i_lextents_j stats_arenas_i_small super_arena_i super_arenas_bin_i super_arenas_lextent_i super_experimental_arenas_i super_prof_stats_bins_i super_prof_stats_lextents_i super_root super_stats_arenas_i super_stats_arenas_i_bins_j super_stats_arenas_i_extents_j super_stats_arenas_i_hpa_shard_nonfull_slabs_j super_stats_arenas_i_lextents_j
+PASS swapped entries: rejected (root_node[0]: ('version', 'CTL') in the target, ('epoch', 'CTL') in ctl.c)
+PASS missing entry: rejected (root_node: 13 entries in the target, 12 in ctl.c)
+PASS leaf as child: rejected (root_node[0]: ('version', 'CTL') in the target, ('version', 'CHILD') in ctl.c)

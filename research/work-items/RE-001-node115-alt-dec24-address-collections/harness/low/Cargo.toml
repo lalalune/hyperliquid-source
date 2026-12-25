@@ -1,0 +1,15 @@
+[package]
+name = "low_values"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[lib]
+name = "low_value"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 6
+
+[workspace]

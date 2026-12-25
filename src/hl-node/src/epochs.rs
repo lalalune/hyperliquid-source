@@ -4,7 +4,7 @@
 //! the least of the epoch, so `tokenDelegate` needs to know which one it is in.
 //! The rules are those of `node115_staking::snapshot`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use action_wire::Address;
 use node115_staking::delegation::{ActiveValidatorStake, DelegationState};
@@ -28,12 +28,36 @@ pub struct EpochTracker {
     pub current_round: u64,
     /// How many validators count. Each new row gets a copy (`0x420b9d4`).
     pub limit: Option<usize>,
+    /// Per-row copy of `S+0xdb8` (`l1_validators.members`) stored at
+    /// `StakeRow + 0x30` by `0x420b9c0`. Rows absent here fall back to live
+    /// `l1_validators.members`.
+    pub row_validators: BTreeMap<u64, BTreeSet<Address>>,
+    /// Historical `jailed_signers` snapshots (`S+0xed8`), maintained by
+    /// `0x420b900` (hardfork restore `0x3c12946`) and `0x420bba0` (end-of-block
+    /// `0x3c3fb29`).
+    pub jailed_history: BTreeMap<u64, BTreeSet<Address>>,
+    /// Rounds between jailed-signer snapshots (`S+0xf00`). 0 inherits `period`
+    /// when `jailed_n_keep == 0` and `is_set()`.
+    pub jailed_period: u64,
+    /// Maximum jailed-signer snapshots kept (`S+0xf20`). 0 inherits `n_keep`
+    /// when `jailed_period == 0` and `is_set()`.
+    pub jailed_n_keep: usize,
 }
 
 impl Default for EpochTracker {
     fn default() -> Self {
         let history = StakeHistory { rows: HistoryRows::Ring(Default::default()), anchor: 0 };
-        Self { history, period: 0, n_keep: 0, current_round: 0, limit: None }
+        Self {
+            history,
+            period: 0,
+            n_keep: 0,
+            current_round: 0,
+            limit: None,
+            row_validators: BTreeMap::new(),
+            jailed_history: BTreeMap::new(),
+            jailed_period: 0,
+            jailed_n_keep: 0,
+        }
     }
 }
 
@@ -49,31 +73,136 @@ impl EpochTracker {
 
     /// `0x54838f5`
     pub(crate) fn begin_block(&mut self, round: u64) {
-        if self.is_set() {
-            self.current_round = round;
+        // The jailed-signer tracker has its own period (`jailed_period`), so
+        // the current round must advance even when the stake epochs are unset;
+        // otherwise `end_block_with_members` ticks it at a stale round forever.
+        self.current_round = round;
+    }
+
+    fn effective_jailed_policy(&self) -> Option<(u64, usize)> {
+        if self.jailed_period != 0 || self.jailed_n_keep != 0 {
+            Some((self.jailed_period, self.jailed_n_keep))
+        } else if self.is_set() {
+            Some((self.period, self.n_keep))
+        } else {
+            None
+        }
+    }
+
+    fn prune_row_validators(&mut self) {
+        let kept: BTreeSet<u64> = self.rows().into_iter().map(|(round, _)| round).collect();
+        self.row_validators.retain(|round, _| kept.contains(round));
+    }
+
+    /// `0x420b9c0`: unconditionally capture a stake row and its `row + 0x30`
+    /// `l1_validators.members` copy at `round`, evicting oldest rows past `n_keep`.
+    pub fn record_stake_snapshot(
+        &mut self,
+        round: u64,
+        live: &DelegationState,
+        l1_members: &BTreeSet<Address>,
+    ) {
+        self.history.capture(round, self.limit, live, self.n_keep);
+        if self.rows().iter().any(|&(r, _)| r == round) {
+            self.row_validators.insert(round, l1_members.clone());
+        }
+        self.prune_row_validators();
+    }
+
+    /// `0x420b900`: unconditionally capture `jailed_signers` into `S+0xed8` at
+    /// `round` (called at hardfork restore `0x3c12946` after `restore_jailed_signers`)
+    /// and evict oldest rows while `len > n_keep`.
+    pub fn record_jailed_snapshot(&mut self, round: u64, jailed_signers: &BTreeSet<Address>) {
+        if let Some((_, n_keep)) = self.effective_jailed_policy() {
+            self.jailed_history.insert(round, jailed_signers.clone());
+            while self.jailed_history.len() > n_keep {
+                self.jailed_history.pop_first();
+            }
+        }
+    }
+
+    /// `0x420bba0`: end-of-block jailed-signer snapshot (`0x3c3fb29`). Captures
+    /// when `jailed_history` is empty or `round >= last.saturating_add(interval)`.
+    pub fn tick_jailed_history(&mut self, round: u64, jailed_signers: &BTreeSet<Address>) {
+        if let Some((interval, n_keep)) = self.effective_jailed_policy() {
+            let due = match self.jailed_history.last_key_value() {
+                None => true,
+                Some((&last_round, _)) => round >= last_round.saturating_add(interval),
+            };
+            if due {
+                self.jailed_history.insert(round, jailed_signers.clone());
+                while self.jailed_history.len() > n_keep {
+                    self.jailed_history.pop_first();
+                }
+            }
         }
     }
 
     /// The first round of a hardfork is the epoch that counts, whatever the
-    /// period is (`0x2addbaf..0x2addbc0`).
+    /// period is (`0x2addbaf..0x2addbc0`, `0x3c12923`).
+    pub(crate) fn begin_hardfork_with_members(
+        &mut self,
+        round: u64,
+        live: &DelegationState,
+        l1_members: &BTreeSet<Address>,
+    ) {
+        self.history.anchor = round;
+        if self.is_set() {
+            self.record_stake_snapshot(round, live, l1_members);
+        }
+    }
+
+    #[cfg(test)]
+    #[allow(dead_code)]
     pub(crate) fn begin_hardfork(&mut self, round: u64, live: &DelegationState) {
         self.history.anchor = round;
         if self.is_set() {
             self.history.capture(round, self.limit, live, self.n_keep);
+            self.prune_row_validators();
+        }
+    }
+
+    /// `0x3c3fb29` (`0x420bba0`) followed by `0x3c3fc34` / `0x3c3fc80` (`0x420b9c0`),
+    /// in the staking work at the end of a block.
+    pub(crate) fn end_block_with_members(
+        &mut self,
+        validators: &mut ValidatorLifecycleState,
+        live: &DelegationState,
+        l1_members: &BTreeSet<Address>,
+    ) {
+        let round = self.current_round;
+        self.tick_jailed_history(round, &validators.jailed_signers);
+        if self.is_set() {
+            let policy = HistoryPolicy { interval: self.period, capacity: self.n_keep };
+            let before_rows = self.rows();
+            let before_has_round = before_rows.iter().any(|&(r, _)| r == round);
+            let before_len = before_rows.len();
+            let before_last = before_rows.last().map(|&(r, _)| r);
+            self.history.tick_retirements(validators, policy, round, round, self.limit, live);
+            let after_rounds: BTreeSet<u64> = self.rows().into_iter().map(|(r, _)| r).collect();
+            let captured = after_rounds.contains(&round)
+                && (!before_has_round || before_last != Some(round) || after_rounds.len() != before_len);
+            if captured {
+                self.row_validators.insert(round, l1_members.clone());
+            }
+            self.row_validators.retain(|r, _| after_rounds.contains(r));
         }
     }
 
     /// `0x3c3fc34`, in the staking work at the end of a block. Adds a row when
     /// one is due, and forgets signers that were retired before the epoch.
+    #[cfg(test)]
     pub(crate) fn end_block(&mut self, validators: &mut ValidatorLifecycleState, live: &DelegationState) {
+        let round = self.current_round;
+        self.tick_jailed_history(round, &validators.jailed_signers);
         if self.is_set() {
             let policy = HistoryPolicy { interval: self.period, capacity: self.n_keep };
-            let round = self.current_round;
             self.history.tick_retirements(validators, policy, round, round, self.limit, live);
+            self.prune_row_validators();
         }
     }
 
-    pub(crate) fn rows(&self) -> Vec<(u64, &StakeRow)> {
+    pub fn rows(&self) -> Vec<(u64, &StakeRow)> {
         match &self.history.rows {
             HistoryRows::Ring(rows) => rows.iter().map(|(round, row)| (*round, row)).collect(),
             HistoryRows::Tree(rows) => rows.iter().map(|(round, row)| (*round, row)).collect(),
@@ -105,7 +234,43 @@ impl EpochTracker {
             rows.insert(round, StakeRow { limit, active: stakes.into_iter().map(stake).collect() });
         }
         let history = StakeHistory { rows: HistoryRows::Ring(rows.into_iter().collect()), anchor };
-        Ok(Self { history, period, n_keep, current_round, limit })
+        Ok(Self { history, period, n_keep, current_round, limit, ..Default::default() })
+    }
+
+    /// Trailing ledger section for `row_validators` (`StakeRow + 0x30`) and
+    /// `jailed_history` (`S + 0xed8`). All zero bytes for the default.
+    pub(crate) fn encode_histories(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        put(&mut out, (self.jailed_period, self.jailed_n_keep));
+        let row_validators: Vec<(u64, Vec<Address>)> = self
+            .row_validators
+            .iter()
+            .map(|(&round, set)| (round, set.iter().copied().collect()))
+            .collect();
+        let jailed_history: Vec<(u64, Vec<Address>)> = self
+            .jailed_history
+            .iter()
+            .map(|(&round, set)| (round, set.iter().copied().collect()))
+            .collect();
+        put(&mut out, (row_validators, jailed_history));
+        out
+    }
+
+    pub(crate) fn decode_histories(&mut self, input: &mut &[u8]) -> Result<(), String> {
+        let (jailed_period, jailed_n_keep) = take(input)?;
+        let (row_validators, jailed_history): (Vec<(u64, Vec<Address>)>, Vec<(u64, Vec<Address>)>) =
+            take(input)?;
+        self.jailed_period = jailed_period;
+        self.jailed_n_keep = jailed_n_keep;
+        self.row_validators = row_validators
+            .into_iter()
+            .map(|(round, addrs)| (round, addrs.into_iter().collect()))
+            .collect();
+        self.jailed_history = jailed_history
+            .into_iter()
+            .map(|(round, addrs)| (round, addrs.into_iter().collect()))
+            .collect();
+        Ok(())
     }
 
     /// Has the rows `epoch` and `epoch + 1`, of which the first counts.
@@ -113,7 +278,7 @@ impl EpochTracker {
     pub(crate) fn in_epoch(epoch: u64) -> Self {
         let rows = [epoch, epoch + 1].map(|round| (round, StakeRow::default()));
         let history = StakeHistory { rows: HistoryRows::Ring(rows.into()), anchor: epoch };
-        Self { history, period: 1, n_keep: 2, current_round: epoch + 2, limit: None }
+        Self { history, period: 1, n_keep: 2, current_round: epoch + 2, limit: None, ..Default::default() }
     }
 
     #[cfg(test)]
@@ -129,6 +294,14 @@ impl EpochTracker {
             n_keep: 169,
             current_round: 170,
             limit: Some(171),
+            row_validators: [
+                (160, [[161; 20]].into()),
+                (163, [[161; 20], [165; 20]].into()),
+            ]
+            .into(),
+            jailed_history: [(160, [[172; 20]].into()), (167, BTreeSet::new())].into(),
+            jailed_period: 173,
+            jailed_n_keep: 174,
         }
     }
 }
@@ -212,10 +385,30 @@ mod tests {
     #[test]
     fn a_state_without_a_period_stays_as_it_is() {
         let mut epochs = EpochTracker { n_keep: 2, ..Default::default() };
-        let before = epochs.encode();
         assert_eq!(block(&mut epochs, &mut ValidatorLifecycleState::default(), 7, 1), None);
-        assert_eq!(epochs.encode(), before);
+        // No stake row is captured; only the current round advances.
+        assert!(epochs.rows().is_empty());
+        assert_eq!(epochs.current_round, 7);
         assert!(EpochTracker::default().encode().iter().all(|&byte| byte == 0));
+    }
+
+    #[test]
+    fn jailed_history_ticks_without_a_stake_period() {
+        // `jailed_period` is independent of the stake `period`: with the
+        // latter unset, end-of-block snapshots must still land at the
+        // block's round, not overwrite one stale round.
+        let mut epochs =
+            EpochTracker { jailed_period: 10, jailed_n_keep: 4, ..Default::default() };
+        let mut validators =
+            ValidatorLifecycleState { jailed_signers: [VALIDATOR].into(), ..Default::default() };
+        let members = BTreeSet::new();
+        for round in [5, 14, 15] {
+            epochs.begin_block(round);
+            epochs.end_block_with_members(&mut validators, &stakes(1), &members);
+        }
+        let rounds: Vec<_> = epochs.jailed_history.keys().copied().collect();
+        assert_eq!(rounds, [5, 15]);
+        assert!(epochs.rows().is_empty());
     }
 
     #[test]

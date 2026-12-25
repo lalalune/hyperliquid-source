@@ -8,7 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research" / "work-items" / "RE-007-i3916-dex-registry-l1map-filter-keys"
-SHARD = ROOT / "research" / "byte-windows" / "dex-registry-l1map-filter-keys.json"
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
+from byte_progress import load_registry  # noqa: E402
+from replaced_rows import packet_rows  # noqa: E402
 
 
 def run(*args):
@@ -43,12 +45,13 @@ class DexRegistryL1MapFilterKeys115Test(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("rebuild identical", proc.stdout)
 
-    def test_shard_windows_are_records(self):
-        rows = {r["id"]: (r["start"], r["end"], r["component"]) for r in self.doc["records"]}
-        windows = json.loads(SHARD.read_text())["windows"]
-        self.assertTrue(windows)
-        for window in windows:
-            self.assertEqual((window["start"], window["end"], window["component"]), rows[window["id"]])
+    def test_registered_rows_are_records(self):
+        rows = {r["start"]: (r["id"], r["end"], r["component"]) for r in self.doc["records"]}
+        live = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115" and w["start"] in rows]
+        self.assertEqual({w["start"] for w in live}, set(rows))
+        # RE-007-node115-user-chain-collectors matched both functions later and keeps these candidates.
+        for window in packet_rows(ROOT, live, PACKET.name):
+            self.assertEqual((window["id"], window["end"], window["component"]), rows[window["start"]])
             self.assertTrue(window["label"].startswith("unmatched same-extent candidate"))
 
 

@@ -1,0 +1,86 @@
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+c45bffc314133a58c20cdec05f670a3e1aed84699ee900b43b43977df59c65af  native.sh
+57f4444554e9ca80c3bb065614ee23bdd11f869b0b7d03903dffd0eafeb01f85  cases.sh
+b310e074ab0f5fbc603705ca9662f9088dea98d1c6e812ac97c0a74cae6fee20  build.sh
+3ae96042db90781b23783603b773a3fa6f8ea0cd69a03915986ddf3e08e90ea6  reference.cc
+2b655494726ae571c952f4a38a73cff195d1a65186aeeb5775b7a8cb5c3fd270  reference.cc
+8b70e7a7df205e92a1a4cd9aaae7898dac0aa555503cc0a649494d0d60e7651d  zlib.crate
+c0f49950161c93c0ba7ffa937812ff0520629fdfbf3818eed9acd478fb2b4184  util/compression.h
+32d7a7b5bcb1a825deaab7186e080522a46fbd287e3700611a242fdebc9ac725  include/rocksdb/compression_type.h
+a32ee5bf6f923a40ba86ec855d863e69e5d675fe1a2b5ba0789c62c14d1ae985  include/rocksdb/status.h
+db19d73ce97656c97a4eab418c72b7c75d14cf746c65caca047c6b23e32ca6ac  table/format.h
+2cdc2c092b2edc0fd4fe3bf62e48fd8249046fa87717966d4fe7067a184e48dd  table/format.cc
+76ebc623979c9230662599176502f667d45d7c4fd1aaf8394002336eaeb7c259  table/block_fetcher.cc
+e6cad93cf214bb8d8a26312392ca0f95a7860f182ebe9cc0afb0d44519dc7658  table/block_based/block_based_table_reader.cc
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+75a8156255106354cd3c4e9bdefa7c9bb4cd94627d1ddb8fa1f7768b096a4e25  libz.a
+311e9e4f44d6330807f9f90eab57c59e15c842e57c2aab29f17618b579f7c293  libbz2.a
+cfb74a3871df74ab98f28d86f901ca6297b17173ecbf9ee96c0758b7f97f50f1  liblz4.a
+e13021f285d0aef118e92a4c0782075915b62c69f1923f3a7b2dd54d412a53a7  libzstd.a
+62b468b2454937e48b7029a8bfc493517a7171d2256c192f6839f8c033b60161  fixture.inc
+f8b94b6f17fb929fb4921b6c2a9d9aad2625a0430f97c5229015364a4f5dae6d  pinned-UncompressBlockData.bin
+c3ae9fb016594f18c6861a62ac4bf2a54153e7c5ac5aa92f4185bc961fc12833  pinned-UncompressSerializedBlock.bin
+zstd43/reference.cc:24:21: error: reference to 'Trace' is ambiguous
+   24 | static thread_local Trace* active=nullptr;
+      |                     ^~~~~
+In file included from blocks41/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/trace_replay/io_tracer.h:16,
+                 from blocks41/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/env/file_system_tracer.h:10,
+                 from blocks41/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/file/random_access_file_reader.h:15,
+                 from blocks41/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/table/format.h:17,
+                 from zstd43/fixture.inc:11,
+                 from zstd43/reference.cc:3:
+blocks41/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/trace_replay/trace_replay.h:51:8: note: candidates are: 'struct rocksdb::Trace'
+   51 | struct Trace {
+      |        ^~~~~
+zstd43/reference.cc:20:8: note:                 'struct Trace'
+   20 | struct Trace {
+      |        ^~~~~
+zstd43/reference.cc: In function 'size_t __wrap_ZSTD_decompress_usingDict(ZSTD_DCtx*, void*, size_t, const void*, size_t, const void*, size_t)':
+zstd43/reference.cc:29:7: error: 'active' was not declared in this scope; did you mean 'ctime'?
+   29 |   if (active) {
+      |       ^~~~~~
+      |       ctime
+zstd43/reference.cc:37:7: error: 'active' was not declared in this scope; did you mean 'ctime'?
+   37 |   if (active) active->used=result;
+      |       ^~~~~~
+      |       ctime
+zstd43/reference.cc: In function 'size_t __wrap_ZSTD_decompress_usingDDict(ZSTD_DCtx*, void*, size_t, const void*, size_t, const ZSTD_DDict*)':
+zstd43/reference.cc:41:7: error: 'active' was not declared in this scope; did you mean 'ctime'?
+   41 |   if (active) active->digested++;
+      |       ^~~~~~
+      |       ctime
+zstd43/reference.cc: In function 'void check_block(const std::string&, rocksdb::CompressionType, unsigned int, const std::string&, bool, uint32_t, const std::string&, const std::string&)':
+zstd43/reference.cc:105:3: error: reference to 'Trace' is ambiguous
+  105 |   Trace t;
+      |   ^~~~~
+blocks41/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/trace_replay/trace_replay.h:51:8: note: candidates are: 'struct rocksdb::Trace'
+   51 | struct Trace {
+      |        ^~~~~
+zstd43/reference.cc:20:8: note:                 'struct Trace'
+   20 | struct Trace {
+      |        ^~~~~
+zstd43/reference.cc:106:3: error: 'active' was not declared in this scope; did you mean 'ctime'?
+  106 |   active=&t;
+      |   ^~~~~~
+      |   ctime
+zstd43/reference.cc:106:11: error: 't' was not declared in this scope
+  106 |   active=&t;
+      |           ^
+zstd43/reference.cc: In function 'void points(const std::filesystem::__cxx11::path&, unsigned int, rocksdb::CompressionType, bool, bool)':
+zstd43/reference.cc:158:5: error: reference to 'Trace' is ambiguous
+  158 |     Trace t;
+      |     ^~~~~
+blocks41/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/trace_replay/trace_replay.h:51:8: note: candidates are: 'struct rocksdb::Trace'
+   51 | struct Trace {
+      |        ^~~~~
+zstd43/reference.cc:20:8: note:                 'struct Trace'
+   20 | struct Trace {
+      |        ^~~~~
+zstd43/reference.cc:160:5: error: 'active' was not declared in this scope; did you mean 'ctime'?
+  160 |     active=&t;
+      |     ^~~~~~
+      |     ctime
+zstd43/reference.cc:160:13: error: 't' was not declared in this scope
+  160 |     active=&t;
+      |             ^

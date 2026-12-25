@@ -466,7 +466,7 @@ def decode(read, va):
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
-        if two == 0xC6 and opsize:
+        if two == 0xC6 and opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufpd", ("x", reg), rm, 16, target=value)
@@ -614,7 +614,8 @@ def decode(read, va):
                   (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd",
                   (0x67, True): "packuswb", (0x63, True): "packsswb", (0x6B, True): "packssdw", (0x61, True): "punpcklwd",
                   (0x68, True): "punpckhbw", (0x69, True): "punpckhwd", (0x6A, True): "punpckhdq",
-                  (0x6D, True): "punpckhqdq", (0x66, True): "pcmpgtd"}
+                  (0x6D, True): "punpckhqdq", (0x66, True): "pcmpgtd",
+                  (0xFC, True): "paddb", (0xFD, True): "paddw", (0xFE, True): "paddd", (0xD4, True): "paddq"}
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -632,6 +633,9 @@ def decode(read, va):
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8)
+        if two == 0x2A and rep and not (opsize or repne):
+            reg, rm = modrm()
+            return finish("cvtsi2ss", ("x", reg), rm, 8)
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -734,6 +738,14 @@ def decode(read, va):
         if two == 0xA5:
             reg, rm = modrm()
             return finish("shld", rm, ("r", reg), width)
+        if two == 0xC3 and not (opsize or rep or repne):
+            # MOVNTI m32/m64, r32/r64: a non-temporal store hint only;
+            # the stored value and flags are exactly MOV's.  There is
+            # no 16-bit or register-destination form.
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movnti register operand at %#x" % va)
+            return finish("movnti", rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
@@ -983,7 +995,7 @@ class Machine:
     def step(self, row):
         op = row.op
         width = row.width
-        if op == "mov":
+        if op in ("mov", "movnti"):
             self.put(row.a, width, self.get(row.b, width))
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
@@ -1578,6 +1590,15 @@ class Machine:
                 raise Halt("unmodeled 32-bit integer-to-float conversion")
             value = self.get(row.b, 8)
             self.set_low(row.a[1], to_bits(float(value - (1 << 64) if value & SIGN[8] else value)))
+        elif op == "cvtsi2ss":
+            if not self.encoding_rex(row) & 8:
+                raise Halt("unmodeled 32-bit integer-to-float conversion")
+            value = self.get(row.b, 8)
+            signed = value - (1 << 64) if value & SIGN[8] else value
+            if abs(signed) >> 53:  # keep 53 bits and a sticky bit, so the value is rounded only once
+                signed = (signed >> 11 | (signed & 0x7FF != 0)) << 11
+            bits = struct.unpack("<I", struct.pack("<f", float(signed)))[0]
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
@@ -1622,6 +1643,11 @@ class Machine:
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
             lanes = (b"\xff" * size if left[at:at + size] == right[at:at + size] else bytes(size) for at in range(0, 16, size))
             self.xmm[row.a[1]] = int.from_bytes(b"".join(lanes), "little")
+        elif op in ("paddb", "paddw", "paddd", "paddq"):
+            size = {"paddb": 1, "paddw": 2, "paddd": 4, "paddq": 8}[op]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) + ((right >> shift) & MASK[size])) & MASK[size]) << shift
+                                     for shift in range(0, 128, 8 * size))
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))

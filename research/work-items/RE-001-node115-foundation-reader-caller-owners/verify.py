@@ -36,6 +36,7 @@ LATER = runpy.run_path(str(ROOT / "research/work-items/RE-008-i3928-staking-type
 
 sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves"))
 from owner_moves import before, types_before  # noqa: E402  the owners and types of the day of this review
+vaults_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-vaults-binary-inventory/vaults_moves.py"))["before"]  # owners before the moves of that packet
 
 
 def as_reviewed(w):
@@ -108,7 +109,7 @@ def main():
     shards = {p: json.loads((ROOT / p).read_text()) for p in reg["shards"]}
     out, moves = [], []
     for p, d in shards.items():
-        for i, w in enumerate(before(d.get("windows", []))):
+        for i, w in enumerate(before(vaults_before(d.get("windows", [])))):
             if w.get("target") != "node115" or w.get("dependency"):
                 continue
             w = as_reviewed(w)

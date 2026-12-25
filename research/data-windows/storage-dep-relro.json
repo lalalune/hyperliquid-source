@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-storage-3910-dep-relro-63fe758",
+      "label": "Duration Debug reference vtable",
+      "component": "storage",
+      "target": "node115",
+      "address": 104851288,
+      "size": 32,
+      "section": ".data.rel.ro",
+      "target_body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+      "evidence": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+      "dependency": "rust-core",
+      "source_kind": "Rust 1.95.0 compiler input section with all ELF pointer addends predicted from disjoint references",
+      "boundary_basis": "Entire compiled .data.rel.ro section reached by PC32 from a matched complete Storage dependency FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/relro.bin",
+        "encoding": "binary",
+        "offset": 176,
+        "length": 32,
+        "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-storage-3910-dep-relro-6437778",
+      "label": "base64-0.20.0/src/encode.rs Location line 216 column 9",
+      "component": "storage",
+      "target": "node115",
+      "address": 105084792,
+      "size": 24,
+      "section": ".data.rel.ro",
+      "target_body_sha256": "5ae8cd21b424af135e7decbd1497130389ff0c7381685c48a2ab515da8b1691e",
+      "evidence": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+      "dependency": "vendored-crates",
+      "source_kind": "Rust 1.95.0 compiler input section with all ELF pointer addends predicted from disjoint references",
+      "boundary_basis": "Entire compiled .data.rel.ro section reached by PC32 from a matched complete Storage dependency FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/relro.bin",
+        "encoding": "binary",
+        "offset": 240,
+        "length": 24,
+        "body_sha256": "5ae8cd21b424af135e7decbd1497130389ff0c7381685c48a2ab515da8b1691e"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-storage-3910-dep-relro-6437790",
+      "label": "base64-0.20.0/src/encode.rs Location line 55 column 28",
+      "component": "storage",
+      "target": "node115",
+      "address": 105084816,
+      "size": 24,
+      "section": ".data.rel.ro",
+      "target_body_sha256": "d8079785891b2cc6ef0ddf311b8e4437d4f5602a40d2ffa0e51cfa9228056f94",
+      "evidence": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+      "dependency": "vendored-crates",
+      "source_kind": "Rust 1.95.0 compiler input section with all ELF pointer addends predicted from disjoint references",
+      "boundary_basis": "Entire compiled .data.rel.ro section reached by PC32 from a matched complete Storage dependency FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/relro.bin",
+        "encoding": "binary",
+        "offset": 264,
+        "length": 24,
+        "body_sha256": "d8079785891b2cc6ef0ddf311b8e4437d4f5602a40d2ffa0e51cfa9228056f94"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-storage-3910-dep-relro-64377a8",
+      "label": "base64-0.20.0/src/encode.rs Location line 168 column 45",
+      "component": "storage",
+      "target": "node115",
+      "address": 105084840,
+      "size": 24,
+      "section": ".data.rel.ro",
+      "target_body_sha256": "85ec833878470252ab2e368774c14ed46066d56937a87065c5e541b8dc497db9",
+      "evidence": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+      "dependency": "vendored-crates",
+      "source_kind": "Rust 1.95.0 compiler input section with all ELF pointer addends predicted from disjoint references",
+      "boundary_basis": "Entire compiled .data.rel.ro section reached by PC32 from a matched complete Storage dependency FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/relro.bin",
+        "encoding": "binary",
+        "offset": 288,
+        "length": 24,
+        "body_sha256": "85ec833878470252ab2e368774c14ed46066d56937a87065c5e541b8dc497db9"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+        "pointer": [
+          "records",
+          6,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-storage-3910-dep-relro-646f030",
+      "label": "rayon/src/slice/mod.rs Location line 843 column 40",
+      "component": "storage",
+      "target": "node115",
+      "address": 105312304,
+      "size": 24,
+      "section": ".data.rel.ro",
+      "target_body_sha256": "757593bd09b622f6eb4a3dd8711d98220892839469f73b104ca2b170dd098880",
+      "evidence": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+      "dependency": "vendored-crates",
+      "source_kind": "Rust 1.95.0 compiler input section with all ELF pointer addends predicted from disjoint references",
+      "boundary_basis": "Entire compiled .data.rel.ro section reached by PC32 from a matched complete Storage dependency FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/relro.bin",
+        "encoding": "binary",
+        "offset": 312,
+        "length": 24,
+        "body_sha256": "757593bd09b622f6eb4a3dd8711d98220892839469f73b104ca2b170dd098880"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+        "pointer": [
+          "records",
+          7,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-storage-3910-dep-relro-64c2998",
+      "label": "shlex-1.3.0/src/bytes.rs Location line 410 column 9",
+      "component": "storage",
+      "target": "node115",
+      "address": 105654680,
+      "size": 24,
+      "section": ".data.rel.ro",
+      "target_body_sha256": "35d9b9c5f2678734783fd0006028f6b3c9430fa22afc59a6d2289a250b12987b",
+      "evidence": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+      "dependency": "vendored-crates",
+      "source_kind": "Rust 1.95.0 compiler input section with all ELF pointer addends predicted from disjoint references",
+      "boundary_basis": "Entire compiled .data.rel.ro section reached by PC32 from a matched complete Storage dependency FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/relro.bin",
+        "encoding": "binary",
+        "offset": 336,
+        "length": 24,
+        "body_sha256": "35d9b9c5f2678734783fd0006028f6b3c9430fa22afc59a6d2289a250b12987b"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+        "pointer": [
+          "records",
+          8,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-storage-3910-dep-relro-64c29b0",
+      "label": "shlex-1.3.0/src/bytes.rs Location line 224 column 46",
+      "component": "storage",
+      "target": "node115",
+      "address": 105654704,
+      "size": 24,
+      "section": ".data.rel.ro",
+      "target_body_sha256": "f598d608e666fb4307c03aaaa02cb22365a3f7cc0b03e78b16eaca80defd819d",
+      "evidence": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+      "dependency": "vendored-crates",
+      "source_kind": "Rust 1.95.0 compiler input section with all ELF pointer addends predicted from disjoint references",
+      "boundary_basis": "Entire compiled .data.rel.ro section reached by PC32 from a matched complete Storage dependency FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/relro.bin",
+        "encoding": "binary",
+        "offset": 360,
+        "length": 24,
+        "body_sha256": "f598d608e666fb4307c03aaaa02cb22365a3f7cc0b03e78b16eaca80defd819d"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+        "pointer": [
+          "records",
+          9,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-storage-3910-dep-relro-64c29c8",
+      "label": "shlex-1.3.0/src/bytes.rs Location line 225 column 13",
+      "component": "storage",
+      "target": "node115",
+      "address": 105654728,
+      "size": 24,
+      "section": ".data.rel.ro",
+      "target_body_sha256": "41048243e500fdaffa992c8c7b831767f8b7ba858307daa287d41b765fe9f832",
+      "evidence": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+      "dependency": "vendored-crates",
+      "source_kind": "Rust 1.95.0 compiler input section with all ELF pointer addends predicted from disjoint references",
+      "boundary_basis": "Entire compiled .data.rel.ro section reached by PC32 from a matched complete Storage dependency FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/relro.bin",
+        "encoding": "binary",
+        "offset": 384,
+        "length": 24,
+        "body_sha256": "41048243e500fdaffa992c8c7b831767f8b7ba858307daa287d41b765fe9f832"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-dep-relro/comparison.json",
+        "pointer": [
+          "records",
+          10,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

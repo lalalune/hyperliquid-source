@@ -1,0 +1,72 @@
+Unpooled two-byte prefixes and address-taken drops only in the outer crate
+6 windows, 6336 B, 222 fields: 60 code, 30 data, 0 table, 42 symbol, 24 location, 48 cell, 0 position, 0 callees, 18 other; every reference equal in 0 windows, 0 B
+0x3d4c7c0 0xdc=other 0x255=other 0x268=other 0x39f=location 0x40e=code
+route initial 1056 b96d9258ac19a552037c65fea921b2146edd9338e662b53379f1507b549d6022
+route linked 1056 b96d9258ac19a552037c65fea921b2146edd9338e662b53379f1507b549d6022
+open initial 865 fb9e00a2a3f4735c02dd1beb7b62d8696d02247541e4e83986594c600a503fb5
+open linked 874 4353147722bf7cfc239fe8e5b7de1aacc1bfe4d714f4f5be8464a8647522875e
+hourly initial 835 fd8b1541dcfe3cd5613e06b39de6ea34b643f3cd68fcc344166aa461037eb4d2
+hourly linked 883 65cee6e6b87fa622e66c1da6440029c6adddc26deee05a7c4f3370fd738287fc
+Clean Rust build fresh1
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+869a752a901a262b0e695ac854ed68533fac486be54aef53ba4ab6a84362fdf5  WORK/packet/build.sh
+f9ab0cee7e20735b937df17f5896620f5297eb27c3c5751cea4160bdba2357e5  WORK/packet/project.py
+620fdbf8abf86c1cdeb50eabbd6169be6070f7d56f2df15887e83796a614229c  WORK/packet/Cargo.lock
+warning: `chrono` (lib) generated 1 warning
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `rand` (lib) generated 30 warnings (run `cargo fix --lib -p rand` to apply 4 suggestions)
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+warning: `registration-retry` (lib) generated 1 warning
+warning: `shard-router` (bin "shard-router") generated 3 warnings (run `cargo fix --bin "shard-router" -p shard-router` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 2m 21s
+6b339e4381aea6d902ec6103642094f7ac4a520c8190348203fdc048b41651ca  WORK/fresh1/target/release/shard-router
+Actual linked PIE {"32": {"fields": {"220": 963864, "597": 990256, "616": 990216, "927": 964424, "1038": 413424}, "prefix_pool": 111559, "sha256": "a8c314052ea710934c8d8bc9aa508cfab74df1acce6d7fda38ea42fbb3763e95", "start": 414480, "tree_sha256": "a61cca3cf09536178945c6f4149e00a474d0e988ce6563eea80c4705ed1349e8"}, "36": {"fields": {"220": 963864, "597": 990256, "616": 990216, "927": 964424, "1038": 411696}, "prefix_pool": 111559, "sha256": "c0150b463d96f0cd1f46cf2d581a7d8d0cd051718926275caff8e0f1c46816d0", "start": 416592, "tree_sha256": "4309a3e8ef2b49483872a6dfd1e9c46da7ac9c89fc6049808cad5d20c6482e94"}, "48": {"fields": {"220": 963864, "597": 990256, "616": 990216, "927": 964424, "1038": 412560}, "prefix_pool": 111559, "sha256": "f77b221e0eca041fdc957d69663709e9c5a4d976528af687b795b6e83e7aeeee", "start": 417648, "tree_sha256": "515977daa0cc0e0f704e3a977d11d8b765603c1f4f44d48c6afbf38e09d45891"}, "72": {"fields": {"220": 963864, "597": 990256, "616": 990216, "927": 964424, "1038": 410832}, "prefix_pool": 111559, "sha256": "23c41ceadbd5fa946de268ce01c2705c988bed6ddb526eccd10ce62ebc137aa9", "start": 415536, "tree_sha256": "7c17d3c9baa841b6679ded1ea390dc96a55f007420c8a3e75c78ea71dca360f3"}, "hourly": [292096, 883, "0bf90a2fc888b41498a454a25983fe3f551a7cf7e54b6c6414c59d6a90109d5a"], "open": [292992, 874, "f37fbb241f94738e177c72b8b998d0e06dac31017db623edb7e5584e5f8788ee"]}
+6 windows, 6336 B, 222 fields: 72 code, 36 data, 0 table, 42 symbol, 24 location, 48 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+0x3d4c7c0 0xdc=data 0x255=code 0x268=code 0x39f=location 0x40e=code
+0x3d4cbe0 0xdc=data 0x255=code 0x268=code 0x39f=location 0x40e=code
+0x3d4d000 0xdc=data 0x255=code 0x268=code 0x39f=location 0x40e=code
+0x57c58d0 0xdc=data 0x255=code 0x268=code 0x39f=location 0x40e=code
+0x57c5cf0 0xdc=data 0x255=code 0x268=code 0x39f=location 0x40e=code
+0x57c6110 0xdc=data 0x255=code 0x268=code 0x39f=location 0x40e=code
+7777f00c56b681b4c53a693e7668bf4180b8a2a438067cda19bcea50e44c032e review.json
+bd748414103e4e4f45014f693b6fe5e381f31492ae13524ee64c4cb0dff82335  fresh1.json
+Clean Rust build fresh2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+869a752a901a262b0e695ac854ed68533fac486be54aef53ba4ab6a84362fdf5  WORK/packet/build.sh
+f9ab0cee7e20735b937df17f5896620f5297eb27c3c5751cea4160bdba2357e5  WORK/packet/project.py
+620fdbf8abf86c1cdeb50eabbd6169be6070f7d56f2df15887e83796a614229c  WORK/packet/Cargo.lock
+warning: `chrono` (lib) generated 1 warning
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `rand` (lib) generated 30 warnings (run `cargo fix --lib -p rand` to apply 4 suggestions)
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+warning: `registration-retry` (lib) generated 1 warning
+warning: `shard-router` (bin "shard-router") generated 3 warnings (run `cargo fix --bin "shard-router" -p shard-router` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 2m 32s
+e02dc813624c8d47eac99d401f3ab484adfbf7eed57c6febe0086a63a4f2fe13  WORK/fresh2/target/release/shard-router
+Actual linked PIE {"32": {"fields": {"220": 963864, "597": 990256, "616": 990216, "927": 964424, "1038": 411696}, "prefix_pool": 111559, "sha256": "37ead2cb7c73e08d55163b27f82c6a557ccd8c01a8c6a7de91454906d7c47cd5", "start": 415536, "tree_sha256": "c8ffa0019ca36d942b69046b90491657365fb94f5ab94dd4e8646103a7cde280"}, "36": {"fields": {"220": 963864, "597": 990256, "616": 990216, "927": 964424, "1038": 412560}, "prefix_pool": 111559, "sha256": "3ac1e65ba7df6170296511484e801da0bce40af2e3c78c6b10addb1e538048e5", "start": 414480, "tree_sha256": "ca4c12e7493135eaaf730440b3ee1ff93e546ce1e628632781c2d14cf5334d0b"}, "48": {"fields": {"220": 963864, "597": 990256, "616": 990216, "927": 964424, "1038": 413424}, "prefix_pool": 111559, "sha256": "36e7d7fc9fb0b73bd8abdd72434f3729c520a53bff50e34dca03b8131d0cb02d", "start": 416592, "tree_sha256": "499430c0d376a9899c3af4a5cec1b94a70e9bddc3ba76cc36586be663d2459e3"}, "72": {"fields": {"220": 963864, "597": 990256, "616": 990216, "927": 964424, "1038": 410832}, "prefix_pool": 111559, "sha256": "4b2e06d5881986277a4476800480026d869674b57ab11cfc20e2d1a433a0ed4a", "start": 417648, "tree_sha256": "7c17d3c9baa841b6679ded1ea390dc96a55f007420c8a3e75c78ea71dca360f3"}, "hourly": [292096, 883, "72450139e5f0926201f81d844a4254f38eb55ebbaaab426b428840238e14ea5f"], "open": [292992, 874, "001ef35601e6e89b8643923d9fde96a7104bce9dec731dab232bcb8cea610724"]}
+6 windows, 6336 B, 222 fields: 72 code, 36 data, 0 table, 42 symbol, 24 location, 48 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+0x3d4c7c0 0xdc=data 0x255=code 0x268=code 0x39f=location 0x40e=code
+0x3d4cbe0 0xdc=data 0x255=code 0x268=code 0x39f=location 0x40e=code
+0x3d4d000 0xdc=data 0x255=code 0x268=code 0x39f=location 0x40e=code
+0x57c58d0 0xdc=data 0x255=code 0x268=code 0x39f=location 0x40e=code
+0x57c5cf0 0xdc=data 0x255=code 0x268=code 0x39f=location 0x40e=code
+0x57c6110 0xdc=data 0x255=code 0x268=code 0x39f=location 0x40e=code
+7777f00c56b681b4c53a693e7668bf4180b8a2a438067cda19bcea50e44c032e review.json
+bd748414103e4e4f45014f693b6fe5e381f31492ae13524ee64c4cb0dff82335  fresh2.json
+PASS Both complete compiler and unmodified reference-classifier records agree

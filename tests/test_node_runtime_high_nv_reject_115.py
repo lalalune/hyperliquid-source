@@ -30,7 +30,7 @@ class Rejection(unittest.TestCase):
             if helper['role'] == 'rows':
                 self.assertEqual(helper['bytes'], 155)
         shard = json.loads((ROOT/'research/byte-windows/fp-node-runtime.json').read_text())
-        selected = [x for x in shard['windows'] if PACKET.name in x['evidence']]
+        selected = [x for x in shard['windows'] if PACKET.name in (x.get('prior_candidate') or x)['evidence']]
         self.assertEqual([(x['start'], x['end']) for x in selected], [(0x5a52890, 0x5a5291e), (0x5a81590, 0x5a8164b)])
 
     def test_swapped_arc_rejected(self):

@@ -1,0 +1,294 @@
+[
+  {
+    "id": "node115-fp-file-utils-1502b80",
+    "label": "base::fu remove_file_if_exists (0x1502b80)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22031232,
+    "end": 22031762,
+    "source_kind": "first-party clean-room rebuild",
+    "target_body_sha256": "3de86b25735c996ccf50355ba9e1bde60c08eb895bb30937dc0b740195a4daed",
+    "boundary_basis": "Complete node #115 function matched outside relocation fields by a rustc 1.95.0 build (RE-009-node115-file-utils); 20 of 27 relocation destinations bound",
+    "evidence": "research/work-items/RE-009-node115-file-utils/match.json",
+    "source": {
+      "path": "research/work-items/RE-009-node115-file-utils/rebuilt.bin",
+      "encoding": "binary",
+      "offset": 432,
+      "length": 530,
+      "body_sha256": "7c118a995631a40fb4349f75b854174d1119d30d9a3a3e24b26b4816e3b22681"
+    },
+    "relocations": {
+      "path": "research/work-items/RE-009-node115-file-utils/match.json",
+      "pointer": [
+        "records",
+        1,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-storage-listing-1501290",
+    "label": "Collect sorted checkpoint directories (0x1501290)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22024848,
+    "end": 22025051,
+    "target_body_sha256": "5f36b066d69858b964e0a83d102069670bde7a5ef3b30f6373505a277523bb13",
+    "source": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/placed.bin",
+      "encoding": "binary",
+      "offset": 2576,
+      "length": 203,
+      "body_sha256": "eb48a5db3333302f562f193332c2a5263ee66d1351cc7febf9cb937a7aee8363"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete ELF FDE, checkpoint scan callers and row predicates, live Rust FUNC and verified operands",
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+      "pointer": [
+        "records",
+        4,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "id": "node115-fp-storage-listing-1501290",
+      "label": "Collect sorted checkpoint directories (0x1501290)",
+      "component": "storage",
+      "target": "node115",
+      "start": 22024848,
+      "end": 22025051,
+      "target_body_sha256": "5f36b066d69858b964e0a83d102069670bde7a5ef3b30f6373505a277523bb13",
+      "source": {
+        "path": "research/work-items/RE-009-node115-checkpoint-listing/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "body_sha256": "dc430d1b8f3144811502831ea021fdac58c795965da7df0da226717bb7b678c0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete ELF FDE, checkpoint scan callers and row predicates, live Rust FUNC and verified operands",
+      "evidence": "research/work-items/RE-009-node115-checkpoint-listing/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-checkpoint-listing/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "id": "node115-fp-storage-listing-15021d0",
+    "label": "Collect sorted non-directory paths (0x15021d0)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22028752,
+    "end": 22028955,
+    "target_body_sha256": "8a9e6cb5818d9aab6e6bb2d741d472d03c26a04f6d6892620388c3425754aaaa",
+    "source": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/placed.bin",
+      "encoding": "binary",
+      "offset": 2989,
+      "length": 203,
+      "body_sha256": "746b6ab9074fbfec81f5c5b52a77d378237cc8621891d0ee62095f7b32296850"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete ELF FDE, checkpoint scan callers and row predicates, live Rust FUNC and verified operands",
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+      "pointer": [
+        "records",
+        6,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "id": "node115-fp-storage-listing-15021d0",
+      "label": "Collect sorted non-directory paths (0x15021d0)",
+      "component": "storage",
+      "target": "node115",
+      "start": 22028752,
+      "end": 22028955,
+      "target_body_sha256": "8a9e6cb5818d9aab6e6bb2d741d472d03c26a04f6d6892620388c3425754aaaa",
+      "source": {
+        "path": "research/work-items/RE-009-node115-checkpoint-listing/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 203,
+        "body_sha256": "dc430d1b8f3144811502831ea021fdac58c795965da7df0da226717bb7b678c0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete ELF FDE, checkpoint scan callers and row predicates, live Rust FUNC and verified operands",
+      "evidence": "research/work-items/RE-009-node115-checkpoint-listing/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-checkpoint-listing/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "id": "node115-fp-storage-publication-1502da0",
+    "label": "Prepare checkpoint publication move (0x1502da0)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22031776,
+    "end": 22032258,
+    "target_body_sha256": "9eeb63d5b66adc0f9154761d932188919f49f44aab7131b510e430f0e8e11dad",
+    "source": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/placed.bin",
+      "encoding": "binary",
+      "offset": 3324,
+      "length": 482,
+      "body_sha256": "c1405a73eabcbbb6c6b4718c3b269e2bdbb0d9db2e52abb23b86a39b9b48defc"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete ELF FDE, checkpoint writers and move/error dispatch, live Rust FUNC and verified operands",
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+      "pointer": [
+        "records",
+        8,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "id": "node115-fp-storage-publication-1502da0",
+      "label": "Prepare checkpoint publication move (0x1502da0)",
+      "component": "storage",
+      "target": "node115",
+      "start": 22031776,
+      "end": 22032258,
+      "target_body_sha256": "9eeb63d5b66adc0f9154761d932188919f49f44aab7131b510e430f0e8e11dad",
+      "source": {
+        "path": "research/work-items/RE-009-node115-checkpoint-publication/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "body_sha256": "3acbd5f1657436940dae9618817505babbe57e5f319bd2ebc460c06131150634"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete ELF FDE, checkpoint writers and move/error dispatch, live Rust FUNC and verified operands",
+      "evidence": "research/work-items/RE-009-node115-checkpoint-publication/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-checkpoint-publication/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "id": "node115-fp-storage-publication-15026e0",
+    "label": "Report temporary checkpoint write failure (0x15026e0)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22030048,
+    "end": 22030180,
+    "target_body_sha256": "ff3ccf39d1fd480469a21b423e7d4917a104f6b1453c9eb36bc7fffcf225fefc",
+    "source": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/placed.bin",
+      "encoding": "binary",
+      "offset": 3192,
+      "length": 132,
+      "body_sha256": "5a0c0a017c39fa9774f8fe98aadd35e5717f37e184e41d3eb4a216345c2add76"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete ELF FDE, checkpoint writers and move/error dispatch, live Rust FUNC and verified operands",
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+      "pointer": [
+        "records",
+        7,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "id": "node115-fp-storage-publication-15026e0",
+      "label": "Report temporary checkpoint write failure (0x15026e0)",
+      "component": "storage",
+      "target": "node115",
+      "start": 22030048,
+      "end": 22030180,
+      "target_body_sha256": "ff3ccf39d1fd480469a21b423e7d4917a104f6b1453c9eb36bc7fffcf225fefc",
+      "source": {
+        "path": "research/work-items/RE-009-node115-checkpoint-publication/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 482,
+        "body_sha256": "7955e3b2719678374030587bb336106df6110f6993eff7d7235dd04502ec64c8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete ELF FDE, checkpoint writers and move/error dispatch, live Rust FUNC and verified operands",
+      "evidence": "research/work-items/RE-009-node115-checkpoint-publication/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-checkpoint-publication/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "id": "node115-fp-storage-checkpoint-parent-15020f0",
+    "label": "Checkpoint and hub parent directory preparation (0x15020f0)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22028528,
+    "end": 22028738,
+    "target_body_sha256": "f9381117b20db7c810572e47e140e5d2002c87ac79d3c8464734356aca020cd1",
+    "source": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/placed.bin",
+      "encoding": "binary",
+      "offset": 2779,
+      "length": 210,
+      "body_sha256": "2f0324b004bd9e3a0befeaa0c9da309b15257bd577d13d0b152e74f209f9a4f6"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete ELF FDE, checkpoint writer and hub calls, live Rust FUNC and verified operands",
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+      "pointer": [
+        "records",
+        5,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "id": "node115-fp-storage-checkpoint-parent-15020f0",
+      "label": "Checkpoint and hub parent directory preparation (0x15020f0)",
+      "component": "storage",
+      "target": "node115",
+      "start": 22028528,
+      "end": 22028738,
+      "target_body_sha256": "f9381117b20db7c810572e47e140e5d2002c87ac79d3c8464734356aca020cd1",
+      "source": {
+        "path": "research/work-items/RE-009-node115-checkpoint-parent/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "body_sha256": "4c9666e10e5adac0debabdbe8ec3ae47ee7f26af628d91085016d01f79c9ef77"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete ELF FDE, checkpoint writer and hub calls, live Rust FUNC and verified operands",
+      "evidence": "research/work-items/RE-009-node115-checkpoint-parent/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-checkpoint-parent/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  }
+]

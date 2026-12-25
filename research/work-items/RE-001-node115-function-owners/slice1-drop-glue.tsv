@@ -1,0 +1,75 @@
+start_va	end_va	size	window_id	current_component	vtable_count	vtable_vas	proposed_dependency	label
+0x174dad0	0x174db7e	174	node115-fp-i3922-forwarder-cancel-174dad0	evm-rpc	1	0x640e940	rust-core	evm-rpc eth_sendRawTransaction forwarder future drop (0x174dad0)
+0x2784410	0x278443b	43	node115-foundation-l1map-drop-w1-2784410	foundation	2	0x643a700,0x643ba60	rust-core	foundation node115-foundation-l1map-drop-w1-2784410 (0x2784410)
+0x2930f20	0x2931055	309	node115-fp-i3923-abci-w7-2930f20	abci	1	0x643dfd8	rust-core	abci drop_in_place<L1Map<K80, V80>> (copy 1) (0x2930f20)
+0x29315e0	0x2931715	309	node115-fp-i3923-abci-w7-29315e0	abci	1	0x643df60	rust-core	abci drop_in_place<L1Map<K80, V80>> (copy 2) (0x29315e0)
+0x29e1040	0x29e10ea	170	node115-info-api-i3921-drop-29e1040	info-api	6	0x6442e30,0x6442e50,0x6443210,0x6443270,0x64432f0,0x6443450	rust-core	Destructor of the boxed name-request future (shared by three wrappers)
+0x29e1380	0x29e139b	27	node115-info-api-i3921-drop-29e1380	info-api	6	0x6442780,0x6442b20,0x6442b80,0x6442c80,0x6442ce0,0x6442dc0	rust-core	Destructor of boxed inner info-api request futures with a String argument (6 vtables, 56 B futures)
+0x29e1d20	0x29e1d3b	27	node115-info-api-i3921-drop-29e1d20	info-api	1	0x6442820	rust-core	Destructor of a boxed inner info-api request future with a String and 8 plain bytes (vtable 0x644282
+0x29e2d90	0x29e2e3a	170	node115-info-api-i3921-drop-29e2d90	info-api	1	0x6443410	rust-core	Destructor of the boxed paged name-request future
+0x29ea680	0x29ea8d5	597	node115-i3922-call-cancel-29ea680	evm-rpc	1	0x6445868	rust-core	eth_call handler future drop (0x29ea680)
+0x29eab90	0x29eac13	131	node115-fp-i3922-eth_getlogs-cancel-29eab90	evm-rpc	1	0x64458a0	rust-core	evm-rpc eth_getLogs handler cancellation (0x29eab90)
+0x29ead00	0x29ead56	86	node115-fp-i3922-eth_feehistory-cancel-29ead00	evm-rpc	1	0x6445590	rust-core	evm-rpc eth_feeHistory handler cancellation (0x29ead00)
+0x29eadd0	0x29eaf2f	351	node115-fp-i3922-eth_estimategas-cancel-29eadd0	evm-rpc	1	0x64455c8	rust-core	evm-rpc eth_estimateGas handler cancellation (0x29eadd0)
+0x29eb250	0x29eb2bf	111	node115-fp-i3922-cancel-29eb250	evm-rpc	1	0x6445600	rust-core	evm-rpc eth_getBlockByHash handler cancellation (0x29eb250)
+0x29eb2f0	0x29eb356	102	node115-fp-i3922-eth_getblockreceipts-cancel-29eb2f0	evm-rpc	1	0x6445638	rust-core	evm-rpc eth_getBlockReceipts handler cancellation (0x29eb2f0)
+0x29eb360	0x29eb3c6	102	node115-fp-i3922-cancel-29eb360	evm-rpc	1	0x6445670	rust-core	evm-rpc eth_getBlockByNumber handler cancellation (0x29eb360)
+0x29eb5a0	0x29eb60f	111	node115-fp-i3922-cancel-29eb5a0	evm-rpc	1	0x64456a8	rust-core	evm-rpc eth_getTransactionByHash handler cancellation (0x29eb5a0)
+0x29eb610	0x29eb676	102	node115-fp-i3922-eth_gettransactionreceipt-cancel-29eb610	evm-rpc	1	0x64456e0	rust-core	evm-rpc eth_getTransactionReceipt handler cancellation (0x29eb610)
+0x29eb740	0x29eb7af	111	node115-fp-i3922-cancel-29eb740	evm-rpc	1	0x6445718	rust-core	evm-rpc eth_getSystemTxsByBlockHash handler cancellation (0x29eb740)
+0x29eb8e0	0x29eb946	102	node115-fp-i3922-cancel-29eb8e0	evm-rpc	1	0x6445750	rust-core	evm-rpc eth_getSystemTxsByBlockNumber handler cancellation (0x29eb8e0)
+0x29eb950	0x29eb9bf	111	node115-fp-i3922-cancel-29eb950	evm-rpc	1	0x6445788	rust-core	evm-rpc eth_getBlockTransactionCountByHash handler cancellation (0x29eb950)
+0x29eb9c0	0x29eba26	102	node115-fp-i3922-cancel-29eb9c0	evm-rpc	1	0x64457c0	rust-core	evm-rpc eth_getBlockTransactionCountByNumber handler cancellation (0x29eb9c0)
+0x29ebc30	0x29ebc9f	111	node115-fp-i3922-cancel-29ebc30	evm-rpc	1	0x64457f8	rust-core	evm-rpc eth_getTransactionByBlockHashAndIndex handler cancellation (0x29ebc30)
+0x29ebca0	0x29ebd83	227	node115-info-api-i3921-drop-29ebca0	info-api	1	0x6441e80	rust-core	Destructor of the info service body future (56-entry jump table)
+0x29ebe70	0x29ebed6	102	node115-fp-i3922-cancel-29ebe70	evm-rpc	1	0x6445830	rust-core	evm-rpc eth_getTransactionByBlockNumberAndIndex handler cancellation (0x29ebe70)
+0x29ec2e0	0x29ec2e1	1	node115-i3921-info-inner-drop-29ec2e0	info-api	42	0x6442720,0x6442740,0x6442760,0x64427a0,0x64427c0,0x64427e0	rust-core	Shared inner query destructor (42 vtables, 43 references)
+0x29edd80	0x29ede46	198	node115-info-api-i3921-drop-29edd80	info-api	3	0x6441a48,0x6441a68,0x6441a88	rust-core	Destructor of the outer name-request future (vtables of three wrappers)
+0x29ee240	0x29ee28b	75	node115-info-api-i3921-drop-29ee240	info-api	1	0x6442700	rust-core	Info API fileSnapshot snapshot inner drop
+0x29efbf0	0x29efc0b	27	node115-info-api-i3921-drop-29efbf0	info-api	5	0x64428e0,0x6442900,0x64429e0,0x6442b00,0x6442d60	rust-core	Destructor of boxed inner info-api request futures with a String and 20 plain bytes (5 vtables, 80 B
+0x29efee0	0x29effbb	219	node115-info-api-i3921-drop-29efee0	info-api	1	0x6443030	rust-core	Info API fileSnapshot snapshot outer drop
+0x29f1dc0	0x29f1e6a	170	node115-info-api-i3921-drop-29f1dc0	info-api	5	0x64430b0,0x6443310,0x6443350,0x6443490,0x64434b0	rust-core	Destructor of five async_trait string-request futures
+0x29f1e70	0x29f1f36	198	node115-info-api-i3921-drop-29f1e70	info-api	1	0x6441a28	rust-core	Destructor of the outer paged name-request future
+0x29f21e0	0x29f226a	138	node115-info-api-i3921-29f21e0	info-api	3	0x6442fb0,0x64431b0,0x6443330	rust-core	Destructor shared by both query futures
+0x2a9e0f0	0x2a9e32a	570	node115-p04-drop-2a9e0f0	node-runtime	1	0x64478d8	rust-core	drop_in_place of the boxed connection-listener future of node/src/connections.rs (Box<dyn Future> vt
+0x2a9fca0	0x2a9feda	570	node115-p04-drop-2a9fca0	node-runtime	1	0x64478b8	rust-core	drop_in_place of the boxed connection-listener future of node/src/connections.rs (Box<dyn Future> vt
+0x2aabbc0	0x2aabd83	451	node115-info-api-i3921-drop-2aabbc0	info-api	1	0x64471f0	rust-core	Destructor of the meta refresh loop future
+0x2c9f0c0	0x2c9f0eb	43	node115-foundation-l1map-drop-w1-2c9f0c0	foundation	1	0x644b730	rust-core	foundation node115-foundation-l1map-drop-w1-2c9f0c0 (0x2c9f0c0)
+0x2c9f0f0	0x2c9f11b	43	node115-foundation-l1map-drop-w1-2c9f0f0	foundation	1	0x644b7a8	rust-core	foundation node115-foundation-l1map-drop-w1-2c9f0f0 (0x2c9f0f0)
+0x2dee600	0x2dee6d6	214	node115-info-api-i3921-2dee600	info-api	2	0x6450450,0x64534b0	rust-core	Drop JSON body extractor future
+0x2dfa490	0x2dfa4f5	101	node115-fp-re008-qc-error-drop-2dfa490	consensus	1	0x6451a60	rust-core	consensus drop_in_place<QcError>-layout copy (0x2dfa490), callers in mempool.rs/timer.rs/state.rs/si
+0x2dfd700	0x2dfda0b	779	node115-dcopy-2dfd700	abci	1	0x6451550	rust-core	same compiled body as node115-alt-action-deserialize-18a3bd0 (0x18a3bd0), but 3 of 32 callee/data re
+0x36db660	0x36db69c	60	node115-fdup-36db660	foundation	1	0x646a098	rust-core	same-destination duplicate of elf-rmp-message-readers-189f2f0: MessagePack struct reader family (0x1
+0x36dc900	0x36dc961	97	node115-dcopy-36dc900	abci	1	0x6469968	rust-core	same compiled body as node115-alt-action-deserialize-3b624b0 (0x3b624b0), but 1 of 5 callee/data ref
+0x36dcbf0	0x36dcc71	129	node115-xcopy-36dcbf0	abci	1	0x64692d8	rust-core	exact copy of node115-aw-oid-global-set-3b627f0 (0x3b627f0); every callee and data referent is equiv
+0x36ddcf0	0x36ddf36	582	node115-i3912-direct-action-de-36ddcf0	action-wire	1	0x6469580	rust-core	Direct Deserialize for SpotDeployAction
+0x36de320	0x36de3ad	141	node115-xcopy-36de320	abci	1	0x646a740	rust-core	exact copy of node115-alt-action-deserialize-21da430 (0x21da430); every callee and data referent is 
+0x3cf46b0	0x3cf46d7	39	node115-fdup-3cf46b0	foundation	1	0x6478cf0	rust-core	same-destination duplicate of node115-foundation-l1map-drop-w1-300dd00: foundation node115-foundatio
+0x3cfb4f0	0x3cfb556	102	node115-foundation-l1map-drop-w1-3cfb4f0	foundation	1	0x6474448	rust-core	foundation node115-foundation-l1map-drop-w1-3cfb4f0 (0x3cfb4f0)
+0x3cfb7c0	0x3cfb88a	202	node115-upper-twin-3cfb7c0	bridge	1	0x64774f8	rust-core	Release vote entry (0x36d42f0) [unverified twin]
+0x3cfc200	0x3cfc227	39	node115-fdup-3cfc200	foundation	1	0x6478010	rust-core	same-destination duplicate of node115-foundation-l1map-drop-w1-30170f0: foundation node115-foundatio
+0x3cfc920	0x3cfc94b	43	node115-fdup-3cfc920	foundation	1	0x6476dc8	rust-core	same-destination duplicate of node115-foundation-l1map-drop-w1-30175d0: foundation node115-foundatio
+0x3cfcd00	0x3cfcdcc	204	node115-dcopy-3cfcd00	abci	1	0x6477408	rust-core	same compiled body as node115-i3917-bridge-release-signature-entry-36d5a80 (0x36d5a80), but 2 of 5 c
+0x3cfff90	0x3d0005c	204	node115-upper-twin-3cfff90	bridge	1	0x64775e8	rust-core	Release signature entry (0x36d5a80) [unverified twin]
+0x3d0c310	0x3d0c43b	299	node115-xcopy-3d0c310	abci	1	0x6478930	rust-core	exact copy of node115-fees-schedule-drop-3f3b5c0 (0x3f3b5c0); every callee and data referent is equi
+0x3d0cbb0	0x3d0d183	1491	node115-xcopy-3d0cbb0	abci	1	0x64793f8	rust-core	exact copy of node115-fees-tracker-drop-3f3c160 (0x3f3c160); every callee and data referent is equiv
+0x3d163e0	0x3d16407	39	node115-fdup-3d163e0	foundation	1	0x6478a48	rust-core	same-destination duplicate of node115-foundation-l1map-drop-w1-30338c0: foundation node115-foundatio
+0x3f45ea0	0x3f45f14	116	node115-foundation-l1map-drop-w2-3f45ea0	foundation	1	0x647ad00	rust-core	foundation node115-foundation-l1map-drop-w2-3f45ea0 (0x3f45ea0)
+0x44de410	0x44de43b	43	node115-fdup-44de410	foundation	1	0x648d1a0	rust-core	same-destination duplicate of node115-foundation-l1map-drop-w1-3007200: foundation node115-foundatio
+0x44de730	0x44de757	39	node115-fdup-44de730	foundation	1	0x648c9f8	rust-core	same-destination duplicate of node115-foundation-l1map-drop-w1-30038a0: foundation node115-foundatio
+0x44df040	0x44df067	39	node115-fdup-44df040	foundation	1	0x648cbd8	rust-core	same-destination duplicate of node115-foundation-l1map-drop-w1-300c7b0: foundation node115-foundatio
+0x44e2f60	0x44e2fbb	91	node115-xcopy-44e2f60	abci	1	0x64881b0	rust-core	exact copy of node115-alt-action-deserialize-3b63e10 (0x3b63e10); every callee and data referent is 
+0x44e4540	0x44e4621	225	node115-alt-action-deserialize-44e4540	action-wire	1	0x6488160	rust-core	drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deseriali
+0x44e4740	0x44e4767	39	node115-fdup-44e4740	foundation	1	0x648df88	rust-core	same-destination duplicate of node115-foundation-l1map-drop-w1-300c7b0: foundation node115-foundatio
+0x46e9990	0x46e99bd	45	node115-fdup-46e9990	foundation	1	0x6493cb8	rust-core	same-destination duplicate of node115-foundation-l1map-drop-w1-3004b40: foundation node115-foundatio
+0x46eabe0	0x46eac07	39	node115-fdup-46eabe0	foundation	1	0x6493f10	rust-core	same-destination duplicate of node115-foundation-l1map-drop-w1-30097b0: foundation node115-foundatio
+0x46eb970	0x46eb9ed	125	node115-foundation-l1map-drop-w1-46eb970	foundation	1	0x6493ba0	rust-core	foundation node115-foundation-l1map-drop-w1-46eb970 (0x46eb970)
+0x46ed210	0x46ed291	129	node115-xcopy-46ed210	abci	1	0x6493b78	rust-core	exact copy of node115-aw-oid-global-set-3b62920 (0x3b62920); every callee and data referent is equiv
+0x46eea80	0x46eeadf	95	node115-upper-twin-46eea80	exchange	1	0x6493960	rust-core	drop_in_place::<Option<(String, String, String, String)>> (exchange #3919, 0x2ca5dd0) [unverified tw
+0x4f35760	0x4f358a1	321	node115-re008-rpc-worker-drop-4f35760	consensus	1	0x649fa68	rust-core	Consensus RPC store worker future drop (0x4f35760)
+0x53da7c0	0x53da8f5	309	node115-fp-i3923-abci-w7-53da7c0	abci	1	0x64a6228	rust-core	abci drop_in_place<L1Map<K80, V80>> (copy 3) (0x53da7c0)
+0x53dae80	0x53dafb5	309	node115-fp-i3923-abci-w7-53dae80	abci	1	0x64a62a0	rust-core	abci drop_in_place<L1Map<K80, V80>> (copy 4) (0x53dae80)
+0x5637af0	0x5637fc4	1236	node115-xcopy-5637af0	abci	1	0x64a82c8	rust-core	exact copy of node115-staking-cstaking-drop-18a2700 (0x18a2700); every callee and data referent is e
+0x5a3abe0	0x5a3ad29	329	node115-re008-links-drop-5a3abe0	consensus	1	0x64b8f00	rust-core	Paired channel worker future destructor
+0x5a3ad30	0x5a3ae4c	284	node115-re008-forward-drop-5a3ad30	consensus	1	0x64b8f20	rust-core	External transaction forwarding future destructor
+0x5a5ba50	0x5a5bacb	123	node115-fp-transport-forward-capture-5a5ba50	transport	1	0x64b8df8	rust-core	Drop the 152-byte blocking forwarding capture (0x5a5ba50) [ThinLTO imports every function; flags -fo

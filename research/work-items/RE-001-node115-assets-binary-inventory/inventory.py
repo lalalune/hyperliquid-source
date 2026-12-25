@@ -1,38 +1,44 @@
 #!/usr/bin/env python3
 """Decide for every candidate function of node #115 whether it belongs to assets. See README.md.
 
-  inventory.py --write    inventory.tsv, open.tsv, moves.tsv and summary.json, with owner and compare state read from the registry
+  inventory.py --write    inventory.tsv, open.tsv, weak.tsv, moves.tsv, differences.tsv and summary.json, with owner and compare state read from the registry
   inventory.py --check    decide again from the binary and compare; checks and corruption controls
 
-The binary is read as data and never run. The registry gives the owner on main, the compare state and the label; the owner and the dependency tag are used only
-to name the other owner of a function, the label only to know drop glue. No function is owned because main says so. New code, MIT.
+The rules (R1 to R7, P) are those of RE-001-node115-ownership-rules. A weak row never changes an owner and is never counted. The binary is read as data and
+never run. The registry gives the owner on main, the compare state and the label; no function is owned because main says so. New code, MIT.
 """
-import collections, csv, json, re, sys
+import collections, csv, fnmatch, json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / 'AGENTS.md').is_file())
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE))
-import features, spec  # noqa: E402,E401
+import bodykeys, features, receiver, spec, windows  # noqa: E402,E401
 
 ME = spec.ME
 TYPES = set(spec.TYPES)
-FIRST_PARTY_NEUTRAL = re.compile(r'(?:base|global_constants)/')
-# Files whose code is inlined into many modules: their Locations never anchor a module (facts.py of RE-001-node115-open-lead-rulings).
-SHARED = re.compile(r'(?:base|net_utils|global_constants)/|l1/src/(?:(?:qtys|asset|dex_registry)/|clearinghouse/oracle/oracle\.rs|'
-                    r'(?:wire_qty|spot_meta|perp_meta|books|simulate_panic|raw_vlm|scaled_vlm|agent_tracker|nonce_set)\.rs)')
+ITEMS = ROOT / 'research/work-items'
+RULES = ITEMS / 'RE-001-node115-ownership-rules'
+UTILITY = re.compile(r'(?:base|global_constants)/|l1/src/(?:qtys|asset)/')  # files whose lines always travel (rule R5a)
+SETTLED = ('reviewed', 'file', 'path', 'payload')  # bases of type-owners.tsv that count as strong (step T4)
+PEER = {'transport', 'bridge', 'fees', 'action-wire'}  # another session owns these; no move to or from them without its yes
+LIB, CORE = 'foundation/vendored-crates', 'foundation/rust-core'
+DROP = re.compile(r'drop_in_place|drop glue|\bDrop of\b|as Drop')
 MODULE = {'exchange': 'exchange', 'clearinghouse': 'risk', 'spot_clearinghouse': 'risk', 'book': 'orderbook', 'bole': 'l1-shared', 'abci': 'abci', 'vault': 'vaults', 'action': 'action-wire',
           'c_staking': 'staking', 'staking': 'staking', 'evm': 'evm', 'fee_tracker': 'fees'}
-DROP = re.compile(r'drop_in_place|drop glue|\bDrop of\b|as Drop')
-LIMIT, NEAR = 600, 300
-COLUMNS = 'start end bytes decision rule evidence paths users locations owner_on_main compare_state label_on_main'.split()
-KEY = COLUMNS[:9]
+LIMIT = 600
+COLUMNS = 'start end bytes decision rule strength how evidence lead paths users locations owner_on_main compare_state label_on_main'.split()
+KEY = COLUMNS[:12]
+
+
+def table(path):
+    with Path(path).open() as f:
+        return list(csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
 
 
 def read(name):
-    with (HERE / name).open() as f:
-        return list(csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
+    return table(HERE / name)
 
 
 def hexes(s, n=4):
@@ -44,33 +50,43 @@ def hand():
     for r in read('decisions.tsv'):
         for a in r['starts'].split():
             assert int(a, 16) not in out, a
-            out[int(a, 16)] = (r['decision'], r['needs'], r['reason'])
+            out[int(a, 16)] = (r['decision'], r['rule'], r['strength'], r['needs'], r['reason'])
     return out
 
 
-def rulings():
-    """start -> row of RE-001-node115-open-lead-rulings, for the functions of its assets table"""
-    with (ROOT / 'research/work-items/RE-001-node115-open-lead-rulings/rulings.tsv').open() as f:
-        return {int(r['address'], 16): r for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE) if r['table'] == ME}
+def key_rows():
+    """start -> (type, read or written, keys) from keys.tsv. The keys are looked for in the body each time (bodykeys.py)."""
+    return {int(a, 16): (r['type'], r['how'], r['keys'].split()) for r in read('keys.tsv') for a in r['starts'].split()}
+
+
+def published():
+    """start -> row of effects.tsv, the answer of the ownership rules for this function."""
+    return {int(r['address'], 16): r for r in table(RULES / 'effects.tsv')}
 
 
 class Decider:
     def __init__(self, b, owners):
         """owners: start -> (owner on main, label)"""
-        self.b, self.owners, self.hand, self.ruled = b, owners, hand(), rulings()
+        self.b, self.owners, self.hand, self.ruled, self.keyed = b, owners, hand(), published(), key_rows()
         self.index = {a: i for i, a in enumerate(b.starts)}
         self.type_of = {a: {t.split('::')[0] for t in v} for a, v in b.types.items()}
         self.locs = {a: b.first_party(a) for a in b.starts}
-        self.table = {}
-        with (ROOT / 'research/work-items/RE-001-node115-function-owners/type-owners.tsv').open() as f:
-            for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
-                self.table[r['type']] = r['owner'].removeprefix('component:')
-        self.holders = collections.Counter((x[0], x[1]) for a in b.starts for x in set((y[0], y[1]) for y in self.locs[a]))
-        self.anchor = {}
-        for a, locs in self.locs.items():
-            m = {self.module(x[0]) for x in locs if not SHARED.match(x[0])}
-            if len(m) == 1:
-                self.anchor[a] = m.pop()
+        rows = table(ITEMS / 'RE-001-node115-function-owners/type-owners.tsv')
+        self.table = {r['type']: (r['owner'].removeprefix('component:'), 'strong' if r['basis'] in SETTLED else 'probable') for r in rows}
+        for t in spec.TYPES:
+            if self.table.get(t, ('',))[0] != ME:
+                raise SystemExit('type-owners.tsv does not give %s to assets' % t)
+        self.table |= spec.PEER_TYPES | {t: (ME, 'probable') for t in spec.HELD}
+        self.travels = {(r['file'], int(r['line'])) for r in table(RULES / 'travelling-lines.tsv')}
+        self.parts = [(c['id'], c['patterns']) for c in json.loads((ROOT / 'research/components.json').read_text())['components']]
+        self.path_of = {}
+        self.lines = {a: self.at_home(a) for a in b.starts}
+        # A file travels if functions that hold a line of it also hold own lines of two other components (rule R5a).
+        beside = collections.defaultdict(set)
+        for a in b.starts:
+            for f in {x[0] for x in self.locs[a]}:
+                beside[f] |= {c for c in self.lines[a] if c != self.component(f)}
+        self.far = {f for f, c in beside.items() if len(c) >= 2 or UTILITY.match(f)}
         self._private()
         # A function that passes &dyn Expected holds the vtable whose fourth entry is the expecting function of a visitor.
         self.expects = collections.defaultdict(set)
@@ -80,21 +96,30 @@ class Decider:
                 for s in b.slots.get(a, ()):
                     for u in b.data_users.get(s - 0x18, ()):
                         self.expects[u] |= t
+        for a, (t, how, keys) in self.keyed.items():
+            if not bodykeys.holds(b, a, how, keys):
+                raise SystemExit('%#x: keys.tsv says that %s are %s; the body does not show it' % (a, ' '.join(keys), how))
         self.kind, self.byte_names, self.up_cache = {}, {}, {}
+        self.receivers = receiver.Receivers(b, b.starts)
         self.core = {a for a in b.starts if self.own(a)}
-        strong = {a for a in self.core if self.own(a)[0] in ('method-line', 'run', 'run-place', 'shared-method', 'field-names')}
-        self.twins = collections.defaultdict(list)
         self.same = collections.defaultdict(list)
         for r in b.rows:
             self.same[r.twin].append(r.start)
-        for a in sorted(strong):
-            if b.size[a] >= 130 and len(self.same[b.row[a].twin]) <= 6:
-                self.twins[b.row[a].twin].append(a)
 
-    @staticmethod
-    def module(path):
-        m = re.match(r'l1/src/([a-z0-9_]+)', path)
-        return 'l1::' + m[1] if m else path.split('/')[0]
+    def component(self, path):
+        """The path rule of research/components.json: the first component with a matching pattern, the longest pattern first."""
+        if path not in self.path_of:
+            p = path.replace('/src/', '/', 1)
+            self.path_of[path] = max(((len(g), c) for c, gs in self.parts for g in gs if fnmatch.fnmatchcase(p, g)), default=(0, ''))[1]
+        return self.path_of[path]
+
+    def at_home(self, a):
+        """component -> first-party lines of the function that do not travel"""
+        out = collections.defaultdict(set)
+        for x in self.locs[a]:
+            if not UTILITY.match(x[0]) and (x[0], x[1]) not in self.travels:
+                out[self.component(x[0])].add((x[0], x[1]))
+        return dict(out)
 
     def _private(self):
         """Functions that point to a format string which names a private quantity type (`u64<suffix> for NtlPriv`)."""
@@ -115,9 +140,8 @@ class Decider:
         return (b.callers.get(a, set()) | b.taken.get(a, set()) | b.slot_users.get(a, set())) - {a}
 
     def mine(self, a):
-        """Locations in files of assets, and the other first-party files outside base."""
-        own = sorted({(x[0], x[1]) for x in self.locs[a] if x[0].startswith(spec.FILES)})
-        return own, sorted({x[0] for x in self.locs[a] if not x[0].startswith(spec.FILES) and not FIRST_PARTY_NEUTRAL.match(x[0])})
+        """Locations in files of assets, travelling ones included."""
+        return sorted({(x[0], x[1]) for x in self.locs[a] if x[0].startswith(spec.FILES)})
 
     def run_of(self, a):
         return next((r for r in spec.RUNS if r[0] <= a <= r[1]), None)
@@ -139,67 +163,79 @@ class Decider:
         if key in names:
             return True
         # Comparisons load a long name in pieces of 16, 8 and 4 bytes: its first piece and one that ends it.
-        if len(key) > 4 and key[:8 if len(key) >= 8 else 4] in names and any(len(n) >= 3 and key.endswith(n) for n in names):
+        if len(key) > 4 and {key[:16], key[:8 if len(key) >= 8 else 4]}.intersection(names) and any(len(n) >= 3 and key.endswith(n) for n in names):
             return True
         return len(key) >= 6 and any(t.startswith(key[:16]) for t in self.heads(a))
 
     def own(self, a):
-        """(rule, evidence) when the function itself shows assets, else None. No registry."""
+        """(rule, strength, how, evidence) when the body itself shows assets, else None."""
         if a not in self.kind:
             self.kind[a] = self._own(a)
         return self.kind[a]
 
+    def keys_of(self, a, table):
+        """The type of `table` whose field or variant names the body holds together."""
+        if 60 < self.b.size[a] <= 2600 and not any(len(n) >= 8 and n[0].isupper() and self.table.get(n) and n not in TYPES for n in self.b.names[a]):
+            for t, keys in table:
+                if all(k[1:] not in self.b.names[a] if k[0] == '!' else self.holds(a, k) for k in keys):
+                    return t, keys
+        return None
+
     def _own(self, a):
         b, types, names = self.b, self.type_of[a], set(self.b.names[a])
+        weakest = lambda ts: 'probable' if any(self.table[t][1] == 'probable' for t in ts) else 'strong'  # noqa: E731
         if types:
-            return ('derive-text', 'derive text names ' + ' '.join('%s (%s)' % (t, spec.TYPES[t].split(';')[0]) for t in sorted(types))) if types <= TYPES else None
-        if a in self.priv:
-            return 'private-quantity', 'formats a text about ' + ' '.join(sorted(self.priv[a])) + ', a private type of the quantities'
-        own, other = self.mine(a)
-        if other:
+            if types <= TYPES:
+                return 'R1', weakest(types), 'derive-text', 'derive text names ' + ' '.join('%s (%s)' % (t, spec.TYPES[t].split(';')[0]) for t in sorted(types))
             return None
-        if any(x in spec.OWN_LINE and self.holders[x] == 1 for x in own):
-            return 'method-line', 'the only function with ' + ' '.join('%s:%d' % x for x in own if x in spec.OWN_LINE)
+        if a in self.priv:
+            return 'R1', 'strong', 'private-quantity', 'formats a text about ' + ' '.join(sorted(self.priv[a])) + ', a private type of the quantities'
+        if self.lines[a]:
+            if set(self.lines[a]) != {ME}:
+                return None
+            r = self.ruled.get(a)
+            if r and r['strength'] == 'weak' and r['evidence'].startswith('its own line says'):
+                return None  # a published reading puts it into another module (rule R5a)
+            at = sorted(self.lines[a][ME])
+            return ('R5a', 'probable' if any(x[0] in self.far for x in self.locs[a]) else 'strong', 'own-line',
+                    'own source line%s ' % ('s' if len(at) > 1 else '') + ' '.join('%s:%d' % x for x in at[:3]) + '; no line of another component that stays at home')
+        if a in self.keyed:
+            t, how, keys = self.keyed[a]
+            return None if self.table[t][0] != ME else ('R1', weakest([t]), 'letter-keys', '%s the keys of %s: %s' % ('compares its input with' if how == 'read' else 'writes', t, ' '.join(keys)))
         if b.size[a] <= 64 and names and names <= TYPES:
-            return 'type-name', 'newtype code that passes the type name ' + ' '.join(sorted(names))
+            return 'R1', weakest(names), 'type-name', 'newtype code that passes the type name ' + ' '.join(sorted(names))
         # Two short type names; the second is the marker Perp, Spot or the like. Cut pieces of one letter are left out.
         full = {n for n in names if len(n) > 1}
         if 120 <= b.size[a] <= 330 and full and full <= spec.QUANTITY:
-            return 'quantity-text', 'writes the debug text of ' + ' '.join(sorted(full))
+            return 'R1', 'strong', 'quantity-text', 'writes the debug text of ' + ' '.join(sorted(full))
         expected = self.expects.get(a, set())
         if b.size[a] > 170 and expected and (expected <= set(spec.PRIV) or expected <= TYPES and '/' not in self.owners.get(a, ('',))[0]):
-            return 'expecting', 'visitor or reader with the expecting text of ' + ' '.join(sorted(expected))
-        if 100 < b.size[a] <= 1300 and not any(len(n) >= 8 and n[0].isupper() and self.table.get(n) and n not in TYPES for n in names):
-            for t, keys in spec.KEYS:
-                if all(self.holds(a, k) for k in keys):
-                    return 'field-names', 'uses the field names of %s: %s' % (t, ' '.join(keys))
-        if (r := self.run_of(a)) and own:
-            return 'run', 'stands in the run %#x..%#x (%s) with Locations only of %s' % (*r, ' '.join('%s:%d' % x for x in own))
-        tag = '/' in self.owners.get(a, ('',))[0] or DROP.search(self.owners.get(a, ('', ''))[1] or '')
-        if r and not tag and not self.library_only(a) and not names & spec.OTHER_ENUMS and b.size[a] > 100:
-            return 'run-place', 'names nothing, stands in the run %#x..%#x (%s)' % r
-        if own and b.size[a] <= 1500:
-            m = {self.anchor[u] for u in self.users(a) if u in self.anchor}
-            if len(m) >= 3 and not self.bracket(a):
-                return 'shared-method', 'Locations only of %s, and called from the modules %s: a method of the types of these files' % (' '.join('%s:%d' % x for x in own), ' '.join(sorted(m)))
+            return 'R1', 'strong', 'expecting', 'visitor or reader with the expecting text of ' + ' '.join(sorted(expected))
+        if got := self.keys_of(a, spec.KEYS):
+            return 'R1', weakest([got[0]]), 'field-names', 'uses the field names of %s: %s' % (got[0], ' '.join(k for k in got[1] if k[0] != '!'))
+        r = self.ruled.get(a)
+        if '/' not in self.owners.get(a, ('',))[0] and not (r and r['strength'] != 'weak' and r['owner_under_rules'] != ME) and (got := self.receivers.method(a)):
+            return 'R4', 'probable', 'receiver', 'works on one %s (%s) and no other state: %s' % got
         return None
 
     def bracket(self, a):
-        """The module of the nearest functions with own Locations on both sides, when it is the same l1 module: (module, below, above)."""
+        """The component of the nearest functions with own lines on both sides, at most 20,000 bytes apart: (component, below, above). A lead."""
         got = []
         for step in (-1, 1):
             i = self.index[a] + step
-            while 0 <= i < len(self.b.starts) and abs(i - self.index[a]) <= NEAR:
-                if self.b.starts[i] in self.anchor:
+            while 0 <= i < len(self.b.starts) and abs(self.b.starts[i] - a) <= 20000 + self.b.size[a]:
+                if len(self.lines[self.b.starts[i]]) == 1:
                     got.append(self.b.starts[i])
                     break
                 i += step
-        if len(got) == 2 and self.anchor[got[0]] == self.anchor[got[1]] and self.anchor[got[0]].startswith('l1::'):
-            return self.anchor[got[0]], got[0], got[1]
+        if len(got) == 2 and got[1] - self.b.end[got[0]] - self.b.size[a] <= 20000:
+            one, two = (next(iter(self.lines[x])) for x in got)
+            if one == two:
+                return one, got[0], got[1]
         return None
 
     def named(self, a):
-        return self.type_of[a] | {x for x in self.mine(a)[1]}
+        return self.type_of[a] | {c for c in self.lines[a] if c != ME}
 
     def paths(self, a):
         """assets: every path up the call graph first meets a function that shows assets. outside: none does."""
@@ -244,112 +280,104 @@ class Decider:
                 return found
             found -= bad
 
-    def key_writer(self, a):
-        """The key that a serialize_field instance writes; its only callers are writers of assets."""
-        up, names = self.users(a), {k for k in spec.FIELDS if self.holds(a, k)}
-        # The compact writer of the whole state holds the writer of SpotMeta inline in one unit.
-        good = lambda u: self.own(u) and self.own(u)[0] == 'field-names' or 'SpotMeta' in self.b.names[u] and self.holds(u, 'spot_infos')  # noqa: E731
-        return ' '.join(sorted(names)) if up and names and self.b.size[a] <= 420 and all(good(u) for u in up) else ''
-
     def population(self):
         b = self.b
-        proved = {a for a, v in self.hand.items() if v[0] == ME}
         mine = {a for a, (o, _) in self.owners.items() if o.split('/')[0] == ME and a in b.end}
-        near = {a for a in b.starts if self.mine(a)[0]}
-        out = self.core | proved | mine | near | set(self.hand) | set(self.ruled) | self.below(self.core | proved)
-        out |= {a for a in b.starts if b.row[a].twin in self.twins or b.size[a] <= 420 and self.users(a) and self.key_writer(a)}
-        owned = {a for a in out if self.decide(a)[0] == ME}
-        return out | {x for x in self.around(owned) if x not in self.owners}
+        ruled = {a for a, r in self.ruled.items() if ME in (r['owner_on_main'].split('/')[0], r['owner_under_rules'].split('/')[0], r['lead'])}
+        leads = {int(r['address'], 16) for r in table(ITEMS / 'RE-001-node115-open-lead-rulings/rulings.tsv') if r['table'] == ME}
+        near = {a for a in b.starts if self.mine(a) or self.run_of(a)}
+        out = self.core | mine | ruled | leads | near | set(self.hand) | self.below(self.core)
+        out |= {a for a in b.starts if not self.type_of[a] and self.keys_of(a, spec.PEER_KEYS)}
+        return out | {x for a in self.core for x in b.callees[a] | b.takes[a] | self.users(a) if x not in self.owners}
 
-    def around(self, owned):
-        """Functions that use, are used by, or stand next to one of these."""
-        b, out = self.b, set()
-        for a in owned:
-            i = self.index[a]
-            out |= self.users(a) | b.callees[a] | b.takes[a] | {b.starts[max(i - 1, 0)], b.starts[min(i + 1, len(b.starts) - 1)]}
-        return out
+    def lead(self, a):
+        """Signs that never decide: place, callers, a travelling line, the label of a packet."""
+        out = []
+        r = self.ruled.get(a)
+        if r and r['lead'] != '-':
+            out.append('rules: ' + r['lead'])
+        if k := self.bracket(a):
+            out.append('place: %s between %#x and %#x' % k)
+        if r := self.run_of(a):
+            out.append('place: run %#x..%#x of assets' % r[:2])
+        where, named, ours = self.paths(a)
+        if where == ME:
+            out.append('callers: only assets, ' + hexes(ours, 2))
+        elif named and not ours:
+            out.append('callers: ' + ' '.join(sorted(named)[:3]))
+        return '; '.join(out)
 
     def decide(self, a):
-        """-> decision, rule, evidence"""
+        """-> decision, rule, strength, how, evidence. Equal bodies get equal answers: a weak row takes the answer of its strongest equal body."""
+        one = self.alone(a)
+        if one[2] != 'weak' or self.owners.get(a, ('',))[0].count('/'):
+            return one
+        best = {}
+        for x in self.same[self.b.row[a].twin]:
+            if x != a and self.shape(x) == self.shape(a):
+                r = self.alone(x)
+                if r[2] != 'weak':
+                    best.setdefault(r[0], (x, r))
+        if len(best) == 1:
+            (to, (x, r)), = best.items()
+            return to, r[1], r[2], 'equal-body', 'equal body of %#x, which %s' % (x, r[4])
+        return one
+
+    def circular(self, a, r):
+        """The row rests on an equal body that shows nothing itself."""
+        m = re.search(r'as (0x[0-9a-f]+), which shows', r['evidence'])
+        return bool(m) and not self.own(int(m[1], 16)) and self.ruled.get(int(m[1], 16), {}).get('strength', 'weak') == 'weak'
+
+    def shape(self, a):
         b = self.b
+        return (sorted({x[:2] for x in self.locs[a]}), sorted(b.names[a]), sorted(b.types[a]), sorted(map(str, (b.row[c].twin for c in b.callees[a] if c in b.row))))
+
+    def alone(self, a):
         owner, label = self.owners.get(a, ('', ''))
         name, _, tag = owner.partition('/')
         if a in self.hand:
-            decision, needs, reason = self.hand[a]
+            decision, rule, strength, needs, reason = self.hand[a]
             for n in needs.split():
                 if not self.test(a, n):
                     raise SystemExit('%#x: decisions.tsv needs %s, the binary does not show it' % (a, n))
-            return decision, 'by-hand', reason
+            return decision, rule, strength, 'by-hand', reason
         if self.own(a):
             return (ME, *self.own(a))
+        r = self.ruled.get(a)
         if types := self.type_of[a]:
-            got = {self.table.get(t, '') for t in types - TYPES}
-            to = 'other:' + got.pop() if len(got) == 1 and '' not in got else 'other:' + name if name and name != ME else 'undecided'
-            return to, 'derive-text', 'derive text names ' + ' '.join(sorted(types)) + '; owner by the type table' + ('' if to != 'undecided' else '; an owner of the type decides it')
-        own, other = self.mine(a)
-        lines = ' '.join('%s:%d' % x for x in own)
-        if key := self.key_writer(a):
-            if b.size[a] in spec.JSON_KEY:
-                return 'library', 'field-key', 'serde_json serialize_field with the key %s and nothing else; the rulings of 2026-12-25 (group B2) leave this body to vendored-crates' % key
-            return ME, 'field-key', 'serialize_field with the key %s written into it; the value is written inline and only code that writes SpotMeta or another type of assets calls it' % key
-        if DROP.search(label) and not own:
-            return 'library', 'drop-glue', 'drop glue made by the compiler (sysroot:core in RE-001-node115-function-owners)'
-        where, named, ours = self.paths(a)
-        if a in self.ruled and self.ruled[a]['strength'] != 'registered':
-            r = self.ruled[a]
-            how = 'RE-001-node115-open-lead-rulings: %s, %s' % (r['strength'], r['basis'])
-            if r['strength'] in ('strong', 'proof', 'convention'):
-                to = r['owner']
-                return ME if to == ME else 'library' if to.startswith(('crate:', 'sysroot')) else 'other:' + to.split()[0], 'ruling', how + '; ' + r['evidence'][:200]
-            if other:
-                return 'other:open', 'mixed-lines', 'lines of ' + ' '.join(other[:4]) + '; assets does not use these files; ' + how
-            return 'undecided', 'ruling', how + (', candidate ' + r['candidate'] if r['candidate'] else '') + '; the module of its source decides it'
-        if self.run_of(a) and set(b.names[a]) & spec.OTHER_ENUMS and not own:
-            return 'other:' + (name if name and name != ME else 'risk'), 'enum-text', 'writes the variants %s of an enum that the type table gives elsewhere' % ' '.join(sorted(set(b.names[a]) & spec.OTHER_ENUMS))
-        twin = self.twins.get(b.row[a].twin)
-        if twin and not other and own == self.mine(twin[0])[0] and (not tag or self.own(twin[0])[0] == 'field-names') and set(b.names[a]) & TYPES == set(b.names[twin[0]]) & TYPES:
-            return ME, 'copy', 'same code outside operands, same lines and type names as %s, which shows assets' % hexes(twin)
-        if tag and not (own and not other):
-            only = ' '.join(sorted(self.expects.get(a, ())))
-            return 'library', 'dependency', tag + ' code without a type, field or line of assets' + ('; it only passes the expecting text of ' + only if only else '')
-        if own and not other and (not name or name == ME) and (g := self.library_shape(a)):
-            return ME, 'closure', 'library generic (%s) with a closure of assets inlined: %s. By the convention of RE-001-node115-open-lead-rulings it goes with the closure' % (g, lines)
-        if k := self.bracket(a):
-            to = MODULE.get(k[0].removeprefix('l1::'), '')
-            to = name if name and name != ME else to
-            if to:
-                return 'other:' + to, 'module-order', 'stands between %#x and %#x, both of module %s' % (k[1], k[2], k[0]) + ('; inlined lines ' + lines if own else '')
-        if other:
-            o = name if name and name != ME else ''
-            return 'other:' + (o or 'open'), 'mixed-lines', 'lines of ' + ' '.join(other[:4]) + (' beside ' + lines if own else '') + ('' if o else '; assets does not use these files, so it is not a method of assets; whose it is stays open')
-        if named and not ours and not own and not other and where != 'many':
-            got = {self.table.get(t, 'info-api' if t.startswith('info_server/') else '') for t in named - TYPES}
-            if len(got) == 1 and '' not in got and ME not in got and not named & TYPES:
-                to = got.pop()
-                if to in MODULE.values() or to in ('info-api', 'dex-registry', 'consensus', 'bridge', 'transport'):
-                    return 'other:' + to, 'reached-type', 'every way up the call graph that names something first meets ' + ' '.join(sorted(named)[:4])
-        if where == ME and not name and self.library_only(a):
-            return 'library', 'library-lines', 'no window; its Locations are all library code'
-        if where == ME and (not name or name == ME):
-            return ME, 'reached-only', 'every path up the call graph ends in functions that show assets: ' + hexes(ours)
-        if (m := spec.LABEL_TYPE.search(label)) and not own:
-            to = self.table.get(m[1], '')
-            if to and to != ME and to != 'constants':
-                return 'other:' + to, 'label-type', 'the packet of its window reads it as code of %s, which the type table gives to %s; the function itself names no type' % (m[1], to)
+            got = {self.table.get(t, ('', '')) for t in types}
+            if len({g[0] for g in got}) == 1 and '' not in {g[0] for g in got}:
+                return ('other:' + next(iter(got))[0], 'R1', 'probable' if 'probable' in {g[1] for g in got} else 'strong', 'derive-text',
+                        'derive text names ' + ' '.join(sorted(types)) + '; owner by type-owners.tsv' + (' and types.tsv of the rules' if types & set(spec.PEER_TYPES) else ''))
+        elif a in self.keyed:
+            t, how, keys = self.keyed[a]
+            to, strength = self.table[t]
+            few = len(keys) < 3 and all(len(k) == 1 for k in keys)
+            return 'other:' + to, 'R1', 'probable' if few else strength, 'letter-keys', '%s the keys of %s: %s' % ('compares its input with' if how == 'read' else 'writes', t, ' '.join(keys))
+        elif self.b.size[a] <= 64 and self.b.names[a] and all(self.table.get(n, ('',))[0] not in ('', ME) for n in self.b.names[a]) and len(self.b.names[a]) == 1:
+            t = next(iter(self.b.names[a]))
+            return 'other:' + self.table[t][0], 'R1', self.table[t][1], 'type-name', 'newtype code that passes the type name ' + t
+        elif got := self.keys_of(a, spec.PEER_KEYS):
+            to, strength = self.table[got[0]]
+            return 'other:' + to, 'R1', strength, 'field-names', 'uses the field names of %s: %s' % (got[0], ' '.join(k for k in got[1] if k[0] != '!'))
+        if len(self.lines[a]) == 1 and not types and ME not in self.lines[a]:
+            to, at = next(iter(self.lines[a].items()))
+            return 'other:' + to, 'R5a', 'probable' if any(x[0] in self.far for x in self.locs[a]) else 'strong', 'own-line', 'own source line ' + ' '.join('%s:%d' % x for x in sorted(at)[:3])
+        if r and r['strength'] != 'weak' and not self.circular(a, r):
+            to = r['owner_under_rules']
+            return ('other:' if to != ME else '') + to, r['rule'], r['strength'], 'rules', 'effects.tsv: ' + r['evidence']
+        why = 'no type, key or line of its own'
+        if r and r['evidence'].startswith('its own line says'):
+            why = r['evidence'].split(': ne)')[0] + ')'
+        elif self.lines[a] or types:
+            why = 'several owners: ' + ' '.join(sorted(types) + ['%s:%d' % sorted(v)[0] for v in self.lines[a].values()])[:200]
+        elif self.mine(a):
+            why = 'only travelling lines ' + ' '.join('%s:%d' % x for x in self.mine(a)[:4])
+        if tag:
+            return 'library', 'R7', 'weak', 'tag-on-main', '%s code on main; %s' % (tag, why)
         if name and name != ME:
-            return 'other:' + name, 'owner-on-main', ('inlined lines ' + lines + ' only' if own else 'names no type, field or line of assets') + '; nothing in the binary gives it to assets'
-        users = ' '.join(sorted(named)[:4])
-        return 'undecided', 'no-evidence', ('only inlined lines ' + lines if own else 'no type, field or line of assets') + ('; reached from ' + users if users else '') + '; the module of its source decides it'
-
-    def library_only(self, a):
-        """Locations, and none of them first party."""
-        return bool(self.b.locations.get(a)) and not self.locs[a]
-
-    def library_shape(self, a):
-        """The library generic around a closure: the function and every copy of it stand in the parts of .text that hold such instances."""
-        place = lambda x: next((w for lo, hi, w in spec.LIBRARY if lo <= x <= hi), '')  # noqa: E731
-        copies = self.same[self.b.row[a].twin]
-        return place(a) if a not in spec.NOT_GENERIC and all(place(x) for x in copies) else ''
+            return 'other:' + name, 'R7', 'weak', 'owner-on-main', why + '; the owner on main stays'
+        return 'undecided', 'R7', 'weak', 'no-evidence', why + ('; the owner on main stays' if name else '; no window') + '. A type, key set, line or receiver decides it'
 
     def test(self, a, need):
         kind, _, v = need.partition(':')
@@ -366,9 +394,6 @@ class Decider:
             return any('%s:%d' % x[:2] == v for x in self.locs[a])
         if kind == 'name':
             return self.holds(a, v)
-        if kind == 'bracket':
-            k = self.bracket(a)
-            return bool(k) and k[0] == v
         if kind == 'run':
             return bool(self.run_of(a))
         if kind == 'twin':
@@ -378,29 +403,14 @@ class Decider:
     def table_rows(self):
         rows = []
         for a in sorted(self.population()):
-            decision, rule, evidence = self.decide(a)
-            up = self.users(a)
-            rows.append(['%#x' % a, '%#x' % self.b.end[a], str(self.b.size[a]), decision, rule, re.sub(r'\s+', ' ', evidence), self.paths(a)[0], hexes(up),
-                         ' '.join(sorted({'%s:%d' % x[:2] for x in self.locs[a]}))[:300]])
+            decision, rule, strength, how, evidence = self.decide(a)
+            rows.append(['%#x' % a, '%#x' % self.b.end[a], str(self.b.size[a]), decision, rule, strength, how, re.sub(r'\s+', ' ', evidence), self.lead(a) if strength == 'weak' else '',
+                         self.paths(a)[0], hexes(self.users(a)), ' '.join(sorted({'%s:%d' % x[:2] for x in self.locs[a]}))[:300]])
         return rows
 
 
-def registry():
-    sys.path.insert(0, str(ROOT / 'tools'))
-    import byte_progress
-    components = json.loads((ROOT / 'research/components.json').read_text())['components']
-    # Only code windows are read here, so the registry of data windows and its evidence files stay out of it.
-    load, data = byte_progress.load_registry, 'research/data-windows.json'
-    byte_progress.load_registry = lambda root, path: {'evidence_sha256': {}, 'targets': {}} if str(path) == data else load(root, path)
-    out = {}
-    for w in byte_progress.load_coverage(str(ROOT), 'research/byte-windows.json', components)['windows']:
-        if w.get('target') == 'node115':
-            state = 'raw-equal' if w['raw_equal'] else 'relocation-qualified' if w['relocation_qualified'] else 'unmatched'
-            out[w['start']] = (w['component'] + ('/' + w['dependency'] if w.get('dependency') else ''), re.sub(r'\s+', ' ', w.get('label') or '')[:150], state, w['end'])
-    return out
-
-
 def counted(r):
+    """Shown to be assets by the body or by a published ruling. A window under assets is no evidence, so weak.tsv is not counted."""
     return r['decision'] == ME
 
 
@@ -416,61 +426,96 @@ def part(rows, *keys):
     return {'functions': len(rows), 'bytes': size(rows)} | {k: group(rows, k) for k in keys}
 
 
+def on_main(r):
+    return r['owner_on_main'].split('/')[0] == ME
+
+
+def goal(r):
+    return r['decision'].removeprefix('other:')
+
+
+def waits(r):
+    """The change needs the yes of the session that owns the other side, or that session makes it."""
+    return r['start'] in spec.AGREED or bool({r['owner_on_main'].split('/')[0], goal(r).split('/')[0]} & PEER)
+
+
+def moving(r):
+    """A strong or probable row whose owner on main is another one, with assets on either side."""
+    return bool(r['owner_on_main']) and r['strength'] != 'weak' and goal(r) != r['owner_on_main'] and (counted(r) or on_main(r))
+
+
+GOOD = ('raw-equal', 'relocation-qualified')
+
+
 def summarize(rows):
     count = [r for r in rows if counted(r)]
-    main = lambda r: r['owner_on_main'].split('/')[0] == ME  # noqa: E731
-    good = ('raw-equal', 'relocation-qualified')
-    undecided = [r for r in rows if r['decision'] == 'undecided']
+    unsettled = [r for r in rows if r['decision'] == 'undecided']
+    move = [r for r in rows if moving(r)]
     return {'target_sha256': features.scan.SHA, 'functions_examined': len(rows), 'decisions': group(rows, 'decision'),
-            'owned': part(count, 'rule', 'compare_state'),
-            'registered_under_assets': part([r for r in rows if main(r)], 'compare_state', 'decision'),
-            'owned_but_registered_elsewhere': part([r for r in count if r['owner_on_main'] and not main(r)], 'owner_on_main'),
-            'owned_without_a_window': [r['start'] for r in count if r['compare_state'] == 'none'],
-            'owned_with_a_window_that_differs': [r['start'] for r in count if r['compare_state'] not in good and r['compare_state'] != 'none'],
-            'registered_under_assets_owned_by_another': part([r for r in rows if main(r) and r['decision'] not in (ME, 'undecided')], 'decision'),
-            'undecided_with_a_window_under_assets': part([r for r in undecided if main(r)], 'rule'),
-            'undecided_with_a_window_that_differs': [r['start'] for r in undecided if r['compare_state'] == 'unmatched'],
-            'undecided_without_a_window': part([r for r in undecided if not r['owner_on_main']], 'rule')}
+            'owned': part(count, 'strength', 'rule', 'how', 'compare_state'),
+            'owned_without_a_matching_window': [r['start'] for r in count if r['compare_state'] not in GOOD],
+            'registered_under_assets': part([r for r in rows if on_main(r)], 'compare_state', 'decision'),
+            'undecided_with_a_window_under_assets': part([r for r in unsettled if r['owner_on_main']]) | {'window_differs': [r['start'] for r in unsettled if r['compare_state'] == 'unmatched']},
+            'undecided_without_a_window': part([r for r in unsettled if not r['owner_on_main']]),
+            'moves_into_assets': part([r for r in move if counted(r) and not waits(r)], 'owner_on_main'),
+            'moves_out_of_assets': part([r for r in move if not counted(r) and not waits(r)], 'decision'),
+            'moves_that_wait_for_another_session': part([r for r in move if waits(r)], 'owner_on_main', 'decision')}
 
 
 def text(columns, rows):
     return '\t'.join(columns) + '\n' + ''.join('\t'.join(r) + '\n' for r in rows)
 
 
+def pick(rows, keys):
+    return text(keys, [[r[k] for k in keys] for r in rows])
+
+
 def still_open(rows):
-    """Owned or undecided functions that no exact or relocation-qualified window covers."""
-    left = [r for r in rows if (counted(r) or r['decision'] == 'undecided') and r['compare_state'] not in ('raw-equal', 'relocation-qualified')]
-    keys = ['decision', 'start', 'end', 'bytes', 'compare_state', 'rule', 'evidence']
-    return text(keys, [[r[k] for k in keys] for r in sorted(left, key=lambda r: (r['decision'], -int(r['bytes']), int(r['start'], 16)))])
+    """Owned functions that no exact or relocation-qualified window covers, largest first."""
+    left = [r for r in rows if counted(r) and r['compare_state'] not in GOOD]
+    return pick(sorted(left, key=lambda r: (-int(r['bytes']), int(r['start'], 16))), ['start', 'end', 'bytes', 'compare_state', 'rule', 'strength', 'evidence'])
+
+
+def weak(rows):
+    """Functions that nothing in the body gives to a component: registered under assets, or without a window. Not counted."""
+    return pick([r for r in rows if r['decision'] == 'undecided'], ['start', 'end', 'bytes', 'owner_on_main', 'compare_state', 'evidence', 'lead', 'paths', 'users'])
 
 
 def moves(rows):
-    """Proposed owner changes. No window is moved by this packet."""
+    """Owner changes that a strong or probable row asks for. now: may be moved; peer: needs the yes of the session that owns the other side."""
+    return text(['start', 'bytes', 'owner_on_main', 'proposed', 'scope', 'rule', 'strength', 'evidence'],
+                [[r['start'], r['bytes'], r['owner_on_main'], goal(r), 'peer' if waits(r) else 'now', r['rule'], r['strength'], r['evidence']] for r in rows if moving(r)])
+
+
+def differences(rows, ruled):
+    """effects.tsv of the ownership rules against this table: every function that one side gives to assets with a sign and the other does not."""
     out = []
     for r in rows:
-        if r['owner_on_main'] and r['decision'] != 'undecided':
-            mine = r['owner_on_main'].split('/')[0] == ME
-            if counted(r) and r['owner_on_main'] != ME or not counted(r) and mine and not (r['decision'] == 'library' and '/' in r['owner_on_main']):
-                out.append([r['start'], r['bytes'], r['owner_on_main'], ME if counted(r) else r['decision'].removeprefix('other:'), r['rule'], r['evidence']])
-    return text(['start', 'bytes', 'owner_on_main', 'proposed', 'rule', 'evidence'], out)
+        e = ruled.get(int(r['start'], 16))
+        there = e and e['owner_under_rules'] == ME and e['strength'] != 'weak'
+        if bool(there) != counted(r):
+            out.append([r['start'], r['bytes'], '%s (%s, %s)' % (goal(r), r['rule'], r['strength']),
+                        '%s (%s, %s)' % (e['owner_under_rules'], e['rule'], e['strength']) if e else 'no row', r['evidence']])
+    return text(['start', 'bytes', 'here', 'effects', 'evidence_here'], out)
 
 
 def write():
-    reg = registry()
-    d = Decider(features.Binary(), {a: v[:2] for a, v in reg.items()})
-    rows, table = [], d.table_rows()
-    inside = {int(r[0], 16) for r in table}
-    # Registered functions outside the table whose owner the decisions look at: next to, used by or using an owned one, or standing in a run.
-    near = {a for a in d.around({int(r[0], 16) for r in table if r[3] == ME}) | {a for a in d.b.starts if d.b.size[a] > 170 and d.expects.get(a) or d.run_of(a)} if a in reg and a not in inside}
-    (HERE / 'registered.tsv').write_text(text(['start', 'owner_on_main', 'label_on_main'], [['%#x' % a, reg[a][0], reg[a][1] if DROP.search(reg[a][1]) else ''] for a in sorted(near)]))
-    for r in table:
-        o = reg.get(int(r[0], 16), ('', '', 'none', None))
-        assert o[3] in (None, int(r[1], 16)), 'extent of ' + r[0]
-        rows.append(r + [o[0], o[2], o[1]])
+    reg = windows.Registry()
+    b = features.Binary()
+    d = Decider(b, reg.owners())
+    rows, now = [], d.table_rows()
+    inside = {int(r[0], 16) for r in now}
+    # Registered functions outside the table whose owner the decisions look at: those that an owned function uses or is used by.
+    near = {x for a in d.core for x in b.callees[a] | b.takes[a] | d.users(a)} | {a for a in b.starts if b.size[a] > 170 and d.expects.get(a)}
+    (HERE / 'registered.tsv').write_text(text(['start', 'owner_on_main'], [['%#x' % a, reg.owner(a)] for a in sorted(near) if a in reg.rows and a not in inside]))
+    for r in now:
+        a = int(r[0], 16)
+        rows.append(r + [reg.owner(a), reg.state(a, b.image.read('.text', a, b.size[a])), reg.rows[a]['label'] if a in reg.rows else ''])
     (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows))
     rows = read('inventory.tsv')
-    (HERE / 'open.tsv').write_text(still_open(rows))
-    (HERE / 'moves.tsv').write_text(moves(rows))
+    for name, make in (('open.tsv', still_open), ('weak.tsv', weak), ('moves.tsv', moves)):
+        (HERE / name).write_text(make(rows))
+    (HERE / 'differences.tsv').write_text(differences(rows, d.ruled))
     (HERE / 'summary.json').write_text(json.dumps(summarize(rows), indent=2) + '\n')
     print(json.dumps(summarize(rows), indent=2))
 

@@ -1,0 +1,30 @@
+# RE-010 (#3924 / #3919) offline verification log for 0x3bee3a0..0x3bee48d (237 B)
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-010-node115-l1map-fold-entry-3bee3a0/harness/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (/tmp/neon_765/cargo_target/debug/deps/hl_action_l1map_fold-3f8d8bd784a0b95d)
+
+running 5 tests
+test tests::empty_flat_and_tree_maps_yield_empty_iterators ... ok
+test tests::entry_points_dispatch_without_panicking ... ok
+test tests::native_layouts_match_observed_sizes_and_strides ... ok
+test tests::multilevel_btree_iterates_in_sorted_key_order ... ok
+test tests::wrapped_flat_deque_iterates_all_elements_in_logical_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests hl_action_l1map_fold
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -B research/work-items/RE-010-node115-l1map-fold-entry-3bee3a0/verify.py --check --controls --rebuild
+OK: 0x3bee3a0..0x3bee48d (237 B) verified against a6e2897cd051... (raw_equal=233/237, non_reloc=233/233, relocation_qualified=True, 1/1 external witness +0xe3->0x37c0340, 3 GOT callers)
+OK: 6/6 single-byte tamper controls rejected:
+  - stack_frame_0x68: Missing stack frame allocation sub rsp, 0x68 at +0x00
+  - l1map_niche_neg_jno: Missing L1Map niche check neg rdx; jno +0x25 at +0x0e
+  - deque_stride_40b_lea: Missing 40-byte element stride LEA sequence at +0x76
+  - flat_iter_tag_2: Missing Flat iterator discriminant mov r10d, 0x2 at +0x8e
+  - direct_call_disp_0x37c0340: Direct call at +0xe3 resolved to 0x37c0341, expected 0x37c0340
+  - compiled_init_zero_xor_esi: relocation_qualified dropped to False (equal_non_reloc=232/233)

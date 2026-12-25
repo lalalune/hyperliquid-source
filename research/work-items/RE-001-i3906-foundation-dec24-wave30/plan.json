@@ -1,0 +1,24 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w30-",
+ "data": {},
+ "thread_local": {},
+ "held_by": {
+  "shard": "research/byte-windows/foundation-shared-return-distance.json",
+  "id": "node115-shared-return-distance-5a4a630",
+  "comparison_mode": "extent-mismatch"
+ },
+ "cases": [
+  {
+   "name": "drop-limited-request",
+   "symbol": "drop_in_place.*limited.*level4",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "drop_in_place of a future awaiting a nested request with a time limit",
+   "starts": [
+    "0x5a4a630"
+   ]
+  }
+ ]
+}

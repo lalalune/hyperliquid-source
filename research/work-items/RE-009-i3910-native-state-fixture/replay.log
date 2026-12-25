@@ -1,0 +1,57 @@
+src/node115-abci/src/abci_hash.rs: OK
+src/node115-abci/src/lt_hash.rs: OK
+src/node115-abci/src/state/named_checkpoint_typed.rs: OK
+src/node115-abci/src/state/state_file.rs: OK
+src/node115-abci/src/state/state_file_inputs.rs: OK
+src/node115-abci/src/state/state_file_inputs_votes.rs: OK
+src/node115-db/rocksdb-checkpoint/kv.rs: OK
+src/node115-db/src/db_home.rs: OK
+src/hl-node/src/checkpoint_root.rs: OK
+src/hl-node/src/checkpoint_root/evm_db_lt_hashes.rs: OK
+research/work-items/RE-009-node115-abci-named-checkpoint/populated.rmp: OK
+research/work-items/RE-009-node115-hash-signature-tracker-root/reference.py: OK
+src/hl-node/tests/native_state/fixture.rs: OK
+43e8c2af6eba2dbebaccfa515a3da41d5217639db07fb104ccdd95bd657ec17f  /home/user/storage-1223/build29/work/receipt/target/debug/deps/libhl_node-5009d3194f3628b7.rlib
+21913170d3f7f324478deb3fe9bcf8d77b086d06b973caf96fdd5291dde8944f  /home/user/storage-1223/build29/work/receipt/target/debug/deps/libnode_runtime-7102a73dc1c63e1a.rlib
+b30ea32c298d8fde47bb4d6095ce2359f0d9242dbf058079ad10f79e94907af0  /home/user/storage-1223/build29/work/receipt/target/debug/deps/libnode115_abci-52e8c3810913203d.rlib
+c69072f3c39e78e8dd1eb7cdd30c3855c735fe7c32e77d65f8c79f16a72259a0  /home/user/storage-1223/build29/work/receipt/target/debug/deps/libnode115_db-b7009e6c1cba40e0.rlib
+6b75b7db9021e7a5b86a3caec8e649ddeb4b0254c9315e0b516587c57a9aeaf6  /home/user/storage-1223/build29/work/receipt/target/debug/deps/libnode115_rocksdb_checkpoint-56e861124cbc4a6b.rlib
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
++ rustc --edition=2024 -C debuginfo=0 -C codegen-units=1 -C link-arg=-Wl,--threads=1 -L dependency=/home/user/storage-1223/build29/work/receipt/target/debug/deps --extern hl_node=/home/user/storage-1223/build29/work/receipt/target/debug/deps/libhl_node-5009d3194f3628b7.rlib --extern node_runtime=/home/user/storage-1223/build29/work/receipt/target/debug/deps/libnode_runtime-7102a73dc1c63e1a.rlib --extern node115_abci=/home/user/storage-1223/build29/work/receipt/target/debug/deps/libnode115_abci-52e8c3810913203d.rlib --extern node115_db=/home/user/storage-1223/build29/work/receipt/target/debug/deps/libnode115_db-b7009e6c1cba40e0.rlib --extern node115_rocksdb_checkpoint=/home/user/storage-1223/build29/work/receipt/target/debug/deps/libnode115_rocksdb_checkpoint-56e861124cbc4a6b.rlib check.rs -o check
++ ./check --export
+height=14 EvmState rows=0 account_bytes=0 account_checksum=be2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813
+height=14 EvmState rows=1 account_bytes=92 account_checksum=1f5c356cd516aae52ec37170f4754ab19b71429474d06543f7c98937b430b369
+Testnet height=14 slots=59/59 Locus=16/16 unpaired_missing=[31] Ea_delta=[31] round_delta=[0.0] shared_projection_lines=2898
++ sha256sum common.txt
+d679e473da128eb689b9864086af968831649f0fbc127d4cbed43e4bcc1c0b78  common.txt
++ python3 -B /home/user/storage-1223/marker32/state-fixture/roots.py /home/user/storage-1223/marker32/state-fixture common.txt
+BLAKE3 controls passed=6 empty_checksum=be2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813
+account_bytes=92 single_checksum=1f5c356cd516aae52ec37170f4754ab19b71429474d06543f7c98937b430b369
+ROOT preimage_bytes=135246 sha256=68c5c10387a1f279e5a3010e1191caa03681a74a2b6ea80fae71dada113ec4c4 root=fe26488cdc6dba87cf63c7fa8cebc878cda67a7e70c91049e343595fe4989e8c
+CHANGED_ROOT preimage_bytes=135246 sha256=62a2178afacc1661d5ab65cb1cfaf02817687c041f76bc198a0234ab2d0e0325 root=19714aee5bf262b5a4e29be2b1a91ba942e3d5b15d3152928c964e3bfd356595
+EMPTY_ROOT preimage_bytes=135246 sha256=db1aedb77d7af36537a7e6027855ffc105366abfac373ee5dbe9ae9329f5489f root=c666bd408c07683b94810cc2a60c6deba77a9bfa88691a81fd1701601cce421d
+EMPTY_CHANGED_ROOT preimage_bytes=135246 sha256=246328b7a8926f399fce24739e57e36843f2e96c02acdf4e92c3afbc36ecd555 root=ddcaf94df4adb4b92e6c882349a97fe483139d2005da576215bef1cdfa30915d
++ ./check
+height=14 EvmState rows=0 account_bytes=0 account_checksum=be2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813
+height=14 EvmState rows=1 account_bytes=92 account_checksum=1f5c356cd516aae52ec37170f4754ab19b71429474d06543f7c98937b430b369
+Testnet height=14 slots=59/59 Locus=16/16 unpaired_missing=[31] Ea_delta=[31] round_delta=[0.0] shared_projection_lines=2898
+ROOT root=fe26488cdc6dba87cf63c7fa8cebc878cda67a7e70c91049e343595fe4989e8c
+CHANGED_ROOT root=19714aee5bf262b5a4e29be2b1a91ba942e3d5b15d3152928c964e3bfd356595
+EMPTY_ROOT root=c666bd408c07683b94810cc2a60c6deba77a9bfa88691a81fd1701601cce421d
+EMPTY_CHANGED_ROOT root=ddcaf94df4adb4b92e6c882349a97fe483139d2005da576215bef1cdfa30915d
++ python3 -B /home/user/storage-1223/marker32/state-fixture/roots.py /home/user/storage-1223/marker32/state-fixture common.txt .
+BLAKE3 controls passed=6 empty_checksum=be2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813
+account_bytes=92 single_checksum=1f5c356cd516aae52ec37170f4754ab19b71429474d06543f7c98937b430b369
+ROOT preimage_bytes=135246 sha256=68c5c10387a1f279e5a3010e1191caa03681a74a2b6ea80fae71dada113ec4c4 root=fe26488cdc6dba87cf63c7fa8cebc878cda67a7e70c91049e343595fe4989e8c
+CHANGED_ROOT preimage_bytes=135246 sha256=62a2178afacc1661d5ab65cb1cfaf02817687c041f76bc198a0234ab2d0e0325 root=19714aee5bf262b5a4e29be2b1a91ba942e3d5b15d3152928c964e3bfd356595
+EMPTY_ROOT preimage_bytes=135246 sha256=db1aedb77d7af36537a7e6027855ffc105366abfac373ee5dbe9ae9329f5489f root=c666bd408c07683b94810cc2a60c6deba77a9bfa88691a81fd1701601cce421d
+EMPTY_CHANGED_ROOT preimage_bytes=135246 sha256=246328b7a8926f399fce24739e57e36843f2e96c02acdf4e92c3afbc36ecd555 root=ddcaf94df4adb4b92e6c882349a97fe483139d2005da576215bef1cdfa30915d
+Matched 4 complete Rust preimages byte for byte
++ rm -rf -- /home/user/storage-1223/marker32/state-fixture/tmp/tmp.gmRZJxFTKM

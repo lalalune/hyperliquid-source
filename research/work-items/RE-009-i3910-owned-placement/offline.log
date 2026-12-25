@@ -1,0 +1,61 @@
+16d27f76ced6aef8d55e08a23848a3681f6bb65525d2a59a66f8089a50c20705  ../owned-placement/d/objects.json
+22b001ef6eec8d3ffa1a083ca24bdff37f07396b9edac79819539aa327592b26  ../owned-placement/e/objects.json
+2783a7776d23bdd193c7a4eee4c2db01e5f922923eefe4066e4c611f0451e3a7  ../owned-placement/ra/registry.json
+2783a7776d23bdd193c7a4eee4c2db01e5f922923eefe4066e4c611f0451e3a7  ../owned-placement/rb/registry.json
+Both clean registry builds have identical objects
+Both clean Storage builds and the registry records match the packet inputs
+Capstone 5.0.7 pyelftools 0.33
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Disjoint bindings 102 code 44 slots 57 data
+Compiler data references {'literals': 42, 'translated locations': 9, 'vtables': 14, 'symbol or section only': 60, 'sysroot locations': 6}
+Repeat source bytes, bindings and placed unwind agree objects-b.json registry.json
+Rejected corrupted pattern, RocksDB error vtable and sysroot Once location
+Checked 8 cleanup edges. Rejected missing release landing pad,
+12 held-out reads, 4 slot swaps, 4 data shifts and 5 missing RELAs
+0x16961b0 1401 B raw 1280 prior 1304 placed 1401 fields 35 remaining 0 CIE/FDE/LSDA 32/84/36
+0x38b3830 657 B raw 522 prior 566 placed 657 fields 34 remaining 0 CIE/FDE/LSDA 32/76/60
+0x38b3ad0 1212 B raw 1024 prior 1116 placed 1212 fields 49 remaining 0 CIE/FDE/LSDA 32/84/136
+0x4524660 1147 B raw 972 prior 1068 placed 1147 fields 45 remaining 0 CIE/FDE/LSDA 32/84/100
+0x4e33ef0 949 B raw 778 prior 850 placed 949 fields 44 remaining 0 CIE/FDE/LSDA 32/84/96
+0x57c42d0 322 B raw 279 prior 279 placed 322 fields 13 remaining 0 CIE/FDE/LSDA 32/52/25
+0x57c4420 508 B raw 444 prior 442 placed 508 fields 21 remaining 0 CIE/FDE/LSDA 32/60/26
+0x57c6530 2948 B raw 2667 prior 2667 placed 2948 fields 90 remaining 0 CIE/FDE/LSDA 32/84/228
+0x1696780 231 B raw 175 prior - placed 231 fields 14 remaining 0 CIE/FDE/LSDA 32/72/32
+0x1560e30 442 B raw 346 prior 382 placed 442 fields 25 remaining 0 CIE/FDE/LSDA 32/84/28
+0x1570bf0 347 B raw 252 prior 280 placed 347 fields 24 remaining 0 CIE/FDE/LSDA 32/44/40
+0x1569a40 19 B raw 15 prior 15 placed 19 fields 1 remaining 0 CIE/FDE/LSDA 24/20/0
+owned {'source_size': 9144, 'raw_equal': 7966, 'placed_equal': 9144, 'fields': 331, 'prior_equal': 8292, 'prior_pending': 249}
+rust_core {'source_size': 231, 'raw_equal': 175, 'placed_equal': 231, 'fields': 14, 'prior_equal': 0, 'prior_pending': 0}
+foundation {'source_size': 808, 'raw_equal': 613, 'placed_equal': 808, 'fields': 50, 'prior_equal': 677, 'prior_pending': 34}
+Rejected low-bit flips at every byte and all end truncations {'text': 10183, 'cie': 376, 'fde': 828, 'lsda': 807}
+placed.bin 10183 5ae4e6d3027368efe000344bb24a46bf24ba117b9472fdd854eea3c541ff8d05
+disassembly.tsv 37636 1481fcc6f0f2c7d204d9d847890fa23a04623d2c4f79a53ed80da2b00341ccf0
+records.json 238398 a62f9e6b2db87d8b1dc18bcc331d671cfd02a5c400a926a2d28dff83b6a33db2
+Capstone 5.0.7 pyelftools 0.33
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Disjoint bindings 102 code 44 slots 57 data
+Compiler data references {'literals': 42, 'translated locations': 9, 'vtables': 14, 'symbol or section only': 60, 'sysroot locations': 6}
+Repeat source bytes, bindings and placed unwind agree objects-b.json registry.json
+Repeat source bytes, bindings and placed unwind agree objects.json registry.json
+Rejected corrupted pattern, RocksDB error vtable and sysroot Once location
+Checked 8 cleanup edges. Rejected missing release landing pad,
+12 held-out reads, 4 slot swaps, 4 data shifts and 5 missing RELAs
+0x16961b0 1401 B raw 1280 prior 1304 placed 1401 fields 35 remaining 0 CIE/FDE/LSDA 32/84/36
+0x38b3830 657 B raw 522 prior 566 placed 657 fields 34 remaining 0 CIE/FDE/LSDA 32/76/60
+0x38b3ad0 1212 B raw 1024 prior 1116 placed 1212 fields 49 remaining 0 CIE/FDE/LSDA 32/84/136
+0x4524660 1147 B raw 972 prior 1068 placed 1147 fields 45 remaining 0 CIE/FDE/LSDA 32/84/100
+0x4e33ef0 949 B raw 778 prior 850 placed 949 fields 44 remaining 0 CIE/FDE/LSDA 32/84/96
+0x57c42d0 322 B raw 279 prior 279 placed 322 fields 13 remaining 0 CIE/FDE/LSDA 32/52/25
+0x57c4420 508 B raw 444 prior 442 placed 508 fields 21 remaining 0 CIE/FDE/LSDA 32/60/26
+0x57c6530 2948 B raw 2667 prior 2667 placed 2948 fields 90 remaining 0 CIE/FDE/LSDA 32/84/228
+0x1696780 231 B raw 175 prior - placed 231 fields 14 remaining 0 CIE/FDE/LSDA 32/72/32
+0x1560e30 442 B raw 346 prior 382 placed 442 fields 25 remaining 0 CIE/FDE/LSDA 32/84/28
+0x1570bf0 347 B raw 252 prior 280 placed 347 fields 24 remaining 0 CIE/FDE/LSDA 32/44/40
+0x1569a40 19 B raw 15 prior 15 placed 19 fields 1 remaining 0 CIE/FDE/LSDA 24/20/0
+owned {'source_size': 9144, 'raw_equal': 7966, 'placed_equal': 9144, 'fields': 331, 'prior_equal': 8292, 'prior_pending': 249}
+rust_core {'source_size': 231, 'raw_equal': 175, 'placed_equal': 231, 'fields': 14, 'prior_equal': 0, 'prior_pending': 0}
+foundation {'source_size': 808, 'raw_equal': 613, 'placed_equal': 808, 'fields': 50, 'prior_equal': 677, 'prior_pending': 34}
+Rejected low-bit flips at every byte and all end truncations {'text': 10183, 'cie': 376, 'fde': 828, 'lsda': 807}
+placed.bin 10183 5ae4e6d3027368efe000344bb24a46bf24ba117b9472fdd854eea3c541ff8d05
+disassembly.tsv 37636 1481fcc6f0f2c7d204d9d847890fa23a04623d2c4f79a53ed80da2b00341ccf0
+records.json 238398 a62f9e6b2db87d8b1dc18bcc331d671cfd02a5c400a926a2d28dff83b6a33db2

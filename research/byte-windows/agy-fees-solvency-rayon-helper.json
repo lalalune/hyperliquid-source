@@ -12,13 +12,13 @@
       "source_kind": "Rust 1.95.0 (edition 2024) rayon::iter::plumbing::bridge_producer_consumer::helper via vendored rayon 1.10.0 / rayon-core 1.12.1",
       "boundary_basis": "Complete .eh_frame .text FDE [0x3ebfdb0, 0x3ec0251) vs post-ThinLTO STT_FUNC; 0 non-relocation diffs across 1,137 fixed bytes outside 12 bound ELF relocations",
       "source": {
-        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 355430,
+        "offset": 305034,
         "length": 1185,
-        "body_sha256": "16e1bc2ced771c7d2e5cf10d3367b5dc469ce16d5f78250f7254a8f84cbb65d2"
+        "body_sha256": "c6d861e3db26dba1f8efa30445c1db42d162010f89e2e33e5b83a93307b089f7"
       },
-      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-agy-fees-solvency-rayon-helper-3ebfdb0",
         "component": "fees",
@@ -30,48 +30,21 @@
         "source_kind": "Rust 1.95.0 (edition 2024) rayon::iter::plumbing::bridge_producer_consumer::helper via vendored rayon 1.10.0 / rayon-core 1.12.1",
         "boundary_basis": "Complete .eh_frame .text FDE [0x3ebfdb0, 0x3ec0251) vs post-ThinLTO STT_FUNC; 0 non-relocation diffs across 1,137 fixed bytes outside 12 bound ELF relocations",
         "source": {
-          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+          "path": "research/work-items/RE-004-node115-agy-fees-solvency-rayon-helper/bodies.bin",
           "encoding": "binary",
-          "offset": 305034,
+          "offset": 0,
           "length": 1185,
-          "body_sha256": "c6d861e3db26dba1f8efa30445c1db42d162010f89e2e33e5b83a93307b089f7"
+          "body_sha256": "2dd6be5751444684ac0dc75a94934a6c402f1f4629fb9f4c61ee3b0ac02051fb"
         },
-        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
-        "prior_candidate": {
-          "id": "node115-agy-fees-solvency-rayon-helper-3ebfdb0",
-          "component": "fees",
-          "target": "node115",
-          "label": "Fee solvency Rayon bridge_producer_consumer::helper (0x3ebfdb0)",
-          "start": 65797552,
-          "end": 65798737,
-          "target_body_sha256": "c6d861e3db26dba1f8efa30445c1db42d162010f89e2e33e5b83a93307b089f7",
-          "source_kind": "Rust 1.95.0 (edition 2024) rayon::iter::plumbing::bridge_producer_consumer::helper via vendored rayon 1.10.0 / rayon-core 1.12.1",
-          "boundary_basis": "Complete .eh_frame .text FDE [0x3ebfdb0, 0x3ec0251) vs post-ThinLTO STT_FUNC; 0 non-relocation diffs across 1,137 fixed bytes outside 12 bound ELF relocations",
-          "source": {
-            "path": "research/work-items/RE-004-node115-agy-fees-solvency-rayon-helper/bodies.bin",
-            "encoding": "binary",
-            "offset": 0,
-            "length": 1185,
-            "body_sha256": "2dd6be5751444684ac0dc75a94934a6c402f1f4629fb9f4c61ee3b0ac02051fb"
-          },
-          "evidence": "research/work-items/RE-004-node115-agy-fees-solvency-rayon-helper/records.json",
-          "relocations": {
-            "path": "research/work-items/RE-004-node115-agy-fees-solvency-rayon-helper/records.json",
-            "pointer": [
-              "records",
-              0,
-              "relocations"
-            ]
-          }
+        "evidence": "research/work-items/RE-004-node115-agy-fees-solvency-rayon-helper/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-004-node115-agy-fees-solvency-rayon-helper/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          149,
-          "relocations"
-        ]
       }
     }
   ]

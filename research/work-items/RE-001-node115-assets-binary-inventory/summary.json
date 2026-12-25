@@ -1,147 +1,147 @@
 {
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "functions_examined": 4556,
+  "functions_examined": 4458,
   "decisions": {
-    "assets": 857,
-    "library": 2385,
-    "other:abci": 21,
+    "assets": 792,
+    "library": 2154,
+    "other:abci": 8,
     "other:action-dispatch": 9,
-    "other:action-wire": 47,
-    "other:bridge": 3,
-    "other:dex-registry": 3,
+    "other:action-wire": 89,
+    "other:bridge": 4,
+    "other:dex-registry": 4,
     "other:evm": 2,
     "other:evm-rpc": 1,
-    "other:exchange": 272,
-    "other:fees": 41,
-    "other:foundation": 208,
-    "other:info-api": 19,
-    "other:l1-shared": 8,
-    "other:open": 74,
-    "other:orderbook": 78,
-    "other:risk": 208,
-    "other:staking": 7,
+    "other:exchange": 107,
+    "other:fees": 39,
+    "other:foundation": 182,
+    "other:foundation/rust-alloc": 5,
+    "other:foundation/rust-core": 31,
+    "other:foundation/vendored-crates": 136,
+    "other:info-api": 11,
+    "other:l1-shared": 15,
+    "other:orderbook": 68,
+    "other:risk": 151,
+    "other:staking": 6,
     "other:vaults": 13,
-    "undecided": 300
+    "undecided": 631
   },
   "owned": {
-    "functions": 857,
-    "bytes": 900038,
+    "functions": 792,
+    "bytes": 783985,
+    "strength": {
+      "probable": 115,
+      "strong": 677
+    },
     "rule": {
-      "by-hand": 2,
-      "closure": 21,
-      "copy": 6,
-      "derive-text": 214,
+      "P": 2,
+      "R1": 715,
+      "R4": 46,
+      "R5a": 29
+    },
+    "how": {
+      "by-hand": 31,
+      "derive-text": 193,
       "expecting": 104,
-      "field-key": 49,
-      "field-names": 123,
-      "method-line": 3,
+      "field-names": 157,
+      "letter-keys": 24,
+      "own-line": 29,
       "private-quantity": 51,
       "quantity-text": 99,
-      "reached-only": 43,
-      "ruling": 16,
-      "run": 63,
-      "run-place": 32,
+      "receiver": 46,
+      "rules": 27,
       "type-name": 31
     },
     "compare_state": {
-      "none": 22,
-      "raw-equal": 114,
-      "relocation-qualified": 721
-    }
-  },
-  "registered_under_assets": {
-    "functions": 1083,
-    "bytes": 1141438,
-    "compare_state": {
-      "raw-equal": 137,
-      "relocation-qualified": 945,
+      "none": 5,
+      "raw-equal": 154,
+      "relocation-qualified": 632,
       "unmatched": 1
-    },
-    "decision": {
-      "assets": 630,
-      "library": 57,
-      "other:action-wire": 39,
-      "other:exchange": 95,
-      "other:fees": 6,
-      "other:info-api": 5,
-      "other:open": 1,
-      "other:orderbook": 2,
-      "other:risk": 63,
-      "undecided": 185
     }
   },
-  "owned_but_registered_elsewhere": {
-    "functions": 205,
-    "bytes": 165679,
-    "owner_on_main": {
-      "abci": 17,
-      "action-dispatch": 1,
-      "action-wire": 25,
-      "consensus": 2,
-      "dex-registry": 24,
-      "foundation": 30,
-      "foundation/vendored-crates": 98,
-      "risk": 5,
-      "risk/vendored-crates": 3
-    }
-  },
-  "owned_without_a_window": [
-    "0x22c08f0",
-    "0x2343d20",
-    "0x23446c0",
-    "0x2348510",
-    "0x234b000",
-    "0x2357a10",
-    "0x23646e0",
-    "0x2379dc0",
-    "0x30177a0",
-    "0x37bf240",
-    "0x3c41fd0",
-    "0x3c42130",
+  "owned_without_a_matching_window": [
+    "0x38d9ee0",
+    "0x3bf5120",
     "0x3c42880",
     "0x3c47b60",
-    "0x3d72dd0",
-    "0x46c83b0",
-    "0x4d7bc00",
-    "0x5b70590",
-    "0x5b753b0",
-    "0x5b8f0e0",
-    "0x5b96410",
-    "0x5b96cd0"
+    "0x421b2e0",
+    "0x55c86c0"
   ],
-  "owned_with_a_window_that_differs": [],
-  "registered_under_assets_owned_by_another": {
-    "functions": 268,
-    "bytes": 312650,
+  "registered_under_assets": {
+    "functions": 1077,
+    "bytes": 1156062,
+    "compare_state": {
+      "raw-equal": 120,
+      "relocation-qualified": 953,
+      "unmatched": 4
+    },
     "decision": {
-      "library": 57,
-      "other:action-wire": 39,
-      "other:exchange": 95,
-      "other:fees": 6,
-      "other:info-api": 5,
-      "other:open": 1,
-      "other:orderbook": 2,
-      "other:risk": 63
+      "assets": 511,
+      "library": 62,
+      "other:action-wire": 38,
+      "other:exchange": 30,
+      "other:fees": 3,
+      "other:foundation/rust-core": 3,
+      "other:foundation/vendored-crates": 60,
+      "other:info-api": 1,
+      "other:risk": 38,
+      "undecided": 331
     }
   },
   "undecided_with_a_window_under_assets": {
-    "functions": 185,
-    "bytes": 122230,
-    "rule": {
-      "by-hand": 1,
-      "no-evidence": 184
+    "functions": 331,
+    "bytes": 250328,
+    "window_differs": [
+      "0x54e46c0",
+      "0x54e50b0",
+      "0x55c2db0"
+    ]
+  },
+  "undecided_without_a_window": {
+    "functions": 300,
+    "bytes": 1205642
+  },
+  "moves_into_assets": {
+    "functions": 236,
+    "bytes": 100321,
+    "owner_on_main": {
+      "abci": 9,
+      "action-dispatch": 1,
+      "consensus": 2,
+      "dex-registry": 5,
+      "exchange": 13,
+      "foundation": 31,
+      "foundation/vendored-crates": 131,
+      "orderbook": 13,
+      "risk": 28,
+      "risk/vendored-crates": 3
     }
   },
-  "undecided_with_a_window_that_differs": [
-    "0x2f14860"
-  ],
-  "undecided_without_a_window": {
-    "functions": 115,
-    "bytes": 223575,
-    "rule": {
-      "derive-text": 1,
-      "no-evidence": 33,
-      "ruling": 81
+  "moves_out_of_assets": {
+    "functions": 132,
+    "bytes": 156587,
+    "decision": {
+      "other:exchange": 30,
+      "other:foundation/rust-core": 3,
+      "other:foundation/vendored-crates": 60,
+      "other:info-api": 1,
+      "other:risk": 38
+    }
+  },
+  "moves_that_wait_for_another_session": {
+    "functions": 81,
+    "bytes": 92224,
+    "owner_on_main": {
+      "action-wire": 24,
+      "action-wire/vendored-crates": 2,
+      "assets": 41,
+      "foundation": 3,
+      "foundation/vendored-crates": 8,
+      "risk": 3
+    },
+    "decision": {
+      "assets": 40,
+      "other:action-wire": 38,
+      "other:fees": 3
     }
   }
 }

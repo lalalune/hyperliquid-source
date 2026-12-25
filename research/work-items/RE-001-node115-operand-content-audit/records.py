@@ -195,6 +195,25 @@ def placed(nd, operands):
     return out
 
 
+CONTENT = 'RE-006-node115-transport-4of4-dec24-operand-content'
+
+
+def content(nd):
+    """{window: {offset: (packet, symbol, descriptor)}} from the packet that rebuilt the harnesses of transport and stored what every compiled
+    operand reaches, read with lib.py of this folder. A window counts only while its code outside the relocated fields is still the stored one.
+    Operands of the build-mode cell get the cell that the packet compiled from its own source; the harnesses have an older initializer."""
+    f = lib.ROOT / 'research/work-items' / CONTENT / 'records.json'; out = collections.defaultdict(dict)
+    if not f.exists(): return out
+    doc = json.loads(f.read_text()); cell = doc['cell']; ends = nd.i.starts
+    if doc['target_sha256'] != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301': raise SystemExit('records: %s: another node' % CONTENT)
+    for w in doc['windows']:
+        a = int(w['start'], 16); code = nd.i.read(a, w['bytes'])
+        if ends.get(a) != w['bytes'] or hashlib.sha256(lib.mask(code, w['relocated'])).hexdigest() != w['code']: raise SystemExit('records: %#x: another code' % a)
+        for x in w['fields']: out[a][x['offset']] = CONTENT, w['symbol'], x['content']
+    out['cell'] = int(cell['address'], 16), cell['packet'], cell['content']
+    return out
+
+
 if __name__ == '__main__':
     W, _ = rows(); H = harvest(W)
     c = collections.Counter(x[0] for w in H.values() for f in w.values() for x in f)

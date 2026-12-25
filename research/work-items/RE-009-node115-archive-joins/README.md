@@ -109,6 +109,55 @@ and [verifier](verify_join.py). One bit is flipped at every position
 of all nine bodies, including masked fields. A separate control set
 changes 276 bytes individually in the dispatch tables and literals.
 
+## Replaying the original archive types
+
+The [wire snapshot](wire-snapshot/) retains the three sources from before
+encoding and submission. The manifests check both versions. To reproduce
+the earlier evidence, the reader, probe and locked path dependencies must
+also match. Commit `585dbfbc23` added a local shlex dependency to node115-db,
+and `1ca21f0ecc` changed the reader and fixture to use Debug for Join.
+The old verifier still expects Display at `0x16940b0 + 0x96`.
+
+Run the following in Bash from the repository root with local Git history
+and the cached native dependencies. It checks the historical inputs in a
+new directory under `work/`. The live Join regression uses the current
+reader and [reference check](../RE-009-i3910-storage-reference-check/README.md).
+
+```bash
+set -euo pipefail
+export GIT_NO_LAZY_FETCH=1 CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0
+p=research/work-items/RE-009-node115-archive-joins
+base=e4b05ad0e9e6e831fe1ac37c286146fb43a5167f
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+mkdir -p work
+w=$(mktemp -d "$PWD/work/archive-wire.XXXXXXXX")
+git archive "$base" -- src tools research/work-items/RE-002-node115-std-census \
+    research/work-items/RE-009-node115-{archive-joins,archive-admission,archive-task-ownership,archive-value-ownership,db-shard-guards} \
+    research/work-items/RE-009-i3910-block-reader-emulation-115 | tar -x -C "$w"
+ln -s "$PWD/artifacts" "$w/"
+mkdir -p "$w/work"
+for f in lib.rs wire.rs transaction.rs; do
+    cmp "$p/wire-snapshot/$f" "$w/src/node115-db/archive-block/$f"
+done
+(cd "$w" && for d in "$p" research/work-items/RE-009-node115-archive-{task,value}-ownership; do
+    (cd "$d" && sha256sum -c MANIFEST.sha256) || exit 1
+done)
+(cd "$w" && bash "$p/check.sh" "$w/work/native")
+```
+
+On Linux x86-64 with Rust 1.95.0, both historical locks resolved
+offline. The native fixtures passed. The task report passed, and all
+53 retained object sections across the three probes matched the original
+11,795 bytes. Two report checks still failed. The 339-byte JoinHandle poll
+already excluded at `0x2e4b3d0` had different immediates at offsets 38 and
+204, and the value report had 93 changed compiler-generated symbol IDs.
+
+With the current wire sources and scratch locks for shlex, the value
+verifier stopped earlier at `0x1769c30 + 65`. The linked drop refers to
+`TransactionSignedWire` instead of `TransactionWire`. Both rebuilt callees
+were 644 bytes. The target callee is 637 bytes. This remains an open
+binding. No historical report or comparison rule changed.
+
 ## Replaying on the current dependency graph
 
 The selected sources and original records come from `aa3f809232a9bc21b84802f8733004e7b913e34c`. On main `fce9f91c7e1c2e364a0d7f9bfc61334400cebed1` the locked build required two local dependencies of the latency reader. Refreshing the lock preserved every crates.io version and checksum.

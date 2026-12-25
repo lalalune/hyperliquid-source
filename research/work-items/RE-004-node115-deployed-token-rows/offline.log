@@ -1,0 +1,25 @@
+$ python3 -B research/work-items/RE-004-node115-deployed-token-rows/verify.py
+tests token_rows test result: ok. 2 passed
+1 builds, each made twice: 7 identical objects
+0x2379dc0 token_rows: 1015 bytes, raw-equal 937, outside fields 935/935, 20 operands, exception table 52 bytes equal, 935 bit flips rejected
+  +0x0ec -> 0x2a918f0 callee 941/4201 bytes, different
+  +0x119 -> 0x64df508 GOT slot, imported
+  +0x12c -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x14e -> 0x64df508 GOT slot, imported
+  +0x27a -> 0x2a918f0 callee 941/4201 bytes, different
+  +0x2a7 -> 0x64df508 GOT slot, imported
+  +0x2d5 -> 0x231e050 callee 142/142 bytes, equal outside fields
+  +0x2f7 -> 0x64df508 GOT slot, imported
+  +0x37f -> 0x64768d8 panic location, not compared
+  +0x385 -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x38c -> 0x64768d8 panic location, not compared
+  +0x392 -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x3a4 -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x3b6 -> 0x2311400 callee 120/189 bytes, different
+  +0x3be -> 0x2315400 callee 101/101 bytes, equal outside fields
+  +0x3c6 -> 0x63f0a50 external callee, not compared
+  +0x3d6 -> 0x2311400 callee 120/189 bytes, different
+  +0x3de -> 0x63f0a50 external callee, not compared
+  +0x3eb -> 0x2315400 callee 101/101 bytes, equal outside fields
+  +0x3f3 -> 0x63f0a50 external callee, not compared
+packet reproduced

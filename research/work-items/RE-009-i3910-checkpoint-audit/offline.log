@@ -1,0 +1,30 @@
+From checkout root, fresh output directory, CARGO_NET_OFFLINE=true.
+nice -n 18 taskset -c 14 bash research/work-items/RE-009-i3910-checkpoint-audit/build.sh ../fresh3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling serde v1.0.228
+   Compiling ruint v1.21.1
+   Compiling ruint-macro v1.2.1
+   Compiling const-hex v1.20.0
+   Compiling alloy-primitives v1.7.3
+   Compiling revm-bytecode v41.0.0
+   Compiling rmp-serde v1.3.0
+    Finished `release` profile [optimized] target(s) in 19.88s
+Vendor build warnings: 346
+exit=0, including cmp ../fresh3/result.tsv against recorded result.tsv
+0527aab8fc5ad51197a382b591ae848dbe1f9c5a4f5df0270a9fcb52b52fad34  src/node115-db/checkpoint-hash/Cargo.toml
+b34adc5cef5becfddaa9d9c9f363334dc16f3be6b51881b4d9e50e8d589913b8  src/node115-db/checkpoint-hash/Cargo.lock
+a22b430d9c61e59103961177337613c3d6a345e9cd5b8ce444db37fe1b94986a  src/hl-node/src/checkpoint_root/evm_db_lt_hashes.rs
+bf2a25e9e08ea9fb8266f825c58f06a85eba5027f1c18eaf99ababdbffa48047  src/hl-node/tests/checkpoint_evm_rocksdb_root_115.rs
+15d45d3281bc80ab815136c12bdee057c1f6e623e4502d96a6321e0cfe3ac365  ../fresh3/after.rs
+64071048d57bf427dba64b71e0ec328639b11bef9823581c08d511ee9dba66b2  ../fresh3/before.rs
+9f22b66637b6831be2e0946fe54d486e8ec4d4a4d51153768c4dae7292c2095b  ../fresh3/account.rs
+54f05b56d7775d7a44148acca3f89543a78189ad32d93384a6729e6a5d6279e0  ../fresh3/contract.rs
+e902190562a17fd5b7180fb43ed99d46c5acdf12ac71443470d4a901556c58d8  ../fresh3/compare.rs
+f9d1f0e97bee13f18c1b7f79234b039e2bfeb5c092d918fbb2c6d86f844b936c  ../fresh3/vectors.tsv
+dd85269194c95962433cad1b93a121d5d8aa438ca427c8a1c69dd9795aa959d3  ../fresh3/result.tsv

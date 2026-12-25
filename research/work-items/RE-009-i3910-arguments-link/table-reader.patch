@@ -1,0 +1,32 @@
+diff --git a/src/node115-db/src/block_reader/block_contents.rs b/src/node115-db/src/block_reader/block_contents.rs
+index eae2590ea9..9b80d6568c 100644
+--- a/src/node115-db/src/block_reader/block_contents.rs
++++ b/src/node115-db/src/block_reader/block_contents.rs
+@@ -1,9 +1,18 @@
+ //! Payload dispatch for the block-based SST reader in Linux node #115.
+ mod bzip2;
+ mod dictionary;
++mod hash;
++mod index;
++mod lookup;
+ mod lz4;
++mod partition;
++mod properties;
+ mod zstd;
+
++pub use index::{IndexLookupError, select_index_handle};
++pub use lookup::{LookupError, Point, TableLookup};
++pub use properties::PropertyError;
++
+ use super::footer::{FooterError, TableFooter};
+ use super::stored_block::{StoredBlock, StoredBlockError};
+ use super::{BlockHandle, BlockReadError, OfflineBlockReader};
+@@ -113,7 +122,7 @@ impl<'a> OfflineBlockReader<'a> {
+     /// Decode the block and preserve its stored payload and trailer metadata.
+     /// Plain and Snappy frames work in isolation. The other known table
+     /// codecs require a complete footer. The caller must establish that the
+-    /// block needs no external dictionary. Legacy Zstd frames are unsupported.
++    /// block needs no external dictionary.
+     /// A successful decode establishes no integrity guarantee. Verify the
+     /// stored bytes and compression code before passing the contents onward.
+     pub fn read_block_contents(

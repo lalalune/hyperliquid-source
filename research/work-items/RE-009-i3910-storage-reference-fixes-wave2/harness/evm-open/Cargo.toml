@@ -1,0 +1,20 @@
+[workspace]
+members = ["db", "cache"]
+resolver = "2"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.db]
+codegen-units = 8
+
+[patch.crates-io]
+librocksdb-sys = { path = "../rocks-sys" }
+rocksdb = { path = "../../../../../src/node115-db/vendor/rocksdb-0.21.0" }
+libc = { path = "../../../../../src/net-utils/vendor/libc-0.2.191" }
+cc = { path = "../../../../../src/node115-db/vendor/cc-1.13.0" }
+shlex2 = { package = "shlex", path = "../../../../../src/node115-consensus/vendor/shlex-2.0.1" }
+find-msvc-tools = { path = "../../../../../src/node115-db/vendor/find-msvc-tools-0.1.17" }
+tikv-jemallocator = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tikv-jemalloc-sys = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }

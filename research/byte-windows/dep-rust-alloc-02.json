@@ -55666,29 +55666,21 @@
       "id": "node115-alt-decode2-24f9cd0",
       "label": "<alloc::collections::vec_deque::VecDeque<(alt_state_decode::BridgeEpoch, alt_state_decode::staking::EpochState)> as core::ops::drop::Drop>::drop (0x24f9cd0) [body matched at 16 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
       "component": "foundation",
-      "dependency": "rust-alloc",
       "target": "node115",
       "start": 38771920,
       "end": 38772046,
       "target_body_sha256": "b4b6b541307f1d1c07b94156652f7dd7e80cfec52909766d0473bfeb1ce5e9c1",
+      "dependency": "rust-alloc",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-iter37/placed.bin",
         "encoding": "binary",
-        "offset": 583280,
+        "offset": 0,
         "length": 126,
-        "body_sha256": "471ecdf465a0896fdae6217ab29373ed51a5679bfbe4ac5a00a6ab50de4e3299"
+        "body_sha256": "b4b6b541307f1d1c07b94156652f7dd7e80cfec52909766d0473bfeb1ce5e9c1"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          1915,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 ThinLTO archive and request helpers linked from disjoint compiler users",
+      "boundary_basis": "Full STT_FUNC and node #115 FDE. Five bodies hidden together for signed-field prediction, with independent unwind and unmasked raw comparison.",
+      "evidence": "research/work-items/RE-009-i3910-iter37/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode2-24f9cd0",
         "label": "<alloc::collections::vec_deque::VecDeque<(alt_state_decode::BridgeEpoch, alt_state_decode::staking::EpochState)> as core::ops::drop::Drop>::drop (0x24f9cd0) [body matched at 16 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
@@ -55699,22 +55691,50 @@
         "end": 38772046,
         "target_body_sha256": "b4b6b541307f1d1c07b94156652f7dd7e80cfec52909766d0473bfeb1ce5e9c1",
         "source": {
-          "path": "research/work-items/RE-008-alt-staking-decoders/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 124492,
+          "offset": 583280,
           "length": 126,
-          "body_sha256": "8387ff83156b73ce785012267cd2475b481ba258422e608665acfc3d35cabbfc"
+          "body_sha256": "471ecdf465a0896fdae6217ab29373ed51a5679bfbe4ac5a00a6ab50de4e3299"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-008-alt-staking-decoders/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-008-alt-staking-decoders/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
-            "windows",
-            156,
+            "records",
+            1915,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alt-decode2-24f9cd0",
+          "label": "<alloc::collections::vec_deque::VecDeque<(alt_state_decode::BridgeEpoch, alt_state_decode::staking::EpochState)> as core::ops::drop::Drop>::drop (0x24f9cd0) [body matched at 16 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+          "component": "foundation",
+          "dependency": "rust-alloc",
+          "target": "node115",
+          "start": 38771920,
+          "end": 38772046,
+          "target_body_sha256": "b4b6b541307f1d1c07b94156652f7dd7e80cfec52909766d0473bfeb1ce5e9c1",
+          "source": {
+            "path": "research/work-items/RE-008-alt-staking-decoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 124492,
+            "length": 126,
+            "body_sha256": "8387ff83156b73ce785012267cd2475b481ba258422e608665acfc3d35cabbfc"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-008-alt-staking-decoders/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-008-alt-staking-decoders/census.json",
+            "pointer": [
+              "windows",
+              156,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -80483,28 +80503,48 @@
       "id": "node115-alt-l1map-library-2829d50",
       "label": "alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x2829d50)",
       "component": "foundation",
-      "dependency": "rust-alloc",
       "target": "node115",
       "start": 42114384,
       "end": 42114578,
       "target_body_sha256": "191a7a5029a987c907ab533f7fdea6010900509babc0903819ec8767d6b0c494",
+      "dependency": "rust-alloc",
       "source": {
-        "path": "research/work-items/RE-001-node115-alt-l1map-library/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-maps36/placed.bin",
         "encoding": "binary",
-        "offset": 14855,
+        "offset": 461,
         "length": 194,
-        "body_sha256": "913c327636629eab05b1ec4be6535b2806eff3de37bb299cdb2951d0c272b886"
+        "body_sha256": "191a7a5029a987c907ab533f7fdea6010900509babc0903819ec8767d6b0c494"
       },
-      "source_kind": "sysroot-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-node115-alt-l1map-library/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-alt-l1map-library/records.json",
-        "pointer": [
-          "records",
-          44,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO map and iterator sections linked from disjoint compiler users",
+      "boundary_basis": "Complete STT_FUNC and node #115 FDE. Four bodies hidden together for operand prediction with independent unwind and unmasked raw comparison.",
+      "evidence": "research/work-items/RE-009-i3910-maps36/comparison.json",
+      "prior_candidate": {
+        "id": "node115-alt-l1map-library-2829d50",
+        "label": "alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x2829d50)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 42114384,
+        "end": 42114578,
+        "target_body_sha256": "191a7a5029a987c907ab533f7fdea6010900509babc0903819ec8767d6b0c494",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alt-l1map-library/bodies.bin",
+          "encoding": "binary",
+          "offset": 14855,
+          "length": 194,
+          "body_sha256": "913c327636629eab05b1ec4be6535b2806eff3de37bb299cdb2951d0c272b886"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-001-node115-alt-l1map-library/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alt-l1map-library/records.json",
+          "pointer": [
+            "records",
+            44,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -108222,22 +108262,42 @@
       "end": 22285696,
       "target_body_sha256": "f10b23a7c47e5c6119ec1f8728a1fb74d2b13976db4b983b6190a61875a6849b",
       "source": {
-        "path": "research/work-items/RE-012-node115-node-time-lock-directory/projections/bodies.bin",
-        "offset": 1196,
-        "length": 832,
+        "path": "research/work-items/RE-009-i3910-grow39/placed.bin",
         "encoding": "binary",
-        "body_sha256": "652bc60a88d420f6bcb836e90cf1f12a4c7eea0029cbdc1f75e2937a837f2a18"
+        "offset": 832,
+        "length": 832,
+        "body_sha256": "f10b23a7c47e5c6119ec1f8728a1fb74d2b13976db4b983b6190a61875a6849b"
       },
-      "source_kind": "sysroot-crate rebuild",
-      "boundary_basis": "Full #115 FDE, matching STT_FUNC, decoded CFI and exception table",
-      "evidence": "research/work-items/RE-012-node115-node-time-lock-directory/projections/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-node-time-lock-directory/projections/census.json",
-        "pointer": [
-          "records",
-          5,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 post-ThinLTO function with independently predicted ELF references",
+      "boundary_basis": "Linux #115 full FDE and STT_FUNC, 12 exception rows, 18 fields placed and 0 open.",
+      "evidence": "research/work-items/RE-009-i3910-grow39/comparison.json",
+      "prior_candidate": {
+        "id": "node115-time-lock-projection-1540a40",
+        "label": "alloc Vec::from_iter on time-lock path pairs, non-directories",
+        "component": "node-runtime",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 22284864,
+        "end": 22285696,
+        "target_body_sha256": "f10b23a7c47e5c6119ec1f8728a1fb74d2b13976db4b983b6190a61875a6849b",
+        "source": {
+          "path": "research/work-items/RE-012-node115-node-time-lock-directory/projections/bodies.bin",
+          "offset": 1196,
+          "length": 832,
+          "encoding": "binary",
+          "body_sha256": "652bc60a88d420f6bcb836e90cf1f12a4c7eea0029cbdc1f75e2937a837f2a18"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Full #115 FDE, matching STT_FUNC, decoded CFI and exception table",
+        "evidence": "research/work-items/RE-012-node115-node-time-lock-directory/projections/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-node-time-lock-directory/projections/census.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -108250,22 +108310,42 @@
       "end": 22280112,
       "target_body_sha256": "fe370c59c4e92457d96992be6d84c2c8b4552e8547262a996838051af3aa79a0",
       "source": {
-        "path": "research/work-items/RE-012-node115-node-time-lock-directory/projections/bodies.bin",
-        "offset": 2028,
-        "length": 832,
+        "path": "research/work-items/RE-009-i3910-grow39/placed.bin",
         "encoding": "binary",
-        "body_sha256": "5a5b206332f31a60f07336d5a78c1c826315c4915f438ad6b4a9182ceca09b87"
+        "offset": 0,
+        "length": 832,
+        "body_sha256": "fe370c59c4e92457d96992be6d84c2c8b4552e8547262a996838051af3aa79a0"
       },
-      "source_kind": "sysroot-crate rebuild",
-      "boundary_basis": "Full #115 FDE, matching STT_FUNC, decoded CFI and exception table",
-      "evidence": "research/work-items/RE-012-node115-node-time-lock-directory/projections/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-node-time-lock-directory/projections/census.json",
-        "pointer": [
-          "records",
-          6,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 post-ThinLTO function with independently predicted ELF references",
+      "boundary_basis": "Linux #115 full FDE and STT_FUNC, 12 exception rows, 18 fields placed and 0 open.",
+      "evidence": "research/work-items/RE-009-i3910-grow39/comparison.json",
+      "prior_candidate": {
+        "id": "node115-time-lock-projection-153f470",
+        "label": "alloc Vec::from_iter on time-lock path pairs, directories",
+        "component": "node-runtime",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 22279280,
+        "end": 22280112,
+        "target_body_sha256": "fe370c59c4e92457d96992be6d84c2c8b4552e8547262a996838051af3aa79a0",
+        "source": {
+          "path": "research/work-items/RE-012-node115-node-time-lock-directory/projections/bodies.bin",
+          "offset": 2028,
+          "length": 832,
+          "encoding": "binary",
+          "body_sha256": "5a5b206332f31a60f07336d5a78c1c826315c4915f438ad6b4a9182ceca09b87"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Full #115 FDE, matching STT_FUNC, decoded CFI and exception table",
+        "evidence": "research/work-items/RE-012-node115-node-time-lock-directory/projections/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-node-time-lock-directory/projections/census.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        }
       }
     },
     {

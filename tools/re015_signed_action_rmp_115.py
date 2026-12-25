@@ -272,10 +272,9 @@ def decode(code, va):
         p += 1
     elif op == 0xf6:
         p = modrm(p)
-        if form["reg"] & 7 != 0:
-            fail(f"unsupported f6 form at {va:#x}")
-        form["imm"] = code[p]
-        p += 1
+        if form["reg"] & 7 in (0, 1):  # only TEST r/m8, imm8 carries an immediate
+            form["imm"] = code[p]
+            p += 1
     elif 0xb0 <= op <= 0xb7:
         form["r"] = (op & 7) | ((rex & 1) << 3)
         form["imm"] = code[p]
@@ -659,7 +658,51 @@ class Machine:
                 fail("unsupported c6 form")
             self.put(f["rm"], 8, f["imm"], f, va)
         elif op == 0xf6:
-            self.flags_logic(self.get(f["rm"], 8, f, va) & f["imm"], 8)
+            kind = f["reg"] & 7
+            a = self.get(f["rm"], 8, f, va)
+            if kind in (0, 1):  # test r/m8, imm8
+                self.flags_logic(a & f["imm"], 8)
+            elif kind == 2:  # not r/m8: flags unchanged
+                self.put(f["rm"], 8, ~a, f, va)
+            elif kind == 3:  # neg r/m8: CF set iff the operand is nonzero
+                res = self.flags_sub(0, a, 8)
+                self.cf = a != 0
+                self.put(f["rm"], 8, res, f, va)
+            elif kind in (4, 5):  # mul/imul r/m8: AX = AL * r/m8
+                x, y = self.regs[0] & 0xFF, a
+                if kind == 5:  # imul: sign-extend both operands first
+                    x -= (x >> 7) << 8
+                    y -= (y >> 7) << 8
+                prod = x * y
+                self.set_reg(0, 16, prod, f)
+                if kind == 4:  # CF/OF set iff AH is nonzero
+                    self.cf = self.of = prod >> 8 != 0
+                else:  # CF/OF set iff AH is not the sign extension of AL
+                    low = prod & 0xFF
+                    self.cf = self.of = prod != low - ((low >> 7) << 8)
+            elif kind == 6:  # div r/m8: AX / r/m8 -> AL quotient, AH remainder
+                if a == 0:
+                    fail(f"divide by zero at {va:#x}")
+                q, r = divmod(self.regs[0] & 0xFFFF, a)
+                if q > 0xFF:
+                    fail(f"divide overflow at {va:#x}")
+                self.set_reg(0, 16, q | (r << 8), f)
+                self.cf = self.of = None
+            elif kind == 7:  # idiv r/m8: signed AX / r/m8, truncating toward zero
+                if a == 0:
+                    fail(f"divide by zero at {va:#x}")
+                num = self.regs[0] & 0xFFFF
+                num -= (num >> 15) << 16
+                den = a - ((a >> 7) << 8)
+                q = abs(num) // abs(den)
+                if (num < 0) != (den < 0):
+                    q = -q
+                if not (-128 <= q < 128):
+                    fail(f"divide overflow at {va:#x}")
+                self.set_reg(0, 16, (q & 0xFF) | (((num - q * den) & 0xFF) << 8), f)
+                self.cf = self.of = None
+            else:
+                fail(f"unsupported f6 form at {va:#x}")
         elif 0xb0 <= op <= 0xb7:
             self.set_reg(f["r"], 8, f["imm"], f)
         elif op == 0xa8:
@@ -862,7 +905,13 @@ class Machine:
                 self.store(self.ea(rm, f, va), count, self.xmm[f["reg"]] & low)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
-            value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            if rm[0] == "r":
+                value = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if op == 0x0f28 and at % 16:  # movaps/movapd load needs 16-byte alignment
+                    fail(f"movaps from unaligned {at:#x} at {va:#x}")
+                value = self.load(at, 16)
             self.xmm[f["reg"]] = value
         elif op in (0x0f11, 0x0f29):
             rm = f["rm"]

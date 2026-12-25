@@ -1,113 +1,27 @@
 start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
-0x17fdd80	550	foundation	vaults	now	R1	strong	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
-0x18030a0	619	foundation	vaults	now	R1	strong	compares its input with the keys of UserState (4 elements): vault_entry_time ownership net_ledger_chang last_deposit_time
-0x1949fc0	5554	foundation	vaults	now	R1	strong	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
-0x1dedcb0	503	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultRelationship: child normal parent
-0x1defea0	413	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultSpotMode: D U
 0x1df1b70	378	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultRelationship: child normal parent
-0x1e23c40	295	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultSpotMode: D U
-0x1e8fbd0	2464	foundation/vendored-crates	vaults	now	R1	strong	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
-0x1ed3f10	1025	foundation/vendored-crates	vaults	now	R1	strong	visitor code with the expecting text of VaultRelationship
-0x1fa2f70	781	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultSpotMode: D U
-0x1fa7d70	974	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultSpotMode: D U
-0x1fe6bc0	2899	foundation/vendored-crates	vaults	now	R1	strong	visitor code with the expecting text of VaultRelationship
 0x22a79f0	242	action-wire/vendored-crates	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x25eb8a0	25	vaults	orderbook	now	R1	probable	expecting text of struct Relationships, the record {children, parent, sibling} of an order. Only readers of OrderCore reach it; no Vault holds it. type-owners.tsv has the type under vaults (reviewed, no source); its only holder is OrderCore, so step T3 of the ownership rules gives orderbook
-0x26a1b50	25	vaults	exchange	now	R1	probable	expecting text of tuple struct Share. The type is the share in ReserveLegState and in the user leg of a lending token, whose readers reach it; the share of a vault user is called Ownership. type-owners.tsv gives ReserveLegState to exchange and, since the ownership rules, Share as well
 0x27690d0	426	vaults	action-wire	peer	R1	strong	writer of the record {childVaultAddresses, assets}; the serializer of an action is its only caller and the third instance 0x46d80d0 is registered under action-wire
-0x276ee60	276	abci	vaults	now	R1	strong	uses the names of ParentVaultState: mptc ptc
-0x276ef80	573	staking	vaults	now	R1	strong	uses the names of ParentVaultState: mptc ptc
 0x2861210	341	action-wire	vaults	peer	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
 0x2861370	245	action-wire	vaults	peer	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
-0x2861470	341	foundation/vendored-crates	vaults	now	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
-0x28615d0	250	foundation	vaults	now	R1	strong	field reader of the user state of a Vault (key ownership)
-0x28616d0	250	foundation	vaults	now	R1	strong	field reader of the user state of a Vault (key ownership)
 0x28656c0	187	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
 0x2865780	64	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
 0x28bb280	217	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
 0x28bb360	217	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
 0x28bb440	322	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x28bb610	641	foundation	vaults	now	R1	strong	Deserialize of the unit enum with the variants D and U (it reads them with the two VariantAccess instances that hold these names); the functions 0x22a79f0, 0x4515ea0 and 0x4d43240 show that this enum is VaultSpotMode. Its users are the reader of Vault and the reader of the vote that changes a Vault
-0x292cd10	25	risk	vaults	now	R1	strong	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
-0x293d5d0	126	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key leader_commission and hands the value on; only serializers of vaults call it
-0x293d950	391	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key lockup_duration and hands the value on; only serializers of vaults call it
-0x293e6c0	400	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key leader_commission and hands the value on; only serializers of vaults call it
-0x293e850	289	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key user_states and hands the value on; only serializers of vaults call it
-0x293f3c0	333	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultSpotMode: D U
-0x2940ae0	126	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key lockup_duration and hands the value on; only serializers of vaults call it
-0x2bc5ac0	301	vaults	dex-registry	now	R1	probable	writer of the record with fields m, h, half_life, max_slippage and max_n_depositors, or of the unit enum in its field m. The derive text struct Hip3BackstopLiquidatorParams of the readers has these fields, and Exchange holds it under hil; the label VaultAllocatorConfig is a guess of its window
-0x2bc6fd0	451	vaults	dex-registry	now	R1	probable	writer of the record with fields m, h, half_life, max_slippage and max_n_depositors, or of the unit enum in its field m. The derive text struct Hip3BackstopLiquidatorParams of the readers has these fields, and Exchange holds it under hil; the label VaultAllocatorConfig is a guess of its window
-0x2c3c800	891	vaults	exchange	now	R1	probable	its own Location is l1/src/exchange/impl_abstraction.rs, beside an inlined one of dex_registry/clearinghouses.rs; RE-001-i3925-vaults-function-inventory gave the same answer
-0x2ed7b10	454	vaults	info-api	now	R1	strong	writer of a reply record of the info server (name, vaultAddress, leader, tvl; vaultAddress and equity; name, subAccountUser, master and clearinghouseState). Only info server code reaches it and no type of l1/src/vault has these fields. Inference from the callers: no type name
-0x2ed8510	326	vaults	info-api	now	R1	strong	writer of a reply record of the info server (name, vaultAddress, leader, tvl; vaultAddress and equity; name, subAccountUser, master and clearinghouseState). Only info server code reaches it and no type of l1/src/vault has these fields. Inference from the callers: no type name
-0x2ed8660	214	info-api	vaults	now	R1	strong	uses the names of VaultRelationship: childAddresses
-0x2ed8c30	581	info-api	vaults	now	R1	strong	uses the names of VaultRelationship: child normal parent
-0x2f13010	357	vaults	info-api	now	R1	probable	writer of the record {totalVaultEquity, perpsAtOpenInterestCap, leadingVaults} of the info server; the writer of the record around it (0x2f134b0) is registered under dex-registry, so that component is possible too. It is no type of l1/src/vault
-0x2f135d0	371	vaults	info-api	now	R1	strong	writer of a reply record of the info server (name, vaultAddress, leader, tvl; vaultAddress and equity; name, subAccountUser, master and clearinghouseState). Only info server code reaches it and no type of l1/src/vault has these fields. Inference from the callers: no type name
-0x2f81e40	550	foundation	vaults	now	R1	strong	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
-0x2f87570	619	foundation	vaults	now	R1	strong	compares its input with the keys of UserState (4 elements): vault_entry_time ownership net_ledger_chang last_deposit_time
-0x32e6100	5554	foundation	vaults	now	R1	strong	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
-0x36cb410	276	abci	vaults	now	R1	strong	uses the names of ParentVaultState: mptc ptc
-0x36cb530	573	staking	vaults	now	R1	strong	uses the names of ParentVaultState: mptc ptc
-0x36cd390	25	vaults	exchange	now	R1	probable	expecting text of tuple struct Share. The type is the share in ReserveLegState and in the user leg of a lending token, whose readers reach it; the share of a vault user is called Ownership. type-owners.tsv gives ReserveLegState to exchange and, since the ownership rules, Share as well
-0x3941ce0	781	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultSpotMode: D U
-0x3949e30	974	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultSpotMode: D U
-0x3965b80	2899	foundation/vendored-crates	vaults	now	R1	strong	visitor code with the expecting text of VaultRelationship
-0x3f7b900	503	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultRelationship: child normal parent
-0x3f7d250	413	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultSpotMode: D U
-0x3f868e0	378	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultRelationship: child normal parent
-0x3fb8b50	295	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultSpotMode: D U
-0x4010050	2597	foundation/vendored-crates	vaults	now	R1	strong	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
-0x40737f0	1106	foundation/vendored-crates	vaults	now	R1	strong	visitor code with the expecting text of VaultRelationship
-0x41ca680	120	vaults	foundation	now	R3	probable	length-limited Debug writer with the instructions of 0x14ce4e0, which stands in the base part of .text; here for the user state of a Vault
 0x4440270	341	action-wire	vaults	peer	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
-0x44403d0	341	foundation/vendored-crates	vaults	now	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
 0x4440530	245	action-wire	vaults	peer	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
-0x4440870	250	foundation	vaults	now	R1	strong	field reader of the user state of a Vault (key ownership)
-0x4440970	250	foundation	vaults	now	R1	strong	field reader of the user state of a Vault (key ownership)
 0x4446840	187	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
 0x4446900	64	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x44a2430	301	vaults	dex-registry	now	R1	probable	writer of the record with fields m, h, half_life, max_slippage and max_n_depositors, or of the unit enum in its field m. The derive text struct Hip3BackstopLiquidatorParams of the readers has these fields, and Exchange holds it under hil; the label VaultAllocatorConfig is a guess of its window
-0x44a3bd0	451	vaults	dex-registry	now	R1	probable	writer of the record with fields m, h, half_life, max_slippage and max_n_depositors, or of the unit enum in its field m. The derive text struct Hip3BackstopLiquidatorParams of the readers has these fields, and Exchange holds it under hil; the label VaultAllocatorConfig is a guess of its window
 0x44a7c10	322	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
 0x44a7d60	217	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x44a7ec0	641	foundation	vaults	now	R1	strong	Deserialize of the unit enum with the variants D and U (it reads them with the two VariantAccess instances that hold these names); the functions 0x22a79f0, 0x4515ea0 and 0x4d43240 show that this enum is VaultSpotMode. Its users are the reader of Vault and the reader of the vote that changes a Vault
-0x44dc950	25	risk	vaults	now	R1	strong	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
-0x44dca90	25	vaults	orderbook	now	R1	probable	expecting text of struct Relationships, the record {children, parent, sibling} of an order. Only readers of OrderCore reach it; no Vault holds it. type-owners.tsv has the type under vaults (reviewed, no source); its only holder is OrderCore, so step T3 of the ownership rules gives orderbook
-0x44f6ac0	289	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key user_states and hands the value on; only serializers of vaults call it
-0x44f9110	99	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key leader_commission and hands the value on; only serializers of vaults call it
-0x44f9e90	391	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key lockup_duration and hands the value on; only serializers of vaults call it
-0x44faec0	99	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key lockup_duration and hands the value on; only serializers of vaults call it
-0x44faf30	400	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key leader_commission and hands the value on; only serializers of vaults call it
-0x44fba00	333	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultSpotMode: D U
 0x4515ea0	242	action-wire/vendored-crates	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x47d4cd0	647	foundation/vendored-crates	vaults	now	R1	strong	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
-0x47da3b0	619	foundation	vaults	now	R1	strong	compares its input with the keys of UserState (4 elements): vault_entry_time ownership net_ledger_chang last_deposit_time
-0x4973dc0	5554	foundation	vaults	now	R1	strong	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
 0x4d43240	242	action-wire/vendored-crates	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
 0x4d60f00	341	action-wire	vaults	peer	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
-0x4d61060	341	foundation/vendored-crates	vaults	now	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (checks.py)
-0x4d611c0	250	foundation	vaults	now	R1	strong	field reader of the user state of a Vault (key ownership)
 0x4d63350	187	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
 0x4d63410	64	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
 0x4d7fdb0	322	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
 0x4d7ff00	217	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
 0x4d7ffe0	217	action-wire	vaults	peer	R1	strong	uses the names of VaultSpotMode: D U
-0x4d9c610	25	risk	vaults	now	R1	strong	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
-0x4e0b9b0	391	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key lockup_duration and hands the value on; only serializers of vaults call it
-0x4e0c400	400	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key leader_commission and hands the value on; only serializers of vaults call it
-0x4e0dab0	126	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key lockup_duration and hands the value on; only serializers of vaults call it
-0x4e0de30	289	vaults	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key user_states and hands the value on; only serializers of vaults call it
-0x4e0e070	333	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultSpotMode: D U
-0x4e39840	25	vaults	exchange	now	R1	probable	expecting text of tuple struct Share. The type is the share in ReserveLegState and in the user leg of a lending token, whose readers reach it; the share of a vault user is called Ownership. type-owners.tsv gives ReserveLegState to exchange and, since the ownership rules, Share as well
-0x51adb90	25	vaults	orderbook	now	R1	probable	expecting text of struct Relationships, the record {children, parent, sibling} of an order. Only readers of OrderCore reach it; no Vault holds it. type-owners.tsv has the type under vaults (reviewed, no source); its only holder is OrderCore, so step T3 of the ownership rules gives orderbook
-0x52962f0	3805	foundation/vendored-crates	vaults	now	R2b	probable	MessagePack writer of rows with a list of SubAccount: a library sequence writer with the row writer inlined; it calls both writers of SubAccount (0x274bfc0 and 0x274c270, or their copies). Three copies of one body, one answer
 0x53cde80	426	vaults	action-wire	peer	R1	strong	writer of the record {childVaultAddresses, assets}; the serializer of an action is its only caller and the third instance 0x46d80d0 is registered under action-wire
-0x54a0510	301	vaults	dex-registry	now	R1	probable	writer of the record with fields m, h, half_life, max_slippage and max_n_depositors, or of the unit enum in its field m. The derive text struct Hip3BackstopLiquidatorParams of the readers has these fields, and Exchange holds it under hil; the label VaultAllocatorConfig is a guess of its window
-0x54a1170	451	vaults	dex-registry	now	R1	probable	writer of the record with fields m, h, half_life, max_slippage and max_n_depositors, or of the unit enum in its field m. The derive text struct Hip3BackstopLiquidatorParams of the readers has these fields, and Exchange holds it under hil; the label VaultAllocatorConfig is a guess of its window
-0x5597270	1062	vaults	exchange	now	R1	probable	staking deposit on Exchange: names no vault, and the third compiled instance 0x2c3d2e0 is registered under exchange
-0x55976a0	946	vaults	exchange	now	R1	probable	staking deposit on Exchange: names no vault, and the third compiled instance 0x2c3d2e0 is registered under exchange
 0x5597a60	1498	vaults	bridge	peer	R1	probable	withdraw3 on Exchange: names no vault, its other compiled instances 0x2c3edb0 and 0x559e320 are registered under bridge, and it calls the Bridge2 function 0x44d83f0
-0x55983f0	1272	vaults	exchange	now	R1	probable	order at a price chosen by a mode: names no vault, and its other compiled instances 0x2c3e8b0 and 0x559c260 are registered under exchange
-0x567dc80	781	foundation/vendored-crates	vaults	now	R1	strong	uses the names of VaultSpotMode: D U
-0x5b065e0	276	abci	vaults	now	R1	strong	uses the names of ParentVaultState: mptc ptc

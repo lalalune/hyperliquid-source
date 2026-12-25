@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-chain-spec-constructor",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    ".data.rel.ro..Lanon.0#1": "0x6485430",
+    ".text._ZN4core3ptr73drop_in_place$LT$alloc..sync..ArcInner$LT$model..types..ChainSpec$GT$$GT$E#1": "0x4357650",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1": "0x64df4c0",
+    "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error#1": "0x64df490",
+    "_Unwind_Resume#1": "0x63f0a50",
+    "_ZN4core3ptr51drop_in_place$LT$model..types..ChainSpecBuilder$GT$E#1": "0x5bce630",
+    "_ZN5model5types14ChainHardforks6insertE#1": "0x5bd51a0",
+    "_ZN5model5types16ChainSpecBuilder18shanghai_activatedE#1": "0x64ea6f8",
+    "_ZN5model5types16ChainSpecBuilder5buildE#1": "0x64ea700",
+    "_ZN6chains19named_chain_from_idE#1": "0x64df740",
+    "_rjem_malloc#1": "0x64df480",
+    "memcpy#1": "0x64df508"
+  },
+  "callee_facts": {
+    "named_chain_from_id": "0x141eda0",
+    "anon.": "0x43bdfd0",
+    "memcpy": "memcpy",
+    "shanghai_activated": "0x5bcc8d0",
+    "ChainHardforks6insert": "0x5bd51a0",
+    "ChainSpecBuilder5build": "0x5bccf90",
+    "_rjem_malloc": "0x6355830",
+    "handle_alloc_error": "0x141e251",
+    "drop_in_place$LT$model..types..ChainSpecBuilder": "0x5bce630",
+    "drop_in_place$LT$alloc..sync..ArcInner": "0x4357650",
+    "panic_in_cleanup": "0x1680cab",
+    "_Unwind_Resume": "0x63f0a50"
+  },
+  "records": [
+    {
+      "id": "node115-evm-chain-spec-constructor-4345010",
+      "label": "HyperEVM chain specification for one network byte, chain id 989 + n (0x4345010)",
+      "component": "evm",
+      "start": 70537232,
+      "end": 70538355,
+      "source_offset": 0,
+      "target_body_sha256": "9a591935fc32a80135fa6a1bcb3649e68cf9e3898003b34194d985e9581f2e7f",
+      "source_body_sha256": "f39ac707bd0ade2b247e12f43c591e2ed18ef0a08bdc20dc9dd1efde8769e7ac",
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN6chains19named_chain_from_idE#1"
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0#1"
+        },
+        {
+          "offset": 822,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 856,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5model5types16ChainSpecBuilder18shanghai_activatedE#1"
+        },
+        {
+          "offset": 915,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5model5types14ChainHardforks6insertE#1"
+        },
+        {
+          "offset": 945,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 962,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5model5types16ChainSpecBuilder5buildE#1"
+        },
+        {
+          "offset": 997,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc#1"
+        },
+        {
+          "offset": 1027,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 1063,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error#1"
+        },
+        {
+          "offset": 1081,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr51drop_in_place$LT$model..types..ChainSpecBuilder$GT$E#1"
+        },
+        {
+          "offset": 1089,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        },
+        {
+          "offset": 1105,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr73drop_in_place$LT$alloc..sync..ArcInner$LT$model..types..ChainSpec$GT$$GT$E#1"
+        },
+        {
+          "offset": 1113,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        },
+        {
+          "offset": 1119,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 1123,
+        "raw_equal_bytes": 1064,
+        "relocation_bytes": 60,
+        "non_relocation_bytes": 1063,
+        "equal_non_relocation_bytes": 1063,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          55,
+          56,
+          57,
+          58,
+          198,
+          199,
+          200,
+          201,
+          822,
+          823,
+          824,
+          825,
+          856,
+          857,
+          858,
+          859,
+          915,
+          916,
+          917,
+          918,
+          945,
+          946,
+          947,
+          948,
+          962,
+          963,
+          964,
+          965,
+          997,
+          998,
+          999,
+          1000,
+          1027,
+          1028,
+          1029,
+          1030,
+          1063,
+          1064,
+          1065,
+          1066,
+          1081,
+          1082,
+          1083,
+          1084,
+          1089,
+          1090,
+          1091,
+          1092,
+          1105,
+          1106,
+          1107,
+          1113,
+          1114,
+          1115,
+          1116,
+          1119,
+          1120,
+          1121,
+          1122
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

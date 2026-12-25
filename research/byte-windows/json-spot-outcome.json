@@ -178,23 +178,15 @@
       "end": 67833214,
       "target_body_sha256": "4f50d3f0a3e4a778ab4436ab2f3a61a06744981dbe7f7d36ec4330fed18c75e7",
       "source": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 541221,
+        "offset": 669783,
         "length": 30958,
-        "body_sha256": "7f022c1b1b29c3f5fa6746a30741165acb3f065f1bbdfda2cf6379abb569dba1"
+        "body_sha256": "4f50d3f0a3e4a778ab4436ab2f3a61a06744981dbe7f7d36ec4330fed18c75e7"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          208,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-json-spot-outcome-40a9490",
         "label": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<p05_json::spot_evm::SpotMeta as serde_core::de::Deserialize>:: (0x40a9490)",
@@ -204,22 +196,49 @@
         "end": 67833214,
         "target_body_sha256": "4f50d3f0a3e4a778ab4436ab2f3a61a06744981dbe7f7d36ec4330fed18c75e7",
         "source": {
-          "path": "research/work-items/RE-008-node115-json-spot-outcome/bodies.bin",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 504,
+          "offset": 541221,
           "length": 30958,
-          "body_sha256": "d348ff2eb70f1371b662b9b1ed0929d0b405a92d469b56a41ff18209eb3ec314"
+          "body_sha256": "7f022c1b1b29c3f5fa6746a30741165acb3f065f1bbdfda2cf6379abb569dba1"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-008-node115-json-spot-outcome/census.json",
+        "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-008-node115-json-spot-outcome/census.json",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
           "pointer": [
-            "windows",
-            4,
+            "records",
+            208,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-json-spot-outcome-40a9490",
+          "label": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<p05_json::spot_evm::SpotMeta as serde_core::de::Deserialize>:: (0x40a9490)",
+          "component": "assets",
+          "target": "node115",
+          "start": 67802256,
+          "end": 67833214,
+          "target_body_sha256": "4f50d3f0a3e4a778ab4436ab2f3a61a06744981dbe7f7d36ec4330fed18c75e7",
+          "source": {
+            "path": "research/work-items/RE-008-node115-json-spot-outcome/bodies.bin",
+            "encoding": "binary",
+            "offset": 504,
+            "length": 30958,
+            "body_sha256": "d348ff2eb70f1371b662b9b1ed0929d0b405a92d469b56a41ff18209eb3ec314"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-008-node115-json-spot-outcome/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-json-spot-outcome/census.json",
+            "pointer": [
+              "windows",
+              4,
+              "relocations"
+            ]
+          }
         }
       }
     }

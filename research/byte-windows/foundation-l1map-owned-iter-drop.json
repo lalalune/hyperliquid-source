@@ -6,26 +6,45 @@
       "target": "node115",
       "component": "evm",
       "label": "drop_in_place::<owning L1Map iterator> over 56-byte rows (24-byte key, L1Map value), called from 0x29a9c930x29a9d4c (0x29e94b0) [layout stand-in types]",
-      "source_kind": "Independent Rust 1.95.0 rebuild (probe/)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "start": 43947184,
       "end": 43947402,
       "target_body_sha256": "7bdcd375f1e71f30670ff71265b0e64d578f31128a0d62dd3338b49ceb745ad2",
       "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/census.json",
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 139987,
         "length": 218,
-        "body_sha256": "7a6cdec090edc0b98554cb57706dd92e1a5b4b6e3204975be0a131396c1dda0e"
+        "body_sha256": "7bdcd375f1e71f30670ff71265b0e64d578f31128a0d62dd3338b49ceb745ad2"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/census.json",
-        "pointer": [
-          "windows",
-          0,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-fp-l1map-owned-iter-drop-29e94b0",
+        "target": "node115",
+        "component": "evm",
+        "label": "drop_in_place::<owning L1Map iterator> over 56-byte rows (24-byte key, L1Map value), called from 0x29a9c930x29a9d4c (0x29e94b0) [layout stand-in types]",
+        "source_kind": "Independent Rust 1.95.0 rebuild (probe/)",
+        "start": 43947184,
+        "end": 43947402,
+        "target_body_sha256": "7bdcd375f1e71f30670ff71265b0e64d578f31128a0d62dd3338b49ceb745ad2",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/census.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 218,
+          "body_sha256": "7a6cdec090edc0b98554cb57706dd92e1a5b4b6e3204975be0a131396c1dda0e"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/census.json",
+          "pointer": [
+            "windows",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -87,26 +106,45 @@
       "target": "node115",
       "component": "evm",
       "label": "drop_in_place::<owning L1Map iterator> over 56-byte rows (24-byte key, L1Map value), called from 0x4344c9e (0x4355680) [layout stand-in types]",
-      "source_kind": "Independent Rust 1.95.0 rebuild (probe/)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "start": 70604416,
       "end": 70604634,
       "target_body_sha256": "8d83297b8c3cef88d74810cc4f580856ddc56e253a489a0992fe0a8ce8430c32",
       "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/census.json",
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 140205,
         "length": 218,
-        "body_sha256": "7a6cdec090edc0b98554cb57706dd92e1a5b4b6e3204975be0a131396c1dda0e"
+        "body_sha256": "8d83297b8c3cef88d74810cc4f580856ddc56e253a489a0992fe0a8ce8430c32"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/census.json",
-        "pointer": [
-          "windows",
-          2,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-fp-l1map-owned-iter-drop-4355680",
+        "target": "node115",
+        "component": "evm",
+        "label": "drop_in_place::<owning L1Map iterator> over 56-byte rows (24-byte key, L1Map value), called from 0x4344c9e (0x4355680) [layout stand-in types]",
+        "source_kind": "Independent Rust 1.95.0 rebuild (probe/)",
+        "start": 70604416,
+        "end": 70604634,
+        "target_body_sha256": "8d83297b8c3cef88d74810cc4f580856ddc56e253a489a0992fe0a8ce8430c32",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/census.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 218,
+          "body_sha256": "7a6cdec090edc0b98554cb57706dd92e1a5b4b6e3204975be0a131396c1dda0e"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/census.json",
+          "pointer": [
+            "windows",
+            2,
+            "relocations"
+          ]
+        }
       }
     }
   ]

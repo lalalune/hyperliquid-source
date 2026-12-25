@@ -8,9 +8,7 @@
 //! empty file only when the destination is not a regular file.
 //! See research/work-items/RE-009-node115-restore-publication-staging.
 use std::{
-    collections::hash_map::RandomState,
     fs::{self, DirBuilder},
-    hash::BuildHasher,
     io,
     os::unix::fs::DirBuilderExt,
     path::Path,
@@ -104,14 +102,38 @@ pub fn generated_name(unix_seconds: i64, nanos: u32, word: u32) -> String {
     format!("{name}_{word}")
 }
 
-/// Default name source: the system clock and a word from a fresh hasher
-/// key. The node draws its word separately; this only keeps names apart.
+// 0x1501360 consumes one word before calling the UTC producer at
+// 0x1629690. A failed clock conversion never reaches the formatter.
+fn read_name(draw: impl FnOnce() -> u32, clock: impl FnOnce() -> SystemTime) -> String {
+    let word = draw();
+    let elapsed = clock()
+        .duration_since(UNIX_EPOCH)
+        .expect("system time before Unix epoch");
+    // First second of 262143-01-01, beyond the packed date range.
+    assert!(
+        elapsed.as_secs() < 8_210_266_876_800,
+        "UTC date out of range"
+    );
+    generated_name(elapsed.as_secs() as i64, elapsed.subsec_nanos(), word)
+}
+
+/// Draw one word before reading UTC. The node holds the thread-local
+/// generator through formatting. Isolated builds without the generator
+/// use a fresh standard library hasher key as a substitute.
+///
+/// # Panics
+/// Panics when the clock precedes the Unix epoch or exceeds year 262142.
 pub fn current_name() -> String {
-    let (seconds, nanos) = match SystemTime::now().duration_since(UNIX_EPOCH) {
-        Ok(elapsed) => (elapsed.as_secs() as i64, elapsed.subsec_nanos()),
-        Err(before) => (-(before.duration().as_secs() as i64), 0),
+    #[cfg(feature = "staging-rng")]
+    let mut rng = rand::thread_rng();
+    #[cfg(feature = "staging-rng")]
+    let draw = || rand::RngCore::next_u32(&mut rng);
+    #[cfg(not(feature = "staging-rng"))]
+    let draw = || {
+        use std::{collections::hash_map::RandomState, hash::BuildHasher};
+        RandomState::new().hash_one(()) as u32
     };
-    generated_name(seconds, nanos, RandomState::new().hash_one(nanos) as u32)
+    read_name(draw, SystemTime::now)
 }
 
 /// Run a command to completion with its output discarded, as the runner
@@ -163,6 +185,14 @@ pub fn rendered_words(text: &str) -> Option<Vec<String>> {
     (shlex::try_join(words.iter().map(String::as_str)).ok()? == text).then_some(words)
 }
 
+#[cfg(feature = "shared-arguments")]
+use node115_base::runtime_utils::has_stderr_redirect;
+
+#[cfg(not(feature = "shared-arguments"))]
+fn has_stderr_redirect(text: &str) -> bool {
+    text.contains("2>&1")
+}
+
 /// The shell text 0x1535fd0 builds for output tag 0 (the move's tag byte
 /// at `rsp+0xf8`). Text containing `2>&1` (0x45a0f0, test 0x1531e30) is
 /// used unchanged. Otherwise text that starts with `(` or ends with `)`
@@ -171,7 +201,7 @@ pub fn rendered_words(text: &str) -> Option<Vec<String>> {
 /// `)` sits inside a quoted chunk, so it never takes the `invalid cmd`
 /// branch. It keeps `2>&1` only when a word contains it.
 pub fn discard_wrapped(text: &str) -> Result<String, String> {
-    if text.contains("2>&1") {
+    if has_stderr_redirect(text) {
         return Ok(text.to_owned());
     }
     if text.starts_with('(') || text.ends_with(')') {
@@ -225,7 +255,7 @@ pub enum OutputTag {
 /// names the output path twice. The path goes through str Display
 /// (0x1531e10), so it is not shell-quoted.
 pub fn capture_wrapped(text: &str, output: &str) -> Result<String, String> {
-    if text.contains("2>&1") {
+    if has_stderr_redirect(text) {
         return Ok(text.to_owned());
     }
     if text.starts_with('(') || text.ends_with(')') {
@@ -371,5 +401,49 @@ impl<N: FnMut() -> String> Staging<N> {
             return None;
         }
         Some(ensure_dirs(path).and_then(|()| self.write_bytes_to_file(&[], path, run)))
+    }
+}
+
+#[cfg(test)]
+mod name_tests {
+    use super::*;
+    use std::cell::Cell;
+    use std::time::Duration;
+
+    #[test]
+    fn word_then_clock_once() {
+        let drawn = Cell::new(false);
+        let name = read_name(
+            || {
+                drawn.set(true);
+                u32::MAX
+            },
+            || {
+                assert!(drawn.get());
+                UNIX_EPOCH + Duration::new(0, 1)
+            },
+        );
+        assert_eq!(name, "1970-01-01_00:00:00.000000001_4294967295");
+    }
+
+    #[test]
+    fn last_packed_clock_instant() {
+        let clock = UNIX_EPOCH + Duration::new(8_210_266_876_799, 999_999_999);
+        assert_eq!(
+            read_name(|| 0, || clock),
+            "+262142-12-31_23:59:59.999999999_0"
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "system time before Unix epoch")]
+    fn one_nanosecond_before_epoch_is_rejected() {
+        read_name(|| 3, || UNIX_EPOCH - Duration::from_nanos(1));
+    }
+
+    #[test]
+    #[should_panic(expected = "UTC date out of range")]
+    fn first_unrepresentable_clock_second_is_rejected() {
+        read_name(|| 4, || UNIX_EPOCH + Duration::from_secs(8_210_266_876_800));
     }
 }

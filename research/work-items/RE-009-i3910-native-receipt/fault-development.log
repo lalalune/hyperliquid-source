@@ -1,0 +1,75 @@
+fault.log
+268bbf17cacff18ee4727c0a85d8b64ae355ee7fd28afa27c90437e8dd344f6d
+     Running tests/native_receipt.rs (work/receipt/target/debug/deps/native_receipt-49e38bf5fe79987b)
+
+running 9 tests
+test a_failed_marker_move_is_best_effort_and_keeps_the_staged_file ... ok
+test a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure ... 
+thread 'a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure' (78984) panicked at tests/native_receipt.rs:512:9:
+assertion failed: tree.0.join("first-batch").is_file()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test admission_and_failures_bound_exactly_which_height_is_removed ... ok
+test an_existing_marker_is_untouched_and_a_blocked_open_reads_no_frames ... ok
+test killed_before_done_keeps_complete_pages_private_and_retry_replaces_them ... ok
+test native_receipt_replaces_compacts_stages_restores_and_prunes ... ok
+test paths_are_bound_to_the_admitted_height_and_bad_manifests_prevent_open ... ok
+test receipt_child ... ok
+test torn_last_wal_fragment_cannot_publish_a_partial_batch ... ok
+
+failures:
+
+failures:
+    a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+error: test failed, to rerun pass `--test native_receipt`
+fault2.log
+964f8baa8ef5aa8abd364f08b30119f2408b6a2c89a88bb82ef20f669b90feb3
+     Running tests/native_receipt.rs (work/receipt/target/debug/deps/native_receipt-49e38bf5fe79987b)
+
+running 9 tests
+test a_failed_marker_move_is_best_effort_and_keeps_the_staged_file ... ok
+test a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure ... 
+running 1 test
+
+running 1 test
+
+thread 'a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure' (87341) panicked at tests/native_receipt.rs:528:13:
+assertion failed: status.success() && tree.0.join("write-error").is_file()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test admission_and_failures_bound_exactly_which_height_is_removed ... ok
+test an_existing_marker_is_untouched_and_a_blocked_open_reads_no_frames ... ok
+test killed_before_done_keeps_complete_pages_private_and_retry_replaces_them ... ok
+test native_receipt_replaces_compacts_stages_restores_and_prunes ... ok
+test paths_are_bound_to_the_admitted_height_and_bad_manifests_prevent_open ... ok
+test receipt_child ... ok
+test torn_last_wal_fragment_cannot_publish_a_partial_batch ... ok
+
+failures:
+
+failures:
+    a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+error: test failed, to rerun pass `--test native_receipt`
+fault3.log
+8f78b05c92dc5ca68ffec2600d6ca83335adeb5743e1ca0289c907f2867bda87
+     Running tests/native_receipt.rs (work/receipt/target/debug/deps/native_receipt-49e38bf5fe79987b)
+
+running 9 tests
+test a_failed_marker_move_is_best_effort_and_keeps_the_staged_file ... ok
+test a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure ... ok
+test admission_and_failures_bound_exactly_which_height_is_removed ... ok
+test an_existing_marker_is_untouched_and_a_blocked_open_reads_no_frames ... ok
+test killed_before_done_keeps_complete_pages_private_and_retry_replaces_them ... ok
+test native_receipt_replaces_compacts_stages_restores_and_prunes ... ok
+test paths_are_bound_to_the_admitted_height_and_bad_manifests_prevent_open ... ok
+test receipt_child ... ok
+test torn_last_wal_fragment_cannot_publish_a_partial_batch ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+

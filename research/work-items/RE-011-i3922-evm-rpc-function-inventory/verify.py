@@ -74,6 +74,7 @@ def check(rows, F, callers):
             others = {k: v for k, v in n.items() if k != ME}
             fixed = {F.component[p[0]] for p in F.locations[va] if p[0] in F.component and p not in F.travels}
             ok = n[ME] and {'own-location': fixed == {ME},
+                            'own-location-travelling': not fixed and set(n) == {ME},
                             'own-location-majority': others and n[ME] > max(others.values()),
                             'own-location-upward': others and set(others) <= LOWER}.get(r['rule'])
             if not ok:
@@ -117,6 +118,9 @@ def main():
     controls['typed_listed_accepted'] = typed_ok(tva, tend, callers, F, TYPED, REG)
     controls['typed_wrong_callee_rejected'] = not typed_ok(tva, tend, callers, F, TYPED, REG, wrong=0x10)
     controls['typed_unlisted_rejected'] = not typed_ok(tva, tend, callers, F, {}, REG)
+    fixed = [r for r in rows if r['set'] == 'B' and r['rule'] == 'own-location']
+    controls['fixed_location_relabel_rejected'] = bool(fixed) and all(
+        check([dict(r, rule='own-location-travelling')], F, callers) for r in fixed)
     out = {'rows': len(rows), 'counted': recount, 'failures': bad[:20], 'failure_count': len(bad), 'negative_controls': controls}
     print(json.dumps(out, indent=1))
     return 0 if not bad and all(controls.values()) else 1

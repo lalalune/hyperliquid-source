@@ -1,10 +1,13 @@
 """RE-001 #3914. No placed credit for the 15 upper visitor descriptions."""
+import sys
 import importlib.util
 import json
 from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import ReplacedRows  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-001-node115-l1shared-high-visitors"
 SPEC = importlib.util.spec_from_file_location("upper_visitors", PACKET / "verify.py")
 v = importlib.util.module_from_spec(SPEC)
@@ -20,7 +23,11 @@ class UpperVisitors(unittest.TestCase):
 
     def test_registered_source_and_literal(self):
         shard = json.loads((ROOT / "research/byte-windows/fp-l1-shared.json").read_bytes())
-        windows = {w["start"]: w for w in shard["windows"]}
+        starts = {r["start"] for r in self.data["records"]}
+        rows = [w for w in shard["windows"] if w["start"] in starts]
+        chain = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_bytes()))
+        body = (PACKET / "bodies.bin").relative_to(ROOT).as_posix()
+        windows = {w["start"]: chain.pinned(w, lambda old: old["source"]["path"] == body) for w in rows}
         self.assertEqual(len(self.data["records"]), 15)
         self.assertEqual(self.data["source_sha256"], v.digest((PACKET / "probe.rs").read_bytes()))
         for i, r in enumerate(self.data["records"]):

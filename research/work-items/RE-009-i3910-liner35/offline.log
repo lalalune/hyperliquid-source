@@ -1,0 +1,21 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS compiler inputs 8 fresh objects 18 fresh and 19 archived functions
+REJECT missing Day slot - day GOT: 0 candidates
+REJECT shifted daily source Location
+REJECT swapped Debug and drop - table method anyhow_drop
+REJECT duplicate directory format - literal ensure52: 2 candidates
+REJECT lost nested file peer - writer peer counts
+PASS hidden 0x0 all four functions d4336f2bf4c879f17f9cd871e2b3ebfcf00537feda4a2c2d41a749a17c664360
+PASS hidden 0xcc all four functions d4336f2bf4c879f17f9cd871e2b3ebfcf00537feda4a2c2d41a749a17c664360
+PASS predictions.json d4336f2bf4c879f17f9cd871e2b3ebfcf00537feda4a2c2d41a749a17c664360
+PASS observed incoming operands {"storage 0x1500b90 call": 5, "storage 0x1546000 call": 7, "storage 0x1546700 call": 7, "storage 0x5b1f1c0 call": 6}
+REJECT 0x1546700 tracker different bytes [119, 120, 121, 722, 723, 729, 730]
+PASS 0x1546700 open 31 fields, exact bytes 874 ea471466000d2cfe90a277a4fc1390a5fa42071fb30e7369d94a7079e54762b3 padding, compiler CFA has four extra trailing DW_CFA_nop
+REJECT 0x1546000 nearest different bytes [548, 549, 550]
+REJECT 0x1546000 writer different bytes [548, 549, 550]
+PASS 0x1546000 hourly 28 fields, exact bytes 883 7483d92207c95dd05a7eeff7b5199b3c72f5d390ebd83900eb954006f9019059 normalized compiler frame equal
+PASS 0x5b1f1c0 writer 21 fields, exact bytes 360 654e2b45819c85de8cf8c427c637ab6d9a1e47fc6b1c8aaa1e83f6eedff82eb1 ten matching external peer frames, no compiler frame
+PASS 0x1500b90 ensure 8 fields, exact bytes 115 de3b19c93a113263d7a2e4da42a01e07b4040e966a884f9adf1f88c96197ba21 normalized compiler frame equal
+PASS summary {"baseline_exact_bytes": 2229, "baseline_exact_windows": 3, "baseline_fields_equal": 87, "byte_flips_rejected": 2232, "compiler_frame_equal": 2, "compiler_frame_padding": 1, "compiler_relocations": 88, "exact_bytes": 2232, "old_equal_bytes": 1937, "old_mask_bytes": 328, "old_mask_controls": 82, "peer_frame_equal": 1, "single_displacement_changes_rejected": 88, "target_bytes": 2232, "windows": 4}
+PASS placed.bin 57865d89414f337ff6a22d72fba2774a8bcd3b1c39950575f09d78ed7e3cc0c8
+PASS comparison.json b63aef1bfcfbe3eb2d1e2b1c188a66f857fd619be876f78a517917ef8a1e16e9

@@ -133,14 +133,20 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
                 verify.verify_target_bytes(data)
             data[offset] ^= 1
 
-    def test_current_tree_has_no_dispatcher_window_or_progress_row(self) -> None:
+    def test_current_tree_has_at_most_the_exact_dispatcher_window_and_its_progress_row(self) -> None:
         windows, overlaps = registry_overlaps(REPO_ROOT)
         self.assertGreater(windows, 0)
-        self.assertEqual(overlaps, [])
+        # RE-005-node115-action-reply-answer matched the function after the census; the README allows only its exact extent.
+        self.assertLessEqual(len(overlaps), 1)
+        for _, start, end in overlaps:
+            self.assertEqual((start, end), (verify.FDE_START, verify.FDE_END))
         progress = (REPO_ROOT / "docs/PROGRESS.md").read_text(encoding="utf-8").splitlines()
         rows = [line for line in progress if line.startswith("|")]
         self.assertTrue(any("RE-010" in line for line in rows))
-        self.assertEqual([line for line in rows if "36aec00" in line.lower()], [])
+        named = [line for line in rows if "36aec00" in line.lower()]
+        self.assertLessEqual(len(named), len(overlaps))
+        for line in named:
+            self.assertIn("`0x36aec00..0x36aef61`", line)
 
     def test_registry_overlap_control(self) -> None:
         start, end = verify.FDE_START, verify.FDE_END

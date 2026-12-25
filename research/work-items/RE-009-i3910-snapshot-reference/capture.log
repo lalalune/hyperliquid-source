@@ -1,0 +1,52 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Archive 8df7f949786f0c521f04806c549957e523b1cc009a95cb85aab7504bc3038264
+Flags rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Awarnings -Clto=thin -Ccodegen-units=3 -Csave-temps -Clink-arg=-Wl,--threads=1 -Clink-arg=-Wl,--emit-relocs
+Build clean application object hashes a209b600ea65d61c43f82c0d3583142be3b3211ae1b66c280f4cf5fc80938d61 44182ab85cc45ec234027ff272cfb5d4df6390d9db7eb47e118b3d4cb1633de5 b7a4692153d687acb489ad4eac377022d407e8340719a0ada5eb72609212bb32
+Native link 12 symbols, 88 retained RELA entries
+Probe functions body=0x34b70 destination=0x337b0 fold=0x34de0 forward=0x34ca0 grow=0x33db0 narrow=0x33250 output=0x334c0 prefix=0x34980 record=0x33a70 reserve=0x33d00 source=0x35bd0 wide=0x330a0
+record 1 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.12053506825039234027 calls _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.12053506825039234027
+forward 2 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.16475124590432813092 calls _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.12053506825039234027
+body 2 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app1BEBI_.llvm.16475124590432813092 calls _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.12053506825039234027
+54c84fee9b6315e5b593066a589c7c6fb6878d957b921e3b0ac99987c4216c14 compiler.json
+clean 6 windows, 2218 B, 65 fields: 29 code, 0 data, 0 table, 36 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 6 windows, 2218 B
+Build repeat application object hashes a209b600ea65d61c43f82c0d3583142be3b3211ae1b66c280f4cf5fc80938d61 631ebe929198d2e7e2121ab832f91907b8e4286054cf24e28d16a3194f70dfe4 93fcd999e6bfea4184d567d31308da02ee3a2d6b230d58a757ed83599bcb8e70
+Native link 12 symbols, 88 retained RELA entries
+Probe functions body=0x34b70 destination=0x337b0 fold=0x34de0 forward=0x34ca0 grow=0x33db0 narrow=0x33250 output=0x334c0 prefix=0x34980 record=0x33a70 reserve=0x33d00 source=0x35bd0 wide=0x330a0
+record 1 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.9424748334124232278 calls _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.9424748334124232278
+forward 2 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.16475124590432813092 calls _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.9424748334124232278
+body 2 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app1BEBI_.llvm.16475124590432813092 calls _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.9424748334124232278
+54c84fee9b6315e5b593066a589c7c6fb6878d957b921e3b0ac99987c4216c14 compiler.json
+repeat 6 windows, 2218 B, 65 fields: 29 code, 0 data, 0 table, 36 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 6 windows, 2218 B
+Build neg_small application object hashes b00312706c0e0a459cb3139512d5d3e64a67d6225036b64ccd9b6056b2f56749 2b0f189b76efd57696ed814f5578aff9fe8c414770691897a4d0791b17c0f60e 472b0cb9db73448c8a9409164be9a24d3584b4d3eda27ac357752413f70e3ea5
+neg_small 6 windows, 2218 B, 65 fields: 28 code, 0 data, 0 table, 36 symbol, 0 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 5 windows, 1797 B
+Build neg_align application object hashes c77d9fda77eda6e64795485eff03594553efb5ddf713a9bf2a792332a8e4c551 f5b9d9d1072c7db9091d8b43f2538a4dfda005fbb4d2ca726822cf0f2b54152f e83a5b59e97d80b19fd0d9fa6f89bae07759e0363f17e5e0fbee5b6c4db1949b
+Native link 12 symbols, 88 retained RELA entries
+Probe functions body=0x34b50 destination=0x337b0 fold=0x34dc0 forward=0x34c80 grow=0x33db0 narrow=0x33250 output=0x334c0 prefix=0x34960 record=0x33a70 reserve=0x33d00 source=0x35bb0 wide=0x330a0
+record 1 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.17436904436723059053 calls _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.17436904436723059053
+forward 2 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.1795637907294486503 calls _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.17436904436723059053
+body 2 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app1BEBI_.llvm.1795637907294486503 calls _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.17436904436723059053
+neg_align 6 windows, 2218 B, 65 fields: 29 code, 0 data, 0 table, 36 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 6 windows, 2218 B
+neg_align changed definitions grow reserve
+Build neg_niche application object hashes a209b600ea65d61c43f82c0d3583142be3b3211ae1b66c280f4cf5fc80938d61 a207fa07d2f766d8319165d7ef181eb27bf805ad210f661ea971b75b8bba09f6 327fd8acbaed61f5f265c5531fc7241b5554af4fd8e25f8a20b2ebe82172d366
+Native link 12 symbols, 88 retained RELA entries
+Probe functions body=0x34b70 destination=0x337b0 fold=0x34de0 forward=0x34ca0 grow=0x33db0 narrow=0x33250 output=0x334c0 prefix=0x34980 record=0x33a70 reserve=0x33d00 source=0x35bd0 wide=0x330a0
+record 1 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.9738756693746465743 calls _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.9738756693746465743
+forward 2 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.16475124590432813092 calls _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.9738756693746465743
+body 2 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app1BEBI_.llvm.16475124590432813092 calls _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscAEuU5ehQ2G_3app8snapshot6RecordEBK_.llvm.9738756693746465743
+neg_niche 6 windows, 2218 B, 65 fields: 29 code, 0 data, 0 table, 36 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 6 windows, 2218 B
+neg_niche changed definitions
+Build neg_nofill application object hashes b543410b3153634ca575658895d72e18d82f88d288c1095f675883cbc353461a e0848d624526661da2febda6d99ec2bf45aefd2aa61e8f8add046cd2df685153 8ea33919cbdce3b10bf8e2d2eb6d10d30b079b41371403705ffd55642ad839ed
+neg_nofill 4 windows, 1188 B, 44 fields: 12 code, 0 data, 0 table, 32 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 4 windows, 1188 B
+Build neg_far_caller application object hashes 3ba2aa4c148061e7e98ed9042822a1e6299e6bc21d1d81313ee97b0c55d519e2 703923211d3f1a0dce6d32f9a7131b6b482c6c92956e80a1aa13828a88f30cce 7c7c5954baa57dc425cd8548b04ebd8fae35d613f21b44fb91b56b4d33e04bd3
+neg_far_caller 4 windows, 1188 B, 44 fields: 12 code, 0 data, 0 table, 32 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 4 windows, 1188 B
+Build neg_nousers application object hashes ff99dd3b89494a7de5b12055dcab0d3eb9f88e52be23349b88d4bc3aa73dd147 d95dc208f65f5d18ac48975a25bf4fa008f7e768b35c02a32fc841b0f53597e9 1bdaeea3f0acbc470a837da0d8a34044dc4240c38630316f63889782a279a3eb
+neg_nousers 4 windows, 1188 B, 44 fields: 12 code, 0 data, 0 table, 32 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 4 windows, 1188 B
+Build six_units application object hashes f7435d6f2431985a2fcf0d09ed6c588669b8c980b62af547e9f8f19a34233309 9724486eadba214143a4ec0e2c6b2f05f0392119a8fe775d2c2ede6a4cc2a29f 0dc00834272f955815c9d20842566f27d3f822272a55bc0719e40fa3f0eac497 c91a16d677a162b9a6f58d923adddc80ab682a41e83d355a45d94e76ce2eecc6 f41ebf6d856618fb8a3dee9206b1678c18322755b9192778e11ecb41488e9d1e d9831070c1f23549c33940eea026819afb3cfe5e3768d03b099b4f754b550002
+six_units 4 windows, 1188 B, 44 fields: 12 code, 0 data, 0 table, 32 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 4 windows, 1188 B
+28c4d3c2ebe14602b2d9b9fd6d3a454904e9cf765cd2fa5badd6b6ac886129bd source-controls.json

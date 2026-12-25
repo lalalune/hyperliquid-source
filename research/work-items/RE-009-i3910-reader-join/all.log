@@ -1,0 +1,88 @@
+     Running unittests lib.rs (work/receipt/target/debug/deps/node115_archive_block-30aeaaf9f5cd8544)
+
+running 1 test
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (work/receipt/target/debug/deps/admission-065c78dec0923175)
+
+running 7 tests
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test archive_header_and_body_boundaries ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test x86_64_row_strides ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/archive_index.rs (work/receipt/target/debug/deps/archive_index-fc4690835f3dc2c1)
+
+running 2 tests
+test hash_lookups_and_height_reader_hold_independent_leases ... ok
+test u64_lookup_rejects_malformed_values_and_survives_reopen ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/binary_payload.rs (work/receipt/target/debug/deps/binary_payload-c662a0a1c156b81b)
+
+running 1 test
+test binary_payload_is_a_sequence_of_unsigned_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_reader_emulation_115.rs (work/receipt/target/debug/deps/block_reader_emulation_115-e66108d97dd47b0d)
+
+running 2 tests
+test decode_stored_and_checked_block_match_115_emulation ... ok
+test native_point_stored_and_tx_index_match_115_emulation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/envelope.rs (work/receipt/target/debug/deps/envelope-6db2da7f2d745f3c)
+
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/payload.rs (work/receipt/target/debug/deps/payload-f081f5c3b87f97e3)
+
+running 8 tests
+test binary_signature_parity_and_address_boundaries ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test legacy_map_alias_and_missing_price ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/reader_error.rs (work/receipt/target/debug/deps/reader_error-9790ad8dae41a464)
+
+running 2 tests
+test join_preserves_the_cause_chain_in_the_internal_diagnostic ... ok
+test neighboring_reader_tags_preserve_their_display_conversions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/variant_bytes.rs (work/receipt/target/debug/deps/variant_bytes-7dbfd120d0b1843b)
+
+running 1 test
+test archive_identifier_dispatch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_archive_block
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

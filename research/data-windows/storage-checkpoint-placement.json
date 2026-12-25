@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-storage-checkpoint-fde-125b3c8",
+      "component": "storage",
+      "target": "node115",
+      "label": "Slot prefix and checkpoint scan and fold FDEs (0x125b3c8)",
+      "address": 19248072,
+      "section": ".eh_frame",
+      "size": 636,
+      "target_body_sha256": "59eae76e04b356c00ec1ede2186f256e96106549837b55b3a0913ba11794f477",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete adjacent FDEs with CIE, code and LSDA references derived from disjoint neighbors and .eh_frame_hdr.",
+      "evidence": "research/work-items/RE-009-i3910-checkpoint-placement/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-checkpoint-placement/unwind.bin",
+        "encoding": "binary",
+        "offset": 32,
+        "length": 636,
+        "body_sha256": "59eae76e04b356c00ec1ede2186f256e96106549837b55b3a0913ba11794f477"
+      },
+      "relocations": null
+    },
+    {
+      "id": "node115-storage-checkpoint-lsda-305068",
+      "component": "storage",
+      "target": "node115",
+      "label": "Slot prefix and checkpoint scan and fold LSDAs (0x305068)",
+      "address": 3166312,
+      "section": ".gcc_except_table",
+      "size": 384,
+      "target_body_sha256": "a6cd602bdeff14bd136f247e3f23a84dd383d4d87a6c09b502a858c024b5689e",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Seven consecutive complete compiler tables with alignment, placed backwards from the next function.",
+      "evidence": "research/work-items/RE-009-i3910-checkpoint-placement/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-checkpoint-placement/unwind.bin",
+        "encoding": "binary",
+        "offset": 668,
+        "length": 384,
+        "body_sha256": "a6cd602bdeff14bd136f247e3f23a84dd383d4d87a6c09b502a858c024b5689e"
+      },
+      "relocations": null
+    }
+  ]
+}

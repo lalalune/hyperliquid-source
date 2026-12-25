@@ -1,0 +1,188 @@
+Linux x86-64, one CPU, nice 17, scratch paths abbreviated
+Build 1
+bash build.sh <scratch>
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Building primary
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling anyhow v1.0.86
+   Compiling chrono v0.4.45
+   Compiling util v0.1.0 (<scratch>/workspace-primary/util)
+   Compiling gc v0.1.0 (<scratch>/workspace-primary/gc)
+   Compiling store v0.1.0 (<scratch>/workspace-primary/store)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling app v0.1.0 (<scratch>/workspace-primary/app)
+    Finished `release` profile [optimized] target(s) in 1m 57s
+0000000000069e80 0000000000000804 T std::sys::fs::copy
+0000000000074270 0000000000000438 t store::sleep_retry
+00000000000746b0 000000000000028e t store::sleep_retry
+0000000000074f60 0000000000000123 T store::fu::is_dir
+0000000000074a70 0000000000000156 T store::cleanup
+0000000000075fc0 000000000000006e t anyhow::error::<impl anyhow::Error>::msg
+0000000000076030 0000000000000033 t anyhow::error::<impl anyhow::Error>::msg
+0000000000076270 0000000000000064 t anyhow::error::<impl core::convert::From<E> for anyhow::Error>::from
+Building direct
+   Compiling util v0.1.0 (<scratch>/workspace-direct/util)
+   Compiling gc v0.1.0 (<scratch>/workspace-direct/gc)
+   Compiling store v0.1.0 (<scratch>/workspace-direct/store)
+   Compiling app v0.1.0 (<scratch>/workspace-direct/app)
+    Finished `release` profile [optimized] target(s) in 6.92s
+0000000000069e80 0000000000000804 T std::sys::fs::copy
+0000000000074270 0000000000000418 t store::sleep_retry
+0000000000074690 000000000000028e t store::sleep_retry
+0000000000074f20 0000000000000123 T store::fu::is_dir
+0000000000074a40 0000000000000148 T store::cleanup
+0000000000075f80 000000000000006e t anyhow::error::<impl anyhow::Error>::msg
+0000000000075ff0 0000000000000033 t anyhow::error::<impl anyhow::Error>::msg
+0000000000076230 0000000000000064 t anyhow::error::<impl core::convert::From<E> for anyhow::Error>::from
+Building inline-drop
+   Compiling util v0.1.0 (<scratch>/workspace-inline-drop/util)
+   Compiling gc v0.1.0 (<scratch>/workspace-inline-drop/gc)
+   Compiling store v0.1.0 (<scratch>/workspace-inline-drop/store)
+   Compiling app v0.1.0 (<scratch>/workspace-inline-drop/app)
+    Finished `release` profile [optimized] target(s) in 7.08s
+0000000000069e50 0000000000000804 T std::sys::fs::copy
+0000000000074240 0000000000000438 t store::sleep_retry
+0000000000074680 000000000000028e t store::sleep_retry
+0000000000074f20 00000000000000dd T store::fu::is_dir
+0000000000074a40 0000000000000156 T store::cleanup
+0000000000075ec0 000000000000006e t anyhow::error::<impl anyhow::Error>::msg
+0000000000075f30 0000000000000033 t anyhow::error::<impl anyhow::Error>::msg
+0000000000076170 0000000000000064 t anyhow::error::<impl core::convert::From<E> for anyhow::Error>::from
+Building same-location
+   Compiling util v0.1.0 (<scratch>/workspace-same-location/util)
+   Compiling gc v0.1.0 (<scratch>/workspace-same-location/gc)
+   Compiling store v0.1.0 (<scratch>/workspace-same-location/store)
+   Compiling app v0.1.0 (<scratch>/workspace-same-location/app)
+    Finished `release` profile [optimized] target(s) in 7.34s
+0000000000069d60 0000000000000804 T std::sys::fs::copy
+0000000000074230 0000000000000438 t store::sleep_retry
+0000000000074670 000000000000028e t store::sleep_retry
+0000000000074f20 0000000000000123 T store::fu::is_dir
+0000000000074a30 0000000000000156 T store::cleanup
+0000000000075f80 000000000000006e t anyhow::error::<impl anyhow::Error>::msg
+0000000000075ff0 0000000000000033 t anyhow::error::<impl anyhow::Error>::msg
+0000000000076230 0000000000000064 t anyhow::error::<impl core::convert::From<E> for anyhow::Error>::from
+python3 -B replay.py --record <scratch>
+PASS dropped IO-error destructor address in fu yields 221 B is_dir vs 291 B, same three callers
+PASS specializing both removal uses gives 1048 B retry and 328 B gate
+PASS local config getter retains the 342 B gate but aliases two distinct panic Locations
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 00 and a5 fills, all three text spans including padding, index rows, FDEs and LSDAs withheld
+0x15612a0 Rust 580/654 prior 608/654 placed 654/654, 19 fields, FDE 84, LSDA 65/68 B and 10 sites
+0x1561530 Rust 954/1080 prior 1002/1080 placed 1080/1080, 32 fields, FDE 84, LSDA 89/92 B and 14 sites
+0x1563fc0 Rust 278/342 prior 281/342 placed 342/342, 16 fields, FDE 56, LSDA 15/16 B and 2 sites
+PASS 2532 one-bit mutations, 67 omitted and shifted fields, 898 alternate bindings, 6 boundary shifts and strict record lengths
+3 windows, 2076 B, 67 fields: 36 code, 13 data, 0 table, 10 symbol, 4 location, 4 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 1734 B
+5d7b8e0fd13cfbb0ff9db680b9169281505d97cd660b05f85f979249b09288b0 comparison.json
+bf48a3450e3b52003e05e0977f9d50d7a3168f88f1de8f3019b819bb1ee71313 records.json
+0e43e2019fd186ed267a81f960acc413b5f74355c24fafded46a679c90059a3e controls.json
+353c5dce79655e4ccf953af35875b2b3c21e9402ada0c74a9a8ae0a1a63a280b placed.bin
+e768daf261c3c24b21082c45394f5aea7f7017904f7337c18550eb8fd301fe98 gate-unwind.bin
+exit 0
+
+Build 2, empty build directory
+bash replay.sh
+Python 3.12.3 Capstone 5.0.7 NumPy 2.3.5
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Building primary
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling anyhow v1.0.86
+   Compiling chrono v0.4.45
+   Compiling util v0.1.0 (<scratch>/workspace-primary/util)
+   Compiling gc v0.1.0 (<scratch>/workspace-primary/gc)
+   Compiling store v0.1.0 (<scratch>/workspace-primary/store)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling app v0.1.0 (<scratch>/workspace-primary/app)
+    Finished `release` profile [optimized] target(s) in 1m 43s
+0000000000069e80 0000000000000804 T std::sys::fs::copy
+0000000000074270 0000000000000438 t store::sleep_retry
+00000000000746b0 000000000000028e t store::sleep_retry
+0000000000074f60 0000000000000123 T store::fu::is_dir
+0000000000074a70 0000000000000156 T store::cleanup
+0000000000075fc0 000000000000006e t anyhow::error::<impl anyhow::Error>::msg
+0000000000076030 0000000000000033 t anyhow::error::<impl anyhow::Error>::msg
+0000000000076270 0000000000000064 t anyhow::error::<impl core::convert::From<E> for anyhow::Error>::from
+Building direct
+   Compiling util v0.1.0 (<scratch>/workspace-direct/util)
+   Compiling gc v0.1.0 (<scratch>/workspace-direct/gc)
+   Compiling store v0.1.0 (<scratch>/workspace-direct/store)
+   Compiling app v0.1.0 (<scratch>/workspace-direct/app)
+    Finished `release` profile [optimized] target(s) in 6.87s
+0000000000069e80 0000000000000804 T std::sys::fs::copy
+0000000000074270 0000000000000418 t store::sleep_retry
+0000000000074690 000000000000028e t store::sleep_retry
+0000000000074f20 0000000000000123 T store::fu::is_dir
+0000000000074a40 0000000000000148 T store::cleanup
+0000000000075f80 000000000000006e t anyhow::error::<impl anyhow::Error>::msg
+0000000000075ff0 0000000000000033 t anyhow::error::<impl anyhow::Error>::msg
+0000000000076230 0000000000000064 t anyhow::error::<impl core::convert::From<E> for anyhow::Error>::from
+Building inline-drop
+   Compiling util v0.1.0 (<scratch>/workspace-inline-drop/util)
+   Compiling gc v0.1.0 (<scratch>/workspace-inline-drop/gc)
+   Compiling store v0.1.0 (<scratch>/workspace-inline-drop/store)
+   Compiling app v0.1.0 (<scratch>/workspace-inline-drop/app)
+    Finished `release` profile [optimized] target(s) in 6.91s
+0000000000069e50 0000000000000804 T std::sys::fs::copy
+0000000000074240 0000000000000438 t store::sleep_retry
+0000000000074680 000000000000028e t store::sleep_retry
+0000000000074f20 00000000000000dd T store::fu::is_dir
+0000000000074a40 0000000000000156 T store::cleanup
+0000000000075ec0 000000000000006e t anyhow::error::<impl anyhow::Error>::msg
+0000000000075f30 0000000000000033 t anyhow::error::<impl anyhow::Error>::msg
+0000000000076170 0000000000000064 t anyhow::error::<impl core::convert::From<E> for anyhow::Error>::from
+Building same-location
+   Compiling util v0.1.0 (<scratch>/workspace-same-location/util)
+   Compiling gc v0.1.0 (<scratch>/workspace-same-location/gc)
+   Compiling store v0.1.0 (<scratch>/workspace-same-location/store)
+   Compiling app v0.1.0 (<scratch>/workspace-same-location/app)
+    Finished `release` profile [optimized] target(s) in 6.17s
+0000000000069d60 0000000000000804 T std::sys::fs::copy
+0000000000074230 0000000000000438 t store::sleep_retry
+0000000000074670 000000000000028e t store::sleep_retry
+0000000000074f20 0000000000000123 T store::fu::is_dir
+0000000000074a30 0000000000000156 T store::cleanup
+0000000000075f80 000000000000006e t anyhow::error::<impl anyhow::Error>::msg
+0000000000075ff0 0000000000000033 t anyhow::error::<impl anyhow::Error>::msg
+0000000000076230 0000000000000064 t anyhow::error::<impl core::convert::From<E> for anyhow::Error>::from
+PASS dropped IO-error destructor address in fu yields 221 B is_dir vs 291 B, same three callers
+PASS specializing both removal uses gives 1048 B retry and 328 B gate
+PASS local config getter retains the 342 B gate but aliases two distinct panic Locations
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 00 and a5 fills, all three text spans including padding, index rows, FDEs and LSDAs withheld
+0x15612a0 Rust 580/654 prior 608/654 placed 654/654, 19 fields, FDE 84, LSDA 65/68 B and 10 sites
+0x1561530 Rust 954/1080 prior 1002/1080 placed 1080/1080, 32 fields, FDE 84, LSDA 89/92 B and 14 sites
+0x1563fc0 Rust 278/342 prior 281/342 placed 342/342, 16 fields, FDE 56, LSDA 15/16 B and 2 sites
+PASS 2532 one-bit mutations, 67 omitted and shifted fields, 898 alternate bindings, 6 boundary shifts and strict record lengths
+3 windows, 2076 B, 67 fields: 36 code, 13 data, 0 table, 10 symbol, 4 location, 4 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 1734 B
+5d7b8e0fd13cfbb0ff9db680b9169281505d97cd660b05f85f979249b09288b0 comparison.json
+bf48a3450e3b52003e05e0977f9d50d7a3168f88f1de8f3019b819bb1ee71313 records.json
+0e43e2019fd186ed267a81f960acc413b5f74355c24fafded46a679c90059a3e controls.json
+353c5dce79655e4ccf953af35875b2b3c21e9402ada0c74a9a8ae0a1a63a280b placed.bin
+e768daf261c3c24b21082c45394f5aea7f7017904f7337c18550eb8fd301fe98 gate-unwind.bin
+exit 0

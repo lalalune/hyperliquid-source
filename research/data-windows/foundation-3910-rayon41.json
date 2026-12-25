@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-rayon41/comparison.json",
+      "id": "node115-i3910-rayon41-lsda-2447b4",
+      "address": 2377652,
+      "section": ".gcc_except_table",
+      "size": 125,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-rayon41/unwind.bin",
+        "offset": 92,
+        "length": 125,
+        "encoding": "binary",
+        "body_sha256": "16a9d47d4bffed7be28bb219881a20e045b03a7641b23c592f97574481dc68f2"
+      },
+      "label": "rayon-core 1.12.1 join_context for zip and try_for_each (0x2957750) exception table",
+      "target_body_sha256": "16a9d47d4bffed7be28bb219881a20e045b03a7641b23c592f97574481dc68f2",
+      "relocations": null,
+      "source_kind": "Independent Rust 1.95.0 FDE and LSDA with predicted ELF placement",
+      "boundary_basis": "Hidden text, FDE, index and LSDA. Single predicted address, logical exception bytes only."
+    },
+    {
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-rayon41/comparison.json",
+      "id": "node115-i3910-rayon41-lsda-250044",
+      "address": 2424900,
+      "section": ".gcc_except_table",
+      "size": 65,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-rayon41/unwind.bin",
+        "offset": 317,
+        "length": 65,
+        "encoding": "binary",
+        "body_sha256": "74244412bcb14da8d874fa8d4538047b8171fad9e8b0cbdf7e2af4cc9d01dcf9"
+      },
+      "label": "rayon-core 1.12.1 in_worker_cross StackJob with SpinLatch (0x2a17900) exception table",
+      "target_body_sha256": "74244412bcb14da8d874fa8d4538047b8171fad9e8b0cbdf7e2af4cc9d01dcf9",
+      "relocations": null,
+      "source_kind": "Independent Rust 1.95.0 FDE and LSDA with predicted ELF placement",
+      "boundary_basis": "Hidden text, FDE, index and LSDA. Single predicted address, logical exception bytes only."
+    },
+    {
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-rayon41/comparison.json",
+      "id": "node115-i3910-rayon41-index-be033c",
+      "address": 12452668,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-rayon41/unwind.bin",
+        "offset": 0,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "55030eb7c3135c1cf5c7d2555d3984e0f363f9f2e65d335abd586a772a0eadde"
+      },
+      "label": "rayon-core 1.12.1 join_context for zip and try_for_each (0x2957750) search row",
+      "target_body_sha256": "55030eb7c3135c1cf5c7d2555d3984e0f363f9f2e65d335abd586a772a0eadde",
+      "relocations": null,
+      "source_kind": "Independent Rust 1.95.0 FDE and LSDA with predicted ELF placement",
+      "boundary_basis": "Hidden text, FDE, index and LSDA. Single predicted address, logical exception bytes only."
+    },
+    {
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-rayon41/comparison.json",
+      "id": "node115-i3910-rayon41-index-be32c4",
+      "address": 12464836,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-rayon41/unwind.bin",
+        "offset": 217,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "111a8aef638cd594336952d8706ad7e1e62029f5ff6c0343c6227f37795e8339"
+      },
+      "label": "rayon-core 1.12.1 in_worker_cold StackJob with LockLatch (0x2a14830) search row",
+      "target_body_sha256": "111a8aef638cd594336952d8706ad7e1e62029f5ff6c0343c6227f37795e8339",
+      "relocations": null,
+      "source_kind": "Independent Rust 1.95.0 FDE and LSDA with predicted ELF placement",
+      "boundary_basis": "Hidden text, FDE, index and LSDA. Single predicted address, logical exception bytes only."
+    },
+    {
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-rayon41/comparison.json",
+      "id": "node115-i3910-rayon41-index-be336c",
+      "address": 12465004,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-rayon41/unwind.bin",
+        "offset": 225,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "a47263eaa54c77dd4ece8664d81244484f62f7e33346c3cada458fb6c47f3144"
+      },
+      "label": "rayon-core 1.12.1 in_worker_cross StackJob with SpinLatch (0x2a17900) search row",
+      "target_body_sha256": "a47263eaa54c77dd4ece8664d81244484f62f7e33346c3cada458fb6c47f3144",
+      "relocations": null,
+      "source_kind": "Independent Rust 1.95.0 FDE and LSDA with predicted ELF placement",
+      "boundary_basis": "Hidden text, FDE, index and LSDA. Single predicted address, logical exception bytes only."
+    },
+    {
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-rayon41/comparison.json",
+      "id": "node115-i3910-rayon41-index-be3394",
+      "address": 12465044,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-rayon41/unwind.bin",
+        "offset": 382,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "12db8e1a5a0d87c6c46c0dfd342114bf9d86b4898a5cbdc6ff730feae96a513b"
+      },
+      "label": "rayon-core 1.12.1 right StackJob for zip and try_for_each (0x2a18510) search row",
+      "target_body_sha256": "12db8e1a5a0d87c6c46c0dfd342114bf9d86b4898a5cbdc6ff730feae96a513b",
+      "relocations": null,
+      "source_kind": "Independent Rust 1.95.0 FDE and LSDA with predicted ELF placement",
+      "boundary_basis": "Hidden text, FDE, index and LSDA. Single predicted address, logical exception bytes only."
+    },
+    {
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-rayon41/comparison.json",
+      "id": "node115-i3910-rayon41-fde-115bf3c",
+      "address": 18202428,
+      "section": ".eh_frame",
+      "size": 84,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-rayon41/unwind.bin",
+        "offset": 8,
+        "length": 84,
+        "encoding": "binary",
+        "body_sha256": "b7d29882b5aaa5af8dcd981f0f7c49b3a6991e26d0ccf6c349d3d76bd25b5eb5"
+      },
+      "label": "rayon-core 1.12.1 join_context for zip and try_for_each (0x2957750) frame description entry",
+      "target_body_sha256": "b7d29882b5aaa5af8dcd981f0f7c49b3a6991e26d0ccf6c349d3d76bd25b5eb5",
+      "relocations": null,
+      "source_kind": "Independent Rust 1.95.0 FDE and LSDA with predicted ELF placement",
+      "boundary_basis": "Hidden text, FDE, index and LSDA. Single predicted address, logical exception bytes only."
+    },
+    {
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-rayon41/comparison.json",
+      "id": "node115-i3910-rayon41-fde-116ae2c",
+      "address": 18263596,
+      "section": ".eh_frame",
+      "size": 84,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-rayon41/unwind.bin",
+        "offset": 233,
+        "length": 84,
+        "encoding": "binary",
+        "body_sha256": "0327ddc6de8680a3777f8d170447cf362b0902682549bd5059f6f0fdd47efc0e"
+      },
+      "label": "rayon-core 1.12.1 in_worker_cross StackJob with SpinLatch (0x2a17900) frame description entry",
+      "target_body_sha256": "0327ddc6de8680a3777f8d170447cf362b0902682549bd5059f6f0fdd47efc0e",
+      "relocations": null,
+      "source_kind": "Independent Rust 1.95.0 FDE and LSDA with predicted ELF placement",
+      "boundary_basis": "Hidden text, FDE, index and LSDA. Single predicted address, logical exception bytes only."
+    }
+  ]
+}

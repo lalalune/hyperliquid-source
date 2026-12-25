@@ -1,0 +1,679 @@
+{
+ "bank_hits": {
+  "cold": [
+   66130192,
+   82874288
+  ],
+  "cold_drop": [
+   43946992,
+   66271712,
+   83039104
+  ],
+  "cold_job": [
+   57767216,
+   90602352
+  ],
+  "controller": [
+   62463968,
+   94299856
+  ],
+  "cross": [
+   43372848,
+   62444752,
+   94271040
+  ],
+  "cross_drop": [
+   43944960,
+   63972704,
+   94663616
+  ],
+  "cross_job": [
+   57780544,
+   90566928
+  ],
+  "injected": [
+   56413728,
+   88389824
+  ],
+  "inline": [
+   56386544,
+   88373152
+  ],
+  "local": [
+   62434128,
+   94238064
+  ],
+  "result": [
+   43933840,
+   57490816,
+   90351488
+  ],
+  "right": [
+   57806512,
+   90623056
+  ],
+  "stack_injected": [
+   43914544,
+   57467264,
+   63891376,
+   90316448,
+   94620512
+  ],
+  "stack_local": [
+   43914544,
+   57467264,
+   63891376,
+   90316448,
+   94620512
+  ]
+ },
+ "blocks": [
+  {
+   "anchors": {
+    "cold": 43359536,
+    "cold_drop": 43946992,
+    "cold_job": 44124208,
+    "cross": 43372848,
+    "cross_drop": 43944960,
+    "cross_job": 44136704,
+    "join": 43349840,
+    "right": 44139792
+   },
+   "interval": [
+    43349840,
+    44139792
+   ],
+   "name": "primary",
+   "slots": [
+    [
+     43349840,
+     1230,
+     "stack"
+    ],
+    [
+     43349840,
+     1254,
+     "result"
+    ]
+   ]
+  },
+  {
+   "anchors": {
+    "cold_job": 57767216,
+    "cross_job": 57780544,
+    "injected": 56413728,
+    "inline": 56386544,
+    "right": 57806512
+   },
+   "interval": [
+    56386544,
+    57806512
+   ],
+   "name": "exterior_0_unit_0",
+   "slots": [
+    [
+     56413728,
+     965,
+     "stack"
+    ],
+    [
+     56386544,
+     284,
+     "result"
+    ]
+   ]
+  },
+  {
+   "anchors": {
+    "controller": 62463968,
+    "cross": 62444752,
+    "cross_drop": 63972704,
+    "local": 62434128
+   },
+   "interval": [
+    62434128,
+    63972704
+   ],
+   "name": "exterior_0_unit_2",
+   "slots": [
+    [
+     62434128,
+     946,
+     "stack"
+    ]
+   ]
+  },
+  {
+   "anchors": {
+    "cold_job": 90602352,
+    "cross_job": 90566928,
+    "injected": 88389824,
+    "inline": 88373152,
+    "right": 90623056
+   },
+   "interval": [
+    88373152,
+    90623056
+   ],
+   "name": "exterior_1_unit_0",
+   "slots": [
+    [
+     88389824,
+     965,
+     "stack"
+    ],
+    [
+     88373152,
+     284,
+     "result"
+    ]
+   ]
+  },
+  {
+   "anchors": {
+    "controller": 94299856,
+    "cross": 94271040,
+    "cross_drop": 94663616,
+    "local": 94238064
+   },
+   "interval": [
+    94238064,
+    94663616
+   ],
+   "name": "exterior_1_unit_2",
+   "slots": [
+    [
+     94238064,
+     946,
+     "stack"
+    ]
+   ]
+  }
+ ],
+ "candidates": {
+  "result": [
+   {
+    "destinations": {
+     "74": 105772192,
+     "125": 105772192,
+     "133": 104794704
+    },
+    "lsda": 2409076,
+    "pc": 43933840,
+    "sha256": "fe0d849be86b76f53ac0b3010ac3ad34dd2d0185d84f8540c80688a93e53b8d1"
+   },
+   {
+    "destinations": {
+     "74": 105772192,
+     "125": 105772192,
+     "133": 104794704
+    },
+    "lsda": 2865596,
+    "pc": 57490816,
+    "sha256": "fd74f80477dda603884e2774f7299b39c274e3dec0480ca7d90a2cbbe0579fe2"
+   },
+   {
+    "destinations": {
+     "74": 105772192,
+     "125": 105772192,
+     "133": 104794704
+    },
+    "lsda": 3900404,
+    "pc": 90351488,
+    "sha256": "ee73001ee5b9183e67e27a2b52332f48779d123f5d0c99fca4d4de616bfda518"
+   }
+  ],
+  "stack": [
+   {
+    "destinations": {
+     "97": 105772192,
+     "148": 105772192,
+     "156": 104794704
+    },
+    "lsda": 2407412,
+    "pc": 43914544,
+    "sha256": "fe4041bee755c81f0bd43bb6bc5d8696d8c62f9fd683bc6e13ce2994692a8c7b"
+   },
+   {
+    "destinations": {
+     "97": 105772192,
+     "148": 105772192,
+     "156": 104794704
+    },
+    "lsda": 2863808,
+    "pc": 57467264,
+    "sha256": "7ad763ea120c741a5b1b282ae6ef3c766d544584a61b0218a457d15e641f0180"
+   },
+   {
+    "destinations": {
+     "97": 105772192,
+     "148": 105772192,
+     "156": 104794704
+    },
+    "lsda": 3148356,
+    "pc": 63891376,
+    "sha256": "04753562843831dc48f586b44b0cdc03fd8e95ab19a23ecebfbe848de4eb4dfd"
+   },
+   {
+    "destinations": {
+     "97": 105772192,
+     "148": 105772192,
+     "156": 104794704
+    },
+    "lsda": 3897956,
+    "pc": 90316448,
+    "sha256": "0b03189f24a0d0c7c78815cca7e24baaaa6e5fae9c24e945a337e461625f3383"
+   },
+   {
+    "destinations": {
+     "97": 105772192,
+     "148": 105772192,
+     "156": 104794704
+    },
+    "lsda": 4082280,
+    "pc": 94620512,
+    "sha256": "4b1b1bbdbccf6c36c26ac6f10f92b55da24e90e8ea63923530c46fe668037677"
+   }
+  ]
+ },
+ "families": [
+  {
+   "bridge": 65790960,
+   "bridge_field": 495,
+   "nodes": {
+    "cold": 66130192,
+    "cold_drop": 66271712,
+    "cold_job": 57767216,
+    "controller": 62463968,
+    "cross": 62444752,
+    "cross_drop": 63972704,
+    "cross_job": 57780544,
+    "injected": 56413728,
+    "inline": 56386544,
+    "local": 62434128,
+    "right": 57806512
+   }
+  },
+  {
+   "bridge": 95646496,
+   "bridge_field": 632,
+   "nodes": {
+    "cold": 82874288,
+    "cold_drop": 83039104,
+    "cold_job": 90602352,
+    "controller": 94299856,
+    "cross": 94271040,
+    "cross_drop": 94663616,
+    "cross_job": 90566928,
+    "injected": 88389824,
+    "inline": 88373152,
+    "local": 94238064,
+    "right": 90623056
+   }
+  }
+ ],
+ "first": {
+  "bridge": 44012288,
+  "nodes": {
+   "cold": 43359536,
+   "cold_drop": 43946992,
+   "cold_job": 44124208,
+   "cross": 43372848,
+   "cross_drop": 43944960,
+   "cross_job": 44136704,
+   "join": 43349840,
+   "right": 44139792
+  }
+ },
+ "omitted": [
+  [
+   ".text",
+   "0x2957750",
+   1280
+  ],
+  [
+   ".eh_frame_hdr",
+   "0xbe033c",
+   8
+  ],
+  [
+   ".eh_frame",
+   "0x115bf3c",
+   84
+  ],
+  [
+   ".gcc_except_table",
+   "0x2447b4",
+   128
+  ]
+ ],
+ "other_hidden": [
+  [
+   56386544,
+   284,
+   "result"
+  ],
+  [
+   56413728,
+   965,
+   "stack"
+  ],
+  [
+   62434128,
+   946,
+   "stack"
+  ],
+  [
+   88373152,
+   284,
+   "result"
+  ],
+  [
+   88389824,
+   965,
+   "stack"
+  ],
+  [
+   94238064,
+   946,
+   "stack"
+  ]
+ ],
+ "predictions": [
+  {
+   "group": "primary",
+   "offset": 1230,
+   "pc": 43349840,
+   "role": "stack",
+   "target": 43914544,
+   "tests": [
+    {
+     "compatible": true,
+     "inside": true,
+     "predicted_word": "0e990800",
+     "target": 43914544
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "5e65d700",
+     "target": 57467264
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "8e6b3901",
+     "target": 63891376
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "7ea2cc02",
+     "target": 90316448
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "3e4f0e03",
+     "target": 94620512
+    }
+   ]
+  },
+  {
+   "group": "primary",
+   "offset": 1254,
+   "pc": 43349840,
+   "role": "result",
+   "target": 43933840,
+   "tests": [
+    {
+     "compatible": true,
+     "inside": true,
+     "predicted_word": "56e40800",
+     "target": 43933840
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "46c1d700",
+     "target": 57490816
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "462bcd02",
+     "target": 90351488
+    }
+   ]
+  },
+  {
+   "group": "exterior_0_unit_0",
+   "offset": 965,
+   "pc": 56413728,
+   "role": "stack",
+   "target": 57467264,
+   "tests": [
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "474341ff",
+     "target": 43914544
+    },
+    {
+     "compatible": true,
+     "inside": true,
+     "predicted_word": "970f1000",
+     "target": 57467264
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "c7157200",
+     "target": 63891376
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "b74c0502",
+     "target": 90316448
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "77f94602",
+     "target": 94620512
+    }
+   ]
+  },
+  {
+   "group": "exterior_0_unit_0",
+   "offset": 284,
+   "pc": 56386544,
+   "role": "result",
+   "target": 57490816,
+   "tests": [
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "80fb41ff",
+     "target": 43933840
+    },
+    {
+     "compatible": true,
+     "inside": true,
+     "predicted_word": "70d81000",
+     "target": 57490816
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "70420602",
+     "target": 90351488
+    }
+   ]
+  },
+  {
+   "group": "exterior_0_unit_2",
+   "offset": 946,
+   "pc": 62434128,
+   "role": "stack",
+   "target": 63891376,
+   "tests": [
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "2a66e5fe",
+     "target": 43914544
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "7a32b4ff",
+     "target": 57467264
+    },
+    {
+     "compatible": true,
+     "inside": true,
+     "predicted_word": "aa381600",
+     "target": 63891376
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "9a6fa901",
+     "target": 90316448
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "5a1ceb01",
+     "target": 94620512
+    }
+   ]
+  },
+  {
+   "group": "exterior_1_unit_0",
+   "offset": 965,
+   "pc": 88389824,
+   "role": "stack",
+   "target": 90316448,
+   "tests": [
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "a75859fd",
+     "target": 43914544
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "f72428fe",
+     "target": 57467264
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "272b8afe",
+     "target": 63891376
+    },
+    {
+     "compatible": true,
+     "inside": true,
+     "predicted_word": "17621d00",
+     "target": 90316448
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "d70e5f00",
+     "target": 94620512
+    }
+   ]
+  },
+  {
+   "group": "exterior_1_unit_0",
+   "offset": 284,
+   "pc": 88373152,
+   "role": "result",
+   "target": 90351488,
+   "tests": [
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "d0e759fd",
+     "target": 43933840
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "c0c428fe",
+     "target": 57490816
+    },
+    {
+     "compatible": true,
+     "inside": true,
+     "predicted_word": "c02e1e00",
+     "target": 90351488
+    }
+   ]
+  },
+  {
+   "group": "exterior_1_unit_2",
+   "offset": 946,
+   "pc": 94238064,
+   "role": "stack",
+   "target": 94620512,
+   "tests": [
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "0a1c00fd",
+     "target": 43914544
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "5ae8cefd",
+     "target": 57467264
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "8aee30fe",
+     "target": 63891376
+    },
+    {
+     "compatible": false,
+     "inside": false,
+     "predicted_word": "7a25c4ff",
+     "target": 90316448
+    },
+    {
+     "compatible": true,
+     "inside": true,
+     "predicted_word": "3ad20500",
+     "target": 94620512
+    }
+   ]
+  }
+ ],
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "unrestricted": 84375,
+ "unwind": {
+  "cie": 17028612,
+  "frame": 18202428,
+  "frame_size": 84,
+  "lsda_options": [
+   2377652
+  ],
+  "neighbors": [
+   18202204,
+   18202512
+  ],
+  "outside_tables": [
+   2377532,
+   2377780
+  ],
+  "row": 12452668
+ }
+}

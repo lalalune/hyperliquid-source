@@ -1,0 +1,33 @@
+spec35 1
+Traceback (most recent call last):
+  File "research/work-items/RE-009-i3910-process-lock/project.py", line 108, in <module>
+    saved_inputs(args.label, args.out.resolve())
+  File "research/work-items/RE-009-i3910-process-lock/project.py", line 99, in saved_inputs
+    raise ValueError('changed input ' + key)
+ValueError: changed input src/node115-db/src/block_reader/block_contents.rs
+
+body-link 1
+Traceback (most recent call last):
+  File "research/work-items/RE-009-i3910-process-lock/project.py", line 108, in <module>
+    saved_inputs(args.label, args.out.resolve())
+  File "research/work-items/RE-009-i3910-process-lock/project.py", line 99, in saved_inputs
+    raise ValueError('changed input ' + key)
+ValueError: changed input src/node115-db/src/block_reader/block_contents.rs
+
+argument-link 1
+Traceback (most recent call last):
+  File "research/work-items/RE-009-i3910-arguments-link/stage.py", line 127, in <module>
+    stage(args.root.resolve(), args.out.resolve(), args.force)
+  File "research/work-items/RE-009-i3910-arguments-link/stage.py", line 99, in stage
+    raise ValueError('source changed ' + key)
+ValueError: source changed src/node115-db/src/block_reader/block_contents.rs
+
+argument-force 1
+Traceback (most recent call last):
+  File "research/work-items/RE-009-i3910-arguments-link/stage.py", line 127, in <module>
+    stage(args.root.resolve(), args.out.resolve(), args.force)
+  File "research/work-items/RE-009-i3910-arguments-link/stage.py", line 99, in stage
+    raise ValueError('source changed ' + key)
+ValueError: source changed src/node115-db/src/block_reader/block_contents.rs
+
+FAILURES ['spec35', 'body-link', 'argument-link', 'argument-force']

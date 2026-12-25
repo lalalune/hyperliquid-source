@@ -1,0 +1,544 @@
+Linux x86-64. Offline, one job. Static comparisons only.
+
+$ bash "$p/build.sh" a
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+    Removing paste v1.0.15
+    Updating rmp v0.8.14 -> v0.8.15
+note: pass `--verbose` to see 12 unchanged dependencies behind latest
+Cargo.lock: OK
+8b35fe29a9db290640e8b290980e3fcd1ca9483e72e1347089b301633cdec0bb  ./work/writer-followup-a/app/Cargo.toml
+9fd8d045749233ead503a65c01b1b3e765d1a29320a0368a4e46951e4f678fda  ./work/writer-followup-a/app/Cargo.lock
+4545e5e5900708a65cdab99b9aba9b23fbc3c4e801a47cf395a55e6532d4e51a  ./work/writer-followup-a/app/db/src/db_home.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling autocfg v1.5.1
+   Compiling unicode-ident v1.0.27
+   Compiling num-traits v0.2.19
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_core v1.0.228
+   Compiling node115-startup-admission v0.1.0 (./src/node115-startup-admission)
+   Compiling snap v1.1.1 (./src/node115-db/vendor/snap-1.1.1)
+   Compiling anyhow v1.0.86
+   Compiling node115-reverse-path-components v0.1.0 (./src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 (./src/node115-replica-end-height)
+   Compiling syn v2.0.119
+   Compiling node115-checkpoint-discovery v0.1.0 (./src/node115-checkpoint-discovery)
+   Compiling node115-db-hub-byte-key v0.1.0 (./src/node115-db-hub-byte-key)
+   Compiling node115-block-handle-codec v0.1.0 (./src/node115-block-handle-codec)
+   Compiling node115-checkpoint-plan v0.1.0 (./src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-restore-copy v0.1.0 (./src/node115-owned-db-open/restore-copy)
+   Compiling twox-hash v2.1.5 (./src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling shlex v1.3.0 (./src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-indexed-artifact-variant v0.1.0 (./src/node115-indexed-artifact-variant)
+   Compiling node115-storage-value-decode v0.1.0 (./src/node115-storage-value-decode)
+   Compiling node115-owned-db-open v0.1.0 (./src/node115-owned-db-open)
+   Compiling serde v1.0.228
+   Compiling zmij v1.0.23
+   Compiling node115-db v0.1.0 (./src/node115-db)
+   Compiling serde_derive v1.0.228
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115-spot-mark-codec v0.1.0 (./src/node115-spot-mark-codec)
+   Compiling serde_json v1.0.157
+   Compiling node115-chain-name-codec v0.1.0 (./src/node115-chain-name-codec)
+   Compiling global-constants v0.1.0 (./src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> ./src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling rmp v0.8.15
+   Compiling iana-time-zone v0.1.65
+   Compiling memchr v2.8.4
+   Compiling byteorder v1.5.1
+   Compiling itoa v1.0.11
+   Compiling rmp-serde v1.3.0
+   Compiling chrono v0.4.38
+   Compiling hub-ownership v0.1.0 (./research/work-items/RE-009-node115-db-hub-ownership)
+   Compiling markers v0.1.0 (./research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling shlex v1.3.0
+   Compiling copy-evm v0.1.0 (./work/writer-followup-a/app)
+warning: unused import: `std::collections::BTreeSet`
+ --> base/src/fu.rs:5:5
+  |
+5 | use std::collections::BTreeSet;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (lib) generated 1 warning (run `cargo fix --lib -p copy-evm` to apply 1 suggestion)
+warning: unused import: `sync::LazyLock`
+ --> db/src/db_home.rs:6:55
+  |
+6 | use std::{collections::BTreeMap, fs, hint::black_box, sync::LazyLock};
+  |                                                       ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (bin "copy-evm") generated 1 warning (run `cargo fix --bin "copy-evm" -p copy-evm` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 41.81s
+save 176 post-LTO objects
+92ff6303f93cb8d7fcf827913ab00537d80bd01aaf771ee76324546791263234  ./work/writer-followup-a/save/probe
+
+$ bash "$p/build.sh" b
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+    Removing paste v1.0.15
+    Updating rmp v0.8.14 -> v0.8.15
+note: pass `--verbose` to see 12 unchanged dependencies behind latest
+Cargo.lock: OK
+8b35fe29a9db290640e8b290980e3fcd1ca9483e72e1347089b301633cdec0bb  ./work/writer-followup-b/app/Cargo.toml
+9fd8d045749233ead503a65c01b1b3e765d1a29320a0368a4e46951e4f678fda  ./work/writer-followup-b/app/Cargo.lock
+4545e5e5900708a65cdab99b9aba9b23fbc3c4e801a47cf395a55e6532d4e51a  ./work/writer-followup-b/app/db/src/db_home.rs
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling proc-macro2 v1.0.107
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling autocfg v1.5.1
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling num-traits v0.2.19
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling node115-startup-admission v0.1.0 (./src/node115-startup-admission)
+   Compiling serde_core v1.0.228
+   Compiling snap v1.1.1 (./src/node115-db/vendor/snap-1.1.1)
+   Compiling anyhow v1.0.86
+   Compiling node115-reverse-path-components v0.1.0 (./src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 (./src/node115-replica-end-height)
+   Compiling syn v2.0.119
+   Compiling node115-checkpoint-discovery v0.1.0 (./src/node115-checkpoint-discovery)
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.228
+   Compiling node115-db-hub-byte-key v0.1.0 (./src/node115-db-hub-byte-key)
+   Compiling node115-owned-db-open v0.1.0 (./src/node115-owned-db-open)
+   Compiling node115-restore-copy v0.1.0 (./src/node115-owned-db-open/restore-copy)
+   Compiling node115-storage-value-decode v0.1.0 (./src/node115-storage-value-decode)
+   Compiling shlex v1.3.0 (./src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-block-handle-codec v0.1.0 (./src/node115-block-handle-codec)
+   Compiling twox-hash v2.1.5 (./src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-indexed-artifact-variant v0.1.0 (./src/node115-indexed-artifact-variant)
+   Compiling node115-checkpoint-plan v0.1.0 (./src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-db v0.1.0 (./src/node115-db)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling serde_derive v1.0.228
+   Compiling node115-chain-name-codec v0.1.0 (./src/node115-chain-name-codec)
+   Compiling node115-spot-mark-codec v0.1.0 (./src/node115-spot-mark-codec)
+   Compiling serde_json v1.0.157
+   Compiling global-constants v0.1.0 (./src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> ./src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling rmp v0.8.15
+   Compiling itoa v1.0.11
+   Compiling byteorder v1.5.1
+   Compiling iana-time-zone v0.1.65
+   Compiling memchr v2.8.4
+   Compiling chrono v0.4.38
+   Compiling rmp-serde v1.3.0
+   Compiling hub-ownership v0.1.0 (./research/work-items/RE-009-node115-db-hub-ownership)
+   Compiling markers v0.1.0 (./research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling shlex v1.3.0
+   Compiling copy-evm v0.1.0 (./work/writer-followup-b/app)
+warning: unused import: `std::collections::BTreeSet`
+ --> base/src/fu.rs:5:5
+  |
+5 | use std::collections::BTreeSet;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (lib) generated 1 warning (run `cargo fix --lib -p copy-evm` to apply 1 suggestion)
+warning: unused import: `sync::LazyLock`
+ --> db/src/db_home.rs:6:55
+  |
+6 | use std::{collections::BTreeMap, fs, hint::black_box, sync::LazyLock};
+  |                                                       ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (bin "copy-evm") generated 1 warning (run `cargo fix --bin "copy-evm" -p copy-evm` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 44.79s
+save 176 post-LTO objects
+92ff6303f93cb8d7fcf827913ab00537d80bd01aaf771ee76324546791263234  ./work/writer-followup-b/save/probe
+
+$ bash "$p/build.sh" negative
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+    Removing paste v1.0.15
+    Updating rmp v0.8.14 -> v0.8.15
+note: pass `--verbose` to see 12 unchanged dependencies behind latest
+Cargo.lock: OK
+8b35fe29a9db290640e8b290980e3fcd1ca9483e72e1347089b301633cdec0bb  ./work/writer-followup-negative/app/Cargo.toml
+9fd8d045749233ead503a65c01b1b3e765d1a29320a0368a4e46951e4f678fda  ./work/writer-followup-negative/app/Cargo.lock
+6f85deecd11dbc225e671df11c1b5469c2777840b4c299794ccb00d2fb895e17  ./work/writer-followup-negative/app/db/src/db_home.rs
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling proc-macro2 v1.0.107
+   Compiling cc v1.13.0
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_core v1.0.228
+   Compiling node115-startup-admission v0.1.0 (./src/node115-startup-admission)
+   Compiling snap v1.1.1 (./src/node115-db/vendor/snap-1.1.1)
+   Compiling anyhow v1.0.86
+   Compiling node115-reverse-path-components v0.1.0 (./src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 (./src/node115-replica-end-height)
+   Compiling syn v2.0.119
+   Compiling node115-checkpoint-discovery v0.1.0 (./src/node115-checkpoint-discovery)
+   Compiling node115-block-handle-codec v0.1.0 (./src/node115-block-handle-codec)
+   Compiling node115-db-hub-byte-key v0.1.0 (./src/node115-db-hub-byte-key)
+   Compiling node115-checkpoint-plan v0.1.0 (./src/node115-owned-db-open/checkpoint-plan)
+   Compiling twox-hash v2.1.5 (./src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-storage-value-decode v0.1.0 (./src/node115-storage-value-decode)
+   Compiling node115-indexed-artifact-variant v0.1.0 (./src/node115-indexed-artifact-variant)
+   Compiling node115-restore-copy v0.1.0 (./src/node115-owned-db-open/restore-copy)
+   Compiling shlex v1.3.0 (./src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-owned-db-open v0.1.0 (./src/node115-owned-db-open)
+   Compiling serde v1.0.228
+   Compiling zmij v1.0.23
+   Compiling node115-db v0.1.0 (./src/node115-db)
+   Compiling serde_derive v1.0.228
+   Compiling tikv-jemallocator v0.6.0
+   Compiling serde_json v1.0.157
+   Compiling node115-chain-name-codec v0.1.0 (./src/node115-chain-name-codec)
+   Compiling node115-spot-mark-codec v0.1.0 (./src/node115-spot-mark-codec)
+   Compiling global-constants v0.1.0 (./src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> ./src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling rmp v0.8.15
+   Compiling iana-time-zone v0.1.65
+   Compiling itoa v1.0.11
+   Compiling byteorder v1.5.1
+   Compiling memchr v2.8.4
+   Compiling rmp-serde v1.3.0
+   Compiling chrono v0.4.38
+   Compiling hub-ownership v0.1.0 (./research/work-items/RE-009-node115-db-hub-ownership)
+   Compiling markers v0.1.0 (./research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling shlex v1.3.0
+   Compiling copy-evm v0.1.0 (./work/writer-followup-negative/app)
+warning: unused import: `std::collections::BTreeSet`
+ --> base/src/fu.rs:5:5
+  |
+5 | use std::collections::BTreeSet;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (lib) generated 1 warning (run `cargo fix --lib -p copy-evm` to apply 1 suggestion)
+warning: unused import: `sync::LazyLock`
+ --> db/src/db_home.rs:6:55
+  |
+6 | use std::{collections::BTreeMap, fs, hint::black_box, sync::LazyLock};
+  |                                                       ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-evm` (bin "copy-evm") generated 1 warning (run `cargo fix --bin "copy-evm" -p copy-evm` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 45.65s
+save 176 post-LTO objects
+b63f509f87602c32f948fbdbeb2cba131ff0b632dd27e64697c7fa5453c405b7  ./work/writer-followup-negative/save/probe
+
+$ python3 -B "$p/writer.py" --link work/writer-followup-a --negative work/writer-followup-negative --save
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+writer 0x422f320 raw object 770 linked 768 total 834 non-RELA 762 LSDA sites 8
+writer 1 windows, 834 B, 18 fields: 10 code, 1 data, 0 table, 7 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 834 B
+dispatcher 0x3d517e0 025a1d9582a66b28e56a448fa3bb8c6d1a8b09be219355a1d235816e22b3af43
+dispatcher 1 windows, 626 B, 8 fields: 5 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+  +0x6b to 0x3d51d10 compiled 411, node 397
+  +0x8a to 0x3d51f40 compiled 402, node 395
+  +0xa1 to 0x3d520d0 compiled 419, node 404
+without second cleanup root, 658-byte dispatcher 1 windows, 834 B, 18 fields: 9 code, 1 data, 0 table, 7 symbol, 0 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+rejected 15 controls: writer object, writer link, writer operand, writer target, writer class, omitted field, unwind, exception table, separate PIE, helper object, helper link, helper call, helper mask, child mismatch, substituted negative
+saved records.json 9b03e61597b1140d9876b66f2504b327257c3594b8bd89b92a532a90c6eaf87c
+saved dispatch.json 2375202f9105289161d840c1fb72c0ae4761fb652695b038e6d3bed4efd2665a
+
+$ python3 -B "$p/writer.py" --link work/writer-followup-b --negative work/writer-followup-negative
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+writer 0x422f320 raw object 770 linked 768 total 834 non-RELA 762 LSDA sites 8
+writer 1 windows, 834 B, 18 fields: 10 code, 1 data, 0 table, 7 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 834 B
+dispatcher 0x3d517e0 025a1d9582a66b28e56a448fa3bb8c6d1a8b09be219355a1d235816e22b3af43
+dispatcher 1 windows, 626 B, 8 fields: 5 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+  +0x6b to 0x3d51d10 compiled 411, node 397
+  +0x8a to 0x3d51f40 compiled 402, node 395
+  +0xa1 to 0x3d520d0 compiled 419, node 404
+without second cleanup root, 658-byte dispatcher 1 windows, 834 B, 18 fields: 9 code, 1 data, 0 table, 7 symbol, 0 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+rejected 15 controls: writer object, writer link, writer operand, writer target, writer class, omitted field, unwind, exception table, separate PIE, helper object, helper link, helper call, helper mask, child mismatch, substituted negative
+full rebuild and portable evidence agree
+
+$ python3 -B "$p/writer.py"
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+writer 0x422f320 raw object 770 linked 768 total 834 non-RELA 762 LSDA sites 8
+writer 1 windows, 834 B, 18 fields: 10 code, 1 data, 0 table, 7 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 834 B
+dispatcher 0x3d517e0 025a1d9582a66b28e56a448fa3bb8c6d1a8b09be219355a1d235816e22b3af43
+dispatcher 1 windows, 626 B, 8 fields: 5 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+  +0x6b to 0x3d51d10 compiled 411, node 397
+  +0x8a to 0x3d51f40 compiled 402, node 395
+  +0xa1 to 0x3d520d0 compiled 419, node 404
+without second cleanup root, 658-byte dispatcher 1 windows, 834 B, 18 fields: 9 code, 1 data, 0 table, 7 symbol, 0 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+rejected 15 controls: writer object, writer link, writer operand, writer target, writer class, omitted field, unwind, exception table, separate PIE, helper object, helper link, helper call, helper mask, child mismatch, substituted negative

@@ -3,7 +3,7 @@
 //! RE-009-node115-archive-block-reader binds the wire fields. Nested payload
 //! codecs for the Reth115 variant are in the wire module.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 #[cfg(feature = "async-reader")]
 pub mod async_reader;
 pub mod checked;
@@ -13,11 +13,13 @@ pub mod index;
 pub mod reader;
 #[cfg(feature = "native")]
 pub mod stored;
+#[cfg(feature = "archive-index")]
+mod submit;
 pub mod transaction;
 pub mod wire;
 
 /// The variant visitor at 0x22dc350 compares exactly seven bytes.
-#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub enum EvmBlockWire<B> {
     Reth115(B),
 }
@@ -25,7 +27,7 @@ pub enum EvmBlockWire<B> {
 /// The sequence arm requires all five positions, including the last one
 /// even when its value is nil. The map arm defaults the two collections
 /// and permits omission of the optional address.
-#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(bound(
     deserialize = "B: Deserialize<'de>, R: Deserialize<'de>, S: Deserialize<'de>, C: Deserialize<'de> + Default, A: Deserialize<'de>"
 ))]

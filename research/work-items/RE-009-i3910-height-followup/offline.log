@@ -1,0 +1,31 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+compiler ELF 660b544eec9d812c8b3031b69ad579cd5173c678d23a103a01d17075c6801f6c verified object and linked bytes 4585
+rules {'import': 4, 'integer': 2, 'io': 2, 'key': 6, 'line': 2, 'linked-order': 2, 'native': 43, 'plt': 4, 'submit': 2, 'unique': 12}
+predicted 3807 99d9a5064256694954e2a61d227bfda4a39c57207ca37e03c5c0fa5d6cdc24aa
+prior 2 windows, 3807 B, 79 fields: 24 code, 0 data, 0 table, 51 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+today 2 windows, 3807 B, 79 fields: 28 code, 0 data, 0 table, 51 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 3807 B
+resolved 0x57c49f0 +0x3df 0x57d00b0 788 -> 405 linked 0xc7e20
+resolved 0x57c49f0 +0x574 0x57d00b0 788 -> 405 linked 0xc7e20
+resolved 0x57c49f0 +0x5d3 0x58287c0 370 -> 373 linked 0xd4d40
+resolved 0x57c5120 +0x61e 0x58287c0 370 -> 373 linked 0xd4d40
+child 0x57d00b0 1 windows, 405 B, 6 fields: 3 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+child 0x58287c0 1 windows, 373 B, 18 fields: 3 code, 1 data, 0 table, 13 symbol, 1 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 373 B
+deeper mismatch 0x68 0x57d0510 compiler, node 393 402
+deeper mismatch 0x92 0x57d0750 compiler, node 391 397
+deeper mismatch 0xd5 0x57d08e0 compiler, node 400 410
+original 39 units 788 byte write_uint 2 windows, 3807 B, 79 fields: 26 code, 0 data, 0 table, 51 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 1 windows, 1967 B
+byte 39 units 409 byte write_uint 2 windows, 3807 B, 79 fields: 26 code, 0 data, 0 table, 51 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 1 windows, 1967 B
+rejected overclaimed old code
+rejected call operand
+rejected missing operand
+rejected code hash
+rejected native import
+rejected GOT type
+rejected linked byte with new digest
+rejected wrong called instance
+rejected held read
+rejected collapsed trackers
+rejected tracker spacing
+rejected one disagreeing integer witness
+12 corruptions rejected, predictions unchanged with both root bodies poisoned
+PASS

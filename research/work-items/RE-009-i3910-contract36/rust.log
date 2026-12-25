@@ -1,0 +1,36 @@
+Boat04 x86_64-unknown-linux-gnu. rustc 1.95.0 (59807616e 2026-04-14), LLVM 22.1.2
+Test overlay on original sources. Exit 101.
+     Running tests/contract_storage_115.rs (../target/debug/deps/contract_storage_115-efb4e209df7fdc48)
+test commit_omits_empty_code_and_normalizes_missing_keys ... FAILED
+test commit_skips_existing_code_even_when_bytes_differ ... ok
+test install_repairs_only_changed_code_and_preserves_account_fields ... FAILED
+thread 'commit_omits_empty_code_and_normalizes_missing_keys' (1505803) panicked at tests/contract_storage_115.rs:50:9:
+  left: 1
+ right: 0
+thread 'install_repairs_only_changed_code_and_preserves_account_fields' (1505805) panicked at tests/contract_storage_115.rs:93:17:
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Patched snapshot. Exit 0.
+     Running unittests src/lib.rs (../target/debug/deps/evm-83245e08d92fa602)
+test bn254_pairing::tests::gas_precedes_length_check_matching_node115 ... ok
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/contract_storage_115.rs (../target/debug/deps/contract_storage_115-efb4e209df7fdc48)
+test commit_omits_empty_code_and_normalizes_missing_keys ... ok
+test commit_skips_existing_code_even_when_bytes_differ ... ok
+test install_repairs_only_changed_code_and_preserves_account_fields ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+     Running tests/fork_state_adapter.rs (../target/debug/deps/fork_state_adapter-3662083d6fa710c3)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/system_contract_gas_115.rs (../target/debug/deps/system_contract_gas_115-aee6eda8d2f9186a)
+test system_contract_calls_match_115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.07s
+     Running tests/transaction_execution_115.rs (../target/debug/deps/transaction_execution_115-5f3f55412f9cf378)
+test other_rules_do_not_match ... ok
+test state_hashes_match_115 ... ok
+test transactions_match_115 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 37.18s
+Archived raw run SHA-256 values
+bb8112ae856c1e9047ab8d4e34e5ee7e09182880c2afdfc6fd5267e1fc4eac0f  before.log
+e5c7f4c0aa8491b321a093e16217bd1b9014cbc35d0e2363acb2a4e473b8d013  after.log
+529d0c648ee75978a2c3bbf38312ec621f43caaeced71eb8ec495ed983b4cb25  contract36.patch
+78d64076caaba80b9b3d0b386369dca8f3fb4249bcf8bced61b7c8d0b0649f3c  rust-before.sha256
+d2ae2fcda4c1fe2650567fe47f95ef462233c322e1ae54936b0a03fc790c4f48  rust-after.sha256

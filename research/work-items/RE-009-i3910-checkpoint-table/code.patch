@@ -1,0 +1,92 @@
+--- before
++++ after
+@@ -16,0 +17,44 @@
++
++// The #115 text paths at 0x167a9c0 and 0x167afd0 strip only lowercase
++// "0x". Guard the local Alloy extension without changing its byte and
++// sequence readers or interpreting a binary prefix as text.
++fn stored_code<'de, D, T>(de: D) -> Result<T, D::Error>
++where
++    D: serde::Deserializer<'de>,
++    T: Deserialize<'de>,
++{
++    use serde::de::{self, SeqAccess, Visitor, value};
++    use std::{fmt, marker::PhantomData};
++
++    struct Code<T>(PhantomData<T>);
++    impl<'de, T: Deserialize<'de>> Visitor<'de> for Code<T> {
++        type Value = T;
++
++        fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++            f.write_str("code bytes or hexadecimal digits")
++        }
++
++        fn visit_bytes<E: de::Error>(self, bytes: &[u8]) -> Result<T, E> {
++            T::deserialize(value::BytesDeserializer::new(bytes))
++        }
++
++        fn visit_seq<A: SeqAccess<'de>>(self, seq: A) -> Result<T, A::Error> {
++            T::deserialize(value::SeqAccessDeserializer::new(seq))
++        }
++
++        fn visit_str<E: de::Error>(self, text: &str) -> Result<T, E> {
++            if text.starts_with("0X") {
++                return Err(E::custom("unexpected uppercase hex prefix"));
++            }
++            T::deserialize(value::StrDeserializer::new(text))
++        }
++    }
++
++    if de.is_human_readable() {
++        return T::deserialize(de);
++    }
++    de.deserialize_bytes(Code(PhantomData))
++}
++
++#[derive(Deserialize)]
++struct ContractBytes(#[serde(deserialize_with = "stored_code")] Bytes);
+@@ -24 +68,6 @@
+-    #[serde(rename = "c", alias = "code_hash", default = "empty_code")]
++    #[serde(
++        rename = "c",
++        alias = "code_hash",
++        default = "empty_code",
++        deserialize_with = "stored_code"
++    )]
+@@ -91 +140 @@
+-    let raw: Bytes = decode(value)?;
++    let ContractBytes(raw) = decode(value)?;
+@@ -191,0 +241,33 @@
++    }
++
++    #[test]
++    fn checkpoint_hex_prefix_only_applies_to_valid_text() {
++        let account_hash = |encoded: &[u8]| {
++            let mut row = b"\x81\xa1c".to_vec();
++            row.extend(encoded);
++            account(&[0; 20], &row).map(|v| v[60..].to_vec())
++        };
++        let bytecode = |encoded: &[u8]| contract(&[0; 32], encoded).map(|v| v[32..].to_vec());
++        for decode in [
++            &account_hash as &dyn Fn(&[u8]) -> Option<Vec<u8>>,
++            &bytecode,
++        ] {
++            for prefix in ["", "0x", "0X", "0x0X"] {
++                let text = format!("{prefix}{}", "aB".repeat(32));
++                let mut encoded = vec![0xd9, text.len() as u8];
++                encoded.extend(text.as_bytes());
++                assert_eq!(
++                    decode(&encoded),
++                    matches!(prefix, "" | "0x").then(|| vec![0xab; 32])
++                );
++            }
++            let mut bytes = [0; 32];
++            bytes[..2].copy_from_slice(b"0X");
++            assert_eq!(decode(&binary(&bytes)), Some(bytes.to_vec()));
++            bytes[31] = 255;
++            let mut invalid_text = binary(&bytes);
++            invalid_text[0] = 0xd9;
++            assert_eq!(decode(&invalid_text), Some(bytes.to_vec()));
++        }
++        assert_eq!(bytecode(b"\xa20X"), None);
++        assert_eq!(bytecode(b"\xa20x"), Some(vec![]));

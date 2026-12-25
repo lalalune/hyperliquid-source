@@ -1,0 +1,33 @@
+Local staged verification from the integration tree
+$ PYTHONPATH="$PWD/tools" python3 -BO "$X"/verify.py --registry
+Python 3.12.14 Capstone 5.0.7
+PASS node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS numeric endpoints 18 {"foundation": 17, "info-api": 1}
+PASS Bytes table methods 22 {"evm": 1, "foundation": 21}
+PASS registry 143 roots 10 data regions including auxiliary tables
+{"body_bytes": 116420, "cells": 594, "classification": {"dynamic": 35, "static": 126, "table": 15, "unreachable": 7}, "dynamic_with_targets": 12, "error_return_functions": 34, "error_unwind_spills": 8, "instructions": 25901, "mechanism": {"anyhow_object_drop": 21, "bytes_archive_header_drop": 4, "bytes_clone_result_drop": 4, "bytes_decoded_drop": 3, "bytes_input_clone": 2, "excluded_error_tag": 6, "excluded_scalar_block": 1, "formatter_write_str": 8, "got_import": 41, "got_register": 72, "join_error_payload_drop": 2, "join_handle_slow_drop": 2, "signed_rel32_switch": 15, "stack_callback": 2}, "named_imports": {"memcmp": 2, "memcpy": 39}, "operators": {"call": 160, "jmp": 23}, "owners": 63, "path_exclusions": {"decoder_outputs": 6, "scalar_error": 3}, "roots": 143, "sites": 183, "static_local": 85}
+REJECT wrong point task drop - point slow drop
+REJECT unknown imported symbol - unexpected dynamic symbol
+REJECT extra uninitialized register path - no unique binding
+REJECT truncated table - switch partitions
+REJECT unguarded destructor - one entry into destructor block
+REJECT missing exception attribution - unique cleanup spill
+REJECT bad constructor method - anyhow method
+REJECT invalid Bytes method - Bytes method relocation
+PASS records SHA-256 e56a73f2ceba90028c900336b2a809db3f99894042217ae15249f5b12972b48b
+
+Boat 05 isolated replay from a repository-shaped staging directory
+$ pk=research/work-items/RE-009-i3910-indirect-fp
+$ nice -n 17 taskset -c 4 python3 -BO "$pk"/verify.py
+Python 3.12.3 Capstone 5.0.7
+PASS node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"body_bytes": 116420, "cells": 594, "classification": {"dynamic": 35, "static": 126, "table": 15, "unreachable": 7}, "dynamic_with_targets": 12, "error_return_functions": 34, "error_unwind_spills": 8, "instructions": 25901, "mechanism": {"anyhow_object_drop": 21, "bytes_archive_header_drop": 4, "bytes_clone_result_drop": 4, "bytes_decoded_drop": 3, "bytes_input_clone": 2, "excluded_error_tag": 6, "excluded_scalar_block": 1, "formatter_write_str": 8, "got_import": 41, "got_register": 72, "join_error_payload_drop": 2, "join_handle_slow_drop": 2, "signed_rel32_switch": 15, "stack_callback": 2}, "named_imports": {"memcmp": 2, "memcpy": 39}, "operators": {"call": 160, "jmp": 23}, "owners": 63, "path_exclusions": {"decoder_outputs": 6, "scalar_error": 3}, "roots": 143, "sites": 183, "static_local": 85}
+REJECT wrong point task drop - point slow drop
+REJECT unknown imported symbol - unexpected dynamic symbol
+REJECT extra uninitialized register path - no unique binding
+REJECT truncated table - switch partitions
+REJECT unguarded destructor - one entry into destructor block
+REJECT missing exception attribution - unique cleanup spill
+REJECT bad constructor method - anyhow method
+REJECT invalid Bytes method - Bytes method relocation
+PASS records SHA-256 e56a73f2ceba90028c900336b2a809db3f99894042217ae15249f5b12972b48b

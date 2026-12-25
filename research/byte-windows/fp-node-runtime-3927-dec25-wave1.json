@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec25-w1-4e4cbb0",
+      "label": "node/src/artifact.rs: node artifact updater loop (0x4e4cbb0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 82103216,
+      "end": 82106011,
+      "target_body_sha256": "b0674d48bee6290330425b41664bf1844e90aa3f43be5a595d430e3bb5b84399",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 342868,
+        "length": 2795,
+        "body_sha256": "b0674d48bee6290330425b41664bf1844e90aa3f43be5a595d430e3bb5b84399"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec25-w1-4e4cbb0",
+        "label": "node/src/artifact.rs: node artifact updater loop (0x4e4cbb0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 82103216,
+        "end": 82106011,
+        "target_body_sha256": "b0674d48bee6290330425b41664bf1844e90aa3f43be5a595d430e3bb5b84399",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec25-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2795,
+          "body_sha256": "e7830a223954c82397a14c0d9f3b03cc81bd640204dba838e9ec6e43d4971146"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec25-wave1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec25-wave1/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

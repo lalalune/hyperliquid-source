@@ -130,10 +130,15 @@ Fourteenth pass (2026-12-25, #3929): the inventory reran to 734 counted rows. `0
 padding. Five rows are complete compared windows whose compiled object is not bound here yet (`0x241d410`, `0x36c8a10`, `0x3c3c260`,
 `0x4159450`, `0x4224b30`); nothing was compiled for this pass. The counts in the sections above are from the thirteenth pass.
 
+Fifteenth pass (2026-12-25, #3928): capture/builds.json gains the six packets behind the open rows. Five compile and all five rows are
+equal: `0x241d410`, `0x3c3c260`, `0x3c3d480`, `0x4159450` and `0x4224b30`. Their builds also bind three rows as equal that differed only in
+padding before. 703 of 734 rows are equal, 30 differ only in padding and one is open: `0x36c8a10`, whose harness
+(RE-008-node115-register-validator) needs `ed25519-consensus` from the registry and does not build offline here.
+
 ## Reproduce
 
     p=research/work-items/RE-002-i11364-staking-unwind-115
-    python3 $p/run.py --check            (no compiler: rows, node digests, bulk verdicts, 546 mutated-record controls)
+    python3 $p/run.py --check            (no compiler: rows, node digests, bulk verdicts, 562 mutated-record controls)
     python3 $p/run.py --plan             (crates and probes it builds)
     python3 $p/run.py --build
     git worktree add --detach "$TMPDIR/wt" HEAD && (cd "$TMPDIR/wt" && make fde-index) && python3 $p/capture/capture.py "$TMPDIR/wt"

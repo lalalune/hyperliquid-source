@@ -1,0 +1,99 @@
+RE-009 #3910 • Linux x86-64 hl-node #115 • offline static reconstruction
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  verify/artifacts/node/115/hl-node
+Linux 6.8.0-117-generic x86_64
+Python 3.12.3
+pyelftools 0.33 Capstone 5.0.7
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+ab27762abbfb6bb5e4bce0c7933f7be3b296b1e74469d893063c835a10c27c8a  build.sh
+4d76a2077fb0a146e5c3476ef4cad3749d58ab28d5ccce603fe044fae0a27f6a  extract.py
+8505f4da0a7763b8613c8c3a6685b10a85ce17d4817deeb6c059b216ef412cf6  verify/research/work-items/RE-009-i3910-archive-decoders/verify.py
+Rust inputs, lockfiles and auxiliary body evidence
+5b7b509f5c20792f219bd8c1a38bb5dcf302ceb7dec7d46e50f1142a26728649  research/work-items/RE-008-alt-state-type-decoders/harness/evm/Cargo.lock
+f74527108aa5868730dca571203b3da178766dcad8b0aa6d93949f3ec70ca5cf  research/work-items/RE-008-alt-state-type-decoders/harness/misc/Cargo.lock
+a1b647d41b42bd5d531cd8113f6f8e36540dcc53ca64f1c2f528c588f12a2bc8  research/work-items/RE-008-alt-state-type-decoders/bodies.bin
+04d291afd72636bc67a96899792fa262877d15a69e4f6764521aa03a3f271c1f  research/work-items/RE-008-alt-state-type-decoders/harness/misc/l/src/lib.rs
+c83cfe4b83f0e88db4e90204c52a887c6f67acb6aaaf6c9cef54bfcada814d7f  research/work-items/RE-008-alt-state-type-decoders/harness/evm/l/src/node.rs
+d84568b285c735d3cf3d2025b20a3e55dd73729519b36b2d3e6e648a95d739fa  research/work-items/RE-009-i3910-archive-bin/bodies.bin
+8bd7646dff93690c2e680cff8b274bfdd04cd9c4d6f7c113be324a91feff1455  research/work-items/RE-009-i3910-archive-bin/item.rs
+897ef13325f2a4efe880f546b7a16ea926de07c80d09cc3f11eb0ca64790aef2  research/work-items/RE-009-i3910-archive-bin/build.sh
+9c0cdd29ad37c636e14144252cce89021a0d6c5d5464c10562f3204cc3c1291b  research/work-items/RE-002-node115-harness-rematch-06/bodies.bin
+9c52e0f09ea113a912389a8df4f3ecf834f5da0aefb984fb130d31caa919f293  research/work-items/RE-002-node115-harness-rematch-06/census.json
+b62eb0a708af665d7f19bc552e79e8200507af32b43c03fad17f3baf22fac58b  research/work-items/RE-002-node115-ser-encode-wave14-census/census.json
+71ea2fbe0c237b6e8d1366ed290ac63827b7a2324106fc396292f67cfac6a87c  research/work-items/RE-002-node115-ser-encode-wave14-census/bodies.bin
+b8849a4a3fbd2e57104fe46e81b39073fa0f42248068716f01ed51438786df9e  research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin
+Build c    cd ../base && bash ../archive-decoders/build.sh ../archive-decoders/c
+Extraction    cd ../archive-decoders && python3 -B extract.py c c.json
+Compiler output except individual compile lines and warning details
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+warning: `rmp` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 2m 11s
+warning: `rmp` (lib) generated 1 warning
+warning: `foldhash` (lib) generated 1 warning (run `cargo fix --lib -p foldhash` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 35.29s
+warning: `rmp` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 2m 39s
+bin symbol _RINvXs0_NvXNvNtCsk1Q3wA3yGPa_14alt_evm_decode4nodesk_1__NtBb_15EvmArchiveBlockNtNtCs1CyzgO1Kdcq_10serde_core2de11Deserialize11deserializeNtB6_9___VisitorNtB1g_7Visitor9visit_seqINtNtB1g_5value15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB3u_5slice4iter4IterhEENtNtCs4DxXQEl6bZi_9rmp_serde6decode5ErrorEEBd_ compiled d84568b285c735d3cf3d2025b20a3e55dd73729519b36b2d3e6e648a95d739fa fields 47 sections 24 CIE 32 FDE 80 LSDA 148
+evm symbol _RINvMsi_NtCs4DxXQEl6bZi_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvNtCseOsFAR74sga_14alt_evm_decode4nodesk_1__NtB1D_15EvmArchiveBlockNtNtCs1CyzgO1Kdcq_10serde_core2de11Deserialize11deserialize9___VisitorEB1F_ compiled 36f4d17c44ca7ddd899333ad12f860a049642d0a60f20715f857f2eec32f8bf5 fields 172 sections 63 CIE 32 FDE 88 LSDA 380
+misc symbol _RINvXsr_NtNtNtCs61ylweIq9id_5serde7private2de7contentINtB6_19ContentDeserializerNtNtCs6nhlET5eW7_10serde_json5error5ErrorENtNtCs49qdETHU9px_10serde_core2de12Deserializer15deserialize_anyNtNvXNvCs3phczmfy8fT_17misc_state_decodes1_1__NtB35_19FileSnapshotRequestNtB1Y_11Deserialize11deserialize9___VisitorEB35_ compiled aac4bd700e6fa9bcdd2ee64b66638b725360cbd9120a24554d86dddfe38bc5d3 fields 91 sections 44 CIE 32 FDE 84 LSDA 184
+compiler sections 141096 0621d7bff8d3cc4fbdf62224e5f39a19f8228b2e3213ad23cf62cb7f38349178
+exit 0
+Build d    cd ../base && bash ../archive-decoders/build.sh ../archive-decoders/d
+Extraction    cd ../archive-decoders && python3 -B extract.py d d.json
+Compiler output except individual compile lines and warning details
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+warning: `rmp` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 3m 09s
+warning: `rmp` (lib) generated 1 warning
+warning: `foldhash` (lib) generated 1 warning (run `cargo fix --lib -p foldhash` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 48.34s
+warning: `rmp` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 2m 51s
+bin symbol _RINvXs0_NvXNvNtCsk1Q3wA3yGPa_14alt_evm_decode4nodesk_1__NtBb_15EvmArchiveBlockNtNtCs1CyzgO1Kdcq_10serde_core2de11Deserialize11deserializeNtB6_9___VisitorNtB1g_7Visitor9visit_seqINtNtB1g_5value15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB3u_5slice4iter4IterhEENtNtCs4DxXQEl6bZi_9rmp_serde6decode5ErrorEEBd_ compiled d84568b285c735d3cf3d2025b20a3e55dd73729519b36b2d3e6e648a95d739fa fields 47 sections 24 CIE 32 FDE 80 LSDA 148
+evm symbol _RINvMsi_NtCs4DxXQEl6bZi_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvNtCseOsFAR74sga_14alt_evm_decode4nodesk_1__NtB1D_15EvmArchiveBlockNtNtCs1CyzgO1Kdcq_10serde_core2de11Deserialize11deserialize9___VisitorEB1F_ compiled 36f4d17c44ca7ddd899333ad12f860a049642d0a60f20715f857f2eec32f8bf5 fields 172 sections 63 CIE 32 FDE 88 LSDA 380
+misc symbol _RINvXsr_NtNtNtCs61ylweIq9id_5serde7private2de7contentINtB6_19ContentDeserializerNtNtCs6nhlET5eW7_10serde_json5error5ErrorENtNtCs49qdETHU9px_10serde_core2de12Deserializer15deserialize_anyNtNvXNvCs3phczmfy8fT_17misc_state_decodes1_1__NtB35_19FileSnapshotRequestNtB1Y_11Deserialize11deserialize9___VisitorEB35_ compiled aac4bd700e6fa9bcdd2ee64b66638b725360cbd9120a24554d86dddfe38bc5d3 fields 91 sections 44 CIE 32 FDE 84 LSDA 184
+compiler sections 141096 0621d7bff8d3cc4fbdf62224e5f39a19f8228b2e3213ad23cf62cb7f38349178
+exit 0
+cmp c.json d.json
+exit 0
+From verify/
+python3 -B research/work-items/RE-009-i3910-archive-decoders/verify.py --objects ../c.json
+python3 -O -B research/work-items/RE-009-i3910-archive-decoders/verify.py --objects ../d.json --nop-fill
+RE-009 #3910 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rust object extract 0621d7bff8d3cc4fbdf62224e5f39a19f8228b2e3213ad23cf62cb7f38349178
+bin 0x183e710 47 fields 1812 -> 1983/1983 equal FDE 0x1087f08 LSDA 0x1a4b38 148 bytes
+  c46a3a26698eb8187ca6f41d162fc5cc35b5ebb413804af3df10d98625e9cfa6 controls {'shifted_starts': 2, 'truncations': 2, 'low_bit_flips': 1983, 'shifted_bindings': 47}
+evm 0x1968f20 172 fields 11593 -> 12255/12255 equal FDE 0x1097698 LSDA 0x1ae584 380 bytes
+  c5561c7f7b2e9c587c8d25e4115dd7b85c55728b86c01965f9caab98709bc19a controls {'shifted_starts': 2, 'truncations': 2, 'low_bit_flips': 12255, 'shifted_bindings': 172}
+misc 0x1fba100 91 fields 4253 -> 4576/4576 equal FDE 0x10ca130 LSDA 0x1e4734 184 bytes
+  d573e01e27644f3690c55a09eb0dce74f14d1ccecaae5f4ded7cfdce95a31d90 controls {'shifted_starts': 2, 'truncations': 2, 'low_bit_flips': 4576, 'shifted_bindings': 91}
+Rejected 10 real alternate bindings and 16 malformed compiler, exception or witness inputs
+placed.bin 18814 929f41688335b11e5f5e88f780dda2978cf1ed8c439f455d018974da3c3a8e5b
+comparison.json 37835 cb68544f12ab655904597f917f3533f53f44f2d3912fcfff3fac39a4fb839434
+PASS 310 independently predicted fields, 18814 code bytes, no residual mask
+RE-009 #3910 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rust object extract 0621d7bff8d3cc4fbdf62224e5f39a19f8228b2e3213ad23cf62cb7f38349178
+bin 0x183e710 47 fields 1812 -> 1983/1983 equal FDE 0x1087f08 LSDA 0x1a4b38 148 bytes
+  c46a3a26698eb8187ca6f41d162fc5cc35b5ebb413804af3df10d98625e9cfa6 controls {'shifted_starts': 2, 'truncations': 2, 'low_bit_flips': 1983, 'shifted_bindings': 47}
+evm 0x1968f20 172 fields 11593 -> 12255/12255 equal FDE 0x1097698 LSDA 0x1ae584 380 bytes
+  c5561c7f7b2e9c587c8d25e4115dd7b85c55728b86c01965f9caab98709bc19a controls {'shifted_starts': 2, 'truncations': 2, 'low_bit_flips': 12255, 'shifted_bindings': 172}
+misc 0x1fba100 91 fields 4253 -> 4576/4576 equal FDE 0x10ca130 LSDA 0x1e4734 184 bytes
+  d573e01e27644f3690c55a09eb0dce74f14d1ccecaae5f4ded7cfdce95a31d90 controls {'shifted_starts': 2, 'truncations': 2, 'low_bit_flips': 4576, 'shifted_bindings': 91}
+Rejected 10 real alternate bindings and 16 malformed compiler, exception or witness inputs
+placed.bin 18814 929f41688335b11e5f5e88f780dda2978cf1ed8c439f455d018974da3c3a8e5b
+comparison.json 37835 cb68544f12ab655904597f917f3533f53f44f2d3912fcfff3fac39a4fb839434
+PASS 310 independently predicted fields, 18814 code bytes, no residual mask
+PASS

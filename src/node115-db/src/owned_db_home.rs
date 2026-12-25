@@ -76,15 +76,18 @@ impl OwnedDbOpenConfig {
     }
 }
 
+#[cfg(any(not(feature = "shared-arguments"), test))]
 mod build_mode;
 mod core_directories;
 pub use core_directories::acquire_core_directories;
 mod evm_directories;
 pub use evm_directories::{EvmDirectories, EvmHubRoot};
 mod directory;
+#[cfg(not(feature = "shared-arguments"))]
 mod singleton;
 pub use directory::OwnedDbDir;
 
+#[cfg(not(feature = "shared-arguments"))]
 fn registry() -> std::sync::MutexGuard<'static, std::collections::BTreeMap<String, ()>> {
     use std::{collections::BTreeMap, sync::Mutex};
     static NAMES: Mutex<BTreeMap<String, ()>> = Mutex::new(BTreeMap::new());

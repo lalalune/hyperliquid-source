@@ -1,0 +1,133 @@
+[
+  {
+    "id": "node115-fp-storage-retries-15612a0",
+    "label": "Retry checkpoint sidecar copy (0x15612a0)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22418080,
+    "end": 22418734,
+    "target_body_sha256": "ae40d3a75b689cb1c6772d532d1e89d07fcea883a58fcfac1b83f1e209593302",
+    "source": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/placed.bin",
+      "encoding": "binary",
+      "offset": 6808,
+      "length": 654,
+      "body_sha256": "f61758280b83aa94b1b68cab82b74fb31c81eebc7773684cce859379f3a61c29"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete ELF FDE, checkpoint retry and formatter edges, live Rust FUNC and verified operands",
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+      "pointer": [
+        "records",
+        15,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "id": "node115-fp-storage-retries-15612a0",
+      "label": "Retry checkpoint sidecar copy (0x15612a0)",
+      "component": "storage",
+      "target": "node115",
+      "start": 22418080,
+      "end": 22418734,
+      "target_body_sha256": "ae40d3a75b689cb1c6772d532d1e89d07fcea883a58fcfac1b83f1e209593302",
+      "source": {
+        "path": "research/work-items/RE-009-node115-checkpoint-retries/exercise.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "body_sha256": "32c5648846a6759ff5897ec1d3d04d695a3e7886d6f095cdb346c6ad1467ce6b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete ELF FDE, checkpoint retry and formatter edges, live Rust FUNC and verified operands",
+      "evidence": "research/work-items/RE-009-node115-checkpoint-retries/exercise.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-checkpoint-retries/exercise.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "id": "node115-fp-storage-retries-1561530",
+    "label": "Retry stale checkpoint removal (0x1561530)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22418736,
+    "end": 22419816,
+    "target_body_sha256": "1ff30827beb2d28c9d4f22864ce2cf8e99cac55a9e18f97e0a171dd6c1fc737e",
+    "source": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/placed.bin",
+      "encoding": "binary",
+      "offset": 7462,
+      "length": 1080,
+      "body_sha256": "4d9e4e1451339fa9ca7c9d6fc5540ceca831cbda5c4dc937f06aba25bbbc9353"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete ELF FDE, checkpoint retry and formatter edges, live Rust FUNC and verified operands",
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+      "pointer": [
+        "records",
+        16,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "id": "node115-fp-storage-retries-1561530",
+      "label": "Retry stale checkpoint removal (0x1561530)",
+      "component": "storage",
+      "target": "node115",
+      "start": 22418736,
+      "end": 22419816,
+      "target_body_sha256": "1ff30827beb2d28c9d4f22864ce2cf8e99cac55a9e18f97e0a171dd6c1fc737e",
+      "source": {
+        "path": "research/work-items/RE-009-node115-checkpoint-retries/exercise.hex",
+        "encoding": "hex",
+        "offset": 654,
+        "body_sha256": "b3c4fd319f44cbe33b45360f61c9108cd04338196c0dd189daeb5c132949d091"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete ELF FDE, checkpoint retry and formatter edges, live Rust FUNC and verified operands",
+      "evidence": "research/work-items/RE-009-node115-checkpoint-retries/exercise.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-checkpoint-retries/exercise.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "id": "node115-storage-name-gated-cleanup-gate-1563fc0",
+    "label": "foundation AwsName-gated directory removal: if kind == 2 and STATIC_CONFIG.aws_name not in {Ec, NodeTestnet, NodeTestnet3, SoloTestnet, NvTestnet} { if is_dir(&dir) { let _ = retry(&dir, \"remove_dir\", 0) } force second LazyLock }; drop dir (0x1563fc0)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22429632,
+    "end": 22429974,
+    "target_body_sha256": "5193f1e3da627b3552b3786341928a2148a5fe078ce66e783cf591add851f6a5",
+    "source": {
+      "path": "research/work-items/RE-015-node115-name-gated-cleanup-gate/ours.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "length": 342,
+      "body_sha256": "002694c376a54ea9d1e237671159939a17b34c378b2c94b5ab743ce15f53cc7d"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 ThinLTO+jemalloc harness function (342 B), linked with --emit-relocs: 281/342 B raw-equal, every other byte inside the 16 linker-emitted .rela.text fields; AwsName set mask, remove_dir literal and force vtables equal or identified; every GOT destination identified",
+    "evidence": "research/work-items/RE-015-node115-name-gated-cleanup-gate/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-015-node115-name-gated-cleanup-gate/records.json",
+      "pointer": [
+        "relocations"
+      ]
+    }
+  }
+]

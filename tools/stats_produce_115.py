@@ -73,9 +73,18 @@ def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
 
 def _double(value, name):
     # A native double field: bool spellings never alias 1.0.
-    if type(value) not in (int, float):
+    # Identity, not membership: a metaclass __eq__ can lie and pass a
+    # `type(value) in (int, float)` check for a foreign object spelling
+    # the double through __float__. An exact int past the double range
+    # has no double spelling either, so refuse it with ValueError
+    # instead of float()'s bare OverflowError (cf. the same guard in
+    # group_report_formatter_115._double).
+    if type(value) is not int and type(value) is not float:
         raise ValueError("%s must be a number" % name)
-    return float(value)
+    try:
+        return float(value)
+    except OverflowError:
+        raise ValueError("%s is outside the double range" % name)
 
 
 def _format_f(x):
@@ -94,8 +103,21 @@ def _byte_len(text):
 
 
 def _c_string(text):
-    """Truncate at the first NUL byte, matching C %s / strlen@plt on char*."""
-    return text.split("\x00", 1)[0] if isinstance(text, str) else text
+    """Truncate at the first NUL byte, matching C %s / strlen@plt on char*.
+
+    The %s operand is std::string text: only an exact str spells it,
+    and a lone surrogate has no UTF-8 encoding, so it would crash raw
+    on the byte-length gate's encode instead of refusing. Anything
+    else used to fall through to Python's %s, fabricating a ticker /
+    histogram name from its repr (123 -> "123", True -> "True",
+    b"x" -> "b'x'", None -> "None")."""
+    if type(text) is not str:
+        raise ValueError("name must be an exact string")
+    try:
+        text.encode()
+    except UnicodeEncodeError:
+        raise ValueError("name must be UTF-8 encodable")
+    return text.split("\x00", 1)[0]
 
 
 def _append(out, line):

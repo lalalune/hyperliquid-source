@@ -1,0 +1,36 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^_RINvXs5_Cs[0-9A-Za-z]+_7samplerINtB6_5L1Map.*FromIterator.*9from_iter.*4lock6limits.*(\\.llvm\\.\\d+)?$": "0x2cfdc90",
+  "^_ZN7sampler5Dexes(8perp_dex|11get_by_name)17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x446af70",
+  "^_ZN7sampler10parse_perp17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x421a8b0",
+  "^_ZN58_\\$LT\\$sampler\\.\\.Annotation\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2f04f70",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque.*16StoredAnnotation.*16binary_search_by.*(\\.llvm\\.\\d+)?$": "0x24ca3d0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_7sampler11ActionErrorE.*(\\.llvm\\.\\d+)?$": "0x42320d0",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_4core3str7patternNtB4_12CharSearcherNtB4_8Searcher10next_match(\\.llvm\\.\\d+)?$": "0x43cd290",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^_rjem_sdallocx$": "0x635de30"
+ },
+ "cases": [
+  {
+   "address": "0x297b8c0",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_12info_readers4lock10dex_limits(\\.llvm\\.\\d+)?$",
+   "component": "info-api",
+   "label": "perpDexLimits reader of the info API (0x297b8c0)",
+   "build": "main"
+  },
+  {
+   "address": "0x297bfa0",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_12info_readers4lock10annotation(\\.llvm\\.\\d+)?$",
+   "component": "info-api",
+   "label": "perpAnnotation reader of the info API (0x297bfa0)",
+   "build": "main"
+  }
+ ]
+}

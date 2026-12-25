@@ -1,0 +1,18 @@
+two builds agree with bodies.bin and records.json
+0x5a4a630..0x5a4a6ea 186 bytes, 164 raw-equal, 0 differences outside 24 operand bytes
+  +28 kind 4 _ZN4core3ptr86drop_in_place$LT$up..timer..Timeout$LT$up..lev -> 0x5a45c10: NOT PROVEN: compiled callee has [263] bytes, destination 234 (Gated handle join: entry 0x5a45c10)
+  +93 kind 4 _ZN4core3ptr64drop_in_place$LT$up..inner..run..$u7b$$u7b$clo -> 0x5a41000: NOT PROVEN: compiled callee has [2186] bytes, destination 455 (Gossip RPC exchange future drop (0x5a41000))
+  +122 kind 4 _ZN4core3ptr64drop_in_place$LT$up..inner..run..$u7b$$u7b$clo -> 0x5a41000: NOT PROVEN: compiled callee has [2186] bytes, destination 455 (Gossip RPC exchange future drop (0x5a41000))
+  +139 kind 4 _ZN4core3ptr90drop_in_place$LT$up..timer..Timeout$LT$up..inn -> 0x5a44990: NOT PROVEN: compiled callee has [142] bytes, destination 124 (same compiled body as node115-fp-re008-nested-arc-enum-drop-5a41a80 (0x5a41a80), but 1 of )
+  +165 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +182 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+rejected: calls moved one byte off an FDE start (6)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (6)
+rejected: one-bit code changes (162)
+rejected: starts inside an FDE (1)
+rejected: truncated bodies (1)

@@ -1,0 +1,169 @@
+Fresh typed, bare, flat objects agree with compiler.json
+Fresh typed, bare, flat objects agree with compiler.json
+Fresh typed, bare, flat objects agree with compiler.json
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+core same length=77 outside-field matches=1
+core            0x16885f0 size=301 raw=245 fields=14 outside=245 differences=0 sha256=44746dabd4201a0a9a3d347c57ded3dd32c7fc03b12ef454f1abb17f4d9b488a
+bare_ip same length=347 outside-field matches=101
+IPv4 thunks 0x15b8aa0 0x1687570 0x25eade0 0x50d8c80
+bare_ip         0x15b8aa0 size=9 raw=5 fields=1 outside=5 differences=0 sha256=6b09dea3b33f14e63783cf40a38b33d3b7f478f2dacb95502047d7208cdde5ef
+bare_ip         0x1687570 size=9 raw=5 fields=1 outside=5 differences=0 sha256=fffa450b792bd62fab9ce64c97d9c483d9b63d878108a2f05fc2f18cd55016be
+bare_ip         0x25eade0 size=9 raw=5 fields=1 outside=5 differences=0 sha256=15d32c7240a6e50b593551a53ec87d55541ee19f7a374fb1c132c8c7e9cdf41b
+bare_ip         0x50d8c80 size=9 raw=5 fields=1 outside=5 differences=0 sha256=c480351a8aa7a3750549e701511d17ea5bc8a3586ae009d9c1456af9bcd191a1
+direct same length=218 outside-field matches=7
+  0x15b0bf0 0x15b8aa0 0x43b857 0x64df6f0
+  0x16035e0 0x15eadd0 0x43b857 0x64df6f0
+  0x1609a70 0x16087a0 0x43b857 0x64df6f0
+  0x2f1ee20 0x2f1ea20 0x43b857 0x64df6f0
+  0x44e99a0 0x46dd620 0x43b857 0x64df6f0
+  0x46ef6d0 0x46dd810 0x43b857 0x64df6f0
+  0x5bb78a0 0x5bb77d0 0x9400d5 0x64df6f0
+display same length=7 outside-field matches=1
+display         0x5aa86a0 size=2465 raw=2080 fields=103 outside=2053 differences=0 sha256=7d22cb22aa39794ba8125f7174777e850596d277e6732e771893feb25fc153b3
+direct          0x15b0bf0 size=58 raw=48 fields=3 outside=46 differences=0 sha256=51febe2f1b2562433559dcd0676ee6988ae4e6c9770eba2000b3c66e8584cb72
+current same length=97 outside-field matches=15
+  0x14662f0 0x146b4d0 0x43b857 0x64df6f0
+  0x1692bf0 0x1696d50 0x43b857 0x64df6f0
+  0x169cb00 0x5bb77d0 0x9400d5 0x64df6f0
+  0x16a1b60 0x167b550 0x44d668 0x64df6f0
+  0x25eb3b0 0x1696d50 0x43b857 0x64df6f0
+  0x292c5d0 0x5bb7890 0x9400d5 0x64df6f0
+  0x292c620 0x5bb77e0 0x9400d5 0x64df6f0
+  0x2f1dd80 0x2f1ea20 0x43b857 0x64df6f0
+  0x42288a0 0x5bb77e0 0x9400d5 0x64df6f0
+  0x44dbed0 0x1696d50 0x43b857 0x64df6f0
+  0x57d0e80 0x5bb7890 0x9400d5 0x64df6f0
+  0x57d1260 0x5bb77e0 0x9400d5 0x64df6f0
+  0x5a2edc0 0x1696d50 0x43b857 0x64df6f0
+  0x5a2ee00 0x15b8aa0 0x43b857 0x64df6f0
+  0x5c15220 0x167b550 0x44d668 0x64df6f0
+current         0x5a2ee00 size=61 raw=50 fields=3 outside=49 differences=0 sha256=43af7afc1b325af4cfecc0ec50a8b5c87bdc51ed2043b80bd201d2501e9f2d1e
+61 low-bit mutations rejected by exact placement, 12 survive RELA masking
+Disjoint 58-byte anchor predicts all 61 adapter bytes 43af7afc1b325af4cfecc0ec50a8b5c87bdc51ed2043b80bd201d2501e9f2d1e
+debug same length=1 outside-field matches=1
+debug           0x5a2c270 size=3972 raw=3417 fields=150 outside=3372 differences=0 sha256=a26183365fb14256b7e42d3c85951690492af15ea99c1a626e73f81af3af4834
+display table 0x939df0 46/46 entries tag 33,34 0x5aa897f 0x5aa882a
+debug table 0x938e30 46/46 entries tag 33,34 0x5a2c5c1 0x5a2c3f3
+validator       0x57d1850 size=54 raw=44 fields=3 outside=42 differences=0 sha256=e20b835ffe20c81b38b1f561c5114a5674f7077ddbf06ca9c6b4db74cde7b4f7
+Display callback fields +0x1b1=0x57d1850 +0x1c7=0x5a2ee00 +0x1db=0x4d9b540 +0x2f1=0x50d8c80
+Serializer tag 34 0x5a75b9d names, +21/+25 and Ip handlers 0x4feb340 0x4feb760
+reference 0x64ba670 (20, 1) method 0x581f7a0
+reference 0x64ba6f0 (4, 1) method 0x5a8b000
+reference 0x64ba710 (8, 8) method 0x4d9b540
+validator_debug 0x581f7a0 size=68 raw=58 fields=3 outside=56 differences=0 sha256=94c059d073494bb98177ced568c16a459affe2fcce55c70fb92fc81b63511033
+expected        0x4d9b540 size=346 raw=312 fields=9 outside=310 differences=0 sha256=f71b542a4460d18b74080196e2a00c2ef0b3a11513814eb07e43aaae87d2dd25
+node_debug      0x5a8b000 size=293 raw=262 fields=8 outside=261 differences=0 sha256=ec74d1b88bcdc9438e583affa56922376efba5c2718cd8c9b9436173ab01ae7d
+inner           0x5a2d200 size=296 raw=265 fields=8 outside=264 differences=0 sha256=c63bcb9f5d65972f0ee4c22cc1104a9cd582478ae9a7404253d3b836a17228db
+plain 0x6452640 (20, 1) method 0x581f7a0
+plain 0x6452760 (4, 1) method 0x2e220e0
+plain 0x6452780 (8, 8) method 0x22f3a10
+validator_debug 0x581f7a0 size=68 raw=58 fields=3 outside=56 differences=0 sha256=94c059d073494bb98177ced568c16a459affe2fcce55c70fb92fc81b63511033
+expected        0x22f3a10 size=346 raw=312 fields=9 outside=310 differences=0 sha256=476543e0ca050cc3a00a6dd8af1e0a59823a28bffaadcff7250e59373824d08f
+node_debug      0x2e220e0 size=293 raw=261 fields=8 outside=261 differences=0 sha256=87fb49dcdaae73c5805083e3a0515360fb884c81ea42a00081e909f4e161008d
+inner           0x26a0fe0 size=296 raw=264 fields=8 outside=264 differences=0 sha256=40c5f222ef292c6c4bf0365386554e04fefd18948fa990bed13023730fbdc5fb
+drop            0x2dfa490 size=101 raw=93 fields=2 outside=93 differences=0 sha256=088744dc12b2931a8a8c0675728dc29da767b55eb22079a31c6a797d3552d828
+Only tags 16, 19 and 32 reach a payload read in Drop
+Controls rejected: directory callback, three alternate thunks, bare IPv4 and tuple NodeIp
+One reference among scanned encodings 0x5aa8864 no RELATIVE slot
+Argument trace and field corroboration
+0x5aa882a 488d4701         lea rax, [rdi + 1]
+0x5aa882e 488d4f15         lea rcx, [rdi + 0x15]
+0x5aa8832 4883c719         add rdi, 0x19
+0x5aa8836 4889442440       mov qword ptr [rsp + 0x40], rax
+0x5aa883b 48894c2408       mov qword ptr [rsp + 8], rcx
+0x5aa8840 48893c24         mov qword ptr [rsp], rdi
+0x5aa8844 488d442440       lea rax, [rsp + 0x40]
+0x5aa8849 4889442410       mov qword ptr [rsp + 0x10], rax
+0x5aa884e 488d05fb8fd2ff   lea rax, [rip - 0x2d7005]
+0x5aa8855 4889442418       mov qword ptr [rsp + 0x18], rax
+0x5aa885a 488d442408       lea rax, [rsp + 8]
+0x5aa885f 4889442420       mov qword ptr [rsp + 0x20], rax
+0x5aa8864 488d059565f8ff   lea rax, [rip - 0x79a6b]
+0x5aa886b 4889442428       mov qword ptr [rsp + 0x28], rax
+0x5aa8870 4889e0           mov rax, rsp
+0x5aa8873 4889442430       mov qword ptr [rsp + 0x30], rax
+0x5aa8878 488d05c12c2fff   lea rax, [rip - 0xd0d33f]
+0x5aa887f 4889442438       mov qword ptr [rsp + 0x38], rax
+0x5aa8884 488b3e           mov rdi, qword ptr [rsi]
+0x5aa8887 488b7608         mov rsi, qword ptr [rsi + 8]
+0x5aa888b 488d158d379afa   lea rdx, [rip - 0x565c873]
+0x5aa8892 488d4c2410       lea rcx, [rsp + 0x10]
+0x5aa8897 ff15536ea300     call qword ptr [rip + 0xa36e53]
+0x5a2c3f3 4c8d7801         lea r15, [rax + 1]
+0x5a2c3f7 4c8d7015         lea r14, [rax + 0x15]
+0x5a2c3fb 4883c019         add rax, 0x19
+0x5a2c3ff 4889442428       mov qword ptr [rsp + 0x28], rax
+0x5a2c404 488b3b           mov rdi, qword ptr [rbx]
+0x5a2c407 488b4308         mov rax, qword ptr [rbx + 8]
+0x5a2c40b 488d3582f0f0fa   lea rsi, [rip - 0x50f0f7e]
+0x5a2c412 ba13000000       mov edx, 0x13
+0x5a2c417 ff5018           call qword ptr [rax + 0x18]
+0x5a2c41a 48895c2408       mov qword ptr [rsp + 8], rbx
+0x5a2c41f 88442410         mov byte ptr [rsp + 0x10], al
+0x5a2c423 c644241100       mov byte ptr [rsp + 0x11], 0
+0x5a2c428 488d3578f0f0fa   lea rsi, [rip - 0x50f0f88]
+0x5a2c42f 4c8d053ae2a800   lea r8, [rip + 0xa8e23a]
+0x5a2c436 4c8b259336ab00   mov r12, qword ptr [rip + 0xab3693]
+0x5a2c43d 488d5c2408       lea rbx, [rsp + 8]
+0x5a2c442 ba09000000       mov edx, 9
+0x5a2c447 4889df           mov rdi, rbx
+0x5a2c44a 4c89f9           mov rcx, r15
+0x5a2c44d 41ffd4           call r12
+0x5a2c450 488d3559f0f0fa   lea rsi, [rip - 0x50f0fa7]
+0x5a2c457 4c8d0592e2a800   lea r8, [rip + 0xa8e292]
+0x5a2c45e ba07000000       mov edx, 7
+0x5a2c463 4889df           mov rdi, rbx
+0x5a2c466 4c89f1           mov rcx, r14
+0x5a2c469 41ffd4           call r12
+0x5a2c46c 488d3544f0f0fa   lea rsi, [rip - 0x50f0fbc]
+0x5a2c473 4c8d0596e2a800   lea r8, [rip + 0xa8e296]
+0x5a2c47a 488d4c2428       lea rcx, [rsp + 0x28]
+0x5a2c47f ba0b000000       mov edx, 0xb
+0x5a2c484 4889df           mov rdi, rbx
+0x5a2c487 41ffd4           call r12
+0x2e30ec0 4c8d7f01         lea r15, [rdi + 1]
+0x2e30ec4 4c8d7715         lea r14, [rdi + 0x15]
+0x2e30ec8 4883c719         add rdi, 0x19
+0x2e30ecc 48897c2428       mov qword ptr [rsp + 0x28], rdi
+0x2e30ed1 488b3b           mov rdi, qword ptr [rbx]
+0x2e30ed4 488b4308         mov rax, qword ptr [rbx + 8]
+0x2e30ed8 488d3510697efd   lea rsi, [rip - 0x28196f0]
+0x2e30edf ba13000000       mov edx, 0x13
+0x2e30ee4 ff5018           call qword ptr [rax + 0x18]
+0x2e30ee7 48895c2408       mov qword ptr [rsp + 8], rbx
+0x2e30eec 88442410         mov byte ptr [rsp + 0x10], al
+0x2e30ef0 c644241100       mov byte ptr [rsp + 0x11], 0
+0x2e30ef5 488d35ce5a7efd   lea rsi, [rip - 0x281a532]
+0x2e30efc 4c8d053d176203   lea r8, [rip + 0x362173d]
+0x2e30f03 4c8b25c6eb6a03   mov r12, qword ptr [rip + 0x36aebc6]
+0x2e30f0a 488d5c2408       lea rbx, [rsp + 8]
+0x2e30f0f ba09000000       mov edx, 9
+0x2e30f14 4889df           mov rdi, rbx
+0x2e30f17 4c89f9           mov rcx, r15
+0x2e30f1a 41ffd4           call r12
+0x2e30f1d 488d35de687efd   lea rsi, [rip - 0x2819722]
+0x2e30f24 4c8d0535186203   lea r8, [rip + 0x3621835]
+0x2e30f2b ba07000000       mov edx, 7
+0x2e30f30 4889df           mov rdi, rbx
+0x2e30f33 4c89f1           mov rcx, r14
+0x2e30f36 41ffd4           call r12
+0x2e30f39 488d35c9687efd   lea rsi, [rip - 0x2819737]
+0x2e30f40 4c8d0539186203   lea r8, [rip + 0x3621839]
+0x2e30f47 488d4c2428       lea rcx, [rsp + 0x28]
+0x2e30f4c ba0b000000       mov edx, 0xb
+0x2e30f51 4889df           mov rdi, rbx
+0x2e30f54 41ffd4           call r12
+0x5a75c4d 498d4e15         lea rcx, [r14 + 0x15]
+0x5a75c51 488d355858ecfa   lea rsi, [rip - 0x513a7a8]
+0x5a75c58 488d7c2410       lea rdi, [rsp + 0x10]
+0x5a75c5d ba07000000       mov edx, 7
+0x5a75c62 e8d95657ff       call 0x4feb340
+0x5a75c67 4885c0           test rax, rax
+0x5a75c6a 0f853a0f0000     jne 0x5a76baa
+0x5a75c70 4983c619         add r14, 0x19
+0x5a75c74 488d353c58ecfa   lea rsi, [rip - 0x513a7c4]
+0x5a75c7b 488d7c2410       lea rdi, [rsp + 0x10]
+0x5a75c80 ba0b000000       mov edx, 0xb
+0x5a75c85 4c89f1           mov rcx, r14
+0x5a75c88 e8d35a57ff       call 0x4feb760
+PASS

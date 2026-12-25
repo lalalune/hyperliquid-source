@@ -1,0 +1,21 @@
+Linux x86_64
+Cpus_allowed_list:	13
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+BlockReadError, OfflineBlockReader, index_policy 27f30c2f4184a7412b242705eb4206e1171bb03a8e9e3aff8213ae695a77579c
+3e059e832464e2b078aa129953a8f9c338c01587b43440a02d177713bc042294  research/work-items/RE-009-i3910-sstprops44/main.rs
+5eb87204d6e5168ac6b1735c6872cca2ae77fee80c82ba11956325a6d11bbf71  research/work-items/RE-009-i3910-sstprops44/adapter.rs
+2c316eadc563e9301eabdb0d1ec4968d71b958ee0867fd446a85e768970c735e  research/work-items/RE-009-i3910-sstprops44/stage.py
+21fe6a9938bea644dd83a56af613fe0caa4a0a148b9ee886c38ccb5ce5fba439  block_reader.rs
+10a7dc7b24d94f9c5d114c618b87db425064326a3cd50343d316c320e77c7996  block_reader/footer.rs
+54a28b053309e6e89b2969a02f89e16253958068c69d828f5e28312c58798029  block_reader/index_policy.rs
+53b5b7ea685af6b6cb73c3444ec9437ad031860ef933734671edbb08899d32a7  block_reader/stored_block.rs
+bed6f1356fe180518143e931e6cfcd5c6cd2afd72578a1a013aa0b5f79c10905  block_reader/block_contents/properties.rs
+
+running 3 tests
+test block_reader::block_contents::properties::tests::absence_and_an_explicit_zero_are_different ... ok
+test block_reader::block_contents::properties::tests::only_the_consumed_prefix_selects_the_index_policy ... ok
+test block_reader::block_contents::properties::tests::restart_may_not_carry_a_prefix ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

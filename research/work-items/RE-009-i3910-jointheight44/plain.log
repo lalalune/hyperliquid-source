@@ -1,0 +1,29 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+candidate 1b28804835e4e0b6d813ec09de29fc4722770be0cb6b3fc8cdf8a1a432f97316
+0x25d3f20 <- 0x5b280  raw object 3069 linked 3072 / 3467  non-RELA 3059  fields 87/102  LSDA sites 32
+  message chain 0x64de0 0x64ef0 0x646c0 cleanup bytes 159 tree drop + next 0x65510 0x64980
+0x59ffa30 <- 0x45210  raw object 3137 linked 3143 / 3467  non-RELA 3059  fields 87/102  LSDA sites 32
+  message chain 0x54c30 0x54ca0 0x54690 cleanup bytes 90 tree drop + next 0x4f5d0 0x4ed60
+0x4468e30 <- 0x44470  raw object 2632 linked 2637 / 2960  non-RELA 2624  fields 75/84  LSDA sites 25
+  message chain 0x54c30 0x54ca0 0x54690 cleanup bytes 90 tree drop + next 0x4f5d0 0x4ed60
+driver direct E8 calls 0x5844c 0x5843c
+518-byte out-of-line parent 0x45000 calls 0x44470 at +0x31, 12/18 fields, 4 LSDA sites
+pair destinations split 23/23, shared 78/79, separate marker at +0x4f7
+alternative losses by target [3, 3, 3, 0]
+distinct physical helpers 45 target functions 60 comparisons 61 strict frame differences [('0x3f240', '0x141e3a0')]
+linked argument cell 0x111670 initializer bytes 2399 target 2364
+3 windows, 9894 B, 288 fields: 126 code, 37 data, 0 table, 67 symbol, 19 location, 39 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+rejected alias selectors - folded selector
+rejected separate links - mixed images
+rejected compiler opcode - different competing selector
+rejected relative operand - different competing selector
+rejected collapsed Display - coalesced selector role
+rejected wrong exception table - unwind or LSDA
+rejected constructor cleanup - linked helper missing
+rejected map drop successor - nested destination
+rejected lost parent call - parent displacement
+rejected split cache - argument cache
+rejected false alternate equality - competing cleanup
+rejected wrong node address - competitor relocation
+rejected alternate parent edge - wrong parent call
+PASS

@@ -17,19 +17,31 @@ reaches? And for rows that carry the compiled body of another window: does anyth
 
 ## Result
 
-5,910 windows, 48,232 data operands, registry of commit 91d210c07f. Fields per component and class:
+7,024 windows, 75,755 data operands, registry of commit 1007013110. Fields per component and class:
 
 | Class: fields (windows) | transport | bridge | fees | action-wire |
 | --- | ---: | ---: | ---: | ---: |
-| equal | 584 (97) | 910 (130) | 1,218 (203) | 27,093 (3,115) |
-| differs | 20 (11) | 0 (0) | 4 (1) | 3 (3) |
+| equal | 956 (167) | 1,697 (169) | 2,862 (329) | 50,973 (4,552) |
+| differs | 13 (6) | 0 (0) | 34 (9) | 332 (181) |
 | never compiled | 0 (0) | 0 (0) | 0 (0) | 0 (0) |
-| not recorded in the evidence | 467 (84) | 1,050 (162) | 1,546 (239) | 13,594 (1,889) |
-| only a path or line difference | 205 (31) | 14 (12) | 101 (29) | 1,423 (213) |
-| all fields | 1,276 | 1,974 | 2,869 | 42,113 |
+| not recorded in the evidence | 0 (0) | 726 (145) | 913 (182) | 14,160 (1,683) |
+| only a path or line difference | 302 (54) | 51 (20) | 369 (73) | 2,367 (733) |
+| all fields | 1,271 | 2,474 | 4,178 | 67,832 |
 
-The first run (commit 40f9ee9d03) left 16,655 fields without recorded content. No build could be added yet: the machine had no disk space for a compiler.
-16,657 fields are open now, of the windows that are registered now.
+The first run (commit 40f9ee9d03) left 16,655 fields without recorded content. Since then 20 more builds of the packets that the rows cite were compiled and
+their operands followed; each is in [builds.tsv](builds.tsv).
+15,799 fields are open now, of the windows that are registered now.
+
+Owner moves (commit bc4b651261 and others) brought 1,182 windows into the four components that the first runs did not have. They hold 6,156 of the open
+fields; 9,643 are in the windows that were audited before. Fields of the windows that joined:
+
+| Class: fields of windows that joined | transport | bridge | fees | action-wire |
+| --- | ---: | ---: | ---: | ---: |
+| equal | 4 | 491 | 965 | 19,583 |
+| differs | 0 | 0 | 0 | 74 |
+| never compiled | 0 | 0 | 0 | 0 |
+| not recorded in the evidence | 0 | 46 | 395 | 5,715 |
+| only a path or line difference | 4 | 33 | 127 | 593 |
 
 Classes, as asked for: *equal*; *differs*; *never compiled* (a placeholder that only has the right length); *not recorded in the
 evidence* (no packet kept the compiled content and no captured build shows it: **open, not a pass**); *only a path or line difference*
@@ -40,14 +52,15 @@ are neither equal nor open are in [notable.tsv](notable.tsv).
 
 | Basis of "equal" | transport | bridge | fees | action-wire |
 | --- | ---: | ---: | ---: | ---: |
-| rebuilt | 513 | 143 | 204 | 5,202 |
-| record | 55 | 596 | 939 | 20,402 |
-| rebuilt elsewhere | 16 | 84 | 13 | 731 |
-| placed | 0 | 87 | 62 | 758 |
-| of `record`: only the verdict kept | 0 | 54 | 235 | 38 |
+| rebuilt | 509 | 308 | 1,148 | 19,524 |
+| record | 444 | 948 | 1,315 | 24,165 |
+| rebuilt elsewhere | 3 | 395 | 322 | 6,523 |
+| placed | 0 | 46 | 77 | 761 |
+| of `record`: only the verdict kept | 0 | 54 | 254 | 38 |
 
 - `rebuilt`: a build of a packet the row cites was compiled again and its operand followed in the object ([builds.tsv](builds.tsv)).
 - `record`: a packet the row cites had written the compiled content down. Where it kept only the verdict, the note says "as the packet states".
+  For transport most of it comes from [operand-content](../RE-006-node115-transport-4of4-dec24-operand-content/README.md), which rebuilt 33 harnesses for this.
 - `rebuilt elsewhere`: a build of another packet has the same body and the same content. Such a build can only confirm, never refute.
 - `placed`: a data packet rebuilt a harness and kept the object that this field reaches. Those packets keep equal objects only, so they
   can only confirm too.
@@ -70,21 +83,22 @@ the operand in #115**: there the text has several copies, and which copy is mean
 The type names come from the labels of the rows, which earlier packets had read from the node; all 310 agree with the text in #115.
 The table counts these rows by their repaired source, so the class is empty now.
 
-### Differs: 27 fields
+### Differs: 379 fields
 
 - **0x2871710, 0x4686df0, 0x534f7a0 +1258 (action-wire), a real error in the source.** `SetUsdcEvmContract` in
   `RE-008-alt-global-votes/harness/l/src/votes.rs` names its variants d, b, l, L, i, o. #115 lists l, L, i, d, b, o, and Serde writes that
   list in declaration order, so the names sit on the wrong variants. The code is equal because it only uses the index. Not repaired here.
 - Two fields of the first run are gone because [last-six-rows](../RE-012-i3911-transport-last-six-rows/README.md) gave the rows the right source: 0x50df4c0 +51 (the closure with
   `savep` in place of `serde_json::from_str: `) and 0x4784130 +468 (a format template with its pieces in another order).
-  Their class with the new source: 0x4784130 not recorded in the evidence, 0x50df4c0 not recorded in the evidence.
+  Their class with the new source: 0x4784130 equal.
 - **0x36ccc20, four fields (fees)**: Debug vtables of placeholder types (`Opaque8A`), not of the real field types.
-- 20 fields in 11 transport windows reach a vtable or static whose *function* has another body than the one compiled
-  (`FnOnce::call_once` instances, `Mutex::default`, one closure): in RE-012-node115-frame-read, -registry-keys, -async-greeting, -lz4-timing and -rw-observers,
-  RE-012-i3911-transport-limited-decode-wave2 and -rate-buckets-tracker-load-477dea0. The object has the same shape; the function
-  behind it is not reproduced.
+- **13 fields in six transport windows** (0x2b788e0, 0x47721f0, 0x4781450, 0x47855c0, 0x4785a10, 0x5ab4390) reach a vtable or static whose *function* has another body than
+  the one the harness compiled. The object has the same shape. `statics.tsv` of [the identity closure](../RE-012-i3911-transport-identity-closure/statics.tsv)
+  names for each a packet that compiles the function of #115; no single build has both, so the fields stay in this class.
+- The first run also had seven fields that name the build-mode cell 0x64f01c0 (0x26fe940, 0x26ff210, 0x2700010, 0x27005e0 and three in 0x477dea0). The cell compiled by
+  [its own packet](../RE-006-node115-transport-4of4-dec24-build-mode-initializer/README.md) equals #115; they count as equal with that packet as their basis.
 
-### Only another path, line or column: 1,743 fields at 109 addresses
+### Only another path, line or column: 3,089 fields at 173 addresses
 
 A data window on main reproduces the 24 bytes of each of these Locations, but most of those windows are probes that call `Location::caller()` at a path, line and column
 read from #115. That says nothing about the source. [locations.py](locations.py) therefore asks what stands at the place; [locations.tsv](locations.tsv) has one
@@ -92,10 +106,10 @@ row per address with the text of the source line:
 
 | State | transport | bridge | fees | action-wire |
 | --- | ---: | ---: | ---: | ---: |
-| the harness compiled this library source: same file, line and column | 38 | 0 | 27 | 1,341 |
-| probe only: open | 138 | 2 | 38 | 0 |
-| the unmodified library source has the panic there | 1 | 12 | 36 | 82 |
-| compiled from bincode 2.0.1 with one line split to reach line 171: open | 22 | 0 | 0 | 0 |
+| the harness compiled this library source: same file, line and column | 76 | 31 | 281 | 2,172 |
+| probe only: open | 191 | 2 | 33 | 84 |
+| the unmodified library source has the panic there | 4 | 18 | 55 | 111 |
+| compiled from bincode 2.0.1 with one line split to reach line 171: open | 25 | 0 | 0 | 0 |
 | compiled by a data packet from lz4_flex; its full rebuild is not confirmed: open | 6 | 0 | 0 | 0 |
 
 - *The harness compiled this library source*: `rmp-serde` 1.3.0, `serde_core` 1.0.229 and `tokio` 1.53.1. File, line and column agree; only the folder of the vendored
@@ -106,21 +120,21 @@ row per address with the text of the source line:
 - *Open*: every first-party place (`base/src`, `l1/src`, `net_utils/src`), `bincode-fork` and `lz4_flex`. For these no source of the function stands at the line of #115.
   Most fees fields here are the overflow Locations of `l1/src/qtys` and `scaled_vlm.rs`, which the harnesses do not have.
 
-### Bodies used for more than one window: 1,328 rows
+### Bodies used for more than one window: 1,379 rows
 
 `reuse.py` compares #115 with #115: the window against the window whose compiled body it carries. A callee that more than ten source
 windows share (formatting, allocation) is not counted as a witness, because it also agrees in the four known wrong transport copies.
 
 | Rows | transport | bridge | fees | action-wire |
 | --- | ---: | ---: | ---: | ---: |
-| a text or constant agrees | 5 | 27 | 42 | 729 |
-| some texts agree, some differ | 0 | 3 | 2 | 6 |
+| a text or constant agrees | 5 | 26 | 51 | 785 |
+| some texts agree, some differ | 0 | 1 | 2 | 5 |
 | the row's own compiled content agrees | 0 | 0 | 2 | 2 |
-| a specific callee agrees | 21 | 15 | 8 | 169 |
-| a specific callee agrees, another differs | 3 | 5 | 3 | 35 |
-| texts or data differ, none agrees | 3 | 3 | 10 | 11 |
-| callees differ, no text or specific callee agrees | 0 | 18 | 4 | 38 |
-| only general callees agree | 0 | 0 | 2 | 137 |
+| a specific callee agrees | 17 | 18 | 8 | 164 |
+| a specific callee agrees, another differs | 1 | 5 | 3 | 35 |
+| texts or data differ, none agrees | 0 | 4 | 10 | 10 |
+| callees differ, no text or specific callee agrees | 0 | 17 | 4 | 38 |
+| only general callees agree | 0 | 0 | 2 | 139 |
 | no witness: only shape | 1 | 1 | 0 | 23 |
 
 The last four lines have no witness. "Differ, none agrees" means that this window is another instance than the source it carries: the
@@ -162,15 +176,15 @@ pointed-to text is refused in every equal field it can be applied to; the four k
 
 ## Limits
 
-- **16,657 of 48,232 fields are not recorded and stay open.** `counts.json` lists them by packet. The largest are
-  RE-002-node115-deps-wave-operations (2,070),
+- **15,799 of 75,755 fields are not recorded and stay open.** `counts.json` lists them by packet. The largest are
+  RE-010-alt-action-deserializers (1,521),
+  RE-002-node115-deps-wave-deployments (1,356),
   RE-001-node115-vote-global-rmp-pair (1,120),
-  RE-010-alt-action-deserializers (1,113),
-  RE-002-node115-serde-family-b (1,011),
+  RE-002-node115-deps-wave-requests (784),
   RE-005-i3912-spot-deploy-readers (682),
-  RE-002-node115-deps-wave-requests (627),
-  RE-002-node115-deps-wave-content (420),
-  RE-010-alt-action-serializers (419).
+  RE-008-i3926-global-vote-53b2db0 (566),
+  RE-008-alt-state-type-decoders (468),
+  RE-010-alt-action-serializers (425).
 - Calls and GOT operands are not part of this audit, and neither are operands inside the window's own code.
 - A row's evidence is taken as it was when the registry was read.
 - A recorded content is only as good as the packet that wrote it down; it was not compiled again here.

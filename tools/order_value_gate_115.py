@@ -876,6 +876,65 @@ class Machine:
             value = self.read(self.operand(insn), 8 if two == 0xb6 else 16, insn.rex)
             self.put(((data[insn.modrm] >> 3) & 7) | rexr, bits, value)
             return
+        if two in (0xc0, 0xc1):
+            # XADD r/m, reg: temp = dest + src, reg = old dest, dest = temp;
+            # flags are those of the addition. 0f c0 is the byte form
+            # whatever REX.W says; 0f c1 takes the operand size.
+            width = 8 if two == 0xc0 else bits
+            reg = ((data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if width == 8 and not insn.rex and (4 <= reg <= 7 or
+                                                (operand[0] == "r" and 4 <= operand[1] <= 7)):
+                fail(f"xadd legacy high-byte register at {here:#x}")
+            dest = self.read(operand, width, insn.rex)
+            src = self.get(reg, width, insn.rex)
+            result = self.add(dest, src, width)
+            # Resolve a memory destination before reg is overwritten: the
+            # effective address uses the register values from before the
+            # instruction, even when reg is the base/index. Writing dest
+            # last also gives xadd r, r the doubled value.
+            address = self.address(operand) if operand[0] == "m" else None
+            self.put(reg, width, dest)
+            if operand[0] == "m":
+                self.store(address, width // 8, result)
+            else:
+                self.write(operand, width, result)
+            return
+        if two in (0xb0, 0xb1):
+            # CMPXCHG r/m, reg: compare the accumulator with r/m at the
+            # operand width (0xb0 is the byte form); equal stores reg
+            # into r/m, unequal loads r/m into the accumulator. Flags
+            # are those of CMP accumulator, r/m. When equality is not
+            # decidable on this interval both destinations go unknown.
+            width = 8 if two == 0xb0 else bits
+            reg = ((data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            dest = self.read(operand, width, insn.rex)
+            src = self.get(reg, width, insn.rex)
+            acc = self.get(RAX, width, insn.rex)
+            address = self.address(operand) if operand[0] == "m" else None
+            self.compare(acc, dest, width)
+            if operand == ("r", RAX) or (acc is not None and dest is not None and
+                    (acc.a, acc.c, acc.k) == (dest.a, dest.c, dest.k)):
+                equal = True
+            elif acc is not None and dest is not None and not acc.a and not dest.a:
+                equal = acc.v == dest.v
+            else:
+                equal = None
+            if equal:
+                if operand[0] == "m":
+                    self.store(address, width // 8, src)
+                else:
+                    self.write(operand, width, src)
+            elif equal is False:
+                self.put(RAX, width, dest)
+            else:
+                if operand[0] == "m":
+                    self.store(address, width // 8, None)
+                else:
+                    self.write(operand, width, None)
+                self.put(RAX, width, None)
+            return
         if two == 0xaf:
             reg = ((data[insn.modrm] >> 3) & 7) | rexr
             self.put(reg, bits, self.multiply(self.get(reg, bits), self.read(self.operand(insn), bits), bits))

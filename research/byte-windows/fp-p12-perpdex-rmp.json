@@ -1,86 +1,146 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i11389-p12-perpdex-rmp-2895bb0",
-   "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<Vec<u8>>) (0x2895bb0)",
-   "component": "dex-registry",
-   "target": "node115",
-   "start": 42556336,
-   "end": 42557191,
-   "target_body_sha256": "9b952bdc007f39658e690f21d74ac8a228859aed7b1241c163dc6049f7d1f544",
-   "source": {
-    "path": "research/work-items/RE-008-i11389-p12-perpdex-rmp/bodies.bin",
-    "encoding": "binary",
-    "offset": 1386,
-    "length": 855,
-    "body_sha256": "ced202ab85d8b4ea0641cf886ff23835696f9abe7b50bf9a3f0df20eacf5bd07"
-   },
-   "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, rmp-serde 1.3.0)",
-   "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
-   "evidence": "research/work-items/RE-008-i11389-p12-perpdex-rmp/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-008-i11389-p12-perpdex-rmp/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i11389-p12-perpdex-rmp-4201050",
-   "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<Vec<u8>>) (0x4201050)",
-   "component": "dex-registry",
-   "target": "node115",
-   "start": 69210192,
-   "end": 69211047,
-   "target_body_sha256": "780f7c776045de08a1a60f781d6755510b8b91710452f9f6afd7b6fdbb3e6233",
-   "source": {
-    "path": "research/work-items/RE-008-i11389-p12-perpdex-rmp/bodies.bin",
-    "encoding": "binary",
-    "offset": 1386,
-    "length": 855,
-    "body_sha256": "ced202ab85d8b4ea0641cf886ff23835696f9abe7b50bf9a3f0df20eacf5bd07"
-   },
-   "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, rmp-serde 1.3.0)",
-   "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
-   "evidence": "research/work-items/RE-008-i11389-p12-perpdex-rmp/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-008-i11389-p12-perpdex-rmp/records.json",
-    "pointer": [
-     "records",
-     4,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i11389-p12-perpdex-rmp-535f0d0",
-   "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<Vec<u8>>) (0x535f0d0)",
-   "component": "dex-registry",
-   "target": "node115",
-   "start": 87421136,
-   "end": 87421991,
-   "target_body_sha256": "537e6531d1719a94d6e41f80b46a55d550eb3fcba65e215f8a93d43e868f27a3",
-   "source": {
-    "path": "research/work-items/RE-008-i11389-p12-perpdex-rmp/bodies.bin",
-    "encoding": "binary",
-    "offset": 1386,
-    "length": 855,
-    "body_sha256": "ced202ab85d8b4ea0641cf886ff23835696f9abe7b50bf9a3f0df20eacf5bd07"
-   },
-   "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, rmp-serde 1.3.0)",
-   "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
-   "evidence": "research/work-items/RE-008-i11389-p12-perpdex-rmp/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-008-i11389-p12-perpdex-rmp/records.json",
-    "pointer": [
-     "records",
-     5,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i11389-p12-perpdex-rmp-2895bb0",
+      "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<Vec<u8>>) (0x2895bb0)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 42556336,
+      "end": 42557191,
+      "target_body_sha256": "9b952bdc007f39658e690f21d74ac8a228859aed7b1241c163dc6049f7d1f544",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 177074,
+        "length": 855,
+        "body_sha256": "9b952bdc007f39658e690f21d74ac8a228859aed7b1241c163dc6049f7d1f544"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i11389-p12-perpdex-rmp-2895bb0",
+        "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<Vec<u8>>) (0x2895bb0)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 42556336,
+        "end": 42557191,
+        "target_body_sha256": "9b952bdc007f39658e690f21d74ac8a228859aed7b1241c163dc6049f7d1f544",
+        "source": {
+          "path": "research/work-items/RE-008-i11389-p12-perpdex-rmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 1386,
+          "length": 855,
+          "body_sha256": "ced202ab85d8b4ea0641cf886ff23835696f9abe7b50bf9a3f0df20eacf5bd07"
+        },
+        "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, rmp-serde 1.3.0)",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+        "evidence": "research/work-items/RE-008-i11389-p12-perpdex-rmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i11389-p12-perpdex-rmp/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i11389-p12-perpdex-rmp-4201050",
+      "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<Vec<u8>>) (0x4201050)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 69210192,
+      "end": 69211047,
+      "target_body_sha256": "780f7c776045de08a1a60f781d6755510b8b91710452f9f6afd7b6fdbb3e6233",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 436343,
+        "length": 855,
+        "body_sha256": "780f7c776045de08a1a60f781d6755510b8b91710452f9f6afd7b6fdbb3e6233"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i11389-p12-perpdex-rmp-4201050",
+        "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<Vec<u8>>) (0x4201050)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 69210192,
+        "end": 69211047,
+        "target_body_sha256": "780f7c776045de08a1a60f781d6755510b8b91710452f9f6afd7b6fdbb3e6233",
+        "source": {
+          "path": "research/work-items/RE-008-i11389-p12-perpdex-rmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 1386,
+          "length": 855,
+          "body_sha256": "ced202ab85d8b4ea0641cf886ff23835696f9abe7b50bf9a3f0df20eacf5bd07"
+        },
+        "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, rmp-serde 1.3.0)",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+        "evidence": "research/work-items/RE-008-i11389-p12-perpdex-rmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i11389-p12-perpdex-rmp/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i11389-p12-perpdex-rmp-535f0d0",
+      "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<Vec<u8>>) (0x535f0d0)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 87421136,
+      "end": 87421991,
+      "target_body_sha256": "537e6531d1719a94d6e41f80b46a55d550eb3fcba65e215f8a93d43e868f27a3",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 602132,
+        "length": 855,
+        "body_sha256": "537e6531d1719a94d6e41f80b46a55d550eb3fcba65e215f8a93d43e868f27a3"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i11389-p12-perpdex-rmp-535f0d0",
+        "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<Vec<u8>>) (0x535f0d0)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 87421136,
+        "end": 87421991,
+        "target_body_sha256": "537e6531d1719a94d6e41f80b46a55d550eb3fcba65e215f8a93d43e868f27a3",
+        "source": {
+          "path": "research/work-items/RE-008-i11389-p12-perpdex-rmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 1386,
+          "length": 855,
+          "body_sha256": "ced202ab85d8b4ea0641cf886ff23835696f9abe7b50bf9a3f0df20eacf5bd07"
+        },
+        "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, rmp-serde 1.3.0)",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+        "evidence": "research/work-items/RE-008-i11389-p12-perpdex-rmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i11389-p12-perpdex-rmp/records.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

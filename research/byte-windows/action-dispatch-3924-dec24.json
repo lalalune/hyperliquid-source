@@ -57,22 +57,41 @@
       "end": 36817960,
       "target_body_sha256": "72769ebe2ec1cdcf7601d5e3a8ec34315f6d94f611113ffd98e2d908abbcc3f2",
       "source": {
-        "path": "research/work-items/RE-028-i3924-direct-batch-collector/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 7425,
         "length": 328,
-        "body_sha256": "b292919388533d7762ae4fba40b10ed21a1206300b1b6d3fb826e6d074e70a7f"
+        "body_sha256": "72769ebe2ec1cdcf7601d5e3a8ec34315f6d94f611113ffd98e2d908abbcc3f2"
       },
-      "source_kind": "first-party clean-room rebuild (rustc 1.95.0, jemalloc ABI shim)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete node #115 FDE and the FUNC symbol of a rustc 1.95.0 thin-LTO link (--emit-relocs); every byte outside the linker relocation fields is equal. Target displacements were decoded to name destinations and compare their content.",
-      "evidence": "research/work-items/RE-028-i3924-direct-batch-collector/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-028-i3924-direct-batch-collector/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-direct-batch-collector-231cae0",
+        "label": "direct batch handler result collector: Vec<Result<(), Error>> (112 B, align 16) from Map<vec::IntoIter<Row 80 B>, per-row closure>; size computed before the capacity check, fold 0x2702b60; called by direct batch handler 0x2cf02c0 (0x231cae0)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 36817632,
+        "end": 36817960,
+        "target_body_sha256": "72769ebe2ec1cdcf7601d5e3a8ec34315f6d94f611113ffd98e2d908abbcc3f2",
+        "source": {
+          "path": "research/work-items/RE-028-i3924-direct-batch-collector/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 328,
+          "body_sha256": "b292919388533d7762ae4fba40b10ed21a1206300b1b6d3fb826e6d074e70a7f"
+        },
+        "source_kind": "first-party clean-room rebuild (rustc 1.95.0, jemalloc ABI shim)",
+        "boundary_basis": "Complete node #115 FDE and the FUNC symbol of a rustc 1.95.0 thin-LTO link (--emit-relocs); every byte outside the linker relocation fields is equal. Target displacements were decoded to name destinations and compare their content.",
+        "evidence": "research/work-items/RE-028-i3924-direct-batch-collector/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-028-i3924-direct-batch-collector/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -84,23 +103,15 @@
       "end": 36819679,
       "target_body_sha256": "3eb019fcb3b7a6a9e99fd1fd54bc2444f39b332c3df6f4b11868596f12ccdaf4",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 360,
+        "offset": 7753,
         "length": 287,
-        "body_sha256": "243f96802e9771db602e4cda386eed48407961b44ab4f51282f6f3b71cea8551"
+        "body_sha256": "3eb019fcb3b7a6a9e99fd1fd54bc2444f39b332c3df6f4b11868596f12ccdaf4"
       },
-      "source_kind": "first-party clean-room rebuild (rustc 1.95.0, jemalloc ABI shim)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete node #115 FDE and the FUNC symbol of a rustc 1.95.0 thin-LTO link (--emit-relocs); every byte outside the linker relocation fields is equal. Target displacements were decoded to name destinations and compare their content.",
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-central-cancel-collector-231d1c0",
         "label": "central cancel-batch result collector: Vec<Option<Error>> (112 B, align 16) from Map<vec::IntoIter<Row 32 B>, per-item closure>; size check before allocation, fold 0x2704e50; shared by numeric 0x2c2c470 and client 0x2c2f7d0 batches (0x231d1c0)",
@@ -110,22 +121,49 @@
         "end": 36819679,
         "target_body_sha256": "3eb019fcb3b7a6a9e99fd1fd54bc2444f39b332c3df6f4b11868596f12ccdaf4",
         "source": {
-          "path": "research/work-items/RE-027-i3924-central-cancel-collector/bodies.bin",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
           "encoding": "binary",
           "offset": 360,
           "length": 287,
-          "body_sha256": "05a14f7d197932170f31c1dcb6b625d1f1973818f8cc501b0d20b2d8429512c7"
+          "body_sha256": "243f96802e9771db602e4cda386eed48407961b44ab4f51282f6f3b71cea8551"
         },
         "source_kind": "first-party clean-room rebuild (rustc 1.95.0, jemalloc ABI shim)",
         "boundary_basis": "Complete node #115 FDE and the FUNC symbol of a rustc 1.95.0 thin-LTO link (--emit-relocs); every byte outside the linker relocation fields is equal. Target displacements were decoded to name destinations and compare their content.",
-        "evidence": "research/work-items/RE-027-i3924-central-cancel-collector/records.json",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-027-i3924-central-cancel-collector/records.json",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
           "pointer": [
             "records",
             1,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-central-cancel-collector-231d1c0",
+          "label": "central cancel-batch result collector: Vec<Option<Error>> (112 B, align 16) from Map<vec::IntoIter<Row 32 B>, per-item closure>; size check before allocation, fold 0x2704e50; shared by numeric 0x2c2c470 and client 0x2c2f7d0 batches (0x231d1c0)",
+          "component": "action-dispatch",
+          "target": "node115",
+          "start": 36819392,
+          "end": 36819679,
+          "target_body_sha256": "3eb019fcb3b7a6a9e99fd1fd54bc2444f39b332c3df6f4b11868596f12ccdaf4",
+          "source": {
+            "path": "research/work-items/RE-027-i3924-central-cancel-collector/bodies.bin",
+            "encoding": "binary",
+            "offset": 360,
+            "length": 287,
+            "body_sha256": "05a14f7d197932170f31c1dcb6b625d1f1973818f8cc501b0d20b2d8429512c7"
+          },
+          "source_kind": "first-party clean-room rebuild (rustc 1.95.0, jemalloc ABI shim)",
+          "boundary_basis": "Complete node #115 FDE and the FUNC symbol of a rustc 1.95.0 thin-LTO link (--emit-relocs); every byte outside the linker relocation fields is equal. Target displacements were decoded to name destinations and compare their content.",
+          "evidence": "research/work-items/RE-027-i3924-central-cancel-collector/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-027-i3924-central-cancel-collector/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -138,21 +176,40 @@
       "end": 46529150,
       "target_body_sha256": "62e540116d718764ddfcf5113f656bdd4c108eb187ae6eca84b99985e2db2f5f",
       "source": {
-        "path": "research/work-items/RE-010-node115-i3924-venue-deactivate/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
-        "body_sha256": "bf23d7e28a0751ea5014434897682fca1e0ba72c8740556929d7c2201dace6bf"
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 8040,
+        "length": 1070,
+        "body_sha256": "62e540116d718764ddfcf5113f656bdd4c108eb187ae6eca84b99985e2db2f5f"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 1070-byte FDE and the rustc 1.95.0 ThinLTO FUNC symbol; all 11 relocation operands bound to their linked destinations",
-      "evidence": "research/work-items/RE-010-node115-i3924-venue-deactivate/bindings.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-i3924-venue-deactivate/bindings.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-venue-deactivate-2c5f650",
+        "label": "outcome deployer deactivation (venue arm 88, operation 0): sends/pause gates, row lookup 0x420de90, 183-day minimum after activation (saturating NaiveDateTime add), rayon count of the deployer's outcomes, then clear the row's active flag in the tree/ring map (0x2c5f650)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 46528080,
+        "end": 46529150,
+        "target_body_sha256": "62e540116d718764ddfcf5113f656bdd4c108eb187ae6eca84b99985e2db2f5f",
+        "source": {
+          "path": "research/work-items/RE-010-node115-i3924-venue-deactivate/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "bf23d7e28a0751ea5014434897682fca1e0ba72c8740556929d7c2201dace6bf"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 1070-byte FDE and the rustc 1.95.0 ThinLTO FUNC symbol; all 11 relocation operands bound to their linked destinations",
+        "evidence": "research/work-items/RE-010-node115-i3924-venue-deactivate/bindings.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-i3924-venue-deactivate/bindings.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -184,23 +241,15 @@
       "end": 89641938,
       "target_body_sha256": "3f10ec2b4063bbe79d841e269724e8f4b76dc5cb214f4706ccd5f3d4ee96b890",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 405971,
+        "offset": 9110,
         "length": 1074,
-        "body_sha256": "abf8c4fc54b410f8f2af80571bef445836e8c51aa5cbe9ab280c41532a4220a9"
+        "body_sha256": "3f10ec2b4063bbe79d841e269724e8f4b76dc5cb214f4706ccd5f3d4ee96b890"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 1074-byte FDE and the rustc 1.95.0 ThinLTO FUNC symbol; all 11 relocation operands bound to their linked destinations; FDE/CIE/CFA/LSDA unwind record equal",
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          294,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-send-asset-prepare-557cfa0",
         "label": "AgentSendAsset preparation, timed copy for the timed router: six texts length-checked (<=100, 0x158), sender sub-account/destination addresses (0xbb), disabled 0x108, token look-up (0x107 with jemalloc text copy), amount and two dex look-ups, extra guard moved into the 184-byte order or dropped by tail call (0x557cfa0)",
@@ -210,21 +259,48 @@
         "end": 89641938,
         "target_body_sha256": "3f10ec2b4063bbe79d841e269724e8f4b76dc5cb214f4706ccd5f3d4ee96b890",
         "source": {
-          "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 1074,
-          "body_sha256": "e85032b99281aa2f60934d924f0f8715e3f128a2745d56562b9ebf2fd1fc8322"
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+          "encoding": "binary",
+          "offset": 405971,
+          "length": 1074,
+          "body_sha256": "abf8c4fc54b410f8f2af80571bef445836e8c51aa5cbe9ab280c41532a4220a9"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 1074-byte FDE and the rustc 1.95.0 ThinLTO FUNC symbol; all 11 relocation operands bound to their linked destinations; FDE/CIE/CFA/LSDA unwind record equal",
-        "evidence": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            1,
+            294,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-send-asset-prepare-557cfa0",
+          "label": "AgentSendAsset preparation, timed copy for the timed router: six texts length-checked (<=100, 0x158), sender sub-account/destination addresses (0xbb), disabled 0x108, token look-up (0x107 with jemalloc text copy), amount and two dex look-ups, extra guard moved into the 184-byte order or dropped by tail call (0x557cfa0)",
+          "component": "action-dispatch",
+          "target": "node115",
+          "start": 89640864,
+          "end": 89641938,
+          "target_body_sha256": "3f10ec2b4063bbe79d841e269724e8f4b76dc5cb214f4706ccd5f3d4ee96b890",
+          "source": {
+            "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 1074,
+            "body_sha256": "e85032b99281aa2f60934d924f0f8715e3f128a2745d56562b9ebf2fd1fc8322"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 1074-byte FDE and the rustc 1.95.0 ThinLTO FUNC symbol; all 11 relocation operands bound to their linked destinations; FDE/CIE/CFA/LSDA unwind record equal",
+          "evidence": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -237,21 +313,40 @@
       "end": 89643026,
       "target_body_sha256": "fe70c79335faefefae48851b9c0e4b953e3e6d4f867e027ed6306fa4dfb9ac0e",
       "source": {
-        "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2148,
-        "body_sha256": "1cfcc018d1e3366dc1c7d37413584115398e8dced17acf087ed458ac0316a597"
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 10184,
+        "length": 1074,
+        "body_sha256": "fe70c79335faefefae48851b9c0e4b953e3e6d4f867e027ed6306fa4dfb9ac0e"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 1074-byte FDE and the rustc 1.95.0 ThinLTO FUNC symbol; all 11 relocation operands bound to their linked destinations; FDE/CIE/CFA/LSDA unwind record equal",
-      "evidence": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-send-asset-prepare-557d3e0",
+        "label": "AgentSendAsset preparation, recording copy for the recording router (state field +0xb70): six texts length-checked (<=100, 0x158), sender sub-account/destination addresses (0xbb), disabled 0x108, token look-up (0x107 with jemalloc text copy), amount and two dex look-ups, extra guard moved into the 184-byte order or dropped by tail call (0x557d3e0)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 89641952,
+        "end": 89643026,
+        "target_body_sha256": "fe70c79335faefefae48851b9c0e4b953e3e6d4f867e027ed6306fa4dfb9ac0e",
+        "source": {
+          "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2148,
+          "body_sha256": "1cfcc018d1e3366dc1c7d37413584115398e8dced17acf087ed458ac0316a597"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 1074-byte FDE and the rustc 1.95.0 ThinLTO FUNC symbol; all 11 relocation operands bound to their linked destinations; FDE/CIE/CFA/LSDA unwind record equal",
+        "evidence": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     }
   ]

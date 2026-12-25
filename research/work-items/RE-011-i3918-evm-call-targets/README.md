@@ -17,6 +17,14 @@ targets: 333 counted, 1,905 registered elsewhere or as library code, and **19 wi
 (edges 5813, targets 2257, got slots 215 (imports bcmp,memcmp,memcpy,memmove,memset), disagreements 0), and the three controls are detected. Referenced data: data.rel.ro destinations 356, covered by a data window 214, gaps 142.
 [offline.log](offline.log) and the tables are from this run. The numbers in the sections below are from the earlier run.
 
+## Second rerun of 2026-12-25 (#17906)
+
+On `8a734141a4` the decoded edges are the same (2,257 targets, 5,813 edges, 0 disagreements). Two more targets have a
+window, so **17 have none** (109,447 B). More `.data.rel.ro` data windows are registered: 250 of 356 destinations are
+covered (106 gaps), and 289 objects give 60 code-pointer slots with 58 distinct targets (25 counted, 33 registered), all
+compared. [offline.log](offline.log) and the tables are from this run. The test accepts further data windows: gaps may
+only close, and every slot listed here must still reproduce.
+
 ## Method
 
 The counted set is every row of the [evm function inventory](../RE-011-i3918-evm-function-inventory-115/README.md)
