@@ -108439,22 +108439,49 @@
       "end": 79512900,
       "target_body_sha256": "96c318bf3b73f1651e9dcb2f7b319a7572bbe9c74bd6c8b8ebf8ea48175eb072",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 340386,
+        "offset": 23891,
         "length": 4452,
-        "body_sha256": "3f4049765240c81ddd447bad1764c05182b9bd2c66dbe381d7f00c7df436f34c"
+        "body_sha256": "7d77f022dffa471fb92288e9ca676d73b2e3b5645d0b34621c57ca22e1f5e4d4"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
         "pointer": [
-          "models",
-          1028,
-          "fields"
+          "records",
+          27,
+          "surviving_relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-rmp-struct-reader-4bd33e0",
+        "label": "MessagePack struct reader of AlertConfig (0x4bd33e0)",
+        "component": "transport",
+        "target": "node115",
+        "start": 79508448,
+        "end": 79512900,
+        "target_body_sha256": "96c318bf3b73f1651e9dcb2f7b319a7572bbe9c74bd6c8b8ebf8ea48175eb072",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 340386,
+          "length": 4452,
+          "body_sha256": "3f4049765240c81ddd447bad1764c05182b9bd2c66dbe381d7f00c7df436f34c"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "pointer": [
+            "models",
+            1028,
+            "fields"
+          ]
+        }
       }
     },
     {
