@@ -56,8 +56,7 @@ src/hl-node/target/debug/hl-node --chain Testnet run-non-validator --observe-gos
 With permission for public traffic, remove `--dry-run`. Testnet uses the two
 #115 roots unless the working directory contains `override_gossip_config.json`.
 For Mainnet supply that file with explicit root addresses and a matching
-chain. The process takes one snapshot of the roots. By default only those
-addresses are used.
+chain. By default only configured roots are used.
 
 | Value of `--observe-gossip` | Network behavior |
 | --- | --- |
@@ -66,6 +65,17 @@ addresses are used.
 | `latest` | Request just the reported consensus round from the same peer. Require one matching round and hardfork. A refusal exits with an error after the status line. |
 | Positive integer | Negotiate a live stream on 4001 and read that many typed frames. A greeting alone does not count. |
 | `follow` | Keep reading the stream, reconnecting on loss. |
+
+When started with an override file, both `--observe-gossip follow` and
+`--sync-gossip follow` [check for a replacement](../../research/work-items/RE-012-peer-ingress/reload.md)
+at the first peer search and after an accepted stream ends. Failed
+greetings retry the same list. If every greeting fails, restart to select
+a new list. File checks require more than five seconds since the last
+check and a newer whole-second modification time. A missing or malformed
+file leaves the previous list in use. A decoded change of chain, an empty
+or invalid list, or adding a remote root to a loopback-only start stops
+the command. Fixed roots, status polling and bounded reads keep the
+startup list.
 
 For `status` or `watch`, the inferred [release check](../../research/work-items/RE-012-peer-ingress/release.md)
 compares the reported fork version with signed metadata. For example,
@@ -96,6 +106,9 @@ It tries at most four distinct additional addresses per run. Only flagged
 entries are eligible. A flag proves no identity. Public chains exclude private
 and special-use ranges, and Local accepts only loopback. The node never asks
 referred addresses for further referrals. Rate-limit replies skip discovery.
+Reloading cannot enable discovery without the command flag or reset the
+four-address limit. Checkpoint streams with only loopback roots refuse
+public discovery, since local fixtures can omit signed release metadata.
 For example, to attempt to read one frame from Testnet with discovery enabled
 and public networking authorized, run
 
@@ -122,9 +135,13 @@ src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
 ```
 
 Remove `--dry-run` for one shuffled pass over the configured roots.
-The [inferred retry path](../../research/work-items/RE-012-peer-ingress/retry.md)
-waits five seconds between attempts. A refused greeting, interrupted page
-transfer or mismatched state digest can move to the next root. Each
+The [inferred greeting loop](../../research/work-items/RE-012-peer-ingress/redial.md)
+shares a 60-second deadline across attempts at the same root. A failed
+connect, write, read or bincode decode waits two seconds before redialing.
+Decoded refusals, size limits and compression errors end that loop.
+The [inferred root rotation](../../research/work-items/RE-012-peer-ingress/retry.md)
+waits five seconds before trying another root. An interrupted page
+transfer or mismatched state digest can also move to the next root. Each
 attempt starts a fresh transfer and repeats admission. A local bind or
 storage error stops startup. Testnet has built-in roots. Mainnet
 requires an override. On a host with reachable
@@ -150,6 +167,25 @@ Adding `--gossip-release active` or a numeric pin as above checks the
 state version before receiving EVM pages and publishes the signed
 `node_metadata.json` alongside the verified pair. The output reports
 `release_index`. No predecessor block digest is supplied.
+
+To [verify the first live batch](../../research/work-items/RE-012-peer-ingress/handoff.md)
+in the same run, select a signed release and add the inferred
+`--verify-first-batch` option. This example contacts public Testnet.
+
+```sh
+src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
+  --bootstrap-gossip ./new-checkpoint --gossip-release active --verify-first-batch
+```
+
+The first JSON line (`startup_checkpoint`) confirms publication. The node
+releases the state connection, checks the saved EVM rows against the
+admitted state, checks peer status and requests a fresh live stream.
+Successful verification emits a second line (`verified_batch`) and exits.
+The batch can include missing parents fetched by round. It leaves the
+engine and checkpoint height unchanged. If a later check fails, keep
+`new-checkpoint/verified` and use `--verify-gossip` with the original
+numeric release index to retry. A status reply alone cannot establish
+peer admission, block delivery or the resulting network state root.
 
 ## Following verified batches from a trusted checkpoint
 

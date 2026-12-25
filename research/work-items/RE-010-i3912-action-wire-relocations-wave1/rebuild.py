@@ -247,6 +247,14 @@ def run_once(elf: bytes, tables: ElfTables, specs: dict) -> tuple[dict, bytes]:
         resolved_slots.sort(key=lambda x: x[0])
         # Subsequent dispatcher links place both PC32 and PLT32 fields.
         # Replay the exact Wave 1 candidate, checking each retained identity.
+        while win.get("evidence") in (
+            "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+            "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
+        ) and "prior_candidate" in win:
+            prior = win["prior_candidate"]
+            require(all(prior[k] == win[k] for k in ("id", "target", "component", "start", "end",
+                                                     "target_body_sha256")), "Wave 1 candidate identity")
+            win = prior
         prefix = "research/work-items/RE-005-i3912-action-"
         chain = [prefix+"rmp-fields", prefix+"rmp-calls", prefix+"enum-calls", prefix+"dispatch-calls",
                  prefix+"dispatch-data", PACKET_REL]

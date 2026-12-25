@@ -132,6 +132,14 @@ fn sync_requires_a_trusted_checkpoint_and_explicit_exclusive_mode() {
     assert!(err.contains("validator or stake history"), "{err}");
     let dir = genesis("sync-readonly", &cluster());
     configure(&dir, Ipv4Addr::LOCALHOST, false);
+    let denied = failure(
+        sync(&dir, "follow")
+            .args(["--discover-gossip", "--dry-run"])
+            .output()
+            .unwrap(),
+        2,
+    );
+    assert!(denied.contains("requires a public root"), "{denied}");
     // RocksDB is already locked. An inspection can still succeed.
     let mut engine = dir.open();
     let ok = sync(&dir, "follow").arg("--dry-run").output().unwrap();
@@ -229,6 +237,66 @@ fn stopped(mut child: Child) -> Output {
         std::thread::sleep(Duration::from_millis(10));
     }
     child.wait_with_output().unwrap()
+}
+
+#[test]
+fn follow_changes_roots_and_split_group_only_after_an_accepted_session() {
+    #[cfg(not(target_os = "linux"))]
+    let _ports = PORTS.lock().unwrap();
+    let c = cluster();
+    let dir = genesis("sync-reload", &c);
+    let source = genesis("sync-reload-source", &c);
+    #[cfg(target_os = "linux")]
+    let (first, next) = (node_processes::ip(15), node_processes::ip(16));
+    #[cfg(not(target_os = "linux"))]
+    let (first, next) = (Ipv4Addr::LOCALHOST, Ipv4Addr::LOCALHOST);
+    configure(&dir, first, false);
+    let peer = TcpListener::bind((first, 4001)).unwrap();
+    let replacement = if first == next {
+        peer.try_clone().unwrap()
+    } else {
+        TcpListener::bind((next, 4001)).unwrap()
+    };
+    let (_guard, mut live, rx) = follow(&dir, &peer, false);
+
+    // The file gate compares whole seconds. An in-flight session must
+    // still deliver its next block even after the polling gate opens.
+    let file = dir.0.join("override_gossip_config.json");
+    let stamp = fs::metadata(&file).unwrap().modified().unwrap();
+    configure(&dir, next, true);
+    fs::File::options()
+        .write(true)
+        .open(file)
+        .unwrap()
+        .set_modified(stamp + Duration::from_secs(2))
+        .unwrap();
+    std::thread::sleep(Duration::from_millis(5200));
+    let mut qc = c.genesis_qc();
+    for (height, ip) in [(1u64, first), (2, next)] {
+        if height == 2 {
+            drop(live);
+            live = accept(&replacement);
+            assert_eq!(
+                read_frame(&mut live),
+                frame(&greeting(false, BroadcastGroup::SplitClientBlocks))
+            );
+            assert_eq!(checkpoint(&dir).0, 1);
+            live.write_all(&frame(&[3])).unwrap();
+        }
+        let (root, blocks, next_qc) =
+            node_processes::extend(&source, &c, qc, vec![vec![vec![height as u8]]]);
+        qc = next_qc;
+        live.write_all(&block(&blocks[0])).unwrap();
+        let line = rx.recv_timeout(Duration::from_secs(15)).unwrap().unwrap();
+        println!("{line}");
+        let row: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(row["peer"], ip.to_string());
+        assert_eq!(row["height"], height);
+        assert_eq!(row["batch_verified"], true);
+        assert_eq!(row["network_root_verified"], false);
+        assert_eq!(row["local_abci_root"], root);
+        assert_eq!(checkpoint(&dir), (height, height, root));
+    }
 }
 
 #[test]

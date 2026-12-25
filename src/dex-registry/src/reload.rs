@@ -58,7 +58,7 @@ pub fn decode_exact(input: &[u8]) -> Result<DexMetadata, ReloadError> {
     record.try_into()
 }
 
-fn timestamp(s: Stamp) -> Result<Timestamp, ReloadError> {
+pub(crate) fn timestamp(s: Stamp) -> Result<Timestamp, ReloadError> {
     let invalid = ReloadError::InvalidTimestamp(s);
     match (Date::new(s.year, s.ordinal), Time::new(s.secs, s.nanos)) {
         (Some(date), Some(time)) => Ok(Timestamp { date, time }),
@@ -97,7 +97,7 @@ fn backstop_payload(entries: Vec<(Address, u64)>) -> Result<Option<Vec<u8>>, Rel
 
 // 0x224b130 -> 0x228e480 -> 0x2bc4cf0. The writer copies the bits of fs
 // unchanged through bswap at 0x2bc4e02, including signed zero and NaNs.
-fn fee_payload(entries: Vec<(u64, DeployerFeeState)>) -> Result<Option<Vec<u8>>, ReloadError> {
+pub(crate) fn fee_payload(entries: Vec<(u64, DeployerFeeState)>) -> Result<Option<Vec<u8>>, ReloadError> {
     if entries.is_empty() {
         return Ok(None);
     }

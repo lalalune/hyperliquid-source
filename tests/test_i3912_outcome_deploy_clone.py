@@ -44,7 +44,15 @@ class OutcomeDeployClone(unittest.TestCase):
         self.assertFalse(result["relocation_qualified"])
 
     def test_registered_windows_are_the_records(self):
-        self.assertEqual(self.windows, check.windows(self.records))
+        expected = check.windows(self.records)
+        self.assertEqual(len(self.windows), len(expected))
+        for live, want in zip(self.windows, expected):
+            cur = live
+            while cur != want and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, want)
+            self.assertEqual((live["start"], live["end"], live["target_body_sha256"]),
+                             (want["start"], want["end"], want["target_body_sha256"]))
 
     def test_evidence_digests_are_pinned(self):
         pinned = json.loads(check.INDEX.read_text())["evidence_sha256"]

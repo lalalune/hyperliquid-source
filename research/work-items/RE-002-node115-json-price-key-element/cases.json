@@ -1,0 +1,55 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  }
+ },
+ "auto_readme": {
+  "title": "Pretty JSON element writer of the price source key (0x26095c0, 0x5114130)",
+  "issues": "#11389, #3907",
+  "notes": "## What the functions do\n\nBoth functions (1,966 bytes each) write one element of an array through serde_json 1.0.154's `PrettyFormatter` into a `Vec<u8>`: a newline or\n\",\\n\", the indentation, then a key of 16 bytes. They are two copies of one instance, each with three callers: 0x2533cd0, 0x2546240 and 0x258c8b0,\nand 0x501b430, 0x503d570 and 0x50495f0, the sequence writers of maps with this key (RE-002-node115-json-nested-l1map-seq).\n\nObserved in the node:\n\n- The key is an enum with its tag in byte 0. Tag 0 is written as `{\"s\": X}`, tag 1 as `{\"p\": [N, Y]}`.\n- X and Y are read at byte 1, N is a u64 at 8. X is written by 0x2751c50 (\"nativePx\", \"usdtUsdcPx\"), Y by 0x22e3a20 (\"Mark\", \"Spot\", \"ExternalPerp\").\n- The array form starts with a call of `serialize_tuple_variant` (0x2506410, variant name length 1, length 2) and ends with a call of\n  `SerializeTupleVariant::end` (0x262c280). Both are shared with 0x26019f0, the writer of serde's buffered content.\n- The object form is in line, with the string writer 0x25bf330 for its key.\n\nInferred: the type names (they follow RE-008-node115-oracle-key-json-writers), and that N is a newtype of u64 and not a plain u64 (see below).\n\n## What decided the match\n\n- N as a newtype (`AssetId(u64)`): with a plain u64 the node's load of the writer and the load of N come out in the other order, two instructions\n  each, and the rest is equal.\n- `serialize_element::<AssetId>` and the newtype's own `serialize` have their address taken. Without that LLVM passes N by value and loads it early.\n- `other::OtherKey` is a second enum with tuple variants. It keeps `serialize_tuple_variant` and `SerializeTupleVariant::end` separate functions\n  that are local to the unit, so that the unused arguments (type name, variant index) are dropped as in the node. Its empty variant keeps the length an argument.\n- The two inner enums live in a module with weight, so that their writers stay calls.\n- Build devices, which say nothing about the node's own source: 3 codegen units, the fillers `f0`, `f1` and `kinds::heavy`, the users in `other` and `rows`,\n  and the stand-in map `rows::Map` (a tree and a ring behind an iterator of its own type).\n"
+ },
+ "bindings": {
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40"
+ },
+ "cases": [
+  {
+   "address": "0x26095c0",
+   "build": "main",
+   "symbol": "^_RINvXs3_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementRNtNtCs[0-9A-Za-z]+_14json_price_key4keys8PriceKeyEB30_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeTuple>::serialize_element::<&json_price_key::keys::Pri [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_14json_price_key(\\.llvm\\.\\d+)?$": "0x231e050",
+    "^_RNvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB5_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer23serialize_tuple_variantCs[0-9A-Za-z]+_14json_price_key(\\.llvm\\.\\d+)?$": "0x2506410",
+    "^_RINvNtCs[0-9A-Za-z]+_10serde_json3ser27format_escaped_str_contentsQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2_15PrettyFormatterECs[0-9A-Za-z]+_14json_price_key(\\.llvm\\.\\d+)?$": "0x25bf330",
+    "^_RINvXNvNtCs[0-9A-Za-z]+_14json_price_key5kinds1__NtB5_12SpecialPriceNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1Z_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x2751c50",
+    "^_ZN4itoa55_\\$LT\\$impl\\$u20\\$itoa\\.\\.private\\.\\.Sealed\\$u20\\$for\\$u20\\$u64\\$GT\\$5write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x243c060",
+    "^_RINvXNvNtCs[0-9A-Za-z]+_14json_price_key5kindss_1__NtB5_9PriceKindNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1X_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x22e3a20",
+    "^_RNvXs5_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser21SerializeTupleVariant3endCs[0-9A-Za-z]+_14json_price_key(\\.llvm\\.\\d+)?$": "0x262c280"
+   }
+  },
+  {
+   "address": "0x5114130",
+   "build": "main",
+   "symbol": "^_RINvXs3_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementRNtNtCs[0-9A-Za-z]+_14json_price_key4keys8PriceKeyEB30_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeTuple>::serialize_element::<&json_price_key::keys::Pri [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_14json_price_key(\\.llvm\\.\\d+)?$": "0x5963a10",
+    "^_RNvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB5_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer23serialize_tuple_variantCs[0-9A-Za-z]+_14json_price_key(\\.llvm\\.\\d+)?$": "0x4fcdae0",
+    "^_RINvNtCs[0-9A-Za-z]+_10serde_json3ser27format_escaped_str_contentsQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2_15PrettyFormatterECs[0-9A-Za-z]+_14json_price_key(\\.llvm\\.\\d+)?$": "0x50a3510",
+    "^_RINvXNvNtCs[0-9A-Za-z]+_14json_price_key5kinds1__NtB5_12SpecialPriceNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1Z_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x4d72e00",
+    "^_ZN4itoa55_\\$LT\\$impl\\$u20\\$itoa\\.\\.private\\.\\.Sealed\\$u20\\$for\\$u20\\$u64\\$GT\\$5write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x54282a0",
+    "^_RINvXNvNtCs[0-9A-Za-z]+_14json_price_key5kindss_1__NtB5_9PriceKindNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1X_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x5360f50",
+    "^_RNvXs5_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser21SerializeTupleVariant3endCs[0-9A-Za-z]+_14json_price_key(\\.llvm\\.\\d+)?$": "0x5130dc0"
+   }
+  }
+ ]
+}

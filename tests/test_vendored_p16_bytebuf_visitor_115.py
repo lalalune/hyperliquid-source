@@ -36,7 +36,15 @@ class ByteBufVisitor(unittest.TestCase):
 
     def test_registry_windows(self):
         shard = json.loads((ROOT / "research/byte-windows/vendored-crates-p16-bytebuf.json").read_text())
-        got = [(w["start"], w["end"], w["source"]["offset"], w["source"]["length"]) for w in shard["windows"]]
+        pkt_bin = str((ITEM / "bodies.bin").relative_to(ROOT))
+        got = []
+        for w in shard["windows"]:
+            orig = w
+            while orig["source"]["path"] != pkt_bin and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                             (orig["start"], orig["end"], orig["target_body_sha256"]))
+            got.append((orig["start"], orig["end"], orig["source"]["offset"], orig["source"]["length"]))
         self.assertEqual(got, [(r["start"], r["end"], r["offset"], r["length"]) for r in self.records])
 
     def test_flipped_target_byte_is_rejected(self):

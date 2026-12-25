@@ -1,0 +1,46 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2
+  }
+ },
+ "auto_readme": {
+  "title": "HyperEVM read precompile 0x0812: borrow-lend reserve state (0x38e64b0)",
+  "issues": "#3918",
+  "notes": "The callback `0x38e64b0` (2,191 bytes) answers a read of one borrow-lend reserve. Observed in the node code:\n\n- Entry: `len > 2000` and `1000 + 33 * len > gas_limit` both end in the same Err value (niche word `0x8000000000000001`, read here as OutOfGas). The input is one ABI uint64, decoded by `0x3897200` under a panic guard; a decoding error or a panic gives the text \"Invalid input\".\n- Checks: token `>= [spot+0x38]` gives node error 0xfa with the token; a token that is missing from the map at state+0x58 gives 0xf1/0. A second lookup and both fallible helpers (`0x36a08b0` and the call after it) give 0xf1/0x0c. These errors go through `0x46de430` and `0x3d4eb60`.\n- Values: two products of 64-bit words divided by 100,000,000,000,000 (0 if the result does not fit u64), the yearly rate from `0x36a0b30`, a float product turned into u64, the words at +0x10 and +0x18 of the row, and the word at +8 divided by a constant if the row's tag is 1.\n- Reply: eight ABI words (256 bytes). The output costs 33 per byte with saturating arithmetic, and the sum is compared with the limit again.\n\nInferred: every name (borrowed, supplied, rate, utilization, balance, oracle price, loan-to-value) and the stand-in types; only offsets, sizes and call targets are observed. The tag with a word at +8 is modelled as an enum of which only the value 1 is known.\n\nWhat decided the match:\n\n- The part after the two entry checks is a function of its own that LLVM inlines. Its blocks then stand before the second OutOfGas block of the caller, so this block falls through to the return. Otherwise the tail merge inside block placement runs once more and turns `je found; jmp down` of both tree searches into `jne down; jmp found`.\n- The callback's closure returns the eight values and the shared part encodes them, with the output gas computed in the same function. Otherwise the encoded buffer or the reply has several lifetime ends and gets a stack slot of its own (frame 0x148 or 0x168 instead of 0x128).\n- The word at +0x18 is read before the float product and the word at +0x10 directly after it.\n- The output gas has two equal `cmovae`: `match gas.overflowing_add(cost) { (sum, false) => sum, _ => gas.saturating_add(cost) }`. The node may have another spelling.\n\nBuild devices (no claim about the node): 2 codegen units, `#[inline(never)]` on helpers that the node calls, the `Heavy` weights on the units of `VecDeque` and `L1Map`, and the other callbacks of the shared harness as extra users of the read helpers."
+ },
+ "bindings": {
+  "^_RNvCs[0-9A-Za-z]+_21evm_reserve_read_081212decode_token(\\.llvm\\.\\d+)?$": "0x3897200",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_15alloy_sol_types6errors5ErrorECs[0-9A-Za-z]+_21evm_reserve_read_0812(\\.llvm\\.\\d+)?$": "0x38f9750",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN6errors8describe17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x46de430",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyNtCs[0-9A-Za-z]+_4bole7ReserveEE16binary_search_byNCINvB1a_6searchyB18_E0ECs[0-9A-Za-z]+_21evm_reserve_read_0812(\\.llvm\\.\\d+)?$": "0x4556410",
+  "^_ZN4core3ptr38drop_in_place\\$LT\\$errors\\.\\.NodeError\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d57b80",
+  "^__udivti3(\\.llvm\\.\\d+)?$": "0x63efec0",
+  "^_RNvCs[0-9A-Za-z]+_21evm_reserve_read_081222yearly_borrow_rate_bps(\\.llvm\\.\\d+)?$": "0x36a0b30",
+  "^_RNvCs[0-9A-Za-z]+_21evm_reserve_read_081215utilization_bps(\\.llvm\\.\\d+)?$": "0x36a08b0",
+  "^_ZN4bole15utilization_f6417h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x36a09f0",
+  "^_ZN77_\\$LT\\$errors\\.\\.Halt\\$u20\\$as\\$u20\\$core\\.\\.convert\\.\\.From\\$LT\\$errors\\.\\.NodeError\\$GT\\$\\$GT\\$4from17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d4eb60",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN92_\\$LT\\$bytes\\.\\.bytes\\.\\.Bytes\\$u20\\$as\\$u20\\$core\\.\\.convert\\.\\.From\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$u8\\$GT\\$\\$GT\\$\\$GT\\$4from17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x161cc70",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvCs[0-9A-Za-z]+_7___rustc20___rust_panic_cleanup(\\.llvm\\.\\d+)?$": "0x5bb19f0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_3std9panicking11panic_count18GLOBAL_PANIC_COUNT(\\.llvm\\.\\d+)?$": "0x6500090",
+  "^_RNvNCNKNvNtNtCs[0-9A-Za-z]+_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL(\\.llvm\\.\\d+)?$": "tls:-1120",
+  "^_ZN10node_state16argument_summary17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1560a40",
+  "^_RNvCs[0-9A-Za-z]+_21evm_reserve_read_081213panic_message(\\.llvm\\.\\d+)?$": "0x452a890",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc5boxed3BoxDNtNtB4_3any3AnyNtNtB4_6marker4SendEL_EECs[0-9A-Za-z]+_21evm_reserve_read_0812(\\.llvm\\.\\d+)?$": "0x38fec20"
+ },
+ "cases": [
+  {
+   "address": "0x38e64b0",
+   "build": "main",
+   "symbol": "^_RNvCs[0-9A-Za-z]+_21evm_reserve_read_08127reserve(\\.llvm\\.\\d+)?$",
+   "component": "evm",
+   "label": "HyperEVM read precompile 0x0812 borrow-lend reserve state"
+  }
+ ]
+}

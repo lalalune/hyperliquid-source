@@ -7,12 +7,18 @@ use crate::selection::{
     },
     HandlerArgs, HandlerContext,
 };
+use crate::l1_vote::{TemplateKey, VoteText};
 use action_wire::Address;
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod registration;
 mod user;
 mod venue;
+mod vote;
+pub use registration::Registry;
 pub use user::{Leg, UserOutcome};
+pub use vote::VoteStep;
 
 const ZERO: Address = [0; 20];
 
@@ -28,7 +34,7 @@ pub struct Venue {
 
 /// Three states of the outcome byte at +0x78. State 2 is rejected by the
 /// direct ownership check. The question path tests only the low bit.
-#[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Default, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Owner {
     #[default]
     Canonical,
@@ -36,7 +42,7 @@ pub enum Owner {
     Unset,
 }
 
-#[derive(Default, Debug, Clone, PartialEq, Eq)]
+#[derive(Default, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Outcome {
     pub owner: Owner,
     pub name: Vec<u8>,
@@ -46,7 +52,7 @@ pub struct Outcome {
     pub tokens: [usize; 2],
 }
 
-#[derive(Default, Debug, Clone, PartialEq, Eq)]
+#[derive(Default, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Question {
     pub name: Vec<u8>,
     pub description: Vec<u8>,
@@ -75,6 +81,8 @@ pub struct State {
     pub questions: BTreeMap<u64, Question>,
     /// Independent outcome-to-question index at +0x48.
     pub associations: BTreeMap<u64, u64>,
+    /// By their id (+0x1f8).
+    pub templates: BTreeMap<VoteText, TemplateKey>,
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]

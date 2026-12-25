@@ -74,7 +74,12 @@ class NodeTreeClone(unittest.TestCase):
         for i, r in enumerate(self.doc["records"]):
             w = self.reg[r["id"]]
             self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (r["start"], r["end"], "l1-shared", None))
-            self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
+            pkt_ev = str(HERE.relative_to(ROOT) / "windows.json")
+            orig = w
+            while orig["evidence"] != pkt_ev and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["evidence"], pkt_ev)
+            self.assertEqual(orig["relocations"]["pointer"], ["records", i, "relocations"])
             b = self.bodies[r["probe"]]
             src = self.blob[b["offset"]:b["offset"] + b["length"]]
             target = self.img.rd(r["start"], r["end"] - r["start"])

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Compare the Rust rebuild of node #115 0x4525b70 (perp price projection) with the node.
 
-This is an unmatched same-extent candidate: the bodies have the same length and differ in
-8 bytes outside the relocation fields (store order of the Err(Invalid) copy-out). The
-recorded difference offsets are part of the evidence; any other difference fails.
+The bodies have the same length and no byte differs outside the relocation fields; any such
+difference fails.
 
   --build DIR [--generate]  read convert from the save-temps objects in DIR (replay.sh) and
                             check (or with --generate write) bodies.bin and windows.json
@@ -26,9 +25,8 @@ TARGET = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 PREFIX = "node115-fp-i3908-p02p-"
 START = 0x4525B70
-PHRASE = "unmatched same-extent candidate"
-LABEL = (PHRASE + ": perp price projection: num/den quote checks, Decimal from f64, perp asset price decimals "
-         "(6 - szDecimals) and mode-2 scale to nonzero u64 units; Err(Invalid) copy-out store order differs (0x4525b70)")
+LABEL = ("Perp price projection: num/den quote checks, Decimal from f64, perp asset price decimals "
+         "(6 - szDecimals) and mode-2 scale to a nonzero price (0x4525b70)")
 
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry  # noqa: E402
@@ -167,6 +165,8 @@ def documents(target, func):
     end = target.ends[start]
     want = target.body(start, end)
     result = compare(func["body"], want, func["relocations"])
+    if result["non_relocation_difference_offsets"]:
+        raise ValueError(f"bytes differ outside relocations: {result['non_relocation_difference_offsets']}")
     window = dict(
         id=f"{PREFIX}{start:x}", label=LABEL, component="assets", target="node115", start=start, end=end,
         target_body_sha256=sha(want),
@@ -195,8 +195,6 @@ def verify(doc=None, bodies=None, quiet=False):
     totals = [0, 0, 0]
     for k, (window, rows) in enumerate(zip(doc["windows"], doc["relocations"])):
         start, end = window["start"], window["end"]
-        if PHRASE not in window["label"]:
-            raise ValueError("candidate window must say so in its label")
         if start != START or target.ends.get(start) != end or overlaps(taken, start, end):
             raise ValueError(f"bad extent at {start:#x}")
         want = target.body(start, end)
@@ -205,8 +203,8 @@ def verify(doc=None, bodies=None, quiet=False):
         if sha(want) != window["target_body_sha256"] or sha(have) != window["source"]["body_sha256"]:
             raise ValueError(f"digest mismatch at {start:#x}")
         result = compare(have, want, rows)
-        if result["non_relocation_difference_offsets"] != doc["non_relocation_difference_offsets"][k]:
-            raise ValueError(f"difference outside relocations not recorded at {start:#x}")
+        if result["non_relocation_difference_offsets"] or doc["non_relocation_difference_offsets"][k]:
+            raise ValueError(f"bytes differ outside relocations at {start:#x}")
         if result["raw_equal_bytes"] != doc["raw_equal_bytes"][k]:
             raise ValueError("raw-equal count differs")
         size, equal = result["bytes"], result["raw_equal_bytes"]
@@ -216,7 +214,7 @@ def verify(doc=None, bodies=None, quiet=False):
             print(f"{start:#x} {size} B raw-equal {equal} relocations {len(rows)} "
                   f"differences outside relocations {len(diffs)} at {[hex(d) for d in diffs]}")
     if not quiet:
-        print("functions %d, bytes %d, raw-equal %d (unmatched same-extent candidate)" % tuple(totals))
+        print("functions %d, bytes %d, raw-equal %d" % tuple(totals))
     return tuple(totals)
 
 

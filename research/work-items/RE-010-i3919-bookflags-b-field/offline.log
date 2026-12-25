@@ -1,0 +1,75 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ diff -r ../RE-010-p15-bookflags-abci-copy/harness harness
+diff -r ../RE-010-p15-bookflags-abci-copy/harness/Cargo.lock harness/Cargo.lock
+29a30,33
+> name = "equivalent"
+> version = "1.0.3"
+> 
+> [[package]]
+33a38,50
+> name = "hashbrown"
+> version = "0.15.2"
+> 
+> [[package]]
+> name = "indexmap"
+> version = "2.7.1"
+> dependencies = [
+>  "equivalent",
+>  "hashbrown",
+>  "serde",
+> ]
+> 
+> [[package]]
+131a149
+>  "indexmap",
+diff -r ../RE-010-p15-bookflags-abci-copy/harness/Cargo.toml harness/Cargo.toml
+20d19
+< rmp = { path = "../../../../src/node115-db/vendor/rmp-0.8.14" }
+34a34,36
+> indexmap = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1" }
+> hashbrown = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+> equivalent = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+diff -r ../RE-010-p15-bookflags-abci-copy/harness/l/Cargo.toml harness/l/Cargo.toml
+11a12
+> indexmap = { version = "=2.7.1", default-features = false, features = ["std", "serde"] }
+diff -r ../RE-010-p15-bookflags-abci-copy/harness/l/src/lib.rs harness/l/src/lib.rs
+150a151,159
+> /// Value of BookFlags key `b`.
+> #[repr(C)]
+> #[derive(Serialize)]
+> pub struct BField {
+>     #[serde(skip_serializing_if = "Option::is_none")]
+>     pub e: Option<f64>,
+>     #[serde(with = "indexmap::map::serde_seq", skip_serializing_if = "indexmap::IndexMap::is_empty")]
+>     pub er: indexmap::IndexMap<u64, Opaque<15, 32>>,
+> }
+diff -r ../RE-010-p15-bookflags-abci-copy/harness/l/src/records.rs harness/l/src/records.rs
+59c59
+<     pub r#b: Opaque<8, 88>,
+---
+>     pub r#b: BField,
+$ E=$(mktemp -d); CARGO_HOME=$E sh build.sh $TMPDIR/bfb1   (and again into $TMPDIR/bfb2)
+    Finished `release` profile [optimized] target(s) in Ns
+    Finished `release` profile [optimized] target(s) in Ns
+$ find $E -mindepth 1   (no registry index or crate download, only cargo's lock files)
+$E/.package-cache
+$E/.global-cache
+$E/.package-cache-mutate
+$ grep -c "registry+" harness/Cargo.lock
+0
+$ python3 -B compare.py --build $TMPDIR/bfb1 --write
+verified {"windows": 2, "bytes": 2210, "raw_equal_bytes": 2021, "equal_outside_relocations": 1978, "constants_equal": 16}
+0x37bb4f0 b 421 bytes, relocation bytes 40 differing [] constants equal 3 of 3
+0x3699a90 BookFlags 1789 bytes, relocation bytes 192 differing [] constants equal 13 of 13
+$ python3 -B compare.py --build $TMPDIR/bfb2 --write && cmp (comparison.json, bodies.bin) with the first build
+verified {"windows": 2, "bytes": 2210, "raw_equal_bytes": 2021, "equal_outside_relocations": 1978, "constants_equal": 16}
+0x37bb4f0 b 421 bytes, relocation bytes 40 differing [] constants equal 3 of 3
+0x3699a90 BookFlags 1789 bytes, relocation bytes 192 differing [] constants equal 13 of 13
+identical
+$ python3 -m unittest tests.test_bookflags_b_field_115   (from the repository root)
+Ran 6 tests in 1.012s
+
+OK

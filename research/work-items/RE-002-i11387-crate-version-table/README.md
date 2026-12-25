@@ -23,9 +23,9 @@
 | --- | ---: | ---: |
 | Total `z_vendor` directories | 131 | 131 |
 | Published crates.io releases scored | **7,269** (131/131 dirs) | 696 (10/131 dirs) |
-| Exact across all published releases | **100** | 101 (included cache-only false exacts) |
+| Exact across all published releases | **101** | 101 (included cache-only false exacts) |
 | Range — proven indistinguishable on Linux x86-64 | **29** | — |
-| Range — open code diff | **2** | — |
+| Range — open code diff | **1** | — |
 | Unknown | **0** | 0 |
 | Directories with binary-evidenced features | **18** | 0 |
 | Directories with version and features fixed by a `TypeId` | **31** | 0 |
@@ -127,6 +127,10 @@ All 10 are now exhaustively verified across every published crates.io release:
 - 14 range rows become exact: `anyhow 1.0.86`, `form_urlencoded 1.2.1`, `iana-time-zone 0.1.60`, `lz4_flex 0.11.6`, `mio 1.2.2`, `openssl 0.10.72`, `openssl-sys 0.9.107`, `parking_lot 0.12.3`, `parking_lot_core 0.9.12`, `serde 1.0.229`, `serde_core 1.0.229`, `smallvec 1.13.2`, `socket2 0.6.4`, `tokio 1.53.1`. Earlier sections describe these rows before this step.
 - **Correction, two feature witnesses withdrawn**: a gated module only proves its feature when the crate does not also declare the module without it. `h2` declares `mod frame` under `not(feature = "unstable")` and under `feature = "unstable"` (`src/lib.rs` 120-125), so its Locations at `src/frame/data.rs` 29 and 153, which are ungated `assert!`s, say nothing about `unstable`. `serde_json` declares `mod ser` twice in the same way, so `src/ser.rs` does not prove `std` (`axum 0.6.20` still requires it through the default features). `verify.py` drops both (`WITHDRAWN_WITNESSES`); `published.json` keeps the original record. The gates of the other rows were checked again in the sources: the only other double declarations are in `tokio`, whose features a `TypeId` proves. Lane #11391 reported the h2 error and finds `h2` built without `unstable`.
 
+### Additional refinements (v2.10)
+
+- **Binary witness #39 — `alloy-primitives` pinned to exact `1.6.1` (excluding `1.7.0..1.7.3`)**: `alloy-primitives 1.7.0` replaced `#[derive(Ord)]` on `FixedBytes<N>` (which lowers to `memcmp`) with `cmp_bytes_unrolled` (`bswap` big-endian `u64` chunks, zero `memcmp` calls for `N <= 32`, including `B256 = FixedBytes<32>`). In `#115`, `alloy_trie::root::storage_root_unhashed` (`0x144b500..0x144bc38`, 1,848 B, SHA-256 `a4117a0c…48bf1099`, sorting `Vec<(B256, U256)>` by key) calls `ipnsort` (`0x144c230..0x144c3b8`, 392 B, SHA-256 `9dea49ca…eae0f44c7`) via GOT slot `0x64dfb68` at `0x144bba7`; both `ipnsort` (`0x144c253`) and `quicksort` (`0x144c50a` inside `0x144c3c0..0x144ca99`, 1,753 B, SHA-256 `56bc25df…ff90aa3`) invoke `memcmp@GOT` (`0x64dfb50`) with `edx = 0x20` (`32` bytes), proving `alloy-primitives 1.6.1` exact (matching `alloy-sol-types 1.6.1`).
+
 ## Reproduce
 
 From the repository root, offline (Python 3.12, stdlib only plus `RE-002-node115-data-objects` readers):
@@ -139,9 +143,9 @@ python3 -B "$p/check_lock.py" src/hl-node/Cargo.lock
 python3 -m unittest tests.test_i11387_crate_version_table
 ```
 
-`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 38 binary witnesses directly on `#115`, runs 52 fail-closed corruption controls (including 17 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
+`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 39 binary witnesses directly on `#115`, runs 54 fail-closed corruption controls (including 18 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
 
 ## Limitations and next step
 
-- Only 2 range rows (`alloy-primitives 1.6.1..1.7.3`, `futures-util 0.3.27..0.3.31`) still have open code diffs between their candidate releases (`129/131 = 98.5%` exact or proven indistinguishable on Linux x86-64).
+- Only **1** range row (`futures-util 0.3.27..0.3.31`) still has an open code diff between its candidate releases (**`130/131 = 99.2%`** exact or proven indistinguishable on Linux x86-64: `101` exact, `29` proven indistinguishable, `0` unknown).
 - `check_lock.py src/hl-node/Cargo.lock` reports 31 match, 10 conflict and 90 missing (`lock-check-hl-node.log`). In v2.8 it was 35 and 6; the four new conflicts are `mio`, `openssl`, `openssl-sys` and `socket2`, whose rows became exact in v2.9. The other six are `const-hex` and five further releases of crates that the lock holds once (`secp256k1`, `secp256k1-0.30.0`, `secp256k1-sys`, `socket2-0.4.10`, `socket2-0.5.7`). `RE-002-i11387-lock-feature-join` sorts them.

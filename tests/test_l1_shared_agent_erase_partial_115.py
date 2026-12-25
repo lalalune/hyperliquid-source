@@ -74,7 +74,13 @@ class AgentErasePartial115Tests(unittest.TestCase):
         overlaps = [w for w in windows if w.get("target") == "node115"
                     and w["start"] < 0x3be7e79 and w["end"] > 0x3be79a0]
         self.assertEqual(len(overlaps), 1)
-        row, = overlaps
+        live_row, = overlaps
+        id_ev = IDENTITY.relative_to(ROOT).as_posix() + "/records.json"
+        row = live_row
+        while row["evidence"] != id_ev and "prior_candidate" in row:
+            row = row["prior_candidate"]
+        self.assertEqual((live_row["start"], live_row["end"], live_row["target_body_sha256"]),
+                         (row["start"], row["end"], row["target_body_sha256"]))
         self.assert_identity_registration(row)
         self.assertFalse([w["id"] for w in windows
                           if "/RE-010-node115-agent-erase-partial/" in w["source"]["path"] + w["evidence"]])

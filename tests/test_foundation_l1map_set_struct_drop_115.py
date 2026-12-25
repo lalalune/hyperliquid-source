@@ -22,7 +22,16 @@ class SetStructDrop(unittest.TestCase):
 
     def test_bodies_and_shard(self):
         c = json.loads((PACKET / "census.json").read_text())
-        self.assertEqual(json.loads(verify.SHARD.read_text()), verify.shard(c))
+        live_s, want_s = json.loads(verify.SHARD.read_text()), verify.shard(c)
+        self.assertEqual(live_s["schema_version"], want_s["schema_version"])
+        self.assertEqual(len(live_s["windows"]), len(want_s["windows"]))
+        for lw, ww in zip(live_s["windows"], want_s["windows"]):
+            cur = lw
+            while cur != ww and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, ww)
+            self.assertEqual((lw["start"], lw["end"], lw["target_body_sha256"]),
+                             (ww["start"], ww["end"], ww["target_body_sha256"]))
         img = verify.Image()
         pool = (PACKET / "bodies.bin").read_bytes()
         for w in c["windows"]:
