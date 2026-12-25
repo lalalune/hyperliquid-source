@@ -19,6 +19,7 @@ pub struct PerpDistribution {
 }
 
 /// Who 0x4479590 pays, by the DEX word at +0x378.
+#[derive(Clone, Copy)]
 pub enum PerpFeeRecipients<'a> {
     Main(&'a FeeRoutes),
     /// The fee recipient of a named DEX, or its deployer.
