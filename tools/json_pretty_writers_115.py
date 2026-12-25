@@ -200,6 +200,19 @@ class Emu(Machine):
     def step(self):
         insn = self.image.fetch(self.pc)
         if insn.key == 0xff and (self.image.data[insn.modrm] >> 3) & 7 == 2:
+            # Prefixes the shared decoder does not model for this form:
+            # 66h without REX.W is call r/m16 (not the 64-bit call
+            # below), F0 lock is #UD, and 67h truncates the effective
+            # address to 32 bits.  Refuse all three instead of running
+            # them as a plain call r/m64.
+            p = insn.off
+            while self.image.data[p] in core.PREFIXES:
+                prefix = self.image.data[p]
+                if prefix == 0x66 and not insn.rex & 8:
+                    core.fail(f"call r/m16 at {self.pc:#x} is not modelled")
+                if prefix in (0xF0, 0x67):
+                    core.fail(f"lock/address-size prefix on indirect call at {self.pc:#x}")
+                p += 1
             # FF /2 is CALL r/m64: the memory forms (FF 10 call [rax],
             # FF 50 08 call [rax+8], SIB/disp forms) are as valid as the
             # register form, but the shared evaluator only resolves the
