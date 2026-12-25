@@ -134644,39 +134644,85 @@
       "end": 34797652,
       "target_body_sha256": "e5599a22b26022abfa2eca034e4fe3fa91df24935cc4ea2a3b85a52bade23a55",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 988371,
+        "offset": 0,
         "length": 1044,
         "body_sha256": "e5599a22b26022abfa2eca034e4fe3fa91df24935cc4ea2a3b85a52bade23a55"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-operations-212f440",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h1ce0fccea195ced3E",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 34796608,
         "end": 34797652,
         "target_body_sha256": "e5599a22b26022abfa2eca034e4fe3fa91df24935cc4ea2a3b85a52bade23a55",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 269557,
+          "offset": 0,
           "length": 1044,
           "body_sha256": "e8a795ed81f9c787aa02b4f3fb5f0fd8e816862c8502200bbec03c84b7f44146"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-operations-212f440",
+          "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h1ce0fccea195ced3E",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 34796608,
+          "end": 34797652,
+          "target_body_sha256": "e5599a22b26022abfa2eca034e4fe3fa91df24935cc4ea2a3b85a52bade23a55",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/placed.bin",
+            "encoding": "binary",
+            "offset": 988371,
+            "length": 1044,
+            "body_sha256": "e5599a22b26022abfa2eca034e4fe3fa91df24935cc4ea2a3b85a52bade23a55"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-operations-212f440",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h1ce0fccea195ced3E",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 34796608,
+            "end": 34797652,
+            "target_body_sha256": "e5599a22b26022abfa2eca034e4fe3fa91df24935cc4ea2a3b85a52bade23a55",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+              "encoding": "binary",
+              "offset": 269557,
+              "length": 1044,
+              "body_sha256": "e8a795ed81f9c787aa02b4f3fb5f0fd8e816862c8502200bbec03c84b7f44146"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+              "pointer": [
+                "records",
+                134,
+                "relocations"
+              ]
+            }
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
           "pointer": [
             "records",
-            134,
+            0,
             "relocations"
           ]
         }
@@ -134691,39 +134737,85 @@
       "end": 34798953,
       "target_body_sha256": "ac2ddc6e7f4d37f730eafe1151999e7ee41f0f4b8031b303af618c40caad1b83",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 989415,
+        "offset": 1044,
         "length": 1289,
         "body_sha256": "ac2ddc6e7f4d37f730eafe1151999e7ee41f0f4b8031b303af618c40caad1b83"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-operations-212f860",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h38412fa6342d440aE",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 34797664,
         "end": 34798953,
         "target_body_sha256": "ac2ddc6e7f4d37f730eafe1151999e7ee41f0f4b8031b303af618c40caad1b83",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 270601,
+          "offset": 1044,
           "length": 1289,
           "body_sha256": "e38d05a4e0a6f6030ab557c11b039580774571c132ab671c283b76c9cae51c1c"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-operations-212f860",
+          "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h38412fa6342d440aE",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 34797664,
+          "end": 34798953,
+          "target_body_sha256": "ac2ddc6e7f4d37f730eafe1151999e7ee41f0f4b8031b303af618c40caad1b83",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/placed.bin",
+            "encoding": "binary",
+            "offset": 989415,
+            "length": 1289,
+            "body_sha256": "ac2ddc6e7f4d37f730eafe1151999e7ee41f0f4b8031b303af618c40caad1b83"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-operations-212f860",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h38412fa6342d440aE",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 34797664,
+            "end": 34798953,
+            "target_body_sha256": "ac2ddc6e7f4d37f730eafe1151999e7ee41f0f4b8031b303af618c40caad1b83",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+              "encoding": "binary",
+              "offset": 270601,
+              "length": 1289,
+              "body_sha256": "e38d05a4e0a6f6030ab557c11b039580774571c132ab671c283b76c9cae51c1c"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+              "pointer": [
+                "records",
+                135,
+                "relocations"
+              ]
+            }
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
           "pointer": [
             "records",
-            135,
+            1,
             "relocations"
           ]
         }
@@ -136473,15 +136565,15 @@
       "end": 35089466,
       "target_body_sha256": "8f091367fb4cb492846f299e4fc3a20043eeee5a2f9e60e2a3ba5fccd4b1b62b",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 604071,
+        "offset": 19154,
         "length": 3930,
         "body_sha256": "8f091367fb4cb492846f299e4fc3a20043eeee5a2f9e60e2a3ba5fccd4b1b62b"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u2) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-operations-2175ce0",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h34aab5f12ea709b4E",
@@ -136491,20 +136583,66 @@
         "end": 35089466,
         "target_body_sha256": "8f091367fb4cb492846f299e4fc3a20043eeee5a2f9e60e2a3ba5fccd4b1b62b",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 330278,
+          "offset": 19154,
           "length": 3930,
           "body_sha256": "50aa2827c96b4b4f1d7f62d70a5d52f386d173ca454c5bbbc779ffedc30e70ed"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u2) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-operations-2175ce0",
+          "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h34aab5f12ea709b4E",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 35085536,
+          "end": 35089466,
+          "target_body_sha256": "8f091367fb4cb492846f299e4fc3a20043eeee5a2f9e60e2a3ba5fccd4b1b62b",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
+            "encoding": "binary",
+            "offset": 604071,
+            "length": 3930,
+            "body_sha256": "8f091367fb4cb492846f299e4fc3a20043eeee5a2f9e60e2a3ba5fccd4b1b62b"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-operations-2175ce0",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h34aab5f12ea709b4E",
+            "component": "action-wire",
+            "target": "node115",
+            "start": 35085536,
+            "end": 35089466,
+            "target_body_sha256": "8f091367fb4cb492846f299e4fc3a20043eeee5a2f9e60e2a3ba5fccd4b1b62b",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+              "encoding": "binary",
+              "offset": 330278,
+              "length": 3930,
+              "body_sha256": "50aa2827c96b4b4f1d7f62d70a5d52f386d173ca454c5bbbc779ffedc30e70ed"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+              "pointer": [
+                "records",
+                158,
+                "relocations"
+              ]
+            }
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
           "pointer": [
             "records",
-            158,
+            7,
             "relocations"
           ]
         }
@@ -136887,15 +137025,15 @@
       "end": 35122156,
       "target_body_sha256": "e70542889b82bde2784bd5cdc14110e4fdcfac3f7c8368cf1df37eeb0eb924b4",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 608001,
+        "offset": 23084,
         "length": 4604,
         "body_sha256": "e70542889b82bde2784bd5cdc14110e4fdcfac3f7c8368cf1df37eeb0eb924b4"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-operations-217d9f0",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h3cbec8988ca0733eE",
@@ -136905,20 +137043,66 @@
         "end": 35122156,
         "target_body_sha256": "e70542889b82bde2784bd5cdc14110e4fdcfac3f7c8368cf1df37eeb0eb924b4",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 350363,
+          "offset": 23084,
           "length": 4604,
           "body_sha256": "bedc8626a535bb997e32d915efc6f2c59e8fe472fad916b3fb12e6e5433336ef"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-operations-217d9f0",
+          "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h3cbec8988ca0733eE",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 35117552,
+          "end": 35122156,
+          "target_body_sha256": "e70542889b82bde2784bd5cdc14110e4fdcfac3f7c8368cf1df37eeb0eb924b4",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
+            "encoding": "binary",
+            "offset": 608001,
+            "length": 4604,
+            "body_sha256": "e70542889b82bde2784bd5cdc14110e4fdcfac3f7c8368cf1df37eeb0eb924b4"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-operations-217d9f0",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h3cbec8988ca0733eE",
+            "component": "action-wire",
+            "target": "node115",
+            "start": 35117552,
+            "end": 35122156,
+            "target_body_sha256": "e70542889b82bde2784bd5cdc14110e4fdcfac3f7c8368cf1df37eeb0eb924b4",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+              "encoding": "binary",
+              "offset": 350363,
+              "length": 4604,
+              "body_sha256": "bedc8626a535bb997e32d915efc6f2c59e8fe472fad916b3fb12e6e5433336ef"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+              "pointer": [
+                "records",
+                163,
+                "relocations"
+              ]
+            }
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
           "pointer": [
             "records",
-            163,
+            8,
             "relocations"
           ]
         }
@@ -152231,69 +152415,115 @@
       "end": 61515433,
       "target_body_sha256": "ce411cd65e581eecba28b698a9afc265c0d9c80c8aeaf3fb1b9839c1ef02a00e",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1165789,
+        "offset": 29947,
         "length": 1289,
         "body_sha256": "ce411cd65e581eecba28b698a9afc265c0d9c80c8aeaf3fb1b9839c1ef02a00e"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-operations-3aaa1a0",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h38412fa6342d440aE",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 61514144,
         "end": 61515433,
         "target_body_sha256": "ce411cd65e581eecba28b698a9afc265c0d9c80c8aeaf3fb1b9839c1ef02a00e",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 1428949,
+          "offset": 1044,
           "length": 1289,
-          "body_sha256": "202bb34ce9b7f0906d155b15dda3a02e98e02dc2f8c38f6900d748583a3954fc"
+          "body_sha256": "e38d05a4e0a6f6030ab557c11b039580774571c132ab671c283b76c9cae51c1c"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            3849,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-operations-3aaa1a0",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h38412fa6342d440aE",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "action-wire",
           "target": "node115",
           "start": 61514144,
           "end": 61515433,
           "target_body_sha256": "ce411cd65e581eecba28b698a9afc265c0d9c80c8aeaf3fb1b9839c1ef02a00e",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 270601,
+            "offset": 1165789,
             "length": 1289,
-            "body_sha256": "e38d05a4e0a6f6030ab557c11b039580774571c132ab671c283b76c9cae51c1c"
+            "body_sha256": "ce411cd65e581eecba28b698a9afc265c0d9c80c8aeaf3fb1b9839c1ef02a00e"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-            "pointer": [
-              "records",
-              476,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-operations-3aaa1a0",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h38412fa6342d440aE",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 61514144,
+            "end": 61515433,
+            "target_body_sha256": "ce411cd65e581eecba28b698a9afc265c0d9c80c8aeaf3fb1b9839c1ef02a00e",
+            "source": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+              "encoding": "binary",
+              "offset": 1428949,
+              "length": 1289,
+              "body_sha256": "202bb34ce9b7f0906d155b15dda3a02e98e02dc2f8c38f6900d748583a3954fc"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+              "pointer": [
+                "records",
+                3849,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-operations-3aaa1a0",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h38412fa6342d440aE",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 61514144,
+              "end": 61515433,
+              "target_body_sha256": "ce411cd65e581eecba28b698a9afc265c0d9c80c8aeaf3fb1b9839c1ef02a00e",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+                "encoding": "binary",
+                "offset": 270601,
+                "length": 1289,
+                "body_sha256": "e38d05a4e0a6f6030ab557c11b039580774571c132ab671c283b76c9cae51c1c"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+                "pointer": [
+                  "records",
+                  476,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
         }
       }
     },
@@ -153266,69 +153496,115 @@
       "end": 61524244,
       "target_body_sha256": "d41db43186ae5a78e79f4bba1aff27e597f3cf48fbe4c9b4ecf026d4ea4e6a20",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1167875,
+        "offset": 31236,
         "length": 1044,
         "body_sha256": "d41db43186ae5a78e79f4bba1aff27e597f3cf48fbe4c9b4ecf026d4ea4e6a20"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-operations-3aac500",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h1ce0fccea195ced3E",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 61523200,
         "end": 61524244,
         "target_body_sha256": "d41db43186ae5a78e79f4bba1aff27e597f3cf48fbe4c9b4ecf026d4ea4e6a20",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 2696273,
+          "offset": 0,
           "length": 1044,
-          "body_sha256": "f9d15c2c3674071e6973fc0225d59828fbdbd3193b7459e4299efce3f646dcb1"
+          "body_sha256": "e8a795ed81f9c787aa02b4f3fb5f0fd8e816862c8502200bbec03c84b7f44146"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            1966,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-operations-3aac500",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h1ce0fccea195ced3E",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "action-wire",
           "target": "node115",
           "start": 61523200,
           "end": 61524244,
           "target_body_sha256": "d41db43186ae5a78e79f4bba1aff27e597f3cf48fbe4c9b4ecf026d4ea4e6a20",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 269557,
+            "offset": 1167875,
             "length": 1044,
-            "body_sha256": "e8a795ed81f9c787aa02b4f3fb5f0fd8e816862c8502200bbec03c84b7f44146"
+            "body_sha256": "d41db43186ae5a78e79f4bba1aff27e597f3cf48fbe4c9b4ecf026d4ea4e6a20"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-            "pointer": [
-              "records",
-              485,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-operations-3aac500",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h1ce0fccea195ced3E",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 61523200,
+            "end": 61524244,
+            "target_body_sha256": "d41db43186ae5a78e79f4bba1aff27e597f3cf48fbe4c9b4ecf026d4ea4e6a20",
+            "source": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+              "encoding": "binary",
+              "offset": 2696273,
+              "length": 1044,
+              "body_sha256": "f9d15c2c3674071e6973fc0225d59828fbdbd3193b7459e4299efce3f646dcb1"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+              "pointer": [
+                "records",
+                1966,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-operations-3aac500",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h1ce0fccea195ced3E",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 61523200,
+              "end": 61524244,
+              "target_body_sha256": "d41db43186ae5a78e79f4bba1aff27e597f3cf48fbe4c9b4ecf026d4ea4e6a20",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+                "encoding": "binary",
+                "offset": 269557,
+                "length": 1044,
+                "body_sha256": "e8a795ed81f9c787aa02b4f3fb5f0fd8e816862c8502200bbec03c84b7f44146"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+                "pointer": [
+                  "records",
+                  485,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            11,
+            "relocations"
+          ]
         }
       }
     },
@@ -154736,15 +155012,15 @@
       "end": 61633260,
       "target_body_sha256": "79bc91f190b465be29f7c8363357966587342fabe15e52c6b15ba81ebfca218d",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 286497,
+        "offset": 35615,
         "length": 4604,
         "body_sha256": "79bc91f190b465be29f7c8363357966587342fabe15e52c6b15ba81ebfca218d"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-operations-3ac60f0",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h3cbec8988ca0733eE",
@@ -154754,50 +155030,96 @@
         "end": 61633260,
         "target_body_sha256": "79bc91f190b465be29f7c8363357966587342fabe15e52c6b15ba81ebfca218d",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 1447049,
+          "offset": 23084,
           "length": 4604,
-          "body_sha256": "28d730bba84979a15c1af2e3aed5fe819e1687dc584a62fbe51a0d63df67c902"
+          "body_sha256": "bedc8626a535bb997e32d915efc6f2c59e8fe472fad916b3fb12e6e5433336ef"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            3861,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-operations-3ac60f0",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h3cbec8988ca0733eE",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "action-wire",
           "target": "node115",
           "start": 61628656,
           "end": 61633260,
           "target_body_sha256": "79bc91f190b465be29f7c8363357966587342fabe15e52c6b15ba81ebfca218d",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 350363,
+            "offset": 286497,
             "length": 4604,
-            "body_sha256": "bedc8626a535bb997e32d915efc6f2c59e8fe472fad916b3fb12e6e5433336ef"
+            "body_sha256": "79bc91f190b465be29f7c8363357966587342fabe15e52c6b15ba81ebfca218d"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-            "pointer": [
-              "records",
-              498,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-operations-3ac60f0",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h3cbec8988ca0733eE",
+            "component": "action-wire",
+            "target": "node115",
+            "start": 61628656,
+            "end": 61633260,
+            "target_body_sha256": "79bc91f190b465be29f7c8363357966587342fabe15e52c6b15ba81ebfca218d",
+            "source": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+              "encoding": "binary",
+              "offset": 1447049,
+              "length": 4604,
+              "body_sha256": "28d730bba84979a15c1af2e3aed5fe819e1687dc584a62fbe51a0d63df67c902"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+              "pointer": [
+                "records",
+                3861,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-operations-3ac60f0",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h3cbec8988ca0733eE",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 61628656,
+              "end": 61633260,
+              "target_body_sha256": "79bc91f190b465be29f7c8363357966587342fabe15e52c6b15ba81ebfca218d",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+                "encoding": "binary",
+                "offset": 350363,
+                "length": 4604,
+                "body_sha256": "bedc8626a535bb997e32d915efc6f2c59e8fe472fad916b3fb12e6e5433336ef"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+                "pointer": [
+                  "records",
+                  498,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            13,
+            "relocations"
+          ]
         }
       }
     },
@@ -157993,15 +158315,15 @@
       "end": 62006218,
       "target_body_sha256": "fde88dbd87ba4dbb15a4c4ec8be1602aa23b7076b1cca48f880337c69eae5411",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 358453,
+        "offset": 53705,
         "length": 3930,
         "body_sha256": "fde88dbd87ba4dbb15a4c4ec8be1602aa23b7076b1cca48f880337c69eae5411"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u2) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-operations-3b21470",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h34aab5f12ea709b4E",
@@ -158011,50 +158333,96 @@
         "end": 62006218,
         "target_body_sha256": "fde88dbd87ba4dbb15a4c4ec8be1602aa23b7076b1cca48f880337c69eae5411",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 2857742,
+          "offset": 19154,
           "length": 3930,
-          "body_sha256": "52eeb14650c1589087c46b6a99667be0473f9a2b8beb11f63107bf541335a286"
+          "body_sha256": "50aa2827c96b4b4f1d7f62d70a5d52f386d173ca454c5bbbc779ffedc30e70ed"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u2) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            2012,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-operations-3b21470",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h34aab5f12ea709b4E",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "action-wire",
           "target": "node115",
           "start": 62002288,
           "end": 62006218,
           "target_body_sha256": "fde88dbd87ba4dbb15a4c4ec8be1602aa23b7076b1cca48f880337c69eae5411",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 330278,
+            "offset": 358453,
             "length": 3930,
-            "body_sha256": "50aa2827c96b4b4f1d7f62d70a5d52f386d173ca454c5bbbc779ffedc30e70ed"
+            "body_sha256": "fde88dbd87ba4dbb15a4c4ec8be1602aa23b7076b1cca48f880337c69eae5411"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-            "pointer": [
-              "records",
-              530,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-operations-3b21470",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h34aab5f12ea709b4E",
+            "component": "action-wire",
+            "target": "node115",
+            "start": 62002288,
+            "end": 62006218,
+            "target_body_sha256": "fde88dbd87ba4dbb15a4c4ec8be1602aa23b7076b1cca48f880337c69eae5411",
+            "source": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+              "encoding": "binary",
+              "offset": 2857742,
+              "length": 3930,
+              "body_sha256": "52eeb14650c1589087c46b6a99667be0473f9a2b8beb11f63107bf541335a286"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+              "pointer": [
+                "records",
+                2012,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-operations-3b21470",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h34aab5f12ea709b4E",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 62002288,
+              "end": 62006218,
+              "target_body_sha256": "fde88dbd87ba4dbb15a4c4ec8be1602aa23b7076b1cca48f880337c69eae5411",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+                "encoding": "binary",
+                "offset": 330278,
+                "length": 3930,
+                "body_sha256": "50aa2827c96b4b4f1d7f62d70a5d52f386d173ca454c5bbbc779ffedc30e70ed"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+                "pointer": [
+                  "records",
+                  530,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            18,
+            "relocations"
+          ]
         }
       }
     },
@@ -168698,69 +169066,115 @@
       "end": 91518025,
       "target_body_sha256": "307e0fbebb1d709f860fac6f2a26294e5bf728490f2d767a72404b135f6c8bfd",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 916355,
+        "offset": 59894,
         "length": 1289,
         "body_sha256": "307e0fbebb1d709f860fac6f2a26294e5bf728490f2d767a72404b135f6c8bfd"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-operations-5746f40",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h38412fa6342d440aE",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 91516736,
         "end": 91518025,
         "target_body_sha256": "307e0fbebb1d709f860fac6f2a26294e5bf728490f2d767a72404b135f6c8bfd",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 5217507,
+          "offset": 1044,
           "length": 1289,
-          "body_sha256": "483f9f804b1ef333999b84a8197affdfb6c92bb9d81a7d051b8e91e2fc122157"
+          "body_sha256": "e38d05a4e0a6f6030ab557c11b039580774571c132ab671c283b76c9cae51c1c"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            4294,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-operations-5746f40",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h38412fa6342d440aE",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "action-wire",
           "target": "node115",
           "start": 91516736,
           "end": 91518025,
           "target_body_sha256": "307e0fbebb1d709f860fac6f2a26294e5bf728490f2d767a72404b135f6c8bfd",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 270601,
+            "offset": 916355,
             "length": 1289,
-            "body_sha256": "e38d05a4e0a6f6030ab557c11b039580774571c132ab671c283b76c9cae51c1c"
+            "body_sha256": "307e0fbebb1d709f860fac6f2a26294e5bf728490f2d767a72404b135f6c8bfd"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-            "pointer": [
-              "records",
-              742,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-operations-5746f40",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h38412fa6342d440aE",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 91516736,
+            "end": 91518025,
+            "target_body_sha256": "307e0fbebb1d709f860fac6f2a26294e5bf728490f2d767a72404b135f6c8bfd",
+            "source": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+              "encoding": "binary",
+              "offset": 5217507,
+              "length": 1289,
+              "body_sha256": "483f9f804b1ef333999b84a8197affdfb6c92bb9d81a7d051b8e91e2fc122157"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+              "pointer": [
+                "records",
+                4294,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-operations-5746f40",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$13tuple_variant17h38412fa6342d440aE",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 91516736,
+              "end": 91518025,
+              "target_body_sha256": "307e0fbebb1d709f860fac6f2a26294e5bf728490f2d767a72404b135f6c8bfd",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+                "encoding": "binary",
+                "offset": 270601,
+                "length": 1289,
+                "body_sha256": "e38d05a4e0a6f6030ab557c11b039580774571c132ab671c283b76c9cae51c1c"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+                "pointer": [
+                  "records",
+                  742,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            20,
+            "relocations"
+          ]
         }
       }
     },
@@ -169780,15 +170194,15 @@
       "end": 91546348,
       "target_body_sha256": "4e474e478cd588eaaf16e05340ad479eef2b8a735cdcf9cb3c57e5ee2986ca6f",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 139109,
+        "offset": 61183,
         "length": 4604,
         "body_sha256": "4e474e478cd588eaaf16e05340ad479eef2b8a735cdcf9cb3c57e5ee2986ca6f"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-operations-574d0f0",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h3cbec8988ca0733eE",
@@ -169798,50 +170212,96 @@
         "end": 91546348,
         "target_body_sha256": "4e474e478cd588eaaf16e05340ad479eef2b8a735cdcf9cb3c57e5ee2986ca6f",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 5227169,
+          "offset": 23084,
           "length": 4604,
-          "body_sha256": "c7dcd63e887dbfbbca3459dfd0293e3c76e1960498f702fdd36a7187df5fd5c1"
+          "body_sha256": "bedc8626a535bb997e32d915efc6f2c59e8fe472fad916b3fb12e6e5433336ef"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (operations u4) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            4303,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-operations-574d0f0",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h3cbec8988ca0733eE",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "action-wire",
           "target": "node115",
           "start": 91541744,
           "end": 91546348,
           "target_body_sha256": "4e474e478cd588eaaf16e05340ad479eef2b8a735cdcf9cb3c57e5ee2986ca6f",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 350363,
+            "offset": 139109,
             "length": 4604,
-            "body_sha256": "bedc8626a535bb997e32d915efc6f2c59e8fe472fad916b3fb12e6e5433336ef"
+            "body_sha256": "4e474e478cd588eaaf16e05340ad479eef2b8a735cdcf9cb3c57e5ee2986ca6f"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-            "pointer": [
-              "records",
-              752,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-operations-574d0f0",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h3cbec8988ca0733eE",
+            "component": "action-wire",
+            "target": "node115",
+            "start": 91541744,
+            "end": 91546348,
+            "target_body_sha256": "4e474e478cd588eaaf16e05340ad479eef2b8a735cdcf9cb3c57e5ee2986ca6f",
+            "source": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+              "encoding": "binary",
+              "offset": 5227169,
+              "length": 4604,
+              "body_sha256": "c7dcd63e887dbfbbca3459dfd0293e3c76e1960498f702fdd36a7187df5fd5c1"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+              "pointer": [
+                "records",
+                4303,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-operations-574d0f0",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h3cbec8988ca0733eE",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 91541744,
+              "end": 91546348,
+              "target_body_sha256": "4e474e478cd588eaaf16e05340ad479eef2b8a735cdcf9cb3c57e5ee2986ca6f",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+                "encoding": "binary",
+                "offset": 350363,
+                "length": 4604,
+                "body_sha256": "bedc8626a535bb997e32d915efc6f2c59e8fe472fad916b3fb12e6e5433336ef"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+                "pointer": [
+                  "records",
+                  752,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            21,
+            "relocations"
+          ]
         }
       }
     },
@@ -177419,39 +177879,85 @@
       "end": 34814956,
       "target_body_sha256": "91a879f3f424d1ebc9e58925f25e391fceadccc06687d23b68a1af5145621630",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 991501,
+        "offset": 2333,
         "length": 3116,
         "body_sha256": "91a879f3f424d1ebc9e58925f25e391fceadccc06687d23b68a1af5145621630"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u12) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-2132fc0",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h25a1fcb444adcf18E (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 34811840,
         "end": 34814956,
         "target_body_sha256": "91a879f3f424d1ebc9e58925f25e391fceadccc06687d23b68a1af5145621630",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 283575,
+          "offset": 2333,
           "length": 3116,
           "body_sha256": "f96e4bc79092acd82d9168b56f37d1569fe86bb4ccf43b74a558f6f756cbb31f"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u12) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-requests-2132fc0",
+          "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h25a1fcb444adcf18E (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 34811840,
+          "end": 34814956,
+          "target_body_sha256": "91a879f3f424d1ebc9e58925f25e391fceadccc06687d23b68a1af5145621630",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/placed.bin",
+            "encoding": "binary",
+            "offset": 991501,
+            "length": 3116,
+            "body_sha256": "91a879f3f424d1ebc9e58925f25e391fceadccc06687d23b68a1af5145621630"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-2132fc0",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h25a1fcb444adcf18E (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 34811840,
+            "end": 34814956,
+            "target_body_sha256": "91a879f3f424d1ebc9e58925f25e391fceadccc06687d23b68a1af5145621630",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+              "encoding": "binary",
+              "offset": 283575,
+              "length": 3116,
+              "body_sha256": "f96e4bc79092acd82d9168b56f37d1569fe86bb4ccf43b74a558f6f756cbb31f"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "pointer": [
+                "records",
+                87,
+                "relocations"
+              ]
+            }
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
           "pointer": [
             "records",
-            87,
+            2,
             "relocations"
           ]
         }
@@ -177560,15 +178066,15 @@
       "end": 34832237,
       "target_body_sha256": "44a574a23e2082be26687cfee6eb508f3f7153f44bd366dd8d10ee1fd0b9841b",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 577767,
+        "offset": 5449,
         "length": 5405,
         "body_sha256": "44a574a23e2082be26687cfee6eb508f3f7153f44bd366dd8d10ee1fd0b9841b"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u16) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-2136a50",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
@@ -177578,23 +178084,15 @@
         "end": 34832237,
         "target_body_sha256": "44a574a23e2082be26687cfee6eb508f3f7153f44bd366dd8d10ee1fd0b9841b",
         "source": {
-          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 611246,
+          "offset": 5449,
           "length": 5405,
-          "body_sha256": "78d0cfd686508cd3271bec01a430dec7b1f9b7ee7e9f68e09a0b434bb7ca447b"
+          "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u16) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-          "pointer": [
-            "records",
-            187,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-requests-2136a50",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
@@ -177604,23 +178102,77 @@
           "end": 34832237,
           "target_body_sha256": "44a574a23e2082be26687cfee6eb508f3f7153f44bd366dd8d10ee1fd0b9841b",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 292312,
+            "offset": 577767,
             "length": 5405,
-            "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
+            "body_sha256": "44a574a23e2082be26687cfee6eb508f3f7153f44bd366dd8d10ee1fd0b9841b"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-            "pointer": [
-              "records",
-              90,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-2136a50",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
+            "component": "action-wire",
+            "target": "node115",
+            "start": 34826832,
+            "end": 34832237,
+            "target_body_sha256": "44a574a23e2082be26687cfee6eb508f3f7153f44bd366dd8d10ee1fd0b9841b",
+            "source": {
+              "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+              "encoding": "binary",
+              "offset": 611246,
+              "length": 5405,
+              "body_sha256": "78d0cfd686508cd3271bec01a430dec7b1f9b7ee7e9f68e09a0b434bb7ca447b"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+              "pointer": [
+                "records",
+                187,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-requests-2136a50",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
+              "component": "action-wire",
+              "target": "node115",
+              "start": 34826832,
+              "end": 34832237,
+              "target_body_sha256": "44a574a23e2082be26687cfee6eb508f3f7153f44bd366dd8d10ee1fd0b9841b",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+                "encoding": "binary",
+                "offset": 292312,
+                "length": 5405,
+                "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+                "pointer": [
+                  "records",
+                  90,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
         }
       }
     },
@@ -177985,39 +178537,85 @@
       "end": 34900410,
       "target_body_sha256": "4e7b66850e060682d167e70aff6ea6741b5ac4b27d39a07f87bd9a640724a03a",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1049156,
+        "offset": 10854,
         "length": 2202,
         "body_sha256": "4e7b66850e060682d167e70aff6ea6741b5ac4b27d39a07f87bd9a640724a03a"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u32) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-2148120",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h4b80c9504aeacfddE (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 34898208,
         "end": 34900410,
         "target_body_sha256": "4e7b66850e060682d167e70aff6ea6741b5ac4b27d39a07f87bd9a640724a03a",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 311554,
+          "offset": 10854,
           "length": 2202,
           "body_sha256": "6be9a0281e6d7099f77007bd987f0827c5cfb152f0041cff9ee6bb0b94884238"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u32) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-requests-2148120",
+          "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h4b80c9504aeacfddE (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 34898208,
+          "end": 34900410,
+          "target_body_sha256": "4e7b66850e060682d167e70aff6ea6741b5ac4b27d39a07f87bd9a640724a03a",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/placed.bin",
+            "encoding": "binary",
+            "offset": 1049156,
+            "length": 2202,
+            "body_sha256": "4e7b66850e060682d167e70aff6ea6741b5ac4b27d39a07f87bd9a640724a03a"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-2148120",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h4b80c9504aeacfddE (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 34898208,
+            "end": 34900410,
+            "target_body_sha256": "4e7b66850e060682d167e70aff6ea6741b5ac4b27d39a07f87bd9a640724a03a",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+              "encoding": "binary",
+              "offset": 311554,
+              "length": 2202,
+              "body_sha256": "6be9a0281e6d7099f77007bd987f0827c5cfb152f0041cff9ee6bb0b94884238"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "pointer": [
+                "records",
+                96,
+                "relocations"
+              ]
+            }
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
           "pointer": [
             "records",
-            96,
+            4,
             "relocations"
           ]
         }
@@ -178362,39 +178960,85 @@
       "end": 34957611,
       "target_body_sha256": "393bcdcade113ab4a155cb49dfdecf868343dd8b383ffe5998e14b8bae0c318b",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 3718,
+        "offset": 13056,
         "length": 2763,
         "body_sha256": "393bcdcade113ab4a155cb49dfdecf868343dd8b383ffe5998e14b8bae0c318b"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u2) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-2155e60",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h5c76b925b709b29aE (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 34954848,
         "end": 34957611,
         "target_body_sha256": "393bcdcade113ab4a155cb49dfdecf868343dd8b383ffe5998e14b8bae0c318b",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 324440,
+          "offset": 13056,
           "length": 2763,
           "body_sha256": "deb072fc0d259e9746a79e38d5ab8fd6f9d4ce5ad306f671dcbdbcff6de96b8a"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u2) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-requests-2155e60",
+          "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h5c76b925b709b29aE (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 34954848,
+          "end": 34957611,
+          "target_body_sha256": "393bcdcade113ab4a155cb49dfdecf868343dd8b383ffe5998e14b8bae0c318b",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/placed.bin",
+            "encoding": "binary",
+            "offset": 3718,
+            "length": 2763,
+            "body_sha256": "393bcdcade113ab4a155cb49dfdecf868343dd8b383ffe5998e14b8bae0c318b"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-2155e60",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h5c76b925b709b29aE (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 34954848,
+            "end": 34957611,
+            "target_body_sha256": "393bcdcade113ab4a155cb49dfdecf868343dd8b383ffe5998e14b8bae0c318b",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+              "encoding": "binary",
+              "offset": 324440,
+              "length": 2763,
+              "body_sha256": "deb072fc0d259e9746a79e38d5ab8fd6f9d4ce5ad306f671dcbdbcff6de96b8a"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "pointer": [
+                "records",
+                100,
+                "relocations"
+              ]
+            }
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
           "pointer": [
             "records",
-            100,
+            5,
             "relocations"
           ]
         }
@@ -178456,39 +179100,85 @@
       "end": 35003751,
       "target_body_sha256": "21439099daa4c6c66d9a3e6c131621c06a98f8e425ed0095f65583a14ce41eee",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 46617,
+        "offset": 15819,
         "length": 3335,
         "body_sha256": "21439099daa4c6c66d9a3e6c131621c06a98f8e425ed0095f65583a14ce41eee"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u32) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-2161060",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h208116018d0447fdE (node #115 instance: Hip3StarProxyOperation::SendAsset) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::SendAsset with 2 elements\"; \"struct variant StarAction::SendAsset with 2 elements\" of the labelled build is absent from the node]",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 35000416,
         "end": 35003751,
         "target_body_sha256": "21439099daa4c6c66d9a3e6c131621c06a98f8e425ed0095f65583a14ce41eee",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 329797,
+          "offset": 15819,
           "length": 3335,
           "body_sha256": "983ab994f4c3055a8d068134544d64b0cbb2337219cf9c3adab292fad05ac9f9"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u32) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-requests-2161060",
+          "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h208116018d0447fdE (node #115 instance: Hip3StarProxyOperation::SendAsset) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::SendAsset with 2 elements\"; \"struct variant StarAction::SendAsset with 2 elements\" of the labelled build is absent from the node]",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 35000416,
+          "end": 35003751,
+          "target_body_sha256": "21439099daa4c6c66d9a3e6c131621c06a98f8e425ed0095f65583a14ce41eee",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/placed.bin",
+            "encoding": "binary",
+            "offset": 46617,
+            "length": 3335,
+            "body_sha256": "21439099daa4c6c66d9a3e6c131621c06a98f8e425ed0095f65583a14ce41eee"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-2161060",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h208116018d0447fdE (node #115 instance: Hip3StarProxyOperation::SendAsset) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::SendAsset with 2 elements\"; \"struct variant StarAction::SendAsset with 2 elements\" of the labelled build is absent from the node]",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 35000416,
+            "end": 35003751,
+            "target_body_sha256": "21439099daa4c6c66d9a3e6c131621c06a98f8e425ed0095f65583a14ce41eee",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+              "encoding": "binary",
+              "offset": 329797,
+              "length": 3335,
+              "body_sha256": "983ab994f4c3055a8d068134544d64b0cbb2337219cf9c3adab292fad05ac9f9"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "pointer": [
+                "records",
+                102,
+                "relocations"
+              ]
+            }
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
           "pointer": [
             "records",
-            102,
+            6,
             "relocations"
           ]
         }
@@ -179418,39 +180108,85 @@
       "end": 35324035,
       "target_body_sha256": "f470d6b3a70e06457d9e7d61b8cb8a68b6da063a3e26c2692bbc7ab680ceaa2d",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 215494,
+        "offset": 27688,
         "length": 2259,
         "body_sha256": "f470d6b3a70e06457d9e7d61b8cb8a68b6da063a3e26c2692bbc7ab680ceaa2d"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u8s) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-21af7b0",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h1e8e6ea0bcaca956E (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 35321776,
         "end": 35324035,
         "target_body_sha256": "f470d6b3a70e06457d9e7d61b8cb8a68b6da063a3e26c2692bbc7ab680ceaa2d",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 381772,
+          "offset": 27688,
           "length": 2259,
           "body_sha256": "482e05ada99238ace8fd6beff9d87a4e869ac6c75f470ec65f76ae0192a97361"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u8s) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-requests-21af7b0",
+          "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h1e8e6ea0bcaca956E (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 35321776,
+          "end": 35324035,
+          "target_body_sha256": "f470d6b3a70e06457d9e7d61b8cb8a68b6da063a3e26c2692bbc7ab680ceaa2d",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/placed.bin",
+            "encoding": "binary",
+            "offset": 215494,
+            "length": 2259,
+            "body_sha256": "f470d6b3a70e06457d9e7d61b8cb8a68b6da063a3e26c2692bbc7ab680ceaa2d"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-21af7b0",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h1e8e6ea0bcaca956E (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 35321776,
+            "end": 35324035,
+            "target_body_sha256": "f470d6b3a70e06457d9e7d61b8cb8a68b6da063a3e26c2692bbc7ab680ceaa2d",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+              "encoding": "binary",
+              "offset": 381772,
+              "length": 2259,
+              "body_sha256": "482e05ada99238ace8fd6beff9d87a4e869ac6c75f470ec65f76ae0192a97361"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "pointer": [
+                "records",
+                115,
+                "relocations"
+              ]
+            }
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
           "pointer": [
             "records",
-            115,
+            9,
             "relocations"
           ]
         }
@@ -182393,69 +183129,115 @@
       "end": 61591975,
       "target_body_sha256": "d61e52b452a498a7176084b00ed98cab10b09c36d9ff24a078661bd2ff24f434",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 13660,
+        "offset": 32280,
         "length": 3335,
         "body_sha256": "d61e52b452a498a7176084b00ed98cab10b09c36d9ff24a078661bd2ff24f434"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u32) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-3abc4a0",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h208116018d0447fdE (node #115 instance: Hip3StarProxyOperation::SendAsset) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::SendAsset with 2 elements\"; \"struct variant StarAction::SendAsset with 2 elements\" of the labelled build is absent from the node]",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 61588640,
         "end": 61591975,
         "target_body_sha256": "d61e52b452a498a7176084b00ed98cab10b09c36d9ff24a078661bd2ff24f434",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 2717992,
+          "offset": 15819,
           "length": 3335,
-          "body_sha256": "abea27a7b8cb6d4a11339ff160d372e37646b766a77124face9cd5e1f22caf31"
+          "body_sha256": "983ab994f4c3055a8d068134544d64b0cbb2337219cf9c3adab292fad05ac9f9"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u32) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            1976,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-requests-3abc4a0",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h208116018d0447fdE (node #115 instance: Hip3StarProxyOperation::SendAsset) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::SendAsset with 2 elements\"; \"struct variant StarAction::SendAsset with 2 elements\" of the labelled build is absent from the node]",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "action-wire",
           "target": "node115",
           "start": 61588640,
           "end": 61591975,
           "target_body_sha256": "d61e52b452a498a7176084b00ed98cab10b09c36d9ff24a078661bd2ff24f434",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 329797,
+            "offset": 13660,
             "length": 3335,
-            "body_sha256": "983ab994f4c3055a8d068134544d64b0cbb2337219cf9c3adab292fad05ac9f9"
+            "body_sha256": "d61e52b452a498a7176084b00ed98cab10b09c36d9ff24a078661bd2ff24f434"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-            "pointer": [
-              "records",
-              173,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-3abc4a0",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h208116018d0447fdE (node #115 instance: Hip3StarProxyOperation::SendAsset) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::SendAsset with 2 elements\"; \"struct variant StarAction::SendAsset with 2 elements\" of the labelled build is absent from the node]",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 61588640,
+            "end": 61591975,
+            "target_body_sha256": "d61e52b452a498a7176084b00ed98cab10b09c36d9ff24a078661bd2ff24f434",
+            "source": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+              "encoding": "binary",
+              "offset": 2717992,
+              "length": 3335,
+              "body_sha256": "abea27a7b8cb6d4a11339ff160d372e37646b766a77124face9cd5e1f22caf31"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+              "pointer": [
+                "records",
+                1976,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-requests-3abc4a0",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h208116018d0447fdE (node #115 instance: Hip3StarProxyOperation::SendAsset) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::SendAsset with 2 elements\"; \"struct variant StarAction::SendAsset with 2 elements\" of the labelled build is absent from the node]",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 61588640,
+              "end": 61591975,
+              "target_body_sha256": "d61e52b452a498a7176084b00ed98cab10b09c36d9ff24a078661bd2ff24f434",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+                "encoding": "binary",
+                "offset": 329797,
+                "length": 3335,
+                "body_sha256": "983ab994f4c3055a8d068134544d64b0cbb2337219cf9c3adab292fad05ac9f9"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+                "pointer": [
+                  "records",
+                  173,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            12,
+            "relocations"
+          ]
         }
       }
     },
@@ -182857,15 +183639,15 @@
       "end": 61668365,
       "target_body_sha256": "e8677ddafbe3fa42bf4e117e99aee141b209cb65ce005e31536705a87df10901",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 291101,
+        "offset": 40219,
         "length": 5405,
         "body_sha256": "e8677ddafbe3fa42bf4e117e99aee141b209cb65ce005e31536705a87df10901"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u16) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-3ace6f0",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
@@ -182875,23 +183657,15 @@
         "end": 61668365,
         "target_body_sha256": "e8677ddafbe3fa42bf4e117e99aee141b209cb65ce005e31536705a87df10901",
         "source": {
-          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 800666,
+          "offset": 5449,
           "length": 5405,
-          "body_sha256": "125e4c4c60739468a9fdae4081ffe08e0c3e53a526564d458d7189ab0a0f2d81"
+          "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u16) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-          "pointer": [
-            "records",
-            601,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-requests-3ace6f0",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
@@ -182901,23 +183675,77 @@
           "end": 61668365,
           "target_body_sha256": "e8677ddafbe3fa42bf4e117e99aee141b209cb65ce005e31536705a87df10901",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 292312,
+            "offset": 291101,
             "length": 5405,
-            "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
+            "body_sha256": "e8677ddafbe3fa42bf4e117e99aee141b209cb65ce005e31536705a87df10901"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-            "pointer": [
-              "records",
-              178,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-3ace6f0",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
+            "component": "action-wire",
+            "target": "node115",
+            "start": 61662960,
+            "end": 61668365,
+            "target_body_sha256": "e8677ddafbe3fa42bf4e117e99aee141b209cb65ce005e31536705a87df10901",
+            "source": {
+              "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+              "encoding": "binary",
+              "offset": 800666,
+              "length": 5405,
+              "body_sha256": "125e4c4c60739468a9fdae4081ffe08e0c3e53a526564d458d7189ab0a0f2d81"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
+              "pointer": [
+                "records",
+                601,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-requests-3ace6f0",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
+              "component": "action-wire",
+              "target": "node115",
+              "start": 61662960,
+              "end": 61668365,
+              "target_body_sha256": "e8677ddafbe3fa42bf4e117e99aee141b209cb65ce005e31536705a87df10901",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+                "encoding": "binary",
+                "offset": 292312,
+                "length": 5405,
+                "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+                "pointer": [
+                  "records",
+                  178,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            14,
+            "relocations"
+          ]
         }
       }
     },
@@ -183199,69 +184027,115 @@
       "end": 61740236,
       "target_body_sha256": "654fde07a81e369856c3aa6be29b5495f0cfa5bf65e7d9100789b9bce76f1891",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 98319,
+        "offset": 45624,
         "length": 3116,
         "body_sha256": "654fde07a81e369856c3aa6be29b5495f0cfa5bf65e7d9100789b9bce76f1891"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u12) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-3ae08a0",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h25a1fcb444adcf18E (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 61737120,
         "end": 61740236,
         "target_body_sha256": "654fde07a81e369856c3aa6be29b5495f0cfa5bf65e7d9100789b9bce76f1891",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 1467026,
+          "offset": 2333,
           "length": 3116,
-          "body_sha256": "d65ad2506822875141455e5060423aac750e771d13bb3419017e4cf2807ceb9e"
+          "body_sha256": "f96e4bc79092acd82d9168b56f37d1569fe86bb4ccf43b74a558f6f756cbb31f"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u12) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            3866,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-requests-3ae08a0",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h25a1fcb444adcf18E (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "action-wire",
           "target": "node115",
           "start": 61737120,
           "end": 61740236,
           "target_body_sha256": "654fde07a81e369856c3aa6be29b5495f0cfa5bf65e7d9100789b9bce76f1891",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 283575,
+            "offset": 98319,
             "length": 3116,
-            "body_sha256": "f96e4bc79092acd82d9168b56f37d1569fe86bb4ccf43b74a558f6f756cbb31f"
+            "body_sha256": "654fde07a81e369856c3aa6be29b5495f0cfa5bf65e7d9100789b9bce76f1891"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-            "pointer": [
-              "records",
-              182,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-3ae08a0",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h25a1fcb444adcf18E (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 61737120,
+            "end": 61740236,
+            "target_body_sha256": "654fde07a81e369856c3aa6be29b5495f0cfa5bf65e7d9100789b9bce76f1891",
+            "source": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+              "encoding": "binary",
+              "offset": 1467026,
+              "length": 3116,
+              "body_sha256": "d65ad2506822875141455e5060423aac750e771d13bb3419017e4cf2807ceb9e"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+              "pointer": [
+                "records",
+                3866,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-requests-3ae08a0",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h25a1fcb444adcf18E (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 61737120,
+              "end": 61740236,
+              "target_body_sha256": "654fde07a81e369856c3aa6be29b5495f0cfa5bf65e7d9100789b9bce76f1891",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+                "encoding": "binary",
+                "offset": 283575,
+                "length": 3116,
+                "body_sha256": "f96e4bc79092acd82d9168b56f37d1569fe86bb4ccf43b74a558f6f756cbb31f"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+                "pointer": [
+                  "records",
+                  182,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            15,
+            "relocations"
+          ]
         }
       }
     },
@@ -183544,69 +184418,115 @@
       "end": 61833035,
       "target_body_sha256": "37da5c75c95d658086331275e3dd6ae6702bded5301a6d1540df648ebe9fe149",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 143269,
+        "offset": 48740,
         "length": 2763,
         "body_sha256": "37da5c75c95d658086331275e3dd6ae6702bded5301a6d1540df648ebe9fe149"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u2) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-3af7480",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h5c76b925b709b29aE (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 61830272,
         "end": 61833035,
         "target_body_sha256": "37da5c75c95d658086331275e3dd6ae6702bded5301a6d1540df648ebe9fe149",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 2805291,
+          "offset": 13056,
           "length": 2763,
-          "body_sha256": "92f26ae4c2beba6b4d66dab924d717dd9c62217d5d1be6ede47ad69cac5ab796"
+          "body_sha256": "deb072fc0d259e9746a79e38d5ab8fd6f9d4ce5ad306f671dcbdbcff6de96b8a"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u2) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            1998,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-requests-3af7480",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h5c76b925b709b29aE (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "action-wire",
           "target": "node115",
           "start": 61830272,
           "end": 61833035,
           "target_body_sha256": "37da5c75c95d658086331275e3dd6ae6702bded5301a6d1540df648ebe9fe149",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 324440,
+            "offset": 143269,
             "length": 2763,
-            "body_sha256": "deb072fc0d259e9746a79e38d5ab8fd6f9d4ce5ad306f671dcbdbcff6de96b8a"
+            "body_sha256": "37da5c75c95d658086331275e3dd6ae6702bded5301a6d1540df648ebe9fe149"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-            "pointer": [
-              "records",
-              186,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-3af7480",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h5c76b925b709b29aE (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 61830272,
+            "end": 61833035,
+            "target_body_sha256": "37da5c75c95d658086331275e3dd6ae6702bded5301a6d1540df648ebe9fe149",
+            "source": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+              "encoding": "binary",
+              "offset": 2805291,
+              "length": 2763,
+              "body_sha256": "92f26ae4c2beba6b4d66dab924d717dd9c62217d5d1be6ede47ad69cac5ab796"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+              "pointer": [
+                "records",
+                1998,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-requests-3af7480",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h5c76b925b709b29aE (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 61830272,
+              "end": 61833035,
+              "target_body_sha256": "37da5c75c95d658086331275e3dd6ae6702bded5301a6d1540df648ebe9fe149",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+                "encoding": "binary",
+                "offset": 324440,
+                "length": 2763,
+                "body_sha256": "deb072fc0d259e9746a79e38d5ab8fd6f9d4ce5ad306f671dcbdbcff6de96b8a"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+                "pointer": [
+                  "records",
+                  186,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            16,
+            "relocations"
+          ]
         }
       }
     },
@@ -183889,69 +184809,115 @@
       "end": 61962666,
       "target_body_sha256": "849540c83b739e08a09016e073d66344a5b54ef3fed2ae8401839d663d188b21",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 214293,
+        "offset": 51503,
         "length": 2202,
         "body_sha256": "849540c83b739e08a09016e073d66344a5b54ef3fed2ae8401839d663d188b21"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u32) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-3b17110",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h4b80c9504aeacfddE (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 61960464,
         "end": 61962666,
         "target_body_sha256": "849540c83b739e08a09016e073d66344a5b54ef3fed2ae8401839d663d188b21",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 2837971,
+          "offset": 10854,
           "length": 2202,
-          "body_sha256": "71ca00b806a19abfdab2c51433a8c41e41ddc7ba2342031985c85d0be802f81f"
+          "body_sha256": "6be9a0281e6d7099f77007bd987f0827c5cfb152f0041cff9ee6bb0b94884238"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u32) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            2007,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-requests-3b17110",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h4b80c9504aeacfddE (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "action-wire",
           "target": "node115",
           "start": 61960464,
           "end": 61962666,
           "target_body_sha256": "849540c83b739e08a09016e073d66344a5b54ef3fed2ae8401839d663d188b21",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 311554,
+            "offset": 214293,
             "length": 2202,
-            "body_sha256": "6be9a0281e6d7099f77007bd987f0827c5cfb152f0041cff9ee6bb0b94884238"
+            "body_sha256": "849540c83b739e08a09016e073d66344a5b54ef3fed2ae8401839d663d188b21"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-            "pointer": [
-              "records",
-              190,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-3b17110",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h4b80c9504aeacfddE (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 61960464,
+            "end": 61962666,
+            "target_body_sha256": "849540c83b739e08a09016e073d66344a5b54ef3fed2ae8401839d663d188b21",
+            "source": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+              "encoding": "binary",
+              "offset": 2837971,
+              "length": 2202,
+              "body_sha256": "71ca00b806a19abfdab2c51433a8c41e41ddc7ba2342031985c85d0be802f81f"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+              "pointer": [
+                "records",
+                2007,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-requests-3b17110",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h4b80c9504aeacfddE (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 61960464,
+              "end": 61962666,
+              "target_body_sha256": "849540c83b739e08a09016e073d66344a5b54ef3fed2ae8401839d663d188b21",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+                "encoding": "binary",
+                "offset": 311554,
+                "length": 2202,
+                "body_sha256": "6be9a0281e6d7099f77007bd987f0827c5cfb152f0041cff9ee6bb0b94884238"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+                "pointer": [
+                  "records",
+                  190,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            17,
+            "relocations"
+          ]
         }
       }
     },
@@ -184354,69 +185320,115 @@
       "end": 62015459,
       "target_body_sha256": "77e7a94dfcace8acbaefccb2f4b6529928def9bfce213f2fbd710949bfc47e37",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 237957,
+        "offset": 57635,
         "length": 2259,
         "body_sha256": "77e7a94dfcace8acbaefccb2f4b6529928def9bfce213f2fbd710949bfc47e37"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u8s) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-3b23f10",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h1e8e6ea0bcaca956E (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 62013200,
         "end": 62015459,
         "target_body_sha256": "77e7a94dfcace8acbaefccb2f4b6529928def9bfce213f2fbd710949bfc47e37",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 2861672,
+          "offset": 27688,
           "length": 2259,
-          "body_sha256": "0d4c11462d8b48bcc3701b658e2f2f1c6f3a3e9dadf622d7f6922226432795b7"
+          "body_sha256": "482e05ada99238ace8fd6beff9d87a4e869ac6c75f470ec65f76ae0192a97361"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u8s) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            2013,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-requests-3b23f10",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h1e8e6ea0bcaca956E (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "action-wire",
           "target": "node115",
           "start": 62013200,
           "end": 62015459,
           "target_body_sha256": "77e7a94dfcace8acbaefccb2f4b6529928def9bfce213f2fbd710949bfc47e37",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 381772,
+            "offset": 237957,
             "length": 2259,
-            "body_sha256": "482e05ada99238ace8fd6beff9d87a4e869ac6c75f470ec65f76ae0192a97361"
+            "body_sha256": "77e7a94dfcace8acbaefccb2f4b6529928def9bfce213f2fbd710949bfc47e37"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-            "pointer": [
-              "records",
-              195,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-3b23f10",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h1e8e6ea0bcaca956E (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 62013200,
+            "end": 62015459,
+            "target_body_sha256": "77e7a94dfcace8acbaefccb2f4b6529928def9bfce213f2fbd710949bfc47e37",
+            "source": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+              "encoding": "binary",
+              "offset": 2861672,
+              "length": 2259,
+              "body_sha256": "0d4c11462d8b48bcc3701b658e2f2f1c6f3a3e9dadf622d7f6922226432795b7"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+              "pointer": [
+                "records",
+                2013,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-requests-3b23f10",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h1e8e6ea0bcaca956E (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 62013200,
+              "end": 62015459,
+              "target_body_sha256": "77e7a94dfcace8acbaefccb2f4b6529928def9bfce213f2fbd710949bfc47e37",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+                "encoding": "binary",
+                "offset": 381772,
+                "length": 2259,
+                "body_sha256": "482e05ada99238ace8fd6beff9d87a4e869ac6c75f470ec65f76ae0192a97361"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+                "pointer": [
+                  "records",
+                  195,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            19,
+            "relocations"
+          ]
         }
       }
     },
@@ -186131,15 +187143,15 @@
       "end": 91584669,
       "target_body_sha256": "091c6203ca4dbf6e8fbe8aefc71f7661601e53e4c99a5b26848b3f72dd01601d",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 146447,
+        "offset": 65787,
         "length": 5405,
         "body_sha256": "091c6203ca4dbf6e8fbe8aefc71f7661601e53e4c99a5b26848b3f72dd01601d"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u16) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-5756380",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
@@ -186149,23 +187161,15 @@
         "end": 91584669,
         "target_body_sha256": "091c6203ca4dbf6e8fbe8aefc71f7661601e53e4c99a5b26848b3f72dd01601d",
         "source": {
-          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 2500177,
+          "offset": 5449,
           "length": 5405,
-          "body_sha256": "663f1166fe40e72c4ad09e89eed20c851de2012387509bb6dce44f82ad1cbdfd"
+          "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u16) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-          "pointer": [
-            "records",
-            1317,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-requests-5756380",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
@@ -186175,23 +187179,77 @@
           "end": 91584669,
           "target_body_sha256": "091c6203ca4dbf6e8fbe8aefc71f7661601e53e4c99a5b26848b3f72dd01601d",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 292312,
+            "offset": 146447,
             "length": 5405,
-            "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
+            "body_sha256": "091c6203ca4dbf6e8fbe8aefc71f7661601e53e4c99a5b26848b3f72dd01601d"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-            "pointer": [
-              "records",
-              232,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-5756380",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
+            "component": "action-wire",
+            "target": "node115",
+            "start": 91579264,
+            "end": 91584669,
+            "target_body_sha256": "091c6203ca4dbf6e8fbe8aefc71f7661601e53e4c99a5b26848b3f72dd01601d",
+            "source": {
+              "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+              "encoding": "binary",
+              "offset": 2500177,
+              "length": 5405,
+              "body_sha256": "663f1166fe40e72c4ad09e89eed20c851de2012387509bb6dce44f82ad1cbdfd"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+              "pointer": [
+                "records",
+                1317,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-requests-5756380",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h04a152f9c0f33cd4E (node #115 instance: SetBole::RateLimit) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetBole::RateLimit with 7 elements\"; \"struct variant SetBole::Limits with 7 elements\" of the labelled build is absent from the node]",
+              "component": "action-wire",
+              "target": "node115",
+              "start": 91579264,
+              "end": 91584669,
+              "target_body_sha256": "091c6203ca4dbf6e8fbe8aefc71f7661601e53e4c99a5b26848b3f72dd01601d",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+                "encoding": "binary",
+                "offset": 292312,
+                "length": 5405,
+                "body_sha256": "5d3abc713fe170845457c4e28f17f4798a03a0f22f741ddea0eb0af8807df781"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+                "pointer": [
+                  "records",
+                  232,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            22,
+            "relocations"
+          ]
         }
       }
     },
@@ -186669,39 +187727,85 @@
       "end": 91668635,
       "target_body_sha256": "290e4aaf136d55681135b5fee1a546cf3655bd528aba78b33a3f93cc011c0a42",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1015436,
+        "offset": 71192,
         "length": 2763,
         "body_sha256": "290e4aaf136d55681135b5fee1a546cf3655bd528aba78b33a3f93cc011c0a42"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u2) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-576b5d0",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h5c76b925b709b29aE (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 91665872,
         "end": 91668635,
         "target_body_sha256": "290e4aaf136d55681135b5fee1a546cf3655bd528aba78b33a3f93cc011c0a42",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 324440,
+          "offset": 13056,
           "length": 2763,
           "body_sha256": "deb072fc0d259e9746a79e38d5ab8fd6f9d4ce5ad306f671dcbdbcff6de96b8a"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u2) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-requests-576b5d0",
+          "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h5c76b925b709b29aE (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 91665872,
+          "end": 91668635,
+          "target_body_sha256": "290e4aaf136d55681135b5fee1a546cf3655bd528aba78b33a3f93cc011c0a42",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
+            "encoding": "binary",
+            "offset": 1015436,
+            "length": 2763,
+            "body_sha256": "290e4aaf136d55681135b5fee1a546cf3655bd528aba78b33a3f93cc011c0a42"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-576b5d0",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h5c76b925b709b29aE (node #115 instance: Hip3StarProxyOperation::CancelAll) [relabelled by RE-002-node115-data-objects: node has \"struct variant Hip3StarProxyOperation::CancelAll with 1 element\"; \"struct variant StarAction::CancelAll with 1 element\" of the labelled build is absent from the node]",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 91665872,
+            "end": 91668635,
+            "target_body_sha256": "290e4aaf136d55681135b5fee1a546cf3655bd528aba78b33a3f93cc011c0a42",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+              "encoding": "binary",
+              "offset": 324440,
+              "length": 2763,
+              "body_sha256": "deb072fc0d259e9746a79e38d5ab8fd6f9d4ce5ad306f671dcbdbcff6de96b8a"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "pointer": [
+                "records",
+                238,
+                "relocations"
+              ]
+            }
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
           "pointer": [
             "records",
-            238,
+            23,
             "relocations"
           ]
         }
@@ -187422,69 +188526,115 @@
       "end": 91846844,
       "target_body_sha256": "7d9ea3ba18ffa37fcab26cf9726e5ac96a247e4bf2b282ed0703f9b4c85420df",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 1111991,
+        "offset": 73955,
         "length": 3116,
         "body_sha256": "7d9ea3ba18ffa37fcab26cf9726e5ac96a247e4bf2b282ed0703f9b4c85420df"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u12) with vendored serde, rmp-serde and serde_json",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-requests-5796c90",
         "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h25a1fcb444adcf18E (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "action-wire",
         "target": "node115",
         "start": 91843728,
         "end": 91846844,
         "target_body_sha256": "7d9ea3ba18ffa37fcab26cf9726e5ac96a247e4bf2b282ed0703f9b4c85420df",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.bin",
           "encoding": "binary",
-          "offset": 5356660,
+          "offset": 2333,
           "length": 3116,
-          "body_sha256": "357f8ddc76985c79db5bef1a41ed4fba120fa90c03278b870bafca85a9b07adb"
+          "body_sha256": "f96e4bc79092acd82d9168b56f37d1569fe86bb4ccf43b74a558f6f756cbb31f"
         },
-        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "source_kind": "rustc 1.95.0 ThinLTO build of the renamed probe (requests u12) with vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            4334,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
         "prior_candidate": {
           "id": "node115-deps-wave-requests-5796c90",
           "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h25a1fcb444adcf18E (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "action-wire",
           "target": "node115",
           "start": 91843728,
           "end": 91846844,
           "target_body_sha256": "7d9ea3ba18ffa37fcab26cf9726e5ac96a247e4bf2b282ed0703f9b4c85420df",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+            "path": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/placed.bin",
             "encoding": "binary",
-            "offset": 283575,
+            "offset": 1111991,
             "length": 3116,
-            "body_sha256": "f96e4bc79092acd82d9168b56f37d1569fe86bb4ccf43b74a558f6f756cbb31f"
+            "body_sha256": "7d9ea3ba18ffa37fcab26cf9726e5ac96a247e4bf2b282ed0703f9b4c85420df"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
-            "pointer": [
-              "records",
-              247,
-              "relocations"
-            ]
+          "evidence": "research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json",
+          "prior_candidate": {
+            "id": "node115-deps-wave-requests-5796c90",
+            "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h25a1fcb444adcf18E (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 91843728,
+            "end": 91846844,
+            "target_body_sha256": "7d9ea3ba18ffa37fcab26cf9726e5ac96a247e4bf2b282ed0703f9b4c85420df",
+            "source": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+              "encoding": "binary",
+              "offset": 5356660,
+              "length": 3116,
+              "body_sha256": "357f8ddc76985c79db5bef1a41ed4fba120fa90c03278b870bafca85a9b07adb"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+              "pointer": [
+                "records",
+                4334,
+                "relocations"
+              ]
+            },
+            "prior_candidate": {
+              "id": "node115-deps-wave-requests-5796c90",
+              "label": "serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h25a1fcb444adcf18E (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has \"struct variant SetGossipPriority::Params with 1 element\"; \"struct variant AuctionSettings::P with 1 element\" of the labelled build is absent from the node]",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 91843728,
+              "end": 91846844,
+              "target_body_sha256": "7d9ea3ba18ffa37fcab26cf9726e5ac96a247e4bf2b282ed0703f9b4c85420df",
+              "source": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+                "encoding": "binary",
+                "offset": 283575,
+                "length": 3116,
+                "body_sha256": "f96e4bc79092acd82d9168b56f37d1569fe86bb4ccf43b74a558f6f756cbb31f"
+              },
+              "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+              "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+              "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+                "pointer": [
+                  "records",
+                  247,
+                  "relocations"
+                ]
+              }
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/bodies.json",
+          "pointer": [
+            "records",
+            24,
+            "relocations"
+          ]
         }
       }
     },

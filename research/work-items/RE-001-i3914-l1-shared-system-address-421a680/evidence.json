@@ -1,0 +1,198 @@
+{
+  "work_item": "RE-001-i3914-l1-shared-system-address-421a680",
+  "issue": "#3914",
+  "related_issues": [
+    "#3919",
+    "#3924"
+  ],
+  "component": "l1-shared",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x421a680",
+    "va_end": "0x421a732",
+    "file_offset": "0x4219680",
+    "bytes": 178,
+    "body_sha256": "86d163051d70f09c2eafd1561f64e8e3360f76f8fc4e3f91f117471b1d695578",
+    "fde_index": 75781,
+    "fde_va": "0xe8adcc",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "got_slot": "0x64e7b70",
+    "got_reloc_type": "R_X86_64_RELATIVE",
+    "direct_call_count": 0,
+    "tail_call_count": 0,
+    "got_tail_call_count": 0,
+    "got_callers": [
+      "0x2c352f4",
+      "0x557975b",
+      "0x557babb"
+    ],
+    "got_call_count": 3,
+    "caller_fdes": [
+      {
+        "call_site": "0x2c352f4",
+        "offset_in_fde": "+0xf44",
+        "fde_index": 37980,
+        "va_start": "0x2c343b0",
+        "va_end": "0x2c36328",
+        "bytes": 8056,
+        "role": "exchange action validator (+0xf44)"
+      },
+      {
+        "call_site": "0x557975b",
+        "offset_in_fde": "+0xe7b",
+        "fde_index": 107100,
+        "va_start": "0x55788e0",
+        "va_end": "0x557ac36",
+        "bytes": 9046,
+        "role": "action-dispatch validator A (+0xe7b)"
+      },
+      {
+        "call_site": "0x557babb",
+        "offset_in_fde": "+0xe7b",
+        "fde_index": 107101,
+        "va_start": "0x557ac40",
+        "va_end": "0x557cf96",
+        "bytes": 9046,
+        "role": "action-dispatch validator B (+0xe7b)"
+      }
+    ]
+  },
+  "rodata_witnesses": {
+    "hype_tail_va": "0x451390",
+    "hype_tail_hex": "22222222000000000000000000000000",
+    "hype_head_va": "0x450f20",
+    "hype_head_hex": "22222222222222222222222222222222",
+    "memcmp_got_va": "0x64dfb50",
+    "memcmp_dynsym": "memcmp"
+  },
+  "external_witnesses": [
+    {
+      "offset": 13,
+      "insn_offset": 9,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x451390",
+      "role": "HYPE system address trailing 4 bytes [0x22; 4] zero-padded to 16 B (.rodata)"
+    },
+    {
+      "offset": 21,
+      "insn_offset": 17,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x450f20",
+      "role": "HYPE system address leading 16 bytes [0x22; 16] (.rodata)"
+    },
+    {
+      "offset": 131,
+      "insn_offset": 129,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64dfb50",
+      "role": "memcmp@GLIBC_2.2.5 (.got R_X86_64_GLOB_DAT) for spot_system_address(0) <= addr"
+    },
+    {
+      "offset": 154,
+      "insn_offset": 152,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64dfb50",
+      "role": "memcmp@GLIBC_2.2.5 (.got R_X86_64_GLOB_DAT) for addr < spot_system_address(99_999)"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "sources": [
+      "harness/src/main.rs",
+      "harness/base/src/lib.rs"
+    ],
+    "main_sha256": "e0ba77a4c687ec08f75c239c53507d4912731cdb6ead166695d713c1ea2926dd",
+    "base_sha256": "7ff9d3007b5c86641b3287f13aec788d07076175b2058014e8289bb6ec9c5b99",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "597b6ad1a375eba88e4c7c6fefce3f8aa70299304c6e17f437bc46683c976abc",
+    "symbol": "_ZN11system_addr17is_system_address17hHASH_REDACTED_E",
+    "bytes": 178,
+    "has_lsda": false,
+    "build_command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--release",
+      "--offline",
+      "--locked",
+      "--",
+      "-Csave-temps"
+    ],
+    "relocations": [
+      {
+        "offset": 13,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".LCPI0_0"
+      },
+      {
+        "offset": 21,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".LCPI0_1"
+      },
+      {
+        "offset": 131,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "memcmp"
+      },
+      {
+        "offset": 154,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "memcmp"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 178,
+    "raw_equal_bytes": 162,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 162,
+    "equal_non_relocation_bytes": 162,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      13,
+      14,
+      15,
+      16,
+      21,
+      22,
+      23,
+      24,
+      131,
+      132,
+      133,
+      134,
+      154,
+      155,
+      156,
+      157
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": false,
+  "notes": "Exact 178/178 B extent and 162/162 non-relocation byte match (162/178 = 91.01% raw-equal, relocation_qualified=True) across all four 4-byte RIP-relative relocation slots (+0x0d -> .rodata 0x451390 [0x22;4]+zeros; +0x15 -> .rodata 0x450f20 [0x22;16]; +0x83 and +0x9a -> .got 0x64dfb50 memcmp@GLIBC_2.2.5). Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+}
