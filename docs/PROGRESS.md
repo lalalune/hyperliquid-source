@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,812,096 | 6,556 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,813,320 | 6,557 |
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 4/4 | 100% | 111,507 | 130 |
 | [Network transport](COMPONENTS.md#transport) | 4/4 | 100% | 148,917 | 238 |
@@ -25,7 +25,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 400,756 | 249 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 485,852 | 387 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,048,207 | 606 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,142,321 | 724 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,144,740 | 726 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 781,544 | 619 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 919,503 | 582 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 394,735 | 662 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **73/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17243 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17252 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 4/23 | 17.39% |
-| Target .text bytes compared | 78,492,131/83,719,936 | 93.75560% |
-| Target .text bytes raw-equal | 76,428,359/83,719,936 | 91.29051% |
-| Target .text bytes relocation-qualified | 78,443,948/83,719,936 | 93.69805% |
-| Non-.text file-backed bytes compared | 20,328,253/22,176,096 | 91.66741% |
-| Non-.text file-backed bytes raw-equal | 20,328,253/22,176,096 | 91.66741% |
-| Whole-ELF bytes compared | 98,820,384/105,896,032 | 93.31831% |
-| Whole-ELF bytes raw-equal | 96,756,612/105,896,032 | 91.36944% |
-| First-party .text bytes compared | 29,812,283/83,719,936 | 35.60954% |
-| Indexed unwind starts with a comparison window at the same address | 134,166/135,313 | 99.15234% |
+| Target .text bytes compared | 78,497,967/83,719,936 | 93.76257% |
+| Target .text bytes raw-equal | 76,434,456/83,719,936 | 91.29780% |
+| Target .text bytes relocation-qualified | 78,449,784/83,719,936 | 93.70502% |
+| Non-.text file-backed bytes compared | 20,328,349/22,176,096 | 91.66784% |
+| Non-.text file-backed bytes raw-equal | 20,328,349/22,176,096 | 91.66784% |
+| Whole-ELF bytes compared | 98,826,316/105,896,032 | 93.32391% |
+| Whole-ELF bytes raw-equal | 96,762,805/105,896,032 | 91.37529% |
+| First-party .text bytes compared | 29,815,926/83,719,936 | 35.61389% |
+| Indexed unwind starts with a comparison window at the same address | 134,170/135,313 | 99.15529% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,141/17,243 | 99.41% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,150/17,252 | 99.41% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,752,453/7,937,779 (97.67%) | 11,000/21,265 (51.73%) | 21,264/21,265 (100.00%) |
 | node115 | rust-std | 516,169/534,419 (96.59%) | 602/1,260 (47.78%) | 1,260/1,260 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,527,787/25,596,978 (95.82%) | 37,218/61,000 (61.01%) | 60,990/61,000 (99.98%) |
+| node115 | vendored-crates | 24,530,349/25,599,171 (95.82%) | 37,220/61,001 (61.02%) | 60,991/61,001 (99.98%) |
 
 ### Unmatched candidates with different extents
 
@@ -132,11 +132,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,492,131/83,719,936 bytes (93.75560%). Raw-equal positions: 76,428,359/83,719,936 (91.29051%). Whole ELF reproduced: no.
+Compared .text: 78,497,967/83,719,936 bytes (93.76257%). Raw-equal positions: 76,434,456/83,719,936 (91.29780%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 20,328,253/22,176,096 bytes (91.66741%). Raw-equal positions: 20,328,253/22,176,096 (91.66741%).
+Compared non-.text file-backed data: 20,328,349/22,176,096 bytes (91.66784%). Raw-equal positions: 20,328,349/22,176,096 (91.66784%).
 
-Of 135,313 node #115 unwind-index entries, 134,166 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,170 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -41009,8 +41009,8 @@ Of 135,313 node #115 unwind-index entries, 134,166 start at the address of a com
 | [memchr 2.8.3 (overflow-checks): one of 3 identical bodies, e.g. _ZN6memchr4arch6x86_646memchr9count_raw9find_avx217h13196fd1b5203f1eE](../research/work-items/RE-002-node115-memchr-link/linked-comparison.json) | `0x47565d0..0x47569c8` | Rust memchr entry points and iterators | 1,016/1,016 (100.00%) |
 | [memchr 2.8.3 (overflow-checks): one of 3 identical bodies, e.g. _ZN6memchr4arch6x86_646memchr9count_raw9find_sse217h2b666dabff93a876E](../research/work-items/RE-002-node115-memchr-link/linked-comparison.json) | `0x47569d0..0x4756d03` | Rust memchr entry points and iterators | 819/819 (100.00%) |
 | [lz4_flex 0.14.0 (overflow-checks): _ZN66_$LT$lz4_flex..sink..SliceSink$u20$as$u20$lz4_flex..sink..Sink$GT$22extend_from_slice_wild17h6d5eec33ad28a073E](../research/work-items/RE-002-node115-vendor-overflow-census/census.json) | `0x477e5c0..0x477e6d4` | published-crate rebuild | 236/276 (85.51%) |
-| [lz4_flex 0.14.0 (overflow-checks): _ZN8lz4_flex5block8compress17compress_internal17h4f70462f3134e413E](../research/work-items/RE-002-node115-vendor-overflow-census/census.json) | `0x477e950..0x477f036` | published-crate rebuild | 1,546/1,766 (87.54%) |
-| [lz4_flex 0.14.0 (overflow-checks): _ZN8lz4_flex5block8compress17compress_internal17h15d2ffffc5481c83E](../research/work-items/RE-002-node115-vendor-overflow-census/census.json) | `0x477f040..0x477f746` | published-crate rebuild | 1,580/1,798 (87.88%) |
+| [lz4_flex 0.11.6 (overflow-checks): _ZN8lz4_flex5block8compress17compress_internal17he263c15631085889E](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x477e950..0x477f036` | published-crate rebuild (relocations placed), unmodified lz4_flex 0.11.6 | 1,766/1,766 (100.00%) |
+| [lz4_flex 0.11.6 (overflow-checks): _ZN8lz4_flex5block8compress17compress_internal17h0dc9973d86ca47b8E](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x477f040..0x477f746` | published-crate rebuild (relocations placed), unmodified lz4_flex 0.11.6 | 1,798/1,798 (100.00%) |
 | [lz4_flex 0.14.0 (overflow-checks): _ZN8lz4_flex5block8compress20handle_last_literals17hd34f1e8b709cd74aE](../research/work-items/RE-002-node115-vendor-overflow-census/census.json) | `0x477f750..0x477f8ba` | published-crate rebuild | 326/362 (90.06%) |
 | [num_cpus 1.17.0 (overflow-checks): one of 2 identical bodies, e.g. _ZN8num_cpus5linux12get_num_cpus17h54810bc22b6a892dE](../research/work-items/RE-002-node115-vendor-overflow-census/census.json) | `0x5ba9dc0..0x5ba9ef8` | published-crate rebuild | 279/312 (89.42%) |
 | [p256 0.13.2 (overflow-checks): one of 2 identical bodies, e.g. _ZN4p25610arithmetic5field12FieldElement8to_bytes17hbd7bb7ba11875e6cE](../research/work-items/RE-002-node115-vendor-overflow-census/census.json) | `0x5bb01e0..0x5bb032f` | published-crate rebuild | 335/335 (100.00%) |
@@ -94380,7 +94380,7 @@ Of 135,313 node #115 unwind-index entries, 134,166 start at the address of a com
 | [exact copy of node115-orderbook-row-clone-39161e0 (0x39161e0), compiled body from node115-p07-book-user-states-2454c10; every callee and data referent is equivalent. Owner from this copy's own callers. Source window: Copy owner before filtered 208-byte row expansion (0x39161e0)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x3916060..0x39161d3` | compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 366/371 (98.65%) |
 | [exact copy of node115-foundation-worker-15f2650 (0x15f2650); every callee and data referent is equivalent. Source window: foundation release traced monitor (0x15f2650)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x146f6e0..0x146f851` | compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 357/369 (96.75%) |
 | [exact copy of node115-aw-twap-content-292b470 (0x292b470); every callee and data referent is equivalent. Owner from this copy's own callers. Source window: Deserialize for Twap](../research/work-items/RE-010-i3912-action-wire-g-relocations-final/comparison.json) | `0x51ab3a0..0x51ab50e` | compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 366/366 (100.00%) |
-| [exact copy of node115-re008-compact-peer-26a71c0 (0x26a71c0); every callee and data referent is equivalent. Source window: Shared NodeIp compact JSON serializer in consensus errors and peer logs (0x26a71c0) [needs an edited library source; serde_core 1.0.229 with #[inline(always)] on SerializeMap::serialize_entry]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x5a2ff40..0x5a300ad` | compiled body of the source window, reused for an exact copy (equivalent callees and data) [needs an edited library source; serde_core 1.0.229 with #[inline(always)] on SerializeMap::serialize_entry] | 365/365 (100.00%) |
+| [exact copy of node115-re008-compact-peer-26a71c0 (0x26a71c0); every callee and data referent is equivalent. Source window: Shared NodeIp compact JSON serializer in consensus errors and peer logs (0x26a71c0)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x5a2ff40..0x5a300ad` | first-party clean-room Rust NodeIp Serialize derive, plain rustc, unmodified serde 1.0.229 and serde_json 1.0.152 | 365/365 (100.00%) |
 | [exact copy of node115-fp-transport-exchange-5958200 (0x5958200); every callee and data referent is equivalent. Owner from this copy's own callers. Source window: TCP frame read future drop (0x5958200)](../research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json) | `0x5b26c40..0x5b26dad` | audited relocation-field placement from clean-room rebuild | 365/365 (100.00%) |
 | [exact copy of node115-dex-decode12-3f38f10 (0x3f38f10); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place::<alt_state_decode::dex::Hip3StarState> (0x3f38f10)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x4534040..0x45341aa` | compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 358/362 (98.90%) |
 | [exact copy of node115-foundation-map-pairs-23074c0 (0x23074c0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place<Record<Validator,CValidator>> layout model (0x23074c0)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x59508a0..0x5950a0a` | compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 350/362 (96.69%) |
@@ -122983,7 +122983,7 @@ Of 135,313 node #115 unwind-index entries, 134,166 start at the address of a com
 | [Stream::peer_addr (0x4784e20)](../research/work-items/RE-012-node115-transport-peer-placement/records.json) | `0x4784e20..0x4784e8e` | Rust TCP peer address placement | 110/110 (100.00%) |
 | [Traffic::megabytes_per_second (0x47812c0)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x47812c0..0x4781446` | first-party rebuild | 390/390 (100.00%) |
 | [Traffic::get (0x4781450)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x4781450..0x4781872` | first-party rebuild | 1,058/1,058 (100.00%) |
-| [Compression::get (0x4785a10) [other inlining limits; flags -inline-threshold=205 -inlinehint-threshold=205]](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x4785a10..0x4785e0d` | first-party rebuild [other inlining limits; flags -inline-threshold=205 -inlinehint-threshold=205] | 1,021/1,021 (100.00%) |
+| [Compression::get (0x4785a10)](../research/work-items/RE-012-i3911-transport-plain-builds/records.json) | `0x4785a10..0x4785e0d` | first-party clean-room rebuild (relocations placed), plain rustc, no flags | 1,021/1,021 (100.00%) |
 | [IpSemaphore global and per-IP try_acquire_owned (0x4770f40)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x4770f40..0x47710d9` | first-party rebuild | 409/409 (100.00%) |
 | [IpSemaphore constructor Pool::new (0x47710e0)](../research/work-items/RE-012-node115-pool-live-rebuild/placement.json) | `0x47710e0..0x477165a` | Rust 1.95.0 ThinLTO constructor with independently resolved link fields | 1,402/1,402 (100.00%) |
 | [IP admission lock-site wrapper, LockId::track instance (0x4774c50)](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x4774c50..0x4774eab` | first-party rebuild | 603/603 (100.00%) |
@@ -123005,21 +123005,21 @@ Of 135,313 node #115 unwind-index entries, 134,166 start at the address of a com
 | [IP config read failure (0x50dd4f0)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x50dd4f0..0x50dd563` | first-party rebuild | 115/115 (100.00%) |
 | [IP config JSON failure (0x50dd610)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x50dd610..0x50dd6d6` | first-party rebuild | 198/198 (100.00%) |
 | [TCP automatic write policy (0x5ab6ce0)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x5ab6ce0..0x5ab6deb` | first-party rebuild | 267/267 (100.00%) |
-| [TCP write body poll (0x5ab5be0) [the same code comes from the unmodified lz4_flex 0.11.6: RE-006-node115-transport-4of4-dec24-lz4-release]](../research/work-items/RE-012-node115-tcp-write-polls/records.json) | `0x5ab5be0..0x5ab6cdc` | first-party clean-room rebuild (relocations placed) | 4,348/4,348 (100.00%) |
+| [TCP write body poll (0x5ab5be0)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x5ab5be0..0x5ab6cdc` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified lz4_flex 0.11.6 | 4,348/4,348 (100.00%) |
 | [RPC frame length diagnostic (0x582a1a0)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x582a1a0..0x582a218` | first-party rebuild | 120/120 (100.00%) |
 | [Listener frame length diagnostic (0x2600090)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x2600090..0x2600108` | first-party rebuild | 120/120 (100.00%) |
 | [TCP greeting read poll (0x2b79e30)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x2b79e30..0x2b7a0a3` | first-party rebuild | 627/627 (100.00%) |
 | [TCP greeting error conversion (0x2b7a0b0)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x2b7a0b0..0x2b7a140` | first-party rebuild | 144/144 (100.00%) |
 | [TCP RPC decode error conversion (0x5ab25f0)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x5ab25f0..0x5ab2680` | first-party rebuild | 144/144 (100.00%) |
 | [TCP greeting limited decode wrapper (0x2700010)](../research/work-items/RE-012-node115-transport-limited-decode/records.json) | `0x2700010..0x27005d1` | first-party rebuild | 1,473/1,473 (100.00%) |
-| [TCP greeting Decode instance (0x2ce1590) [needs an added compiler pass; rustc with -Cno-prepopulate-passes and a pass list of its own; flags -Cpasses=function(sroa,memcpyopt),default<O3>]](../research/work-items/RE-012-node115-transport-greeting-decode/placed-decoder/results.json) | `0x2ce1590..0x2ce172e` | first-party rebuild [needs an added compiler pass; rustc with -Cno-prepopulate-passes and a pass list of its own; flags -Cpasses=function(sroa,memcpyopt),default<O3>] | 414/414 (100.00%) |
+| [TCP greeting Decode instance (0x2ce1590)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2ce1590..0x2ce172e` | first-party clean-room rebuild (relocations placed), plain rustc, no added compiler pass | 414/414 (100.00%) |
 | [TCP ABCI greeting send poll (0x2b7a140)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x2b7a140..0x2b7a28e` | first-party rebuild | 334/334 (100.00%) |
-| [TCP timed write poll with inlined body (0x2b7a290) [the same code comes from the unmodified lz4_flex 0.11.6: RE-006-node115-transport-4of4-dec24-lz4-release]](../research/work-items/RE-012-node115-tcp-write-polls/records.json) | `0x2b7a290..0x2b7b523` | first-party clean-room rebuild (relocations placed) | 4,755/4,755 (100.00%) |
+| [TCP timed write poll with inlined body (0x2b7a290)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2b7a290..0x2b7b523` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified lz4_flex 0.11.6 | 4,755/4,755 (100.00%) |
 | [TCP shared greeting encode wrapper (0x2700cc0)](../research/work-items/RE-012-node115-transport-shared-encode/records.json) | `0x2700cc0..0x2701045` | first-party rebuild | 901/901 (100.00%) |
 | [TCP rejection encode wrapper (0x58619b0)](../research/work-items/RE-012-node115-transport-rejection-placement/records.json) | `0x58619b0..0x5861b2f` | first-party rebuild | 383/383 (100.00%) |
 | [TCP shared ABCI greeting two-pass encoding (0x232b860)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x232b860..0x232b9a9` | first-party rebuild | 329/329 (100.00%) |
 | [TCP inline rejection greeting two-pass encoding (0x58238a0)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x58238a0..0x58239e2` | first-party rebuild | 322/322 (100.00%) |
-| [Sample TCP codec timing after counter increments (0x47855c0) [LLVM does not infer nounwind; flags -disable-nounwind-inference]](../research/work-items/RE-012-node115-lz4-timing/sampler-placement/results.json) | `0x47855c0..0x4785a0a` | first-party rebuild [LLVM does not infer nounwind; flags -disable-nounwind-inference] | 1,098/1,098 (100.00%) |
+| [Sample TCP codec timing after counter increments (0x47855c0)](../research/work-items/RE-012-i3911-transport-plain-builds/records.json) | `0x47855c0..0x4785a0a` | first-party clean-room rebuild (relocations placed), plain rustc, no flags | 1,098/1,098 (100.00%) |
 | [net_utils/src/rw_lock.rs blocked-writer delay recorder (0x4771f70)](../research/work-items/RE-002-node115-hashbrown-rwlock-entry-link/linked-comparison.json) | `0x4771f70..0x47721e9` | Rust read-site counter lookup | 633/633 (100.00%) |
 | [TCP greeting BroadcastGroup Debug (0x2cd48d0)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x2cd48d0..0x2cd4903` | Rust transport formatter placement | 51/51 (100.00%) |
 | [TCP greeting TcpId Debug (0x57d1010)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x57d1010..0x57d1029` | Rust transport formatter placement | 25/25 (100.00%) |
@@ -123101,20 +123101,20 @@ Of 135,313 node #115 unwind-index entries, 134,166 start at the address of a com
 | [Consensus message result destructor (0x26a97a0)](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x26a97a0..0x26a97e2` | first-party rebuild | 66/66 (100.00%) |
 | [Writer delay table construction and representation selection (0x476be20)](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x476be20..0x476bf6c` | first-party clean-room rebuild | 332/332 (100.00%) |
 | [Drain writer delays and conditionally flush the report (0x47718a0)](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x47718a0..0x4771db9` | first-party clean-room rebuild | 1,305/1,305 (100.00%) |
-| [Shared NodeIp compact JSON serializer in consensus errors and peer logs (0x26a71c0) [needs an edited library source; serde_core 1.0.229 with #[inline(always)] on SerializeMap::serialize_entry]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x26a71c0..0x26a732d` | first-party clean-room Rust NodeIp Serialize derive [needs an edited library source; serde_core 1.0.229 with #[inline(always)] on SerializeMap::serialize_entry] | 365/365 (100.00%) |
-| [Metered channel constructor for external tx, 24-byte payload probe (0x2cee240) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2cee240..0x2cee442` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer] | 514/514 (100.00%) |
-| [Metered channel constructor for override fraction, 8-byte payload probe (0x2cee450) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2cee450..0x2cee652` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer] | 514/514 (100.00%) |
-| [Metered channel constructor for execution state, 176-byte payload probe (0x2cee660) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2cee660..0x2cee862` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer] | 514/514 (100.00%) |
-| [Metered channel constructor for in msg, 64-byte payload probe (0x2cee870) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2cee870..0x2ceea72` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer] | 514/514 (100.00%) |
-| [Metered channel constructor for abci digest, 40-byte payload probe (0x2ceea80) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2ceea80..0x2ceec82` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer] | 514/514 (100.00%) |
-| [Metered channel constructor for out msg, 376-byte payload probe (0x2ceec90) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2ceec90..0x2ceee92` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer] | 514/514 (100.00%) |
-| [Metered channel constructor for l1 hash, 40-byte payload probe (0x2ceeea0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2ceeea0..0x2cef0a2` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer] | 514/514 (100.00%) |
-| [Metered channel constructor for node stream connection, 8-byte payload probe (0x2cef0b0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2cef0b0..0x2cef2b5` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer] | 517/517 (100.00%) |
-| [Metered channel constructor for timed node stream connection, 24-byte payload probe (0x2cef2c0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2cef2c0..0x2cef4c5` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer] | 517/517 (100.00%) |
-| [Metered channel constructor for timed client block or tx, 32-byte payload probe (0x2cef4d0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2cef4d0..0x2cef6d5` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer] | 517/517 (100.00%) |
-| [Metered channel constructor for client block or tx, 16-byte payload probe (0x2cef6e0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2cef6e0..0x2cef8e5` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer] | 517/517 (100.00%) |
+| [Shared NodeIp compact JSON serializer in consensus errors and peer logs (0x26a71c0)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x26a71c0..0x26a732d` | first-party clean-room Rust NodeIp Serialize derive, plain rustc, unmodified serde 1.0.229 and serde_json 1.0.152 | 365/365 (100.00%) |
+| [Metered channel constructor for external tx, 24-byte payload probe (0x2cee240)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2cee240..0x2cee442` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1 | 514/514 (100.00%) |
+| [Metered channel constructor for override fraction, 8-byte payload probe (0x2cee450)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2cee450..0x2cee652` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1 | 514/514 (100.00%) |
+| [Metered channel constructor for execution state, 176-byte payload probe (0x2cee660)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2cee660..0x2cee862` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1 | 514/514 (100.00%) |
+| [Metered channel constructor for in msg, 64-byte payload probe (0x2cee870)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2cee870..0x2ceea72` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1 | 514/514 (100.00%) |
+| [Metered channel constructor for abci digest, 40-byte payload probe (0x2ceea80)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2ceea80..0x2ceec82` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1 | 514/514 (100.00%) |
+| [Metered channel constructor for out msg, 376-byte payload probe (0x2ceec90)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2ceec90..0x2ceee92` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1 | 514/514 (100.00%) |
+| [Metered channel constructor for l1 hash, 40-byte payload probe (0x2ceeea0)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2ceeea0..0x2cef0a2` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1 | 514/514 (100.00%) |
+| [Metered channel constructor for node stream connection, 8-byte payload probe (0x2cef0b0)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2cef0b0..0x2cef2b5` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1 | 517/517 (100.00%) |
+| [Metered channel constructor for timed node stream connection, 24-byte payload probe (0x2cef2c0)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2cef2c0..0x2cef4c5` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1 | 517/517 (100.00%) |
+| [Metered channel constructor for timed client block or tx, 32-byte payload probe (0x2cef4d0)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2cef4d0..0x2cef6d5` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1 | 517/517 (100.00%) |
+| [Metered channel constructor for client block or tx, 16-byte payload probe (0x2cef6e0)](../research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json) | `0x2cef6e0..0x2cef8e5` | first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1 | 517/517 (100.00%) |
 | [Owned rw_lock blocking dispatch, 34 placed fields (0x4e47900)](../research/work-items/RE-012-i3911-owned-lock/records.json) | `0x4e47900..0x4e47c9f` | first-party clean-room rebuild | 927/927 (100.00%) |
-| [Drop the 152-byte blocking forwarding capture (0x5a5ba50) [ThinLTO imports every function; flags -force-import-all -inline-threshold=225]](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x5a5ba50..0x5a5bacb` | first-party clean-room rebuild [ThinLTO imports every function; flags -force-import-all -inline-threshold=225] | 123/123 (100.00%) |
+| [Drop the 152-byte blocking forwarding capture (0x5a5ba50)](../research/work-items/RE-012-i3911-transport-plain-builds/records.json) | `0x5a5ba50..0x5a5bacb` | first-party clean-room rebuild (relocations placed), plain rustc, no flags | 123/123 (100.00%) |
 | [IP alert configuration pretty JSON serializer (0x4783f20)](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x4783f20..0x4784126` | first-party clean-room rebuild | 518/518 (100.00%) |
 | [Channel send and receive error Display (0x4775560)](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x4775560..0x47755f0` | first-party clean-room rebuild | 144/144 (100.00%) |
 | [IP limiter AlertConfig initial JSON struct decoder (0x477ad40)](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x477ad40..0x477bbcb` | first-party clean-room rebuild | 3,723/3,723 (100.00%) |
@@ -128834,6 +128834,7 @@ Of 135,313 node #115 unwind-index entries, 134,166 start at the address of a com
 | [L1Map visit_map (MessagePack) of rows from a 20-byte user key to an 88-byte book user state (0x5970100)](../research/work-items/RE-001-node115-l1map-hinted-user-rows/records.json) | `0x5970100..0x59706bf` | Independent Rust 1.95.0 probe | 1,402/1,471 (95.31%) |
 | [L1Map visit_map (MessagePack) of rows from a 20-byte user key to an 88-byte book user state (0x597dba0)](../research/work-items/RE-001-node115-l1map-hinted-user-rows/records.json) | `0x597dba0..0x597e15f` | Independent Rust 1.95.0 probe | 1,402/1,471 (95.31%) |
 | [vaults settlement of a share withdrawal (l1/src/vault/mod.rs 745), compiled reconstruction RE-001-i3925-vaults-share-split-match (0x44af2f0)](../research/work-items/RE-001-i3925-vaults-share-split-match/census.json) | `0x44af2f0..0x44b04b6` | first-party clean-room rebuild | 4,176/4,550 (91.78%) |
+| [rmp 0.8.14 write_sint::<&mut rmp_serde::encode::FallibleWriter>, compiled reconstruction RE-002-i3925-rmp-write-sint-4e386d0 (0x4e386d0)](../research/work-items/RE-002-i3925-rmp-write-sint-4e386d0/census.json) | `0x4e386d0..0x4e38f61` | published-crate rebuild | 2,124/2,193 (96.85%) |
 | [HyperEVM read precompile 0x0812 borrow-lend reserve state (0x38e64b0)](../research/work-items/RE-011-node115-evm-reserve-read/records.json) | `0x38e64b0..0x38e6d3f` | Independent Rust 1.95.0 probe | 2,021/2,191 (92.24%) |
 | [node115_halt_market::halt_market [probe names] (0x2bee760)](../research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json) | `0x2bee760..0x2beecce` | clean-room rebuild with audited relocation-field placement (placed operands) | 1,390/1,390 (100.00%) |
 | [L1Map visit_seq over serde SeqDeserializer, rows of 40 bytes (example type: spot id to optional range) (0x59bff80)](../research/work-items/RE-001-node115-l1map-seq-user-range/records.json) | `0x59bff80..0x59c026f` | Independent Rust 1.95.0 probe | 697/751 (92.81%) |
@@ -128931,6 +128932,7 @@ Of 135,313 node #115 unwind-index entries, 134,166 start at the address of a com
 | [L1Map Entry::or_insert_with that logs, counts and creates an outstanding request record (0x24240b0)](../research/work-items/RE-001-node115-request-entry-registration/census.json) | `0x24240b0..0x24243f8` | first-party clean-room rebuild | 780/840 (92.86%) |
 | [JSON line writer for a clocked (label, peer address, range, result) record (0x50e8540)](../research/work-items/RE-001-node115-outcome-line-writer/census.json) | `0x50e8540..0x50e89c9` | first-party clean-room rebuild | 1,063/1,161 (91.56%) |
 | [command line of the LoopChild process built from the LoopParent one (base/src/production.rs:106) (0x1534ff0)](../research/work-items/RE-001-node115-restart-command-builder/census.json) | `0x1534ff0..0x15354ef` | first-party clean-room rebuild | 1,176/1,279 (91.95%) |
+| [FileModTimeTracker<CritMsgIgnores>::reload_if_changed (base file_mod_time_tracker.rs) (0x1549950)](../research/work-items/RE-001-node115-critical-rules-reload/census.json) | `0x1549950..0x1549e18` | first-party clean-room rebuild | 1,116/1,224 (91.18%) |
 | [Request for the active index of a staging directory on the binaries server (0x15880c0)](../research/work-items/RE-001-i3906-foundation-dec24-wave21/records.json) | `0x15880c0..0x158853a` | first-party clean-room rebuild | 1,037/1,146 (90.49%) |
 | [Watcher of a worker's mean scheduled duration, base/src/lu.rs:310 (0x15ed290)](../research/work-items/RE-001-i3906-foundation-dec24-wave22/records.json) | `0x15ed290..0x15ed954` | first-party clean-room rebuild | 1,486/1,732 (85.80%) |
 | [tokio-metrics 0.4 difference of two task samples (Iterator::next of the task intervals) (0x14e5330)](../research/work-items/RE-001-i3906-foundation-dec24-wave22/records.json) | `0x14e5330..0x14e5928` | Rust 1.95.0 ThinLTO rebuild | 1,520/1,528 (99.48%) |
@@ -129102,6 +129104,8 @@ Of 135,313 node #115 unwind-index entries, 134,166 start at the address of a com
 | [assets: Serialize for 5-field asset metadata record (at/ndo/vnm/a/sd, buffered msgpack) (0x4d7bc00)](../research/work-items/RE-004-node115-agy-assets-batch1/records.json) | `0x4d7bc00..0x4d7bf91` | rustc 1.95.0 ThinLTO clean-room rebuild (offline, locked, 0 crates.io deps) | 863/913 (94.52%) |
 | [BOLE single reserve change with caps on a copy of the user (0x2bb98a0)](../research/work-items/RE-001-node115-bole-capped-change-2bb98a0/census.json) | `0x2bb98a0..0x2bba0f5` | first-party clean-room rebuild | 2,037/2,133 (95.50%) |
 | [Release of an optional vote record, layout-equivalent type (0x2933d10) [rustc flag -Cllvm-args=-import-instr-limit=50]](../research/work-items/RE-010-node115-vote-record-release/records.json) | `0x2933d10..0x2933eab` | Independent Rust 1.95.0 probe, built with the additional rustc flag -Cllvm-args=-import-instr-limit=50 | 359/411 (87.35%) |
+| [staking Proposal::serialize for owned rmp_serde::Serializer<Vec<u8>, StructMapConfig<DefaultConfig>> (0x3c322c0)](../research/work-items/RE-008-node115-agy-staking-batch1/records.json) | `0x3c322c0..0x3c32753` | first-party clean-room rebuild (rustc 1.95.0 ThinLTO, audited ELF relocation-field placement) | 1,171/1,171 (100.00%) |
+| [staking StakingLink::serialize for owned rmp_serde::Serializer<Vec<u8>, StructMapConfig<DefaultConfig>> (0x25d9810)](../research/work-items/RE-008-node115-agy-staking-batch1/records.json) | `0x25d9810..0x25d9cf0` | first-party clean-room rebuild (rustc 1.95.0 ThinLTO, audited ELF relocation-field placement) | 1,248/1,248 (100.00%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 472/472 (100.00%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 472/472 (100.00%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 517/517 (100.00%) |
@@ -134333,7 +134337,7 @@ Of 135,313 node #115 unwind-index entries, 134,166 start at the address of a com
 
 ## Registered data windows
 
-Per-window records (214,523 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
+Per-window records (214,527 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
 
 | Section | Windows | Raw matching bytes | Relocated bytes |
 | --- | ---: | ---: | ---: |
@@ -134341,7 +134345,7 @@ Per-window records (214,523 windows) are indexed in [data-coverage.json](../rese
 | `.rodata` | 39,217 | 7,613,083/7,613,083 (100.00%) | 0 |
 | `.gcc_except_table` | 37,697 | 2,412,261/2,412,261 (100.00%) | 0 |
 | `.eh_frame_hdr` | 51,120 | 1,071,236/1,071,236 (100.00%) | 0 |
-| `.data.rel.ro` | 24,926 | 881,080/881,080 (100.00%) | 366,792 |
+| `.data.rel.ro` | 24,930 | 881,176/881,176 (100.00%) | 366,824 |
 | `.rela.dyn` | 6,244 | 590,832/590,832 (100.00%) | 0 |
 | `.data` | 645 | 62,147/62,147 (100.00%) | 5,224 |
 | `.dynstr` | 1 | 12,533/12,533 (100.00%) | 0 |
