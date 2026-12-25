@@ -33,10 +33,18 @@ operand allow it, and how much of it can be known without reading the field?
    record with the reason. If a prediction is refuted, the source is another instance of the function: then no field of that
    window is filled and `--apply` leaves its registry row alone. `contradicted.json` in a packet (`{window id: {offset: reason}}`)
    keeps single fields open whose compiled value another packet has already shown to differ from #115.
+   `skipped.json` (`{window id: reason}`) leaves out whole windows, such as a copy whose source has another text; `packet.json` lists them.
 
 Each field record is `[offset, type, addend, operand address, final destination, class, basis, check]`. `basis` is the
 prediction rule or `read`. For read fields `check` names weaker support: `constant`, `body` (one of several copies of the
 named function), `peer` (up to three other windows with the same body all reach the same address) or `table`.
+
+Rows that reuse a compiled body often drop its symbol names. The engine takes them from the other windows with that body, with one
+exception, added after the first use: two instances of a generic function can have equal bytes and call different instances, so a row
+whose evidence names its own compiled function takes generic names only from windows with the same function. Before that, ten of the
+twenty `eip712drv::digest` wrappers of action-wire (`RE-005-i3912-eip712-digest-wrappers`) were refuted by the `encode_eip712` instance
+that a different wrapper, 0x46e2460, calls. The rule changes no name of the transport packet, whose four refuted windows stay refuted.
+`--select` also passes over rows that already equal #115 in full.
 
 ## Limits
 
