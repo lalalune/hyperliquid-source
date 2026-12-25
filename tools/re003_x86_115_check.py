@@ -588,7 +588,7 @@ MUTATIONS = (
     ("carry-div-overflow-edge", "carry", "if quotient > MASK[width]:", "if quotient >= MASK[width]:"),
     ("carry-cmpxchg-inverted", "carry", "if wanted == current:", "if wanted != current:"),
     ("carry-ucomisd-below", "carry", "self.cf = unordered or left < right", "self.cf = unordered or left <= right"),
-    ("carry-bsr-index", "carry", "self.put(row.a, width, source.bit_length() - 1)", "self.put(row.a, width, source.bit_length())"),
+    ("carry-bsr-index", "carry", "source.bit_length() - 1 if op == \"bsr\"", "source.bit_length() if op == \"bsr\""),
     ("carry-tzcnt-lowest-bit", "carry", "(source & -source).bit_length() - 1 if source", "source.bit_length() - 1 if source"),
     ("carry-cvttsd2si-edge", "carry", "-9223372036854775808.0 <= value <", "-9223372036854775808.0 < value <"),
     ("carry-sse-nan-quiet", "carry", "return bits | QUIET_BIT", "return bits"),
