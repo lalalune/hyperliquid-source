@@ -553,6 +553,10 @@ pub(crate) fn cancel(
 
 #[cfg(test)]
 impl PerpLedger {
+    pub(crate) fn open_orders(&self) -> &BTreeMap<Address, u64> {
+        &self.open_orders
+    }
+
     pub(crate) fn open_orders_mut(&mut self) -> &mut BTreeMap<Address, u64> {
         &mut self.open_orders
     }
