@@ -1,0 +1,371 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005cf2dd9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x55657>:
+ 5cf2dd9:	b8 01 00 00 00       	mov    eax,0x1
+ 5cf2dde:	f0 49 0f c1 07       	lock xadd QWORD PTR [r15],rax
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005ab4390 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2940a0>:
+ 5ab4390:	55                   	push   rbp
+ 5ab4391:	41 57                	push   r15
+ 5ab4393:	41 56                	push   r14
+ 5ab4395:	41 55                	push   r13
+ 5ab4397:	41 54                	push   r12
+ 5ab4399:	53                   	push   rbx
+ 5ab439a:	48 81 ec c8 02 00 00 	sub    rsp,0x2c8
+ 5ab43a1:	48 89 54 24 30       	mov    QWORD PTR [rsp+0x30],rdx
+ 5ab43a6:	48 89 f3             	mov    rbx,rsi
+ 5ab43a9:	48 89 7c 24 48       	mov    QWORD PTR [rsp+0x48],rdi
+ 5ab43ae:	48 b8 00 00 00 00 00 00 00 80 	movabs rax,0x8000000000000000
+ 5ab43b8:	48 89 84 24 90 01 00 00 	mov    QWORD PTR [rsp+0x190],rax
+ 5ab43c0:	0f b6 46 48          	movzx  eax,BYTE PTR [rsi+0x48]
+ 5ab43c4:	48 8d 0d 61 5c e8 fa 	lea    rcx,[rip+0xfffffffffae85c61]        # 93a02c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x540e404>
+ 5ab43cb:	48 63 04 81          	movsxd rax,DWORD PTR [rcx+rax*4]
+ 5ab43cf:	48 01 c8             	add    rax,rcx
+ 5ab43d2:	ff e0                	jmp    rax
+ 5ab43d4:	c6 43 49 00          	mov    BYTE PTR [rbx+0x49],0x0
+ 5ab43d8:	48 8b 0b             	mov    rcx,QWORD PTR [rbx]
+ 5ab43db:	48 8b 43 20          	mov    rax,QWORD PTR [rbx+0x20]
+ 5ab43df:	48 89 43 28          	mov    QWORD PTR [rbx+0x28],rax
+ 5ab43e3:	66 0f 10 43 10       	movupd xmm0,XMMWORD PTR [rbx+0x10]
+ 5ab43e8:	66 0f 11 43 30       	movupd XMMWORD PTR [rbx+0x30],xmm0
+ 5ab43ed:	48 89 4b 40          	mov    QWORD PTR [rbx+0x40],rcx
+ 5ab43f1:	80 7b 08 00          	cmp    BYTE PTR [rbx+0x8],0x0
+ 5ab43f5:	0f 84 fe 02 00 00    	je     5ab46f9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x293d37>
+ 5ab43fb:	4c 8d 73 50          	lea    r14,[rbx+0x50]
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005ab4ab6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29397a>:
+ 5ab4ab6:	ff 15 9c c8 a2 00    	call   QWORD PTR [rip+0xa2c89c]        # 64e1358 <__register_atfork@plt+0xef7c8>
+ 5ab4abc:	84 c0                	test   al,al
+ 5ab4abe:	0f 84 2f 03 00 00    	je     5ab4df3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29363d>
+ 5ab4ac4:	48 8b 84 24 88 01 00 00 	mov    rax,QWORD PTR [rsp+0x188]
+ 5ab4acc:	c6 00 03             	mov    BYTE PTR [rax],0x3
+ 5ab4acf:	48 8b 44 24 28       	mov    rax,QWORD PTR [rsp+0x28]
+ 5ab4ad4:	c6 00 03             	mov    BYTE PTR [rax],0x3
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005cf6880 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x51bb0>:
+ 5cf6880:	50                   	push   rax
+ 5cf6881:	4c 8b 46 18          	mov    r8,QWORD PTR [rsi+0x18]
+ 5cf6885:	49 83 f8 ff          	cmp    r8,0xffffffffffffffff
+ 5cf6889:	0f 84 ce 00 00 00    	je     5cf695d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x51ad3>
+ 5cf688f:	4c 89 46 10          	mov    QWORD PTR [rsi+0x10],r8
+ 5cf6893:	48 8b 4f 08          	mov    rcx,QWORD PTR [rdi+0x8]
+ 5cf6897:	b8 01 00 00 00       	mov    eax,0x1
+ 5cf689c:	49 39 c8             	cmp    r8,rcx
+ 5cf689f:	0f 86 b3 00 00 00    	jbe    5cf6958 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x51ad8>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005cf6958 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x51ad8>:
+ 5cf6958:	48 89 f2             	mov    rdx,rsi
+ 5cf695b:	59                   	pop    rcx
+ 5cf695c:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005cea8d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5db60>:
+ 5cea8d0:	e8 ab bf 00 00       	call   5cf6880 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x51bb0>
+ 5cea8d5:	49 89 d6             	mov    r14,rdx
+ 5cea8d8:	48 83 f8 01          	cmp    rax,0x1
+ 5cea8dc:	0f 85 8c 00 00 00    	jne    5cea96e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5dac2>
+ 5cea8e2:	49 8b 46 18          	mov    rax,QWORD PTR [r14+0x18]
+ 5cea8e6:	48 83 f8 ff          	cmp    rax,0xffffffffffffffff
+ 5cea8ea:	74 28                	je     5cea914 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5db1c>
+ 5cea8ec:	41 c6 46 38 00       	mov    BYTE PTR [r14+0x38],0x0
+ 5cea8f1:	49 c7 46 18 ff ff ff ff 	mov    QWORD PTR [r14+0x18],0xffffffffffffffff
+ 5cea8f9:	49 8b 46 30          	mov    rax,QWORD PTR [r14+0x30]
+ 5cea8fd:	0f 1f 00             	nop    DWORD PTR [rax]
+ 5cea900:	48 89 c1             	mov    rcx,rax
+ 5cea903:	48 83 c9 02          	or     rcx,0x2
+ 5cea907:	f0 49 0f b1 4e 30    	lock cmpxchg QWORD PTR [r14+0x30],rcx
+ 5cea90d:	75 f1                	jne    5cea900 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5db30>
+ 5cea90f:	48 85 c0             	test   rax,rax
+ 5cea912:	74 22                	je     5cea936 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5dafa>
+ 5cea914:	31 d2                	xor    edx,edx
+ 5cea916:	31 c9                	xor    ecx,ecx
+ 5cea918:	b0 01                	mov    al,0x1
+ 5cea91a:	f0 0f b0 0b          	lock cmpxchg BYTE PTR [rbx],cl
+ 5cea91e:	75 36                	jne    5cea956 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5dada>
+ 5cea920:	48 85 d2             	test   rdx,rdx
+ 5cea923:	74 67                	je     5cea98c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5daa4>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005a52490 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f5fa0>:
+ 5a52490:	41 56                	push   r14
+ 5a52492:	53                   	push   rbx
+ 5a52493:	50                   	push   rax
+ 5a52494:	83 3f 02             	cmp    DWORD PTR [rdi],0x2
+ 5a52497:	74 49                	je     5a524e2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f5f4e>
+ 5a52499:	48 89 fb             	mov    rbx,rdi
+ 5a5249c:	ff 15 9e d9 a8 00    	call   QWORD PTR [rip+0xa8d99e]        # 64dfe40 <__register_atfork@plt+0xee2b0>
+ 5a524a2:	48 8d 7b 08          	lea    rdi,[rbx+0x8]
+ 5a524a6:	80 3b 00             	cmp    BYTE PTR [rbx],0x0
+ 5a524a9:	74 11                	je     5a524bc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f5f74>
+ 5a524ab:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+ 5a524ae:	f0 48 ff 08          	lock dec QWORD PTR [rax]
+ 5a524b2:	75 17                	jne    5a524cb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f5f65>
+ 5a524b4:	ff 15 0e d9 a8 00    	call   QWORD PTR [rip+0xa8d90e]        # 64dfdc8 <__register_atfork@plt+0xee238>
+ 5a524ba:	eb 0f                	jmp    5a524cb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f5f65>
+ 5a524bc:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+ 5a524bf:	f0 48 ff 08          	lock dec QWORD PTR [rax]
+ 5a524c3:	75 06                	jne    5a524cb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f5f65>
+ 5a524c5:	ff 15 ed d8 a8 00    	call   QWORD PTR [rip+0xa8d8ed]        # 64dfdb8 <__register_atfork@plt+0xee228>
+ 5a524cb:	48 8b 43 30          	mov    rax,QWORD PTR [rbx+0x30]
+ 5a524cf:	48 85 c0             	test   rax,rax
+ 5a524d2:	74 0e                	je     5a524e2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f5f4e>
+ 5a524d4:	48 8b 7b 38          	mov    rdi,QWORD PTR [rbx+0x38]
+ 5a524d8:	48 83 c4 08          	add    rsp,0x8
+ 5a524dc:	5b                   	pop    rbx
+ 5a524dd:	41 5e                	pop    r14
+ 5a524df:	ff 60 18             	jmp    QWORD PTR [rax+0x18]
+ 5a524e2:	48 83 c4 08          	add    rsp,0x8
+ 5a524e6:	5b                   	pop    rbx
+ 5a524e7:	41 5e                	pop    r14
+ 5a524e9:	c3                   	ret
+FDE 0x5ab4390 0x5ab5b4d 26377c9a9058c82446ab086819b3f514ea321fc622974b6d4b3aad44e22e869e
+FDE 0x5a47120 0x5a471ad 05986c2c156276e88750f1c286665cd0e33e9cdc2bee153c6bff7465d6981b42
+FDE 0x5a52490 0x5a52518 705daf660afec15eefd57037bdb58fba9143a31935a22ae885a8d297426cefbd
+FDE 0x5ce94c0 0x5ce95b7 e1db2f2068ff64f842ccac3e4607101bd76d9d59eb5a0cc5a0218388f616fadf
+FDE 0x5cf2d30 0x5cf2fef fb3fb193f0b14f251e01da509c670d299323482419d1edef4170d948604cbbb2
+FDE 0x5cf1d70 0x5cf1df8 df16d24db15a077c7d624c4820f6ad7206588967bd076bcb903f2ea172364d2f
+FDE 0x5cead40 0x5ceae75 a6069a107a631c0f5efdb0f22e5b4a623ad077389b6b09225b8a5ca31de923dd
+FDE 0x5ce91b0 0x5ce94b1 f5d6c7cb996b0e42213f37df8337c7685b48103a5f856983884cc56d8f34c16d
+FDE 0x5cea7c0 0x5ceaa17 5fbfddaf7831cf129e1dc6734e16b7aa37d5e51b3355c96a8da582d905f4d8e2
+FDE 0x5cf6880 0x5cf69bf 9b9b96ad18568130435d9442cbc897deef1bd531a6b2bab71e050997e87ef6ef
+FDE 0x5ceafd0 0x5ceb1a4 5b1addcef08123e292e9e2110d74cdf9516ac713d91a19fb6a988b9bee7c52a3
+0 0 40001 0 p P4 5 5 pending 0 0 1
+0 0 40001 0 e R1 5 5 eof 0 0 1
+0 0 40001 0 x R1 5 5 socket 0 0 1
+0 0 40001 1 p P4 5+4 5 pending 0 0 1
+0 0 40001 1 e R1 5+4 5 eof 0 0 1
+0 0 40001 1 x R1 5+4 5 socket 0 0 1
+0 0 40001 2 p P4 5+3 5 pending 0 0 1
+0 0 40001 2 e R1 5+3 5 eof 0 0 1
+0 0 40001 2 x R1 5+3 5 socket 0 0 1
+0 0 40001 3 p P4 5+2 5 pending 0 0 1
+0 0 40001 3 e R1 5+2 5 eof 0 0 1
+0 0 40001 3 x R1 5+2 5 socket 0 0 1
+0 0 40001 4 p P4 5+1 5 pending 0 0 1
+0 0 40001 4 e R1 5+1 5 eof 0 0 1
+0 0 40001 4 x R1 5+1 5 socket 0 0 1
+0 0 40002 0 p P4 5 5 pending 0 0 1
+0 0 40002 0 e R1 5 5 eof 0 0 1
+0 0 40002 0 x R1 5 5 socket 0 0 1
+0 0 40002 1 p P4 5+4 5 pending 0 0 1
+0 0 40002 1 e R1 5+4 5 eof 0 0 1
+0 0 40002 1 x R1 5+4 5 socket 0 0 1
+0 0 40002 2 p P4 5+3 5 pending 0 0 1
+0 0 40002 2 e R1 5+3 5 eof 0 0 1
+0 0 40002 2 x R1 5+3 5 socket 0 0 1
+0 0 40002 3 p P4 5+2 5 pending 0 0 1
+0 0 40002 3 e R1 5+2 5 eof 0 0 1
+0 0 40002 3 x R1 5+2 5 socket 0 0 1
+0 0 40002 4 p P4 5+1 5 pending 0 0 1
+0 0 40002 4 e R1 5+1 5 eof 0 0 1
+0 0 40002 4 x R1 5+1 5 socket 0 0 1
+0 0 40003 0 p P4 5 5 pending 0 0 1
+0 0 40003 0 e R1 5 5 eof 0 0 1
+0 0 40003 0 x R1 5 5 socket 0 0 1
+0 0 40003 1 p P4 5+4 5 pending 0 0 1
+0 0 40003 1 e R1 5+4 5 eof 0 0 1
+0 0 40003 1 x R1 5+4 5 socket 0 0 1
+0 0 40003 2 p P4 5+3 5 pending 0 0 1
+0 0 40003 2 e R1 5+3 5 eof 0 0 1
+0 0 40003 2 x R1 5+3 5 socket 0 0 1
+0 0 40003 3 p P4 5+2 5 pending 0 0 1
+0 0 40003 3 e R1 5+2 5 eof 0 0 1
+0 0 40003 3 x R1 5+2 5 socket 0 0 1
+0 0 40003 4 p P4 5+1 5 pending 0 0 1
+0 0 40003 4 e R1 5+1 5 eof 0 0 1
+0 0 40003 4 x R1 5+1 5 socket 0 0 1
+0 1 40001 0 p i376@40002 1 install add P3 5 5 pending 0 0 0
+0 1 40001 0 e R1 5 5 eof 0 0 1
+0 1 40001 0 x R1 5 5 socket 0 0 1
+0 1 40001 1 p i376@40002 1 install add P3 5+4 5 pending 0 0 0
+0 1 40001 1 e R1 5+4 5 eof 0 0 1
+0 1 40001 1 x R1 5+4 5 socket 0 0 1
+0 1 40001 2 p i376@40002 1 install add P3 5+3 5 pending 0 0 0
+0 1 40001 2 e R1 5+3 5 eof 0 0 1
+0 1 40001 2 x R1 5+3 5 socket 0 0 1
+0 1 40001 3 p i376@40002 1 install add P3 5+2 5 pending 0 0 0
+0 1 40001 3 e R1 5+2 5 eof 0 0 1
+0 1 40001 3 x R1 5+2 5 socket 0 0 1
+0 1 40001 4 p i376@40002 1 install add P3 5+1 5 pending 0 0 0
+0 1 40001 4 e R1 5+1 5 eof 0 0 1
+0 1 40001 4 x R1 5+1 5 socket 0 0 1
+0 1 40002 0 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5 5 timeout 0 0 1
+0 1 40002 0 e R1 5 5 eof 0 0 1
+0 1 40002 0 x R1 5 5 socket 0 0 1
+0 1 40002 1 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+4 5 timeout 0 0 1
+0 1 40002 1 e R1 5+4 5 eof 0 0 1
+0 1 40002 1 x R1 5+4 5 socket 0 0 1
+0 1 40002 2 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+3 5 timeout 0 0 1
+0 1 40002 2 e R1 5+3 5 eof 0 0 1
+0 1 40002 2 x R1 5+3 5 socket 0 0 1
+0 1 40002 3 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+2 5 timeout 0 0 1
+0 1 40002 3 e R1 5+2 5 eof 0 0 1
+0 1 40002 3 x R1 5+2 5 socket 0 0 1
+0 1 40002 4 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+1 5 timeout 0 0 1
+0 1 40002 4 e R1 5+1 5 eof 0 0 1
+0 1 40002 4 x R1 5+1 5 socket 0 0 1
+0 1 40003 0 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5 5 timeout 0 0 1
+0 1 40003 0 e R1 5 5 eof 0 0 1
+0 1 40003 0 x R1 5 5 socket 0 0 1
+0 1 40003 1 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+4 5 timeout 0 0 1
+0 1 40003 1 e R1 5+4 5 eof 0 0 1
+0 1 40003 1 x R1 5+4 5 socket 0 0 1
+0 1 40003 2 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+3 5 timeout 0 0 1
+0 1 40003 2 e R1 5+3 5 eof 0 0 1
+0 1 40003 2 x R1 5+3 5 socket 0 0 1
+0 1 40003 3 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+2 5 timeout 0 0 1
+0 1 40003 3 e R1 5+2 5 eof 0 0 1
+0 1 40003 3 x R1 5+2 5 socket 0 0 1
+0 1 40003 4 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+1 5 timeout 0 0 1
+0 1 40003 4 e R1 5+1 5 eof 0 0 1
+0 1 40003 4 x R1 5+1 5 socket 0 0 1
+1 0 40001 0 p P4 5 5 pending 0 0 1
+1 0 40001 0 e R1 5 5 eof 0 0 1
+1 0 40001 0 x R1 5 5 socket 0 0 1
+1 0 40001 1 p P4 5+4 5 pending 0 0 1
+1 0 40001 1 e R1 5+4 5 eof 0 0 1
+1 0 40001 1 x R1 5+4 5 socket 0 0 1
+1 0 40001 2 p P4 5+3 5 pending 0 0 1
+1 0 40001 2 e R1 5+3 5 eof 0 0 1
+1 0 40001 2 x R1 5+3 5 socket 0 0 1
+1 0 40001 3 p P4 5+2 5 pending 0 0 1
+1 0 40001 3 e R1 5+2 5 eof 0 0 1
+1 0 40001 3 x R1 5+2 5 socket 0 0 1
+1 0 40001 4 p P4 5+1 5 pending 0 0 1
+1 0 40001 4 e R1 5+1 5 eof 0 0 1
+1 0 40001 4 x R1 5+1 5 socket 0 0 1
+1 0 40002 0 p P4 5 5 pending 0 0 1
+1 0 40002 0 e R1 5 5 eof 0 0 1
+1 0 40002 0 x R1 5 5 socket 0 0 1
+1 0 40002 1 p P4 5+4 5 pending 0 0 1
+1 0 40002 1 e R1 5+4 5 eof 0 0 1
+1 0 40002 1 x R1 5+4 5 socket 0 0 1
+1 0 40002 2 p P4 5+3 5 pending 0 0 1
+1 0 40002 2 e R1 5+3 5 eof 0 0 1
+1 0 40002 2 x R1 5+3 5 socket 0 0 1
+1 0 40002 3 p P4 5+2 5 pending 0 0 1
+1 0 40002 3 e R1 5+2 5 eof 0 0 1
+1 0 40002 3 x R1 5+2 5 socket 0 0 1
+1 0 40002 4 p P4 5+1 5 pending 0 0 1
+1 0 40002 4 e R1 5+1 5 eof 0 0 1
+1 0 40002 4 x R1 5+1 5 socket 0 0 1
+1 0 40003 0 p P4 5 5 pending 0 0 1
+1 0 40003 0 e R1 5 5 eof 0 0 1
+1 0 40003 0 x R1 5 5 socket 0 0 1
+1 0 40003 1 p P4 5+4 5 pending 0 0 1
+1 0 40003 1 e R1 5+4 5 eof 0 0 1
+1 0 40003 1 x R1 5+4 5 socket 0 0 1
+1 0 40003 2 p P4 5+3 5 pending 0 0 1
+1 0 40003 2 e R1 5+3 5 eof 0 0 1
+1 0 40003 2 x R1 5+3 5 socket 0 0 1
+1 0 40003 3 p P4 5+2 5 pending 0 0 1
+1 0 40003 3 e R1 5+2 5 eof 0 0 1
+1 0 40003 3 x R1 5+2 5 socket 0 0 1
+1 0 40003 4 p P4 5+1 5 pending 0 0 1
+1 0 40003 4 e R1 5+1 5 eof 0 0 1
+1 0 40003 4 x R1 5+1 5 socket 0 0 1
+1 1 40001 0 p i376@40002 1 install add P3 5 5 pending 0 0 0
+1 1 40001 0 e R1 5 5 eof 0 0 1
+1 1 40001 0 x R1 5 5 socket 0 0 1
+1 1 40001 1 p i376@40002 1 install add P3 5+4 5 pending 0 0 0
+1 1 40001 1 e R1 5+4 5 eof 0 0 1
+1 1 40001 1 x R1 5+4 5 socket 0 0 1
+1 1 40001 2 p i376@40002 1 install add P3 5+3 5 pending 0 0 0
+1 1 40001 2 e R1 5+3 5 eof 0 0 1
+1 1 40001 2 x R1 5+3 5 socket 0 0 1
+1 1 40001 3 p i376@40002 1 install add P3 5+2 5 pending 0 0 0
+1 1 40001 3 e R1 5+2 5 eof 0 0 1
+1 1 40001 3 x R1 5+2 5 socket 0 0 1
+1 1 40001 4 p i376@40002 1 install add P3 5+1 5 pending 0 0 0
+1 1 40001 4 e R1 5+1 5 eof 0 0 1
+1 1 40001 4 x R1 5+1 5 socket 0 0 1
+1 1 40002 0 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5 5 timeout 0 0 1
+1 1 40002 0 e R1 5 5 eof 0 0 1
+1 1 40002 0 x R1 5 5 socket 0 0 1
+1 1 40002 1 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+4 5 timeout 0 0 1
+1 1 40002 1 e R1 5+4 5 eof 0 0 1
+1 1 40002 1 x R1 5+4 5 socket 0 0 1
+1 1 40002 2 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+3 5 timeout 0 0 1
+1 1 40002 2 e R1 5+3 5 eof 0 0 1
+1 1 40002 2 x R1 5+3 5 socket 0 0 1
+1 1 40002 3 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+2 5 timeout 0 0 1
+1 1 40002 3 e R1 5+2 5 eof 0 0 1
+1 1 40002 3 x R1 5+2 5 socket 0 0 1
+1 1 40002 4 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+1 5 timeout 0 0 1
+1 1 40002 4 e R1 5+1 5 eof 0 0 1
+1 1 40002 4 x R1 5+1 5 socket 0 0 1
+1 1 40003 0 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5 5 timeout 0 0 1
+1 1 40003 0 e R1 5 5 eof 0 0 1
+1 1 40003 0 x R1 5 5 socket 0 0 1
+1 1 40003 1 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+4 5 timeout 0 0 1
+1 1 40003 1 e R1 5+4 5 eof 0 0 1
+1 1 40003 1 x R1 5+4 5 socket 0 0 1
+1 1 40003 2 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+3 5 timeout 0 0 1
+1 1 40003 2 e R1 5+3 5 eof 0 0 1
+1 1 40003 2 x R1 5+3 5 socket 0 0 1
+1 1 40003 3 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+2 5 timeout 0 0 1
+1 1 40003 3 e R1 5+2 5 eof 0 0 1
+1 1 40003 3 x R1 5+2 5 socket 0 0 1
+1 1 40003 4 p i376@40002 1 install add cancel d11 1 0 0 0x5a524df R1 5+1 5 timeout 0 0 1
+1 1 40003 4 e R1 5+1 5 eof 0 0 1
+1 1 40003 4 x R1 5+1 5 socket 0 0 1
+edges 10
+edge 0x5a5249c ff159ed9a800 0x5ceafd0
+relative 0x64dfe40 0x5ceafd0
+edge 0x5ab4ab6 ff159cc8a200 0x5ce94c0
+relative 0x64e1358 0x5ce94c0
+edge 0x5ab4b2d e85ed9f9ff 0x5a52490
+edge 0x5ab4be9 e83225f9ff 0x5a47120
+edge 0x5ce9595 ff25bd727f00 0x5cf2d30
+relative 0x64e0858 0x5cf2d30
+edge 0x5cea8d0 e8abbf0000 0x5cf6880
+edge 0x5ceae3e e97df9ffff 0x5cea7c0
+edge 0x5cf2e01 e86aefffff 0x5cf1d70
+edge 0x5cf2e46 e8f57effff 0x5cead40
+edge 0x5cf2e94 ff157ed67e00 0x5ce91b0
+relative 0x64e0518 0x5ce91b0
+control 0x5ab43f6 132 133 P4 5+1 5 pending 0 0 1
+control 0x5cf68a0 134 130 i376@40002 1 install add P3 5+1 5 pending 0 0 0
+matched 180 rows

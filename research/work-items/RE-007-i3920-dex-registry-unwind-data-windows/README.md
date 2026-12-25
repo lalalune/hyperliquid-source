@@ -2,10 +2,10 @@
 
 - **Target**: Linux x86-64 `hl-node` #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - **Component**: dex-registry (acceptance issue #3920; unwind tracking #11364)
-- **Registered**: 64 data windows over `.eh_frame` in
-  [dex-registry-unwind-eh-frame.json](../../data-windows/dex-registry-unwind-eh-frame.json): 69 FDEs, 4,808 bytes,
-  of which 4,120 are compiled bytes and 688 are filled link-field bytes (55 first-party FDEs, 14 of
-  dependency-tagged dex-registry windows). 34 exception tables (3,879 B) are extracted and checked, not
+- **Registered**: 75 data windows over `.eh_frame` in
+  [dex-registry-unwind-eh-frame.json](../../data-windows/dex-registry-unwind-eh-frame.json): 84 FDEs, 6,088 bytes,
+  of which 5,284 are compiled bytes and 804 are filled link-field bytes (67 first-party FDEs, 17 of
+  dependency-tagged dex-registry windows). 33 exception tables (3,670 B) are extracted and checked, not
   registered (as in RE-002).
 - **Static only**: the node is parsed. The harness crates are compiled, never linked or run.
 
@@ -15,7 +15,7 @@ Before this packet, 334 of the 576 first-party dex-registry `.text` windows and 
 had their FDE inside an `.eh_frame` data window ([offline.log](offline.log), `coverage.py`). The RE-002 unwind comparison
 lists most of the other packets as `not-built` or `other-build`, so its extraction does not reach them.
 
-`extract.py` runs ten dex-registry harness builds again with the flags their packets give:
+`extract.py` runs thirteen dex-registry harness builds again with the flags their packets give:
 
 | Build | RUSTFLAGS | Objects | Records kept |
 |---|---|---:|---:|
@@ -28,6 +28,9 @@ lists most of the other packets as `not-built` or `other-build`, so its extracti
 | RE-007-node115-dex-registry-identity-batch-4 | the PLAN (cfg, codegen units) pairs of its verify.py, `-C save-temps` | 50 | 19 |
 | RE-007-node115-dex-registry-identity-batch-7 | same helpers, PLAN of batch 7 | 39 | 5 |
 | RE-007-node115-dex-registry-identity-batch-8 | same helpers, PLAN of batch 8 | 45 | 14 |
+| RE-004-i3908-p02g-order-core-pretty | `-C save-temps`, `--target x86_64-unknown-linux-gnu` (its `census.py --rebuild`) | 153 | 20 |
+| RE-007-node115-container-drops | its `build.sh` (five probe crates, six codegen-unit contexts), objects of `OUT/objects` | 32 | 9 |
+| RE-012-node115-state-encoders | every configuration of its packet.json, built by its `engine.py` `build()` | 178 | 6 |
 
 The serde-family-b builds are those of its `build.sh` and `builds.txt` without the linker override (`true`), a
 cross-build device that also stops the build scripts on a Linux host. The objects are taken before linking; the
@@ -35,9 +38,14 @@ final link of its binary fails on missing allocator symbols, which `extract.py` 
 
 A compiled function counts for a window when its record has the same compared fields as the node record (frame
 digest), its size is the window size, and its code is equal outside relocation fields (the matcher of
-RE-002-node115-unwind-data-windows/extract.py, unchanged). The builds overlap, so the 120 kept records name
-70 distinct starts; the first build in file order wins for a start. One of them is left out by `register.py`
-because another packet already registered its bytes, which leaves 69 FDEs. On main at the second batch, first-party coverage went from 359 to 389 of 577 windows
+RE-002-node115-unwind-data-windows/extract.py, unchanged). The builds overlap, so the 155 kept records name
+100 distinct starts; the first build in file order wins for a start. `register.py` leaves out 16 of them because another
+packet already registered their bytes (RE-002-i11364-elf-layout-data-w3-unwind-rebuilds, 718950e695, registered 15
+of them, 7 of which this packet had registered first; those 7 windows are withdrawn here so no extent is counted
+twice), which leaves 84 FDEs. On main e7fa47f7ab, the third batch moves first-party coverage from 401 to 413 of
+586 windows and dependency coverage from 95 to 98 of 147. (A first run on 25d77be264, before the w3 packet, kept
+99 FDEs: offline.log.)
+On main at the second batch, first-party coverage went from 359 to 389 of 577 windows
 and dependency coverage from 66 to 80 of 146 (the first batch had moved first-party coverage from 334 to 359 of 576).
 
 ## Method

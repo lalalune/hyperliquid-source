@@ -119,6 +119,72 @@ impl VaultSet<'_> {
     }
 }
 
+struct ProfileTree<'a> {
+    base: u64,
+    snapshot: &'a [u8],
+}
+
+impl ProfileTree<'_> {
+    // 0x238cb30 stores links after all eleven keys. Its climb to a
+    // separator and descent to the next leaf give in-order traversal.
+    fn visit(
+        &self,
+        out: &mut Vec<u8>,
+        ptr: u64,
+        height: u64,
+        parent: Option<(u64, u16)>,
+        remaining: &mut u32,
+    ) -> Option<()> {
+        let offset = usize::try_from(ptr.checked_sub(self.base)?).ok()?;
+        let bytes = self.snapshot.get(offset..)?;
+        let node = bytes.get(..540)?;
+        let count = u16::from_le_bytes(node[538..].try_into().ok()?);
+        if count > 11 || (count == 0 && (height != 0 || parent.is_some())) {
+            return None;
+        }
+        if let Some((ancestor, index)) = parent {
+            if node[528..536] != ancestor.to_le_bytes() || node[536..538] != index.to_le_bytes() {
+                return None;
+            }
+        }
+        *remaining = remaining.checked_sub(u32::from(count))?;
+        let used = if height == 0 {
+            540
+        } else {
+            544 + 8 * (usize::from(count) + 1)
+        };
+        ptr.checked_add(used as u64)?;
+        let bytes = bytes.get(..used)?;
+        for i in 0..=count {
+            if height != 0 {
+                let edge = 544 + 8 * usize::from(i);
+                let child = u64::from_le_bytes(bytes[edge..edge + 8].try_into().ok()?);
+                if child == 0 {
+                    return None;
+                }
+                self.visit(out, child, height - 1, Some((ptr, i)), remaining)?;
+            }
+            if i < count {
+                let start = 48 * usize::from(i);
+                write_profile(out, &node[start..start + 48])?;
+            }
+        }
+        Some(())
+    }
+}
+
+// 0x2699d20 formats a single string with the template at 0x447160.
+fn write_profile(out: &mut Vec<u8>, profile: &[u8]) -> Option<()> {
+    let number = u64::from_le_bytes(profile[..8].try_into().ok()?);
+    let mut value = number.to_string().into_bytes();
+    for address in profile[8..].chunks_exact(20) {
+        value.push(b'-');
+        value.extend_from_slice(&address_hex(address.try_into().ok()?));
+    }
+    write_str(out, &value);
+    Some(())
+}
+
 fn cancel_batch(
     prefix: &[u8],
     mode: ContainerMode,
@@ -320,6 +386,87 @@ fn action_with_format(
             return Some(out);
         }
         0x98 => b"scheduleCancel",
+        0xa2 => {
+            // 0x26125a0 flattens the external variant into a two-entry map.
+            // The requested container mode applies only to its payload.
+            let opt_out = match record.get(8)? {
+                0 => 0xc2,
+                1 => 0xc3,
+                _ => return None,
+            };
+            let mut out = prefix.to_vec();
+            out.push(0x82);
+            field_str(&mut out, ContainerMode::Map, "type", b"spotUser");
+            write_str(&mut out, b"toggleSpotDusting");
+            if mode == ContainerMode::Map {
+                out.push(0x81);
+                write_str(&mut out, b"optOut");
+            } else {
+                out.push(0x91);
+            }
+            out.push(opt_out);
+            return Some(out);
+        }
+        0xa4 | 0xb4 => {
+            // 0x23cbaa0 passes a tree to 0x220b550 before writing the epoch.
+            let signed = tag == 0xa4;
+            let name: &[u8] = if signed {
+                b"SignValidatorSetUpdateAction"
+            } else {
+                b"VoteEthFinalizedValidatorSetUpdateAction"
+            };
+            let map = mode == ContainerMode::Map;
+            let mut out = prefix.to_vec();
+            let fields = if signed { 3 } else { 2 };
+            out.push(if map { 0x80 } else { 0x90 } | fields);
+            field_str(&mut out, mode, "type", name);
+            if map {
+                write_str(&mut out, b"validatorSet");
+                out.push(0x82);
+                write_str(&mut out, b"profiles");
+            } else {
+                out.push(0x92);
+            }
+            let root = word(8)?;
+            let count = word(24)?;
+            if root == 0 {
+                if count != 0 {
+                    return None;
+                }
+                write_array_len(&mut out, 0);
+            } else {
+                let height = word(16)?;
+                let mut remaining = u32::try_from(count).ok()?;
+                // At least one separator per internal node and two children.
+                if height > (count + 1).ilog2() as u64 {
+                    return None;
+                }
+                write_array_len(&mut out, remaining);
+                let tree = ProfileTree {
+                    base: snapshot_base,
+                    snapshot,
+                };
+                tree.visit(&mut out, root, height, None, &mut remaining)?;
+                if remaining != 0 {
+                    return None;
+                }
+            }
+            field_u64(&mut out, mode, "epoch", word(32)?);
+            if signed {
+                // 0x29ad085 advances past the set to the 65-byte signature.
+                let signature = record.get(40..105)?;
+                if map {
+                    write_str(&mut out, b"signature");
+                }
+                out.push(if map { 0x83 } else { 0x93 });
+                for (key, part) in [("r", &signature[..32]), ("s", &signature[32..64])] {
+                    let value = super::u256_hex(part.try_into().ok()?);
+                    field_str(&mut out, mode, key, &value);
+                }
+                field_u64(&mut out, mode, "v", signature[64].into());
+            }
+            return Some(out);
+        }
         0xa9 => {
             // 0x29ab270 emits the trailing asset before the leading TWAP id.
             let asset = u32::from_le_bytes(record.get(16..20)?.try_into().ok()?);
@@ -494,6 +641,62 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn profile_separator_and_child_links() {
+        let mut record = [0u8; 40];
+        record[0] = 0xb4;
+        record[8] = 8;
+        record[16] = 1;
+        record[24] = 3;
+        let mut pool = vec![0; 1820];
+        for (i, n) in [2, 1, 3].into_iter().enumerate() {
+            pool[i * 640] = n;
+            pool[i * 640 + 538] = 1;
+        }
+        for i in 0..2 {
+            let at = 544 + i * 8;
+            let offset = (i + 1) * 640;
+            pool[at..at + 8].copy_from_slice(&(8 + offset as u64).to_le_bytes());
+            pool[offset + 528] = 8;
+            pool[offset + 536] = i as u8;
+        }
+        let encode =
+            |pool: &[u8]| encode_action_record(b"", ContainerMode::Array, &record, 8, pool);
+        let bytes = encode(&pool).unwrap();
+        let keys: Vec<_> = bytes
+            .windows(4)
+            .filter(|w| w[..2] == [0xd9, 87] && w[3] == b'-')
+            .map(|w| w[2])
+            .collect();
+        assert_eq!(keys, b"123");
+        assert!(encode(&pool[..1819]).is_none());
+        for at in [544, 552, 640 + 528, 1280 + 536, 1280 + 538] {
+            let mut bad = pool.clone();
+            bad[at] ^= 1;
+            assert!(encode(&bad).is_none());
+        }
+    }
+
+    #[test]
+    fn finalized_profile_leaf_bounds_and_format() {
+        let mut record = [0u8; 40];
+        record[0] = 0xb4;
+        record[8] = 8;
+        record[24] = 1;
+        let mut leaf = [0u8; 540];
+        leaf[538] = 1;
+        leaf[0] = 123;
+        for (i, b) in leaf[8..48].iter_mut().enumerate() {
+            *b = i as u8;
+        }
+        let encode =
+            |pool: &[u8]| encode_action_record(b"", ContainerMode::Array, &record, 8, pool);
+        assert!(encode(&leaf).unwrap().ends_with(b"\x92\x91\xd9Y123-0x000102030405060708090a0b0c0d0e0f10111213-0x1415161718191a1b1c1d1e1f2021222324252627\0"));
+        assert!(encode(&leaf[..539]).is_none());
+        leaf[538] = 12;
+        assert!(encode(&leaf).is_none());
+    }
 
     #[test]
     fn spot_and_frozen_addresses_end_at_different_offsets() {

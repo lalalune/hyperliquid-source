@@ -120,6 +120,38 @@ pub fn visit_arena(
     step(Shard, lock);
 }
 
+/// Calls reached through the Shard step at #115 0x63c0430.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShardStep {
+    TryLock,
+    SlowLock,
+    Work,
+    Unlock,
+}
+
+/// Project the enabled shard visit through #115 0x63b9440. Only TryLock
+/// consumes the returned status. SlowLock may change the observed counters
+/// before acquisition. It must return with the lock held.
+pub fn visit_shard(
+    enabled: u8,
+    lock: &mut VisitLock,
+    context: u64,
+    mut step: impl FnMut(ShardStep, &mut VisitLock) -> i32,
+) {
+    use ShardStep::*;
+    if enabled == 0 {
+        return;
+    }
+    if step(TryLock, lock) != 0 {
+        step(SlowLock, lock);
+        lock.busy = 1;
+    }
+    lock.acquired(context);
+    step(Work, lock);
+    lock.busy = 0;
+    step(Unlock, lock);
+}
+
 /// Select the raw interval at #115 0x636803b or 0x6368683 from slots
 /// supplied in visit order (including nulls). The caller supplies the
 /// strided traversal. A clear +0xac byte causes a visit before each
@@ -192,6 +224,86 @@ pub fn wait_total_ns(total: u64, before: (u64, u64), after: (u64, u64)) -> u64 {
     let start = timeval_ns(before.0, before.1);
     let end = timeval_ns(after.0, after.1);
     total.wrapping_add(end.saturating_sub(start))
+}
+
+/// Logical prefix of the #115 slow-lock statistics at 0x63bf720.
+/// Waiters models one serialized trace, not a synchronization primitive.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct SlowStats {
+    pub total_ns: u64,
+    pub longest_ns: u64,
+    pub waits: u64,
+    pub retries_won: u64,
+    pub peak: u32,
+    pub waiters: u32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TimedStep {
+    Clock,
+    Retry,
+    Block,
+}
+
+/// Fallback after spin exhaustion or a single CPU. Clock supplies a
+/// successful clock-id-6 (seconds, nanoseconds) sample. Retry consumes
+/// the low 32 bits of the first word. Block must return holding the mutex.
+/// The caller at 0x63b94b8 separately sets busy on either return.
+pub fn timed_lock(
+    stats: &mut SlowStats,
+    busy: &mut u8,
+    mut step: impl FnMut(TimedStep, &mut SlowStats, u8) -> (u64, u64),
+) {
+    use TimedStep::*;
+    let ns = |(s, n): (u64, u64)| s.wrapping_mul(DIVISOR).wrapping_add(n);
+    let start = ns(step(Clock, stats, *busy));
+    stats.waiters = stats.waiters.wrapping_add(1);
+    let queued = stats.waiters;
+    if step(Retry, stats, *busy).0 as u32 == 0 {
+        stats.waiters = stats.waiters.wrapping_sub(1);
+        stats.retries_won = stats.retries_won.wrapping_add(1);
+        return;
+    }
+    step(Block, stats, *busy);
+    *busy = 1;
+    stats.waiters = stats.waiters.wrapping_sub(1);
+    let elapsed = ns(step(Clock, stats, *busy)).saturating_sub(start);
+    stats.waits = stats.waits.wrapping_add(1);
+    stats.total_ns = stats.total_ns.wrapping_add(elapsed);
+    stats.longest_ns = stats.longest_ns.max(elapsed);
+    stats.peak = stats.peak.max(queued);
+}
+
+/// Inputs read by the spin prefix at #115 0x63bf680. Pause samples the
+/// busy byte after a pause. Try returns a pthread status. Limit reads the
+/// signed spin limit afresh after each unsuccessful or skipped attempt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SpinStep {
+    Pause,
+    Try,
+    Limit,
+}
+
+/// Returns true on acquisition, false when the caller must run timed_lock.
+/// A persistent -1 limit requires eventual success for this to terminate.
+#[must_use]
+pub fn spin_lock(cpus: u32, stats: &mut SlowStats, mut step: impl FnMut(SpinStep) -> i64) -> bool {
+    use SpinStep::*;
+    if cpus == 1 {
+        return false;
+    }
+    let mut index = 0i64;
+    loop {
+        if step(Pause) as u8 == 0 && step(Try) as i32 == 0 {
+            stats.retries_won = stats.retries_won.wrapping_add(1);
+            return true;
+        }
+        let limit = step(Limit);
+        if limit != -1 && limit <= index {
+            return false;
+        }
+        index = index.wrapping_add(1);
+    }
 }
 
 #[cfg(test)]

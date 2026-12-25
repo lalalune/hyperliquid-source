@@ -186,18 +186,23 @@ pub struct Located<E> {
     pub column: usize,
 }
 
+fn json_position(prefix: &[u8]) -> (usize, usize) {
+    let mut line = 1;
+    let mut column = 0;
+    for &byte in prefix {
+        if byte == b'\n' {
+            line += 1;
+            column = 0;
+        } else {
+            column += 1;
+        }
+    }
+    (line, column)
+}
+
 impl<E> Located<E> {
     fn at(error: KeyError<E>, prefix: &[u8]) -> alloc::boxed::Box<Self> {
-        let mut line = 1;
-        let mut column = 0;
-        for &byte in prefix {
-            if byte == b'\n' {
-                line += 1;
-                column = 0;
-            } else {
-                column += 1;
-            }
-        }
+        let (line, column) = json_position(prefix);
         alloc::boxed::Box::new(Self {
             error,
             line,
@@ -643,6 +648,41 @@ pub fn read_unit_magnitude(input: &str, cursor: &mut usize) -> UnitMagnitude {
     Short(value)
 }
 
+/// JSON number diagnostic at a byte position in the original document.
+#[derive(Debug, PartialEq, Eq)]
+pub struct NumberError {
+    /// JSON error code 5 for EOF, 13 for invalid syntax, or 14 for overflow.
+    pub code: u8,
+    pub line: usize,
+    pub column: usize,
+}
+
+/// Initial magnitude failures are a subset of numeric errors.
+pub type MagnitudeError = NumberError;
+
+impl NumberError {
+    fn at(input: &str, end: usize, code: u8) -> Self {
+        let (line, column) = json_position(&input.as_bytes()[..end]);
+        Self { code, line, column }
+    }
+}
+
+/// As read_unit_magnitude, with the target's byte position on failure.
+/// A second digit after zero is included in the position but stays unread.
+pub fn read_positioned_magnitude(
+    input: &str,
+    cursor: &mut usize,
+) -> Result<UnitMagnitude, MagnitudeError> {
+    use UnitMagnitude::*;
+    let (code, end) = match read_unit_magnitude(input, cursor) {
+        Eof => (5, *cursor),
+        InvalidFirstByte => (13, *cursor),
+        LeadingZero => (13, *cursor + 1),
+        n @ (Short(_) | Long(_)) => return Ok(n),
+    };
+    Err(NumberError::at(input, end, code))
+}
+
 /// Unexpected number in the JSON unit position. Float payloads retain
 /// their binary64 bits, including the sign of zero.
 #[derive(Debug, PartialEq, Eq)]
@@ -662,15 +702,24 @@ pub enum UnitNumber {
 /// the triggering byte unread. Fraction length must fit a signed i32.
 pub fn read_unit_number(input: &str, cursor: &mut usize, negative: bool) -> UnitNumber {
     use UnitNumber::*;
-    let mut value = match read_unit_magnitude(input, cursor) {
+    let value = match read_unit_magnitude(input, cursor) {
         UnitMagnitude::Short(n) => n,
         UnitMagnitude::Long(n) => return LongInteger(n),
         UnitMagnitude::Eof => return Eof,
         UnitMagnitude::InvalidFirstByte => return Invalid,
         UnitMagnitude::LeadingZero => return LeadingZero,
     };
-    let bytes = input.as_bytes();
-    let mut scale = 0i32;
+    number_suffix(input.as_bytes(), cursor, negative, value, 0)
+}
+
+fn number_suffix(
+    bytes: &[u8],
+    cursor: &mut usize,
+    negative: bool,
+    mut value: u64,
+    mut scale: i32,
+) -> UnitNumber {
+    use UnitNumber::*;
     let decimal = bytes.get(*cursor) == Some(&b'.');
     if decimal {
         *cursor += 1;
@@ -702,7 +751,7 @@ pub fn read_unit_number(input: &str, cursor: &mut usize, negative: bool) -> Unit
             scale,
         };
     }
-    if !decimal {
+    if !decimal && scale == 0 {
         if !negative {
             return Unsigned(value);
         }
@@ -713,14 +762,60 @@ pub fn read_unit_number(input: &str, cursor: &mut usize, negative: bool) -> Unit
     scale_number(value, scale, negative)
 }
 
-/// Like read_unit_number, also finishing exponent syntax. A long integer
-/// still stops at the first digit that did not fit in the significand.
+/// Finish the numeric diagnostic, including discarded integer digits
+/// and exponent syntax. Integer and fraction lengths must fit i32.
 pub fn read_unit_numeric_payload(input: &str, cursor: &mut usize, negative: bool) -> UnitNumber {
-    let parsed = read_unit_number(input, cursor, negative);
+    let parsed = read_scaled_number(input, cursor, negative);
+    finish_exponent(input.as_bytes(), cursor, negative, parsed)
+}
+
+/// Continue from NumberStart. Ok carries an unexpected number, never a valid unit.
+/// The cursor can stop inside a UTF-8 scalar on failure.
+pub fn read_positioned_number(
+    input: &str,
+    cursor: &mut usize,
+    negative: bool,
+) -> Result<UnitNumber, NumberError> {
+    use UnitNumber::*;
+    let start = *cursor;
+    let parsed = read_scaled_number(input, cursor, negative);
+    // Before the exponent, Invalid after a valid integer means a bare
+    // decimal point. Only the position helper sees the following byte.
+    let peek = matches!(parsed, LeadingZero) || (matches!(parsed, Invalid) && *cursor - start > 1);
+    let code = match finish_exponent(input.as_bytes(), cursor, negative, parsed) {
+        Eof => 5,
+        Invalid | LeadingZero => 13,
+        OutOfRange => 14,
+        value => return Ok(value),
+    };
+    Err(NumberError::at(input, *cursor + usize::from(peek), code))
+}
+
+fn read_scaled_number(input: &str, cursor: &mut usize, negative: bool) -> UnitNumber {
+    let bytes = input.as_bytes();
+    match read_unit_number(input, cursor, negative) {
+        UnitNumber::LongInteger(prefix) => {
+            // The rejected digit still contributes one decimal place.
+            let start = *cursor;
+            while bytes.get(*cursor).is_some_and(u8::is_ascii_digit) {
+                *cursor += 1;
+            }
+            let places = i32::try_from(*cursor - start).expect("integer scale overflow");
+            number_suffix(bytes, cursor, negative, prefix, places)
+        }
+        other => other,
+    }
+}
+
+fn finish_exponent(
+    bytes: &[u8],
+    cursor: &mut usize,
+    negative: bool,
+    parsed: UnitNumber,
+) -> UnitNumber {
     let UnitNumber::Exponent { significand, scale } = parsed else {
         return parsed;
     };
-    let bytes = input.as_bytes();
     *cursor += 1;
     let decreasing = bytes.get(*cursor) == Some(&b'-');
     if matches!(bytes.get(*cursor), Some(b'+' | b'-')) {

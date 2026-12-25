@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ar (GNU Binutils for Ubuntu) 2.42
+python 3.12.3 capstone 5.0.7
+shlex 1.3.0 crate 0fda2ff0d084019ba4d7c6f371c95d8fd75ce3524c3cb8fb653a3023f6323e64
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two fresh builds agree on both functions, data, helpers and frames
+0x38c40f0 raw 3867 outside RELA 3842 placed 4350 fields {9: 62, 2: 46, 4: 19} LSDA sites 34 unwind differences [] equal size FDEs 1 hits ['0x38c40f0']
+0x38c40f0 rejected 3842 code and 508 operand mutations, CIE, CFA, LSDA, extent
+0x3d71a60 raw 873 outside RELA 872 placed 920 fields {2: 4, 9: 6, 4: 2} LSDA sites 3 unwind differences [] equal size FDEs 37 hits ['0x3d71a60']
+0x3d71a60 rejected 872 code and 48 operand mutations, CIE, CFA, LSDA, extent
+removed quotes left all 4350 code bytes unchanged, rejected data at 0x44ca79
+helper comparisons 19 qualified of 43 distinct code or PLT destinations
+bodies.bin 1e1a18d9f849ecb40c3ed9ab5db2c542b4b0f9b6e22aea97fbd04dc6335f9e52
+census.json 5997edb4281e464de887c0e413dca1459ef0198084c615e07c6e99a4a69665ae
+joined tar '--exclude="**/TAR_COMPLETE"' -C "db home's/checkpoint" -cf /tmp/evm_state_checkpoints_7_7_3.tar 7
+decoded ["tar", "--exclude=\"**/TAR_COMPLETE\"", "-C", "db home's/checkpoint", "-cf", "/tmp/evm_state_checkpoints_7_7_3.tar", "7"]
+NUL input rejected before the runner and markers
+tar (GNU tar) 1.35
+--exclude="**/TAR_COMPLETE" ['7/', '7/TAR_COMPLETE', '7/TAR_COMPLETE.bak', '7/payload']
+--exclude=**/TAR_COMPLETE ['7/', '7/TAR_COMPLETE.bak', '7/payload']

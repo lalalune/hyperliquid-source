@@ -461,7 +461,7 @@ def decode(read, va):
             return finish("imul2", ("r", reg), rm, width)
         if two == 0xBD:
             reg, rm = modrm()
-            return finish("bsr", ("r", reg), rm, width)
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two == 0xA4:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -832,6 +832,12 @@ class Machine:
             if source == 0:
                 raise Halt("bsr of zero at %#x" % row.va)
             self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            count = 8 * width - source.bit_length() if source else 8 * width
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op in ("shld", "shrd", "shrdi"):
             bits = 8 * width
             count = (self.regs[RCX] if op == "shrd" else row.target) & (bits - 1)
@@ -843,9 +849,17 @@ class Machine:
             self.put(row.a, width, value)
         elif op == "ror":
             bits = 8 * width
-            count = self.get(row.b, 1) & (bits - 1)
+            count = self.get(row.b, 1) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
-            self.put(row.a, width, (value >> count | value << (bits - count)) if count else value)
+            rotate = count % bits
+            result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+            self.put(row.a, width, result)
+            if count:
+                # CF is the last bit rotated; OF is defined for count 1.
+                # SF/ZF/PF are not affected by rotates.
+                self.cf = bool(result & SIGN[width])
+                if count == 1:
+                    self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:

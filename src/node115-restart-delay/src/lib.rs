@@ -5,6 +5,7 @@ pub mod completion;
 pub mod detach;
 pub mod output;
 pub mod readiness;
+pub mod spawn;
 use std::time::Duration;
 
 #[derive(Debug, PartialEq, Eq)]

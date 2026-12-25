@@ -287,3 +287,125 @@ pub fn with_encoder_input<S: CleanupStorage, T>(
     storage.release(input.address, 120);
     Ok(result)
 }
+
+/// Call that propagated an exception to the tag-seven owner. A failing
+/// destructor owns its own cleanup, so the caller continues at its successor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EncoderUnwind {
+    Encode,
+    DropLabel,
+    DropMessages,
+    DropScalar,
+}
+
+/// Resume outer cleanup for a live three-token slice from encoder_input.
+/// The snapshot must reflect any earlier drops. Model only the remaining
+/// owners through _Unwind_Resume, assuming no second exception.
+pub fn unwind_encoder_input(
+    input: EncoderInput,
+    site: EncoderUnwind,
+    storage: &mut impl CleanupStorage,
+) {
+    let base = input.address;
+    if site == EncoderUnwind::Encode {
+        let capacity = storage.read_pointer(base.wrapping_add(8));
+        if capacity != 0 {
+            let label = storage.read_pointer(base.wrapping_add(16));
+            storage.release(label, capacity);
+        }
+    }
+    if matches!(site, EncoderUnwind::Encode | EncoderUnwind::DropLabel) {
+        let capacity = storage.read_pointer(base.wrapping_add(48));
+        let array = storage.read_pointer(base.wrapping_add(56));
+        let length = storage.read_pointer(base.wrapping_add(64));
+        for index in 0..length {
+            let slot = array.wrapping_add(index * 40);
+            let size = storage.read_pointer(slot.wrapping_add(8));
+            if size != 0 {
+                let payload = storage.read_pointer(slot.wrapping_add(16));
+                storage.release(payload, size);
+            }
+        }
+        if capacity != 0 {
+            storage.release(array, capacity * 40);
+        }
+    }
+    // The scalar owns no allocation.
+    storage.release(base, 120);
+}
+
+/// Propagation points inside the tag-seven encoder (ELF VA 0x169e350).
+/// Only the word writer leaves a word buffer owned by this frame.
+/// Flattening takes ownership before the call at 0x169e49d.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LayoutUnwind {
+    Sizing,
+    Writing { words: u64, capacity: u32 },
+    Flattening,
+    DroppingArray,
+}
+
+/// Resume cleanup of the normalized [dynamic label, array, scalar] layout.
+/// The caller supplies the detached allocation addresses and array capacity
+/// in 32-byte records from a valid snapshot. Array children are borrowed
+/// static words. The label and scalar have no allocation in this frame.
+pub fn unwind_layout(
+    layouts: u64,
+    children: u64,
+    capacity: u64,
+    stage: LayoutUnwind,
+    mut release: impl FnMut(u64, u64),
+) {
+    if let LayoutUnwind::Writing { words, capacity } = stage {
+        if capacity != 0 {
+            release(words, u64::from(capacity) * 32);
+        }
+    }
+    // The drop landing pad starts at the scalar after the in-flight array.
+    if stage != LayoutUnwind::DroppingArray && capacity != 0 {
+        release(children, capacity * 32);
+    }
+    release(layouts, 3 * 32);
+}
+
+/// Failed conversion at 0x169c216 in one tag-seven normalization frame.
+/// An array element is a borrowed word. Only a completed array in the
+/// outer frame owns another allocation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Normalizing {
+    Label,
+    Array,
+    Element { index: u64, count: u64 },
+    Scalar { children: u64, count: u64 },
+}
+
+/// Replay one 0x169c28f landing pad on a valid detached frame. The caller
+/// supplies the allocation base of that frame. Report each initialized
+/// descriptor before its descendants, then release by capacity. For nested
+/// failures the enclosing frame separately resumes at Normalizing::Array.
+pub fn unwind_normalization(
+    base: u64,
+    failed: Normalizing,
+    mut visit: impl FnMut(u64),
+    mut release: impl FnMut(u64, u64),
+) {
+    use Normalizing::*;
+    let (initialized, capacity) = match failed {
+        Label => (0, 3),
+        Array => (1, 3),
+        Element { index, count } => (index, count),
+        Scalar { .. } => (2, 3),
+    };
+    for i in 0..initialized {
+        visit(base + 32 * i);
+    }
+    if let Scalar { children, count } = failed {
+        for i in 0..count {
+            visit(children + 32 * i);
+        }
+        if count != 0 {
+            release(children, 32 * count);
+        }
+    }
+    release(base, 32 * capacity);
+}

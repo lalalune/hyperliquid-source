@@ -37,7 +37,8 @@ pub struct Genesis {
     pub difficulty: U256,
     pub mix_hash: [u8; 32],
     pub coinbase: [u8; 20],
-    pub base_fee_per_gas: Option<u64>,
+    /// The header retains the low word of this value when London is active.
+    pub base_fee_per_gas: Option<u128>,
     pub excess_blob_gas: Option<u64>,
     pub blob_gas_used: Option<u64>,
     pub state_root: [u8; 32],
@@ -92,6 +93,12 @@ impl SealedHeader {
 /// - Amsterdam active at `genesis.timestamp` ->
 ///   `block_access_list_hash = Some(EMPTY_OMMER_ROOT_HASH)` and `slot_number = Some(0)`
 pub fn make_genesis_header(genesis: &Genesis, hardforks: &ChainHardforks) -> GenesisHeader {
+    // #115 0x5bcdaeb..0x5bcdb72, 0x5bcdc5c..0x5bcdc76.
+    // Unlike active_at_block, this lookup ignores the optional TTD fork_block.
+    let london = matches!(
+        hardforks.get(EthereumHardfork::London),
+        Some(ForkCondition::Block(0) | ForkCondition::TTD { activation_block_number: 0, .. })
+    );
     let shanghai = hardforks.is_shanghai_active_at_timestamp(genesis.timestamp);
     let cancun = hardforks.is_cancun_active_at_timestamp(genesis.timestamp);
     let prague = hardforks.is_prague_active_at_timestamp(genesis.timestamp);
@@ -111,7 +118,7 @@ pub fn make_genesis_header(genesis: &Genesis, hardforks: &ChainHardforks) -> Gen
         extra_data: genesis.extra_data.clone(),
         mix_hash: genesis.mix_hash,
         nonce: genesis.nonce,
-        base_fee_per_gas: genesis.base_fee_per_gas,
+        base_fee_per_gas: london.then(|| genesis.base_fee_per_gas.unwrap_or(1_000_000_000) as u64),
         withdrawals_root: shanghai.then_some(EMPTY_ROOT_HASH),
         blob_gas_used: cancun.then_some(genesis.blob_gas_used.unwrap_or(0)),
         excess_blob_gas: cancun.then_some(genesis.excess_blob_gas.unwrap_or(0)),
@@ -242,6 +249,28 @@ mod tests {
         assert_eq!(h.block_access_list_hash, Some(EMPTY_OMMER_ROOT_HASH));
         assert_eq!(h.slot_number, Some(0));
         assert_eq!(h.ommers_hash, EMPTY_OMMER_ROOT_HASH);
+    }
+
+    #[test]
+    fn london_genesis_fee_uses_activation_block_and_low_word() {
+        let fee = |condition, base_fee_per_gas| {
+            ChainSpecBuilder::new()
+                .chain(999)
+                .genesis(Genesis { base_fee_per_gas, ..Genesis::default() })
+                .with_fork(EthereumHardfork::London, condition)
+                .build()
+                .genesis_header.header.base_fee_per_gas
+        };
+        let ttd = |activation_block_number, fork_block| ForkCondition::TTD {
+            activation_block_number,
+            fork_block: Some(fork_block),
+            total_difficulty: U256::from_u64(42),
+        };
+        assert_eq!(fee(ForkCondition::Block(0), None), Some(1_000_000_000));
+        assert_eq!(fee(ForkCondition::Block(0), Some(0)), Some(0));
+        assert_eq!(fee(ForkCondition::Block(1), Some(17)), None);
+        assert_eq!(fee(ttd(0, 1), Some((1 << 64) + 17)), Some(17));
+        assert_eq!(fee(ttd(1, 0), Some(17)), None);
     }
 
     #[test]

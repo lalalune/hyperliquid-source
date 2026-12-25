@@ -1,0 +1,79 @@
+{
+ "schema_version": 1,
+ "work_item": "research/work-items/RE-001-node115-foundation-p07-recorder-hash",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "summary": {
+  "windows": 1,
+  "bytes": 389,
+  "raw_equal_bytes": 383
+ },
+ "records": [
+  {
+   "component": "assets",
+   "dependency": null,
+   "stand_in_callees": [],
+   "id": "node115-p07rechash-4e4bc20",
+   "start": 82099232,
+   "end": 82099621,
+   "body": "_ZN8fd_probe9hash_pair17haeacac5fc235d936E",
+   "demangled": "fd_probe::hash_pair",
+   "label": "block_events recorder pair hash: std DefaultHasher::new() (SipHash-1-3, zero keys) over two u64 values written as 8-byte Hasher::write calls (0x4ecead0), then finish; only callers 0x545eaf0 and 0x545fa30, reached from Recorders::record_spot (0x51fa7a0) and Recorders::record (0x51f9c70)",
+   "source_offset": 0,
+   "source_body_sha256": "a37b7595a49e7f8d5117267bcfd45c2c17f2ba028c521de2cad9cc6e48c491ee",
+   "target_body_sha256": "764dac0f30a7fd607070efbb2e35dc99f8f9506bb54cdea9b7d6f2557de6df43",
+   "comparison": {
+    "bytes": 389,
+    "raw_equal_bytes": 383,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 381,
+    "equal_non_relocation_bytes": 381,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     116,
+     117,
+     118,
+     139,
+     140,
+     141
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 116,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 116,
+     "symbol": "",
+     "field_target": "0x4ecead0",
+     "fde_start": true,
+     "relmatch": "equal",
+     "detail": "callee <core::hash::sip::Hasher<S> as core::hash::Hasher>::write"
+    },
+    {
+     "offset": 139,
+     "symbol": "",
+     "field_target": "0x4ecead0",
+     "fde_start": true,
+     "relmatch": "equal",
+     "detail": "callee <core::hash::sip::Hasher<S> as core::hash::Hasher>::write"
+    }
+   ]
+  }
+ ],
+ "rejected": [],
+ "captured_binary_executed": false
+}

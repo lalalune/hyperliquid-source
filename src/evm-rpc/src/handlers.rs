@@ -332,6 +332,10 @@ pub struct InMemoryEvmRpcBackend {
     pub syncing: bool,
     pub priority_fee_wei: u64,
     pub state: EvmStateAdapter,
+    /// Height from the live state read shared by eth_blockNumber, eth_feeHistory and
+    /// eth_getLogs (#115 callback 0x2a3eb60). This can differ from the archive tip.
+    /// Fixtures without separate live state use their greatest archived height.
+    pub state_block_number: Option<u64>,
     pub blocks_by_number: BTreeMap<u64, RpcBlock>,
     pub hash_to_number: BTreeMap<[u8; 32], u64>,
     pub transactions: BTreeMap<[u8; 32], RpcTransaction>,
@@ -379,6 +383,7 @@ impl InMemoryEvmRpcBackend {
             syncing: false,
             priority_fee_wei: 0,
             state: EvmStateAdapter::new(),
+            state_block_number: None,
             blocks_by_number: BTreeMap::new(),
             hash_to_number: BTreeMap::new(),
             transactions: BTreeMap::new(),
@@ -512,7 +517,9 @@ impl InMemoryEvmRpcBackend {
     }
 
     pub fn latest_block_number(&self) -> u64 {
-        self.blocks_by_number.keys().next_back().copied().unwrap_or(0)
+        self.state_block_number
+            .or_else(|| self.blocks_by_number.keys().next_back().copied())
+            .unwrap_or(0)
     }
 
     pub fn latest_parent_gas(&self, big_block: bool) -> Option<ParentGas> {
@@ -1132,10 +1139,16 @@ impl EvmRpcServer {
             }
             "eth_getTransactionReceipt" => {
                 let hash = parse_single_hash_param(params.first())?;
-                Ok(match self.backend.receipts.get(&hash) {
-                    Some(r) => self.backend.receipt_reply(r)?.unwrap_or_else(|| "null".to_string()),
-                    None => "null".to_string(),
-                })
+                // #115 0x2a2712c looks up a (height, index) pair. The archive reads that
+                // height before checking either index. This backend stores the pair on the
+                // transaction and represents the block's parallel rows by hash.
+                let Some(position) = self.backend.transactions.get(&hash) else {
+                    return Ok("null".to_string());
+                };
+                let height = position.block_number;
+                let block = self.backend.blocks_by_number.get(&height).ok_or_else(|| invalid_block_height(height))?;
+                let receipt = self.backend.receipt_at(block, height, position.tx_index)?;
+                Ok(receipt.unwrap_or_else(|| "null".to_string()))
             }
             "eth_getBlockReceipts" => {
                 let Some(blk_param) = params.first() else {
@@ -1214,18 +1227,8 @@ impl EvmRpcServer {
                 // without a stored receipt has no #115 counterpart (the lists are parallel); it
                 // is skipped and the others keep their block position (assumption).
                 let mut replies = Vec::new();
-                for (index, hash) in blk.tx_hashes.iter().enumerate() {
-                    let Some(r) = self.backend.receipts.get(hash) else {
-                        continue;
-                    };
-                    let located = RpcReceipt {
-                        tx_hash: *hash,
-                        block_hash: blk.hash,
-                        block_number: blk.number,
-                        tx_index: index as u64,
-                        ..r.clone()
-                    };
-                    replies.extend(self.backend.receipt_reply(&located)?);
+                for index in 0..blk.tx_hashes.len() {
+                    replies.extend(self.backend.receipt_at(blk, blk.number, index as u64)?);
                 }
                 let out = format!("[{}]", replies.join(","));
                 Ok(out)
@@ -1349,7 +1352,8 @@ impl EvmRpcServer {
             validate_reward_percentiles(values).map_err(fee_history_error)?;
         }
 
-        let latest = self.backend.latest_block_number();
+        // The explicit-number branch at 0x2a1fea4 skips the shared state read.
+        let latest = newest_sel.number.unwrap_or_else(|| self.backend.latest_block_number());
         let range_opt = compute_fee_history_range(block_count, newest_sel, latest)
             .map_err(fee_history_error)?;
 
@@ -1908,6 +1912,16 @@ impl EvmRpcServer {
         } else {
             format_hash_array(&b.tx_hashes)
         };
+        // #115 0x22dba85 writes header +0x100 even for an all-zero bloom.
+        // Older fixtures without an archived header retain the contributing logs.
+        let bloom = self.backend.header_blooms.get(&b.hash).copied().unwrap_or_else(|| {
+            accrue_bloom(
+                b.tx_hashes
+                    .iter()
+                    .filter_map(|hash| self.backend.receipts.get(hash))
+                    .flat_map(|receipt| &receipt.logs),
+            )
+        });
         // #115 0x22dbc3a omits the key only when the option tag is zero.
         let blob_gas = b
             .blob_gas_used
@@ -1919,13 +1933,14 @@ impl EvmRpcServer {
             .map(|gas| format!(r#","excessBlobGas":"{gas:#x}""#))
             .unwrap_or_default();
         format!(
-            r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"uncles":[],"transactions":{}}}"#,
-            b.number,
+            r#"{{"hash":"{}","parentHash":"{}","logsBloom":"{}","number":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","timestamp":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"uncles":[],"transactions":{}}}"#,
             encode_0x_bytes(&b.hash),
             encode_0x_bytes(&b.parent_hash),
-            b.timestamp,
+            encode_0x_bytes(&bloom),
+            b.number,
             b.gas_limit,
             b.gas_used,
+            b.timestamp,
             b.base_fee_per_gas,
             txs_json
         )
@@ -2263,6 +2278,25 @@ pub fn receipt_rpc_logs(r: &RpcReceipt, block_timestamp: u64, first_log_index: u
 }
 
 impl InMemoryEvmRpcBackend {
+    // #115 0x2a26d40 selects a transaction and receipt at the saved index, returns
+    // absence if either is missing, and reads the selected transaction's hash at
+    // 0x2a27a69. Both receipt paths get the block hash from the block record.
+    fn receipt_at(&self, block: &RpcBlock, height: u64, index: u64) -> Result<Option<String>, RpcError> {
+        let Some(&tx_hash) = usize::try_from(index).ok().and_then(|i| block.tx_hashes.get(i)) else {
+            return Ok(None);
+        };
+        let Some(row) = self.receipts.get(&tx_hash) else {
+            return Ok(None);
+        };
+        self.receipt_reply(&RpcReceipt {
+            tx_hash,
+            block_hash: block.hash,
+            block_number: height,
+            tx_index: index,
+            ..row.clone()
+        })
+    }
+
     /// One `eth_getTransactionReceipt` / `eth_getBlockReceipts` element as #115 assembles it
     /// (RE-011-i3922-receipt-logs): the block is read by the transaction's height, and a height
     /// without a readable block replies [`invalid_block_height`] (RE-011-i3922-receipt-block-read);
@@ -2319,6 +2353,10 @@ pub fn invalid_block_height(height: u64) -> RpcError {
 /// accrual `0x144f630` per log: the address, then each topic): three 11-bit indexes from the
 /// first six bytes of each keccak-256, bit `i` set in byte `255 - i / 8` (RE-011-i3922-receipt-logs).
 pub fn logs_bloom(logs: &[RpcLog]) -> [u8; 256] {
+    accrue_bloom(logs)
+}
+
+fn accrue_bloom<'a>(logs: impl IntoIterator<Item = &'a RpcLog>) -> [u8; 256] {
     let mut bloom = [0u8; 256];
     for log in logs {
         for item in std::iter::once(&log.address[..]).chain(log.topics.iter().map(|t| &t[..])) {
@@ -2824,10 +2862,13 @@ fn decode_block_id(value: &JsonVal) -> Result<(), RpcError> {
             [(name, JsonVal::Str(text))] if name == "blockNumber" => parse_number_text(text).is_ok(),
             _ => {
                 let canonical = value.get_field("requireCanonical");
-                let hash = value.get_field("blockHash").and_then(JsonVal::as_str);
+                // 0x26e3776 reads this hash through 0x298e150, the single-hash
+                // reader, so the 32-byte array form is accepted here too, not
+                // only the hex string (as in eth_getBlockReceipts above).
+                let hash = value.get_field("blockHash");
                 fields.len() == 1 + usize::from(canonical.is_some())
                     && matches!(canonical, None | Some(JsonVal::Bool(_)))
-                    && hash.and_then(parse_hash32_str).is_some()
+                    && hash.is_some_and(|hash| parse_single_hash_param(Some(hash)).is_ok())
             }
         },
         _ => false,

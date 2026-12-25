@@ -199,6 +199,19 @@ class TestNativeWidthExactness(unittest.TestCase):
                 bad()
 
 
+    def test_non_callable_virtual_refuses_before_accumulate(self):
+        # A non-callable virtual_chain was only discovered after
+        # accumulate had moved the counters, so the refusal left
+        # a half-updated accumulator a retry would double-count.
+        # The oracle is still untouched when nothing matches.
+        acc = subject.new_acc()
+        with self.assertRaises(ValueError):
+            subject.scan([[elt(f10=1)]], lambda e: True, 5, acc)
+        self.assertEqual(acc, subject.new_acc())
+        result = subject.scan(
+            [[elt(f10=1)]], lambda e: False, 5, subject.new_acc())
+        self.assertEqual(result["phase2"], "complete")
+
     def test_exact_documented_key_sets(self):
         # Extra keys beside the documented element/accumulator
         # shapes refuse before any counter write; an element the

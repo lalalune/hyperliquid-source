@@ -150,3 +150,95 @@ impl<B> LedgerBackend<B> {
         }
     }
 }
+
+impl<F> LedgerBackend<(Vec<u8>, bool, F)> {
+    /// First access at 0x14c3950. The projected buffer holds pending bytes,
+    /// the native +0x30 flag and the caller's file handle. The opener takes
+    /// an owned path and the 14 initialized option bytes in target order.
+    pub fn buffer_mut<E: core::fmt::Display>(
+        &mut self,
+        open: impl FnOnce(super::alloc::string::String, [u8; 14]) -> Result<F, E>,
+    ) -> &mut (Vec<u8>, bool, F) {
+        self.buffer.get_or_insert_with(|| {
+            let mut options = [0; 14];
+            options[4..8].copy_from_slice(&0o666u32.to_le_bytes());
+            options[10] = 1;
+            options[12] = 1;
+            let file = open(self.name.clone(), options)
+                .unwrap_or_else(|error| panic!("{}: {error}", self.name));
+            (Vec::with_capacity(16 * 1024), false, file)
+        })
+    }
+}
+
+impl<F> LedgerBackend<(Vec<u8>, bool, F)> {
+    /// Post-write flush at 0x4e3c716. The callback follows write(2):
+    /// it returns a count within the offered slice or a Linux errno.
+    /// Open errors panic. Write errors leave the unsent suffix for retry.
+    pub fn post_flush<E: core::fmt::Display>(
+        &mut self,
+        open: impl FnOnce(super::alloc::string::String, [u8; 14]) -> Result<F, E>,
+        mut write: impl FnMut(&mut F, &[u8]) -> Result<usize, i32>,
+    ) {
+        drain_pending(self.buffer_mut(open), &mut write);
+    }
+
+    /// Submit an already terminated ledger line (0x14c37f0). Even a failed
+    /// submission reaches the interval check. A failed preflush loses the
+    /// incoming line, whereas the older pending suffix remains retryable.
+    pub fn submit<E: core::fmt::Display>(
+        &mut self,
+        now: [u8; 12],
+        line: &[u8],
+        open: impl FnOnce(super::alloc::string::String, [u8; 14]) -> Result<F, E>,
+        mut write: impl FnMut(&mut F, &[u8]) -> Result<usize, i32>,
+        due: impl FnOnce(f64, &mut Option<[u8; 12]>, [u8; 12]) -> bool,
+    ) {
+        let buffer = self.buffer_mut(open);
+        let capacity = buffer.0.capacity();
+        if line.len() <= capacity - buffer.0.len() || drain_pending(buffer, &mut write) {
+            if line.len() < capacity {
+                buffer.0.extend_from_slice(line);
+            } else {
+                buffer.1 = true;
+                send_prefix(&mut buffer.2, line, &mut write);
+                buffer.1 = false;
+            }
+        }
+        if due(self.interval, &mut self.last_flush, now) {
+            drain_pending(self.buffer.as_mut().unwrap(), &mut write);
+        }
+    }
+}
+
+fn send_prefix<F>(
+    file: &mut F,
+    bytes: &[u8],
+    write: &mut impl FnMut(&mut F, &[u8]) -> Result<usize, i32>,
+) -> usize {
+    let mut sent = 0;
+    while sent < bytes.len() {
+        match write(file, &bytes[sent..]) {
+            Err(4) => continue,
+            Err(_) | Ok(0) => break,
+            Ok(n) => {
+                assert!(n <= bytes.len() - sent);
+                sent += n;
+            }
+        }
+    }
+    sent
+}
+
+fn drain_pending<F>(
+    (bytes, writing, file): &mut (Vec<u8>, bool, F),
+    write: &mut impl FnMut(&mut F, &[u8]) -> Result<usize, i32>,
+) -> bool {
+    if !bytes.is_empty() {
+        *writing = true;
+        let sent = send_prefix(file, bytes, write);
+        *writing = false;
+        bytes.drain(..sent);
+    }
+    bytes.is_empty()
+}
