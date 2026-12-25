@@ -272,7 +272,7 @@ def decode(code, va):
         p += 1
     elif 0xb8 <= op <= 0xbf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-        n = 8 if rex & 8 else 4
+        n = 8 if rex & 8 else 2 if opsize == 16 else 4
         form["imm"] = int.from_bytes(code[p:p + n], "little")
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
@@ -614,7 +614,7 @@ class Machine:
         elif op == 0xa8:
             self.flags_logic(self.regs[0] & f["imm"], 8)
         elif 0xb8 <= op <= 0xbf:
-            self.set_reg(f["r"], 64 if f["rex"] & 8 else 32, f["imm"], f)
+            self.set_reg(f["r"], size, f["imm"], f)  # 66h without REX.W writes r16 and keeps bits 16..63
         elif op == 0xc7:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
