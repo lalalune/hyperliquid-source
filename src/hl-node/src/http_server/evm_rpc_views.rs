@@ -22,8 +22,8 @@ use evm_rpc::handlers::{
     log_matches, log_response_cost,
 };
 use evm_rpc::{
-    FeeHistoryRange, FeeHistoryResult, JSONRPC_INTERNAL_ERROR, JsonVal, LogAdmission,
-    MSG_INTERNAL_ERROR, NumberSelector, RpcLog, decode_raw_tx_hex, format_log_json, parse_number_text,
+    FeeHistoryRange, FeeHistoryResult, JSONRPC_INTERNAL_ERROR, LogAdmission, LogBounds,
+    MSG_INTERNAL_ERROR, NumberSelector, RpcLog, format_log_json,
 };
 use global_constants::ChainName;
 
@@ -41,11 +41,6 @@ pub(super) fn resolve_number_selector_height(sel: NumberSelector, head: u64) -> 
         5 => sel.number,
         _ => Some(head),
     }
-}
-
-fn parse_hash32_str(text: &str) -> Result<[u8; 32], RpcError> {
-    let bytes = decode_raw_tx_hex(text.as_bytes()).map_err(|_| RpcError::InvalidParams)?;
-    bytes.try_into().map_err(|_| RpcError::InvalidParams)
 }
 
 /// Format one transaction receipt through `#115`-verified `evm_rpc::InMemoryEvmRpcBackend::receipt_reply`.
@@ -89,20 +84,14 @@ pub(super) fn format_block_receipts_json(
 /// 1 MiB response-size budget (`-32008 "Response is too big"` + `"Exceeded max limit of 1048576"`).
 pub(super) fn scan_logs_for_engine(
     engine: &NodeEngine,
-    raw_filter: &JsonVal,
+    bounds: LogBounds,
     query: &LogAdmission,
 ) -> Result<String, RpcError> {
     // Apply the inclusive row count check at 0x2a0b0ec even for an empty
     // archive. Only a complete scan with no matches can return an empty list.
-    let filter_block_hash = match raw_filter.get_field("blockHash") {
-        Some(JsonVal::Str(text)) => Some(parse_hash32_str(text)?),
-        _ => None,
-    };
-    let to_earliest = match raw_filter.get_field("toBlock") {
-        Some(JsonVal::Str(text)) => {
-            parse_number_text(text).is_ok_and(|sel| sel.raw_mode == 3)
-        }
-        _ => false,
+    let (filter_block_hash, to_earliest) = match bounds {
+        LogBounds::Hash(hash) => (Some(hash), false),
+        LogBounds::Range(_, to) => (None, to.is_some_and(|to| to.raw_mode == 3)),
     };
 
     let mut budget = LOG_RESPONSE_BUDGET;

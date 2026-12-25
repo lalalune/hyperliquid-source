@@ -1,5 +1,7 @@
 control	network	addresses	first difference
 a third of the stake is enough	split	0x4d3e2ee	split 0 p1,p2,p3,p4,p8,p12,p13,p14 for p1,p2,p3,p5,p6
-the same, and a commit across a skipped round	split	0x4d3e2ee,0x2e15d4a	Mismatch: split: nodes disagree: [['p1', 'p2', 'p3', 'p4'], ['p1', 'p2', 'p3', 'p4'], ['p1', 'p2', 'p6'], ['p1', 'p2', 'p6']]
+the same, and a commit across a skipped round	split	0x4d3e2ee,0x2e15d4a	Mismatch: split: nodes disagree: [['p1', 'p2', 'p3', 'p4', 'p8'], ['p1', 'p2', 'p3', 'p4', 'p8'], ['p1', 'p2', 'p6'], ['p1', 'p2', 'p6']]
 no timeout is sent when the timer ends	crash	0x2e09a35	crash 0 p1,p2,p3 for p1,p2,p3,p4,p7,p8,p10
-a newer QC in a timeout for another round is ignored	lossy2	0x2e0c03b	lossy2 0 p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11 for p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p14
+a newer QC in a timeout for another round is ignored	lossy2	0x2e0c03b	lossy2 0 p1,p2,p3,p4,p5,p7 for p1,p2,p3,p4
+jail counts at once for the proposer, not 200 rounds later	jail	0x595c565	jail 0 p2301,p2302,p2303,p2304,p2305,p2306,p2307,p2308,p2309,p2310,p2311,p2312,p2313,p2314 for p2301,p2302,p2303,p2304,p2305,p2306,p2307,p2308,p2309,p2310,p2311,p2312
+a node without stake sends its messages	stakes	0x2317b64	stakes@3 104:700782277 timer primary: timeout 2310 2309/2308/2307/p2309/012 for -
