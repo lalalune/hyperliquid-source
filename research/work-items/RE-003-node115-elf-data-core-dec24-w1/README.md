@@ -11,14 +11,14 @@
 
 ## Result
 
-7,254 records in 7,164 windows, 443,421 bytes; 213,517 bytes belong to first-party functions.
+7,790 records in 7,623 windows, 484,547 bytes; 229,231 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 3,482 | 229,140 | as compiled |
-| Jump tables (`.rodata`) | 479 | 150,040 | case offsets compiled, **cells placed** |
-| Entries of mergeable sections (`.rodata`) | 299 | 4,490 | as compiled |
-| Complete data sections (`.rodata`, `.data.rel.ro`) | 2,994 | 59,751 | as compiled; 5,880 B are pointer slots recorded as relocations |
+| Exception tables (`.gcc_except_table`) | 3,866 | 260,658 | as compiled |
+| Jump tables (`.rodata`) | 526 | 157,116 | case offsets compiled, **cells placed** |
+| Entries of mergeable sections (`.rodata`) | 300 | 4,530 | as compiled |
+| Complete data sections (`.rodata`, `.data.rel.ro`) | 3,098 | 62,243 | as compiled; 6,216 B are pointer slots recorded as relocations |
 
 | Harness | Units | Objects | Functions bound | Records | Bytes |
 |---|---:|---:|---:|---:|---:|
@@ -84,12 +84,25 @@
 | `RE-008-alt-state-type-decoders/harness/state` | -@json,vote-rows | 70 | 10,506 | 54 | 2,900 |
 | `RE-008-alt-state-type-decoders/harness/state` | -@full | 70 | 52,553 | 11 | 2,094 |
 | `RE-008-alt-state-type-decoders/harness/state` | -@json,io-drop-value | 70 | 8,246 | 17 | 1,040 |
+| `RE-002-node115-deps-wave-tasks` | 1@tokio=2 | 39 | 2,670 | 142 | 7,590 |
+| `RE-010-i3919-exchange-state-readers/harness` | 3@no-default,rmp,book,exchange,fam_a_decode/sizes,walk-hi,plain | 66 | 45,277 | 73 | 6,514 |
+| `RE-001-node115-foundation-small-map-json-wave4` | 4@drop_by_reference | 48 | 5,251 | 67 | 7,105 |
+| `RE-002-node115-deps-wave-tasks` | 1@blocks,tokio=16 | 53 | 2,777 | 36 | 3,958 |
+| `RE-010-node115-signature-tracker-json/harness` | -@second | 271 | 13,619 | 52 | 5,499 |
+| `RE-010-alt-action-deserializers/harness` | 4 | 301 | 44,391 | 53 | 3,676 |
+| `RE-010-i3919-exchange-state-readers/harness` | 6@no-default,rmp,json,book,exchange,fam_a_decode/sizes,walk-lo,plain | 95 | 49,864 | 30 | 1,923 |
+| `RE-002-node115-vendored-p16-json-readers` | -@second | 92 | 5,281 | 43 | 3,276 |
+| `RE-010-alt-action-serializers/harness` | 3 | 293 | 6,142 | 2 | 128 |
+| `RE-010-alt-action-serializers/harness` | 6 | 349 | 6,368 | 3 | 56 |
+| `RE-010-alt-action-deserializers/harness` | 5 | 318 | 44,620 | 15 | 313 |
+| `RE-001-node115-foundation-p07-seqmap-rmp-readers/harness` | -@value-drops | 241 | 52,898 | 10 | 774 |
+| `RE-002-node115-alloc-p03-unit-splits` | 2 | 213 | 6,088 | 10 | 314 |
 
 A range that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
 **Placed cells are not a link of our objects.** A jump-table cell is `function + case offset - table`. The case offsets
 are compiled. The function address is that of its registered window, and the table address is read from the `lea` of
-the node function. The 150,040 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
+the node function. The 157,116 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
 equal placement. The registry counts them as raw-equal, like the switch tables already on main
 (owner decision of 2026-12-17 in #3929). `source_kind` names the placement, and `records.tsv` keeps the case offsets.
 
@@ -103,7 +116,7 @@ Harnesses are added in waves with `register.py --add`; `--all` takes the results
 
 [harnesses.tsv](harnesses.tsv) lists existing harness crates of this repository. No `Cargo.lock` has a `registry+` entry.
 Its last column is the build: `UNITS[@FEATURE,...]`, where `-` keeps the units of the profile and `no-default` turns the default
-features off. These are builds that the packet of the harness names, or its documented features at other unit counts.
+features off; `PACKAGE=N` sets the units of one package. These are builds that the packet of the harness names, or its documented features at other unit counts.
 [rebuild.py](rebuild.py) builds each one twice, each time with a new empty `CARGO_HOME` and target directory, and requires
 the same object digests ([builds.tsv](builds.tsv)). All builds go through the link `/tmp/node115-elf-data-core`, because
 cargo hashes the checkout path into crate names and rustc orders codegen units by name.
