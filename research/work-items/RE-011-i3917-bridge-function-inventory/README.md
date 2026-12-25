@@ -1,5 +1,8 @@
 # RE-011: caller- and data-backed function inventory of bridge in node #115
 
+**The count here is replaced** by [RE-011 bridge binary inventory](../RE-011-i3917-bridge-binary-inventory/README.md) (436
+functions). This packet counts what is registered under bridge, so it cannot show a function that nobody registered.
+
 - Component: `bridge` (issue #3917). The identity gate stays false.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual
