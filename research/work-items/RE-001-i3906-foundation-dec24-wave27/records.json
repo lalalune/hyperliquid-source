@@ -1,0 +1,163 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "case": "cancel-status-10",
+   "start": 37737600,
+   "end": 37739345,
+   "symbol": "_ZN2up6cancel5sweep",
+   "source_offset": 0,
+   "source_body_sha256": "7b14b4bb7e145fb57b9323c42c104e7f0763a3659ad15626ab56ed959e101ee6",
+   "target_body_sha256": "d17794c3a202a975ac69e274273f66d8651d8ae446130046b821fd249b069adb",
+   "raw_equal_bytes": 1682,
+   "relocation_bytes": 64,
+   "relocations": [
+    {
+     "offset": 1073,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$16extend_desugared",
+     "target": "0x233c470",
+     "check": "NOT PROVEN: compiled callee has [438] bytes, destination 437 (Vec extend with the (user, id) rows of orders in status 10 from the ring-or-tree order map)"
+    },
+    {
+     "offset": 1308,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "target": "0x231e050",
+     "check": "compiled callee equals the 142-byte destination outside its operands"
+    },
+    {
+     "offset": 1472,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up6cancel6cancel",
+     "target": "0x23ce3e0",
+     "check": "NOT PROVEN: compiled callee has [1892] bytes, destination 8730 (unregistered)"
+    },
+    {
+     "offset": 1504,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1556,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one",
+     "target": "0x59630a0",
+     "check": "compiled callee equals the 100-byte destination outside its operands"
+    },
+    {
+     "offset": 1586,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": 1618,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47",
+     "target": "0x642fbc0",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1624,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "target": "0x1680c10",
+     "check": "compiled callee equals the 25-byte destination outside its operands"
+    },
+    {
+     "offset": 1633,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs:82:9",
+     "target": "0x643a6c0",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1639,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "target": "0x1681da0",
+     "check": "compiled callee equals the 25-byte destination outside its operands"
+    },
+    {
+     "offset": 1648,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36",
+     "target": "0x642e318",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1654,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "target": "0x1680c10",
+     "check": "compiled callee equals the 25-byte destination outside its operands"
+    },
+    {
+     "offset": 1672,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr38drop_in_place$LT$up..cancel..Event$GT$",
+     "target": "0x2429fd0",
+     "check": "NOT PROVEN: compiled callee has [196] bytes, destination 1197 (Exchange record drop in place, 8 table entries, 632 B element)"
+    },
+    {
+     "offset": 1680,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 1731,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1739,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  }
+ ]
+}

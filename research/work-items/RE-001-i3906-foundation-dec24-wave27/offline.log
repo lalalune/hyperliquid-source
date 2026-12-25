@@ -1,0 +1,28 @@
+two builds agree with bodies.bin and records.json
+0x23fd480..0x23fdb51 1745 bytes, 1682 raw-equal, 0 differences outside 64 operand bytes
+  +1073 kind 4 _ZN5alloc3vec16Vec$LT$T$C$A$GT$16extend_desugared -> 0x233c470: NOT PROVEN: compiled callee has [438] bytes, destination 437 (Vec extend with the (user, id) rows of orders in status 10 from the ring-or-tree order map)
+  +1308 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x231e050: compiled callee equals the 142-byte destination outside its operands
+  +1472 kind 4 _ZN2up6cancel6cancel -> 0x23ce3e0: NOT PROVEN: compiled callee has [1892] bytes, destination 8730 (unregistered)
+  +1504 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1556 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59630a0: compiled callee equals the 100-byte destination outside its operands
+  +1586 kind 9 memcpy -> memcpy: same import
+  +1618 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x642fbc0: the node has the same panic location there
+  +1624 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 0x1680c10: compiled callee equals the 25-byte destination outside its operands
+  +1633 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x643a6c0: the node has the same panic location there
+  +1639 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_co -> 0x1681da0: compiled callee equals the 25-byte destination outside its operands
+  +1648 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x642e318: the node has the same panic location there
+  +1654 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 0x1680c10: compiled callee equals the 25-byte destination outside its operands
+  +1672 kind 4 _ZN4core3ptr38drop_in_place$LT$up..cancel..Event$GT$ -> 0x2429fd0: NOT PROVEN: compiled callee has [196] bytes, destination 1197 (Exchange record drop in place, 8 table entries, 632 B element)
+  +1680 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +1731 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1739 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+rejected: calls moved one byte off an FDE start (8)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (16)
+rejected: one-bit code changes (1681)
+rejected: starts inside an FDE (1)
+rejected: truncated bodies (1)
