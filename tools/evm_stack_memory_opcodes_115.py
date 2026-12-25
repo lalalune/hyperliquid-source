@@ -90,6 +90,17 @@ def decode(code, va):
         p += 1
     if 0x40 <= code[p] <= 0x4f:
         p += 1
+    if code[p] == 0x0f and (0x0f00 | code[p + 1]) in (0x0f57, 0x0f28, 0x0f29, 0x0fef):
+        # The mandatory prefix is the one closest to the opcode:
+        # xorps/movaps (none) and xorpd/movapd (66) reject F2/F3,
+        # and pxor is only the 128-bit SSE2 form with 66 (plain
+        # 0F EF is the 64-bit MMX form, not modelled here).  The
+        # base decoder accepts all of these silently.
+        mandatory = next((b for b in reversed(code[:p]) if b in (0x66, 0xf2, 0xf3)), None)
+        if (0x0f00 | code[p + 1]) == 0x0fef and mandatory != 0x66:
+            fail(f"pxor without 66 mandatory prefix at {va:#x}")
+        if (0x0f00 | code[p + 1]) != 0x0fef and mandatory in (0xf2, 0xf3):
+            fail(f"xorps/movaps with F2/F3 mandatory prefix at {va:#x}")
     if code[p] == 0x0f and (0x0f00 | code[p + 1]) in _EXTRA:
         real = 0x0f00 | code[p + 1]
         if real in (0x0f50, 0x0feb):
@@ -148,6 +159,24 @@ class Machine(base.Machine):
                     fail(f"unaligned por m128 operand {at:#x} at {va:#x}")
                 other = self.load(at, 16)
             self.xmm[f["reg"]] |= other
+            return nxt
+        if op in (0x0f57, 0x0f28) and f["rm"][0] == "m":
+            # xorps/xorpd and movaps/movapd fault on a misaligned
+            # m128; the base evaluator loads it unaligned.
+            at = self.ea(f["rm"], f, va)
+            if at % 16:
+                fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+            if op == 0x0f57:
+                self.xmm[f["reg"]] ^= self.load(at, 16)
+            else:
+                self.xmm[f["reg"]] = self.load(at, 16)
+            return nxt
+        if op == 0x0f29 and f["rm"][0] == "m":
+            # movaps/movapd store faults on a misaligned m128 too.
+            at = self.ea(f["rm"], f, va)
+            if at % 16:
+                fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+            self.store(at, 16, self.xmm[f["reg"]])
             return nxt
         if op == 0x0f50:
             if f["rm"][0] != "r":
