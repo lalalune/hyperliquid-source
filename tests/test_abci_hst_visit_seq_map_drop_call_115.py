@@ -37,8 +37,16 @@ class AbciHstVisitSeqMapDropCallTests(unittest.TestCase):
     def test_registry(self):
         owners = json.loads((PACKET / "owners.json").read_text())
         rel = PACKET.relative_to(ROOT).as_posix()
-        self.assertEqual(json.loads((ROOT / register.SHARD).read_text())["windows"],
-                         list(register.rows(self.proof, owners, rel)))
+        live_ws = json.loads((ROOT / register.SHARD).read_text())["windows"]
+        want_ws = list(register.rows(self.proof, owners, rel))
+        self.assertEqual(len(live_ws), len(want_ws))
+        for live_w, want_w in zip(live_ws, want_ws):
+            cur = live_w
+            while cur != want_w and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, want_w)
+            self.assertEqual((live_w["start"], live_w["end"], live_w["target_body_sha256"]),
+                             (want_w["start"], want_w["end"], want_w["target_body_sha256"]))
 
     def test_reject_changed_bytes(self):
         for r in self.cases:

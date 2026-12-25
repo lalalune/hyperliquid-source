@@ -10,4 +10,4 @@ base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 
 if __name__ == '__main__':
-    base.main(HERE, 'transport', [f'RE-006-node115-transport-4of4-dec24-raw-equal-wave{n}' for n in range(1, 9)])
+    base.main(HERE, 'transport', [f'RE-006-node115-transport-4of4-dec24-raw-equal-wave{n}' for n in range(1, 10)])

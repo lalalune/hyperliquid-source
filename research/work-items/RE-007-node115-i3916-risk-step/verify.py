@@ -3,7 +3,7 @@
 
     python3 verify.py            check vectors.txt, backstop-vectors.txt and extents
     python3 verify.py --write    write both from the target's bytes
-    python3 verify.py --twins    also run the first part of the two copies on every case
+    python3 verify.py --twins    also run both parts of the two copies on every case
     python3 verify.py --controls also invert every conditional branch of both parts that the cases reach
 """
 import collections
@@ -58,11 +58,11 @@ def part(image, cases, make, count, path, begin, end):
     if "--write" in sys.argv:
         path.write_text("\n".join(expected.values()) + "\n")
     check(path.read_text().splitlines() == list(expected.values()), "%d calls equal %s: %s" % (len(todo), path.name, dict(sorted(kinds.items()))))
-    if "--twins" in sys.argv and cases is risk_cases:
-        for copy in TWINS:
-            twin = Risk(image, None, copy)
+    if "--twins" in sys.argv:
+        for copy in TWINS if cases is risk_cases else backstop.COPIES:
+            twin = make(image, None, copy)
             check([line(cases, name, c, twin) for name, c in todo.items()] == list(expected.values()),
-                  "%#x gives the same %d results" % (copy.entry, len(todo)))
+                  "%#x gives the same %d results" % (copy.entry if cases is risk_cases else copy.begin, len(todo)))
     rows = [r for r in x.decode_range(image, *image.exact_fde(ENTRY)) if begin <= r.va < end]
     print("%#x..%#x: %d of %d instructions reached" % (begin, end, sum(r.va in first_use for r in rows), len(rows)), flush=True)
     if "--controls" not in sys.argv:

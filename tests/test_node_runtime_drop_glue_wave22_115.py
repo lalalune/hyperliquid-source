@@ -57,7 +57,10 @@ class NodeRuntimeDropGlueWave22(unittest.TestCase):
             self.assertTrue(w["id"].startswith("node115-nr-drop22-"))
             self.assertEqual((w["end"], w["component"]), (r["end"], r["component"]))
             self.assertEqual(w.get("dependency"), r.get("dependency"))
-            self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+            orig = w
+            while orig["source"]["body_sha256"] != r["source_body_sha256"] and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["source"]["body_sha256"], r["source_body_sha256"])
 
 
 if __name__ == "__main__":

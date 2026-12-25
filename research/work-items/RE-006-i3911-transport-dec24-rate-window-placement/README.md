@@ -49,6 +49,7 @@ A field whose value is not that of #115 is left open, with the rejected value in
 - The rules were not fixed in advance. The two repairs, the lists in `rate.py` and the source positions were written after
   seeing which fields came out wrong. The final comparison with #115 decides what counts as placed.
 - `role`, `library` and `declared` (26 fields) take the identity of a callee or cell from other packets. They are inputs.
+- The records name unnamed constants `anon` without the compiler's number, which depends on the path of the build.
 - Of the 19 open fields, most are private copies of library code (`String` display, `LimitedDisplay`, `eager::destroy`,
   the queue's `pop`, `BufWriter::flush_buf`, the I/O error drop) and thread-local offsets.
 

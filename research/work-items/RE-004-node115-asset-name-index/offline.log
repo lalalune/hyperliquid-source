@@ -1,0 +1,31 @@
+OK 0x46aa760 1048 B, 988 non-relocation bytes equal, 988 raw-equal, 15 relocations
+    offset=133 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=160 destination=0x64df508 got=memcpy registered=None
+    offset=213 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=240 destination=0x64df508 got=memcpy registered=None
+    offset=438 destination=0x46ea12 unchecked_data=True
+    offset=564 destination=0x46ea12 unchecked_data=True
+    offset=700 destination=0x46ea12 unchecked_data=True
+    offset=755 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=787 destination=0x64df508 got=memcpy registered=None
+    offset=818 destination=0x64df9f8 got=bcmp registered=None
+    offset=862 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=888 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=908 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1010 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=1024 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+CHECK OK: {"windows": 1, "bytes": 1048, "relocations": 15}
+NEGATIVE 0x46aa760 bit 0 at +0x0 rejected: FAIL: 0x46aa760: non-relocation differences at [0]
+NEGATIVE 0x46aa760 bit 3 at +0x17 rejected: FAIL: 0x46aa760: non-relocation differences at [23]
+NEGATIVE 0x46aa760 bit 1 at +0x44 rejected: FAIL: 0x46aa760: non-relocation differences at [68]
+NEGATIVE 0x46aa760 bit 5 at +0x130 rejected: FAIL: 0x46aa760: non-relocation differences at [304]
+NEGATIVE 0x46aa760 bit 7 at +0x1c0 rejected: FAIL: 0x46aa760: non-relocation differences at [448]
+NEGATIVE 0x46aa760 bit 2 at +0x268 rejected: FAIL: 0x46aa760: non-relocation differences at [616]
+NEGATIVE 0x46aa760 bit 4 at +0x3a4 rejected: FAIL: 0x46aa760: non-relocation differences at [932]
+NEGATIVE 0x46aa760 bit 6 at +0x3cc rejected: FAIL: 0x46aa760: non-relocation differences at [972]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x46aa760: non-relocation differences at [133]
+SELF-TEST OK: 8 bit controls, 0 E8/E9 destinations at FDE starts
+NEGATIVE source control (checked_add instead of overflowing_add) 0x46aa760 rejected: FAIL: 0x46aa760: compiled 974 B, FDE 1048 B
+NEGATIVE source control (one comparison for both ranges) 0x46aa760 rejected: FAIL: 0x46aa760: compiled 1032 B, FDE 1048 B
+NEGATIVE source control (one closure for both errors) 0x46aa760 rejected: FAIL: 0x46aa760: compiled 1053 B, FDE 1048 B
+REBUILD OK: two identical builds, 0 registry crates

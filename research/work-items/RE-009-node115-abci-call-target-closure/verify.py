@@ -1,6 +1,7 @@
 """Independent check of current/targets.tsv: decode every counted abci function with GNU objdump (not capstone).
 
-For each counted inventory function (sets A, B, C, M) objdump disassembles exactly its FDE extent. Direct calls, direct
+For each counted function (sets A, B, C, M) of current/inventory.tsv, the copy of the abci inventory that the table was
+decoded from, objdump disassembles exactly its FDE extent. Direct calls, direct
 jumps whose target leaves the function, and RIP-relative lea operands are collected; a target counts when it is a
 function start in RE-001 owners.tsv.gz. The resulting target set, the counted-caller count of every target and each
 target size must equal targets.tsv. The class column is recomputed from the current registry.
@@ -16,7 +17,7 @@ CURRENT = PACKET / 'current'
 ROOT = PACKET.parents[2]
 ELF = ROOT / 'artifacts/node/115/hl-node'
 OWNERS = ROOT / 'research/work-items/RE-001-node115-function-owners/owners.tsv.gz'
-INVENTORY = ROOT / 'research/work-items/RE-009-node115-abci-function-inventory/inventory.tsv'
+INVENTORY = CURRENT / 'inventory.tsv'
 BR = re.compile(r'^\s*([0-9a-f]+):\s+(call|j[a-z]+)\s+([0-9a-f]+) <')
 LEA = re.compile(r'^\s*([0-9a-f]+):\s+lea\s+[-0-9a-fx]+\(%rip\),%[a-z0-9]+\s+# ([0-9a-f]+)')
 
@@ -66,7 +67,7 @@ def main():
     if hashlib.sha256(ELF.read_bytes()).hexdigest() != summary['target_sha256']:
         raise SystemExit('node #115 digest mismatch')
     if hashlib.sha256(INVENTORY.read_bytes()).hexdigest() != summary['inventory_sha256']:
-        raise SystemExit('ABCI inventory changed since current targets were decoded')
+        raise SystemExit('current/inventory.tsv is not the inventory that current targets were decoded from')
     starts = {}
     for line in gzip.open(OWNERS, 'rt').read().splitlines()[1:]:
         c = line.split('\t')
