@@ -1,0 +1,12 @@
+$ close.py
+since the snapshot: no change
+5885 functions, 0 problems
+
+$ close.py --self-test
+self-test {'refused': 1386, 'changed fixed byte seen': 40, 'call into a body refused': 214, 'changed push seen': 35, 'changed unwind byte refused': 323, 'record on another function refused': 197}
+$ tests/test_action_wire_closing_table_115.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests
+
+OK
