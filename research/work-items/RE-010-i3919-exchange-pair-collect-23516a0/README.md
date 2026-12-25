@@ -46,7 +46,8 @@ alignment arguments.
 Build devices, no claim about the node: 6 codegen units; weights (`Weight` for `vec::IntoIter`, one function in `wide`); `Glue`, `others`
 and `grow` from [RE-010-i3919-exchange-filter-collect-2354670](../RE-010-i3919-exchange-filter-collect-2354670/README.md); `pump.rs`
 (`Map` and `GenericShunt` instances with local closures); `#[inline(never)]`. The child validation is the one of the child-fold packet: two
-wrapped `String`s, checked against 100 and 3000 bytes, error tag 0x158. The error destructor is a stand-in, and that is why this harness does not
+`String`s, checked against 100 and 3000 bytes, error tag 0x158. Here `Pair` holds the two `String`s directly. The child-fold packet wraps each
+one in a newtype, and both forms give the same collector bytes. The error destructor is a stand-in, and that is why this harness does not
 claim 0x294e680 itself (the child-fold packet does).
 
 ## What is compared
