@@ -1105,21 +1105,48 @@
       "end": 62705442,
       "target_body_sha256": "d7e5077a2a2361400c9fc00553382bc1dbf54f44dcf9106652f22cd16e7a5d6a",
       "source": {
-        "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "6570c3d8bfb5b46b1dc36c5153e4e20960406df507fa94ffab04b9a938420d4b"
+        "offset": 1493041,
+        "length": 674,
+        "body_sha256": "80547098a14b511fa5ace6a1139f741e1473d1d95fb36b3300ca2dd42e4d7da9"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
-      "evidence": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/README.md",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          726,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3923-oracle-update-clone-3bccc80",
+        "label": "action-wire <ValidatorL1UpdateReferenceOracleAction as Clone>::clone (derived; two L1Map<String, String> fields, ring form VecDeque clone, tree form BTreeMap clone_subtree, then ScalarUpdates two Option<DecimalString>) (0x3bccc80)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 62704768,
+        "end": 62705442,
+        "target_body_sha256": "d7e5077a2a2361400c9fc00553382bc1dbf54f44dcf9106652f22cd16e7a5d6a",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "6570c3d8bfb5b46b1dc36c5153e4e20960406df507fa94ffab04b9a938420d4b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+        "evidence": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1993,21 +2020,48 @@
       "end": 64082436,
       "target_body_sha256": "580c18b1f0903712d48ddedbb07e2a61460768da78c9befbaddaeb485722f6de",
       "source": {
-        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 5039,
-        "body_sha256": "8795dcd0225d13035576e69846709b9edcf967bf02ac0b4151fe5ff0a04db6c7"
+        "offset": 1513122,
+        "length": 420,
+        "body_sha256": "bc982dadf8520485cf18438f2e84bb00c6a2ebc93c64b3570b9d5747157b213f"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
-      "evidence": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/README.md",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          749,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3923-action-clone-direct-3d1d060",
+        "label": "action-wire <MultiSigAction as Clone>::clone (derived; calls Action::clone for the inner action) (0x3d1d060)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 64082016,
+        "end": 64082436,
+        "target_body_sha256": "580c18b1f0903712d48ddedbb07e2a61460768da78c9befbaddaeb485722f6de",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 5039,
+          "body_sha256": "8795dcd0225d13035576e69846709b9edcf967bf02ac0b4151fe5ff0a04db6c7"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+        "evidence": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3471,21 +3525,48 @@
       "end": 95227954,
       "target_body_sha256": "066f3d69c86ebae22c6e4ca36503ffcaab41144fc99144e45fc9f93b9fdf9da1",
       "source": {
-        "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "6570c3d8bfb5b46b1dc36c5153e4e20960406df507fa94ffab04b9a938420d4b"
+        "offset": 2583436,
+        "length": 674,
+        "body_sha256": "5e984fc8d4d3dc46e527a11c5c2c3d5d41cd964bec5021cccf940fd36a2d51b2"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
-      "evidence": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/README.md",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          2,
+          1379,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3923-oracle-update-clone-5ad0d90",
+        "label": "action-wire <ValidatorL1UpdateReferenceOracleAction as Clone>::clone (derived; two L1Map<String, String> fields, ring form VecDeque clone, tree form BTreeMap clone_subtree, then ScalarUpdates two Option<DecimalString>) (0x5ad0d90)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 95227280,
+        "end": 95227954,
+        "target_body_sha256": "066f3d69c86ebae22c6e4ca36503ffcaab41144fc99144e45fc9f93b9fdf9da1",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "6570c3d8bfb5b46b1dc36c5153e4e20960406df507fa94ffab04b9a938420d4b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+        "evidence": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3497,21 +3578,48 @@
       "end": 64166095,
       "target_body_sha256": "09ce1d6276fa4bdf2c2a0ac489214e9ed1ae1976e185b36c4c89468061f5fe3b",
       "source": {
-        "path": "research/work-items/RE-009-i3923-delayed-action-broadcaster-field-115/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "16430b975d96832a0c2421e6165c8a89a774b544a2f63887e8b517a11819d2f9"
+        "offset": 1524250,
+        "length": 383,
+        "body_sha256": "aae4fc8bcc931fa2786db0fb0a6e4fc262b0b0ccb3ac55ed5d776b01c2108597"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
-      "evidence": "research/work-items/RE-009-i3923-delayed-action-broadcaster-field-115/README.md",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-009-i3923-delayed-action-broadcaster-field-115/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          753,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3923-delayed-action-broadcaster-field-3d31750",
+        "label": "action-wire: rmp_serde Compound::serialize_field for DelayedAction.broadcaster (key broadcaster), an externally tagged enum {Evm(FixedBytes<32>) via 0x3d3fa20, Broadcaster(H160) via impl-serde to_hex_raw}, rmp-serde 1.3 serializer over a one-pointer Vec<u8> writer (built here with to_vec / to_vec_named), runtime struct-map flag (0x3d31750)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 64165712,
+        "end": 64166095,
+        "target_body_sha256": "09ce1d6276fa4bdf2c2a0ac489214e9ed1ae1976e185b36c4c89468061f5fe3b",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-delayed-action-broadcaster-field-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "16430b975d96832a0c2421e6165c8a89a774b544a2f63887e8b517a11819d2f9"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+        "evidence": "research/work-items/RE-009-i3923-delayed-action-broadcaster-field-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-delayed-action-broadcaster-field-115/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3739,23 +3847,51 @@
       "end": 64201972,
       "target_body_sha256": "090840398eb614c4155778f48caae57a91697271f385766c0864c03606c88473",
       "source": {
-        "path": "research/work-items/RE-009-i3923-error-row-describe-fold-115/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "78f9cb151f3b20d8cd22a96c797a8474960531e483b2ccc0b25bbdad775e712e"
+        "offset": 1524633,
+        "length": 404,
+        "body_sha256": "336213c1bf9a5f670cf052a9886f876c20fd1d8a1d5976887c52fdcc3a185f75"
       },
       "source_kind": "rustc 1.95.0 sysroot alloc instance built in a stand-in crate (ThinLTO, opt-level 3, overflow checks, 16 codegen units)",
       "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
-      "evidence": "research/work-items/RE-009-i3923-error-row-describe-fold-115/README.md",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-009-i3923-error-row-describe-fold-115/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          754,
           "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-i3923-error-row-describe-fold-3d3a360",
+        "label": "alloc <vec::IntoIter<Option<Error>> as Iterator>::fold for the Vec<Option<String>> collect of 0x3d72990: None rows (tag 0x1a2) give None, other rows go through the reply converter 0x46de430 with a captured byte, then the shared Error drop (row type is a 16-aligned 0x70-byte layout stand-in) (0x3d3a360)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 64201568,
+        "end": 64201972,
+        "target_body_sha256": "090840398eb614c4155778f48caae57a91697271f385766c0864c03606c88473",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-error-row-describe-fold-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "78f9cb151f3b20d8cd22a96c797a8474960531e483b2ccc0b25bbdad775e712e"
+        },
+        "source_kind": "rustc 1.95.0 sysroot alloc instance built in a stand-in crate (ThinLTO, opt-level 3, overflow checks, 16 codegen units)",
+        "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+        "evidence": "research/work-items/RE-009-i3923-error-row-describe-fold-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-error-row-describe-fold-115/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-i3923-signed-action-selector-38d96c0",

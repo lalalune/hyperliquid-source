@@ -33,8 +33,16 @@ class ContentOraclePairs(unittest.TestCase):
             rebuild.replay(image, self.code, broken)
 
     def test_windows(self):
+        expected = {w['id']: w for w in rebuild.windows(self.report)}
         live = {w['id']: w for w in rebuild.load_registry(ROOT)['windows'] if w['id'].startswith(rebuild.PREFIX)}
-        self.assertEqual(live, {w['id']: w for w in rebuild.windows(self.report)})
+        self.assertEqual(set(live), set(expected))
+        for wid, want in expected.items():
+            cur = live[wid]
+            while cur != want and 'prior_candidate' in cur:
+                cur = cur['prior_candidate']
+            self.assertEqual(cur, want)
+            self.assertEqual((live[wid]['start'], live[wid]['end'], live[wid]['target_body_sha256']),
+                             (want['start'], want['end'], want['target_body_sha256']))
 
 
 if __name__ == '__main__':

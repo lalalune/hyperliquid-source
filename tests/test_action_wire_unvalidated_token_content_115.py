@@ -66,7 +66,11 @@ class UnvalidatedTokenContent115(unittest.TestCase):
             w = reg['node115-aw-unvalidated-token-content-' + va]
             r = self.doc['records'][i]
             self.assertEqual((w['start'], w['end']), (r['start'], r['end']))
-            self.assertEqual(w['source']['body_sha256'], r['source_body_sha256'])
+            orig = w
+            while orig['source']['body_sha256'] != r['source_body_sha256'] and 'prior_candidate' in orig:
+                orig = orig['prior_candidate']
+            self.assertEqual(orig['source']['body_sha256'], r['source_body_sha256'])
+            self.assertEqual(w['target_body_sha256'], r['target_body_sha256'])
             self.assertEqual(w['component'], 'action-wire')
             self.assertNotIn('dependency', w)
 
