@@ -31,6 +31,23 @@ MAGIC = 0xAAAAAAAAAAAAAAAB
 STEP = 0x180
 
 
+def _require_constants(mask=False, magic=False, step=False):
+    # The mask/magic/step are the routine's own: a rebound or
+    # deleted module constant silently changed the predicate
+    # product or the loop step (or crashed raw with NameError),
+    # so pin each where it is read. Arms that never read a
+    # constant (the cleanup disposition) stay unread.
+    if mask and (type(globals().get("MASK64")) is not int or
+                 globals().get("MASK64") != (1 << 64) - 1):
+        raise ValueError("span mask is not the qword mask")
+    if magic and (type(globals().get("MAGIC")) is not int or
+                  globals().get("MAGIC") != 0xAAAAAAAAAAAAAAAB):
+        raise ValueError("span magic is not the routine's magic")
+    if step and (type(globals().get("STEP")) is not int or
+                 globals().get("STEP") != 0x180):
+        raise ValueError("span step is not the loop step")
+
+
 def _exact_int(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -50,11 +67,17 @@ def span_count_predicate(obj):
     # position, a dict subclass can spell fields through its own
     # __getitem__, and float keys 0.0/8.0/16.0 hash-equal the
     # offsets without being them.
+    # Static refusal: never render the refused object, whose
+    # __repr__ may itself raise instead of the documented
+    # ValueError. The key set is pinned exactly too: a foreign
+    # extra offset (or a hash-equal float/bool key beside the
+    # real ones) hid beside the three modelled qwords.
     if type(obj) is not dict:
-        raise ValueError("obj must be an exact dict: %r" % (obj,))
-    for offset in (0x00, 0x08, 0x10):
-        if not any(type(key) is int and key == offset for key in obj):
-            raise ValueError("obj is missing field %#x" % offset)
+        raise ValueError("obj must be an exact dict")
+    if len(obj) != 3 or {key for key in obj if type(key) is int} != \
+            {0x00, 0x08, 0x10}:
+        raise ValueError("obj is not the exact modelled record")
+    _require_constants(mask=True, magic=True)
     first = _exact_int(obj[0x00], "field 0x00") & MASK64
     begin = _exact_int(obj[0x08], "field 0x08") & MASK64
     end = _exact_int(obj[0x10], "field 0x10") & MASK64
@@ -76,6 +99,7 @@ def loop_steps(begin, end):
     # Begin/end are the qwords at [rbx+0x20]/[rbx+0x28] and the
     # cursor is a qword, so read both at 64-bit width exactly as
     # site_disposition does: bits above bit 63 never participate.
+    _require_constants(mask=True, step=True)
     begin = _exact_int(begin, "begin") & MASK64
     end = _exact_int(end, "end") & MASK64
     if end <= begin:
@@ -107,6 +131,7 @@ def site_disposition(pred, begin, end, stack70):
     # is only compared on the empty-range arm.
     if _exact_int(pred, "pred") & 0xFF == 0:
         return "cleanup"
+    _require_constants(mask=True)
     begin = _exact_int(begin, "begin") & MASK64
     end = _exact_int(end, "end") & MASK64
     if begin == end:

@@ -16,6 +16,18 @@ Consumers modelled thinly from their own windows:
 MASK = (1 << 64) - 1
 
 
+def _require_mask():
+    # The wrap mask is the window's own: a rebound or deleted
+    # module MASK silently re-wrapped every term/total/threshold
+    # comparison at a width the binary never uses (or crashed
+    # raw with NameError), so pin it where it is read. Arms that
+    # never read it (empty aggregate, seed<=0 threshold, refresh)
+    # stay unread, as with the field reads below.
+    if type(globals().get("MASK")) is not int or \
+            globals().get("MASK") != (1 << 64) - 1:
+        raise ValueError("aggregate mask is not the qword mask")
+
+
 def _exact(name, value, bits=64):
     # Exact int only: an int subclass masks through its own
     # __and__, so its face value is not the qword in the object.
@@ -38,13 +50,30 @@ class Payload:
         self.direct = direct
 
 
+_PAYLOAD_FIELDS = ("slot_a50", "slot_a58", "direct")
+
+
+def _payload_state(payload):
+    # Only the exact stored record is the modelled payload: a
+    # __dict__ replaced after construction with a list/str crashed
+    # raw on the membership/subscript reads (or substring-matched
+    # a field name), a str-subclass key hash-equal to a field name
+    # spelled a term nobody stored under that name, and a foreign
+    # extra key hid beside the three modelled qwords. A deleted
+    # field keeps refusing with ValueError, as before.
+    try:
+        state = object.__getattribute__(payload, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is not dict or \
+            {key for key in state if type(key) is str} != \
+            set(_PAYLOAD_FIELDS) or len(state) != len(_PAYLOAD_FIELDS):
+        raise ValueError("payload is not the exact modelled record")
+    return state
+
+
 def _field(payload, name):
-    # A modelled field deleted after construction is a malformed
-    # spelling like any other: refuse with ValueError instead of
-    # crashing raw with AttributeError on the term reads below.
-    if name not in payload.__dict__:
-        raise ValueError("payload is missing field %r" % name)
-    return payload.__dict__[name]
+    return _payload_state(payload)[name]
 
 
 def element_terms(payload):
@@ -57,9 +86,11 @@ def element_terms(payload):
     # through a property than the qword it was built with.
     if type(payload) is not Payload:
         raise ValueError("payload is not an exact Payload")
-    return (_exact("slot_a50", _field(payload, "slot_a50"))
-            + _exact("slot_a58", _field(payload, "slot_a58"))
-            + _exact("direct", _field(payload, "direct"))) & MASK
+    _require_mask()
+    state = _payload_state(payload)
+    return (_exact("slot_a50", state["slot_a50"])
+            + _exact("slot_a58", state["slot_a58"])
+            + _exact("direct", state["direct"])) & MASK
 
 
 def _range(value, name):
@@ -113,11 +144,13 @@ def threshold_check(limit38, seed30, field10, field28, base, total):
     # base/total) stay unread when the seed arm returns False.
     limit38 = _signed(limit38, 64)
     if limit38 > 0:
+        _require_mask()
         return ((_exact("base", base) + _exact("total", total)) & MASK) \
             >= (limit38 & MASK)
     seed30 = _signed(seed30, 32)
     if seed30 <= 0:
         return False
+    _require_mask()
     return ((_exact("field10", field10)
              + _exact("field28", field28)) & MASK) > (seed30 & MASK)
 
