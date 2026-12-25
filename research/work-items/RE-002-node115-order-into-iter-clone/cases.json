@@ -1,0 +1,44 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "order_iter_clone"
+  },
+  "users": {
+   "manifest": "harness/Cargo.toml",
+   "package": "order_iter_clone",
+   "units": 2,
+   "flags": [
+    "--cfg=more_users"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Clone of the order iterator, `<vec::IntoIter<Order> as Clone>::clone` (0x27881a0, 0x5968b60)",
+  "issues": "#11390 #3929",
+  "notes": "Both functions are the clone of `alloc::vec::IntoIter` for the 0x48-byte order of an action. The remaining slice is copied into a new allocation of `len * 0x48` bytes, element by element.\n\n**Observed in the node.** For each element: the byte at +0x19 is the tag of the order type; only for tag 2 the six bytes at +0x1a are copied. The byte at +0x32 is the tag of the client id; its 16 bytes at +0x33 are copied only for tag 1. The byte at +0x30\nis loaded before the pair at +0x20 and +0x28. 0x27881a0 has a capacity check in front of the allocation, 0x5968b60 has none.\n\n**What decided the match.** The order type is the one of RE-006-node115-order-modify-events: generic over the asset, with quantities that carry a unit marker. For a plain struct rustc folds the clone of an optional 16-byte id into one 17-byte copy. The side is\ndeclared before price and asset, which gives the order of the loads. The same clone, with the same two tests, occurs inline in the spot order placement (0x5af0760, +0x25b..+0x29f).\n\n**Builds.** `main` (16 codegen units) gives 0x27881a0. `users` (2 units, `--cfg more_users`: two more functions that clone vectors and iterators of orders) gives 0x5968b60. The extra users and the unit count are a build device found by search;\nthey say nothing about the callers in the node (0x2c28f20 for the first, 0x5561980 and 0x55650b0 for the second).\n\n**Inferred:** the names, and that the element is the order of an action. The type argument is a stand-in with the observed layout and clone.\n\nThis replaces the unequal row of RE-005-node115-intoiter72-clone for 0x27881a0. That row had the component action-dispatch; the function is generic library code, so it is now foundation with the dependency rust-alloc."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_mallocx(\\.llvm\\.\\d+)?$": "0x63577f0"
+ },
+ "cases": [
+  {
+   "address": "0x27881a0",
+   "build": "main",
+   "symbol": "^_RNvXsd_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterINtNtCs[0-9A-Za-z]+_16order_iter_clone5types10AssetOrderjEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB11_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloc (rustc 1.95.0) <vec::IntoIter<T> as Clone>::clone, T = 0x48-byte order, with the capacity check (stand-in type argument) (0x27881a0)",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x5968b60",
+   "build": "users",
+   "symbol": "^_RNvXsd_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterINtNtCs[0-9A-Za-z]+_16order_iter_clone5types10AssetOrderjEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB11_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloc (rustc 1.95.0) <vec::IntoIter<T> as Clone>::clone, T = 0x48-byte order, without a capacity check (stand-in type argument) (0x5968b60)",
+   "dependency": "rust-alloc"
+  }
+ ]
+}
