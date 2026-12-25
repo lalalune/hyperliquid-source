@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-010-node115-request-rate-limiter-cell",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "677c48ad46e8077af597a5cda9354fd62b80b9aef3d237634feafd182877e8fc",
+ "windows": [
+  {
+   "id": "node115-re010-rrl-2f19520",
+   "label": "info_server handle_request: LazyLock initializer of the handle_request_rate_limiter observer cell ({parking_lot Mutex<Observer>, stride AtomicU64 at +0x268}, base observer constructor 0x1548bb0, secondary Some(2.0), capacity 6000, stride 1) (0x2f19520)",
+   "component": "info-api",
+   "target": "node115",
+   "start": 49386784,
+   "end": 49387051,
+   "target_body_sha256": "fbdf1f9cd2b222c460f5636222586db7922f0dc7f635d1d96f787d73035d29b2",
+   "source": {
+    "path": "research/work-items/RE-010-node115-request-rate-limiter-cell/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "677c48ad46e8077af597a5cda9354fd62b80b9aef3d237634feafd182877e8fc"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-010-node115-request-rate-limiter-cell/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-request-rate-limiter-cell/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 20,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata..Lanon.5d3ceae4f0106f6f0be6ce91587a3b2f.6"
+   },
+   {
+    "offset": 31,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI3_0"
+   },
+   {
+    "offset": 47,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN17hl_re010_rrl_base8Observer3new17h1417ad65057f2074E"
+   },
+   {
+    "offset": 85,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "memcpy"
+   }
+  ]
+ ]
+}
