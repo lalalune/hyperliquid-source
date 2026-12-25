@@ -80,6 +80,14 @@ def check(mod):
     assert m.regs[0] == 0x8000_0000 and m.of, name
     m = run(mod, b'\xff\xc8', {0: 1})
     assert m.regs[0] == 0 and not m.of, name
+    # Same OF boundary at 16/64-bit widths, and a following
+    # non-boundary inc/dec clears a previously set OF (no stale OF).
+    m = run(mod, b'\x66\xff\xc8', {0: 0x8000})
+    assert m.regs[0] == 0x7fff and m.of, name
+    m = run(mod, b'\x48\xff\xc0', {0: 0x7fff_ffff_ffff_ffff})
+    assert m.regs[0] == 0x8000_0000_0000_0000 and m.of, name
+    m = run(mod, b'\xff\xc8\xff\xc8', {0: 0x8000_0000})
+    assert m.regs[0] == 0x7fff_fffe and not m.of, name
 
     # Decode shape: op/size/length for the plain and REX.W forms.
     ins = mod.decode(StubImage(b'\xff\xc8'), ENTRY)
