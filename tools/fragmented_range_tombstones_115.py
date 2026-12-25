@@ -340,6 +340,13 @@ def _is_null_qword(value):
     return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
 
 
+def _spent_head(arg1, arg2):
+    """No-op head left by a Cleanable whose real head already ran
+    but whose chain still has nodes after a callback raised; it
+    lets a retry drain the remaining chain without re-firing the
+    head. Trace entries naming it show the retry, not a re-run."""
+
+
 class Cleanable:
     """A Cleanable: head fn + arg1/arg2, plus a chain of 0x20-byte nodes."""
 
@@ -355,15 +362,35 @@ class Cleanable:
         then each chain node."""
         if _is_null_qword(self.fn):
             return
-        trace.append(("head", self.fn, self.arg1, self.arg2))
-        self.fn(self.arg1, self.arg2)
-        for fn, arg1, arg2 in self.chain:
-            trace.append(("chain", fn, arg1, arg2))
-            fn(arg1, arg2)
+        # Detach the head before running it and pop each chain
+        # node as it runs: clearing only after the whole walk
+        # meant a raising callback left fn/chain in place, so a
+        # second do_cleanup re-ran the head and every chain node
+        # that had already fired (double cleanup). Now a retry
+        # resumes with only the nodes that never ran -- but the
+        # head is gone, so re-arm it for the remaining chain.
+        head, arg1, arg2 = self.fn, self.arg1, self.arg2
         self.fn = None
         self.arg1 = None
         self.arg2 = None
-        self.chain = []
+        trace.append(("head", head, arg1, arg2))
+        try:
+            head(arg1, arg2)
+        except BaseException:
+            if self.chain:
+                # Head already fired: leave a spent marker so a
+                # retry drains the chain without re-firing it.
+                self.fn = _spent_head
+            raise
+        while self.chain:
+            fn, carg1, carg2 = self.chain.pop(0)
+            trace.append(("chain", fn, carg1, carg2))
+            try:
+                fn(carg1, carg2)
+            except BaseException:
+                if self.chain:
+                    self.fn = _spent_head
+                raise
 
 
 # --- node-tree release (0x5f059b0) ----------------------------------------
@@ -385,10 +412,20 @@ def release_tree(node, trace):
     # emit/sibling step under its child chain, so the order stays
     # child subtree, node, sibling subtree at any depth.
     stack = [(node, False)]
+    seen_nodes = set()
     while stack:
         current, expanded = stack.pop()
         if _is_null_qword(current):
             continue
+        if not expanded:
+            # A child/sibling link that cycles back to an
+            # already-visited node would push stack entries
+            # forever (the explicit stack grows without bound
+            # instead of releasing anything twice). Refuse the
+            # cycle like the other model-only loop guards.
+            if id(current) in seen_nodes:
+                raise ValueError("node tree contains a cycle")
+            seen_nodes.add(id(current))
         if expanded:
             trace.append(("node", current.get("name")))
             stack.append((current.get("sibling"), False))
@@ -438,12 +475,25 @@ class TombstoneCache:
             # +0xb0 chain and jump directly to zeroing +0x98 and +0xb0
             # (leaving +0xa0/+0xa8 untouched).
             if not _is_null_qword(self.cleanable.fn):
-                trace.append(("head", self.cleanable.fn,
-                              self.cleanable.arg1, self.cleanable.arg2))
-                self.cleanable.fn(self.cleanable.arg1, self.cleanable.arg2)
-                for fn, arg1, arg2 in self.cleanable.chain:
-                    trace.append(("chain", fn, arg1, arg2))
-                    fn(arg1, arg2)
+                # Same detach/pop discipline as Cleanable.do_cleanup:
+                # clearing fn/chain only after the walk meant a
+                # raising callback left them set, and the common
+                # tail's do_cleanup below then re-ran the head and
+                # every chain node that had already fired.
+                head = self.cleanable.fn
+                harg1, harg2 = self.cleanable.arg1, self.cleanable.arg2
+                self.cleanable.fn = None
+                trace.append(("head", head, harg1, harg2))
+                try:
+                    head(harg1, harg2)
+                    while self.cleanable.chain:
+                        fn, carg1, carg2 = self.cleanable.chain.pop(0)
+                        trace.append(("chain", fn, carg1, carg2))
+                        fn(carg1, carg2)
+                except BaseException:
+                    if self.cleanable.chain:
+                        self.cleanable.fn = _spent_head
+                    raise
             self.cleanable.fn = None
             self.cleanable.chain = []
             trace.append("zero_98_b0")

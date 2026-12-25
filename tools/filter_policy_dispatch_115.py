@@ -206,21 +206,36 @@ def _release_control(control):
         control.weak_count = 0
         control.disposed = True
         on_dispose = getattr(control, "on_dispose", None)
-        if on_dispose is not None:
-            on_dispose(control)
-        control.destroyed = True
+        try:
+            if on_dispose is not None:
+                on_dispose(control)
+        finally:
+            # A raising dispose hook must not strand the block
+            # disposed-but-not-destroyed: the counts are already
+            # zero, so no later release can finish the job (the
+            # count check refuses use == 0).
+            control.destroyed = True
         return
     control.use_count = (use - 1) & 0xFFFFFFFF
     if use == 1:
         control.disposed = True
         on_dispose = getattr(control, "on_dispose", None)
-        if on_dispose is not None:
-            on_dispose(control)
-        # Reload 32-bit weak_count (+0x0c) after _M_dispose before decrement.
-        post_weak = control.weak_count & 0xFFFFFFFF
-        control.weak_count = (post_weak - 1) & 0xFFFFFFFF
-        if post_weak == 1:
-            control.destroyed = True
+        try:
+            if on_dispose is not None:
+                on_dispose(control)
+        finally:
+            # Reload 32-bit weak_count (+0x0c) after _M_dispose
+            # before decrement, even when the dispose hook raised:
+            # use_count is already 0, so skipping the weak
+            # decrement here would leak the control block with no
+            # release able to retry it.
+            post_weak = control.weak_count & 0xFFFFFFFF
+            if post_weak == 0:
+                control.destroyed = True
+            else:
+                control.weak_count = (post_weak - 1) & 0xFFFFFFFF
+                if post_weak == 1:
+                    control.destroyed = True
 
 
 class SharedSlot:
@@ -431,7 +446,15 @@ def lookup(registry, name, type_name=TYPE_FILTER_POLICY):
     registry (+0x60); with no parent the out record is zeroed (None).
     """
     reg = registry
+    seen_registries = set()
     while not _is_null_qword(reg):
+        # A parent chain that cycles back on itself (reg.parent
+        # is reg, or a longer loop) never reaches a null parent,
+        # so the walk below would loop forever on a miss instead
+        # of returning the zeroed record. Refuse the cycle.
+        if id(reg) in seen_registries:
+            raise ValueError("registry parent chain cycles")
+        seen_registries.add(id(reg))
         for lib in reversed(reg.libraries):
             candidates = lib.map_get(type_name)
             if not candidates:
@@ -470,7 +493,21 @@ def dispatch(registry, name, out_slot, invokers,
                 out_slot)
     raw_slot = [None]
     message_slot = [""]
-    raw = invokers[record.invoker](record, name, raw_slot, message_slot)
+    try:
+        raw = invokers[record.invoker](record, name, raw_slot, message_slot)
+    except BaseException:
+        # A raising creator (or a missing invoker entry) used to
+        # skip both cleanups below: the cloned record was never
+        # destroyed and a raw pointer already stored in raw_slot
+        # leaked. Run the same teardown as the raw == NULL path,
+        # then let the creator's exception propagate.
+        record.destroy()
+        if not _is_null_qword(raw_slot[0]):
+            leftover = raw_slot[0]
+            raw_slot[0] = None
+            if hasattr(leftover, "destroy") and callable(leftover.destroy):
+                leftover.destroy()
+        raise
     # 0x6136c2d..0x6136c42: manager op 3 destroys the cloned std::function
     # record on both the raw == NULL error path (via 0x6136e50) and success.
     record.destroy()
