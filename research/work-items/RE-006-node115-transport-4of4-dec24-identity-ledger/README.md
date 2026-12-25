@@ -27,8 +27,9 @@ the columns are those of `RE-009-node115-storage-4of4-dec24-identity-ledger`, wh
   bodies of 0x1505980 and 0x17409d0 come from the closure of a reader, which is the wrong source.
 - **How the code is equal.** Of the 241 bodies most were filled by
   [transport-relocations-final](../RE-012-i3911-transport-relocations-final/README.md), which read 1,633 fields from #115 and
-  predicted 93. "Equal in every byte" is therefore not the same as "placed without reading" here. The raw-equal waves of
-  this series are the blind part.
+  predicted 93. "Equal in every byte" is therefore not the same as "placed without reading" here. The raw-equal waves and
+  [read-fields wave 1](../RE-006-node115-transport-4of4-dec24-read-fields-wave1/README.md) are the blind part. **359 fields are still only read**,
+  and that packet also has 43 fields where the blind value was wrong.
 - **Owners.** 0x1505980 and 0x17409d0 are called only by foundation windows, 0x50df4c0 only by state writers of other
   components. They are transport as copies of a transport function. If they moved, the 246 would become smaller.
 - **Data.** [unregistered.txt](unregistered.txt) lists 0x64c6ef8, the vtable of tokio's parker. It holds only pointers, so no data
