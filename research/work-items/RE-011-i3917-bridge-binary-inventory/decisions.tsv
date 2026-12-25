@@ -1,0 +1,45 @@
+decision	paths	starts	reason
+bridge	outside	0x2922b10	third compiled instance of the Bridge2 step of the block start: 0x2bdf8f0 calls it at the place where its twins 0x54a9c70 and 0x54b66b0 call 0x5afedf0 and 0x5aff7c0 (l1/src/bridge2.rs:477), with the same &Bridge2 argument, and it calls copies of eight of their nine own callees
+bridge	bridge	0x1a79050 0x335a1d0 0x497d630 0x403bcf0 0x1ee1880 0x18092b0 0x2f8dc20 0x47e0960	reader of the struct with fields nv and ne; the JSON copies share a visitor table with the expecting text of struct DepositVoteStats, the MessagePack copies are matched to it by the fields; every use is a Bridge2 reader
+bridge	bridge	0x5afdc80 0x5afebd0 0x5afce10 0x5afcf60 0x5afd4b0 0x5afe9a0 0x5afe850 0x2921010 0x44d4580	writer of a vote or deposit record held by Bridge2 (user and usd, destination and usd, u and n, finished deposit); every use is a Bridge2 writer, and copies of it are bridge on main
+bridge	bridge	0x2860e70 0x443ec90 0x5ae16e0 0x2860c30 0x443f350	reader of the event kind inside EthEventId; every use is an EthEventId reader, and its three smaller copies are bridge on main
+bridge	bridge	0x3b2c7e0	parses the dash-separated member of a bridge validator set; every use is a BridgeValidatorSet reader
+bridge	bridge	0x2920830 0x44d40e0 0x4862340 0x44478e0 0x5ae5860 0x44479a0 0x5ae5920	part of the reader or writer of the Bridge2 field r (UsdcRouting: c, b, i, a); every use is that field
+bridge	bridge	0x4da96b0	writer of a Bridge2 map; its two copies 0x2d571d0 and 0x3c6f090 for the other two Bridge2 writers are bridge on main
+bridge	mixed	0x44e6980	ABI encoder of bridge request tags 1 to 3; also used by the staking epoch request 0x36c93c0, so the owner on main stays
+bridge	any	0x4302cd0	ABI encoder of the bridge address and hash pair, only called by the request digest 0x4526e40
+bridge	outside	0x36879a0	recheck of the deposit votes: its three callers pass the tracker at Bridge2+0x18 and then credit the deposit (RE-011-i3917-bridge-ready-rounds)
+bridge	outside	0x2c3edb0 0x559e320	withdraw3 handler: checks the request and adds the withdrawal to Bridge2 through 0x44d83f0
+bridge	outside	0x25d5db0 0x4469d40 0x535eb60	Deserialize of BridgeEpoch (own type name); used by the Staking reader, but the type is the bridge's
+bridge	any	0x291f650 0x291fcb0 0x44d3100 0x5afc930 0x5afca70	Serialize of EthEventId (own type); used by Bridge2 and by the deposit vote payload
+other:action-wire	outside	0x23c7900 0x23c7b30 0x41febd0 0x41fee00 0x535bf50	field visitor of ForceIncreaseEpochAction; only the readers of that action payload use it
+other:action-wire	outside	0x288a550 0x288a660 0x46953d0 0x46954e0 0x58d9a00	field visitor of VoteEthDepositAction; only the readers of that action payload use it
+other:action-wire	outside	0x29a01b0 0x29a0300 0x4465450 0x44655a0 0x58dbeb0	field visitor of SignValidatorSetUpdateAction; only the readers of that action payload use it
+other:action-wire	outside	0x29a0680 0x29a0770 0x4468020 0x44680f0 0x58dc7b0	field visitor of VoteEthFinalizedValidatorSetUpdateAction; only the readers of that action payload use it
+other:action-wire	outside	0x290c9f0 0x5925a60	writer of the L1ValidatorVoteBridgeDepositAction payload; only the action writers use it
+other:staking	outside	0x1f56230 0x408a3d0 0x2773ad0 0x36cd0b0 0x5941db0	reader of TotalWithdrawal; only PendingWithdrawals holds it, and only CStaking holds that
+other:staking	outside	0x2773350 0x36cd230 0x59425b0	expecting text of PendingWithdrawals; only CStaking holds the type
+other:staking	outside	0x2771420 0x36cbdb0 0x593f610	writer of a row of user_to_total_withdrawal in PendingWithdrawals; only CStaking holds it
+other:staking	outside	0x28a05e0 0x536a1f0 0x529b7a0 0x367e9f0 0x3680a10	vote tracker row of the CStaking field jvt; Bridge2 does not reach this copy
+other:staking	outside	0x3689390	removes a vote from the jailing tracker; its one caller is l1/src/c_staking/jailing.rs
+other:evm	outside	0x2420a60 0x44dc070 0x59420d0	expecting text of DestinationChainId; only the SendToEvmData readers use it
+other:abci	outside	0x367db10 0x3683170 0x367f100 0x367f830	vote tracker row of a HashSignatureTracker field (advt, lhvt) of the ABCI state; Bridge2 does not reach this copy
+other:abci	outside	0x367d890 0x3681470	vote tracker row of validator_l1_vote_tracker and EpochVote; Bridge2 does not reach this copy
+other:abci	outside	0x3688520	recheck of the validator L1 vote tracker (exchange+0x4058); its two callers apply that vote and Bridge2 is not involved (RE-009-i3923-l1-vote-recheck-115)
+other:abci	outside	0x155ca60	file names of a set of paths; the only named use is l1/src/abci/engine.rs
+other:abci	outside	0x53067a0 0x517feb0	element of the Locus field oh (oracle snapshots pxs2); 0x5305ca0 is the copy that Bridge2 uses
+other:abci	outside	0x51cbc40	writer of the block event enum (Funding, GossipPriorityAuction, ...); its only use is the ABCI BlockEventWrapper writer 0x51cb290
+other:evm	any	0x5af82c0 0x5ae1e70	reader of the Reth115 block enum; the bridge event names only follow it in the string pool
+undecided	outside	0x2bee670 0x54c9a90 0x54c9b80	freeze height range check; the only callers are global vote functions (l1/src/action/vote_global.rs), but a landed packet put it under bridge. A source path or type name of the checked state decides it
+undecided	outside	0x51fd0d0 0x51b4620	ends the event recorders of a block; its only caller 0x5486720 (hyper_evm.rs, exchange.rs) has no owner yet. The owner of that caller and of the Recorders type decides it
+undecided	outside	0x4353110	sum of stakes over a small map; its only caller 0x4482950 (l1/src/clearinghouse/impl_first_dex.rs) has no owner yet. The owner of that caller decides it
+undecided	outside	0x3cfb7c0 0x3cfff90	releases a map row; only ABCI root hashing uses it, and the row type is not known. The row type decides it
+undecided	bridge	0x3669cd0 0x535b1f0	visitor of a 32-byte hash; only bridge readers use it, but the type has no name in the binary. The type of the field decides it
+undecided	bridge	0x4de75d0	43-byte helper; only bridge code reaches it, and the type has no name in the binary. The type decides it
+library	bridge	0x51d4100	BTreeMap insert of the standard library; bridge readers are its only use
+library	bridge	0x3968880 0x396d0a0	serde ContentDeserializer map reader (serde/src/private/de.rs); only BridgeValidatorSet readers use it. No window is registered
+library	any	0x3da7c40	ethers conversion of a Vec<H256> to ABI tokens
+other:foundation	any	0x1546aa0 0x14ae7a0 0x155ced0 0x15472b0	base/src/short_string.rs; used by the contract registry and by the ShortString reader
+other:foundation	bridge	0x1503330	base::fu typed file read; the contract registry is its only use, the code is generic
+other:exchange	outside	0x54a9c70 0x54b66b0	block start of the exchange (books.rs, oracle.rs, clearinghouses.rs); it calls the Bridge2 step
+other:foundation	outside	0x5970900 0x5973d20 0x5977f50 0x5981140 0x59825e0 0x59835f0	map visitor that lies between bridge functions by address only; the readers that use it name no bridge type

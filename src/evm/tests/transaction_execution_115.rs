@@ -14,6 +14,8 @@ use evm::{
     Transaction, TxAdmissionError, TxEnvelope, TxKind, TxRejection, U256,
 };
 
+/// The same, but #115 ran its own state commit `0x38c3240`; `h` lines have the three hashes it kept.
+const COMMITS: &str = include_str!("../../../research/work-items/RE-011-i3918-state-commit/commits.txt");
 const CASES: &str = include_str!("../../../research/work-items/RE-011-i3918-transaction-execution/cases.txt");
 
 struct NoCoreState;
@@ -95,6 +97,16 @@ fn rows(st: &EvmStateAdapter) -> Rows {
         .collect();
     let storage = st.storage().map(|((a, k), v)| ((*a, hex(k)), hex(v))).collect();
     (accounts, storage)
+}
+
+/// Elements, bytes and SHA-256 of the 1,024 lanes, for accounts, contracts and storage.
+fn hashes(state: &EvmStateAdapter) -> String {
+    let h = state.lt_hashes();
+    let row = |t: &evm::LtHash| {
+        let digest: String = evm::sha256::sha256(&t.hash).iter().map(|x| format!("{x:02x}")).collect();
+        format!("{} {} {digest}", t.n_elements, t.n_bytes)
+    };
+    format!("h {} {} {}", row(&h.accounts_hash), row(&h.contracts_hash), row(&h.storage_hash))
 }
 
 struct Replay {
@@ -184,6 +196,11 @@ fn run(cases: &str, adjust: fn(&mut Replay)) -> (usize, usize, Vec<String>) {
             }
         };
         let (env, cfg) = (r.env, r.cfg.clone());
+        if let Some(line) = lines.next_if(|l| l.starts_with("h ")) {
+            if hashes(&r.state) != line {
+                fail(format!("first {}, #115 {line}", hashes(&r.state)));
+            }
+        }
         while let Some(line) = lines.next() {
             transactions += 1;
             let tx = transaction(&line.split(' ').skip(1).collect::<Vec<_>>());
@@ -268,6 +285,11 @@ fn run(cases: &str, adjust: fn(&mut Replay)) -> (usize, usize, Vec<String>) {
                 fail(format!("state {text}"));
                 break;
             }
+            if let Some(line) = lines.next_if(|l| l.starts_with("h ")) {
+                if hashes(&r.state) != line {
+                    fail(format!("{}, #115 {line}", hashes(&r.state)));
+                }
+            }
         }
     }
     (count, transactions, failures)
@@ -277,7 +299,14 @@ fn run(cases: &str, adjust: fn(&mut Replay)) -> (usize, usize, Vec<String>) {
 fn transactions_match_115() {
     let (cases, transactions, failures) = replay(CASES, |_| {});
     assert!(failures.is_empty(), "{} failures\n{}", failures.len(), failures.join("\n"));
-    assert_eq!((cases, transactions), (2165, 2678));
+    assert_eq!((cases, transactions), (2237, 2750));
+}
+
+#[test]
+fn state_hashes_match_115() {
+    let (cases, transactions, failures) = replay(COMMITS, |_| {});
+    assert!(failures.is_empty(), "{} failures\n{}", failures.len(), failures.join("\n"));
+    assert_eq!((cases, transactions), (350, 477));
 }
 
 /// Each rule that this packet settled is visible in the cases.

@@ -2,7 +2,7 @@
 
 - Component: dex-registry; dependencies: none. Issues: #3920, #3919, #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `f42785e44c`.
+- Base: `origin/main` `1986ab2230`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -40,8 +40,8 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | Symbol | Node address | What the registry has there | Harness body |
 | --- | --- | --- | --- |
 | `core::ptr::drop_in_place::<l1err::L1Error>` | `0x5630000` | exact copy of node115-i3925-error-drop-42320d0; every callee and data referent i (RE-001-node115-exact-copy-registration) | different body: 469 bytes built, 842 in the node |
-| `split_state::outcome::apply::<0>` | `0x555ad20` | nothing | different body: 69 bytes built, 4541 in the node |
-| `split_state::outcome::apply::<2928>` | `0x555bee0` | nothing | different body: 69 bytes built, 4541 in the node |
+| `split_state::outcome::apply::<0>` | `0x555ad20` | bound to symbol /^_RINvNtCs[0-9A-Za-z]+_11split_state7outcome5applyKj0_EB4_(\.ll (RE-010-node115-abstraction-outcome-timed) | different body: 69 bytes built, 4541 in the node |
+| `split_state::outcome::apply::<2928>` | `0x555bee0` | bound to symbol /^_RINvNtCs[0-9A-Za-z]+_11split_state7outcome5applyKjb70_EB4_(\. (RE-010-node115-abstraction-outcome-timed) | different body: 69 bytes built, 4541 in the node |
 | `<split_state::state::Accounts>::get` | `0x4ef4480` | indexmap (2.7.1) _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17hfeeacfac476e3 (RE-002-node115-indexmap-key-link) | different body: 30 bytes built, 213 in the node |
 | `<split_state::state::Entry>::or_default` | `0x582c0a0` | indexmap (2.7.1) _ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h0 (RE-002-node115-indexmap-wave21-default-link) | different body: 81 bytes built, 252 in the node |
 | `<split_state::state::State<0>>::update` | `0x5580d10` | bound to symbol /^_RNvMs1_NtCs[0-9A-Za-z]+_29node115_account_mode_wrappers5state (RE-007-node115-account-mode-wrappers) | different body: 131 bytes built, 2761 in the node |

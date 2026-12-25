@@ -72,7 +72,10 @@ class AncestorWalkMatch(unittest.TestCase):
     def test_window_mask_matches_rela(self):
         (window,) = [w for w in self.shard['windows'] if w['id'] == WINDOW]
         self.assertNotIn('comparison_mode', window)
-        self.assertEqual(window['relocations']['pointer'], ['walk_relocations'])
+        orig = window
+        while orig['relocations']['pointer'] != ['walk_relocations'] and 'prior_candidate' in orig:
+            orig = orig['prior_candidate']
+        self.assertEqual(orig['relocations']['pointer'], ['walk_relocations'])
         mask = [(r['offset'], r['kind'], r['addend']) for r in self.records['walk_relocations']]
         self.assertEqual(mask, [(at, kind, add) for at, kind, add, _, _ in self.row['rela']])
         pinned = self.shard['evidence_sha256']

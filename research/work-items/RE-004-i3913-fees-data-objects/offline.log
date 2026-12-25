@@ -1,0 +1,72 @@
+$ builds.py work/fees-data   # rustc 1.95.0 (59807616e 2026-04-14), target x86_64-unknown-linux-gnu
+ser-wave1 exit 0 15s
+  ser-wave1: 69 objects, 5 registered functions paired, 4 equal data objects
+ser-wave3 exit 0 13s
+  ser-wave3: 62 objects, 7 registered functions paired, 20 equal data objects
+ser-wave4 exit 0 14s
+  ser-wave4: 62 objects, 13 registered functions paired, 62 equal data objects
+ser-wave5 exit 0 9s
+  ser-wave5: 95 objects, 4 registered functions paired, 7 equal data objects
+referrer-state-a exit 0 8s
+  referrer-state-a: 41 objects, 5 registered functions paired, 6 equal data objects
+referrer-state-c exit 0 9s
+  referrer-state-c: 129 objects, 9 registered functions paired, 15 equal data objects
+referrer-stage exit 0 5s
+  referrer-stage: 52 objects, 6 registered functions paired, 15 equal data objects
+net-fee-solvency exit 0 2s
+  net-fee-solvency: 23 objects, 4 registered functions paired, 11 equal data objects
+schedule-acceptance exit 0 3s
+  schedule-acceptance: 59 objects, 5 registered functions paired, 12 equal data objects
+perp-quote exit 0 5s
+  perp-quote: 63 objects, 5 registered functions paired, 15 equal data objects
+trial-days exit 0 4s
+  trial-days: 46 objects, 4 registered functions paired, 1 equal data objects
+owned-scaling exit 0 3s
+  owned-scaling: 38 objects, 4 registered functions paired, 0 equal data objects
+rolling-pair exit 0 4s
+  rolling-pair: 50 objects, 4 registered functions paired, 1 equal data objects
+daily-sweep exit 0 3s
+  daily-sweep: 24 objects, 5 registered functions paired, 2 equal data objects
+rayon-helper exit 0 8s
+  rayon-helper: 71 objects, 5 registered functions paired, 6 equal data objects
+update-triplets exit 0 5s
+  update-triplets: 95 objects, 6 registered functions paired, 18 equal data objects
+solvency-leaf exit 0 8s
+  solvency-leaf: 110 objects, 6 registered functions paired, 11 equal data objects
+reassess exit 0 8s
+  reassess: 245 objects, 7 registered functions paired, 8 equal data objects
+open-order-row exit 0 1s
+  open-order-row: 16 objects, 3 registered functions paired, 7 equal data objects
+sub-builder exit 0 38s
+  sub-builder: 86 objects, 69 registered functions paired, 19 equal data objects
+open-order-cap exit 0 0s
+  open-order-cap: 1 objects, 4 registered functions paired, 10 equal data objects
+expecting exit 0 1s
+  expecting: 1 objects, 69 registered functions paired, 22 equal data objects
+debug-wave1 exit 0 3s
+  debug-wave1: 20 objects, 70 registered functions paired, 19 equal data objects
+stream-e1 exit 0 3s
+  stream-e1: 21 objects, 7 registered functions paired, 16 equal data objects
+day-parent exit 0 12s
+  day-parent: 112 objects, 6 registered functions paired, 11 equal data objects
+user-row exit 0 17s
+  user-row: 132 objects, 7 registered functions paired, 16 equal data objects
+probe exit 0 0s
+  probe: 1 objects, 0 registered functions paired, 0 equal data objects
+
+$ objects115.py --select work/fees-data   # before registration
+735 destinations, 101 without a window; 95 objects, 2207 bytes; open: none
+
+$ objects115.py --check   # after registration
+95 objects, 2207 bytes equal #115; 27 pointer slots, 20 jump-table cells
+  .data fees: 3
+  .data foundation: 1
+  .data staking: 1
+  .data.rel.ro fees: 9
+  .data.rel.ro rust-core: 1
+  .data.rel.ro rust-std: 1
+  .data.rel.ro vendored-crates: 9
+  .rodata fees: 67
+  .rodata vendored-crates: 3
+2447 of 2447 changed inputs refused (each byte flipped, address +-1, addend, missing slot)
+data destinations of registered fees code: 735; without a window: 101 if this packet is left out, 0 now

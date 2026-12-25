@@ -29,14 +29,19 @@ class FilteredIterDrop(unittest.TestCase):
         total = raw = nonfield = slots = 0
         for i, r in enumerate(report["records"]):
             s, end = r["start"], r["end"]
-            row = rows[s]
-            self.assertEqual(row["end"], end)
+            live = rows[s]
+            self.assertEqual(live["end"], end)
+            pkt_ev = str((PACKET / "records.json").relative_to(ROOT))
+            row = live
+            while row["evidence"] != pkt_ev and "prior_candidate" in row:
+                row = row["prior_candidate"]
+            self.assertEqual(row["evidence"], pkt_ev)
             self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
             off = row["source"]["offset"]
             src = archive[off:off+end-s]
             dst = node[s+shift:end+shift]
             self.assertEqual(hashlib.sha256(src).hexdigest(), row["source"]["body_sha256"])
-            self.assertEqual(hashlib.sha256(dst).hexdigest(), row["target_body_sha256"])
+            self.assertEqual(hashlib.sha256(dst).hexdigest(), live["target_body_sha256"])
             result = compare(src, dst, r["relocations"])
             self.assertEqual(result, r["comparison"])
             self.assertTrue(result["relocation_qualified"])

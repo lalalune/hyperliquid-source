@@ -17,7 +17,8 @@ class FeesFunctionInventory115Test(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
 
     def test_progress_denominator_matches_inventory(self) -> None:
-        total = json.loads((PKT / "summary.json").read_text())["total_function_windows"]
+        # The binary inventory replaced this packet's count (432) as the source of the total.
+        total = json.loads((PKT.parent / "RE-004-node115-fees-binary-inventory/summary.json").read_text())["total_function_windows"]
         row = json.loads((ROOT / "research/progress.json").read_text())["components"]["fees"]
         self.assertEqual(row["total_function_windows"], total["functions"])
         self.assertLessEqual(row["raw_equal_bodies"] + row["normalized_only_bodies"], total["functions"])

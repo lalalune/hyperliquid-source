@@ -601,3 +601,17 @@ $ python3 -B research/work-items/RE-002-i11364-staking-unwind-115/run.py --repor
 
 $ python3 -B research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
 check ok 731 rows; 546 mutated-record controls rejected; {"-:not-a-compared-complete-fde-window": 3, "bulk:equal": 391, "bulk:padding": 4, "this-packet:equal": 273, "this-packet:padding": 29, "variants:equal": 31}
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report   (fourteenth pass, no compiler)
+{
+ "-:no-compiled-binding": 5,
+ "-:not-a-compared-complete-fde-window": 1,
+ "bulk:equal": 391,
+ "bulk:padding": 4,
+ "this-packet:equal": 273,
+ "this-packet:padding": 29,
+ "variants:equal": 31
+}
+[rc 0]
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 734 rows; 546 mutated-record controls rejected; {"-:no-compiled-binding": 5, "-:not-a-compared-complete-fde-window": 1, "bulk:equal": 391, "bulk:padding": 4, "this-packet:equal": 273, "this-packet:padding": 29, "variants:equal": 31}
+[rc 0]

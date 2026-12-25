@@ -80,11 +80,11 @@ def check(rows, F, callers):
 
 def with_c_row(rows, F, callers):
     """rows, or, once every private callee is registered and no C row is left, rows with one A row relabelled C: an A row
-    without a Location that a B seed calls and whose callers are all counted, so that the C controls still test the rule."""
+    without a Location that a B seed (any counted row when no B row is left) calls and whose callers are all counted, so that the C controls still test the rule."""
     if any(r['set'] == 'C' for r in rows):
         return rows
     counted = {int(r['start_va'], 16) for r in rows if r['set'] in COUNTED}
-    seeds = {int(r['start_va'], 16) for r in rows if r['set'] == 'B' and r['rule'] == 'own-location'}
+    seeds = {int(r['start_va'], 16) for r in rows if r['set'] == 'B' and r['rule'] == 'own-location'} or counted
     for r in rows:
         va = int(r['start_va'], 16)
         if r['set'] == 'A' and not F.locations[va] and callers[va] & seeds and callers[va] | GOT[va] <= counted - {va}:
@@ -104,7 +104,9 @@ def main():
     controls = {}
     rows = with_c_row(rows, F, callers)
     controls['unchanged_rows_pass'] = not check(rows, F, callers)
-    seed = next(r for r in rows if r['set'] == 'B' and r['rule'] == 'own-location')
+    c_callers = set().union(*(callers[int(r['start_va'], 16)] for r in rows if r['set'] == 'C'))
+    seed = next((r for r in rows if r['set'] == 'B' and r['rule'] == 'own-location'), None) \
+        or next(r for r in rows if r['set'] != 'C' and int(r['start_va'], 16) in c_callers)
     dropped = [r for r in rows if r is not seed]
     controls['drop_one_B_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
     c = next(r for r in rows if r['set'] == 'C')
@@ -118,8 +120,12 @@ def main():
                      and not TOK(int(r['start_va'], 16)) <= TOK(int(t['start_va'], 16)))
         retwinned = [dict(r, note=other) if r is t else r for r in rows]
         controls['wrong_T_twin_rejected'] = any(k[0].startswith('T') for k in check(retwinned, F, callers))
-    p = next(r for r in rows if r['set'] == 'P')
-    check(rows, F, callers)
+    p = next((r for r in rows if r['set'] == 'P'), None)
+    if p is None:  # every api row is registered: one A row that satisfies the same rule stands in for it
+        live = {int(r['start_va'], 16) for r in rows if r['set'] in COUNTED}
+        p = next(r for r in rows if r['set'] == 'A' and api_ok(int(r['start_va'], 16), F, callers, live))
+        rows = [dict(r, set='P', rule='api;control') if r is p else r for r in rows]
+    controls['P_row_passes'] = not check(rows, F, callers)
     gone = CALLEES[int(p['start_va'], 16)]
     unfed = [r for r in rows if int(r['start_va'], 16) not in gone]
     controls['drop_P_callees_breaks_P'] = any(k[0].startswith('P') for k in check(unfed, F, callers))
