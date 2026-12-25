@@ -32635,21 +32635,13 @@
       "target_body_sha256": "79477ea9300664b8c3c0c7e2e7394f565b6d3d84c503e130a0da6ae869f2e813",
       "source_kind": "Rust 1.95.0",
       "boundary_basis": "Complete FDE and STT_FUNC",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 13342,
+        "offset": 22522,
         "length": 4428,
-        "body_sha256": "c03312d8f58d05a8268b12ea3ab684cb6a3003011e8c5b12421033eb3d4b201e"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          19,
-          "surviving_relocations"
-        ]
+        "body_sha256": "79477ea9300664b8c3c0c7e2e7394f565b6d3d84c503e130a0da6ae869f2e813"
       },
       "prior_candidate": {
         "id": "node115-config-median-state-4761d30",
@@ -32661,21 +32653,48 @@
         "target_body_sha256": "79477ea9300664b8c3c0c7e2e7394f565b6d3d84c503e130a0da6ae869f2e813",
         "source_kind": "Rust 1.95.0",
         "boundary_basis": "Complete FDE and STT_FUNC",
-        "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
         "source": {
-          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 36683,
+          "offset": 13342,
           "length": 4428,
-          "body_sha256": "01c34d64bb13989f8fe1c48b6dafdd05a9636ddb44027bf448d2dd7f2c5bd4a0"
+          "body_sha256": "c03312d8f58d05a8268b12ea3ab684cb6a3003011e8c5b12421033eb3d4b201e"
         },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            9,
-            "relocations"
+            19,
+            "surviving_relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-config-median-state-4761d30",
+          "label": "<Deserializer<ReadRefReader<[u8]>>>::any_inner of AlertConfig (IP limiter alert)",
+          "target": "node115",
+          "component": "transport",
+          "start": 74849584,
+          "end": 74854012,
+          "target_body_sha256": "79477ea9300664b8c3c0c7e2e7394f565b6d3d84c503e130a0da6ae869f2e813",
+          "source_kind": "Rust 1.95.0",
+          "boundary_basis": "Complete FDE and STT_FUNC",
+          "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+          "source": {
+            "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 36683,
+            "length": 4428,
+            "body_sha256": "01c34d64bb13989f8fe1c48b6dafdd05a9636ddb44027bf448d2dd7f2c5bd4a0"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+            "pointer": [
+              "records",
+              9,
+              "relocations"
+            ]
+          }
         }
       }
     },

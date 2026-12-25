@@ -37,10 +37,13 @@ class AbciCatchupConstructor115(unittest.TestCase):
     def test_only_the_catchup_constructor_is_registered_here(self):
         self.assertEqual(sha(self.data), "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertEqual(self.census["target_sha256"], sha(self.data))
-        window, = byte_progress.load_registry(ROOT, SHARD)["windows"]
-        self.assertEqual((window["start"], window["end"], window["component"]), (0x2D275D0, 0x2D27712, "abci"))
+        live, = byte_progress.load_registry(ROOT, SHARD)["windows"]
+        self.assertEqual((live["start"], live["end"], live["component"]), (0x2D275D0, 0x2D27712, "abci"))
+        self.assertEqual(live["target_body_sha256"], sha(self.body(0x2D275D0)))
+        window = live
+        while window["source"]["body_sha256"] != sha(self.rebuilt[:322]) and "prior_candidate" in window:
+            window = window["prior_candidate"]
         self.assertEqual(window["source"]["body_sha256"], sha(self.rebuilt[:322]))
-        self.assertEqual(window["target_body_sha256"], sha(self.body(0x2D275D0)))
         self.assertEqual(window["relocations"]["pointer"], ["records", 0, "relocations"])
         self.assertEqual(len(self.rebuilt), 438)
 

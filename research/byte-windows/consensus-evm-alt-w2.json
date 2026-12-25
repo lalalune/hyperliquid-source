@@ -1,449 +1,560 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-alt-future-drop-57e22a0",
-   "target": "node115",
-   "component": "consensus",
-   "label": "Consensus messages: drop_in_place of a message to peers with Status inlined, seven variants (0x57e22a0) [layout stand-in types]",
-   "source_kind": "Independent Rust 1.95.0 layout model (src/bin)",
-   "start": 92152480,
-   "end": 92153221,
-   "target_body_sha256": "af2c6f7fd2e87a50a6a8ba466bd1decb9dd3b74159017ed0a296099483e01041",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 0,
-    "length": 741,
-    "body_sha256": "3201bb60d3312febb97950b7baf5e91b6c6be486a01abf3aa55960d29adfbdce"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-future-drop-5a8ec60",
-   "target": "node115",
-   "component": "foundation",
-   "dependency": "rust-alloc",
-   "label": "alloc (rustc 1.95.0) Arc::drop_slow of a 0x6f0 B lock record with an optional named handle (0x5a8ec60) [layout stand-in types]",
-   "source_kind": "Independent Rust 1.95.0 layout model (src/bin)",
-   "start": 94956640,
-   "end": 94957070,
-   "target_body_sha256": "0d0ed1eb7b59a57b05052e85d827bf3a65c192147de40d17507c9269f2a05761",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 1881,
-    "length": 430,
-    "body_sha256": "3919317a5a673f5ed9ff86ff6316f948c42969f625725510a81b31becc563c14"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-future-drop-5a3ede0",
-   "target": "node115",
-   "component": "consensus",
-   "dependency": "rust-core",
-   "label": "core (rustc 1.95.0) drop_in_place of a channel task { counted receiver, sender, buffer, sleep } (0x5a3ede0) [layout stand-in types]",
-   "source_kind": "Independent Rust 1.95.0 layout model (src/bin)",
-   "start": 94629344,
-   "end": 94629694,
-   "target_body_sha256": "69e5d614ef7934062ee42571f88f11a873134bfdae8725c6f2b3a5c98d2aa012",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 2311,
-    "length": 350,
-    "body_sha256": "30aedce2a781ada20001f09e7b27308070bb0711ed1440b88474af438756b78a"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
-    "pointer": [
-     "records",
-     4,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-future-drop-2a998b0",
-   "target": "node115",
-   "component": "node-runtime",
-   "dependency": "rust-core",
-   "label": "core (rustc 1.95.0) drop_in_place of a server future { three TcpStreams, seven shared handles or records, permit, three inner futures } (0x2a998b0) [layout stand-in types]",
-   "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
-   "start": 44669104,
-   "end": 44670755,
-   "target_body_sha256": "5e797b668db90ee86a59e94cc6b6651b16fd641b4210be084ae826454dfd2e52",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-server-future-drop-2a998b0/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-server-future-drop-2a998b0/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 0,
-    "length": 1651,
-    "body_sha256": "aafccc84c6f43c79bb7a891704360930a43aa428d74f4f1cad97158405a5a1c9"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-server-future-drop-2a998b0/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-owner-drop-2dd9aa0",
-   "target": "node115",
-   "component": "consensus",
-   "label": "Consensus state: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer } (0x2dd9aa0) [layout stand-in types]",
-   "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
-   "start": 48077472,
-   "end": 48078632,
-   "target_body_sha256": "dbd2ff92b44ef8f795407246e0f9137ffabd0331453a74e449c81746ef86e851",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 0,
-    "length": 1160,
-    "body_sha256": "4d3ce1a93c6aa356c0687f87e72c84d18e40942b1e837bcbcec7ccbf9290dc20"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-owner-drop-2a96f10",
-   "target": "node115",
-   "component": "consensus",
-   "label": "Consensus state: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer }, second copy (0x2a96f10) [layout stand-in types]",
-   "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
-   "start": 44658448,
-   "end": 44659608,
-   "target_body_sha256": "5ea9c5fbc25b9f0d1f79ae19a9f3636f27ce130c5699067b8905f86706bef7d9",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 1160,
-    "length": 1160,
-    "body_sha256": "4d3ce1a93c6aa356c0687f87e72c84d18e40942b1e837bcbcec7ccbf9290dc20"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-owner-drop-3d3a500",
-   "target": "node115",
-   "component": "foundation",
-   "dependency": "rust-alloc",
-   "label": "alloc (rustc 1.95.0) <vec::IntoIter<(M, M)> as Iterator>::fold of a Vec<()> extend that drops each pair, M = tree or 20-byte rows (0x3d3a500) [layout stand-in types]",
-   "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
-   "start": 64201984,
-   "end": 64202579,
-   "target_body_sha256": "6829a34004cbb587afaab29eae34ed83ebc4d3377d2266c92fcd1b67ddf0df35",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 2679,
-    "length": 595,
-    "body_sha256": "40ea64d2ab8267f4c61e38a7afd3cc46879e601914c7d7ed79bdac2c94e5dc3f"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-owner-drop-5a59b10",
-   "target": "node115",
-   "component": "foundation",
-   "dependency": "rust-core",
-   "label": "core (rustc 1.95.0) drop_in_place of a rayon StackJob { input vectors, JobResult of an optional named handle } (0x5a59b10) [layout stand-in types]",
-   "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
-   "start": 94739216,
-   "end": 94739671,
-   "target_body_sha256": "f2c4ae0712813b891a8817f225ea1e0876f1efd8766a977984c8005c95559abe",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 3274,
-    "length": 455,
-    "body_sha256": "1648a753ed823150d9f57848cbc28531200035308d9d9ea452eb826bb562889e"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
-    "pointer": [
-     "records",
-     4,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-map-collect-5ba41c0",
-   "target": "node115",
-   "component": "consensus",
-   "dependency": "rust-alloc",
-   "label": "alloc (rustc 1.95.0) Vec<(K, V)>::from_iter over a ring-or-tree map of 20-byte keys and references to 12-byte values (0x5ba41c0) [layout stand-in element types]",
-   "source_kind": "Independent probe: rustc 1.95.0 std monomorphization with layout stand-in types (src/main.rs)",
-   "start": 96092608,
-   "end": 96093824,
-   "target_body_sha256": "abc43a6001422d79dce20ea8a0b1d1f77124c03c2a0e2cb14285ceaf7ea0f84a",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-map-collects-5ba41c0/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-map-collects-5ba41c0/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 0,
-    "length": 1216,
-    "body_sha256": "c24a6f70ba5550c7898d0a4f4617eba73dd8a40f10e39d36c7bec616ef23533e"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-map-collects-5ba41c0/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-map-collect-5acb4f0",
-   "target": "node115",
-   "component": "node-runtime",
-   "dependency": "rust-alloc",
-   "label": "alloc (rustc 1.95.0) Vec<V>::from_iter over the 72-byte values of a ring-or-tree map with 20-byte keys (0x5acb4f0) [layout stand-in element types]",
-   "source_kind": "Independent probe: rustc 1.95.0 std monomorphization with layout stand-in types (src/main.rs)",
-   "start": 95204592,
-   "end": 95206101,
-   "target_body_sha256": "338bd8649005bffad14f514a6ee383e1c07075cfb214e189ada4aa05f02b21b6",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-map-collects-5ba41c0/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-map-collects-5ba41c0/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 1216,
-    "length": 1509,
-    "body_sha256": "18fa911c3165f0318326056810cc601075b6edd4e14811d33df6a382c007c0ba"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-map-collects-5ba41c0/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-set-collect-3db2850",
-   "target": "node115",
-   "component": "foundation",
-   "dependency": "rust-alloc",
-   "label": "alloc (rustc 1.95.0) Vec<V>::from_iter over the 32-byte values of a ring-or-tree map with 20-byte keys (0x3db2850) [layout stand-in element types]",
-   "source_kind": "Independent probe: rustc 1.95.0 std monomorphization with layout stand-in types (src/main.rs)",
-   "start": 64694352,
-   "end": 64695534,
-   "target_body_sha256": "13f7b7a8d40fa5e55c7259c65ababc888d474d7f440e3bc7e9084a76671f70fd",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-set-collects-2362050/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-set-collects-2362050/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 0,
-    "length": 1182,
-    "body_sha256": "19219f51f1b0591761c4271e16b1e9fd3ff424e61fcc53175390ff4022478562"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-set-collects-2362050/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-set-collect-2362050",
-   "target": "node115",
-   "component": "foundation",
-   "dependency": "rust-alloc",
-   "label": "alloc (rustc 1.95.0) Vec<(K, V)>::from_iter over a ring-or-tree map of 20-byte keys and references to 12-byte values, iterator drop inlined (0x2362050) [layout stand-in element types]",
-   "source_kind": "Independent probe: rustc 1.95.0 std monomorphization with layout stand-in types (src/main.rs)",
-   "start": 37101648,
-   "end": 37102881,
-   "target_body_sha256": "3829af83da3c7c5e8053c5afc69ebec03cc90589bf0a9417a66c582e1fbf1a8d",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-set-collects-2362050/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-set-collects-2362050/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 3204,
-    "length": 1233,
-    "body_sha256": "41b856e3aab7f85b0d5b63c24db810e15ccf5d025c2c699f9da23aac386955a6"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-set-collects-2362050/records.json",
-    "pointer": [
-     "records",
-     4,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-slow-abci-driver-5a6cbc0",
-   "target": "node115",
-   "component": "node-runtime",
-   "label": "Node runtime: start of the node slow abci_state driver thread with its slow abci block channel (0x5a6cbc0)",
-   "source_kind": "Independent reconstruction with vendored tokio 1.53.1 and layout stand-in types (up/src/lib.rs, src/main.rs)",
-   "start": 94817216,
-   "end": 94818215,
-   "target_body_sha256": "10c2e66e1eb467cdc47e3860a3c3e5efb7414d2d563ac42a78e39ce1b8394571",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
-   "source": {
-    "path": "research/work-items/RE-012-node115-slow-abci-driver-start/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 0,
-    "length": 999,
-    "body_sha256": "f609a1a003598f758a4576b6c3ab27a4cf4b5b01de29a500fce845f0dfb2e650"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-slow-abci-driver-5a579d0",
-   "target": "node115",
-   "component": "node-runtime",
-   "dependency": "rust-core",
-   "label": "core (rustc 1.95.0) drop of the closure of the node slow abci_state driver thread (0x5a579d0)",
-   "source_kind": "Independent reconstruction with vendored tokio 1.53.1 and layout stand-in types (up/src/lib.rs, src/main.rs)",
-   "start": 94730704,
-   "end": 94730980,
-   "target_body_sha256": "198da2961d3b141888856878a1b47f67e4f3ca4531a9421d27eaddf69a7bf3ec",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
-   "source": {
-    "path": "research/work-items/RE-012-node115-slow-abci-driver-start/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 999,
-    "length": 276,
-    "body_sha256": "782524bb447b44052b726e24b59e7c69f7734c862a01df9e6d08d6c90199828a"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-collects-5acca00",
-   "target": "node115",
-   "component": "node-runtime",
-   "dependency": "rust-alloc",
-   "label": "alloc (rustc 1.95.0) Vec::from_iter of cloned (Arc, Arc) pairs from a range over two slices of 24-byte rows (0x5acca00)",
-   "source_kind": "Independent reconstruction with std or vendored serde_json 1.0.154 and stand-in types (src/bin)",
-   "start": 95209984,
-   "end": 95210609,
-   "target_body_sha256": "8fbc9e12bde4d8eb49f62cf1ab939a35392b1ca843ad3593537008290b7aa57c",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-collects-json-edges/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-collects-json-edges/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 1386,
-    "length": 625,
-    "body_sha256": "3ab03aa73abb75ee931bae41788149b6274058ddf6d434bee3bdfda85689090f"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-collects-json-edges/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-collects-231b6f0",
-   "target": "node115",
-   "component": "consensus",
-   "dependency": "rust-alloc",
-   "label": "alloc (rustc 1.95.0) in-place collect of a filter_map over vec::IntoIter of 0x1b0-byte rows (0x231b6f0)",
-   "source_kind": "Independent reconstruction with std or vendored serde_json 1.0.154 and stand-in types (src/bin)",
-   "start": 36812528,
-   "end": 36812831,
-   "target_body_sha256": "f354e8ab3d3eff3513c1dc00c06cafaadb90dc065a61f2af8b8d47a04a8a60b0",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-008-node115-alt-collects-json-edges/records.json",
-   "source": {
-    "path": "research/work-items/RE-008-node115-alt-collects-json-edges/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 2011,
-    "length": 303,
-    "body_sha256": "378146ef8841ee1bd70f3bc77f62146940ec4f08838e06e81c1573bbc5326b24"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-alt-collects-json-edges/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-alt-future-drop-57e22a0",
+      "target": "node115",
+      "component": "consensus",
+      "label": "Consensus messages: drop_in_place of a message to peers with Status inlined, seven variants (0x57e22a0) [layout stand-in types]",
+      "source_kind": "Independent Rust 1.95.0 layout model (src/bin)",
+      "start": 92152480,
+      "end": 92153221,
+      "target_body_sha256": "af2c6f7fd2e87a50a6a8ba466bd1decb9dd3b74159017ed0a296099483e01041",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 173470,
+        "length": 741,
+        "body_sha256": "ab4fdf2dc5459b6b670a121d65c5fb0dc65791bb2b0e8db3c24bab981a87d748"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          255,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-alt-future-drop-57e22a0",
+        "target": "node115",
+        "component": "consensus",
+        "label": "Consensus messages: drop_in_place of a message to peers with Status inlined, seven variants (0x57e22a0) [layout stand-in types]",
+        "source_kind": "Independent Rust 1.95.0 layout model (src/bin)",
+        "start": 92152480,
+        "end": 92153221,
+        "target_body_sha256": "af2c6f7fd2e87a50a6a8ba466bd1decb9dd3b74159017ed0a296099483e01041",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
+        "source": {
+          "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 741,
+          "body_sha256": "3201bb60d3312febb97950b7baf5e91b6c6be486a01abf3aa55960d29adfbdce"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-alt-future-drop-5a8ec60",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "alloc (rustc 1.95.0) Arc::drop_slow of a 0x6f0 B lock record with an optional named handle (0x5a8ec60) [layout stand-in types]",
+      "source_kind": "Independent Rust 1.95.0 layout model (src/bin)",
+      "start": 94956640,
+      "end": 94957070,
+      "target_body_sha256": "0d0ed1eb7b59a57b05052e85d827bf3a65c192147de40d17507c9269f2a05761",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 1881,
+        "length": 430,
+        "body_sha256": "3919317a5a673f5ed9ff86ff6316f948c42969f625725510a81b31becc563c14"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-alt-future-drop-5a3ede0",
+      "target": "node115",
+      "component": "consensus",
+      "dependency": "rust-core",
+      "label": "core (rustc 1.95.0) drop_in_place of a channel task { counted receiver, sender, buffer, sleep } (0x5a3ede0) [layout stand-in types]",
+      "source_kind": "Independent Rust 1.95.0 layout model (src/bin)",
+      "start": 94629344,
+      "end": 94629694,
+      "target_body_sha256": "69e5d614ef7934062ee42571f88f11a873134bfdae8725c6f2b3a5c98d2aa012",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 192358,
+        "length": 350,
+        "body_sha256": "716c3a25f5bf9b9403a1207f40bf0b4b852d2742c8589f90df46b641603ed3f0"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          294,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-alt-future-drop-5a3ede0",
+        "target": "node115",
+        "component": "consensus",
+        "dependency": "rust-core",
+        "label": "core (rustc 1.95.0) drop_in_place of a channel task { counted receiver, sender, buffer, sleep } (0x5a3ede0) [layout stand-in types]",
+        "source_kind": "Independent Rust 1.95.0 layout model (src/bin)",
+        "start": 94629344,
+        "end": 94629694,
+        "target_body_sha256": "69e5d614ef7934062ee42571f88f11a873134bfdae8725c6f2b3a5c98d2aa012",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
+        "source": {
+          "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2311,
+          "length": 350,
+          "body_sha256": "30aedce2a781ada20001f09e7b27308070bb0711ed1440b88474af438756b78a"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-alt-future-drops-2a9e0f0/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-alt-future-drop-2a998b0",
+      "target": "node115",
+      "component": "node-runtime",
+      "dependency": "rust-core",
+      "label": "core (rustc 1.95.0) drop_in_place of a server future { three TcpStreams, seven shared handles or records, permit, three inner futures } (0x2a998b0) [layout stand-in types]",
+      "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
+      "start": 44669104,
+      "end": 44670755,
+      "target_body_sha256": "5e797b668db90ee86a59e94cc6b6651b16fd641b4210be084ae826454dfd2e52",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-node115-alt-server-future-drop-2a998b0/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-node115-alt-server-future-drop-2a998b0/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 1651,
+        "body_sha256": "aafccc84c6f43c79bb7a891704360930a43aa428d74f4f1cad97158405a5a1c9"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-alt-server-future-drop-2a998b0/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-alt-owner-drop-2dd9aa0",
+      "target": "node115",
+      "component": "consensus",
+      "label": "Consensus state: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer } (0x2dd9aa0) [layout stand-in types]",
+      "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
+      "start": 48077472,
+      "end": 48078632,
+      "target_body_sha256": "dbd2ff92b44ef8f795407246e0f9137ffabd0331453a74e449c81746ef86e851",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 1160,
+        "body_sha256": "4d3ce1a93c6aa356c0687f87e72c84d18e40942b1e837bcbcec7ccbf9290dc20"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-alt-owner-drop-2a96f10",
+      "target": "node115",
+      "component": "consensus",
+      "label": "Consensus state: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer }, second copy (0x2a96f10) [layout stand-in types]",
+      "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
+      "start": 44658448,
+      "end": 44659608,
+      "target_body_sha256": "5ea9c5fbc25b9f0d1f79ae19a9f3636f27ce130c5699067b8905f86706bef7d9",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 1160,
+        "length": 1160,
+        "body_sha256": "4d3ce1a93c6aa356c0687f87e72c84d18e40942b1e837bcbcec7ccbf9290dc20"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-alt-owner-drop-3d3a500",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "alloc (rustc 1.95.0) <vec::IntoIter<(M, M)> as Iterator>::fold of a Vec<()> extend that drops each pair, M = tree or 20-byte rows (0x3d3a500) [layout stand-in types]",
+      "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
+      "start": 64201984,
+      "end": 64202579,
+      "target_body_sha256": "6829a34004cbb587afaab29eae34ed83ebc4d3377d2266c92fcd1b67ddf0df35",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 2679,
+        "length": 595,
+        "body_sha256": "40ea64d2ab8267f4c61e38a7afd3cc46879e601914c7d7ed79bdac2c94e5dc3f"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-alt-owner-drop-5a59b10",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "label": "core (rustc 1.95.0) drop_in_place of a rayon StackJob { input vectors, JobResult of an optional named handle } (0x5a59b10) [layout stand-in types]",
+      "source_kind": "Independent Rust 1.95.0 layout model (src/main.rs)",
+      "start": 94739216,
+      "end": 94739671,
+      "target_body_sha256": "f2c4ae0712813b891a8817f225ea1e0876f1efd8766a977984c8005c95559abe",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 3274,
+        "length": 455,
+        "body_sha256": "1648a753ed823150d9f57848cbc28531200035308d9d9ea452eb826bb562889e"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-alt-owner-drops-2dd9aa0/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-alt-map-collect-5ba41c0",
+      "target": "node115",
+      "component": "consensus",
+      "dependency": "rust-alloc",
+      "label": "alloc (rustc 1.95.0) Vec<(K, V)>::from_iter over a ring-or-tree map of 20-byte keys and references to 12-byte values (0x5ba41c0) [layout stand-in element types]",
+      "source_kind": "Independent probe: rustc 1.95.0 std monomorphization with layout stand-in types (src/main.rs)",
+      "start": 96092608,
+      "end": 96093824,
+      "target_body_sha256": "abc43a6001422d79dce20ea8a0b1d1f77124c03c2a0e2cb14285ceaf7ea0f84a",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 221101,
+        "length": 1216,
+        "body_sha256": "45208e6fae5b11b4637594e933644a81add2cf86b7cf35127317b2e5cd80d9b2"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          352,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-alt-map-collect-5ba41c0",
+        "target": "node115",
+        "component": "consensus",
+        "dependency": "rust-alloc",
+        "label": "alloc (rustc 1.95.0) Vec<(K, V)>::from_iter over a ring-or-tree map of 20-byte keys and references to 12-byte values (0x5ba41c0) [layout stand-in element types]",
+        "source_kind": "Independent probe: rustc 1.95.0 std monomorphization with layout stand-in types (src/main.rs)",
+        "start": 96092608,
+        "end": 96093824,
+        "target_body_sha256": "abc43a6001422d79dce20ea8a0b1d1f77124c03c2a0e2cb14285ceaf7ea0f84a",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-008-node115-alt-map-collects-5ba41c0/records.json",
+        "source": {
+          "path": "research/work-items/RE-008-node115-alt-map-collects-5ba41c0/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 1216,
+          "body_sha256": "c24a6f70ba5550c7898d0a4f4617eba73dd8a40f10e39d36c7bec616ef23533e"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-alt-map-collects-5ba41c0/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-alt-map-collect-5acb4f0",
+      "target": "node115",
+      "component": "node-runtime",
+      "dependency": "rust-alloc",
+      "label": "alloc (rustc 1.95.0) Vec<V>::from_iter over the 72-byte values of a ring-or-tree map with 20-byte keys (0x5acb4f0) [layout stand-in element types]",
+      "source_kind": "Independent probe: rustc 1.95.0 std monomorphization with layout stand-in types (src/main.rs)",
+      "start": 95204592,
+      "end": 95206101,
+      "target_body_sha256": "338bd8649005bffad14f514a6ee383e1c07075cfb214e189ada4aa05f02b21b6",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-node115-alt-map-collects-5ba41c0/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-node115-alt-map-collects-5ba41c0/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 1216,
+        "length": 1509,
+        "body_sha256": "18fa911c3165f0318326056810cc601075b6edd4e14811d33df6a382c007c0ba"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-alt-map-collects-5ba41c0/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-alt-set-collect-3db2850",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "alloc (rustc 1.95.0) Vec<V>::from_iter over the 32-byte values of a ring-or-tree map with 20-byte keys (0x3db2850) [layout stand-in element types]",
+      "source_kind": "Independent probe: rustc 1.95.0 std monomorphization with layout stand-in types (src/main.rs)",
+      "start": 64694352,
+      "end": 64695534,
+      "target_body_sha256": "13f7b7a8d40fa5e55c7259c65ababc888d474d7f440e3bc7e9084a76671f70fd",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-node115-alt-set-collects-2362050/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-node115-alt-set-collects-2362050/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 1182,
+        "body_sha256": "19219f51f1b0591761c4271e16b1e9fd3ff424e61fcc53175390ff4022478562"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-alt-set-collects-2362050/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-alt-set-collect-2362050",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "alloc (rustc 1.95.0) Vec<(K, V)>::from_iter over a ring-or-tree map of 20-byte keys and references to 12-byte values, iterator drop inlined (0x2362050) [layout stand-in element types]",
+      "source_kind": "Independent probe: rustc 1.95.0 std monomorphization with layout stand-in types (src/main.rs)",
+      "start": 37101648,
+      "end": 37102881,
+      "target_body_sha256": "3829af83da3c7c5e8053c5afc69ebec03cc90589bf0a9417a66c582e1fbf1a8d",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-node115-alt-set-collects-2362050/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-node115-alt-set-collects-2362050/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 3204,
+        "length": 1233,
+        "body_sha256": "41b856e3aab7f85b0d5b63c24db810e15ccf5d025c2c699f9da23aac386955a6"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-alt-set-collects-2362050/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-slow-abci-driver-5a6cbc0",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "Node runtime: start of the node slow abci_state driver thread with its slow abci block channel (0x5a6cbc0)",
+      "source_kind": "Independent reconstruction with vendored tokio 1.53.1 and layout stand-in types (up/src/lib.rs, src/main.rs)",
+      "start": 94817216,
+      "end": 94818215,
+      "target_body_sha256": "10c2e66e1eb467cdc47e3860a3c3e5efb7414d2d563ac42a78e39ce1b8394571",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-node115-slow-abci-driver-start/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 999,
+        "body_sha256": "f609a1a003598f758a4576b6c3ab27a4cf4b5b01de29a500fce845f0dfb2e650"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-slow-abci-driver-5a579d0",
+      "target": "node115",
+      "component": "node-runtime",
+      "dependency": "rust-core",
+      "label": "core (rustc 1.95.0) drop of the closure of the node slow abci_state driver thread (0x5a579d0)",
+      "source_kind": "Independent reconstruction with vendored tokio 1.53.1 and layout stand-in types (up/src/lib.rs, src/main.rs)",
+      "start": 94730704,
+      "end": 94730980,
+      "target_body_sha256": "198da2961d3b141888856878a1b47f67e4f3ca4531a9421d27eaddf69a7bf3ec",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-node115-slow-abci-driver-start/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 999,
+        "length": 276,
+        "body_sha256": "782524bb447b44052b726e24b59e7c69f7734c862a01df9e6d08d6c90199828a"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-alt-collects-5acca00",
+      "target": "node115",
+      "component": "node-runtime",
+      "dependency": "rust-alloc",
+      "label": "alloc (rustc 1.95.0) Vec::from_iter of cloned (Arc, Arc) pairs from a range over two slices of 24-byte rows (0x5acca00)",
+      "source_kind": "Independent reconstruction with std or vendored serde_json 1.0.154 and stand-in types (src/bin)",
+      "start": 95209984,
+      "end": 95210609,
+      "target_body_sha256": "8fbc9e12bde4d8eb49f62cf1ab939a35392b1ca843ad3593537008290b7aa57c",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-node115-alt-collects-json-edges/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-node115-alt-collects-json-edges/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 1386,
+        "length": 625,
+        "body_sha256": "3ab03aa73abb75ee931bae41788149b6274058ddf6d434bee3bdfda85689090f"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-alt-collects-json-edges/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-alt-collects-231b6f0",
+      "target": "node115",
+      "component": "consensus",
+      "dependency": "rust-alloc",
+      "label": "alloc (rustc 1.95.0) in-place collect of a filter_map over vec::IntoIter of 0x1b0-byte rows (0x231b6f0)",
+      "source_kind": "Independent reconstruction with std or vendored serde_json 1.0.154 and stand-in types (src/bin)",
+      "start": 36812528,
+      "end": 36812831,
+      "target_body_sha256": "f354e8ab3d3eff3513c1dc00c06cafaadb90dc065a61f2af8b8d47a04a8a60b0",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 30696,
+        "length": 303,
+        "body_sha256": "e28e9f92738842944d3fc64c5563d34ab7b026be32b9f6e3c9930bace0c1a903"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          21,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-alt-collects-231b6f0",
+        "target": "node115",
+        "component": "consensus",
+        "dependency": "rust-alloc",
+        "label": "alloc (rustc 1.95.0) in-place collect of a filter_map over vec::IntoIter of 0x1b0-byte rows (0x231b6f0)",
+        "source_kind": "Independent reconstruction with std or vendored serde_json 1.0.154 and stand-in types (src/bin)",
+        "start": 36812528,
+        "end": 36812831,
+        "target_body_sha256": "f354e8ab3d3eff3513c1dc00c06cafaadb90dc065a61f2af8b8d47a04a8a60b0",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-008-node115-alt-collects-json-edges/records.json",
+        "source": {
+          "path": "research/work-items/RE-008-node115-alt-collects-json-edges/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2011,
+          "length": 303,
+          "body_sha256": "378146ef8841ee1bd70f3bc77f62146940ec4f08838e06e81c1573bbc5326b24"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-alt-collects-json-edges/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

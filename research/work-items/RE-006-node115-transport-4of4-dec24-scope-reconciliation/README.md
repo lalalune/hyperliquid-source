@@ -5,6 +5,20 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Read for function extents, never run.
 - Claim: observation over committed inventories and the registry at fd0f068803. No count, owner or gate changes.
 
+## Rerun of 2026-12-25 (#3929)
+
+On main `10aff042f7` the function inventory counts 245 functions and all of them are registered to transport: no counted function rests on
+an inventory rule alone, and no transport window is missing from the count.
+
+```
+ 151  105175 B  both
+  94   44741 B  counted only: registered to the component
+   2     947 B  mapped only: registered as library code
+  39   30892 B  mapped only: registered to another component
+```
+
+The sections below keep the original reading.
+
 ## Question
 
 `total_function_windows` is 241, from

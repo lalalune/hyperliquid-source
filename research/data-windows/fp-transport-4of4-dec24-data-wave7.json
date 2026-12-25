@@ -1,0 +1,83 @@
+{
+ "schema_version": 1,
+ "windows": [],
+ "data_windows": [
+  {
+   "id": "node115-transport-4of4-data-wave7-7e142e",
+   "target": "node115",
+   "component": "transport",
+   "label": "bytes named by 0x476fb90+0x265: 'Out of bounds access'",
+   "section": ".rodata",
+   "address": 8262702,
+   "size": 20,
+   "target_body_sha256": "814b6866b23cb4fb477c2fb40d0134f6a21409d2b3f8624f58c38f8d7c545e8a",
+   "source": {
+    "path": "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave7/compiled.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 20,
+    "body_sha256": "814b6866b23cb4fb477c2fb40d0134f6a21409d2b3f8624f58c38f8d7c545e8a"
+   },
+   "source_kind": "rustc 1.95.0 object data; jump table entries computed at #115 addresses",
+   "boundary_basis": "Complete compiled symbol, constant, string or input section, named by a PC32 field of a function whose code equals #115",
+   "evidence": "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave7/records.json",
+   "relocations": null
+  },
+  {
+   "id": "node115-transport-4of4-data-wave7-6496398",
+   "target": "node115",
+   "component": "transport",
+   "label": "pointers named by 0x4761d30+0x10b7: 24 bytes",
+   "section": ".data.rel.ro",
+   "address": 105472920,
+   "size": 24,
+   "target_body_sha256": "6ea5dff90d3efaa2e7c67efe1e0975c7a770da59f91aba9b66c143021b1f9065",
+   "source": {
+    "path": "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave7/compiled.bin",
+    "encoding": "binary",
+    "offset": 20,
+    "length": 24,
+    "body_sha256": "6ea5dff90d3efaa2e7c67efe1e0975c7a770da59f91aba9b66c143021b1f9065"
+   },
+   "source_kind": "rustc 1.95.0 object data; jump table entries computed at #115 addresses",
+   "boundary_basis": "Complete compiled symbol, constant, string or input section, named by a PC32 field of a function whose code equals #115",
+   "evidence": "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave7/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave7/records.json",
+    "pointer": [
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-transport-4of4-data-wave7-6496cd8",
+   "target": "node115",
+   "component": "transport",
+   "label": "pointers named by 0x4761430+0x62: 24 bytes",
+   "section": ".data.rel.ro",
+   "address": 105475288,
+   "size": 24,
+   "target_body_sha256": "da0da529ed5dfdc58d010485693a11312967e960c6d53ce18dbea0364d5a15b5",
+   "source": {
+    "path": "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave7/compiled.bin",
+    "encoding": "binary",
+    "offset": 44,
+    "length": 24,
+    "body_sha256": "da0da529ed5dfdc58d010485693a11312967e960c6d53ce18dbea0364d5a15b5"
+   },
+   "source_kind": "rustc 1.95.0 object data; jump table entries computed at #115 addresses",
+   "boundary_basis": "Complete compiled symbol, constant, string or input section, named by a PC32 field of a function whose code equals #115",
+   "evidence": "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave7/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave7/records.json",
+    "pointer": [
+     2,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ ]
+}

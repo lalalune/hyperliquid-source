@@ -1,1 +1,56 @@
 error-display	. $P/display.sh
+eip712-type-builders	bash $W/RE-005-i3912-eip712-type-builders/build.sh $O
+payload-recovery	cargo build --offline --locked --release --target x86_64-unknown-linux-gnu --target-dir $T --manifest-path $W/RE-002-node115-thinlto-std-vendor-census/sv1/Cargo.toml -p ethers-core -p tikv-jemallocator -p anyhow -p hex -p serde_json; python3 $P/wallet.py $T $O
+eip712-digest-wrappers	bash $W/RE-005-i3912-eip712-digest-wrappers/build.sh $O
+eip712-field-tokens	bash $W/RE-005-i3912-eip712-field-tokens/build.sh $O
+tagged-arm-grouping	bash $W/RE-005-i3912-tagged-arm-grouping/build.sh $O
+lend-error	for u in 16 1; do bash $P/hb.sh RE-008-node115-lend-error-display/harness/Cargo.toml $u; done
+order-error	mkdir -p $O; p=$W/RE-001-node115-l1-ownership; f="--edition=2021 -O -C overflow-checks=yes"; for v in "" direct; do rustc $f ${v:+--cfg $v} -C embed-bitcode=yes --crate-type=rlib $p/order/order.rs -o $O/liborder.rlib; rustc $f -C codegen-units=1 --extern order=$O/liborder.rlib --crate-type=staticlib -C lto=thin $p/order/oref.rs -o $O/oref$v.a; done; rustc $f --crate-type=lib --emit=obj $p/arguments/outcome.rs -o $O/outcome.o
+rmp-action-input	d=$T/sd-des; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --target-dir $d --target x86_64-unknown-linux-gnu --offline --locked --release --manifest-path $W/RE-010-alt-action-deserializers/harness/Cargo.toml --bin alt-action-harness; mkdir -p $O; sed "/^test/d" $W/RE-005-i3912-action-decode-outlined/build.sh > $O/outlined.sh; sed "s|research/work-items/RE-005-i3912-action-decode-outlined/build.sh|$O/outlined.sh|" $W/RE-005-i3912-rmp-action-input/build.sh > $O/input.sh; cp $W/RE-005-i3912-rmp-action-input/input.rs $O/; bash $O/input.sh $O/a $d
+action-drop	d=$T/sd-des; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --target-dir $d --target x86_64-unknown-linux-gnu --offline --locked --release --manifest-path $W/RE-010-alt-action-deserializers/harness/Cargo.toml --bin alt-action-harness; bash $W/RE-005-i3912-action-drop/build.sh $O $d full
+action-drop-twap	d=$T/sd-des; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --target-dir $d --target x86_64-unknown-linux-gnu --offline --locked --release --manifest-path $W/RE-010-alt-action-deserializers/harness/Cargo.toml --bin alt-action-harness; bash $W/RE-001-node115-rust-core-p06-action-drop-twap-outlined/probe.sh $O $d full
+action-drop-coin-maps	d=$T/sd-des; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --target-dir $d --target x86_64-unknown-linux-gnu --offline --locked --release --manifest-path $W/RE-010-alt-action-deserializers/harness/Cargo.toml --bin alt-action-harness; bash $W/RE-001-node115-rust-core-p06-action-drop-coin-maps/build.sh $O $d 6
+hip3-prices-drop	d=$T/sd-des; [ -d $d ] || CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --target-dir $d --target x86_64-unknown-linux-gnu --offline --locked --release --manifest-path $W/RE-010-alt-action-deserializers/harness/Cargo.toml --bin alt-action-harness; mkdir -p $O; for m in prices proxy wrapped; do bash $W/RE-005-i3912-hip3-prices-drop/build.sh $O/$m $d $m; done; bash $W/RE-005-action-hip3-drop-21d9490/build.sh $O/x $d $O/proxy
+twap-convert	bash $W/RE-005-i3912-twap-convert/build.sh $O/x
+agent-abstraction-240e970	bash $W/RE-005-agent-abstraction-240e970/build.sh $O
+tagged-order-arms	mkdir -p $O $T/sd-rmp; ln -sfn $T/sd-rmp $O/deps; bash $W/RE-005-i3912-tagged-order-arms/build.sh $O
+pretty-address	mkdir -p $O $T/sd-rmp; ln -sfn $T/sd-rmp $O/deps; bash $W/RE-005-i3912-pretty-address/build.sh $O
+hip3-proxy-content	mkdir -p $O $T/sd-rmp; ln -sfn $T/sd-rmp $O/deps; bash $W/RE-005-node115-hip3-proxy-content/build.sh $O
+wire-low-grouping	for r in 1 2; do mkdir -p $O/$r $T/sd-rmp; ln -sfn $T/sd-rmp $O/$r/target; done; bash $W/RE-005-node115-wire-low-grouping/build.sh $O
+serialize-wave3	bash $P/hb.sh RE-001-node115-first-party-serialize-wave3-census/harness/Cargo.toml -
+action-deserializers	for u in 1 6 7 8; do bash $P/hb.sh RE-010-alt-action-deserializers/harness/Cargo.toml $u; done
+delayed-action-json	bash $P/hb.sh RE-009-node115-abci-delayed-action-json/probe/Cargo.toml -
+delayed-action-rmp	bash $P/hb.sh RE-005-node115-delayed-action-rmp-writers/harness/Cargo.toml -
+delayed-action-vecref	bash $P/hb.sh RE-022-i3924-delayed-action-vecref-serialize/crate/Cargo.toml -
+signed-action-json	RUSTFLAGS="-C symbol-mangling-version=v0" bash $P/hb.sh RE-010-node115-signed-action-json/harness/Cargo.toml -
+register-asset-content	cargo rustc --offline --locked --release --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $W/RE-005-node115-register-asset-content-json/harness/Cargo.toml -- -Ccodegen-units=4
+set-bole-content	cargo rustc --offline --locked --release --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $W/RE-001-node115-set-bole-content/probe/Cargo.toml -- -Ccodegen-units=2 -Cllvm-args=-import-instr-limit=38
+l1-vote-pretty	for c in "" "--cfg second"; do cargo rustc --offline --locked --release --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $W/RE-005-node115-l1-vote-pretty-json/Cargo.toml -- $c; done
+order-type-field	for k in json rmp; do RUSTFLAGS="-C symbol-mangling-version=v0" cargo rustc --offline --locked --release --target x86_64-unknown-linux-gnu --target-dir $O/t --manifest-path $W/RE-005-i3912-order-type-field/Cargo.toml --bin $k; done
+action-serializers	for u in 12 6 3; do bash $P/hb.sh RE-010-alt-action-serializers/harness/Cargo.toml $u; done; bash $P/hb.sh RE-010-alt-action-serializers/harness/Cargo.toml 4 --features inline-maps
+vote-mode	d=$T/sd-vg; [ -d $d ] || cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $d --manifest-path $W/RE-010-alt-action-serializers/harness/Cargo.toml; bash $W/RE-005-i3912-vote-mode/build.sh $d $PWD/$O
+vote-global-json	d=$T/sd-vg; [ -d $d ] || cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $d --manifest-path $W/RE-010-alt-action-serializers/harness/Cargo.toml; mkdir -p $O; bash $W/RE-001-node115-vote-global-json/build.sh $PWD/$O $d
+vote-global-rmp	d=$T/sd-vg; [ -d $d ] || cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $d --manifest-path $W/RE-010-alt-action-serializers/harness/Cargo.toml; mkdir -p $O; bash $W/RE-001-node115-vote-global-rmp-pair/build.sh $PWD/$O $d
+evm-raw-tx-content	bash $W/RE-001-i3912-evm-raw-tx-content-readers/build.sh $O
+oid-global-set	bash $W/RE-008-i3912-oid-global-set-readers/build.sh $O
+validator-outcomes	mkdir -p $O; bash $W/RE-010-i3919-exchange-validator-outcomes/build.sh $PWD/$O
+signer-entry	mkdir -p $O; sed "s|/work/action-wire-115|/$O|" $W/RE-010-node115-action-signer-entry/build.sh > $O/b.sh; bash $O/b.sh
+usd-subaccount-text	bash $P/hb.sh RE-010-i3912-usd-subaccount-text/harness/Cargo.toml -
+template-keyword	RUSTFLAGS="-C symbol-mangling-version=v0" bash $P/hb.sh RE-010-node115-template-keyword/harness/Cargo.toml -
+validator-profile-json	RUSTFLAGS="-C symbol-mangling-version=v0" bash $P/hb.sh RE-005-node115-p11-validator-profile-json/harness/Cargo.toml -
+balance-row	bash $P/hb.sh RE-004-i3908-b17-balance-row-and-token-extras/harness/Cargo.toml -
+direct-decoders	RUSTFLAGS="-Copt-level=3 -Coverflow-checks=on" bash $P/hb.sh RE-010-i3912-direct-action-decoders/harness/Cargo.toml 16
+standalone-signer	mkdir -p $O; python3 -B -c "import sys; sys.path[:0] = ['$W/RE-010-i3912-standalone-signer-match']; from pathlib import Path; import source, verify; p = Path('$O'); (p/'method.rs').write_text(source.source(source.routes())); (p/'fallback.rs').write_bytes(verify.FALLBACK.read_bytes()); (p/'schema.rs').write_bytes(verify.SCHEMA.read_bytes())"; cd $O; rustc --edition=2021 -Copt-level=3 -Coverflow-checks=yes --crate-name=method --crate-type=lib --emit=obj method.rs
+action-weight	mkdir -p $O; python3 -B -c "import sys; sys.path[:0] = ['$W/RE-010-node115-action-weight-dispatch']; import verify; open('$O/weight.rs', 'w').write(verify.source())"; cd $O; rustc --edition=2021 -Copt-level=3 -Coverflow-checks=yes --crate-name wire --crate-type lib --emit=obj weight.rs
+action-delay-seconds	mkdir -p $O; python3 -B -c "import sys; sys.path[:0] = ['$W/RE-010-node115-action-delay-seconds']; from pathlib import Path; import verify; verify.build(Path('$O').resolve())"
+action-multisig	mkdir -p $O; python3 -B -c "import sys; sys.path[:0] = ['$W/RE-005-node115-action-multisig']; import selector; open('$O/selector.rs', 'w').write(selector.source())"; rustc --edition=2024 -Copt-level=3 -Coverflow-checks=yes --crate-name binding --crate-type rlib src/node115-action-admission-binding/lib.rs -o $O/libbinding.rlib; cd $O; rustc --edition=2021 -Copt-level=3 -Coverflow-checks=yes --crate-name wire --crate-type lib --emit=obj --extern binding=libbinding.rlib selector.rs
+action-logic	mkdir -p $O; p=$W/RE-010-node115-action-logic-byte-matches; f="--edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin"; rustc $f --crate-name e2b_lib --crate-type=lib $p/std_logic/e2b_lib.rs -o $O/libe2b_lib.rlib; rustc $f --crate-name action_logic_std --extern e2b_lib=$O/libe2b_lib.rlib $p/std_logic/main.rs -o $O/action_logic_std
+recovery-collector	mkdir -p $O; cp $W/RE-010-i3912-recovery-collector-match/collector.rs $O/; python3 -B -c "import sys; sys.path[:0] = ['$W/RE-010-node115-action-recovery-collector']; import check; open('$O/tags.rs', 'w').write(check.tags())"; cp $W/RE-010-node115-action-recovery-collector/*.tsv $O/ 2>/dev/null; touch $O/cases.tsv; cd $O; rustc --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=8 --crate-type=lib collector.rs
+l1map-collect	bash $P/hb.sh RE-007-i3912-l1map-book-collect/probe/Cargo.toml -
+margin-folds	bash $P/hb.sh RE-007-node115-margin-folds/harness/Cargo.toml -
+settlement-cmp	bash $W/RE-005-settlement-4d3cf40/build.sh $O
+outcome-eq	bash $W/RE-005-outcome-eq-4e0a200/build.sh $O
+set-bole-compact	d=$T/sd-vg; [ -d $d ] || cargo build --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir $d --manifest-path $W/RE-010-alt-action-serializers/harness/Cargo.toml; bash $W/RE-005-i3912-set-bole-compact/build.sh $d $PWD/$O
+vault-modification	bash $W/RE-010-i3925-vault-modification-readers/build.sh direct $O
+outcome-error	mkdir -p $O; p=$W/RE-001-node115-l1-ownership/arguments; f="--edition=2021 -O -C overflow-checks=yes"; rustc $f -C embed-bitcode=yes --crate-type=rlib $p/outcome.rs -o $O/liboutcome.rlib; rustc $f -C codegen-units=1 --extern outcome=$O/liboutcome.rlib --crate-type=staticlib -C lto=thin $p/dispatch.rs -o $O/dispatch.a
+owned-writers	mkdir -p $O; bash $W/RE-005-i3912-owned-gov/build.sh $O/gov; bash $W/RE-005-i3912-owned-send/build.sh $O/send $O/gov; bash $W/RE-005-i3912-owned-trailing-stop/build.sh $O/ts $O/gov $O/send; bash $W/RE-005-i3912-owned-liquidate/build.sh $O/liq $O/gov

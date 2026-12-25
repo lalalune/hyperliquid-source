@@ -1,0 +1,12 @@
+$ python3 research/work-items/RE-010-node115-outcome-registration-checks/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+central: apply 0x2913750, tokens 0x2c5d4b0, 44 callees interpreted
+timed: apply 0x50d3f40, tokens 0x55d8810, 43 callees interpreted
+recording: apply 0x50d3530, tokens 0x55d7010, 43 callees interpreted
+459 scenarios, identical in the three copies
+conditional jumps: 181, killed 145, unreached 34, survived 2
+PASS
+
+$ (cd src/action-dispatch && cargo test --offline --test l1_vote_registration_115)
+test the_checks_before_the_first_token_match_the_interpreted_ones ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

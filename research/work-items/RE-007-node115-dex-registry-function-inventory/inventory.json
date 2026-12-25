@@ -3,28 +3,28 @@
  "summary": {
   "classes": {
    "callers (other components)": [
-    198,
-    729385
+    153,
+    653856
    ],
    "dependency": [
-    13,
-    18087
+    11,
+    17077
    ],
    "registered:abci": [
     2,
     654
    ],
    "registered:action-dispatch": [
-    4,
-    4325
+    5,
+    5581
    ],
    "registered:action-dispatch/dependency": [
     2,
     260
    ],
    "registered:action-wire": [
-    64,
-    60398
+    66,
+    61906
    ],
    "registered:action-wire/dependency": [
     3,
@@ -39,28 +39,28 @@
     721
    ],
    "registered:dex-registry": [
-    583,
-    701212
+    621,
+    764919
    ],
    "registered:dex-registry/dependency": [
     147,
-    79438
+    78522
    ],
    "registered:exchange": [
-    38,
-    32946
+    39,
+    33630
    ],
    "registered:exchange/dependency": [
-    14,
-    10218
+    15,
+    11869
    ],
    "registered:foundation": [
-    12,
-    31382
+    13,
+    32200
    ],
    "registered:foundation/dependency": [
-    66,
-    51432
+    74,
+    59720
    ],
    "registered:info-api": [
     16,
@@ -79,8 +79,8 @@
     25
    ],
    "registered:orderbook": [
-    43,
-    50160
+    46,
+    62140
    ],
    "registered:orderbook/dependency": [
     6,
@@ -107,22 +107,15 @@
     2681
    ]
   },
-  "registered_first_party": 583,
+  "registered_first_party": 621,
   "open_registry": 1,
   "undecided": 0,
   "total_function_windows": [
-   584,
-   584
+   622,
+   622
   ]
  },
  "rows": [
-  {
-   "start": 21744608,
-   "end": 21745318,
-   "decision": "registered:dex-registry",
-   "why": "same compiled body as node115-dex-disabled-2bc44a0 (0x2bc44a0), but 8 of 19 call",
-   "owners": "lead:library-location"
-  },
   {
    "start": 22656432,
    "end": 22656769,
@@ -423,6 +416,13 @@
    "decision": "registered:dex-registry",
    "why": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de:",
    "owners": "lead:type-unsettled"
+  },
+  {
+   "start": 32759728,
+   "end": 32764439,
+   "decision": "registered:dex-registry",
+   "why": "l1/dex_registry RegisterAssetRequest2 serde_json StrRead struct reader, first im",
+   "owners": "proved:own-type"
   },
   {
    "start": 32817264,
@@ -742,8 +742,8 @@
   {
    "start": 36292208,
    "end": 36294432,
-   "decision": "callers:info-api",
-   "why": "callers 0x236d510",
+   "decision": "registered:foundation/dependency",
+   "why": "<core::iter::adapters::chain::Chain<core::iter::adapters::map::Map<core::iter::a",
    "owners": "lead:callers-first-party"
   },
   {
@@ -756,15 +756,15 @@
   {
    "start": 36296880,
    "end": 36299104,
-   "decision": "callers:info-api",
-   "why": "callers 0x23792e0",
+   "decision": "registered:foundation/dependency",
+   "why": "<core::iter::adapters::chain::Chain<core::iter::adapters::map::Map<core::iter::a",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 36380960,
    "end": 36381773,
    "decision": "registered:dex-registry",
-   "why": "unmatched same-extent candidate: Vec<u64> of the keys of an L1Map<u64, 176-byte ",
+   "why": "Vec<u64> of the keys of an L1Map<u64, 176-byte row> whose row word at +0x48 is n",
    "owners": "lead:callers-first-party"
   },
   {
@@ -819,7 +819,7 @@
   {
    "start": 36441984,
    "end": 36443009,
-   "decision": "callers:action-dispatch+assets+exchange",
+   "decision": "callers:assets+exchange",
    "why": "callers 0x2bf2ed0",
    "owners": "lead:callers-first-party"
   },
@@ -854,15 +854,15 @@
   {
    "start": 36597856,
    "end": 36598680,
-   "decision": "callers:action-wire",
-   "why": "callers 0x2545b00 0x25a3100 0x28ffe40 0x29012e0 0x2904810 0x2908830",
+   "decision": "registered:action-wire",
+   "why": "<outcome_templates::roots::sides::NameAndDescription as serde_core::ser::Seriali",
    "owners": "lead:library-location"
   },
   {
    "start": 36670576,
    "end": 36671394,
-   "decision": "callers:action-wire",
-   "why": "callers 0x2906f90 0x2908830 0x293ab30",
+   "decision": "registered:foundation",
+   "why": "<node115_alt_trading_action_serialize::outcome::SideMap as serde_core::ser::Seri",
    "owners": "lead:library-location"
   },
   {
@@ -938,15 +938,15 @@
   {
    "start": 36817968,
    "end": 36819038,
-   "decision": "callers:orderbook",
-   "why": "callers 0x2d319c0",
+   "decision": "registered:foundation/dependency",
+   "why": "<alloc::vec::Vec<node115_exchange_row_collectors::Slice> as alloc::vec::spec_fro",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 36821120,
    "end": 36821504,
-   "decision": "callers:info-api",
-   "why": "callers 0x2b7d0a0",
+   "decision": "registered:dex-registry",
+   "why": "In-place into_iter().take(n).collect() over 168-byte rows (0x231d880)",
    "owners": "lead:callers-first-party"
   },
   {
@@ -980,15 +980,15 @@
   {
    "start": 36984704,
    "end": 36985273,
-   "decision": "callers:action-dispatch+assets+exchange",
+   "decision": "callers:assets+exchange",
    "why": "callers 0x2bf2ed0",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 36988560,
    "end": 36989065,
-   "decision": "dependency",
-   "why": "scope-split body: no Location, no registry name: generic instance",
+   "decision": "registered:foundation/dependency",
+   "why": "<alloc::vec::Vec<(node115_user_chain_collectors::map::Address, u64)> as alloc::v",
    "owners": "lead:callers-first-party"
   },
   {
@@ -1029,15 +1029,15 @@
   {
    "start": 37131776,
    "end": 37132281,
-   "decision": "dependency",
-   "why": "scope-split body: no Location, no registry name: generic instance",
+   "decision": "registered:foundation/dependency",
+   "why": "<alloc::vec::Vec<(node115_user_chain_collectors::map::Address, u64)> as alloc::v",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 37147920,
    "end": 37148641,
-   "decision": "callers:info-api",
-   "why": "callers 0x2b7d0a0",
+   "decision": "registered:foundation/dependency",
+   "why": "<alloc::vec::Vec<(u64, node115_user_chain_collectors::one::View)> as alloc::vec:",
    "owners": "lead:callers-first-party"
   },
   {
@@ -1050,8 +1050,8 @@
   {
    "start": 37196512,
    "end": 37197233,
-   "decision": "callers:info-api",
-   "why": "callers 0x2b7d0a0",
+   "decision": "registered:foundation/dependency",
+   "why": "<alloc::vec::Vec<(u64, node115_user_chain_collectors::one::View)> as alloc::vec:",
    "owners": "lead:callers-first-party"
   },
   {
@@ -1099,8 +1099,8 @@
   {
    "start": 37544928,
    "end": 37553658,
-   "decision": "callers:dependency+exchange+orderbook",
-   "why": "callers 0x23cdb30 0x23e33b0 0x23ebea0 0x23fd480 0x2c26ca0",
+   "decision": "registered:orderbook",
+   "why": "Perpetual cancellation finalizer (0x23ce3e0)",
    "owners": "lead:inlined-location"
   },
   {
@@ -1120,7 +1120,7 @@
   {
    "start": 37621488,
    "end": 37630890,
-   "decision": "callers:action-dispatch+assets+exchange+orderbook",
+   "decision": "callers:assets+exchange+orderbook",
    "why": "callers 0x2bf2ed0 0x2c3f390",
    "owners": "lead:inlined-location"
   },
@@ -1169,7 +1169,7 @@
   {
    "start": 37739360,
    "end": 37743124,
-   "decision": "callers:action-dispatch+assets+exchange",
+   "decision": "callers:assets+exchange",
    "why": "callers 0x2bf2ed0",
    "owners": "lead:callers-first-party"
   },
@@ -1575,7 +1575,7 @@
   {
    "start": 41345648,
    "end": 41347250,
-   "decision": "callers:action-dispatch+assets+exchange",
+   "decision": "callers:assets+exchange",
    "why": "callers 0x2bf2ed0",
    "owners": "lead:callers-first-party"
   },
@@ -1631,8 +1631,8 @@
   {
    "start": 42090608,
    "end": 42090844,
-   "decision": "callers:action-dispatch+assets+exchange",
-   "why": "callers 0x2bf2ed0",
+   "decision": "registered:dex-registry",
+   "why": "Drop of vec::IntoIter over 88-byte records (0x2824070)",
    "owners": "lead:callers-first-party"
   },
   {
@@ -2128,7 +2128,7 @@
   {
    "start": 44580592,
    "end": 44583310,
-   "decision": "callers:action-dispatch+assets+exchange+vaults",
+   "decision": "callers:assets+exchange+vaults",
    "why": "callers 0x2a84990 0x2a84e60 0x2a882a0 0x2a88380 0x2a88af0 0x2a88c90",
    "owners": "lead:inlined-location"
   },
@@ -2161,10 +2161,17 @@
    "owners": "lead:registered-claim"
   },
   {
+   "start": 44600048,
+   "end": 44600454,
+   "decision": "registered:dex-registry",
+   "why": "Exchange::begin_user_abstraction Direct (0x2a88af0, 406 B)",
+   "owners": "unknown:none"
+  },
+  {
    "start": 44600464,
    "end": 44601551,
-   "decision": "callers:assets",
-   "why": "callers 0x2c767d0",
+   "decision": "registered:dex-registry",
+   "why": "NoopExchange::reset_user_abstraction perp+bole sweep (0x2a88c90, 1,087 B)",
    "owners": "lead:inlined-location"
   },
   {
@@ -2264,6 +2271,13 @@
    "decision": "registered:dex-registry",
    "why": "l1/dex_registry Main/Hip3 RMP visit_str (0x2b94d80)",
    "owners": "lead:registered-claim"
+  },
+  {
+   "start": 45698512,
+   "end": 45699077,
+   "decision": "registered:dex-registry",
+   "why": "dex-registry <DexDisabledState as Deserialize>::deserialize::__Visitor::visit_en",
+   "owners": "lead:callers-dependency"
   },
   {
    "start": 45699856,
@@ -2639,7 +2653,7 @@
   {
    "start": 46083792,
    "end": 46107348,
-   "decision": "callers:action-dispatch+assets+exchange",
+   "decision": "callers:assets+exchange",
    "why": "callers 0x2bdf8f0 0x2bfa920 0x2c47660 0x2c4d2f0",
    "owners": "lead:inlined-location"
   },
@@ -2653,7 +2667,7 @@
   {
    "start": 46108016,
    "end": 46110299,
-   "decision": "callers:action-dispatch+assets+exchange",
+   "decision": "callers:assets+exchange",
    "why": "callers 0x2bf2ed0",
    "owners": "lead:inlined-location"
   },
@@ -2674,8 +2688,8 @@
   {
    "start": 46115104,
    "end": 46116178,
-   "decision": "callers:action-dispatch+exchange",
-   "why": "callers 0x2830710 0x2bdf8f0",
+   "decision": "registered:dex-registry",
+   "why": "dex-registry: after the 0x2bf2ed0 check, append the block time and a clone of th",
    "owners": "lead:inlined-location"
   },
   {
@@ -2688,8 +2702,8 @@
   {
    "start": 46141072,
    "end": 46142328,
-   "decision": "callers:action-dispatch+exchange",
-   "why": "callers 0x283cc50 0x285eb90 0x2beecd0",
+   "decision": "registered:action-dispatch",
+   "why": "Credit after a decided bridge deposit vote, direct state layout (0x2c00e90) (0x2",
    "owners": "lead:inlined-location"
   },
   {
@@ -2709,15 +2723,15 @@
   {
    "start": 46321488,
    "end": 46323430,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x25bfd90",
+   "decision": "registered:dex-registry",
+   "why": "Exchange::with_perp_ch_bool_u32 Direct abstraction wrapper (0x2c2cf50, 1,942 B)",
    "owners": "lead:inlined-location"
   },
   {
    "start": 46323440,
    "end": 46325344,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x25c0200",
+   "decision": "registered:dex-registry",
+   "why": "Exchange::with_perp_ch_u64 Direct abstraction wrapper (0x2c2d6f0, 1,904 B)",
    "owners": "lead:inlined-location"
   },
   {
@@ -2744,8 +2758,8 @@
   {
    "start": 46332208,
    "end": 46334099,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x285e890",
+   "decision": "registered:dex-registry",
+   "why": "Exchange::with_perp_ch_f64 Direct abstraction wrapper (0x2c2f930, 1,891 B)",
    "owners": "lead:inlined-location"
   },
   {
@@ -3206,7 +3220,7 @@
   {
    "start": 47395232,
    "end": 47398476,
-   "decision": "callers:action-dispatch+assets+exchange",
+   "decision": "callers:assets+exchange",
    "why": "callers 0x2bf2ed0",
    "owners": "lead:inlined-location"
   },
@@ -3284,7 +3298,7 @@
    "start": 48051440,
    "end": 48054182,
    "decision": "callers:orderbook",
-   "why": "callers 0x231cc30",
+   "why": "first-party code above generic callers: orderbook",
    "owners": "lead:callers-first-party"
   },
   {
@@ -4158,7 +4172,7 @@
   {
    "start": 64286736,
    "end": 64287420,
-   "decision": "registered:dex-registry",
+   "decision": "registered:exchange",
    "why": "same compiled body as node115-i3920-hip3-de-44a0eb0 (0x44a0eb0), but 3 of 19 cal",
    "owners": "lead:registered-claim"
   },
@@ -4200,8 +4214,8 @@
   {
    "start": 64620128,
    "end": 64620446,
-   "decision": "callers:action-dispatch+assets+exchange",
-   "why": "callers 0x2bfa920 0x54df000 0x54df490",
+   "decision": "registered:foundation/dependency",
+   "why": "alloc (rustc 1.95.0) <Vec<[T; 3]> as Clone>::clone, 96-byte rows of three {f64, ",
    "owners": "lead:callers-first-party"
   },
   {
@@ -4237,6 +4251,13 @@
    "end": 66346645,
    "decision": "registered:foundation/dependency",
    "why": "exact copy of node115-residual-book-set-30332d0 (0x30332d0); every callee and da",
+   "owners": "lead:library-location"
+  },
+  {
+   "start": 66592048,
+   "end": 66592783,
+   "decision": "registered:dex-registry/dependency",
+   "why": "serde seed reader of a perp dex's books over StrRead (0x3f81d30)",
    "owners": "lead:library-location"
   },
   {
@@ -4307,6 +4328,13 @@
    "end": 67509762,
    "decision": "registered:dex-registry",
    "why": "Hip3Limits JSON reader, field names in the body (0x4060ee0)",
+   "owners": "proved:own-type"
+  },
+  {
+   "start": 67509776,
+   "end": 67514564,
+   "decision": "registered:dex-registry",
+   "why": "l1/dex_registry RegisterAssetRequest2 serde_json StrRead struct reader, second i",
    "owners": "proved:own-type"
   },
   {
@@ -4735,6 +4763,13 @@
    "decision": "registered:dex-registry",
    "why": "l1/dex_registry Main/Hip3 RMP visit_str (0x4440220)",
    "owners": "lead:registered-claim"
+  },
+  {
+   "start": 71566896,
+   "end": 71567461,
+   "decision": "registered:dex-registry",
+   "why": "dex-registry <DexDisabledState as Deserialize>::deserialize::__Visitor::visit_en",
+   "owners": "lead:callers-dependency"
   },
   {
    "start": 71592768,
@@ -5712,7 +5747,7 @@
   {
    "start": 74117088,
    "end": 74117772,
-   "decision": "registered:dex-registry",
+   "decision": "registered:action-wire",
    "why": "same compiled body as node115-i3920-hip3-de-44a0eb0 (0x44a0eb0), but 3 of 19 cal",
    "owners": "lead:registered-claim"
   },
@@ -6356,8 +6391,8 @@
   {
    "start": 86459008,
    "end": 86460659,
-   "decision": "registered:dex-registry/dependency",
-   "why": "Outcome permission association MessagePack sequence loop (0x5274280)",
+   "decision": "registered:exchange/dependency",
+   "why": "exchange Outcome permission association MessagePack sequence loop (0x5274280)",
    "owners": "lead:symbol-order"
   },
   {
@@ -6830,6 +6865,13 @@
    "owners": "lead:registered-claim"
   },
   {
+   "start": 88514400,
+   "end": 88514965,
+   "decision": "registered:dex-registry",
+   "why": "dex-registry <DexDisabledState as Deserialize>::deserialize::__Visitor::visit_en",
+   "owners": "lead:callers-dependency"
+  },
+  {
    "start": 88514976,
    "end": 88515448,
    "decision": "registered:dex-registry",
@@ -7294,14 +7336,14 @@
   {
    "start": 88996128,
    "end": 88998867,
-   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+fees+risk+vaults",
+   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+fees",
    "why": "callers 0x54c6c90 0x54e1260 0x54e9610 0x54f3980 0x557f2e0 0x5580d10",
    "owners": "lead:inlined-location"
   },
   {
    "start": 88998880,
    "end": 89001656,
-   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+fees+node-runtime+risk+vaults",
+   "decision": "callers:action-dispatch+assets+exchange+fees",
    "why": "callers 0x54c6a10 0x54e11c0 0x54e6510 0x54f3b50 0x557df20 0x55806e0",
    "owners": "lead:inlined-location"
   },
@@ -7343,29 +7385,29 @@
   {
    "start": 89563808,
    "end": 89565972,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x514ba20",
+   "decision": "registered:dex-registry",
+   "why": "RecordingExchange::with_perp_ch_bool_u32 abstraction wrapper (0x556a2a0, 2,164 B",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89565984,
    "end": 89568148,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x514bb70",
+   "decision": "registered:dex-registry",
+   "why": "TimedExchange::with_perp_ch_bool_u32 abstraction wrapper (0x556ab20, 2,164 B)",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89568160,
    "end": 89570293,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x514dac0",
+   "decision": "registered:dex-registry",
+   "why": "TimedExchange::with_perp_ch_u64 abstraction wrapper (0x556b3a0, 2,133 B)",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89570304,
    "end": 89572437,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x514d960",
+   "decision": "registered:dex-registry",
+   "why": "RecordingExchange::with_perp_ch_u64 abstraction wrapper (0x556bc00, 2,133 B)",
    "owners": "lead:inlined-location"
   },
   {
@@ -7413,15 +7455,15 @@
   {
    "start": 89585024,
    "end": 89587180,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x5153140",
+   "decision": "registered:dex-registry",
+   "why": "RecordingExchange::with_perp_ch_f64 abstraction wrapper (0x556f580, 2,156 B)",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89587184,
    "end": 89589340,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x51533e0",
+   "decision": "registered:dex-registry",
+   "why": "TimedExchange::with_perp_ch_f64 abstraction wrapper (0x556fdf0, 2,156 B)",
    "owners": "lead:inlined-location"
   },
   {
@@ -7469,14 +7511,14 @@
   {
    "start": 89655008,
    "end": 89656583,
-   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+node-runtime+risk+vaults",
-   "why": "callers 0x54cfa90 0x556a2a0 0x556bc00 0x556f580 0x55788e0 0x5581cb0",
+   "decision": "registered:dex-registry",
+   "why": "<node115_collateral_move::state::State<2928>>::transfer [probe names] (0x55806e0",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89656592,
    "end": 89659353,
-   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+risk+vaults",
+   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange",
    "why": "callers 0x54d57b0 0x556ab20 0x556b3a0 0x556fdf0 0x557ac40 0x55817e0",
    "owners": "lead:inlined-location"
   },
@@ -7497,50 +7539,64 @@
   {
    "start": 89688384,
    "end": 89689476,
-   "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+foundation+node-runtime+risk+vaults",
+   "decision": "callers:foundation",
    "why": "callers 0x55806e0 0x55e4ad0",
    "owners": "lead:inlined-location"
   },
   {
+   "start": 89689488,
+   "end": 89689894,
+   "decision": "registered:dex-registry",
+   "why": "TimedExchange::begin_user_abstraction (0x5588d90, 406 B)",
+   "owners": "unknown:none"
+  },
+  {
+   "start": 89689904,
+   "end": 89690310,
+   "decision": "registered:dex-registry",
+   "why": "RecordingExchange::begin_user_abstraction (0x5588f30, 406 B)",
+   "owners": "unknown:none"
+  },
+  {
    "start": 89690320,
    "end": 89691407,
-   "decision": "callers:assets",
-   "why": "callers 0x560eb10",
+   "decision": "registered:dex-registry",
+   "why": "TimedExchange::reset_user_abstraction perp+bole sweep (0x55890d0, 1,087 B)",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89691408,
    "end": 89692495,
-   "decision": "callers:assets",
-   "why": "callers 0x560dd90",
+   "decision": "registered:dex-registry",
+   "why": "RecordingExchange::reset_user_abstraction perp+bole sweep (0x5589510, 1,087 B)",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89701248,
    "end": 89703661,
-   "decision": "callers:risk",
-   "why": "callers 0x5af0760",
+   "decision": "registered:dex-registry",
+   "why": "RecordingExchange::with_asset_rate_limited inlined-action wrapper (0x558bb80, 2,",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89703664,
    "end": 89705602,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x55e7850",
+   "decision": "registered:dex-registry",
+   "why": "RecordingExchange::with_dex Shape 2 Action56 wrapper (0x558c4f0, 1,938 B)",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89705616,
    "end": 89707701,
-   "decision": "callers:risk",
-   "why": "callers 0x5af1060",
+   "decision": "registered:dex-registry",
+   "why": "RecordingExchange::with_asset_no_rate_limit inlined-action wrapper (0x558cc90, 2",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89707712,
    "end": 89710629,
-   "decision": "callers:action-wire",
-   "why": "callers 0x567c830",
+   "decision": "registered:dex-registry",
+   "why": "with_abstraction for an outcome split, rate check inlined, compact state layout:",
    "owners": "lead:inlined-location"
   },
   {
@@ -7553,15 +7609,15 @@
   {
    "start": 89712256,
    "end": 89714194,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x55e7a80",
+   "decision": "registered:dex-registry",
+   "why": "TimedExchange::with_dex Shape 2 Action56 wrapper (0x558e680, 1,938 B)",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89714208,
    "end": 89715595,
-   "decision": "callers:assets+exchange+risk",
-   "why": "callers 0x5866aa0 0x593a150",
+   "decision": "registered:dex-registry",
+   "why": "RecordingExchange::with_asset_no_rate_limit wrapper (0x558ee20, 1,387 B)",
    "owners": "lead:inlined-location"
   },
   {
@@ -7574,22 +7630,22 @@
   {
    "start": 89717216,
    "end": 89718288,
-   "decision": "callers:vaults",
-   "why": "callers 0x54a4cb0",
+   "decision": "registered:dex-registry",
+   "why": "Account preparation around createVault with inlined account lookup and rate chec",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89718288,
    "end": 89719675,
-   "decision": "callers:assets+exchange+risk",
-   "why": "callers 0x5866890 0x5938fc0",
+   "decision": "registered:dex-registry",
+   "why": "TimedExchange::with_asset_no_rate_limit wrapper (0x558fe10, 1,387 B)",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89719680,
    "end": 89721765,
-   "decision": "callers:risk",
-   "why": "callers 0x5af14e0",
+   "decision": "registered:dex-registry",
+   "why": "TimedExchange::with_asset_no_rate_limit inlined-action wrapper (0x5590380, 2,085",
    "owners": "lead:inlined-location"
   },
   {
@@ -7602,29 +7658,29 @@
   {
    "start": 89723392,
    "end": 89724464,
-   "decision": "callers:vaults",
-   "why": "callers 0x54a45a0",
+   "decision": "registered:dex-registry",
+   "why": "Account preparation around createVault with inlined account lookup and rate chec",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89724464,
    "end": 89726163,
-   "decision": "callers:exchange+node-runtime",
-   "why": "callers 0x555f0d0 0x55f7e00",
+   "decision": "registered:dex-registry",
+   "why": "RecordingExchange::with_asset_rate_limited wrapper (0x5591630, 1,699 B)",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89726176,
    "end": 89728589,
-   "decision": "callers:risk",
-   "why": "callers 0x5af0be0",
+   "decision": "registered:dex-registry",
+   "why": "TimedExchange::with_asset_rate_limited inlined-action wrapper (0x5591ce0, 2,413 ",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89728592,
    "end": 89731509,
-   "decision": "callers:action-wire",
-   "why": "callers 0x567d220",
+   "decision": "registered:dex-registry",
+   "why": "with_abstraction for an outcome split, rate check inlined, extended state layout",
    "owners": "lead:inlined-location"
   },
   {
@@ -7637,56 +7693,56 @@
   {
    "start": 89733136,
    "end": 89734835,
-   "decision": "callers:exchange",
-   "why": "callers 0x555d440 0x55f7090",
+   "decision": "registered:dex-registry",
+   "why": "TimedExchange::with_asset_rate_limited wrapper (0x5593810, 1,699 B)",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89735440,
    "end": 89739103,
-   "decision": "callers:action-dispatch",
+   "decision": "callers:assets",
    "why": "callers 0x558c4f0",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89751616,
    "end": 89752552,
-   "decision": "callers:assets+exchange+risk",
+   "decision": "callers:orderbook",
    "why": "callers 0x558fe10",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 89762832,
    "end": 89768544,
-   "decision": "callers:vaults",
+   "decision": "callers:assets",
    "why": "callers 0x5591200",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89771360,
    "end": 89772296,
-   "decision": "callers:assets+exchange+risk",
+   "decision": "callers:orderbook",
    "why": "callers 0x558ee20",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 89772304,
    "end": 89773248,
-   "decision": "callers:exchange+node-runtime",
+   "decision": "callers:orderbook",
    "why": "callers 0x5591630",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 89773248,
    "end": 89776924,
-   "decision": "callers:action-dispatch",
+   "decision": "callers:assets",
    "why": "callers 0x558e680",
    "owners": "lead:inlined-location"
   },
   {
    "start": 89778432,
    "end": 89784179,
-   "decision": "callers:vaults",
+   "decision": "callers:assets",
    "why": "callers 0x558f9e0",
    "owners": "lead:inlined-location"
   },
@@ -8218,14 +8274,14 @@
   {
    "start": 93308784,
    "end": 93316299,
-   "decision": "callers:assets+exchange+orderbook+risk",
+   "decision": "callers:orderbook",
    "why": "callers 0x5598040 0x559c760",
    "owners": "lead:inlined-location"
   },
   {
    "start": 93323376,
    "end": 93330891,
-   "decision": "callers:assets+exchange+node-runtime+risk",
+   "decision": "callers:orderbook",
    "why": "callers 0x559cd60 0x559d110",
    "owners": "lead:inlined-location"
   },
@@ -8288,14 +8344,14 @@
   {
    "start": 93562784,
    "end": 93565667,
-   "decision": "callers:action-dispatch+assets+exchange+orderbook+risk",
+   "decision": "callers:action-dispatch+assets+exchange+orderbook",
    "why": "callers 0x54a7160 0x54b66b0 0x54ca190 0x54d57b0 0x54db480 0x54dc210",
    "owners": "lead:inlined-location"
   },
   {
    "start": 93565680,
    "end": 93568563,
-   "decision": "callers:action-dispatch+assets+exchange+node-runtime+orderbook+risk",
+   "decision": "callers:action-dispatch+assets+exchange+node-runtime+orderbook",
    "why": "callers 0x54a7c70 0x54a9c70 0x54c9c70 0x54cfa90 0x54db710 0x54db9a0",
    "owners": "lead:inlined-location"
   },
@@ -8365,8 +8421,8 @@
   {
    "start": 94182000,
    "end": 94182236,
-   "decision": "callers:assets+exchange",
-   "why": "callers 0x54cfa90 0x54d57b0",
+   "decision": "registered:dex-registry",
+   "why": "Drop of vec::IntoIter over 88-byte records, tag tested with jle (0x59d1a70)",
    "owners": "lead:callers-first-party"
   },
   {
@@ -8449,15 +8505,15 @@
   {
    "start": 94451984,
    "end": 94453609,
-   "decision": "callers:exchange",
-   "why": "callers 0x5a11d90 0x5a33760",
+   "decision": "registered:orderbook",
+   "why": "Order books: perpetual TWAP step, from the tracker entry to the next due moment ",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 94455248,
    "end": 94456873,
-   "decision": "callers:exchange",
-   "why": "callers 0x5a131d0 0x5a305e0",
+   "decision": "registered:orderbook",
+   "why": "Order books: perpetual TWAP step, second copy (0x5a145d0) [layout stand-in types",
    "owners": "lead:callers-first-party"
   },
   {
@@ -8632,7 +8688,7 @@
    "start": 95199472,
    "end": 95200285,
    "decision": "registered:dex-registry",
-   "why": "unmatched same-extent candidate: Vec<u64> of the keys of an L1Map<u64, 176-byte ",
+   "why": "Vec<u64> of the keys of an L1Map<u64, 176-byte row> whose row word at +0x48 is n",
    "owners": "lead:callers-first-party"
   },
   {
@@ -8659,15 +8715,15 @@
   {
    "start": 95336672,
    "end": 95337143,
-   "decision": "callers:assets+exchange",
-   "why": "callers 0x54d57b0",
+   "decision": "registered:dex-registry",
+   "why": "Book refresh of one DEX without the assets of a set, Vec collector and map step ",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 95337152,
    "end": 95337623,
-   "decision": "callers:assets+exchange",
-   "why": "callers 0x54cfa90",
+   "decision": "registered:dex-registry",
+   "why": "Book refresh of one DEX without the assets of a set, second copy (0x5aebac0)",
    "owners": "lead:callers-first-party"
   },
   {

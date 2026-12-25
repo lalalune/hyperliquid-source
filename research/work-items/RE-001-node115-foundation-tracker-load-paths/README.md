@@ -6,7 +6,9 @@
 - Result: the 595-byte FDE 0x2c7f100..0x2c7f353 is equal to one compiled body outside the compiler relocation fields
   (1 window, 595 B, 504 B raw-equal, 2 literal operands equal, 5 of 5 negative controls rejected). The value type
   FirewallIps and its reader are layout stand-ins; only the loader body is credited. No gate changes.
-- Unmatched same-extent candidates (registered as such, not raw-equal): reload_if_changed::<FirewallIps> at
+- Update 2026-12-25: 0x2c7e9d0 and 0x57d27d0 are now matched by RE-001-node115-foundation-tracker-reload-ring, and their
+  windows use that packet. The next point describes the earlier candidate.
+- Unmatched same-extent candidates (were registered as such, not raw-equal): reload_if_changed::<FirewallIps> at
   0x2c7e9d0 and its same-shape copy 0x57d27d0 (1207 B each). The compiled body (candidate.bin, 1176 B) has the same
   instruction sequence (275 of 277 mnemonics in order; 204 instructions equal with registers) but different register
   choice and two fewer spill slots (frame 0xd8 vs 0xe8). Root of the difference: the target keeps the ring buffer

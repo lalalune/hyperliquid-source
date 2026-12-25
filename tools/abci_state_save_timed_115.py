@@ -298,8 +298,10 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = None if value is None else struct.pack("<Q", value) + high
             else:
                 value = self.xlow(reg)
-                if operand[0] == "r":
-                    self.xmm[operand[1]] = None if value is None else struct.pack("<Q", value) + bytes(8)
+                if operand[0] == "r":             # the register form keeps the upper half
+                    old = self.xmm[operand[1]]
+                    high = old[8:] if old else bytes(8)
+                    self.xmm[operand[1]] = None if value is None else struct.pack("<Q", value) + high
                 else:
                     self.store(self.address(operand), 8, value)
             return True

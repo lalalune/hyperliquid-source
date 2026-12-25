@@ -1,0 +1,64 @@
+{
+  "schema": "node115-re-records-v1",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "bodies": "bodies.bin",
+  "bodies_sha256": "d6cc2d6abcae7ed48b4999d50a72dd6c2eb7ab821dc50eb6db2ca17eeed26fa1",
+  "records": [
+    {
+      "id": "node115-fp-i3915-twap-add-perp-5a10870",
+      "component": "orderbook",
+      "issue": 3915,
+      "label": "orderbook TwapTracker::add_twap (perp, 0x5a10870, 661 B)",
+      "start": 94439536,
+      "end": 94440197,
+      "source_offset": 0,
+      "source_body_sha256": "12337c06e7a7bd8ece6dfc51936cf880c923fb2f9981b26ed5670192f0a37c23",
+      "relocations": [
+        {
+          "offset": 551,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 643,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3915-twap-add-spot-5a10b10",
+      "component": "orderbook",
+      "issue": 3915,
+      "label": "orderbook TwapTracker::add_twap (spot, 0x5a10b10, 661 B)",
+      "start": 94440208,
+      "end": 94440869,
+      "source_offset": 661,
+      "source_body_sha256": "29fd0513f9763aea720d382e51ec7eb001e3e86642bcaafa8cdd8126b5361b3f",
+      "relocations": [
+        {
+          "offset": 339,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 551,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 643,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}
