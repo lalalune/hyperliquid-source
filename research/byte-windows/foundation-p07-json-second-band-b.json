@@ -285,22 +285,42 @@
       "end": 68191867,
       "target_body_sha256": "743749c99c21d97b268a29f97a007c9102f571eb57359dafb7838bd5cdadc9bb",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 20861,
+        "offset": 596415,
         "length": 3739,
-        "body_sha256": "afa4ccbccc4fc2ee2e40fdd4b89b4f383fa2947755b8b3ad0e24ab8959d4dbda"
+        "body_sha256": "743749c99c21d97b268a29f97a007c9102f571eb57359dafb7838bd5cdadc9bb"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
-        "pointer": [
-          "windows",
-          6,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p07-json2b-41077e0",
+        "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record ReferenceOracleConfigs (0x41077e0)",
+        "component": "risk",
+        "target": "node115",
+        "start": 68188128,
+        "end": 68191867,
+        "target_body_sha256": "743749c99c21d97b268a29f97a007c9102f571eb57359dafb7838bd5cdadc9bb",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
+          "encoding": "binary",
+          "offset": 20861,
+          "length": 3739,
+          "body_sha256": "afa4ccbccc4fc2ee2e40fdd4b89b4f383fa2947755b8b3ad0e24ab8959d4dbda"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+          "pointer": [
+            "windows",
+            6,
+            "relocations"
+          ]
+        }
       }
     },
     {
