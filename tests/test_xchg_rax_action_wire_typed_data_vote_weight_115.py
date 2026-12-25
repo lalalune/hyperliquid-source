@@ -85,7 +85,7 @@ class XchgRaxTest(unittest.TestCase):
         self.assertEqual((m.regs[0], m.regs[2]), (2, 1))
         # 66 91 xchg ax, cx: low 16 bits swap, upper bits preserved
         m = vw_run(b'\x66\x91\xc3', {0: 0x1122334455660001, 1: 0x99aabbccddeeff02})
-        self.assertEqual((m.regs[0], m.regs[1]), (0x1122334455660002, 0x99aabbccddeeff01))
+        self.assertEqual((m.regs[0], m.regs[1]), (0x112233445566ff02, 0x99aabbccddee0001))
         # 49 97 xchg rax, r15 (REX.W + REX.B)
         m = vw_run(b'\x49\x97\xc3', {0: 0x1122334455667788, 15: 0x99})
         self.assertEqual((m.regs[0], m.regs[15]), (0x99, 0x1122334455667788))
