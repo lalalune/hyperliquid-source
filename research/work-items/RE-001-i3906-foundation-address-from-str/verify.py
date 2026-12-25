@@ -224,7 +224,7 @@ def build_record(extracted: dict, text_va: int, text: bytes) -> tuple[bytes, dic
         "target_end": hex(end),
         "bytes": want_len,
         "source_offset": 0,
-        "symbol": extracted["symbol"],
+        "symbol": "<addr_lib::Address as core::str::FromStr>::from_str",
         "body_sha256": body_sha,
         "source_body_sha256": body_sha,
         "target_body_sha256": sha256_bytes(tbody),
