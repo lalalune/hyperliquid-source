@@ -1,59 +1,59 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "inventory_sha256": "c3ca48f434b4476e7fee9ac9f5a7f076d2cd86a7e3973241ad092fb723bef66b",
-  "hl_node_lock_sha256": "bcf0590c565ee60acbbe72e5b2e5b617390a54a8b9185e1555ed7ffb158f1268",
+  "hl_node_lock_sha256": "87ee331f8b92e03dd90a2afc83f5a44bfb27c79668e739741c3cec34125f2675",
   "rr03_status": "open",
   "summary": {
     "z_vendor_total": 131,
-    "in_hl_node_lock": 29,
-    "vendored_in_src_only": 31,
-    "open_not_in_src": 71,
-    "hl_node_lock_packages": 386,
+    "in_hl_node_lock": 41,
+    "vendored_in_src_only": 25,
+    "open_not_in_src": 65,
+    "hl_node_lock_packages": 443,
     "hl_node_lock_external_sources": 0,
-    "top_level_src_locks_audited": 361,
+    "top_level_src_locks_audited": 404,
     "top_level_src_locks_with_external_sources": 0,
     "dt_needed_target_total": 7,
-    "dt_needed_in_current_hl_node": 3,
-    "dt_needed_missing_from_hl_node": 4,
+    "dt_needed_in_current_hl_node": 7,
+    "dt_needed_missing_from_hl_node": 0,
     "verneed_target_total": 53,
     "verneed_satisfied_on_ubuntu2404": 53,
+    "dynamic_und_symbols_total": 508,
+    "dynamic_und_symbols_versioned": 498,
+    "dynamic_und_symbols_unversioned": 10,
+    "static_native_libraries_total": 11,
     "dependency_text_coverage": {
       "compiler-builtins": {
-        "windows": 17,
-        "bytes": 2905
+        "windows": 18,
+        "bytes": 3003
       },
       "first-party": {
-        "windows": 15881,
-        "bytes": 11953066
+        "windows": 25740,
+        "bytes": 24565188
       },
       "native-libraries": {
-        "windows": 12346,
-        "bytes": 7132652
+        "windows": 12349,
+        "bytes": 7134788
       },
       "rust-alloc": {
-        "windows": 9112,
-        "bytes": 5795574
+        "windows": 11041,
+        "bytes": 7417630
       },
       "rust-core": {
-        "windows": 15830,
-        "bytes": 6011575
+        "windows": 21243,
+        "bytes": 7915444
       },
       "rust-std": {
-        "windows": 1173,
-        "bytes": 495272
+        "windows": 1256,
+        "bytes": 531617
       },
       "socket2": {
         "windows": 2,
         "bytes": 454
       },
       "vendored-crates": {
-        "windows": 54024,
-        "bytes": 21280282
-      },
-      "zstandard": {
-        "windows": 2,
-        "bytes": 2418
+        "windows": 62041,
+        "bytes": 29997288
       }
     }
   },
@@ -83,10 +83,37 @@
         "CXXABI_1.3.9",
         "CXXABI_1.3.11"
       ],
+      "imported_symbol_count": 165,
+      "imported_symbol_counts_by_tag": {
+        "GLIBCXX_3.4": 50,
+        "GLIBCXX_3.4.9": 5,
+        "GLIBCXX_3.4.11": 11,
+        "GLIBCXX_3.4.14": 1,
+        "GLIBCXX_3.4.15": 6,
+        "GLIBCXX_3.4.17": 1,
+        "GLIBCXX_3.4.18": 4,
+        "GLIBCXX_3.4.19": 2,
+        "GLIBCXX_3.4.20": 1,
+        "GLIBCXX_3.4.21": 52,
+        "GLIBCXX_3.4.22": 3,
+        "GLIBCXX_3.4.26": 2,
+        "GLIBCXX_3.4.29": 2,
+        "GLIBCXX_3.4.30": 1,
+        "CXXABI_1.3": 16,
+        "CXXABI_1.3.5": 1,
+        "CXXABI_1.3.7": 1,
+        "CXXABI_1.3.8": 1,
+        "CXXABI_1.3.9": 2,
+        "CXXABI_1.3.11": 3
+      },
+      "ubuntu2404_package": "libstdc++6:amd64",
+      "ubuntu2404_version_observed": "14.2.0-4ubuntu2~24.04.1",
+      "system_license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "hl_node_link_provider": "librocksdb-sys (via node115-rocksdb-checkpoint -> rocksdb 0.21.0)",
       "ubuntu2404_runtime_present": true,
       "ubuntu2404_verneed_satisfied": true,
       "ubuntu2404_verneed_missing": [],
-      "in_current_hl_node_dt_needed": false
+      "in_current_hl_node_dt_needed": true
     },
     {
       "soname": "libssl.so.3",
@@ -94,10 +121,18 @@
       "verneed_tags": [
         "OPENSSL_3.0.0"
       ],
+      "imported_symbol_count": 30,
+      "imported_symbol_counts_by_tag": {
+        "OPENSSL_3.0.0": 30
+      },
+      "ubuntu2404_package": "libssl3t64:amd64",
+      "ubuntu2404_version_observed": "3.0.13-0ubuntu3.11",
+      "system_license": "Apache-2.0",
+      "hl_node_link_provider": "openssl-sys 0.9.109 (via native-tls 0.2.12 + tokio-native-tls 0.3.1 -> tls_client)",
       "ubuntu2404_runtime_present": true,
       "ubuntu2404_verneed_satisfied": true,
       "ubuntu2404_verneed_missing": [],
-      "in_current_hl_node_dt_needed": false
+      "in_current_hl_node_dt_needed": true
     },
     {
       "soname": "libcrypto.so.3",
@@ -105,10 +140,18 @@
       "verneed_tags": [
         "OPENSSL_3.0.0"
       ],
+      "imported_symbol_count": 28,
+      "imported_symbol_counts_by_tag": {
+        "OPENSSL_3.0.0": 28
+      },
+      "ubuntu2404_package": "libssl3t64:amd64",
+      "ubuntu2404_version_observed": "3.0.13-0ubuntu3.11",
+      "system_license": "Apache-2.0",
+      "hl_node_link_provider": "openssl-sys 0.9.109 (via native-tls 0.2.12 + tokio-native-tls 0.3.1 -> tls_client)",
       "ubuntu2404_runtime_present": true,
       "ubuntu2404_verneed_satisfied": true,
       "ubuntu2404_verneed_missing": [],
-      "in_current_hl_node_dt_needed": false
+      "in_current_hl_node_dt_needed": true
     },
     {
       "soname": "libgcc_s.so.1",
@@ -118,6 +161,16 @@
         "GCC_3.3",
         "GCC_4.2.0"
       ],
+      "imported_symbol_count": 14,
+      "imported_symbol_counts_by_tag": {
+        "GCC_3.0": 10,
+        "GCC_3.3": 3,
+        "GCC_4.2.0": 1
+      },
+      "ubuntu2404_package": "libgcc-s1:amd64",
+      "ubuntu2404_version_observed": "14.2.0-4ubuntu2~24.04.1",
+      "system_license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "hl_node_link_provider": "rustc 1.95.0 x86_64-unknown-linux-gnu std unwind runtime",
       "ubuntu2404_runtime_present": true,
       "ubuntu2404_verneed_satisfied": true,
       "ubuntu2404_verneed_missing": [],
@@ -130,10 +183,19 @@
         "GLIBC_2.2.5",
         "GLIBC_2.29"
       ],
+      "imported_symbol_count": 5,
+      "imported_symbol_counts_by_tag": {
+        "GLIBC_2.2.5": 1,
+        "GLIBC_2.29": 4
+      },
+      "ubuntu2404_package": "libc6:amd64",
+      "ubuntu2404_version_observed": "2.39-0ubuntu8.8",
+      "system_license": "LGPL-2.1-or-later",
+      "hl_node_link_provider": "librocksdb-sys (via node115-rocksdb-checkpoint) + rustc std math",
       "ubuntu2404_runtime_present": true,
       "ubuntu2404_verneed_satisfied": true,
       "ubuntu2404_verneed_missing": [],
-      "in_current_hl_node_dt_needed": false
+      "in_current_hl_node_dt_needed": true
     },
     {
       "soname": "libc.so.6",
@@ -165,6 +227,38 @@
         "GLIBC_2.38",
         "GLIBC_2.39"
       ],
+      "imported_symbol_count": 255,
+      "imported_symbol_counts_by_tag": {
+        "GLIBC_2.2.5": 166,
+        "GLIBC_2.3": 6,
+        "GLIBC_2.3.2": 9,
+        "GLIBC_2.3.4": 9,
+        "GLIBC_2.4": 6,
+        "GLIBC_2.5": 1,
+        "GLIBC_2.6": 2,
+        "GLIBC_2.7": 1,
+        "GLIBC_2.9": 2,
+        "GLIBC_2.10": 1,
+        "GLIBC_2.14": 1,
+        "GLIBC_2.15": 1,
+        "GLIBC_2.16": 1,
+        "GLIBC_2.17": 3,
+        "GLIBC_2.18": 1,
+        "GLIBC_2.25": 1,
+        "GLIBC_2.27": 1,
+        "GLIBC_2.28": 1,
+        "GLIBC_2.29": 1,
+        "GLIBC_2.30": 1,
+        "GLIBC_2.32": 3,
+        "GLIBC_2.33": 5,
+        "GLIBC_2.34": 26,
+        "GLIBC_2.38": 4,
+        "GLIBC_2.39": 2
+      },
+      "ubuntu2404_package": "libc6:amd64",
+      "ubuntu2404_version_observed": "2.39-0ubuntu8.8",
+      "system_license": "LGPL-2.1-or-later",
+      "hl_node_link_provider": "rustc 1.95.0 x86_64-unknown-linux-gnu std + libc 0.2.191",
       "ubuntu2404_runtime_present": true,
       "ubuntu2404_verneed_satisfied": true,
       "ubuntu2404_verneed_missing": [],
@@ -176,12 +270,397 @@
       "verneed_tags": [
         "GLIBC_2.3"
       ],
+      "imported_symbol_count": 1,
+      "imported_symbol_counts_by_tag": {
+        "GLIBC_2.3": 1
+      },
+      "ubuntu2404_package": "libc6:amd64",
+      "ubuntu2404_version_observed": "2.39-0ubuntu8.8",
+      "system_license": "LGPL-2.1-or-later",
+      "hl_node_link_provider": "ELF64 PT_INTERP (/lib64/ld-linux-x86-64.so.2) + TLS __tls_get_addr",
       "ubuntu2404_runtime_present": true,
       "ubuntu2404_verneed_satisfied": true,
       "ubuntu2404_verneed_missing": [],
       "in_current_hl_node_dt_needed": true
     }
   ],
+  "dynamic_symbol_closure": {
+    "total_und_symbols": 508,
+    "versioned_und_symbols": 498,
+    "unversioned_und_symbols": 10,
+    "unversioned_symbols": [
+      "ZSTD_trace_compress_begin",
+      "ZSTD_trace_compress_end",
+      "ZSTD_trace_decompress_begin",
+      "ZSTD_trace_decompress_end",
+      "_ITM_deregisterTMCloneTable",
+      "_ITM_registerTMCloneTable",
+      "_ZTHN7rocksdb10perf_levelE",
+      "_ZTHN7rocksdb15ConcurrentArena9tls_cpuidE",
+      "__gmon_start__",
+      "posix_spawn_file_actions_addchdir"
+    ],
+    "openssl_libssl_symbols": [
+      "OPENSSL_init_ssl",
+      "SSL_CTX_ctrl",
+      "SSL_CTX_free",
+      "SSL_CTX_get_cert_store",
+      "SSL_CTX_new",
+      "SSL_CTX_set_cert_store",
+      "SSL_CTX_set_cipher_list",
+      "SSL_CTX_set_default_verify_paths",
+      "SSL_CTX_set_options",
+      "SSL_CTX_set_verify",
+      "SSL_CTX_up_ref",
+      "SSL_CTX_use_PrivateKey",
+      "SSL_CTX_use_certificate",
+      "SSL_connect",
+      "SSL_ctrl",
+      "SSL_do_handshake",
+      "SSL_free",
+      "SSL_get0_param",
+      "SSL_get_error",
+      "SSL_get_ex_data",
+      "SSL_get_rbio",
+      "SSL_get_verify_result",
+      "SSL_new",
+      "SSL_read_ex",
+      "SSL_set_bio",
+      "SSL_set_ex_data",
+      "SSL_set_verify",
+      "SSL_shutdown",
+      "SSL_write_ex",
+      "TLS_method"
+    ],
+    "openssl_libcrypto_symbols": [
+      "BIO_clear_flags",
+      "BIO_get_data",
+      "BIO_meth_free",
+      "BIO_meth_new",
+      "BIO_meth_set_create",
+      "BIO_meth_set_ctrl",
+      "BIO_meth_set_destroy",
+      "BIO_meth_set_puts",
+      "BIO_meth_set_read",
+      "BIO_meth_set_write",
+      "BIO_new",
+      "BIO_set_data",
+      "BIO_set_flags",
+      "BIO_set_init",
+      "CRYPTO_get_ex_new_index",
+      "ERR_get_error_all",
+      "ERR_lib_error_string",
+      "ERR_reason_error_string",
+      "EVP_PKEY_free",
+      "OpenSSL_version_num",
+      "X509_STORE_add_cert",
+      "X509_STORE_new",
+      "X509_VERIFY_PARAM_set1_host",
+      "X509_VERIFY_PARAM_set1_ip",
+      "X509_VERIFY_PARAM_set_hostflags",
+      "X509_free",
+      "X509_up_ref",
+      "X509_verify_cert_error_string"
+    ],
+    "libm_symbols": [
+      "exp",
+      "llround",
+      "log",
+      "log2",
+      "pow"
+    ],
+    "libgcc_s_symbols": [
+      "_Unwind_Backtrace",
+      "_Unwind_DeleteException",
+      "_Unwind_FindEnclosingFunction",
+      "_Unwind_GetCFA",
+      "_Unwind_GetDataRelBase",
+      "_Unwind_GetIP",
+      "_Unwind_GetIPInfo",
+      "_Unwind_GetLanguageSpecificData",
+      "_Unwind_GetRegionStart",
+      "_Unwind_GetTextRelBase",
+      "_Unwind_RaiseException",
+      "_Unwind_Resume",
+      "_Unwind_SetGR",
+      "_Unwind_SetIP"
+    ],
+    "ld_linux_symbols": [
+      "__tls_get_addr"
+    ]
+  },
+  "static_native_libraries": [
+    {
+      "crate": "librocksdb-sys",
+      "upstream_library": "RocksDB 8.1.1 + bundled Snappy",
+      "language": "C++17",
+      "node115_version": "0.11.0+8.1.1",
+      "node115_version_status": "exact",
+      "node115_features": [
+        "snappy",
+        "lz4",
+        "zstd",
+        "zlib",
+        "bzip2"
+      ],
+      "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "crate_license": "MIT/Apache-2.0/BSD-3-Clause",
+      "upstream_c_license": "Apache-2.0 OR GPL-2.0-only",
+      "evidence_packets": [
+        "research/work-items/RE-002-node115-vendor-census",
+        "research/work-items/RE-002-node115-native-libs-wave2-census",
+        "research/work-items/RE-002-node115-native-libs-wave3-tls-census",
+        "research/work-items/RE-002-i3929-native-source-licenses"
+      ],
+      "notes": "rocksdb_build_git_tag:v8.1.1 in .rodata; 770 compiled C/C++ files audited (0 GPL-only); dynamically links libstdc++.so.6 (20/20 VERNEED tags, 165/165 symbols) and libm.so.6 (5/5 symbols).",
+      "hl_node_lock_versions": [
+        "0.11.0+8.1.1"
+      ],
+      "src_vendor_versions": [
+        "0.11.0+8.1.1"
+      ]
+    },
+    {
+      "crate": "tikv-jemalloc-sys",
+      "upstream_library": "jemalloc 5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7",
+      "language": "C",
+      "node115_version": "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7",
+      "node115_version_status": "exact",
+      "node115_features": [
+        "stats",
+        "profiling",
+        "background_threads_runtime_support"
+      ],
+      "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "crate_license": "MIT OR Apache-2.0",
+      "upstream_c_license": "BSD-2-Clause",
+      "evidence_packets": [
+        "research/work-items/RE-002-node115-native-libs-wave2-census",
+        "research/work-items/RE-002-node115-native-libs-wave3-tls-census",
+        "research/work-items/RE-002-i3929-native-source-licenses"
+      ],
+      "notes": "Version string 5.3.0-1-ge13ca99... at .rodata 0x95e058; 176 compiled C files audited (jemalloc/COPYING BSD-2-Clause); vendored in src/node115-risk-spot-keyed-refresh/vendor/ (not yet global allocator in hl-node).",
+      "hl_node_lock_versions": [],
+      "src_vendor_versions": [
+        "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+      ]
+    },
+    {
+      "crate": "zstd-sys",
+      "upstream_library": "Zstandard 1.5.6",
+      "language": "C + x86-64 asm",
+      "node115_version": "2.0.13+zstd.1.5.6",
+      "node115_version_status": "exact",
+      "node115_features": [
+        "legacy",
+        "zdict_builder"
+      ],
+      "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "crate_license": "MIT/Apache-2.0",
+      "upstream_c_license": "BSD-3-Clause OR GPL-2.0-only",
+      "evidence_packets": [
+        "research/work-items/RE-002-node115-native-libs-wave2-census",
+        "research/work-items/RE-002-node115-zstd-source-link",
+        "research/work-items/RE-002-i3929-native-source-licenses"
+      ],
+      "notes": "ZSTD_compressBlock_doubleFast (16,821 B) and huf_decompress_amd64.S match zstd 1.5.6; hl-node currently links vendored zstd-sys 2.2.0+zstd.1.6.0 (86 compiled files audited, 0 GPL-only).",
+      "hl_node_lock_versions": [
+        "2.2.0+zstd.1.6.0"
+      ],
+      "src_vendor_versions": [
+        "2.2.0+zstd.1.6.0"
+      ]
+    },
+    {
+      "crate": "lz4-sys",
+      "upstream_library": "LZ4 1.9.4",
+      "language": "C",
+      "node115_version": "1.9.4",
+      "node115_version_status": "exact",
+      "node115_features": [],
+      "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "crate_license": "MIT",
+      "upstream_c_license": "BSD-2-Clause",
+      "evidence_packets": [
+        "research/work-items/RE-002-node115-native-libs-wave2-census",
+        "research/work-items/RE-002-node115-lz4-source-link",
+        "research/work-items/RE-002-i3929-native-source-licenses"
+      ],
+      "notes": "LZ4HC_compress_generic_dictCtx (26,856 B) matches lz4-sys 1.9.4; hl-node currently links vendored lz4-sys 1.11.1+lz4-1.10.0 (8 compiled library files BSD-2-Clause; 25 uncompiled CLI/test GPL files disclosed).",
+      "hl_node_lock_versions": [
+        "1.11.1+lz4-1.10.0"
+      ],
+      "src_vendor_versions": [
+        "1.11.1+lz4-1.10.0"
+      ]
+    },
+    {
+      "crate": "libz-sys",
+      "upstream_library": "zlib 1.3.1",
+      "language": "C",
+      "node115_version": "1.1.22..1.1.31 (ZLIB_VERSION 1.3.1)",
+      "node115_version_status": "range",
+      "node115_features": [
+        "static"
+      ],
+      "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "crate_license": "MIT OR Apache-2.0",
+      "upstream_c_license": "Zlib",
+      "evidence_packets": [
+        "research/work-items/RE-002-node115-vendor-census",
+        "research/work-items/RE-002-node115-zlib-source-link",
+        "research/work-items/RE-002-i3929-native-source-licenses"
+      ],
+      "notes": "#115 embeds ZLIB_VERSION 1.3.1 in .rodata; hl-node currently links vendored libz-sys 1.1.33 (26 compiled C files audited, Zlib license).",
+      "hl_node_lock_versions": [
+        "1.1.33"
+      ],
+      "src_vendor_versions": [
+        "1.1.33"
+      ]
+    },
+    {
+      "crate": "bzip2-sys",
+      "upstream_library": "bzip2 1.0.8",
+      "language": "C",
+      "node115_version": "0.1.8+1.0.8..0.1.12+1.0.8",
+      "node115_version_status": "range_indistinguishable_on_linux_x86_64",
+      "node115_features": [
+        "static"
+      ],
+      "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "crate_license": "MIT OR Apache-2.0",
+      "upstream_c_license": "bzip2-1.0.6",
+      "evidence_packets": [
+        "research/work-items/RE-002-node115-bzip2-block-decoder-link",
+        "research/work-items/RE-002-i11387-crate-version-table",
+        "research/work-items/RE-002-i3929-native-source-licenses"
+      ],
+      "notes": "17,677 B raw-equal BZ2_decompress at 0x6318940..0x631ce4d proves bzip2 1.0.8; 9 compiled C files audited (bzip2 BSD-style license).",
+      "hl_node_lock_versions": [
+        "0.1.12+1.0.8"
+      ],
+      "src_vendor_versions": [
+        "0.1.12+1.0.8",
+        "0.1.13+1.0.8"
+      ]
+    },
+    {
+      "crate": "secp256k1-sys",
+      "upstream_library": "libsecp256k1 (0.10.0 + 0.11.0 dual-linked)",
+      "language": "C",
+      "node115_version": "0.10.0 and 0.11.0",
+      "node115_version_status": "exact",
+      "node115_features": [
+        "recovery"
+      ],
+      "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "crate_license": "CC0-1.0",
+      "upstream_c_license": "MIT",
+      "evidence_packets": [
+        "research/work-items/RE-002-node115-vendor-census",
+        "research/work-items/RE-002-node115-native-libs-wave2-census",
+        "research/work-items/RE-002-i3929-native-source-licenses"
+      ],
+      "notes": "#115 links both secp256k1-sys 0.10.0 (z_vendor/secp256k1-sys-0.10.0) and 0.11.0 (z_vendor/secp256k1-sys) with recovery; hl-node links secp256k1-sys 0.10.0 (57 compiled C files audited, MIT COPYING).",
+      "hl_node_lock_versions": [
+        "0.10.0"
+      ],
+      "src_vendor_versions": [
+        "0.10.0"
+      ]
+    },
+    {
+      "crate": "blst",
+      "upstream_library": "blst 0.3.17 (BLS12-381)",
+      "language": "C + x86-64 asm",
+      "node115_version": "0.3.17",
+      "node115_version_status": "exact",
+      "node115_features": [
+        "portable"
+      ],
+      "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "crate_license": "Apache-2.0",
+      "upstream_c_license": "Apache-2.0",
+      "evidence_packets": [
+        "research/work-items/RE-002-node115-native-libs-wave2-census",
+        "research/work-items/RE-002-i11387-crate-version-table"
+      ],
+      "notes": "127 Wave 2 + 120 Wave 1 matched native windows with portable feature (ADX/BMI2 runtime-dispatched kernels).",
+      "hl_node_lock_versions": [],
+      "src_vendor_versions": []
+    },
+    {
+      "crate": "blake3",
+      "upstream_library": "BLAKE3 x86-64 SIMD assembly (SSE2/SSE4.1/AVX2/AVX-512)",
+      "language": "x86-64 asm + Rust",
+      "node115_version": "1.7.0 (panic locations) / 1.8.5 (matched .S kernels)",
+      "node115_version_status": "exact",
+      "node115_features": [],
+      "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "crate_license": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
+      "upstream_c_license": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
+      "evidence_packets": [
+        "research/work-items/RE-002-node115-native-libs-wave2-census",
+        "research/work-items/RE-002-i11387-crate-version-table"
+      ],
+      "notes": "11 SIMD .S assembly kernels (60,507 B across 0x633a680..0x634935a) matched with 0 non-relocation diffs; panic locations pin Rust wrapper to 1.7.0.",
+      "hl_node_lock_versions": [],
+      "src_vendor_versions": []
+    },
+    {
+      "crate": "keccak-asm",
+      "upstream_library": "sha3-asm (Keccak-f[1600] x86-64 asm)",
+      "language": "x86-64 asm + Rust",
+      "node115_version": "0.1.5..0.1.8 (sha3-asm 0.1.8/0.1.9)",
+      "node115_version_status": "range",
+      "node115_features": [],
+      "compiler_stamp": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "crate_license": "MIT",
+      "upstream_c_license": "MIT",
+      "evidence_packets": [
+        "research/work-items/RE-002-node115-keccak-version-compare",
+        "research/work-items/RE-002-node115-native-libs-wave2-census",
+        "research/work-items/RE-002-i11387-crate-version-table"
+      ],
+      "notes": "4 native Keccak asm windows (1,197 B across 0x633a000..0x633a4d2) reproduced in Wave 2 / keccak-version-compare.",
+      "hl_node_lock_versions": [],
+      "src_vendor_versions": []
+    },
+    {
+      "crate": "compiler-builtins",
+      "upstream_library": "Rust 1.95.0 precompiled compiler-builtins (clang 22.1.0-rc2)",
+      "language": "C + Rust (sysroot rlib)",
+      "node115_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+      "node115_version_status": "exact",
+      "node115_features": [],
+      "compiler_stamp": "clang version 22.1.0-rc2",
+      "crate_license": "MIT OR Apache-2.0",
+      "upstream_c_license": "MIT OR Apache-2.0",
+      "evidence_packets": [
+        "research/work-items/RE-001-i11391-r6w11-clang-stamp-origin",
+        "research/work-items/RE-002-node115-build-plan"
+      ],
+      "notes": "Explains the clang version 22.1.0-rc2 .comment stamp via precompiled popcountdi2.o (__popcountdi2 at 0x63f0960..0x63f09c2).",
+      "hl_node_lock_versions": [],
+      "src_vendor_versions": []
+    }
+  ],
+  "license_closure": {
+    "rr05_bom_packet": "research/work-items/RE-002-i3929-release-source-license-bom",
+    "rr05_native_c_packet": "research/work-items/RE-002-i3929-native-source-licenses",
+    "rr05_zforks_packet": "research/work-items/RE-002-i3929-zforks-closure-and-license-audit",
+    "notice_collector": "src/hl-node/collect-notices.sh",
+    "src_vendor_directories_counted": 244,
+    "static_native_libraries_audited": 11,
+    "static_native_copyleft_only_count": 0,
+    "dynamic_syslibs_audited": 7,
+    "dynamic_syslib_licenses": [
+      "Apache-2.0",
+      "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "LGPL-2.1-or-later"
+    ]
+  },
   "z_vendor_crates": [
     {
       "directory": "alloy-consensus",
@@ -196,8 +675,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 126,
-      "matched_text_bytes_approx": 50316
+      "matched_text_windows_approx": 170,
+      "matched_text_bytes_approx": 87952
     },
     {
       "directory": "alloy-eip2930",
@@ -212,8 +691,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 23,
-      "matched_text_bytes_approx": 6401
+      "matched_text_windows_approx": 25,
+      "matched_text_bytes_approx": 18062
     },
     {
       "directory": "alloy-eip7702",
@@ -228,8 +707,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 3,
-      "matched_text_bytes_approx": 910
+      "matched_text_windows_approx": 6,
+      "matched_text_bytes_approx": 7214
     },
     {
       "directory": "alloy-eips",
@@ -244,8 +723,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 24,
-      "matched_text_bytes_approx": 12779
+      "matched_text_windows_approx": 30,
+      "matched_text_bytes_approx": 23162
     },
     {
       "directory": "alloy-evm",
@@ -256,8 +735,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 2,
-      "matched_text_bytes_approx": 1155
+      "matched_text_windows_approx": 10,
+      "matched_text_bytes_approx": 15503
     },
     {
       "directory": "alloy-primitives",
@@ -272,8 +751,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 135,
-      "matched_text_bytes_approx": 55553
+      "matched_text_windows_approx": 220,
+      "matched_text_bytes_approx": 111143
     },
     {
       "directory": "alloy-rlp",
@@ -288,8 +767,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 9,
-      "matched_text_bytes_approx": 4609
+      "matched_text_windows_approx": 11,
+      "matched_text_bytes_approx": 7542
     },
     {
       "directory": "alloy-rpc-types-eth",
@@ -300,8 +779,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 7,
-      "matched_text_bytes_approx": 1640
+      "matched_text_windows_approx": 18,
+      "matched_text_bytes_approx": 6155
     },
     {
       "directory": "alloy-sol-types",
@@ -316,8 +795,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 33,
-      "matched_text_bytes_approx": 8945
+      "matched_text_windows_approx": 40,
+      "matched_text_bytes_approx": 12609
     },
     {
       "directory": "alloy-trie",
@@ -332,8 +811,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 40,
-      "matched_text_bytes_approx": 27934
+      "matched_text_windows_approx": 55,
+      "matched_text_bytes_approx": 132072
     },
     {
       "directory": "anyhow",
@@ -350,8 +829,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 189,
-      "matched_text_bytes_approx": 14772
+      "matched_text_windows_approx": 223,
+      "matched_text_bytes_approx": 16261
     },
     {
       "directory": "arc-swap",
@@ -440,8 +919,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 29,
-      "matched_text_bytes_approx": 22057
+      "matched_text_windows_approx": 42,
+      "matched_text_bytes_approx": 31008
     },
     {
       "directory": "axum-core",
@@ -480,8 +959,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 3,
-      "matched_text_bytes_approx": 2271
+      "matched_text_windows_approx": 4,
+      "matched_text_bytes_approx": 2468
     },
     {
       "directory": "bitvec",
@@ -538,8 +1017,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 273,
-      "matched_text_bytes_approx": 129464
+      "matched_text_windows_approx": 275,
+      "matched_text_bytes_approx": 133273
     },
     {
       "directory": "bs58",
@@ -550,8 +1029,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 0,
-      "matched_text_bytes_approx": 0
+      "matched_text_windows_approx": 3,
+      "matched_text_bytes_approx": 1929
     },
     {
       "directory": "bytes",
@@ -560,8 +1039,7 @@
       "source_file_count": 7,
       "status": "in_hl_node_lock",
       "hl_node_versions": [
-        "1.11.1",
-        "1.12.2"
+        "1.11.1"
       ],
       "src_vendor_versions": [
         "1.11.1",
@@ -570,17 +1048,20 @@
       "observed_licenses": [
         "MIT"
       ],
-      "matched_text_windows_approx": 470,
-      "matched_text_bytes_approx": 123219
+      "matched_text_windows_approx": 818,
+      "matched_text_bytes_approx": 195934
     },
     {
       "directory": "bzip2-sys",
       "crate": "bzip2-sys",
       "version_in_path": null,
       "source_file_count": 1,
-      "status": "vendored_in_src_only",
-      "hl_node_versions": [],
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.1.12+1.0.8"
+      ],
       "src_vendor_versions": [
+        "0.1.12+1.0.8",
         "0.1.13+1.0.8"
       ],
       "observed_licenses": [
@@ -604,8 +1085,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 115,
-      "matched_text_bytes_approx": 155508
+      "matched_text_windows_approx": 127,
+      "matched_text_bytes_approx": 156417
     },
     {
       "directory": "clap",
@@ -616,8 +1097,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 316,
-      "matched_text_bytes_approx": 146853
+      "matched_text_windows_approx": 315,
+      "matched_text_bytes_approx": 192587
     },
     {
       "directory": "const-hex",
@@ -634,8 +1115,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 22,
-      "matched_text_bytes_approx": 8000
+      "matched_text_windows_approx": 34,
+      "matched_text_bytes_approx": 12232
     },
     {
       "directory": "const-oid",
@@ -702,8 +1183,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 15,
-      "matched_text_bytes_approx": 5661
+      "matched_text_windows_approx": 16,
+      "matched_text_bytes_approx": 5974
     },
     {
       "directory": "ethers-core",
@@ -714,8 +1195,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 29,
-      "matched_text_bytes_approx": 26974
+      "matched_text_windows_approx": 31,
+      "matched_text_bytes_approx": 27751
     },
     {
       "directory": "foldhash",
@@ -738,8 +1219,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 1,
-      "matched_text_bytes_approx": 528
+      "matched_text_windows_approx": 6,
+      "matched_text_bytes_approx": 1429
     },
     {
       "directory": "futures-channel",
@@ -750,8 +1231,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 74,
-      "matched_text_bytes_approx": 28363
+      "matched_text_windows_approx": 82,
+      "matched_text_bytes_approx": 27164
     },
     {
       "directory": "futures-core",
@@ -760,16 +1241,17 @@
       "source_file_count": 1,
       "status": "in_hl_node_lock",
       "hl_node_versions": [
-        "0.3.34"
+        "0.3.31"
       ],
       "src_vendor_versions": [
+        "0.3.31",
         "0.3.34"
       ],
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 16,
-      "matched_text_bytes_approx": 7184
+      "matched_text_windows_approx": 20,
+      "matched_text_bytes_approx": 14163
     },
     {
       "directory": "futures-util",
@@ -786,8 +1268,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 172,
-      "matched_text_bytes_approx": 58240
+      "matched_text_windows_approx": 192,
+      "matched_text_bytes_approx": 87213
     },
     {
       "directory": "h2",
@@ -798,8 +1280,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 643,
-      "matched_text_bytes_approx": 426098
+      "matched_text_windows_approx": 699,
+      "matched_text_bytes_approx": 579582
     },
     {
       "directory": "hashbrown-0.15.2",
@@ -809,14 +1291,15 @@
       "status": "vendored_in_src_only",
       "hl_node_versions": [],
       "src_vendor_versions": [
+        "0.14.5",
         "0.15.2",
         "0.15.4"
       ],
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 278,
-      "matched_text_bytes_approx": 181642
+      "matched_text_windows_approx": 293,
+      "matched_text_bytes_approx": 194900
     },
     {
       "directory": "hashbrown-0.16.1",
@@ -826,14 +1309,15 @@
       "status": "vendored_in_src_only",
       "hl_node_versions": [],
       "src_vendor_versions": [
+        "0.14.5",
         "0.15.2",
         "0.15.4"
       ],
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 278,
-      "matched_text_bytes_approx": 181642
+      "matched_text_windows_approx": 293,
+      "matched_text_bytes_approx": 194900
     },
     {
       "directory": "http-0.2.12",
@@ -844,8 +1328,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 325,
-      "matched_text_bytes_approx": 144771
+      "matched_text_windows_approx": 349,
+      "matched_text_bytes_approx": 157269
     },
     {
       "directory": "httparse",
@@ -856,8 +1340,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 11,
-      "matched_text_bytes_approx": 7178
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
     },
     {
       "directory": "httpdate",
@@ -880,8 +1364,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 640,
-      "matched_text_bytes_approx": 330103
+      "matched_text_windows_approx": 838,
+      "matched_text_bytes_approx": 585959
     },
     {
       "directory": "iana-time-zone",
@@ -928,8 +1412,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 5,
-      "matched_text_bytes_approx": 9508
+      "matched_text_windows_approx": 11,
+      "matched_text_bytes_approx": 25670
     },
     {
       "directory": "idna_adapter",
@@ -948,12 +1432,18 @@
       "crate": "impl-serde",
       "version_in_path": null,
       "source_file_count": 1,
-      "status": "open_not_in_src",
-      "hl_node_versions": [],
-      "src_vendor_versions": [],
-      "observed_licenses": [],
-      "matched_text_windows_approx": 33,
-      "matched_text_bytes_approx": 11241
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.4.0"
+      ],
+      "src_vendor_versions": [
+        "0.4.0"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 46,
+      "matched_text_bytes_approx": 16870
     },
     {
       "directory": "indexmap",
@@ -966,13 +1456,14 @@
         "2.10.0",
         "2.14.2",
         "2.15.0",
+        "2.5.0",
         "2.7.1"
       ],
       "observed_licenses": [
         "Apache-2.0 OR MIT"
       ],
-      "matched_text_windows_approx": 696,
-      "matched_text_bytes_approx": 265043
+      "matched_text_windows_approx": 729,
+      "matched_text_bytes_approx": 306806
     },
     {
       "directory": "itertools-0.13.0",
@@ -1014,8 +1505,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 39,
-      "matched_text_bytes_approx": 8763
+      "matched_text_windows_approx": 74,
+      "matched_text_bytes_approx": 53171
     },
     {
       "directory": "jsonrpsee-types",
@@ -1026,8 +1517,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 20,
-      "matched_text_bytes_approx": 5895
+      "matched_text_windows_approx": 24,
+      "matched_text_bytes_approx": 7970
     },
     {
       "directory": "k256",
@@ -1038,8 +1529,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 25,
-      "matched_text_bytes_approx": 83906
+      "matched_text_windows_approx": 28,
+      "matched_text_bytes_approx": 87621
     },
     {
       "directory": "keccak-asm",
@@ -1050,8 +1541,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 2,
-      "matched_text_bytes_approx": 338
+      "matched_text_windows_approx": 5,
+      "matched_text_bytes_approx": 2872
     },
     {
       "directory": "log-mdc",
@@ -1074,8 +1565,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 83,
-      "matched_text_bytes_approx": 49095
+      "matched_text_windows_approx": 99,
+      "matched_text_bytes_approx": 50805
     },
     {
       "directory": "lru",
@@ -1086,8 +1577,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 2,
-      "matched_text_bytes_approx": 664
+      "matched_text_windows_approx": 5,
+      "matched_text_bytes_approx": 1990
     },
     {
       "directory": "lz4_flex",
@@ -1098,8 +1589,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 6,
-      "matched_text_bytes_approx": 4612
+      "matched_text_windows_approx": 7,
+      "matched_text_bytes_approx": 4637
     },
     {
       "directory": "matchit",
@@ -1110,8 +1601,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 15,
-      "matched_text_bytes_approx": 8730
+      "matched_text_windows_approx": 18,
+      "matched_text_bytes_approx": 13692
     },
     {
       "directory": "memchr",
@@ -1160,20 +1651,26 @@
       "observed_licenses": [
         "MIT"
       ],
-      "matched_text_windows_approx": 5,
-      "matched_text_bytes_approx": 1232
+      "matched_text_windows_approx": 6,
+      "matched_text_bytes_approx": 1259
     },
     {
       "directory": "native-tls",
       "crate": "native-tls",
       "version_in_path": null,
       "source_file_count": 1,
-      "status": "open_not_in_src",
-      "hl_node_versions": [],
-      "src_vendor_versions": [],
-      "observed_licenses": [],
-      "matched_text_windows_approx": 14,
-      "matched_text_bytes_approx": 3374
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.2.12"
+      ],
+      "src_vendor_versions": [
+        "0.2.12"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 19,
+      "matched_text_bytes_approx": 4704
     },
     {
       "directory": "num_cpus",
@@ -1200,46 +1697,60 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 8,
-      "matched_text_bytes_approx": 1083
+      "matched_text_windows_approx": 12,
+      "matched_text_bytes_approx": 2371
     },
     {
       "directory": "once_cell",
       "crate": "once_cell",
       "version_in_path": null,
       "source_file_count": 2,
-      "status": "vendored_in_src_only",
-      "hl_node_versions": [],
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.21.4"
+      ],
       "src_vendor_versions": [
         "1.21.4"
       ],
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 14,
-      "matched_text_bytes_approx": 2050
+      "matched_text_windows_approx": 18,
+      "matched_text_bytes_approx": 2537
     },
     {
       "directory": "openssl",
       "crate": "openssl",
       "version_in_path": null,
       "source_file_count": 4,
-      "status": "open_not_in_src",
-      "hl_node_versions": [],
-      "src_vendor_versions": [],
-      "observed_licenses": [],
-      "matched_text_windows_approx": 53,
-      "matched_text_bytes_approx": 21802
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.10.73"
+      ],
+      "src_vendor_versions": [
+        "0.10.73"
+      ],
+      "observed_licenses": [
+        "Apache-2.0"
+      ],
+      "matched_text_windows_approx": 73,
+      "matched_text_bytes_approx": 28546
     },
     {
       "directory": "openssl-sys",
       "crate": "openssl-sys",
       "version_in_path": null,
       "source_file_count": 1,
-      "status": "open_not_in_src",
-      "hl_node_versions": [],
-      "src_vendor_versions": [],
-      "observed_licenses": [],
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.9.109"
+      ],
+      "src_vendor_versions": [
+        "0.9.109"
+      ],
+      "observed_licenses": [
+        "MIT"
+      ],
       "matched_text_windows_approx": 0,
       "matched_text_bytes_approx": 0
     },
@@ -1258,8 +1769,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 8,
-      "matched_text_bytes_approx": 8199
+      "matched_text_windows_approx": 12,
+      "matched_text_bytes_approx": 16413
     },
     {
       "directory": "parking_lot_core",
@@ -1296,20 +1807,26 @@
       "crate": "primitive-types",
       "version_in_path": null,
       "source_file_count": 1,
-      "status": "open_not_in_src",
+      "status": "vendored_in_src_only",
       "hl_node_versions": [],
-      "src_vendor_versions": [],
-      "observed_licenses": [],
-      "matched_text_windows_approx": 42,
-      "matched_text_bytes_approx": 14333
+      "src_vendor_versions": [
+        "0.12.2"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 45,
+      "matched_text_bytes_approx": 16504
     },
     {
       "directory": "rand-0.8.5",
       "crate": "rand",
       "version_in_path": "0.8.5",
       "source_file_count": 4,
-      "status": "vendored_in_src_only",
-      "hl_node_versions": [],
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.8.5"
+      ],
       "src_vendor_versions": [
         "0.10.5",
         "0.8.5",
@@ -1319,16 +1836,18 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 13,
-      "matched_text_bytes_approx": 9610
+      "matched_text_windows_approx": 27,
+      "matched_text_bytes_approx": 17128
     },
     {
       "directory": "rand_chacha-0.3.1",
       "crate": "rand_chacha",
       "version_in_path": "0.3.1",
       "source_file_count": 1,
-      "status": "vendored_in_src_only",
-      "hl_node_versions": [],
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.3.1"
+      ],
       "src_vendor_versions": [
         "0.3.1"
       ],
@@ -1343,8 +1862,10 @@
       "crate": "rand_core",
       "version_in_path": "0.6.4",
       "source_file_count": 2,
-      "status": "vendored_in_src_only",
-      "hl_node_versions": [],
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.6.4"
+      ],
       "src_vendor_versions": [
         "0.10.1",
         "0.6.4",
@@ -1369,8 +1890,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 381,
-      "matched_text_bytes_approx": 154834
+      "matched_text_windows_approx": 790,
+      "matched_text_bytes_approx": 462971
     },
     {
       "directory": "rayon-core",
@@ -1385,8 +1906,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 0,
-      "matched_text_bytes_approx": 0
+      "matched_text_windows_approx": 3,
+      "matched_text_bytes_approx": 2588
     },
     {
       "directory": "revm-bytecode",
@@ -1401,8 +1922,8 @@
       "observed_licenses": [
         "MIT"
       ],
-      "matched_text_windows_approx": 6,
-      "matched_text_bytes_approx": 1658
+      "matched_text_windows_approx": 14,
+      "matched_text_bytes_approx": 6553
     },
     {
       "directory": "revm-context",
@@ -1413,8 +1934,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 15,
-      "matched_text_bytes_approx": 8081
+      "matched_text_windows_approx": 80,
+      "matched_text_bytes_approx": 51770
     },
     {
       "directory": "revm-context-interface",
@@ -1425,8 +1946,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 20,
-      "matched_text_bytes_approx": 11439
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
     },
     {
       "directory": "revm-handler",
@@ -1437,8 +1958,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 9,
-      "matched_text_bytes_approx": 5107
+      "matched_text_windows_approx": 18,
+      "matched_text_bytes_approx": 11932
     },
     {
       "directory": "revm-inspector",
@@ -1449,8 +1970,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 0,
-      "matched_text_bytes_approx": 0
+      "matched_text_windows_approx": 4,
+      "matched_text_bytes_approx": 1216
     },
     {
       "directory": "revm-interpreter",
@@ -1461,8 +1982,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 358,
-      "matched_text_bytes_approx": 44377
+      "matched_text_windows_approx": 487,
+      "matched_text_bytes_approx": 130921
     },
     {
       "directory": "revm-state",
@@ -1473,8 +1994,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 5,
-      "matched_text_bytes_approx": 1708
+      "matched_text_windows_approx": 12,
+      "matched_text_bytes_approx": 6517
     },
     {
       "directory": "ripemd",
@@ -1503,24 +2024,26 @@
       "observed_licenses": [
         "MIT"
       ],
-      "matched_text_windows_approx": 3305,
-      "matched_text_bytes_approx": 3261728
+      "matched_text_windows_approx": 4367,
+      "matched_text_bytes_approx": 4589454
     },
     {
       "directory": "rocksdb",
       "crate": "rocksdb",
       "version_in_path": null,
       "source_file_count": 3,
-      "status": "vendored_in_src_only",
-      "hl_node_versions": [],
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.21.0"
+      ],
       "src_vendor_versions": [
         "0.21.0"
       ],
       "observed_licenses": [
         "Apache-2.0"
       ],
-      "matched_text_windows_approx": 89,
-      "matched_text_bytes_approx": 36272
+      "matched_text_windows_approx": 100,
+      "matched_text_bytes_approx": 41228
     },
     {
       "directory": "ruint",
@@ -1535,8 +2058,8 @@
       "observed_licenses": [
         "MIT"
       ],
-      "matched_text_windows_approx": 126,
-      "matched_text_bytes_approx": 51528
+      "matched_text_windows_approx": 151,
+      "matched_text_bytes_approx": 83450
     },
     {
       "directory": "rust_decimal",
@@ -1553,8 +2076,8 @@
       "observed_licenses": [
         "MIT"
       ],
-      "matched_text_windows_approx": 45,
-      "matched_text_bytes_approx": 18322
+      "matched_text_windows_approx": 63,
+      "matched_text_bytes_approx": 20875
     },
     {
       "directory": "rustc-hex",
@@ -1565,8 +2088,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 1,
-      "matched_text_bytes_approx": 953
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 993
     },
     {
       "directory": "sec1",
@@ -1595,8 +2118,8 @@
       "observed_licenses": [
         "CC0-1.0"
       ],
-      "matched_text_windows_approx": 112,
-      "matched_text_bytes_approx": 120367
+      "matched_text_windows_approx": 11,
+      "matched_text_bytes_approx": 2821
     },
     {
       "directory": "secp256k1-0.29.0",
@@ -1613,8 +2136,8 @@
       "observed_licenses": [
         "CC0-1.0"
       ],
-      "matched_text_windows_approx": 112,
-      "matched_text_bytes_approx": 120367
+      "matched_text_windows_approx": 11,
+      "matched_text_bytes_approx": 2821
     },
     {
       "directory": "secp256k1-0.30.0",
@@ -1631,8 +2154,8 @@
       "observed_licenses": [
         "CC0-1.0"
       ],
-      "matched_text_windows_approx": 112,
-      "matched_text_bytes_approx": 120367
+      "matched_text_windows_approx": 11,
+      "matched_text_bytes_approx": 2821
     },
     {
       "directory": "secp256k1-sys",
@@ -1649,8 +2172,8 @@
       "observed_licenses": [
         "CC0-1.0"
       ],
-      "matched_text_windows_approx": 0,
-      "matched_text_bytes_approx": 0
+      "matched_text_windows_approx": 107,
+      "matched_text_bytes_approx": 119012
     },
     {
       "directory": "secp256k1-sys-0.10.0",
@@ -1667,8 +2190,8 @@
       "observed_licenses": [
         "CC0-1.0"
       ],
-      "matched_text_windows_approx": 0,
-      "matched_text_bytes_approx": 0
+      "matched_text_windows_approx": 107,
+      "matched_text_bytes_approx": 119012
     },
     {
       "directory": "serde",
@@ -1686,8 +2209,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 4160,
-      "matched_text_bytes_approx": 5120236
+      "matched_text_windows_approx": 3911,
+      "matched_text_bytes_approx": 4996851
     },
     {
       "directory": "serde_core",
@@ -1706,8 +2229,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 34290,
-      "matched_text_bytes_approx": 6625985
+      "matched_text_windows_approx": 35824,
+      "matched_text_bytes_approx": 8416110
     },
     {
       "directory": "serde_json",
@@ -1726,8 +2249,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 1796,
-      "matched_text_bytes_approx": 497293
+      "matched_text_windows_approx": 3552,
+      "matched_text_bytes_approx": 3249771
     },
     {
       "directory": "serde_path_to_error",
@@ -1738,8 +2261,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 0,
-      "matched_text_bytes_approx": 0
+      "matched_text_windows_approx": 20,
+      "matched_text_bytes_approx": 8104
     },
     {
       "directory": "sha2",
@@ -1754,8 +2277,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 3,
-      "matched_text_bytes_approx": 18936
+      "matched_text_windows_approx": 5,
+      "matched_text_bytes_approx": 19542
     },
     {
       "directory": "sha2-0.9.9",
@@ -1770,8 +2293,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 3,
-      "matched_text_bytes_approx": 18936
+      "matched_text_windows_approx": 5,
+      "matched_text_bytes_approx": 19542
     },
     {
       "directory": "shlex-1.3.0",
@@ -1780,6 +2303,7 @@
       "source_file_count": 1,
       "status": "in_hl_node_lock",
       "hl_node_versions": [
+        "1.3.0",
         "2.0.1"
       ],
       "src_vendor_versions": [
@@ -1789,8 +2313,8 @@
       "observed_licenses": [
         "MIT OR Apache-2.0"
       ],
-      "matched_text_windows_approx": 4,
-      "matched_text_bytes_approx": 1359
+      "matched_text_windows_approx": 5,
+      "matched_text_bytes_approx": 1828
     },
     {
       "directory": "signal-hook-registry",
@@ -1813,8 +2337,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 10,
-      "matched_text_bytes_approx": 2129
+      "matched_text_windows_approx": 11,
+      "matched_text_bytes_approx": 2219
     },
     {
       "directory": "smallvec",
@@ -1823,9 +2347,10 @@
       "source_file_count": 1,
       "status": "in_hl_node_lock",
       "hl_node_versions": [
-        "1.16.6"
+        "1.13.2"
       ],
       "src_vendor_versions": [
+        "1.13.2",
         "1.16.6"
       ],
       "observed_licenses": [
@@ -1909,8 +2434,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 53,
-      "matched_text_bytes_approx": 58007
+      "matched_text_windows_approx": 52,
+      "matched_text_bytes_approx": 57937
     },
     {
       "directory": "textwrap",
@@ -1921,8 +2446,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 1,
-      "matched_text_bytes_approx": 1351
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 5408
     },
     {
       "directory": "threadpool",
@@ -1933,8 +2458,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 7,
-      "matched_text_bytes_approx": 2016
+      "matched_text_windows_approx": 16,
+      "matched_text_bytes_approx": 5618
     },
     {
       "directory": "tiny-keccak",
@@ -1969,20 +2494,26 @@
       "observed_licenses": [
         "MIT"
       ],
-      "matched_text_windows_approx": 1656,
-      "matched_text_bytes_approx": 627018
+      "matched_text_windows_approx": 1769,
+      "matched_text_bytes_approx": 685618
     },
     {
       "directory": "tokio-native-tls",
       "crate": "tokio-native-tls",
       "version_in_path": null,
       "source_file_count": 1,
-      "status": "open_not_in_src",
-      "hl_node_versions": [],
-      "src_vendor_versions": [],
-      "observed_licenses": [],
-      "matched_text_windows_approx": 0,
-      "matched_text_bytes_approx": 0
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.3.1"
+      ],
+      "src_vendor_versions": [
+        "0.3.1"
+      ],
+      "observed_licenses": [
+        "MIT"
+      ],
+      "matched_text_windows_approx": 20,
+      "matched_text_bytes_approx": 5953
     },
     {
       "directory": "tokio-util",
@@ -2005,24 +2536,27 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 2,
-      "matched_text_bytes_approx": 710
+      "matched_text_windows_approx": 11,
+      "matched_text_bytes_approx": 14511
     },
     {
       "directory": "tracing-core",
       "crate": "tracing-core",
       "version_in_path": null,
       "source_file_count": 2,
-      "status": "vendored_in_src_only",
-      "hl_node_versions": [],
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.1.34"
+      ],
       "src_vendor_versions": [
+        "0.1.34",
         "0.1.36"
       ],
       "observed_licenses": [
         "MIT"
       ],
-      "matched_text_windows_approx": 21,
-      "matched_text_bytes_approx": 1317
+      "matched_text_windows_approx": 97,
+      "matched_text_bytes_approx": 2001
     },
     {
       "directory": "unicode-width",
@@ -2033,8 +2567,8 @@
       "hl_node_versions": [],
       "src_vendor_versions": [],
       "observed_licenses": [],
-      "matched_text_windows_approx": 1,
-      "matched_text_bytes_approx": 821
+      "matched_text_windows_approx": 4,
+      "matched_text_bytes_approx": 8215
     },
     {
       "directory": "url",
@@ -2078,5 +2612,115 @@
       "matched_text_windows_approx": 4,
       "matched_text_bytes_approx": 3226
     }
-  ]
+  ],
+  "rebuilt_hl_node_elf_verification": {
+    "dt_needed": [
+      "libssl.so.3",
+      "libcrypto.so.3",
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libm.so.6",
+      "libc.so.6",
+      "ld-linux-x86-64.so.2"
+    ],
+    "dt_needed_set_equals_target": true,
+    "verneed_total": 50,
+    "verneed_strict_subset_of_target": true,
+    "versioned_und_symbols": 433,
+    "unversioned_und_symbols": 10,
+    "per_library": {
+      "libstdc++.so.6": {
+        "verneed_count": 20,
+        "verneed_tags": [
+          "GLIBCXX_3.4",
+          "GLIBCXX_3.4.9",
+          "GLIBCXX_3.4.11",
+          "GLIBCXX_3.4.14",
+          "GLIBCXX_3.4.15",
+          "GLIBCXX_3.4.17",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.20",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4.22",
+          "GLIBCXX_3.4.26",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.30",
+          "CXXABI_1.3",
+          "CXXABI_1.3.5",
+          "CXXABI_1.3.7",
+          "CXXABI_1.3.8",
+          "CXXABI_1.3.9",
+          "CXXABI_1.3.11"
+        ],
+        "imported_symbol_count": 165
+      },
+      "libssl.so.3": {
+        "verneed_count": 1,
+        "verneed_tags": [
+          "OPENSSL_3.0.0"
+        ],
+        "imported_symbol_count": 13
+      },
+      "libcrypto.so.3": {
+        "verneed_count": 1,
+        "verneed_tags": [
+          "OPENSSL_3.0.0"
+        ],
+        "imported_symbol_count": 14
+      },
+      "libgcc_s.so.1": {
+        "verneed_count": 3,
+        "verneed_tags": [
+          "GCC_3.0",
+          "GCC_3.3",
+          "GCC_4.2.0"
+        ],
+        "imported_symbol_count": 14
+      },
+      "libm.so.6": {
+        "verneed_count": 2,
+        "verneed_tags": [
+          "GLIBC_2.2.5",
+          "GLIBC_2.29"
+        ],
+        "imported_symbol_count": 5
+      },
+      "libc.so.6": {
+        "verneed_count": 22,
+        "verneed_tags": [
+          "GLIBC_2.2.5",
+          "GLIBC_2.3",
+          "GLIBC_2.3.2",
+          "GLIBC_2.3.4",
+          "GLIBC_2.4",
+          "GLIBC_2.7",
+          "GLIBC_2.9",
+          "GLIBC_2.10",
+          "GLIBC_2.14",
+          "GLIBC_2.15",
+          "GLIBC_2.16",
+          "GLIBC_2.17",
+          "GLIBC_2.18",
+          "GLIBC_2.25",
+          "GLIBC_2.28",
+          "GLIBC_2.29",
+          "GLIBC_2.30",
+          "GLIBC_2.32",
+          "GLIBC_2.33",
+          "GLIBC_2.34",
+          "GLIBC_2.38",
+          "GLIBC_2.39"
+        ],
+        "imported_symbol_count": 221
+      },
+      "ld-linux-x86-64.so.2": {
+        "verneed_count": 1,
+        "verneed_tags": [
+          "GLIBC_2.3"
+        ],
+        "imported_symbol_count": 1
+      }
+    }
+  }
 }

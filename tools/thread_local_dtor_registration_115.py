@@ -409,14 +409,18 @@ class TlsObject:
         return self.dropped_via
 
     def inner_counter_callback(self, inner_counter, callback):
-        """The +0x08 inner-counter shape: old state must be 1, else
-        panic; decrement the inner counter at +0x820 and invoke the
-        callback at +0x818 when it hits 0."""
+        """The +0x08 inner-counter shape (0x26a0570): always store 2 at
+        +0x08 (0x26a0575); if old state != 1 return cleanly (0x26a057b);
+        if the inner counter at +0x820 is already 0 panic on underflow
+        (0x26a0587/0x26a058a); otherwise decrement it and invoke the
+        callback when it hits 0."""
         state = _exact(self.state, "state byte", 0xFF)
-        counter = _exact(inner_counter[0], "inner counter")
-        if state != 1:
-            raise RegistrationPanic(f"inner-counter dtor with state {state}, want 1")
         self.mark_dropped()
+        if state != 1:
+            return False
+        counter = _exact(inner_counter[0], "inner counter")
+        if counter == 0:
+            raise RegistrationPanic("inner-counter underflow at 0")
         inner_counter[0] = (counter - 1) & ((1 << 64) - 1)
         if inner_counter[0] == 0 and callback is not None:
             callback()

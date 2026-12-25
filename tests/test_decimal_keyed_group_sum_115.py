@@ -279,6 +279,26 @@ def test_bytes_subclass_key_refused():
     assert keyed_group_sum(b"1", 1, [[(1, 10)]]) == (True, 10)
 
 
+def test_nonpositive_count_returns_before_group_array_read():
+    # 0x5eee372 (jle 0x5eee3c5) skips the [sub + 0xad8] load at
+    # 0x5eee374, so an absent or malformed group array is unread
+    # and the zero sum is still formatted.
+    for count in (0, -1, 1 << 31, 0xFFFFFFFF, 1 << 32):
+        for groups in (None, "not-groups", {0: []}, []):
+            assert keyed_group_sum(b"7", count, groups) == (True, 0)
+            assert format_result(b"7", count, groups) == "0"
+    # The first positive count reads the array again, and count
+    # itself is read before the branch.
+    for count, groups in ((1, None), ((1 << 32) + 1, None),
+                          (1, "not-groups"), (None, None), (True, None)):
+        try:
+            keyed_group_sum(b"7", count, groups)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %r" % (count,))
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

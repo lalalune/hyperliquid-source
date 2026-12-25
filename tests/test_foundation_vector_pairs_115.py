@@ -28,6 +28,12 @@ class VectorPairs(unittest.TestCase):
         for i, r in enumerate(records):
             s, e = r["start"], r["end"]
             w = rows[s]
+            # The later relocation packets retain this packet's compiler record.
+            while "prior_candidate" in w and ROOT / w["evidence"] != PACKET / "records.json":
+                prior = w["prior_candidate"]
+                for field in ("id", "start", "end", "target", "target_body_sha256"):
+                    self.assertEqual(w[field], prior[field])
+                w = prior
             self.assertEqual(w["end"], e)
             self.assertEqual(w["relocations"], {"path": w["evidence"], "pointer": ["records", i, "relocations"]})
             self.assertEqual(ROOT / w["evidence"], PACKET / "records.json")

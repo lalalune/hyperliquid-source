@@ -1,0 +1,40 @@
+$ python3 -B rebuild.py --rebuild   # run 1, clean temp dir and fresh incremental dir
+OK 0x1565360 255 B, 223/223 non-relocation bytes equal, 223 raw-equal, 8 relocations
+    offset=17 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=40 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=56 destination=0x4677e1 equal_data_bytes=23
+    offset=179 destination=0x153e360 registered=node115-rust-vendor-w7-rust-alloc-153e360
+    offset=206 destination=0x64df490 got=0x141e251 registered=node115-reserve-failure-141e251
+    offset=222 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=243 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=251 destination=0x63f0a50 registered=None
+OK 0x1568840 255 B, 223/223 non-relocation bytes equal, 223 raw-equal, 8 relocations
+    offset=17 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=40 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=56 destination=0x4677e1 equal_data_bytes=23
+    offset=179 destination=0x153e360 registered=node115-rust-vendor-w7-rust-alloc-153e360
+    offset=206 destination=0x64df490 got=0x141e251 registered=node115-reserve-failure-141e251
+    offset=222 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=243 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=251 destination=0x63f0a50 registered=None
+REBUILD OK: {"windows": 2, "bytes": 510, "relocations": 16}
+$ python3 -B rebuild.py --rebuild   # run 2
+REBUILD OK: {"windows": 2, "bytes": 510, "relocations": 16}
+$ python3 -B rebuild.py --check
+CHECK OK: {"windows": 2, "bytes": 510, "relocations": 16}
+$ python3 -B rebuild.py --negatives
+NEGATIVE non-incremental model rlib (drop glue folded) vs 0x1565360: 198 B (target 255 B)
+NEGATIVE model rlib in one incremental unit vs 0x1565360: 198 B (target 255 B)
+NEGATIVE list returned without the in-place map vs 0x1565360: 198 B (target 255 B)
+NEGATIVE into_iter().collect() without an adapter vs 0x1565360: 234 B (target 255 B)
+NEGATIVE corrupted body rejected: FAIL: 0x1565360: non-relocation differences at [0]
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml --test production_watched --test production_client_age
+     Running tests/production_client_age.rs (work/target-base/debug/deps/production_client_age-2b539f6bc187827e)
+test grace_and_staleness_have_opposite_equality_rules ... ok
+test unavailable_age_uses_the_other_start_argument ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/production_watched.rs (work/target-base/debug/deps/production_watched-4d1003c868240c34)
+test client_watch_list_is_the_single_upload_file_at_1800_seconds ... ok
+test the_decision_samples_the_listed_path_against_its_base_threshold ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rustc: rustc 1.95.0 (59807616e 2026-04-14)

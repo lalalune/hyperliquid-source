@@ -17,12 +17,13 @@ class TestUnwindRegistry115(unittest.TestCase):
         summary = ur.summarize_registry_unwind(self.target, ROOT)
         self.assertEqual(summary["all_fdes"], 135313)
         self.assertEqual(summary["all_lsdas"], 52682)
-        self.assertGreaterEqual(summary["compared_with_unwind_result"], 111000)
-        self.assertGreaterEqual(summary["by_verdict"]["equal"], 110680)
+        self.assertGreaterEqual(summary["compared_with_unwind_result"], 125000)
+        self.assertGreaterEqual(summary["by_verdict"]["equal"], 125000)
         # All 7 settled callsite windows + 7 native7 windows must be imported as equal
         merged = ur.import_ledgers(self.target, ROOT)
         for va in (0x1419300, 0x161dcf0, 0x606d9f0, 0x606dd10, 0x61c4080, 0x63f09d0, 0x63f09f0,
-                   0x3bfa110, 0x3f0e920, 0x3f0eb10, 0x564a410, 0x232be90, 0x232c5f0, 0x232d270):
+                   0x3bfa110, 0x3f0e920, 0x3f0eb10, 0x564a410, 0x232be90, 0x232c5f0, 0x232d270,
+                   0x18de720, 0x3f303b0, 0x5a4e770, 0x1826cd0, 0x2fab5b0, 0x47fea80):
             self.assertEqual(merged[va]["result"], "equal", f"{va:#x} must be equal")
 
     def test_sweep_cfa_and_table_verdict_is_imported(self):
