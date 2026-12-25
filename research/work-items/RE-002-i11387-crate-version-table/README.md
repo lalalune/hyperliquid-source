@@ -23,8 +23,8 @@
 | Total `z_vendor` directories | 131 | 131 |
 | Published crates.io releases scored | **7,269** (131/131 dirs) | 696 (10/131 dirs) |
 | Exact across all published releases | **86** | 101 (included cache-only false exacts) |
-| Range — proven indistinguishable on Linux x86-64 | **42** | — |
-| Range — open code diff | **3** | — |
+| Range — proven indistinguishable on Linux x86-64 | **43** | — |
+| Range — open code diff | **2** | — |
 | Unknown | **0** | 0 |
 | Directories with binary-evidenced features | **20** | 0 |
 
@@ -114,6 +114,11 @@ All 10 are now exhaustively verified across every published crates.io release:
 - **Binary witness #36 — `alloy-rpc-types-eth` (`2.0.0..2.3.0`) -> `proven_indistinguishable_on_linux_x86_64`**: `"Transaction is not buildable"` (`request.rs::build_typed_simulate_transaction`) is absent from `#115`; all remaining diffs across `2.0.0..2.3.0` are docs, unit tests, identical MIR (`match -> ?` in `filter.rs`), or default type parameter `L = RpcLog` on `FilterChanges`.
 - **Binary witness #37 — `axum-extra` (`0.4.0-rc.1..0.8.0`) -> `proven_indistinguishable_on_linux_x86_64`**: The sole `#115` file `src/extract/with_rejection.rs` has `0` diff lines across all 16 releases `0.4.0-rc.1..0.8.0`, and all 13 other `axum-extra` module/rejection strings are absent from `#115`.
 
+### Additional refinements (v2.8)
+
+- **Binary witness #4 (extended) — `serde_json` (`1.0.150..1.0.152`) -> `proven_indistinguishable_on_linux_x86_64`**: `$serde_json::private::Number` is absent from `#115` `.rodata` (`cfg(feature = "arbitrary_precision")` OFF, neutralizing `src/de.rs:948` `buf != "-0"`), and **0 `cvtsd2ss` (`f2 [40-4f]? 0f 5a`) instructions exist across all 83,719,936 bytes of `#115` `.text`** (proving `Number::as_f32` `N::Float(n) => Some(n as f32)` is uninstantiated); all remaining `1.0.150..1.0.152` diffs are doc URL, unused `RawValue::from_string_unchecked` (`debug_assert!` only), and identical-codegen `usize::max_value -> usize::MAX`.
+- **Binary witness #38 — `alloy-primitives` narrowed to `1.6.1..1.7.3` (excluding `1.8.0` and `1.8.1`)**: `#115` `BytesVisitor::visit_seq` on `serde::__private::de::Content::Seq` at `0x3efa2de..0x3efa307` (called at `0x3b54ba0` inside the `ContentDeserializer` referencing `BytesVisitor`'s `Expected` vtable `0x647af20 -> 0x3f14790 -> 0x45a698` `"a variable number of bytes represented as a hex string, an array of u8, or raw bytes"`) computes `r15 = (end - ptr) >> 5` and passes `%r15` directly into `__rust_alloc` (`0x64df480`) with zero `MAX_PREALLOC = 1024 * 1024` clamp, excluding `1.8.0` and `1.8.1`.
+
 ## Reproduce
 
 From the repository root, offline (Python 3.12, stdlib only plus `RE-002-node115-data-objects` readers):
@@ -126,9 +131,9 @@ python3 -B "$p/check_lock.py" src/hl-node/Cargo.lock
 python3 -m unittest tests.test_i11387_crate_version_table
 ```
 
-`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 37 binary witnesses directly on `#115`, runs 45 fail-closed corruption controls (including 15 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
+`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 38 binary witnesses directly on `#115`, runs 48 fail-closed corruption controls (including 17 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
 
 ## Limitations and next step
 
-- Only 3 range rows (`alloy-primitives`, `futures-util`, `serde_json`) still have open code diffs between their candidate releases (`128/131 = 97.7%` exact or proven indistinguishable on Linux x86-64).
-- `check_lock.py src/hl-node/Cargo.lock` currently reports 24 match, 8 conflict (`bzip2-sys`, `const-hex`, `smallvec`, plus missing sibling versions of `secp256k1`, `secp256k1-sys`, `socket2`), and 99 missing. Next increment: resolve the conflicting `src/hl-node/Cargo.lock` pins (`bzip2-sys`, `const-hex`, `smallvec`, and `bytes 1.12.2` cleanup) with licensed public vendor sources and verify offline build + `linked_bodies.py` non-regression.
+- Only 2 range rows (`alloy-primitives 1.6.1..1.7.3`, `futures-util 0.3.27..0.3.31`) still have open code diffs between their candidate releases (`129/131 = 98.5%` exact or proven indistinguishable on Linux x86-64).
+- `check_lock.py src/hl-node/Cargo.lock` now reports **35 match**, **6 conflict** (`const-hex`, plus missing multi-version siblings `secp256k1`, `secp256k1-0.30.0`, `secp256k1-sys`, `socket2-0.4.10`, `socket2-0.5.7`), and **90 missing** (after aligning `bzip2-sys 0.1.12+1.0.8`, `futures-core 0.3.31`, `smallvec 1.13.2`, and `tracing-core 0.1.34` in `src/hl-node/Cargo.toml` & `src/hl-node/vendor/`).

@@ -214,12 +214,12 @@ lock_api = { path = "../net-utils/vendor/lock_api-0.4.14" }
 parking_lot = { path = "../net-utils/vendor/parking_lot-0.12.3" }
 parking_lot_core = { path = "../net-utils/vendor/parking_lot_core-0.9.12" }
 scopeguard = { path = "../net-utils/vendor/scopeguard-1.2.0" }
-smallvec = { path = "../net-utils/vendor/smallvec-1.16.6" }
+smallvec = { path = "vendor/smallvec-1.13.2" }
 
 # Offline resolution for net-utils async transport features (async-tcp, channels, peer-stream).
 anyhow = { path = "../node115-base/vendor/anyhow-1.0.86" }
 bytes = { path = "../node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
-futures-core = { path = "../net-utils/vendor/futures-core-0.3.34" }
+futures-core = { path = "vendor/futures-core-0.3.31" }
 futures-task = { path = "../net-utils/vendor/futures-task-0.3.34" }
 futures-util = { path = "../net-utils/vendor/futures-util-0.3.31" }
 mio = { path = "../net-utils/vendor/mio-1.2.5" }
@@ -238,7 +238,7 @@ zerocopy = { path = "../net-utils/vendor/zerocopy-0.8.66" }
 # Native RocksDB recovery (RE-009), vendored for empty-registry offline builds.
 bindgen = { path = "../node115-db/vendor/bindgen-0.65.1" }
 bitflags = { path = "../node115-db/vendor/bitflags-1.3.2" }
-bzip2-sys = { path = "../node115-db/vendor/bzip2-sys-0.1.13+1.0.8" }
+bzip2-sys = { path = "vendor/bzip2-sys-0.1.12+1.0.8" }
 cexpr = { path = "../node115-db/vendor/cexpr-0.6.0" }
 clang-sys = { path = "../node115-db/vendor/clang-sys-1.9.1" }
 glob = { path = "../node115-db/vendor/glob-0.3.4" }
@@ -262,7 +262,7 @@ rustc-hash = { path = "../node115-db/vendor/rustc-hash-1.1.0" }
 # node115-base tokio-supervision (rustc-hash 2.1.1 beside bindgen's 1.1.0).
 rustc-hash-2-1-1 = { package = "rustc-hash", path = "../node115-base/vendor/rustc-hash-2.1.1" }
 tracing = { path = "../node115-base/vendor/tracing-0.1.41" }
-tracing-core = { path = "../node115-db/vendor/tracing-core-0.1.36" }
+tracing-core = { path = "vendor/tracing-core-0.1.34" }
 shlex-1-3-0 = { package = "shlex", path = "../node115-db/vendor/shlex-1.3.0" }
 syn-2-0-119 = { package = "syn", path = "../node115-l1-block-number-precompile/vendor/syn-2.0.119" }
 vcpkg = { path = "../node115-db/vendor/vcpkg-0.2.15" }

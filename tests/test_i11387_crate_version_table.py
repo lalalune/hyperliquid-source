@@ -35,6 +35,8 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         self.assertIn("REJECTED jsonrpsee-core 0x2e38876 flipped prepare_error call to InvalidRequest", proc.stdout)
         self.assertIn("REJECTED ethers-core 0x16a2462 flipped assert_eq!(pubkey.len(), 64) lea", proc.stdout)
         self.assertIn("REJECTED anyhow 0x1456899 flipped ErrorVTable object_backtrace offset 0x28 -> 0x30", proc.stdout)
+        self.assertIn("REJECTED serde_json 0x158f635 flipped quote check in next_key_seed", proc.stdout)
+        self.assertIn("REJECTED alloy-primitives 0x3efa2fe flipped unbounded alloc mov %r15,%rdi", proc.stdout)
         self.assertIn("131/131 directories", proc.stdout)
 
     def test_table_invariants_and_manifest(self):
@@ -75,6 +77,7 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         self.assertEqual(by_dir["iana-time-zone"]["range_resolution"]["classification"], "proven_indistinguishable_on_linux_x86_64")
         self.assertEqual(by_dir["alloy-sol-types"]["versions"], ["1.6.1"])
         self.assertNotIn("1.6.0", by_dir["alloy-primitives"]["versions"])
+        self.assertEqual(by_dir["alloy-primitives"]["versions"], ["1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3"])
         self.assertEqual(by_dir["futures-core"]["versions"], ["0.3.31"])
         self.assertEqual(by_dir["serde_path_to_error"]["versions"], ["0.1.16", "0.1.17", "0.1.18", "0.1.19"])
         self.assertEqual(by_dir["httparse"]["versions"], ["1.9.4"])
@@ -84,10 +87,10 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         self.assertEqual(by_dir["jsonrpsee-core"]["versions"], ["0.25.0", "0.25.1", "0.26.0", "0.26.1"])
         self.assertEqual(by_dir["ethers-core"]["versions"], ["2.0.14"])
         self.assertEqual(by_dir["anyhow"]["versions"], ["1.0.80", "1.0.81", "1.0.82", "1.0.83", "1.0.84", "1.0.85", "1.0.86"])
-        for ind_dir in ("serde_path_to_error", "secp256k1", "openssl", "httpdate", "memchr", "crossbeam-epoch", "primitive-types", "mio", "parking_lot_core", "sha2", "alloy-trie", "lru", "arc-swap", "socket2", "alloy-eips", "const-oid", "jsonrpsee-core", "alloy-evm", "arrayvec", "anyhow", "alloy-rpc-types-eth", "axum-extra"):
+        for ind_dir in ("serde_path_to_error", "secp256k1", "openssl", "httpdate", "memchr", "crossbeam-epoch", "primitive-types", "mio", "parking_lot_core", "sha2", "alloy-trie", "lru", "arc-swap", "socket2", "alloy-eips", "const-oid", "jsonrpsee-core", "alloy-evm", "arrayvec", "anyhow", "alloy-rpc-types-eth", "axum-extra", "serde_json"):
             self.assertEqual(by_dir[ind_dir]["range_resolution"]["classification"], "proven_indistinguishable_on_linux_x86_64", ind_dir)
-        self.assertEqual(table["summary"]["range_proven_indistinguishable"], 42)
-        self.assertEqual(table["summary"]["range_open_code_diff"], 3)
+        self.assertEqual(table["summary"]["range_proven_indistinguishable"], 43)
+        self.assertEqual(table["summary"]["range_open_code_diff"], 2)
         self.assertIn("net", by_dir["tokio"]["features"]["evidenced"])
         self.assertEqual(by_dir["tokio"]["features"]["closure"], "unrecovered")
         self.assertEqual(

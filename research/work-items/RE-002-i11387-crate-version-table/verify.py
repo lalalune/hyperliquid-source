@@ -62,7 +62,7 @@ RANGE_EXPLANATIONS = {
     'alloy-consensus': ('open_code_diff', '2.2.0 vs 2.3.0 differ in src/receipt/envelope.rs (custom Deserialize) and src/signed.rs:549 (fallback_decode UnexpectedType check)'),
     'alloy-eips': ('proven_indistinguishable_on_linux_x86_64', '2.2.0 excluded by alloy-consensus 2.3.0 (^2.3.0); 2.3.0..2.4.2 differ only in docs (eip2718/eip7685), cfg(feature="kzg") (c_kzg absent), additive EIP-8070 sidecar encoding (eip7594/sidecar.rs absent), and EIP-7910/8282 (BEACON_ROOTS, BUILDER_DEPOSIT_CONTRACT, eip7910, eip8282, and both 20-byte EIP-8282 contract addresses all absent from #115)'),
     'alloy-evm': ('proven_indistinguishable_on_linux_x86_64', 'constrained to 0.37.0/0.37.1 by revm 41.0.0; sole #115 file alloy-evm/src/eth/env.rs is byte-identical across 0.37.0/0.37.1 and does not reference EvmInternals or BlockEnvironment; all 5 diffed files (src/{env,evm,precompiles,traits}.rs, src/eth/block.rs) and EvmInternals/BlockEnvironment/PrecompilesMap/EthBlockExecutor/DynPrecompile are absent from #115'),
-    'alloy-primitives': ('open_code_diff', '1.6.0 excluded by alloy-sol-types 1.6.1 (^1.6.1); 1.6.1..1.8.1 fit all 3 Locations; 1.8.0/1.8.1 differ only in fixed-hash feature rename'),
+    'alloy-primitives': ('open_code_diff', '1.6.0 excluded by alloy-sol-types 1.6.1 (^1.6.1); 1.8.0/1.8.1 excluded by #115 BytesVisitor::visit_seq at 0x3efa2de..0x3efa307 (called from ContentDeserializer 0x3b54ba0 -> vtable 0x647af20 -> 0x3f14790 -> 0x45a698) passing unbounded (end - ptr) >> 5 directly to __rust_alloc without 1.8.0 MAX_PREALLOC = 1024*1024 clamp; 1.6.1..1.7.3 fit all 3 Locations'),
     'alloy-rlp': ('proven_indistinguishable_on_linux_x86_64', '0.3.15 vs 0.3.16 differ only by adding #[inline] pub fn decode_append'),
     'alloy-rpc-types-eth': ('proven_indistinguishable_on_linux_x86_64', '2.0.0..2.3.0 fit both Locations and alloy-consensus ^2.x; 2.0.0..2.0.5 have zero non-comment Rust code diff; 2.0.5->2.1.0 only changes doc comments in block.rs and request.rs::build_typed_simulate_transaction ("Transaction is not buildable" absent from #115); 2.1.0->2.2.0 only adds a test in block.rs and rewrites match->? in filter.rs (identical MIR); 2.2.0->2.3.0 only adds a test in receipt.rs and default type parameter L=RpcLog on FilterChanges (identical monomorphized code)'),
     'alloy-sol-types': ('open_code_diff', '1.6.0 vs 1.6.1 add Error::InvalidEventSignatureHash (not present in #115 .rodata)'),
@@ -105,7 +105,7 @@ RANGE_EXPLANATIONS = {
     'secp256k1': ('proven_indistinguishable_on_linux_x86_64', '0.31.0 vs 0.31.1 differ only in #[deprecated] notes, unit tests, and 4 cfg(feature="serde") visitor closures whose strings are all absent from #115'),
     'serde': ('proven_indistinguishable_on_linux_x86_64', '1.0.220..1.0.226 fail Locations and 1.0.230 excluded by RE-002-i11387-serde-release-bound; 1.0.227->1.0.228 only changes build.rs/docsrs cfg, and 1.0.228->1.0.229 is codegen-identical'),
     'serde_core': ('proven_indistinguishable_on_linux_x86_64', '1.0.220..1.0.226 fail Locations and 1.0.230 excluded by RE-002-i11387-serde-release-bound; 1.0.227->1.0.228 only changes build.rs/docsrs cfg, and 1.0.228->1.0.229 is codegen-identical'),
-    'serde_json': ('open_code_diff', '1.0.149 excluded by #115 MapAccess::next_key_seed 0x158f530 (checks 0x22/0x7d added in 1.0.150); 1.0.150..1.0.152 differ only in RawValue::from_string_unchecked, arbitrary_precision buf!="-0", and Number::as_f32 is_finite()'),
+    'serde_json': ('proven_indistinguishable_on_linux_x86_64', '1.0.149 excluded by #115 MapAccess::next_key_seed 0x158f530 (checks 0x22/0x7d added in 1.0.150); across 1.0.150..1.0.152, $serde_json::private::Number is absent from #115 (cfg(feature="arbitrary_precision") OFF, neutralizing de.rs:948 buf!="-0"), 0 cvtsd2ss instructions exist across all 83,719,936 B of #115 .text (proving Number::as_f32 N::Float(n)=>Some(n as f32) is uninstantiated), and remaining diffs are doc URL, unused RawValue::from_string_unchecked (debug_assert! only), and identical-codegen usize::max_value->usize::MAX'),
     'serde_path_to_error': ('proven_indistinguishable_on_linux_x86_64', '0.1.12..0.1.15 excluded by #115 Path::fmt (0x5c5f3e0) + Segment::fmt (0x5c5f130) added in 0.1.16; 0.1.16..0.1.19 differ only in #![doc(html_root_url)] and #![allow(clippy::...)]'),
     'sha2': ('proven_indistinguishable_on_linux_x86_64', 'constrained to 0.10.0..0.10.9 by k256 ^0.10; sole K64X2 SHA-512 table (0x4575e0) belongs to sha2-0.9.9 (0x5c63250/0x5c63eb0), while z_vendor/sha2/src/sha512, soft_compact, and SHA-256/SHA-512 OID DER bytes are absent from #115, leaving zero x86-64 SHA-256 code diff across 0.10.0..0.10.9'),
     'smallvec': ('proven_indistinguishable_on_linux_x86_64', '1.13.1 vs 1.13.2 differ only in SmallVec::insert (reordering panic!("index exceeds length")); that panic message is absent from #115 .rodata, proving SmallVec::insert is uninstantiated'),
@@ -332,12 +332,16 @@ def verify_binary_refinements(node, found_positions):
     need(sj_brace == b'\x41\x83\xf9\x7d\x75\x21', f'serde_json brace check mismatch: {sj_brace.hex()}')
     need(sj_err_brace == b'\x48\xc7\x44\x24\x08\x15\x00\x00\x00', 'serde_json ExpectedSomeValue(0x15) mismatch')
     need(sj_err_key == b'\x48\xc7\x44\x24\x08\x11\x00\x00\x00', 'serde_json KeyMustBeAString(0x11) mismatch')
+    need(b'$serde_json::private::Number' not in node.data, 'unexpected serde_json arbitrary_precision literal in #115')
+    need(re.search(rb'\xf2[\x40-\x4f]?\x0f\x5a', node.raw('.text')) is None, 'unexpected cvtsd2ss instruction in #115 .text')
     exclusions['serde_json'] = {'1.0.149': 'binary_witness:0x158f635,0x158f64c:next_key_seed_1.0.150+_quote_brace_check'}
     witnesses['serde_json'] = {
         'function_va': '0x158f530..0x158f693',
         'quote_check_va': '0x158f635',
         'brace_check_va': '0x158f64c',
-        'meaning': 'MapAccess::next_key_seed checks b\'"\' (0x22) and b\'}\' (0x7d) with ErrorCode 0x15/0x11 introduced in 1.0.150',
+        'absent_arbitrary_precision': '$serde_json::private::Number',
+        'cvtsd2ss_count_in_text': 0,
+        'meaning': 'MapAccess::next_key_seed checks b\'"\' (0x22) and b\'}\' (0x7d) with ErrorCode 0x15/0x11 (excluding 1.0.149); arbitrary_precision is absent and 0 cvtsd2ss instructions exist in #115 .text (proving Number::as_f32 is uninstantiated), making 1.0.150..1.0.152 indistinguishable on Linux x86-64',
     }
 
     # 5. num_cpus 1.13.0/1.13.1 excluded by cgroups v2 strings (added in 1.14.0) and compiled FDEs 0x5ba9c20/0x5ba9ca0.
@@ -875,6 +879,31 @@ def verify_binary_refinements(node, found_positions):
         'meaning': 'Only with_rejection.rs appears in #115 (0 diff lines across 0.4.0-rc.1..0.8.0); all 13 other axum-extra module/rejection strings are absent',
     }
 
+    # 38. alloy-primitives 1.6.1..1.7.3 (excluding 1.8.0/1.8.1): #115 BytesVisitor::visit_seq on
+    #     serde::__private::de::Content::Seq at 0x3efa2de..0x3efa307 (called at 0x3b54ba0 inside the
+    #     ContentDeserializer referencing BytesVisitor Expected vtable 0x647af20 -> 0x3f14790 -> 0x45a698)
+    #     passes r15 = (end - ptr) >> 5 directly to __rust_alloc without 1.8.0's MAX_PREALLOC = 1024*1024 clamp.
+    need(node.read(0x45A698, 84) == b'a variable number of bytes represented as a hex string, an array of u8, or raw bytes',
+         'alloy-primitives BytesVisitor expecting string mismatch at 0x45a698')
+    need(node.read(0x3F14790, 25).hex() == '488b3e488b4608488b4018488d35f65e54fcba54000000ffe0',
+         'alloy-primitives BytesVisitor::expecting mismatch at 0x3f14790')
+    need(rels.get(0x647AF38) == (8, '', 0x3F14790), 'alloy-primitives BytesVisitor vtable reloc mismatch at 0x647af38')
+    need(node.read(0x3B54B96, 15).hex() == '488d7c2460488d742410e82b573a00',
+         'alloy-primitives Content::Seq call to BytesVisitor::visit_seq mismatch at 0x3b54b96')
+    need(node.read(0x3EFA2DE, 41).hex() == '488b5e08488b6e184989ef4929df0f84540100004989f648897c241849c1ef054c89ffff1579515e02',
+         'alloy-primitives BytesVisitor::visit_seq unbounded alloc mismatch at 0x3efa2de')
+    exclusions['alloy-primitives'] = {
+        '1.8.0': 'binary_witness:0x3efa2de..0x3efa307:BytesVisitor_visit_seq_unbounded_alloc_no_MAX_PREALLOC_1M_cap',
+        '1.8.1': 'binary_witness:0x3efa2de..0x3efa307:BytesVisitor_visit_seq_unbounded_alloc_no_MAX_PREALLOC_1M_cap',
+    }
+    witnesses['alloy-primitives'] = {
+        'visit_seq_alloc_va': '0x3efa2de..0x3efa307',
+        'content_seq_call_va': '0x3b54ba0',
+        'expecting_va': '0x3f14790',
+        'expecting_str_va': '0x45a698',
+        'meaning': 'BytesVisitor::visit_seq passes unbounded (end - ptr) >> 5 directly to __rust_alloc (0x64df480) with no MAX_PREALLOC = 1024*1024 clamp, excluding 1.8.0 and 1.8.1',
+    }
+
     return exclusions, witnesses
 
 
@@ -1228,6 +1257,7 @@ def controls(t):
         ('jsonrpsee-core 0.26.2 kept despite direct InvalidRequest prepare_error witness', lambda d: row(d, 'jsonrpsee-core').update(versions=['0.25.0', '0.25.1', '0.26.0', '0.26.1', '0.26.2'], status='range')),
         ('ethers-core 2.0.10 kept despite 2.0.14 line 406 assert_eq!(64) witness', lambda d: row(d, 'ethers-core').update(versions=['2.0.10', '2.0.14'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('anyhow 1.0.101 kept despite +0x28 ErrorVTable object_backtrace witness', lambda d: row(d, 'anyhow').update(versions=['1.0.80', '1.0.86', '1.0.101'], status='range')),
+        ('alloy-primitives 1.8.0 kept despite unbounded BytesVisitor::visit_seq alloc witness', lambda d: row(d, 'alloy-primitives').update(versions=['1.6.1', '1.7.0', '1.7.1', '1.7.2', '1.7.3', '1.8.0'], status='range')),
     ]
     for label, mutate in mutations:
         d = copy.deepcopy(t)
@@ -1289,6 +1319,8 @@ def controls(t):
         ('jsonrpsee-core 0x2e38876 flipped prepare_error call to InvalidRequest', 0x2E38876, node.read(0x2E38876, 1)[0] ^ 0xFF),
         ('ethers-core 0x16a2462 flipped assert_eq!(pubkey.len(), 64) lea', 0x16A2462, node.read(0x16A2462, 1)[0] ^ 0xFF),
         ('anyhow 0x1456899 flipped ErrorVTable object_backtrace offset 0x28 -> 0x30', 0x1456899, 0x30),
+        ('serde_json 0x158f635 flipped quote check in next_key_seed', 0x158F635, node.read(0x158F635, 1)[0] ^ 0xFF),
+        ('alloy-primitives 0x3efa2fe flipped unbounded alloc mov %r15,%rdi', 0x3EFA2FE, node.read(0x3EFA2FE, 1)[0] ^ 0xFF),
     ):
         try:
             verify_binary_refinements(FakeNode(node, flip_va, new_byte), versions.positions(node))

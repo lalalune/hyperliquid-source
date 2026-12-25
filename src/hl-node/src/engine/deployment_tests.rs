@@ -18,6 +18,7 @@ use global_constants::ChainName;
 use node115_consensus::verification_primitives;
 use std::path::PathBuf;
 
+#[cfg(test)]
 mod info;
 mod l1_votes;
 
