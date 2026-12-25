@@ -328,6 +328,15 @@ def decode(image, va):
         if rm[0] != 'reg':
             raise Reject('pmovmskb from memory at 0x%x' % va)
         kw.update(op='pmovmskb', reg=reg, rm=rm, size=4)
+    elif two and op in (0x0fc0, 0x0fc1):
+        reg, rm, _ = modrm()
+        if op == 0x0fc0:
+            # Byte form whatever REX.W says; without any REX, registers
+            # 4-7 would be ah/ch/dh/bh, which this subset refuses.
+            if not rex and ((reg & 7) >= 4 or (rm[0] == 'reg' and 4 <= rm[1] <= 7)):
+                raise Reject('legacy high-byte register at 0x%x' % va)
+            kw['size'] = 1
+        kw.update(op='xadd', reg=reg, rm=rm)
     elif not two and op in JCC8:
         rel = sx(imm(1), 8)
         kw.update(op=JCC8[op])
@@ -544,6 +553,22 @@ class Machine:
                 self.of = a == ((1 << (8 * size - 1)) - 1 if op == 'inc'
                                 else 1 << (8 * size - 1))
                 self.put(ins.rm, r, size)
+            elif op == 'xadd':
+                # temp = dest + src, reg = old dest, dest = temp; flags
+                # are those of the addition.
+                a = self.get(ins.rm, size)
+                b = self.regs[ins.reg] & m
+                r = a + b
+                self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & top))
+                # Resolve a memory destination before reg is overwritten
+                # (its base/index may be reg); writing dest last also
+                # gives xadd r, r the doubled value.
+                address = self.ea(ins.rm) if ins.rm[0] == 'mem' else None
+                self.put(('reg', ins.reg), a, size)
+                if ins.rm[0] == 'mem':
+                    self.store(address, r & m, size)
+                else:
+                    self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
                 le = self.zf or (self.sf != self.of)
                 take = {'je': self.zf, 'jne': not self.zf, 'jb': self.cf, 'jae': not self.cf,
