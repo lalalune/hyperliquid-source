@@ -1,32 +1,51 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-assets-tokgen-2759150",
-   "component": "assets",
-   "target": "node115",
-   "start": 41259344,
-   "end": 41260427,
-   "label": "<tokgen::TokenGenesis as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>> (0x2759150)",
-   "source_kind": "first-party clean-room rebuild",
-   "target_body_sha256": "3d7abb8655854847e748014f22c06f68a98cceb6e0c16d313f5fd66b2cf5c4db",
-   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <tokgen::TokenGenesis as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
-   "evidence": "research/work-items/RE-004-i3916-assets-token-genesis-ser-mod/records.json",
-   "source": {
-    "path": "research/work-items/RE-004-i3916-assets-token-genesis-ser-mod/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1083,
-    "body_sha256": "1f39a9c849f56adb5a739828ad42550bbb666583f75cf5d99534fb07c90d35a6"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-004-i3916-assets-token-genesis-ser-mod/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-assets-tokgen-2759150",
+      "component": "assets",
+      "target": "node115",
+      "start": 41259344,
+      "end": 41260427,
+      "label": "<tokgen::TokenGenesis as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>> (0x2759150)",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "3d7abb8655854847e748014f22c06f68a98cceb6e0c16d313f5fd66b2cf5c4db",
+      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <tokgen::TokenGenesis as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 297745,
+        "length": 1083,
+        "body_sha256": "3d7abb8655854847e748014f22c06f68a98cceb6e0c16d313f5fd66b2cf5c4db"
+      },
+      "prior_candidate": {
+        "id": "node115-assets-tokgen-2759150",
+        "component": "assets",
+        "target": "node115",
+        "start": 41259344,
+        "end": 41260427,
+        "label": "<tokgen::TokenGenesis as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>> (0x2759150)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "3d7abb8655854847e748014f22c06f68a98cceb6e0c16d313f5fd66b2cf5c4db",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <tokgen::TokenGenesis as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+        "evidence": "research/work-items/RE-004-i3916-assets-token-genesis-ser-mod/records.json",
+        "source": {
+          "path": "research/work-items/RE-004-i3916-assets-token-genesis-ser-mod/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1083,
+          "body_sha256": "1f39a9c849f56adb5a739828ad42550bbb666583f75cf5d99534fb07c90d35a6"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-004-i3916-assets-token-genesis-ser-mod/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

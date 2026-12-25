@@ -59,7 +59,7 @@ class OrderStatusFillsTest(unittest.TestCase):
 
     def test_registered_windows(self):
         shard = json.loads((ROOT / 'research/byte-windows/assets-3908-dec24.json').read_text(encoding='utf-8'))
-        rows = {w['id']: w for w in shard['windows']}
+        rows = {w['id']: w.get('prior_candidate', w) for w in shard['windows']}
         self.assertEqual([rows[w['id']] for w in self.doc['windows']], self.doc['windows'])
         pins = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))['evidence_sha256']
         for name in ('bodies.bin', 'windows.json'):
