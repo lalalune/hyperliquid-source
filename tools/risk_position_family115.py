@@ -470,6 +470,12 @@ def decode(read, va):
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, width)
+        if two == 0xC4 and opsize:
+            reg, rm = modrm(True)
+            value = immediate(1) & 7
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            return finish("pinsrw", ("x", reg), rm, 16, target=value)
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -678,6 +684,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (10, 11) and self.pf is None:
+            raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -757,6 +765,8 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
+            self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
@@ -996,6 +1006,7 @@ class Machine:
         right = right - (1 << bits) if right >> (bits - 1) & 1 else right
         product = left * right
         self.cf = self.of = not -(1 << (bits - 1)) <= product < (1 << (bits - 1))
+        self.pf = None  # PF is undefined after IMUL; a following jp/jnp must not read a stale value
         return product & MASK[width]
 
     def step_vector(self, row, op):
@@ -1135,6 +1146,9 @@ class Machine:
                     lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
+        elif op == "pinsrw":
+            shift = 16 * (row.target & 7)
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
