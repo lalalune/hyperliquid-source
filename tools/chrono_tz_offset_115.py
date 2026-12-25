@@ -454,11 +454,49 @@ WRONG_MUTANTS = (
 
 # ---------------------------------------------------------------- the evaluator harness
 
+_DECODE = cpu.decode
+
+def _decode_test_acc(read, va):
+    """TEST rAX, imm (A9): the shared decoder has the byte form A8 but not A9."""
+    window = bytes(read(va, 16))
+    pos, opsize, rep = 0, False, False
+    while window[pos] in (0x66, 0xF2, 0xF3, 0x2E):
+        opsize = opsize or window[pos] == 0x66
+        rep = rep or window[pos] in (0xF2, 0xF3)
+        pos += 1
+    rex = 0
+    if 0x40 <= window[pos] <= 0x4F:
+        rex = window[pos]
+        pos += 1
+    if window[pos] != 0xA9:
+        return None
+    if rep:
+        raise EvidenceError("rep prefix on test accumulator at %#x" % va)
+    width = 8 if rex & 8 else (2 if opsize else 4)
+    size = 2 if width == 2 else 4
+    value = struct.unpack_from("<h" if size == 2 else "<i", window, pos + 1)[0]
+    return cpu.Insn(va, pos + 1 + size, "testa", ("r", cpu.RAX), ("i", value & cpu.MASK[width]), width, imm=(pos + 1, size))
+
+
+def decode_with_test_acc(read, va):
+    _require_fields('_DECODE', 'cpu')
+    row = _decode_test_acc(read, va)
+    return row if row is not None else _DECODE(read, va)
+
+
+cpu.decode = decode_with_test_acc
+
+
 class Machine(cpu.Machine):
     """The shared evaluator leaves OF alone on imul; the bodies branch on it, so it is added here."""
 
     def step(self, row):
         _require_fields('cpu')
+        if row.op == "testa":
+            result = self.get(row.a, row.width) & self.get(row.b, row.width)
+            self.set_logic(result, row.width)
+            self.pf = bin(result & 0xFF).count("1") % 2 == 0
+            return row.next
         if row.op in ("imul2", "imul3"):
             width = row.width
             sign = cpu.SIGN[width]

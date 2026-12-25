@@ -493,9 +493,33 @@ SPEC_MUTANTS = (
 _DECODE = cpu.decode
 
 
+def _decode_test_acc(read, va):
+    """TEST rAX, imm (A9): the shared decoder has the byte form A8 but not A9."""
+    window = bytes(read(va, 16))
+    pos, opsize, rep = 0, False, False
+    while window[pos] in (0x66, 0xF2, 0xF3, 0x2E):
+        opsize = opsize or window[pos] == 0x66
+        rep = rep or window[pos] in (0xF2, 0xF3)
+        pos += 1
+    rex = 0
+    if 0x40 <= window[pos] <= 0x4F:
+        rex = window[pos]
+        pos += 1
+    if window[pos] != 0xA9:
+        return None
+    if rep:
+        raise EvidenceError("rep prefix on test accumulator at %#x" % va)
+    width = 8 if rex & 8 else (2 if opsize else 4)
+    size = 2 if width == 2 else 4
+    value = struct.unpack_from("<h" if size == 2 else "<i", window, pos + 1)[0]
+    return cpu.Insn(va, pos + 1 + size, "testa", ("r", cpu.RAX), ("i", value & cpu.MASK[width]), width, imm=(pos + 1, size))
+
 def decode_with_bit_test(read, va):
-    """The shared decoder lacks the register form of bit test (REX.WB 0F A3 /r) that the name skipper uses."""
+    """The shared decoder lacks TEST rAX, imm (A9) and the register bit test (REX.WB 0F A3 /r) the name skipper uses."""
     _require_fields('_DECODE', 'cpu')
+    row = _decode_test_acc(read, va)
+    if row is not None:
+        return row
     if bytes(read(va, 4)) == b"\x49\x0f\xa3\xd8":
         return cpu.Insn(va, 4, "btr", ("r", cpu.R8), ("r", cpu.RBX), 8)
     return _DECODE(read, va)
@@ -509,6 +533,11 @@ class Machine(cpu.Machine):
 
     def step(self, row):
         _require_fields('cpu')
+        if row.op == "testa":
+            result = self.get(row.a, row.width) & self.get(row.b, row.width)
+            self.set_logic(result, row.width)
+            self.pf = bin(result & 0xFF).count("1") % 2 == 0
+            return row.next
         if row.op == "btr":
             self.cf = bool(self.get(row.a, 8) >> (self.get(row.b, 8) & 63) & 1)
             return row.next
