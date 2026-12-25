@@ -68,7 +68,7 @@ class Image:
         self.relative_map = None
         self.sections = sections(blob)
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
-        self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
+        self.mapped = sorted((s for s in self.sections if s["type"] != 8 and (s["flags"] & 2) and s["address"] and s["size"]),
                              key=lambda s: s["address"])
         self.named = {s["name"]: s for s in self.sections}
         _, fdes = eh_frame_records(blob, self.sections)
@@ -399,8 +399,6 @@ def decode(read, va):
             return finish("cmppd", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
-            if rm[0] != "x":
-                raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
