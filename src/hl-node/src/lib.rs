@@ -27,6 +27,7 @@ pub mod global_votes;
 pub mod hardfork;
 pub mod home_node;
 pub mod l1_validators;
+pub mod l1_to_evm;
 pub mod l1_votes;
 mod withdraw3;
 mod withdrawal_votes;

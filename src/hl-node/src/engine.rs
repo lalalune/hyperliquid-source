@@ -88,6 +88,7 @@ use node115_staking::stake_requirement::{
 };
 use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError, WithdrawalQueueState};
 
+use crate::l1_to_evm::L1ToEvm;
 use crate::quote_tokens::{QuoteCandidate, QuoteRefusal, QuoteTokenState};
 use crate::block_actions::{self, ActionResult};
 use crate::checkpoint_dir;
@@ -1760,6 +1761,17 @@ impl NodeEngine {
         self.ledgers.quote_tokens.as_ref()
     }
 
+    /// What fills the queues of the EVM, when a state gives it. With `None` a transfer to the
+    /// EVM refuses the block.
+    pub fn set_l1_to_evm(&mut self, l1_to_evm: Option<L1ToEvm>) {
+        self.ledgers.l1_to_evm = l1_to_evm;
+        self.refresh_state_root();
+    }
+
+    pub fn l1_to_evm(&self) -> Option<&L1ToEvm> {
+        self.ledgers.l1_to_evm.as_ref()
+    }
+
     /// Install the deployment snapshot. Absence keeps actions requiring
     /// this state unsupported and preserves the earlier checkpoint encoding.
     pub fn set_deployment(&mut self, deployment: Option<crate::perp_deploy::Deployment>) {
@@ -2453,7 +2465,7 @@ impl NodeEngine {
 
     /// Build the next EVM block of a lane from the transaction pools (`0x29a6b90`). The base fee follows from the
     /// lane's own last block (`0x433dc40`), whatever the other lane did. Returns the output and the transactions that
-    /// ran, in order.
+    /// ran, in order. The rows that transfers from the L1 left in [`L1ToEvm`] run behind those of `system`.
     #[allow(clippy::too_many_arguments)]
     pub fn build_evm_block_from_pools(
         &mut self,
@@ -2472,19 +2484,64 @@ impl NodeEngine {
             .expect("the base fee of a lane stays far below u64::MAX");
         let env =
             HyperEvmBlockEnv::build(height, timestamp, kind, base_fee, HyperEvmSpecId::NODE_115, 0, height, 0);
+        let mut system = system.clone();
+        if let Some(state) = &self.ledgers.l1_to_evm {
+            system.native.extend_from_slice(&state.native);
+            system.erc20.extend_from_slice(&state.erc20);
+        }
         let (output, ran) = evm::build_evm_block_from_pools(
             &mut self.ledgers.evm,
             env,
             cfg.clone(),
-            system,
+            &system,
             pools,
             read_provider,
             is_core_writer_action_disabled,
             sink,
         )?;
+        if let Some(state) = &mut self.ledgers.l1_to_evm {
+            state.native.clear();
+            state.erc20.clear();
+        }
         self.record_executed_evm_block(height, timestamp, big, base_fee, &cfg, &ran, &output);
         self.refresh_state_root();
         Ok((output, ran))
+    }
+
+    /// The part of `0x2c71eb0` for the EVM, at the end of an L1 block: a small block and then a big one,
+    /// each if its period has begun. hl-node has no transactions for the pools, so a block has only the
+    /// rows of the L1.
+    fn build_due_evm_blocks(&mut self) -> Result<(), EngineError> {
+        let time_ms = self.ledgers.replay.time_ms();
+        let refused = |reason: String| EngineError::BlockActions(reason);
+        for kind in [EvmBlockKind::Small, EvmBlockKind::Big] {
+            let Some(state) = &mut self.ledgers.l1_to_evm else {
+                return Ok(());
+            };
+            if !state.is_due(kind == EvmBlockKind::Big, time_ms) {
+                continue;
+            }
+            // `0x2c70160` compares the USDC of both sides after each block. The check fails at once
+            // if the contract has other decimals, which stops USDC.
+            match state.contracts.get(&0).map(|contract| contract.extra_decimals) {
+                None => {}
+                Some(-2) => return Err(refused("the check of USDC after a block of the EVM is not implemented".into())),
+                Some(_) => state.usdc_stopped = true,
+            }
+            let cfg = evm::ExecutorConfig { chain_id: 996 + self.chain as u64, ..Default::default() };
+            self.build_evm_block_from_pools(
+                kind,
+                time_ms / 1_000,
+                cfg,
+                &Default::default(),
+                &mut Default::default(),
+                None,
+                &|_, _| false,
+                &mut Vec::new(),
+            )
+            .map_err(|err| refused(format!("a block of the EVM failed: {err:?}")))?;
+        }
+        Ok(())
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -2508,6 +2565,13 @@ impl NodeEngine {
             [0u8; 32]
         };
         let base_fee_per_gas = evm::clamp_base_fee_wei(raw_base_fee_wei);
+        if let Some(state) = self.ledgers.l1_to_evm.as_mut().filter(|_| !is_big_block) {
+            state.last_small_block = Some(evm::gas::ActionFeeParent {
+                gas_used: output.gas_used,
+                gas_limit: output.block_gas_limit,
+                base_fee_wei: base_fee_per_gas,
+            });
+        }
         let stored = StoredEvmBlock::from_execution_checked(
             height,
             parent_hash,
@@ -2650,7 +2714,8 @@ impl NodeEngine {
                         return Err(EngineError::BlockActions(err));
                     }
                 };
-                if let Err(err) = self.upsert_evm_kv_batch(&kv_writes) {
+                // A builder that fails leaves the EVM as it was.
+                if let Err(err) = self.upsert_evm_kv_batch(&kv_writes).and_then(|()| self.build_due_evm_blocks()) {
                     std::mem::swap(&mut before.evm, &mut self.ledgers.evm);
                     self.ledgers = before;
                     return Err(err);
