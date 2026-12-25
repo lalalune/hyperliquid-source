@@ -5,37 +5,37 @@ We're rebuilding Hyperliquid's Linux x86-64 node, release #115, as open-source R
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-25 21:40 UTC on [`2a50e85a12`](https://github.com/lalalune/hyperliquid-source/commit/2a50e85a124ddb684cb4b28d2e4ff50e6561e14e). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-25 22:12 UTC on [`957a85f1fb`](https://github.com/lalalune/hyperliquid-source/commit/957a85f1fbbd702348c3dfabbc2d9c7c16959b4d). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
 - **Acceptance gates: 74/92 (80.43%).** 5/23 components have every gate closed (serialization, storage, transport, vaults, constants). Gates still open on the others: `identity`.
-- **Byte identity of #115 `.text`: 77,138,049/83,719,936 bytes raw-equal (92.138%)**, +287,336 bytes since the previous update. Compared bytes: 78,577,813 (93.858%).
-- Unwind starts with a comparison window: 134,204/135,313 (99.18%). Commits on `main` in the last hour: 289.
+- **Byte identity of #115 `.text`: 77,179,276/83,719,936 bytes raw-equal (92.187%)**, +41,227 bytes since the previous update. Compared bytes: 78,618,918 (93.907%).
+- Unwind starts with a comparison window: 134,224/135,313 (99.20%). Commits on `main` in the last hour: 303.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
 | Component | Gates | Gate % | Compared bytes | Raw-equal bytes | Raw-equal % | Raw-equal windows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| foundation | 3/4 | 75% | 4,817,129 | 4,817,129 | 100.00% | 6,559/6,559 |
+| foundation | 3/4 | 75% | 4,822,244 | 4,822,003 | 100.00% | 6,560/6,561 |
 | serialization | 4/4 | 100% | 101,429 | 101,429 | 100.00% | 192/192 |
 | storage | 4/4 | 100% | 111,507 | 111,507 | 100.00% | 130/130 |
 | transport | 4/4 | 100% | 148,917 | 148,917 | 100.00% | 238/238 |
-| consensus | 3/4 | 75% | 380,089 | 379,841 | 99.93% | 768/769 |
-| node-runtime | 3/4 | 75% | 634,740 | 633,870 | 99.86% | 835/839 |
+| consensus | 3/4 | 75% | 383,383 | 382,777 | 99.84% | 768/770 |
+| node-runtime | 3/4 | 75% | 644,124 | 642,055 | 99.68% | 835/841 |
 | abci | 3/4 | 75% | 1,113,764 | 1,113,730 | 100.00% | 2,411/2,412 |
-| action-wire | 3/4 | 75% | 9,027,369 | 9,027,369 | 100.00% | 5,914/5,914 |
+| action-wire | 3/4 | 75% | 9,028,083 | 9,028,083 | 100.00% | 5,915/5,915 |
 | action-dispatch | 3/4 | 75% | 731,424 | 731,337 | 99.99% | 730/731 |
 | exchange | 3/4 | 75% | 2,285,128 | 2,283,217 | 99.92% | 1,189/1,202 |
-| orderbook | 3/4 | 75% | 2,203,079 | 2,201,819 | 99.94% | 1,684/1,693 |
-| risk | 3/4 | 75% | 994,450 | 993,612 | 99.92% | 944/951 |
-| assets | 3/4 | 75% | 1,115,353 | 1,115,038 | 99.97% | 1,019/1,023 |
-| fees | 3/4 | 75% | 723,548 | 723,548 | 100.00% | 485/485 |
+| orderbook | 3/4 | 75% | 2,203,933 | 2,202,642 | 99.94% | 1,684/1,694 |
+| risk | 3/4 | 75% | 995,638 | 994,800 | 99.92% | 945/952 |
+| assets | 3/4 | 75% | 1,116,003 | 1,115,661 | 99.97% | 1,019/1,024 |
+| fees | 3/4 | 75% | 728,298 | 728,298 | 100.00% | 486/486 |
 | vaults | 4/4 | 100% | 401,584 | 401,584 | 100.00% | 252/252 |
 | bridge | 3/4 | 75% | 485,852 | 485,852 | 100.00% | 387/387 |
-| evm | 3/4 | 75% | 1,053,993 | 1,053,755 | 99.98% | 606/607 |
+| evm | 3/4 | 75% | 1,064,844 | 1,064,290 | 99.95% | 606/610 |
 | staking | 3/4 | 75% | 1,144,740 | 1,144,740 | 100.00% | 726/726 |
 | dex-registry | 3/4 | 75% | 781,544 | 781,544 | 100.00% | 619/619 |
 | l1-shared | 3/4 | 75% | 924,275 | 923,954 | 99.97% | 581/583 |
-| info-api | 3/4 | 75% | 394,735 | 394,735 | 100.00% | 662/662 |
+| info-api | 3/4 | 75% | 396,263 | 396,075 | 99.95% | 662/663 |
 | evm-rpc | 3/4 | 75% | 271,978 | 270,754 | 99.55% | 190/192 |
 | constants | 4/4 | 100% | 47,317 | 46,516 | 98.31% | 38/58 |
 
