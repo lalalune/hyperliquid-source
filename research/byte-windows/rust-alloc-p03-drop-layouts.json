@@ -1197,24 +1197,52 @@
       "end": 94178946,
       "target_body_sha256": "4c113232c628ba6c559d4c01fcaeabd4e69308d7526da221ecb2d856ae250888",
       "source": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-drop-layouts/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 3865,
+        "offset": 5568079,
         "length": 242,
-        "body_sha256": "ba3e1076aa64a13d5df023b94a9a15630f462810d5c2b3822714c6f0528e28d7"
+        "body_sha256": "125e46e2b1f9d9203be403a32d655343bb78265dad906f7deb807175349c06e7"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
-      "evidence": "research/work-items/RE-002-node115-alloc-p03-drop-layouts/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-alloc-p03-drop-layouts/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          40,
+          4712,
           "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-alloc-p03-drops-59d0d90",
+        "label": "alloc (rustc-1.95.0-sysroot) vec::IntoIter::drop for a row layout read from the node [stand-in types] (0x59d0d90)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 94178704,
+        "end": 94178946,
+        "target_body_sha256": "4c113232c628ba6c559d4c01fcaeabd4e69308d7526da221ecb2d856ae250888",
+        "source": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-drop-layouts/bodies.bin",
+          "encoding": "binary",
+          "offset": 3865,
+          "length": 242,
+          "body_sha256": "ba3e1076aa64a13d5df023b94a9a15630f462810d5c2b3822714c6f0528e28d7"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently. Callee bodies are not compared",
+        "evidence": "research/work-items/RE-002-node115-alloc-p03-drop-layouts/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-alloc-p03-drop-layouts/records.json",
+          "pointer": [
+            "records",
+            40,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-alloc-p03-drops-5b25570",

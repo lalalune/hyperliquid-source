@@ -135,22 +135,50 @@
       "end": 83039296,
       "target_body_sha256": "6cf978bfcaf3237ae6cf692dd4c43f14c5a872d92c5d514caf16b8d1ad868a27",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4234964,
         "length": 192,
-        "body_sha256": "60fc9ee0f2cb8188291bdee06a93ad6d94a6779fed895f6acb3acc2d99ffcae2"
+        "body_sha256": "6ced809af9be3bea977fbf186a90b6d0b1f2ee9aa4c2604e66a327dcd0ccaba9"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored rayon-core with a layout probe (drop glue of rayon_core::job::StackJob)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          3,
+          3350,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-join-jobdrop-4f31380",
+        "label": "rayon_core 1.12.1 core::ptr::drop_in_place<rayon_core::job::StackJob<L, F, R>> (L, F and R are probe stand-ins of equal layout and drop shape; the node closure and result are not named)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 83039104,
+        "end": 83039296,
+        "target_body_sha256": "6cf978bfcaf3237ae6cf692dd4c43f14c5a872d92c5d514caf16b8d1ad868a27",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 192,
+          "body_sha256": "60fc9ee0f2cb8188291bdee06a93ad6d94a6779fed895f6acb3acc2d99ffcae2"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored rayon-core with a layout probe (drop glue of rayon_core::job::StackJob)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -267,22 +295,50 @@
       "end": 94620672,
       "target_body_sha256": "4b1b1bbdbccf6c36c26ac6f10f92b55da24e90e8ea63923530c46fe668037677",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 192,
+        "offset": 5604209,
         "length": 160,
-        "body_sha256": "d4590c76ef99cc155b2d393384587a93c25c511a294478a26dede655b89fd169"
+        "body_sha256": "d4239d2db0a8114698841817c4ea761d1dc0b8ec002656b742a9ae1eec4ce135"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored rayon-core with a layout probe (drop glue of rayon_core::job::StackJob)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          7,
+          4771,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-join-jobdrop-5a3cb60",
+        "label": "rayon_core 1.12.1 core::ptr::drop_in_place<rayon_core::job::StackJob<L, F, R>> (L, F and R are probe stand-ins of equal layout and drop shape; the node closure and result are not named)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94620512,
+        "end": 94620672,
+        "target_body_sha256": "4b1b1bbdbccf6c36c26ac6f10f92b55da24e90e8ea63923530c46fe668037677",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/bodies.bin",
+          "encoding": "binary",
+          "offset": 192,
+          "length": 160,
+          "body_sha256": "d4590c76ef99cc155b2d393384587a93c25c511a294478a26dede655b89fd169"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored rayon-core with a layout probe (drop glue of rayon_core::job::StackJob)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.json",
+          "pointer": [
+            "records",
+            7,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -295,22 +351,50 @@
       "end": 94729660,
       "target_body_sha256": "94d62a152bd52275e1fbeb24faf6638b7e7d32f8f1a070434bdda77797c9cb65",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 490,
+        "offset": 5620208,
         "length": 236,
-        "body_sha256": "7f6c658696139cebdbca139bd765ae4195390fc96f75bd682c1a2d82ee34210e"
+        "body_sha256": "c867059b376877faed88eebf5c6e1ee5385943883ff627a7c2fa428a4c9de70b"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of vendored rayon-core with a layout probe (drop glue of rayon_core::job::StackJob)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          8,
+          4811,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-join-jobdrop-5a574d0",
+        "label": "rayon_core 1.12.1 core::ptr::drop_in_place<rayon_core::job::StackJob<L, F, R>> (L, F and R are probe stand-ins of equal layout and drop shape; the node closure and result are not named)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94729424,
+        "end": 94729660,
+        "target_body_sha256": "94d62a152bd52275e1fbeb24faf6638b7e7d32f8f1a070434bdda77797c9cb65",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/bodies.bin",
+          "encoding": "binary",
+          "offset": 490,
+          "length": 236,
+          "body_sha256": "7f6c658696139cebdbca139bd765ae4195390fc96f75bd682c1a2d82ee34210e"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored rayon-core with a layout probe (drop glue of rayon_core::job::StackJob)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.json",
+          "pointer": [
+            "records",
+            8,
+            "relocations"
+          ]
+        }
       }
     }
   ]

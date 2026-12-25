@@ -1077,21 +1077,49 @@
       "end": 91924209,
       "target_body_sha256": "5c8c2e27b9df4aafa77b8ffd228b4fcbf1ba2d0f22df4c1dabb915df55c4701d",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 5164,
-        "body_sha256": "b0d62cf3509e8df30865a05daca11f3c702b471c44d6eee4084fbbbd357835db"
+        "offset": 5372285,
+        "length": 97,
+        "body_sha256": "d4cab6e68a61f80c073c0022bf58d799759177e896040de1fb09dc47100ed54c"
       },
       "source_kind": "sysroot clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
-          "sources",
-          19,
+          "records",
+          4345,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3912-traits-57aa690",
+        "label": "Action trait generic (rust-core, _action_traits..payloads..multi_sig..MultiSigAction$GT$)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 91924112,
+        "end": 91924209,
+        "target_body_sha256": "5c8c2e27b9df4aafa77b8ffd228b4fcbf1ba2d0f22df4c1dabb915df55c4701d",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/bodies.bin",
+          "encoding": "binary",
+          "offset": 5164,
+          "body_sha256": "b0d62cf3509e8df30865a05daca11f3c702b471c44d6eee4084fbbbd357835db"
+        },
+        "source_kind": "sysroot clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-action-traits-clone-debug/records.json",
+          "pointer": [
+            "sources",
+            19,
+            "relocations"
+          ]
+        }
       }
     },
     {

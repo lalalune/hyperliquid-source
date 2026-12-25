@@ -3316,21 +3316,48 @@
       "source_kind": "first-party clean-room rebuild",
       "target_body_sha256": "8d5d3fa9d05f4102167f125bbe52cc369ca7f467894e67efc348c1ea597f3faf",
       "boundary_basis": "Complete node #115 .text FDE body (796 B before int3 padding) and whole rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-001-node115-foundation-boxed-file-reader/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-boxed-file-reader/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 3169308,
         "length": 796,
-        "body_sha256": "4007be456f32455082251f2a5c3db7183a34e6ea107626fde16109b822dd8097"
+        "body_sha256": "d13fd1f177ba5e6da72c25a807daa0291e62009ebfcf1ecdf9693a9106e4f8c5"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-boxed-file-reader/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          1,
+          2460,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-base-file-reader-422e410",
+        "component": "foundation",
+        "target": "node115",
+        "start": 69395472,
+        "end": 69396268,
+        "label": "base file reader read_from_file<AbciStateDe>, second copy (0x422e410)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "8d5d3fa9d05f4102167f125bbe52cc369ca7f467894e67efc348c1ea597f3faf",
+        "boundary_basis": "Complete node #115 .text FDE body (796 B before int3 padding) and whole rustc 1.95.0 function section",
+        "evidence": "research/work-items/RE-001-node115-foundation-boxed-file-reader/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-boxed-file-reader/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 796,
+          "body_sha256": "4007be456f32455082251f2a5c3db7183a34e6ea107626fde16109b822dd8097"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-boxed-file-reader/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3614,24 +3641,52 @@
       "end": 72578003,
       "target_body_sha256": "ac20a3ec556d53a6d5fee2bed3c4651acdd22c269d7acb5cb69083d3e12ad8ea",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 3478,
+        "offset": 3220649,
         "length": 1891,
-        "body_sha256": "1e009a4a9b0c21ff494f0c4d89cad308f737a6a3848f5bcd7ce93b6643e06038"
+        "body_sha256": "2552f398afab4089d8afdaebdfd3e88bfad26961d7263d91dd31b4913385c101"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          7,
+          2525,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-4536c70",
+        "label": "Iterator::eq_by over L1Map<String, Option<String>> (0x4536c70)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72576112,
+        "end": 72578003,
+        "target_body_sha256": "ac20a3ec556d53a6d5fee2bed3c4651acdd22c269d7acb5cb69083d3e12ad8ea",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 3478,
+          "length": 1891,
+          "body_sha256": "1e009a4a9b0c21ff494f0c4d89cad308f737a6a3848f5bcd7ce93b6643e06038"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            7,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-eq-45373e0",
@@ -3642,24 +3697,52 @@
       "end": 72579763,
       "target_body_sha256": "f8646351f91633e621a100a26f03a0fedf3c8b160a8a9abe2bec5b1421e0e2da",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 3222540,
         "length": 1747,
-        "body_sha256": "fa3a83876306b023e272d817790393f04f56801c462b547300c6633c0e8dadf7"
+        "body_sha256": "eef7c15f885b2afa06b77f2d091b9d4b3c904a6656104eff185559e02d362b1b"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          1,
+          2526,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-45373e0",
+        "label": "Iterator::eq_by over L1Map<String, bool> (0x45373e0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72578016,
+        "end": 72579763,
+        "target_body_sha256": "f8646351f91633e621a100a26f03a0fedf3c8b160a8a9abe2bec5b1421e0e2da",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1747,
+          "body_sha256": "fa3a83876306b023e272d817790393f04f56801c462b547300c6633c0e8dadf7"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-eq-4537ac0",
@@ -3670,24 +3753,52 @@
       "end": 72581804,
       "target_body_sha256": "eed74040a2cae7259fe286ded24f5842d1ccc00fcc5a0095dd4e1298e5f477c5",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 23109,
+        "offset": 3224287,
         "length": 2028,
-        "body_sha256": "edc2bc82a465b0fdaef05df37f1417c5b51682ad15e199b4a957649496a38240"
+        "body_sha256": "ece0ea1ba179d2290cb832f0e2a986364cad72b5f86f09e6a4b1750bb2111f98"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          38,
+          2527,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-4537ac0",
+        "label": "Iterator::eq_by over L1Map<one byte, 48-byte options> (0x4537ac0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72579776,
+        "end": 72581804,
+        "target_body_sha256": "eed74040a2cae7259fe286ded24f5842d1ccc00fcc5a0095dd4e1298e5f477c5",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 23109,
+          "length": 2028,
+          "body_sha256": "edc2bc82a465b0fdaef05df37f1417c5b51682ad15e199b4a957649496a38240"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            38,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-eq-45382b0",
@@ -3698,24 +3809,52 @@
       "end": 72583459,
       "target_body_sha256": "50de4d2a478944fa775c7d3eecac3e6ab9e6bea2d87195ffa790c1a5b080cced",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 10674,
+        "offset": 3226315,
         "length": 1651,
-        "body_sha256": "7ff878745148bd02de385708019a254ab3cffafedd49fef22df8052ce6f8193f"
+        "body_sha256": "a75439cf1ecd6b32a560741296d96187e39ccf94d0e02687bdf100e888bede55"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          19,
+          2528,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-45382b0",
+        "label": "Iterator::eq_by over L1Map<u32, two u64> (0x45382b0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72581808,
+        "end": 72583459,
+        "target_body_sha256": "50de4d2a478944fa775c7d3eecac3e6ab9e6bea2d87195ffa790c1a5b080cced",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 10674,
+          "length": 1651,
+          "body_sha256": "7ff878745148bd02de385708019a254ab3cffafedd49fef22df8052ce6f8193f"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            19,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-eq-4538930",
@@ -3726,24 +3865,52 @@
       "end": 72585284,
       "target_body_sha256": "22f082d1d7b8c7f689c8a59945e34927115bad43aa82d6bb2429d0a7ea23c612",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 19566,
+        "offset": 3227966,
         "length": 1812,
-        "body_sha256": "bcc0d12c01f6b98e7369e40c6e76f07597ec8bccaa92daa73090e6f8700f3f95"
+        "body_sha256": "5195b400d878d021705fda22f0b062ff7cebad3e0e037e989b265b15866f64bf"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          32,
+          2529,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-4538930",
+        "label": "Iterator::eq_by over L1Map<u64, 64-byte tagged row> (0x4538930)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72583472,
+        "end": 72585284,
+        "target_body_sha256": "22f082d1d7b8c7f689c8a59945e34927115bad43aa82d6bb2429d0a7ea23c612",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 19566,
+          "length": 1812,
+          "body_sha256": "bcc0d12c01f6b98e7369e40c6e76f07597ec8bccaa92daa73090e6f8700f3f95"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            32,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-eq-4539050",
@@ -3754,24 +3921,52 @@
       "end": 72587290,
       "target_body_sha256": "8760d6078a9ae2124846cc23f4e9c24c433088dd171c27e0bb67da737109e7b7",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 17572,
+        "offset": 3229778,
         "length": 1994,
-        "body_sha256": "669b3e3d1c3356194e9a5cbbd94ad5f7bc5dc71a0ea8abed089635fd5b5da814"
+        "body_sha256": "40b571753d7027f40331281730c72626ff73e52fcf3f7eebf157313eaacd5fdc"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          29,
+          2530,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-4539050",
+        "label": "Iterator::eq_by over L1Map<String, 48-byte options> (0x4539050)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72585296,
+        "end": 72587290,
+        "target_body_sha256": "8760d6078a9ae2124846cc23f4e9c24c433088dd171c27e0bb67da737109e7b7",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 17572,
+          "length": 1994,
+          "body_sha256": "669b3e3d1c3356194e9a5cbbd94ad5f7bc5dc71a0ea8abed089635fd5b5da814"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            29,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-eq-4539820",
@@ -3782,24 +3977,52 @@
       "end": 72589043,
       "target_body_sha256": "2ddbd3ae688b6c8d2590430bcbf1863077216b102b12a699fe6db7085ab41b00",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 15825,
+        "offset": 3231772,
         "length": 1747,
-        "body_sha256": "176f29f0aac20ae6213f9ec7741c7f10f4e0c7914a4058c4c7bec7074b40e503"
+        "body_sha256": "392c8be6f8635c9f40961bf89a355a0f81d27c88a47a33d1c1a0b081072b2283"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          26,
+          2531,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-4539820",
+        "label": "Iterator::eq_by over L1Map<String, u64> (0x4539820)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72587296,
+        "end": 72589043,
+        "target_body_sha256": "2ddbd3ae688b6c8d2590430bcbf1863077216b102b12a699fe6db7085ab41b00",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 15825,
+          "length": 1747,
+          "body_sha256": "176f29f0aac20ae6213f9ec7741c7f10f4e0c7914a4058c4c7bec7074b40e503"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            26,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-eq-4539f00",
@@ -3810,24 +4033,52 @@
       "end": 72590873,
       "target_body_sha256": "5f05054bdcf2577c0d3ed8e67b75b005fe08193463e173958d3a4a388a16608d",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 14008,
+        "offset": 3233519,
         "length": 1817,
-        "body_sha256": "95d06c1499809b8e70a6d24aa3807b4b11dfb7788cf43feb192c385050521e2f"
+        "body_sha256": "9640b392b9452944742bc20f9ba79be07206c4117921babbf8f55a81535ff45a"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          23,
+          2532,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-4539f00",
+        "label": "Iterator::eq_by over L1Map<u64, six u64> (0x4539f00)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72589056,
+        "end": 72590873,
+        "target_body_sha256": "5f05054bdcf2577c0d3ed8e67b75b005fe08193463e173958d3a4a388a16608d",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 14008,
+          "length": 1817,
+          "body_sha256": "95d06c1499809b8e70a6d24aa3807b4b11dfb7788cf43feb192c385050521e2f"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            23,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-eq-453a620",
@@ -3838,24 +4089,52 @@
       "end": 72592691,
       "target_body_sha256": "0563e8c239b8dee3570f402be5517f70eec25127fd8b16da815c9a0b5f076478",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 8863,
+        "offset": 3235336,
         "length": 1811,
-        "body_sha256": "10fd73fa242f69f34685d50ed440ae3fefb7f60d42a33430112d1f2353659a2c"
+        "body_sha256": "ad62577d9a74e26b1d1265294a62ff35c0a46180a4521002560427e478472f74"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          16,
+          2533,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-453a620",
+        "label": "Iterator::eq_by over L1Map<String, String> (0x453a620)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72590880,
+        "end": 72592691,
+        "target_body_sha256": "0563e8c239b8dee3570f402be5517f70eec25127fd8b16da815c9a0b5f076478",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 8863,
+          "length": 1811,
+          "body_sha256": "10fd73fa242f69f34685d50ed440ae3fefb7f60d42a33430112d1f2353659a2c"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            16,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-eq-453ad40",
@@ -3866,24 +4145,52 @@
       "end": 72594435,
       "target_body_sha256": "d4f7eb7eaf4fa619d291ef3b8abfacce8a7ad52fd667a799ba1fa5a398641233",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 21378,
+        "offset": 3237147,
         "length": 1731,
-        "body_sha256": "f5316a5d6eb2679f6df711a60b4d9e13a3c04583063a3e2c6c0feed6be283a8d"
+        "body_sha256": "379afd776e3f12f90504fbe5f5c19f4aef41b95d25c3879c16c058c0c14a9457"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          35,
+          2534,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-453ad40",
+        "label": "Iterator::eq_by over L1Map<String, u32> (0x453ad40)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72592704,
+        "end": 72594435,
+        "target_body_sha256": "d4f7eb7eaf4fa619d291ef3b8abfacce8a7ad52fd667a799ba1fa5a398641233",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 21378,
+          "length": 1731,
+          "body_sha256": "f5316a5d6eb2679f6df711a60b4d9e13a3c04583063a3e2c6c0feed6be283a8d"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            35,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-eq-453b410",
@@ -3894,24 +4201,52 @@
       "end": 72596131,
       "target_body_sha256": "97d339f4d1be829e7c358541ecf71c7d0f234e1e4f7be3a625d5a90e8b96e676",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 5369,
+        "offset": 3238878,
         "length": 1683,
-        "body_sha256": "a94310595a9df2c0e2be6cefb283501a8526dc17009a4443bcf9f58bb7d940a5"
+        "body_sha256": "8bac592af15945212de2c60ef2b4c3bee64015174263d1ed257354c5b03382fc"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          10,
+          2535,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-453b410",
+        "label": "Iterator::eq_by over L1Map<u64, u64> (0x453b410)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72594448,
+        "end": 72596131,
+        "target_body_sha256": "97d339f4d1be829e7c358541ecf71c7d0f234e1e4f7be3a625d5a90e8b96e676",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 5369,
+          "length": 1683,
+          "body_sha256": "a94310595a9df2c0e2be6cefb283501a8526dc17009a4443bcf9f58bb7d940a5"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-eq-453bab0",
@@ -3922,24 +4257,52 @@
       "end": 72597875,
       "target_body_sha256": "cc98822843b1e0534daa00268702b5ee1e9b8cca53cbb25cdd97d36ecff995c8",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 1747,
+        "offset": 3240561,
         "length": 1731,
-        "body_sha256": "d0ebaac2a47856cf38cc69fcbdc934fbd682122abf2ebe1f4cc147738b390564"
+        "body_sha256": "87835e509d1df5935d29c5725c2ed23af9dedf7b317940cc22a2dda59ad0e94f"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          4,
+          2536,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-453bab0",
+        "label": "Iterator::eq_by over L1Map<[u8; 20], u8> (0x453bab0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72596144,
+        "end": 72597875,
+        "target_body_sha256": "cc98822843b1e0534daa00268702b5ee1e9b8cca53cbb25cdd97d36ecff995c8",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 1747,
+          "length": 1731,
+          "body_sha256": "d0ebaac2a47856cf38cc69fcbdc934fbd682122abf2ebe1f4cc147738b390564"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-eq-453c180",
@@ -3950,24 +4313,52 @@
       "end": 72599699,
       "target_body_sha256": "0542ebee977c0b0aa42331927c83b1458bb0c0f5ad4900d991043b1d05463867",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 7052,
+        "offset": 3242292,
         "length": 1811,
-        "body_sha256": "ca79aa429a54c4b0c01d13b6d535382124f367214dffb493fa1b3e042a66d9cd"
+        "body_sha256": "5581b0a1f16f7f0448a2fecbabcc882f189e468a57a768d55f9c0a1dfd609211"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          13,
+          2537,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-eq-453c180",
+        "label": "Iterator::eq_by over L1Map<[u8; 32], u8> (0x453c180)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72597888,
+        "end": 72599699,
+        "target_body_sha256": "0542ebee977c0b0aa42331927c83b1458bb0c0f5ad4900d991043b1d05463867",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/bodies.bin",
+          "encoding": "binary",
+          "offset": 7052,
+          "length": 1811,
+          "body_sha256": "ca79aa429a54c4b0c01d13b6d535382124f367214dffb493fa1b3e042a66d9cd"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-eq/records.json",
+          "pointer": [
+            "records",
+            13,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-453c8a0",
@@ -3978,24 +4369,52 @@
       "end": 72601475,
       "target_body_sha256": "ca3db020ad2c37de8cd931276a6e3c42543c34e86a2aad9e58f2cb175e9bafbf",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 10266,
+        "offset": 3244103,
         "length": 1763,
-        "body_sha256": "7f9004792a97c169a41afd5d85cedeaa8f87ba19e16d7b46dd0147268aac9690"
+        "body_sha256": "7ae4ff07f8adbec973f2d5590be93e411fb069858e79b29372b38083e0a004c1"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          18,
+          2538,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-453c8a0",
+        "label": "Iterator::eq_by over L1Map<u64, three u64> (0x453c8a0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72599712,
+        "end": 72601475,
+        "target_body_sha256": "ca3db020ad2c37de8cd931276a6e3c42543c34e86a2aad9e58f2cb175e9bafbf",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 10266,
+          "length": 1763,
+          "body_sha256": "7f9004792a97c169a41afd5d85cedeaa8f87ba19e16d7b46dd0147268aac9690"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            18,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-453cf90",
@@ -4006,24 +4425,52 @@
       "end": 72603283,
       "target_body_sha256": "955c14f9ea19ff779a6fdb64284e2049a1e8f2ac5ff5913290481d616718457b",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 6988,
+        "offset": 3245866,
         "length": 1795,
-        "body_sha256": "fe7b15e2dcaab3a390576d970726ecb1f11f8db8484271032dddc96a59a42ee9"
+        "body_sha256": "f4561dfd4d2f786e436a4be387505916ee5f17b922f07600b7b8fddaee8dbdcf"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          12,
+          2539,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-453cf90",
+        "label": "Iterator::eq_by over L1Map<(u32, u64), u64> (0x453cf90)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72601488,
+        "end": 72603283,
+        "target_body_sha256": "955c14f9ea19ff779a6fdb64284e2049a1e8f2ac5ff5913290481d616718457b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 6988,
+          "length": 1795,
+          "body_sha256": "fe7b15e2dcaab3a390576d970726ecb1f11f8db8484271032dddc96a59a42ee9"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            12,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-453d6a0",
@@ -4034,24 +4481,52 @@
       "end": 72604995,
       "target_body_sha256": "90161a9d793458884fd2b72189d6e4499993fd348e175bd29dbfda240edae73a",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 3247661,
         "length": 1699,
-        "body_sha256": "396b045341266948c83dcfdf561dee203231a9218e350f9278092280dcd3c2ae"
+        "body_sha256": "b12cd5686b30b4ace5fc970b5a41e9cd5b83a0e3c5737d54b12607e4f30607b5"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          1,
+          2540,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-453d6a0",
+        "label": "Iterator::eq_by over L1Map<[u8; 20], u64> (0x453d6a0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72603296,
+        "end": 72604995,
+        "target_body_sha256": "90161a9d793458884fd2b72189d6e4499993fd348e175bd29dbfda240edae73a",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1699,
+          "body_sha256": "396b045341266948c83dcfdf561dee203231a9218e350f9278092280dcd3c2ae"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-453dd50",
@@ -4062,24 +4537,52 @@
       "end": 72606491,
       "target_body_sha256": "dbc399f8a6458c9e37a50b6c7c260ae89f563067563153cdd011a48b0f392f52",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 8783,
+        "offset": 3249360,
         "length": 1483,
-        "body_sha256": "d92aacf33b9c1cd8a53be4bf911b8ac46c995bf8ab1e309083e8ba7fa823486f"
+        "body_sha256": "ceac8794e9705464cd0a0aa177544436af3b04f9912bb0a95fae7361ae27602c"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          15,
+          2541,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-453dd50",
+        "label": "Iterator::eq_by over L1Map<u64, bool> (0x453dd50)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72605008,
+        "end": 72606491,
+        "target_body_sha256": "dbc399f8a6458c9e37a50b6c7c260ae89f563067563153cdd011a48b0f392f52",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 8783,
+          "length": 1483,
+          "body_sha256": "d92aacf33b9c1cd8a53be4bf911b8ac46c995bf8ab1e309083e8ba7fa823486f"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            15,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-453e320",
@@ -4090,24 +4593,52 @@
       "end": 72608291,
       "target_body_sha256": "2af9346793a42c8d3baf55b9d5aedfa3e33be63346b95e33e00f9899819b5f2c",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 5193,
+        "offset": 3250843,
         "length": 1795,
-        "body_sha256": "2433ff51f080927dac4baada911ede8126e51f0fc211c21497cfaabe355a8a2f"
+        "body_sha256": "9d46627ead9fdf72f92d759e73a50c6299519bf32496651e90a884686cfb6ce9"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          9,
+          2542,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-453e320",
+        "label": "Iterator::eq_by over L1Map<[u8; 20], Option<(bool, u8)>> (0x453e320)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72606496,
+        "end": 72608291,
+        "target_body_sha256": "2af9346793a42c8d3baf55b9d5aedfa3e33be63346b95e33e00f9899819b5f2c",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 5193,
+          "length": 1795,
+          "body_sha256": "2433ff51f080927dac4baada911ede8126e51f0fc211c21497cfaabe355a8a2f"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            9,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-453ea30",
@@ -4118,24 +4649,52 @@
       "end": 72610067,
       "target_body_sha256": "95e821ddd4079f066fbd2423f4a051a70d3a5876ba52d31fd3fa9c77100b2ad1",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 3430,
+        "offset": 3252638,
         "length": 1763,
-        "body_sha256": "387a727d6aedee4faff79690d15dbee0d115288447b5143de615a2cac0dffd43"
+        "body_sha256": "0467c099f8c615b5629bf8595036ba5dc2237cfb54daf765af6049253ae3eba4"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          6,
+          2543,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-453ea30",
+        "label": "Iterator::eq_by over L1Map<[u8; 20], three u32> (0x453ea30)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72608304,
+        "end": 72610067,
+        "target_body_sha256": "95e821ddd4079f066fbd2423f4a051a70d3a5876ba52d31fd3fa9c77100b2ad1",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 3430,
+          "length": 1763,
+          "body_sha256": "387a727d6aedee4faff79690d15dbee0d115288447b5143de615a2cac0dffd43"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-453f120",
@@ -4146,24 +4705,52 @@
       "end": 72611955,
       "target_body_sha256": "c4232e6f28a5b314c5e35ccbeed44ec91b4db17d65c019176fa77b34b9ff0dbf",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 13841,
+        "offset": 3254401,
         "length": 1875,
-        "body_sha256": "f0b1592398f208190bd95b9cf7dd91cf6bb6fd390e46fefbecf132c229ff7e2f"
+        "body_sha256": "aa01ca2e5ed46896968d2eb8a37ca91b887f7fd6b8b9375d7f2d516d11758d1b"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          24,
+          2544,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-453f120",
+        "label": "Iterator::cmp_by over L1Map<String, Option<String>> (0x453f120)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72610080,
+        "end": 72611955,
+        "target_body_sha256": "c4232e6f28a5b314c5e35ccbeed44ec91b4db17d65c019176fa77b34b9ff0dbf",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 13841,
+          "length": 1875,
+          "body_sha256": "f0b1592398f208190bd95b9cf7dd91cf6bb6fd390e46fefbecf132c229ff7e2f"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            24,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-453f880",
@@ -4174,24 +4761,52 @@
       "end": 72613811,
       "target_body_sha256": "9159d37293a2bf2d987067d540a1519b39e1d92637a4466fa1cb1d3b32ef1db7",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 28341,
+        "offset": 3256276,
         "length": 1843,
-        "body_sha256": "56bdfe76d590b1c35e93113dfeda1c447bba9f2a6802682fc4b02cdabf10c75b"
+        "body_sha256": "129d179a64eafb4966e9510c8d7e0820b4d10402903eb8b9cb042d6df9b39f6d"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          48,
+          2545,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-453f880",
+        "label": "Iterator::cmp_by over L1Map<String, String> (0x453f880)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72611968,
+        "end": 72613811,
+        "target_body_sha256": "9159d37293a2bf2d987067d540a1519b39e1d92637a4466fa1cb1d3b32ef1db7",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 28341,
+          "length": 1843,
+          "body_sha256": "56bdfe76d590b1c35e93113dfeda1c447bba9f2a6802682fc4b02cdabf10c75b"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            48,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-453ffc0",
@@ -4202,24 +4817,52 @@
       "end": 72615652,
       "target_body_sha256": "27a031461286ba2c03ad9f770558dc4d674ca1fe7bbd34fd6711fde746cc1025",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 34110,
+        "offset": 3258119,
         "length": 1828,
-        "body_sha256": "e515231705e17c1be7e2e3b6ed823328f6df148db0d3bfd1e6e7544944dc2cf5"
+        "body_sha256": "1eb352da61ef4f51ab39c7a7ff6df7f081b6c4adbef04f6a4b4a2b1d79d866ae"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          57,
+          2546,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-453ffc0",
+        "label": "Iterator::cmp_by over L1Map<[u8; 32], bool> (0x453ffc0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72613824,
+        "end": 72615652,
+        "target_body_sha256": "27a031461286ba2c03ad9f770558dc4d674ca1fe7bbd34fd6711fde746cc1025",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 34110,
+          "length": 1828,
+          "body_sha256": "e515231705e17c1be7e2e3b6ed823328f6df148db0d3bfd1e6e7544944dc2cf5"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            57,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-45406f0",
@@ -4230,24 +4873,52 @@
       "end": 72617476,
       "target_body_sha256": "d7f596b107f640c200853571bf83640603cc6576a65e527a643c443be076dd9f",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 26529,
+        "offset": 3259947,
         "length": 1812,
-        "body_sha256": "46730cc29ed332b121311c70c2f7908904082b5b4135a7730405799b1f5cafd5"
+        "body_sha256": "38356d7c897b49d6d9b12fa803efc3d4d21e178c3d254e46a985bcca4c7ad442"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          45,
+          2547,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-45406f0",
+        "label": "Iterator::cmp_by over L1Map<String, u8> (0x45406f0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72615664,
+        "end": 72617476,
+        "target_body_sha256": "d7f596b107f640c200853571bf83640603cc6576a65e527a643c443be076dd9f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 26529,
+          "length": 1812,
+          "body_sha256": "46730cc29ed332b121311c70c2f7908904082b5b4135a7730405799b1f5cafd5"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            45,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-4540e10",
@@ -4258,24 +4929,52 @@
       "end": 72619283,
       "target_body_sha256": "ac04e800efc06f1648b64a2c1bad176cea1417ce45abc5631838160f2cd6fbc0",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 24734,
+        "offset": 3261759,
         "length": 1795,
-        "body_sha256": "ba8ed5e2cd18f542e9f0302069af599f6d7c45e118bccac22a79a6360354f480"
+        "body_sha256": "1f5940f19b6f2537378ea60310747a162d726bca7e9789439527db7fb4dd7325"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          42,
+          2548,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-4540e10",
+        "label": "Iterator::cmp_by over L1Map<[u8; 20], bool> (0x4540e10)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72617488,
+        "end": 72619283,
+        "target_body_sha256": "ac04e800efc06f1648b64a2c1bad176cea1417ce45abc5631838160f2cd6fbc0",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 24734,
+          "length": 1795,
+          "body_sha256": "ba8ed5e2cd18f542e9f0302069af599f6d7c45e118bccac22a79a6360354f480"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            42,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-4541520",
@@ -4286,24 +4985,52 @@
       "end": 72621395,
       "target_body_sha256": "4abba45ca7411fc280a63abe7c08e525a810819ebf34277202d7a8683860209e",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 22635,
+        "offset": 3263554,
         "length": 2099,
-        "body_sha256": "9e7921a6a7510dabb6356dc4d52d4dedcd0b7264d24dccfefad263efe10e963b"
+        "body_sha256": "03fb99a9d7aef4d0977aab04de703e7ac030a9487348b61f75166467d5a87a27"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          39,
+          2549,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-4541520",
+        "label": "Iterator::cmp_by over L1Map<2-way enum, 48-byte options> (0x4541520)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72619296,
+        "end": 72621395,
+        "target_body_sha256": "4abba45ca7411fc280a63abe7c08e525a810819ebf34277202d7a8683860209e",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 22635,
+          "length": 2099,
+          "body_sha256": "9e7921a6a7510dabb6356dc4d52d4dedcd0b7264d24dccfefad263efe10e963b"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            39,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-4541d60",
@@ -4314,24 +5041,52 @@
       "end": 72623203,
       "target_body_sha256": "b4ea1b5bb1c8fd9bd4be16a71e9bec878b55c67ccddf2eb26b1a6afa01f7adb0",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 30184,
+        "offset": 3265653,
         "length": 1795,
-        "body_sha256": "06424bcfc12dfbc1d12aef9051ca49b58468ff6cd4eab1744b4a4942648d4390"
+        "body_sha256": "3f0384aadf21538f2584d6b13cd4f01429cf1fa5271ce81531b433907c7062ba"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          51,
+          2550,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-4541d60",
+        "label": "Iterator::cmp_by over L1Map<String, bool> (0x4541d60)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72621408,
+        "end": 72623203,
+        "target_body_sha256": "b4ea1b5bb1c8fd9bd4be16a71e9bec878b55c67ccddf2eb26b1a6afa01f7adb0",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 30184,
+          "length": 1795,
+          "body_sha256": "06424bcfc12dfbc1d12aef9051ca49b58468ff6cd4eab1744b4a4942648d4390"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            51,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-4542470",
@@ -4342,24 +5097,52 @@
       "end": 72624731,
       "target_body_sha256": "fdb910bffe54f8ea53e88db9eab26cf9190e6d9aba93005d2c23f8fd1993f782",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 21120,
+        "offset": 3267448,
         "length": 1515,
-        "body_sha256": "bb614a4ad6750e061ba64dba384b3bc0f2a20c07cb16f2f8e69022ef80e4529e"
+        "body_sha256": "75f7fb01a5b4bd21e885608530a8b7652e752d8feb5ec44a60d08fc6933d59a8"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          36,
+          2551,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-4542470",
+        "label": "Iterator::cmp_by over L1Map<u64, bool> (0x4542470)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72623216,
+        "end": 72624731,
+        "target_body_sha256": "fdb910bffe54f8ea53e88db9eab26cf9190e6d9aba93005d2c23f8fd1993f782",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 21120,
+          "length": 1515,
+          "body_sha256": "bb614a4ad6750e061ba64dba384b3bc0f2a20c07cb16f2f8e69022ef80e4529e"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            36,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-4542a60",
@@ -4370,24 +5153,52 @@
       "end": 72626867,
       "target_body_sha256": "26920672b049842002ff7f8ea236a106ada12bde0c693cfd39bd8a3bda886126",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 31979,
+        "offset": 3268963,
         "length": 2131,
-        "body_sha256": "6ef9137ae943e6d8cdc2f85d7789a13d7da6e7ef8584b6351c11d57b16e5a6c9"
+        "body_sha256": "404cfc66873679babb2cdb6d5bc1f08d12ef2ca6b8cf3d5341205c0e050bf47a"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          54,
+          2552,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-4542a60",
+        "label": "Iterator::cmp_by over L1Map<String, 48-byte options> (0x4542a60)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72624736,
+        "end": 72626867,
+        "target_body_sha256": "26920672b049842002ff7f8ea236a106ada12bde0c693cfd39bd8a3bda886126",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 31979,
+          "length": 2131,
+          "body_sha256": "6ef9137ae943e6d8cdc2f85d7789a13d7da6e7ef8584b6351c11d57b16e5a6c9"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            54,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-45432c0",
@@ -4398,24 +5209,52 @@
       "end": 72628692,
       "target_body_sha256": "f9ecf641e094607545e7d264eedfa6ca9d759518961d480f8326b2db416906cc",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 19308,
+        "offset": 3271094,
         "length": 1812,
-        "body_sha256": "0f18bbcae1a4562e54ee196c69a5753195bf537feb5e743705f446b975be5900"
+        "body_sha256": "cec938356e0ff1c243d39f38fce03b078ff2235bccaa05c84c3b487b638f5572"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          33,
+          2553,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-45432c0",
+        "label": "Iterator::cmp_by over L1Map<String, 3-way enum> (0x45432c0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72626880,
+        "end": 72628692,
+        "target_body_sha256": "f9ecf641e094607545e7d264eedfa6ca9d759518961d480f8326b2db416906cc",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 19308,
+          "length": 1812,
+          "body_sha256": "0f18bbcae1a4562e54ee196c69a5753195bf537feb5e743705f446b975be5900"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            33,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-45439e0",
@@ -4426,24 +5265,52 @@
       "end": 72630516,
       "target_body_sha256": "1de710b7c0881d5247aa08c6b40017518ff9ab5b919c469a5df76f9c14b63ce1",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 12029,
+        "offset": 3272906,
         "length": 1812,
-        "body_sha256": "7c18c17380aa59d5f5b2791058f325ff8694440d624bfa346fd52d994075aec4"
+        "body_sha256": "6103455c4c0ca65adb651601711f5fa278da4190f6a0c7f8dd9f9336a1583bed"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          21,
+          2554,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-45439e0",
+        "label": "Iterator::cmp_by over L1Map<String, u32> (0x45439e0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72628704,
+        "end": 72630516,
+        "target_body_sha256": "1de710b7c0881d5247aa08c6b40017518ff9ab5b919c469a5df76f9c14b63ce1",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 12029,
+          "length": 1812,
+          "body_sha256": "7c18c17380aa59d5f5b2791058f325ff8694440d624bfa346fd52d994075aec4"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            21,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-4544100",
@@ -4454,24 +5321,52 @@
       "end": 72632340,
       "target_body_sha256": "8767610486868453794e530ea1d515e9601c916abe264cb9c6021ef4daee91a2",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 15716,
+        "offset": 3274718,
         "length": 1812,
-        "body_sha256": "18758cd8201435b2cc7184ea96380dbd7eabb243bcfc43599fa6a78900e210c7"
+        "body_sha256": "18def1d050f91a47ccc1f896805d7ca54c7b38b7d4b0d5860f2d2ec2416ede24"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          27,
+          2555,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-4544100",
+        "label": "Iterator::cmp_by over L1Map<String, u64> (0x4544100)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72630528,
+        "end": 72632340,
+        "target_body_sha256": "8767610486868453794e530ea1d515e9601c916abe264cb9c6021ef4daee91a2",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 15716,
+          "length": 1812,
+          "body_sha256": "18758cd8201435b2cc7184ea96380dbd7eabb243bcfc43599fa6a78900e210c7"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            27,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-p03-iter-cmp-4544820",
@@ -4482,24 +5377,52 @@
       "end": 72634132,
       "target_body_sha256": "e36a7ae84e4227346054aedae812725b06ca3ae868f3830ca6c4aef8475258f3",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 17528,
+        "offset": 3276530,
         "length": 1780,
-        "body_sha256": "5909055f3282020c45681ac442437132d478bdc95b1affe22879de1fd74d942c"
+        "body_sha256": "edf94790205f4ba057f56aa83d3dfc9ae9a2679f8e4001631ef75df35925baa7"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          30,
+          2556,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-p03-iter-cmp-4544820",
+        "label": "Iterator::cmp_by over L1Map<[u8; 20], u64> (0x4544820)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 72632352,
+        "end": 72634132,
+        "target_body_sha256": "e36a7ae84e4227346054aedae812725b06ca3ae868f3830ca6c4aef8475258f3",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 17528,
+          "length": 1780,
+          "body_sha256": "5909055f3282020c45681ac442437132d478bdc95b1affe22879de1fd74d942c"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-l1map-iter-cmp/records.json",
+          "pointer": [
+            "records",
+            30,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-foundation-drop-layouts-4850090",
@@ -6176,24 +7099,52 @@
       "end": 92107406,
       "target_body_sha256": "32c7f1861d491d62ef544b38d394409024ec1ac0a75dd038b52ca99fb4a8e7a2",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-drop-layouts/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 1574,
+        "offset": 5400933,
         "length": 174,
-        "body_sha256": "c70f073dd4193ffdda285403a38967eaf6dd54b09ab0025c8eb493becae07851"
+        "body_sha256": "bbdb77fa6d100023fe8dc666487634af2f7089adf85f001e66e6689ad4401889"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-drop-layouts/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-drop-layouts/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          59,
+          4402,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-foundation-drop-layouts-57d71e0",
+        "label": "drop_in_place of A174<8> (map, u64 vector and L1Map of 224-byte rows) (0x57d71e0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 92107232,
+        "end": 92107406,
+        "target_body_sha256": "32c7f1861d491d62ef544b38d394409024ec1ac0a75dd038b52ca99fb4a8e7a2",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-drop-layouts/bodies.bin",
+          "encoding": "binary",
+          "offset": 1574,
+          "length": 174,
+          "body_sha256": "c70f073dd4193ffdda285403a38967eaf6dd54b09ab0025c8eb493becae07851"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-drop-layouts/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-drop-layouts/records.json",
+          "pointer": [
+            "records",
+            59,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-foundation-drop-layouts-57daf60",
@@ -6636,24 +7587,52 @@
       "end": 95466044,
       "target_body_sha256": "9fed0ff16c1d7cbdd810b63019f1134bb9ba1d314d7a38b6558c56eb91695702",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-drop-layouts/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 5633720,
         "length": 204,
-        "body_sha256": "ea97ba418168e4099422bbe3de4b44e3eba572467d964efac6efd70dd1ef1400"
+        "body_sha256": "77052de337786319520c78393d989df21b7dd19c27dee1a18bef5aa856475a8e"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-drop-layouts/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-drop-layouts/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          15,
+          4844,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-foundation-drop-layouts-5b0b170",
+        "label": "drop_in_place of A209<8> (map, u64 vector and L1Map of 224-byte rows whose drop can unwind) (0x5b0b170)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 95465840,
+        "end": 95466044,
+        "target_body_sha256": "9fed0ff16c1d7cbdd810b63019f1134bb9ba1d314d7a38b6558c56eb91695702",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-drop-layouts/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 204,
+          "body_sha256": "ea97ba418168e4099422bbe3de4b44e3eba572467d964efac6efd70dd1ef1400"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-drop-layouts/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-drop-layouts/records.json",
+          "pointer": [
+            "records",
+            15,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-foundation-drop-layouts-5b0dc30",
@@ -6748,24 +7727,52 @@
       "end": 95547836,
       "target_body_sha256": "31cd312fbb43ef9ac7eed770d117ebd74e34eab86f7ba923df5ba4d0efe43e3f",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-drop-layouts/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 204,
+        "offset": 5648266,
         "length": 172,
-        "body_sha256": "fc0623d9c32ef12bb68ead3ebed3c221fa7cf71fa12a5a406489a406c81b810e"
+        "body_sha256": "05d061bb9cb38ef181cb96fd3d3d52d647cc6b61ed480733fe92adea860d3a4c"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-drop-layouts/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-drop-layouts/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          21,
+          4898,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-foundation-drop-layouts-5b1f110",
+        "label": "drop_in_place of A162 (two L1Maps, 32-byte and 56-byte rows) (0x5b1f110)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 95547664,
+        "end": 95547836,
+        "target_body_sha256": "31cd312fbb43ef9ac7eed770d117ebd74e34eab86f7ba923df5ba4d0efe43e3f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-drop-layouts/bodies.bin",
+          "encoding": "binary",
+          "offset": 204,
+          "length": 172,
+          "body_sha256": "fc0623d9c32ef12bb68ead3ebed3c221fa7cf71fa12a5a406489a406c81b810e"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-drop-layouts/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-drop-layouts/records.json",
+          "pointer": [
+            "records",
+            21,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-i3906-eip2930-pretty-22cf700",
