@@ -477,6 +477,14 @@ def rebuild_and_report(rep, allocator, thread_seed, comparator):
     for head in rep.buckets:
         count = 0
         node = head
+        if head is not None and head.next is head:
+            # 0x60600ec/0x60600ef: a head linked to itself is a sub-index
+            # block, so 0x6060130..0x6060169 walks level 0 of the index
+            # embedded at +0x10 instead of the +0x00 links.
+            for key in head.index.chains[0]:
+                index.insert(key, comparator)
+                count += 1
+            node = None
         while node is not None:
             index.insert(node.key, comparator)
             count += 1
@@ -497,6 +505,15 @@ class ChainNode:
     def __init__(self, key, nxt=None):
         self.key = key
         self.next = nxt
+
+
+class IndexBucket:
+    """A converted bucket head: the 0x48-byte block whose +0x00 link is
+    itself (0x605fb9a) and whose +0x10 is an embedded Index38."""
+
+    def __init__(self, index):
+        self.next = self
+        self.index = index
 
 
 class FakeLogger:

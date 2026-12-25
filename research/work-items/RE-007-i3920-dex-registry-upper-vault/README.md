@@ -1,5 +1,10 @@
 # RE-007 #3920 · Two upper vault lookups before house dispatch
 
+The [#115 receiver analysis](../RE-007-i3920-ownership-decisions/README.md) assigns
+this tag-52 operation to `vaults`. The selected vault is the receiver of
+`0x44ad030`. The original analysis below follows the inlined clearinghouse guard.
+The registered owner check now expects `vaults`. The measured code and relocations are unchanged.
+
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Base 7829b61835. The [closure](../RE-007-node115-dex-registry-closure/records.json)
