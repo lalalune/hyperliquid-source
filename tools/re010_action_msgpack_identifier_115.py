@@ -380,8 +380,8 @@ def decode(img, va):
         elif op2 == 0x11 and not rep and opsz is None:
             reg, rm = modrm()
             ins.op, ins.a, ins.b = 'xstore', rm, reg
-        elif 0xc8 <= op2 <= 0xcf and not W:
-            ins.op, ins.a = 'bswap', ('r', (op2 - 0xc8) | B << 3)
+        elif 0xc8 <= op2 <= 0xcf:
+            ins.op, ins.a, ins.w = 'bswap', ('r', (op2 - 0xc8) | B << 3), (64 if W else 32)
         elif op2 == 0x0b:
             ins.op = 'ud2'
         else:
@@ -620,8 +620,8 @@ class Machine:
                     self.flags['o'] = ((r >> (w - 1)) & 1) ^ (r & 1)
             self.put(ins.a, w, r, nxt)
         elif op == 'bswap':
-            v = self.get(ins.a, 32, nxt)
-            self.put(ins.a, 32, int.from_bytes(v.to_bytes(4, 'little'), 'big'), nxt)
+            v = self.get(ins.a, w, nxt)
+            self.put(ins.a, w, int.from_bytes(v.to_bytes(w // 8, 'little'), 'big'), nxt)
         elif op == 'mov':
             self.put(ins.a, w, self.get(ins.b, w, nxt), nxt)
         elif op == 'lea':
