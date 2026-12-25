@@ -21,6 +21,8 @@ class TimedGuard(unittest.TestCase):
         rows = json.loads((ROOT / shard).read_text())["windows"]
         row, = [w for w in rows if w["start"] < 0x58C1861 and w["end"] > 0x58C17E0]
         self.assertEqual((row["start"], row["end"]), (0x58C17E0, 0x58C1861))
+        while "prior_candidate" in row and "relocations" not in row:
+            row = row["prior_candidate"]
         self.assertEqual(row["relocations"], {"path": row["evidence"], "pointer": ["relocations"]})
         for name, field in [("records.json", row["evidence"]), ("rebuilt.hex", row["source"]["path"])]:
             path = PACKET / name

@@ -9,24 +9,16 @@
       "start": 46621568,
       "end": 46622428,
       "target_body_sha256": "c62228768dba0728cc302de45383c29ed52c692c394939651959ca7e905dc677",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .text FDE (direct callee of display wrapper 0x2392200); unplaced rustc 1.95.0 STT_FUNC built with -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes and LLVM option -dse-memoryssa-scanlimit=0; 10 declared relocation fields whose #115 destinations replay.py checks (erase 0x2dcd870, tree advance 0x23876e0, upsert 0x2dbff30, _Unwind_Resume 0x63f0a50, GOT slots 0x64df4a0 release and 0x64df9f8 bcmp)",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 31438,
+        "offset": 694614,
         "length": 860,
-        "body_sha256": "05ea4b98b2598f2f9775068fb823651dc895581d841d9544d7fa678021c14b86"
+        "body_sha256": "c62228768dba0728cc302de45383c29ed52c692c394939651959ca7e905dc677"
       },
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          41,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-display-core-2c76380",
         "component": "action-dispatch",
@@ -38,18 +30,45 @@
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete .text FDE (direct callee of display wrapper 0x2392200); unplaced rustc 1.95.0 STT_FUNC built with -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes and LLVM option -dse-memoryssa-scanlimit=0; 10 declared relocation fields whose #115 destinations replay.py checks (erase 0x2dcd870, tree advance 0x23876e0, upsert 0x2dbff30, _Unwind_Resume 0x63f0a50, GOT slots 0x64df4a0 release and 0x64df9f8 bcmp)",
         "source": {
-          "path": "research/work-items/RE-010-node115-m-action-dispatch-a/display.hex",
-          "encoding": "hex",
-          "offset": 0,
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 31438,
           "length": 860,
-          "body_sha256": "d14a996f311b150b5ced93cad9197d6aa0a3e2bd28b5e5fd9c7870aed6c2b2da"
+          "body_sha256": "05ea4b98b2598f2f9775068fb823651dc895581d841d9544d7fa678021c14b86"
         },
-        "evidence": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
           "pointer": [
+            "records",
+            41,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-display-core-2c76380",
+          "component": "action-dispatch",
+          "label": "unmatched same-extent candidate: Display name core, deque/tree duplicate check and ownership (0x2c76380)",
+          "target": "node115",
+          "start": 46621568,
+          "end": 46622428,
+          "target_body_sha256": "c62228768dba0728cc302de45383c29ed52c692c394939651959ca7e905dc677",
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete .text FDE (direct callee of display wrapper 0x2392200); unplaced rustc 1.95.0 STT_FUNC built with -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes and LLVM option -dse-memoryssa-scanlimit=0; 10 declared relocation fields whose #115 destinations replay.py checks (erase 0x2dcd870, tree advance 0x23876e0, upsert 0x2dbff30, _Unwind_Resume 0x63f0a50, GOT slots 0x64df4a0 release and 0x64df9f8 bcmp)",
+          "source": {
+            "path": "research/work-items/RE-010-node115-m-action-dispatch-a/display.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "length": 860,
+            "body_sha256": "d14a996f311b150b5ced93cad9197d6aa0a3e2bd28b5e5fd9c7870aed6c2b2da"
+          },
+          "evidence": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+            "pointer": [
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -61,24 +80,16 @@
       "start": 90232912,
       "end": 90233772,
       "target_body_sha256": "851587695b43edffd85fcd25da665f93c29fbb1e7f642ecd439fd5b8c6e97af9",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .text FDE called from 0x532ff90 and 0x5510610; same compiled body as 0x2c76380; its erase, tree advance and upsert calls reach the timed CGU copies 0x4ddd750, 0x5133d90 and 0x4dd1000; unplaced rustc 1.95.0 STT_FUNC built with -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes and LLVM option -dse-memoryssa-scanlimit=0; 10 declared relocation fields whose #115 destinations replay.py checks",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 416884,
+        "offset": 695474,
         "length": 860,
-        "body_sha256": "8c0e9ea9400bec64bc2e6c7deaa8bde94a0ef90672730d9fdc1a58f925b5d223"
+        "body_sha256": "851587695b43edffd85fcd25da665f93c29fbb1e7f642ecd439fd5b8c6e97af9"
       },
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          306,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-display-core-560d850",
         "component": "action-dispatch",
@@ -90,19 +101,46 @@
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete .text FDE called from 0x532ff90 and 0x5510610; same compiled body as 0x2c76380; its erase, tree advance and upsert calls reach the timed CGU copies 0x4ddd750, 0x5133d90 and 0x4dd1000; unplaced rustc 1.95.0 STT_FUNC built with -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes and LLVM option -dse-memoryssa-scanlimit=0; 10 declared relocation fields whose #115 destinations replay.py checks",
         "source": {
-          "path": "research/work-items/RE-010-node115-m-action-dispatch-a/display.hex",
-          "encoding": "hex",
-          "offset": 0,
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+          "encoding": "binary",
+          "offset": 416884,
           "length": 860,
-          "body_sha256": "d14a996f311b150b5ced93cad9197d6aa0a3e2bd28b5e5fd9c7870aed6c2b2da"
+          "body_sha256": "8c0e9ea9400bec64bc2e6c7deaa8bde94a0ef90672730d9fdc1a58f925b5d223"
         },
-        "evidence": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
           "pointer": [
-            "timed",
+            "records",
+            306,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-display-core-560d850",
+          "component": "action-dispatch",
+          "label": "Display name core, deque/tree duplicate check and ownership, timed router copy (0x560d850)",
+          "target": "node115",
+          "start": 90232912,
+          "end": 90233772,
+          "target_body_sha256": "851587695b43edffd85fcd25da665f93c29fbb1e7f642ecd439fd5b8c6e97af9",
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete .text FDE called from 0x532ff90 and 0x5510610; same compiled body as 0x2c76380; its erase, tree advance and upsert calls reach the timed CGU copies 0x4ddd750, 0x5133d90 and 0x4dd1000; unplaced rustc 1.95.0 STT_FUNC built with -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes and LLVM option -dse-memoryssa-scanlimit=0; 10 declared relocation fields whose #115 destinations replay.py checks",
+          "source": {
+            "path": "research/work-items/RE-010-node115-m-action-dispatch-a/display.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "length": 860,
+            "body_sha256": "d14a996f311b150b5ced93cad9197d6aa0a3e2bd28b5e5fd9c7870aed6c2b2da"
+          },
+          "evidence": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+            "pointer": [
+              "timed",
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -114,24 +152,16 @@
       "start": 90232048,
       "end": 90232908,
       "target_body_sha256": "3cff1917b2d8117dbcd01ff31b0cfc3e72ec03ab5d567fa4288c027faa5384e2",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .text FDE called from 0x532fe80 and 0x55301a0; compiled from display.rs with the state prefix grown by 0xb70 bytes (names map at state+0x4af8); calls 0x4ddd750, 0x5133d90 and 0x4dd1000; unplaced rustc 1.95.0 STT_FUNC built with -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes and LLVM option -dse-memoryssa-scanlimit=0; 10 declared relocation fields whose #115 destinations replay.py checks",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 416024,
+        "offset": 696334,
         "length": 860,
-        "body_sha256": "409036da7a25ac32d65460853668ad85c2603495c01488ffd5aeb97072995afe"
+        "body_sha256": "3cff1917b2d8117dbcd01ff31b0cfc3e72ec03ab5d567fa4288c027faa5384e2"
       },
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          305,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-display-core-560d4f0",
         "component": "action-dispatch",
@@ -143,19 +173,46 @@
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete .text FDE called from 0x532fe80 and 0x55301a0; compiled from display.rs with the state prefix grown by 0xb70 bytes (names map at state+0x4af8); calls 0x4ddd750, 0x5133d90 and 0x4dd1000; unplaced rustc 1.95.0 STT_FUNC built with -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes and LLVM option -dse-memoryssa-scanlimit=0; 10 declared relocation fields whose #115 destinations replay.py checks",
         "source": {
-          "path": "research/work-items/RE-010-node115-m-action-dispatch-a/display-recording.hex",
-          "encoding": "hex",
-          "offset": 0,
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+          "encoding": "binary",
+          "offset": 416024,
           "length": 860,
-          "body_sha256": "f135cb373eba24b9fca7544b55d5a4007e67630927e41bef67142d8134717b98"
+          "body_sha256": "409036da7a25ac32d65460853668ad85c2603495c01488ffd5aeb97072995afe"
         },
-        "evidence": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
           "pointer": [
-            "recording",
+            "records",
+            305,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-display-core-560d4f0",
+          "component": "action-dispatch",
+          "label": "Display name core, deque/tree duplicate check and ownership, recording router copy (0x560d4f0)",
+          "target": "node115",
+          "start": 90232048,
+          "end": 90232908,
+          "target_body_sha256": "3cff1917b2d8117dbcd01ff31b0cfc3e72ec03ab5d567fa4288c027faa5384e2",
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete .text FDE called from 0x532fe80 and 0x55301a0; compiled from display.rs with the state prefix grown by 0xb70 bytes (names map at state+0x4af8); calls 0x4ddd750, 0x5133d90 and 0x4dd1000; unplaced rustc 1.95.0 STT_FUNC built with -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes and LLVM option -dse-memoryssa-scanlimit=0; 10 declared relocation fields whose #115 destinations replay.py checks",
+          "source": {
+            "path": "research/work-items/RE-010-node115-m-action-dispatch-a/display-recording.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "length": 860,
+            "body_sha256": "f135cb373eba24b9fca7544b55d5a4007e67630927e41bef67142d8134717b98"
+          },
+          "evidence": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+            "pointer": [
+              "recording",
+              "relocations"
+            ]
+          }
         }
       }
     }

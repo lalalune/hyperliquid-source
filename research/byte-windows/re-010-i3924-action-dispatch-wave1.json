@@ -10,23 +10,15 @@
       "end": 46072040,
       "target_body_sha256": "6e97c8f67bffdd7b814346701780bfb6819c9bf0d772b664d5025da841183a3d",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 13664,
+        "offset": 690041,
         "length": 712,
-        "body_sha256": "6fbfd5bf4b32c7b81f1ae82ad8eee8a21be2def5896055abc492c3e969f0cb2e"
+        "body_sha256": "6e97c8f67bffdd7b814346701780bfb6819c9bf0d772b664d5025da841183a3d"
       },
-      "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          25,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-exchange-set-rate-noop-2befe20",
         "target": "node115",
@@ -36,22 +28,49 @@
         "end": 46072040,
         "target_body_sha256": "6e97c8f67bffdd7b814346701780bfb6819c9bf0d772b664d5025da841183a3d",
         "source": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 13664,
           "length": 712,
-          "body_sha256": "6bc074c7f4c04abf407ef79b6dde203b3706f08fb39312fb9c0f9bf39b9c6de9"
+          "body_sha256": "6fbfd5bf4b32c7b81f1ae82ad8eee8a21be2def5896055abc492c3e969f0cb2e"
         },
         "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
         "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-        "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            25,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-exchange-set-rate-noop-2befe20",
+          "target": "node115",
+          "component": "action-dispatch",
+          "label": "action-dispatch Exchange<NoopAux>::set_rate (0x2befe20, 712 B)",
+          "start": 46071328,
+          "end": 46072040,
+          "target_body_sha256": "6e97c8f67bffdd7b814346701780bfb6819c9bf0d772b664d5025da841183a3d",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 712,
+            "body_sha256": "6bc074c7f4c04abf407ef79b6dde203b3706f08fb39312fb9c0f9bf39b9c6de9"
+          },
+          "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+          "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
+          "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -64,23 +83,15 @@
       "end": 88919064,
       "target_body_sha256": "01ab48b1e212880dab2c6319defedd7eba9a4a0176d735e19688cf01a61ae9e9",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 54605,
+        "offset": 690753,
         "length": 712,
-        "body_sha256": "434ae5051ae47c753f182dbb886c2bb00699ae6f17c2c4dbc1403fd58c03febb"
+        "body_sha256": "01ab48b1e212880dab2c6319defedd7eba9a4a0176d735e19688cf01a61ae9e9"
       },
-      "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          112,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-exchange-set-rate-live-54cc950",
         "target": "node115",
@@ -90,22 +101,49 @@
         "end": 88919064,
         "target_body_sha256": "01ab48b1e212880dab2c6319defedd7eba9a4a0176d735e19688cf01a61ae9e9",
         "source": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 712,
+          "offset": 54605,
           "length": 712,
-          "body_sha256": "f698b1497397fd6b1ed57e5924e8129b0f32fdb463ef9d2d063956fdb54892d9"
+          "body_sha256": "434ae5051ae47c753f182dbb886c2bb00699ae6f17c2c4dbc1403fd58c03febb"
         },
         "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
         "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-        "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            1,
+            112,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-exchange-set-rate-live-54cc950",
+          "target": "node115",
+          "component": "action-dispatch",
+          "label": "action-dispatch Exchange<LiveAux>::set_rate (0x54cc950, 712 B)",
+          "start": 88918352,
+          "end": 88919064,
+          "target_body_sha256": "01ab48b1e212880dab2c6319defedd7eba9a4a0176d735e19688cf01a61ae9e9",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+            "encoding": "binary",
+            "offset": 712,
+            "length": 712,
+            "body_sha256": "f698b1497397fd6b1ed57e5924e8129b0f32fdb463ef9d2d063956fdb54892d9"
+          },
+          "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+          "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
+          "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -118,23 +156,15 @@
       "end": 88919784,
       "target_body_sha256": "c12d5610f8441b46d6c59db559f2ac2f6434593c2e58780d7088d813b1b95f86",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 55317,
+        "offset": 691465,
         "length": 712,
-        "body_sha256": "abbb15f1fb208af40115a4548fcec9141675c9eb77e6c5ecabe462b1e935b6b2"
+        "body_sha256": "c12d5610f8441b46d6c59db559f2ac2f6434593c2e58780d7088d813b1b95f86"
       },
-      "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          113,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-exchange-set-rate-sim-54ccc20",
         "target": "node115",
@@ -144,22 +174,49 @@
         "end": 88919784,
         "target_body_sha256": "c12d5610f8441b46d6c59db559f2ac2f6434593c2e58780d7088d813b1b95f86",
         "source": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 1424,
+          "offset": 55317,
           "length": 712,
-          "body_sha256": "6bc074c7f4c04abf407ef79b6dde203b3706f08fb39312fb9c0f9bf39b9c6de9"
+          "body_sha256": "abbb15f1fb208af40115a4548fcec9141675c9eb77e6c5ecabe462b1e935b6b2"
         },
         "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
         "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-        "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            2,
+            113,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-exchange-set-rate-sim-54ccc20",
+          "target": "node115",
+          "component": "action-dispatch",
+          "label": "action-dispatch Exchange<SimAux>::set_rate (0x54ccc20, 712 B)",
+          "start": 88919072,
+          "end": 88919784,
+          "target_body_sha256": "c12d5610f8441b46d6c59db559f2ac2f6434593c2e58780d7088d813b1b95f86",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+            "encoding": "binary",
+            "offset": 1424,
+            "length": 712,
+            "body_sha256": "6bc074c7f4c04abf407ef79b6dde203b3706f08fb39312fb9c0f9bf39b9c6de9"
+          },
+          "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+          "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
+          "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -172,23 +229,15 @@
       "end": 74047842,
       "target_body_sha256": "4db119cbe4e306f9ec46384185940b8ee495f5a5c7014b9bed6467d173bb30cc",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 24318,
+        "offset": 692177,
         "length": 434,
-        "body_sha256": "03e9fde79d039fc4f741a660bc07878ccf4f3902fd07c76fbeafb1648b32307a"
+        "body_sha256": "4db119cbe4e306f9ec46384185940b8ee495f5a5c7014b9bed6467d173bb30cc"
       },
-      "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          51,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-role-map-has-role-469dfb0",
         "target": "node115",
@@ -198,22 +247,49 @@
         "end": 74047842,
         "target_body_sha256": "4db119cbe4e306f9ec46384185940b8ee495f5a5c7014b9bed6467d173bb30cc",
         "source": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 2136,
+          "offset": 24318,
           "length": 434,
-          "body_sha256": "da894616ca738c7abfe73e19674f5e623debd8727ec1d07a937a32114c96f76e"
+          "body_sha256": "03e9fde79d039fc4f741a660bc07878ccf4f3902fd07c76fbeafb1648b32307a"
         },
         "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
         "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-        "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            3,
+            51,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-role-map-has-role-469dfb0",
+          "target": "node115",
+          "component": "action-dispatch",
+          "label": "action-dispatch L1Map<RoleKey, BTreeSet<Addr>>::has_role (0x469dfb0, 434 B)",
+          "start": 74047408,
+          "end": 74047842,
+          "target_body_sha256": "4db119cbe4e306f9ec46384185940b8ee495f5a5c7014b9bed6467d173bb30cc",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+            "encoding": "binary",
+            "offset": 2136,
+            "length": 434,
+            "body_sha256": "da894616ca738c7abfe73e19674f5e623debd8727ec1d07a937a32114c96f76e"
+          },
+          "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+          "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
+          "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+            "pointer": [
+              "records",
+              3,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -226,23 +302,15 @@
       "end": 85614767,
       "target_body_sha256": "d871df535feba1289af391500645226fed20033be254cfb2fd08f84bcd43ad00",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 38683,
+        "offset": 692611,
         "length": 607,
-        "body_sha256": "a5d044a4f37360b58731c8a81157d821d0bc1eee521f551150c06d77bbed7645"
+        "body_sha256": "d871df535feba1289af391500645226fed20033be254cfb2fd08f84bcd43ad00"
       },
-      "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          82,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-exchange-check-users-noop-51a5e50",
         "target": "node115",
@@ -252,22 +320,49 @@
         "end": 85614767,
         "target_body_sha256": "d871df535feba1289af391500645226fed20033be254cfb2fd08f84bcd43ad00",
         "source": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 2570,
+          "offset": 38683,
           "length": 607,
-          "body_sha256": "236dda5809b14fcb30651c648b6f41c818ec897932cef0eceda1f1fc783fe9cf"
+          "body_sha256": "a5d044a4f37360b58731c8a81157d821d0bc1eee521f551150c06d77bbed7645"
         },
         "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
         "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-        "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            4,
+            82,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-exchange-check-users-noop-51a5e50",
+          "target": "node115",
+          "component": "action-dispatch",
+          "label": "action-dispatch check_users<NoopAux> (0x51a5e50, 607 B)",
+          "start": 85614160,
+          "end": 85614767,
+          "target_body_sha256": "d871df535feba1289af391500645226fed20033be254cfb2fd08f84bcd43ad00",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+            "encoding": "binary",
+            "offset": 2570,
+            "length": 607,
+            "body_sha256": "236dda5809b14fcb30651c648b6f41c818ec897932cef0eceda1f1fc783fe9cf"
+          },
+          "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+          "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
+          "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+            "pointer": [
+              "records",
+              4,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -280,23 +375,15 @@
       "end": 85615375,
       "target_body_sha256": "53c268dc72faabf950ef064af6df11e12ae4594f9b7af6f8239b61fd987c9618",
       "source": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 39290,
+        "offset": 693218,
         "length": 607,
-        "body_sha256": "9164e776edc12f1bbac7fbe3c8f1fdf1a607b1b26508192fb919d911780f1b7d"
+        "body_sha256": "53c268dc72faabf950ef064af6df11e12ae4594f9b7af6f8239b61fd987c9618"
       },
-      "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          83,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-exchange-check-users-live-51a60b0",
         "target": "node115",
@@ -306,22 +393,49 @@
         "end": 85615375,
         "target_body_sha256": "53c268dc72faabf950ef064af6df11e12ae4594f9b7af6f8239b61fd987c9618",
         "source": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 3177,
+          "offset": 39290,
           "length": 607,
-          "body_sha256": "d207453653afd626ff9f38cbd783894a576a1633251a15e2600e430cd008872d"
+          "body_sha256": "9164e776edc12f1bbac7fbe3c8f1fdf1a607b1b26508192fb919d911780f1b7d"
         },
         "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
         "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
-        "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            5,
+            83,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-exchange-check-users-live-51a60b0",
+          "target": "node115",
+          "component": "action-dispatch",
+          "label": "action-dispatch check_users<LiveAux> (0x51a60b0, 607 B)",
+          "start": 85614768,
+          "end": 85615375,
+          "target_body_sha256": "53c268dc72faabf950ef064af6df11e12ae4594f9b7af6f8239b61fd987c9618",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/bodies.bin",
+            "encoding": "binary",
+            "offset": 3177,
+            "length": 607,
+            "body_sha256": "d207453653afd626ff9f38cbd783894a576a1633251a15e2600e430cd008872d"
+          },
+          "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+          "boundary_basis": "Complete #115 .eh_frame FDE; every relocation bound via ELF relocation records (0 non-relocation diffs)",
+          "evidence": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-wave1/records.json",
+            "pointer": [
+              "records",
+              5,
+              "relocations"
+            ]
+          }
         }
       }
     }
