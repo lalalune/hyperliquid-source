@@ -20,7 +20,7 @@ const FILE: &[u8] =
 const EXTENDED_EXCHANGE_SLOTS: [usize; 18] = [
     3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58,
 ];
-const EXTENDED_LOCUS_CHILDREN: [usize; 8] = [3, 4, 7, 8, 10, 11, 12, 15];
+const EXTENDED_LOCUS_CHILDREN: [usize; 10] = [1, 2, 3, 4, 7, 8, 10, 11, 12, 15];
 
 fn mp_str(s: &str) -> Vec<u8> {
     let b = s.as_bytes();
@@ -327,7 +327,18 @@ fn empty_collections_emit_exact_node115_shapes() {
     );
     state.exchange.fields[56] = Some(&empty_sig);
     state.exchange.fields[57] = Some(&empty_sig);
+    const CLS_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-clearing-checkpoint/locus-populated-1.rmp"
+    );
+    const CLS_ALT: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-clearing-checkpoint/locus-alternate-1.rmp"
+    );
+    const SCL_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-spot-clearing-checkpoint/locus-populated-2.rmp"
+    );
     state.exchange.fields[58] = Some(&empty_emsc);
+    state.locus.fields[1] = Some(CLS_POP);
+    state.locus.fields[2] = Some(SCL_POP);
     state.locus.fields[3] = Some(FTR_POP);
     state.locus.fields[4] = Some(&empty_arr);
     state.locus.fields[7] = Some(&empty_map);
@@ -338,18 +349,47 @@ fn empty_collections_emit_exact_node115_shapes() {
     state.locus.fields[15] = Some(&empty_msc);
 
     let out = state.root_inputs_extended().unwrap();
-    assert_eq!(out.slots.iter().flatten().count(), 50);
-    assert_eq!(out.locus.iter().flatten().count(), 14);
-    // Slot 0 remains None because 2 Locus children (cls, scl) remain unread.
-    assert!(out.slots[0].is_none());
-    for slot in [3, 6, 9, 18, 53, 56, 57, 58] {
+    assert_eq!(out.slots.iter().flatten().count(), 51);
+    assert_eq!(out.locus.iter().flatten().count(), 16);
+    // All 16 Locus children are present, so Exchange slot 0 (`locus`) is assembled!
+    let expected_slot0 = ReductionNode::Nested(
+        out.locus
+            .iter()
+            .enumerate()
+            .map(|(index, child)| ReductionRow {
+                index: index as u64,
+                value: child.clone().unwrap(),
+            })
+            .collect(),
+    );
+    assert_eq!(out.slots[0], Some(CaptureSlot::Value(expected_slot0)));
+    for slot in [0, 3, 6, 9, 18, 53, 56, 57, 58] {
         let Some(CaptureSlot::Value(node)) = &out.slots[slot] else {
             panic!("slot {slot} missing");
         };
         assert!(!encode_reduction_node(node).unwrap().is_empty());
     }
-    for child in [3, 8] {
+    for child in [1, 2, 3, 8] {
         assert!(!encode_reduction_node(out.locus[child].as_ref().unwrap()).unwrap().is_empty());
+    }
+
+    // Swapping cls to the Hip3 alternate fixture changes both locus[1] and slot 0.
+    let mut state_alt = state.clone();
+    state_alt.locus.fields[1] = Some(CLS_ALT);
+    let out_alt = state_alt.root_inputs_extended().unwrap();
+    assert_eq!(out_alt.slots.iter().flatten().count(), 51);
+    assert_eq!(out_alt.locus.iter().flatten().count(), 16);
+    assert_ne!(out_alt.locus[1], out.locus[1]);
+    assert_ne!(out_alt.slots[0], out.slots[0]);
+
+    // Clearing any single Locus child keeps Exchange slot 0 (`locus`) absent (fail-closed).
+    for omit in [1usize, 2] {
+        let mut partial = state.clone();
+        partial.locus.fields[omit] = None;
+        let partial_out = partial.root_inputs_extended().unwrap();
+        assert_eq!(partial_out.locus.iter().flatten().count(), 15);
+        assert_eq!(partial_out.slots.iter().flatten().count(), 50);
+        assert!(partial_out.slots[0].is_none());
     }
 
     let empty_map_node = branch([(2, word(0))]);
@@ -1006,6 +1046,8 @@ fn corrupt_and_trailing_extended_fields_fail_closed() {
     let bad_vlt = mp_map(&[(mp_addr_hex(&a1), mp_map(&[]))]);
     let bad_msc = mp_map(&[(mp_str("apw"), mp_u64(1))]);
     for (idx, raw, name) in [
+        (1, bad_empty_map.as_slice(), "cls"),
+        (2, bad_empty_map.as_slice(), "scl"),
         (3, bad_empty_map.as_slice(), "ftr"),
         (7, bad_uar.as_slice(), "uaR"),
         (8, bad_empty_map.as_slice(), "blp"),

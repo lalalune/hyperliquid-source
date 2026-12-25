@@ -8,6 +8,7 @@
 use super::{
     named_checkpoint_typed::{
         LocusMisc, Restriction,
+        clearing::Clearinghouses,
         controls::{
             AbstractionCounters, BucketCounter, ExchangeCounters, LiquidationCounters,
             UserAbstractionCounters,
@@ -18,18 +19,20 @@ use super::{
         },
         exchange_misc,
         fees::{BolePool, BucketLimits, FeeDate, FeeRates, FeeTracker},
+        spot_clearing::SpotClearinghouse,
         stake::{EpochState, Staking},
         timers::{NodeIp, PriorityTracker},
         vote_trackers::{HashSignatureTracker, Quorum},
     },
     restore::{CheckpointPrefix as Prefix, CheckpointScalar as Number, DecoderInput},
     state_file::{EXCHANGE_FIELDS, LOCUS_FIELDS, Layout, StateFile},
+    state_file_inputs_locus::{project_locus_cls, project_locus_scl},
     state_gas_auctions::{EXCHANGE_GAS_AUCTIONS, GasAuction, read_gas_auctions},
     state_guards::{BucketGuard, EXCHANGE_BUCKET_GUARDS, EXCHANGE_ERR_DUR_GUARD, read_guards},
     state_maps::{
         EXCHANGE_USER_MAPS, EvmUserState, ScheduledCancel, StakingLink, UserMap, UserMaps, Wei,
     },
-    state_records::{BackstopMode, Value, read_records},
+    state_records::{BackstopMode, User, Value, read_records},
     state_scalars::{Cursor, EXCHANGE_SCALARS, Scalar, read_scalars},
     state_times::{EXCHANGE_TIMES, decode_time, read_times},
     state_trackers::{
@@ -1558,40 +1561,52 @@ fn days_from_ce(packed: u32) -> i32 {
     (days + ((year * 1461) >> 2) - hundreds + (hundreds >> 2) + ordinal) as i32
 }
 
-fn path_at(path: &[u64], index: u64) -> Vec<u64> {
+pub(super) fn path_at(path: &[u64], index: u64) -> Vec<u64> {
     let mut p = path.to_vec();
     p.push(index);
     p
 }
 
-/// Path-indexed leaf streams matching `#115` `locus_ftr` and `locus_blp`.
+/// Path-indexed leaf streams matching `#115` compact visitors.
 #[derive(Default)]
-struct Sink(BTreeMap<Vec<u64>, Stream>);
+pub(super) struct Sink(BTreeMap<Vec<u64>, Stream>);
 
 impl Sink {
-    fn put(&mut self, path: &[u64], bytes: &[u8]) {
+    pub(super) fn put(&mut self, path: &[u64], bytes: &[u8]) {
         self.0
             .entry(path.to_vec())
             .or_insert_with(Stream::new)
             .append(bytes);
     }
 
-    fn word(&mut self, path: &[u64], val: u64) {
+    pub(super) fn word(&mut self, path: &[u64], val: u64) {
         self.put(path, &val.to_le_bytes());
     }
 
-    fn clock(&mut self, path: &[u64], t: DateTime) {
+    pub(super) fn flag(&mut self, path: &[u64], b: bool) {
+        self.put(path, &[u8::from(b)]);
+    }
+
+    pub(super) fn byte_enum(&mut self, path: &[u64], disc: u64) {
+        self.word(&path_at(path, 0), disc);
+    }
+
+    pub(super) fn clock(&mut self, path: &[u64], t: DateTime) {
         self.0
             .entry(path.to_vec())
             .or_insert_with(Stream::new)
             .time(t);
     }
 
-    fn date(&mut self, path: &[u64], d: FeeDate) {
-        self.put(path, &days_from_ce(d.0.packed as u32).to_le_bytes());
+    pub(super) fn packed_date(&mut self, path: &[u64], packed: i32) {
+        self.put(path, &days_from_ce(packed as u32).to_le_bytes());
     }
 
-    fn unit(&mut self, path: &[u64], val: u64) {
+    fn date(&mut self, path: &[u64], d: FeeDate) {
+        self.packed_date(path, d.0.packed);
+    }
+
+    pub(super) fn unit(&mut self, path: &[u64], val: u64) {
         self.word(&path_at(path, 0), val);
         self.put(&path_at(path, 1), &[]);
     }
@@ -1602,12 +1617,33 @@ impl Sink {
         }
     }
 
-    fn string(&mut self, path: &[u64], text: &str) {
+    pub(super) fn string(&mut self, path: &[u64], text: &str) {
         self.word(path, text.len() as u64);
         self.put(path, text.as_bytes());
     }
 
-    fn tagged(&mut self, path: &[u64], some: bool, payload: impl FnOnce(&mut Self, &[u64])) {
+    pub(super) fn u64_set(&mut self, path: &[u64], set: &BTreeSet<u64>) {
+        let ep = path_at(path, 0);
+        for &val in set {
+            self.word(&ep, val);
+        }
+        self.word(&path_at(path, 1), set.len() as u64);
+    }
+
+    pub(super) fn addr_set(&mut self, path: &[u64], set: &BTreeSet<User>) {
+        let ep = path_at(path, 0);
+        for user in set {
+            self.put(&ep, &user.0);
+        }
+        self.word(&path_at(path, 1), set.len() as u64);
+    }
+
+    pub(super) fn tagged(
+        &mut self,
+        path: &[u64],
+        some: bool,
+        payload: impl FnOnce(&mut Self, &[u64]),
+    ) {
         if some {
             payload(self, &path_at(path, 0));
         }
@@ -1618,7 +1654,7 @@ impl Sink {
         self.tagged(path, val.is_some(), |s, q| s.unit(q, val.unwrap()));
     }
 
-    fn finish(self) -> Node {
+    pub(super) fn finish(self) -> Node {
         let leaves: Vec<_> = self
             .0
             .into_iter()
@@ -1983,11 +2019,11 @@ impl StateFile<'_> {
         })
     }
 
-    /// Extended projection covering the 32 base Exchange slots + 18 additional
-    /// recovered Exchange slots (3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48,
-    /// 49, 52, 53, 56, 57, 58 => 50/59) and the 6 base Locus children + 8
-    /// additional Locus children (3 `ftr`, 4 `ust`, 7 `uaR`, 8 `blp`, 10 `ctr`,
-    /// 11 `uac`, 12 `vlt`, 15 `msc` => 14/16).
+    /// Extended projection covering the 32 base Exchange slots + 19 additional
+    /// recovered Exchange slots (0 `locus` when all 16 Locus children are present,
+    /// 3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58 => 51/59)
+    /// and all 16/16 Locus children (6 base + 10 extended: 1 `cls`, 2 `scl`, 3 `ftr`,
+    /// 4 `ust`, 7 `uaR`, 8 `blp`, 10 `ctr`, 11 `uac`, 12 `vlt`, 15 `msc`).
     ///
     /// Absent fields remain `None` (never synthesized as empty). Any present
     /// field with an invalid encoding or trailing bytes fails closed with
@@ -2097,6 +2133,15 @@ impl StateFile<'_> {
             out.slots[58] = Some(CaptureSlot::Value(project_exchange_misc(&msc)));
         }
 
+        if let Some(bytes) = self.locus.fields[1] {
+            let cls: Clearinghouses = decode_exact(bytes).ok_or(unsupported(LOCUS_FIELDS[1]))?;
+            out.locus[1] = Some(project_locus_cls(&cls));
+        }
+        if let Some(bytes) = self.locus.fields[2] {
+            let scl: SpotClearinghouse =
+                decode_exact(bytes).ok_or(unsupported(LOCUS_FIELDS[2]))?;
+            out.locus[2] = Some(project_locus_scl(&scl));
+        }
         if let Some(bytes) = self.locus.fields[3] {
             let ftr: FeeTracker = decode_exact(bytes).ok_or(unsupported(LOCUS_FIELDS[3]))?;
             out.locus[3] = Some(project_locus_ftr(&ftr));
@@ -2136,6 +2181,11 @@ impl StateFile<'_> {
         if let Some(bytes) = self.locus.fields[15] {
             let msc: LocusMisc = decode_exact(bytes).ok_or(unsupported(LOCUS_FIELDS[15]))?;
             out.locus[15] = Some(project_locus_msc(&msc));
+        }
+
+        if out.locus.iter().all(Option::is_some) {
+            let children = out.locus.each_ref().map(|child| child.clone().unwrap());
+            out.slots[0] = Some(CaptureSlot::Value(group(children)));
         }
 
         Ok(out)

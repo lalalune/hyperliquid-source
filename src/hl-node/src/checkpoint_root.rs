@@ -220,9 +220,10 @@ impl Node115RootReport {
         })
     }
 
-    /// Extended named MessagePack state-file projection covering 50/59
-    /// Exchange slots (+3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52,
-    /// 53, 56, 57, 58) and 14/16 Locus children (+0.3 `ftr`, 0.4 `ust`,
+    /// Extended named MessagePack state-file projection covering 51/59
+    /// Exchange slots (+0 `locus` when all 16 Locus children are present, +3, 6,
+    /// 9, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58) and all
+    /// 16/16 Locus children (+0.1 `cls`, 0.2 `scl`, 0.3 `ftr`, 0.4 `ust`,
     /// 0.7 `uaR`, 0.8 `blp`, 0.10 `ctr`, 0.11 `uac`, 0.12 `vlt`, 0.15 `msc`).
     /// Unread slots stay missing and still prevent complete-root reduction.
     pub fn from_state_file_extended(

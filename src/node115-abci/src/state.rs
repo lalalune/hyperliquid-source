@@ -24,6 +24,7 @@ pub mod restore;
 pub mod save_link;
 pub mod state_file;
 pub mod state_file_inputs;
+mod state_file_inputs_locus;
 pub mod state_gas_auctions;
 pub mod state_guards;
 pub mod state_maps;
