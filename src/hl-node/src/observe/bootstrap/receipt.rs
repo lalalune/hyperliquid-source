@@ -57,6 +57,7 @@ pub(in crate::observe) fn resume(
     remote: bool,
     release: u64,
     state_limit: u64,
+    replay: Option<[u8; 32]>,
 ) -> io::Result<NamedVerifier> {
     if !matches!(chain, ChainName::Testnet | ChainName::Mainnet) {
         return Err(io::Error::other(
@@ -77,7 +78,7 @@ pub(in crate::observe) fn resume(
     let admitted =
         EvmCheckpointHome::admit_state_reply(reply, quorum(selector, curve, policy.as_ref()))
             .map_err(io::Error::other)?;
-    from_admitted(chain, dir, admitted, parent, pin, release)
+    from_admitted(chain, dir, admitted, parent, pin, release, replay)
 }
 
 // INFERRED #115 RE-012-peer-ingress. The fresh path already checked the
@@ -90,10 +91,11 @@ pub(super) fn from_admitted(
     parent: Option<[u8; 32]>,
     pin: Option<[u8; 32]>,
     release: u64,
+    replay: Option<[u8; 32]>,
 ) -> io::Result<NamedVerifier> {
     let height = admitted.height;
     let verifier =
-        NamedVerifier::from_admitted_at_release(chain, dir, admitted, parent, pin, release)?;
+        NamedVerifier::from_admitted_with_replay(chain, dir, admitted, parent, pin, release, replay)?;
     let expected = verifier
         .matched_evm_hashes()
         .ok_or_else(|| io::Error::other("missing EVM records from paired root"))?;

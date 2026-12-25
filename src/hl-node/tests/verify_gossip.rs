@@ -4,6 +4,8 @@
 #[path = "qc_cluster/named.rs"]
 mod named;
 mod node_processes;
+#[path = "verify_gossip/replay.rs"]
+mod replay;
 
 use global_constants::ChainName;
 use hl_node::{

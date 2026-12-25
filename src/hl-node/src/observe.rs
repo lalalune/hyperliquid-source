@@ -109,7 +109,8 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
                     && (output.is_some() || verify.is_some()))
                 && !(output.is_some() && key == "bootstrap-evm-bytes")
                 && !(option == "sync-gossip" && key == "data-dir")
-                && !(option == "verify-gossip" && (key == "tip-digest" || key == "checkpoint-root"))
+                && !(option == "verify-gossip"
+                    && matches!(key.as_str(), "tip-digest" | "checkpoint-root" | "replay-root"))
         })
     {
         eprintln!(
@@ -310,19 +311,21 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
                 })
                 .transpose()
         };
-        let (Ok(digest), Ok(root)) = (parse("tip-digest"), parse("checkpoint-root")) else {
+        let (Ok(digest), Ok(root), Ok(replay)) =
+            (parse("tip-digest"), parse("checkpoint-root"), parse("replay-root"))
+        else {
             return ExitCode::from(2);
         };
         let path = Path::new(file);
         let verifier = if path.is_dir() {
-            bootstrap::resume(cmd.chain, path, digest, root, remote, index, state_limit)
+            bootstrap::resume(cmd.chain, path, digest, root, remote, index, state_limit, replay)
         } else if cmd.values.contains_key("gossip-state-bytes") {
             eprintln!(
                 "--gossip-state-bytes requires a saved startup directory for --verify-gossip"
             );
             return ExitCode::from(2);
         } else {
-            NamedVerifier::open_at_release(cmd.chain, path, digest, root, index)
+            NamedVerifier::open_with_replay(cmd.chain, path, digest, root, index, replay)
         };
         let verifier = verifier.and_then(|state| {
             let plan = state.status_plan(&config)?;
@@ -334,6 +337,9 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
         match verifier {
             Ok(state) => {
                 let (round, pair) = state.tip();
+                if replay.is_some() {
+                    eprintln!("in-memory execution limited to state_start actions; final root comparison requires the requested batches");
+                }
                 eprintln!(
                     "native checkpoint verification: requested_chain={} checkpoint_round={round} hardfork={pair:?} read_only=true dry_run={dry} discovery={discovery} checkpoint_root_checked={} signed_snapshot={} parent_from_qc={} release_index={index}",
                     chain.as_str(),

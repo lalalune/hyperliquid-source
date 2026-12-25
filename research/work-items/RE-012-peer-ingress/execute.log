@@ -1,0 +1,159 @@
+RE-012-peer-ingress #115. Checkpoint execution from authenticated input. Source-built runtime only.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0f3c7bac26fd0728373fdeef7b4e56deb89d09f70d287c7dd21113c82b7ad7ae  src/hl-node/README.md
+22dd4459b5cc5ed4d239cff42f2289eb4cac7af25821a960ae291276f787cb77  src/hl-node/src/cli.rs
+68b8be710c9828edde37ddb573a790a5107ab3cec734088e0a0a71e31f74b236  src/hl-node/src/engine.rs
+e922152613b99bb0c313105f7328d54cefa2424fb036c488aa76dc95d14392b7  src/hl-node/src/state_start.rs
+b3a0c15de0e6826b51a79bd03fd2acc8cdaa7ad32a04783e6fd149c9afcdb8da  src/hl-node/src/observe.rs
+91dfd1a61dd5eec717ca9c7761ebb602830dd65665923719d776cff449a71c33  src/hl-node/src/observe/bootstrap.rs
+d30481e52f8deab89ed2f3f896142215d55e70103ee925ef975af47baec99a7d  src/hl-node/src/observe/bootstrap/receipt.rs
+3cdbb1e512e4a1a777e2acddabfe7b5ebcce5e55d1a8e9af33b9b63cfd35fdd5  src/hl-node/src/observe/sync.rs
+b00e251083cb3aa14053d02e77a64f67e3cdc2b4f3795871de8d704bc1bfc356  src/hl-node/src/loopback_sync/ingress/named.rs
+8b212e0b6e90c9b2ad32a09025b47783c64f150e9cf7e3991bb1137a254951fb  src/hl-node/src/loopback_sync/ingress/named/execution.rs
+17b06bce60b9d91cfc692a12fb1dcffe87c9d0e0006ec22fdd38e3703c038b62  src/hl-node/tests/verify_gossip.rs
+e9dcdd8d9ac2d8419da696f7bbb72a7f113f927fdf9c4c50939f843336fa0c7c  src/hl-node/tests/verify_gossip/replay.rs
+06a75a5eb4c04bb23d24adbfd727668d845bf3503ef10dfb01973a431cd4aeb9  src/hl-node/src/block_actions.rs
+8ff944a7ff6266385873eca293271804b2f33463f8d09267d3e2131c5968d645  src/hl-node/src/ledgers.rs
+4f8ce07467c8603562eb7e1b095e065008a31476506d0245b645fbb4156eb9df  src/hl-node/src/cum_ledger.rs
+a9ce132fa588960bc059b62bd1ef566c1ad638ad82cb322cd729128fc1d4b76b  src/hl-node/src/client_block_sync.rs
+1b360d334674babf9effceadfb801453d96989141fe08fd2609dd6fc11651444  <RAM>/target/debug/hl-node
+b9be43f6a885f0d295766691a79a75130d29f2d592e09d1bb6fb49690ca60620  <RAM>/applynv-joinedcheck/bin/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils) 2.47.20260726
+Selected linked addresses in artifacts/node/115/hl-node, instruction bytes without masks
+start_va	end_va	size	section	fde_va	cie_va	lsda_va	unwind_index
+0x2c1d590	0x2c1da4b	1211	.text	0x118acdc	0x103d604	0x26d714	37935
+0x5483850	0x5483f43	1779	.text	0x1352cb0	0x103d604	0x3aac14	106608
+0x54848e0	0x548519f	2239	.text	0x1352dac	0x103d604	0x3aacac	106611
+ 5a04fe9:	e8 62 e8 a7 ff       	call   5483850 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8c4be0>
+ 548386f:	4d 8d 65 60          	lea    r12,[r13+0x60]
+ 548388c:	41 3b 45 60          	cmp    eax,DWORD PTR [r13+0x60]
+ 5483899:	41 3b 55 64          	cmp    edx,DWORD PTR [r13+0x64]
+ 54838a6:	41 3b 55 68          	cmp    edx,DWORD PTR [r13+0x68]
+ 54838aa:	77 06                	ja     54838b2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8c4b7e>
+ 54838ac:	eb 25                	jmp    54838d3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8c4b5d>
+ 54838b7:	41 89 55 74          	mov    DWORD PTR [r13+0x74],edx
+ 54838bf:	49 89 55 6c          	mov    QWORD PTR [r13+0x6c],rdx
+ 54838c6:	49 89 14 24          	mov    QWORD PTR [r12],rdx
+ 54838ce:	41 89 54 24 08       	mov    DWORD PTR [r12+0x8],edx
+ 54838d3:	49 8b 75 28          	mov    rsi,QWORD PTR [r13+0x28]
+ 54838d7:	48 ff c6             	inc    rsi
+ 54838e5:	49 89 55 28          	mov    QWORD PTR [r13+0x28],rdx
+ 54838f1:	49 89 4d 30          	mov    QWORD PTR [r13+0x30],rcx
+ 5484b7d:	49 8b 86 40 0b 00 00 	mov    rax,QWORD PTR [r14+0xb40]
+ 5484b84:	48 ff c0             	inc    rax
+ 5484b92:	49 89 86 40 0b 00 00 	mov    QWORD PTR [r14+0xb40],rax
+ 5484b99:	49 8d be f0 3a 00 00 	lea    rdi,[r14+0x3af0]
+ 5484beb:	3d a2 01 00 00       	cmp    eax,0x1a2
+ 5484bfd:	49 8b 86 48 0b 00 00 	mov    rax,QWORD PTR [r14+0xb48]
+ 5484eca:	e8 81 73 3a 00       	call   582c250 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x51c1e0>
+python3 research/work-items/RE-012-i11358-state-file-start/verify.py
+anchors 41 match; 41 flips each caught once
+uses: 8 fields advanced, 9 read, 57 kept
+Pre-fix Linux guest. Existing state_file_start test, genesis rejected
+4cc404c475c6ca5565bab7d02b57026cf42bee7d0eb8a0595d3270b2a78259bb  /bin/hl-node-process
+running 1 test
+test blocks_run_on_a_state_file_with_or_without_a_restart ...
+thread 'blocks_run_on_a_state_file_with_or_without_a_restart' (108) panicked at tests/state_file_start.rs:204:35:
+called `Result::unwrap()` on an `Err` value: "/tmp/hl-state-start-whole-107/data already has a state"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+failures:
+failures:
+    blocks_run_on_a_state_file_with_or_without_a_restart
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1.95s
+state_file_start exit=101
+guest tests finished
+[    9.137773] reboot: Power down
+Prior local workaround, superseded by 70aab5f5cf, Linux guest
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 51.72s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 53.24s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.87s
+admitted replay height=14 root=0xaadc72571e8178cf5810457ce176fa03547760edcb233d1e920c92e4613580ae
+admitted replay height=15 root=0x682acca679aaec04ff23cf6d6c814e9c922dd2743161f430de991f11fb21a9d2
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 94.43s
+macOS hl-node including large checkpoint cases
+     Running unittests src/main.rs (<RAM>/target/debug/deps/hl_node-ef1773e019ef9697)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.74s
+     Running tests/bootstrap_gossip.rs (<RAM>/target/debug/deps/bootstrap_gossip-113b686dfe9b411b)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.31s
+     Running tests/gossip_override.rs (<RAM>/target/debug/deps/gossip_override-66b91778e1256967)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/node115_real_format_replay_11359.rs (<RAM>/target/debug/deps/node115_real_format_replay_11359-c4a5399b309eafee)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+     Running tests/nonvalidator_startup.rs (<RAM>/target/debug/deps/nonvalidator_startup-60504a2c172cc456)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/observe_gossip.rs (<RAM>/target/debug/deps/observe_gossip-fd615cb87ffb892e)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.44s
+     Running tests/state_file_start.rs (<RAM>/target/debug/deps/state_file_start-6f7550b8a4aa2d25)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sync_gossip.rs (<RAM>/target/debug/deps/sync_gossip-f7dc1b2aa3688cd1)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.76s
+     Running tests/verify_gossip.rs (<RAM>/target/debug/deps/verify_gossip-a72062f96b129299)
+test replay::named_replay_compares_the_projected_root_after_the_last_requested_batch ... reconstructed Mainnet 0x0a7c33c3c81bd760f6601431cb319fa8b4c56003c69b11335e982e32196f75a3
+named replay match exit status: 0 {"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":true,"execution_scope":"named_checkpoint_subset","first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"local_abci_root":"0xaadc72571e8178cf5810457ce176fa03547760edcb233d1e920c92e4613580ae","matched_checkpoint_root":"0x0a7c33c3c81bd760f6601431cb319fa8b4c56003c69b11335e982e32196f75a3","matched_replay_root":false,"network_root_verified":false,"parent_from_qc":true,"peer":"127.0.0.1","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":14}
+{"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":true,"execution_scope":"named_checkpoint_subset","first_parent_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","first_round":54,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x50a2ebc3388a38585c1341ab43a3f042d72cafb68e1be7ab12dcf450f261e344","last_round":54,"local_abci_root":"0x682acca679aaec04ff23cf6d6c814e9c922dd2743161f430de991f11fb21a9d2","matched_checkpoint_root":"0x0a7c33c3c81bd760f6601431cb319fa8b4c56003c69b11335e982e32196f75a3","matched_replay_root":true,"network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.1","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":15}
+named replay stale exit status: 4 {"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":true,"execution_scope":"named_checkpoint_subset","first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"local_abci_root":"0xaadc72571e8178cf5810457ce176fa03547760edcb233d1e920c92e4613580ae","matched_checkpoint_root":"0x0a7c33c3c81bd760f6601431cb319fa8b4c56003c69b11335e982e32196f75a3","matched_replay_root":false,"network_root_verified":false,"parent_from_qc":true,"peer":"127.0.0.1","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":14}
+named replay proof exit status: 4 {"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":true,"execution_scope":"named_checkpoint_subset","first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"local_abci_root":"0xaadc72571e8178cf5810457ce176fa03547760edcb233d1e920c92e4613580ae","matched_checkpoint_root":"0x0a7c33c3c81bd760f6601431cb319fa8b4c56003c69b11335e982e32196f75a3","matched_replay_root":false,"network_root_verified":false,"parent_from_qc":true,"peer":"127.0.0.1","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":14}
+admitted replay height=14 root=0xaadc72571e8178cf5810457ce176fa03547760edcb233d1e920c92e4613580ae
+admitted replay height=15 root=0x682acca679aaec04ff23cf6d6c814e9c922dd2743161f430de991f11fb21a9d2
+test replay::named_replay_discards_the_private_engine_after_a_late_failure ... reconstructed Mainnet 0xd2f20ef4dd58d55e694b4895d20cb49bcd53ed10199ec4372a024e44a203ece7
+replay refused at round 50 engine execution failed: block refused: an attachment cannot be read
+replay refused at round 50 local action envelope in gossip replay
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.31s
+Linux x86-64 guest after the fix. Stale local checkpoint, Testnet status and synthetic execution.
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+b9be43f6a885f0d295766691a79a75130d29f2d592e09d1bb6fb49690ca60620  /bin/hl-node
+4d273d36a2773ebc5011f4abb07fe90eb4befa92183ec05710ef520791aca594  /bin/hl-node-unit
+ee9a5b1b27649ad16570235f736259d59589fc1bf2b0818f568dd8e51d79f3bd  /bin/hl-node-start
+aa0adbfcca5022490038d84f67af791dd3828e34a39e8478865ee8ea4840b449  node_artifact_2.json
+9976c4b43236781ed425754b7e266179f816e35b4280d9123f7974d2b5909ecc  node_metadata.json
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=true discovery=one-hop state_limit=4000000000 evm_limit=99999999999
+dry-run exit=0
+922d1d44b5455cc2cc73cbb5f2795d011e705a80d0d437b5993feb9e32f56c24  stale/state.rmp
+c5ea8c8f4123e9d6d50de94e143e7572bb1a3cec797120e050a02e8e6bc0e4b5  stale/lt_hashes.json
+in-memory execution limited to state_start actions; final root comparison requires the requested batches
+native checkpoint verification: requested_chain=Testnet checkpoint_round=50 hardfork=[1634, 50] read_only=true dry_run=true discovery=off checkpoint_root_checked=true signed_snapshot=false parent_from_qc=false release_index=1340
+local synthetic admission exit=0
+native checkpoint admission failed: local height is too far behind
+live stale rejection exit=4
+922d1d44b5455cc2cc73cbb5f2795d011e705a80d0d437b5993feb9e32f56c24  stale/state.rmp
+c5ea8c8f4123e9d6d50de94e143e7572bb1a3cec797120e050a02e8e6bc0e4b5  stale/lt_hashes.json
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011341205,"latest_height":827702507,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+status exit=0
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 56.37s
+unit exit=0
+test blocks_run_on_a_state_file_with_or_without_a_restart ... ok
+test blocks_that_need_more_of_the_state_are_refused ... ok
+test only_a_complete_file_of_this_chain_starts_a_new_directory ... ok
+test the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on ... gossip built-in roots=2
+test the_state_file_decides_what_an_action_does ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 52.18s
+process exit=0
+930b6ab0bad6eda2eaba0a9a8a39c93decada582cfe56ec78ef0f05c8fe7507c  /bin/hl-node-root
+test bootstrap_verify_historical_qc_execute_to_59_slot_root_restart_and_relay ... ok
+test negative_controls_wrong_sig_missing_voter_changed_tx_skipped_height_and_truncated_state ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.81s
+root exit=0
+b90b911c85f1394a41c2985b614837ce3253e1a32cbbc3533e249f4244b6263d  /bin/hl-node-verify
+test replay::named_replay_compares_the_projected_root_after_the_last_requested_batch ... reconstructed Mainnet 0x0a7c33c3c81bd760f6601431cb319fa8b4c56003c69b11335e982e32196f75a3
+named replay match exit status: 0 {"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":true,"execution_scope":"named_checkpoint_subset","first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"local_abci_root":"0xaadc72571e8178cf5810457ce176fa03547760edcb233d1e920c92e4613580ae","matched_checkpoint_root":"0x0a7c33c3c81bd760f6601431cb319fa8b4c56003c69b11335e982e32196f75a3","matched_replay_root":false,"network_root_verified":false,"parent_from_qc":true,"peer":"127.143.252.24","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":14}
+{"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":true,"execution_scope":"named_checkpoint_subset","first_parent_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","first_round":54,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x50a2ebc3388a38585c1341ab43a3f042d72cafb68e1be7ab12dcf450f261e344","last_round":54,"local_abci_root":"0x682acca679aaec04ff23cf6d6c814e9c922dd2743161f430de991f11fb21a9d2","matched_checkpoint_root":"0x0a7c33c3c81bd760f6601431cb319fa8b4c56003c69b11335e982e32196f75a3","matched_replay_root":true,"network_root_verified":false,"parent_from_qc":false,"peer":"127.143.252.24","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":15}
+named replay stale exit status: 4 {"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":true,"execution_scope":"named_checkpoint_subset","first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"local_abci_root":"0xaadc72571e8178cf5810457ce176fa03547760edcb233d1e920c92e4613580ae","matched_checkpoint_root":"0x0a7c33c3c81bd760f6601431cb319fa8b4c56003c69b11335e982e32196f75a3","matched_replay_root":false,"network_root_verified":false,"parent_from_qc":true,"peer":"127.143.252.24","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":14}
+named replay proof exit status: 4 {"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":true,"execution_scope":"named_checkpoint_subset","first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"local_abci_root":"0xaadc72571e8178cf5810457ce176fa03547760edcb233d1e920c92e4613580ae","matched_checkpoint_root":"0x0a7c33c3c81bd760f6601431cb319fa8b4c56003c69b11335e982e32196f75a3","matched_replay_root":false,"network_root_verified":false,"parent_from_qc":true,"peer":"127.143.252.24","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":14}
+admitted replay height=14 root=0xaadc72571e8178cf5810457ce176fa03547760edcb233d1e920c92e4613580ae
+admitted replay height=15 root=0x682acca679aaec04ff23cf6d6c814e9c922dd2743161f430de991f11fb21a9d2
+test replay::named_replay_discards_the_private_engine_after_a_late_failure ... reconstructed Mainnet 0xd2f20ef4dd58d55e694b4895d20cb49bcd53ed10199ec4372a024e44a203ece7
+replay refused at round 50 engine execution failed: block refused: an attachment cannot be read
+replay refused at round 50 local action envelope in gossip replay
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 104.96s
+verification exit=0
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011345315,"latest_height":827706478,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+second status exit=0
+guest tests finished

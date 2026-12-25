@@ -310,6 +310,7 @@ fn finish(
         None,
         None,
         index,
+        None,
     )?;
     super::check_status(state.status_plan(config)?, bind, false)?;
     super::observe(

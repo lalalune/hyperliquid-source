@@ -349,10 +349,41 @@ the reconstructed consensus checks against the supplied state.
 `signed_snapshot` identifies a reauthenticated directory. `parent_from_qc`
 indicates whether the initial parent came from the certificate alone and
 `first_parent_digest` reports the value. `executed` and
-`network_root_verified` remain false. `verified_height` counts blocks from
+`network_root_verified` remain false in verification-only mode. `verified_height` counts blocks from
 the original height, including when a timeout skips rounds. The verifier
 leaves checkpoint files, execution history and the checkpoint position
 unchanged. A new invocation restarts from the supplied checkpoint.
+
+### Check an expected root after replay
+
+With independently supplied initial and final state roots, the
+[inferred replay path](../../research/work-items/RE-012-peer-ingress/execute.md)
+can run the supported actions in memory. Choose the expected root at the
+end of the requested proof batches. A saved startup directory already
+supplies the authenticated initial root. The file form requires
+`--checkpoint-root` even when a tip digest is pinned.
+
+```sh
+src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
+  --verify-gossip ./new-checkpoint/verified --gossip-release "$RELEASE_INDEX" \
+  --verify-batches 2 --replay-root "$EXPECTED_FINAL_ABCI_ROOT" --dry-run
+```
+
+The dry run checks admission and the lossless starting-state conversion.
+Remove `--dry-run` to receive blocks. Each successful batch reports
+`executed=true`, `execution_scope=named_checkpoint_subset` and the
+projected `local_abci_root`. Only the last requested batch can report
+`matched_replay_root=true`. A mismatch exits with an error before emitting
+that result. No engine checkpoint is saved. `network_root_verified`
+stays false because the caller supplies the comparison root.
+
+The [state-file executor](../../research/work-items/RE-012-i11358-state-file-start/README.md)
+advances eight fields. It supports noop, display name, EVM user settings,
+unnamed agent approval and conversion to a multisig user. Only agent
+maintenance runs among the periodic tasks. Other fields carry over from
+the input, including the paired EVM records. Unsupported actions, due
+scheduled cancellations and block times finer than a millisecond stop
+this mode. Full exchange and EVM replay remain open.
 
 The file form of `check-reachability` reports the decoded position and
 reconstructs the root using a paired sidecar or adjacent EVM shard.

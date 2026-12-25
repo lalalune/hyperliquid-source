@@ -113,7 +113,7 @@ pub(super) fn receive(
                 Source::Native(native) => {
                     let (flow, batch) = native.step(replay, query)?;
                     if let Some(batch) = batch {
-                        let row = json!({
+                        let mut row = json!({
                             "kind":"verified_batch","peer":peer,"requested_chain":chain.as_str(),
                             "hardfork":pair,"checkpoint_height":batch.checkpoint_height,"checkpoint_round":batch.checkpoint_round,
                             "verified_height":batch.verified_height,"frozen":batch.frozen,
@@ -125,6 +125,26 @@ pub(super) fn receive(
                             "last_block_digest":hl_node::engine::format_hex_32(&batch.last_digest),
                             "batch_verified":true,"network_root_verified":false,"executed":false
                         });
+                        // INFERRED #115. Compare only the final requested
+                        // state against the independent post-state pin.
+                        if let Some(expected) = native.replay_root() {
+                            let root = batch
+                                .local_root
+                                .ok_or_else(|| io::Error::other("missing replay root"))?;
+                            let final_batch = *remaining == Some(1);
+                            if final_batch && root != expected {
+                                return Err(io::Error::other(format!(
+                                    "replay root mismatch at height {}: computed {}, expected {}",
+                                    batch.verified_height,
+                                    hl_node::engine::format_hex_32(&root),
+                                    hl_node::engine::format_hex_32(&expected),
+                                )));
+                            }
+                            row["executed"] = json!(true);
+                            row["execution_scope"] = json!("named_checkpoint_subset");
+                            row["local_abci_root"] = json!(hl_node::engine::format_hex_32(&root));
+                            row["matched_replay_root"] = json!(final_batch);
+                        }
                         writeln!(out, "{row}")?;
                     }
                     (flow, batch.map(|b| b.frozen))
