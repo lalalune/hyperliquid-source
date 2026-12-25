@@ -71,7 +71,7 @@ class BswapTest(unittest.TestCase):
     def test_bswap_rex_b_extends_register(self):
         for module in MODULES:
             with self.subTest(module=module.__name__):
-                m = run(module, b'\x49\x0f\xc8', {8: 0x00000000a1b2c3d4})
+                m = run(module, b'\x41\x0f\xc8', {8: 0x00000000a1b2c3d4})
                 self.assertEqual(m.regs[8], 0xd4c3b2a1)
                 self.assertEqual(m.regs[0], 0)
 
@@ -98,7 +98,7 @@ class BswapTest(unittest.TestCase):
     def test_bswap_decode_length_and_reg(self):
         for module in MODULES:
             with self.subTest(module=module.__name__):
-                ins = module.decode(FakeImage(b'\x49\x0f\xcf'), ENTRY)
+                ins = module.decode(FakeImage(b'\x41\x0f\xcf'), ENTRY)
                 self.assertEqual((ins.op, ins.reg, ins.size, ins.length),
                                  ('bswap', 15, 4, 3))
 

@@ -77,7 +77,7 @@ class CallerGroup3(unittest.TestCase):
         regs[0], regs[2], regs[1] = 0x1234_0000_FF9C, 0xDEAD, 7   # AX = -100
         machine = caller_step(b"\xf6\xf9", regs)
         self.assertEqual(machine.regs[0] & 0xFFFF, 0xFEF2)        # AH=-2, AL=-14
-        self.assertEqual(machine.regs[0] >> 16, 0x1234)
+        self.assertEqual(machine.regs[0] >> 16, 0x1234_0000)
         self.assertEqual(machine.regs[2], 0xDEAD)
 
     def test_idiv_faults(self):

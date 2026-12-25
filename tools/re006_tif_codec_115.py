@@ -559,6 +559,7 @@ class Machine:
                 a = self.get(ins.rm, size)
                 b = self.regs[ins.reg] & m
                 r = a + b
+                top = 1 << (8 * size - 1)
                 self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & top))
                 # Resolve a memory destination before reg is overwritten
                 # (its base/index may be reg); writing dest last also

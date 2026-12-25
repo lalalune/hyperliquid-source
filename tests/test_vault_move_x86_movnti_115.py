@@ -128,7 +128,7 @@ m.regs[RDX] = 0xAABBCCDD11223344
 m.cache.clear()
 m.image = FakeImage(bytes.fromhex("0fc35308"))
 set_flags(m)
-assert m.step(CODE) == CODE + 5
+assert m.step(CODE) == CODE + 4
 assert m.load(HEAP + 8, 8) == 0xDEADBEEF11223344
 assert flags(m) == PRESET
 m = run_vault("4c0fc303", {8: 0x0102030405060708})

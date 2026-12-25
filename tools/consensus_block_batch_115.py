@@ -933,7 +933,8 @@ class Machine:
             self.cf = bool(value >> bit & 1)
             self.put(row.a, width, value | 1 << bit)
         elif op == "btr":
-            self.cf = bool(self.get(row.a, width) >> self.bit_index(row, width) & 1)
+            bit = self.bit_index(row, width)
+            self.cf = bool(self.get(row.a, width) >> bit & 1)
         elif op in ("btrc", "btc"):
             bit = self.bit_index(row, width)
             value = self.get(row.a, width)
