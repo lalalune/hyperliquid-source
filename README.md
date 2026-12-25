@@ -77,9 +77,9 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Network transport](docs/COMPONENTS.md#transport) | **100%** | 238 of 238 | 149 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,915 of 5,931 | 9,237 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,914 of 5,930 | 9,236 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **97%** | 387 of 388 | 498 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **96%** | 6,561 of 6,607 | 4,999 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **96%** | 6,562 of 6,608 | 5,001 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 252 of 256 | 426 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,024 of 1,041 | 1,192 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **92%** | 583 of 592 | 1,005 KB |
@@ -94,7 +94,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,690 of 1,757 | 2,678 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,192 of 1,363 | 3,428 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 770 of 803 | 639 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **52%** | 841 of 926 | 1,232 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **52%** | 841 of 925 | 1,231 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
