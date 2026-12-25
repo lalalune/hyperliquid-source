@@ -33,14 +33,12 @@
 
 ## Result
 
-- `/info` with state: 39 types answer or refuse, 16 are `missing`. Nothing is refused that #115 cannot refuse.
-- The 16: `webData2`, `webData3`, `outcomeMeta`, `outcomeDeployerLimits`, `spotDeployState`,
-  `spotPairDeployAuctionStatus`, `perpDeployAuctionStatus`, `votes`, `userRole`, `perpsAtOpenInterestCap`,
-  `settledOutcome`, `settledQuestion`, `gossipPriorityAuctionStatus`, `outcomeTemplates`,
-  `aqav2InterestHistory`, `userStarState`.
+- `/info` with state: 47 types answer, are `null` or refuse, 8 are `missing`. Nothing is refused that #115 cannot refuse.
+- The 8: `webData2`, `webData3`, `outcomeMeta`, `spotDeployState`, `spotPairDeployAuctionStatus`,
+  `perpDeployAuctionStatus`, `votes`, `userRole`.
 - `userRole` answers for agents, vaults and sub-accounts. It is `missing` for the two users asked here.
 - All 29 EVM methods have a handler. `eth_sendRawTransaction` always refuses here: forwarding is not implemented.
-- Six `/info` types and 14 methods that answer have no packet in the last column. For them the table says only
+- Six `/info` types and 6 methods that answer have no packet in the last column. For them the table says only
   that there is an answer.
 
 ## Limits

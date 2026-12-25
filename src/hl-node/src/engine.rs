@@ -1944,6 +1944,11 @@ impl NodeEngine {
         &self.ledgers.delegations
     }
 
+    #[cfg(test)]
+    pub(crate) fn settings_mut(&mut self) -> LedgerMut<'_, crate::ledgers::AccountSettings> {
+        LedgerMut { engine: self, get: |l| &l.settings, get_mut: |l| &mut l.settings }
+    }
+
     pub fn perps_mut(&mut self) -> LedgerMut<'_, PerpLedger> {
         LedgerMut { engine: self, get: |l| &l.perps, get_mut: |l| &mut l.perps }
     }

@@ -49,17 +49,18 @@ EVIDENCE = {
     **{name: I + "block-reads" for name in (
         "eth_feeHistory", "eth_getBlockReceipts", "eth_getLogs", "eth_getSystemTxsByBlockHash",
         "eth_getSystemTxsByBlockNumber", "eth_getTransactionReceipt")},
-    **{name: I + "simulation-context" for name in (
-        "eth_call", "eth_getBalance", "eth_getCode", "eth_getStorageAt", "eth_getTransactionCount")},
+    "eth_call": I + "simulation-context",
+    **{name: I + "evm-state-replies" for name in (
+        "eth_chainId", "eth_gasPrice", "eth_bigBlockGasPrice", "eth_maxPriorityFeePerGas", "eth_syncing",
+        "eth_getBalance", "eth_getCode", "eth_getStorageAt", "eth_getTransactionCount", "eth_usingBigBlocks",
+        "net_version", "web3_clientVersion")},
     "eth_getBlockByHash": "RE-011-i3922-block-hash-missing",
     "eth_getBlockByNumber": "RE-011-i3922-block-number-missing",
     "eth_estimateGas": I + "estimate-gas-search", "eth_blockNumber": I + "evm-head",
     **{name: I + "evm-core-and-tx-replies" for name in (
-        "eth_chainId", "eth_gasPrice", "eth_getBlockTransactionCountByHash",
-        "eth_getBlockTransactionCountByNumber", "eth_getTransactionByBlockHashAndIndex",
-        "eth_getTransactionByBlockNumberAndIndex", "eth_getTransactionByHash",
-        "eth_maxPriorityFeePerGas", "eth_syncing", "eth_bigBlockGasPrice",
-        "eth_usingBigBlocks", "net_version", "web3_clientVersion", "eth_sendRawTransaction")},
+        "eth_getBlockTransactionCountByHash", "eth_getBlockTransactionCountByNumber",
+        "eth_getTransactionByBlockHashAndIndex", "eth_getTransactionByBlockNumberAndIndex",
+        "eth_getTransactionByHash", "eth_sendRawTransaction")},
 }
 
 

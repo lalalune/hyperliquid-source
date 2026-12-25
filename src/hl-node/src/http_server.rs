@@ -13,6 +13,8 @@ mod fee_history;
 #[cfg(test)]
 mod evm_request_tests;
 #[cfg(test)]
+mod evm_state_tests;
+#[cfg(test)]
 mod fee_history_rpc_tests;
 #[cfg(test)]
 mod inventory_tests;
@@ -25,6 +27,7 @@ mod refusal_tests;
 mod refused_writers;
 mod rpc_params;
 mod state_overrides;
+mod state_params;
 
 use std::collections::BTreeSet;
 use std::io::{self, Read, Write};
@@ -1110,14 +1113,14 @@ fn evm_result(
             format!(r#""0x{quote:x}""#)
         }
         "eth_usingBigBlocks" => {
-            let user = evm_rpc_views::parse_single_address(params)?;
+            let user = state_params::address(params)?;
             eng.user_has_big_blocks(&user).to_string()
         }
         "eth_maxPriorityFeePerGas" => "\"0x0\"".to_string(),
         "eth_getBalance" => {
             // #115 decodes the block argument of the four account reads and then ignores it: the
             // current state answers for every block (RE-012-i11361-simulation-context).
-            let address = evm_rpc_views::parse_address_opt_block(params)?;
+            let address = state_params::address_and_block(params)?;
             format!("\"0x{:x}\"", eng.evm_balance(&address))
         }
         "eth_getBlockByNumber" => {
@@ -1217,12 +1220,10 @@ fn evm_result(
             }
         }
         "eth_getTransactionCount" | "eth_getCode" => {
-            let address = evm_rpc_views::parse_address_opt_block(params)?;
+            let address = state_params::address_and_block(params)?;
             if method == "eth_getTransactionCount" {
-                let nonce = eng
-                    .evm_account_nonce(&address)
-                    .or_else(|| eng.user_nonce(&address))
-                    .unwrap_or(0);
+                // The nonce of the EVM account (0x2a47710). The nonces of L1 actions are others.
+                let nonce = eng.evm_account_nonce(&address).unwrap_or(0);
                 format!("\"0x{nonce:x}\"")
             } else {
                 let code = eng.evm_code(address).unwrap_or_default();
@@ -1231,9 +1232,10 @@ fn evm_result(
             }
         }
         "eth_getStorageAt" => {
-            let evm_rpc_views::StorageAtParams { address, slot } =
-                evm_rpc_views::parse_storage_params(params)?;
-            format!("\"{}\"", format_hex_32(&eng.evm_storage_slot(address, slot).unwrap_or_default()))
+            let (address, slot) = state_params::address_and_slot(params)?;
+            // #115 looks for the account first and has 0 without one (0x43c89a0).
+            let value = eng.evm_account_nonce(&address).and_then(|_| eng.evm_storage_slot(address, slot));
+            format!("\"{}\"", format_hex_32(&value.unwrap_or_default()))
         }
         "eth_getLogs" => {
             let (raw_filter, query) = rpc_params::log_admission_with_hash_lookup(
@@ -2058,7 +2060,7 @@ mod tests {
             r#"{"jsonrpc":"2.0","id":37,"method":"eth_feeHistory","params":[2,"latest",[0,25,50,75,100]]}"#.to_string(),
             r#"{"jsonrpc":"2.0","id":38,"method":"eth_feeHistory","params":[0,"latest",[90,10]]}"#.to_string(),
             // eth_getStorageAt across all #115 JsonStorageKey forms (string grammars, u64 integer,
-            // 32-byte array, named params) + strict rejection of non-u64 / wrong-len keys.
+            // 32-byte array, named params). `evm_state_tests` compares refused keys with #115.
             format!(r#"{{"jsonrpc":"2.0","id":39,"method":"eth_getStorageAt","params":["{}","0x0","latest"]}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":40,"method":"eth_getStorageAt","params":["{}","1","latest"]}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":41,"method":"eth_getStorageAt","params":["{}","0b0000_0001","latest"]}}"#, format_hex_20(&emitter)),
@@ -2069,13 +2071,6 @@ mod tests {
             format!(r#"{{"jsonrpc":"2.0","id":46,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"latest"]}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":47,"method":"eth_getStorageAt","params":{{"address":"{}","index":1,"block_id":"latest"}}}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":48,"method":"eth_getStorageAt","params":{{"address":"{}","index":"0x0"}}}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":49,"method":"eth_getStorageAt","params":["{}",-0,"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":50,"method":"eth_getStorageAt","params":["{}",1.0,"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":51,"method":"eth_getStorageAt","params":["{}",1e0,"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":52,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":53,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,256],"latest"]}}"#, format_hex_20(&emitter)),
-            format!(r#"{{"jsonrpc":"2.0","id":54,"method":"eth_getBalance","params":["{}",{{"blockNumber":"0x2","blockHash":null}}]}}"#, format_hex_20(&bob)),
-            format!(r#"{{"jsonrpc":"2.0","id":55,"method":"eth_getBalance","params":["{}",{{"blockHash":"{b2_hash}","blockNumber":null}}]}}"#, format_hex_20(&bob)),
             // Remaining methods completing all 29/29 #115 EVM JSON-RPC endpoints.
             r#"{"jsonrpc":"2.0","id":56,"method":"eth_chainId","params":[]}"#.to_string(),
             r#"{"jsonrpc":"2.0","id":57,"method":"net_version","params":[]}"#.to_string(),
