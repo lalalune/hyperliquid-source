@@ -29,16 +29,20 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 | State | Functions | Bytes |
 | --- | ---: | ---: |
 | Compared, raw-equal | 85 | 49,727 |
-| Compared, equal outside relocation fields | 156 | 94,002 |
-| Registered, not yet in the committed catalogue | 1 | 852 |
-| Uncompared, owner proved | 1 | 2,760 |
-| **Total** | **243** | **147,341** |
+| Compared, equal outside relocation fields | 159 | 97,796 |
+| Registered, not yet in the committed catalogue | 0 | 0 |
+| Uncompared, owner proved | 0 | 0 |
+| **Total** | **244** | **147,523** |
 
-The registered-not-in-catalogue row is the rate charge 0x59db3a0 (node115-fp-transport-rate-charge-59db3a0).
+Refresh 2026-12-25 on main 0b5f178f3a: every counted function is compared. The rate charge 0x59db3a0 is in the catalogue and 0x5a35480 is
+registered and equal outside relocation fields. The 244th row, 0x154f790 (182 B), is a registry error: it was corrected to foundation on
+2026-12-24 (below), and the hourly copy registration then gave it the owner of its source window again (rule `inherited`). It is counted
+only because the registered owner wins here. The reviewed total is 243.
+
 No extent mismatch and no uncompared lead is left: the dec24 packets registered 0x5ab4390, 0x2b788e0, 0x5ab2e60,
 0x5ab2680, 0x4772530 and the three channel sends 0x2ceda40, 0x2cedc50, 0x2cedf60.
 
-66 owner-table rows (82,120 B) are registered under another component or as dependency code and are excluded.
+65 owner-table rows (81,938 B) are registered under another component or as dependency code and are excluded.
 They include the 24 `GossipPriorityGasAuction`
 and `GossipPriorityGasAuctionChange` windows that
 [RE-012-node115-transport-owner-corrections](../RE-012-node115-transport-owner-corrections/README.md) moved to orderbook

@@ -100,6 +100,10 @@ is none. `owner_rule` and `owner_evidence` in each record say which applied.
    frame `Kind` and hpack `NeedMore` (vendored-crates), `std::io::ErrorKind` (rust-std), and the order `Tif`
    (action-wire). 5 are exact copies of `<&&str as Debug>` and `<&Utf8Error as Debug>` whose source windows now
    carry rust-core. No byte credit changes.
+   Five unit-enum decoders (kind `decoded-variants`) are placed by the variant names their name visitor loads:
+   0x14bcbe0 and 0x467f590 read `Chain` (constants), 0x3d4f010 reads `BoleOperation` (exchange), 0x28dca60 and
+   0x46aefe0 read `SignatureTrackerName` (action-wire). A `--register` run on 2026-12-25 had put the two `Chain`
+   decoders back to the owner of their source window, because the records did not hold the reviewed owner.
 1. `own-type`, `own-location`, `crate-location`: a proved row of
    [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md) that rests on the copy's own
    type string or panic Locations.

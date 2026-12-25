@@ -10,7 +10,8 @@ and an index in rsi. It returns one qword:
    table end from owner +0x990. If the two are equal, the table
    is empty: return null at once, without reading any entry.
 2. Entry load: otherwise return the qword at base + index * 16
-   -- the first qword of the index-th 16-byte entry.
+   -- the first qword of the index-th 16-byte entry. The product
+   is ``shl $0x4,%rsi`` (0x5d8ce44), so it wraps mod 2**64.
 
 The routine writes nothing and makes no call. Its one consumer
 is the fallback lookup at 0x5d52b60, which calls it at site
@@ -112,8 +113,12 @@ def table_entry(owner, index):
     # The index arrives in rsi: read at qword width (-1 is the
     # maximum qword, still out of range for any real table).
     index &= (1 << 64) - 1
+    # 0x5d8ce44 is ``shl $0x4,%rsi``: the byte offset is a qword, so
+    # the top four index bits are shifted out and 2**60 + n loads
+    # entry n.
+    offset = (index * ENTRY_STRIDE) & ((1 << 64) - 1)
     try:
-        entry = begin[index]
+        entry = begin[offset // ENTRY_STRIDE]
     except IndexError:
         raise ValueError("index out of range")
     # The entry load is one qword: an integer entry reads at

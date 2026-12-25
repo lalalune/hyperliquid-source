@@ -1,4 +1,4 @@
-# RE-004 #3913 / #11364 · Unwind records of compared fees windows (partial)
+# RE-004 #3913 / #11364 · Unwind records of compared fees windows
 
 Fees, Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static analysis only: the node is parsed,
@@ -24,11 +24,10 @@ is compared by `tools/unwind_compare_115.py`. Only the fees rows are reported.
 | Fees windows (set A, 420 on Dec 24) | Windows | FDE function bytes |
 | --- | ---: | ---: |
 | Bulk comparison, unwind record equal | 263 | 253,576 |
-| This packet, unwind record equal | 148 | 178,455 |
+| This packet, unwind record equal | 149 | 179,775 |
 | This packet, equal except end-of-object padding | 8 | 13,225 |
-| Not bound to a compiled function | 1 | 1,320 |
 
-So 419 of 420 compared fees windows (411 equal, 8 padding-only) now have a compared unwind record. No bound window
+So all 420 fees windows (412 equal, 8 padding-only) now have a compared unwind record. No bound window
 differs in the call-frame program, CIE, personality, LSDA or call-site ranges. (Parts one to three, Dec 17-23: 384
 of 408.)
 Per window: [results.tsv](results.tsv); totals: [summary.json](summary.json); all commands and output:
@@ -93,9 +92,11 @@ Correction: `0x46a6860` (owned fill fee scaling) was listed as a near miss becau
 different landing-pad tail. The verify.py build of RE-004-node115-owned-fee-scaling (its source packet), run with
 collect_rustc/rustc on PATH, binds it: equal.
 
-The open window:
-
-- `0x3c1ae50` (indexed distribution) is an extent mismatch in the catalogue with no compiled body.
+`0x3c1ae50` (fill-fee distribution) was the last open window. The build of
+[RE-004-node115-fees-distribution-exact](../RE-004-node115-fees-distribution-exact/README.md) binds it: equal. The bulk
+ledger takes its windows from the generated `research/catalogue/byte-coverage.json`, which on Dec 25 still listed the old
+extent mismatch, so this one window was added to the ledger's window set by hand (last section of offline.log). The
+binding rule was not changed. Once the catalogue is regenerated the plain command in collect4.sh does the same.
 
 `0x5ab7f60` (compact segmented volume fold) has a crate, `src/node115-fees/segments`. The body registered by
 RE-004-i3913-b-segments is built with `-Crelocation-model=static`; that build writes CIEs with absolute pointer
@@ -107,8 +108,7 @@ packet only approximated it. Commands in the last sections of offline.log.
 
 ## Limits
 
-Inference: a padding-only result means the FDE sits last in its object, as in the bulk packet. Unknown: whether
-`0x3c1ae50` binds once a compiled body exists. The ledger also binds windows of other components; they are not reported here.
+Inference: a padding-only result means the FDE sits last in its object, as in the bulk packet. The ledger also binds windows of other components; they are not reported here.
 
 ## Reproduce
 

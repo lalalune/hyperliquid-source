@@ -1,0 +1,19 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B research/work-items/RE-012-i11361-capped-perps/verify.py | diff -u research/work-items/RE-012-i11361-capped-perps/observations.txt - && echo same
+same
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib deployment_tests::info
+test engine::deployment_tests::info::rows_are_written_as_node115_writes_them ... ok
+test engine::deployment_tests::info::the_assets_at_their_cap_are_those_of_node115 ... ok
+test engine::deployment_tests::info::signed_blocks_change_the_replies_and_a_restart_keeps_them ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 413 filtered out; finished in 0.38s
+
+$ bash research/work-items/RE-012-i11361-capped-perps/controls.sh
+control another part of the cap: rejected
+control an asset at nine tenths: rejected
+control a DEX at nine tenths: rejected
+control a price of 2^63: rejected
+control the assets of the first DEX: rejected
+control another lane of the price row: rejected

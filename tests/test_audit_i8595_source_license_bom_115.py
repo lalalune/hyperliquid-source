@@ -59,6 +59,14 @@ class TestAuditI8595SourceLicenseBom115(unittest.TestCase):
                                    ('#[cfg(test)]\nmod other;\nmod vectors;', False), ('', False)):
                 (root / 'admission.rs').write_text(text)
                 self.assertEqual(audit.test_only_module(vectors), expected, text)
+            (root / 'admission/vectors').mkdir()
+            nested = root / 'admission/vectors/cases.rs'
+            nested.write_text('')
+            vectors.write_text('mod cases;')
+            (root / 'admission.rs').write_text('#[cfg(test)]\nmod vectors;')
+            self.assertTrue(audit.test_only_module(nested))
+            (root / 'admission.rs').write_text('mod vectors;')
+            self.assertFalse(audit.test_only_module(nested))
 
     def test_negative_corruption_controls_fail_closed(self):
         live = audit.build_bom(REPO_ROOT)

@@ -1,0 +1,94 @@
+# RE-012 #3927, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301. Offline; the target is never run.
+$ python3 research/work-items/RE-012-i3927-time-lock-release-io/verify.py
+{
+ "requests": [
+  {
+   "function": "0x15880c0",
+   "call": "0x1588212",
+   "connect_timeout": null
+  },
+  {
+   "function": "0x1585990",
+   "call": "0x1585bf5",
+   "connect_timeout": null
+  },
+  {
+   "function": "0x1586d10",
+   "call": "0x1586f75",
+   "connect_timeout": null
+  },
+  {
+   "function": "0x15a3800",
+   "call": "0x15a3855",
+   "connect_timeout": 5
+  },
+  {
+   "function": "0x15a12e0",
+   "call": "0x15a17d3",
+   "connect_timeout": 5
+  },
+  {
+   "function": "0x5a35f50",
+   "call": "0x5a3684b",
+   "connect_timeout": 5
+  }
+ ],
+ "other_callers": [
+  "0x1562b3a",
+  "0x15865a5",
+  "0x158795c"
+ ],
+ "texts": 13,
+ "waits": [
+  1.0,
+  3.0,
+  10.0
+ ],
+ "flags": 2,
+ "controls": [
+  {
+   "va": "0x15a382e",
+   "what": "a connect timeout of 6 s",
+   "rejected": "instruction 0x15a3829"
+  },
+  {
+   "va": "0x1588204",
+   "what": "a connect timeout for the index",
+   "rejected": "instruction 0x15881ff"
+  },
+  {
+   "va": "0x15a326f",
+   "what": "a gpg signature for the publisher binary",
+   "rejected": "instruction 0x15a3269"
+  },
+  {
+   "va": "0x466abf",
+   "what": "other waits",
+   "rejected": "waits 0x5a368f7"
+  },
+  {
+   "va": "0x43b94c",
+   "what": "another file name",
+   "rejected": "text 0x15a2ecb"
+  }
+ ]
+}
+$ (cd src/node-runtime && cargo test --offline --locked --test time_lock_release)
+test the_files_of_a_release ... ok
+test a_document_that_is_not_an_upload_or_has_a_short_hash_is_refused ... ok
+test a_hash_needs_both_lists_the_right_content_and_the_index ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ (cd src/hl-node && cargo test --offline --locked --test time_lock_alerter)
+test both_files_have_to_ask_for_the_alerters ... ok
+test the_index_is_asked_four_times_and_an_error_status_is_a_failure ... ok
+test the_publisher_release_has_other_files ... ok
+test a_node_with_broken_settings_does_not_start ... ok
+test an_unknown_certificate_and_an_outside_host_are_refused ... ok
+test a_node_records_new_releases_and_checks_the_active_one ... ok
+test a_release_is_stored_only_while_it_is_checked ... ok
+test a_node_that_is_not_configured_stays_off ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+$ (cd src/node-runtime && cargo test --offline --locked --no-fail-fast)  # summary
+90 result lines, 323 passed, 0 failed
+$ (cd src/hl-node && cargo test --offline --locked --no-fail-fast)  # summary
+143 result lines, 1069 passed, 0 failed

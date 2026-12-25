@@ -64,6 +64,15 @@ MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 
 
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d55970/0x5d559c0 test +0x38 and +0x28 with 64-bit test %rdi,%rdi
+    (0x5d5598a, 0x5d559a6, 0x5d559da, 0x5d559f6)."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
+
+
 def _exact(name, value, mask):
     """Read a field at native width (exact integers only)."""
     if type(value) is not int:
@@ -184,6 +193,7 @@ def _validate(obj):
         raise ValueError("frees must be an exact list")
     for ref in (_field(obj, "ptr38", "object"),
                 _field(obj, "ptr28", "object")):
+        ref = _null_to_none(ref)
         if ref is not None:
             _check_ref(ref)
     vec = _field(obj, "vec", "object")
@@ -217,8 +227,8 @@ def _validate(obj):
 def _destroy(obj, deleting):
     plan = _validate(obj)
     frees = _field(obj, "frees", "object")
-    ptr38 = _field(obj, "ptr38", "object")
-    ptr28 = _field(obj, "ptr28", "object")
+    ptr38 = _null_to_none(_field(obj, "ptr38", "object"))
+    ptr28 = _null_to_none(_field(obj, "ptr28", "object"))
     obj.vptr = DERIVED_VPTR
     if ptr38 is not None:
         ptr38.release(frees)

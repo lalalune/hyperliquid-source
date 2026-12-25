@@ -328,7 +328,7 @@ def decode(img, va):
         ins.b = ('i', imm(1))
     elif 0xb8 <= op <= 0xbf:
         ins.op, ins.a = 'mov', ('r', (op - 0xb8) | B << 3)
-        ins.b = ('i', imm(8 if W else 4))
+        ins.b = ('i', imm(8 if W else 2 if width == 16 else 4))
     elif 0x50 <= op <= 0x57:
         ins.op, ins.a, ins.w = 'push', ('r', (op - 0x50) | B << 3), 64
     elif 0x58 <= op <= 0x5f:
@@ -590,9 +590,14 @@ class Machine:
             self.flags['c'] = c  # inc/dec leave CF unchanged
             self.put(ins.a, w, r, nxt)
         elif op == 'rol':
-            v, n = self.get(ins.a, w, nxt), ins.b % w
-            r = ((v << n) | (v >> (w - n))) & ((1 << w) - 1)
-            self.flags['c'] = r & 1
+            v = self.get(ins.a, w, nxt)
+            cnt = ins.b & (63 if w == 64 else 31)
+            n = cnt % w
+            r = ((v << n) | (v >> (w - n))) & ((1 << w) - 1) if n else v
+            if cnt:
+                self.flags['c'] = r & 1
+                if cnt == 1:
+                    self.flags['o'] = ((r >> (w - 1)) & 1) ^ (r & 1)
             self.put(ins.a, w, r, nxt)
         elif op == 'bswap':
             v = self.get(ins.a, 32, nxt)

@@ -51,10 +51,11 @@ Recompute rule, stated literally:
      otherwise set the minimum to the unsigned minimum of the
      current minimum and the value.
   5. Collection append: while the collection size is <= 7, store at
-     the inline base + size * 16 -- the inline arm zeroes the record
-     and copies only the first dword (``movl $0,(%rax)`` at
-     0x5f6c0ef, ``mov (%r12),%edx`` / ``mov %edx,(%rax)`` at
-     0x5f6c104/0x5f6c108) plus the element qword, while the heap arm
+     the inline base + size * 16 -- the inline arm writes only the
+     first dword (``movl $0,(%rax)`` at 0x5f6c0ef,
+     ``mov (%r12),%edx`` / ``mov %edx,(%rax)`` at
+     0x5f6c104/0x5f6c108) plus the element qword, so a reused slot
+     keeps its stale bytes at +0x4..+0x7, while the heap arm
      copies the full 16-byte record (``movdqu`` at 0x5f6c12b); past
      that, store at the heap end
      when it is below the heap cap end, otherwise grow the heap (new
@@ -162,17 +163,28 @@ def collection(obj):
     return head + list(tail)
 
 
+def _stale_high_dword(slot):
+    """The bytes at +0x4..+0x7 of a reused inline slot, in place."""
+    if type(slot) not in (tuple, list) or len(slot) != 2:
+        raise ThresholdStoreError("inline slot record is not a pair")
+    return _exact(slot[0], 64, "inline slot first qword") & ~0xFFFFFFFF
+
+
 def _append_record(obj, record):
     size = _u64(obj["coll_size"])
     if size <= 7:
-        # Inline arm (0x5f6c0dd..0x5f6c113): zero record, increment
-        # +0xdd8 inline count (up to 8), then copy low dword + element.
-        record = (_exact(record[0], 32, "record first dword"), record[1])
+        # Inline arm (0x5f6c0dd..0x5f6c113): zero low dword + element,
+        # increment +0xdd8 inline count (up to 8), then copy low
+        # dword + element. Both first-field stores (0x5f6c0ef,
+        # 0x5f6c108) are dwords: a reused slot keeps its high dword.
+        # An unsupplied slot has no known stale bytes and reads zero.
+        first = _exact(record[0], 32, "record first dword")
         inline = obj["coll_inline"]
         if len(inline) <= size:
-            inline.append(record)
+            inline.append((first, record[1]))
         else:
-            inline[size] = record
+            inline[size] = (_stale_high_dword(inline[size]) | first,
+                            record[1])
         obj["coll_size"] = (size + 1) & MASK64
     else:
         # Heap arm (0x5f6c118..0x5f6c258): pushes onto +0xe68/+0xe70
@@ -202,6 +214,7 @@ def recompute(obj):
     coll_heap_capacity = _u64(obj["coll_heap_capacity"])
     # +0xd30 is a qword count: the total wraps at 64 bits.
     total = _u64(len(obj["scan_heap"]) + _u64(obj["scan_extra"]))
+    appended = 0
     for i in range(total):
         if i <= 7:
             if i >= len(obj["scan_inline"]):
@@ -236,6 +249,10 @@ def recompute(obj):
         # The record's first qword is read only on the append arm.
         if flag == 0 and 0 < value < threshold:
             _exact(record[0], 64, "record first qword")
+            # An inline append reuses the slot's stale high dword.
+            if appended < min(8, len(obj["coll_inline"])):
+                _stale_high_dword(obj["coll_inline"][appended])
+            appended += 1
     # Store the wrapped size/capacity back (after pre-validation,
     # so a refused scan changes nothing): a mutated wide capacity
     # reads at qword width in the append growth check, and the

@@ -1,0 +1,29 @@
+tests moves.rs test result: ok. 2 passed
+2 builds, each made twice: 5 identical objects
+0x231d880 take-collect: 384 bytes, raw-equal 352, outside fields 348/348, 9 operands, exception table 44 bytes equal, 348 bit flips rejected
+  +0x03c -> 0x64df568 GOT slot, imported
+  +0x104 -> 0x277fc00 callee 535/297 bytes, different
+  +0x121 -> 0x28287a0 callee 194/194 bytes, equal outside fields
+  +0x151 -> 0x277fc00 callee 535/297 bytes, different
+  +0x160 -> 0x2300650 callee 190/190 bytes, equal outside fields
+  +0x168 -> 0x28287a0 callee 194/194 bytes, equal outside fields
+  +0x170 -> 0x63f0a50 external callee, not compared
+  +0x176 -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
+  +0x17c -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
+0x2824070 iter-drop-a: 236 bytes, raw-equal 208, outside fields 208/208, 7 operands, exception table 32 bytes equal, 208 bit flips rejected
+  +0x040 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x054 -> 0x2775db0 callee 535/584 bytes, different
+  +0x099 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x0bd -> 0x277aec0 callee 35/35 bytes, equal outside fields
+  +0x0da -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x0e2 -> 0x63f0a50 external callee, not compared
+  +0x0e8 -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
+0x59d1a70 iter-drop-b: 236 bytes, raw-equal 213, outside fields 208/208, 7 operands, exception table 32 bytes equal, 208 bit flips rejected
+  +0x040 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x054 -> 0x5946950 callee 229/660 bytes, different
+  +0x097 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x0bd -> 0x594daf0 callee 33/33 bytes, equal outside fields
+  +0x0da -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x0e2 -> 0x63f0a50 external callee, not compared
+  +0x0e8 -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
+packet reproduced

@@ -74,6 +74,20 @@ def main():
     check("empty clears nothing",
           all(e.flag == 1 for e in c0.entries))
 
+    # The map slot is only dereferenced at a chunk end (0x5d52d47);
+    # cursor == end exits at 0x5d52d33 first, so an empty walk needs
+    # no slot contents. A non-empty walk still refuses.
+    result, events = run(owner(0x1000, 0x1200, 0x1000, [], {}), 7)
+    check("empty walk leaves the slots unread", result == "returned")
+    check("empty walk without slots still broadcasts",
+          events == ["acquire stub called (0x60d5390, owner +0x9c8, no-op)",
+                     "broadcast called (0x60d57c0, owner +0xb70)"])
+    try:
+        run(owner(0x1000, 0x1200, 0x1020, [], {0x1000: c0}), 7)
+        check("non-empty walk without slots raises", False)
+    except ValueError:
+        check("non-empty walk without slots raises", True)
+
     # 2. One full chunk, all keys at or below the threshold:
     # all 16 flags cleared in order, then the next map slot
     # equals the end cursor and the walk stops. The key equal

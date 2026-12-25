@@ -40,27 +40,38 @@ always wins. A lead that the residual-ownership verdicts give to another owner (
 state reviewed-owned-elsewhere and leaves the bounds. A registered-claim lead whose window a later review moved to another component (moved-windows.tsv) gets state
 registered-claim-moved-out and leaves the first-party bounds.
 
-## Result (2026-12-24)
+## Result (2026-12-25)
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| proved-compared: owner proved l1-shared, window registered | 235 | 603,567 |
-| proved-uncompared: owner proved l1-shared, no window | 13 | 75,177 |
-| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 228 | 160,693 |
+| proved-compared: owner proved l1-shared, window registered | 238 | 614,682 |
+| proved-uncompared: owner proved l1-shared, no window | 10 | 64,062 |
+| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 268 | 197,130 |
 | packet-proved-uncompared: same, no window | 0 | 0 |
-| lead-compared: owner is a lead, window registered | 75 | 53,825 |
-| owned-here-registered-elsewhere | 11 | 17,588 |
+| lead-compared: owner is a lead, window registered | 18 | 13,544 |
+| owned-here-registered-elsewhere | 6 | 4,753 |
 | registered-claim-moved-out (not counted) | 27 | 14,417 |
-| reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 15 | 9,090 |
-| registered-here-owned-elsewhere (not counted) | 48 | 40,616 |
+| reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 38 | 27,071 |
+| registered-here-owned-elsewhere (not counted) | 48 | 40,690 |
 | registered-with-dependency-tag (not first-party credit) | 105 | 95,887 |
 
-First-party bounds: lower 476 functions (839,437 B: owner proved, or packet-proved);
-upper 562 functions (910,850 B: plus open leads); open leads 86 functions (71,413 B).
+First-party bounds: lower 516 functions (875,874 B: owner proved, or packet-proved);
+upper 540 functions (894,171 B: plus open leads); open leads 24 functions (18,297 B).
 
-Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership prior-packet 8 (7,853 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), residual-ownership sole-caller-owned 10 (4,738 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership field-names 3 (2,031 B), residual-ownership named-string 6 (1,854 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), RE-008 type family ConsensusTxHash 5 (1,471 B), RE-008 type family UserUsd 1 (335 B), residual-ownership sole-caller-in-file 1 (212 B), residual-ownership value-constants 1 (178 B), RE-008 type family NRounds 1 (17 B).
+Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership prior-packet 22 (25,806 B), residual-ownership same-code-copy 4 (8,829 B), residual-ownership field-chain 11 (6,509 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), residual-ownership field-names 6 (4,740 B), residual-ownership sole-caller-owned 10 (4,738 B), residual-ownership callers-owned 5 (4,124 B), residual-ownership static-reader 3 (2,904 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership named-string 6 (1,854 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), residual-ownership private-callee 3 (1,568 B), RE-008 type family ConsensusTxHash 5 (1,471 B), RE-008 type family UserUsd 1 (335 B), residual-ownership sole-caller-in-file 1 (212 B), residual-ownership value-constants 1 (178 B), RE-008 type family NRounds 1 (17 B).
 
-Open leads: 86 functions (71,413 B).
+Refresh of 2026-12-25 (lane i3914): the residual-ownership eighth pass gives 62 of the 86 leads an owner: 39 l1-shared,
+23 elsewhere. 0x14cf1d0 (no owner-table rule before) is tied here too. 18 of the 23 were registered l1-shared and move in the
+registry in the same commit (RE-001-node115-function-owners, moved-windows.tsv). build.py accepts four new grades:
+field-chain and static-reader directly; callers-owned only when every user is itself tied to l1-shared; private-callee
+only when the other user of the callee is. Since the last refresh three proved functions (11,115 B) got windows from other
+sessions, and 0x3f0ed80 is registered here while the owner table calls it a foundation lead. The previous bounds were
+476 lower (839,437 B), 562 upper (910,850 B), 86 open (71,413 B).
+
+How this refresh was run: owners.tsv.gz was only a Git LFS pointer on the build box. build.py ran with the owner columns
+of the committed inventory.tsv, which came from the same table (the pointer oid equals owners_table_sha256), for its rows,
+and with a table rebuilt by owners.py for the rest; only the new row 0x3f0ed80 used the rebuilt one. Against the real file
+build.py has not been rerun.
 
 Refresh of 2026-12-24 (l1-shared-lead): the residual-ownership seventh pass gives the agent sweep owner selection
 0x2a8ccc0 (1,653 B, the only lead-uncompared row; owner table rule inventory) to exchange: its caller is the exchange

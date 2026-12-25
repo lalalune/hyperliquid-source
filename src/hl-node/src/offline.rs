@@ -23,9 +23,12 @@ use node_runtime::{GossipConfigInner, GossipConfigReloader};
 
 use crate::cli::VERSION;
 use crate::engine::NodeEngine;
+use crate::hardfork;
 use crate::home_node;
 use crate::http_server::{HttpServerConfig, LocalHttpServer};
 use crate::loopback_sync::{self, Follower};
+#[cfg(target_os = "linux")]
+use crate::time_lock;
 use crate::visor_state;
 
 const LOCK_FILE: &str = "hl-node.lock";
@@ -66,14 +69,6 @@ impl OfflineNode {
     pub fn run(self) -> Result<(), String> {
         // The kernel releases the lock when the process ends, however it ends.
         let _lock = lock(&self.data_dir)?;
-        let engine = NodeEngine::open_or_restore(self.chain, &self.data_dir)
-            .map_err(|e| format!("checkpoint restore failed: {e}"))?;
-        let (chain, height, root) =
-            (engine.chain_display(), engine.latest_height(), engine.abci_state_root_hex());
-        if let Some(wallet) = self.signer {
-            home_node::check_wallet(&engine, wallet);
-        }
-        let engine = Arc::new(RwLock::new(engine));
         // For the tasks and threads whose end is the end of the node.
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(1)
@@ -81,13 +76,31 @@ impl OfflineNode {
             .build()
             .map_err(|e| format!("cannot start the task runtime: {e}"))?;
         let _runtime = runtime.enter();
+        // #115 starts these two threads before it loads its state (0x2aebe8a, 0x2cb74aa).
+        #[cfg(target_os = "linux")]
+        time_lock::spawn(&self.data_dir, self.chain, self.subcommand != "run-non-validator")?;
+        let mut engine = NodeEngine::open_or_restore(self.chain, &self.data_dir)
+            .map_err(|e| format!("checkpoint restore failed: {e}"))?;
+        hardfork::begin_after_freeze(&mut engine);
+        let (chain, height, root) =
+            (engine.chain_display(), engine.latest_height(), engine.abci_state_root_hex());
+        if let Some(wallet) = self.signer {
+            home_node::check_wallet(&engine, wallet);
+        }
+        hardfork::check_version(&engine, hardfork::binary_version());
+        let engine = Arc::new(RwLock::new(engine));
         // #115 launches this before its listeners and its block thread
         // (0x2aecd56, 0x2cb8376), in both modes.
         let home_ip = self.loopback_listen.unwrap_or_else(|| home_node::ip_of(self.bind_addr.ip()));
         home_node::spawn_check(&engine, self.signer, home_ip);
         let mut follower = Follower::new(Arc::clone(&engine), self.loopback_peers.clone());
         if let Some(ip) = self.loopback_listen {
-            let relay = loopback_sync::serve(ip, &engine)?;
+            let listener_gossip = self
+                .gossip_override
+                .as_ref()
+                .cloned()
+                .map(GossipStartup::Override);
+            let relay = loopback_sync::serve_with_gossip(ip, &engine, listener_gossip)?;
             // Peers dial the address of a stream back, so only a node that
             // listens can open one. An override file names the peers to dial.
             if !self.loopback_peers.is_empty() {

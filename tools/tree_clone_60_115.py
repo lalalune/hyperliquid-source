@@ -25,6 +25,16 @@ claim about the binary's behaviour there.
 __all__ = ["TreeNode", "clone_tree", "node_count", "preorder_tags"]
 
 MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
+
+
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d4d050 tests child (+0x18) at 0x5d4d0cb/0x5d4d159 and next (+0x10)
+    at 0x5d4d0e1/0x5d4d16e with 64-bit test instructions."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
 
 
 def _dword(name, value):
@@ -108,6 +118,7 @@ def _clone_chain(first_src, first_link, ancestors):
             frame[2] = pending_new
             frame[0] = _field(pending_src, "next")
             continue
+        src = _null_to_none(src)
         if src is None:
             stack.pop()
             if parent_new is not None:
@@ -135,7 +146,7 @@ def _clone_chain(first_src, first_link, ancestors):
             prev_new.next = new
         else:
             frame[3] = new
-        child = _field(src, "child")
+        child = _null_to_none(_field(src, "child"))
         if child is not None:
             frame[6] = (src, new)
             ancestors.add(id(src))
@@ -153,6 +164,7 @@ def clone_tree(src, link=None):
     The returned root heads the cloned +0x10 chain, exactly as the
     binary returns the fresh root of the cloned chain.
     """
+    src = _null_to_none(src)
     if src is None:
         raise ValueError("clone called on a null source node")
     return _clone_chain(src, link, frozenset())
@@ -177,6 +189,7 @@ def _walk(root, path):
         if not entering:
             path.discard(id(node))
             continue
+        node = _null_to_none(node)
         if node is None:
             continue
         if type(node) is not TreeNode or id(node) in path:
@@ -184,10 +197,10 @@ def _walk(root, path):
         path.add(id(node))
         yield node
         stack.append((node, False))
-        nxt = _field(node, "next")
+        nxt = _null_to_none(_field(node, "next"))
         if nxt is not None:
             stack.append((nxt, True))
-        child = _field(node, "child")
+        child = _null_to_none(_field(node, "child"))
         if child is not None:
             stack.append((child, True))
 

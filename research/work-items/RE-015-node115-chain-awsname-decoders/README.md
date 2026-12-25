@@ -63,7 +63,7 @@ Inference: the base unit of the node also unwraps or boxes a `serde_json` error.
 - 12 windows (7,120 bytes) change component and label. Ids, extents, compiled sources, evidence and relocation rows stay, and `moved-windows.tsv` keeps the old values.
 - One window is added (`0x14bceb0`, 3,442 bytes).
 - constants first-party windows: 58, from 44. One of the 14 (`0x268fe60`) had moved before without being counted. 38 are raw-equal and 20 equal outside relocations.
-- `RE-007-node115-dex-registry-function-inventory` still counts `0x14bcbe0` in its pinned total. Its `verify.py` reports the move as drift; the next pin drops it.
+- `RE-007-node115-dex-registry-function-inventory` no longer lists `0x14bcbe0` (checked on main `1c527ce296`).
 - The identity gate of constants was accepted while `0x14bceb0` had no comparison. It has one now. This packet changes no gate.
 
 ## Reproduce
@@ -89,6 +89,5 @@ Two builds in different target directories gave the same `records.json` and `bod
 
 ## Next
 
-The 35 other copies are settled as to names but not moved. By label or dependency tag, most still name another enum. `type-owners.tsv` gives BoleOperation (borrow, ...) to exchange, DexDisabledState (Na, ...) to dex-registry and
-SignatureTrackerName (d, v, l, a) to consensus; GovCategory (accelerated, ...) is reviewed as action-wire. These decoders give the names, but none of
-them references the text "enum X", so each move first needs a function that ties the name list to the type.
+Done 2026-12-25: [RE-001-node115-unit-enum-type-ties](../RE-001-node115-unit-enum-type-ties/README.md) ties the four other lists to `enum ProposalCategory`,
+`enum BoleOperation`, `enum SignatureTrackerName` and `enum DexDisabledState` through the readers of the structs that hold them, and moves 27 of the 35 windows.

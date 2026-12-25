@@ -302,7 +302,11 @@ class RR03PublicDepsAndSyslibsAuditTest(unittest.TestCase):
         self.assertEqual(s["verneed_target_total"], 53)
         self.assertEqual(s["verneed_satisfied_on_ubuntu2404"], 53)
         self.assertEqual(s["hl_node_lock_external_sources"], 0)
-        self.assertEqual(self.mod["self_test"](self.doc), 6)
+        self.assertEqual(s["dt_needed_in_current_hl_node"], 7)
+        self.assertEqual(s["dt_needed_missing_from_hl_node"], 0)
+        self.assertEqual(s["dynamic_und_symbols_total"], 508)
+        self.assertEqual(s["static_native_libraries_total"], 11)
+        self.assertEqual(self.mod["self_test"](self.doc), 10)
 
     def test_manifest_and_honest_open_status(self):
         self.assertEqual(self.doc["rr03_status"], "open")
@@ -341,7 +345,7 @@ class RR03PublicDepsAndSyslibsAuditTest(unittest.TestCase):
             s = self.mod["verify"](self.doc)
             self.assertEqual(s["dt_needed_target_total"], 7)
             self.assertEqual(s["verneed_target_total"], 53)
-            self.assertEqual(self.mod["self_test"](self.doc), 6)
+            self.assertEqual(self.mod["self_test"](self.doc), 10)
 
         # Explicitly simulate readelf present on PATH but failing with non-zero exit or OSError.
         failing_proc = subprocess.CompletedProcess(
@@ -382,7 +386,7 @@ class RR03PublicDepsAndSyslibsAuditTest(unittest.TestCase):
             check=False,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn("self-test passed: 6/6 negative controls rejected", proc.stdout)
+        self.assertIn("self-test passed: 10/10 negative controls rejected", proc.stdout)
 
     def test_synthetic_elf64_verneed_verdef_and_stripped_pt_dynamic(self):
         expected_needed = ["libfoo.so.1", "libbar.so.2"]
@@ -480,6 +484,20 @@ class RR03PublicDepsAndSyslibsAuditTest(unittest.TestCase):
                 self.mod["parse_elf_defined_versions"](stripped_path),
                 expected_verdef,
             )
+
+    def test_pure_python_dynsym_closure_and_static_native_audit_without_readelf(self):
+        with mock.patch.object(shutil, "which", return_value=None):
+            by_lib_tag, unver = self.mod["parse_elf_dynamic_symbols_python"](NODE_PATH)
+        self.assertEqual(sum(len(v) for tags in by_lib_tag.values() for v in tags.values()), 498)
+        self.assertEqual(len(unver), 10)
+        self.assertEqual(len(by_lib_tag["libssl.so.3"]["OPENSSL_3.0.0"]), 30)
+        self.assertEqual(len(by_lib_tag["libcrypto.so.3"]["OPENSSL_3.0.0"]), 28)
+        self.assertEqual(sum(len(v) for v in by_lib_tag["libstdc++.so.6"].values()), 165)
+        self.assertEqual(len(self.doc["static_native_libraries"]), 11)
+        rb = self.doc["rebuilt_hl_node_elf_verification"]
+        self.assertTrue(rb["dt_needed_set_equals_target"])
+        self.assertTrue(rb["verneed_strict_subset_of_target"])
+        self.assertEqual(len(rb["dt_needed"]), 7)
 
     def test_corrupt_elf_negative_controls(self):
         cases = {

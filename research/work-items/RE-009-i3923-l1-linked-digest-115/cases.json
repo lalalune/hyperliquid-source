@@ -1,0 +1,39 @@
+{
+ "builds": {
+  "node": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "bindings": {
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_ZN6blake38platform8Platform6detect17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x160bee0",
+  "^_ZN6blake36Hasher6update17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x160b3a0",
+  "^_ZN6blake36Hasher8finalize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x160bcd0",
+  "^_ZN6chrono6offset3utc3Utc3now17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1629690",
+  "^_ZN4base7PROGRAM17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f0190",
+  "^_RNvXs1_Cs[0-9A-Za-z]+_13linked_digestNtB5_6L1HashNtNtCs[0-9A-Za-z]+_4core3fmt5Debug3fmt(\\.llvm\\.\\d+)?$": "0x4545400",
+  "^_RNvXsa_NtCs[0-9A-Za-z]+_4core5arrayANtCs[0-9A-Za-z]+_6digest4Hashj2_NtNtB7_3fmt5Debug3fmtCs[0-9A-Za-z]+_13linked_digest(\\.llvm\\.\\d+)?$": "0x4234460",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_6chrono6format10formattingINtB4_13DelayedFormatNtNtB6_8strftime13StrftimeItemsENtNtCs[0-9A-Za-z]+_4core3fmt7Display3fmtCs[0-9A-Za-z]+_13linked_digest(\\.llvm\\.\\d+)?$": "0x41cae90",
+  "^_RNvXs1i_NtCs[0-9A-Za-z]+_4core3fmtReNtB6_7Display3fmtCs[0-9A-Za-z]+_13linked_digest(\\.llvm\\.\\d+)?$": "0x46dd7f0",
+  "^_RNvXs_Cs[0-9A-Za-z]+_4baseINtB4_14LimitedDisplayNtNtCs[0-9A-Za-z]+_4core3fmt9ArgumentsENtBL_7Display3fmtCs[0-9A-Za-z]+_13linked_digest(\\.llvm\\.\\d+)?$": "0x41ca900",
+  "^_RNvXs0_Cs[0-9A-Za-z]+_4baseINtB5_14LimitedDisplayRyENtNtCs[0-9A-Za-z]+_4core3fmt5Debug3fmtCs[0-9A-Za-z]+_13linked_digest(\\.llvm\\.\\d+)?$": "0x41ca700",
+  "^_RNvXs0_Cs[0-9A-Za-z]+_4baseINtB5_14LimitedDisplayRdENtNtCs[0-9A-Za-z]+_4core3fmt5Debug3fmtCs[0-9A-Za-z]+_13linked_digest(\\.llvm\\.\\d+)?$": "0x41ca380",
+  "^_RNvNtNtCs[0-9A-Za-z]+_3std2io5stdio6__print(\\.llvm\\.\\d+)?$": "0x5c9b830",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_rjem_sdallocx$": "0x635de30",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^anon\\.[0-9a-f]{32}\\.37\\.llvm\\.\\d+$": "0x457ae0"
+ },
+ "cases": [
+  {
+   "address": "0x457cf60",
+   "build": "node",
+   "component": "abci",
+   "symbol": "^_RNCNvCs[0-9A-Za-z]+_13linked_digest7l1_hash0B3_$",
+   "label": "Linked L1 hash: BLAKE3 over BLAKE3(state) and the app hash, timed and logged (0x457cf60)",
+   "bindings": {}
+  }
+ ]
+}

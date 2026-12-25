@@ -374,6 +374,21 @@ def main():
                   for i in range(depth - 1, -1, -1)],
           "deep child chain destroys deepest first, every node")
 
+    # Zero 64-bit pointer qwords (0 and 1<<64) in tree heads/child/next are null per 0x5d5e916/0x5d5e969/0x5d5e97f.
+    for zero in (0, 1 << 64):
+        z_node = Node("z", child=zero, nxt=zero)
+        z_out = destroy_counted_and_range(
+            obj(counted=[element(trees={0x318: z_node, 0x2E8: zero})]))
+        check(z_out == [("delete-node", "z", 0x60)],
+              "zero tree head/child/next qwords treated as null")
+    for bad in (False, 1):
+        try:
+            destroy_counted_and_range(
+                obj(counted=[element(trees={0x318: bad, 0x2E8: None})]))
+            check(False, "non-zero/bool tree head refused")
+        except ValueError:
+            check(True, "non-zero/bool tree head refused")
+
     print("%d checks pass" % CHECKS[0])
 
 

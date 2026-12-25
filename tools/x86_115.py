@@ -397,9 +397,9 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
-    if byte == 0x87:
+    if byte in (0x86, 0x87):
         reg, rm = modrm()
-        return finish("xchg", rm, ("r", reg), width)
+        return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -449,21 +449,18 @@ def decode(read, va):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrlq" if reg & 7 == 2 else "pslldq", rm, ("i", value), 16)
-        if two == 0xAB:
+        if two in (0xA3, 0xAB, 0xB3, 0xBB):
             reg, rm = modrm()
-            return finish("btsr", rm, ("r", reg), width)
-        if two == 0xA3:
-            reg, rm = modrm()
-            return finish("btr", rm, ("r", reg), width)
+            return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr", 0xBB: "btc"}[two], rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 != 4:
+            if reg & 7 not in (4, 5, 6, 7):
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("bt", rm, ("i", value), width)
+            return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7], rm, ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -522,16 +519,22 @@ def decode(read, va):
             reg, rm = modrm()  # pinsrw xmm, r32/m16, imm8: rm is a general register or memory
             value = immediate(1) & 0xFF
             return finish("pinsrw", ("x", reg), rm, 2, target=value)
-        if two == 0x70 and (opsize or repne):
+        if two == 0x70 and (opsize or rep or repne):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshufd" if opsize else "pshuflw", ("x", reg), rm, 16, target=value)
+            return finish("pshufd" if opsize else "pshufhw" if rep else "pshuflw", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             return finish("pmovmskb", ("r", reg), rm, 4)
-        if two == 0xBC and rep:
+        if two == 0xBC and not repne:
             reg, rm = modrm()
-            return finish("tzcnt", ("r", reg), rm, width)
+            return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
+        if two == 0xB8 and rep and not repne:
+            reg, rm = modrm()
+            return finish("popcnt", ("r", reg), rm, width)
+        if two in (0xC0, 0xC1):
+            reg, rm = modrm()
+            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
@@ -863,6 +866,12 @@ class Machine:
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
             self.put(row.b, width, first)
+        elif op == "xadd":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
+            # An aliased register keeps the sum. For memory, use its address before updating the register.
+            if row.a != row.b:
+                self.put(row.b, width, first)
         elif op == "call":
             self.push(row.next)
             if row.target in self.real:
@@ -885,21 +894,21 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op == "btsr":
-            if row.a[0] == "m" and self.get(row.b, width) >= 8 * width:
+        elif op in ("bt", "btsr", "btr", "btc"):
+            if row.b[0] == "r" and row.a[0] == "m" and self.get(row.b, width) >= 8 * width:
                 raise Halt("unmodeled memory bit-string offset")
-            bit = self.get(row.b, width) & (8 * width - 1)
+            index = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+            bit = index & (8 * width - 1)
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
             self.unsupported_flags.discard("cf")
             self.unsupported_flags.update(("of", "sf", "pf"))
-            self.put(row.a, width, value | 1 << bit)
-        elif op == "btr":
-            if row.a[0] == "m" and self.get(row.b, width) >= 8 * width:
-                raise Halt("unmodeled memory bit-string offset")
-            self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
-            self.unsupported_flags.discard("cf")
-            self.unsupported_flags.update(("of", "sf", "pf"))
+            if op == "btsr":
+                self.put(row.a, width, value | 1 << bit)
+            elif op == "btr":
+                self.put(row.a, width, value & ~(1 << bit))
+            elif op == "btc":
+                self.put(row.a, width, value ^ 1 << bit)
         elif op == "movsx":
             if row.cc == 1 and row.b[0] == "r" and 4 <= row.b[1] <= 7 and not self.encoding_rex(row):
                 raise Halt("unmodeled high-byte sign-extension source")
@@ -929,10 +938,6 @@ class Machine:
                 else:
                     # OF is undefined for counts above 1.
                     self.unsupported_flags.add("of")
-        elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
-            self.unsupported_flags.discard("cf")
-            self.unsupported_flags.update(("of", "sf", "pf"))
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -1056,14 +1061,21 @@ class Machine:
             pass
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
-        elif op == "bsr":
+        elif op in ("bsr", "bsf"):
             source = self.get(row.b, width)
             self.zf = source == 0
             self.unsupported_flags.discard("zf")
             self.unsupported_flags.update(("cf", "of", "sf", "pf"))
             if source == 0:
-                raise Halt("bsr of zero at %#x" % row.va)
-            self.put(row.a, width, source.bit_length() - 1)
+                raise Halt("%s of zero at %#x" % (op, row.va))
+            index = source.bit_length() - 1 if op == "bsr" else (source & -source).bit_length() - 1
+            self.put(row.a, width, index)
+        elif op == "popcnt":
+            source = self.get(row.b, width)
+            self.cf = self.of = self.sf = self.pf = False
+            self.zf = source == 0
+            self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf"))
+            self.put(row.a, width, bin(source).count("1"))
         elif op == "lzcnt":
             source = self.get(row.b, width)
             bits = 8 * width
@@ -1200,6 +1212,11 @@ class Machine:
             words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
             low = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
             self.xmm[row.a[1]] = source >> 64 << 64 | low
+        elif op == "pshufhw":
+            source = self.vector(row.b)
+            words = [(source >> (16 * (index + 4))) & 0xFFFF for index in range(4)]
+            high = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = high << 64 | source & MASK[8]
         elif op == "pshufd":
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
