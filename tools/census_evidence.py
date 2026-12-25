@@ -261,6 +261,32 @@ def own_placements(root, registry, prefix):
                                  == evidence_sha256.get(path))
             if checked[path]:
                 result.add((file, w['id'], w['start'], w['end'], digest))
+    return result | _own_measurements(root, registry, prefix)
+
+
+def _own_measurements(root, registry, prefix):
+    """Relocation-wave rows that measure a window of this census again.
+
+    A wave commits its comparison before its rows are registered. Such a row
+    names the window by its registered id. It is no other claim when its extent
+    and target digest are those of the registered window.
+    """
+    from json import loads
+    from pathlib import Path
+
+    own = {w['id']: w for w in _windows(root, registry) if w['id'].startswith(prefix)}
+    result = set()
+    for file in sorted((Path(root) / 'research/work-items').glob('*relocations-wave*/comparison.json')):
+        data = file.read_bytes()
+        if prefix.encode() not in data:
+            continue
+        document = loads(data, object_pairs_hook=_unique_object)
+        rows = document.get('records') if isinstance(document, dict) else None
+        for row in rows if isinstance(rows, list) else []:
+            w = own.get(row.get('id')) if isinstance(row, dict) else None
+            if w and all(row.get(key) == w[key] for key in ('start', 'end', 'target_body_sha256')):
+                digest = row.get('source_body_sha256', row.get('sha256', row['target_body_sha256']))
+                result.add((file, w['id'], w['start'], w['end'], digest))
     return result
 
 

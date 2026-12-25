@@ -2,10 +2,13 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3912-payload-clones"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 spec = importlib.util.spec_from_file_location("i3912_payload_clones", PACKET / "check.py")
 check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
@@ -18,7 +21,7 @@ class PayloadClones(unittest.TestCase):
         cls.node = harness.Node()
         cls.records = json.loads((PACKET / "records.json").read_text())["records"]
         cls.data = (PACKET / "bodies.bin").read_bytes()
-        shard = json.loads(check.SHARD.read_text())["windows"]
+        shard = as_registered(json.loads(check.SHARD.read_text())["windows"], PACKET.name)
         cls.windows = [w for w in shard if w["id"].startswith(check.PREFIX)]
 
     def test_records_are_the_expected_copies(self):

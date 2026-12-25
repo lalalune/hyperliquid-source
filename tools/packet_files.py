@@ -93,6 +93,20 @@ def packet_row(row, packet):
     return row
 
 
+def as_registered(rows, packet):
+    """Registry rows, with those that `packet` once registered as it left them."""
+    prefix = f'research/work-items/{packet}/'
+    result = []
+    for row in rows:
+        older = row
+        # A row with another id is another packet's own window, not a new version of this one.
+        while (not older['evidence'].startswith(prefix) and 'evidence' in older.get('prior_candidate', {})
+               and older['prior_candidate'].get('id') == row['id']):
+            older = older['prior_candidate']
+        result.append(packet_row(row, packet) if older['evidence'].startswith(prefix) else row)
+    return result
+
+
 def _own(row):
     return {k: v for k, v in row.items() if k not in OWNER}
 
