@@ -7,7 +7,7 @@
   },
   "registry_basis": {
     "loader": "tools/byte_progress.load_registry (index inline windows + listed shards)",
-    "windows_loaded": 133826,
+    "windows_loaded": 133959,
     "match_rule": "every byte of the Location-referencing FDE [fde_start, fde_end) is covered by node115 registry windows"
   },
   "provenance_zforks": [
@@ -28,11 +28,11 @@
     "open_forks_count": 0,
     "open_forks": [],
     "location_fdes_total": 382,
-    "location_fdes_matched": 369,
-    "location_fdes_raw_equal": 107,
+    "location_fdes_matched": 373,
+    "location_fdes_raw_equal": 111,
     "location_fdes_relocation_qualified": 262,
     "location_fdes_bytes_total": 611166,
-    "location_fdes_bytes_matched": 467310,
+    "location_fdes_bytes_matched": 514543,
     "rr02_status": "open",
     "rr05_fork_license_compliance": "permissive_8_of_8"
   },
@@ -61,8 +61,8 @@
       "unique_file_line_col_count": 4,
       "location_fdes_total": 100,
       "location_fdes_matched": 100,
-      "location_fdes_raw_equal": 89,
-      "location_fdes_relocation_qualified": 11,
+      "location_fdes_raw_equal": 93,
+      "location_fdes_relocation_qualified": 7,
       "location_fdes_bytes_total": 61605,
       "location_fdes_bytes_matched": 61605,
       "line_shift_summary": "src/lib.rs:171:22 (+1 line vs 170:22); decoder.rs:93:13, impls.rs:499:20, write.rs:78:9 exact (0 shift)",
@@ -115,15 +115,15 @@
       "location_struct_count": 651,
       "unique_file_line_col_count": 274,
       "location_fdes_total": 247,
-      "location_fdes_matched": 234,
+      "location_fdes_matched": 238,
       "location_fdes_raw_equal": 0,
-      "location_fdes_relocation_qualified": 234,
+      "location_fdes_relocation_qualified": 238,
       "location_fdes_bytes_total": 503606,
-      "location_fdes_bytes_matched": 359750,
+      "location_fdes_bytes_matched": 406983,
       "line_shift_summary": "199/274 exact matches; client/client.rs +1; connect/http.rs +10@280, +11@364, +42@576..712 (+31 inserted lines)",
       "recovered_patch_summary": "Adds per-URL SocketAddr override matching (`panic!(\"two matching urls {} {} {}\")` at http.rs:494:21) and single-address connection filter (`\"hyper-fork only trying {} on {}\\n\"` at http.rs:558:85, replacing DNS SocketAddrs with 1-element 32B Vec<SocketAddr>).",
-      "location_fdes_bytes_unmatched": 143856,
-      "unmatched_location_fdes_count": 13,
+      "location_fdes_bytes_unmatched": 96623,
+      "unmatched_location_fdes_count": 9,
       "unmatched_location_fdes": [
         {
           "fde_start": "0x14ddb10",
@@ -138,42 +138,6 @@
           ]
         },
         {
-          "fde_start": "0x15b1340",
-          "fde_end": "0x15b3f79",
-          "size": 11321,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/client.rs:484:47",
-            "src/client/client.rs:487:29",
-            "src/client/conn.rs:230:65",
-            "src/client/conn.rs:233:32"
-          ]
-        },
-        {
-          "fde_start": "0x15c5390",
-          "fde_end": "0x15c8142",
-          "size": 11698,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/client.rs:196:40",
-            "src/client/client.rs:214:21",
-            "src/client/client.rs:229:49",
-            "src/client/client.rs:244:17"
-          ]
-        },
-        {
-          "fde_start": "0x16f7ec0",
-          "fde_end": "0x16fab12",
-          "size": 11346,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/client.rs:484:47",
-            "src/client/client.rs:487:29",
-            "src/client/conn.rs:230:65",
-            "src/client/conn.rs:233:32"
-          ]
-        },
-        {
           "fde_start": "0x1723760",
           "fde_end": "0x1724012",
           "size": 2226,
@@ -182,18 +146,6 @@
             "src/client/pool.rs:450:32",
             "src/client/pool.rs:755:21",
             "src/client/pool.rs:764:21"
-          ]
-        },
-        {
-          "fde_start": "0x1737fc0",
-          "fde_end": "0x173b204",
-          "size": 12868,
-          "covered_bytes": 0,
-          "locations": [
-            "src/client/client.rs:196:40",
-            "src/client/client.rs:214:21",
-            "src/client/client.rs:229:49",
-            "src/client/client.rs:244:17"
           ]
         },
         {
