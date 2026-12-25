@@ -1,0 +1,14 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+263b79d464c18f0d97380509a55a1f6797bdf93651eb8a3a1ce64c1bc03097c6  harness/Cargo.lock
+27c5fc5d4838356c60afbf709cb3508c005709b2599fa5ed050a8963f1c63f32  harness/src/main.rs
+99355180d2d657feb3d4441dcc658e22b438930eaf391f40873d9a35ae0347bc  harness/src/l1/src/spot_meta.rs
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+build reproduces bodies.bin 49eb4de0dfd9e67d3cb2c962fa0808310c9d48da0d8b550e4fb4f1a5675b1c08
+0x3695f00 730 B equal outside relocations, raw-equal 672, 15 relocation fields bound
+build reproduces bodies.bin 49eb4de0dfd9e67d3cb2c962fa0808310c9d48da0d8b550e4fb4f1a5675b1c08
+0x3695f00 730 B equal outside relocations, raw-equal 672, 15 relocation fields bound
+both builds give the same executable

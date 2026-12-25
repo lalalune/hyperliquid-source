@@ -265,6 +265,36 @@ emu4 = EmulatedClock.ctor_c1(wrapped2, 0, fake_slot24)
 code, value = emu4.get_current_time(0)
 eq((code, value), (0, 1000), "unfrozen recurses to the wrapped clock")
 
+# The ctor stores only the low mode byte, twice (0x60293ee..0x602940f),
+# and slot-24 tests that byte (0x6025ee9 movzbl / 0x6025eed test %al,%al).
+emu5 = EmulatedClock.ctor_c1(wrapped2, 0x100, fake_slot24)
+eq((emu5.mode, emu5.mode_dup), (0, 0), "mode 0x100 stores byte 0")
+eq(emu5.get_current_time(0), (0, 1000), "mode 0x100 is not frozen")
+emu6 = EmulatedClock.ctor_c1(wrapped2, 0x1FF, fake_slot24)
+eq((emu6.mode, emu6.mode_dup), (0xFF, 0xFF), "mode 0x1ff stores 0xff")
+eq(emu6.get_current_time(0), (0, 0x4FB647D0), "mode 0x1ff is frozen")
+emu5.mode = 0x100
+eq(emu5.get_current_time(0), (0, 1000), "slot-24 reads one flag byte")
+
+# 0x6025fae add %rdx,(%r12) is a 64-bit add on both paths, and
+# 0x6025f9c/0x6025fa0 multiply +0x40 as a signed qword.
+emu6.seeded = 2 ** 63 - 1
+emu6.offset40 = 2000000
+eq(emu6.get_current_time(0), (0, -2 ** 63 + 1), "frozen sum wraps")
+
+
+class MaxWrapped:
+    def get_current_time(self, value_out):
+        return (0, 2 ** 63 - 1)
+
+
+emu7 = EmulatedClock.ctor_c1(
+    SharedPtr(MaxWrapped(), ControlBlock(use=1, weak=1)), 0, fake_slot24)
+emu7.offset40 = 2000000
+eq(emu7.get_current_time(0), (0, -2 ** 63 + 1), "unfrozen sum wraps")
+eq(scaled_add(2 ** 64 - 2000000), scaled_add(-2000000),
+   "+0x40 is a signed qword")
+
 # --- thunk manager ------------------------------------------------------------
 
 fn = ThunkFunction(0x5FCC5D0, 0x5FCD5B0)
