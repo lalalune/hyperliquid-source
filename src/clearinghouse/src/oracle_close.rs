@@ -476,7 +476,7 @@ impl PerpClearinghouseState {
             .ok_or(ClearinghouseFault::PerpMetaOutOfBounds { asset })
     }
 
-    fn oracle_mark(&self, asset: u64) -> Result<i64, ClearinghouseFault> {
+    pub(crate) fn oracle_mark(&self, asset: u64) -> Result<i64, ClearinghouseFault> {
         let local = (asset % HIP3_PERP_ASSET_STRIDE as u64) as usize;
         self.oracle_rows
             .get(local)
@@ -1450,7 +1450,7 @@ fn update_leverage_index_size(
     Ok(())
 }
 
-fn update_leverage_index_leverage(
+pub(crate) fn update_leverage_index_leverage(
     ch: &mut PerpClearinghouseState,
     user: &Address,
     asset: u64,
@@ -1472,7 +1472,7 @@ fn update_leverage_index_leverage(
     Ok(())
 }
 
-fn update_abs_size_and_exposure(
+pub(crate) fn update_abs_size_and_exposure(
     ch: &mut PerpClearinghouseState,
     user: &Address,
     asset: u64,
