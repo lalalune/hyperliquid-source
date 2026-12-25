@@ -1,0 +1,7 @@
+# Offline verification log (RE-009-i3923-abci-book-flags-b-37bb4f0)
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+target: hl-node-115 (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+unit_tests: abci_book_b 2/2 PASS (--offline --locked, empty CARGO_HOME)
+double_build: DETERMINISTIC BIT-IDENTICAL (9cb670da3f22a27cca7dab29b109a8ce758806ab11159b44cf2e68f433823dfb)
+window: 0x37bb4f0..0x37bb695 (421 B), raw_equal=388/421 B, relocs=10, non_reloc_diffs=0
+negative_controls: [{"name": "truncation", "status": "rejected"}, {"name": "non_reloc_bitflip", "status": "rejected", "diffs": 1}, {"name": "reloc_omission", "status": "rejected", "diffs": 4}, {"name": "source_control_er72_inline_never", "status": "rejected", "reason": "Expected 1 compiled 421 B serialize_field, found 0"}]
