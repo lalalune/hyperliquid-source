@@ -316,6 +316,14 @@ def decode(image, va):
     elif two and op in (0x0f74, 0x0fdb) and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='pcmpeqb' if op == 0x0f74 else 'pand', reg=reg, rm=rm, size=16)
+    elif two and op == 0x0fe4:
+        # PMULHUW xmm, xmm/m128 (66 0F E4): unsigned 16-bit lanes,
+        # high half of each product.  The unprefixed MMX form and the
+        # F3-prefixed form are not this instruction and fail closed.
+        if not opsize16 or rep:
+            raise Reject('unsupported pmulhuw prefix form at 0x%x' % va)
+        reg, rm, _ = modrm()
+        kw.update(op='pmulhuw', reg=reg, rm=rm, size=16)
     elif two and op == 0x0fd7 and opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg':
@@ -533,6 +541,13 @@ class Machine:
                 self.xmm[ins.reg] = r
             elif op == 'pand':
                 self.xmm[ins.reg] &= self.xget(ins.rm)
+            elif op == 'pmulhuw':
+                a, b = self.xmm[ins.reg], self.xget(ins.rm)
+                r = 0
+                for k in range(8):
+                    lane = ((a >> (16 * k)) & 0xffff) * ((b >> (16 * k)) & 0xffff)
+                    r |= ((lane >> 16) & 0xffff) << (16 * k)
+                self.xmm[ins.reg] = r
             elif op == 'pmovmskb':
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
