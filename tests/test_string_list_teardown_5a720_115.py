@@ -159,3 +159,20 @@ def test_surrogate_refusal_text_stays_utf8_1815():
     assert destroy_holder([], "heap", 1) == [
         ("memset_buffer", 8), ("zero_fields", ["+0x10", "+0x18"]),
         ("free_buffer", 8)]
+
+
+def test_zero_qword_begin_treated_as_null():
+    for null_ptr in (0, 1 << 64):
+        assert destroy_holder([], null_ptr, 0) == destroy_holder([], None, 0)
+        try:
+            destroy_holder([], null_ptr, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("zero-qword begin with nonzero count accepted")
+    try:
+        destroy_holder([], False, 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool begin accepted")
