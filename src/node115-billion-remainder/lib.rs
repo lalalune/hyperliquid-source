@@ -274,6 +274,22 @@ pub fn timed_lock(
     stats.peak = stats.peak.max(queued);
 }
 
+/// CPU word consumed by spin_lock, from #115 0x634f2c4..0x634f30c.
+/// Supply the initial scratch image explicitly. The affinity status is
+/// discarded even on failure, so do not assume a zero mask on that path.
+#[must_use]
+pub fn spin_cpu_count(
+    mask: &mut [u8; 128],
+    affinity: impl FnOnce(i32, &mut [u8; 128]) -> i32,
+    count: impl FnOnce(&[u8; 128]) -> i32,
+) -> u32 {
+    let _ = affinity(0, mask);
+    match count(mask) {
+        -1 => 1,
+        cpus => cpus as u32,
+    }
+}
+
 /// Inputs read by the spin prefix at #115 0x63bf680. Pause samples the
 /// busy byte after a pause. Try returns a pthread status. Limit reads the
 /// signed spin limit afresh after each unsuccessful or skipped attempt.
