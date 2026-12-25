@@ -333,8 +333,14 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
                 384, 385, 387, 388, 389, 390, 391, 393,
             ])
         # Distinguish the constructor packet from lazy admission, scope and count.
-        lazy = [r for r in fp_rows
-                if r['evidence'] == 'research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json']
+        # A relocation packet has filled the fields of these rows since: compare the row it replaced.
+        packet = 'research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json'
+        lazy = []
+        for ident in sorted(first_party):
+            w = live[ident]
+            if w['evidence'] == packet or (w.get('prior_candidate') or {}).get('evidence') == packet:
+                old = chain.pinned(w, lambda old: old['evidence'] == packet)
+                lazy.append(dict(chain.compare(old), start=old['start'], bytes=old['end'] - old['start']))
         self.assertEqual({r['start']: (r['bytes'], r['raw_equal_bytes'], r['relocation_bytes'])
                           for r in lazy}, {0x24226c0: (279, 259, 24), 0x4da4790: (279, 259, 24),
                                           0x2422930: (263, 242, 24), 0x4da5330: (263, 241, 24)})
