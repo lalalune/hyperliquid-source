@@ -1,0 +1,29 @@
+{
+ "shard": "four-vote-asset-limit-changes",
+ "source_kind": "Independent Rust 1.95.0 probe",
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "limits",
+   "units": 4
+  }
+ },
+ "cases": [
+  {
+   "address": "0x38b7c70",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_6limits6limits10set_limits(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "Changes a map from asset to nonzero number by a map of optional numbers (0x38b7c70)",
+   "bindings": {
+    "^_RNvMs1_Cs[0-9A-Za-z]+_4baseINtB5_5L1MapjINtNtNtCs[0-9A-Za-z]+_4core3num7nonzero7NonZeroyEE6removeCs[0-9A-Za-z]+_6limits(\\.llvm\\.\\d+)?$": "0x3ce6a40",
+    "^_RNvMs1_Cs[0-9A-Za-z]+_4baseINtB5_5L1MapjINtNtNtCs[0-9A-Za-z]+_4core3num7nonzero7NonZeroyEE6insertCs[0-9A-Za-z]+_6limits(\\.llvm\\.\\d+)?$": "0x3ce0680",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterjINtNtCs[0-9A-Za-z]+_4core6option6OptionINtNtNtB1d_3num7nonzero7NonZeroyEEE10dying_nextCs[0-9A-Za-z]+_6limits(\\.llvm\\.\\d+)?$": "0x3908620",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_4base13L1MapIntoIterjINtNtB4_6option6OptionINtNtNtB4_3num7nonzero7NonZeroyEEEECs[0-9A-Za-z]+_6limits(\\.llvm\\.\\d+)?$": "0x38f10c0",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+   }
+  }
+ ]
+}
