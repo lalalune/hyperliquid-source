@@ -1,0 +1,34 @@
+[workspace]
+
+[package]
+name = "node-runtime-dec24-wave39"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+home = { path = "home" }
+net_utils = { path = "net_utils" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.home]
+codegen-units = 2
+
+# Every dependency is a copy already vendored in this repository.
+[patch.crates-io]
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+mio = { path = "../../../../src/net-utils/vendor/mio-1.2.5" }
+pin-project-lite = { path = "../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+socket2 = { path = "../../../../src/net-utils/vendor/socket2-0.6.5" }
+tokio = { path = "../../../../src/net-utils/vendor/tokio-1.53.1" }
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
