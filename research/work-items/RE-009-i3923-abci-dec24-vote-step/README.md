@@ -29,8 +29,9 @@ from the disassembly.
 
 ## Limits
 
-- Three callees had no byte window on 2026-12-25: the in-place collection `0x3d5e200`, the vote collection `0x5b94490` and the apply
-  function `0x50d3f40`. Their role follows from the compiled call at the same place, not from a matched body. `verify.py`
+- The vote collection `0x5b94490` and its closure are matched from the same probe in
+  [RE-009-i3923-abci-dec25-vote-collector](../RE-009-i3923-abci-dec25-vote-collector/README.md). Two callees had no byte
+  window on 2026-12-25: the in-place collection `0x3d5e200` and the apply function `0x50d3f40`. Their role follows from the compiled call at the same place, not from a matched body. `verify.py`
   lists all destinations.
 - Names are ours. The state holds only the fields that this function reads; everything between them is filler.
 - `probe/outside.rs` declares callees without their behaviour. `probe/error.rs` only supplies the number of error codes,
