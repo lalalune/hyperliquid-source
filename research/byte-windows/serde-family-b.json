@@ -365,15 +365,15 @@
       "end": 25226961,
       "target_body_sha256": "6f7ca1e083a0fd8af2d4cff8532d4144d4046f2cb6efd06231d9bdfc71f1452a",
       "source": {
-        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 4171,
+        "offset": 5564,
         "length": 3089,
-        "body_sha256": "035f1fc03286baca88d53794b699e77ec0e347898a88e7a3392b7d95ca327dd1"
+        "body_sha256": "6f7ca1e083a0fd8af2d4cff8532d4144d4046f2cb6efd06231d9bdfc71f1452a"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "serde-family-b-180e2c0",
         "label": "<<family_b::trackers::FeeTracker as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter: (0x180e2c0)",
@@ -383,50 +383,23 @@
         "end": 25226961,
         "target_body_sha256": "6f7ca1e083a0fd8af2d4cff8532d4144d4046f2cb6efd06231d9bdfc71f1452a",
         "source": {
-          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+          "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
           "encoding": "binary",
-          "offset": 5564,
+          "offset": 10665,
           "length": 3089,
-          "body_sha256": "6f7ca1e083a0fd8af2d4cff8532d4144d4046f2cb6efd06231d9bdfc71f1452a"
+          "body_sha256": "c52c04c0265757573998d84c4b22365453d3b61a51230933ee5c730c61da0bc1"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
-        "prior_candidate": {
-          "id": "serde-family-b-180e2c0",
-          "label": "<<family_b::trackers::FeeTracker as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter: (0x180e2c0)",
-          "component": "fees",
-          "target": "node115",
-          "start": 25223872,
-          "end": 25226961,
-          "target_body_sha256": "6f7ca1e083a0fd8af2d4cff8532d4144d4046f2cb6efd06231d9bdfc71f1452a",
-          "source": {
-            "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
-            "encoding": "binary",
-            "offset": 10665,
-            "length": 3089,
-            "body_sha256": "c52c04c0265757573998d84c4b22365453d3b61a51230933ee5c730c61da0bc1"
-          },
-          "source_kind": "first-party clean-room rebuild",
-          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
-            "pointer": [
-              "windows",
-              8,
-              "relocations"
-            ]
-          }
+        "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
+          "pointer": [
+            "windows",
+            8,
+            "relocations"
+          ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          3,
-          "relocations"
-        ]
       }
     },
     {
@@ -5045,15 +5018,15 @@
       "end": 54093682,
       "target_body_sha256": "9eb5ecf0d1174742307d0afdb83c4505415646def67a558a35ddd733b203a2c1",
       "source": {
-        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 280067,
+        "offset": 219650,
         "length": 14082,
-        "body_sha256": "e8c1b537410f14cd03845f6e4135ce3e7bff8c3e6d98137e84c6c85b800dfbeb"
+        "body_sha256": "9eb5ecf0d1174742307d0afdb83c4505415646def67a558a35ddd733b203a2c1"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "serde-family-b-3393070",
         "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::trackers::FeeTracker as serde_core::de::Deserialize>::deserialize::__Visitor> (0x3393070)",
@@ -5063,50 +5036,23 @@
         "end": 54093682,
         "target_body_sha256": "9eb5ecf0d1174742307d0afdb83c4505415646def67a558a35ddd733b203a2c1",
         "source": {
-          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+          "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
           "encoding": "binary",
-          "offset": 219650,
+          "offset": 235690,
           "length": 14082,
-          "body_sha256": "9eb5ecf0d1174742307d0afdb83c4505415646def67a558a35ddd733b203a2c1"
+          "body_sha256": "50c7a6e054bdc83f1525e6853a7963cbc718b9c0611323f10d9309eff9513446"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
-        "prior_candidate": {
-          "id": "serde-family-b-3393070",
-          "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::trackers::FeeTracker as serde_core::de::Deserialize>::deserialize::__Visitor> (0x3393070)",
-          "component": "fees",
-          "target": "node115",
-          "start": 54079600,
-          "end": 54093682,
-          "target_body_sha256": "9eb5ecf0d1174742307d0afdb83c4505415646def67a558a35ddd733b203a2c1",
-          "source": {
-            "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
-            "encoding": "binary",
-            "offset": 235690,
-            "length": 14082,
-            "body_sha256": "50c7a6e054bdc83f1525e6853a7963cbc718b9c0611323f10d9309eff9513446"
-          },
-          "source_kind": "first-party clean-room rebuild",
-          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
-            "pointer": [
-              "windows",
-              111,
-              "relocations"
-            ]
-          }
+        "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
+          "pointer": [
+            "windows",
+            111,
+            "relocations"
+          ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          99,
-          "relocations"
-        ]
       }
     },
     {
@@ -8104,15 +8050,15 @@
       "end": 75393009,
       "target_body_sha256": "c7c465f92e21b6723baabd0e2abbb6ae90ba0aaaecf39c6d4291b42a2232a290",
       "source": {
-        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 415686,
+        "offset": 329762,
         "length": 3089,
-        "body_sha256": "73a196ee82d4d9763d34a3ad521f1351d2fbdb3954868c70228367ce812c49e0"
+        "body_sha256": "c7c465f92e21b6723baabd0e2abbb6ae90ba0aaaecf39c6d4291b42a2232a290"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "serde-family-b-47e5be0",
         "label": "<<family_b::trackers::FeeTracker as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter: (0x47e5be0)",
@@ -8122,50 +8068,23 @@
         "end": 75393009,
         "target_body_sha256": "c7c465f92e21b6723baabd0e2abbb6ae90ba0aaaecf39c6d4291b42a2232a290",
         "source": {
-          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+          "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
           "encoding": "binary",
-          "offset": 329762,
+          "offset": 10665,
           "length": 3089,
-          "body_sha256": "c7c465f92e21b6723baabd0e2abbb6ae90ba0aaaecf39c6d4291b42a2232a290"
+          "body_sha256": "c52c04c0265757573998d84c4b22365453d3b61a51230933ee5c730c61da0bc1"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
-        "prior_candidate": {
-          "id": "serde-family-b-47e5be0",
-          "label": "<<family_b::trackers::FeeTracker as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter: (0x47e5be0)",
-          "component": "fees",
-          "target": "node115",
-          "start": 75389920,
-          "end": 75393009,
-          "target_body_sha256": "c7c465f92e21b6723baabd0e2abbb6ae90ba0aaaecf39c6d4291b42a2232a290",
-          "source": {
-            "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
-            "encoding": "binary",
-            "offset": 10665,
-            "length": 3089,
-            "body_sha256": "c52c04c0265757573998d84c4b22365453d3b61a51230933ee5c730c61da0bc1"
-          },
-          "source_kind": "first-party clean-room rebuild",
-          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
-            "pointer": [
-              "windows",
-              185,
-              "relocations"
-            ]
-          }
+        "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
+          "pointer": [
+            "windows",
+            185,
+            "relocations"
+          ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          182,
-          "relocations"
-        ]
       }
     },
     {

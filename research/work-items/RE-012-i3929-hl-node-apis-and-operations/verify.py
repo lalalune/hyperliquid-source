@@ -10,7 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-REQUIRED_BINS = ['http_load', 'offline_server_and_state_api', 'orderbook_and_spot_api', 'info_request', 'info_state', 's7_bridge_evm_rpc_integration', 'evm_executor', 'evm_restart', 'ledger_restart', 'market_restart', 'bridge_restart']
+REQUIRED_BINS = ['http_load', 'ops_resilience', 'evm_rpc_synchronized_ops_w2', 'offline_server_and_state_api', 'orderbook_and_spot_api', 'info_request', 'info_state', 'http_info_endpoints', 'wired_info_routes', 'core_info_replies', 'exchange_status_checkpoint', 's7_bridge_evm_rpc_integration', 'evm_executor', 'evm_blocks_and_rpc', 'evm_call_and_estimate_gas', 'evm_request_limits', 'evm_rpc_malformed_json', 'evm_rpc_batch_duplicate_keys', 'evm_restart', 'ledger_restart', 'market_restart', 'bridge_restart', 'dry_run_data_dir_readonly', 'nonvalidator_startup', 'validator_node_config', 'visor_state_file', 'state_file_cli_115']
 REQUIRED_CAPS = ['health_info_and_evm_apis_from_synchronized_state', 'persistence_across_restarts', 'http_connection_cap_503_and_body_limit_413', 'observable_failure_controls']
 
 

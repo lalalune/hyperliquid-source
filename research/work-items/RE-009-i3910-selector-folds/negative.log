@@ -1,0 +1,26 @@
+Negative probes from the same Linux x86-64 workspace
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ordinary by-value append 0x231e880 777 vs 779 source sha256 5a9b5a1a414e04418820025f7ecc78a511cea3e2ccb0b57319c3793411b8c026
+  rejected extent
+ordinary by-value append 0x231eb90 929 vs 913 source sha256 7346fd193c61469c8d735cb936efaedbd744bb57966b96e33199620303a2067b
+  rejected extent
+borrowed append, load PRE on 0x231eb90 913 vs 913 source sha256 6f985f3c75365173a014df5290cea1a9b74d3d3c0f9b3539e13c11844ec6bc84
+  fixed byte differences [469]
+  popped Vec cleanup 839 _ZN4core3ptr126drop_in_place$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$2$u5d$$GT$$RP$$GT$$GT$17h1c86db7aa35dd439E.llvm.5700678429884624237
+  rejected fixed bytes
+borrowed append, original row, default LLVM settings 0x231e880 779 vs 779 source sha256 d06d55f8d006291a54ca5eb2d0af0bc54b099ebb3077aeecbb1260b0ae435c5e
+  fixed byte differences [472]
+  popped Vec cleanup 717 .text._ZN4core3ptr88drop_in_place$LT$core..option..Option$LT$alloc..vec..Vec$LT$par_collect..Out$GT$$GT$$GT$17hce4d764669b41ce6E
+  rejected RELA role
+borrowed append, original row, default LLVM settings 0x231ef30 779 vs 779 source sha256 d06d55f8d006291a54ca5eb2d0af0bc54b099ebb3077aeecbb1260b0ae435c5e
+  fixed byte differences [472]
+  popped Vec cleanup 717 .text._ZN4core3ptr88drop_in_place$LT$core..option..Option$LT$alloc..vec..Vec$LT$par_collect..Out$GT$$GT$$GT$17hce4d764669b41ce6E
+  rejected RELA role
+borrowed append, original row, load PRE off 0x231e880 779 vs 779 source sha256 8dc35a4f8755faf2043f0e16b006f3cb2257c7ce40cc0ea23d08180395101f21
+  fixed byte differences []
+  popped Vec cleanup 717 .text._ZN4core3ptr88drop_in_place$LT$core..option..Option$LT$alloc..vec..Vec$LT$par_collect..Out$GT$$GT$$GT$17hce4d764669b41ce6E
+  rejected RELA role
+borrowed append, original row, load PRE off 0x231ef30 779 vs 779 source sha256 8dc35a4f8755faf2043f0e16b006f3cb2257c7ce40cc0ea23d08180395101f21
+  fixed byte differences []
+  popped Vec cleanup 717 .text._ZN4core3ptr88drop_in_place$LT$core..option..Option$LT$alloc..vec..Vec$LT$par_collect..Out$GT$$GT$$GT$17hce4d764669b41ce6E
+  rejected RELA role

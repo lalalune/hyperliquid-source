@@ -1,0 +1,187 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling find-msvc-tools v0.1.17
+   Compiling quote v1.0.47
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling serde_core v1.0.228
+   Compiling autocfg v1.5.1
+   Compiling libc v0.2.191
+   Compiling num-traits v0.2.19
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling paste v1.0.15
+   Compiling node115-startup-admission v0.1.0 (<scratch>/src/node115-startup-admission)
+   Compiling snap v1.1.1 (<scratch>/src/node115-db/vendor/snap-1.1.1)
+   Compiling syn v2.0.119
+   Compiling anyhow v1.0.86
+   Compiling serde v1.0.228
+   Compiling node115-reverse-path-components v0.1.0 (<scratch>/src/node115-reverse-path-components)
+   Compiling zmij v1.0.23
+   Compiling node115-replica-end-height v0.1.0 (<scratch>/src/node115-replica-end-height)
+   Compiling serde_derive v1.0.228
+   Compiling node115-checkpoint-discovery v0.1.0 (<scratch>/src/node115-checkpoint-discovery)
+   Compiling byteorder v1.5.1
+   Compiling serde_json v1.0.157
+   Compiling node115-indexed-artifact-variant v0.1.0 (<scratch>/src/node115-indexed-artifact-variant)
+   Compiling node115-chain-name-codec v0.1.0 (<scratch>/src/node115-chain-name-codec)
+   Compiling node115-spot-mark-codec v0.1.0 (<scratch>/src/node115-spot-mark-codec)
+   Compiling node115-storage-value-decode v0.1.0 (<scratch>/src/node115-storage-value-decode)
+   Compiling twox-hash v2.1.5 (<scratch>/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-owned-db-open v0.1.0 (<scratch>/src/node115-owned-db-open)
+   Compiling node115-block-handle-codec v0.1.0 (<scratch>/src/node115-block-handle-codec)
+   Compiling node115-db-hub-byte-key v0.1.0 (<scratch>/src/node115-db-hub-byte-key)
+   Compiling node115-restore-copy v0.1.0 (<scratch>/src/node115-owned-db-open/restore-copy)
+   Compiling shlex v1.3.0 (<scratch>/src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> <scratch>/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> <scratch>/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> <scratch>/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> <scratch>/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> <scratch>/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-checkpoint-plan v0.1.0 (<scratch>/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-db v0.1.0 (<scratch>/src/node115-db)
+warning: unexpected `cfg` condition value: `shared-arguments`
+  --> <scratch>/src/node115-db/src/owned_db_home.rs:79:15
+   |
+79 | #[cfg(any(not(feature = "shared-arguments"), test))]
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+   |
+   = note: no expected values for `feature`
+   = help: consider adding `shared-arguments` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `shared-arguments`
+ --> <scratch>/src/node115-db/src/owned_db_home/directory.rs:5:11
+  |
+5 | #[cfg(not(feature = "shared-arguments"))]
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+  |
+  = note: no expected values for `feature`
+  = help: consider adding `shared-arguments` as a feature in `Cargo.toml`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `shared-arguments`
+  --> <scratch>/src/node115-db/src/owned_db_home/directory.rs:52:11
+   |
+52 | #[cfg(not(feature = "shared-arguments"))]
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+   |
+   = note: no expected values for `feature`
+   = help: consider adding `shared-arguments` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `shared-arguments`
+  --> <scratch>/src/node115-db/src/owned_db_home/directory.rs:19:15
+   |
+19 |         #[cfg(feature = "shared-arguments")]
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+   |
+   = note: no expected values for `feature`
+   = help: consider adding `shared-arguments` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `shared-arguments`
+  --> <scratch>/src/node115-db/src/owned_db_home/directory.rs:21:19
+   |
+21 |         #[cfg(not(feature = "shared-arguments"))]
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+   |
+   = note: no expected values for `feature`
+   = help: consider adding `shared-arguments` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `node115-db` (lib) generated 5 warnings
+   Compiling global-constants v0.1.0 (<scratch>/src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> <scratch>/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling rmp v0.8.14
+   Compiling tikv-jemallocator v0.6.0
+   Compiling itoa v1.0.11
+   Compiling memchr v2.8.4
+   Compiling hub-ownership v0.1.0 (<scratch>/research/work-items/RE-009-node115-db-hub-ownership)
+   Compiling rmp-serde v1.3.0
+   Compiling save-height v0.1.0 (<scratch>/research/work-items/RE-009-node115-checkpoint-savep)
+    Finished `release` profile [optimized] target(s) in 2m 50s

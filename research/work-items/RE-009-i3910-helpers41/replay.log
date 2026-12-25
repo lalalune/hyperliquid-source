@@ -1,0 +1,26 @@
+PASS all 16 withheld 0x0 pilot ab3e9153e6d17742a9344026f1a29218daa8a75d1b1631dda8c6bce77c540f71 witnesses f060bd3869b890babd25e4e6250e169fd325ffd6e62407f985ccf279d3d4ae8c
+PASS all 16 withheld 0xcc pilot ab3e9153e6d17742a9344026f1a29218daa8a75d1b1631dda8c6bce77c540f71 witnesses f060bd3869b890babd25e4e6250e169fd325ffd6e62407f985ccf279d3d4ae8c
+PASS external inputs 6b371835d3af7f5e9a5250ae2f963f8ac0c44eb668bf2e89353dd6fdf427f5c9
+0x14cd240 2 -> 6 offset 0 fields 1 former masks 1 FDE 20 LSDA 0
+0x152d390 259 -> 287 offset 6 fields 7 former masks 7 FDE 88 LSDA 20
+0x21dc080 55 -> 74 offset 293 fields 5 former masks 5 FDE 60 LSDA 25
+0x2305a10 179 -> 199 offset 367 fields 6 former masks 6 FDE 84 LSDA 25
+0x2632950 83 -> 95 offset 566 fields 3 former masks 3 FDE 40 LSDA 0
+0x2717070 519 -> 527 offset 661 fields 2 former masks 2 FDE 28 LSDA 0
+0x2778e10 131 -> 143 offset 1188 fields 4 former masks 4 FDE 52 LSDA 21
+0x2b2cf40 52 -> 68 offset 1331 fields 4 former masks 4 FDE 48 LSDA 12
+0x2b2ea10 168 -> 200 offset 1399 fields 9 former masks 9 FDE 72 LSDA 17
+0x2e4bb60 237 -> 241 offset 1599 fields 1 former masks 1 FDE 72 LSDA 0
+0x3901200 406 -> 418 offset 1840 fields 3 former masks 3 FDE 76 LSDA 0
+0x3f46e70 2 -> 6 offset 2258 fields 1 former masks 1 FDE 20 LSDA 0
+0x43c59d0 38 -> 46 offset 2264 fields 2 former masks 2 FDE 32 LSDA 0
+0x43ccd70 67 -> 71 offset 2310 fields 2 former masks 1 FDE 24 LSDA 0
+0x457c3f0 101 -> 121 offset 2381 fields 5 former masks 5 FDE 60 LSDA 12
+0x4c225d0 674 -> 705 offset 2502 fields 11 former masks 10 FDE 108 LSDA 0
+PASS raw, masked, CFI, LSDA {'length': 3207, 'before': 2973, 'after': 3207, 'old_masks': 64, 'fdes': 884, 'lsdas': 132, 'lsda_count': 7, 'fields': 66}
+PASS independent callers {'storage': 9, 'dependency': 10, 'slot': 4}
+PASS rejection controls {'text_low_bits': 3207, 'field_bits': 2112, 'formerly_masked_bits': 2048, 'unwind_low_bits': 1016, 'wrong_placements': 291}
+PASS prediction.json f060bd3869b890babd25e4e6250e169fd325ffd6e62407f985ccf279d3d4ae8c
+PASS comparison.json 3cf3ba725ff3e8e4b2b3329b1fc24b3e629a1988f839745fa008dbbd3115ea78
+PASS controls.json 5c75aaa5da6aee240f88b936565c05e3f43466a2983ed525edc9f292a8dcfde2
+PASS placed.bin 019e55e0f15e145a13a53577b4d3ca77a42174d1c8ae8d6dd806ad72218cf373

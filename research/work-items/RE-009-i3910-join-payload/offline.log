@@ -1,0 +1,27 @@
+Python 3.12.3 Capstone 5.0.7
+3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba  tools/unwind_compare_115.py
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+taskset -c 5 nice -n 17 python3 -B "$p/verify.py"
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+task 0x2a0acc0 0x64494c0 0x2698000 0x2b2374b 0x2b2ef61 0x2b2f006 0x2b23661 0x2a0b07b
+task 0x2a191e0 0x6449510 0x2698f40 0x2b2c496 0x2b31e9e 0x2b31fcf 0x2b2c3f1 0x2a19436
+task 0x2a225c0 0x644a1e0 0x29c87b0 0x2b2a90e 0x2b31c7e 0x2b31dab 0x2b2a7dd 0x2a22ba5
+task 0x2a2a0e0 0x6449ab0 0x29c1ee0 0x2b21fb3 0x2b3250e 0x2b32645 0x2b21e6d 0x2a2a73e
+task 0x2c7fa40 0x6449b00 0x1535fd0 0x2b1d94e 0x2b32961 0x2b32a9f 0x2b1d89f 0x2c7fbf3
+sites ['0x29b08d7', '0x2c7f777'] distinct instruction PCs 1154
+borrowed 0x64c3e20 drop None layout [16, 8]
+owned 0x64c4120 drop 0x5c74660 layout [24, 8]
+REJECT inverted cancellation branch expected je 0x29b0903 at 0x29b08c6, got jne 0x29b0903
+REJECT inverted null destructor branch expected je 0x2c7f779 at 0x2c7f772, got jne 0x2c7f779
+REJECT inverted size branch expected je 0x29b0903 at 0x29b08e0, got jne 0x29b0903
+REJECT wrong unwind metadata expected mov rsi, qword ptr [r15 + 0x10] at 0x2c7f7ec, got mov rsi, qword ptr [r15 + 0x11]
+REJECT shifted exception metadata expected mov r14, qword ptr [rdi + 0x30] at 0x5bb1a17, got mov r14, qword ptr [rdi + 0x31]
+REJECT damaged cancel catch store payload changed at 0x2b31de0 [None, 0, 1, 2, 3, 4, 5, 6]
+REJECT damaged task catch store payload changed at 0x2b1d460 [None, 0, 1, 2, 3, 4, 5, 6]
+REJECT shifted split-pointer reload payload changed at 0x2a2a0e0 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 12, 13, 14, 16, 17
+REJECT lost slow-path register restore payload changed at 0x2a0acc0 [0, 1, 2, 3, 4, 5, 6, 7, None, None, None, None, None, None, 
+REJECT wrong task method expected call qword ptr [rax + 0x18] at 0x2e4ae4a, got call qword ptr [rax + 0x19]
+REJECT borrowed descriptor assigned owned destructor nullable payload destructor
+REJECT swapped owned type probe JoinError TypeId comparator
+PASS 70122fea426d82c1176d210aa09f8b3a92749a3155f33d45b4a56ab9661e42b3 records.json

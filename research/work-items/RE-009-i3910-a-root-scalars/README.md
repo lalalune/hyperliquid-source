@@ -78,6 +78,21 @@ node. Each has the same offset, kind and target as the storage probe.
 The independently rebuilt ABCI verifier also checks compiled symbols,
 GOT destinations, imports and the diagnostic literal.
 
+The [second ABCI placement](../RE-009-i3910-scalar36/) resolves the
+15 remaining fields of these three rows. Their intermediate sources
+match 468/512 positions and the current ones match all 512. The owner
+replay walks both prior candidates, retains the 24 original operand
+checks, verifies the partially placed bytes and checks every final
+slice against the pinned node. The record indices and incoming pointer
+counts below continue to refer to the original compiler probes.
+
+The Linux rebuild can differ at link time. The replay compares fresh
+and archived excerpts field by field and rejects a difference outside
+those fields or a change of target, offset, symbol or kind. One run
+changed bytes 120, 117–118 and 117 in the three visitors respectively,
+all within references to `0x44a79d`. The other two bodies, 432 and 206
+bytes, retained their archived bytes.
+
 | #115 start | ABCI record | Incoming RELATIVE pointers | Raw equal between probes | Equal outside operands |
 | --- | ---: | ---: | ---: | ---: |
 | 0x1419900 | 15 | 12 | 160/172 | 140/140 |

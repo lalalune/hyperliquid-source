@@ -1,0 +1,54 @@
+objects.json: OK
+outside.py: OK
+predict.py: OK
+prediction.json: OK
+PASS build inputs and replay pins
+PASS 37 whole sections, changed label occurrences 0
+PASS same 50 fields, candidates, witnesses, code and metadata
+PASS rejected nine compiler mutations
+PASS simultaneous redactions a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 28 hidden endpoints, 100 damaged exterior fields, seven compiler swaps and exchanged folds
+PASS unchanged reference checker 1 windows, 243 B, 7 fields: 3 code, 0 data, 0 table, 4 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 243 B
+0x29fa060 a prior 739 placed 793/793 fields 13 sha256 1a87c9c60209a1c67abbc2c09bfcd0a13d75cfd0261b1c1d9a449191d1fbd60a
+0x29fb190 b prior 739 placed 793/793 fields 13 sha256 9a12ff4a722429dfe9bac91a6eef7910eda74c65553d49b0f486c59c54ca0b24
+0x29fc240 c prior 909 placed 978/978 fields 17 sha256 60fa001247197a8069a28fbe2f1555e9423f86eacd43131bf0bc44d08aa496dc
+0x35c3a40 list prior 216 placed 243/243 fields 7 sha256 7fbb9ebdf846cc9bdab228f8466a75f7eb80578fd45c9ded25cbe8d060573762
+PASS {'source_length': 2807, 'raw_equal': 2807, 'old_raw_equal': 2603, 'raw_equal_gain': 204, 'placed_relocations': 50, 'surviving_relocations': 0, 'newly_placed': 50}
+PASS metadata {'index': 32, 'fde': 308, 'lsda': 68} call sites 8 new logical bytes 305
+List FDE +17 pointer unresolved before reveal, 19 options
+PASS {'code_bit_flips': 22456, 'metadata_low_bit_flips': 408, 'wrong_fields': 246} corrupted direct referents 7
+0x29fa060 foundation vendored-crates research/byte-windows/re-002-node115-rayon-user-rows.json prior
+0x29fb190 foundation vendored-crates research/byte-windows/re-002-node115-rayon-user-rows.json prior
+0x29fc240 foundation vendored-crates research/byte-windows/re-002-node115-rayon-collect-joins.json prior
+0x35c3a40 foundation vendored-crates research/byte-windows.json prior
+a index 0xbe2c3c 8 unclaimed
+a fde 0xd78218 80 unclaimed
+b index 0xbe2c64 8 unclaimed
+b fde 0xd782b8 80 unclaimed
+c index 0xbe2c8c 8 unclaimed
+c fde 0x11686e0 84 unclaimed
+c lsda 0x24e0bc 37 unclaimed
+list index 0xbfd93c 8 node115-elf-layout-w6-hdr-bfd93c
+list fde 0x11e99f8 64 node115-unwind-w4-fde-11e99f8
+list lsda 0x2b7724 25 node115-unwind-w4-lsda-2b7724
+PASS all 11 prospective spans against #115, no dynamic slots at data sites
+PASS 4 prior-preserving code changes and 305 independent bridge data bytes
+PASS 65 owner, extent, digest, collision and prior controls
+0x24e59e0 790 bytes 747 raw equal 11 fields 48 lsda
+0x24e63c0 790 bytes 746 raw equal 11 fields 48 lsda
+0x2956450 1521 bytes 1384 raw equal 37 fields 132 lsda
+0x2959330 1521 bytes 1384 raw equal 37 fields 132 lsda
+0x29fa060 793 bytes 739 raw equal 13 fields 0 lsda
+0x29fb190 793 bytes 739 raw equal 13 fields 0 lsda
+verified 6 functions 6208 bytes
+controls rejected: 42 not applicable: 12
+0x2952250 1806 bytes 1667 raw equal 37 fields 132 lsda
+0x2952960 1790 bytes 1651 raw equal 37 fields 132 lsda
+0x29f97e0 903 bytes 834 raw equal 17 fields 40 lsda
+0x29fada0 997 bytes 928 raw equal 17 fields 40 lsda
+0x29fc240 978 bytes 909 raw equal 17 fields 40 lsda
+verified 5 functions 6474 bytes
+controls rejected: 40 not applicable: 5
+0x24e57b0 552 bytes 520 raw equal 8 fields 24 lsda
+verified 1 functions 552 bytes
+controls rejected: 6 not applicable: 3

@@ -1,0 +1,1477 @@
+Base 7f21f18d2f99514a8d8d5c84635931ecb883bada
+Overlay at 1a44c5446b56342ae2f52e78b93bf332fdf78dd0
+8318 paths 5cc70919584968986decd618061223fa21b128f05b1923cb7ddc2849fc12bc2e
+src/node115-base/src/build_mode.rs: OK
+src/node115-base/src/limited_display.rs: OK
+src/node115-base/src/metadata_probe.rs: OK
+0bb9638587a7930fbe0aef80c67887df0c77255509e9916d0e0545f02763479d  src/node115-db/Cargo.toml
+b34adc5cef5becfddaa9d9c9f363334dc16f3be6b51881b4d9e50e8d589913b8  src/node115-db/checkpoint-hash/Cargo.lock
+bbc249abab47e85db347417a438d2fd98c780aa5104f9235c3a873520c3c2996  research/work-items/RE-009-i3910-checkpoint-placement/rebuild.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+src/node115-db/checkpoint-hash/Cargo.lock: OK
+research/work-items/RE-009-node115-db-table-delete/Cargo.lock: OK
+   Compiling node115-checkpoint-discovery v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-checkpoint-discovery)
+   Compiling node115-reverse-path-components v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-reverse-path-components)
+   Compiling rayon-core v1.12.1 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/net-utils/vendor/rayon-core-1.12.1)
+   Compiling node115-replica-end-height v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-replica-end-height)
+   Compiling crossbeam-deque v0.8.8 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/net-utils/vendor/crossbeam-deque-0.8.8)
+   Compiling snap v1.1.1 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-digest-vote-admission v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-digest-vote-admission)
+   Compiling node115-time-producer v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-time-producer)
+   Compiling node115-storage-value-decode v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-storage-value-decode)
+   Compiling node115-indexed-artifact-variant v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-indexed-artifact-variant)
+   Compiling node115-block-handle-codec v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-block-handle-codec)
+   Compiling node115-date-time-display v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-date-time-display)
+   Compiling shlex v1.3.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-db-hub-byte-key v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-db-hub-byte-key)
+   Compiling twox-hash v2.1.5 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-checkpoint-plan v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-owned-db-open v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-owned-db-open)
+   Compiling node115-raw-history-retention v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-raw-history-retention)
+   Compiling node115-restore-copy v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-owned-db-open/restore-copy)
+   Compiling node115-db v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-db)
+   Compiling node115-abci-checkpoint-replay-fixture v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-abci-checkpoint-replay-fixture)
+   Compiling node115-checkpoint-clock-text v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-checkpoint-clock-text)
+warning: creating a shared reference to mutable static
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling node115-quorum-line v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-digest-reference-handoff/quorum-line)
+   Compiling node115-json-string-scanner v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-json-string-scanner)
+   Compiling either v1.19.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling node115-storage-key-builder v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-storage-key-builder)
+   Compiling node115-abci-blake3 v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-abci-blake3)
+   Compiling node115-chain-name-codec v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-chain-name-codec)
+   Compiling node115-abci v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-abci)
+   Compiling rayon v1.10.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0)
+    Finished `release` profile [optimized] target(s) in 1m 07s
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.230
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling serde v1.0.230
+   Compiling serde_derive v1.0.230
+   Compiling glob v0.3.4
+   Compiling clang-sys v1.9.1
+   Compiling libc v0.2.191
+   Compiling typenum v1.20.1
+   Compiling prettyplease v0.2.37
+   Compiling cpufeatures v0.3.2
+   Compiling hybrid-array v0.4.16
+   Compiling memchr v2.8.4
+   Compiling minimal-lexical v0.2.1
+   Compiling cfg-if v1.0.5
+   Compiling paste v1.0.15
+   Compiling regex-syntax v0.8.12
+   Compiling regex-automata v0.4.19
+   Compiling libloading v0.8.9
+   Compiling nom v7.1.3
+   Compiling unicode-segmentation v1.14.0
+   Compiling bindgen v0.65.1
+   Compiling convert_case v0.10.0
+   Compiling cexpr v0.6.0
+   Compiling regex v1.13.2
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling bytes v1.12.2
+   Compiling bitflags v1.3.2
+   Compiling unicode-xid v0.2.6
+   Compiling siphasher v1.0.5
+   Compiling lazycell v1.3.0
+   Compiling rustc-hash v1.1.0
+   Compiling autocfg v1.5.2
+   Compiling ruint v1.21.1
+   Compiling peeking_take_while v0.1.2
+   Compiling shlex v1.3.0
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling foldhash v0.2.0
+   Compiling lazy_static v1.5.1
+   Compiling hashbrown v0.17.2
+   Compiling cc v1.14.0
+   Compiling num-traits v0.2.19
+   Compiling phf_shared v0.13.1
+   Compiling derive_more-impl v2.1.1
+   Compiling alloy-rlp v0.3.17
+   Compiling digest v0.11.3
+   Compiling keccak v0.2.4
+   Compiling radium v0.7.0
+   Compiling fastrand v2.5.0
+   Compiling equivalent v1.0.3
+   Compiling ruint-macro v1.2.1
+   Compiling indexmap v2.15.0
+   Compiling phf_generator v0.13.1
+   Compiling sha3 v0.11.0
+   Compiling derive_more v2.1.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling librocksdb-sys v0.11.0+8.1.1 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/research/work-items/RE-009-node115-db-table-delete/rocks-sys)
+   Compiling const-hex v1.20.0
+   Compiling itoa v1.0.19
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling alloy-primitives v1.7.3
+   Compiling phf_macros v0.13.1
+   Compiling byteorder v1.5.1
+   Compiling once_cell v1.21.4
+   Compiling funty v2.0.0
+   Compiling bitvec v1.1.1
+   Compiling revm-primitives v41.0.0
+   Compiling rmp v0.8.14
+   Compiling phf v0.13.1
+warning: type `__gnuc_va_list` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:103:10
+    |
+103 | pub type __gnuc_va_list = __builtin_va_list;
+    |          ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `GnucVaList`
+    |
+    = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: type `va_list` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:104:10
+    |
+104 | pub type va_list = __builtin_va_list;
+    |          ^^^^^^^ help: convert the identifier to upper camel case: `VaList`
+
+warning: type `wchar_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:105:10
+    |
+105 | pub type wchar_t = libc::c_int;
+    |          ^^^^^^^ help: convert the identifier to upper camel case: `WcharT`
+
+warning: type `__u_char` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:106:10
+    |
+106 | pub type __u_char = libc::c_uchar;
+    |          ^^^^^^^^ help: convert the identifier to upper camel case: `UChar`
+
+warning: type `__u_short` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:107:10
+    |
+107 | pub type __u_short = libc::c_ushort;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `UShort`
+
+warning: type `__u_int` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:108:10
+    |
+108 | pub type __u_int = libc::c_uint;
+    |          ^^^^^^^ help: convert the identifier to upper camel case: `UInt`
+
+warning: type `__u_long` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:109:10
+    |
+109 | pub type __u_long = libc::c_ulong;
+    |          ^^^^^^^^ help: convert the identifier to upper camel case: `ULong`
+
+warning: type `__int8_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:110:10
+    |
+110 | pub type __int8_t = libc::c_schar;
+    |          ^^^^^^^^ help: convert the identifier to upper camel case: `Int8T`
+
+warning: type `__uint8_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:111:10
+    |
+111 | pub type __uint8_t = libc::c_uchar;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `Uint8T`
+
+warning: type `__int16_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:112:10
+    |
+112 | pub type __int16_t = libc::c_short;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `Int16T`
+
+warning: type `__uint16_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:113:10
+    |
+113 | pub type __uint16_t = libc::c_ushort;
+    |          ^^^^^^^^^^ help: convert the identifier to upper camel case: `Uint16T`
+
+warning: type `__int32_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:114:10
+    |
+114 | pub type __int32_t = libc::c_int;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `Int32T`
+
+warning: type `__uint32_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:115:10
+    |
+115 | pub type __uint32_t = libc::c_uint;
+    |          ^^^^^^^^^^ help: convert the identifier to upper camel case: `Uint32T`
+
+warning: type `__int64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:116:10
+    |
+116 | pub type __int64_t = libc::c_long;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `Int64T`
+
+warning: type `__uint64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:117:10
+    |
+117 | pub type __uint64_t = libc::c_ulong;
+    |          ^^^^^^^^^^ help: convert the identifier to upper camel case: `Uint64T`
+
+warning: type `__int_least8_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:118:10
+    |
+118 | pub type __int_least8_t = __int8_t;
+    |          ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `IntLeast8T`
+
+warning: type `__uint_least8_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:119:10
+    |
+119 | pub type __uint_least8_t = __uint8_t;
+    |          ^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintLeast8T`
+
+warning: type `__int_least16_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:120:10
+    |
+120 | pub type __int_least16_t = __int16_t;
+    |          ^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `IntLeast16T`
+
+warning: type `__uint_least16_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:121:10
+    |
+121 | pub type __uint_least16_t = __uint16_t;
+    |          ^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintLeast16T`
+
+warning: type `__int_least32_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:122:10
+    |
+122 | pub type __int_least32_t = __int32_t;
+    |          ^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `IntLeast32T`
+
+warning: type `__uint_least32_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:123:10
+    |
+123 | pub type __uint_least32_t = __uint32_t;
+    |          ^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintLeast32T`
+
+warning: type `__int_least64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:124:10
+    |
+124 | pub type __int_least64_t = __int64_t;
+    |          ^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `IntLeast64T`
+
+warning: type `__uint_least64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:125:10
+    |
+125 | pub type __uint_least64_t = __uint64_t;
+    |          ^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintLeast64T`
+
+warning: type `__quad_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:126:10
+    |
+126 | pub type __quad_t = libc::c_long;
+    |          ^^^^^^^^ help: convert the identifier to upper camel case: `QuadT`
+
+warning: type `__u_quad_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:127:10
+    |
+127 | pub type __u_quad_t = libc::c_ulong;
+    |          ^^^^^^^^^^ help: convert the identifier to upper camel case: `UQuadT`
+
+warning: type `__intmax_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:128:10
+    |
+128 | pub type __intmax_t = libc::c_long;
+    |          ^^^^^^^^^^ help: convert the identifier to upper camel case: `IntmaxT`
+
+warning: type `__uintmax_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:129:10
+    |
+129 | pub type __uintmax_t = libc::c_ulong;
+    |          ^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintmaxT`
+
+warning: type `__dev_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:130:10
+    |
+130 | pub type __dev_t = libc::c_ulong;
+    |          ^^^^^^^ help: convert the identifier to upper camel case: `DevT`
+
+warning: type `__uid_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:131:10
+    |
+131 | pub type __uid_t = libc::c_uint;
+    |          ^^^^^^^ help: convert the identifier to upper camel case: `UidT`
+
+warning: type `__gid_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:132:10
+    |
+132 | pub type __gid_t = libc::c_uint;
+    |          ^^^^^^^ help: convert the identifier to upper camel case: `GidT`
+
+warning: type `__ino_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:133:10
+    |
+133 | pub type __ino_t = libc::c_ulong;
+    |          ^^^^^^^ help: convert the identifier to upper camel case: `InoT`
+
+warning: type `__ino64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:134:10
+    |
+134 | pub type __ino64_t = libc::c_ulong;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `Ino64T`
+
+warning: type `__mode_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:135:10
+    |
+135 | pub type __mode_t = libc::c_uint;
+    |          ^^^^^^^^ help: convert the identifier to upper camel case: `ModeT`
+
+warning: type `__nlink_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:136:10
+    |
+136 | pub type __nlink_t = libc::c_ulong;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `NlinkT`
+
+warning: type `__off_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:137:10
+    |
+137 | pub type __off_t = libc::c_long;
+    |          ^^^^^^^ help: convert the identifier to upper camel case: `OffT`
+
+warning: type `__off64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:138:10
+    |
+138 | pub type __off64_t = libc::c_long;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `Off64T`
+
+warning: type `__pid_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:139:10
+    |
+139 | pub type __pid_t = libc::c_int;
+    |          ^^^^^^^ help: convert the identifier to upper camel case: `PidT`
+
+warning: type `__clock_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:170:10
+    |
+170 | pub type __clock_t = libc::c_long;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `ClockT`
+
+warning: type `__rlim_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:171:10
+    |
+171 | pub type __rlim_t = libc::c_ulong;
+    |          ^^^^^^^^ help: convert the identifier to upper camel case: `RlimT`
+
+warning: type `__rlim64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:172:10
+    |
+172 | pub type __rlim64_t = libc::c_ulong;
+    |          ^^^^^^^^^^ help: convert the identifier to upper camel case: `Rlim64T`
+
+warning: type `__id_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:173:10
+    |
+173 | pub type __id_t = libc::c_uint;
+    |          ^^^^^^ help: convert the identifier to upper camel case: `IdT`
+
+warning: type `__time_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:174:10
+    |
+174 | pub type __time_t = libc::c_long;
+    |          ^^^^^^^^ help: convert the identifier to upper camel case: `TimeT`
+
+warning: type `__useconds_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:175:10
+    |
+175 | pub type __useconds_t = libc::c_uint;
+    |          ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UsecondsT`
+
+warning: type `__suseconds_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:176:10
+    |
+176 | pub type __suseconds_t = libc::c_long;
+    |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `SusecondsT`
+
+warning: type `__suseconds64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:177:10
+    |
+177 | pub type __suseconds64_t = libc::c_long;
+    |          ^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `Suseconds64T`
+
+warning: type `__daddr_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:178:10
+    |
+178 | pub type __daddr_t = libc::c_int;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `DaddrT`
+
+warning: type `__key_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:179:10
+    |
+179 | pub type __key_t = libc::c_int;
+    |          ^^^^^^^ help: convert the identifier to upper camel case: `KeyT`
+
+warning: type `__clockid_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:180:10
+    |
+180 | pub type __clockid_t = libc::c_int;
+    |          ^^^^^^^^^^^ help: convert the identifier to upper camel case: `ClockidT`
+
+warning: type `__timer_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:181:10
+    |
+181 | pub type __timer_t = *mut libc::c_void;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `TimerT`
+
+warning: type `__blksize_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:182:10
+    |
+182 | pub type __blksize_t = libc::c_long;
+    |          ^^^^^^^^^^^ help: convert the identifier to upper camel case: `BlksizeT`
+
+warning: type `__blkcnt_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:183:10
+    |
+183 | pub type __blkcnt_t = libc::c_long;
+    |          ^^^^^^^^^^ help: convert the identifier to upper camel case: `BlkcntT`
+
+warning: type `__blkcnt64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:184:10
+    |
+184 | pub type __blkcnt64_t = libc::c_long;
+    |          ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `Blkcnt64T`
+
+warning: type `__fsblkcnt_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:185:10
+    |
+185 | pub type __fsblkcnt_t = libc::c_ulong;
+    |          ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `FsblkcntT`
+
+warning: type `__fsblkcnt64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:186:10
+    |
+186 | pub type __fsblkcnt64_t = libc::c_ulong;
+    |          ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `Fsblkcnt64T`
+
+warning: type `__fsfilcnt_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:187:10
+    |
+187 | pub type __fsfilcnt_t = libc::c_ulong;
+    |          ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `FsfilcntT`
+
+warning: type `__fsfilcnt64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:188:10
+    |
+188 | pub type __fsfilcnt64_t = libc::c_ulong;
+    |          ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `Fsfilcnt64T`
+
+warning: type `__fsword_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:189:10
+    |
+189 | pub type __fsword_t = libc::c_long;
+    |          ^^^^^^^^^^ help: convert the identifier to upper camel case: `FswordT`
+
+warning: type `__ssize_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:190:10
+    |
+190 | pub type __ssize_t = libc::c_long;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `SsizeT`
+
+warning: type `__syscall_slong_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:191:10
+    |
+191 | pub type __syscall_slong_t = libc::c_long;
+    |          ^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `SyscallSlongT`
+
+warning: type `__syscall_ulong_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:192:10
+    |
+192 | pub type __syscall_ulong_t = libc::c_ulong;
+    |          ^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `SyscallUlongT`
+
+warning: type `__loff_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:193:10
+    |
+193 | pub type __loff_t = __off64_t;
+    |          ^^^^^^^^ help: convert the identifier to upper camel case: `LoffT`
+
+warning: type `__caddr_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:194:10
+    |
+194 | pub type __caddr_t = *mut libc::c_char;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `CaddrT`
+
+warning: type `__intptr_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:195:10
+    |
+195 | pub type __intptr_t = libc::c_long;
+    |          ^^^^^^^^^^ help: convert the identifier to upper camel case: `IntptrT`
+
+warning: type `__socklen_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:196:10
+    |
+196 | pub type __socklen_t = libc::c_uint;
+    |          ^^^^^^^^^^^ help: convert the identifier to upper camel case: `SocklenT`
+
+warning: type `__sig_atomic_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:197:10
+    |
+197 | pub type __sig_atomic_t = libc::c_int;
+    |          ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `SigAtomicT`
+
+warning: type `int_least8_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:198:10
+    |
+198 | pub type int_least8_t = __int_least8_t;
+    |          ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `IntLeast8T`
+
+warning: type `int_least16_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:199:10
+    |
+199 | pub type int_least16_t = __int_least16_t;
+    |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `IntLeast16T`
+
+warning: type `int_least32_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:200:10
+    |
+200 | pub type int_least32_t = __int_least32_t;
+    |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `IntLeast32T`
+
+warning: type `int_least64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:201:10
+    |
+201 | pub type int_least64_t = __int_least64_t;
+    |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `IntLeast64T`
+
+warning: type `uint_least8_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:202:10
+    |
+202 | pub type uint_least8_t = __uint_least8_t;
+    |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintLeast8T`
+
+warning: type `uint_least16_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:203:10
+    |
+203 | pub type uint_least16_t = __uint_least16_t;
+    |          ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintLeast16T`
+
+warning: type `uint_least32_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:204:10
+    |
+204 | pub type uint_least32_t = __uint_least32_t;
+    |          ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintLeast32T`
+
+warning: type `uint_least64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:205:10
+    |
+205 | pub type uint_least64_t = __uint_least64_t;
+    |          ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintLeast64T`
+
+warning: type `int_fast8_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:206:10
+    |
+206 | pub type int_fast8_t = libc::c_schar;
+    |          ^^^^^^^^^^^ help: convert the identifier to upper camel case: `IntFast8T`
+
+warning: type `int_fast16_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:207:10
+    |
+207 | pub type int_fast16_t = libc::c_long;
+    |          ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `IntFast16T`
+
+warning: type `int_fast32_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:208:10
+    |
+208 | pub type int_fast32_t = libc::c_long;
+    |          ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `IntFast32T`
+
+warning: type `int_fast64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:209:10
+    |
+209 | pub type int_fast64_t = libc::c_long;
+    |          ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `IntFast64T`
+
+warning: type `uint_fast8_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:210:10
+    |
+210 | pub type uint_fast8_t = libc::c_uchar;
+    |          ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintFast8T`
+
+warning: type `uint_fast16_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:211:10
+    |
+211 | pub type uint_fast16_t = libc::c_ulong;
+    |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintFast16T`
+
+warning: type `uint_fast32_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:212:10
+    |
+212 | pub type uint_fast32_t = libc::c_ulong;
+    |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintFast32T`
+
+warning: type `uint_fast64_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:213:10
+    |
+213 | pub type uint_fast64_t = libc::c_ulong;
+    |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UintFast64T`
+
+warning: type `intmax_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:214:10
+    |
+214 | pub type intmax_t = __intmax_t;
+    |          ^^^^^^^^ help: convert the identifier to upper camel case: `IntmaxT`
+
+warning: type `uintmax_t` should have an upper camel case name
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:215:10
+    |
+215 | pub type uintmax_t = __uintmax_t;
+    |          ^^^^^^^^^ help: convert the identifier to upper camel case: `UintmaxT`
+
+warning: type `_bindgen_ty_1` should have an upper camel case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:2205:10
+     |
+2205 | pub type _bindgen_ty_1 = libc::c_uint;
+     |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `BindgenTy1`
+
+warning: type `_bindgen_ty_2` should have an upper camel case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:2214:10
+     |
+2214 | pub type _bindgen_ty_2 = libc::c_uint;
+     |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `BindgenTy2`
+
+warning: type `_bindgen_ty_3` should have an upper camel case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:2761:10
+     |
+2761 | pub type _bindgen_ty_3 = libc::c_uint;
+     |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `BindgenTy3`
+
+warning: type `_bindgen_ty_4` should have an upper camel case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3258:10
+     |
+3258 | pub type _bindgen_ty_4 = libc::c_uint;
+     |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `BindgenTy4`
+
+warning: type `_bindgen_ty_5` should have an upper camel case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3273:10
+     |
+3273 | pub type _bindgen_ty_5 = libc::c_uint;
+     |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `BindgenTy5`
+
+warning: type `_bindgen_ty_6` should have an upper camel case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3292:10
+     |
+3292 | pub type _bindgen_ty_6 = libc::c_uint;
+     |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `BindgenTy6`
+
+warning: type `_bindgen_ty_7` should have an upper camel case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3361:10
+     |
+3361 | pub type _bindgen_ty_7 = libc::c_uint;
+     |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `BindgenTy7`
+
+warning: type `_bindgen_ty_8` should have an upper camel case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3439:10
+     |
+3439 | pub type _bindgen_ty_8 = libc::c_uint;
+     |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `BindgenTy8`
+
+warning: type `_bindgen_ty_9` should have an upper camel case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:4334:10
+     |
+4334 | pub type _bindgen_ty_9 = libc::c_uint;
+     |          ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `BindgenTy9`
+
+warning: type `__builtin_va_list` should have an upper camel case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:5380:10
+     |
+5380 | pub type __builtin_va_list = [__va_list_tag; 1usize];
+     |          ^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `BuiltinVaList`
+
+warning: constant `__bool_true_false_are_defined` should have an upper case name
+ --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3:11
+  |
+3 | pub const __bool_true_false_are_defined: u32 = 1;
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `__BOOL_TRUE_FALSE_ARE_DEFINED`
+  |
+  = note: `#[warn(non_upper_case_globals)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: constant `true_` should have an upper case name
+ --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:4:11
+  |
+4 | pub const true_: u32 = 1;
+  |           ^^^^^ help: convert the identifier to upper case: `TRUE`
+
+warning: constant `false_` should have an upper case name
+ --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:5:11
+  |
+5 | pub const false_: u32 = 0;
+  |           ^^^^^^ help: convert the identifier to upper case: `FALSE`
+
+warning: constant `__glibc_c99_flexarr_available` should have an upper case name
+  --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:43:11
+   |
+43 | pub const __glibc_c99_flexarr_available: u32 = 1;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `__GLIBC_C99_FLEXARR_AVAILABLE`
+
+warning: constant `rocksdb_block_based_table_index_type_binary_search` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:2202:11
+     |
+2202 | pub const rocksdb_block_based_table_index_type_binary_search: _bindgen_ty_1 = 0;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOCK_BASED_TABLE_INDEX_TYPE_BINARY_SEARCH`
+
+warning: constant `rocksdb_block_based_table_index_type_hash_search` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:2203:11
+     |
+2203 | pub const rocksdb_block_based_table_index_type_hash_search: _bindgen_ty_1 = 1;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOCK_BASED_TABLE_INDEX_TYPE_HASH_SEARCH`
+
+warning: constant `rocksdb_block_based_table_index_type_two_level_index_search` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:2204:11
+     |
+2204 | pub const rocksdb_block_based_table_index_type_two_level_index_search: _bindgen_ty_1 = 2;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOCK_BASED_TABLE_INDEX_TYPE_TWO_LEVEL_INDEX_SEARCH`
+
+warning: constant `rocksdb_block_based_table_data_block_index_type_binary_search` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:2212:11
+     |
+2212 | pub const rocksdb_block_based_table_data_block_index_type_binary_search: _bindgen_ty_2 = 0;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOCK_BASED_TABLE_DATA_BLOCK_INDEX_TYPE_BINARY_SEARCH`
+
+warning: constant `rocksdb_block_based_table_data_block_index_type_binary_search_and_hash` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:2213:11
+     |
+2213 | pub const rocksdb_block_based_table_data_block_index_type_binary_search_and_hash: _bindgen_ty_2 = 1;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOCK_BASED_TABLE_DATA_BLOCK_INDEX_TYPE_BINARY_SEARCH_AND_HASH`
+
+warning: constant `rocksdb_prepopulate_blob_disable` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:2759:11
+     |
+2759 | pub const rocksdb_prepopulate_blob_disable: _bindgen_ty_3 = 0;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_PREPOPULATE_BLOB_DISABLE`
+
+warning: constant `rocksdb_prepopulate_blob_flush_only` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:2760:11
+     |
+2760 | pub const rocksdb_prepopulate_blob_flush_only: _bindgen_ty_3 = 1;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_PREPOPULATE_BLOB_FLUSH_ONLY`
+
+warning: constant `rocksdb_tolerate_corrupted_tail_records_recovery` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3254:11
+     |
+3254 | pub const rocksdb_tolerate_corrupted_tail_records_recovery: _bindgen_ty_4 = 0;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_TOLERATE_CORRUPTED_TAIL_RECORDS_RECOVERY`
+
+warning: constant `rocksdb_absolute_consistency_recovery` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3255:11
+     |
+3255 | pub const rocksdb_absolute_consistency_recovery: _bindgen_ty_4 = 1;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ABSOLUTE_CONSISTENCY_RECOVERY`
+
+warning: constant `rocksdb_point_in_time_recovery` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3256:11
+     |
+3256 | pub const rocksdb_point_in_time_recovery: _bindgen_ty_4 = 2;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_POINT_IN_TIME_RECOVERY`
+
+warning: constant `rocksdb_skip_any_corrupted_records_recovery` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3257:11
+     |
+3257 | pub const rocksdb_skip_any_corrupted_records_recovery: _bindgen_ty_4 = 3;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_SKIP_ANY_CORRUPTED_RECORDS_RECOVERY`
+
+warning: constant `rocksdb_no_compression` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3265:11
+     |
+3265 | pub const rocksdb_no_compression: _bindgen_ty_5 = 0;
+     |           ^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_NO_COMPRESSION`
+
+warning: constant `rocksdb_snappy_compression` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3266:11
+     |
+3266 | pub const rocksdb_snappy_compression: _bindgen_ty_5 = 1;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_SNAPPY_COMPRESSION`
+
+warning: constant `rocksdb_zlib_compression` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3267:11
+     |
+3267 | pub const rocksdb_zlib_compression: _bindgen_ty_5 = 2;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ZLIB_COMPRESSION`
+
+warning: constant `rocksdb_bz2_compression` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3268:11
+     |
+3268 | pub const rocksdb_bz2_compression: _bindgen_ty_5 = 3;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BZ2_COMPRESSION`
+
+warning: constant `rocksdb_lz4_compression` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3269:11
+     |
+3269 | pub const rocksdb_lz4_compression: _bindgen_ty_5 = 4;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_LZ4_COMPRESSION`
+
+warning: constant `rocksdb_lz4hc_compression` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3270:11
+     |
+3270 | pub const rocksdb_lz4hc_compression: _bindgen_ty_5 = 5;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_LZ4HC_COMPRESSION`
+
+warning: constant `rocksdb_xpress_compression` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3271:11
+     |
+3271 | pub const rocksdb_xpress_compression: _bindgen_ty_5 = 6;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_XPRESS_COMPRESSION`
+
+warning: constant `rocksdb_zstd_compression` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3272:11
+     |
+3272 | pub const rocksdb_zstd_compression: _bindgen_ty_5 = 7;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ZSTD_COMPRESSION`
+
+warning: constant `rocksdb_level_compaction` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3289:11
+     |
+3289 | pub const rocksdb_level_compaction: _bindgen_ty_6 = 0;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_LEVEL_COMPACTION`
+
+warning: constant `rocksdb_universal_compaction` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3290:11
+     |
+3290 | pub const rocksdb_universal_compaction: _bindgen_ty_6 = 1;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_UNIVERSAL_COMPACTION`
+
+warning: constant `rocksdb_fifo_compaction` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3291:11
+     |
+3291 | pub const rocksdb_fifo_compaction: _bindgen_ty_6 = 2;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_FIFO_COMPACTION`
+
+warning: constant `rocksdb_uninitialized` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3355:11
+     |
+3355 | pub const rocksdb_uninitialized: _bindgen_ty_7 = 0;
+     |           ^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_UNINITIALIZED`
+
+warning: constant `rocksdb_disable` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3356:11
+     |
+3356 | pub const rocksdb_disable: _bindgen_ty_7 = 1;
+     |           ^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_DISABLE`
+
+warning: constant `rocksdb_enable_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3357:11
+     |
+3357 | pub const rocksdb_enable_count: _bindgen_ty_7 = 2;
+     |           ^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENABLE_COUNT`
+
+warning: constant `rocksdb_enable_time_except_for_mutex` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3358:11
+     |
+3358 | pub const rocksdb_enable_time_except_for_mutex: _bindgen_ty_7 = 3;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENABLE_TIME_EXCEPT_FOR_MUTEX`
+
+warning: constant `rocksdb_enable_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3359:11
+     |
+3359 | pub const rocksdb_enable_time: _bindgen_ty_7 = 4;
+     |           ^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENABLE_TIME`
+
+warning: constant `rocksdb_out_of_bounds` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3360:11
+     |
+3360 | pub const rocksdb_out_of_bounds: _bindgen_ty_7 = 5;
+     |           ^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_OUT_OF_BOUNDS`
+
+warning: constant `rocksdb_user_key_comparison_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3362:11
+     |
+3362 | pub const rocksdb_user_key_comparison_count: _bindgen_ty_8 = 0;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_USER_KEY_COMPARISON_COUNT`
+
+warning: constant `rocksdb_block_cache_hit_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3363:11
+     |
+3363 | pub const rocksdb_block_cache_hit_count: _bindgen_ty_8 = 1;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOCK_CACHE_HIT_COUNT`
+
+warning: constant `rocksdb_block_read_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3364:11
+     |
+3364 | pub const rocksdb_block_read_count: _bindgen_ty_8 = 2;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOCK_READ_COUNT`
+
+warning: constant `rocksdb_block_read_byte` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3365:11
+     |
+3365 | pub const rocksdb_block_read_byte: _bindgen_ty_8 = 3;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOCK_READ_BYTE`
+
+warning: constant `rocksdb_block_read_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3366:11
+     |
+3366 | pub const rocksdb_block_read_time: _bindgen_ty_8 = 4;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOCK_READ_TIME`
+
+warning: constant `rocksdb_block_checksum_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3367:11
+     |
+3367 | pub const rocksdb_block_checksum_time: _bindgen_ty_8 = 5;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOCK_CHECKSUM_TIME`
+
+warning: constant `rocksdb_block_decompress_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3368:11
+     |
+3368 | pub const rocksdb_block_decompress_time: _bindgen_ty_8 = 6;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOCK_DECOMPRESS_TIME`
+
+warning: constant `rocksdb_get_read_bytes` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3369:11
+     |
+3369 | pub const rocksdb_get_read_bytes: _bindgen_ty_8 = 7;
+     |           ^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_GET_READ_BYTES`
+
+warning: constant `rocksdb_multiget_read_bytes` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3370:11
+     |
+3370 | pub const rocksdb_multiget_read_bytes: _bindgen_ty_8 = 8;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_MULTIGET_READ_BYTES`
+
+warning: constant `rocksdb_iter_read_bytes` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3371:11
+     |
+3371 | pub const rocksdb_iter_read_bytes: _bindgen_ty_8 = 9;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ITER_READ_BYTES`
+
+warning: constant `rocksdb_internal_key_skipped_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3372:11
+     |
+3372 | pub const rocksdb_internal_key_skipped_count: _bindgen_ty_8 = 10;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_INTERNAL_KEY_SKIPPED_COUNT`
+
+warning: constant `rocksdb_internal_delete_skipped_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3373:11
+     |
+3373 | pub const rocksdb_internal_delete_skipped_count: _bindgen_ty_8 = 11;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_INTERNAL_DELETE_SKIPPED_COUNT`
+
+warning: constant `rocksdb_internal_recent_skipped_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3374:11
+     |
+3374 | pub const rocksdb_internal_recent_skipped_count: _bindgen_ty_8 = 12;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_INTERNAL_RECENT_SKIPPED_COUNT`
+
+warning: constant `rocksdb_internal_merge_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3375:11
+     |
+3375 | pub const rocksdb_internal_merge_count: _bindgen_ty_8 = 13;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_INTERNAL_MERGE_COUNT`
+
+warning: constant `rocksdb_get_snapshot_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3376:11
+     |
+3376 | pub const rocksdb_get_snapshot_time: _bindgen_ty_8 = 14;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_GET_SNAPSHOT_TIME`
+
+warning: constant `rocksdb_get_from_memtable_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3377:11
+     |
+3377 | pub const rocksdb_get_from_memtable_time: _bindgen_ty_8 = 15;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_GET_FROM_MEMTABLE_TIME`
+
+warning: constant `rocksdb_get_from_memtable_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3378:11
+     |
+3378 | pub const rocksdb_get_from_memtable_count: _bindgen_ty_8 = 16;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_GET_FROM_MEMTABLE_COUNT`
+
+warning: constant `rocksdb_get_post_process_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3379:11
+     |
+3379 | pub const rocksdb_get_post_process_time: _bindgen_ty_8 = 17;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_GET_POST_PROCESS_TIME`
+
+warning: constant `rocksdb_get_from_output_files_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3380:11
+     |
+3380 | pub const rocksdb_get_from_output_files_time: _bindgen_ty_8 = 18;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_GET_FROM_OUTPUT_FILES_TIME`
+
+warning: constant `rocksdb_seek_on_memtable_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3381:11
+     |
+3381 | pub const rocksdb_seek_on_memtable_time: _bindgen_ty_8 = 19;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_SEEK_ON_MEMTABLE_TIME`
+
+warning: constant `rocksdb_seek_on_memtable_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3382:11
+     |
+3382 | pub const rocksdb_seek_on_memtable_count: _bindgen_ty_8 = 20;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_SEEK_ON_MEMTABLE_COUNT`
+
+warning: constant `rocksdb_next_on_memtable_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3383:11
+     |
+3383 | pub const rocksdb_next_on_memtable_count: _bindgen_ty_8 = 21;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_NEXT_ON_MEMTABLE_COUNT`
+
+warning: constant `rocksdb_prev_on_memtable_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3384:11
+     |
+3384 | pub const rocksdb_prev_on_memtable_count: _bindgen_ty_8 = 22;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_PREV_ON_MEMTABLE_COUNT`
+
+warning: constant `rocksdb_seek_child_seek_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3385:11
+     |
+3385 | pub const rocksdb_seek_child_seek_time: _bindgen_ty_8 = 23;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_SEEK_CHILD_SEEK_TIME`
+
+warning: constant `rocksdb_seek_child_seek_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3386:11
+     |
+3386 | pub const rocksdb_seek_child_seek_count: _bindgen_ty_8 = 24;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_SEEK_CHILD_SEEK_COUNT`
+
+warning: constant `rocksdb_seek_min_heap_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3387:11
+     |
+3387 | pub const rocksdb_seek_min_heap_time: _bindgen_ty_8 = 25;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_SEEK_MIN_HEAP_TIME`
+
+warning: constant `rocksdb_seek_max_heap_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3388:11
+     |
+3388 | pub const rocksdb_seek_max_heap_time: _bindgen_ty_8 = 26;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_SEEK_MAX_HEAP_TIME`
+
+warning: constant `rocksdb_seek_internal_seek_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3389:11
+     |
+3389 | pub const rocksdb_seek_internal_seek_time: _bindgen_ty_8 = 27;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_SEEK_INTERNAL_SEEK_TIME`
+
+warning: constant `rocksdb_find_next_user_entry_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3390:11
+     |
+3390 | pub const rocksdb_find_next_user_entry_time: _bindgen_ty_8 = 28;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_FIND_NEXT_USER_ENTRY_TIME`
+
+warning: constant `rocksdb_write_wal_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3391:11
+     |
+3391 | pub const rocksdb_write_wal_time: _bindgen_ty_8 = 29;
+     |           ^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_WRITE_WAL_TIME`
+
+warning: constant `rocksdb_write_memtable_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3392:11
+     |
+3392 | pub const rocksdb_write_memtable_time: _bindgen_ty_8 = 30;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_WRITE_MEMTABLE_TIME`
+
+warning: constant `rocksdb_write_delay_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3393:11
+     |
+3393 | pub const rocksdb_write_delay_time: _bindgen_ty_8 = 31;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_WRITE_DELAY_TIME`
+
+warning: constant `rocksdb_write_pre_and_post_process_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3394:11
+     |
+3394 | pub const rocksdb_write_pre_and_post_process_time: _bindgen_ty_8 = 32;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_WRITE_PRE_AND_POST_PROCESS_TIME`
+
+warning: constant `rocksdb_db_mutex_lock_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3395:11
+     |
+3395 | pub const rocksdb_db_mutex_lock_nanos: _bindgen_ty_8 = 33;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_DB_MUTEX_LOCK_NANOS`
+
+warning: constant `rocksdb_db_condition_wait_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3396:11
+     |
+3396 | pub const rocksdb_db_condition_wait_nanos: _bindgen_ty_8 = 34;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_DB_CONDITION_WAIT_NANOS`
+
+warning: constant `rocksdb_merge_operator_time_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3397:11
+     |
+3397 | pub const rocksdb_merge_operator_time_nanos: _bindgen_ty_8 = 35;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_MERGE_OPERATOR_TIME_NANOS`
+
+warning: constant `rocksdb_read_index_block_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3398:11
+     |
+3398 | pub const rocksdb_read_index_block_nanos: _bindgen_ty_8 = 36;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_READ_INDEX_BLOCK_NANOS`
+
+warning: constant `rocksdb_read_filter_block_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3399:11
+     |
+3399 | pub const rocksdb_read_filter_block_nanos: _bindgen_ty_8 = 37;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_READ_FILTER_BLOCK_NANOS`
+
+warning: constant `rocksdb_new_table_block_iter_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3400:11
+     |
+3400 | pub const rocksdb_new_table_block_iter_nanos: _bindgen_ty_8 = 38;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_NEW_TABLE_BLOCK_ITER_NANOS`
+
+warning: constant `rocksdb_new_table_iterator_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3401:11
+     |
+3401 | pub const rocksdb_new_table_iterator_nanos: _bindgen_ty_8 = 39;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_NEW_TABLE_ITERATOR_NANOS`
+
+warning: constant `rocksdb_block_seek_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3402:11
+     |
+3402 | pub const rocksdb_block_seek_nanos: _bindgen_ty_8 = 40;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOCK_SEEK_NANOS`
+
+warning: constant `rocksdb_find_table_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3403:11
+     |
+3403 | pub const rocksdb_find_table_nanos: _bindgen_ty_8 = 41;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_FIND_TABLE_NANOS`
+
+warning: constant `rocksdb_bloom_memtable_hit_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3404:11
+     |
+3404 | pub const rocksdb_bloom_memtable_hit_count: _bindgen_ty_8 = 42;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOOM_MEMTABLE_HIT_COUNT`
+
+warning: constant `rocksdb_bloom_memtable_miss_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3405:11
+     |
+3405 | pub const rocksdb_bloom_memtable_miss_count: _bindgen_ty_8 = 43;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOOM_MEMTABLE_MISS_COUNT`
+
+warning: constant `rocksdb_bloom_sst_hit_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3406:11
+     |
+3406 | pub const rocksdb_bloom_sst_hit_count: _bindgen_ty_8 = 44;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOOM_SST_HIT_COUNT`
+
+warning: constant `rocksdb_bloom_sst_miss_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3407:11
+     |
+3407 | pub const rocksdb_bloom_sst_miss_count: _bindgen_ty_8 = 45;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOOM_SST_MISS_COUNT`
+
+warning: constant `rocksdb_key_lock_wait_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3408:11
+     |
+3408 | pub const rocksdb_key_lock_wait_time: _bindgen_ty_8 = 46;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_KEY_LOCK_WAIT_TIME`
+
+warning: constant `rocksdb_key_lock_wait_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3409:11
+     |
+3409 | pub const rocksdb_key_lock_wait_count: _bindgen_ty_8 = 47;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_KEY_LOCK_WAIT_COUNT`
+
+warning: constant `rocksdb_env_new_sequential_file_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3410:11
+     |
+3410 | pub const rocksdb_env_new_sequential_file_nanos: _bindgen_ty_8 = 48;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_NEW_SEQUENTIAL_FILE_NANOS`
+
+warning: constant `rocksdb_env_new_random_access_file_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3411:11
+     |
+3411 | pub const rocksdb_env_new_random_access_file_nanos: _bindgen_ty_8 = 49;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_NEW_RANDOM_ACCESS_FILE_NANOS`
+
+warning: constant `rocksdb_env_new_writable_file_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3412:11
+     |
+3412 | pub const rocksdb_env_new_writable_file_nanos: _bindgen_ty_8 = 50;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_NEW_WRITABLE_FILE_NANOS`
+
+warning: constant `rocksdb_env_reuse_writable_file_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3413:11
+     |
+3413 | pub const rocksdb_env_reuse_writable_file_nanos: _bindgen_ty_8 = 51;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_REUSE_WRITABLE_FILE_NANOS`
+
+warning: constant `rocksdb_env_new_random_rw_file_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3414:11
+     |
+3414 | pub const rocksdb_env_new_random_rw_file_nanos: _bindgen_ty_8 = 52;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_NEW_RANDOM_RW_FILE_NANOS`
+
+warning: constant `rocksdb_env_new_directory_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3415:11
+     |
+3415 | pub const rocksdb_env_new_directory_nanos: _bindgen_ty_8 = 53;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_NEW_DIRECTORY_NANOS`
+
+warning: constant `rocksdb_env_file_exists_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3416:11
+     |
+3416 | pub const rocksdb_env_file_exists_nanos: _bindgen_ty_8 = 54;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_FILE_EXISTS_NANOS`
+
+warning: constant `rocksdb_env_get_children_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3417:11
+     |
+3417 | pub const rocksdb_env_get_children_nanos: _bindgen_ty_8 = 55;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_GET_CHILDREN_NANOS`
+
+warning: constant `rocksdb_env_get_children_file_attributes_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3418:11
+     |
+3418 | pub const rocksdb_env_get_children_file_attributes_nanos: _bindgen_ty_8 = 56;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_GET_CHILDREN_FILE_ATTRIBUTES_NANOS`
+
+warning: constant `rocksdb_env_delete_file_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3419:11
+     |
+3419 | pub const rocksdb_env_delete_file_nanos: _bindgen_ty_8 = 57;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_DELETE_FILE_NANOS`
+
+warning: constant `rocksdb_env_create_dir_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3420:11
+     |
+3420 | pub const rocksdb_env_create_dir_nanos: _bindgen_ty_8 = 58;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_CREATE_DIR_NANOS`
+
+warning: constant `rocksdb_env_create_dir_if_missing_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3421:11
+     |
+3421 | pub const rocksdb_env_create_dir_if_missing_nanos: _bindgen_ty_8 = 59;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_CREATE_DIR_IF_MISSING_NANOS`
+
+warning: constant `rocksdb_env_delete_dir_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3422:11
+     |
+3422 | pub const rocksdb_env_delete_dir_nanos: _bindgen_ty_8 = 60;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_DELETE_DIR_NANOS`
+
+warning: constant `rocksdb_env_get_file_size_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3423:11
+     |
+3423 | pub const rocksdb_env_get_file_size_nanos: _bindgen_ty_8 = 61;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_GET_FILE_SIZE_NANOS`
+
+warning: constant `rocksdb_env_get_file_modification_time_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3424:11
+     |
+3424 | pub const rocksdb_env_get_file_modification_time_nanos: _bindgen_ty_8 = 62;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_GET_FILE_MODIFICATION_TIME_NANOS`
+
+warning: constant `rocksdb_env_rename_file_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3425:11
+     |
+3425 | pub const rocksdb_env_rename_file_nanos: _bindgen_ty_8 = 63;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_RENAME_FILE_NANOS`
+
+warning: constant `rocksdb_env_link_file_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3426:11
+     |
+3426 | pub const rocksdb_env_link_file_nanos: _bindgen_ty_8 = 64;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_LINK_FILE_NANOS`
+
+warning: constant `rocksdb_env_lock_file_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3427:11
+     |
+3427 | pub const rocksdb_env_lock_file_nanos: _bindgen_ty_8 = 65;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_LOCK_FILE_NANOS`
+
+warning: constant `rocksdb_env_unlock_file_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3428:11
+     |
+3428 | pub const rocksdb_env_unlock_file_nanos: _bindgen_ty_8 = 66;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_UNLOCK_FILE_NANOS`
+
+warning: constant `rocksdb_env_new_logger_nanos` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3429:11
+     |
+3429 | pub const rocksdb_env_new_logger_nanos: _bindgen_ty_8 = 67;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_ENV_NEW_LOGGER_NANOS`
+
+warning: constant `rocksdb_number_async_seek` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3430:11
+     |
+3430 | pub const rocksdb_number_async_seek: _bindgen_ty_8 = 68;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_NUMBER_ASYNC_SEEK`
+
+warning: constant `rocksdb_blob_cache_hit_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3431:11
+     |
+3431 | pub const rocksdb_blob_cache_hit_count: _bindgen_ty_8 = 69;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOB_CACHE_HIT_COUNT`
+
+warning: constant `rocksdb_blob_read_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3432:11
+     |
+3432 | pub const rocksdb_blob_read_count: _bindgen_ty_8 = 70;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOB_READ_COUNT`
+
+warning: constant `rocksdb_blob_read_byte` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3433:11
+     |
+3433 | pub const rocksdb_blob_read_byte: _bindgen_ty_8 = 71;
+     |           ^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOB_READ_BYTE`
+
+warning: constant `rocksdb_blob_read_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3434:11
+     |
+3434 | pub const rocksdb_blob_read_time: _bindgen_ty_8 = 72;
+     |           ^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOB_READ_TIME`
+
+warning: constant `rocksdb_blob_checksum_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3435:11
+     |
+3435 | pub const rocksdb_blob_checksum_time: _bindgen_ty_8 = 73;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOB_CHECKSUM_TIME`
+
+warning: constant `rocksdb_blob_decompress_time` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3436:11
+     |
+3436 | pub const rocksdb_blob_decompress_time: _bindgen_ty_8 = 74;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_BLOB_DECOMPRESS_TIME`
+
+warning: constant `rocksdb_internal_range_del_reseek_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3437:11
+     |
+3437 | pub const rocksdb_internal_range_del_reseek_count: _bindgen_ty_8 = 75;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_INTERNAL_RANGE_DEL_RESEEK_COUNT`
+
+warning: constant `rocksdb_total_metric_count` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:3438:11
+     |
+3438 | pub const rocksdb_total_metric_count: _bindgen_ty_8 = 78;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_TOTAL_METRIC_COUNT`
+
+warning: constant `rocksdb_similar_size_compaction_stop_style` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:4332:11
+     |
+4332 | pub const rocksdb_similar_size_compaction_stop_style: _bindgen_ty_9 = 0;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_SIMILAR_SIZE_COMPACTION_STOP_STYLE`
+
+warning: constant `rocksdb_total_size_compaction_stop_style` should have an upper case name
+    --> /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/target/release/build/librocksdb-sys-7f5688da966ad412/out/bindings.rs:4333:11
+     |
+4333 | pub const rocksdb_total_size_compaction_stop_style: _bindgen_ty_9 = 1;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `ROCKSDB_TOTAL_SIZE_COMPACTION_STOP_STYLE`
+
+warning: `librocksdb-sys` (lib) generated 204 warnings
+   Compiling rocksdb v0.21.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling revm-bytecode v41.0.0
+   Compiling rmp-serde v1.3.0
+   Compiling base64 v0.20.0
+   Compiling db_table_delete v0.1.0 (/home/user/storage-1223/checkpoint-placement/pin-recheck/root/research/work-items/RE-009-node115-db-table-delete)
+    Finished `release` profile [optimized] target(s) in 3m 02s
+6d332e75b2a8bf1bf1c7603764cb713d51cb0759e4ae48a1be3c85094bf9b501  /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/joined/object.json
+warning: function `release` is never used
+   --> /home/user/storage-1223/checkpoint-placement/pin-recheck/root/research/work-items/RE-009-i3910-checkpoint-placement/probe.rs:342:4
+    |
+342 | fn release(mut held: Holder) {
+    |    ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+87a08b75e49c1354ebce9da83508d9a7bf68051655a40522e9b0a982e8d15403  /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/direct/object.json
+
+running 3 tests
+test tests::both_merges_saturate_counters_and_wrap_big_endian_lanes ... ok
+test tests::rejected_rows_and_original_code_length ... ok
+test tests::slot_rows_preserve_key_order_and_partition_independence ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+6d332e75b2a8bf1bf1c7603764cb713d51cb0759e4ae48a1be3c85094bf9b501  /home/user/storage-1223/checkpoint-placement/pin-recheck/clean/joined/object.json
+334b7243a35119e497f8d0e0b2064dd3e69782a7b587042b28efef4004652322  /home/user/storage-1223/checkpoint-placement/pin-recheck/../RE-009-i3910-checkpoint-placement/object.json
+/home/user/storage-1223/checkpoint-placement/pin-recheck/clean/joined/object.json /home/user/storage-1223/checkpoint-placement/pin-recheck/../RE-009-i3910-checkpoint-placement/object.json differ: byte 11016, line 314

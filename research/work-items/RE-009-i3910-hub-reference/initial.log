@@ -1,0 +1,96 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+Building original evm-open
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/proof/input-evm-open/src/node115-db/vendor/shlex-1.3.0)
+c01b1b0cd9b6ac67ef56cd77bbc97d886e142f2146e08d5c97a2a83c1c43499f  research/work-items/RE-009-node115-evm-open/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 2m 16s
+original evm-open link SHA-256 e643fbbafd50fce28c1fd5e7a6aade2baaac9c6e7455d76baa12c05250feb81e 102 objects
+2 windows, 1683 B, 70 fields: 26 code, 13 data, 0 table, 22 symbol, 5 location, 0 cell, 3 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x44699c0 differences [423]
+0x4524660 differences [547, 838, 921]
+a3ae1f25990bbea2839b602494901dcfdd650c867617c0b51dfb3cd63e7fae72 original-evm-open.json
+Building original core-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/proof/input-core-hub/src/node115-db/vendor/shlex-1.3.0)
+71af3e4c26845f53a5f053515c417d8208ffcaf66d9804a9b54c1beea7d6f7dc  research/work-items/RE-009-node115-core-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 14.42s
+original core-hub link SHA-256 c0f3bf30730df8a039ab337e527425c05abdfa0fd3f43bca676920568b8c0c0d 117 objects
+1 windows, 949 B, 44 fields: 16 code, 10 data, 0 table, 7 symbol, 3 location, 4 cell, 1 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+0x4e33ef0 differences [238, 302, 726, 898]
+18d899310387997d4d8bbf27f5716f8d1e94f4787b2a1db71cff9d296146139b original-core-hub.json
+Building original evm-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/proof/input-evm-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 14.17s
+original evm-hub link SHA-256 9679fccffc5eb84192c37f47d8b01366ed566cf305d64f257b47e4ae29ec84ca 113 objects
+1 windows, 1212 B, 49 fields: 23 code, 6 data, 0 table, 9 symbol, 2 location, 3 cell, 1 position, 0 callees, 5 other; every reference equal in 0 windows, 0 B
+0x38b3ad0 differences [107, 162, 282, 886, 1011, 1120]
+ad82d8940297a73d55383662a1c322a3544d8d8e410e0675f8f2833ba8232b6b original-evm-hub.json
+Building selected evm-open
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/proof/input-evm-open/src/node115-db/vendor/shlex-1.3.0)
+c01b1b0cd9b6ac67ef56cd77bbc97d886e142f2146e08d5c97a2a83c1c43499f  research/work-items/RE-009-node115-evm-open/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 7.84s
+selected evm-open link SHA-256 280616932beae15d01a9249e20fe299b88fd7498eb38f76305595476b0634360 94 objects
+2 windows, 1683 B, 70 fields: 27 code, 13 data, 0 table, 22 symbol, 8 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 1683 B
+0x44699c0 differences []
+0x4524660 differences []
+356e66d6fe24a208811c23d34c3db9a2ee2108310b5ccfd9bae11dbfe1f181ce selected-evm-open.json
+Building selected core-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/proof/input-core-hub/src/node115-db/vendor/shlex-1.3.0)
+71af3e4c26845f53a5f053515c417d8208ffcaf66d9804a9b54c1beea7d6f7dc  research/work-items/RE-009-node115-core-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 7.95s
+selected core-hub link SHA-256 0faa90a744413c622e6c95a490d9815e6c7be0a5532f6f97bd17952c405f489c 117 objects
+1 windows, 949 B, 44 fields: 17 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x4e33ef0 differences [302, 898]
+f2ecbb20b6ec94694d141ca83f4081fd4a6703813622c9dbdd21786ad210c0a1 selected-core-hub.json
+Building selected evm-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/proof/input-evm-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 8.42s
+selected evm-hub link SHA-256 339883cfb2ede332bd05545f5f55215904d551a89809d0aaae5b546a2cc0a291 113 objects
+1 windows, 1212 B, 49 fields: 25 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+0x38b3ad0 differences [107, 282, 1011]
+b873df43a6c3709e91227f33a5323a7f52a10d1e18063c903d70e67622d75a14 selected-evm-hub.json
+Building shifted evm-open
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/proof/input-evm-open/src/node115-db/vendor/shlex-1.3.0)
+c01b1b0cd9b6ac67ef56cd77bbc97d886e142f2146e08d5c97a2a83c1c43499f  research/work-items/RE-009-node115-evm-open/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 7.62s
+shifted evm-open link SHA-256 44a001a1f25c782937e86c75e378a79b6575ce584c6531013013ec1aec26e297 94 objects
+2 windows, 1683 B, 70 fields: 27 code, 13 data, 0 table, 22 symbol, 5 location, 0 cell, 3 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+0x44699c0 differences [423]
+0x4524660 differences [838, 921]
+316aa8bb50478f31b18516ff1bff494e2c36d18eeddae69fb4396a53e97597ef shifted-evm-open.json
+Building shifted core-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/proof/input-core-hub/src/node115-db/vendor/shlex-1.3.0)
+71af3e4c26845f53a5f053515c417d8208ffcaf66d9804a9b54c1beea7d6f7dc  research/work-items/RE-009-node115-core-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 8.75s
+shifted core-hub link SHA-256 6a6855cbc78708dc8f8f69b9a6b86b34876f9595af5a25dbd7d89fc83733c99e 117 objects
+1 windows, 949 B, 44 fields: 17 code, 10 data, 0 table, 7 symbol, 3 location, 4 cell, 1 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x4e33ef0 differences [302, 726, 898]
+0feeda2f182966d321f7f2b102698cbcd013319c5e24e9cabfd0b6851db87ccd shifted-core-hub.json
+Building shifted evm-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/proof/input-evm-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 8.55s
+shifted evm-hub link SHA-256 39ee4ca17bec222063c7d92e70eb33e5d3994db26a14bb0b12f0f43013d18d7c 113 objects
+1 windows, 1212 B, 49 fields: 25 code, 6 data, 0 table, 9 symbol, 2 location, 3 cell, 1 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+0x38b3ad0 differences [107, 282, 886, 1011]
+a0283e53e94974ee3a19f2ff4e612166e7ba9c713cb0d5cb35a74f04f270d522 shifted-evm-hub.json
+python3: can't open file '$WORK/project/research/work-items/RE-009-i3910-hub-reference/replay.py': [Errno 2] No such file or directory

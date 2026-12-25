@@ -1,26 +1,29 @@
-$ python3 research/work-items/RE-001-node115-assets-binary-inventory/inventory.py --check
+$ python3 inventory.py --check
 ok    135313 function extents equal the independent .eh_frame reader of the fees review
 ok    every function decodes to its last byte
-ok    4556 decisions are reproduced from the binary, decisions.tsv and the recorded owners
+ok    4458 decisions are reproduced from the binary, the rules, the hand-written tables and the recorded owners
 ok    summary.json follows from inventory.tsv
-ok    open.tsv is the owned and undecided functions without an exact or relocation-qualified window
+ok    open.tsv follows from inventory.tsv
+ok    weak.tsv follows from inventory.tsv
 ok    moves.tsv follows from inventory.tsv
+ok    differences.tsv is every function that effects.tsv and this table answer differently
 ok    every undecided function names what would decide it
-ok    every hand decision is in the table and what it needs holds
+ok    every owned function has a strong or probable sign of its own
+ok    every function of decisions.tsv and keys.tsv is in the table, and what these files say holds in the body
 ok    all 783 functions with a Location in a file of assets are decided
-ok    no window leaves assets for want of evidence when only assets reaches it
-ok    copies of the 137 functions in the runs and with field names have one answer
-ok    control: without derive texts 214 functions of assets are no longer found
+ok    a weak row changes no owner
+ok    control: without derive texts 190 functions of assets are no longer found
 ok    control: without Locations 0x3c43150 is not the function with perp_meta.rs:247
+ok    control: without Locations 0x3d19800 has no proved receiver
 ok    control: without field names 0x26888b0 is not a reader of PerpAssetInfo
+ok    control: 0x180b830 does not compare its input with a key that TokenSpec lacks
 ok    control: a hand decision is refused when its condition fails: 0x23ca650: decisions.tsv needs named:SystemUsdClassTransferAction, the binary does not show it
 ok    control: one changed decision changes the count
 ok    control: a dropped row is noticed
-exit 0
-$ python3 research/work-items/RE-001-node115-assets-binary-inventory/measure.py --check
-ok    the two decodes of the 857 owned functions find the same addresses, 177 operands of instructions with a 0x66 prefix included
-ok    1274 addresses in .rodata, .data.rel.ro, .data are reproduced
-ok    1828 called or referenced functions are reproduced
+$ python3 measure.py --check
+ok    the two decodes of the 792 owned functions find the same addresses, 191 operands of instructions with a 0x66 prefix included
+ok    1165 addresses in .rodata, .data.rel.ro, .data are reproduced
+ok    1616 called or referenced functions are reproduced
 ok    measure.json follows from the three tables and the binary
 ok    every recorded data window is registered in this checkout and holds its address
 ok    no unwind verdict of this checkout is worse than the recorded one; each `equal` is proved again from the binary
@@ -29,4 +32,7 @@ ok    control: one missing function changes the call table
 ok    control: one missing data window changes the totals
 ok    control: one changed unwind verdict changes the totals
 ok    the unwind totals add up to the owned functions
-exit 0
+$ python3 operands.py --check
+ok    operands.tsv: 792 owned functions joined with the operand audit
+ok    operands.json follows from operands.tsv
+ok    control: one missing function changes the totals

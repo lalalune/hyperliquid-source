@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Decode every .eh_frame function of node #115 once and keep what a name or call-graph rule can use.
 
-The binary is read as data and never run. Nothing in this file reads the registry. Result: work/assets-binary-inventory/scan.pkl, ignored by git.
+The binary is read as data and never run. Nothing in this file reads the registry. Result: work/assets-binary-inventory/scan2.pkl, ignored by git.
 ELF reader: decode.Image of RE-001-node115-function-owners. Frame reader: tools/fde_extents.py (inventory.py --check compares it
 with elfown.py, the independent reader of the fees review). New code, MIT.
 """
@@ -15,11 +15,11 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from decode import Image, SHA, TARGET  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
-CACHE = ROOT / 'work/assets-binary-inventory/scan.pkl'
+CACHE = ROOT / 'work/assets-binary-inventory/scan2.pkl'
 # twin      digest of the body with every rel32 and rip-relative field zeroed
 # calls     (offset, call|jmp|gotcall|gotjmp, target); for got* the target is the GOT slot. Jumps inside the function are left out
 # refs      (offset, lea|mem, target, count); count is an immediate moved within four instructions, or 0
-# texts     &str passed as address and length; inline: printable immediates of 4 or 8 bytes, short MessagePack strings and 16-byte constants
+# texts     &str passed as address and length; inline: printable immediates of 4 or 8 bytes, short MessagePack strings (also of one letter, stored as bytes) and 16-byte constants
 # indirect  calls and jumps whose target is not in the code; decoded: the decoder reached the end of the function
 Row = collections.namedtuple('Row', 'start end lsda twin calls refs texts inline indirect decoded')
 IDENT = re.compile(rb'[A-Za-z0-9_]+')
@@ -40,7 +40,7 @@ def _scan(chunk):
     for va, end, lsda in chunk:
         code = _IM.read('.text', va, end - va)
         masked, calls, refs, inline = bytearray(code), [], [], []
-        imm, last, indirect = collections.defaultdict(list), 0, 0
+        imm, last, indirect, short = collections.defaultdict(list), 0, 0, False
         for k, i in enumerate(md.disasm(code, va)):
             at, enc = i.address - va, i.encoding
             last = at + i.size
@@ -64,6 +64,12 @@ def _scan(chunk):
                         calls.append((at, 'call' if is_call else 'jmp', to))
                 else:
                     indirect += 1
+            if i.id == X.X86_INS_MOV and i.operands[0].type == X.X86_OP_MEM and i.operands[0].size == 1 and i.operands[1].type == X.X86_OP_IMM:
+                # A MessagePack string of one letter, stored as two bytes: 0xa1, then the letter.
+                letter = i.operands[1].imm & 255
+                if letter != 0xa1 and short and chr(letter).isalpha() and letter < 128:
+                    inline.append(chr(letter))
+                short = letter == 0xa1
             if enc.imm_offset and enc.imm_size and not branch:
                 for o in i.operands:
                     if o.type == X.X86_OP_IMM:
@@ -80,6 +86,9 @@ def _scan(chunk):
             count = 0
             if kind == 'lea' and _IM.inside('.rodata', to):
                 texts += [t for t in (_IM.text(to, n) for n in near) if t]
+                # Two names of one letter can share the instruction that loads their length, some instructions further on.
+                if any(1 in imm.get(j, ()) for j in range(k - 12, k + 13)) and (t := _IM.text(to, 1)) and t.isalpha():
+                    texts.append(t)
             elif kind == 'lea' and near:
                 count = max(near)
             elif kind == 'mem' and _IM.inside('.rodata', to, 16):

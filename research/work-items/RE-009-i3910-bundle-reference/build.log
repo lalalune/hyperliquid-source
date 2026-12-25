@@ -1,0 +1,124 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+1ad6ad688da8f9c4f024d67f5ac5b9a00f16bcb59ffa646897f868531d50a210  Cargo.toml
+b661227148bada32da7d7ac77aa636e3907415d95501bcf989b68315946049b4  Cargo.lock
+97ed28476a4b32b0ef4fb60868d462ee4c7e7003eabd5e3414675883e9b72053  home.rs
+c920c01c02e94531250b3ffca294e57fde4782e5dc214c4f67a3cdf2126891cb  roots.rs
+3d40dff2da6deda2997db389c97b8ff6a1a0f1de6e8636036f3a1c126f9039e4  db/src/db_home.rs
+   Compiling proc-macro2 v1.0.107 (/home/user/storage-1223/bundle-reference/final1/input/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (/home/user/storage-1223/bundle-reference/final1/input/src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (/home/user/storage-1223/bundle-reference/final1/input/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling shlex v2.0.1
+   Compiling serde_core v1.0.229 (/home/user/storage-1223/bundle-reference/final1/input/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling find-msvc-tools v0.1.18
+   Compiling cc v1.15.0
+   Compiling libc v0.2.192
+   Compiling zmij v1.0.23 (/home/user/storage-1223/bundle-reference/final1/input/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling syn v3.0.10 (/home/user/storage-1223/bundle-reference/final1/input/src/node-runtime/vendor/syn-3.0.10)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_json v1.0.152 (/home/user/storage-1223/bundle-reference/final1/input/src/global-constants/vendor/serde_json-1.0.152)
+   Compiling snap v1.1.1 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-startup-admission)
+   Compiling serde v1.0.229 (/home/user/storage-1223/bundle-reference/final1/input/src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_derive v1.0.229 (/home/user/storage-1223/bundle-reference/final1/input/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling itoa v1.0.11 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-risk-question-entry/vendor/itoa-1.0.11)
+   Compiling memchr v2.8.2 (/home/user/storage-1223/bundle-reference/final1/input/src/global-constants/vendor/memchr-2.8.2)
+   Compiling node115-reverse-path-components v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-checkpoint-discovery)
+   Compiling strum v0.26.2 (/home/user/storage-1223/bundle-reference/final1/input/src/global-constants/vendor/strum-0.26.2)
+   Compiling twox-hash v2.1.5 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-block-handle-codec v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-block-handle-codec)
+   Compiling node115-chain-name-codec v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-chain-name-codec)
+   Compiling node115-checkpoint-plan v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-restore-copy v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-owned-db-open/restore-copy)
+   Compiling node115-indexed-artifact-variant v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-indexed-artifact-variant)
+   Compiling node115-db-hub-byte-key v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-db-hub-byte-key)
+   Compiling shlex v1.3.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> /home/user/storage-1223/bundle-reference/final1/input/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/bundle-reference/final1/input/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/bundle-reference/final1/input/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/bundle-reference/final1/input/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/storage-1223/bundle-reference/final1/input/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-storage-value-decode v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-storage-value-decode)
+   Compiling node115-spot-mark-codec v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-spot-mark-codec)
+   Compiling node115-owned-db-open v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-owned-db-open)
+   Compiling node115-db v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/node115-db)
+   Compiling global-constants v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/src/global-constants)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling storage-guards v0.1.0 (/home/user/storage-1223/bundle-reference/final1/input/research/work-items/RE-009-node115-db-shard-guards)
+    Finished `release` profile [optimized] target(s) in 23.57s

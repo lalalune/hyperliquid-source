@@ -4,9 +4,12 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from registry_history import packet_row  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-002-node115-l1map-row208-collect"
 
 
@@ -56,7 +59,7 @@ class L1MapRow208CollectTests(unittest.TestCase):
         rows = [w for w in self.m.windows(self.doc) if w["id"] in live]
         self.assertEqual(len(rows), 4)
         for w in rows:
-            self.assertEqual(live[w["id"]], w)
+            self.assertEqual(packet_row(self, live[w["id"]], PACKET.name), w)
 
 
 if __name__ == "__main__":

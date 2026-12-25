@@ -1,0 +1,42 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+patching file src/node115-db/archive-block/Cargo.toml
+patching file src/node115-db/archive-block/reader.rs
+patching file src/node115-db/archive-block/stored.rs
+patching file src/node115-db/archive-block/reader.rs
+patching file research/work-items/RE-009-i3910-archive-scan/Cargo.toml
+patching file research/work-items/RE-009-i3910-archive-scan/Cargo.lock
+patching file research/work-items/RE-009-i3910-archive-scan/probe.rs
+cf52c92e2726eb131a5653d0b8c43ae86815d77beef64c6d446356df9fa8f8c5  src/node115-db/archive-block/reader.rs
+4860c365068a9e92b89e9e97a758a834a9e419e55f092223d5fba350005e7f82  probe
+retained 145 Rust objects
+4b912aa21dc1addcd2fa0a39213557a06f260f9fe4ff6a255a1e5de58f9563ba  src/node115-db/archive-block/reader.rs
+f1b1449dcf4dd77125fe85950107a539c0c5d62939f8543e962e155070ebbabc  probe
+retained 145 Rust objects
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cold46 0x2698000 0x3b9f30 group.0071.o 1 windows, 1484 B, 41 fields: 13 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+cold46 0x26b51d0 0x3d2100 group.0083.o 1 windows, 696 B, 24 fields: 14 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+key3 0x2698000 0x3be010 group.0071.o 1 windows, 1484 B, 41 fields: 10 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+key3 0x26b51d0 0x3d6c80 group.0083.o 1 windows, 696 B, 24 fields: 16 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 696 B
+key3 0x26ac2d0 0x3d6970 group.0083.o 1 windows, 446 B, 13 fields: 4 code, 0 data, 0 table, 7 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+older 0x3d2810 34 bytes, six valid capacity cases and two boundary controls
+cold46 4860c365068a9e92b89e9e97a758a834a9e419e55f092223d5fba350005e7f82 145 inputs
+cold46 0x2698000 0x3b9f30 1 windows, 1484 B, 41 fields: 13 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B unwind 15
+cold46 0x26b51d0 0x3d2100 1 windows, 696 B, 24 fields: 14 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B unwind 14
+key3 f1b1449dcf4dd77125fe85950107a539c0c5d62939f8543e962e155070ebbabc 145 inputs
+key3 0x2698000 0x3be010 1 windows, 1484 B, 41 fields: 10 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B unwind 15
+key3 0x26b51d0 0x3d6c80 1 windows, 696 B, 24 fields: 16 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 696 B unwind 14
+key3 0x26ac2d0 0x3d6970 1 windows, 446 B, 13 fields: 4 code, 0 data, 0 table, 7 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B unwind 6
+rejected key3 as replacement for scan-pair
+rejected 78 altered linked operands, three exception tables and a foreign caller
+PASS

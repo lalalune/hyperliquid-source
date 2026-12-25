@@ -1,0 +1,105 @@
+--- a/zstd.rs
++++ b/zstd.rs
+@@ -1,4 +1,4 @@
+-//! Modern Zstandard streams with optional raw dictionaries from RocksDB tags 7 and 64.
++//! Modern Zstandard streams with raw or trained dictionaries from RocksDB tags 7 and 64.
+ //! See RFC 8878 sections 3–4 for the format. #115 uses one-shot decoding.
+ mod fse;
+ mod literals;
+@@ -56,11 +56,18 @@
+     capacity: usize,
+     dictionary: &[u8],
+ ) -> Result<()> {
++    // Reinitialize from the original dictionary at every frame boundary.
+     // A shorter slice, even one beginning with the magic, is pure content.
+-    // A full dictionary also supplies entropy tables and repeat offsets.
+-    if dictionary.len() >= 8 && dictionary.starts_with(&0xec30_a437u32.to_le_bytes()) {
+-        return Err(ContentsError::UnsupportedZstdDictionary);
+-    }
++    let mut literal_state = literals::Literals::default();
++    let (id, mut history) =
++        if dictionary.len() >= 8 && dictionary.starts_with(&0xec30_a437u32.to_le_bytes()) {
++            let mut header = &dictionary[4..];
++            let id = number(&mut header, 4)?;
++            literal_state.load_tree(&mut header)?;
++            (id, sequences::History::trained(header)?)
++        } else {
++            (0, sequences::History::with_dictionary(dictionary))
++        };
+     let flags = byte(input)?;
+     if flags & 8 != 0 {
+         return Err(InvalidZstd);
+@@ -78,7 +85,8 @@
+         Some(base + (base >> 3) * usize::from(descriptor & 7))
+     };
+     let dict_size = [0, 1, 2, 4][usize::from(flags & 3)];
+-    if number(input, dict_size)? != 0 {
++    let requested = number(input, dict_size)?;
++    if requested != 0 && requested != id {
+         return Err(InvalidZstd);
+     }
+     let width = [usize::from(single), 2, 4, 8][usize::from(flags >> 6)];
+@@ -100,9 +108,6 @@
+         capacity
+     };
+     let block_max = window.or(size_field).ok_or(InvalidZstd)?.min(128 * 1024);
+-    // A concatenated frame starts fresh, including the repeat-offset list.
+-    let mut literal_state = literals::Literals::default();
+-    let mut history = sequences::History::with_dictionary(dictionary);
+     loop {
+         let header = number(input, 3)?;
+         let count = header >> 3;
+@@ -346,9 +351,6 @@
+             decode_with_dictionary(&input, 3, &header[..7]).unwrap(),
+             [3; 3]
+         );
+-        assert_eq!(
+-            decode_with_dictionary(&input, 3, &header),
+-            Err(ContentsError::UnsupportedZstdDictionary)
+-        );
+-    }
+-}
++        assert_eq!(decode_with_dictionary(&input, 3, &header), Err(InvalidZstd));
++    }
++}
+--- a/zstd/literals.rs
++++ b/zstd/literals.rs
+@@ -8,6 +8,11 @@
+ }
+
+ impl Literals {
++    pub(super) fn load_tree(&mut self, input: &mut &[u8]) -> Result<()> {
++        self.tree = Some(Tree::read(input)?);
++        Ok(())
++    }
++
+     pub(super) fn read(&mut self, input: &mut &[u8], limit: usize) -> Result<&[u8]> {
+         let first = *input.first().ok_or(InvalidZstd)?;
+         let kind = first & 3;
+--- a/zstd/sequences.rs
++++ b/zstd/sequences.rs
+@@ -148,6 +148,24 @@
+ }
+
+ impl<'a> History<'a> {
++    // The dictionary stores offset codes, match lengths and literal lengths
++    // in that order, followed by three little-endian distances. Only the
++    // content after those distances is available to a backward match.
++    pub(super) fn trained(mut input: &'a [u8]) -> Result<Self> {
++        let mut state = Self::with_dictionary(&[]);
++        Alphabet::Offset.select(&mut state.offset, 2, &mut input)?;
++        Alphabet::Match.select(&mut state.matched, 2, &mut input)?;
++        Alphabet::Literal.select(&mut state.literal, 2, &mut input)?;
++        for value in &mut state.distances {
++            *value = number(&mut input, 4)?;
++        }
++        if state.distances.iter().any(|&n| n == 0 || n > input.len()) {
++            return Err(InvalidZstd);
++        }
++        state.dictionary = input;
++        Ok(state)
++    }
++
+     pub(super) fn with_dictionary(dictionary: &'a [u8]) -> Self {
+         Self {
+             dictionary,

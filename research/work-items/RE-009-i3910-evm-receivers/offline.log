@@ -1,0 +1,25 @@
+$ python3 -B -c "import platform, capstone; print(platform.python_version(), capstone.__version__)"
+3.12.14 5.0.7
+$ python3 -BO "$p/verify.py" --integration
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+9 Storage sites. 2 fixed, 1 bounded, 6 globally open. 16 conditional cases.
+276 switch cells. 16 numeric returns. 14 diagnostic leaves.
+282 decoded FDEs. 56 static clone/drop pairs. 19 controls rejected.
+9 integration site identities checked
+d660ea8d81e5f403da1ed40ef76f4861db3a594fd23d5106da103bedc4fdf318 records.json
+a9ac248fac75cbda6d5f430a992f9225451ff46cf6d86a046bc4bbf989937d1e bounds.tsv
+582db91ad359c74c014168704e148b867413852e462a84f037281b75d714d3bd conditional.tsv
+
+Boat 09, one CPU, private pinned helper copies
+$ export PYTHONPATH="$PWD/../base/tools"
+$ python3 -B -c "import platform, capstone; print(platform.python_version(), capstone.__version__)"
+3.12.3 5.0.7
+$ nice -n17 taskset -c 13 python3 -BO "$P/verify.py" --integration
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+9 Storage sites. 2 fixed, 1 bounded, 6 globally open. 16 conditional cases.
+276 switch cells. 16 numeric returns. 14 diagnostic leaves.
+282 decoded FDEs. 56 static clone/drop pairs. 19 controls rejected.
+9 integration site identities checked
+d660ea8d81e5f403da1ed40ef76f4861db3a594fd23d5106da103bedc4fdf318 records.json
+a9ac248fac75cbda6d5f430a992f9225451ff46cf6d86a046bc4bbf989937d1e bounds.tsv
+582db91ad359c74c014168704e148b867413852e462a84f037281b75d714d3bd conditional.tsv

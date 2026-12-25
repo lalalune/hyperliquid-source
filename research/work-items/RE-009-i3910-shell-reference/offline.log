@@ -1,0 +1,142 @@
+RE-009 #3910, offline Linux x86-64. Commands in README, nice 18 taskset -c 14, one Cargo job. Scratch paths abbreviated.
+
+Toolchain and first cargo build
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling zerocopy v0.8.66
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling getrandom v0.2.17
+   Compiling parking_lot_core v0.9.12
+   Compiling rand_core v0.6.4
+   Compiling ppv-lite86 v0.2.21
+   Compiling scopeguard v1.2.0
+   Compiling smallvec v1.16.6
+   Compiling lock_api v0.4.14
+   Compiling rand_chacha v0.3.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rand v0.8.5
+   Compiling chrono v0.4.38 (<scratch>/source/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> <scratch>/source/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling parking_lot v0.12.3
+   Compiling registration-retry v0.1.0 (<scratch>/source/research/work-items/RE-001-node115-foundation-registration-retry)
+    Finished `release` profile [optimized] target(s) in 58.73s
+
+Second cargo build (same chrono warning)
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling parking_lot v0.12.3
+   Compiling registration-retry v0.1.0 (<scratch>/source/research/work-items/RE-001-node115-foundation-registration-retry)
+    Finished `release` profile [optimized] target(s) in 55.37s
+
+Final links A and B, file and sha256sum of the Rust programs, and review.py
+Python 3.12.3
+x86_64
+file-5.45
+GNU ld (GNU Binutils for Ubuntu) 2.42
+9eb070cad797bce37849c3ba003046c57b801ad295304db998c76170598a7d21  <scratch>/clean1-deps/gen/target/release/build/tikv-jemalloc-sys-ce1b10f56de5e5e4/out/lib/libjemalloc_pic.a
+app: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=10f4449e5288561c7ad8e9bc47df60f7bbb1c70d, with debug_info, not stripped
+526954c71cd22a0de3c425a8bb728c7c974d040f57e2e6e128a9cf4a804b09d9  app
+0x15024a0 561 []
+0x15028f0 648 []
+0x1505a50 281 []
+0x1535fd0 1614 [('0x240', 'cell', None), ('0x4e2', 'cell', None), ('0x4fb', 'cell', None)]
+4 windows, 3104 B, 114 fields: 62 code, 15 data, 0 table, 33 symbol, 1 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 3 windows, 1490 B
+d487ffc091d1025497badc7cdbd0720d372d6b0791533f89471f29dc4268d3e2 compiler.json
+677ad6010beeff39db9211b4011a874f6beb4f5e0c84f28831d6949b0573928c helpers.json
+2ee8f9648b5e85f414ad788d417a313e16c033dc19ac5ef03152ec339ffea550 records.json
+b35f138412a02c90bf570d60b73480896633b482c8dfe865f013f2c22ad0a496  <scratch>/clean2-deps/gen/target/release/build/tikv-jemalloc-sys-ce1b10f56de5e5e4/out/lib/libjemalloc_pic.a
+app: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=5ad916695de9d53a68c7b8d5375218e4db7c1852, with debug_info, not stripped
+fd398c4b8e1622f73d1be6a5524d337e02631fbc7dbd9d17f75047420b2842ac  app
+0x15024a0 561 []
+0x15028f0 648 []
+0x1505a50 281 []
+0x1535fd0 1614 [('0x240', 'cell', None), ('0x4e2', 'cell', None), ('0x4fb', 'cell', None)]
+4 windows, 3104 B, 114 fields: 62 code, 15 data, 0 table, 33 symbol, 1 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 3 windows, 1490 B
+d487ffc091d1025497badc7cdbd0720d372d6b0791533f89471f29dc4268d3e2 compiler.json
+677ad6010beeff39db9211b4011a874f6beb4f5e0c84f28831d6949b0573928c helpers.json
+2ee8f9648b5e85f414ad788d417a313e16c033dc19ac5ef03152ec339ffea550 records.json
+
+Controls, four further links using dependencies B. Original classifier results
+Profile negative-units16
+0x15024a0 561 []
+0x15028f0 648 [('0x162', 'other', 428)]
+0x1505a50 281 []
+0x1535fd0 1614 [('0x240', 'cell', None), ('0x4e2', 'cell', None), ('0x4fb', 'cell', None)]
+4 windows, 3104 B, 114 fields: 61 code, 15 data, 0 table, 33 symbol, 1 location, 3 cell, 0 position, 0 callees, 1 other; every reference equal in 2 windows, 842 B
+ec15b256b1a25a0ef7ebbecfd827ccbc90bfc127fdac4cd17dfaa64bd4c67dd3 compiler.json
+ea3fca08c58debf9934d65580eacfdf8f0dc8b1fb1ee7e01648cceac85385d3f helpers.json
+d930c276744d3dec4fbf74af9d346ae7fc4675ab42960ad1fd7486d5faa0cb73 records.json
+Profile negative-inline-drop
+0x15024a0 561 [('0xd6', 'other', 132), ('0x165', 'other', 221), ('0x199', 'other', 115), ('0x1ad', 'other', 394)]
+0x15028f0 648 [('0x32', 'other', 221), ('0xc9', 'other', 221), ('0x1f5', 'other', 115)]
+0x1505a50 281 [('0x1b', 'other', 221), ('0xac', 'other', 221), ('0x113', 'other', 115)]
+0x1535fd0 1614 [('0x240', 'cell', None), ('0x2d9', 'other', 115), ('0x345', 'other', 115), ('0x4e2', 'cell', None), ('0x4fb', 'cell', None)]
+4 windows, 3104 B, 114 fields: 50 code, 15 data, 0 table, 33 symbol, 1 location, 3 cell, 0 position, 0 callees, 12 other; every reference equal in 0 windows, 0 B
+4610751afaf6790692df8063ae6423bcb67b5d55d552d67174a8cce1b8853b10 compiler.json
+729234b2baa854ecb1fa9b22c459d711e636f22229480a6982f7a450a276edfe helpers.json
+c1ea2a6a05f5af717374df81e89f334fdd406984bf13149a2a865480e6e7d113 records.json
+Profile negative-collect
+0x15024a0 561 []
+0x15028f0 648 []
+0x1505a50 281 []
+0x1535fd0 1614 [('0x116', 'other', 2105), ('0x240', 'cell', None), ('0x4e2', 'cell', None), ('0x4fb', 'cell', None)]
+4 windows, 3104 B, 114 fields: 61 code, 15 data, 0 table, 33 symbol, 1 location, 3 cell, 0 position, 0 callees, 1 other; every reference equal in 3 windows, 1490 B
+98d9fc8136f8187ad125cabd3ad1cf311632645540e9930538680e202b880f91 compiler.json
+0580dc495ff7c983f60b458c26c2e08a1c33d042d48f155e7fa7d8e5308dab72 helpers.json
+c8b8ed66398945eb98eb388fe3556126ae08f5795a6599802afbc16056425ab7 records.json
+Profile negative-no-lookup
+0x15024a0 561 []
+0x15028f0 648 []
+0x1505a50 281 []
+0x1535fd0 1614 [('0x240', 'cell', None), ('0x2c3', 'other', 10681), ('0x4e2', 'cell', None), ('0x4fb', 'cell', None)]
+4 windows, 3104 B, 114 fields: 61 code, 15 data, 0 table, 33 symbol, 1 location, 3 cell, 0 position, 0 callees, 1 other; every reference equal in 3 windows, 1490 B
+341739cdaac5975492e9a2d67c661fa18df9478fa77e5a49fdbd0d77593670cb compiler.json
+03ec5ebfd1505bf311b81d70df7ee4d80ef29822c3011a32a5f7c3852a2c42ba helpers.json
+0e8ba4ede87e40ab0ae756b5c175c36ae1a158d286a67a055a36bc17bbbe6317 records.json
+
+check.py and fresh controls.py packing
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Both joint erasures agree 114 fields and 41 other operands checked
+0x15024a0 raw 487 non-fields 485 placed 561 unwind equal
+0x15028f0 raw 562 non-fields 560 placed 648 unwind equal
+0x1505a50 raw 249 non-fields 249 placed 281 unwind equal
+0x1535fd0 raw 1371 non-fields 1354 placed 1614 unwind equal
+Full comparison rejected 3104 byte flips and 8 lengths
+Before 4 windows, 3104 B, 114 fields: 43 code, 15 data, 0 table, 33 symbol, 1 location, 3 cell, 0 position, 0 callees, 19 other; every reference equal in 0 windows, 0 B
+After  4 windows, 3104 B, 114 fields: 62 code, 15 data, 0 table, 33 symbol, 1 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 3 windows, 1490 B
+Rejected by verify.check {'destination': 114, 'removed': 114, 'callee': 62, 'promoted cell': 3}
+units16 1 rejected code promotions
+inline-drop 12 rejected code promotions
+collect 1 rejected code promotions
+no-lookup 1 rejected code promotions
+13 distinct helpers {'size': 14918, 'raw': 13674, 'outside': 13402} 11 unwind equal, 2 padding, 3 TLS fields checked with base -0x4a8
+19 prior differences resolved, no class regressions, 3 argument cell uses retained
+units16 1 rejected code promotions
+inline-drop 12 rejected code promotions
+collect 1 rejected code promotions
+no-lookup 1 rejected code promotions
+Both positive exports and all four packed controls compare equal to checked files

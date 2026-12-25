@@ -1,4 +1,4 @@
-"""RE-008 #3928: the 115 placed staking bodies, their registry rows and rejected wrong records."""
+"""RE-008 #3928: the 119 placed staking bodies, their registry rows and rejected wrong records."""
 import copy
 import hashlib
 import importlib.util
@@ -28,7 +28,7 @@ class StakingBoundRelocations(unittest.TestCase):
         report, blob = rebuild.build(ROOT)
         self.assertEqual(blob, (PACKET / 'placed.bin').read_bytes())
         self.assertEqual(report, self.report)
-        self.assertEqual((report['windows'], report['relocations_placed']), (115, 3516))
+        self.assertEqual((report['windows'], report['relocations_placed']), (119, 3725))
 
     def test_registry_rows_are_raw_equal_and_keep_the_prior_body(self):
         for r in self.report['records']:

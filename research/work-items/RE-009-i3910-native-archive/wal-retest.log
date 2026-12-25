@@ -1,0 +1,167 @@
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+1a44c5446b56342ae2f52e78b93bf332fdf78dd0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+75af4e0b6a8728932667115ce24ad6927908c00436abc72a97c017a7a49fafd2  src/node115-db/archive-block/lib.rs
+014ba468b3f44d362672824a7c4753e0cf75489b2a8755163d78bd105fe33841  src/node115-db/archive-block/wire.rs
+983d1945f01742f00b7696147da079e77543d7668730f14251d2a5f67cbd2ce3  src/node115-db/archive-block/transaction.rs
+6b127d55b1865b84d741d7f4e265744eec4685c6dcb58e928d5514773a44371f  src/node115-db/archive-block/submit.rs
+7ddd591b29351c1e07cbada8e02959383fdf8c68949a34a9f10fdb4e75849529  src/node115-db/archive-block/submit/tests.rs
+2722360cf809e994c33f1b88b23d33247ba47f7be0588758e425c3e2118531bf  src/node115-db/archive-block/tests/archive_submit.rs
+8581554b2f9efb832063849ff9572050390890b090777752b074f5d9cd11379a  src/node115-db/archive-block/tests/encode.rs
+691df3806fd615bbfb909bd386ebfc366e8e459f4f35c6f0834a739e91bc1496  src/node115-db/rocksdb-checkpoint/kv.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ cargo test --locked --offline --manifest-path src/node115-db/archive-block/Cargo.toml --features async-reader,archive-index -- --test-threads=1
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+test submit::tests::archive_batch_trace ... ok
+test submit::tests::failed_block_encoding_still_submits_an_empty_value ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/admission.rs (work/receipt/target/debug/deps/admission-1a9807b4329b3e35)
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test archive_header_and_body_boundaries ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test x86_64_row_strides ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/archive_index.rs (work/receipt/target/debug/deps/archive_index-9277616a32ad7666)
+test hash_lookups_and_height_reader_hold_independent_leases ... ok
+test u64_lookup_rejects_malformed_values_and_survives_reopen ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/archive_submit.rs (work/receipt/target/debug/deps/archive_submit-2cb872a4a26706e7)
+test interrupted::prefix_survives_a_partial_final_wal_record ... ok
+test interrupted::wal_child ... ok
+test overwrite_does_not_delete_other_keys_and_uses_the_supplied_seal ... ok
+test three_tables_survive_reopen_with_duplicate_signed_transactions ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.18s
+     Running tests/binary_payload.rs (work/receipt/target/debug/deps/binary_payload-f662d91fa8cb55af)
+test binary_payload_is_a_sequence_of_unsigned_bytes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_reader_emulation_115.rs (work/receipt/target/debug/deps/block_reader_emulation_115-ab986ddd1e32a9ef)
+test decode_stored_and_checked_block_match_115_emulation ... ok
+test native_point_stored_and_tx_index_match_115_emulation ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/encode.rs (work/receipt/target/debug/deps/encode-fcbe89194fcc0b2f)
+test authorization_parity_is_an_integer_in_both_input_shapes ... ok
+test both_precompile_map_sizes_write_sorted_pairs ... ok
+test every_transaction_variant_and_legacy_without_chain_id ... ok
+test named_row_matches_every_byte_and_rejects_partial_values ... ok
+test named_storage_preserves_hash_and_checked_admission ... ok
+test nonempty_access_list_and_receipt_options_keep_their_wire_keys ... ok
+test ommers_use_the_header_writer_and_withdrawals_use_fixed_width_quantities ... ok
+test precompile_failures_are_bare_strings ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/envelope.rs (work/receipt/target/debug/deps/envelope-7d8e780f34d8f4f5)
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/payload.rs (work/receipt/target/debug/deps/payload-169880d8f7459699)
+test binary_signature_parity_and_address_boundaries ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test legacy_map_alias_and_missing_price ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/reader_error.rs (work/receipt/target/debug/deps/reader_error-e96049b5729c4d8f)
+test join_preserves_the_cause_chain_in_the_internal_diagnostic ... ok
+test neighboring_reader_tags_preserve_their_display_conversions ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/variant_bytes.rs (work/receipt/target/debug/deps/variant_bytes-f9c5de1bebbb0525)
+test archive_identifier_dispatch ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+838 work/receipt/trace-28b.log
++ cargo test --locked --offline --manifest-path src/node115-db/rocksdb-checkpoint/Cargo.toml -- --test-threads=1
+test kv::tests::native_batches_reopen_and_unknown_families_change_nothing ... ok
+test retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/explicit_failure_order.rs (work/receipt/target/debug/deps/explicit_failure_order-faa7c44c3d3c62d8)
+test copy_error_stops_before_marker_and_allows_retry ... ok
+test directory_error_precedes_missing_shard ... ok
+test missing_shard_leaves_prepared_directory_empty ... ok
+test nonempty_core_hub_still_misses_selector_two ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo test --locked --offline --manifest-path src/node115-db/archive-block/Cargo.toml -- --test-threads=1
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/admission.rs (work/receipt/target/debug/deps/admission-20d097f47e3b6122)
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test archive_header_and_body_boundaries ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test x86_64_row_strides ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/archive_index.rs (work/receipt/target/debug/deps/archive_index-5179432104f5a7f9)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/archive_submit.rs (work/receipt/target/debug/deps/archive_submit-c4b3e9392db4de3e)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/binary_payload.rs (work/receipt/target/debug/deps/binary_payload-5e4791a05ca5fd9f)
+test binary_payload_is_a_sequence_of_unsigned_bytes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_reader_emulation_115.rs (work/receipt/target/debug/deps/block_reader_emulation_115-3ce2a0a4ea71ef09)
+test decode_stored_and_checked_block_match_115_emulation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/encode.rs (work/receipt/target/debug/deps/encode-636eef951905f1f0)
+test authorization_parity_is_an_integer_in_both_input_shapes ... ok
+test both_precompile_map_sizes_write_sorted_pairs ... ok
+test every_transaction_variant_and_legacy_without_chain_id ... ok
+test named_row_matches_every_byte_and_rejects_partial_values ... ok
+test named_storage_preserves_hash_and_checked_admission ... ok
+test nonempty_access_list_and_receipt_options_keep_their_wire_keys ... ok
+test ommers_use_the_header_writer_and_withdrawals_use_fixed_width_quantities ... ok
+test precompile_failures_are_bare_strings ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/envelope.rs (work/receipt/target/debug/deps/envelope-cc9a8c0b98fb40e6)
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/payload.rs (work/receipt/target/debug/deps/payload-44f509faaf36127f)
+test binary_signature_parity_and_address_boundaries ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test legacy_map_alias_and_missing_price ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/reader_error.rs (work/receipt/target/debug/deps/reader_error-96f380c77e68b901)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/variant_bytes.rs (work/receipt/target/debug/deps/variant_bytes-0f4371967b38efe5)
+test archive_identifier_dispatch ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

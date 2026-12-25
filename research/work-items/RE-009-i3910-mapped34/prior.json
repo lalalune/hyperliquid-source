@@ -1,0 +1,104 @@
+[
+  {
+    "id": "node115-fp-assets-name-parse-2c6fa00",
+    "label": "parse::asset_by_name_b: coin name to Asset (spot first, else dex prefix before the first colon, then perp lookup), dex list at +0x7c0 (RE-004 reconstruction)",
+    "component": "assets",
+    "target": "node115",
+    "start": 46594560,
+    "end": 46595500,
+    "target_body_sha256": "79cbc1e3789af96811edacaea63fc563faad78e0c055740f62f361689962b7fa",
+    "source": {
+      "path": "research/work-items/RE-004-node115-asset-name-parse/bodies.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "body_sha256": "c06b9b2f76070c4888bdc00cdd31fb0d61f31814bfb9869d66e58cc1290760e1"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-asset-name-parse)",
+    "evidence": "research/work-items/RE-004-node115-asset-name-parse/README.md",
+    "relocations": {
+      "path": "research/work-items/RE-004-node115-asset-name-parse/windows.json",
+      "pointer": [
+        "relocations",
+        0
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-assets-name-parse-2c6fdb0",
+    "label": "parse::asset_by_name_a: coin name to Asset (spot first, else dex prefix before the first colon, then perp lookup), dex list at +0x1330 (RE-004 reconstruction)",
+    "component": "assets",
+    "target": "node115",
+    "start": 46595504,
+    "end": 46596444,
+    "target_body_sha256": "36c143e98a72fd7d3a6d33d55a8061100f7a44e31446a7129af81772961f7f02",
+    "source": {
+      "path": "research/work-items/RE-004-node115-asset-name-parse/bodies.bin",
+      "encoding": "binary",
+      "offset": 940,
+      "body_sha256": "70f11da1e0ea5ebcecc3b4b2ddfc64bc5b0143fd213fba1452678dbf0f0f0c01"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-asset-name-parse)",
+    "evidence": "research/work-items/RE-004-node115-asset-name-parse/README.md",
+    "relocations": {
+      "path": "research/work-items/RE-004-node115-asset-name-parse/windows.json",
+      "pointer": [
+        "relocations",
+        1
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-i3908-p02a-46aa470",
+    "label": "spot pair name: PURR/USDC, @index or hash-sign index (0x46aa470)",
+    "component": "assets",
+    "target": "node115",
+    "start": 74097776,
+    "end": 74098022,
+    "target_body_sha256": "144af5f61a1c0c6dfcde1bcddf1dcc497c3100db29c92e185ad4a5a87b84117b",
+    "source": {
+      "path": "research/work-items/RE-004-i3908-p02a-small-readers/bodies.bin",
+      "encoding": "binary",
+      "offset": 1099,
+      "body_sha256": "198417b5222707ea538a072556f297fdbdf93a8798e0c27f397d056c851d9a82"
+    },
+    "source_kind": "independent Rust rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+    "evidence": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+    "relocations": {
+      "path": "research/work-items/RE-004-i3908-p02a-small-readers/windows.json",
+      "pointer": [
+        "relocations",
+        4
+      ]
+    }
+  },
+  {
+    "id": "node115-foundation-map-builders-2da6f50-2dabca0",
+    "label": "SmallMap small_map::build::build::<map_rows::ReadPrecompileInput, map_rows::ReadPrecompileResult> (0x2dabca0)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 47889568,
+    "end": 47890039,
+    "target_body_sha256": "2485ca7ab2a55e49c24ddd801fd654aa6898487e27c43bf980ceffabc4176a24",
+    "source": {
+      "path": "research/work-items/RE-001-node115-map-builders-2da6f50/bodies.bin",
+      "encoding": "binary",
+      "offset": 1302,
+      "length": 471,
+      "body_sha256": "937eb746f68376117fc35d7b5f0b7e72b096c440c8f6dd9d1cab7be327ebd106"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+    "evidence": "research/work-items/RE-001-node115-map-builders-2da6f50/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-map-builders-2da6f50/census.json",
+      "pointer": [
+        "windows",
+        3,
+        "relocations"
+      ]
+    }
+  }
+]
