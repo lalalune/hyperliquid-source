@@ -124,6 +124,13 @@ ENTITY_TOO_LARGE_MSG = "wide column entity is too large"
 GUARD_MSG_PREFIX = "cannot call this method on column family "
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact(value, mask, label):
     if type(value) is not int:
         raise ValueError(label + " must be an integer")
@@ -160,7 +167,9 @@ class Status:
     def __init__(self, code=OK, subcode=0, message=None):
         if type(code) is not int or type(subcode) is not int:
             raise ValueError("status code/subcode must be exact integers")
-        if message is not None and type(message) is not str:
+        if _is_null_qword(message):
+            message = None
+        elif type(message) is not str:
             raise ValueError("status message must be an exact str or None")
         self.code = code
         self.subcode = subcode
@@ -322,7 +331,9 @@ class CfResolve:
         if type(ts_size) is not int or type(cf_id) is not int \
                 or type(code) is not int:
             raise ValueError("resolve fields must be exact integers")
-        if message is not None and type(message) is not str:
+        if _is_null_qword(message):
+            message = None
+        elif type(message) is not str:
             raise ValueError("resolve message must be an exact str or None")
         self.ts_size = ts_size
         self.cf_id = cf_id
@@ -350,7 +361,7 @@ def run_operation(op, guard_status, resolve, key, value=None,
     """
     if type(guard_status) is not Status:
         raise ValueError("guard status must be an exact Status")
-    if resolve is not None and type(resolve) is not CfResolve:
+    if not _is_null_qword(resolve) and type(resolve) is not CfResolve:
         raise ValueError("resolve must be an exact CfResolve or None")
     if type(merge_operator_present) is not bool:
         raise ValueError("merge_operator_present must be an exact bool")
@@ -366,7 +377,12 @@ def run_operation(op, guard_status, resolve, key, value=None,
         out.subcode = _exact(_field(guard_status, "subcode"),
                              0xFFFFFFFF, "status subcode")
         msg = _field(guard_status, "message")
-        out.message = msg.split("\x00", 1)[0] if msg is not None else None
+        if _is_null_qword(msg):
+            out.message = None
+        elif type(msg) is not str:
+            raise ValueError("status message must be an exact str or None")
+        else:
+            out.message = msg.split("\x00", 1)[0]
         return out, None, None, None
     if type(op) is not str or op not in OPS:
         raise ValueError("unknown WriteBatch operation %r" % (op,))
@@ -375,11 +391,11 @@ def run_operation(op, guard_status, resolve, key, value=None,
         out.code = NOT_SUPPORTED
         out.message = MERGE_OPERATOR_MSG
         return out, None, None, None
-    if op == "putentity" and resolve is None:
+    if op == "putentity" and _is_null_qword(resolve):
         out.code = INVALID_ARGUMENT
         out.message = NO_CF_HANDLE_MSG
         return out, None, None, None
-    if resolve is None:
+    if _is_null_qword(resolve):
         raise ValueError("resolve must be an exact CfResolve for %s" % op)
     if not resolve.ok:
         # All six middles test cmpb $0x0 (+0x10) for OK, but copy the full
@@ -387,7 +403,13 @@ def run_operation(op, guard_status, resolve, key, value=None,
         # (e.g. mid_put 0x5fbf61a/0x5fbf753, mid_putentity 0x5fc4df9/0x5fc4eae).
         out.code = _exact(_field(resolve, "code"), 0xFFFF,
                           "resolve code")
-        out.message = _field(resolve, "message")
+        msg = _field(resolve, "message")
+        if _is_null_qword(msg):
+            out.message = None
+        elif type(msg) is not str:
+            raise ValueError("resolve message must be an exact str or None")
+        else:
+            out.message = msg
         return out, None, None, None
     # ts_size/cf_id are read by the append below; require them
     # before a batch exists. message stays unread on this arm.

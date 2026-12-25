@@ -306,6 +306,30 @@ def main():
     check("emit-nul", stats_emit("abc\x00tail", file="f.cc\x00extra"),
           "[f.cc:774] STATISTICS:\n abc")
 
+    # 0x5d52041 (stats_emit) and 0x5d35c0a (shared_ptr_copy): zero pointer qwords are null
+    for z in (0, 1 << 64):
+        check("emit-zero-qword-%r" % (z,), stats_emit(z), None)
+        dst_z = {"ptr": 1, "control": {"use_count": 9}}
+        use_z = shared_ptr_copy(dst_z, {"ptr": 0x100, "control": z})
+        check("copy-zero-ctrl-%r" % (z,), (use_z, dst_z), (None, {"ptr": 0x100, "control": None}))
+        site_dst = {}
+        site_use = stats_copy_site(site_dst, {
+            0x2A0: 1, 0x2A8: 2, 0x2B0: 1, 0x2B8: 0x200, 0x2C0: z,
+        })
+        check("site-zero-ctrl-%r" % (z,), (site_use, site_dst[0x548], site_dst[0x550]),
+              (None, 0x200, None))
+    # bool False must not alias a null control pointer qword
+    try:
+        shared_ptr_copy({}, {"ptr": 0x100, "control": False})
+        check("copy-bool-ctrl-refused", False, True)
+    except ValueError:
+        check("copy-bool-ctrl-refused", True, True)
+    try:
+        stats_copy_site({}, {0x2A0: 1, 0x2A8: 2, 0x2B0: 1, 0x2B8: 0x200, 0x2C0: False})
+        check("site-bool-ctrl-refused", False, True)
+    except ValueError:
+        check("site-bool-ctrl-refused", True, True)
+
     print("%d checks, %d failed" % (CHECKS, FAILED))
     return 1 if FAILED else 0
 

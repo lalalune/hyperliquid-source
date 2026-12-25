@@ -44,7 +44,7 @@ class EvmCallTargets115Tests(unittest.TestCase):
             out = subprocess.run([sys.executable, "-B", str(PACKET / "vtables.py"), "--out", tmp],
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr[-2000:])
-            self.assertIn("objects examined 286, code-pointer slots 49, distinct targets 47", out.stdout)
+            self.assertIn("objects examined 286, code-pointer slots 50, distinct targets 48", out.stdout)
             for name in ("vtable-targets.tsv", "vtable-gaps.tsv"):
                 self.assertEqual([l.split("\t")[:5] for l in (Path(tmp) / name).read_text().splitlines()],
                                  [l.split("\t")[:5] for l in (PACKET / name).read_text().splitlines()])

@@ -6,6 +6,7 @@
 //! `research/work-items/RE-006-node115-whole-match-call/verify.py`. Here the
 //! Rust engine runs the same operations and has to print the same lines.
 use exchange::{
+    action_wire::user::orders::{Builder, BuilderShare},
     action_dispatch::{accounts::AccountState, vault::FeeRoutes},
     assets::{NoopOverflowSink, Pdi, PerpAsset, PerpAssetMeta, PerpMeta, Px, Side, Sz},
     clearinghouse::margin_user_state::MarginTier,
@@ -61,6 +62,15 @@ const TRAILING_VECTORS: &str = include_str!("data/trailing_115.tsv");
 /// `research/work-items/RE-006-i3915-trailing-scan/vectors.tsv`. A `sweep`
 /// prints the scan, then each activation it makes as its own `>` operation.
 const SCAN_VECTORS: &str = include_str!("data/scan_115.tsv");
+/// `modify` naming a stored trailing order, a copy of
+/// `research/work-items/RE-006-i3915-trailing-modify/vectors.tsv`.
+const TRAILING_MODIFY_VECTORS: &str = include_str!("data/modify_trailing_115.tsv");
+/// Orders with a builder fee (0x58fc770, 0x555d440, 0x58e0280, 0x58f1c20), a
+/// copy of `research/work-items/RE-006-i3915-builder-orders/vectors.tsv`.
+const BUILDER_VECTORS: &str = include_str!("data/builder_orders_115.tsv");
+/// Activations around the $10 minimum (0x5902858 in the engine), a copy of
+/// `research/work-items/RE-006-i3915-activation-minimum/vectors.tsv`.
+const MINIMUM_VECTORS: &str = include_str!("data/activation_minimum_115.tsv");
 const ASSET: PerpAsset = PerpAsset(0);
 const EPOCH_DAY: u32 = 0xf6401a;
 
@@ -174,14 +184,48 @@ fn status(kind: &str, s: &PerpOrderStatus) -> String {
 
 /// One line per fill: both sides (user, order ID, position before, fee),
 /// price, lots, notional, time and taker side.
+/// Recipient, amount and shares of a builder, as the vectors print them.
+fn builder_text<'a>(
+    recipient: &Address,
+    amount: u64,
+    shares: impl Iterator<Item = (&'a Address, u64)>,
+) -> String {
+    let shares: Vec<String> = shares.map(|(who, n)| format!("{}:{n}", name(who))).collect();
+    let shares = if shares.is_empty() { "-".into() } else { shares.join(",") };
+    format!("{} {amount} {shares}", name(recipient))
+}
+
+/// One line per fill side with a builder: what the side carries and what its
+/// fee record pays (none for a protected user).
+fn paid_lines(done: &PerpExecution) -> Vec<String> {
+    let mut out = vec![];
+    for (j, (fill, settled)) in done.sweep.fills.iter().enumerate() {
+        for (k, side) in fill.sides.iter().enumerate() {
+            let amount = settled.applied.fees.charges[k].and_then(|c| c.builder_amount);
+            let Some(b) = &side.builder else {
+                assert_eq!(amount, None);
+                continue;
+            };
+            let text = |n| builder_text(&b.builder, n, b.shares.iter().map(|s| (&s.builder, s.share)));
+            let paid = amount.map_or("-".into(), text);
+            out.push(format!("paid {j} {k} {} | {paid}", text(b.fee)));
+        }
+    }
+    out
+}
+
 fn fill_lines(done: &PerpExecution) -> Vec<String> {
-    done.sweep
+    let mut out: Vec<String> = done
+        .sweep
         .fills
         .iter()
         .map(|(fill, settled)| {
             let side = |i: usize| {
                 let s = &fill.sides[i];
-                let fee = settled.applied.fees.charges[i].map_or("-".into(), |c| c.net.to_string());
+                // Side +0xb0 is the charge without the builder's amount.
+                let fee = settled.applied.fees.charges[i].map_or("-".into(), |c| {
+                    (c.net - c.builder_amount.unwrap_or(0) as i64).to_string()
+                });
                 format!("{} {} {} {fee}", name(&s.user), s.oid, s.before)
             };
             format!(
@@ -195,7 +239,9 @@ fn fill_lines(done: &PerpExecution) -> Vec<String> {
                 fill.taker_side.as_u8(),
             )
         })
-        .collect()
+        .collect();
+    out.extend(paid_lines(done));
+    out
 }
 
 /// The sweep's resizes and removals, the closed taker or the resting
@@ -235,6 +281,8 @@ struct Replay {
     users: Vec<Address>,
     /// Print the trailing counters (vectors of RE-006-i3915-trailing-activation).
     trailing: bool,
+    /// The builder of the following `place` operations.
+    builder: Option<Builder>,
 }
 
 impl Replay {
@@ -324,6 +372,7 @@ impl Replay {
             cash,
             users: users.chars().map(|c| user(&c.to_string())).collect(),
             trailing: false,
+            builder: None,
         };
         replay.set_clock(now);
         replay
@@ -369,6 +418,21 @@ impl Replay {
             }
             // The activations of a sweep follow as their own operations.
             "scan" | "sweep" => self.scan(),
+            "builder" => {
+                self.builder = (f[1] != "-").then(|| Builder {
+                    builder: user(f[1]),
+                    fee: int(2),
+                    shares: f[3]
+                        .split(',')
+                        .filter_map(|v| v.split_once(':'))
+                        .map(|(who, n)| BuilderShare {
+                            builder: user(who),
+                            share: n.parse().unwrap(),
+                        })
+                        .collect(),
+                });
+                return vec![];
+            }
             // The trailing limit at exchange +0xa60.
             "cap" => {
                 self.ex.open_orders.perp_trailing.limit = int(1);
@@ -425,7 +489,17 @@ impl Replay {
                     price: int(3),
                     lots: int(4),
                     reduce_only: int(6) != 0,
-                    order_type: PreparedType::Limit(int(5) as u8),
+                    order_type: match f[5].strip_prefix('t') {
+                        Some(spec) => {
+                            let v: Vec<u64> = spec.split('/').map(|v| v.parse().unwrap()).collect();
+                            PreparedType::Trigger {
+                                price: v[0],
+                                market: v[1] != 0,
+                                kind: v[2] as u8,
+                            }
+                        }
+                        None => PreparedType::Limit(int(5) as u8),
+                    },
                     client_id: (f[7] != "-").then(|| {
                         std::array::from_fn(|i| {
                             u8::from_str_radix(&f[7][2 * i..2 * i + 2], 16).unwrap()
@@ -634,6 +708,7 @@ impl Replay {
             }) => {
                 let code = match error {
                     OrderError::Market { reason, .. } => (reason ^ (1 << 63)).to_string(),
+                    OrderError::PerpMinimum { limit_bits, .. } => format!("1 {limit_bits:016x}"),
                     e => format!("rust {e:?}"),
                 };
                 let mut out = vec![format!("reply activate error {code}"), stored_status(&closed)];
@@ -693,12 +768,23 @@ impl Replay {
 
     fn place(&mut self, who: Address, order: &PreparedOrder<PerpAsset>, bid: u32) -> Vec<String> {
         self.context.user = who;
+        let builder = self.builder.clone();
+        if matches!(order.order_type, PreparedType::Trigger { .. }) {
+            let now = self.context.now;
+            return match self.ex.store_perp_trigger(who, order, builder.as_ref(), now) {
+                Ok(oid) => vec![format!("reply ok {oid} 1")],
+                Err(OrderError::Market { reason, .. }) => {
+                    vec![format!("reply error {}", reason ^ (1 << 63))]
+                }
+                Err(e) => vec![format!("rust error {e:?}")],
+            };
+        }
         let request = PlacementRequest {
             index: 0,
             user: who,
             order,
             bid,
-            builder: None,
+            builder: builder.as_ref(),
         };
         let inputs = PerpPretrade {
             context: &self.context,
@@ -796,8 +882,9 @@ impl Replay {
         }
         out.push(status("order", &opened));
         out.push("event end".into());
-        let self_trade = done.statuses.iter().any(|s| s.status == 9);
-        out.push(format!("event open {}", u8::from(self_trade)));
+        // Record +0x18 is the length of the cancelled-maker map at result +0x18
+        // (cloned at 0x58fe013), whatever cancelled the makers.
+        out.push(format!("event open {}", done.sweep.progress.removals.len()));
         out
     }
 
@@ -994,6 +1081,18 @@ impl Replay {
                 out.push(format!("trailing-user {} {count}", name(who)));
             }
         }
+        // Orders with a builder, resting or stored.
+        let resting = self.ex.perp_books.get(&ASSET).map_or(vec![], |b| b.open_orders());
+        let resting = resting.into_iter().map(|o| (o.oid, &o.builder));
+        let stored = self.ex.open_orders.perp_stored.values().flatten();
+        let mut fees: Vec<_> = resting.chain(stored.map(|(oid, s)| (*oid, &s.order.builder))).collect();
+        fees.sort_by_key(|row| row.0);
+        for (oid, builder) in fees {
+            if let Some(b) = builder {
+                let shares = b.shares.iter().map(|(who, n)| (who, *n));
+                out.push(format!("fee {oid} {}", builder_text(&b.recipient, b.fee, shares)));
+            }
+        }
         out
     }
 }
@@ -1184,6 +1283,71 @@ fn rust_trailing_matches_target_call_for_call() {
         failed.len(),
         failed.join("\n")
     );
+}
+
+#[test]
+fn rust_trailing_modify_matches_target_call_for_call() {
+    let (operations, failed) = run_vectors(TRAILING_MODIFY_VECTORS, "", true);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+#[test]
+fn rust_builder_orders_match_target_call_for_call() {
+    let (operations, failed) = run_vectors(BUILDER_VECTORS, "", true);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+#[test]
+fn rust_activation_minimum_matches_target_call_for_call() {
+    let (operations, failed) = run_vectors(MINIMUM_VECTORS, "", true);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+/// Each edit of a committed line must make exactly its operation differ.
+#[test]
+fn edited_builder_and_trailing_modify_vectors_are_detected() {
+    let edits: [(&str, &str, &str, &str); 8] = [
+        (MINIMUM_VECTORS, "reply activate error 1", " 1 ", " 2 "),
+        (TRAILING_MODIFY_VECTORS, "reply modify 0x3c", "0x3c", "0x3b"),
+        // The amount paid, the shares, and a protected user's missing record.
+        (BUILDER_VECTORS, "paid 0 1 E 7 F:40000 | E 1050", "1050", "1051"),
+        (BUILDER_VECTORS, "paid 0 1 E 7 F:40000 | E 1050", "| E 1050 F:40000", "| E 1050 -"),
+        (BUILDER_VECTORS, "paid 0 1 E 10 - | -", "| -", "| E 1500 -"),
+        // The builder a replacement and a stored order keep.
+        (BUILDER_VECTORS, "fee 102 E 7 F:40000", "E 7", "E 1"),
+        // Second fill of a taker short of margin: fees 10 and 100.
+        (BUILDER_VECTORS, "fill A 102 30000 217575 C 101", "9670", "9730"),
+        (BUILDER_VECTORS, "paid 1 1 E 100 - | E 456500 -", "456500", "456501"),
+    ];
+    for (vectors, line, from, to) in edits {
+        let row = vectors.lines().position(|l| l.starts_with(line)).expect(line);
+        let edited: Vec<String> = vectors
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        assert_ne!(edited[row], vectors.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = run_vectors(&(edited.join("\n") + "\n"), "", true);
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
 }
 
 #[test]
@@ -1386,7 +1550,7 @@ fn edited_vectors_are_detected() {
             " 100",
         ),
         ("reply cancel 0", "cancel 0", "cancel 1"),
-        // The side record's mark and the self-trade flag of the accepted order.
+        // The side record's mark and the cancelled owners in the accepted order's record.
         ("event side 0 1 50000", "50000", "50001"),
         ("event open 1", "open 1", "open 0"),
     ];

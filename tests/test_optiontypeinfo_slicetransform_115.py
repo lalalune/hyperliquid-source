@@ -636,6 +636,49 @@ def main():
             check('buffer subclass spelling refused', False)
     check('exact bytearray still reads', m.find_registry(m.Registry(), bytearray(b'SliceTransform')) is None)
 
+    # Zero pointer qwords (0, 1 << 64) are null; bool False is refused.
+    for _z in (0, 1 << 64):
+        _st = m.Status(0, 0, _z)
+        check("Status(state=%r) is empty" % (_z,), _st.state is None and _st.is_empty())
+        _st.state = _z
+        _dst_st = m.Status(4, 0, "old")
+        m.status_move(_dst_st, _st)
+        check("status_move normalizes zero state %r" % (_z,), _dst_st.state is None)
+        _sp = m.SharedPtr(_z, _z)
+        check("SharedPtr(%r, %r) is empty" % (_z, _z), _sp.obj is None and _sp.control is None)
+        _sp.control = _z
+        _sp.release()
+        check("SharedPtr.release handles mutated zero control %r" % (_z,), _sp.control is None)
+        _reg = m.Registry([], parent=_z)
+        _reg.parent = _z
+        check("find_registry stops on zero parent %r" % (_z,), m.find_registry(_reg, b"x") is None)
+        _rec = m.build_record(0, 0, 0)
+        _rec["+0x08"] = {"manager": _z, "invoker": 1, "functor": 0}
+        _rec["+0x28"] = _z
+        _copied = m.copy_record({}, _rec)
+        check("copy_record treats zero manager/member %r as empty" % (_z,),
+              _copied["+0x08"]["manager"] is None and _copied["+0x28"]["manager"] is None)
+        # create_host: factory returning True with zero obj_slot['obj'] -> code 4
+        def _null_factory(nm, slot, det, _z=_z):
+            slot["obj"] = _z
+            return True
+        _reg2 = m.Registry([(b"SliceTransform", [(lambda k: True, _null_factory)])])
+        _out_h = m.Status()
+        m.create_host(_out_h, {}, b"x", m.SharedPtr(),
+                      lambda cfg, nm, o: (m.Status(), b"x"), _reg2,
+                      lambda *a: m.Status())
+        check("create_host treats zero obj_slot['obj'] %r as unguarded null" % (_z,),
+              _out_h.code == 4)
+    for _fn, _lbl in (
+        (lambda: m.Status(0, 0, False), "Status refuses bool False state"),
+        (lambda: m.Registry([], parent=False), "Registry refuses bool False parent"),
+    ):
+        try:
+            _fn()
+            check(_lbl, False)
+        except ValueError:
+            check(_lbl, True)
+    failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0
 

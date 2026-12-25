@@ -1,0 +1,63 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "margin_table_ids",
+   "units": 4
+  }
+ },
+ "auto_readme": {
+  "title": "the action that sets the margin tables of named perp assets",
+  "issues": "#3916",
+  "notes": "Observed in the bytes: the function takes the exchange state and, by pointer, an owned ordered map (32 bytes) from a string to a u32. For every entry it\n(1) refuses a name over 100 bytes with error 0x158, (2) takes the text before the first colon, or the empty text, and looks the dex up with it (0x446af70, on the\nvector at +0x7c0 or +0x1330 of the state), (3) looks the asset up by the whole name (0x421a8b0), (4) accepts an id below 50 and any other id that is a key of the\nmap at +0x30 of the dex row, and refuses the rest with error 0x16a, (5) pushes the pair (asset index, id). Only after the whole map has been read does it hand the\nvector to the apply routine (0x2c43ef0, 0x55a5d40 or 0x55a5b70, matched in RE-007-i3920-dex-registry-clearinghouses-wave2). One bad entry therefore applies nothing.\nThe u32 that stands beside error 0x16a is a leftover of the previous entry, not the refused id, as RE-007-node115-margin-search-users already found; the\nsource here has no payload on that error and compiles to the same store.\n\nInferred: all names, that the action is the one for margin tables of a perp deployer, and the types behind the offsets.\n\nForms that decide the code: the map and its owned iterator declare the ring buffer variant first and the tree second (with the tree first, the test of the tree search result is\nanother compare and jump and one load stands two instructions later);\nthe dex lookup takes `&String` and not `&str` (with `&str` the name is read once and kept in registers, the node reads it again after the call); the lookup of\ndex and asset is a method of its own that returns both, as in RE-010-i3924-action-dispatch-perp-coin-parsers-wave4; the id check lives in the crate below.\n\nBuild devices: three crates (map; dex rows and checks; action). The crate with the action is built with 4 codegen units, the two others with 16. The dex lookup,\nthe asset lookup and the apply routine are `#[inline(never)]` stand-ins with other bodies. `find_char` is a second user of the character search of core and keeps\nit out of line. `collect_ids` makes the lower crate share its `RawVec::grow_one`. The unused `String::new()` in `validate` keeps that function out of the MIR of other\ncrates. The error type, the dex row and the exchange state are stand-in types that reproduce sizes and offsets only."
+ },
+ "bindings": {
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_4core3str7patternNtB4_12CharSearcherNtB4_8Searcher10next_match(\\.llvm\\.\\d+)?$": "0x43cd290",
+  "^_ZN5rules9PerpDexes7by_name17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x446af70",
+  "^_ZN5rules13asset_by_name17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x421a8b0",
+  "^_ZN5alloc11collections5btree6search142_\\$LT\\$impl\\$u20\\$alloc\\.\\.collections\\.\\.btree\\.\\.node\\.\\.NodeRef\\$LT\\$BorrowType\\$C\\$K\\$C\\$V\\$C\\$alloc\\.\\.collections\\.\\.btree\\.\\.node\\.\\.marker\\.\\.LeafOrInternal\\$GT\\$\\$GT\\$11search_tree17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x35bf500",
+  "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$16binary_search_by17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4556c50",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5962620",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvMNtCs[0-9A-Za-z]+_16margin_table_ids6actionINtB4_8ExchangeNtB4_7AuxLiveE19apply_margin_tablesB4_(\\.llvm\\.\\d+)?$": "0x55a5d40"
+ },
+ "cases": [
+  {
+   "address": "0x2c440c0",
+   "build": "main",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_16margin_table_ids6actionINtB4_8ExchangeNtB4_7AuxNoopE20set_margin_table_idsB4_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "Exchange::set_margin_table_ids: checks a map of perp coin name to margin table id and applies it as one batch (dexes at +0x7c0)",
+   "bindings": {
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterINtCs[0-9A-Za-z]+_5rules5UnvalNtNtBb_6string6StringENtB1a_13MarginTableIdE10dying_nextCs[0-9A-Za-z]+_16margin_table_ids(\\.llvm\\.\\d+)?$": "0x2445350",
+    "^_RNvMNtCs[0-9A-Za-z]+_16margin_table_ids6actionINtB4_8ExchangeNtB4_7AuxNoopE19apply_margin_tablesB4_(\\.llvm\\.\\d+)?$": "0x2c43ef0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_10base_l1map13L1MapIntoIterINtCs[0-9A-Za-z]+_5rules5UnvalNtNtCs[0-9A-Za-z]+_5alloc6string6StringENtB1r_13MarginTableIdEECs[0-9A-Za-z]+_16margin_table_ids(\\.llvm\\.\\d+)?$": "0x2c93740"
+   }
+  },
+  {
+   "address": "0x55a5f10",
+   "build": "main",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_16margin_table_ids6actionINtB4_8ExchangeNtB4_7AuxLiveE20set_margin_table_idsB4_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "Exchange::set_margin_table_ids: checks a map of perp coin name to margin table id and applies it as one batch (dexes at +0x1330)",
+   "bindings": {
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterINtCs[0-9A-Za-z]+_5rules5UnvalNtNtBb_6string6StringENtB1a_13MarginTableIdE10dying_nextCs[0-9A-Za-z]+_16margin_table_ids(\\.llvm\\.\\d+)?$": "0x51dcbd0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_10base_l1map13L1MapIntoIterINtCs[0-9A-Za-z]+_5rules5UnvalNtNtCs[0-9A-Za-z]+_5alloc6string6StringENtB1r_13MarginTableIdEECs[0-9A-Za-z]+_16margin_table_ids(\\.llvm\\.\\d+)?$": "0x562e2a0"
+   }
+  },
+  {
+   "address": "0x55a6750",
+   "build": "main",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_16margin_table_ids6actionINtB4_8ExchangeNtB4_7AuxNoopE20set_margin_table_idsB4_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "Exchange::set_margin_table_ids: checks a map of perp coin name to margin table id and applies it as one batch (second copy, dexes at +0x7c0)",
+   "bindings": {
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterINtCs[0-9A-Za-z]+_5rules5UnvalNtNtBb_6string6StringENtB1a_13MarginTableIdE10dying_nextCs[0-9A-Za-z]+_16margin_table_ids(\\.llvm\\.\\d+)?$": "0x51dcbd0",
+    "^_RNvMNtCs[0-9A-Za-z]+_16margin_table_ids6actionINtB4_8ExchangeNtB4_7AuxNoopE19apply_margin_tablesB4_(\\.llvm\\.\\d+)?$": "0x55a5b70",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_10base_l1map13L1MapIntoIterINtCs[0-9A-Za-z]+_5rules5UnvalNtNtCs[0-9A-Za-z]+_5alloc6string6StringENtB1r_13MarginTableIdEECs[0-9A-Za-z]+_16margin_table_ids(\\.llvm\\.\\d+)?$": "0x562e2a0"
+   }
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  }
+ },
+ "auto_readme": {
+  "title": "Rayon joins of the empty-account collect, copies that share a unit with the bridge helper",
+  "issues": "#11389, #3929",
+  "notes": "The harness collects the 20-byte keys of the rows whose two table lengths are both zero, over a compact table (`VecDeque<(key, account)>`,\n112-byte rows) and over a tree table (`BTreeMap<key, account>`), once into a `Vec` and once into a `BTreeSet`. The source of the two collects is\nthat of RE-002-node115-abci-prune-helpers, which holds the copies of a second crate of the node.\n\n- 0x2951590 and 0x2955920 (1,618 bytes) join the two halves of a drained vector of (key, account) reference pairs. The bridge helpers\n  0x29fa380 and 0x29fbe00 call them. They were registered before as unequal rows; this packet replaces those rows.\n- 0x29552b0 and 0x29570e0 (1,634 bytes) join the two slices of the ring buffer (`Chain::drive_unindexed`, 0x2e41e50 and 0x2e41cf0 in\n  RE-002-node115-rayon-deque-chain). Each half calls the slice helper 0x29f8bc0 or 0x29fb660 with a split count read from the registry.\n- All four return two `LinkedList<Vec<key>>`, take a flag that says whether the caller was injected, and contain `StackJob::run_inline` and the\n  drop of the job result. `Worker::pop`, `Stealer::steal`, `Worker::resize` and `LinkedList::drop` stay calls.\n\nObserved: offsets, sizes, call targets, panic locations. Inferred: the names, and that the two words tested by the filter are table lengths.\n\nWhat decided the match is the split into codegen units. In this part of the node one unit holds `rayon_core::job`, `rayon_core::registry`, the\njoin closures, `rayon::iter::plumbing` and `rayon::vec`, so each closure exists once and serves the helper and the queued jobs.\n`alloc::collections::linked_list` is in another unit. The bridge helpers 0x29fa380 (1,079 bytes) and 0x29f8bc0 (883 bytes) are not equal in this\nbuild and stay open.\n\nBuild devices: 3 codegen units and fillers that only add weight to modules (`long_list`, `long_vec`, `long_join`, `long_plumbing`, `long_filter`,\n`long_extend`, with `weight` and `step` in the second crate `base`); `RawVec::grow_one` for the key type is instantiated in `base`;\n`#[inline(never)]` on the entry points. They say nothing about the node's own source."
+ },
+ "bindings": {
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB5_6WorkerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE6resizeCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit(\\.llvm\\.\\d+)?$": "0x2d0ecc0",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB5_6WorkerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE3popCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit(\\.llvm\\.\\d+)?$": "0x2d0eb60",
+  "^_RNvMs8_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB5_7StealerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE5stealCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit(\\.llvm\\.\\d+)?$": "0x2d0eef0",
+  "^_ZN10rayon_core6unwind16resume_unwinding17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbebc0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN10rayon_core5sleep5Sleep16wake_any_threads17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bc0d90",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_ZN10rayon_core8registry12WorkerThread15wait_until_cold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbbb60",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_mul_overflow(\\.llvm\\.\\d+)?$": "0x1681dc0",
+  "^_RNvCs[0-9A-Za-z]+_7___rustc20___rust_panic_cleanup(\\.llvm\\.\\d+)?$": "0x5bb19f0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_3std9panicking11panic_count18GLOBAL_PANIC_COUNT(\\.llvm\\.\\d+)?$": "0x6500090",
+  "^_RNvNCNKNvNtNtCs[0-9A-Za-z]+_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL(\\.llvm\\.\\d+)?$": "tls:-1120",
+  "^_ZN10rayon_core4join23join_recover_from_panic17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bc0aa0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_4cell10UnsafeCellINtNtCs[0-9A-Za-z]+_10rayon_core3job9JobResultINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB1V_3vec3VecAhj14_EEEEECs[0-9A-Za-z]+_31node115_chain_joins_shared_unit(\\.llvm\\.\\d+)?$": "0x29e66a0",
+  "^_RNvXs7_NtNtCs[0-9A-Za-z]+_5alloc11collections11linked_listINtB5_10LinkedListINtNtB9_3vec3VecAhj14_EENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit(\\.llvm\\.\\d+)?$": "0x2e4bd10",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB2u_3vec3VecAhj14_EENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB40_3vec13DrainProducerTRB3H_RNtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEINtNtB3Y_10filter_map17FilterMapConsumerNtNtB3Y_6extend15ListVecConsumerNCNvB5G_5prune0EEs_0E0B2n_EEB5G_(\\.llvm\\.\\d+)?$": "0x29f2090",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN4core3ops8function6FnOnce9call_once17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbd780",
+  "^_ZN10rayon_core8registry15global_registry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbc210",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB2u_3vec3VecAhj14_EENCINvNvB1S_4join4callB2n_NCINvXs_NtNtCs[0-9A-Za-z]+_5rayon4iter5chainINtB4m_5ChainINtNtB4q_5slice4IterTB3H_NtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEB58_ENtB4o_16ParallelIterator15drive_unindexedINtNtB4o_3map11MapConsumerINtNtB4o_10filter_map17FilterMapConsumerNtNtB4o_6extend15ListVecConsumerNCNvB5z_5prune0ENCB8Q_s_0EEs_0E0E0B2n_EEB5z_(\\.llvm\\.\\d+)?$": "0x29e2930"
+ },
+ "cases": [
+  {
+   "address": "0x2951590",
+   "build": "main",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_3vec13DrainProducerTRAhj14_RNtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEINtNtBY_10filter_map17FilterMapConsumerNtNtBY_6extend15ListVecConsumerNCNvB2I_5prune0EE0NCBR_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB5i_3vec3VecB2z_EEB5b_E0B2I_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context closure over drained (key, account) references, empty-account keys collected into lists; first of two copies [type arguments from the harness]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RNvXs2_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB1W_3vec3VecAhj14_EENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3s_3vec13DrainProducerTRB39_RNtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEINtNtB3q_10filter_map17FilterMapConsumerNtNtB3q_6extend15ListVecConsumerNCNvB58_5prune0EEs_0E0B1P_ENtB5_3Job7executeB58_(\\.llvm\\.\\d+)?$": "0x2a18220",
+    "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_3vec13DrainProducerTRAhj14_RNtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB1P_5prune0EEB1P_(\\.llvm\\.\\d+)?$": "0x29fa380"
+   }
+  },
+  {
+   "address": "0x29552b0",
+   "build": "main",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvB4_4join4callINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB1g_3vec3VecAhj14_EENCINvXs_NtNtCs[0-9A-Za-z]+_5rayon4iter5chainINtB2J_5ChainINtNtB2N_5slice4IterTB2t_NtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEB3v_ENtB2L_16ParallelIterator15drive_unindexedINtNtB2L_3map11MapConsumerINtNtB2L_10filter_map17FilterMapConsumerNtNtB2L_6extend15ListVecConsumerNCNvB3W_5prune0ENCB7d_s_0EE0E0NCIBS_B19_NCB2D_s_0E0B19_B19_E0B3W_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context closure of Chain::drive_unindexed over the two slices of a key-account deque; first of two copies [type arguments from the harness]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RNvXs2_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB1W_3vec3VecAhj14_EENCINvNvB1k_4join4callB1P_NCINvXs_NtNtCs[0-9A-Za-z]+_5rayon4iter5chainINtB3O_5ChainINtNtB3S_5slice4IterTB39_NtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEB4A_ENtB3Q_16ParallelIterator15drive_unindexedINtNtB3Q_3map11MapConsumerINtNtB3Q_10filter_map17FilterMapConsumerNtNtB3Q_6extend15ListVecConsumerNCNvB51_5prune0ENCB8i_s_0EEs_0E0E0B1P_ENtB5_3Job7executeB51_(\\.llvm\\.\\d+)?$": "0x2a15fb0",
+    "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerTAhj14_NtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB1O_5prune0ENCB4i_s_0EEB1O_(\\.llvm\\.\\d+)?$": "0x29f8bc0"
+   }
+  },
+  {
+   "address": "0x2955920",
+   "build": "main",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_3vec13DrainProducerTRAhj14_RNtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEINtNtBY_10filter_map17FilterMapConsumerNtNtBY_6extend15ListVecConsumerNCNvB2I_5prune0EE0NCBR_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB5i_3vec3VecB2z_EEB5b_E0B2I_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context closure over drained (key, account) references, empty-account keys collected into lists; second of two copies [type arguments from the harness]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RNvXs2_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB1W_3vec3VecAhj14_EENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3s_3vec13DrainProducerTRB39_RNtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEINtNtB3q_10filter_map17FilterMapConsumerNtNtB3q_6extend15ListVecConsumerNCNvB58_5prune0EEs_0E0B1P_ENtB5_3Job7executeB58_(\\.llvm\\.\\d+)?$": "0x2a15850",
+    "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_3vec13DrainProducerTRAhj14_RNtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB1P_5prune0EEB1P_(\\.llvm\\.\\d+)?$": "0x29fbe00"
+   }
+  },
+  {
+   "address": "0x29570e0",
+   "build": "main",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvB4_4join4callINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB1g_3vec3VecAhj14_EENCINvXs_NtNtCs[0-9A-Za-z]+_5rayon4iter5chainINtB2J_5ChainINtNtB2N_5slice4IterTB2t_NtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEB3v_ENtB2L_16ParallelIterator15drive_unindexedINtNtB2L_3map11MapConsumerINtNtB2L_10filter_map17FilterMapConsumerNtNtB2L_6extend15ListVecConsumerNCNvB3W_5prune0ENCB7d_s_0EE0E0NCIBS_B19_NCB2D_s_0E0B19_B19_E0B3W_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context closure of Chain::drive_unindexed over the two slices of a key-account deque; second of two copies [type arguments from the harness]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RNvXs2_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB1W_3vec3VecAhj14_EENCINvNvB1k_4join4callB1P_NCINvXs_NtNtCs[0-9A-Za-z]+_5rayon4iter5chainINtB3O_5ChainINtNtB3S_5slice4IterTB39_NtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEB4A_ENtB3Q_16ParallelIterator15drive_unindexedINtNtB3Q_3map11MapConsumerINtNtB3Q_10filter_map17FilterMapConsumerNtNtB3Q_6extend15ListVecConsumerNCNvB51_5prune0ENCB8i_s_0EEs_0E0E0B1P_ENtB5_3Job7executeB51_(\\.llvm\\.\\d+)?$": "0x2a10bb0",
+    "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerTAhj14_NtCs[0-9A-Za-z]+_31node115_chain_joins_shared_unit7AccountEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB1O_5prune0ENCB4i_s_0EEB1O_(\\.llvm\\.\\d+)?$": "0x29fb660"
+   }
+  }
+ ]
+}

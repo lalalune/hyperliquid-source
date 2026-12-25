@@ -151,6 +151,17 @@ def main():
     for a in TOKEN_INFO:
         if token_info_transfer(reg, callers, a):
             withdrawn.discard(a)
+    # Windows transferred to vaults, exchange and node-runtime/rust-core must still cover their full FDEs.
+    for a, (comp, dep) in {
+        0x2bef4a0: ("vaults", None),
+        0x53638e0: ("exchange", None),
+        0x543c4f0: ("node-runtime", "rust-core"),
+        0x54cb650: ("vaults", None),
+        0x54cb960: ("vaults", None),
+    }.items():
+        w = reg.get(a, {})
+        if w.get("component") == comp and w.get("dependency") == dep and w["end"] == END[a]:
+            withdrawn.discard(a)
     # Later owner packets (outcome-owners, subdeployer-owners, deployerstate-owner) moved outcome windows to
     # action-wire, exchange and info-api and recorded each move in RE-001 moved-windows.tsv. restore() undoes
     # only those recorded moves; the window must still be registered over the whole FDE.

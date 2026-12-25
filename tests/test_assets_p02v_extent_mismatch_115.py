@@ -12,8 +12,9 @@ PACKET = ROOT / 'research/work-items/RE-004-i3908-p02v-assets-near-miss-extents'
 REL = PACKET.relative_to(ROOT).as_posix()
 # Matched since; the window now has the evidence of RE-005-i3912-register-asset2-content.
 MATCHED_ELSEWHERE = {0x46afc60}
-# Replaced by full matches in research/byte-windows/re-004-node115-spot-deployer-check.json.
-REPLACED = {0x55cee20, 0x55cf140}
+# Replaced by full matches in research/byte-windows/re-004-node115-spot-deployer-check.json (the first two)
+# and re-004-node115-spot-closeout.json.
+REPLACED = {0x55cee20, 0x55cf140, 0x54ef2c0, 0x54ef7b0}
 
 
 def load():

@@ -20,6 +20,11 @@ invent their internals.
 
 SENTINEL = 0xFFFFFFFF
 MASK32 = 0xFFFFFFFF
+MASK64 = 0xFFFFFFFFFFFFFFFF
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
 def _exact_int(value, name):
@@ -144,7 +149,7 @@ def string_assign(dst, cstr):
     so bytes at or after the first NUL byte are not copied. SSO
     (len <= 15) copies inline; longer strings allocate. Returns dst.
     """
-    if cstr is None:
+    if _is_null_qword(cstr):
         raise LogicError(
             "basic_string: construction from null is not valid")
     if isinstance(cstr, str):
@@ -215,7 +220,7 @@ class VersionRelease:
             # 0x5d91210..0x5d9121a: mov 0x920(%rdi),%rbp; test %rbp,%rbp;
             # je 0x5d91203 -- null +0x920 returns 0 immediately without
             # clearing +0x930 or invoking conditional_free (0x5d8bc70).
-            if node.link_prev is None:
+            if _is_null_qword(node.link_prev):
                 return 0
             node.link_prev = None
             node.link_next = None
@@ -273,7 +278,7 @@ def log_dispatch(level, sink, fmt, file_name, *varargs):
     admitted level goes to slot +0x28 with zero-extended byte level
     (0x5fcf116 movzbl %bl,%esi) and varargs (file_name, *varargs).
     """
-    if sink is None:
+    if _is_null_qword(sink):
         return None
     lvl = level & 0xFF
     sink_lvl = sink.get_level() & 0xFF
@@ -362,7 +367,7 @@ def trim_invoke(obj, entry, name, dump_string, factories):
     Returns the factory's result (the binary tail-jumps, so the
     caller never sees a return frame of its own).
     """
-    if entry is None:
+    if _is_null_qword(entry):
         return None
     raw = name if isinstance(name, bytes) else name.encode("utf-8")
     trimmed, count = trim_trailing_digits(raw)
@@ -542,12 +547,12 @@ class StatsEmitCaller:
                 continue
             self._unlock(obj["mutex"])
             self._refresh(cur.subobject)
-            if obj["sink"] is not None:
+            if not _is_null_qword(obj["sink"]):
                 name = StdString()
                 string_assign(name, PRODUCE_NAME)
                 key = self._produce(cur.produce_obj, PRODUCE_NAME)
                 name.dispose()
-                if key is not None:
+                if not _is_null_qword(key):
                     if self.table.insert(key):
                         if self._key_slot(key) != IDENTITY:
                             self._key_dispatch(key, obj["sink"])

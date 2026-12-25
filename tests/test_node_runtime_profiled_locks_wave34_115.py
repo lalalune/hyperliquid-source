@@ -85,7 +85,7 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
 
     def test_registered_as_candidate(self):
         shard = json.loads((ROOT / "research/byte-windows/node-runtime-profiled-locks-wave34.json").read_text())
-        w, v, x, y, z, q, k, m, f = shard["windows"]
+        w, v, x, y, z, k, m, f = shard["windows"]
         self.assertIn("unmatched extent-mismatch candidate", f["label"])
         self.assertEqual(f["comparison_mode"], "extent-mismatch")
         self.assertNotIn("relocations", f)
@@ -98,8 +98,11 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
         self.assertEqual(k["comparison_mode"], "extent-mismatch")
         self.assertEqual((k["start"], k["end"], k["source"]["offset"], k["source"]["length"]),
                          (0x4fc4770, 0x4fc4e56, 1283 + 2335 + 2017 + 1985 + 2470 + 1759, 1770))
-        self.assertIn("unmatched same-extent candidate", q["label"])
-        self.assertEqual((q["start"], q["end"], q["source"]["offset"]), (0x4fc92c0, 0x4fc999f, 1283 + 2335 + 2017 + 1985 + 2470))
+        # 0x4fc92c0 (q) was upgraded to matched in re-012-node115-state-value-reads.json
+        svr = json.loads((ROOT / "research/byte-windows/re-012-node115-state-value-reads.json").read_text())["windows"]
+        q = next(r for r in svr if r["start"] == 0x4fc92c0)
+        self.assertNotIn("unmatched", q["label"])
+        self.assertEqual((q["start"], q["end"]), (0x4fc92c0, 0x4fc999f))
         self.assertNotIn("unmatched", z["label"])
         self.assertEqual((z["start"], z["end"], z["source"]["offset"]), (0x4fc3dc0, 0x4fc4766, 1283 + 2335 + 2017 + 1985))
         self.assertNotIn("unmatched", x["label"])

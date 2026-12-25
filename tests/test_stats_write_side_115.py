@@ -506,4 +506,25 @@ _s_dw.set_ticker(5, 7)
 check([_sh.tickers[5] for _sh in _s_dw.shards] == [7, 0, 9, 9],
       "_set_core do-while zeroes shard 1 when shard_bits==64 (0x6070af0)")
 
+# 0x606fbf9 / 0x6070dfb / 0x6070cc4 / 0x606ff5f: zero delegate qwords are null
+for _z in (0, 1 << 64):
+    _sz = m.StatisticsImpl(shard_bits=1, delegate=_z)
+    check(_sz.delegate_ptr() is None,
+          "StatisticsImpl normalizes zero delegate qword %r" % (_z,))
+    _sz.delegate = _z
+    check(_sz.delegate_ptr() is None,
+          "delegate_ptr treats mutated zero qword %r as null" % (_z,))
+    _sz.record_tick(0, 5, cpu=(1, 0))
+    _sz.set_ticker(0, 9)
+    check(_sz.get_and_reset_ticker(0) == 9,
+          "tick/set/get_and_reset work with mutated zero delegate %r" % (_z,))
+    _sz.record_histogram(0, 10, cpu=(1, 0))
+    check(_sz.shards[0].histograms[0].count == 1,
+          "record_histogram works with mutated zero delegate %r" % (_z,))
+try:
+    m.StatisticsImpl(shard_bits=1, delegate=False)
+    check(False, "StatisticsImpl rejects bool False delegate")
+except ValueError:
+    check(True, "StatisticsImpl rejects bool False delegate")
+
 print("%d checks passed" % CHECKS)

@@ -13,12 +13,14 @@
 use crate::{
     clock::ExchangeTime,
     orchestrator::Exchange,
+    perp_order_ids::order_builder,
     perp_stored_status::PerpTriggerRule,
     perp_trigger_cleanup::{PerpStoredOrder, PerpStoredRemoval},
     placement_accounts::AccountMarket,
     trading::{OrderError, PerpOrder, PreparedType},
     Address,
 };
+use action_wire::user::orders::Builder;
 use node115_assets::{PerpAsset, Px, Sz};
 use node115_orderbook::{tif_name_codec::Tif, InsertOrderRequest, Tpsl, TriggerCondition};
 
@@ -43,6 +45,7 @@ impl Exchange {
         &mut self,
         user: Address,
         order: &PerpOrder,
+        builder: Option<&Builder>,
         now: ExchangeTime,
     ) -> Result<u64, OrderError> {
         let PreparedType::Trigger {
@@ -85,7 +88,9 @@ impl Exchange {
                 reduce_only: order.reduce_only,
                 timestamp: now.unix_millis(),
                 cloid: order.client_id,
-                builder: None,
+                // The stored value keeps the request's builder (Core +0x58)
+                // and an activation pays it (RE-006-i3915-builder-orders).
+                builder: builder.map(order_builder),
             },
             rule: PerpTriggerRule::Fixed {
                 condition: TriggerCondition {

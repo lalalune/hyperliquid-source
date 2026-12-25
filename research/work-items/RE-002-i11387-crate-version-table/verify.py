@@ -64,13 +64,13 @@ RANGE_EXPLANATIONS = {
     'alloy-evm': ('proven_indistinguishable_on_linux_x86_64', 'constrained to 0.37.0/0.37.1 by revm 41.0.0; sole #115 file alloy-evm/src/eth/env.rs is byte-identical across 0.37.0/0.37.1 and does not reference EvmInternals or BlockEnvironment; all 5 diffed files (src/{env,evm,precompiles,traits}.rs, src/eth/block.rs) and EvmInternals/BlockEnvironment/PrecompilesMap/EthBlockExecutor/DynPrecompile are absent from #115'),
     'alloy-primitives': ('open_code_diff', '1.6.0 excluded by alloy-sol-types 1.6.1 (^1.6.1); 1.6.1..1.8.1 fit all 3 Locations; 1.8.0/1.8.1 differ only in fixed-hash feature rename'),
     'alloy-rlp': ('proven_indistinguishable_on_linux_x86_64', '0.3.15 vs 0.3.16 differ only by adding #[inline] pub fn decode_append'),
-    'alloy-rpc-types-eth': ('open_code_diff', '2.0.0..2.3.0 fit both Locations and alloy-consensus ^2.x; 2.0.0..2.0.5 have zero non-comment Rust code diff'),
+    'alloy-rpc-types-eth': ('proven_indistinguishable_on_linux_x86_64', '2.0.0..2.3.0 fit both Locations and alloy-consensus ^2.x; 2.0.0..2.0.5 have zero non-comment Rust code diff; 2.0.5->2.1.0 only changes doc comments in block.rs and request.rs::build_typed_simulate_transaction ("Transaction is not buildable" absent from #115); 2.1.0->2.2.0 only adds a test in block.rs and rewrites match->? in filter.rs (identical MIR); 2.2.0->2.3.0 only adds a test in receipt.rs and default type parameter L=RpcLog on FilterChanges (identical monomorphized code)'),
     'alloy-sol-types': ('open_code_diff', '1.6.0 vs 1.6.1 add Error::InvalidEventSignatureHash (not present in #115 .rodata)'),
     'alloy-trie': ('proven_indistinguishable_on_linux_x86_64', '0.9.3/0.9.4 excluded by #115 HashBuilder::update Vec<RlpNode> grow_amortized at 0x142489a (align=1, size=0x22=34B) and 0x14239f0/0x1423a30 (1-byte movb $0 at stride 0x22, matching 0.9.5+ RlpNode{len:u8,buf:[MaybeUninit<u8>;33]} vs 0.9.3/0.9.4 ArrayVec<u8,33> 36B align 4); 0.9.5..0.9.8 differ only in cfg(feature="account-ext"), TrieAccount::new, and src/proof/verify.rs (alloy-trie/src/account.rs, account_extension, alloy-trie/src/proof/verify.rs, ProofVerificationError, and ValueMismatch are all absent from #115)'),
-    'anyhow': ('open_code_diff', '1.0.80..1.0.86 and 1.0.101 fit all 3 Locations; standalone rustc 1.95.0 probe matches identical 16/79 bodies across all 8'),
+    'anyhow': ('proven_indistinguishable_on_linux_x86_64', '1.0.101 excluded by #115 ErrorVTable object_backtrace call at +0x28 (0x1456897 ff 50 28) and expect("backtrace capture failed") at 0x1456a3e -> 0x63f7258 (src/error.rs:939:14, whereas 1.0.101 added object_reallocate_boxed shifting object_backtrace to +0x30 and moved line 939 to struct ErrorImpl); across 1.0.80..1.0.86, all diffs are docs, macro metavariable renames in ensure.rs, and an unused import under cfg(feature="backtrace") (zero runtime code diff)'),
     'arc-swap': ('proven_indistinguishable_on_linux_x86_64', '1.7.0..1.9.4 fit all 9 Locations; Pointer not aligned enough for RefCnt::TAG, arc-swap/src/weak.rs, and arc-swap/src/strategy/rw_lock.rs are absent from #115 (weak/rwlock-strategy OFF); for Arc/Option<Arc> (TAG=0), Debt::encode and check_tag fold out at compile time and Relaxed/Acquire/Release->SeqCst atomic loads/CAS emit identical x86-64 mov/lock cmpxchg'),
     'arrayvec': ('proven_indistinguishable_on_linux_x86_64', '0.7.4 and 0.7.6..0.7.9 fit the single array_string.rs Location; arrayvec/src/arrayvec.rs and cfg(feature="borsh") strings are absent from #115; in src/array_string.rs, #[repr(C)] {len:u32, xs:[u8;CAP]} matches x86-64 #[repr(Rust)] alignment-sorted layout, pop() chars().rev().next() == chars().next_back(), and as_ptr/AsRef<Path> are purely additive'),
-    'axum-extra': ('open_code_diff', '0.4.0-rc.1..0.8.0 fit the single Location and axum 0.6.x'),
+    'axum-extra': ('proven_indistinguishable_on_linux_x86_64', '0.4.0-rc.1..0.8.0 fit the single Location and axum 0.6.x; sole #115 file src/extract/with_rejection.rs has 0 diff lines across all 16 releases, and all 13 other axum-extra module/rejection strings (TypedHeaderRejection, FormRejection, QueryRejection, ProtobufRejection, CookieJar, HostRejection, SchemeRejection, cookie/host/routing/response/middleware/typed_header) are absent from #115'),
     'bzip2-sys': ('proven_indistinguishable_on_linux_x86_64', '0.1.3..0.1.7 bundle bzip2 1.0.6 and are excluded by #115 bzip2 1.0.8 native match; 0.1.8+1.0.8..0.1.12+1.0.8 bundle identical bzip2 1.0.8 C sources and differ only in build.rs and cfg(not(windows))'),
     'const-hex': ('proven_indistinguishable_on_linux_x86_64', 'RE-002-i11387-const-hex-release-ambiguity proves 1.14.0 and 1.14.1 produce identical Linux x86-64 code/data'),
     'const-oid': ('proven_indistinguishable_on_linux_x86_64', '0.9.0..0.9.6 fit all 4 Locations; all 4 #115 descriptors (0x6407680..0x64076c8) belong solely to the 2 functions at 0x167b8a0..0x167bb80 (715 B, byte-identical across all 7 releases under rustc 1.95.0 -O), while const-oid/src/{db,encoder,parser,error}.rs and malformed OID/arc too big/trailing base128 strings are absent from #115'),
@@ -810,6 +810,71 @@ def verify_binary_refinements(node, found_positions):
         'meaning': 'Only array_string.rs appears in #115; borsh and arrayvec.rs are absent, and array_string.rs layout/pop diffs compile identically on Linux x86-64',
     }
 
+    # 34. ethers-core 2.0.14 exact: #115 0x16a2462..0x16a2484 asserts pubkey.len() == 64 (0x459bd0) with message
+    #     "raw public key must be 64 bytes" (0x47be09) at Location 0x6408f68 (src/utils/mod.rs:406:5).
+    #     Only 2.0.14 places that assert_eq! at line 406 (2.0.1-alpha.1..2.0.10 place to_checksum/doc comments there).
+    need(node.read(0x16A2462, 34).hex() == '488d156777dbfe488d0d9999ddfe4c8d0df16ad604488d74240841b83f00000031ff',
+         'ethers-core 2.0.14 assert_eq!(pubkey.len(), 64) mismatch at 0x16a2462')
+    need(node.read(0x459BD0, 8).hex() == '4000000000000000', 'ethers-core expected len=64 constant mismatch at 0x459bd0')
+    need(node.read(0x47BE09, 31) == b'raw public key must be 64 bytes', 'ethers-core assert message mismatch at 0x47be09')
+    _, _, ec_pva = rels[0x6408F68]
+    _, ec_plen, ec_line, ec_col = struct.unpack('<QQII', node.read(0x6408F68, 24))
+    need(node.read(ec_pva, ec_plen).endswith(b'z_vendor/ethers-core/src/utils/mod.rs') and (ec_line, ec_col) == (406, 5),
+         'ethers-core Location 0x6408f68 mismatch')
+    exclusions['ethers-core'] = {
+        v: 'binary_witness:0x16a2462,0x47be09,0x6408f68:raw_public_key_to_address_assert_eq_64_only_at_line_406_in_2.0.14'
+        for v in ('2.0.1-alpha.1', '2.0.1', '2.0.2', '2.0.4', '2.0.5', '2.0.6', '2.0.7', '2.0.8', '2.0.9', '2.0.10')
+    }
+    witnesses['ethers-core'] = {
+        'assert_site_va': '0x16a2462..0x16a2484',
+        'location_va': '0x6408f68',
+        'message_va': '0x47be09',
+        'meaning': 'Only ethers-core 2.0.14 places assert_eq!(pubkey.len(), 64, "raw public key must be 64 bytes") at src/utils/mod.rs:406:5, proving 2.0.14 exact',
+    }
+
+    # 35. anyhow 1.0.80..1.0.86 (excluding 1.0.101): #115 0x1456897 executes call *0x28(%rax) (ErrorVTable.object_backtrace
+    #     at offset +0x28, 5 slots before object_backtrace) and 0x1456a3e calls expect("backtrace capture failed") (0x45b6b2)
+    #     with Location 0x63f7258 (src/error.rs:939:14). 1.0.101 added object_reallocate_boxed (shifting object_backtrace to +0x30
+    #     and moving line 939 into struct ErrorImpl). 1.0.80..1.0.86 have zero runtime code diff.
+    need(node.read(0x1456891, 18).hex() == '498b074c89ffff50284885c00f849b010000',
+         'anyhow ErrorVTable object_backtrace +0x28 call mismatch at 0x1456891')
+    need(node.read(0x1456A3E, 19).hex() == '488d3d6d4c00ff488d150c08fa04be18000000',
+         'anyhow expect("backtrace capture failed") mismatch at 0x1456a3e')
+    need(node.read(0x45B6B2, 24) == b'backtrace capture failed', 'anyhow panic message mismatch at 0x45b6b2')
+    exclusions['anyhow'] = {
+        '1.0.101': 'binary_witness:0x1456897,0x1456a3e:ErrorVTable_object_backtrace_at_0x28_and_expect_at_line_939'
+    }
+    witnesses['anyhow'] = {
+        'vtable_call_va': '0x1456897',
+        'vtable_offset': '0x28',
+        'expect_va': '0x1456a3e',
+        'location_va': '0x63f7258',
+        'meaning': 'object_backtrace at vtable +0x28 (no object_reallocate_boxed) and expect("backtrace capture failed") at error.rs:939 exclude 1.0.101; 1.0.80..1.0.86 have zero runtime code diff',
+    }
+
+    # 36. alloy-rpc-types-eth 2.0.0..2.3.0: request.rs::build_typed_simulate_transaction ("Transaction is not buildable")
+    #     is absent from #115; all other diffs across 2.0.0..2.3.0 are docs, tests, match->?, or default type param L=RpcLog.
+    need(b'Transaction is not buildable' not in node.data, 'unexpected alloy-rpc-types-eth simulate literal in #115')
+    witnesses['alloy-rpc-types-eth'] = {
+        'absent_literals': ['Transaction is not buildable'],
+        'meaning': 'build_typed_simulate_transaction is absent; all other 2.0.0..2.3.0 diffs are docs, unit tests, identical MIR (match->?), or default type param L=RpcLog',
+    }
+
+    # 37. axum-extra 0.4.0-rc.1..0.8.0: sole #115 file src/extract/with_rejection.rs has 0 diff lines across all 16 releases;
+    #     all 13 other axum-extra module/rejection strings are absent from #115.
+    for lit in (
+        b'TypedHeaderRejection', b'FormRejection', b'QueryRejection', b'ProtobufRejection',
+        b'CookieJar', b'HostRejection', b'SchemeRejection',
+        b'axum_extra::extract::cookie', b'axum_extra::extract::host',
+        b'axum_extra::routing', b'axum_extra::response', b'axum_extra::middleware', b'axum_extra::typed_header',
+    ):
+        need(lit not in node.data, f'unexpected axum-extra module/rejection literal in #115: {lit!r}')
+    witnesses['axum-extra'] = {
+        'sole_file_zero_diff': 'src/extract/with_rejection.rs',
+        'absent_module_count': 13,
+        'meaning': 'Only with_rejection.rs appears in #115 (0 diff lines across 0.4.0-rc.1..0.8.0); all 13 other axum-extra module/rejection strings are absent',
+    }
+
     return exclusions, witnesses
 
 
@@ -1161,6 +1226,8 @@ def controls(t):
         ('alloy-trie 0.9.4 kept despite 0.9.5+ RlpNode 34B align-1 witness', lambda d: row(d, 'alloy-trie').update(versions=['0.9.4', '0.9.5', '0.9.6', '0.9.7', '0.9.8'], status='range')),
         ('lru 0.16.1 kept despite hashbrown-0.16.1 call-graph witness', lambda d: row(d, 'lru').update(versions=['0.16.1', '0.16.2', '0.16.3', '0.16.4'], status='range')),
         ('jsonrpsee-core 0.26.2 kept despite direct InvalidRequest prepare_error witness', lambda d: row(d, 'jsonrpsee-core').update(versions=['0.25.0', '0.25.1', '0.26.0', '0.26.1', '0.26.2'], status='range')),
+        ('ethers-core 2.0.10 kept despite 2.0.14 line 406 assert_eq!(64) witness', lambda d: row(d, 'ethers-core').update(versions=['2.0.10', '2.0.14'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('anyhow 1.0.101 kept despite +0x28 ErrorVTable object_backtrace witness', lambda d: row(d, 'anyhow').update(versions=['1.0.80', '1.0.86', '1.0.101'], status='range')),
     ]
     for label, mutate in mutations:
         d = copy.deepcopy(t)
@@ -1220,6 +1287,8 @@ def controls(t):
         ('alloy-trie 0x14248a1 flipped RlpNode size 0x22 -> 0x24', 0x14248A1, 0x24),
         ('lru 0x24a614e flipped call to hashbrown-0.16.1', 0x24A614E, node.read(0x24A614E, 1)[0] ^ 0xFF),
         ('jsonrpsee-core 0x2e38876 flipped prepare_error call to InvalidRequest', 0x2E38876, node.read(0x2E38876, 1)[0] ^ 0xFF),
+        ('ethers-core 0x16a2462 flipped assert_eq!(pubkey.len(), 64) lea', 0x16A2462, node.read(0x16A2462, 1)[0] ^ 0xFF),
+        ('anyhow 0x1456899 flipped ErrorVTable object_backtrace offset 0x28 -> 0x30', 0x1456899, 0x30),
     ):
         try:
             verify_binary_refinements(FakeNode(node, flip_va, new_byte), versions.positions(node))

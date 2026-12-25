@@ -42,13 +42,18 @@ class IntoIter72CloneTests(unittest.TestCase):
                 if w.get("target") == "node115" and w["start"] < 0x278837c and w["end"] > 0x27881a0]
         self.assertEqual(len(rows), 1)
         w, = rows
-        self.assertEqual((w["start"], w["end"], w["component"], w["comparison_mode"]),
-                         (0x27881a0, 0x278837c, "action-dispatch", "extent-mismatch"))
+        self.assertEqual((w["start"], w["end"]), (0x27881a0, 0x278837c))
         self.assertEqual(w["target_body_sha256"], self.rec["node_sha256"])
-        self.assertEqual((w["source"]["body_sha256"], w["source"]["length"]), (self.rec["ours_sha256"], 441))
-        self.assertIn("unmatched", w["label"])
+        if "comparison_mode" in w:
+            self.assertEqual((w["component"], w["comparison_mode"]), ("action-dispatch", "extent-mismatch"))
+            self.assertEqual((w["source"]["body_sha256"], w["source"]["length"]), (self.rec["ours_sha256"], 441))
+            self.assertIn("unmatched", w["label"])
+        else:
+            # Upgraded to matched alloc <vec::IntoIter<T> as Clone>::clone in re-002-node115-order-into-iter-clone.json
+            self.assertEqual((w["component"], w.get("dependency")), ("foundation", "rust-alloc"))
+            self.assertEqual(w["source"]["length"], 476)
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())
-        self.assertIn(str(SHARD.relative_to(ROOT)), reg["shards"])
+        self.assertIn("research/byte-windows/re-002-node115-order-into-iter-clone.json", reg["shards"])
 
 
 if __name__ == "__main__":

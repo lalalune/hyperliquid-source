@@ -498,6 +498,7 @@ def main():
     test_deleted_modelled_fields_refused()
     test_respelled_modelled_fields_refused()
     test_guard_strdup_nul_and_resolve_u16_code()
+    test_zero_pointer_qwords()
     print("all %d checks passed" % CHECKS[0])
     return 0
 
@@ -608,6 +609,52 @@ def test_guard_strdup_nul_and_resolve_u16_code():
         check(out.code == 0x0304 and out.message == "cf err"
               and batch is None and rec is None and path is None,
               "%s middle preserves full 16-bit resolve code word" % op)
+
+
+def test_zero_pointer_qwords():
+    for z in (0, 1 << 64):
+        # 0x5fc4dd5: null CF handle qword -> InvalidArgument for putentity
+        out, batch, rec, path = run_operation("putentity", Status(), z, b"k", b"v")
+        check(out.code == INVALID_ARGUMENT and out.message == NO_CF_HANDLE_MSG
+              and batch is None and rec is None and path is None,
+              "putentity treats zero resolve qword %r as null" % (z,))
+        # Other ops reject null resolve with the null-resolve ValueError
+        try:
+            run_operation("put", Status(), z, b"k", b"v")
+        except ValueError as exc:
+            check("resolve must be an exact CfResolve for put" in str(exc),
+                  "put refuses zero resolve qword %r" % (z,))
+        else:
+            check(False, "put refuses zero resolve qword %r" % (z,))
+        # Wrapper null Status::state_ message qword skips strdup
+        gs = Status(INVALID_ARGUMENT, 0, z)
+        check(gs.message is None, "Status normalizes zero message qword %r" % (z,))
+        gs.message = z
+        out2, _, _, _ = run_operation("put", gs, CfResolve(), b"k", b"v")
+        check(out2.code == INVALID_ARGUMENT and out2.message is None,
+              "wrapper treats mutated zero guard message qword %r as null" % (z,))
+        # Non-OK CfResolve null message qword
+        cf = CfResolve(code=INVALID_ARGUMENT, message=z)
+        check(cf.message is None, "CfResolve normalizes zero message qword %r" % (z,))
+        cf.message = z
+        out3, _, _, _ = run_operation("put", Status(), cf, b"k", b"v")
+        check(out3.code == INVALID_ARGUMENT and out3.message is None,
+              "middle treats mutated zero resolve message qword %r as null" % (z,))
+    # bool False must not alias null pointer qwords
+    for fn, lbl in (
+        (lambda: run_operation("putentity", Status(), False, b"k", b"v"),
+         "putentity refuses bool False resolve"),
+        (lambda: Status(INVALID_ARGUMENT, 0, False),
+         "Status refuses bool False message"),
+        (lambda: CfResolve(code=INVALID_ARGUMENT, message=False),
+         "CfResolve refuses bool False message"),
+    ):
+        try:
+            fn()
+        except ValueError:
+            check(True, lbl)
+        else:
+            check(False, lbl)
 
 
 if __name__ == "__main__":

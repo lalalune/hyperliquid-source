@@ -36,6 +36,7 @@ pub fn exercise(b: &[u8]) {
 /// Initial snapshot for the lookup-gated callers at 0x2a88af0, 0x5588d90
 /// and 0x5588f30. Ring keys must be ordered as in the registry. Membership
 /// ignores the filter word, so even a rejected key can trigger expansion.
+#[cfg(test)]
 pub fn initial_keys(m: &L1Map<u64, Value176>, key: u64, expand_on_hit: bool) -> Vec<u64> {
     let expand = expand_on_hit
         && match m {

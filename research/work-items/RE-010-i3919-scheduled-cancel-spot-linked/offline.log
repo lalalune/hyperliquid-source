@@ -5,23 +5,25 @@ control 0x22f2205 detected: the spot books are swept; reply expire events perp 5
 control 0x22f2261 detected: the last argument 0 skips the TWAPs; reply expire events perp 5 spot 4 twaps 1
 control 0x3c0db0a detected: the side of an order selects the token whose hold is released; reply expire events perp 5 spot 4 twaps 0
 
-$ cargo +1.95.0 test --offline --manifest-path src/hl-node/Cargo.toml --lib cancel
-running 9 tests
-test schedule_cancel::tests::stored_times_are_valid ... ok
-test spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update ... ok
-test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
-test block_actions::tests::a_scheduled_cancel_of_spot_orders_needs_the_pairs ... ok
-test block_actions::tests::a_cancelled_spot_order_releases_what_it_holds ... ok
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib cancel
+running 11 tests
+test block_actions::tests::a_refused_scheduled_cancel_preserves_tracker_and_earlier_due_users ... ok
 test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... ok
-test block_actions::tests::another_accounts_trigger_client_id_does_not_refuse_a_cancel ... ok
+test schedule_cancel::tests::stored_times_are_valid ... ok
+test block_actions::tests::a_scheduled_cancel_cancels_spot_orders_and_releases_holds ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test block_actions::tests::a_cancelled_spot_order_releases_what_it_holds ... ok
+test block_actions::tests::cancelling_a_linked_resting_order_refuses_the_block_before_any_row_runs ... ok
+test spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update ... ok
 test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... ok
 test block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders ... ok
+test block_actions::tests::another_accounts_trigger_client_id_does_not_refuse_a_cancel ... ok
 
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 390 filtered out; finished in 0.20s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 404 filtered out; finished in 0.03s
 
 $ one fault at a time in the Rust source, with the tests that then fail
-fault: the spot books are not swept: block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders, block_actions::tests::a_scheduled_cancel_of_spot_orders_needs_the_pairs
+fault: the spot books are not swept: block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders, block_actions::tests::a_scheduled_cancel_cancels_spot_orders_and_releases_holds
 fault: orders with children stay: block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders
-fault: base and quote token exchanged: block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders, block_actions::tests::a_cancelled_spot_order_releases_what_it_holds
-fault: missing pairs do not refuse the block: block_actions::tests::a_scheduled_cancel_of_spot_orders_needs_the_pairs
+fault: children that are gone are not skipped: block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders
+fault: base and quote token exchanged: block_actions::tests::a_scheduled_cancel_cancels_spot_orders_and_releases_holds, block_actions::tests::a_cancelled_spot_order_releases_what_it_holds, block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders
 fault: a normal spot cancel keeps the hold: block_actions::tests::a_cancelled_spot_order_releases_what_it_holds
