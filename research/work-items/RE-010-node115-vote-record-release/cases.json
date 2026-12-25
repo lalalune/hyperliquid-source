@@ -1,0 +1,33 @@
+{
+ "shard": "four-vote-record-release",
+ "source_kind": "Independent Rust 1.95.0 probe, built with the additional rustc flag -Cllvm-args=-import-instr-limit=50",
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "app",
+   "units": 16,
+   "flags": [
+    "-Cllvm-args=-import-instr-limit=50"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "address": "0x2933d10",
+   "build": "main",
+   "symbol": "^_RNvCs[0-9A-Za-z]+_3app7release(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "Release of an optional vote record, layout-equivalent type (0x2933d10) [rustc flag -Cllvm-args=-import-instr-limit=50]",
+   "bindings": {
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapuNtCs[0-9A-Za-z]+_3app5VotesENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB17_(\\.llvm\\.\\d+)?$": "0x2478840",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTuNtCs[0-9A-Za-z]+_3app5VotesEEBL_(\\.llvm\\.\\d+)?$": "0x24af0b0",
+    "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapAhj14_yENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_3app(\\.llvm\\.\\d+)?$": "0x2474d20",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_4base5L1MapAhj14_yEECs[0-9A-Za-z]+_3app(\\.llvm\\.\\d+)?$": "0x2932d80",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  }
+ ]
+}
