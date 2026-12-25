@@ -73,16 +73,16 @@ pub enum Q { D(std::collections::VecDeque<(u64, u64, u64, Vec<u64>)>), M(std::co
 
 
 #[inline(never)]
-pub fn inner(a: u64, t: Placed, o: Option<u64>, c: u64, d: u64) -> Result<R, String> {
+pub fn inner(a: u64, t: Placed, o: Option<u64>, c: u64, d: u64) -> Result<R, E> {
     black_box((&t, o, c, d));
-    if black_box(a) == 0 { Err(String::new()) } else { Ok(core::hint::black_box(None::<R>).unwrap()) }
+    if black_box(a) == 0 { Err(E::A(String::new())) } else { Ok(core::hint::black_box(None::<R>).unwrap()) }
 }
 
 #[inline(never)]
 #[unsafe(no_mangle)]
 pub fn wrapper(s: Placed, a: u64, c: u64, d: u64) -> Option<R> {
     let p = s.clone();
-    inner(a, p, None, c, d).ok()
+    conv(inner(a, p, None, c, d))
 }
 
 const _: () = {
@@ -99,5 +99,12 @@ fn main() {
 }
 
 impl Clone for Placed {
-    fn clone(&self) -> Self { Placed { core: self.core.clone(), user: self.user.clone(), flag: self.flag.clone(), trigger: self.trigger.clone() } }
+    fn clone(&self) -> Self { Placed { trigger: self.trigger.clone(), core: self.core.clone(), user: self.user.clone(), flag: self.flag.clone() } }
 }
+
+/// Result conversion kept out of the MIR inliner (no inline attribute); LLVM inlines it later.
+pub fn conv(r: Result<R, E>) -> Option<R> { r.ok() }
+
+/// Insert error stand-in: one string-carrying variant and 27 unit variants (niche values 0..0x1a in the
+/// string capacity), the shape node 115 0x23f649a drops as Option<E> (None = 0x800000000000001b).
+pub enum E { A(String), V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26 }
