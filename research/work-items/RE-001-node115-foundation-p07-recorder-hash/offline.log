@@ -1,0 +1,26 @@
+offline.log for research/work-items/RE-001-node115-foundation-p07-recorder-hash (static only; the captured binary is never executed). Date: 2026-12-24
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 research/work-items/RE-001-node115-foundation-p07-recorder-hash/evidence.py
+direct E8 callers of 0x4e4bc20 (site, containing FDE, length): [('0x545f6c8', '0x545eaf0', 3897), ('0x54605b0', '0x545fa30', 3826)]
+direct E8 callers of 0x545eaf0 (site, containing FDE, length): [('0x51faa7c', '0x51fa7a0', 2915)]
+direct E8 callers of 0x545fa30 (site, containing FDE, length): [('0x51f9ffa', '0x51f9c70', 2858)]
+FDE of 0x4e4bc20: [('0x4e4bc20', 389)]
+SipHash initial state immediates: ['0x736f6d6570736575', '0x6c7967656e657261', '0x646f72616e646f6d', '0x7465646279746573'] ['somepseu', 'lygenera', 'dorandom', 'tedbytes']
+
+$ bash research/work-items/RE-001-node115-foundation-p07-recorder-hash/build.sh $TMPDIR/rh
+09ce3ad4a296b61ac89084053814496941beac05d14658f31bad39559f0324e3  objs/fd_probe-cgu.0.o
+0a60ff8b4e51d6b9bd2a9e5059e21841e59bf4c31b3763df87f0330be5ca5e0c  objs/fd_probe-cgu.1.o
+c414fd6524164a9b4735a5adcf92c516bc39af2639969edd36ce257c8ef10e7a  objs/fd_probe-cgu.2.o
+
+$ python3 research/work-items/RE-001-node115-foundation-p07-recorder-hash/pack.py $TMPDIR/rh
+windows 1 bytes 389 raw-equal 383 bodies 1 rejected 0
+
+$ python3 tools/run_tests.py --only tests/test_foundation_p07_recorder_hash_115.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+Negative results (diagnostic builds, not committed): without hash_bytes, write is specialised to the constant length and hash_pair is 379 B (no edx argument); with a second constant-length user (u32, length 4) hash_pair is 389 B but write differs from 0x4ecead0 in one compare (cmp r8,4 vs cmp r11,4), so relmatch marks both call relocations differs.
