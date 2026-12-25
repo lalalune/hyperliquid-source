@@ -217,6 +217,47 @@ class Emu(Machine):
             self.put(reg, bits, swapped)
             self.pc += insn.size
             return
+        if isinstance(insn.key, tuple) and insn.key == (0x0f, 0x70):
+            # PSHUFD/PSHUFHW/PSHUFLW (66/F2/F3 0F 70 /r imm8): the
+            # shared decoder lengths the form (modrm + imm8) but
+            # two_byte has no arm, so every shuffle fell through to
+            # "not modelled". F2/F3 wins over 66 in either order;
+            # no mandatory prefix is MMX PSHUFW, not modelled.
+            # F0 lock is #UD and 67h truncates the effective
+            # address to 32 bits: refuse both. The m128 source
+            # need not be 16-byte aligned. Flags untouched.
+            p = insn.off
+            while self.image.data[p] in core.PREFIXES:
+                if self.image.data[p] in (0xf0, 0x67):
+                    core.fail(f"lock/address-size prefix on pshuf at {self.pc:#x}")
+                p += 1
+            mand = insn.rep or (0x66 if insn.wide16 else 0)
+            if mand not in (0x66, 0xf2, 0xf3):
+                core.fail(f"mmx pshufw at {self.pc:#x} is not modelled")
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                low, high = self.load(at, 8), self.load(at + 8, 8)
+                src = None if low is None or high is None else struct.pack("<QQ", low, high)
+            imm = self.image.data[insn.off + insn.size - 1]
+            if src is None:
+                result = None
+            elif mand == 0x66:
+                lanes = struct.unpack("<4I", src)
+                result = struct.pack("<4I", *(lanes[(imm >> (2 * i)) & 3] for i in range(4)))
+            elif mand == 0xf2:
+                words = struct.unpack("<4H", src[8:])
+                result = src[:8] + struct.pack("<4H", *(words[(imm >> (2 * i)) & 3] for i in range(4)))
+            else:
+                words = struct.unpack("<4H", src[:8])
+                result = struct.pack("<4H", *(words[(imm >> (2 * i)) & 3] for i in range(4))) + src[8:]
+            self.seen.add(self.pc)
+            self.xmm[reg] = result
+            self.pc += insn.size
+            return
         if insn.key == 0xff and (self.image.data[insn.modrm] >> 3) & 7 == 2:
             # Prefixes the shared decoder does not model for this form:
             # 66h without REX.W is call r/m16 (not the 64-bit call

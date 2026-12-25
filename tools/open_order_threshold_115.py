@@ -745,6 +745,10 @@ class Machine:
         elif op == 'punpcklbw':
             a, b = self.x128(ops[0]), self.x128(ops[1])
             self.setx(ops[0], sum((a >> 8 * k & 0xff) << 16 * k | (b >> 8 * k & 0xff) << (16 * k + 8) for k in range(8)))
+        elif op == 'punpckldq':
+            a, b = self.x128(ops[0]), self.x128(ops[1])
+            self.setx(ops[0], sum((a >> 32 * k & 0xffffffff) << 64 * k |
+                                  (b >> 32 * k & 0xffffffff) << (64 * k + 32) for k in range(2)))
         elif op == 'pshuflw':
             a, n = self.x128(ops[1]), ops[2][1] & 0xff
             lo = sum((a >> 16 * (n >> 2 * k & 3) & 0xffff) << 16 * k for k in range(4))

@@ -334,6 +334,26 @@ class Rig(cpu.Machine):
         self.env, self.body, self.t = env, body, BODIES[body]
         self.mem.update(env.mem)
 
+    def two_byte(self, insn, key, bits, rexr, here):
+        # PCMPEQB xmm, xmm/m128 (66 0F 74): sixteen byte lanes, 0xff where
+        # equal else 0x00; legacy SSE memory source must be 16-byte aligned.
+        if key == (0x0f, 0x74) and insn.wide16 and not insn.rep:
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    cpu.fail(f"unaligned pcmpeqb m128 at {here:#x}")
+                low, high = self.load(at, 8), self.load(at + 8, 8)
+                src = None if low is None or high is None else struct.pack("<QQ", low, high)
+            dst = self.xmm[reg]
+            self.xmm[reg] = None if dst is None or src is None else bytes(
+                0xFF if a == b else 0x00 for a, b in zip(dst, src))
+            return
+        super().two_byte(insn, key, bits, rexr, here)
+
     def a(self, reg):
         v = self.get(reg, 64)
         if v is None:

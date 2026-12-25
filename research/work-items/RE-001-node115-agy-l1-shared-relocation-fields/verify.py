@@ -207,9 +207,14 @@ def validate_operand_and_dest(img: NodeImage, start: int, sb: bytes, tb: bytes, 
     p = start + off
     dest = p + disp - add
     sec = img.section_of(dest)
-    if sec == ".text" and dest not in img.fde_starts and (p + 4 + disp) in img.fde_starts:
+    if add == 0 and dest not in img.fde_starts and (p + 4 + disp) in img.fde_starts:
         dest = p + 4 + disp
-    if (kind in GOT_KINDS or enc == "gottpoff_rip") and dest not in img.rela_dyn and add == 0 and (p + 4 + disp) in img.rela_dyn:
+        sec = img.section_of(dest)
+    # Addend-0 records fold the -4 into disp, so a PC32 reference to a .got
+    # slot decodes to slot-4 (in .data.rel.ro for the first slot); recognise
+    # the slot at p + 4 + disp, as for GOT kinds, instead of rejecting it
+    # or recording slot-4 with no .rela.dyn check.
+    if (kind in GOT_KINDS or enc == "gottpoff_rip" or kind == 2) and dest not in img.rela_dyn and add == 0 and (p + 4 + disp) in img.rela_dyn:
         dest = p + 4 + disp
         sec = img.section_of(dest)
 
