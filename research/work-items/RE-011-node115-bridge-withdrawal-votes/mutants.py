@@ -11,19 +11,19 @@ MACHINE, NODE = Path("src/bridge/src/machine.rs"), Path("src/hl-node/src/withdra
 BRIDGE_TEST = ["src/bridge/Cargo.toml", "--test", "withdrawal_votes_emulated"]
 NODE_TEST = ["src/hl-node/Cargo.toml", "--lib", "withdrawal_votes"]
 MUTANTS = [
-    (MACHINE, ".rfind(", ".find("),
+    (MACHINE, "self.finished_withdrawal_to_time.insert(key, now);", ""),
     (MACHINE, "if usd >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX", "if usd > BRIDGE2_AMOUNT_EXCLUSIVE_MAX"),
     (MACHINE, "if amount >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX", "if amount > BRIDGE2_AMOUNT_EXCLUSIVE_MAX"),
     (MACHINE, "pending.destination != destination || pending.usd != usd", "pending.usd != usd"),
     (MACHINE, "pending.destination != destination || pending.usd != usd", "pending.destination != destination"),
     (MACHINE, "p.destination == destination && p.usd == amount", "p.usd == amount"),
     (MACHINE, "p.destination == destination && p.usd == amount", "p.destination == destination"),
-    (MACHINE, "pending.signed || quorate(sigs)", "pending.signed"),
+    (MACHINE, "pending.signed || signed_by_quorum(sigs, valset)", "pending.signed"),
     (MACHINE, "pending.signed = true;", ""),
     (MACHINE, ".entry(hash)", ".entry([0; 32])"),
-    (MACHINE, "if before || !has_bridge_quorum_for_voters", "if !has_bridge_quorum_for_voters"),
+    (MACHINE, "if before || !has_bridge_quorum_for_voters(voters, valset)", "if !has_bridge_quorum_for_voters(voters, valset)"),
     (MACHINE, "known.is_none() && ", ""),
-    (MACHINE, "&validator_hot) > OUTSTANDING_VOTE_LIMIT", "&validator_hot) >= OUTSTANDING_VOTE_LIMIT"),
+    (MACHINE, "_votes(&validator) > OUTSTANDING_VOTE_LIMIT", "_votes(&validator) >= OUTSTANDING_VOTE_LIMIT"),
     (MACHINE, "self.withdrawal_finalized_votes.remove(&key);", ""),
     (MACHINE, "self.withdrawal_signatures.remove(&key);", ""),
     (MACHINE, "if deposit.finalized_time <= cutoff", "if deposit.finalized_time < cutoff"),
