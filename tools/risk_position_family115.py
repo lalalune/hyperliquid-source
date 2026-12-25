@@ -533,6 +533,18 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38:
+            three = window[pos]
+            pos += 1
+            if three in (0xF0, 0xF1) and not rep and not repne:
+                # MOVBE (0F38 F0 load, F1 store) is memory-only.
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("movbe register operand at %#x" % va)
+                if three == 0xF0:
+                    return finish("movbe", ("r", reg), rm, width)
+                return finish("movbe", rm, ("r", reg), width)
+            raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -871,6 +883,9 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
+        elif op == "movbe":
+            self.put(row.a, width,
+                     int.from_bytes(self.get(row.b, width).to_bytes(width, "little"), "big"))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
