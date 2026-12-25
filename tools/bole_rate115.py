@@ -353,6 +353,10 @@ def decode(read, va):
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
+    if 0xE0 <= byte <= 0xE3:
+        rel = immediate(1)
+        return finish({0xE0: "loopne", 0xE1: "loope", 0xE2: "loop", 0xE3: "jrcxz"}[byte],
+                      target=va + pos + rel)
     if byte in (0xF6, 0xF7):
         reg, rm = modrm()
         w = 1 if byte == 0xF6 else width
@@ -815,6 +819,15 @@ class Machine:
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
+        elif op in ("loop", "loope", "loopne", "jrcxz"):
+            if op != "jrcxz":
+                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+            taken = self.regs[RCX] == 0 if op == "jrcxz" else self.regs[RCX] != 0
+            if op == "loope":
+                taken = taken and self.zf
+            elif op == "loopne":
+                taken = taken and not self.zf
+            return row.target if taken else row.next
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
         elif op == "lea":
