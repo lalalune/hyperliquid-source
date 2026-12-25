@@ -58,7 +58,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 69 of 102 | **68%** |
-| Node code matched | 29.8 of 32.4 MB | **92%** |
+| Node code matched | 29.9 of 32.4 MB | **92%** |
 | All code matched, including libraries | 78.5 of 83.7 MB | 94% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 5 of 23 | 22% |
@@ -88,7 +88,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **89%** | 726 of 729 | 1,280 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **88%** | 662 of 680 | 450 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **88%** | 731 of 756 | 834 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 944 of 987 | 1,134 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 946 of 988 | 1,135 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 607 of 637 | 1,239 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,684 of 1,755 | 2,674 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **81%** | 619 of 672 | 961 KB |
