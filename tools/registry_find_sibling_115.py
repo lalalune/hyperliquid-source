@@ -229,6 +229,10 @@ MSG_OPTION_NOT_CHANGEABLE = "Option not changeable: "
 MASK64 = (1 << 64) - 1
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def hash_bytes(data, seed=HASH_SEED):
     """libstdc++ _Hash_bytes (MurmurHash64A, m 0xc6a4a7935bd1e995,
     r 47). Same implementation as tools/registry_create_115.py,
@@ -603,7 +607,7 @@ class Value:
         """0x60b9d70: deep-copy the 0x50 bytes (the name string
         via 0x60b7cd0, the 16 bytes at +0x38, the +0x48 control
         with its use-count incremented)."""
-        shared = self.shared
+        shared = None if _is_null_qword(self.shared) else self.shared
         if shared is not None:
             shared.acquire()
         return Value(self.code, self.has_value, self.name,
@@ -613,7 +617,7 @@ class Value:
     def destroy(self):
         """0x5e33fb0: release the +0x48 control and free the
         name string's heap buffer."""
-        if self.shared is not None:
+        if not _is_null_qword(self.shared):
             self.shared.release()
             self.shared = None
         self.name = None
@@ -939,7 +943,7 @@ def element_scan(elements, key, out_holder):
     (key, table, out). Returns (node, field20) on the first
     match, else (None, None)."""
     for element in elements:
-        if element.table is None:
+        if _is_null_qword(element.table):
             continue
         node = name_lookup(key, element.table, out_holder)
         if node is not None:
@@ -951,7 +955,7 @@ def delegate_impl(out, node, value, ctx_map, flag):
     """0x6097110: calls the object's vtable slot 0x48 with
     (out, obj, value, ctx_map, flag). Returns the Status
     the slot writes into out."""
-    if node.slot_0x48 is None:
+    if _is_null_qword(node.slot_0x48):
         return Status.ok()
     return node.slot_0x48(out, node, value, ctx_map, flag)
 
@@ -985,7 +989,7 @@ def find_e70(node, value, arg7, default_name=DEFAULT_NAME):
         if node.is_zero_stub_0x40:
             out = Status.ok()
         else:
-            if node.slot_0x40 is None:
+            if _is_null_qword(node.slot_0x40):
                 out = Status.ok()
             else:
                 out = node.slot_0x40(node, value)
@@ -993,7 +997,7 @@ def find_e70(node, value, arg7, default_name=DEFAULT_NAME):
                 return out
     if value_byte03(value) == 0:
         return out
-    if node.slot_0x28 is None:
+    if _is_null_qword(node.slot_0x28):
         return out
     return node.slot_0x28(node, value)
 
@@ -1059,7 +1063,7 @@ def _resolve_node(desc, base, memory):
     set the address is followed through one pointer load (the
     memory entry's 'link'). ``memory`` maps synthetic
     addresses to nodes (or to {'link': addr} records)."""
-    if base is None:
+    if _is_null_qword(base):
         return None
     off32 = desc.offset & 0xFFFFFFFF
     if off32 >= 0x80000000:
@@ -1067,11 +1071,11 @@ def _resolve_node(desc, base, memory):
     addr = (base + off32) & MASK64
     if desc.flags & 0xE00:
         target = memory.get(addr)
-        if target is None:
+        if _is_null_qword(target):
             return None
         addr = target.get("link") if isinstance(target, dict) \
             else getattr(target, "link", None)
-        if addr is None:
+        if _is_null_qword(addr):
             return None
     return memory.get(addr)
 

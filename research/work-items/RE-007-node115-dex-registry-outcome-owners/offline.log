@@ -82,13 +82,12 @@
 0x50b98d0   540 move       G      -                                  action-wire | VARIANTS 0x64a10f0 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 2 levels
 0x50b9af0   162 move       G      -                                  action-wire | VARIANTS 0x64a10f0 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 3 levels
 0x50bc720   156 move       G      -                                  action-wire | generic-caller walk 2 levels
-0x5274280  1651 keep       -      -                                  dex-registry | callers 0x53638e0:dex-registry
+0x5274280  1651 move       C      -                                  exchange | callers 0x53638e0:exchange
 0x5478dd0   252 move       V      Hint                               exchange | VARIANTS 0x64aa080 x7 [dateTime, date, string, shortString, hlPerp, uInt, uDecimal]
-SUMMARY keep       dex-registry windows   1 bytes   1651
 SUMMARY move       action-wire  windows  54 bytes  42555
-SUMMARY move       exchange     windows  20 bytes  12272
+SUMMARY move       exchange     windows  21 bytes  13923
 SUMMARY move       info-api     windows  11 bytes   4451
 rows 86 (pinned 86)
-moved windows registered under their type owner: 85 of 85
+moved windows registered under their type owner: 86 of 86
 pinned 86, live 86, changed 0
 RESULT PASS
