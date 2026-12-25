@@ -2561,23 +2561,15 @@
       "end": 40343405,
       "target_body_sha256": "a7fa064dfffb11fe2b3d05c6d3e20345a97cc63838bd0e9aa4a341341a6ea697",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 171415,
+        "offset": 40951,
         "length": 813,
-        "body_sha256": "b04237000f33b9ed3a25cc303d57b01783f42eb332b4f053255069e97cad125b"
+        "body_sha256": "a7fa064dfffb11fe2b3d05c6d3e20345a97cc63838bd0e9aa4a341341a6ea697"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          311,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "serde-family-b-2679440",
         "label": "<<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<family_b::trackers::TokenInfo> as serde_core::de::Visitor>::visit_seq::<rmp_serde::decode::ExtDeserial (0x2679440)",
@@ -2587,22 +2579,49 @@
         "end": 40343405,
         "target_body_sha256": "a7fa064dfffb11fe2b3d05c6d3e20345a97cc63838bd0e9aa4a341341a6ea697",
         "source": {
-          "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 156535,
+          "offset": 171415,
           "length": 813,
-          "body_sha256": "5deb8df1d7556b80aa521ac6dc9d16430cd81e21f0be0f421876429e5915e0d2"
+          "body_sha256": "b04237000f33b9ed3a25cc303d57b01783f42eb332b4f053255069e97cad125b"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
           "pointer": [
-            "windows",
-            61,
+            "records",
+            311,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "serde-family-b-2679440",
+          "label": "<<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<family_b::trackers::TokenInfo> as serde_core::de::Visitor>::visit_seq::<rmp_serde::decode::ExtDeserial (0x2679440)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 40342592,
+          "end": 40343405,
+          "target_body_sha256": "a7fa064dfffb11fe2b3d05c6d3e20345a97cc63838bd0e9aa4a341341a6ea697",
+          "source": {
+            "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
+            "encoding": "binary",
+            "offset": 156535,
+            "length": 813,
+            "body_sha256": "5deb8df1d7556b80aa521ac6dc9d16430cd81e21f0be0f421876429e5915e0d2"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
+            "pointer": [
+              "windows",
+              61,
+              "relocations"
+            ]
+          }
         }
       }
     },

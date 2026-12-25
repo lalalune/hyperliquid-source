@@ -5624,21 +5624,13 @@
       "source_kind": "first-party clean-room rebuild",
       "target_body_sha256": "f256f9f2d7c9b4e3e78064b36a1c683dde1efba77a67962843748368f8e3b0d0",
       "boundary_basis": "Complete node #115 .text FDE body (712 B before int3 padding) and whole rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-b-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 934752,
+        "offset": 68820,
         "length": 712,
-        "body_sha256": "50543899033e44a39f4b0cea3a8c41d3974392bca5d617ad3d6e6e9f2af0c646"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          442,
-          "relocations"
-        ]
+        "body_sha256": "f256f9f2d7c9b4e3e78064b36a1c683dde1efba77a67962843748368f8e3b0d0"
       },
       "prior_candidate": {
         "id": "node115-action-wire-delayed-action-json-2755630",
@@ -5650,21 +5642,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "f256f9f2d7c9b4e3e78064b36a1c683dde1efba77a67962843748368f8e3b0d0",
         "boundary_basis": "Complete node #115 .text FDE body (712 B before int3 padding) and whole rustc 1.95.0 function section",
-        "evidence": "research/work-items/RE-009-node115-abci-delayed-action-json/records.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-009-node115-abci-delayed-action-json/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 934752,
           "length": 712,
-          "body_sha256": "d33d9fecb7b895d47a13da8bd0fa115a3f5c24d0833f3a69e400851b4b80f454"
+          "body_sha256": "50543899033e44a39f4b0cea3a8c41d3974392bca5d617ad3d6e6e9f2af0c646"
         },
         "relocations": {
-          "path": "research/work-items/RE-009-node115-abci-delayed-action-json/records.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            442,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-action-wire-delayed-action-json-2755630",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 41244208,
+          "end": 41244920,
+          "label": "action-wire: Serialize (serde_json PrettyFormatter) of DelayedAction (user, action, id, is_frontend, expires_after, broadcaster), element of DelayedActionTracker (0x2755630)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "f256f9f2d7c9b4e3e78064b36a1c683dde1efba77a67962843748368f8e3b0d0",
+          "boundary_basis": "Complete node #115 .text FDE body (712 B before int3 padding) and whole rustc 1.95.0 function section",
+          "evidence": "research/work-items/RE-009-node115-abci-delayed-action-json/records.json",
+          "source": {
+            "path": "research/work-items/RE-009-node115-abci-delayed-action-json/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 712,
+            "body_sha256": "d33d9fecb7b895d47a13da8bd0fa115a3f5c24d0833f3a69e400851b4b80f454"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-abci-delayed-action-json/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
