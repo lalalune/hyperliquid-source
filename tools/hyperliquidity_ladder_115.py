@@ -74,7 +74,8 @@ class Machine(cpu.Machine):
         if operand[0] == "r":
             return self.xmm[operand[1]]
         at = self.address(operand)
-        return struct.pack("<QQ", self.load(at, 8), self.load(at + 8, 8))
+        low, high = self.load(at, 8), self.load(at + 8, 8)
+        return None if low is None or high is None else struct.pack("<QQ", low, high)
 
     def xd(self, operand):
         _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps")
@@ -96,10 +97,16 @@ class Machine(cpu.Machine):
             self.xmm[reg] = struct.pack("<d", res) + dest[8:]
             return
         if two == 0x10 and insn.rep == 0xf2:
+            # F2 0F 10 /r MOVSD xmm1, xmm2/m64: the register form merges
+            # the source low qword into the destination, preserving its
+            # upper qword; only the m64 load zeroes the upper qword.
             operand = self.operand(insn)
-            if operand[0] != "m":
-                raise cpu.ToolError("movsd register form")
-            self.xmm[reg] = struct.pack("<Q", self.load(self.address(operand), 8)) + bytes(8)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+                self.xmm[reg] = None if src is None or dest is None else src[:8] + dest[8:]
+                return
+            value = self.load(self.address(operand), 8)
+            self.xmm[reg] = None if value is None else struct.pack("<Q", value) + bytes(8)
             return
         if two == 0x5c and insn.wide16:
             a, b = struct.unpack("<dd", dest), struct.unpack("<dd", self.x128(self.operand(insn)))
@@ -119,16 +126,24 @@ class Machine(cpu.Machine):
             self.xmm[reg] = struct.pack("<QQ", op(a[0], b[0]), op(a[1], b[1]))
             return
         if two == 0x6e and insn.wide16 and insn.rex & 8:
+            # 66 REX.W 0F 6E /r MOVQ xmm, r/m64: the m64 form loads the
+            # low qword and zeroes the upper qword, like the r64 form.
             operand = self.operand(insn)
-            if operand[0] != "r":
-                raise cpu.ToolError("movq from memory")
-            self.xmm[reg] = struct.pack("<Q", self.get(operand[1], 64)) + bytes(8)
+            if operand[0] == "r":
+                value = self.get(operand[1], 64)
+            else:
+                value = self.load(self.address(operand), 8)
+            self.xmm[reg] = None if value is None else struct.pack("<Q", value) + bytes(8)
             return
         if two == 0x7e and insn.wide16 and insn.rex & 8:
+            # 66 REX.W 0F 7E /r MOVQ r/m64, xmm: the m64 form stores the
+            # low qword of the xmm register to memory.
             operand = self.operand(insn)
-            if operand[0] != "r":
-                raise cpu.ToolError("movq to memory")
-            self.put(operand[1], 64, struct.unpack("<Q", dest[:8])[0])
+            value = None if dest is None else struct.unpack("<Q", dest[:8])[0]
+            if operand[0] == "r":
+                self.put(operand[1], 64, value)
+            else:
+                self.store(self.address(operand), 8, value)
             return
         if two == 0x2e and insn.wide16:
             left, right = struct.unpack("<d", dest[:8])[0], self.xd(self.operand(insn))
@@ -143,9 +158,10 @@ class Machine(cpu.Machine):
                 self.put(reg, 64, int(value) & U64)
             return
         if two == 0x57 and insn.wide16:
-            if self.operand(insn) != ("r", reg):
-                raise cpu.ToolError("xorpd of two different registers")
-            self.xmm[reg] = bytes(16)
+            # 66 0F 57 /r XORPD xmm1, xmm2/m128: any source is valid;
+            # the result is the bitwise xor, zero only for equal operands.
+            src = self.x128(self.operand(insn))
+            self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src))
             return
         if two == 0x28 and insn.wide16:
             operand = self.operand(insn)
