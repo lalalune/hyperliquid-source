@@ -1,8 +1,8 @@
 # JSON reader of the spot state of one user
 
-- Component: orderbook; dependencies: none. Issues: #3915, #3907.
+- Component: risk; dependencies: none. Issues: #3916, #3907.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `03bddc8a0a`.
+- Base: `origin/main` `27598f7c24`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -14,7 +14,7 @@
 
 Builds: `main` is `harness/Cargo.toml`, 3 units.
 
-Observed: 0x1e61950 (4,754 bytes) reads a record of three fields from JSON text (serde_json, `StrRead`), as an array or an object. The keys are `b`, `D` and `S`; all three have defaults, so that no field is missing. `b` is a sorted map read through 0x2d752d0, `D` a sorted map read through 0x2d8ddd0 and `S` a record read through 0x1eecc90. The reader of the perpetual state 0x1e5b990 calls the same 0x2d8ddd0 and 0x1eecc90 (RE-007-node115-user-state-json). The sequence reader 0x1dbf800 calls this function for the map from a user to its state (0x2b58580). A repeated field is an error, an unknown field is skipped.
+Observed: 0x1e61950 (4,754 bytes) reads a record of three fields from JSON text (serde_json, `StrRead`), as an array or an object. The keys are `b`, `D` and `S`; all three have defaults, so that no field is missing. `b` is a sorted map read through 0x2d752d0, `D` a sorted map read through 0x2d8ddd0 and `S` a record read through 0x1eecc90. The reader of the perpetual state 0x1e5b990 calls the same 0x2d8ddd0 and 0x1eecc90 (RE-007-node115-user-state-json). The sequence reader 0x1dbf800 calls this function for the map from a user to its state (0x2b58580). A repeated field is an error, an unknown field is skipped. Owner: the caller chain 0x1e61950 <- 0x1dbf800 <- 0x2b58580 <- 0x1e303c0 <- 0x1eeeca0 ends in the reader of the spot clearinghouse, whose sources (l1/spot_clearinghouse) belong to risk.
 Inferred: the names and meanings of the types (balances per token, daily volumes, totals).
 Harness: crates `l` (`fam_a_decode`, record types) and `u` (integer) are copies from this project (the files of RE-001-node115-second-band-removal-set). The final crate reads the record. All other crates come from crates.io.
 Build devices, none of which says anything about the build of the node:
