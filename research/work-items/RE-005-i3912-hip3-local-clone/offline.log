@@ -1,0 +1,98 @@
+Static Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3 Capstone 5.0.7
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Captured Cargo output, filtering the dependency build and warning text
+
+bash research/work-items/RE-005-i3912-hip3-local-clone/build.sh hipone
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+patching file action_traits_crate/src/deploy.rs
+patching file action_traits_crate/src/types.rs
+patching file action_traits_crate/src/vote_global.rs
+patching file src/main.rs
+Hunk #1 succeeded at 34 (offset 10 lines).
+patching file src/main.rs
+    Finished `release` profile [optimized] target(s) in 1m 22s
+0000000000000000 0000000000004942 t _ZN68_$LT$node115_action_traits..Action$u20$as$u20$core..clone..Clone$GT$5clone17h3bea4f4bbcb1dba7E
+0000000000000000 0000000000006304 t _ZN99_$LT$node115_action_traits..deploy..hip3_deploy..Hip3DeployAction$u20$as$u20$core..clone..Clone$GT$5clone17hd5a0dd17270bb057E
+0000000000000000 0000000000004898 t _ZN68_$LT$node115_action_traits..Action$u20$as$u20$core..clone..Clone$GT$5clone17h3bea4f4bbcb1dba7E
+0000000000000000 0000000000006219 t _ZN99_$LT$node115_action_traits..deploy..hip3_deploy..Hip3DeployAction$u20$as$u20$core..clone..Clone$GT$5clone17hd5a0dd17270bb057E
+0000000000000000 0000000000005039 t _ZN68_$LT$node115_action_traits..Action$u20$as$u20$core..clone..Clone$GT$5clone17h3bea4f4bbcb1dba7E
+0000000000000000 0000000000006212 t _ZN99_$LT$node115_action_traits..deploy..hip3_deploy..Hip3DeployAction$u20$as$u20$core..clone..Clone$GT$5clone17hd5a0dd17270bb057E
+build exit 0
+python3 -B research/work-items/RE-005-i3912-hip3-local-clone/check.py --objects work/hipone --controls --write --candidate work/candidate-helper.json
+Separate VecDeque clone at 0x5842570: 1210 bytes from RE-002-node115-hashbrown-residual-containers-link
+Separate VecDeque clone at 0x58310c0: 921 bytes from RE-002-node115-rust-vendor-wave7-census
+Separate VecDeque clone at 0x5831460: 1162 bytes from RE-001-node115-alt-l1map-wrapped-copies
+0x5201f30..0x52037d0: 5864/6304 raw, 5836/5836 outside 117 RELA, 6304/6304 after placement
+Exact CIE, CFA, personality and 225-byte LSDA (36 sites). 25 local switch entries.
+Local direct helpers: 16 matching bodies and frames, 3 unequal VecDeque bodies.
+Both Action callers and the 6219-byte Hip3 sibling are context. One replacement only.
+Rejected one cleanup opcode change, 117 redirected fields and 25 redirected entries.
+
+bash research/work-items/RE-005-i3912-hip3-local-clone/build.sh hiptwo
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+patching file action_traits_crate/src/deploy.rs
+patching file action_traits_crate/src/types.rs
+patching file action_traits_crate/src/vote_global.rs
+patching file src/main.rs
+Hunk #1 succeeded at 34 (offset 10 lines).
+patching file src/main.rs
+    Finished `release` profile [optimized] target(s) in 1m 23s
+0000000000000000 0000000000004942 t _ZN68_$LT$node115_action_traits..Action$u20$as$u20$core..clone..Clone$GT$5clone17h831ebb5ac11f71b5E
+0000000000000000 0000000000006304 t _ZN99_$LT$node115_action_traits..deploy..hip3_deploy..Hip3DeployAction$u20$as$u20$core..clone..Clone$GT$5clone17h19b5dd2b55d59049E
+0000000000000000 0000000000004898 t _ZN68_$LT$node115_action_traits..Action$u20$as$u20$core..clone..Clone$GT$5clone17h831ebb5ac11f71b5E
+0000000000000000 0000000000006219 t _ZN99_$LT$node115_action_traits..deploy..hip3_deploy..Hip3DeployAction$u20$as$u20$core..clone..Clone$GT$5clone17h19b5dd2b55d59049E
+0000000000000000 0000000000005039 t _ZN68_$LT$node115_action_traits..Action$u20$as$u20$core..clone..Clone$GT$5clone17h831ebb5ac11f71b5E
+0000000000000000 0000000000006212 t _ZN99_$LT$node115_action_traits..deploy..hip3_deploy..Hip3DeployAction$u20$as$u20$core..clone..Clone$GT$5clone17h19b5dd2b55d59049E
+build exit 0
+python3 -B research/work-items/RE-005-i3912-hip3-local-clone/check.py --objects work/hiptwo --controls
+Separate VecDeque clone at 0x5842570: 1210 bytes from RE-002-node115-hashbrown-residual-containers-link
+Separate VecDeque clone at 0x58310c0: 921 bytes from RE-002-node115-rust-vendor-wave7-census
+Separate VecDeque clone at 0x5831460: 1162 bytes from RE-001-node115-alt-l1map-wrapped-copies
+0x5201f30..0x52037d0: 5864/6304 raw, 5836/5836 outside 117 RELA, 6304/6304 after placement
+Exact CIE, CFA, personality and 225-byte LSDA (36 sites). 25 local switch entries.
+Local direct helpers: 16 matching bodies and frames, 3 unequal VecDeque bodies.
+Both Action callers and the 6219-byte Hip3 sibling are context. One replacement only.
+Rejected one cleanup opcode change, 117 redirected fields and 25 redirected entries.
+Reproduced 36660 bytes, sha256 802ce8fbd2ba9b583d34650131a4f2a095ee83b9c455af0e88747e1f1fe669c1.
+
+bash research/work-items/RE-005-i3912-hip3-local-clone/source_controls.sh hipone
+Without the map reference, 2 units: {6296: '6377684efbc66b3474b3926f096584b6e9883b6b35e57c40abb58136f5c2e6fc', 6219: '87049ec8499d7789c70c00e45db1e3b183a8bdbb64ab5aec2b63548ae6095db5'}
+Without the map reference, 4 units: {6212: '2f5a5a204612e541b57c1e60e95029811da77d159f572e55a7b47eda7d7d963e', 6219: '87049ec8499d7789c70c00e45db1e3b183a8bdbb64ab5aec2b63548ae6095db5'}
+control exit 0
+
+0b04f9162f3a72a8cc1756686b03773f888245e0b445f48251481c59da6396b7  research/work-items/RE-005-i3912-hip3-local-clone/records.json
+802ce8fbd2ba9b583d34650131a4f2a095ee83b9c455af0e88747e1f1fe669c1  research/work-items/RE-005-i3912-hip3-local-clone/bodies.bin
+e6497463ede0defb3ece06e2a2f61b3d36482ff0a76fad4c17d898a152b3b486  work/candidate-helper.json
+
+python3 -B -m unittest discover -s tests -p 'test_action_wire_hip3_local_clone_115.py' -v
+test_manifest (test_action_wire_hip3_local_clone_115.LocalHip3Clone.test_manifest) ... ok
+test_one_replacement_retains_original_whole_window (test_action_wire_hip3_local_clone_115.LocalHip3Clone.test_one_replacement_retains_original_whole_window) ... ok
+test_reject_corruption (test_action_wire_hip3_local_clone_115.LocalHip3Clone.test_reject_corruption) ... ok
+test_whole_function_and_placement (test_action_wire_hip3_local_clone_115.LocalHip3Clone.test_whole_function_and_placement) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.769s
+
+OK
+Separate VecDeque clone at 0x5842570: 1210 bytes from RE-002-node115-hashbrown-residual-containers-link
+Separate VecDeque clone at 0x58310c0: 921 bytes from RE-002-node115-rust-vendor-wave7-census
+Separate VecDeque clone at 0x5831460: 1162 bytes from RE-001-node115-alt-l1map-wrapped-copies
+0x5201f30..0x52037d0: 5864/6304 raw, 5836/5836 outside 117 RELA, 6304/6304 after placement
+Exact CIE, CFA, personality and 225-byte LSDA (36 sites). 25 local switch entries.
+Local direct helpers: 16 matching bodies and frames, 3 unequal VecDeque bodies.
+Both Action callers and the 6219-byte Hip3 sibling are context. One replacement only.
+Rejected one cleanup opcode change, 117 redirected fields and 25 redirected entries.
