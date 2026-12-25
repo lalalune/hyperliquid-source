@@ -646,6 +646,18 @@ def decode(read, va):
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
                 raise EvidenceError("high byte register at %#x" % va)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
+        if two == 0x38 and not rep and not repne:
+            three = window[pos]
+            pos += 1
+            if three in (0xF0, 0xF1):
+                # MOVBE: byte-swapped load/store, memory operand only.
+                # F2h here is CRC32, not MOVBE, and stays undecodable.
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("movbe register operand at %#x" % va)
+                if three == 0xF0:
+                    return finish("movbe", ("r", reg), rm, width)
+                return finish("movbe", rm, ("r", reg), width)
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 
 
@@ -1002,6 +1014,9 @@ class Machine:
             return self.pop()
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
+        elif op == "movbe":
+            value = self.get(row.b, width)
+            self.put(row.a, width, int.from_bytes(value.to_bytes(width, "little"), "big"))
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
