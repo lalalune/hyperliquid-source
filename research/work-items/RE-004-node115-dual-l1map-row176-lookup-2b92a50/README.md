@@ -6,7 +6,7 @@
 - **Coordinates:** Linked ELF virtual addresses (VAs), half-open `[start, end)`.
 - **Build / Tools:** `rustc 1.95.0 (59807616e 2026-04-14)`, `cargo +1.95.0 rustc --release --offline --locked -- -Csave-temps` with `opt-level = 3`, `lto = "thin"`, `codegen-units = 16`, `#![forbid(unsafe_code)]`, zero external crates, plain UTF-8 hex (`body.hex`, zero binary files), Python 3.12 stdlib verifier.
 - **Claim Status:** Observation for all ELF `.eh_frame` FDE extents (`FDE index 37515`, `FDE VA 0xd81d54`, `CIE 0xca6ed8`, `LSDA = None`), `.text` bytes, unique direct `E8` caller `0x296ba1e` inside FDE `33726` (`0x296a390..0x296cf96`, `11,270 B`), all 3 external direct call witnesses (`0x24cb0a0`, `0x35bf460`, `0x4556410`), and compiled object comparison. Clean-room crate, module, type, and function names (`base`, `DualMap`, `L1Map`, `KeyA`, `KeyB`, `Row176`, `LookupErr`, `lookup_row`, `get_fallback`) are descriptive placeholders grounded in observed offsets, strides, and call edges, not recovered private identifiers.
-  **Comparison status:** exact **`406 / 406 B`** extent, **`395 / 406 B` (`97.29%`)** raw-equal, **`394 / 394 B` (`100.00%`)** non-relocation bytes equal (`relocation_qualified = true`, `non_relocation_difference_offsets = []`) across all three 4-byte `R_X86_64_PLT32` direct call fields (`+0xac`, `+0x111`, `+0x147`; byte `+276` inside relocation `+273..+277` is `0x00` in both the object slot and positive linked displacement `0x00a2c8fb`). **No window is registered in `research/byte-windows.json` (or `research/byte-windows/*.json`) and no existing or pinned file is modified.**
+  **Comparison status:** exact **`406 / 406 B`** extent, **`395 / 406 B` (`97.29%`)** raw-equal, **`394 / 394 B` (`100.00%`)** non-relocation bytes equal (`relocation_qualified = true`, `non_relocation_difference_offsets = []`) across all three 4-byte `R_X86_64_PLT32` direct call fields (`+0xac`, `+0x111`, `+0x147`; byte `+276` inside relocation `+273..+277` is `0x00` in both the object slot and positive linked displacement `0x00a2c8fb`). **The window is registered in `research/byte-windows/pr-triage-a-dual-l1map-row176-lookup-2b92a50.json`.**
 
 ## Bounded Question
 
@@ -26,7 +26,7 @@ What are the exact binary semantics, caller provenance, external call witnesses,
 
 - `harness/base/src/lib.rs` and `harness/src/main.rs` (`#![forbid(unsafe_code)]`, zero external crates, default `opt-level = 3, lto = "thin", codegen-units = 16` with no special LLVM flags) reconstruct `lookup_row(&DualMap, KeyA) -> Result<&Row176, LookupErr>`.
 - `tools/byte_progress.py::compare` confirms `406 / 406 B` exact extent, `395 / 406` raw-equal (`97.29%`), `394 / 394` non-relocation bytes equal (`100.00%`), `non_relocation_difference_offsets = []`, and `relocation_qualified = true`.
-- Limits: caller `0x296a390` and callees `0x24cb0a0` / `0x35bf460` / `0x4556410` remain outside this packet; no captured binary is executed; compiled bytes are stored as plain UTF-8 hex (`body.hex`); and neither `research/byte-windows.json` nor `research/byte-windows/*.json` is edited.
+- Limits: caller `0x296a390` and callees `0x24cb0a0` / `0x35bf460` / `0x4556410` remain outside this packet; no captured binary is executed; compiled bytes are stored as plain UTF-8 hex (`body.hex`); the window itself is registered in `research/byte-windows/pr-triage-a-dual-l1map-row176-lookup-2b92a50.json`.
 
 ## Evidence
 

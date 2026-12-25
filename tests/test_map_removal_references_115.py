@@ -8,10 +8,11 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 from bole_rate115 import load_image
 from byte_progress import compare, load_registry
 from fde_extents import fde_extents
+from replaced_rows import placed_rows
 
 HERE = Path("research/work-items/RE-001-node115-map-removal-references")
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -141,7 +142,9 @@ class MapRemovalReferences(unittest.TestCase):
     def test_compiler_bytes_masks_and_failed_trials(self):
         p = ROOT / HERE
         db = load_registry(ROOT)
-        live = {w["id"]: w for w in db["windows"]}
+        ids = {r["id"] for r in self.report["records"]}
+        rows = [w for w in db["windows"] if w["id"] in ids]
+        live = {w["id"]: w for w in placed_rows(ROOT, rows, HERE.name)}
         data = (p / "placed.bin").read_bytes()
         before = json.loads((p / "previous.json").read_bytes())
         for file in ("comparison.json", "previous.json", "placed.bin"):
