@@ -38,7 +38,7 @@ use crate::sub_accounts::{ABSTRACTIONS, abstraction};
 
 /// Whether #115 answers `request` with status 500 and the body `null`: a DEX name that
 /// `0x446af70` does not find (the name of Main is empty, the others are in `deployment`), a custom
-/// margin table that Main does not have, a coin that `0x297bfa0` (`perpAnnotation`) or the
+/// margin table that the DEX does not have, a coin that `0x297bfa0` (`perpAnnotation`) or the
 /// `activeAssetData` query `0x2b7ca30` does not resolve, or a token without a borrow-lend
 /// reserve (`0x2a40cc0`; no reserve exists here).
 pub(super) fn refused(
@@ -73,7 +73,11 @@ pub(super) fn refused(
         }
         InfoRequest::MarginTable { dex, id } => {
             dex_name_refused(&dexs, dex)
-                || dex.is_empty() && (*id >= FIRST_CUSTOM_MARGIN_TABLE_ID && !perps.margin_tables.contains_key(id))
+                || if dex.is_empty() {
+                    *id >= FIRST_CUSTOM_MARGIN_TABLE_ID && !perps.margin_tables.contains_key(id)
+                } else {
+                    deployed_dexs::margin_table(*id).is_none()
+                }
         }
         InfoRequest::PerpAnnotation { coin } => coin_refused(coin),
         // Arm 12 splits `dex:coin`, looks the DEX up and resolves the coin
