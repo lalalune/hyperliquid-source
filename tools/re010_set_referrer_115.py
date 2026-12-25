@@ -488,7 +488,20 @@ def collect_relocations(image, selected_slots):
 
 def dyn_name(image, index):
     sym = unique_section(image.secs, '.dynsym')
-    strings = unique_section(image.secs, '.dynstr')
+    if len(image.data) >= 64 and bytes(image.data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(image.secs) if _s is sym or (_s['name'] == '.dynsym' and _s['offset'] == sym['offset'])), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', image.data, 40)[0]
+        _entsize = struct.unpack_from('<H', image.data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(image.data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', image.data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(image.secs) or image.secs[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        strings = image.secs[_sh_link]
+    else:
+        strings = unique_section(image.secs, '.dynstr')
     require(sym['type'] == 11 and sym['size'] % 24 == 0, 'invalid dynamic symbols')
     require(0 <= index < sym['size'] // 24, 'dynamic symbol index out of range')
     nameoff = struct.unpack_from('<I', image.data, sym['offset'] + 24 * index)[0]

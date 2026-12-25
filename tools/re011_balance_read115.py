@@ -522,7 +522,21 @@ def dynamic_relocation(data, sec, slot):
 
 
 def dynamic_symbol(image, index):
-    symbols, strings = image.section('.dynsym'), image.section('.dynstr')
+    symbols = image.section('.dynsym')
+    if len(image.data) >= 64 and bytes(image.data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(image.secs) if _s is symbols or (_s['name'] == '.dynsym' and _s['offset'] == symbols['offset'])), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', image.data, 40)[0]
+        _entsize = struct.unpack_from('<H', image.data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(image.data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', image.data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(image.secs) or image.secs[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        strings = image.secs[_sh_link]
+    else:
+        strings = image.section('.dynstr')
     require(symbols['type'] == 11 and strings['type'] == 3 and index > 0, 'invalid dynamic symbol sections')
     entry_offset = symbols['offset'] + index * 24
     require(entry_offset + 24 <= symbols['offset'] + symbols['size'], 'dynamic symbol index outside table')
