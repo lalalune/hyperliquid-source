@@ -204,7 +204,7 @@ def file_offset(secs, va, size=1, executable=False):
     # (size=True reads one byte) the caller never named as ints.
     require(type(va) is int and va >= 0 and type(size) is int and size > 0,
             'invalid address or length')
-    matches = [s for s in secs if s['type'] != 8 and s['size'] and
+    matches = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['size'] and
                (not executable or s['flags'] & 4) and
                s['address'] <= va and va + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'unmapped, ambiguous, NOBITS or crossing range')
