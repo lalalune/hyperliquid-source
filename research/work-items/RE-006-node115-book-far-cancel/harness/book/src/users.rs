@@ -15,8 +15,8 @@ fn select(s: &UserState, slab: &Slab<BookOrder>, all: bool) -> BTreeSet<u64> { s
 /// Keeps the functions of this crate in the program.
 #[inline(never)]
 pub fn keep() {
-    black_box(crate::sweep::far::<Perp> as fn(_, _, _, _));
-    black_box(crate::sweep::far::<Spot> as fn(_, _, _, _));
+    black_box(crate::sweep::far::<CopyA> as fn(_, _, _, _));
+    black_box(crate::sweep::far::<CopyB> as fn(_, _, _, _));
     black_box(more_ids as fn(_, _) -> _);
     black_box(select as fn(_, _, _) -> _);
 }
