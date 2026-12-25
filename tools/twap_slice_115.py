@@ -359,8 +359,8 @@ def decode(read, va):
         value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
     if byte in (0x68, 0x6A):
-        value = immediate(1 if byte == 0x6A else 2 if opsize else 4)
-        return finish("pushimm", w=2 if opsize else 8, target=value)
+        value = immediate(1 if byte == 0x6A else 2 if opsize and not wide else 4)
+        return finish("pushimm", w=2 if opsize and not wide else 8, target=value)
     if 0xB0 <= byte <= 0xB7:
         reg = (byte & 7) | ((rex & 1) << 3)
         value = immediate(1)
@@ -394,9 +394,9 @@ def decode(read, va):
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
-        return finish("ret")
+        return finish("ret", w=2 if opsize and not wide else 8)
     if byte == 0xC2:
-        return finish("ret", target=immediate(2) & 0xFFFF)
+        return finish("ret", w=2 if opsize and not wide else 8, target=immediate(2) & 0xFFFF)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -432,7 +432,7 @@ def decode(read, va):
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
         if byte == 0xFF and kind == 4:
-            return finish("jmpi", rm, w=8)
+            return finish("jmpi", rm, w=2 if opsize and not wide else 8)
         if byte == 0xFF and kind == 6:
             return finish("pushrm", rm, w=2 if opsize and not wide else 8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
@@ -820,11 +820,15 @@ class Machine:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
         elif op == "ret":
-            target = self.pop()
-            self.regs[RSP] += row.target or 0
+            if width == 2:  # 66 C2/C3: pop a 16-bit IP (REX.W wins)
+                target = self.memory.read(self.regs[RSP], 2)
+                self.regs[RSP] += 2 + (row.target or 0)
+            else:
+                target = self.pop()
+                self.regs[RSP] += row.target or 0
             return target
         elif op == "jmpi":
-            return self.get(row.a, 8)
+            return self.get(row.a, width)
         elif op in ("pushimm", "pushrm"):
             value = row.target if op == "pushimm" else self.get(row.a, width)
             if width == 2:
