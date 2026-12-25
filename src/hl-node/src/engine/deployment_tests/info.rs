@@ -80,6 +80,7 @@ fn slot(pdi: usize, row: &Value, state: Hip3State) -> PerpDexSlot<Market> {
                 overrides: None,
             },
             halted: Default::default(),
+            funding: Default::default(),
         },
     }
 }

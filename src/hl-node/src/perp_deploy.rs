@@ -8,6 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
+use action_dispatch::accounts::decimal_f64;
 use action_dispatch::checks::{AdmissionKey, Selection, TradingState};
 use action_dispatch::gossip_bid::Slot;
 use action_dispatch::schedule_cancel::Volumes;
@@ -22,6 +23,7 @@ use dex_registry::registry::{
     RegistrationError, RegistrationFee, RegistryError,
     admission::{self, Admission, RegistrationFailure},
     asset::{AssetMetadata, AssetRecord},
+    funding::{FundingSetting, FundingValueError, FundingValues},
     oracle::{AppendError, Clearinghouse},
     tables::{IndexedMetadata, MarginTables},
 };
@@ -88,6 +90,8 @@ pub struct Market {
     pub collateral: u64,
     pub house: House,
     pub halted: BTreeSet<u64>,
+    /// Values set by the deployer. The funding of these markets does not run here.
+    pub funding: FundingValues,
 }
 
 /// The Main slot is only an index of names used by Star admission. Its
@@ -128,6 +132,7 @@ impl Deployment {
                     collateral: 0,
                     house,
                     halted: BTreeSet::new(),
+                    funding: FundingValues::default(),
                 },
             )
             .expect("empty registry");
@@ -145,6 +150,12 @@ impl Deployment {
             return None;
         }
         self.registry.get(pdi).ok()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn funding_for_test(&mut self, name: &str) -> &mut FundingValues {
+        let pdi = self.registry.pdi_by_name(name).unwrap();
+        &mut self.registry.get_mut(pdi).unwrap().clearinghouse.funding
     }
 
     pub fn hip3_dexes(&self) -> impl Iterator<Item = &PerpDexSlot<Market>> {
@@ -302,6 +313,7 @@ pub(crate) enum Request {
     Delegate(String, Vec<SubDeployerChange>),
     OpenInterestCaps(BTreeMap<String, Option<u64>>),
     MarginModes(BTreeMap<String, u8>),
+    Funding(FundingSetting, BTreeMap<String, String>),
 }
 
 #[derive(Debug)]
@@ -345,6 +357,13 @@ fn unique<V>(entries: Vec<(&str, V)>) -> Option<BTreeMap<String, V>> {
 }
 
 impl Request {
+    fn funding(setting: FundingSetting, entries: Vec<(&str, &str)>) -> Option<Self> {
+        let texts = entries
+            .into_iter()
+            .map(|(coin, text)| (coin, text.to_owned()));
+        Some(Self::Funding(setting, unique(texts.collect())?))
+    }
+
     pub(crate) fn decode(bytes: &[u8]) -> Option<Self> {
         let NestedAction::PerpDeploy(action) = NestedAction::decode(bytes)? else {
             return None;
@@ -393,6 +412,11 @@ impl Request {
                 let bytes = entries.into_iter().map(|(coin, mode)| (coin, mode_byte(mode)));
                 Self::MarginModes(unique(bytes.collect())?)
             }
+            PerpDeploy::SetFundingMultipliers(e) => Self::funding(FundingSetting::Multiplier, e)?,
+            PerpDeploy::SetFundingInterestRates(e) => {
+                Self::funding(FundingSetting::InterestRate, e)?
+            }
+            PerpDeploy::SetFundingClamps(e) => Self::funding(FundingSetting::Clamp, e)?,
             PerpDeploy::SetSubDeployers(d) => {
                 let mut changes = Vec::with_capacity(d.sub_deployers.len());
                 for change in d.sub_deployers {
@@ -457,12 +481,22 @@ impl From<MarginModeError> for Failure {
     fn from(error: MarginModeError) -> Self {
         use MarginModeError::*;
         Self::Tag(match error {
-            TooManyEntries | CoinTooLong => TAG_COIN_TOO_LONG,
-            UnknownDex => TAG_UNKNOWN_DEX,
-            UnknownCoin(_) => TAG_UNKNOWN_COIN,
-            NotOneDex => 0xf8,
+            Coins(e) => e.tag(),
             CrossNotSupported | NormalModeFixed => 0xf0,
             Registry(e) => return e.into(),
+        })
+    }
+}
+
+impl From<FundingValueError> for Failure {
+    fn from(error: FundingValueError) -> Self {
+        use FundingValueError::*;
+        Self::Tag(match error {
+            Coins(e) => e.tag(),
+            Registry(e) => return e.into(),
+            TextTooLong => TAG_COIN_TOO_LONG,
+            BadNumber(tag) => tag,
+            OutOfRange(_) => 0xf0,
         })
     }
 }
@@ -540,9 +574,9 @@ impl Deployment {
         Ok((pdi, index.ok_or(TAG_UNKNOWN_COIN)?))
     }
 
-    // 0x2c66fe0 (caps) and 0x2c672c0 (margin modes) call 0x2c66560 on each
-    // map key before the class check. A missing coin fails even if the caller
-    // lacks permission.
+    // 0x2c66fe0 (caps), 0x2c672c0 (margin modes) and 0x2c66730 (funding) call
+    // 0x2c66560 on each map key before the class check. A missing coin fails
+    // even if the caller lacks permission.
     fn keyed_pdi<V>(&self, map: &BTreeMap<String, V>, block: &Block<'_>) -> Result<Pdi, u16> {
         if map.len() > 10_000 {
             return Err(0x158);
@@ -587,6 +621,7 @@ impl Deployment {
             Request::Halt { coin, .. } => flag(self.coin(coin, block)?.0),
             Request::OpenInterestCaps(caps) => flag(self.keyed_pdi(caps, block)?),
             Request::MarginModes(modes) => flag(self.keyed_pdi(modes, block)?),
+            Request::Funding(_, texts) => flag(self.keyed_pdi(texts, block)?),
             Request::Disable(name)
             | Request::FeeRecipient(name, _)
             | Request::Delegate(name, _) => flag(existing(name)?),
@@ -685,6 +720,7 @@ impl Deployment {
             }
             Request::OpenInterestCaps(caps) => self.set_caps(signer, block, &caps),
             Request::MarginModes(modes) => self.set_margin_modes(signer, block, &modes),
+            Request::Funding(setting, texts) => self.set_funding(signer, block, setting, &texts),
             Request::Delegate(name, changes) => self
                 .registry
                 .set_sub_deployers(&signer, &name, &changes)
@@ -878,6 +914,7 @@ impl Deployment {
                         collateral,
                         house,
                         halted: BTreeSet::new(),
+                        funding: FundingValues::default(),
                     },
                     limits,
                     state,
@@ -1025,6 +1062,37 @@ impl Deployment {
         let no_cross = self.inputs.require_isolated;
         self.registry
             .set_margin_modes(&signer, &modes, no_cross, |market| &mut market.house.metadata.assets)?;
+        Ok(())
+    }
+
+    fn set_funding(
+        &mut self,
+        signer: Address,
+        block: &Block<'_>,
+        setting: FundingSetting,
+        texts: &BTreeMap<String, String>,
+    ) -> Result<(), Failure> {
+        // Main coins must resolve, so that they reach the refusal of Main.
+        let main = &mut self.registry.get_mut(Pdi::MAIN)?.clearinghouse.house;
+        index_main(main, block.perps);
+        let texts: Vec<_> = texts
+            .iter()
+            .map(|(coin, text)| (coin.as_str(), text.as_str()))
+            .collect();
+        self.registry.set_funding_values(
+            &signer,
+            setting,
+            &texts,
+            // The reader has no other status, but its error type is wider.
+            |text| {
+                decimal_f64(text).map_err(|error| match error {
+                    DispatchError::Rejected(tag) => tag,
+                    _ => 0xb0,
+                })
+            },
+            |market| &mut market.house.metadata.assets,
+            |market| &mut market.funding,
+        )?;
         Ok(())
     }
 
