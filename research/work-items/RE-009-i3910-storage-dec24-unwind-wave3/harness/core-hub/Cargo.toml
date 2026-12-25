@@ -1,0 +1,58 @@
+# RE-009-node115-core-hub with every registry package replaced by a crate of this repository.
+[package]
+name = "core-hub"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+name = "hub_handles"
+path = "../../../RE-009-node115-core-hub/handles.rs"
+
+[[bin]]
+name = "core-hub"
+path = "../../../RE-009-node115-core-hub/probe.rs"
+
+[dependencies]
+node115-db = { path = "../../../../../src/node115-db" }
+hub-ownership = { path = "../../../RE-009-node115-db-hub-ownership" }
+rocksdb = "=0.21.0"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[patch.crates-io]
+bindgen = { path = "../../../../../src/node115-db/vendor/bindgen-0.65.1" }
+bitflags = { path = "../../../../../src/node115-db/vendor/bitflags-1.3.2" }
+cexpr = { path = "../../../../../src/node115-db/vendor/cexpr-0.6.0" }
+cfg-if = { path = "../../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+clang-sys = { path = "../../../../../src/node115-db/vendor/clang-sys-1.9.1" }
+glob = { path = "../../../../../src/node115-db/vendor/glob-0.3.4" }
+lazy_static = { path = "../../../../../src/node115-db/vendor/lazy_static-1.5.1" }
+lazycell = { path = "../../../../../src/node115-db/vendor/lazycell-1.3.0" }
+libc = { path = "../../../../../src/net-utils/vendor/libc-0.2.191" }
+libloading = { path = "../../../../../src/node115-db/vendor/libloading-0.8.9" }
+librocksdb-sys = { path = "../../../RE-009-node115-archive-index-clone/rocks-sys" }
+memchr = { path = "../../../../../src/node115-db/vendor/memchr-2.8.4" }
+minimal-lexical = { path = "../../../../../src/node115-db/vendor/minimal-lexical-0.2.1" }
+nom = { path = "../../../../../src/node115-db/vendor/nom-7.1.3" }
+peeking_take_while = { path = "../../../../../src/node115-db/vendor/peeking_take_while-0.1.2" }
+prettyplease = { path = "../../../../../src/node115-db/vendor/prettyplease-0.2.37" }
+proc-macro2 = { path = "../../../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../../../src/node-runtime/vendor/quote-1.0.47" }
+regex = { path = "../../../../../src/node115-db/vendor/regex-1.13.2" }
+regex-automata = { path = "../../../../../src/node115-db/vendor/regex-automata-0.4.19" }
+regex-syntax = { path = "../../../../../src/node115-db/vendor/regex-syntax-0.8.12" }
+rocksdb = { path = "../../../../../src/node115-db/vendor/rocksdb-0.21.0" }
+rustc-hash = { path = "../../../../../src/node115-db/vendor/rustc-hash-1.1.0" }
+shlex-1-3-0 = { package = "shlex", path = "../../../../../src/node115-db/vendor/shlex-1.3.0" }
+syn = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/syn-2.0.119" }
+tikv-jemalloc-sys = { path = "../../../RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+unicode-ident = { path = "../../../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+anyhow = { path = "../../../../../src/node115-base/vendor/anyhow-1.0.86" }
