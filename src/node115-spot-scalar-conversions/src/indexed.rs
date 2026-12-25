@@ -617,3 +617,35 @@ impl std::fmt::Display for Tag200Status {
         })
     }
 }
+
+/// The first-store removal at 0x2d32c5f supplies an 88-byte state to
+/// 0x2a80cb0. Its timestamp and user survive independently of the caller.
+/// Pass the successful payload only (byte 8 equal to 2 denotes a miss).
+pub fn removed_trigger(
+    state: &[u8; 88],
+    pairs: &[[u64; 2]],
+    decimals: &[super::Decimals],
+    links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+) -> Result<BatchOutput, BatchError> {
+    let word = |i: usize| u64::from_le_bytes(state[i..i + 8].try_into().unwrap());
+    let pair = word(16);
+    let key = indexed_pair_key(pair, pairs, links.0, links.1).map_err(BatchError::Lookup)?;
+    let scalars = super::trigger_scalars(
+        pair,
+        word(24),
+        word(0),
+        word(40),
+        state[8],
+        f64::from_bits(word(32)),
+        pairs,
+        decimals,
+    )?;
+    Ok(BatchOutput {
+        key,
+        scalars,
+        reserved: [0; 16],
+        timestamp_ms: word(56),
+        context: state[64..84].try_into().unwrap(),
+        flags: [state[50], state[48], state[49]],
+    })
+}
