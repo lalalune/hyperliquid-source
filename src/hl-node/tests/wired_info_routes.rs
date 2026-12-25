@@ -380,14 +380,9 @@ fn ungrounded_info_routes_remain_http_500() {
         ("webData3", format!(r#"{{"type":"webData3","user":"{user}"}}"#)),
         ("votes", format!(r#"{{"type":"votes","user":"{user}"}}"#)),
         ("outcomeMeta", r#"{"type":"outcomeMeta"}"#.to_owned()),
-        ("outcomeDeployerLimits", r#"{"type":"outcomeDeployerLimits","venue":"v"}"#.to_owned()),
         ("spotDeployState", format!(r#"{{"type":"spotDeployState","user":"{user}"}}"#)),
         ("spotPairDeployAuctionStatus", r#"{"type":"spotPairDeployAuctionStatus"}"#.to_owned()),
         ("perpDeployAuctionStatus", r#"{"type":"perpDeployAuctionStatus"}"#.to_owned()),
-        ("settledOutcome", r#"{"type":"settledOutcome","outcome":1}"#.to_owned()),
-        ("settledQuestion", r#"{"type":"settledQuestion","question":1}"#.to_owned()),
-        ("outcomeTemplates", r#"{"type":"outcomeTemplates"}"#.to_owned()),
-        ("userStarState", format!(r#"{{"type":"userStarState","user":"{user}"}}"#)),
     ];
     for (name, body) in ungrounded {
         let reply = send(&body);

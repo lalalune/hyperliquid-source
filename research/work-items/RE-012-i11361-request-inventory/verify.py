@@ -34,6 +34,8 @@ EVIDENCE = {
     "perpDexStatus": I + "main-perp-dex-status",
     **{name: I + "oi-cap-and-auction-replies" for name in (
         "perpsAtOpenInterestCap", "gossipPriorityAuctionStatus", "aqav2InterestHistory")},
+    **{name: I + "outcome-and-star-replies" for name in (
+        "outcomeDeployerLimits", "settledOutcome", "settledQuestion", "outcomeTemplates", "userStarState")},
     **{name: I + "refused-writer-replies" for name in (
         "validatorL1Votes", "userDexAbstraction", "userAbstraction", "perpAnnotation", "perpCategories",
         "perpConciseAnnotations", "tokenAnnotation", "tokenConciseAnnotations")},
