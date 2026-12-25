@@ -1324,8 +1324,6 @@ class Machine:
             else:
                 src = self.vector(row.b)
                 self.xmm[row.a[1]] = sum(sqrt_lane((src >> (32 * lane)) & MASK[4], 4) << (32 * lane) for lane in range(4))
-        elif op == "ucomisd":
-            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
         elif op in ("ucomisd", "comisd", "ucomiss", "comiss"):
             # Scalar compares set EFLAGS like an unsigned compare
             # (Intel SDM): unordered ZF=PF=CF=1, greater all clear,

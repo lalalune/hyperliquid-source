@@ -10,6 +10,7 @@ def window(raw):
 def make():
     machine = target.Machine.__new__(target.Machine)
     machine.regs = [0] * 16
+    machine.intercepts = {}
     machine.cf = machine.zf = machine.sf = machine.of = machine.pf = False
     return machine
 
