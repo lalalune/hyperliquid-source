@@ -516,10 +516,17 @@ class CheckToolTests(unittest.TestCase):
 
 
 class UnsupportedSemanticsTests(unittest.TestCase):
-    def test_parity_consumers_refuse_unmodeled_integer_parity(self):
-        for prefix in ([0x48, 0x31, 0xC0], [0x48, 0x83, 0xC0, 1], [0x48, 0x39, 0xF7]):
-            with self.subTest(prefix=prefix), self.assertRaisesRegex(x86.Halt, "flag read: pf"):
-                run_code(prefix + [0x0F, 0x9A, 0xC0, 0xC3])
+    def test_integer_parity_reaches_its_consumers(self):
+        # xor rdi, rdi; add rdi, 3 / 1 / 0x100; test rdi, rdi: PF covers the low byte only
+        for prefix, parity in (([0x48, 0x31, 0xFF], 1), ([0x48, 0x83, 0xC7, 3], 1), ([0x48, 0x83, 0xC7, 1], 0),
+                               ([0x48, 0x81, 0xC7, 0, 1, 0, 0], 1), ([0x48, 0x81, 0xC7, 1, 1, 0, 0], 0)):
+            with self.subTest(prefix=prefix):
+                code = prefix + [0x0F, 0x9A, 0xC0, 0x0F, 0xB6, 0xC0, 0xC3]
+                self.assertEqual(run_code(code, {x86.RDI: 0})[1], parity)
+
+    def test_parity_after_multiply_is_refused(self):
+        with self.assertRaisesRegex(x86.Halt, "flag read: pf"):
+            run_code([0x48, 0x0F, 0xAF, 0xFF, 0x0F, 0x9A, 0xC0, 0xC3], {x86.RDI: 3})
 
     def test_shifts_refuse_unmodeled_carry_and_overflow_consumers(self):
         for suffix in ([0x0F, 0x92, 0xC0], [0x0F, 0x90, 0xC0], [0x48, 0x83, 0xD0, 0]):

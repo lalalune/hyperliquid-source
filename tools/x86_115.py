@@ -906,8 +906,8 @@ class Machine:
         # Auxiliary carry is defined by x86 but not implemented
         # here; consumers (LAHF, PUSHF) refuse it.
         self.unsupported_flags.update(("af",))
-        self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
+        self.sf = bool(result & SIGN[width])
 
     def add_sub(self, left, right, carry, width, subtract):
         mask = MASK[width]
