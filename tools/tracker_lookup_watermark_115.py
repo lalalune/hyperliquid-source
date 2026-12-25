@@ -201,10 +201,13 @@ class Machine(cpu.Machine):
         super().step()
 
     def two_byte(self, insn, key, bits, rexr, here):
-        if len(key) == 2 and key[1] == 0xF8 and insn.wide16 and not insn.rep:
+        if len(key) == 2 and key[1] == 0xF8 and insn.wide16 and not insn.rep and not any(
+                b in (0xF0, 0x67) for b in self.image.data[insn.off:insn.modrm - 2]):
             # 66 0F F8 psubb: per-byte wrapping dest -= src128; a
             # legacy SSE m128 operand must be aligned (#GP), and an
-            # unknown operand keeps the result unknown.
+            # unknown operand keeps the result unknown. F0 lock is
+            # #UD here and 67h truncates the effective address to
+            # 32 bits, which operand() does not model: both refused.
             reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
             operand = self.operand(insn)
             if operand[0] == "r":

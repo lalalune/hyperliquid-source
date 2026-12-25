@@ -75,6 +75,19 @@ class PsubbTests(unittest.TestCase):
                 m = machine(tool, [0x66, 0x0F, 0xF8, 0xC8], [None, DEST] + [None] * 14)
                 self.assertIsNone(m.xmm[1])
 
+    def test_lock_and_addrsize_prefixes_refused(self):
+        # f0 66 0f f8 c8 is #UD (lock on PSUBB); 67h truncates the
+        # effective address to 32 bits, which operand() does not model.
+        for tool in (varint, tracker):
+            for raw in ([0xF0, 0x66, 0x0F, 0xF8, 0xC8],
+                        [0x66, 0xF0, 0x0F, 0xF8, 0xC8],
+                        [0x67, 0x66, 0x0F, 0xF8, 0xC8],
+                        [0x67, 0x66, 0x0F, 0xF8, 0x08]):
+                with self.subTest(tool=tool.__name__, raw=raw):
+                    with self.assertRaises(Exception):
+                        machine(tool, raw, [SRC, DEST] + [None] * 14,
+                                regs={0: 0x2000})
+
     def test_mmx_and_rep_forms_refused(self):
         # 0f f8 c8 is MMX psubb (no 66h); f3 66 0f f8 c8 is not psubb.
         for tool in (varint, tracker):
