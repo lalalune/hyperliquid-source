@@ -215,7 +215,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {4: "shl", 5: "shr", 6: "shl", 7: "sar"}
+SHIFTS = {4: "shl", 5: "shr", 7: "sar"}
 
 
 def decode(read, va):

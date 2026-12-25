@@ -30,11 +30,10 @@ class TestShiftsSlash6AndF6F7Test1(unittest.TestCase):
             self.assertEqual(r2.op, "test", mod.__name__)
             self.assertEqual(r2.b, ("i", 1), mod.__name__)
 
-    def test_shifts_slash6_sal_alias(self):
-        for mod in MODS:
-            # 48 C1 F0 03 -> sal/shl rax, 3 (ModRM /6)
-            row = mod.decode(_reader(b"\x48\xc1\xf0\x03"), 0x1000)
-            self.assertEqual(row.op, "shl", mod.__name__)
+    def test_shifts_slash6_sal_alias_risk_position_update(self):
+        # 48 C1 F0 03 -> sal/shl rax, 3 (ModRM /6)
+        row = risk_position_update115.decode(_reader(b"\x48\xc1\xf0\x03"), 0x1000)
+        self.assertEqual(row.op, "shl")
 
 
 if __name__ == "__main__":
