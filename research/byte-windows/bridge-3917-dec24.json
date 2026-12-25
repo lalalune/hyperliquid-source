@@ -10,22 +10,42 @@
       "target_body_sha256": "df61191b135be90414b94836bce7d4474eef92cd6e95913d99b8a3ab265c83be",
       "label": "Open the auxiliary output files selected by the run flags (node/src/aux.rs)",
       "source": {
-        "path": "research/work-items/RE-012-i3917-aux-output-files/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 422602,
         "length": 7184,
-        "body_sha256": "7cf76a9bbf39a076beda6b130d22a33504225da7da7f009c0d74e15989477872"
+        "body_sha256": "df61191b135be90414b94836bce7d4474eef92cd6e95913d99b8a3ab265c83be"
       },
-      "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE; all 193 relocation fields checked by type, addend, symbol and exact destination",
-      "evidence": "research/work-items/RE-012-i3917-aux-output-files/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3917-aux-output-files/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3917-aux-output-files-51cf360",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 85783392,
+        "end": 85790576,
+        "target_body_sha256": "df61191b135be90414b94836bce7d4474eef92cd6e95913d99b8a3ab265c83be",
+        "label": "Open the auxiliary output files selected by the run flags (node/src/aux.rs)",
+        "source": {
+          "path": "research/work-items/RE-012-i3917-aux-output-files/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 7184,
+          "body_sha256": "7cf76a9bbf39a076beda6b130d22a33504225da7da7f009c0d74e15989477872"
+        },
+        "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+        "boundary_basis": "Complete #115 .eh_frame FDE; all 193 relocation fields checked by type, addend, symbol and exact destination",
+        "evidence": "research/work-items/RE-012-i3917-aux-output-files/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3917-aux-output-files/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

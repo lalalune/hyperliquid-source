@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w42-5a5d5a0",
-   "label": "node/src/gossip_rpc.rs: add a client block to the cache (0x5a5d5a0)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 94754208,
-   "end": 94755152,
-   "target_body_sha256": "6c875979df1c9d8fa13ebe3038048e85d1a9014b6fb6ed3f84b6ede69c0f296c",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave42/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 944,
-    "body_sha256": "9076121d9c9f890b35702ace632214774046607a32103c47a80507a06bfc43f5"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave42/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave42/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w42-5a5d5a0",
+      "label": "node/src/gossip_rpc.rs: add a client block to the cache (0x5a5d5a0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 94754208,
+      "end": 94755152,
+      "target_body_sha256": "6c875979df1c9d8fa13ebe3038048e85d1a9014b6fb6ed3f84b6ede69c0f296c",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 561403,
+        "length": 944,
+        "body_sha256": "6c875979df1c9d8fa13ebe3038048e85d1a9014b6fb6ed3f84b6ede69c0f296c"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w42-5a5d5a0",
+        "label": "node/src/gossip_rpc.rs: add a client block to the cache (0x5a5d5a0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94754208,
+        "end": 94755152,
+        "target_body_sha256": "6c875979df1c9d8fa13ebe3038048e85d1a9014b6fb6ed3f84b6ede69c0f296c",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave42/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 944,
+          "body_sha256": "9076121d9c9f890b35702ace632214774046607a32103c47a80507a06bfc43f5"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave42/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave42/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

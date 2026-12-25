@@ -479,26 +479,46 @@
       "target": "node115",
       "component": "node-runtime",
       "label": "Node runtime: start of the node slow abci_state driver thread with its slow abci block channel (0x5a6cbc0)",
-      "source_kind": "Independent reconstruction with vendored tokio 1.53.1 and layout stand-in types (up/src/lib.rs, src/main.rs)",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "start": 94817216,
       "end": 94818215,
       "target_body_sha256": "10c2e66e1eb467cdc47e3860a3c3e5efb7414d2d563ac42a78e39ce1b8394571",
       "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-      "evidence": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-012-node115-slow-abci-driver-start/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 576365,
         "length": 999,
-        "body_sha256": "f609a1a003598f758a4576b6c3ab27a4cf4b5b01de29a500fce845f0dfb2e650"
+        "body_sha256": "10c2e66e1eb467cdc47e3860a3c3e5efb7414d2d563ac42a78e39ce1b8394571"
       },
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-slow-abci-driver-5a6cbc0",
+        "target": "node115",
+        "component": "node-runtime",
+        "label": "Node runtime: start of the node slow abci_state driver thread with its slow abci block channel (0x5a6cbc0)",
+        "source_kind": "Independent reconstruction with vendored tokio 1.53.1 and layout stand-in types (up/src/lib.rs, src/main.rs)",
+        "start": 94817216,
+        "end": 94818215,
+        "target_body_sha256": "10c2e66e1eb467cdc47e3860a3c3e5efb7414d2d563ac42a78e39ce1b8394571",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
+        "source": {
+          "path": "research/work-items/RE-012-node115-slow-abci-driver-start/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 999,
+          "body_sha256": "f609a1a003598f758a4576b6c3ab27a4cf4b5b01de29a500fce845f0dfb2e650"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-slow-abci-driver-start/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

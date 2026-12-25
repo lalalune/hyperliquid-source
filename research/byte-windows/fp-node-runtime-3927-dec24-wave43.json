@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w43-5a69e60",
-   "label": "node/src/visor_time_lock.rs: start of the visor time-lock alerters (0x5a69e60)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 94805600,
-   "end": 94807605,
-   "target_body_sha256": "b31826b262a180ba0717d1e16249fb14a7b12163a7afbe29285d6779e2c1231d",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave43/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 2005,
-    "body_sha256": "de86b2fe9dba67d1dc91fee5b7305a628a7b7abac88e2953e67ef197ea9a4cdf"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave43/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave43/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w43-5a69e60",
+      "label": "node/src/visor_time_lock.rs: start of the visor time-lock alerters (0x5a69e60)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 94805600,
+      "end": 94807605,
+      "target_body_sha256": "b31826b262a180ba0717d1e16249fb14a7b12163a7afbe29285d6779e2c1231d",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 567854,
+        "length": 2005,
+        "body_sha256": "b31826b262a180ba0717d1e16249fb14a7b12163a7afbe29285d6779e2c1231d"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w43-5a69e60",
+        "label": "node/src/visor_time_lock.rs: start of the visor time-lock alerters (0x5a69e60)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94805600,
+        "end": 94807605,
+        "target_body_sha256": "b31826b262a180ba0717d1e16249fb14a7b12163a7afbe29285d6779e2c1231d",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave43/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2005,
+          "body_sha256": "de86b2fe9dba67d1dc91fee5b7305a628a7b7abac88e2953e67ef197ea9a4cdf"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave43/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave43/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }
