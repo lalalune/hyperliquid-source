@@ -27,6 +27,10 @@ pub const EMPTY_OMMER_ROOT_HASH: [u8; 32] = [
     0x93, 0x47,
 ];
 
+/// EIP-1559 `INITIAL_BASE_FEE` (1 gwei) used when London is active at genesis
+/// and the genesis config sets no `base_fee_per_gas` (upstream `make_genesis_header`).
+pub const INITIAL_BASE_FEE: u64 = 1_000_000_000;
+
 /// Genesis configuration inputs consumed by [`ChainSpecBuilder::build`] and [`make_genesis_header`].
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Genesis {
@@ -84,6 +88,8 @@ impl SealedHeader {
 
 /// Constructs the genesis header using the exact `#115` `0x5bcd9f0` (`RE-002-node115-i11388-b`)
 /// timestamp activation predicates:
+/// - London active at block 0 -> `base_fee_per_gas =
+///   Some(genesis.base_fee_per_gas.unwrap_or(INITIAL_BASE_FEE))`, otherwise `None`
 /// - Shanghai active at `genesis.timestamp` -> `withdrawals_root = Some(EMPTY_ROOT_HASH)`
 /// - Cancun active at `genesis.timestamp` -> `parent_beacon_block_root = Some([0; 32])`,
 ///   `blob_gas_used = Some(genesis.blob_gas_used.unwrap_or(0))`,
@@ -92,6 +98,7 @@ impl SealedHeader {
 /// - Amsterdam active at `genesis.timestamp` ->
 ///   `block_access_list_hash = Some(EMPTY_OMMER_ROOT_HASH)` and `slot_number = Some(0)`
 pub fn make_genesis_header(genesis: &Genesis, hardforks: &ChainHardforks) -> GenesisHeader {
+    let london = hardforks.fork(EthereumHardfork::London).active_at_block(0);
     let shanghai = hardforks.is_shanghai_active_at_timestamp(genesis.timestamp);
     let cancun = hardforks.is_cancun_active_at_timestamp(genesis.timestamp);
     let prague = hardforks.is_prague_active_at_timestamp(genesis.timestamp);
@@ -111,7 +118,7 @@ pub fn make_genesis_header(genesis: &Genesis, hardforks: &ChainHardforks) -> Gen
         extra_data: genesis.extra_data.clone(),
         mix_hash: genesis.mix_hash,
         nonce: genesis.nonce,
-        base_fee_per_gas: genesis.base_fee_per_gas,
+        base_fee_per_gas: london.then_some(genesis.base_fee_per_gas.unwrap_or(INITIAL_BASE_FEE)),
         withdrawals_root: shanghai.then_some(EMPTY_ROOT_HASH),
         blob_gas_used: cancun.then_some(genesis.blob_gas_used.unwrap_or(0)),
         excess_blob_gas: cancun.then_some(genesis.excess_blob_gas.unwrap_or(0)),
@@ -267,5 +274,22 @@ mod tests {
         assert!(empty.requests_hash.is_none());
         assert!(empty.block_access_list_hash.is_none());
         assert!(empty.slot_number.is_none());
+    }
+
+    #[test]
+    fn make_genesis_header_gates_base_fee_on_london_at_block_zero() {
+        let mut forks = ChainHardforks::default();
+        forks.insert(EthereumHardfork::London, ForkCondition::Block(0));
+        // London at genesis + no configured fee -> INITIAL_BASE_FEE, not None.
+        let h = make_genesis_header(&Genesis::default(), &forks);
+        assert_eq!(h.base_fee_per_gas, Some(INITIAL_BASE_FEE));
+        // Configured fee is preserved.
+        let g = Genesis { base_fee_per_gas: Some(7), ..Default::default() };
+        assert_eq!(make_genesis_header(&g, &forks).base_fee_per_gas, Some(7));
+        // Pre-London genesis must not carry a base fee even if configured.
+        assert_eq!(make_genesis_header(&g, &ChainHardforks::default()).base_fee_per_gas, None);
+        let mut later = ChainHardforks::default();
+        later.insert(EthereumHardfork::London, ForkCondition::Block(1));
+        assert_eq!(make_genesis_header(&g, &later).base_fee_per_gas, None);
     }
 }
