@@ -17,45 +17,61 @@ fn net_of(base: &Base, state: &UserState, user: &User) -> Result<i64, E> {
     let health = health(state, &base.reserves, &base.meta, false)?;
     Ok(health.net(user))
 }
-impl<const N: usize, const C: usize> State<N, C> {
-    /// 0x2a8a360, 0x55a22c0, 0x55a2550: a copy of the state of the user and the net value of it.
-    #[inline(never)]
-    fn snapshot(&self, user: &User) -> Result<(UserState, i64), E> {
-        let state = self.base.users.get(*user).clone();
-        let net = net_of(&self.base, &state, user)?;
-        Ok((state, net))
-    }
-    /// 0x2a8a000: enters the user in the set of negative users if the net value is below zero and fell.
-    #[inline(never)]
-    fn mark(&mut self, user: &User, _before: UserState, limit: i64) -> Result<(), E> {
-        let net = net_of(&self.base, self.base.users.get(*user), user)?;
-        if net < 0 && net < limit {
-            if *user == SYSTEM { return Ok(()); }
-            self.negative.insert(*user);
-        }
-        Ok(())
-    }
-    /// Stands for the callers in the same codegen unit.
-    #[inline(never)]
-    pub fn inner(&mut self) {
-        for user in black_box([User([1; 20]); 2]) {
-            if let Ok((state, net)) = self.snapshot(black_box(&user)) { black_box(self.mark(&user, state, net + 1).is_ok()); }
-        }
-        if let Ok((state, net)) = self.snapshot(black_box(&SYSTEM)) { black_box(self.mark(&SYSTEM, state, net).is_ok()); }
-    }
+/// 0x2a8a360, 0x55a22c0, 0x55a2550: a copy of the state of the user and the net value of it.
+#[inline(never)]
+fn snapshot<const N: usize, const C: usize>(s: &State<N, C>, user: &User) -> Result<(UserState, i64), E> {
+    let state = s.base.users.get(*user).clone();
+    let net = net_of(&s.base, &state, user)?;
+    Ok((state, net))
 }
-/// Stands for the callers of 0x2a8a360 in other codegen units: with them its result pointer stays in `rax`.
-pub fn outer(s: &mut Main) {
-    let u = black_box(User([1; 20]));
-    if let Ok((state, net)) = s.snapshot(black_box(&u)) { black_box(s.mark(&u, state, net + 1).is_ok()); }
+/// 0x2a8a000: enters the user in the set of negative users if the net value is below zero and fell.
+#[inline(never)]
+fn mark<const N: usize, const C: usize>(s: &mut State<N, C>, user: &User, _before: UserState, limit: i64) -> Result<(), E> {
+    let net = net_of(&s.base, s.base.users.get(*user), user)?;
+    if net < 0 && net < limit {
+        if *user == SYSTEM { return Ok(()); }
+        s.negative.insert(*user);
+    }
+    Ok(())
 }
+/// 0x2a89500, 0x55a07e0, 0x55a12e0, not modelled: only the signature and that the two rows of the plan are moved on.
+/// In the same codegen unit as its caller, so that LLVM knows that it does not keep the pointer to the plan.
+#[inline(never)]
+fn apply<const N: usize, const C: usize>(s: &mut State<N, C>, user: &User, token: u64, op: Op, plan: Plan, report: bool) {
+    black_box((&mut *s, user, token, op, report, plan.amount, plan.pays));
+    let Update { reserve, state, token, user } = plan.update;
+    reserve.store(token);
+    state.store(user);
+}
+/// Runs a change of the user's lending state between the two steps.
+fn checked<const N: usize, const C: usize, F: FnOnce(&mut State<N, C>)>(s: &mut State<N, C>, user: &User, change: F) -> Result<(), E> {
+    let (state, net) = snapshot(s, user)?;
+    change(s);
+    mark(s, user, state, net)
+}
+/// 0x2a892f0, 0x55a03c0, 0x55a05d0
+#[inline(never)]
+fn operate<const N: usize, const C: usize>(s: &mut State<N, C>, user: &User, token: u64, op: Op, plan: Plan, report: bool) -> Result<(), E> {
+    checked(s, user, |s| apply(s, user, token, op, plan, report))
+}
+/// Stands for the other callers, in the same codegen unit.
+#[inline(never)]
+fn inner<const N: usize, const C: usize>(s: &mut State<N, C>) {
+    for user in black_box([User([1; 20]); 2]) {
+        if let Ok((state, net)) = snapshot(s, black_box(&user)) { black_box(mark(s, &user, state, net + 1).is_ok()); }
+        let plan = black_box(Plan { update: Update { reserve: Reserve(None, [0; 20]), state: NOBODY.clone(), token: 1, user }, amount: 0, pays: true });
+        black_box(operate(s, &user, black_box(1), black_box(Op::A), plan, black_box(true)).is_ok());
+    }
+    if let Ok((state, net)) = snapshot(s, black_box(&SYSTEM)) { black_box(mark(s, &SYSTEM, state, net).is_ok()); }
+}
+/// `snapshot` of the first layout is also used through a pointer: then its result pointer stays in `rax`.
 pub fn run() {
     let s = unsafe { black_box(std::ptr::NonNull::<Main>::dangling()).as_mut() };
-    s.inner();
-    outer(s);
+    inner(s);
+    black_box(snapshot as fn(&Main, &User) -> Result<(UserState, i64), E>);
     black_box(health(black_box(&NOBODY), &s.base.reserves, &s.base.meta, black_box(true)).is_ok());
-    unsafe { black_box(std::ptr::NonNull::<Second>::dangling()).as_mut() }.inner();
-    unsafe { black_box(std::ptr::NonNull::<Third>::dangling()).as_mut() }.inner();
+    inner(unsafe { black_box(std::ptr::NonNull::<Second>::dangling()).as_mut() });
+    inner(unsafe { black_box(std::ptr::NonNull::<Third>::dangling()).as_mut() });
     // Other users of the owning iterator, so that its step stays a function.
     type B = std::collections::BTreeMap<u64, Balance>;
     black_box((|m: B| m.into_iter().map(|(k, _)| k).sum::<u64>()) as fn(B) -> u64);
