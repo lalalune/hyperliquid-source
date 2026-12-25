@@ -1,0 +1,18 @@
+9 programs built twice, no registry source, empty CARGO_HOME: records.json reproduced
+28 functions, 20166 bytes, code outside relocation fields equals #115
+30 operands name the cell 0x64f01c0; the cell compiled in the same program equals #115, with its initializer 0x1568de0
+control rejected: cell state bit (the compiled cell is not that of #115: ('differs', 'word at +24'))
+control rejected: cell address (cell)
+control rejected: initializer size (the cell names another function)
+control rejected: code digest bit (0x26fe940: code)
+control rejected: relocated range dropped (0x26fe940: code)
+control rejected: operand dropped (0x26fe940: operands)
+control rejected: window dropped (window list)
+control rejected: window start (window list)
+control rejected: program (0x26fe940: program or FDE)
+control rejected: node: code bit (0x26fe940: code)
+control rejected: node: branch bit (0x26fe940+38: branch to 0x5c842e1, no FDE start and not the PLT)
+control rejected: node: operand bit (0x26fe940: operands)
+control rejected: node: cell bit (the compiled cell is not that of #115: ('differs', 'word at +24'))
+control rejected: node: initializer bit (the compiled cell is not that of #115: ('differs', '+0: function body'))
+control rejected: older initializer (the cell names another function)
