@@ -316,6 +316,63 @@ check("temp destroyed after render error",
       failing_render.destroyed_temps, 1)
 check("mutex unlocked after render error", failing_render._locked, False)
 
+# BaseException unwinds take the same pads: a getter/delegate
+# raising KeyboardInterrupt/SystemExit must still unlock (and
+# destroy the built temp), or the mutex stays locked for good.
+for _failure in (KeyboardInterrupt(), SystemExit(3)):
+    class BaseGetter(Statistics):
+        def ticker_getter(self, index, _failure=_failure):
+            raise _failure
+
+    _base_getter = BaseGetter(shard_bits=0)
+    try:
+        _base_getter.locked_ticker_read(0)
+        check("base getter propagates", False, True)
+    except BaseException as _caught:
+        check("base getter propagates", _caught is _failure, True)
+    check("mutex unlocked after base getter",
+          _base_getter._locked, False)
+
+    class BaseStruct(Statistics):
+        def build_histogram(self, hist_id, _failure=_failure):
+            hist = super().build_histogram(hist_id)
+
+            def boom(_failure=_failure):
+                raise _failure
+            hist.percentile_struct = boom
+            return hist
+
+    _base_struct = BaseStruct(shard_bits=0)
+    try:
+        _base_struct.locked_percentiles(0)
+        check("base struct propagates", False, True)
+    except BaseException as _caught:
+        check("base struct propagates", _caught is _failure, True)
+    check("temp destroyed after base struct",
+          _base_struct.destroyed_temps, 1)
+    check("mutex unlocked after base struct",
+          _base_struct._locked, False)
+
+    class BaseRender(Statistics):
+        def build_histogram(self, hist_id, _failure=_failure):
+            hist = super().build_histogram(hist_id)
+
+            def boom(_failure=_failure):
+                raise _failure
+            hist.render = boom
+            return hist
+
+    _base_render = BaseRender(shard_bits=0)
+    try:
+        _base_render.locked_histogram_text(0)
+        check("base render propagates", False, True)
+    except BaseException as _caught:
+        check("base render propagates", _caught is _failure, True)
+    check("temp destroyed after base render",
+          _base_render.destroyed_temps, 1)
+    check("mutex unlocked after base render",
+          _base_render._locked, False)
+
 
 import unittest
 import locked_ticker_read_115 as t  # noqa: E402
