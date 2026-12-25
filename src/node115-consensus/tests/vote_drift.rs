@@ -26,7 +26,7 @@ fn check(timestamp: u64, now: u64, accepted: bool) -> TryVoteOutcome<()> {
         tx_hashes: vec![],
     };
     state.pending_blocks.insert(block.block_hash, block);
-    let mut rounds = RoundState::new([1; 20], 1);
+    let mut rounds = RoundState::<u64>::new([1; 20], 1);
     rounds.clock = packed_from_unix_nanos(now);
     let result = state.try_vote(&mut rounds, &BTreeSet::from([[1; 20]]), &Leader);
     assert_eq!(
@@ -97,7 +97,7 @@ fn leap_second_clock_counts_toward_later_second() {
             tx_hashes: vec![],
         };
         state.pending_blocks.insert(block.block_hash, block);
-        let mut rounds = RoundState::new([1; 20], 1);
+        let mut rounds = RoundState::<u64>::new([1; 20], 1);
         rounds.clock = clock;
         let result = state.try_vote(&mut rounds, &BTreeSet::from([[1; 20]]), &Leader);
         assert_eq!(
