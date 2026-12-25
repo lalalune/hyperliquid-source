@@ -1,13 +1,30 @@
-=== RE-012-i3929-hl-node-apis-and-operations (RR-10) Empty-CARGO_HOME Release Verification ===
+=== RR-10 (APIs and operations) Offline Release Test Run ===
 target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+source_commit=92d195d997e0719b45816af9b8021d23ece8d392
+locked_packages=445 remote_sources=0 empty_cargo_home=True
+
 SUITE http_load: result=ok passed=4 failed=0 ignored=0
-  test idle_connections_do_not_delay_health ... ok
   test incomplete_and_oversized_requests_never_reach_a_handler ... ok
+  test idle_connections_do_not_delay_health ... ok
   test concurrent_readers_see_one_coherent_block_at_a_time ... ok
   test connections_beyond_the_cap_are_refused_and_capacity_returns ... ok
+SUITE ops_resilience: result=ok passed=9 failed=0 ignored=0
+  test corrupt_checkpoint_evm_blocks_ledgers_and_sidecars_fail_closed_without_panicking ... ok
+  test connection_cap_saturation_503_and_permit_recovery_across_all_exit_paths ... ok
+  test node115_peer_connection_limits_and_client_blocks_server_recover_cleanly ... ok
+  test slow_clients_keepalive_and_adversarial_framing_do_not_starve_healthy_traffic ... ok
+  test corrupt_native_rocksdb_fails_closed_and_stale_kvs_repair_cleanly ... ok
+  test write_errors_and_interrupted_staging_preserve_prior_valid_checkpoint ... ok
+  test sustained_multi_block_sync_checkpoint_pruning_evm_blocks_and_restart_convergence ... ok
+  test default_persist_checkpoint_enforces_node115_count_retention_cap ... ok
+  test slow_byte_trickle_hits_request_deadline_408_and_releases_slot ... ok
+SUITE evm_rpc_synchronized_ops_w2: result=ok passed=3 failed=0 ignored=0
+  test full_disk_rlimit_fsize_preserves_prior_checkpoint_and_cleans_staging ... ok
+  test synchronized_node_records_bounded_memory_and_disk_growth_over_120_blocks ... ok
+  test all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower ... ok
 SUITE offline_server_and_state_api: result=ok passed=2 failed=0 ignored=0
-  test compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection ... ok
   test domain_state_persists_across_restart_and_serves_info_and_evm_rpc ... ok
+  test compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection ... ok
 SUITE orderbook_and_spot_api: result=ok passed=1 failed=0 ignored=0
   test orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards ... ok
 SUITE info_request: result=ok passed=4 failed=0 ignored=0
@@ -15,30 +32,97 @@ SUITE info_request: result=ok passed=4 failed=0 ignored=0
   test a_refused_body_is_data_or_syntax ... ok
   test each_type_needs_the_members_that_node_115_needs ... ok
   test a_refused_request_gets_the_status_and_text_of_node_115 ... ok
-SUITE info_state: result=ok passed=2 failed=0 ignored=0
+SUITE info_state: result=ok passed=4 failed=0 ignored=0
   test spot_balances_are_answered_in_the_json_of_node_115 ... ok
+  test delegator_summary_uses_the_native_unit_and_the_requested_users_pending_rows ... ok
   test requests_without_backing_state_fail_instead_of_reporting_zero ... ok
+  test delegations_are_answered_as_by_node_115 ... ok
+SUITE http_info_endpoints: result=ok passed=4 failed=0 ignored=0
+  test active_asset_data_initial_capped_on_flat_isolated_and_other_market_overflow_guard ... ok
+  test upgraded_info_api_serializers_reflect_live_engine_transitions ... ok
+  test active_asset_data_masking_escaping_and_error_contracts ... ok
+  test active_asset_data_tracks_leverage_resting_orders_trades_and_isolated_margin ... ok
+SUITE wired_info_routes: result=ok passed=4 failed=0 ignored=0
+  test ungrounded_info_routes_remain_http_500 ... ok
+  test cap_lookup_refuses_missing_dex_before_market_state ... ok
+  test empty_vault_summaries_returns_empty_array_and_rejects_bad_leader ... ok
+  test file_snapshot_l4_snapshots_writes_json_and_enforces_node115_guards ... ok
+SUITE core_info_replies: result=ok passed=2 failed=0 ignored=0
+  test builder_approval_positive_controls_match_node_115_vectors ... ok
+  test baseline_replies_match_interpreted_node_115_vectors ... ok
+SUITE exchange_status_checkpoint: result=ok passed=8 failed=0 ignored=0
+  test chain_and_height_must_match_before_any_update ... ok
+  test missing_duplicate_and_negative_context_inputs_are_rejected ... ok
+  test named_exchange_with_map_or_sequence_context_keeps_the_last_nanosecond ... ok
+  test exchange_and_locus_layouts_keep_the_status_clock_pair ... ok
+  test positional_clock_errors_leave_the_last_response_intact ... ok
+  test wrong_clock_types_malformed_dates_and_incomplete_documents_preserve_the_reply ... ok
+  test sequence_may_end_after_next_lid_without_losing_the_deadline ... ok
+  test map_omissions_follow_the_context_completion_guards ... ok
 SUITE s7_bridge_evm_rpc_integration: result=ok passed=3 failed=0 ignored=0
-  test info_api_server_from_live_node_engine_snapshot_and_new_mit_crates ... ok
+  test newly_linked_mit_crates ... ok
   test bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine ... ok
   test evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit ... ok
 SUITE evm_executor: result=ok passed=1 failed=0 ignored=0
   test node_engine_executes_small_and_big_evm_blocks_and_extracts_l1_effects ... ok
-SUITE evm_restart: result=ok passed=2 failed=0 ignored=0
-  test altered_adapter_state_is_refused ... ok
+SUITE evm_blocks_and_rpc: result=ok passed=3 failed=0 ignored=0
+  test eth_get_logs_filtering_limits_and_oversized_response_budget ... ok
+  test executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_restart ... ok
+  test negative_controls_ignored_block_argument_missing_heights_and_strict_param_validation ... ok
+SUITE evm_call_and_estimate_gas: result=ok passed=8 failed=0 ignored=0
+  test eth_call_executes_bytecode_storage_kv_overlay_and_is_strictly_read_only ... ok
+  test eth_call_env_opcodes_precompiles_deploy_and_whype_state ... ok
+  test eth_call_has_the_cancun_precompiles ... ok
+  test eth_estimate_gas_caps_explicit_gas_by_caller_balance_allowance ... ok
+  test eth_call_reports_reverts_halts_and_enforces_30m_gas_cap ... ok
+  test hl_node_osaka_p256verify_0x0100_active_and_prague_inactive ... ok
+  test eth_estimate_gas_searches_as_115_does_and_rejects_failures ... ok
+  test eth_call_and_estimate_gas_validate_params_and_ignore_the_block ... ok
+SUITE evm_request_limits: result=ok passed=1 failed=0 ignored=0
+  test a_body_that_is_not_read_has_the_reply_of_node115 ... ok
+SUITE evm_rpc_malformed_json: result=ok passed=1 failed=0 ignored=0
+  test single_evm_rpc_rejects_malformed_and_non_object_json ... ok
+SUITE evm_rpc_batch_duplicate_keys: result=ok passed=1 failed=0 ignored=0
+  test batch_evm_rpc_preserves_raw_object_bytes_and_rejects_duplicate_bytes_param ... ok
+SUITE evm_restart: result=ok passed=3 failed=0 ignored=0
   test served_code_and_storage_survive_a_restart ... ok
+  test history_and_block_numbers_continue_after_a_restart ... ok
+  test altered_adapter_state_is_refused ... ok
 SUITE ledger_restart: result=ok passed=4 failed=0 ignored=0
   test every_ledger_change_moves_the_root ... ok
-  test checkpoints_without_ledgers_keep_their_root ... ok
   test account_state_continues_after_a_restart ... ok
+  test checkpoints_without_ledgers_keep_their_root ... ok
   test altered_missing_or_foreign_ledgers_are_refused ... ok
 SUITE market_restart: result=ok passed=3 failed=0 ignored=0
   test each_market_change_moves_the_root_and_undoing_it_moves_it_back ... ok
   test a_restarted_node_trades_like_one_that_kept_running ... ok
   test altered_markets_are_refused ... ok
 SUITE bridge_restart: result=ok passed=4 failed=0 ignored=0
-  test member_votes_continue ... ok
   test open_votes_continue ... ok
+  test member_votes_continue ... ok
   test finished_bridge_events_stay_finished ... ok
   test altered_bridge_state_is_refused ... ok
-TOTAL_SUITES=11 TOTAL_PASSED=30 TOTAL_FAILED=0 TOTAL_IGNORED=0
+SUITE dry_run_data_dir_readonly: result=ok passed=1 failed=0 ignored=0
+  test dry_run_with_data_dir_creates_nothing ... ok
+SUITE nonvalidator_startup: result=ok passed=11 failed=0 ignored=0
+  test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+  test chain_gate_precedes_loading_and_listener ... ok
+  test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+  test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+  test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+  test decimal_rejections_do_not_replace_an_earlier_index ... ok
+  test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+  test ready::absent_vector_selects_chain_table_after_bind ... ok
+  test required_policy_crosses_first_poll_or_stops_startup ... ok
+  test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+  test ready::pending_listener_defers_override_and_retains_policy ... ok
+SUITE validator_node_config: result=ok passed=3 failed=0 ignored=0
+  test the_config_key_is_the_validator_wallet ... ok
+  test a_missing_or_bad_node_config_stops_run_validator_only ... ok
+  test mainnet_validators_outside_the_exemption_set_write_nothing ... ok
+SUITE visor_state_file: result=ok passed=1 failed=0 ignored=0
+  test the_supervisor_gets_the_state_and_a_failed_write_ends_the_node ... ok
+SUITE state_file_cli_115: result=ok passed=3 failed=0 ignored=0
+  test check_reachability_fails_closed_without_evm_lt_hashes_or_on_corrupt_sidecar ... ok
+  test check_reachability_reduces_59_slots_from_paired_sidecar_and_native_rocksdb ... ok
+  test translate_abci_state_decodes_complete_rmp_and_refuses_invalid_inputs ... ok
