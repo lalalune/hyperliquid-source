@@ -422,16 +422,20 @@ class Machine:
 
     def flags_adc(self, a, b, size):
         res = a + b + (1 if self.cf else 0)
-        self.cf, self.of = res >> size != 0, None
+        self.cf = res >> size != 0
         res &= (1 << size) - 1
-        self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        hb = size - 1
+        self.of = ((a >> hb) & 1) == ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
+        self.zf, self.sf = res == 0, bool(res >> hb)
         return res
 
     def flags_sbb(self, a, b, size):
         cin = 1 if self.cf else 0
-        self.cf, self.of = a < b + cin, None
+        self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
-        self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        hb = size - 1
+        self.of = ((a >> hb) & 1) != ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
+        self.zf, self.sf = res == 0, bool(res >> hb)
         return res
 
     def flags_sub(self, a, b, size):
@@ -608,7 +612,7 @@ class Machine:
         elif op == 0xa8:
             self.flags_logic(self.regs[0] & f["imm"], 8)
         elif 0xb8 <= op <= 0xbf:
-            self.set_reg(f["r"], 64 if f["rex"] & 8 else 32, f["imm"], f)
+            self.set_reg(f["r"], size, f["imm"], f)
         elif op == 0xc7:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
@@ -871,6 +875,8 @@ class Machine:
             res = ((a << count) | (b >> (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.cf = bool((a >> (64 - count)) & 1)
+                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op in (0x0fa4, 0x0fac, 0x0fad):  # shld imm / shrd imm / shrd cl
             if size != 64:
@@ -883,6 +889,8 @@ class Machine:
                 res = ((a >> count) | (b << (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
+                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op == 0x0fbd:  # bsr: a zero source sets ZF and leaves the destination unchanged
             if f["rep"]:

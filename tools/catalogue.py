@@ -149,6 +149,27 @@ def published_coverage(coverage):
         result['data_windows'] = [data_window(row) for row in coverage['data_windows']]
     return result
 
+
+# Keep every generated data-coverage shard well below GitHub's 100 MiB per-file limit
+# (~28 MiB per 50,000 rows) with a compact index at research/catalogue/data-coverage.json.
+DATA_COVERAGE_SHARD_ROWS = 50000
+DATA_COVERAGE_INDEX = 'research/catalogue/data-coverage.json'
+DATA_COVERAGE_DIR = 'research/catalogue/data-coverage'
+
+
+def published_data_shards(data_rows, shard_rows=DATA_COVERAGE_SHARD_ROWS):
+    shards = []
+    files = {}
+    for idx in range(0, len(data_rows), shard_rows):
+        rel = f'{DATA_COVERAGE_DIR}/{len(shards) + 1:02d}.json'
+        shards.append(rel)
+        files[rel] = json.dumps({'data_windows': data_rows[idx:idx + shard_rows]}, separators=(',', ':')) + '\n'
+    files[DATA_COVERAGE_INDEX] = json.dumps(
+        {'schema_version': 1, 'total_windows': len(data_rows), 'shards': shards},
+        indent=2,
+    ) + '\n'
+    return files
+
 def update_readme_progress(readme, block):
     if readme.count(PROGRESS_START) != 1 or readme.count(PROGRESS_END) != 1:
         raise ValueError('README must contain exactly one generated progress marker pair')
@@ -268,7 +289,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    for relative, content in generate().items():
+    generated = generate()
+    for relative, content in generated.items():
         path = ROOT / relative
         if args.check:
             if not path.is_file() or path.read_bytes() != content.encode():
@@ -276,6 +298,14 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding='utf-8', newline='\n')
+    shard_dir = ROOT / DATA_COVERAGE_DIR
+    if shard_dir.is_dir():
+        for existing in sorted(shard_dir.glob('*.json')):
+            rel = existing.relative_to(ROOT).as_posix()
+            if rel not in generated:
+                if args.check:
+                    raise SystemExit(f'Stale catalogue shard: {rel}; run make catalogue')
+                existing.unlink()
     print('Catalogue and progress tables match pinned inputs.' if args.check else 'Catalogue and progress tables regenerated.')
 
 
@@ -685,7 +715,7 @@ def generate(root=ROOT):
     data_rows = published.pop('data_windows', [])
     result = {'research/catalogue/components.json': json.dumps(output, indent=2)+'\n',
               'research/catalogue/byte-coverage.json': json.dumps(published, separators=(',', ':'))+'\n',
-              'research/catalogue/data-coverage.json': json.dumps({'data_windows': data_rows}, separators=(',', ':'))+'\n',
+              **published_data_shards(data_rows),
               'research/catalogue/seed-candidates.json': json.dumps({'binary_sha256': hashlib.sha256(data).hexdigest(), 'status': 'No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.', 'items': []}, indent=2)+'\n',
               'README.md': update_readme_progress((root/'README.md').read_text(), render_readme_progress(components, progress, coverage, module_code(root, components, coverage), _load_json(root / SCORECARD)['release_requirements'])),
               'docs/assets/research-progress.svg': render_progress_banner(inventory, coverage),
@@ -712,13 +742,19 @@ def generate(root=ROOT):
     for row in coverage['windows']:
         detailed.append(f"| [{row['label']}](../{row['evidence']}) | `{row['start']:#x}..{row['end']:#x}` | {row['source_kind']} | {fraction(row['raw_equal_bytes'],row['bytes'])} |")
     if coverage.get('data_windows'):
-        detailed += ['', '## Registered data windows', '',
-                     '| Window | Section | ELF VA interval | Source | Raw matching bytes | Relocated bytes |',
-                     '| --- | --- | --- | --- | ---: | ---: |']
+        by_section = {}
         for row in coverage['data_windows']:
-            detailed.append(f"| [{row['label']}](../{row['evidence']}) | `{row['section']}` | "
-                            f"`{row['start']:#x}..{row['end']:#x}` | {row['source_kind']} | "
-                            f"{fraction(row['raw_equal_bytes'], row['bytes'])} | {row['relocation_bytes']:,} |")
+            sec = by_section.setdefault(row['section'], {'windows': 0, 'bytes': 0, 'raw_equal_bytes': 0, 'relocation_bytes': 0})
+            sec['windows'] += 1
+            sec['bytes'] += row['bytes']
+            sec['raw_equal_bytes'] += row['raw_equal_bytes']
+            sec['relocation_bytes'] += row['relocation_bytes']
+        detailed += ['', '## Registered data windows', '',
+                     f"Per-window records ({len(coverage['data_windows']):,} windows) are indexed in [data-coverage.json](../{DATA_COVERAGE_INDEX}) and sharded under `{DATA_COVERAGE_DIR}/` so every generated file stays below GitHub's 100 MiB limit.", '',
+                     '| Section | Windows | Raw matching bytes | Relocated bytes |',
+                     '| --- | ---: | ---: | ---: |']
+        for sec, st in sorted(by_section.items(), key=lambda kv: (-kv[1]['bytes'], kv[0])):
+            detailed.append(f"| `{sec}` | {st['windows']:,} | {fraction(st['raw_equal_bytes'], st['bytes'])} | {st['relocation_bytes']:,} |")
     detailed += ['', 'The code window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements. Data windows cover only their declared file-backed objects, not final placement or the pointed-to objects unless separately registered.', '']
     result['docs/PROGRESS.md'] = '\n'.join(detailed)
     mapped = ['# Node #115 component map', '', 'Generated by `make catalogue`. These are work allocations, not recovered crate boundaries or complete function ownership.', '',

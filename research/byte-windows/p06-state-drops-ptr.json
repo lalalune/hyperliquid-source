@@ -151,22 +151,50 @@
       "end": 50460147,
       "target_body_sha256": "451f84b18a4307e4e3b935335564f391d683347313f8fbd0174d1e88ccba3f6f",
       "source": {
-        "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 392,
+        "offset": 1075122,
         "length": 275,
-        "body_sha256": "25a8a96a2b1c45d69df02ace77b06834f1cc5b865ee7f651a793a384ad7c69ae"
+        "body_sha256": "258becbfafb408ebc92dd090396d37b21c88ef426f7d8fa9de17227f3afc9992"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
-          "windows",
-          4,
+          "records",
+          1180,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p06-stptr-301f4e0",
+        "label": "core::ptr::drop_in_place<core::result::Result<alt_state_decode::UniqueKeyState<(),alt_state_decode::Validator,alt_state_decode::NoVoter,()>,rmp_serde::decode::Error>>::h469507f2d3d (0x301f4e0)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 50459872,
+        "end": 50460147,
+        "target_body_sha256": "451f84b18a4307e4e3b935335564f391d683347313f8fbd0174d1e88ccba3f6f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/bodies.bin",
+          "encoding": "binary",
+          "offset": 392,
+          "length": 275,
+          "body_sha256": "25a8a96a2b1c45d69df02ace77b06834f1cc5b865ee7f651a793a384ad7c69ae"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+          "pointer": [
+            "windows",
+            4,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -347,22 +375,50 @@
       "end": 50475272,
       "target_body_sha256": "46343a362804151ef574a5d14b3205547f7663b1e779041814e9d8582b388453",
       "source": {
-        "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 1216,
+        "offset": 1076519,
         "length": 280,
-        "body_sha256": "bfc1ca596060e998641133283567a44841f31adb791d5e70a3f1caa60c398eae"
+        "body_sha256": "51f31a59e4234201e98123aa4f2f0545de0d0c1ffbd761a34fe3c4d5a36a26c5"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
-          "windows",
-          10,
+          "records",
+          1186,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p06-stptr-3022ff0",
+        "label": "core::ptr::drop_in_place<core::result::Result<(u64,alt_state_decode::UniqueKeyState<(),alt_state_decode::Validator,alt_state_decode::NoVoter,()>),rmp_serde::decode::Error>>::h434d0 (0x3022ff0)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 50474992,
+        "end": 50475272,
+        "target_body_sha256": "46343a362804151ef574a5d14b3205547f7663b1e779041814e9d8582b388453",
+        "source": {
+          "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/bodies.bin",
+          "encoding": "binary",
+          "offset": 1216,
+          "length": 280,
+          "body_sha256": "bfc1ca596060e998641133283567a44841f31adb791d5e70a3f1caa60c398eae"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+          "pointer": [
+            "windows",
+            10,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -487,22 +543,50 @@
       "end": 64376122,
       "target_body_sha256": "5c0b1f8b15ba0a73df62b2e95ab0e3265d5f7b6ff871f2c1a582541358d0bb72",
       "source": {
-        "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 2755,
+        "offset": 2942928,
         "length": 394,
-        "body_sha256": "c26995f60aa8fb03f240267c06c901b344dd3efd5f69848d6611d07c980a266d"
+        "body_sha256": "5db44d61b1027f07ce08cbded3c2e188464e83a9b207980a67d5328842196396"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
-          "windows",
-          16,
+          "records",
+          2152,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p06-stptr-3d64bb0",
+        "label": "<alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop::h084b866efde6c640 (0x3d64bb0)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 64375728,
+        "end": 64376122,
+        "target_body_sha256": "5c0b1f8b15ba0a73df62b2e95ab0e3265d5f7b6ff871f2c1a582541358d0bb72",
+        "source": {
+          "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/bodies.bin",
+          "encoding": "binary",
+          "offset": 2755,
+          "length": 394,
+          "body_sha256": "c26995f60aa8fb03f240267c06c901b344dd3efd5f69848d6611d07c980a266d"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+          "pointer": [
+            "windows",
+            16,
+            "relocations"
+          ]
+        }
       }
     }
   ]

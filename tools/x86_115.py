@@ -182,7 +182,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
+SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 
 
 def decode(read, va):
@@ -314,6 +314,13 @@ def decode(read, va):
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
+    if byte == 0x68:
+        value = immediate(2 if opsize else 4)
+        return finish("pushi", ("i", value), w=2 if opsize else 8)
+    if byte == 0xC2:
+        return finish("ret", target=immediate(2) & 0xFFFF)
+    if byte == 0xC9:
+        return finish("leave")
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0x99:
@@ -381,8 +388,8 @@ def decode(read, va):
         if kind == 0:
             value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
-        if kind in (2, 3, 4, 5, 6):
-            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div"}[kind], rm, w=w)
+        if kind in (2, 3, 4, 5, 6, 7):
+            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div", 7: "idiv"}[kind], rm, w=w)
         raise EvidenceError("unsupported group 3 opcode at %#x" % va)
     if byte in (0xFE, 0xFF):
         reg, rm = modrm()
@@ -454,6 +461,8 @@ def decode(read, va):
             return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr", 0xBB: "btc"}[two], rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
+            if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
@@ -893,7 +902,14 @@ class Machine:
         elif op == "pushm":
             self.push(self.get(row.a, 8))
         elif op == "pushi":
-            self.push(row.a[1] & MASK[8])
+            if width == 2:
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, row.a[1])
+            else:
+                self.push(row.a[1] & MASK[8])
+        elif op == "leave":
+            self.regs[RSP] = self.regs[RBP]
+            self.regs[RBP] = self.pop()
         elif op in ("bt", "btsr", "btr", "btc"):
             if row.b[0] == "r" and row.a[0] == "m" and self.get(row.b, width) >= 8 * width:
                 raise Halt("unmodeled memory bit-string offset")
@@ -914,10 +930,37 @@ class Machine:
                 raise Halt("unmodeled high-byte sign-extension source")
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
-        elif op in ("rol", "ror"):
+        elif op in ("rol", "ror", "rcl", "rcr"):
             bits = 8 * width
             count = self.get(row.b, 1) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
+            if op in ("rcl", "rcr"):
+                if count:
+                    self.require_flags(("cf",))
+                # Rotate the operand and CF as one bits+1 ring; the count
+                # is reduced modulo bits+1 (9/17 for byte/word forms).
+                rotate = count % (bits + 1)
+                ring = value | int(self.cf) << bits
+                if rotate:
+                    if op == "rcl":
+                        ring = (ring << rotate | ring >> (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1)
+                    else:
+                        ring = (ring >> rotate | ring << (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1)
+                result = ring & MASK[width]
+                self.put(row.a, width, result)
+                if count:
+                    self.cf = bool(ring >> bits & 1)
+                    self.unsupported_flags.discard("cf")
+                    if count == 1:
+                        if op == "rcl":
+                            self.of = bool(result & SIGN[width]) != self.cf
+                        else:
+                            self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                        self.unsupported_flags.discard("of")
+                    else:
+                        # OF is undefined for counts above 1.
+                        self.unsupported_flags.add("of")
+                return row.next
             rotate = count % bits
             if op == "rol":
                 result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
@@ -951,7 +994,10 @@ class Machine:
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
         elif op == "ret":
-            return self.pop()
+            target = self.pop()
+            if row.target:
+                self.regs[RSP] += row.target
+            return target
         elif op == "movzx":
             if row.cc == 1 and row.b[0] == "r" and 4 <= row.b[1] <= 7 and not self.encoding_rex(row):
                 raise Halt("unmodeled high-byte zero-extension source")
@@ -1112,6 +1158,31 @@ class Machine:
                 raise Halt("division overflow at %#x" % row.va)
             if width == 1:
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
+            self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf"))
+        elif op == "idiv":
+            bits = 8 * width
+            raw_divisor = self.get(row.a, width)
+            divisor = raw_divisor - (1 << bits) if raw_divisor & SIGN[width] else raw_divisor
+            if divisor == 0:
+                raise Halt("division by zero at %#x" % row.va)
+            if width == 1:
+                # Byte idiv is AL = AX / src, AH = AX % src; RDX untouched.
+                dividend = self.regs[RAX] & MASK[2]
+                dividend -= (1 << 16) if dividend & SIGN[2] else 0
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << bits | (self.regs[RAX] & MASK[width])
+                dividend -= (1 << (2 * bits)) if dividend >> (2 * bits - 1) & 1 else 0
+            quotient = abs(dividend) // abs(divisor)
+            if (dividend < 0) != (divisor < 0):
+                quotient = -quotient
+            remainder = dividend - quotient * divisor
+            if not -SIGN[width] <= quotient < SIGN[width]:
+                raise Halt("division overflow at %#x" % row.va)
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder & MASK[1]) << 8 | quotient & MASK[1]
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)

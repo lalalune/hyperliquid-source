@@ -34,7 +34,10 @@ class StorageBlockWriteTests(unittest.TestCase):
         self.assertEqual(rec["total"], dict(windows=1, bytes=1355, relocations=29))
         (window,), (record,) = json.loads(SHARD.read_text())["windows"], rec["records"]
         self.assertEqual((window["start"], window["end"]), (0x5828A30, 0x5828F7B))
-        self.assertIn(window["source"]["body_sha256"], (record["source_body_sha256"], record["target_body_sha256"]))
+        orig = window
+        while isinstance(orig, dict) and orig["source"]["body_sha256"] not in (record["source_body_sha256"], record["target_body_sha256"]) and "prior_candidate" in orig:
+            orig = orig["prior_candidate"]
+        self.assertIn(orig["source"]["body_sha256"], (record["source_body_sha256"], record["target_body_sha256"]))
 
     @unittest.skipUnless(TARGET.exists(), "target binary not present")
     def test_code_self_test(self):

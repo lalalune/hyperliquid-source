@@ -95,22 +95,50 @@
       "end": 75645679,
       "target_body_sha256": "bb8504ecc6cb58d98f5c8a8ee9d3922aca4c7c0d8e7458dddc54ea25f3cee104",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 3681925,
         "length": 511,
-        "body_sha256": "25989c6b8f51e28bc22f92ee2bf746b0a34e3c1787f0b3f468de959f468f423e"
+        "body_sha256": "396ae711592d1908052000de4ec930f7b61d2c329386a346db2e4cb4c0b8b4b3"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; element type named by the caller chain (BinaryHeap reader called only from TwapTracker readers that refer to running_heap)",
-      "evidence": "research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          2,
+          2939,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-twap-heap-visit-seq-48240f0",
+        "label": "<<BinaryHeap<Reverse<TwapHeapKey>> as Deserialize>::SeqVisitor as Visitor>::visit_seq over a byte string, rmp-serde error type, for TwapTracker.running_heap (0x48240f0)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 75645168,
+        "end": 75645679,
+        "target_body_sha256": "bb8504ecc6cb58d98f5c8a8ee9d3922aca4c7c0d8e7458dddc54ea25f3cee104",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 511,
+          "body_sha256": "25989c6b8f51e28bc22f92ee2bf746b0a34e3c1787f0b3f468de959f468f423e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; element type named by the caller chain (BinaryHeap reader called only from TwapTracker readers that refer to running_heap)",
+        "evidence": "research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     }
   ]

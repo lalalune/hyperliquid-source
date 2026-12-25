@@ -3928,22 +3928,49 @@
       "end": 58057824,
       "target_body_sha256": "1886a3b9b1eabe3d1fd902535c1320d0cb17f67ad2a0a475913fc371becb1c3b",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 56400,
+        "offset": 1953225,
         "length": 576,
-        "body_sha256": "6c4a4b1d9c790848d44ea7e9923b8d682efd24c15a21402fb8abad22b0c5e321"
+        "body_sha256": "e05509107ca17bcab1593d137338b2a9646fcc533d696d8676a50ae05c6f380f"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
-      "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          94,
+          1574,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-smallmap-content-w5-375e220",
+        "label": "SmallMap MapVisitor::visit_map (ContentDeserializer/FlatMapAccess) (0x375e220)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 58057248,
+        "end": 58057824,
+        "target_body_sha256": "1886a3b9b1eabe3d1fd902535c1320d0cb17f67ad2a0a475913fc371becb1c3b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+          "encoding": "binary",
+          "offset": 56400,
+          "length": 576,
+          "body_sha256": "6c4a4b1d9c790848d44ea7e9923b8d682efd24c15a21402fb8abad22b0c5e321"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
+        "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+          "pointer": [
+            "records",
+            94,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4063,22 +4090,49 @@
       "end": 58079782,
       "target_body_sha256": "40f8be446bc52d500c8771dabb95891db9a700f463fbc327d4abaa0679d61b25",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 58546,
+        "offset": 1955553,
         "length": 678,
-        "body_sha256": "7a6651a08bbe863396e386ec0ec6175a8da6f3536c2c073418da6cb5ef07603b"
+        "body_sha256": "650691828f9eb51e9ae8e36aba0e45a469e06d1781a04d6fe1a35b060fe66084"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
-      "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          97,
+          1578,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-smallmap-content-w5-3763780",
+        "label": "SmallMap MapVisitor::visit_map (ContentDeserializer/FlatMapAccess) (0x3763780)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 58079104,
+        "end": 58079782,
+        "target_body_sha256": "40f8be446bc52d500c8771dabb95891db9a700f463fbc327d4abaa0679d61b25",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+          "encoding": "binary",
+          "offset": 58546,
+          "length": 678,
+          "body_sha256": "7a6651a08bbe863396e386ec0ec6175a8da6f3536c2c073418da6cb5ef07603b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
+        "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+          "pointer": [
+            "records",
+            97,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -5251,22 +5305,49 @@
       "end": 58302640,
       "target_body_sha256": "ca4d1dd36d18ff93159557774c8ad7f5690485f924e19fb9c2a2b943f22052db",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 74591,
+        "offset": 1973089,
         "length": 576,
-        "body_sha256": "7ba55ead6b150f0f103ed59151840dc5d1965de8146765b3f6d070f4341561e9"
+        "body_sha256": "c038b368ec058da6c24e98602e5525449ed0effb15e37a4d3936c0c37bb9ed65"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
-      "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          122,
+          1606,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-smallmap-content-w5-3799e70",
+        "label": "SmallMap MapVisitor::visit_seq (ContentDeserializer/FlatMapAccess) (0x3799e70)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 58302064,
+        "end": 58302640,
+        "target_body_sha256": "ca4d1dd36d18ff93159557774c8ad7f5690485f924e19fb9c2a2b943f22052db",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+          "encoding": "binary",
+          "offset": 74591,
+          "length": 576,
+          "body_sha256": "7ba55ead6b150f0f103ed59151840dc5d1965de8146765b3f6d070f4341561e9"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
+        "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+          "pointer": [
+            "records",
+            122,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -5953,22 +6034,49 @@
       "end": 58429254,
       "target_body_sha256": "af8e791cca840628f3c6047a32d340546ae1a661459dbc933affd48e4f3facbb",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 83596,
+        "offset": 1990689,
         "length": 678,
-        "body_sha256": "b8b05734cc35cf3d50fdfd2d9fb122102e369c6d19c00008769a8dc085731b5c"
+        "body_sha256": "9e578ab1dcf5861c1e25fdde3cd5d33b98c9ae0f0a88f0db5ba6599f6cc21a04"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
-      "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          136,
+          1635,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-smallmap-content-w5-37b8ca0",
+        "label": "SmallMap MapVisitor::visit_seq (ContentDeserializer/FlatMapAccess) (0x37b8ca0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 58428576,
+        "end": 58429254,
+        "target_body_sha256": "af8e791cca840628f3c6047a32d340546ae1a661459dbc933affd48e4f3facbb",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+          "encoding": "binary",
+          "offset": 83596,
+          "length": 678,
+          "body_sha256": "b8b05734cc35cf3d50fdfd2d9fb122102e369c6d19c00008769a8dc085731b5c"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
+        "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+          "pointer": [
+            "records",
+            136,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6322,22 +6430,49 @@
       "end": 93854574,
       "target_body_sha256": "641b777b2ca119490b5f9a716bf96497825241fbb705d3ddb256f334c5555013",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 87801,
+        "offset": 5500433,
         "length": 686,
-        "body_sha256": "9e52b5ebf99c5cb8f344d8e41b2f29254aa112c159d2042b84b83c0f4bc422f6"
+        "body_sha256": "297c709f263e86eb42e551212199e090a98fb946b19cd8cd6cebb791816559e7"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
-      "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          146,
+          4616,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-smallmap-content-w5-59818c0",
+        "label": "SmallMap MapVisitor::visit_map (ContentDeserializer/FlatMapAccess) (0x59818c0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 93853888,
+        "end": 93854574,
+        "target_body_sha256": "641b777b2ca119490b5f9a716bf96497825241fbb705d3ddb256f334c5555013",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+          "encoding": "binary",
+          "offset": 87801,
+          "length": 686,
+          "body_sha256": "9e52b5ebf99c5cb8f344d8e41b2f29254aa112c159d2042b84b83c0f4bc422f6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
+        "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+          "pointer": [
+            "records",
+            146,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6403,22 +6538,49 @@
       "end": 93896318,
       "target_body_sha256": "625b6845f75dd02e65f3e4916d8e74d951f9c934be4cb67a13c95a3751c332b9",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 89061,
+        "offset": 5507373,
         "length": 574,
-        "body_sha256": "de0ce4689ce838ab8da622539e5f3c8ebf1176e6691fb85e5abf4df2b752c6eb"
+        "body_sha256": "f260d563618fcb61efe6584ff09859c4aba62770d657a7bab15adebe29da1f8d"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
-      "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          148,
+          4624,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-smallmap-content-w5-598bc40",
+        "label": "SmallMap MapVisitor::visit_map (ContentDeserializer/FlatMapAccess) (0x598bc40)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 93895744,
+        "end": 93896318,
+        "target_body_sha256": "625b6845f75dd02e65f3e4916d8e74d951f9c934be4cb67a13c95a3751c332b9",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+          "encoding": "binary",
+          "offset": 89061,
+          "length": 574,
+          "body_sha256": "de0ce4689ce838ab8da622539e5f3c8ebf1176e6691fb85e5abf4df2b752c6eb"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
+        "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+          "pointer": [
+            "records",
+            148,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6430,22 +6592,49 @@
       "end": 94008461,
       "target_body_sha256": "29c00e0b40efd9518cd1e45be327420ca1a09ff9f69a0745ee91dd3dc556854c",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 89635,
+        "offset": 5521063,
         "length": 765,
-        "body_sha256": "a1e99b65fcf74a14151ac8c9aad75cb33ec3fa6f131394f27a78af4e95cc0641"
+        "body_sha256": "0cc24b89911a67d5379805933ca0abb6708697aa69723730e6ef2400bfedf0f1"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
-      "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          149,
+          4642,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-smallmap-content-w5-59a7190",
+        "label": "SmallMap MapVisitor::visit_seq (ContentDeserializer/FlatMapAccess) (0x59a7190)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 94007696,
+        "end": 94008461,
+        "target_body_sha256": "29c00e0b40efd9518cd1e45be327420ca1a09ff9f69a0745ee91dd3dc556854c",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+          "encoding": "binary",
+          "offset": 89635,
+          "length": 765,
+          "body_sha256": "a1e99b65fcf74a14151ac8c9aad75cb33ec3fa6f131394f27a78af4e95cc0641"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
+        "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+          "pointer": [
+            "records",
+            149,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6457,22 +6646,49 @@
       "end": 94061118,
       "target_body_sha256": "3128d9b1a98cd3215fb65dab6c9f0fc48e5de4536eb69a01f1a49894d47b8ad3",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 90400,
+        "offset": 5531181,
         "length": 686,
-        "body_sha256": "837b89d017eb6c38fa66b3df0a21c86405a401360368ece39d491edc0a6ed693"
+        "body_sha256": "8d9df1f01c967b4a43b67d37af8556d33052783f6e16e9f0e681627256213b20"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
-      "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          150,
+          4656,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-smallmap-content-w5-59b3f90",
+        "label": "SmallMap MapVisitor::visit_seq (ContentDeserializer/FlatMapAccess) (0x59b3f90)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 94060432,
+        "end": 94061118,
+        "target_body_sha256": "3128d9b1a98cd3215fb65dab6c9f0fc48e5de4536eb69a01f1a49894d47b8ad3",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+          "encoding": "binary",
+          "offset": 90400,
+          "length": 686,
+          "body_sha256": "837b89d017eb6c38fa66b3df0a21c86405a401360368ece39d491edc0a6ed693"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
+        "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+          "pointer": [
+            "records",
+            150,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6538,22 +6754,49 @@
       "end": 94142702,
       "target_body_sha256": "a60ec6e5840b814db769d63d273ea246d032a1082252e02f2e45229edb9c949a",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 91660,
+        "offset": 5554164,
         "length": 766,
-        "body_sha256": "1546234c68b339e26e54b12f3463e961b28fb7a98b4225ad9d3b316f0cbe16b3"
+        "body_sha256": "3bafd27cb79bb71a8b841d91b2a4a114c146d045f399b7184d6e28608a52acb5"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
-      "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          152,
+          4687,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-smallmap-content-w5-59c7df0",
+        "label": "SmallMap MapVisitor::visit_seq (ContentDeserializer/FlatMapAccess) (0x59c7df0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 94141936,
+        "end": 94142702,
+        "target_body_sha256": "a60ec6e5840b814db769d63d273ea246d032a1082252e02f2e45229edb9c949a",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+          "encoding": "binary",
+          "offset": 91660,
+          "length": 766,
+          "body_sha256": "1546234c68b339e26e54b12f3463e961b28fb7a98b4225ad9d3b316f0cbe16b3"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
+        "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+          "pointer": [
+            "records",
+            152,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6673,22 +6916,49 @@
       "end": 94165518,
       "target_body_sha256": "0939e1b8380294573ccf5512796f9852937ac33163749efb0b9d87d101c4d768",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 93574,
+        "offset": 5563654,
         "length": 574,
-        "body_sha256": "c274b69b5ab662b408acd5cfe477dba8bd8660fa4f6aa9df3dbcc34b1104b174"
+        "body_sha256": "5360f7061b98152cdb210a4ec078265b3f9910a15fff44813e502921a4a6764c"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
-      "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          155,
+          4700,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-smallmap-content-w5-59cd7d0",
+        "label": "SmallMap MapVisitor::visit_seq (ContentDeserializer/FlatMapAccess) (0x59cd7d0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 94164944,
+        "end": 94165518,
+        "target_body_sha256": "0939e1b8380294573ccf5512796f9852937ac33163749efb0b9d87d101c4d768",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/bodies.bin",
+          "encoding": "binary",
+          "offset": 93574,
+          "length": 574,
+          "body_sha256": "c274b69b5ab662b408acd5cfe477dba8bd8660fa4f6aa9df3dbcc34b1104b174"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; every relocation operand resolves consistently and all SmallMap visitors reference .rodata 'duplicate key'",
+        "evidence": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-smallmap-content-wave5/records.json",
+          "pointer": [
+            "records",
+            155,
+            "relocations"
+          ]
+        }
       }
     }
   ]

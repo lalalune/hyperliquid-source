@@ -334,7 +334,7 @@ def decode(img, va):
         ins.b = ('i', imm(1))
     elif 0xb8 <= op <= 0xbf:
         ins.op, ins.a = 'mov', ('r', (op - 0xb8) | B << 3)
-        ins.b = ('i', imm(8 if W else 4))
+        ins.b = ('i', imm(8 if W else 2 if width == 16 else 4))
     elif 0x50 <= op <= 0x57:
         ins.op, ins.a, ins.w = 'push', ('r', (op - 0x50) | B << 3), 64
     elif 0x58 <= op <= 0x5f:
@@ -478,7 +478,7 @@ class Machine:
         self.r[7], self.r[6], self.r[2] = OUT_BASE, DES_BASE, VIS_BASE
         self.r[1] = (self.r[1] & ~0xff) | flag
         self.r[4] = STACK_TOP - 8
-        self.flags = dict(z=0, c=0, s=0, o=0)
+        self.flags = dict(z=0, c=0, s=0, o=0, p=0)
         self.calls, self.trace, self.knob = [], [], knob
         pc = self.c.start
         for _ in range(STEP_LIMIT):
@@ -566,6 +566,7 @@ class Machine:
         r = res & m
         self.flags['z'] = int(r == 0)
         self.flags['s'] = r >> (w - 1) & 1
+        self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
             self.flags['c'] = self.flags['o'] = 0
         elif kind == 'sub':
@@ -578,7 +579,7 @@ class Machine:
 
     def cond(self, cc):
         f = self.flags
-        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], None,
+        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
             raise Fault('parity flag not modelled')
@@ -602,9 +603,14 @@ class Machine:
             self.flags['c'] = c  # inc/dec leave CF unchanged
             self.put(ins.a, w, r, nxt)
         elif op == 'rol':
-            v, n = self.get(ins.a, w, nxt), ins.b % w
-            r = ((v << n) | (v >> (w - n))) & ((1 << w) - 1)
-            self.flags['c'] = r & 1
+            v = self.get(ins.a, w, nxt)
+            cnt = ins.b & (63 if w == 64 else 31)
+            n = cnt % w
+            r = ((v << n) | (v >> (w - n))) & ((1 << w) - 1) if n else v
+            if cnt:
+                self.flags['c'] = r & 1
+                if cnt == 1:
+                    self.flags['o'] = (r >> (w - 1) & 1) ^ self.flags['c']
             self.put(ins.a, w, r, nxt)
         elif op == 'bswap':
             v = self.get(ins.a, 32, nxt)

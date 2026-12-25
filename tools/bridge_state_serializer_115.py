@@ -110,7 +110,8 @@ def extra_decode(image, va):
             disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
             i += 4
         rmo = ('mem', base, None, 1, disp, False)
-    kw = dict(va=va, w=w, size=8 if w else 4, reg=reg, rm=rmo)
+    # 66h without REX.W selects the 16-bit operand size.
+    kw = dict(va=va, w=w, size=8 if w else 2 if pre == 0x66 else 4, reg=reg, rm=rmo)
     if op == 0xf6:
         if reg & 7 != 0:
             raise Reject('unsupported f6 form at 0x%x' % va)
@@ -128,6 +129,10 @@ def extra_decode(image, va):
         if op == 0x6b:
             v = sx(raw[i], 8)
             i += 1
+        elif pre == 0x66 and not w:
+            # imul r16, r/m16, imm16: two immediate bytes, not four.
+            v = sx(struct.unpack_from('<H', raw, i)[0], 16)
+            i += 2
         else:
             v = sx(struct.unpack_from('<I', raw, i)[0], 32)
             i += 4
@@ -228,9 +233,9 @@ class Machine(B.Machine):
             elif op == 'movsxd':
                 self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), max(size, 4))
+                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
-                self.put(('reg', ins.reg), self.get(ins.rm, 2), max(size, 4))
+                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
             elif op == 'movups_load':
                 self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movups_store':

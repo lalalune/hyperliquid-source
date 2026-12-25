@@ -660,21 +660,49 @@
       "end": 44504113,
       "target_body_sha256": "4ce0c3fcc8c0930b775d43eaca0a76dbd8fa630095d4d88daf89d254b0f01658",
       "source": {
-        "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 902,
-        "body_sha256": "e3fa8e9d25663c222d719b3da72ac1e6061ae55679a75812f2d1a1b82c2affd0"
+        "offset": 751346,
+        "length": 401,
+        "body_sha256": "e621bba4fae747d33071f939c58c2b9b4de23a2019a768acf2ddb56acded61a8"
       },
       "source_kind": "published-crate rebuild (generated driver, varied codegen partition) (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          23,
+          721,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-hyper-partition-2a712a0",
+        "label": "h2 0.3.26 h2::codec::framed_write::FramedWrite<T,B>::new (0x2a712a0)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 44503712,
+        "end": 44504113,
+        "target_body_sha256": "4ce0c3fcc8c0930b775d43eaca0a76dbd8fa630095d4d88daf89d254b0f01658",
+        "source": {
+          "path": "research/work-items/RE-002-hyper-partition-search/bodies.bin",
+          "encoding": "binary",
+          "offset": 902,
+          "body_sha256": "e3fa8e9d25663c222d719b3da72ac1e6061ae55679a75812f2d1a1b82c2affd0"
+        },
+        "source_kind": "published-crate rebuild (generated driver, varied codegen partition) (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-hyper-partition-search/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-hyper-partition-search/records.json",
+          "pointer": [
+            "records",
+            23,
+            "relocations"
+          ]
+        }
       }
     },
     {

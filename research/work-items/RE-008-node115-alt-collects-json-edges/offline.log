@@ -1,0 +1,8 @@
+two fresh offline builds agree; both source controls are rejected
+0x5a8da20 903 bytes, 826 raw-equal, 23 fields: Arc::drop_slow of a 0x730-byte consensus state { byte vector, ring-or-tree queue, handle, name, two lock records, optional writer record }
+0x5acc6d0 483 bytes, 460 raw-equal, 7 fields: Vec::from_iter of (32-byte id, Arc) from Zip<Copied<slice::Iter>, vec::IntoIter<Arc>>
+0x5acca00 625 bytes, 589 raw-equal, 11 fields: Vec::from_iter of cloned (Arc, Arc) pairs from a range over two slices of 24-byte rows
+0x231b6f0 303 bytes, 272 raw-equal, 9 fields: in-place collect of a filter_map over vec::IntoIter of 0x1b0-byte rows
+0x17023b0 295 bytes, 270 raw-equal, 8 fields: JSON-RPC ErrorObject::owned with a serde_json::Value as data
+0x1700bd0 445 bytes, 415 raw-equal, 9 fields: serde_json::from_str of a 0x68-byte JSON-RPC reply
+PASS 6 FDEs, 3054 bytes, 2832 raw-equal, 0 non-relocation differences, 2786 byte flips rejected

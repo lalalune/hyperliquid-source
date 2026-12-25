@@ -1,0 +1,10 @@
+$ python3 -O -B research/work-items/RE-002-i11363-rela-dyn-rust-forward-w2/predict.py --check
+CHECK PASS: 2,555 Rust forward .rela.dyn Wave 2 records (61,320 B) across 1,276 windows verified against node #115
+$ python3 -O -B research/work-items/RE-002-i11363-rela-dyn-rust-forward-w2/predict.py --self-test
+rejected: target shifted +1: record bytes differ at 0x7c68
+rejected: slot shifted +8: slot 0x63f3ce0 missing
+rejected: record_va shifted +24: record_va mismatch for slot 0x63f3cd8
+rejected: non-existent slot 0xdeadbeef: slot 0xdeadbeef missing
+rejected: swapped targets: record bytes differ at 0x7c68
+self-test passed: 5 corruptions rejected, uncorrupted control accepted
+$ python3 -O -B tools/byte_window_overlaps.py

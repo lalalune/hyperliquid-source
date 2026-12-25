@@ -51,10 +51,12 @@ def committed(node):
     for name in register.PINNED:
         unwind.require(index['evidence_sha256'].get(f'{register.PACKET}/{name}') == sha(register.encoded(files[name])),
                        f'{name}: pin')
+    copies = rebuild.vendored()
     for crate, _ in rebuild.harnesses():
         if crate.endswith('.rs'):
             continue  # rustc alone, no dependencies
-        unwind.require('registry+' not in (ROOT / crate / 'Cargo.lock').read_text(), f'{crate}: registry dependency')
+        for package in rebuild.registry(crate):  # built from the vendored copy, see rebuild.mirror
+            unwind.require(package in copies, f'{crate}: registry dependency {package}')
     return rows, entries
 
 
