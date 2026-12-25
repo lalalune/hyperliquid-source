@@ -1,0 +1,86 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6,
+   "flags": [
+    "--cfg",
+    "folds",
+    "--cfg",
+    "modify",
+    "--cfg",
+    "place",
+    "--cfg",
+    "winto",
+    "--cfg",
+    "wmodify",
+    "--cfg",
+    "wplace",
+    "--cfg",
+    "wmap",
+    "--cfg",
+    "wenum"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Exchange batch result collectors: Vec::from_iter over vec::IntoIter",
+  "issues": "#11390, #3929",
+  "notes": "Four copies of `SpecFromIterNested::from_iter` that the order batches of the exchange call. 0x231d060 and 0x231d720 map `vec::IntoIter` of 72-byte\nrows to 168-byte rows (alignment 8) with a closure of six words; their only callers are 0x23da5f0 and 0x23dafd0. 0x231b210 and 0x231bad0 do the\nsame over `Enumerate`, closure of five words, output rows of 112 bytes (alignment 16); their only caller is 0x2c28f20.\n\nObserved: input stride 0x48, output size and alignment (allocation size, `handle_error` arguments), capture count (words copied to the fold), the folds\n0x2703230, 0x2703da0, 0x27039f0 and 0x27044f0 as call targets, `drop_in_place` of the output vector (0x22fc7f0, 0x23107f0) in the landing pad, and a\n`panic_in_cleanup` pad, so the drop of an output row can unwind. The contents of the rows and the captures are stand-ins. The four folds are not compared.\n\nThe recording copies of the same collectors (0x5b30830, 0x5b32350 and others, RE-001-node115-alloc-from-iter-map-rows) compute the allocation size after\nthe capacity check, these copies before it. This follows from the codegen units, as RE-027-i3924-central-cancel-collector found: the early form needs the\ncollector in the unit of `RawVecInner::try_allocate_in`. In addition the order in which iterator and captures are copied needs `Map::fold` and\n`Enumerate::fold` in another unit than the collector.\n\nBuild devices, no claim about the node: 6 codegen units; weights (`impl Weight` for `vec::IntoIter`, `iter::Map`, `iter::Enumerate`, and one function in each\nof the modules `place` and `modify`) that keep those units apart; four extra folds; two callers per collector type; `#[inline(never)]`; a drop that can panic.\nThe cfg names in cases.json switch these parts on."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtCs[0-9A-Za-z]+_33node115_exchange_batch_collectors6PlacedEEB1f_(\\.llvm\\.\\d+)?$": "0x22fc7f0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtCs[0-9A-Za-z]+_33node115_exchange_batch_collectors8ModifiedEEB1f_(\\.llvm\\.\\d+)?$": "0x23107f0"
+ },
+ "cases": [
+  {
+   "address": "0x231b210",
+   "build": "main",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCs[0-9A-Za-z]+_33node115_exchange_batch_collectors6PlacedEINtB4_18SpecFromIterNestedB13_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtB2z_9enumerate9EnumerateINtNtB6_9into_iter8IntoIterNtB15_5OrderEENCNvNtB15_5place5batch0EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<node115_exchange_batch_collectors::Placed> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<node115_exchange_batch_collectors::Placed, core::iter [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvXs4_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB6_8IntoIterNtCs[0-9A-Za-z]+_33node115_exchange_batch_collectors5OrderENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4folduNCINvNvXs_NtNtB1Z_8adapters9enumerateINtB34_9EnumeratepEB1T_4fold9enumerateBX_uNCINvNtB36_3map8map_foldTjBX_ENtBZ_6PlaceduNCNvNtBZ_5place5batch0NCINvNvB1T_8for_each4callB4F_NCINvMsj_B8_INtB8_3VecB4F_E14extend_trustedINtB4g_3MapIB3w_BI_EB4S_EE0E0E0E0EBZ_(\\.llvm\\.\\d+)?$": "0x2703230"
+   }
+  },
+  {
+   "address": "0x231bad0",
+   "build": "main",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCs[0-9A-Za-z]+_33node115_exchange_batch_collectors6PlacedEINtB4_18SpecFromIterNestedB13_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtB2z_9enumerate9EnumerateINtNtB6_9into_iter8IntoIterNtB15_5OrderEENCNvNtB15_5place5batch0EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<node115_exchange_batch_collectors::Placed> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<node115_exchange_batch_collectors::Placed, core::iter [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvXs4_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB6_8IntoIterNtCs[0-9A-Za-z]+_33node115_exchange_batch_collectors5OrderENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4folduNCINvNvXs_NtNtB1Z_8adapters9enumerateINtB34_9EnumeratepEB1T_4fold9enumerateBX_uNCINvNtB36_3map8map_foldTjBX_ENtBZ_6PlaceduNCNvNtBZ_5place5batch0NCINvNvB1T_8for_each4callB4F_NCINvMsj_B8_INtB8_3VecB4F_E14extend_trustedINtB4g_3MapIB3w_BI_EB4S_EE0E0E0E0EBZ_(\\.llvm\\.\\d+)?$": "0x2703da0"
+   }
+  },
+  {
+   "address": "0x231d060",
+   "build": "main",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCs[0-9A-Za-z]+_33node115_exchange_batch_collectors8ModifiedEINtB4_18SpecFromIterNestedB13_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtB6_9into_iter8IntoIterNtB15_5OrderENCNvNtB15_6modify5batch0EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<node115_exchange_batch_collectors::Modified> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<node115_exchange_batch_collectors::Modified, core:: [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvXs4_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB6_8IntoIterNtCs[0-9A-Za-z]+_33node115_exchange_batch_collectors5OrderENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4folduNCINvNtNtB1Z_8adapters3map8map_foldBX_NtBZ_8ModifieduNCNvNtBZ_6modify5batch0NCINvNvB1T_8for_each4callB3w_NCINvMsj_B8_INtB8_3VecB3w_E14extend_trustedINtB2Z_3MapBI_B3L_EE0E0E0EBZ_(\\.llvm\\.\\d+)?$": "0x27039f0"
+   }
+  },
+  {
+   "address": "0x231d720",
+   "build": "main",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCs[0-9A-Za-z]+_33node115_exchange_batch_collectors8ModifiedEINtB4_18SpecFromIterNestedB13_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtB6_9into_iter8IntoIterNtB15_5OrderENCNvNtB15_6modify5batch0EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<node115_exchange_batch_collectors::Modified> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<node115_exchange_batch_collectors::Modified, core:: [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvXs4_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB6_8IntoIterNtCs[0-9A-Za-z]+_33node115_exchange_batch_collectors5OrderENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4folduNCINvNtNtB1Z_8adapters3map8map_foldBX_NtBZ_8ModifieduNCNvNtBZ_6modify5batch0NCINvNvB1T_8for_each4callB3w_NCINvMsj_B8_INtB8_3VecB3w_E14extend_trustedINtB2Z_3MapBI_B3L_EE0E0E0EBZ_(\\.llvm\\.\\d+)?$": "0x27044f0"
+   }
+  }
+ ]
+}
