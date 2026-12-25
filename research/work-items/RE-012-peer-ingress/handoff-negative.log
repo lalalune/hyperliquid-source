@@ -1,0 +1,16 @@
+Negative control. Test built from new source, run against previous executable. Failure expected.
+7d0db1e30952a60b6096d763b51650671fe9ecd3d3e3da7062d943326276b410  work/observe/hl-node-reload-darwin-arm64
+7d0db1e30952a60b6096d763b51650671fe9ecd3d3e3da7062d943326276b410  <RAM>/target/debug/hl-node
+d04d4344b254350b1a7bc34a8a8ad322f3bef9897e375bb9e2b3cc8e795d0a7f  <RAM>/target/debug/deps/bootstrap_gossip-94cafb7bc2d2dd63
+running 1 test
+thread 'first_batch_requires_bootstrap_and_an_independent_signed_release' (173175756) panicked at tests/bootstrap_gossip.rs:94:9:
+assertion `left == right` failed: Output { status: ExitStatus(unix_wait_status(512)), stdout: "", stderr: "error: unknown option: --verify-first-batch\n" }
+  left: Some(2)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test first_batch_requires_bootstrap_and_an_independent_signed_release ... FAILED
+failures:
+failures:
+    first_batch_requires_bootstrap_and_an_independent_signed_release
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.13s
+expected_failure_exit=101
