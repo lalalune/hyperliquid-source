@@ -531,6 +531,9 @@ def decode(read, va):
             reg, rm = modrm(True)
             return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
                            0x15: "unpckhps"}[two], ("x", reg), rm, 16)
+        if two in (0xec, 0xed, 0xe8, 0xe9, 0xdc, 0xdd, 0xd8, 0xd9) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xec: "paddsb", 0xed: "paddsw", 0xe8: "psubsb", 0xe9: "psubsw", 0xdc: "paddusb", 0xdd: "paddusw", 0xd8: "psubusb", 0xd9: "psubusw"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1383,6 +1386,33 @@ class Machine:
                     | ((right_vec >> 64) & MASK[4]) << 32
                     | ((left_vec >> 96) & MASK[4]) << 64
                     | ((right_vec >> 96) & MASK[4]) << 96)
+        elif op in ("paddsb", "paddsw", "psubsb", "psubsw", "paddusb", "paddusw", "psubusb", "psubusw"):
+            # SSE2 saturating arithmetic: paddsb/psubsb (66 0F EC/E8),
+            # paddsw/psubsw (66 0F ED/E9), paddusb/psubusb (66 0F DC/D8)
+            # and paddusw/psubusw (66 0F DD/D9). Signed forms clamp to
+            # the signed lane range, unsigned forms to 0..max.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            size = 1 if op.endswith("b") else 2
+            bits = 8 * size
+            signed = op[4] == "s"
+            lanes = 0
+            for at in range(0, 128, bits):
+                lv = (left_vec >> at) & MASK[size]
+                rv = (right_vec >> at) & MASK[size]
+                if signed:
+                    if lv & SIGN[size]:
+                        lv -= 1 << bits
+                    if rv & SIGN[size]:
+                        rv -= 1 << bits
+                value = lv + rv if op.startswith("padd") else lv - rv
+                if signed:
+                    value = max(-(1 << (bits - 1)),
+                                min((1 << (bits - 1)) - 1, value))
+                else:
+                    value = max(0, min(MASK[size], value))
+                lanes |= (value & MASK[size]) << at
+            self.xmm[row.a[1]] = lanes
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
