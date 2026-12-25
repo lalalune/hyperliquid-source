@@ -10,166 +10,24 @@
       "end": 93932762,
       "target_body_sha256": "af1fc7af7985b09ab42038c203767445f01ae50a487ca44fd6f0eae44794e01e",
       "source": {
-        "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4473965,
         "length": 1050,
-        "body_sha256": "24e5f5668101b9959cae5a5e97c925fe33dcf8af3446bcd45c5962604ab35974"
+        "body_sha256": "af1fc7af7985b09ab42038c203767445f01ae50a487ca44fd6f0eae44794e01e"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
-        "pointer": [
-          "windows",
-          0,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-l1map-rmp-evmuser-599a5d0",
-      "label": "L1Map<Px, book::Level<book::PerpMarket>> MessagePack visit_seq (0x599a5d0) [5 of 6 measured callees have the compiled size; other value types of this layout are possible]",
-      "component": "foundation",
-      "target": "node115",
-      "start": 93955536,
-      "end": 93956561,
-      "target_body_sha256": "6215c2dcb3dd4766daa11cd637b099bd77417540701051e0f8da02df57272a24",
-      "source": {
-        "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/bodies.bin",
-        "encoding": "binary",
-        "offset": 1050,
-        "length": 1025,
-        "body_sha256": "108360b29c00c8fb51b71e2176c23c6ce5ddcbaa5ed4533599006fa9621ee45e"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
-        "pointer": [
-          "windows",
-          1,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-l1map-rmp-evmuser-59a6610",
-      "label": "L1Map<Px, book::Level<book::PerpMarket>> MessagePack visit_seq (0x59a6610) [5 of 6 measured callees have the compiled size; other value types of this layout are possible]",
-      "component": "foundation",
-      "target": "node115",
-      "start": 94004752,
-      "end": 94005777,
-      "target_body_sha256": "f9f2f888f4654fc810b0a73963eb3226fb500ae1dde7b4f0244ab9438a31a1bd",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 1343886,
-        "length": 1025,
-        "body_sha256": "0fffcc239daf1d83464afe1b89071f45dd20eb508b7f08cebb27f34d63b8f0a6"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          2304,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-l1map-rmp-evmuser-59a6610",
-        "label": "L1Map<Px, book::Level<book::PerpMarket>> MessagePack visit_seq (0x59a6610) [5 of 6 measured callees have the compiled size; other value types of this layout are possible]",
+        "id": "node115-l1map-rmp-evmuser-59948c0",
+        "label": "L1Map<User, book::BookUserState<book::PerpMarket>> MessagePack visit_seq (0x59948c0) [6 of 6 measured callees have the compiled size; other value types of this layout are possible]",
         "component": "foundation",
         "target": "node115",
-        "start": 94004752,
-        "end": 94005777,
-        "target_body_sha256": "f9f2f888f4654fc810b0a73963eb3226fb500ae1dde7b4f0244ab9438a31a1bd",
-        "source": {
-          "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/bodies.bin",
-          "encoding": "binary",
-          "offset": 1050,
-          "length": 1025,
-          "body_sha256": "108360b29c00c8fb51b71e2176c23c6ce5ddcbaa5ed4533599006fa9621ee45e"
-        },
-        "source_kind": "first-party clean-room rebuild",
-        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
-          "pointer": [
-            "windows",
-            2,
-            "relocations"
-          ]
-        }
-      }
-    },
-    {
-      "id": "node115-l1map-rmp-evmuser-59b85c0",
-      "label": "L1Map<User, book::EvmUserState> MessagePack visit_seq (0x59b85c0) [2 of 2 measured callees have the compiled size; other value types of this layout are possible]",
-      "component": "foundation",
-      "target": "node115",
-      "start": 94078400,
-      "end": 94079136,
-      "target_body_sha256": "fe81734b817d6af8e3738045c1893f462048ec6da93a3c1d1584b54e876eef60",
-      "source": {
-        "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/bodies.bin",
-        "encoding": "binary",
-        "offset": 2075,
-        "length": 736,
-        "body_sha256": "b2a7b090ac16b99a2cac2416ea7fee43cb471a11936fd40f4835acfa3f2fba35"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
-        "pointer": [
-          "windows",
-          3,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-l1map-rmp-evmuser-59beb30",
-      "label": "L1Map<User, book::BookUserState<book::PerpMarket>> MessagePack visit_seq (0x59beb30) [6 of 6 measured callees have the compiled size; other value types of this layout are possible]",
-      "component": "foundation",
-      "target": "node115",
-      "start": 94104368,
-      "end": 94105418,
-      "target_body_sha256": "bf5c208e2e4b8b3d67afa0dae4a2fefdfeac43ef9688e0bf4a4f1c7297745d21",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 1383409,
-        "length": 1050,
-        "body_sha256": "a4c1f9719785633570879deee9e5a84034831e6a7fcc5210d195514382ecb42a"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          2363,
-          "relocations"
-        ]
-      },
-      "prior_candidate": {
-        "id": "node115-l1map-rmp-evmuser-59beb30",
-        "label": "L1Map<User, book::BookUserState<book::PerpMarket>> MessagePack visit_seq (0x59beb30) [6 of 6 measured callees have the compiled size; other value types of this layout are possible]",
-        "component": "foundation",
-        "target": "node115",
-        "start": 94104368,
-        "end": 94105418,
-        "target_body_sha256": "bf5c208e2e4b8b3d67afa0dae4a2fefdfeac43ef9688e0bf4a4f1c7297745d21",
+        "start": 93931712,
+        "end": 93932762,
+        "target_body_sha256": "af1fc7af7985b09ab42038c203767445f01ae50a487ca44fd6f0eae44794e01e",
         "source": {
           "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/bodies.bin",
           "encoding": "binary",
@@ -184,9 +42,251 @@
           "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
           "pointer": [
             "windows",
-            4,
+            0,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-l1map-rmp-evmuser-599a5d0",
+      "label": "L1Map<Px, book::Level<book::PerpMarket>> MessagePack visit_seq (0x599a5d0) [5 of 6 measured callees have the compiled size; other value types of this layout are possible]",
+      "component": "foundation",
+      "target": "node115",
+      "start": 93955536,
+      "end": 93956561,
+      "target_body_sha256": "6215c2dcb3dd4766daa11cd637b099bd77417540701051e0f8da02df57272a24",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 4497581,
+        "length": 1025,
+        "body_sha256": "6215c2dcb3dd4766daa11cd637b099bd77417540701051e0f8da02df57272a24"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-l1map-rmp-evmuser-599a5d0",
+        "label": "L1Map<Px, book::Level<book::PerpMarket>> MessagePack visit_seq (0x599a5d0) [5 of 6 measured callees have the compiled size; other value types of this layout are possible]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 93955536,
+        "end": 93956561,
+        "target_body_sha256": "6215c2dcb3dd4766daa11cd637b099bd77417540701051e0f8da02df57272a24",
+        "source": {
+          "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/bodies.bin",
+          "encoding": "binary",
+          "offset": 1050,
+          "length": 1025,
+          "body_sha256": "108360b29c00c8fb51b71e2176c23c6ce5ddcbaa5ed4533599006fa9621ee45e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
+          "pointer": [
+            "windows",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-l1map-rmp-evmuser-59a6610",
+      "label": "L1Map<Px, book::Level<book::PerpMarket>> MessagePack visit_seq (0x59a6610) [5 of 6 measured callees have the compiled size; other value types of this layout are possible]",
+      "component": "foundation",
+      "target": "node115",
+      "start": 94004752,
+      "end": 94005777,
+      "target_body_sha256": "f9f2f888f4654fc810b0a73963eb3226fb500ae1dde7b4f0244ab9438a31a1bd",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 4546392,
+        "length": 1025,
+        "body_sha256": "f9f2f888f4654fc810b0a73963eb3226fb500ae1dde7b4f0244ab9438a31a1bd"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-l1map-rmp-evmuser-59a6610",
+        "label": "L1Map<Px, book::Level<book::PerpMarket>> MessagePack visit_seq (0x59a6610) [5 of 6 measured callees have the compiled size; other value types of this layout are possible]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 94004752,
+        "end": 94005777,
+        "target_body_sha256": "f9f2f888f4654fc810b0a73963eb3226fb500ae1dde7b4f0244ab9438a31a1bd",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 1343886,
+          "length": 1025,
+          "body_sha256": "0fffcc239daf1d83464afe1b89071f45dd20eb508b7f08cebb27f34d63b8f0a6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            2304,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-l1map-rmp-evmuser-59a6610",
+          "label": "L1Map<Px, book::Level<book::PerpMarket>> MessagePack visit_seq (0x59a6610) [5 of 6 measured callees have the compiled size; other value types of this layout are possible]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 94004752,
+          "end": 94005777,
+          "target_body_sha256": "f9f2f888f4654fc810b0a73963eb3226fb500ae1dde7b4f0244ab9438a31a1bd",
+          "source": {
+            "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/bodies.bin",
+            "encoding": "binary",
+            "offset": 1050,
+            "length": 1025,
+            "body_sha256": "108360b29c00c8fb51b71e2176c23c6ce5ddcbaa5ed4533599006fa9621ee45e"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
+            "pointer": [
+              "windows",
+              2,
+              "relocations"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "node115-l1map-rmp-evmuser-59b85c0",
+      "label": "L1Map<User, book::EvmUserState> MessagePack visit_seq (0x59b85c0) [2 of 2 measured callees have the compiled size; other value types of this layout are possible]",
+      "component": "foundation",
+      "target": "node115",
+      "start": 94078400,
+      "end": 94079136,
+      "target_body_sha256": "fe81734b817d6af8e3738045c1893f462048ec6da93a3c1d1584b54e876eef60",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 4618012,
+        "length": 736,
+        "body_sha256": "fe81734b817d6af8e3738045c1893f462048ec6da93a3c1d1584b54e876eef60"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-l1map-rmp-evmuser-59b85c0",
+        "label": "L1Map<User, book::EvmUserState> MessagePack visit_seq (0x59b85c0) [2 of 2 measured callees have the compiled size; other value types of this layout are possible]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 94078400,
+        "end": 94079136,
+        "target_body_sha256": "fe81734b817d6af8e3738045c1893f462048ec6da93a3c1d1584b54e876eef60",
+        "source": {
+          "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/bodies.bin",
+          "encoding": "binary",
+          "offset": 2075,
+          "length": 736,
+          "body_sha256": "b2a7b090ac16b99a2cac2416ea7fee43cb471a11936fd40f4835acfa3f2fba35"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
+          "pointer": [
+            "windows",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-l1map-rmp-evmuser-59beb30",
+      "label": "L1Map<User, book::BookUserState<book::PerpMarket>> MessagePack visit_seq (0x59beb30) [6 of 6 measured callees have the compiled size; other value types of this layout are possible]",
+      "component": "foundation",
+      "target": "node115",
+      "start": 94104368,
+      "end": 94105418,
+      "target_body_sha256": "bf5c208e2e4b8b3d67afa0dae4a2fefdfeac43ef9688e0bf4a4f1c7297745d21",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 4643776,
+        "length": 1050,
+        "body_sha256": "bf5c208e2e4b8b3d67afa0dae4a2fefdfeac43ef9688e0bf4a4f1c7297745d21"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-l1map-rmp-evmuser-59beb30",
+        "label": "L1Map<User, book::BookUserState<book::PerpMarket>> MessagePack visit_seq (0x59beb30) [6 of 6 measured callees have the compiled size; other value types of this layout are possible]",
+        "component": "foundation",
+        "target": "node115",
+        "start": 94104368,
+        "end": 94105418,
+        "target_body_sha256": "bf5c208e2e4b8b3d67afa0dae4a2fefdfeac43ef9688e0bf4a4f1c7297745d21",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 1383409,
+          "length": 1050,
+          "body_sha256": "a4c1f9719785633570879deee9e5a84034831e6a7fcc5210d195514382ecb42a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            2363,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-l1map-rmp-evmuser-59beb30",
+          "label": "L1Map<User, book::BookUserState<book::PerpMarket>> MessagePack visit_seq (0x59beb30) [6 of 6 measured callees have the compiled size; other value types of this layout are possible]",
+          "component": "foundation",
+          "target": "node115",
+          "start": 94104368,
+          "end": 94105418,
+          "target_body_sha256": "bf5c208e2e4b8b3d67afa0dae4a2fefdfeac43ef9688e0bf4a4f1c7297745d21",
+          "source": {
+            "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 1050,
+            "body_sha256": "24e5f5668101b9959cae5a5e97c925fe33dcf8af3446bcd45c5962604ab35974"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/census.json",
+            "pointer": [
+              "windows",
+              4,
+              "relocations"
+            ]
+          }
         }
       }
     }

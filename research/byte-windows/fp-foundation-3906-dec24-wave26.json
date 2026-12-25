@@ -1,59 +1,99 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w26-2d33e50",
-   "component": "foundation",
-   "target": "node115",
-   "label": "Triggers and price limits of all spot TWAPs (0x2d33e50)",
-   "start": 47398480,
-   "end": 47401558,
-   "target_body_sha256": "d3954f26fae15490a318639f07fb7c29f5419ff74d21dd930fd313d7e42bfc32",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave26/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 3078,
-    "body_sha256": "03b847f9e06de2c79fbf98634493738146332b88e8df76d9c327558d5bd47a4e"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave26/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave26/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w26-2d331a0",
-   "component": "foundation",
-   "target": "node115",
-   "label": "Triggers and price limits of all perpetual TWAPs (0x2d331a0)",
-   "start": 47395232,
-   "end": 47398476,
-   "target_body_sha256": "c64be9d65d08ce00cba03fb91ce770fdede226eb3ea4cff2f4b5fe47c19a9065",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave26/bodies.bin",
-    "encoding": "binary",
-    "offset": 3078,
-    "length": 3244,
-    "body_sha256": "6c4341a1ebfd1b29adca32b1c1fdf51eb589bd78ed92a0be22d8c0f683dc581b"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave26/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave26/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w26-2d33e50",
+      "component": "foundation",
+      "target": "node115",
+      "label": "Triggers and price limits of all spot TWAPs (0x2d33e50)",
+      "start": 47398480,
+      "end": 47401558,
+      "target_body_sha256": "d3954f26fae15490a318639f07fb7c29f5419ff74d21dd930fd313d7e42bfc32",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1483506,
+        "length": 3078,
+        "body_sha256": "d3954f26fae15490a318639f07fb7c29f5419ff74d21dd930fd313d7e42bfc32"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w26-2d33e50",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Triggers and price limits of all spot TWAPs (0x2d33e50)",
+        "start": 47398480,
+        "end": 47401558,
+        "target_body_sha256": "d3954f26fae15490a318639f07fb7c29f5419ff74d21dd930fd313d7e42bfc32",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave26/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 3078,
+          "body_sha256": "03b847f9e06de2c79fbf98634493738146332b88e8df76d9c327558d5bd47a4e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave26/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave26/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w26-2d331a0",
+      "component": "foundation",
+      "target": "node115",
+      "label": "Triggers and price limits of all perpetual TWAPs (0x2d331a0)",
+      "start": 47395232,
+      "end": 47398476,
+      "target_body_sha256": "c64be9d65d08ce00cba03fb91ce770fdede226eb3ea4cff2f4b5fe47c19a9065",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1480262,
+        "length": 3244,
+        "body_sha256": "c64be9d65d08ce00cba03fb91ce770fdede226eb3ea4cff2f4b5fe47c19a9065"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w26-2d331a0",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Triggers and price limits of all perpetual TWAPs (0x2d331a0)",
+        "start": 47395232,
+        "end": 47398476,
+        "target_body_sha256": "c64be9d65d08ce00cba03fb91ce770fdede226eb3ea4cff2f4b5fe47c19a9065",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave26/bodies.bin",
+          "encoding": "binary",
+          "offset": 3078,
+          "length": 3244,
+          "body_sha256": "6c4341a1ebfd1b29adca32b1c1fdf51eb589bd78ed92a0be22d8c0f683dc581b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave26/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave26/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

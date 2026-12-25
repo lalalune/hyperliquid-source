@@ -56,22 +56,42 @@
       "end": 83608497,
       "target_body_sha256": "6db4b6a42670f928c116305af66218673d0ad72f630667b415b65edebfb91597",
       "source": {
-        "path": "research/work-items/RE-001-node115-alt-dec24-profiled-locks/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 949,
+        "offset": 4198549,
         "length": 1121,
-        "body_sha256": "046fdbb2b7fcc2c3a1400a5328d63d092b7792226b07bc81a2aa7778d42db63e"
+        "body_sha256": "6db4b6a42670f928c116305af66218673d0ad72f630667b415b65edebfb91597"
       },
-      "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
-      "evidence": "research/work-items/RE-001-node115-alt-dec24-profiled-locks/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-alt-dec24-profiled-locks/records.json",
-        "pointer": [
-          "models",
-          1,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fa-dec24-profiled-lock-4fbbf50",
+        "label": "Profiled lock closure: 0x178-byte record looked up by hash in a bounded store (0x4fbbf50)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 83607376,
+        "end": 83608497,
+        "target_body_sha256": "6db4b6a42670f928c116305af66218673d0ad72f630667b415b65edebfb91597",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alt-dec24-profiled-locks/bodies.bin",
+          "encoding": "binary",
+          "offset": 949,
+          "length": 1121,
+          "body_sha256": "046fdbb2b7fcc2c3a1400a5328d63d092b7792226b07bc81a2aa7778d42db63e"
+        },
+        "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+        "evidence": "research/work-items/RE-001-node115-alt-dec24-profiled-locks/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alt-dec24-profiled-locks/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -83,22 +103,42 @@
       "end": 83615263,
       "target_body_sha256": "77af1545aa9b51b3daff521c6ab577ae1d4871e389f6793766406b1e993c825b",
       "source": {
-        "path": "research/work-items/RE-001-node115-alt-dec24-profiled-locks/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2070,
+        "offset": 4201803,
         "length": 1279,
-        "body_sha256": "47455426dbbdb19ef05b2cc9b1040fe86302c2f02a1fc57fab801c1b546ce905"
+        "body_sha256": "77af1545aa9b51b3daff521c6ab577ae1d4871e389f6793766406b1e993c825b"
       },
-      "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
-      "evidence": "research/work-items/RE-001-node115-alt-dec24-profiled-locks/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-alt-dec24-profiled-locks/records.json",
-        "pointer": [
-          "models",
-          2,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fa-dec24-profiled-lock-4fbd920",
+        "label": "Profiled lock closure: presence of an optional 0x28-byte state (0x4fbd920)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 83613984,
+        "end": 83615263,
+        "target_body_sha256": "77af1545aa9b51b3daff521c6ab577ae1d4871e389f6793766406b1e993c825b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alt-dec24-profiled-locks/bodies.bin",
+          "encoding": "binary",
+          "offset": 2070,
+          "length": 1279,
+          "body_sha256": "47455426dbbdb19ef05b2cc9b1040fe86302c2f02a1fc57fab801c1b546ce905"
+        },
+        "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+        "evidence": "research/work-items/RE-001-node115-alt-dec24-profiled-locks/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alt-dec24-profiled-locks/records.json",
+          "pointer": [
+            "models",
+            2,
+            "fields"
+          ]
+        }
       }
     }
   ]

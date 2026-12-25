@@ -52,27 +52,20 @@
       "target": "node115",
       "component": "foundation",
       "label": "drop_in_place::<owning L1Map iterator> over 56-byte rows (24-byte key, L1Map value), called from 0x3bf92e0 (0x3cf7320) [layout stand-in types]",
-      "source_kind": "Independent Rust 1.95.0 rebuild (probe/)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "start": 63927072,
       "end": 63927290,
       "target_body_sha256": "f79ad143537bdbea9fcc067e011ba274a93d1a7f5a587ddecd219f324bee68b8",
       "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1037824,
+        "offset": 3244059,
         "length": 218,
-        "body_sha256": "e819440659420b1452ba5a35f91de310cdc5cbfe62aa534c5a38f95b05d12006"
+        "body_sha256": "f79ad143537bdbea9fcc067e011ba274a93d1a7f5a587ddecd219f324bee68b8"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          1544,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-fp-l1map-owned-iter-drop-3cf7320",
         "target": "node115",
@@ -83,21 +76,48 @@
         "end": 63927290,
         "target_body_sha256": "f79ad143537bdbea9fcc067e011ba274a93d1a7f5a587ddecd219f324bee68b8",
         "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-        "evidence": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 1037824,
           "length": 218,
-          "body_sha256": "7a6cdec090edc0b98554cb57706dd92e1a5b4b6e3204975be0a131396c1dda0e"
+          "body_sha256": "e819440659420b1452ba5a35f91de310cdc5cbfe62aa534c5a38f95b05d12006"
         },
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
-            "windows",
-            1,
+            "records",
+            1544,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp-l1map-owned-iter-drop-3cf7320",
+          "target": "node115",
+          "component": "foundation",
+          "label": "drop_in_place::<owning L1Map iterator> over 56-byte rows (24-byte key, L1Map value), called from 0x3bf92e0 (0x3cf7320) [layout stand-in types]",
+          "source_kind": "Independent Rust 1.95.0 rebuild (probe/)",
+          "start": 63927072,
+          "end": 63927290,
+          "target_body_sha256": "f79ad143537bdbea9fcc067e011ba274a93d1a7f5a587ddecd219f324bee68b8",
+          "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+          "evidence": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/census.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 218,
+            "body_sha256": "7a6cdec090edc0b98554cb57706dd92e1a5b4b6e3204975be0a131396c1dda0e"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop/census.json",
+            "pointer": [
+              "windows",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },

@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w2-2789b10",
-   "component": "foundation",
-   "target": "node115",
-   "label": "L1Map<CValidator, ValidatorState> MessagePack map visitor (0x2789b10)",
-   "start": 41458448,
-   "end": 41459682,
-   "target_body_sha256": "6ed68018355125c916fd0ffd0756bc363bdebe9353c3ed6ce655655fe074ce50",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave2/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1234,
-    "body_sha256": "cfb53ea2642343c6c5d469e914abd506fd1d253ad60c1a1ec716e9219322a784"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave2/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave2/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w2-2789b10",
+      "component": "foundation",
+      "target": "node115",
+      "label": "L1Map<CValidator, ValidatorState> MessagePack map visitor (0x2789b10)",
+      "start": 41458448,
+      "end": 41459682,
+      "target_body_sha256": "6ed68018355125c916fd0ffd0756bc363bdebe9353c3ed6ce655655fe074ce50",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 522189,
+        "length": 1234,
+        "body_sha256": "6ed68018355125c916fd0ffd0756bc363bdebe9353c3ed6ce655655fe074ce50"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w2-2789b10",
+        "component": "foundation",
+        "target": "node115",
+        "label": "L1Map<CValidator, ValidatorState> MessagePack map visitor (0x2789b10)",
+        "start": 41458448,
+        "end": 41459682,
+        "target_body_sha256": "6ed68018355125c916fd0ffd0756bc363bdebe9353c3ed6ce655655fe074ce50",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1234,
+          "body_sha256": "cfb53ea2642343c6c5d469e914abd506fd1d253ad60c1a1ec716e9219322a784"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave2/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

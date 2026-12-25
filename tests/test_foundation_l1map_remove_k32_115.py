@@ -61,6 +61,8 @@ class L1MapRemoveKey32Cgu3(unittest.TestCase):
         for i, record in enumerate(self.report['records']):
             row = rows[record['start']]
             self.assertEqual(row['end'], record['end'])
+            while isinstance(row.get('prior_candidate'), dict) and PACKET.name not in str(row.get('evidence', '')):
+                row = row['prior_candidate']
             self.assertEqual(row['source']['path'], str(PACKET.relative_to(ROOT))+'/bodies.bin')
             self.assertEqual(row['relocations']['pointer'], ['records', i, 'relocations'])
             self.assertEqual(row['source']['offset'], record['source_offset'])

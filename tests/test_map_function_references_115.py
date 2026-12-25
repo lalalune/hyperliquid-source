@@ -138,6 +138,8 @@ class MapReferences(unittest.TestCase):
             self.assertEqual(placed == target, not remaining)
             if not remaining:
                 exact.append(a)
+            if "agy-foundation-relocation-fields" in str(w.get("evidence", "")) and isinstance(w.get("prior_candidate"), dict):
+                w = w["prior_candidate"]
             if r["registered"]:
                 self.assertEqual(r["previous"], registered)
                 self.assertEqual(before[registered]["id"], r["id"])

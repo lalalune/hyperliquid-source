@@ -6,63 +6,29 @@
       "target": "node115",
       "component": "foundation",
       "label": "L1Map<U256, 32-byte value>::split_off, 64-byte rows (0x2dd20c0) [layout stand-in value type]",
-      "source_kind": "Independent Rust 1.95.0 rebuild (probe src/)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "start": 48046272,
       "end": 48047590,
       "target_body_sha256": "6b573962da35dd2750240e47733bb429a6a7a69f0359eb24f40e9000653fc85f",
       "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-      "evidence": "research/work-items/RE-001-node115-foundation-split-off-u256/census.json",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-split-off-u256/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1964063,
         "length": 1318,
-        "body_sha256": "818890f77e1347b6abdb02d1824b3a7f171b5ec5660b8c17bc03b2449c3b9fff"
+        "body_sha256": "6b573962da35dd2750240e47733bb429a6a7a69f0359eb24f40e9000653fc85f"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-split-off-u256/census.json",
-        "pointer": [
-          "windows",
-          0,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-fp-split-off-u256-4de50a0",
-      "target": "node115",
-      "component": "foundation",
-      "label": "L1Map<U256, 32-byte value>::split_off, 64-byte rows (0x4de50a0) [layout stand-in value type]",
-      "source_kind": "Independent Rust 1.95.0 rebuild (probe src/)",
-      "start": 81678496,
-      "end": 81679814,
-      "target_body_sha256": "2a7f17ca4788d06bd9c36735ad0705e72ab9d0ac3ddc7a987dad881d531e433c",
-      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 1239798,
-        "length": 1318,
-        "body_sha256": "f0338df7ba35dcd521f3fa3b461d9b0d4302fe6b352059bdc951cf82b2a1b0b8"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          2000,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-fp-split-off-u256-4de50a0",
+        "id": "node115-fp-split-off-u256-2dd20c0",
         "target": "node115",
         "component": "foundation",
-        "label": "L1Map<U256, 32-byte value>::split_off, 64-byte rows (0x4de50a0) [layout stand-in value type]",
+        "label": "L1Map<U256, 32-byte value>::split_off, 64-byte rows (0x2dd20c0) [layout stand-in value type]",
         "source_kind": "Independent Rust 1.95.0 rebuild (probe src/)",
-        "start": 81678496,
-        "end": 81679814,
-        "target_body_sha256": "2a7f17ca4788d06bd9c36735ad0705e72ab9d0ac3ddc7a987dad881d531e433c",
+        "start": 48046272,
+        "end": 48047590,
+        "target_body_sha256": "6b573962da35dd2750240e47733bb429a6a7a69f0359eb24f40e9000653fc85f",
         "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
         "evidence": "research/work-items/RE-001-node115-foundation-split-off-u256/census.json",
         "source": {
@@ -76,9 +42,83 @@
           "path": "research/work-items/RE-001-node115-foundation-split-off-u256/census.json",
           "pointer": [
             "windows",
-            1,
+            0,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-fp-split-off-u256-4de50a0",
+      "target": "node115",
+      "component": "foundation",
+      "label": "L1Map<U256, 32-byte value>::split_off, 64-byte rows (0x4de50a0) [layout stand-in value type]",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "start": 81678496,
+      "end": 81679814,
+      "target_body_sha256": "2a7f17ca4788d06bd9c36735ad0705e72ab9d0ac3ddc7a987dad881d531e433c",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3949906,
+        "length": 1318,
+        "body_sha256": "2a7f17ca4788d06bd9c36735ad0705e72ab9d0ac3ddc7a987dad881d531e433c"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-split-off-u256-4de50a0",
+        "target": "node115",
+        "component": "foundation",
+        "label": "L1Map<U256, 32-byte value>::split_off, 64-byte rows (0x4de50a0) [layout stand-in value type]",
+        "source_kind": "Independent Rust 1.95.0 rebuild (probe src/)",
+        "start": 81678496,
+        "end": 81679814,
+        "target_body_sha256": "2a7f17ca4788d06bd9c36735ad0705e72ab9d0ac3ddc7a987dad881d531e433c",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 1239798,
+          "length": 1318,
+          "body_sha256": "f0338df7ba35dcd521f3fa3b461d9b0d4302fe6b352059bdc951cf82b2a1b0b8"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            2000,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp-split-off-u256-4de50a0",
+          "target": "node115",
+          "component": "foundation",
+          "label": "L1Map<U256, 32-byte value>::split_off, 64-byte rows (0x4de50a0) [layout stand-in value type]",
+          "source_kind": "Independent Rust 1.95.0 rebuild (probe src/)",
+          "start": 81678496,
+          "end": 81679814,
+          "target_body_sha256": "2a7f17ca4788d06bd9c36735ad0705e72ab9d0ac3ddc7a987dad881d531e433c",
+          "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+          "evidence": "research/work-items/RE-001-node115-foundation-split-off-u256/census.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-split-off-u256/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 1318,
+            "body_sha256": "818890f77e1347b6abdb02d1824b3a7f171b5ec5660b8c17bc03b2449c3b9fff"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-split-off-u256/census.json",
+            "pointer": [
+              "windows",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },

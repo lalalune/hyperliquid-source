@@ -29,7 +29,7 @@ class OwnerDropTests(unittest.TestCase):
     def test_shard_describes_the_records(self):
         shard = json.loads((ROOT / "research/byte-windows/consensus-evm-alt-w2.json").read_text())
         rows = {(r["start"], r["end"], r["target_body_sha256"], r["source_offset"]) for r in self.doc["records"]}
-        mine = [w for w in shard["windows"] if PACKET.name in w["evidence"]]
+        mine = [w.get("prior_candidate") or w for w in shard["windows"] if PACKET.name in (w.get("prior_candidate") or w)["evidence"]]
         self.assertEqual(len(mine), 4)
         for w in mine:
             self.assertIn((w["start"], w["end"], w["target_body_sha256"], w["source"]["offset"]), rows)

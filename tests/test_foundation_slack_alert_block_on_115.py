@@ -28,7 +28,7 @@ class SlackAlertBlockOn(unittest.TestCase):
         windows = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"]
         for start, size in SIZES.items():
             rows = [w for w in windows if w["start"] < start + size and start < w["end"]]
-            self.assertEqual([(w["start"], w["end"], w["component"], w["evidence"]) for w in rows],
+            self.assertEqual([(w["start"], w["end"], w["component"], (w.get("prior_candidate") or w)["evidence"]) for w in rows],
                              [(start, start + size, "foundation", f"{REL}/records.json")])
 
     def test_manifest(self):

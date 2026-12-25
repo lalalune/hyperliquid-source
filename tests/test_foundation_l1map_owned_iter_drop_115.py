@@ -25,6 +25,9 @@ class OwnedIterDrop(unittest.TestCase):
         live = json.loads(verify.SHARD.read_text())
         # RE-001-i3906-foundation-relocations-wave4 may re-register a window; this packet's own row is then its prior_candidate.
         for i, row in enumerate(live["windows"]):
+            if "agy-foundation-relocation-fields" in str(row.get("evidence", "")) and isinstance(row.get("prior_candidate"), dict):
+                row = row["prior_candidate"]
+                live["windows"][i] = row
             if "foundation-relocations-wave4" in row["evidence"]:
                 prior = row["prior_candidate"]
                 for field in ("id", "start", "end", "target", "target_body_sha256"):
