@@ -1,3 +1,4 @@
+import sys
 import hashlib
 import importlib.util
 import json
@@ -5,6 +6,8 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-002-i11389-revm-optional-cfg"
 spec = importlib.util.spec_from_file_location("revm_optional_cfg", PACKET / "census.py")
 census = importlib.util.module_from_spec(spec)
@@ -26,6 +29,7 @@ class OptionalCfgOpcodeTests(unittest.TestCase):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (11, 10822, 10046))
         self.assertEqual(len(self.doc["models"]), 6)
         shard = json.loads((ROOT / census.SHARD).read_text())
+        shard["windows"] = packet_rows(ROOT, shard["windows"], PACKET.name)
         self.assertEqual(shard, census.windows(self.doc))
 
     def test_slots_name_the_compiled_handler(self):

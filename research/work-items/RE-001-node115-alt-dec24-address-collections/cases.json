@@ -1,0 +1,48 @@
+{
+ "builds": {
+  "low": {
+   "harness": "low",
+   "library": "low_value",
+   "units": 6
+  },
+  "low7": {
+   "harness": "low",
+   "library": "low_value",
+   "units": 7
+  }
+ },
+ "bindings": {
+  "^_rjem_malloc$": "0x6355830",
+  "^_rjem_sdallocx$": "0x635de30",
+  "7raw_vec12handle_error$": "0x141e264",
+  "5alloc18handle_alloc_error$": "0x141e251",
+  "_Unwind_Resume$": "0x63f0a50",
+  "^memcpy$": "memcpy",
+  "^memcmp$": "memcmp"
+ },
+ "cases": [
+  {
+   "address": "0x5a329e0",
+   "build": "low",
+   "symbol": "8function5implsQNCNv\\w+?5State3low0INt\\w+?8call_mut",
+   "component": "foundation",
+   "label": "closure: entry of an address in an L1Map if its level is at most 100",
+   "bindings": {
+    "16binary_search_byNCNv": "0x57f6cd0"
+   }
+  },
+  {
+   "address": "0x5b7ca10",
+   "build": "low7",
+   "symbol": "18SpecFromIterNested\\w+?10filter_map9FilterMap\\w+?9from_iter",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "Vec::from_iter over the entries selected by the closure 0x5a329e0",
+   "bindings": {
+    "9SetValZSTENt\\w+?8Iterator4next": "0x5138730",
+    "5State3low0INt\\w+?8call_mut": "0x5a329e0",
+    "21do_reserve_and_handle": "0x5963a10"
+   }
+  }
+ ]
+}

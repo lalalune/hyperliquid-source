@@ -1,7 +1,7 @@
 $ git rev-parse --short HEAD  (working tree: HEAD plus this commit)
-e5338508fc
+8a734141a4
 $ python3 -B research/work-items/RE-011-i3918-evm-call-targets/calltargets.py
-{"counted_functions": 648, "counted_bytes": 1151809, "edges": 12763, "edges_by_kind": {"got": 3491, "call": 8392, "lea": 849, "jmp": 31}, "distinct_targets": 2257, "got_slots": 215, "got_sites": 4250, "got_slots_relative_to_function": 205, "got_imports": ["bcmp", "memcmp", "memcpy", "memmove", "memset"], "by_class": {"counted": {"targets": 333, "bytes": 558346}, "registered": {"targets": 1905, "bytes": 932298}, "unregistered": {"targets": 19, "bytes": 112097}}, "by_compare_state": {"differs": 2, "raw-equal": 937, "relocation-only": 1281, "uncompared": 37}}
+{"counted_functions": 648, "counted_bytes": 1151809, "edges": 12763, "edges_by_kind": {"got": 3491, "call": 8392, "lea": 849, "jmp": 31}, "distinct_targets": 2257, "got_slots": 215, "got_sites": 4250, "got_slots_relative_to_function": 205, "got_imports": ["bcmp", "memcmp", "memcpy", "memmove", "memset"], "by_class": {"counted": {"targets": 333, "bytes": 558346}, "registered": {"targets": 1907, "bytes": 934948}, "unregistered": {"targets": 17, "bytes": 109447}}, "by_compare_state": {"differs": 2, "raw-equal": 948, "relocation-only": 1274, "uncompared": 33}}
 $ python3 -B research/work-items/RE-011-i3918-evm-call-targets/verify.py
 functions decoded 648, edges 5813, targets 2257, got slots 215 (imports bcmp,memcmp,memcpy,memmove,memset), disagreements 0
 control drop caller of 0x141eda0: detected
@@ -30,13 +30,13 @@ $ python3: summary.json registered_by_component
   evm/vendored-crates                     41    21412
   exchange                                 3     1199
   exchange/vendored-crates                 3      699
-  foundation                              68    61155
+  foundation                              70    61433
   foundation/compiler-builtins             1      190
   foundation/native-libraries             11    21139
   foundation/rust-alloc                   97    31898
   foundation/rust-core                   243    53692
   foundation/rust-std                     20     4988
-  foundation/vendored-crates            1240   614654
+  foundation/vendored-crates            1242   617304
   l1-shared                               16    19192
   orderbook                                3     2062
   risk                                    11     5078
@@ -45,7 +45,6 @@ $ python3: summary.json registered_by_component
   storage/rust-alloc                       4     1631
   storage/rust-core                       19     6605
   storage/vendored-crates                  6     7586
-  transport                                2      278
   vaults                                   2     1767
 $ python3: summary.json unregistered (target, size, how, RE-001 owners row)
   0x433e7a0   22684 got   
@@ -60,21 +59,19 @@ $ python3: summary.json unregistered (target, size, how, RE-001 owners row)
   0x3ef3d40    2145 call  sysroot:std
   0x3fc1c70    1706 call  crate:serde_json
   0x42100c0    1504 got   component:evm
-  0x432a7f0    1472 call  crate:serde_json
   0x4353990    1332 call  component:assets
-  0x432adb0    1178 call  
   0x3fd2880    1089 call  crate:serde_json
   0x3fbb420     620 got   
   0x421b2e0     331 got   component:assets
   0x3bee3a0     237 got   
 $ python3: summary.json by_compare_state
-  {"differs": 2, "raw-equal": 937, "relocation-only": 1281, "uncompared": 37}
+  {"differs": 2, "raw-equal": 948, "relocation-only": 1274, "uncompared": 33}
 $ python3: registered targets that are not equal outside relocations
   0x298d2f0 1719 registered foundation/vendored-crates differs
   0x298e150 1710 registered foundation/vendored-crates differs
   0x4210fa0 1329 registered action-dispatch uncompared
 $ python3: summary.json by_class
-  {"counted": {"targets": 333, "bytes": 558346}, "registered": {"targets": 1905, "bytes": 932298}, "unregistered": {"targets": 19, "bytes": 112097}}
+  {"counted": {"targets": 333, "bytes": 558346}, "registered": {"targets": 1907, "bytes": 934948}, "unregistered": {"targets": 17, "bytes": 109447}}
 $ python3: unregistered targets by inventory set (library/open = rows the inventory reached but does not count)
   0x433e7a0   22684 not-in-inventory
   0x4345480   22298 not-in-inventory
@@ -88,13 +85,11 @@ $ python3: unregistered targets by inventory set (library/open = rows the invent
   0x3ef3d40    2145 open
   0x3fc1c70    1706 not-in-inventory
   0x42100c0    1504 not-in-inventory
-  0x432a7f0    1472 not-in-inventory
   0x4353990    1332 not-in-inventory
-  0x432adb0    1178 not-in-inventory
   0x3fd2880    1089 not-in-inventory
   0x3fbb420     620 not-in-inventory
   0x421b2e0     331 not-in-inventory
-  totals {"library": [3, 44863], "not-in-inventory": [15, 65089], "open": [1, 2145]}
+  totals {"library": [3, 44863], "not-in-inventory": [13, 62439], "open": [1, 2145]}
 $ python3 -B research/work-items/RE-011-i3918-evm-call-targets/leads.py
 0x38f74f0 size 4108
 0x432adb0 size 1178
@@ -115,7 +110,7 @@ $ python3 -B research/work-items/RE-011-i3918-evm-call-targets/leads.py
 0x42100c0 size 1504
   string 0x450f20 '""""""""""""""""reduce_only_oidsweighSpotVolumeD'
 $ python3 -B research/work-items/RE-011-i3918-evm-call-targets/vtables.py
-data.rel.ro destinations 356, covered by a data window 214, gaps 142
-objects examined 286, code-pointer slots 50, distinct targets 48, data-pointer slots {'.rodata': 262}
-targets by class {'counted': 25, 'registered': 23}
-targets by compare state {'raw-equal': 38, 'relocation-only': 10}
+data.rel.ro destinations 356, covered by a data window 250, gaps 106
+objects examined 289, code-pointer slots 60, distinct targets 58, data-pointer slots {'.data.rel.ro': 1, '.rodata': 308}
+targets by class {'counted': 25, 'registered': 33}
+targets by compare state {'raw-equal': 44, 'relocation-only': 14}
